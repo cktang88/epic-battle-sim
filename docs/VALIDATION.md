@@ -44,6 +44,10 @@ The engine is validated against history, not tuned to it.
 | Mud slowed the French at Agincourt without tiring them | Speed and effort were separate models: a hand-set mud multiplier slowed foot troops, and Pandolf's cost per metre vanishes at low speed | Ordered pace sets the effort (march 0.40, quick 0.55, charge 0.90 VO2max); speed is what that buys given load, ground, slope (`physio::effort_speed`); yielding ground adds a cost per metre (Zamparo 1992 sand fit); the foot mud multiplier is removed |
 | Archers already locked in melee "broke before" a second charge | The pre-contact nerve test ran on bodies already in contact | A body locked in melee is not receiving a charge: the newcomer adds weight to the fight (charge_nerve.md) |
 | Pydna: disordered phalanx still out-pushed the maniples; Paullus' maniples hit the pikes frontally | Depth added push regardless of order; the exploit order was a plain frontal attack | Depth pushes only through closed files (`files_intact`, the same measure as the pike hedge); `seek_flanks` orders send unengaged maniples into intervals at exposed flanks (Plutarch Aem. 20.4, Polybius 18.31-32) |
+| Hydaspes: Porus' son's chariots charged the phalanx at 07:02 | Scenario put the infantry abreast of (ahead of) the cavalry | Foot start behind the horse and follow slowly (Arrian 5.14) |
+| Hydaspes: Coenus arrived behind empty ground | His order was a fixed point; the Indian right horse had ridden off west | He follows the Indian right-wing cavalry (Arrian 5.16: "keep close behind the barbarians") |
+| Enemies pressing into a body counted as attacking its rear | `aspect_of` called any point behind the centre line "Rear", even inside the body's own depth | Rear only behind the rear rank |
+| Trampled, orderless crowds caused flank/rear panic at full head count | Threat weight counted men, not fighting power | Threat weighted by `fighting_order(cohesion)`, the same factor that scales melee power |
 
 Mechanisms added from the conduct research:
 
@@ -56,6 +60,12 @@ Mechanisms added from the conduct research:
 See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
 
 ## Open regressions
+
+- Cannae: the Romans die almost only in the pursuit (melee deaths ~700 of 64,000), whereas Polybius has
+  them "killed where they stood". Missing mechanism: men compressed and pressed on several sides cannot
+  defend themselves (shield, footwork); today crowding only reduces their attack. Needs a sourced
+  model of crush/compression before implementing. Some of Cannae's earlier score rested on the
+  rear-aspect artefact fixed above.
 
 - Agincourt: the French now cross the mud at 0.3-0.5 m/s (supported) but arrive only moderately tired.
   Candidate causes (closed visors restricting breathing, the press of following ranks, hurrying under

@@ -1015,9 +1015,10 @@ impl World {
                 }
             }
         }
+        let x_order = fighting_order(self.els[x].cohesion);
         let ey = &mut self.els[y];
         ey.threat_flank = ey.threat_flank.max(1);
-        ey.wrap_men += men;
+        ey.wrap_men += men * x_order;
         // the rear is threatened only once the curling wings have actually reached round the whole
         // depth of the body; a deep column (Leuctra, 50 ranks) is not taken in rear by an overlap
         let _ = ey_width;
@@ -1037,7 +1038,7 @@ impl World {
         let engaged = self.engaged_men(x, w, asp_x);
         let morale = Self::morale_factor(ex.state);
         let fatigue = 1.0 - 0.6 * ex.fatigue;
-        let coh = ex.cohesion.max(0.05).powf(0.7);
+        let coh = fighting_order(ex.cohesion);
         let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         // crowding: pressed from several sides -> men can't use weapons
         let sides = hit_x.count_ones() as f32;
@@ -1173,4 +1174,10 @@ fn cas_dummy() {}
 /// where Polybius (18.31) calls it useless; ordinary good order is ~0.8 and above.
 pub fn files_intact(c: f32) -> f32 {
     smoothstep(0.3, 0.8, c)
+}
+
+/// How much of a body's fighting power its order leaves it (cohesion^0.7): a crowd without order
+/// cannot bring its weapons to bear together. Also weighs how dangerous a threatening body is.
+pub fn fighting_order(c: f32) -> f32 {
+    c.max(0.05).powf(0.7)
 }

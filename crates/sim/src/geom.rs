@@ -205,7 +205,9 @@ pub fn aspect_of(b: &Obb, p: V2, attacker_half_width: f32) -> Aspect {
     // how far beyond the end of the line the point lies
     let ex = u.abs() - b.hw - lateral_slack;
     if ex <= 0.0 {
-        return if v >= 0.0 { Aspect::Front } else { Aspect::Rear };
+        // within my width: only a point behind my rear rank is in my rear; a point inside my own
+        // footprint belongs to a body pressing into me (overlapping, rotated bodies), not behind me
+        return if v >= -b.hd { Aspect::Front } else { Aspect::Rear };
     }
     // beyond the end: measured from the end of the line, more ahead than beside = still frontal
     // (a diagonal-front enemy is engaged by the end files, it does not threaten the flank)
@@ -248,4 +250,19 @@ pub fn dist_point_segment(p: V2, a: V2, b: V2) -> f32 {
     let ab = b - a;
     let t = ((p - a).dot(ab) / ab.len2().max(1e-9)).clamp(0.0, 1.0);
     p.dist(a + ab * t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn point_inside_my_footprint_is_not_my_rear() {
+        let b = Obb::new(V2::new(0.0, 0.0), 0.0, 100.0, 10.0);
+        // a point 2 m behind the centre line but inside the body's depth
+        let p = b.c - b.fwd * 2.0;
+        assert_eq!(aspect_of(&b, p, 0.0), Aspect::Front);
+        let q = b.c - b.fwd * 12.0;
+        assert_eq!(aspect_of(&b, q, 0.0), Aspect::Rear);
+    }
 }

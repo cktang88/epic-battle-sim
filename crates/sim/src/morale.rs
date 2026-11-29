@@ -128,7 +128,8 @@ impl World {
             let fb = self.reg.formations[self.els[i].form].morale_bonus;
             // a fleeing mob brushing past the flank is no attack on it
             let contact_flank = self.els[i].contacts.iter().filter(|c| !self.els[c.0 as usize].state.fleeing()).map(|c| c.1).max().unwrap_or(0);
-            let contact_flank_men: f32 = self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| self.els[c.0 as usize].men).sum();
+            // the weight of a threat is its fighting power: men in order (a trampled crowd is not an envelopment)
+            let contact_flank_men: f32 = self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| { let o = &self.els[c.0 as usize]; o.men * crate::combat::fighting_order(o.cohesion) }).sum();
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;

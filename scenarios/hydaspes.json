@@ -342,7 +342,7 @@
        "facing": 180,
        "at": [
         3050,
-        1650
+        850
        ],
        "ranks": 8
       },
@@ -355,11 +355,11 @@
        "line": [
         [
          3300,
-         1650
+         850
         ],
         [
          3550,
-         1650
+         850
         ]
        ],
        "ranks": 12
@@ -397,11 +397,11 @@
        "line": [
         [
          2850,
-         1500
+         700
         ],
         [
          3050,
-         1500
+         700
         ]
        ],
        "ranks": 6
@@ -415,11 +415,11 @@
        "line": [
         [
          3700,
-         1500
+         700
         ],
         [
          3900,
-         1500
+         700
         ]
        ],
        "ranks": 6
@@ -846,7 +846,7 @@
     "kind": "hold",
     "immediate": true
    },
-   "note": "Infantry follow slowly and in order; they rest until their strength is recruited"
+   "note": "Infantry follow slowly and in order; they rest until their strength is recruited The foot start behind the cavalry, which rode ahead (Arrian 5.14)."
   },
   {
    "at": "07:00",
@@ -855,7 +855,7 @@
     "kind": "hold",
     "immediate": true
    },
-   "note": "Light infantry with the phalanx"
+   "note": "Light infantry with the phalanx The foot start behind the cavalry, which rode ahead (Arrian 5.14)."
   },
   {
    "at": "07:00",
@@ -1035,7 +1035,7 @@
     ],
     "pace": "quick"
    },
-   "note": "Coenus with his own and Demetrius' hipparchies sent round to the Indian right, to fall on the rear when the Indian cavalry has committed",
+   "note": "Coenus with his own and Demetrius' hipparchies sent round to the Indian right, to fall on the rear when the Indian cavalry has committed Route round the Indian right.",
    "when": {
     "any": [
      {
@@ -1251,6 +1251,91 @@
      "command": "ind_centre",
      "frac": 0.5
     }
+   }
+  },
+  {
+   "to": "mac_phalanx",
+   "from": "macedonian",
+   "order": {
+    "kind": "move",
+    "target": [
+     3300,
+     1950
+    ],
+    "pace": "walk"
+   },
+   "note": "The infantry follows at a slow pace and in regular order (Arrian 5.14) and is halted short of the elephants until the Indian cavalry is disordered (Arrian 5.16); hold distance 400-600 m is an estimate (hydaspes.md 3.2)",
+   "at": "07:05",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_son",
+       "frac": 0.5
+      }
+     },
+     {
+      "after": {
+       "time": "07:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "mac_light",
+   "from": "macedonian",
+   "order": {
+    "kind": "move",
+    "target": [
+     3350,
+     1800
+    ],
+    "pace": "walk"
+   },
+   "note": "Light infantry with the phalanx (Arrian 5.14)",
+   "at": "07:05",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_son",
+       "frac": 0.5
+      }
+     },
+     {
+      "after": {
+       "time": "07:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "mac_coenus",
+   "from": "macedonian",
+   "order": {
+    "kind": "attack",
+    "target": "ind_cavr",
+    "pace": "quick",
+    "pursue": false
+   },
+   "note": "Coenus is to keep close behind the barbarians once they ride out against Alexander (Arrian 5.16), and falls on their rear (5.17): he follows the Indian right-wing horse, not a fixed point",
+   "at": "08:20",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "mac_coenus",
+       "dist": 900
+      }
+     },
+     {
+      "after": {
+       "time": "08:45"
+      }
+     }
+    ]
    }
   }
  ],

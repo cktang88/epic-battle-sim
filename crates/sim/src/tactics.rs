@@ -160,7 +160,7 @@ impl World {
                                 eprintln!("   flank threat from {} asp={:?} gap={:.0}", o.name, asp, gap);
                             }
                             threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
-                            threat_men += o.men;
+                            threat_men += o.men * crate::combat::fighting_order(o.cohesion);
                         }
                     }
                 }
@@ -189,7 +189,10 @@ impl World {
             if let Ok(nm) = std::env::var("BSIM_DEBUG_EL") {
                 if self.els[i].name == nm && full {
                     let cs: Vec<String> = contacts.iter().map(|&(j, a)| format!("{}:{}", self.els[j as usize].name, a)).collect();
-                    eprintln!("dbg t={:.0} {} threat_flank={} contacts={:?}", self.t, nm, threat_flank, cs);
+                    let fe = front.map(|(j, d)| format!("{}@{:.0}", self.els[j as usize].name, d)).unwrap_or("-".into());
+                    let ch = self.els[i].charge.map(|j| self.els[j as usize].name.clone()).unwrap_or("-".into());
+                    let g = self.els[i].goal;
+                    eprintln!("dbg t={:.0} {} threat_flank={} contacts={:?} front={} charge={} goal=({:.0},{:.0}) act={:?} face={:.0}", self.t, nm, threat_flank, cs, fe, ch, g.x, g.y, self.els[i].act, self.els[i].facing.to_degrees());
                 }
             }
             let e = &mut self.els[i];
