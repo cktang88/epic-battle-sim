@@ -7,6 +7,7 @@
 pub mod combat;
 pub mod command;
 pub mod data;
+pub mod dots;
 pub mod env;
 pub mod geom;
 pub mod morale;

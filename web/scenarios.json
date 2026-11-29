@@ -1,0 +1,10 @@
+[
+ {
+  "path": "../scenarios/tests/cav_vs_square.json",
+  "name": "Micro: cuirassiers charge a British battalion that forms square"
+ },
+ {
+  "path": "../scenarios/tests/line_vs_column.json",
+  "name": "Micro: British two-rank line vs French battalion column (Peninsula/Waterloo firefight)"
+ }
+]

@@ -1,0 +1,250 @@
+//! Soldier-dot particle layer: visual (and geometric) fluidity without per-man AI.
+//!
+//! Every element owns a set of dots (1 per man, or 1 per `men_per_dot` at
+//! scale). Each dot has a slot in the element's file/rank grid; it springs
+//! toward that slot in the element's frame, bent by the element's line
+//! deformation (segments), shaken by disorder, pulled forward into a mixed
+//! contact band in melee, and released into a scattering flight when the
+//! element routs. Dead men leave fallen markers. Cost is O(dots) per update
+//! with no decisions; it runs in parallel natively and fast in WASM.
+
+use crate::data::Kind;
+use crate::geom::V2;
+use crate::rng::splitmix;
+use crate::world::*;
+
+pub struct Dots {
+    pub men_per_dot: f32,
+    pub pos: Vec<V2>,
+    pub vel: Vec<V2>,
+    pub el: Vec<u32>,
+    pub slot: Vec<u32>,
+    pub alive: Vec<bool>,
+    /// Per element: first dot index and count.
+    pub range: Vec<(u32, u32)>,
+    pub fallen: Vec<(V2, u8)>,
+    pub max_fallen: usize,
+}
+
+#[inline]
+fn hash01(a: u64, b: u64) -> f32 {
+    (splitmix(a.wrapping_mul(0x9E37) ^ b) >> 40) as f32 / (1u64 << 24) as f32
+}
+
+impl Dots {
+    pub fn new(w: &World, budget: usize) -> Dots {
+        let total_men: f32 = w.els.iter().map(|e| e.men0).sum();
+        let men_per_dot = (total_men / budget.max(1) as f32).max(1.0).ceil();
+        let mut d = Dots { men_per_dot, pos: vec![], vel: vec![], el: vec![], slot: vec![], alive: vec![], range: vec![], fallen: vec![], max_fallen: 60_000 };
+        for (i, e) in w.els.iter().enumerate() {
+            let n = (e.men0 / men_per_dot).round().max(1.0) as u32;
+            let start = d.pos.len() as u32;
+            d.range.push((start, n));
+            for s in 0..n {
+                d.el.push(i as u32);
+                d.slot.push(s);
+                d.alive.push(true);
+                d.vel.push(V2::ZERO);
+                d.pos.push(V2::ZERO);
+            }
+        }
+        // place at slots
+        for i in 0..w.els.len() {
+            let (s, n) = d.range[i];
+            for k in 0..n {
+                let di = (s + k) as usize;
+                d.pos[di] = slot_target(w, i, k, n, n);
+            }
+        }
+        d
+    }
+
+    pub fn update(&mut self, w: &World, dt: f32) {
+        // deaths: kill highest slots so the formation closes up from the rear
+        for i in 0..w.els.len() {
+            let e = &w.els[i];
+            let (s, n) = self.range[i];
+            let want_alive = if e.state == MState::Surrendered || !e.present && e.state == MState::Gone && e.left {
+                0
+            } else {
+                ((e.men / self.men_per_dot).round() as u32).min(n)
+            };
+            let mut alive_now = 0;
+            for k in 0..n {
+                if self.alive[(s + k) as usize] {
+                    alive_now += 1;
+                }
+            }
+            if alive_now > want_alive {
+                let mut to_kill = alive_now - want_alive;
+                // kill front-rank/random-ish dots for visual plausibility (they fell in combat)
+                for k in 0..n {
+                    if to_kill == 0 {
+                        break;
+                    }
+                    let kk = (k.wrapping_mul(2654435761) ^ (w.tick as u32)) % n;
+                    let di = (s + kk) as usize;
+                    if self.alive[di] {
+                        self.alive[di] = false;
+                        to_kill -= 1;
+                        if self.fallen.len() < self.max_fallen && e.state != MState::Surrendered && !e.left && e.state != MState::Gone {
+                            self.fallen.push((self.pos[di], e.side));
+                        }
+                    }
+                }
+            }
+        }
+        let n_el = w.els.len();
+        let pos = &mut self.pos;
+        let vel = &mut self.vel;
+        let alive = &self.alive;
+        let range = &self.range;
+        let update_el = |i: usize, pos: &mut [V2], vel: &mut [V2]| {
+            let e = &w.els[i];
+            let (_, n) = range[i];
+            let mut alive_rank = 0u32;
+            let alive_count = (0..n).filter(|&k| alive_k(alive, range[i].0, k)).count() as u32;
+            let fleeing = (e.state.fleeing() && !e.feigning) || e.state == MState::Gone;
+            let ut = &w.reg.unit_types[e.ut];
+            let maxv = ut.run * 1.4 + 1.5;
+            for k in 0..n {
+                let di = k as usize;
+                if !alive_k(alive, range[i].0, k) {
+                    continue;
+                }
+                let seed = (i as u64) << 20 | k as u64;
+                let target = if fleeing {
+                    // scatter: flee direction + per-man angle + speed variance
+                    let ang = (hash01(seed, 1) - 0.5) * 1.6;
+                    let dir = if e.vel.len() > 0.1 { e.vel.norm() } else { V2::from_bearing(e.facing) };
+                    let b = dir.bearing() + ang;
+                    pos[di] + V2::from_bearing(b) * (ut.run * (0.6 + 0.8 * hash01(seed, 2)) * dt * 3.0)
+                } else {
+                    let t = slot_target(w, i, alive_rank, alive_count, n);
+                    alive_rank += 1;
+                    t
+                };
+                let to = target - pos[di];
+                let spring = if fleeing { 0.8 } else { 1.2 };
+                let mut v = to * spring;
+                let vl = v.len();
+                if vl > maxv {
+                    v = v * (maxv / vl);
+                }
+                vel[di] = vel[di] * 0.3 + v * 0.7;
+                pos[di] += vel[di] * dt;
+            }
+        };
+        // per-element slices are contiguous
+        #[cfg(feature = "parallel")]
+        {
+            use rayon::prelude::*;
+            let mut chunks: Vec<(usize, &mut [V2], &mut [V2])> = Vec::with_capacity(n_el);
+            let mut prest: &mut [V2] = pos.as_mut_slice();
+            let mut vrest: &mut [V2] = vel.as_mut_slice();
+            for i in 0..n_el {
+                let n = range[i].1 as usize;
+                let (p, pr) = prest.split_at_mut(n);
+                let (v, vr) = vrest.split_at_mut(n);
+                prest = pr;
+                vrest = vr;
+                chunks.push((i, p, v));
+            }
+            chunks.into_par_iter().for_each(|(i, p, v)| update_el(i, p, v));
+        }
+        #[cfg(not(feature = "parallel"))]
+        {
+            for i in 0..n_el {
+                let (s, n) = range[i];
+                let (s, n) = (s as usize, n as usize);
+                update_el(i, &mut pos[s..s + n], &mut vel[s..s + n]);
+            }
+        }
+    }
+
+    /// Render buffer: [x, y, facing, side, flags, weapon_len] per live dot.
+    /// flags: state code | kind<<4 | (in_melee<<8) | (firing<<9)
+    pub fn render(&self, w: &World, out: &mut Vec<f32>) {
+        out.clear();
+        for (di, &el) in self.el.iter().enumerate() {
+            if !self.alive[di] {
+                continue;
+            }
+            let e = &w.els[el as usize];
+            if !e.present {
+                continue;
+            }
+            let face = if e.state.fleeing() && self.vel[di].len() > 0.3 { self.vel[di].bearing() } else { e.facing };
+            let kind = match e.kind {
+                Kind::Infantry => 0,
+                Kind::Cavalry => 1,
+                Kind::Artillery => 2,
+                Kind::Vehicle => 3,
+                Kind::Chariot => 4,
+                Kind::Elephant => 5,
+                Kind::Engine => 6,
+            };
+            let flags = e.state.code() as u32 | kind << 4 | (e.melee_any as u32) << 8 | ((e.act == Act::Firing) as u32) << 9;
+            let reach = w.reg.unit_types[e.ut].reach;
+            out.extend_from_slice(&[self.pos[di].x, self.pos[di].y, face, e.side as f32, flags as f32, reach]);
+        }
+    }
+}
+
+#[inline]
+fn alive_k(alive: &[bool], start: u32, k: u32) -> bool {
+    alive[(start + k) as usize]
+}
+
+/// Target world position of the k-th living dot of element i (of `alive` living).
+pub fn slot_target(w: &World, i: usize, k: u32, alive: u32, _n: u32) -> V2 {
+    let e = &w.els[i];
+    let f = &w.reg.formations[e.form];
+    let fwd = V2::from_bearing(e.facing);
+    let right = fwd.perp();
+    let seed = (i as u64) << 20 | k as u64;
+    let disorder = (1.0 - e.cohesion).clamp(0.0, 1.0);
+    let jitter_m = 0.15 + disorder * 3.0 + if e.melee_any { 0.8 } else { 0.0 } + if e.act == Act::Milling { 4.0 } else { 0.0 };
+    let jx = (hash01(seed, 11) - 0.5) * 2.0 * jitter_m;
+    let jy = (hash01(seed, 12) - 0.5) * 2.0 * jitter_m;
+    let alive = alive.max(1);
+    let (u, v) = if f.all_round {
+        // hollow square: distribute along perimeter in ranks
+        let ranks = e.ranks.max(1.0) as u32;
+        let per_rank = alive.div_ceil(ranks).max(4);
+        let r = k / per_rank;
+        let p = (k % per_rank) as f32 / per_rank as f32;
+        let side = e.width - 2.0 * r as f32 * f.rank_d;
+        let hs = side * 0.5;
+        let t = p * 4.0;
+        let (u, v) = match t as u32 {
+            0 => (-hs + side * t.fract(), hs),
+            1 => (hs, hs - side * t.fract()),
+            2 => (hs - side * t.fract(), -hs),
+            _ => (-hs, -hs + side * t.fract()),
+        };
+        (u, v)
+    } else {
+        let mut files = (e.width / f.file_w.max(0.3)).round().max(1.0) as u32;
+        let ranks_needed = alive.div_ceil(files);
+        let ranks = (e.depth / f.rank_d.max(0.3)).round().max(1.0) as u32;
+        if ranks_needed > ranks {
+            files = alive.div_ceil(ranks).max(1);
+        }
+        let ranks = alive.div_ceil(files).max(1);
+        let file = k % files;
+        let rank = k / files;
+        let u = ((file as f32 + 0.5) / files as f32 - 0.5) * e.width;
+        let v = e.depth * 0.5 - (rank as f32 + 0.5) / ranks as f32 * e.depth;
+        // bend by segment deformation
+        let segw = e.width / NSEG as f32;
+        let si = (((u + e.width * 0.5) / segw.max(0.1)) as usize).min(NSEG - 1);
+        let mut v = v - e.seg[si];
+        // front ranks lean into the melee
+        if e.melee_any && rank < f.melee_ranks.ceil() as u32 {
+            v += 0.8 + hash01(seed, 13) * 1.2;
+        }
+        (u, v)
+    };
+    e.pos + right * (u + jx) + fwd * (v + jy)
+}

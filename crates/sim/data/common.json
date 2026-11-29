@@ -446,6 +446,27 @@
    "regen": 0.8,
    "morale_bonus": 0.0,
    "flank_exposure": 1.0
+  },
+  {
+   "id": "awi_line",
+   "file_w": 0.9,
+   "rank_d": 1.0,
+   "ranks": 2,
+   "fire_ranks": 2,
+   "melee_ranks": 1.5,
+   "melee_mult": 0.8,
+   "cav_resist": 0.35,
+   "speed": 0.95,
+   "change_s": 120,
+   "rough_sens": 0.7,
+   "target_mult": 0.85,
+   "melee_def": 0.8,
+   "turn": 1.0,
+   "fatigue": 0.9,
+   "regen": 0.8,
+   "morale_bonus": 0.2,
+   "flank_exposure": 1.2,
+   "rear_exposure": 1.2
   }
  ],
  "terrain": [

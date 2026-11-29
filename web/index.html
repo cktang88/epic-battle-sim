@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epic Battle Sim</title>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026e8; --fg:#e6e2d8; --mut:#9aa0a8; --acc:#d9a441; --line:#343842; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:13px/1.35 system-ui, -apple-system, Segoe UI, sans-serif; overflow:hidden; }
+  #stage { position:absolute; inset:0; }
+  .panel { position:absolute; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; backdrop-filter: blur(4px); }
+  #top { top:8px; left:8px; right:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #top select, #top button, #settings select, #settings input { background:#262a31; color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:4px 8px; font:inherit; cursor:pointer; }
+  #top button.on { background:var(--acc); color:#111; border-color:var(--acc); }
+  #clock { font: 600 18px/1 ui-monospace, monospace; color:var(--acc); min-width:62px; }
+  #speedlbl { color:var(--mut); min-width:54px; }
+  #events { bottom:8px; left:8px; width:min(470px, calc(100% - 16px)); max-height:32vh; overflow:auto; font-size:12px; }
+  #events div { padding:1px 0; border-bottom:1px solid #2a2e36; }
+  #events .t { color:var(--acc); font-family:ui-monospace,monospace; margin-right:6px; }
+  #events .k-rout, #events .k-army_broken { color:#ff7a6b; }
+  #events .k-leader_killed, #events .k-leader_fled { color:#ffb36b; }
+  #events .k-rally { color:#8fd18b; }
+  #side { top:56px; right:8px; width:300px; max-height:calc(100% - 64px); overflow:auto; }
+  #side h3 { margin:6px 0 4px; font-size:13px; color:var(--acc); }
+  .bar { height:6px; background:#333; border-radius:3px; overflow:hidden; margin:2px 0 6px; }
+  .bar > i { display:block; height:100%; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  td { padding:1px 3px; }
+  td.n { text-align:right; font-family:ui-monospace,monospace; }
+  #settings { top:56px; left:8px; width:250px; display:none; }
+  #settings label { display:flex; justify-content:space-between; align-items:center; margin:4px 0; gap:6px; }
+  #legend { bottom:8px; right:8px; font-size:11px; color:var(--mut); max-width:300px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  #err { position:absolute; top:60px; left:50%; transform:translateX(-50%); color:#ff7a6b; display:none; }
+  @media (max-width: 700px) { #side { width:calc(100% - 16px); top:auto; bottom:calc(32vh + 16px); max-height:30vh; } #legend { display:none; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="top" class="panel">
+  <select id="scenario"></select>
+  <button id="play" title="Space">▶ Play</button>
+  <button data-speed="1">1×</button><button data-speed="10">10×</button><button data-speed="60">60×</button><button data-speed="300">300×</button><button data-speed="1200">1200×</button>
+  <button id="skip10" title="Skip 10 min">+10m</button><button id="skip60" title="Skip 1 h">+1h</button>
+  <span id="clock">--:--</span><span id="speedlbl"></span>
+  <button id="fit" title="F">Fit</button>
+  <button id="gear">⚙ Settings</button>
+  <span id="status" style="color:var(--mut)"></span>
+</div>
+<div id="settings" class="panel">
+  <label>Soldier dots <input type="checkbox" id="optDots" checked></label>
+  <label>Dot budget <select id="optBudget"><option>20000</option><option selected>80000</option><option>200000</option><option>500000</option></select></label>
+  <label>Weapon/facing ticks <input type="checkbox" id="optTicks" checked></label>
+  <label>Fire lines <input type="checkbox" id="optFire" checked></label>
+  <label>Fallen markers <input type="checkbox" id="optFallen" checked></label>
+  <label>Unit labels <input type="checkbox" id="optLabels" checked></label>
+  <label>Command boxes when zoomed out <input type="checkbox" id="optCmd" checked></label>
+  <label>Echelon <select id="optEchelon"><option value="1">Corps / wing</option><option value="2" selected>Division</option><option value="3">Brigade</option><option value="9">All</option></select></label>
+  <label>Hillshade <input type="checkbox" id="optShade" checked></label>
+  <label>Resolution <select id="optRes"><option value="1">1×</option><option value="2" selected>Device</option></select></label>
+  <label>Seed <input id="optSeed" type="number" value="1" style="width:70px"></label>
+  <button id="reload" style="width:100%;margin-top:6px">Restart scenario</button>
+</div>
+<div id="side" class="panel"><div id="sides"></div><div id="inspect"></div><div id="checks"></div></div>
+<div id="events" class="panel"></div>
+<div id="legend" class="panel">
+  Drag to pan · wheel to zoom · click a unit to inspect · Space play/pause · [ ] speed<br>
+  <span class="sw" style="background:#fff"></span>formed <span class="sw" style="background:#f2c14e"></span>shaken/wavering <span class="sw" style="background:#ff5a4a"></span>routing <span class="sw" style="background:#7fd17a"></span>rallying<br>
+  Zoomed out: command boxes · mid: unit rectangles (front edge bends with the line) · close: one dot per soldier with spear/pike/musket ticks
+</div>
+<div id="err" class="panel"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

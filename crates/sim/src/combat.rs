@@ -697,6 +697,12 @@ impl World {
         if !self.els[a].active() || !self.els[b].active() {
             return;
         }
+        // envelopment: the unengaged overhang of a wider line wheels in on the enemy flank (Cannae curl)
+        self.overhang_wrap(a, b, w, &mut rng);
+        self.overhang_wrap(b, a, w, &mut rng);
+        if !self.els[a].active() || !self.els[b].active() {
+            return;
+        }
         // pressure / push
         let s = (pa.1 - pb.1) / (pa.1 + pb.1).max(1e-3);
         let (loser, winner, mag) = if s < 0.0 { (a, b, -s) } else { (b, a, s) };
@@ -756,6 +762,61 @@ impl World {
                 }
             }
         }
+    }
+
+    /// If x's frontage overlaps y's beyond the engaged width, x's free wing files curl around y's flank.
+    fn overhang_wrap(&mut self, x: usize, y: usize, w: f32, rng: &mut crate::rng::Rng) {
+        let ex = &self.els[x];
+        let ey = &self.els[y];
+        let fx = &self.reg.formations[ex.form];
+        let fy = &self.reg.formations[ey.form];
+        if fx.all_round || fy.all_round || ex.state != MState::Steady && ex.state != MState::Shaken || ex.kind != ey.kind && ex.kind != Kind::Infantry && ex.kind != Kind::Cavalry {
+            return;
+        }
+        // lateral overhang of x beyond y's extent, measured along x's frontage
+        let (u, _) = ex.obb().local(ey.pos);
+        let half_y = ey.width * 0.5;
+        let left = (-(ex.width * 0.5) - (u - half_y)).max(0.0); // x's files left of y
+        let right = ((ex.width * 0.5) - (u + half_y)).max(0.0);
+        let overhang = (left + right).min(ex.width - w).max(0.0);
+        if overhang < 8.0 {
+            return;
+        }
+        // wrap develops over ~3 minutes of contact; needs drill & cohesion
+        let wrap = ((ex.melee_s / 180.0).min(1.0) * ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0);
+        if wrap <= 0.05 {
+            return;
+        }
+        let ux = &self.reg.unit_types[ex.ut];
+        let fr = fx.melee_ranks.min(ex.ranks).max(1.0);
+        let wrap_len = overhang.min(ey.depth + 20.0) * wrap;
+        let men = (wrap_len / fx.file_w * fr * 0.6).min(ex.men * 0.4);
+        let q = 0.5 + 0.7 * ex.quality;
+        let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue) * Self::morale_factor(ex.state) * self.tun.melee_mult;
+        let mult = 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure;
+        let pen = defeat_prob(ux.melee_pen, self.protection(y, crate::data::DamageClass::Missile, Aspect::Flank, true));
+        let cas = rng.poisson(power * mult * pen * self.dt / 60.0);
+        let terror = ux.terror;
+        let (ey_depth, ey_width) = (ey.depth, ey.width);
+        // curl the wings forward for visuals / geometry
+        {
+            let ex = &mut self.els[x];
+            let segw = ex.width / NSEG as f32;
+            let curl = -(wrap_len.min(ey_depth + 15.0));
+            for k in 0..NSEG {
+                let s0 = -ex.width * 0.5 + k as f32 * segw;
+                let s1 = s0 + segw;
+                if s1 < u - half_y || s0 > u + half_y {
+                    ex.seg[k] = ex.seg[k].min(curl);
+                }
+            }
+        }
+        let ey = &mut self.els[y];
+        ey.threat_flank = ey.threat_flank.max(1);
+        if wrap > 0.6 && overhang > ey_width * 0.5 {
+            ey.threat_flank = 2;
+        }
+        self.casualties(y, cas, Cause::Melee, terror * 1.3);
     }
 
     /// (casualty-producing power, push pressure) for attacker x vs defender y.

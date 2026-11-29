@@ -315,12 +315,13 @@ impl World {
                 e.seg[5],
                 e.seg[6],
                 e.seg[7],
+                e.target.map(|t| t as f32).unwrap_or(-1.0),
             ]);
         }
     }
 }
 
-pub const RENDER_STRIDE: usize = 25;
+pub const RENDER_STRIDE: usize = 26;
 
 fn kind_code(k: crate::data::Kind) -> f32 {
     use crate::data::Kind::*;
