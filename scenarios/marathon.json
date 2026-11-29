@@ -917,6 +917,86 @@
    "zone": "marsh_shore",
    "side": "greek",
    "desc": "Greeks drive the Persians to the marsh and ships"
+  },
+  {
+   "id": "mar_centre_pushed",
+   "grade": "B",
+   "kind": "position",
+   "command": "athens_centre",
+   "at": "07:55",
+   "pos": [
+    1440,
+    1250
+   ],
+   "tol": 250,
+   "desc": "Athenian centre has been driven back inland from its advance, at about the point where it contacts the Persian centre. Herodotus 6.113 [M]: the Persian centre pushed the Greek centre inland, and the Greeks were pursued back in that direction. Derivation: the centre closes to the Persian line at a run from y 2250 at about 07:20-07:40 (centre_contact check), then gives 200-400 m of ground. Point 250 m short of the Persian line in the centre column of its frontage (x 1440, which is the centre of the 1234-1647 span). Tests the push-back direction, not the exact distance. Grade B: the direction is sourced, the distance is the conduct doc's M6 design window. [grading proposal: docs/research/grading/marathon.md]"
+  },
+  {
+   "id": "mar_right_closes",
+   "grade": "B",
+   "kind": "position",
+   "command": "athens_right",
+   "at": "08:20",
+   "pos": [
+    1550,
+    950
+   ],
+   "tol": 250,
+   "desc": "Athenian right wing has turned inward on the Persian centre's eastern flank and is closing in. Herodotus 6.113 [M]: on each wing the Greeks prevailed, and the wings then turned on the Persian centre from the flanks. Livius 6.113 [L]: the wings attack the Persian centre from the rear. Derivation: the right wing's frontage (x 1647-2068) turned to face the centre's east flank (x 1450-1581), at about y 950, which is 180 m behind the Persian line. This is a wheel-in position, not a script target. Time: about 45 min after the centre push, within the M7 window (wing envelopment 60-90 min after contact, conduct doc). [grading proposal: docs/research/grading/marathon.md]"
+  },
+  {
+   "id": "mar_left_closes",
+   "grade": "B",
+   "kind": "position",
+   "command": "athens_left",
+   "at": "08:20",
+   "pos": [
+    1300,
+    950
+   ],
+   "tol": 250,
+   "desc": "Athenian left wing has turned inward on the Persian centre's western flank and is closing in. Herodotus 6.113 [M]: the wings on each side prevailed, then turned on the centre. Derivation: left wing frontage (x 812-1234) turned in to x 1300, at y 950, which faces the Persian centre's west flank (x 1149-1450). Same timing window as mar_right_closes, so the two wings should be symmetrically placed. A wing check, not a script target. [grading proposal: docs/research/grading/marathon.md]"
+  },
+  {
+   "id": "mar_persian_centre_flees",
+   "grade": "C",
+   "kind": "position",
+   "command": "persian_centre",
+   "at": "09:15",
+   "pos": [
+    2100,
+    450
+   ],
+   "tol": 350,
+   "desc": "Persian centre has broken and retreated east toward the marsh and the shore. Herodotus 6.114-116 [M]: the Persians fled to the ships and the Athenians pursued them to the shore; Pausanias (1.32 [M]) records men drowning in the marsh. Derivation: marsh polygon centre (x 2250, y 575) and the marsh edge at the shore (x 2050-2550, y 150-1000). Retreat bearing 60 (toward -y, +x). The sources give direction only, so grade C. Tolerance wide because the marsh is a large zone. [grading proposal: docs/research/grading/marathon.md]"
+  },
+  {
+   "id": "mar_pers_killed",
+   "grade": "A",
+   "kind": "losses",
+   "side": "persian",
+   "count": "killed",
+   "min": 0.22,
+   "max": 0.3,
+   "desc": "Persian dead 5,500-7,500 of 25,000 (0.22-0.30). Herodotus 6.117 [L/S]: 6,400 = 0.256. Band is symmetric around the source figure, with a small margin for marsh dead being counted separately. The existing persian_losses check (min 0.22, max 0.6) is consistent; this tightens it to the source count. [grading proposal: docs/research/grading/marathon.md]"
+  },
+  {
+   "id": "mar_greek_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "greek",
+   "count": "killed",
+   "min": 0.012,
+   "max": 0.03,
+   "desc": "Greek dead 120-300 of 10,000 (0.012-0.03). Herodotus 6.117 [L/S]: 192 Athenians = 0.0192; with 11 Plataeans (unverified [M]) 203 = 0.0203. Band covers both with margin. The existing greek_losses (max 0.05) and greek_losses_floor (min 0.006, max 0.05) are consistent; the tighter band is a grade-B refinement. Grade B because the Plataean figure is unverified. [grading proposal: docs/research/grading/marathon.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 1,
+  "event": 2,
+  "losses": 3,
+  "leaders": 2,
+  "note": "Aims of both sides and the outcome are attested in Herodotus (via Livius and secondary summaries); the 6,400 / 192 casualty figures are explicit but the Persian count is probably inflated, and no source gives coordinates or clock times."
+ }
 }

@@ -1481,6 +1481,83 @@
    "command": "mac_alex",
    "never": true,
    "desc": "Alexander survives"
+  },
+  {
+   "id": "hyd_coenus_rear",
+   "grade": "B",
+   "kind": "position",
+   "command": "mac_coenus",
+   "at": "09:00",
+   "pos": [
+    5375,
+    3050
+   ],
+   "tol": 300,
+   "desc": "Coenus' hipparchies arrive in the rear of the Indian right-wing cavalry (ind_cavr, x 5050-5700, y 2760). Arrian V.17 [D]: 'Coenus also appeared with his men in their rear, according to his instructions.' The point sits 290 m behind that line, inside the flank, not at the script's route end (5400,3400). Note: the JSON and Arrian put Coenus on the Indian right, not the left as the grading brief suggested; this checkpoint follows the JSON and Arrian. Timing 09:00 is a design window after the 08:10 trigger. [grading proposal: docs/research/grading/hydaspes.md]"
+  },
+  {
+   "id": "hyd_cavl_at_elephants",
+   "grade": "B",
+   "kind": "position",
+   "command": "ind_cavl",
+   "at": "09:30",
+   "pos": [
+    1900,
+    2700
+   ],
+   "tol": 350,
+   "desc": "Remnants of the Indian left cavalry are driven east against the western end of the elephant line (x 2050, y 2650). Arrian V.17 [D]: 'The Indians were scattered and driven to the elephants, as to a friendly wall, for refuge.' Position is derived from the elephant line's end and the rout direction. The tolerance is wide because Arrian gives direction only. [grading proposal: docs/research/grading/hydaspes.md]"
+  },
+  {
+   "id": "hyd_horsearch_range",
+   "grade": "C",
+   "kind": "position",
+   "command": "mac_horsearch",
+   "at": "08:15",
+   "pos": [
+    1500,
+    2250
+   ],
+   "tol": 300,
+   "desc": "Dahae horse archers skirmish at range in front of the Indian left cavalry rather than charging into it. Arrian V.16 [D]: 'the horse archers, 1000 in number, were launched ... to disorder them by the incessant storm of arrows and by the charge of the horses.' Position is an estimate of arrow range (about 250-300 m) from the Indian left line at y 2520-2760. The script's launch is conditional (ind_son routed 0.6 or 08:05), so 08:15 is after it. Grade C: the range is not sourced. [grading proposal: docs/research/grading/hydaspes.md]"
+  },
+  {
+   "id": "hyd_ind_killed",
+   "grade": "A",
+   "kind": "losses",
+   "side": "ind",
+   "count": "killed",
+   "min": 0.32,
+   "max": 0.68,
+   "desc": "Indian dead 0.338 (Diodorus, more than 12,000) to 0.648 (Arrian, 23,000) of the sim's 35,500. Band 0.32-0.68 is 11,360-24,140 men and covers both sources. Arrian's 'little short of' figure is the primary text, so the upper half of the band is the better fit. [grading proposal: docs/research/grading/hydaspes.md]"
+  },
+  {
+   "id": "hyd_ind_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "ind",
+   "count": "captured",
+   "min": 0.2,
+   "max": 0.3,
+   "desc": "Indian prisoners about 9,000 = 0.254 of 35,500 (Diodorus, secondary; Arrian does not give a captured figure in the fetched text). Band 0.20-0.30 is 7,100-10,650 men. Grade B: the figure is secondary. [grading proposal: docs/research/grading/hydaspes.md]"
+  },
+  {
+   "id": "hyd_mac_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "mac",
+   "count": "killed",
+   "min": 0.01,
+   "max": 0.07,
+   "desc": "Macedonian dead 0.020 (Arrian, about 300) to 0.066 (Diodorus, about 980) of the sim's 14,800. Band 0.01-0.07 is 148-1,036 men. Arrian's figure is partial, so the lower edge is a floor. Existing mac_losses max 0.09 is consistent with the band. [grading proposal: docs/research/grading/hydaspes.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 2,
+  "position": 1,
+  "event": 2,
+  "losses": 3,
+  "leaders": 2,
+  "note": "Arrian V.16 holds the phalanx back and V.18 gives the Indian dead (20,000 infantry plus 3,000 cavalry) and Porus's surrender, but Porus's 'block' aim is not stated in the fetched text, there are no coordinates, and the Macedonian dead are a partial count (about 300)."
+ }
 }

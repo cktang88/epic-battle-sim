@@ -1359,6 +1359,83 @@
    "command": "tribune",
    "never": true,
    "desc": "Tribune's detachment never breaks"
+  },
+  {
+   "id": "cyn_tribune_holds_line",
+   "grade": "B",
+   "kind": "position",
+   "command": "tribune",
+   "at": "09:10",
+   "pos": [
+    3069,
+    2890
+   ],
+   "tol": 200,
+   "desc": "Tribune's detachment still stands in its deployed line on the Roman right at 09:10, before its rear attack can trigger (the script's earliest trigger is 09:20, and both the Macedonian right and the Roman left must have engaged first). Polybius 26.1-3 [A]: the tribune takes not more than twenty maniples and quits 'those on the right, who were now clearly victorious' to wheel against the Macedonian right. Position is the centre of the first deployed line (x 2879-3259, y 2890); the tribune only moves once the right is winning, so an early move would contradict the source. [grading proposal: docs/research/grading/cynoscephalae.md]"
+  },
+  {
+   "id": "cyn_philip_on_right_crest",
+   "grade": "B",
+   "kind": "position",
+   "command": "macedon",
+   "at": "08:45",
+   "pos": [
+    1940,
+    2050
+   ],
+   "tol": 150,
+   "desc": "Philip leads in person from the front of the right wing, on the ridge crest above the phalanx at 08:45, before the right charges. Polybius 24.1 [A]: Philip 'advanced with the peltasts and the right wing of phalanx'; Livy 33.8 [B]: he came down 'almost at a run'. The point is the centre of the right's deployed line (x 1678-2190, y 2050). The army command 'macedon' carries the leader, so its position is taken as the leader's position. Tests that the leader is with the right, not with the left column. [grading proposal: docs/research/grading/cynoscephalae.md]"
+  },
+  {
+   "id": "cyn_flamininus_on_right",
+   "grade": "C",
+   "kind": "position",
+   "command": "rom_right",
+   "at": "09:20",
+   "pos": [
+    3300,
+    2900
+   ],
+   "tol": 300,
+   "desc": "Flamininus is with the Roman right by 09:20, when he has hastened to command it. Polybius 25.4 [A]: seeing his left forced back, he 'went to command his right'. The point is the centre of the right's deployed line (x 2850-3700, y 2820-3035). Grade C: the source gives the purpose, not a coordinate or a time; the 09:20 window is a design choice. [grading proposal: docs/research/grading/cynoscephalae.md]"
+  },
+  {
+   "id": "cyn_mac_killed",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "count": "killed",
+   "min": 0.25,
+   "max": 0.36,
+   "desc": "Macedonian dead about 8,000 = 0.309 of the sim's 25,872. Band 0.25-0.36 is 6,500-9,300 men (about plus or minus 15% of 8,000), covering Polybius 27.6 and Plutarch Flam. 8 [B]. Denominator includes the 1,000 cavalry, which the sim has fighting on the flanks. [grading proposal: docs/research/grading/cynoscephalae.md]"
+  },
+  {
+   "id": "cyn_mac_captured",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "count": "captured",
+   "min": 0.19,
+   "max": 0.3,
+   "desc": "Macedonian prisoners at least 5,000 = 0.193 of 25,872. Polybius 27.6 says 'not fewer than' 5,000, so the minimum is the attested figure and the maximum (0.30, about 7,800) is a design ceiling, not a source figure. [grading proposal: docs/research/grading/cynoscephalae.md]"
+  },
+  {
+   "id": "cyn_rom_killed",
+   "grade": "A",
+   "kind": "losses",
+   "side": "rom",
+   "count": "killed",
+   "min": 0.019,
+   "max": 0.032,
+   "desc": "Roman dead about 700 = 0.026 of the sim's 27,024. Band 0.019-0.032 is 525-875 men (plus or minus 25% of 700). Polybius 27.6 and Livy 33.10 section 8 [F] both give about 700; the conduct doc's CN-10 band is 500-900 [C]. Denominator includes the Aetolian irregulars, which lower the fraction; without them the band would need to move up. [grading proposal: docs/research/grading/cynoscephalae.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 1,
+  "event": 2,
+  "losses": 2,
+  "leaders": 2,
+  "note": "Both sides' aims and the chance meeting in mist are attested in Polybius and Livy 33.9; casualty figures agree in Polybius 27.6 and Livy 33.10 but the sim denominators are design choices, and no source gives coordinates or phase durations."
+ }
 }

@@ -2463,6 +2463,73 @@
    "min": 15.0,
    "max": 200.0,
    "desc": "Persian:Macedonian loss ratio 25:1 to 80:1 band (G12)"
+  },
+  {
+   "id": "gau_simmias_halt",
+   "grade": "B",
+   "kind": "position",
+   "command": "tx_simmias",
+   "at": "08:00",
+   "pos": [
+    3350,
+    3000
+   ],
+   "tol": 150,
+   "desc": "Simmias' taxis holds its deployed position in the phalanx centre and does not follow Alexander's wheel. Arrian 3.14 [D]: Simmias 'halted the phalanx and joined the fight because the Macedonian left was reported to be hard pressed'. Derivation: deployment x 3350 on the phalanx line y 3000 (`tx_simmias`). Position is the hold itself, so it tests the Hold order under pressure, not a move. Time: between the script's Parmenion call (07:20) and the Companion charge (07:40); the timing is a design window (Arrian gives no clock times). [grading proposal: docs/research/grading/gaugamela.md]"
+  },
+  {
+   "id": "gau_comp_contact",
+   "grade": "B",
+   "kind": "position",
+   "command": "mac_comp",
+   "at": "07:40",
+   "pos": [
+    3475,
+    1850
+   ],
+   "tol": 250,
+   "desc": "Companion cavalry reach the Persian line in the centre, in contact with the royal squadron and Greek mercenaries. Arrian 3.14 [D]: Alexander led the Companions 'straight towards Darius himself'. Curtius 4.15.30-33 [F]: Darius's chariot turned to flee as the charge arrived. Derivation: the Kinsmen (`per_royal`) sit at x 3300-3650, y 1670, and the Greek mercenaries at x 2850-3150, y 1760. The contact front is about 130-180 m south of those lines, which the chariot line (y 1920-1940) also crosses. Note the sim frame is centre-to-centre; 1850 is the contact band, not the Persian line itself. The script's attack order on per_royal is a move target, so the checkpoint tests where the wedge is, not the order. [grading proposal: docs/research/grading/gaugamela.md]"
+  },
+  {
+   "id": "gau_centre_flight",
+   "grade": "C",
+   "kind": "position",
+   "command": "per_centre",
+   "at": "08:45",
+   "pos": [
+    3300,
+    1000
+   ],
+   "tol": 500,
+   "desc": "Persian centre has fallen back north of its line in the flight. Arrian 3.14 [D]: Darius 'was the first to turn and flee', and Curtius 4.16.9 [F] has him fleeing without rest toward Arbela. Derivation: the centre's deployed centroid is about y 1700. Retreat bearing 10 (north), so a flight puts the centroid north of the line; y 1000 is 700 m north, tolerance 500 keeps the test on the flight side (y 500-1500). The sources give no distance and the map does not reach Arbela (about 111 km by Arrian 3.15 [D]), so only the existence and direction of the flight are sourced. Grade C for that reason. [grading proposal: docs/research/grading/gaugamela.md]"
+  },
+  {
+   "id": "gau_per_killed",
+   "grade": "C",
+   "kind": "losses",
+   "side": "per",
+   "count": "killed",
+   "min": 0.7,
+   "max": 0.9,
+   "desc": "Persian dead 70-90% of the sim's 52,960. Curtius 4.16.26 [F] 'about 40,000' = 0.755 is inside the band. Arrian 3.15 'about 300,000 slain' (5.66) and Diodorus 90,000 (1.70) exceed the whole sim strength, so they are not usable as bounds. Grade C: the Curtius figure is the only usable Persian count, and the sim's denominator is a modern choice. Note: the existing per_losses max 0.7 excludes the Curtius figure (see Section 6). [grading proposal: docs/research/grading/gaugamela.md]"
+  },
+  {
+   "id": "gau_mac_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "mac",
+   "count": "killed",
+   "min": 0.002,
+   "max": 0.01,
+   "desc": "Macedonian dead 0.2-1.0% of the sim's 40,500 (about 81-405 men). Arrian 3.15 [D] 'about 100' = 0.0025 and Curtius 4.16.26 [F] 'fewer than 300' = 0.0074 are both inside. Diodorus 500 [S] = 0.0123 is excluded; it is a secondary attribution. Horses are not counted here. [grading proposal: docs/research/grading/gaugamela.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 2,
+  "losses": 1,
+  "leaders": 3,
+  "note": "Aims and the leaders' behaviour are attested across Arrian, Curtius and Plutarch. Sources disagree on whether Alexander turned back on Parmenio's call (Arrian) or dismissed it (Plutarch 32, Curtius). Persian casualty figures are wildly inflated (300,000 and 90,000 exceed the sim's strength; Curtius 40,000 is usable); Macedonian figures (about 100 to 300 dead) are usable. No source gives coordinates."
+ }
 }
