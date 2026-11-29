@@ -804,7 +804,7 @@
     "style": "fire_then_charge",
     "immediate": true
    },
-   "note": "Morgan: 'face about, give them one fire and the victory is ours' \u2014 volley at 30 yards and bayonet charge"
+   "note": "Morgan: 'face about, give them one fire and the victory is ours' — volley at 30 yards and bayonet charge"
   },
   {
    "at": "07:30",
@@ -855,7 +855,7 @@
     "target": "howard",
     "discretionary": true
    },
-   "note": "Tarleton orders the Legion cavalry to charge \u2014 they refuse"
+   "note": "Tarleton orders the Legion cavalry to charge — they refuse"
   }
  ],
  "zones": [
@@ -949,6 +949,109 @@
    "zone": "rise",
    "side": "us",
    "desc": "Americans hold the rise at the end"
+  },
+  {
+   "id": "cp_rifles_fall_back",
+   "grade": "B",
+   "kind": "position",
+   "command": "rifles",
+   "at": "07:10",
+   "pos": [
+    1200,
+    1040
+   ],
+   "tol": 60,
+   "desc": "Skirmish screen has fired and withdrawn from its forward line toward the militia. NPS unit 6: the screen withdraws 100 yd (91 m) behind the militia's front; JAR gives 91-137 m. From the forward line at y 1140, 91-137 m back is y 1003-1049, so the centre is y 1040 with tolerance 60. The screen should be neither still forward nor well behind the militia line. Time is an ordered estimate (after first contact, about 07:00-07:10, conduct doc §9 T0 estimate). [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_militia_through_intervals",
+   "grade": "B",
+   "kind": "position",
+   "command": "militia",
+   "at": "07:18",
+   "pos": [
+    980,
+    900
+   ],
+   "tol": 80,
+   "desc": "Pickens's militia, after its volleys, are retiring back through the Continental line rather than routing. The point is midway between the militia line (y 990) and Howard's line (y 850), on the militia's own flank near the Virginia militia on the right (x 860-960). Sources: militia retire through the intervals of the line after two volleys (NPS, Wikipedia, Morgan's letter) and JAR says the orders were to fire one third at a time. Time is ordered; the scenario's militia retire is gated on frac 0.25 or 07:14, so 07:18 is a window, not a sourced clock. [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_washington_strikes_br_right",
+   "grade": "B",
+   "kind": "position",
+   "command": "washington",
+   "at": "07:32",
+   "pos": [
+    1480,
+    1420
+   ],
+   "tol": 160,
+   "desc": "Washington's dragoons have come round to the British right and rear, at the 17th LD's flank (x 1450-1600, just in front of y 1460). NPS and Wikipedia: Washington struck the British flank and rear after the militia's rally. British right is +x, since British face -y. Time is the scenario's 07:28 trigger plus travel; no source gives a minute for this charge. Tolerance is wide because the charge direction, not the exact spot, is sourced. [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_howard_on_rise",
+   "grade": "B",
+   "kind": "position",
+   "command": "howard",
+   "at": "07:55",
+   "pos": [
+    1200,
+    840
+   ],
+   "tol": 110,
+   "desc": "Howard's Continental line is back on the rise after the volley and bayonet charge, and has not been driven off it. The rise zone centre is (1200, 820). Sources: JAR and NPS have the line standing on the low hill and the bayonet charge carrying it forward; Wikipedia gives about 07:45 for the Virginia company's withdrawal, and Howard's line held (`howard_holds`). Time is 07:55 (after the 07:45 turning point, before the 08:00 end). [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_brline_driven_back",
+   "grade": "C",
+   "kind": "position",
+   "command": "brline",
+   "at": "07:50",
+   "pos": [
+    1200,
+    1560
+   ],
+   "tol": 170,
+   "desc": "British front line has been driven back from its deployment line (y 1460) toward its rear (+y, British retreat_bearing 180), after the volley-and-charge and the envelopment. Sources: Wikipedia and NPS give a surrender about 08:00 and a line that broke; neither gives a distance. The point is about 100 m behind deployment, with wide tolerance. Grade C because the displacement is design-derived, not sourced. [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_br_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "br",
+   "count": "killed",
+   "min": 0.08,
+   "max": 0.11,
+   "desc": "British killed 95-130 of 1,182 (0.080-0.110). Sources: 110 (Babits infobox, NPS), more than 100 (Young), 100 + 10 officers (Morgan). 110/1,182 = 0.093. Band covers the sourced range with headroom. Babits unread; officer deaths disputed (10 vs 39), so the band does not depend on them. [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_br_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "br",
+   "count": "captured",
+   "min": 0.45,
+   "max": 0.6,
+   "desc": "British captured 531-712 of 1,182 (0.449-0.602). Sources: 531 (Morgan), about 600 (NPS, Young), 629 (infobox), 712 (Wikipedia text). Central value 600/1,182 = 0.508. Band is the full range of the four sourced figures, so it is wide on purpose. [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "cp_us_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "us",
+   "count": "killed",
+   "min": 0.008,
+   "max": 0.016,
+   "desc": "American killed 15-31 of 1,932 (0.008-0.016). Sources: 25 (Babits infobox), 24 (Young), 12 (NPS preliminary). 25/1,932 = 0.013. The minimum is set to admit the NPS preliminary 12 at the lower edge (12/1,932 = 0.006, so 0.008 is slightly above it; the NPS figure is a preliminary count and is not used as a hard bound). [grading proposal: docs/research/grading/cowpens.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 2,
+  "losses": 2,
+  "leaders": 2,
+  "note": "Both aims are sourced in summaries (Morgan's river-at-back stand and two-volley militia plan; Tarleton's pursuit to cut Morgan off), and the outcome is well attested. Spacing is sourced in ranges, but the scenario geometry conflicts with sources in places. Only two clock times are sourced (about 07:45, about 08:00). Babits is unread, and prisoner totals range 531-712."
+ }
 }

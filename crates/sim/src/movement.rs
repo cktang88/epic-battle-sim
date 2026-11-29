@@ -279,34 +279,24 @@ impl World {
                     speed *= (1.0 - d2 / 1.6).max(0.1);
                 }
             }
-            let mut step = (speed * dt).min(dist);
+            let step = (speed * dt).min(dist);
             // don't walk into enemies: stop at contact
             let next = e.pos + step_dir * step;
             let old = e.pos;
             let _ = next;
-            let me_obb = crate::geom::Obb::new(old + step_dir * step, e.facing, e.width, e.depth);
-            let side = e.side;
-            let mut blocked = false;
-            let mut nb: Vec<u32> = Vec::new();
-            self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
-            for &j in &nb {
-                let j = j as usize;
-                if j == i {
-                    continue;
-                }
-                let o = &self.els[j];
-                if !o.active() || o.side == side {
-                    continue;
-                }
-                if o.state.fleeing() && !fleeing {
-                    continue; // pursue through routers
-                }
-                let g = me_obb.gap(&o.obb());
-                if g < 0.5 {
-                    // shrink step until just touching
-                    let cur = crate::geom::Obb::new(old, self.els[i].facing, self.els[i].width, self.els[i].depth).gap(&o.obb());
-                    step = (cur - 0.5).max(0.0).min(step);
-                    blocked = true;
+            let mut step_dir = step_dir;
+            let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
+            let mut step = blk_step;
+            // a fugitive held up by a formed body of its own side looks for a way round it
+            if blocked_by_friend && step < 0.3 * speed * dt {
+                for ang in [0.7f32, -0.7, 1.4, -1.4] {
+                    let d2 = V2::from_bearing(step_dir.bearing() + ang);
+                    let (s2, _) = self.clear_step(i, old, d2, speed * dt * 0.7, fleeing, loose);
+                    if s2 > step + 0.5 {
+                        step = s2;
+                        step_dir = d2;
+                        break;
+                    }
                 }
             }
             let e = &mut self.els[i];
@@ -327,7 +317,7 @@ impl World {
                 }
                 e.pos = old;
             }
-            let _ = blocked;
+
             // ---- fatigue, cohesion, wind
             let moved = step;
             let load = ut.load_kg;
@@ -368,6 +358,55 @@ impl World {
             // friendly spacing (routers barge through, disordering friends)
             self.separate(i, fleeing);
         }
+    }
+
+    /// How far body i can step from `old` along `dir` (up to `step`) before touching a body that
+    /// stops it, and whether a friendly body was what stopped it.
+    /// - Enemies stop everyone, except that pursuers run through fleeing enemies.
+    /// - A fugitive cannot run through a formed close-order body of its own side: the men in it
+    ///   stand in the way and the fugitives are held against them (Hdt 7.223, the Persians driven
+    ///   on from behind, trampled and pushed into the sea; Ammianus 31.13, packed so close "it
+    ///   became impossible for us to escape by forcing a path through them"). Loose-order bodies on
+    ///   either side filter through.
+    fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
+        let e = &self.els[i];
+        let side = e.side;
+        let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
+        let cur_obb = crate::geom::Obb::new(old, e.facing, e.width, e.depth);
+        let mut step = step;
+        let mut by_friend = false;
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
+        for &j in &nb {
+            let j = j as usize;
+            if j == i {
+                continue;
+            }
+            let o = &self.els[j];
+            if !o.active() {
+                continue;
+            }
+            if o.side == side {
+                let solid = fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0;
+                // only when running into it (bodies already overlapping may separate)
+                if !solid || (o.pos - old).dot(dir) <= 0.0 {
+                    continue;
+                }
+            } else if o.state.fleeing() && !fleeing {
+                continue; // pursue through routers
+            }
+            let g = me_obb.gap(&o.obb());
+            if g < 0.5 {
+                // shrink step until just touching
+                let cur = cur_obb.gap(&o.obb());
+                let s2 = (cur - 0.5).max(0.0).min(step);
+                if s2 < step {
+                    step = s2;
+                    by_friend = o.side == side;
+                }
+            }
+        }
+        (step, by_friend)
     }
 
     fn turn_rate(&self, i: usize) -> f32 {

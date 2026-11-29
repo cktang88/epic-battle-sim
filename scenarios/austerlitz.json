@@ -6263,7 +6263,7 @@
     ],
     "pace": "quick"
    },
-   "note": "Napoleon: Vandamme storms the Star\u00e9 Vinohrady",
+   "note": "Napoleon: Vandamme storms the Staré Vinohrady",
    "from": "soult"
   },
   {
@@ -6291,7 +6291,7 @@
     ],
     "pace": "quick"
    },
-   "note": "Bernadotte's corps advances to Soult's left toward Blasowitz and the Star\u00e9 Vinohrady",
+   "note": "Bernadotte's corps advances to Soult's left toward Blasowitz and the Staré Vinohrady",
    "from": "napoleon"
   },
   {
@@ -6488,7 +6488,7 @@
     "target": "vandamme",
     "pace": "quick"
    },
-   "note": "Constantine: the Guard infantry counter-attacks Vandamme on the Star\u00e9 Vinohrady",
+   "note": "Constantine: the Guard infantry counter-attacks Vandamme on the Staré Vinohrady",
    "from": "rguard"
   },
   {
@@ -6828,6 +6828,116 @@
    "a": "al",
    "b": "fr",
    "min": 2.5
+  },
+  {
+   "id": "legrand_tel_hold",
+   "grade": "B",
+   "kind": "position",
+   "command": "legrand_tel",
+   "at": "08:30",
+   "pos": [
+    4560,
+    8800
+   ],
+   "tol": 300,
+   "desc": "The Telnitz garrison (3e Ligne, hold, immediate) is still in its position at first contact with Dokhturov and Kienmayer. Source: Telnitz contact about 08:00 (conduct CA-1); Telnitz changes hands and is retaken by Friant (conduct sec 2.2, 4). The garrison's unit centroid is (4562,8796), derived from the JSON. No script move is given for legrand_tel, so the checkpoint tests the hold, not a move. Tolerance 300 m covers the line3 frontage. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "legrand_sok_hold",
+   "grade": "B",
+   "kind": "position",
+   "command": "legrand_sok",
+   "at": "09:30",
+   "pos": [
+    4300,
+    7150
+   ],
+   "tol": 400,
+   "desc": "The Sokolnitz garrison (26e Legere, hold, immediate) still holds the village and castle at 09:30, as Langeron's and Przybyszewski's columns attack. Source: Sokolnitz 'changed hands several times' and was defended by the 26th Light and tirailleurs [S Wikipedia, conduct sec 2.2]. The garrison's unit centroid is (4179,7453), derived from the JSON; the point (4300,7150) lies between the castle (4330,6950) and the village. The castle itself is a col3 script target, so the checkpoint is placed on the garrison, not the castle. Contested: the sources do not give the exact hour the garrison was forced out [U]. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "liech_cover_centre",
+   "grade": "C",
+   "kind": "position",
+   "command": "liech_a",
+   "at": "09:00",
+   "pos": [
+    6100,
+    4700
+   ],
+   "tol": 500,
+   "desc": "Liechtenstein's first cavalry regiment screens the Allied centre north of the Pratzen at 09:00, before the 10:00 counter-charge on Murat. Source: Liechtenstein's cavalry column covered the centre [S napoleon-empire, conduct sec 2.3]. The unit centroid (6100,4700) is derived from the JSON. The liechtenstein script target (5400,4800) is a different point, 700 m west, so the checkpoint tests the subcommand's placement, not the script's move. Grade C: the sources give the role, not a position. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "davout_goldbach_hold",
+   "grade": "C",
+   "kind": "position",
+   "command": "davout",
+   "at": "09:30",
+   "pos": [
+    4350,
+    8600
+   ],
+   "tol": 800,
+   "desc": "III Corps holds the Goldbach line at Telnitz and Sokolnitz at 09:30, before Friant's counter-attack at 10:15. Source: Davout's corps arrived tired after a 110 km march in 48 h and held the French right [S Wikipedia, napoleon-empire, conduct sec 5]. The corps centroid is not a single script target, but the sub-units are, so the tolerance is wide. Grade C: the corps is still arriving at this hour (gudin enters at 10:35 and 11:15), so the centroid is pulled toward the arrival route and the check is weak. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "austerlitz_fr_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "fr",
+   "count": "killed",
+   "min": 0.015,
+   "max": 0.025,
+   "desc": "French dead 1,094-1,824 of 72,958, or 0.015-0.025. Sourced 1,288-1,537 (Roberts/Sokolov per conduct sec 9.2; historyofwar 1,305; napoleon-empire 1,500) = 0.0177-0.0211. The band covers all three with headroom. The denominator is the sim's 72,958, not the sourced 66,000 field army; against 66,000 the sourced dead would be 0.0195-0.0233. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "austerlitz_fr_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "fr",
+   "count": "captured",
+   "min": 0.006,
+   "max": 0.012,
+   "desc": "French captured 438-875 of 72,958, or 0.006-0.012. Sourced 573-760 (conduct sec 9.2 [S]) = 0.0079-0.0104. Band covers the sourced range. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "austerlitz_al_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "al",
+   "count": "captured",
+   "min": 0.13,
+   "max": 0.27,
+   "desc": "Allied captured 9,818-20,390 of 75,518, or 0.13-0.27. Sourced 11,000-12,000 (napoleon-empire; frenchempire.net; search this session) = 0.146-0.159. The upper bound 0.27 (20,000) is from the brief and was not found in any source checked [U]. Grade B on the sourced part; the upper end is a design allowance for the brief's range. Allied killed is not checked: no killed-only figure was found. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "austerlitz_rguard_cav_killed",
+   "grade": "C",
+   "kind": "losses",
+   "command": "rguard_cav",
+   "count": "killed",
+   "min": 0.12,
+   "max": 0.3,
+   "desc": "Russian Guard cavalry dead 324-810 of 2,700, or 0.12-0.30. frenchempire: the Russians 'broke with 500 dead' in under ten minutes (0.185). The figure is for the charge as a whole, so the command bound is an estimate. Grade C. [grading proposal: docs/research/grading/austerlitz.md]"
+  },
+  {
+   "id": "austerlitz_rguard_cav_captured",
+   "grade": "C",
+   "kind": "losses",
+   "command": "rguard_cav",
+   "count": "captured",
+   "min": 0.04,
+   "max": 0.12,
+   "desc": "Russian Guard cavalry captured 108-324 of 2,700, or 0.04-0.12. frenchempire: '200 taken prisoner' (0.074). Same caveat as the killed check: the figure is for the charge as a whole. Grade C. [grading proposal: docs/research/grading/austerlitz.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 2,
+  "losses": 2,
+  "leaders": 2,
+  "note": "Aims and outcome are attested in the sources (Napoleon's bait and Pratzen order, the Allied flank plan). The Vienna-road aim is a brief statement, not sourced. Position coordinates are a design frame. Event timings are partly disputed (Russian Guard 11:30 vs 13:00). French losses are well sourced. The Allied captured upper bound of 20,000 is unsupported by the sources checked, and the sim denominators are design choices."
+ }
 }
