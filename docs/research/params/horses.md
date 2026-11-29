@@ -4,13 +4,15 @@ Scope: physiology and battlefield performance of cavalry horses, with brief note
 
 Method and limits: web search plus fetch. Many primary journal pages (Nature, J. Exp. Biol. via silverchair) returned HTTP 403 and could not be read. Figures marked **[S]** come from search-result summaries or secondary sites and need checking against the original paper. Figures marked **[P]** were read directly from an open-access primary or review source. Figures marked **[A]** are assumptions or background knowledge, not sourced here, and are flagged as such.
 
+**Update (second research pass, 2026-11-29):** the WebSearch budget for this run was exhausted after four queries, so the searches for Eaton/Rose/Hodgson VO2 data, Wickler 2001 load effects, and Hutchinson 2003 / Heglund 2010 elephant speeds were **not run**. The Nature PDF for Hoyt & Taylor 1981 redirected to an institutional login (not readable). The PMC article PMC6916616 is Usherwood (2019), *J. Exp. Zool. A* 333(1):9-19, doi 10.1002/jez.2268, a theoretical paper with no horse speed or VO2 values; it is used below only as a secondary citation of the Hoyt & Taylor abstract. No new numeric values were added in this pass. Items still at [S] or [A] remain so.
+
 ---
 
 ## 1. Gait speeds and energetics
 
 | Item | Value | Source | Status |
 |---|---|---|---|
-| Hoyt & Taylor 1981 | "Gait and the energetics of locomotion in horses." *Nature* 292: 239-240. DOI 10.1038/292239a0. Finding: the natural gait at each speed is the one with the lowest energy cost; gait transitions occur where the walk/trot/gallop metabolic curves intersect. Work on ponies. | Search summaries of the paper | [S] Numbers not read; a citing paper gives vol. 291 in one place, so check the volume |
+| Hoyt & Taylor 1981 | "Gait and the energetics of locomotion in horses." *Nature* 292: 239-240, 1 July 1981. DOI 10.1038/292239a0. Authors Hoyt and Taylor. Finding: the walk, trot and gallop are each selected at speeds consistent with minimising metabolic cost (abstract wording as quoted in Usherwood 2019, PMC6916616). Volume 292 is confirmed by the publisher listing and the DOI. "Work on ponies" is not confirmed. | Search listing; Usherwood 2019 quoting the abstract | [P] for the qualitative finding and the citation; [S] for everything else. Per-gait ml O2/kg/min values and transition speeds **not read** (Nature PDF behind login). |
 | Walk, dressage horses | 1.4-1.8 m/s | Scientific review cited by search | [S] |
 | Walk to trot transition (ponies) | ~2 m/s | same review | [S] |
 | Trot to gallop transition (ponies) | ~4-5 m/s | same review | [S] |
@@ -122,7 +124,7 @@ Model suggestion: a per-charge refusal or break probability against dense formed
 
 ## 8. Gaps to close before the model is finalised
 
-1. Hoyt & Taylor 1981 (Nature 292:239-240): read the numeric speeds and VO2 values directly; the Nature page was blocked.
+1. Hoyt & Taylor 1981 (Nature 292:239-240): read the numeric speeds and VO2 values directly. Still open: the Nature PDF redirects to login; try a library copy or a review that tabulates the per-gait values.
 2. Eaton et al. (1995) and Rose et al. (1990) for the VO2max protocols; the summaries conflict on values.
 3. Nolan 1853 and Marbot's memoirs for exact charge pace and distances.
 4. Recovery time after gallop and charges-per-day figures: look for remount and casualty histories (Waterloo, Zorndorf, Eylau) and Prussian/French cavalry regulations.
