@@ -388,3 +388,94 @@ Notes:
 6. Confirm the first-volley and cavalry-charge timings from the Osprey or National Archives pages (blocked this pass).
 7. Get Strickland & Hardy p.31 directly to confirm the six-per-minute sustained figure and any sheaf or ammunition figures.
 8. Recheck the Harfleur "a third" dysentery figure; it comes from a popular site.
+
+---
+
+## Ground, fatigue and the French advance (detailed)
+
+Status: partial. The web search budget for this pass ran out after three queries, so the search-based items below were not followed up. Findings come from (a) Wikipedia's article text, fetched in two passes and quoted through its inline citations; (b) the Latin *Gesta Henrici Quinti* and the *Chronique de Normandie* as read through the Internet Archive scan (`henriciquintian02willgoog`), via a summarising reader, so the Latin quotations below need checking against the printed edition; (c) the existing sections above. Not read directly in this pass: Monstrelet, Waurin, Le Fèvre, the Saint-Denis chronicle, Juvénal des Ursins, Curry, Barker, Keegan, Sumption, Strickland & Hardy. Those are cited below only as the Wikipedia article or the summaries cite them.
+
+Two source-attribution problems to fix before use: (1) the crowding figure of "about 16 ranks" is cited by Wikipedia to Rogers 2008 p.63, while §2.2 and §8.2 of this file attribute 16 ranks to Curry 2000 p.181; (2) the prisoner-order trigger in §4.9 says the *Gesta* describes the rearguard "regrouping", but the Latin text read here describes a fresh attack from the rear (see item 9 below). Check both against the books.
+
+### 1. State of the ground
+
+- **Surface:** a recently ploughed field between woods. Wikipedia: "The recently ploughed land hemmed in by dense woodland favoured the English" (Wason 2004, p.74; Holmes 1996, p.48) [M].
+- **Rain:** "Recent heavy rain had made the battlefield very muddy, proving very tiring to walk through in full plate armour." Wikipedia gives no inline citation for this sentence [L]. The sentence is about the rain before the battle, not a confirmed overnight downpour (see §4.1, which is still unconfirmed) [L].
+- **Depth:** the French monk of St Denis: the men were "marching through the middle of the mud where they sank up to their knees". Wikipedia gives no inline citation; this file's §4.5 attributes it to Barker p.303 [M for the quote, L for the page].
+- **Chronique de Normandie** (1414–22, English translation in the volume read; not one of the sources in the brief): the ground "was so soft that the French foundered in it", and the foundering, with broken horses, stopped them rejoining the battle. Wording as the summariser rendered it from the Old French ("estoint en la terre si molle quilz y fondoint") [M for the sense, L for the exact wording].
+- **Woods:** both flanks wooded; the woods narrowed the field and limited the French flanking move (§3.1) [M].
+
+### 2. Distance walked by the French infantry
+
+- Barker 2015 p.301, via Wikipedia: the French "had to walk a few hundred yards (metres) through thick mud" [M].
+- The repo's "250–300 m" (§4.5) is an inference from the battle-line geometry and is not a direct quote. It is consistent with "a few hundred yards" [X].
+- The French vanguard stood about a bowshot ahead of the main battle (§2.2) [M]. The distance from the main French line is not given in any source read here.
+- **Time taken:** no source read here gives a duration for the walk. The repo's "T+10 to T+40 min" (§4.5) and "11:30–12:00" are unchecked [L]. Keep them as sim assumptions [X].
+
+### 3. Walking or running
+
+- Every source read here says the French walked, marched, or advanced on foot. No source read here says they ran [M, from absence]. Armour weight and the mud make a run implausible for the men-at-arms [X].
+- The Gesta and Chronique describe the advance as "marching" or in battle order, but the "battle order" phrase in Le Fèvre refers to the rearguard, not the vanguard (§4.9) [M].
+
+### 4. Weight of armour
+
+- Men-at-arms in plate or mail with bascinets, visors lowered: "armour weighing 50–60 pounds (23–27 kg)" (Barker 2015 p.301, via Wikipedia) [M].
+- Horses armoured on the head only (§2.2; Keegan pp.92–96) [M].
+- Per the existing repo, the armour weight is for the full harness and is not a measured figure from the period [X].
+
+### 5. State on arrival
+
+- Monk of St Denis: men were "overcome with fatigue even before they advanced against the enemy" (Wikipedia, no inline citation) [L on the wording, M on the sense].
+- Curry 2000 p.159, via Wikipedia: men-at-arms "finally engaged the English line" and "could scarcely lift their weapons" [M].
+- "Exhausted French men-at-arms were unable to get up after being knocked to the ground" (Wikipedia, no inline citation) [L]. This matches the sim's "unable to rise" state but is not confirmed by a primary text read here.
+- Sim input (X): fatigue 0.4–0.5 at contact (§6.2), with a state for men down and unable to rise, which lasts for the melee.
+
+### 6. Pressure of the following ranks
+
+- About 16 ranks each side: Rogers 2008 p.63, via Wikipedia (§2.2 of this file cites Curry p.181; see attribution note above) [M/L].
+- Monk of St Denis: the men "so tightly packed that those who were in the third rank could scarcely use their swords" (Wikipedia, footnote unresolved in the fetched text) [M].
+- Rogers 2008 pp.95–98, via Wikipedia: in such a "press" of thousands, many could have suffocated in their armour [L, speculative].
+- Gesta (Latin, chapter XIII, chapter number inferred from the surrounding text): the French were in three squadrons, attacking at the points where the banners stood (summary of the Latin) [M for the structure, L for the wording].
+
+### 7. Funnelling away from the archers toward the English men-at-arms
+
+- Wikipedia: the French engaged the English men-at-arms "before being rushed from the sides by the longbowmen" (no inline citation) [L].
+- Gesta (Latin, via summary): archers "pierced and drove arrow points into the flanks" (*transfixerunt et immiserunt telorum aculeos per latera*) [M for the sense, L for the wording].
+- Chronique de Normandie: the arrow-shot "came so hard that they were forced back among their own men" (the mounted vanguard) [M].
+- The sim's funnelling mechanic (§6.4, item 1; §8.5 stakes zone) fits these sources. No source reads a deliberate French "funnel" as an intended tactic; the sim should model it as a consequence of the stakes, the woods and the archer fire [X].
+
+### 8. What the archers did
+
+- **Stakes:** Wikipedia: archers "drove pointed wooden stakes, or palings, into the ground at an angle to force cavalry to veer off" (no inline citation). The Gesta says the stakes were "bound with iron, sharp at both ends ... of five or six feet" (§4.2 above) [M].
+- **Flank fire:** Wikipedia: "the longbowmen on the flanks continued to shoot, now at close range" (no inline citation). Gesta (Latin, via summary): archers shot into the flanks (see §7) [M].
+- **Melee tools:** Gesta (Latin, via summary): once arrows ran out the English struck with "axes, stakes, swords and the points of the lances" (*arreptis securibus, palis, gladiis et lancearum ... acuminibus*) [M for the list, L for the wording]. The mallet appears only in the monk of St Denis (Wikipedia: "hatchets, swords, spears and the mallets they had used to drive their stakes in", no inline citation) [L]. §4.7 attributes the mallets to Curry p.159 via Wikipedia; that is not confirmed here.
+- **Joining the melee:** no source read here gives the time the archers left their bows. §5.3 of this file (exhaustion at T+30–60 min) is an inference [X].
+
+### 9. Duration of the melee and the prisoner trigger
+
+- **Melee:** "The fighting lasted about three hours" (Wikipedia; no citation) [L]. Matches §4.8 and §9 of this file.
+- **Prisoner order (Chronique de Normandie):** the English feared "that they should be again attacked" by the people of the King of Sicily (Louis of Sicily's troops, arriving late). A proclamation ordered "each man should put to death his prisoner, except the nobles" [M].
+- **Prisoner order (Gesta, Latin, via summary):** the killing was ordered "without regard to persons". The text says it followed a new attack: "a clamour arose, and a fresh, enormous enemy cavalry force attacked from the rear" (*bellum equestre posterius hostium in incomparabili et recenti multitudine*). The summary says the English had been separating the living from the dead to hold prisoners for ransom [M for the sense, L for the wording].
+- **Implication for the sim (§4.9, CP-A9):** the Gesta and Chronique both describe a perceived renewed threat (a new attack or the arrival of Sicilian troops) as the trigger, not a "regrouping" rearguard. Update the trigger wording in §4.9 once the Latin is checked. The sim's trigger design (rear-group state) still fits, provided the rear group is shown as an attack threat.
+
+### 10. Casualties (from the sources read here, via Wikipedia)
+
+- French killed: "around 6,000 of their fighting men" (Curry 2000 pp.38, 121, 127; Curry 2006 pp.187, 192, 233, 248; Sumption 2015 pp.459, 461) [M]. The repo's CP-A10 band of 4,000–6,500 (§7) is consistent.
+- English killed: "at least 112 Englishmen killed in the fighting" (Barker 2015 p.324) [M]. Monstrelet: 600 [M, secondhand]. Wavrin: 1,600 "men of all ranks" (no inline citation) [L].
+- The repo's CP-A11 band of 100–600 (§7) brackets the Barker and Monstrelet figures but excludes Wavrin. Keep as is, and note Wavrin as an outlier [M].
+- Prisoners: 700–2,200 (Barker 2015 pp.337, 367, 368) [M].
+
+### 11. Changes suggested for the main sections (not made here)
+
+1. §2.2 and §8.2: change the "16 ranks" attribution to Rogers 2008 p.63, or confirm Curry p.181 directly.
+2. §4.9 and CP-A9: rewrite the prisoner trigger from "regrouping" to the Gesta/Chronique wording, after the Latin is checked.
+3. §4.5: the mud depth "knees" quote is Wikipedia's, not a direct quote from Barker p.303; check before use.
+4. Add the Chronique de Normandie as a source in §1 (it is not in the list).
+5. §4.7 and §8.6: the mallet attribution is Wikipedia's (via the monk of St Denis); Curry p.159 is cited only for "scarcely lift their weapons".
+
+### 12. Sources used in this section
+
+- Wikipedia, "Battle of Agincourt" (two passes, text as fetched): https://en.wikipedia.org/wiki/Battle_of_Agincourt
+- Wikipedia, "Gesta Henrici Quinti" (the page does not give battle detail; used for the edition only): https://en.wikipedia.org/wiki/Gesta_Henrici_Quinti
+- Latin *Gesta Henrici Quinti* with *Chronique de Normandie*, Internet Archive scan `henriciquintian02willgoog` (the text was read through a summarising reader, chapters around XIII and the Chronique's 1415 entry; verify quotes): https://archive.org/stream/henriciquintian02willgoog/henriciquintian02willgoog_djvu.txt
+- Barker 2015, Curry 2000 and 2006, Sumption 2015, Rogers 2008, Wason 2004, Holmes 1996, Mortimer 2009, Keegan 1976: cited only as quoted by Wikipedia; not read directly.
