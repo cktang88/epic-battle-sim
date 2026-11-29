@@ -857,6 +857,11 @@ impl World {
         }
         // pressure / push
         let s = (pa.1 - pb.1) / (pa.1 + pb.1).max(1e-3);
+        if let Ok(n) = std::env::var("BSIM_DEBUG_MELEE") {
+            if self.els[a].name == n || self.els[b].name == n {
+                eprintln!("melee t={:.0} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
+            }
+        }
         let (loser, winner, mag) = if s < 0.0 { (a, b, -s) } else { (b, a, s) };
         let push = mag * self.tun.push_speed * dt;
         let wpos = self.els[winner].pos;
@@ -867,11 +872,25 @@ impl World {
             // a garrison behind walls cannot be shoved out of its position, only stormed
             let share = shares[if loser == a { 0 } else { 1 }] * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
             let back = (self.els[loser].pos - wpos).norm();
+            // Being driven back by an intact pike hedge is not being crushed: the points hold the
+            // loser's front rank at arm's length, so it gives ground step by step instead of being
+            // compressed into its own rear ranks (the Romans at Pydna fell back on the hill in
+            // order, Plutarch 20; Livy 44.41). Disorder from pressure needs bodies pressing together.
+            let held = {
+                let (ew, el) = (&self.els[winner], &self.els[loser]);
+                let (uw, ul) = (&self.reg.unit_types[ew.ut], &self.reg.unit_types[el.ut]);
+                let asp_w = if winner == a { asp_a } else { asp_b };
+                if uw.reach - ul.reach > self.tun.reach_gap_m && asp_w == Aspect::Front && ew.breach_left <= 0.0 {
+                    smoothstep(0.3, 0.8, ew.cohesion)
+                } else {
+                    0.0
+                }
+            };
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {
                 l.pos += back * push * 0.5 * share;
             }
-            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share).max(0.0);
+            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held)).max(0.0);
             l.push_tick = (l.push_tick + mag * share).min(1.0);
         }
         // fatigue (armour weight makes it worse)
