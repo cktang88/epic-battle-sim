@@ -531,7 +531,8 @@
     ],
     "deploy": "keep",
     "pace": "walk",
-    "pursue": true
+    "pursue": true,
+    "immediate": true
    },
    "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
   },
@@ -570,7 +571,8 @@
     ],
     "deploy": "keep",
     "pace": "walk",
-    "pursue": true
+    "pursue": true,
+    "immediate": true
    },
    "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
   },
@@ -609,7 +611,8 @@
     ],
     "deploy": "keep",
     "pace": "walk",
-    "pursue": false
+    "pursue": false,
+    "immediate": true
    },
    "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
   },
@@ -648,7 +651,8 @@
     ],
     "deploy": "keep",
     "pace": "walk",
-    "pursue": true
+    "pursue": true,
+    "immediate": true
    },
    "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
   },
@@ -707,7 +711,8 @@
     "kind": "attack",
     "target": "persian_centre",
     "pursue": false,
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
   },
@@ -725,7 +730,8 @@
     "kind": "attack",
     "target": "persian_centre",
     "pursue": false,
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
   },
@@ -743,7 +749,8 @@
     "kind": "attack",
     "target": "persian_centre",
     "pursue": false,
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
   }

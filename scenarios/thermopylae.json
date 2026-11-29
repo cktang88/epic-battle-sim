@@ -1024,7 +1024,8 @@
     "kind": "attack",
     "target": "phocians",
     "pace": "quick",
-    "pursue": false
+    "pursue": false,
+    "immediate": true
    },
    "note": "Hydarnes' Immortals, arrived on the ridge at dawn, loose arrows at the Phocian guard (Hdt 7.217-218)"
   },
@@ -1074,7 +1075,8 @@
      ]
     ],
     "pace": "walk",
-    "deploy": "keep"
+    "deploy": "keep",
+    "immediate": true
    },
    "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223)"
   },
@@ -1092,7 +1094,8 @@
     "kind": "attack",
     "target": "thebans",
     "pace": "quick",
-    "style": "shock"
+    "style": "shock",
+    "immediate": true
    },
    "note": "The Immortals come down onto the road behind the Greeks and attack (Hdt 7.225)"
   },
@@ -1107,7 +1110,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "At 'the filling of the agora' Xerxes sends the first division forward under the whips of its officers (Hdt 7.223)"
   },
@@ -1127,7 +1131,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Second division relieves the first as it is cut down (Hdt 7.223: 'they fell in heaps')"
   },
@@ -1147,7 +1152,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Third division follows the second into the pass"
   },
@@ -1162,7 +1168,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Archers follow the divisions and shoot over them (Hdt 7.223-226)"
   },
@@ -1178,7 +1185,8 @@
     ],
     "deploy": "keep",
     "pace": "quick",
-    "style": "shock"
+    "style": "shock",
+    "immediate": true
    },
    "note": "Leonidas leads out beyond the narrows into the wider part to sell their lives dear (Hdt 7.223)"
   },
@@ -1193,7 +1201,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Thespians advance with the Spartans (Hdt 7.222-223)"
   },
@@ -1208,7 +1217,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Thebans held with the army advance with it (Hdt 7.222)"
   },
@@ -1223,7 +1233,8 @@
      355.75
     ],
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
    "note": "Helot attendants follow in support"
   },
@@ -1243,7 +1254,8 @@
      1950,
      355.75
     ],
-    "facing": 270
+    "facing": 270,
+    "immediate": true
    },
    "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225)"
   }
