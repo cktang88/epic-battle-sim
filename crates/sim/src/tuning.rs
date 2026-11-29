@@ -42,6 +42,12 @@ pub struct Tuning {
     pub melee_fatigue: f32,
     /// Lull threshold: both sides above this fatigue break contact (Sabin pulse).
     pub lull_fatigue: f32,
+    /// Bout-end rate per min per unit of push magnitude (Sabin: flurries 'brief'). PROVISIONAL.
+    pub bout_end_k: f32,
+    /// Step back to the 'safety distance' of a few yards (Sabin p. 14), m.
+    pub bout_step_m: f32,
+    /// Pause after a bout before contact can resume, s (Goldsworthy/Appian BC 3.68: draw breath). PROVISIONAL.
+    pub bout_lull_s: f32,
     /// Push velocity scale m/s
     pub push_speed: f32,
     /// Segment displacement (m) that constitutes a breach.
@@ -137,6 +143,9 @@ impl Default for Tuning {
             capture_frac: 0.35,
             melee_fatigue: 0.035,
             lull_fatigue: 0.75,
+            bout_end_k: 1.0,
+            bout_step_m: 8.0,
+            bout_lull_s: 90.0,
             push_speed: 0.35,
             breach_m: 6.0,
 

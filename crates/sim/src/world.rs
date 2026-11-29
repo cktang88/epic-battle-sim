@@ -380,6 +380,8 @@ pub struct World {
     pub melee_stat: [[f64; 4]; 4],
     /// Per rout of a body that had fought hand to hand: (side, melee minutes, loss fraction).
     pub rout_melee: Vec<(u8, f32, f32)>,
+    /// Infantry bouts ended by the loser stepping back (instrumentation).
+    pub bouts: u32,
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
@@ -480,6 +482,7 @@ impl World {
             hist: History::default(),
             melee_stat: [[0.0; 4]; 4],
             rout_melee: vec![],
+            bouts: 0,
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             los_cache: HashMap::new(),

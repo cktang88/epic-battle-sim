@@ -944,6 +944,35 @@ impl World {
             l.push_tick = (l.push_tick + mag * share).min(1.0);
         }
         // fatigue from fighting is the energy budget in physio.rs (engaged_share)
+        // A bout lost face to face ends in a step back, not a rout. Sabin (JRS 90, 2000, pp. 14-15):
+        // lines stood at a 'safety distance' of a few yards and surged into brief, local flurries of
+        // hand-to-hand fighting; "the flurry of combat would end when one side got the worst of the
+        // exchange, and its troops would step back to re-impose the 'safety distance' while
+        // brandishing their weapons to deter immediate enemy pursuit". Battles so lasted hours
+        // (Vegetius 3.9: two or three; Caesar BC 1.45-7: five at Ilerda) with victors rarely above
+        // 5% dead. The break comes from a breach, a flank, the general's death, or accumulated loss
+        // and fatigue (ibid. p. 15) -- not from one bout. A body taken in flank or rear, or breached,
+        // cannot step back (Cannae: "killed where they stood", Polybius 3.116).
+        {
+            let (le, we) = (&self.els[loser], &self.els[winner]);
+            let asp_l = if loser == a { asp_a } else { asp_b };
+            let foot = le.kind == Kind::Infantry && we.kind == Kind::Infantry;
+            let free = asp_l == Aspect::Front && le.flank_hit_left <= 0.0 && le.breach_left <= 0.0 && !le.state.fleeing();
+            if foot && free && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
+                // the worse the exchange goes, the sooner it ends: mean bout ~1/(k*mag) min
+                let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);
+                if rng.chance(p) {
+                    let back = (self.els[loser].pos - self.els[winner].pos).norm();
+                    for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
+                        let e = &mut self.els[x];
+                        e.lull_left = self.tun.bout_lull_s;
+                        e.act = Act::Lull;
+                        e.pos += back * d;
+                    }
+                    self.bouts += 1;
+                }
+            }
+        }
         // Sabin pulse: both exhausted and neither winning -> lull, step apart
         let lf = self.tun.lull_fatigue;
         if self.els[a].fatigue > lf && self.els[b].fatigue > lf && mag < 0.3 {

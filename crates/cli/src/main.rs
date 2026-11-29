@@ -126,6 +126,7 @@ fn main() {
                 println!("  {} melee before rout ({} bodies): minutes p10 {:.1} p50 {:.1} p90 {:.1}; losses at rout p50 {:.1}%",
                     w.sides[si].id, v.len(), q(0.1).0, q(0.5).0, q(0.9).0, lf[lf.len() / 2] * 100.0);
             }
+            println!("  infantry bouts ended by a step back: {}", w.bouts);
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
             let res = w.evaluate();
             if !res.is_empty() {

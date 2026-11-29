@@ -126,7 +126,12 @@ impl World {
                         threat_cav = threat_cav.min(d);
                     }
                 }
-                if d < 150.0 && !all_round {
+                // light skirmishers cannot charge home on formed close-order foot -- they evade it
+                // (Polybius 6.21-22 on the velites; charge_nerve.md) -- so a screen that has drifted
+                // behind or beside a formed body harasses it with missiles (counted as unanswered
+                // fire) but does not take it in flank or rear
+                let skirm_vs_formed = o.kind == Kind::Infantry && self.reg.unit_types[o.ut].skirmisher && self.els[i].cohesion > 0.5 && self.reg.formations[self.els[i].form].file_w < 2.0;
+                if d < 150.0 && !all_round && !skirm_vs_formed {
                     let asp = aspect_obb(&me_obb, &oobb);
                     if asp != Aspect::Front {
                         // a flank is only threatened if the enemy is oriented on it and no friendly
