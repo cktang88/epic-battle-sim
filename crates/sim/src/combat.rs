@@ -701,13 +701,27 @@ impl World {
                 let s1 = s0 + segw;
                 if s1 >= lo && s0 <= hi {
                     t.seg[s] = (t.seg[s] + amount).min(depth + 10.0);
-                    if t.seg[s] > breach_at {
-                        breach = true;
-                    }
                 }
             }
+            // A line pushed back evenly along its whole front is giving ground, not broken:
+            // remove the common-mode displacement (the body's movement already represents it).
+            // Only a stretch driven in further than the rest is a breach.
+            let common = t.seg.iter().cloned().fold(f32::MAX, f32::min).max(0.0);
+            for sg in t.seg.iter_mut() {
+                *sg -= common;
+            }
+            // A sector driven back with its ranks is a bend, not a breach. The line tears where
+            // adjacent stretches are displaced relative to each other by more than files can
+            // stretch (a kink), or where a disordered line is driven in past its own depth.
+            // A bowed line is not a broken one: the enemy gets through only where the files' order
+            // has disintegrated under the pressure (cohesion lost) while being driven in.
+            let _ = segw;
+            let max_d = t.seg.iter().cloned().fold(0.0, f32::max);
+            if t.cohesion < 0.35 && max_d > breach_at {
+                breach = true;
+            }
         }
-        if breach && self.els[ti].breach_left <= 0.0 && !self.reg.formations[self.els[ti].form].all_round || breach && self.els[ti].breach_left <= 0.0 && self.els[ti].cohesion < 0.4 {
+        if breach && self.els[ti].breach_left <= 0.0 {
             let t = &mut self.els[ti];
             t.breach_left = 60.0;
             t.flank_hit_left = 60.0;

@@ -630,38 +630,21 @@
      "units": [
       {
        "type": "greek_cav",
-       "count": 14,
+       "count": 16,
        "men": 250,
        "name": "Macedonian cavalry (right)",
        "line": [
         [
-         3460.0,
+         3490.0,
          1870
         ],
         [
-         4440.0,
+         4610.0,
          1870
         ]
        ],
        "facing": 180,
        "quality": 0.8
-      },
-      {
-       "type": "greek_cav",
-       "count": 2,
-       "men": 250,
-       "name": "Macedonian cavalry (left)",
-       "line": [
-        [
-         730.0,
-         1870
-        ],
-        [
-         870.0,
-         1870
-        ]
-       ],
-       "facing": 180
       }
      ],
      "leader": {
@@ -1203,7 +1186,7 @@
     },
     {
      "id": "rom_cav",
-     "name": "Roman and allied cavalry",
+     "name": "Roman and allied cavalry (left)",
      "units": [
       {
        "type": "roman_cav",
@@ -1221,7 +1204,18 @@
         ]
        ],
        "facing": 0
-      },
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "echelon": "regiment"
+    },
+    {
+     "id": "rom_cav_r",
+     "name": "Roman and allied cavalry (right)",
+     "units": [
       {
        "type": "roman_cav",
        "count": 8,
@@ -1229,12 +1223,12 @@
        "name": "Cavalry (right)",
        "line": [
         [
-         3370.0,
-         2750
+         3470.0,
+         2790
         ],
         [
-         3930.0,
-         2750
+         4030.0,
+         2790
         ]
        ],
        "facing": 0
