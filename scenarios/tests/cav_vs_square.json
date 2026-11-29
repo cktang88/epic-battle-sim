@@ -1,0 +1,23 @@
+{
+  "name": "Micro: cuirassiers charge a British battalion that forms square",
+  "libraries": ["napoleonic"], "era": "napoleonic", "start": "16:00", "duration_h": 0.5, "dt": 2,
+  "map": {"width": 2000, "height": 2000, "cell": 20},
+  "sides": [
+    {"id": "fr", "name": "French", "retreat_bearing": 180},
+    {"id": "br", "name": "British", "retreat_bearing": 0, "doctrine": {"auto_square": true}}
+  ],
+  "oob": [
+    {"id": "cuir", "name": "Cuirassier brigade", "side": "fr", "leader": {"name": "Travers", "aggression": 0.8},
+     "units": [{"type": "cuirassier", "count": 4, "men": 140, "line": [[700,1400],[1300,1400]], "facing": 0, "formation": "cav_line"}],
+     "initial": {"kind": "attack", "target": "bn", "immediate": true}},
+    {"id": "bn", "name": "1/30th Foot", "side": "br",
+     "units": [{"type": "br_line", "count": 1, "men": 550, "at": [1000, 900], "facing": 180}],
+     "initial": {"kind": "hold", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "square_formed", "grade": "A", "kind": "no_break_in_formation", "command": "bn", "formation": "square", "desc": "Square is never broken by cavalry"},
+    {"id": "bn_not_routed", "grade": "A", "kind": "routs", "command": "bn", "never": true, "desc": "Battalion holds"},
+    {"id": "cav_loss_low", "grade": "B", "kind": "losses", "command": "cuir", "min": 0.02, "max": 0.25, "desc": "Cavalry losses modest (they refuse rather than impale themselves)"},
+    {"id": "inf_loss_low", "grade": "B", "kind": "losses", "command": "bn", "max": 0.12, "desc": "Square losses low from cavalry alone"}
+  ]
+}

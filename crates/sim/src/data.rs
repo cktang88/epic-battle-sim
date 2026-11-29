@@ -187,6 +187,33 @@ pub struct FormationDef {
     /// Fixed number of files (march column = 4). 0 = derive from ranks.
     #[serde(default)]
     pub files: f32,
+    /// Melee defence multiplier: incoming melee casualties are divided by this.
+    #[serde(default = "one")]
+    pub melee_def: f32,
+    /// Missile defence multiplier vs arrows/javelins (testudo / shield wall high).
+    #[serde(default = "one")]
+    pub missile_def: f32,
+    /// Flank / rear defence (1 = fully vulnerable to the global flank/rear multipliers,
+    /// lower = less exposed; all_round formations ignore).
+    #[serde(default = "one")]
+    pub flank_exposure: f32,
+    #[serde(default = "one")]
+    pub rear_exposure: f32,
+    /// Side the shield is carried on: -1 left (hoplite: right flank exposed -> rightward drift), 0 none.
+    #[serde(default)]
+    pub shield_side: f32,
+    /// Turning / wheeling rate multiplier.
+    #[serde(default = "one")]
+    pub turn: f32,
+    /// Fatigue accumulation multiplier (dense formations tire faster to maneuver).
+    #[serde(default = "one")]
+    pub fatigue: f32,
+    /// Cohesion recovery multiplier while halted.
+    #[serde(default = "one")]
+    pub regen: f32,
+    /// Morale bonus from shoulder-to-shoulder density (close order steadies men).
+    #[serde(default)]
+    pub morale_bonus: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -291,6 +318,9 @@ pub struct UnitTypeDef {
     /// e.g. pikes {"cavalry": 1.8}, lancers {"infantry_broken": 2.0}, camels {"cavalry": 1.4}.
     #[serde(default)]
     pub bonus_vs: HashMap<String, f32>,
+    /// Men per beast for elephants/chariots (crew), like crew_per_gun.
+    #[serde(default)]
+    pub crew: f32,
 }
 
 fn half() -> f32 {

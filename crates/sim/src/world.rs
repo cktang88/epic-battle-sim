@@ -1,0 +1,836 @@
+//! World state: elements (the sim atoms: companies / battalions / squadrons /
+//! batteries / elephant groups), the command tree with named leaders,
+//! message traffic, environment and history recording.
+
+use crate::data::{Kind, Registry};
+use crate::env::Env;
+use crate::geom::{wrap_angle, Obb, V2};
+use crate::rng::Rng;
+use crate::scenario::*;
+use crate::terrain::Terrain;
+use crate::tuning::Tuning;
+use serde::Serialize;
+use std::collections::{HashMap, VecDeque};
+
+pub const NSEG: usize = 8;
+type Inh = (Option<f32>, Option<f32>, Option<f32>);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum MState {
+    Steady,
+    Shaken,
+    Wavering,
+    Routing,
+    Rallying,
+    Broken,
+    Surrendered,
+    /// Off map / destroyed / dispersed.
+    Gone,
+}
+
+impl MState {
+    pub fn fleeing(self) -> bool {
+        matches!(self, MState::Routing | MState::Broken)
+    }
+    pub fn out(self) -> bool {
+        matches!(self, MState::Gone | MState::Surrendered)
+    }
+    pub fn code(self) -> u8 {
+        self as u8
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum Mode {
+    Hold,
+    Move,
+    Attack,
+    Withdraw,
+    Bombard,
+    Skirmish,
+    Feint,
+    Leave,
+    Rally,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum Act {
+    Idle,
+    Moving,
+    Firing,
+    Charging,
+    Melee,
+    Pursuing,
+    Evading,
+    Milling,
+    Fleeing,
+    Lull,
+    Rampage,
+}
+
+#[derive(Clone, Debug)]
+pub struct Element {
+    pub id: u32,
+    pub name: String,
+    pub side: u8,
+    pub cmd: usize,
+    pub ut: usize,
+    pub kind: Kind,
+    pub present: bool,
+    // strength
+    pub men0: f32,
+    pub men: f32,
+    pub killed: f32,
+    pub wounded: f32,
+    pub captured: f32,
+    pub dispersed: f32,
+    // geometry
+    pub pos: V2,
+    pub facing: f32,
+    pub form: usize,
+    pub ranks: f32,
+    pub width: f32,
+    pub depth: f32,
+    pub form_target: usize,
+    pub form_left: f32,
+    pub seg: [f32; NSEG],
+    pub vel: V2,
+    // condition
+    pub morale: f32,
+    pub morale0: f32,
+    pub cohesion: f32,
+    pub fatigue: f32,
+    pub suppression: f32,
+    pub blown: f32,
+    pub loss_rate: f32,
+    pub state: MState,
+    pub act: Act,
+    pub quality: f32,
+    pub discipline: f32,
+    pub drill: f32,
+    pub ammo: Vec<f32>,
+    pub reload: Vec<f32>,
+    pub idle_fire_s: f32,
+    pub volleys: u32,
+    pub setup_left: f32,
+    // orders
+    pub mode: Mode,
+    pub goal: V2,
+    pub goal_facing: f32,
+    pub via: VecDeque<V2>,
+    pub pace: u8,
+    pub style: AttackStyle,
+    pub pursue_ok: bool,
+    pub volleys_then_retire: Option<u32>,
+    pub retire_to: Option<V2>,
+    pub feint_left: f32,
+    pub order_t: f32,
+    pub engage_r: f32,
+    // tactical
+    pub target: Option<u32>,
+    pub charge: Option<u32>,
+    pub charge_dist: f32,
+    pub charge_bonus: f32,
+    pub charge_decided: bool,
+    pub mill_left: f32,
+    pub lull_left: f32,
+    pub evade_left: f32,
+    pub rout_t: f32,
+    pub rally_left: f32,
+    pub breach_left: f32,
+    pub flank_hit_left: f32,
+    pub rampage_dir: V2,
+    // per-tick scratch
+    pub cas_tick: f32,
+    pub incoming_tick: f32,
+    pub fear_tick: f32,
+    pub can_reply: bool,
+    pub contacts: Vec<(u32, u8)>,
+    pub threat_cav: f32,
+    pub threat_flank: u8,
+    pub nearest_enemy: Option<(u32, f32)>,
+    pub melee_any: bool,
+    pub moving_fast: bool,
+    // records
+    pub broken_by_cav_in: Option<usize>,
+    pub routs: u32,
+    pub left: bool,
+    pub base_form: usize,
+    pub cav_clear_s: f32,
+    pub pursue_origin: V2,
+    pub feigning: bool,
+    pub stalled: bool,
+    pub first_left: f32,
+    pub melee_s: f32,
+    pub experience: f32,
+    pub motivation: f32,
+    pub rest: f32,
+}
+
+impl Element {
+    pub fn obb(&self) -> Obb {
+        Obb::new(self.pos, self.facing, self.width, self.depth)
+    }
+    pub fn active(&self) -> bool {
+        self.present && !self.state.out()
+    }
+    pub fn fighting(&self) -> bool {
+        self.active() && !self.state.fleeing()
+    }
+    pub fn losses(&self) -> f32 {
+        self.men0 - self.men
+    }
+    pub fn turn_toward(&mut self, b: f32, max_rate: f32, dt: f32) {
+        let d = wrap_angle(b - self.facing);
+        let step = max_rate * dt;
+        self.facing = wrap_angle(self.facing + d.clamp(-step, step));
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Leader {
+    pub spec: LeaderSpec,
+    pub alive: bool,
+    pub wounded: bool,
+    pub fled: bool,
+    pub pos: V2,
+    pub killed_t: Option<f32>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Message {
+    pub order: OrderSpec,
+    pub eta: f32,
+    pub lost: bool,
+    pub misread: bool,
+    pub note: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct ActiveOrder {
+    pub spec: OrderSpec,
+    pub ready_t: f32,
+    pub distributed: bool,
+    pub retarget_t: f32,
+    pub target_pos: V2,
+    pub facing: f32,
+}
+
+#[derive(Clone, Debug)]
+pub struct Command {
+    pub id: String,
+    pub name: String,
+    pub echelon: String,
+    pub side: u8,
+    pub parent: Option<usize>,
+    pub children: Vec<usize>,
+    pub elements: Vec<usize>,
+    pub all_elements: Vec<usize>,
+    pub leader: Option<Leader>,
+    pub leaderless_until: f32,
+    pub doctrine: Doctrine,
+    pub order: Option<ActiveOrder>,
+    pub inbox: Vec<Message>,
+    pub arrive_t: Option<f32>,
+    pub entry: Option<V2>,
+    pub arrived: bool,
+    pub men0: f32,
+    pub depth: u32,
+    pub last_initiative_t: f32,
+}
+
+#[derive(Clone, Debug)]
+pub struct Side {
+    pub id: String,
+    pub name: String,
+    pub color: String,
+    pub retreat: V2,
+    pub army_break: f32,
+    pub doctrine: Doctrine,
+    pub courier: f32,
+    pub reputation: f32,
+    pub broken: bool,
+    pub broken_t: Option<f32>,
+    pub demoralization: f32,
+    pub men0: f32,
+    pub root_cmd: Option<usize>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Event {
+    pub t: f32,
+    pub kind: String,
+    pub side: i32,
+    pub cmd: i32,
+    pub el: i32,
+    pub text: String,
+}
+
+/// Per-minute history used by checkpoint evaluation.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct History {
+    pub t: Vec<f32>,
+    /// [cmd][minute] = (losses, routing_frac, engaged)
+    pub cmd_losses: Vec<Vec<f32>>,
+    pub cmd_routing: Vec<Vec<f32>>,
+    pub cmd_contact_t: Vec<Option<f32>>,
+    pub zone_owner: Vec<Vec<i8>>,
+    pub side_losses: Vec<Vec<f32>>,
+    pub side_present: Vec<Vec<f32>>,
+}
+
+pub struct Zone {
+    pub id: String,
+    pub shape: crate::terrain::Shape,
+    pub owner: i8,
+    pub key: bool,
+}
+
+pub struct ScriptState {
+    pub entry: ScriptEntry,
+    pub at_s: f32,
+    pub fired: bool,
+}
+
+pub struct World {
+    pub name: String,
+    pub reg: Registry,
+    pub tun: Tuning,
+    pub era: Era,
+    pub terrain: Terrain,
+    pub env: Env,
+    pub sides: Vec<Side>,
+    pub cmds: Vec<Command>,
+    pub cmd_ix: HashMap<String, usize>,
+    pub els: Vec<Element>,
+    pub zones: Vec<Zone>,
+    pub script: Vec<ScriptState>,
+    pub checkpoints: Vec<Checkpoint>,
+    pub t: f32,
+    pub tick: u64,
+    pub dt: f32,
+    pub duration: f32,
+    pub start_clock_s: f32,
+    pub seed: u64,
+    pub events: Vec<Event>,
+    pub hist: History,
+    pub grid: crate::spatial::Grid,
+    pub los_cache: HashMap<(u32, u32), (f32, f32)>,
+    pub ended: bool,
+    pub winner: Option<u8>,
+}
+
+pub fn parse_clock(s: &str) -> Result<f32, String> {
+    let mut parts = s.split(':');
+    let h: f32 = parts.next().ok_or("bad time")?.trim().parse().map_err(|_| format!("bad time '{s}'"))?;
+    let m: f32 = parts.next().unwrap_or("0").trim().parse().map_err(|_| format!("bad time '{s}'"))?;
+    Ok(h * 3600.0 + m * 60.0)
+}
+
+impl World {
+    pub fn from_json(src: &str) -> Result<World, String> {
+        let sc: Scenario = serde_json::from_str(src).map_err(|e| format!("scenario parse: {e}"))?;
+        World::new(sc, None)
+    }
+
+    pub fn new(sc: Scenario, seed: Option<u64>) -> Result<World, String> {
+        let mut reg = Registry::default();
+        reg.add_builtin("common")?;
+        for l in &sc.libraries {
+            if l != "common" {
+                reg.add_builtin(l)?;
+            }
+        }
+        if let Some(lib) = sc.library.clone() {
+            reg.add(lib);
+        }
+        reg.resolve()?;
+        let tun: Tuning = match &sc.tuning {
+            Some(v) => serde_json::from_value(v.clone()).map_err(|e| format!("tuning: {e}"))?,
+            None => Tuning::default(),
+        };
+        let terrain = Terrain::build(&sc.map, &reg)?;
+        let start_clock_s = parse_clock(&sc.start)?;
+        let env = Env::new(&sc.weather, start_clock_s, &terrain)?;
+        let seed = seed.unwrap_or(sc.seed);
+
+        let mut sides: Vec<Side> = sc
+            .sides
+            .iter()
+            .map(|s| Side {
+                id: s.id.clone(),
+                name: s.name.clone(),
+                color: s.color.clone(),
+                retreat: V2::from_bearing(s.retreat_bearing.to_radians()),
+                army_break: s.army_break,
+                doctrine: s.doctrine.clone(),
+                courier: s.courier_speed.unwrap_or(0.0),
+                reputation: s.reputation,
+                broken: false,
+                broken_t: None,
+                demoralization: 0.0,
+                men0: 0.0,
+                root_cmd: None,
+            })
+            .collect();
+        let side_ix: HashMap<String, u8> = sides.iter().enumerate().map(|(i, s)| (s.id.clone(), i as u8)).collect();
+
+        let mut w = World {
+            name: sc.name.clone(),
+            reg,
+            tun,
+            era: sc.era,
+            terrain,
+            env,
+            sides: vec![],
+            cmds: vec![],
+            cmd_ix: HashMap::new(),
+            els: vec![],
+            zones: vec![],
+            script: vec![],
+            checkpoints: sc.checkpoints.clone(),
+            t: 0.0,
+            tick: 0,
+            dt: sc.dt,
+            duration: sc.duration_h * 3600.0,
+            start_clock_s,
+            seed,
+            events: vec![],
+            hist: History::default(),
+            grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
+            los_cache: HashMap::new(),
+            ended: false,
+            winner: None,
+        };
+
+        for c in &sc.oob {
+            let side = c.side.as_ref().ok_or_else(|| format!("top-level command {} needs a side", c.id))?;
+            let si = *side_ix.get(side).ok_or_else(|| format!("unknown side {side}"))?;
+            let root = w.build_cmd(c, si, None, 0, &sides, (None, None, None))?;
+            if sides[si as usize].root_cmd.is_none() {
+                sides[si as usize].root_cmd = Some(root);
+            }
+        }
+        // subtree element lists, initial strengths
+        for ci in (0..w.cmds.len()).rev() {
+            let mut all = w.cmds[ci].elements.clone();
+            for &ch in &w.cmds[ci].children.clone() {
+                all.extend(w.cmds[ch].all_elements.iter().copied());
+            }
+            w.cmds[ci].men0 = all.iter().map(|&e| w.els[e].men0).sum();
+            w.cmds[ci].all_elements = all;
+        }
+        for e in &w.els {
+            sides[e.side as usize].men0 += e.men0;
+        }
+        w.sides = sides;
+        for z in &sc.zones {
+            w.zones.push(Zone { id: z.id.clone(), shape: z.shape.clone(), owner: -1, key: z.key });
+        }
+        for s in &sc.script {
+            let at_s = match &s.at {
+                Some(a) => parse_clock(a)? - start_clock_s,
+                None => 0.0,
+            };
+            if !w.cmd_ix.contains_key(&s.to) {
+                return Err(format!("script: unknown command '{}'", s.to));
+            }
+            w.script.push(ScriptState { entry: s.clone(), at_s, fired: false });
+        }
+        w.grid = crate::spatial::Grid::new(w.terrain.width, w.terrain.height, w.tun.cell_m);
+        let ncmd = w.cmds.len();
+        w.hist.cmd_losses = vec![vec![]; ncmd];
+        w.hist.cmd_routing = vec![vec![]; ncmd];
+        w.hist.cmd_contact_t = vec![None; ncmd];
+        w.hist.zone_owner = vec![vec![]; w.zones.len()];
+        w.hist.side_losses = vec![vec![]; w.sides.len()];
+        w.hist.side_present = vec![vec![]; w.sides.len()];
+        // initial orders
+        for (ci, spec) in initial_orders(&sc.oob) {
+            let idx = w.cmd_ix[&ci];
+            w.set_order(idx, spec, true);
+        }
+        w.update_leaders();
+        w.update_zones();
+        Ok(w)
+    }
+
+    fn build_cmd(&mut self, c: &CommandSpec, side: u8, parent: Option<usize>, depth: u32, sides: &[Side], inh: Inh) -> Result<usize, String> {
+        let inh: Inh = (c.experience.or(inh.0), c.motivation.or(inh.1), c.rest.or(inh.2));
+        if self.cmd_ix.contains_key(&c.id) {
+            return Err(format!("duplicate command id {}", c.id));
+        }
+        let idx = self.cmds.len();
+        let mut doctrine = match parent {
+            Some(p) => self.cmds[p].doctrine.clone(),
+            None => sides[side as usize].doctrine.clone(),
+        };
+        if let Some(d) = &c.doctrine {
+            merge_doctrine(&mut doctrine, d);
+        }
+        let arrive_t = match &c.arrive {
+            Some(a) => Some(parse_clock(a)? - self.start_clock_s),
+            None => None,
+        };
+        self.cmds.push(Command {
+            id: c.id.clone(),
+            name: c.name.clone(),
+            echelon: c.echelon.clone(),
+            side,
+            parent,
+            children: vec![],
+            elements: vec![],
+            all_elements: vec![],
+            leader: c.leader.clone().map(|spec| Leader { spec, alive: true, wounded: false, fled: false, pos: V2::ZERO, killed_t: None }),
+            leaderless_until: 0.0,
+            doctrine,
+            order: None,
+            inbox: vec![],
+            arrive_t,
+            entry: c.entry.map(|e| V2::new(e[0], e[1])),
+            arrived: arrive_t.map(|t| t <= 0.0).unwrap_or(true),
+            men0: 0.0,
+            depth,
+            last_initiative_t: 0.0,
+        });
+        self.cmd_ix.insert(c.id.clone(), idx);
+        if let Some(p) = parent {
+            self.cmds[p].children.push(idx);
+        }
+        for g in &c.units {
+            self.spawn_group(idx, side, g, arrive_t, inh)?;
+        }
+        for ch in &c.children {
+            self.build_cmd(ch, side, Some(idx), depth + 1, sides, inh)?;
+            // inherit arrival from parent unless set
+        }
+        if arrive_t.is_some() {
+            let desc = self.descendants(idx);
+            for d in desc {
+                if self.cmds[d].arrive_t.is_none() {
+                    self.cmds[d].arrive_t = arrive_t;
+                    self.cmds[d].arrived = self.cmds[idx].arrived;
+                    for &e in &self.cmds[d].elements.clone() {
+                        self.els[e].present = self.cmds[idx].arrived;
+                    }
+                }
+            }
+        }
+        Ok(idx)
+    }
+
+    pub fn descendants(&self, c: usize) -> Vec<usize> {
+        let mut out = vec![];
+        let mut stack = self.cmds[c].children.clone();
+        while let Some(x) = stack.pop() {
+            out.push(x);
+            stack.extend(self.cmds[x].children.iter().copied());
+        }
+        out
+    }
+
+    fn spawn_group(&mut self, cmd: usize, side: u8, g: &UnitGroupSpec, arrive_t: Option<f32>, inh: Inh) -> Result<(), String> {
+        let experience = g.experience.or(inh.0).unwrap_or(0.4);
+        let motivation = g.motivation.or(inh.1).unwrap_or(0.0);
+        let rest = g.rest.or(inh.2).unwrap_or(0.85);
+        let ut = *self.reg.unit_ix.get(&g.unit_type).ok_or_else(|| format!("unknown unit type {}", g.unit_type))?;
+        let udef = self.reg.unit_types[ut].clone();
+        let fname = g.formation.clone().unwrap_or(udef.default_formation.clone());
+        let form = self.reg.formation(&fname).ok_or_else(|| format!("unknown formation {fname}"))?;
+        let facing = g.facing.to_radians();
+        let n = g.count.max(1) as usize;
+        let per_line = g.per_line.unwrap_or(g.count).max(1) as usize;
+        let nlines = n.div_ceil(per_line);
+        let line_gap = g.line_gap.unwrap_or(80.0);
+        let back = -V2::from_bearing(facing);
+        for i in 0..n {
+            let li = i / per_line;
+            let ii = i % per_line;
+            let in_line = if li + 1 == nlines { n - li * per_line } else { per_line };
+            let base = match (&g.line, &g.at) {
+                (Some(l), _) => {
+                    let a = V2::new(l[0][0], l[0][1]);
+                    let b = V2::new(l[1][0], l[1][1]);
+                    let tt = if in_line == 1 { 0.5 } else { (ii as f32 + 0.5) / in_line as f32 };
+                    a.lerp(b, tt)
+                }
+                (None, Some(p)) => V2::new(p[0], p[1]) + V2::from_bearing(facing).perp() * ((ii as f32 - (in_line as f32 - 1.0) * 0.5) * 60.0),
+                _ => return Err(format!("unit group {} needs line or at", g.unit_type)),
+            };
+            let pos = base + back * (li as f32 * line_gap);
+            let nw = self.reg.unit_weapons[ut].len();
+            let quality = g.quality.unwrap_or(udef.quality);
+            let morale0 = g.morale.unwrap_or(0.5 + 0.3 * quality + 0.12 * experience + 0.12 * motivation - 0.12 * (1.0 - rest)).clamp(0.2, 1.0);
+            let mut ammo = vec![1.0; nw];
+            if let Some(a) = g.ammo {
+                for x in ammo.iter_mut() {
+                    *x = a;
+                }
+            }
+            let name = match &g.name {
+                Some(nm) if n > 1 => format!("{} {}", nm, i + 1),
+                Some(nm) => nm.clone(),
+                None => format!("{} {}", udef.name, self.els.len()),
+            };
+            let present = arrive_t.map(|t| t <= 0.0).unwrap_or(true);
+            let mut e = Element {
+                id: self.els.len() as u32,
+                name,
+                side,
+                cmd,
+                ut,
+                kind: udef.kind,
+                present,
+                men0: g.men,
+                men: g.men,
+                killed: 0.0,
+                wounded: 0.0,
+                captured: 0.0,
+                dispersed: 0.0,
+                pos,
+                facing,
+                form,
+                ranks: g.ranks.unwrap_or(self.reg.formations[form].ranks),
+                width: 0.0,
+                depth: 0.0,
+                form_target: form,
+                form_left: 0.0,
+                seg: [0.0; NSEG],
+                vel: V2::ZERO,
+                morale: morale0,
+                morale0,
+                cohesion: 1.0,
+                fatigue: g.fatigue.unwrap_or((1.0 - rest) * 0.35),
+                suppression: 0.0,
+                blown: 0.0,
+                loss_rate: 0.0,
+                state: MState::Steady,
+                act: Act::Idle,
+                quality,
+                discipline: g.discipline.unwrap_or(udef.discipline),
+                drill: udef.drill,
+                ammo,
+                reload: vec![0.0; nw],
+                idle_fire_s: 999.0,
+                volleys: 0,
+                setup_left: 0.0,
+                mode: Mode::Hold,
+                goal: pos,
+                goal_facing: facing,
+                via: VecDeque::new(),
+                pace: 0,
+                style: udef_style(&udef),
+                pursue_ok: false,
+                volleys_then_retire: None,
+                retire_to: None,
+                feint_left: 0.0,
+                order_t: 0.0,
+                engage_r: 300.0,
+                target: None,
+                charge: None,
+                charge_dist: 0.0,
+                charge_bonus: 0.0,
+                charge_decided: false,
+                mill_left: 0.0,
+                lull_left: 0.0,
+                evade_left: 0.0,
+                rout_t: 0.0,
+                rally_left: 0.0,
+                breach_left: 0.0,
+                flank_hit_left: 0.0,
+                rampage_dir: V2::ZERO,
+                cas_tick: 0.0,
+                incoming_tick: 0.0,
+                fear_tick: 0.0,
+                can_reply: true,
+                contacts: vec![],
+                threat_cav: 0.0,
+                threat_flank: 0,
+                nearest_enemy: None,
+                melee_any: false,
+                moving_fast: false,
+                broken_by_cav_in: None,
+                routs: 0,
+                left: false,
+                base_form: form,
+                cav_clear_s: 0.0,
+                pursue_origin: pos,
+                feigning: false,
+                stalled: false,
+                first_left: 0.0,
+                melee_s: 0.0,
+                experience,
+                motivation,
+                rest,
+            };
+            self.recompute_dims(&mut e);
+            self.cmds[cmd].elements.push(self.els.len());
+            self.els.push(e);
+        }
+        Ok(())
+    }
+
+    /// Frontage/depth from men, formation and ranks.
+    pub fn recompute_dims(&self, e: &mut Element) {
+        let f = &self.reg.formations[e.form];
+        let men = e.men.max(1.0);
+        let ut = &self.reg.unit_types[e.ut];
+        match e.kind {
+            Kind::Artillery | Kind::Engine => {
+                let crew = ut.crew_per_gun.max(1.0);
+                let guns = (men / crew).max(1.0);
+                e.width = (guns * f.file_w).max(8.0);
+                e.depth = f.rank_d;
+                return;
+            }
+            Kind::Elephant | Kind::Chariot => {
+                // men = crew; one beast/vehicle per `crew` men (elephant: mahout + 2-3 fighters)
+                let crew = ut.crew.max(1.0);
+                let n = (men / crew).max(1.0);
+                e.width = (n * f.file_w).max(8.0);
+                e.depth = f.rank_d * f.ranks.max(1.0);
+                return;
+            }
+            _ => {}
+        }
+        if f.all_round {
+            // hollow square: perimeter = men*file_w/ranks; side = perimeter/4
+            let side = (men * f.file_w / (4.0 * e.ranks.max(1.0))).max(6.0) + 2.0 * e.ranks * f.rank_d;
+            e.width = side;
+            e.depth = side;
+            return;
+        }
+        if f.files > 0.0 {
+            e.width = f.files * f.file_w;
+            e.depth = (men / f.files).max(1.0) * f.rank_d;
+            return;
+        }
+        let ranks = e.ranks.max(1.0);
+        let files = (men / ranks).max(1.0);
+        e.width = files * f.file_w;
+        e.depth = ranks * f.rank_d;
+    }
+
+    pub fn clock(&self) -> f32 {
+        self.start_clock_s + self.t
+    }
+    pub fn clock_str(&self, t: f32) -> String {
+        let s = self.start_clock_s + t;
+        let h = (s / 3600.0).floor() as i32;
+        let m = ((s - h as f32 * 3600.0) / 60.0).floor() as i32;
+        format!("{:02}:{:02}", h % 24, m)
+    }
+    pub fn parse_t(&self, clock: &str) -> f32 {
+        parse_clock(clock).map(|c| c - self.start_clock_s).unwrap_or(0.0)
+    }
+
+    pub fn event(&mut self, kind: &str, side: i32, cmd: i32, el: i32, text: String) {
+        self.events.push(Event { t: self.t, kind: kind.into(), side, cmd, el, text });
+    }
+
+    pub fn rng(&self, a: u64, b: u64) -> Rng {
+        Rng::stream(self.seed, a.wrapping_add(self.tick.wrapping_mul(0x1_0000_0001)), b)
+    }
+
+    pub fn cmd_centroid(&self, c: usize) -> Option<V2> {
+        let mut s = V2::ZERO;
+        let mut n = 0.0;
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if el.fighting() {
+                s += el.pos * el.men;
+                n += el.men;
+            }
+        }
+        if n > 0.0 {
+            Some(s * (1.0 / n))
+        } else {
+            None
+        }
+    }
+
+    /// Fraction of command's initial men currently routing/broken/gone (i.e. not fighting).
+    pub fn cmd_routing_frac(&self, c: usize) -> f32 {
+        let cm = &self.cmds[c];
+        if cm.men0 <= 0.0 {
+            return 0.0;
+        }
+        let mut fighting = 0.0;
+        let mut present0 = 0.0;
+        for &e in &cm.all_elements {
+            let el = &self.els[e];
+            if !el.present && el.state != MState::Gone {
+                continue;
+            }
+            present0 += el.men0;
+            if el.fighting() {
+                fighting += el.men;
+            }
+        }
+        if present0 <= 0.0 {
+            return 0.0;
+        }
+        1.0 - fighting / present0
+    }
+
+    pub fn cmd_losses(&self, c: usize) -> f32 {
+        self.cmds[c].all_elements.iter().map(|&e| self.els[e].losses()).sum()
+    }
+
+    pub fn side_losses(&self, s: u8) -> f32 {
+        self.els.iter().filter(|e| e.side == s).map(|e| e.losses()).sum()
+    }
+}
+
+fn udef_style(u: &crate::data::UnitTypeDef) -> AttackStyle {
+    if u.skirmisher {
+        return AttackStyle::Skirmish;
+    }
+    match u.kind {
+        Kind::Infantry => {
+            if u.weapons.is_empty() || u.tags.iter().any(|t| t == "spear" || t == "pike" || t == "heavy_inf" || t == "warband") && !u.tags.iter().any(|t| t == "line_inf") {
+                AttackStyle::Shock
+            } else if u.tags.iter().any(|t| t == "archer") {
+                AttackStyle::Fire
+            } else {
+                AttackStyle::FireThenCharge
+            }
+        }
+        Kind::Artillery | Kind::Engine => AttackStyle::Fire,
+        _ => AttackStyle::Shock,
+    }
+}
+
+fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
+    if o.attack_style.is_some() {
+        d.attack_style = o.attack_style;
+    }
+    if o.auto_square {
+        d.auto_square = true;
+    }
+    if o.fire_range.is_some() {
+        d.fire_range = o.fire_range;
+    }
+    if o.volleys_before_charge.is_some() {
+        d.volleys_before_charge = o.volleys_before_charge;
+    }
+    if o.reverse_slope {
+        d.reverse_slope = true;
+    }
+}
+
+fn initial_orders(oob: &[CommandSpec]) -> Vec<(String, OrderSpec)> {
+    let mut out = vec![];
+    fn rec(c: &CommandSpec, out: &mut Vec<(String, OrderSpec)>) {
+        if let Some(o) = &c.initial {
+            out.push((c.id.clone(), o.clone()));
+        }
+        for ch in &c.children {
+            rec(ch, out);
+        }
+    }
+    for c in oob {
+        rec(c, &mut out);
+    }
+    out
+}

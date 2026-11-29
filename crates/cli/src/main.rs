@@ -1,0 +1,204 @@
+//! battlesim CLI
+//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM]
+//!   battlesim eval <scenario.json> [--runs N]      Monte Carlo vs historical checkpoints
+//!   battlesim timeline <scenario.json> [--seed N]  key events only
+//!   battlesim bench [--elements N] [--minutes M]
+
+use battlesim::World;
+use rayon::prelude::*;
+use std::time::Instant;
+
+fn arg(args: &[String], name: &str) -> Option<String> {
+    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
+}
+fn flag(args: &[String], name: &str) -> bool {
+    args.iter().any(|a| a == name)
+}
+
+fn load(path: &str, seed: Option<u64>) -> World {
+    let src = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let sc: battlesim::scenario::Scenario = serde_json::from_str(&src).unwrap_or_else(|e| panic!("parse {path}: {e}"));
+    World::new(sc, seed).unwrap_or_else(|e| panic!("build {path}: {e}"))
+}
+
+const KEY_EVENTS: &[&str] = &[
+    "order", "order_lost", "order_declined", "initiative", "halt", "arrive", "rout", "rally", "army_broken", "leader_killed", "leader_wounded", "leader_fled", "charge_refused",
+    "broke_before_contact", "impact", "breach", "formed_square", "zone", "surrender", "rampage", "feint_turn", "pursuit", "stall", "relief", "end", "destroyed", "retire",
+];
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("help");
+    match cmd {
+        "run" | "timeline" => {
+            let path = args.get(2).expect("scenario path");
+            let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());
+            let mut w = load(path, seed);
+            let t0 = Instant::now();
+            let all = flag(&args, "--events") || cmd == "run" && flag(&args, "--all");
+            let filter: Vec<&str> = match arg(&args, "--only") {
+                Some(s) => s.split(',').map(|x| Box::leak(x.to_string().into_boxed_str()) as &str).collect(),
+                None => KEY_EVENTS.to_vec(),
+            };
+            let until = arg(&args, "--until").map(|u| w.parse_t(&u));
+            let mut printed = 0;
+            let mut last_report = 0.0;
+            while !w.ended {
+                w.step();
+                for ev in &w.events[printed..] {
+                    if all || filter.contains(&ev.kind.as_str()) {
+                        if ev.kind == "impact" && !flag(&args, "--impacts") && !all {
+                            continue;
+                        }
+                        if ev.kind == "pursuit" && !all && !flag(&args, "--pursuits") {
+                            continue;
+                        }
+                        println!("{} [{}] {}", w.clock_str(ev.t), ev.kind, ev.text);
+                    }
+                }
+                printed = w.events.len();
+                if let Some(tr) = arg(&args, "--trace") {
+                    let every: f32 = arg(&args, "--every").map(|s| s.parse().unwrap()).unwrap_or(60.0);
+                    if (w.t / w.dt) as u64 % ((every / w.dt) as u64).max(1) == 0 {
+                        for e in w.els.iter().filter(|e| e.present && (tr == "*" || e.name.contains(tr.as_str()) || w.cmds[e.cmd].id == tr)) {
+                            let ne = e.nearest_enemy.map(|x| format!("{:.0}m", x.1)).unwrap_or("-".into());
+                            println!(
+                                "  {} {:<34} men {:>5.0} M {:.2} C {:.2} F {:.2} S {:.2} {:?}/{:?}/{:?} form {} ne {} pos ({:.0},{:.0}) w {:.0} d {:.0} ammo {:.2}",
+                                w.clock_str(w.t), e.name, e.men, e.morale, e.cohesion, e.fatigue, e.suppression, e.state, e.mode, e.act,
+                                w.reg.formations[e.form].id, ne, e.pos.x, e.pos.y, e.width, e.depth, e.ammo.first().copied().unwrap_or(0.0)
+                            );
+                        }
+                    }
+                }
+                if flag(&args, "--status") && w.t - last_report >= 1800.0 {
+                    last_report = w.t;
+                    let s = w.summary();
+                    let parts: Vec<String> = s.sides.iter().map(|x| format!("{} lost {:.0}/{:.0}", x.id, x.losses, x.men0)).collect();
+                    println!("{} == {}", w.clock_str(w.t), parts.join(" | "));
+                }
+                if let Some(u) = until {
+                    if w.t >= u {
+                        break;
+                    }
+                }
+            }
+            let s = w.summary();
+            println!("\n=== {} — simulated {:.1} h in {:.2} s ({} elements)", s.name, s.t / 3600.0, t0.elapsed().as_secs_f32(), w.els.len());
+            for sd in &s.sides {
+                println!(
+                    "  {:<28} {:>7.0} men: lost {:>6.0} ({:>4.1}%)  killed {:>6.0} wounded {:>6.0} captured {:>6.0} dispersed {:>6.0}{}",
+                    sd.name,
+                    sd.men0,
+                    sd.losses,
+                    100.0 * sd.losses / sd.men0.max(1.0),
+                    sd.killed,
+                    sd.wounded,
+                    sd.captured,
+                    sd.dispersed,
+                    sd.broken_t.map(|t| format!("  BROKE at {}", w.clock_str(t))).unwrap_or_default()
+                );
+            }
+            println!("  winner: {}", s.winner.unwrap_or("-".into()));
+            let res = w.evaluate();
+            if !res.is_empty() {
+                println!("\n  checkpoints:");
+                for r in &res {
+                    println!("   [{}] {} {:<28} value={:<10.3} {}", r.grade, if r.pass { "PASS" } else { "FAIL" }, r.id, r.value, r.desc);
+                }
+            }
+        }
+        "eval" => {
+            let path = args.get(2).expect("scenario path");
+            let runs: u64 = arg(&args, "--runs").map(|s| s.parse().unwrap()).unwrap_or(16);
+            let t0 = Instant::now();
+            let results: Vec<(Vec<battlesim::CheckResult>, battlesim::RunSummary)> = (0..runs)
+                .into_par_iter()
+                .map(|seed| {
+                    let mut w = load(path, Some(seed + 1));
+                    w.run_to_end();
+                    (w.evaluate(), w.summary())
+                })
+                .collect();
+            println!("=== eval {} runs in {:.1}s", runs, t0.elapsed().as_secs_f32());
+            if results.is_empty() {
+                return;
+            }
+            let n = results.len() as f32;
+            let nsides = results[0].1.sides.len();
+            for s in 0..nsides {
+                let mut v: Vec<f32> = results.iter().map(|r| r.1.sides[s].losses / r.1.sides[s].men0.max(1.0)).collect();
+                v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                let name = &results[0].1.sides[s].name;
+                println!("  {:<28} loss% p10 {:>5.1}  p50 {:>5.1}  p90 {:>5.1}", name, v[(v.len() as f32 * 0.1) as usize] * 100.0, v[v.len() / 2] * 100.0, v[((v.len() as f32 * 0.9) as usize).min(v.len() - 1)] * 100.0);
+            }
+            let mut wins = std::collections::HashMap::new();
+            for r in &results {
+                *wins.entry(r.1.winner.clone().unwrap_or("-".into())).or_insert(0) += 1;
+            }
+            println!("  winners: {:?}", wins);
+            let ncp = results[0].0.len();
+            let mut score = 0.0;
+            let mut wsum = 0.0;
+            for c in 0..ncp {
+                let passes = results.iter().filter(|r| r.0[c].pass).count() as f32;
+                let mut vals: Vec<f32> = results.iter().map(|r| r.0[c].value).collect();
+                vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                let cp = &results[0].0[c];
+                let wt = match cp.grade.as_str() {
+                    "A" => 3.0,
+                    "B" => 2.0,
+                    _ => 1.0,
+                };
+                score += wt * passes / n;
+                wsum += wt;
+                println!("   [{}] {:>5.1}%  {:<30} median={:<9.3} {}", cp.grade, 100.0 * passes / n, cp.id, vals[vals.len() / 2], cp.desc);
+            }
+            if wsum > 0.0 {
+                println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum);
+            }
+        }
+        "bench" => {
+            let n: usize = arg(&args, "--elements").map(|s| s.parse().unwrap()).unwrap_or(5000);
+            let minutes: f32 = arg(&args, "--minutes").map(|s| s.parse().unwrap()).unwrap_or(10.0);
+            let src = bench_scenario(n);
+            let mut w = World::from_json(&src).unwrap();
+            let men: f32 = w.els.iter().map(|e| e.men0).sum();
+            let t0 = Instant::now();
+            w.advance(minutes * 60.0);
+            let el = t0.elapsed().as_secs_f32();
+            println!("bench: {} elements ({:.0} men), {} ticks in {:.2}s = {:.2} ms/tick, {:.0}x realtime", w.els.len(), men, w.tick, el, el * 1000.0 / w.tick as f32, minutes * 60.0 / el);
+        }
+        _ => {
+            eprintln!("usage: battlesim run|timeline|eval|bench <scenario.json> [--seed N] [--runs N] [--events] [--status]");
+        }
+    }
+}
+
+/// Synthetic two-army scenario with n elements for performance testing.
+fn bench_scenario(n: usize) -> String {
+    let per_side = n / 2;
+    let cols = (per_side as f32).sqrt().ceil() as usize;
+    let spacing = 60.0;
+    let width = (cols as f32 * spacing + 2000.0).max(4000.0);
+    let mut units_a = vec![];
+    let mut units_b = vec![];
+    let rows = per_side.div_ceil(cols);
+    for r in 0..rows {
+        let y0 = 1000.0 + r as f32 * 40.0;
+        let ya = width * 0.5 - 300.0 - r as f32 * 40.0;
+        let c = cols.min(per_side - r * cols);
+        units_a.push(format!(r#"{{"type":"fr_line","count":{c},"men":200,"line":[[1000,{ya}],[{},{ya}]],"facing":180,"formation":"column"}}"#, 1000.0 + c as f32 * spacing));
+        units_b.push(format!(r#"{{"type":"br_line","count":{c},"men":200,"line":[[1000,{}],[{},{}]],"facing":0}}"#, width * 0.5 + 300.0 + r as f32 * 40.0, 1000.0 + c as f32 * spacing, width * 0.5 + 300.0 + r as f32 * 40.0));
+        let _ = y0;
+    }
+    format!(
+        r#"{{"name":"bench","libraries":["napoleonic"],"duration_h":2,"dt":2,"map":{{"width":{width},"height":{width},"cell":20}},
+        "sides":[{{"id":"a","name":"A","retreat_bearing":0}},{{"id":"b","name":"B","retreat_bearing":180}}],
+        "oob":[{{"id":"A","name":"A","side":"a","units":[{}],"initial":{{"kind":"attack","target":[{},{}]}}}},
+               {{"id":"B","name":"B","side":"b","units":[{}],"initial":{{"kind":"hold"}}}}]}}"#,
+        units_a.join(","),
+        width * 0.5,
+        width * 0.5 + 400.0,
+        units_b.join(",")
+    )
+}

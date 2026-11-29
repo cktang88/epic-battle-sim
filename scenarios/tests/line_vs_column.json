@@ -1,0 +1,23 @@
+{
+  "name": "Micro: British two-rank line vs French battalion column (Peninsula/Waterloo firefight)",
+  "libraries": ["napoleonic"], "era": "napoleonic", "start": "13:30", "duration_h": 0.5, "dt": 2,
+  "map": {"width": 2000, "height": 2000, "cell": 20},
+  "sides": [
+    {"id": "fr", "name": "French", "retreat_bearing": 180},
+    {"id": "br", "name": "British", "retreat_bearing": 0, "doctrine": {"attack_style": "fire_then_charge", "volleys_before_charge": 2}}
+  ],
+  "oob": [
+    {"id": "col", "name": "French column (2 bns)", "side": "fr",
+     "units": [{"type": "fr_line", "count": 2, "men": 550, "at": [1000, 1300], "facing": 0, "formation": "column", "per_line": 1, "line_gap": 30}],
+     "initial": {"kind": "attack", "target": [1000, 850], "immediate": true}},
+    {"id": "line", "name": "British line (2 bns)", "side": "br",
+     "units": [{"type": "br_line", "count": 2, "men": 550, "line": [[840, 850],[1160, 850]], "facing": 180}],
+     "initial": {"kind": "hold", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "column_routs", "grade": "A", "kind": "routs", "command": "col", "frac": 0.5, "desc": "Column breaks under converging line fire"},
+    {"id": "line_holds", "grade": "A", "kind": "routs", "command": "line", "never": true, "desc": "Line holds"},
+    {"id": "col_losses", "grade": "B", "kind": "losses", "command": "col", "min": 0.08, "max": 0.45, "desc": "Column losses 8-45%"},
+    {"id": "line_losses", "grade": "B", "kind": "losses", "command": "line", "max": 0.12, "desc": "Line losses under 12%"}
+  ]
+}

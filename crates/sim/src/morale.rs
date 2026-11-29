@@ -1,0 +1,279 @@
+//! Morale, cohesion, panic contagion, rout, rally and army-level collapse.
+//! State machine & coefficients from docs/research/morale_cohesion.md.
+
+use crate::data::Kind;
+use crate::geom::V2;
+use crate::scenario::OrderKind;
+use crate::world::*;
+
+impl World {
+    fn leader_aura(&self, ei: usize) -> f32 {
+        let e = &self.els[ei];
+        let mut best: f32 = 0.0;
+        let mut c = Some(e.cmd);
+        let mut hops = 0;
+        while let Some(ci) = c {
+            if let Some(l) = &self.cmds[ci].leader {
+                if l.alive && !l.fled {
+                    let r = l.spec.radius.unwrap_or(match self.era {
+                        crate::scenario::Era::Ancient | crate::scenario::Era::Medieval => 300.0,
+                        _ => 450.0,
+                    });
+                    let d = l.pos.dist(e.pos);
+                    if d < r {
+                        let v = l.spec.charisma * if l.spec.leads_from_front { 1.5 } else { 1.0 } * (1.0 - 0.15 * hops as f32);
+                        best = best.max(v);
+                    }
+                }
+            }
+            c = self.cmds[ci].parent;
+            hops += 1;
+        }
+        best
+    }
+
+    pub fn morale_phase(&mut self) {
+        let dt = self.dt;
+        let dtm = dt / 60.0;
+        let n = self.els.len();
+        let tun = self.tun.clone();
+        // routing positions for contagion
+        let routers: Vec<(u8, V2)> = self.els.iter().filter(|e| e.active() && e.state.fleeing() && !e.feigning).map(|e| (e.side, e.pos)).collect();
+        // enemy elephants (horses fear them)
+        let elephants: Vec<(u8, V2)> = self.els.iter().filter(|e| e.fighting() && e.kind == Kind::Elephant).map(|e| (e.side, e.pos)).collect();
+        let mut new_routs: Vec<usize> = vec![];
+        for i in 0..n {
+            if !self.els[i].active() {
+                continue;
+            }
+            let aura = self.leader_aura(i);
+            let side = self.els[i].side;
+            let demor = self.sides[side as usize].demoralization;
+            // supports: a fighting friendly behind us, not in contact
+            let mut support = false;
+            let mut contagion = 0.0f32;
+            let pos = self.els[i].pos;
+            let back = -V2::from_bearing(self.els[i].facing);
+            for &(s, p) in &routers {
+                if s == side && p.dist(pos) < tun.m_contagion_r && p != pos {
+                    contagion += 1.0;
+                }
+            }
+            let mut horse_fear = 0.0;
+            if self.els[i].kind == Kind::Cavalry {
+                for &(s, p) in &elephants {
+                    if s != side && p.dist(pos) < 200.0 {
+                        horse_fear = 0.15;
+                    }
+                }
+            }
+            {
+                let mut cnt = 0;
+                self.grid.query(pos, 300.0, |j| {
+                    let j = j as usize;
+                    if j != i && cnt < 1 {
+                        let o = &self.els[j];
+                        if o.side == side && o.fighting() && !o.melee_any && (o.pos - pos).dot(back) > 30.0 && o.pos.dist(pos) < 350.0 {
+                            support = true;
+                            cnt += 1;
+                        }
+                    }
+                });
+            }
+            let fb = self.reg.formations[self.els[i].form].morale_bonus;
+            let e = &mut self.els[i];
+            // loss rate (fraction of initial strength per minute), ~5 min window
+            let inst = e.cas_tick / e.men0.max(1.0) / dtm;
+            let alpha = (dt / 300.0).min(1.0);
+            e.loss_rate = e.loss_rate * (1.0 - alpha) + inst * alpha;
+            let lr = e.loss_rate;
+            let amp = if lr > 0.03 { 1.0 + (lr - 0.03) / 0.03 } else { 1.0 };
+            let sens = (1.3 - 0.6 * e.quality - 0.25 * e.experience).max(0.3);
+            let mut drain = tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * e.fatigue + horse_fear;
+            // threatened / attacked from flank or rear
+            let mut flank = e.threat_flank;
+            for &(_, a) in &e.contacts {
+                flank = flank.max(a);
+            }
+            drain += match flank {
+                1 => tun.m_flank,
+                2 => tun.m_rear,
+                _ => 0.0,
+            } * if e.melee_any { 2.0 } else { 1.0 };
+            if e.incoming_tick > 0.0 && !e.can_reply {
+                drain += tun.m_unanswered;
+            }
+            drain += tun.m_contagion * contagion.min(4.0);
+            drain += tun.m_army_drain * demor;
+            let mut rec = 0.0;
+            let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
+            if e.morale < e.morale0 {
+                rec += tun.m_recover * (e.morale0 - e.morale) * if quiet { 1.0 } else { 0.25 };
+            }
+            rec += tun.m_leader * aura;
+            if support {
+                rec += tun.m_support;
+            }
+            rec += 0.01 * fb + 0.004 * e.motivation;
+            // instantaneous shock from frightening casualties (artillery, impact, trampling)
+            let shock = (e.fear_tick / e.men.max(1.0)) * 0.6 * sens;
+            e.morale = (e.morale + (rec - drain * sens) * dtm - shock).clamp(0.0, 1.0);
+            // cohesion
+            e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
+            if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
+                let regen = self.reg.formations[e.form].regen;
+                e.cohesion = (e.cohesion + 0.06 * regen * (0.5 + e.drill * 0.5) * dtm).min(1.0);
+            }
+            e.suppression *= (-dt / 30.0).exp();
+            // fatigue recovery
+            let floor = (1.0 - e.rest) * 0.2;
+            if quiet && e.vel.len() < 0.3 && e.fatigue > floor {
+                e.fatigue = (e.fatigue - tun.f_recover * dtm).max(floor);
+            }
+            if e.blown > 0.0 && e.vel.len() < 4.0 {
+                e.blown = (e.blown - dt / tun.blown_recover_s * if e.vel.len() < 0.5 { 2.0 } else { 1.0 }).max(0.0);
+            }
+            // state transitions
+            let th_rout = tun.th_rout + 0.1 * (0.5 - e.quality) - 0.03 * e.motivation;
+            let st = e.state;
+            if e.feigning {
+                // feigned flight: looks like a rout but is under control
+            } else if !st.fleeing() && st != MState::Rallying {
+                if e.morale < th_rout || (e.cohesion < 0.1 && e.morale < tun.th_waver) {
+                    e.state = MState::Routing;
+                    e.rout_t = self.t;
+                    e.routs += 1;
+                    e.charge = None;
+                    new_routs.push(i);
+                } else {
+                    let h = 0.03;
+                    e.state = if e.morale < tun.th_waver - if st == MState::Wavering { -h } else { 0.0 } {
+                        MState::Wavering
+                    } else if e.morale < tun.th_shaken - if st == MState::Shaken { -h } else { 0.0 } {
+                        MState::Shaken
+                    } else {
+                        MState::Steady
+                    };
+                }
+            } else if st == MState::Routing || st == MState::Broken {
+                if e.men < tun.broken_strength * e.men0 || self.t - e.rout_t > tun.broken_after_min * 60.0 {
+                    e.state = MState::Broken;
+                }
+                let enemy_near = e.nearest_enemy.map(|x| x.1 < 150.0).unwrap_or(false) || e.melee_any;
+                if !enemy_near && e.act != Act::Rampage {
+                    let mut mult = 1.0;
+                    if aura > 0.0 {
+                        mult *= 1.0 + 1.5 * aura;
+                    }
+                    if e.incoming_tick > 0.0 {
+                        mult *= 0.3;
+                    } else {
+                        mult *= 2.0;
+                    }
+                    if support {
+                        mult *= 1.3;
+                    }
+                    if e.state == MState::Broken {
+                        mult *= if aura > 0.3 { 0.3 } else { 0.0 };
+                    }
+                    mult *= 0.5 + e.quality;
+                    if demor > 1.0 {
+                        mult *= 0.2;
+                    }
+                    let p = (tun.rally_base * mult).min(0.5) * dtm;
+                    let mut rng = crate::rng::Rng::stream(self.seed, i as u64 ^ 0xA11, self.tick);
+                    if rng.chance(p) {
+                        e.state = MState::Rallying;
+                        e.rally_left = rng.range(120.0, 300.0);
+                        e.morale = tun.th_waver + 0.05;
+                        e.cohesion = e.cohesion.max(0.3);
+                        e.act = Act::Idle;
+                        e.goal = e.pos;
+                        e.mode = Mode::Rally;
+                        let name = e.name.clone();
+                        let (s, c) = (e.side as i32, e.cmd as i32);
+                        self.events.push(Event { t: self.t, kind: "rally".into(), side: s, cmd: c, el: i as i32, text: format!("{name} rallies") });
+                    }
+                }
+            } else if st == MState::Rallying {
+                e.rally_left -= dt;
+                if e.rally_left <= 0.0 {
+                    e.state = MState::Shaken;
+                    e.mode = Mode::Hold;
+                }
+            }
+        }
+        for i in new_routs {
+            let side = self.els[i].side;
+            let pos = self.els[i].pos;
+            let name = self.els[i].name.clone();
+            let elite = self.reg.unit_types[self.els[i].ut].tags.iter().any(|t| t == "guard" || t == "elite");
+            self.event("rout", side as i32, self.els[i].cmd as i32, i as i32, format!("{name} routs!"));
+            // contagion shock to visible friends
+            let r = self.tun.m_contagion_r;
+            let shock = self.tun.m_contagion_shock * if elite { 2.0 } else { 1.0 };
+            for j in 0..n {
+                if j != i && self.els[j].side == side && self.els[j].fighting() && self.els[j].pos.dist(pos) < r {
+                    let q = self.els[j].quality;
+                    self.els[j].morale -= shock * (1.3 - 0.6 * q);
+                }
+            }
+            if elite {
+                // "La Garde recule!" — the army's confidence rested on its elite
+                let frac = self.els[i].men0 / self.sides[side as usize].men0.max(1.0);
+                self.sides[side as usize].demoralization += (frac * 8.0).min(0.3);
+            }
+        }
+    }
+
+    /// Army-level break: fraction lost/routing over threshold, or commander gone + heavy losses.
+    pub fn army_phase(&mut self) {
+        if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
+            return;
+        }
+        for s in 0..self.sides.len() {
+            if self.sides[s].broken {
+                continue;
+            }
+            let mut men0 = 0.0;
+            let mut bad = 0.0;
+            for e in &self.els {
+                if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
+                    continue;
+                }
+                men0 += e.men0;
+                bad += e.men0 - e.men;
+                if e.state.fleeing() && !e.feigning {
+                    bad += e.men;
+                }
+            }
+            if men0 <= 0.0 {
+                continue;
+            }
+            let frac = bad / men0;
+            let root_gone = self.sides[s].root_cmd.and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || l.fled).unwrap_or(false);
+            let thr = self.sides[s].army_break * if root_gone { 0.6 } else { 1.0 } * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0));
+            if frac > thr {
+                self.sides[s].broken = true;
+                self.sides[s].broken_t = Some(self.t);
+                self.sides[s].demoralization += 0.8;
+                let name = self.sides[s].name.clone();
+                self.event("army_broken", s as i32, -1, -1, format!("The {name} army breaks! ({:.0}% lost or fleeing)", frac * 100.0));
+                for e in self.els.iter_mut() {
+                    if e.side as usize == s && e.fighting() {
+                        e.morale -= 0.15 * (1.3 - 0.6 * e.quality);
+                    }
+                }
+                // general retreat
+                let retreat = self.sides[s].retreat;
+                for c in 0..self.cmds.len() {
+                    if self.cmds[c].side as usize == s && self.cmds[c].depth <= 1 {
+                        let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
+                        let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
+                        self.set_order(c, spec, true);
+                    }
+                }
+            }
+        }
+    }
+}

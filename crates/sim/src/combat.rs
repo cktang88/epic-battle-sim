@@ -1,0 +1,897 @@
+//! Fire, charges, melee, pursuit, elephants, and casualty application.
+//!
+//! Fire is computed in a read-only pass (parallel with the `parallel`
+//! feature), producing `Hit` records; they are then applied serially in
+//! element order so results are deterministic regardless of threading.
+
+use crate::data::{DamageClass, FireMode, Kind};
+use crate::geom::{aspect_of, sigmoid, smoothstep, Aspect, V2};
+use crate::world::*;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cause {
+    Fire,
+    Artillery,
+    Melee,
+    Impact,
+    Pursuit,
+    Trample,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Hit {
+    pub target: u32,
+    pub src: u32,
+    pub cas: f32,
+    pub supp: f32,
+    pub fear: f32,
+    pub cause: Cause,
+    pub aspect: Aspect,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct FireOut {
+    pub hits: Vec<Hit>,
+    pub ammo_use: Vec<(usize, f32)>,
+    pub reload_add: Vec<(usize, f32)>,
+    pub smoke: f32,
+    pub fired: bool,
+}
+
+/// P(a hit with penetration `pen` defeats protection `prot`), normalised so prot=0 -> 1.
+#[inline]
+pub fn defeat_prob(pen: f32, prot: f32) -> f32 {
+    if prot <= 0.0 {
+        return 1.0;
+    }
+    (sigmoid(6.0 * (pen - prot)) / sigmoid(6.0 * pen)).clamp(0.0, 1.0)
+}
+
+impl World {
+    pub fn protection(&self, ei: usize, class: DamageClass, aspect: Aspect, melee: bool) -> f32 {
+        let e = &self.els[ei];
+        let p = &self.reg.unit_types[e.ut].protection;
+        let shield_f = match aspect {
+            Aspect::Front => 1.0,
+            Aspect::Flank => 0.35,
+            Aspect::Rear => 0.0,
+        };
+        if melee {
+            return (p.melee + p.shield * 0.5 * shield_f).min(0.97);
+        }
+        match class {
+            DamageClass::Missile => (p.missile + p.shield * shield_f).min(0.97),
+            DamageClass::Ballistic | DamageClass::Blast => p.ballistic,
+            DamageClass::Roundshot => 0.0,
+        }
+    }
+
+    pub fn weapon_count(&self, ei: usize, per_man: f32) -> f32 {
+        let e = &self.els[ei];
+        match e.kind {
+            Kind::Artillery | Kind::Engine => {
+                let crew = self.reg.unit_types[e.ut].crew_per_gun.max(1.0);
+                (e.men / crew).floor().max(if e.men > 0.5 { 1.0 } else { 0.0 }) * per_man
+            }
+            Kind::Elephant | Kind::Chariot => {
+                let crew = self.reg.unit_types[e.ut].crew.max(1.0);
+                (e.men / crew).ceil() * per_man
+            }
+            _ => e.men * per_man,
+        }
+    }
+
+    fn morale_factor(st: MState) -> f32 {
+        match st {
+            MState::Steady => 1.0,
+            MState::Shaken => 0.8,
+            MState::Wavering => 0.55,
+            MState::Rallying => 0.4,
+            _ => 0.15,
+        }
+    }
+
+    /// Read-only fire computation for shooter i.
+    pub fn compute_fire(&self, i: usize) -> FireOut {
+        let mut out = FireOut::default();
+        let e = &self.els[i];
+        if !e.fighting() || e.melee_any || e.state == MState::Rallying {
+            return out;
+        }
+        let Some(tj) = e.target else { return out };
+        let tj = tj as usize;
+        let t = &self.els[tj];
+        if !t.active() {
+            return out;
+        }
+        let f = &self.reg.formations[e.form];
+        if f.limbered || e.setup_left > 0.0 {
+            return out;
+        }
+        let moving = matches!(e.act, Act::Moving | Act::Charging | Act::Pursuing | Act::Evading | Act::Fleeing) && e.vel.len() > 0.3;
+        let changing = e.form_left > 0.0;
+        let t_obb = t.obb();
+        let e_obb = e.obb();
+        let r = e_obb.gap(&t_obb).max(1.0);
+        let aspect = aspect_of(&t_obb, e.pos, e.width * 0.5);
+        let tf = &self.reg.formations[t.form];
+        let tterr = self.terrain.def_at(t.pos);
+        let smoke = self.env.smoke_along(e.pos, t.pos);
+        let vis_smoke = 1.0 / (1.0 + smoke * self.tun.smoke_k);
+        let vis_r = self.env.vis_range(self.terrain.elev_at(t.pos));
+        let vis_fog = if r > vis_r { (vis_r / r).powi(2) } else { 1.0 };
+        let qual = self.tun.fire_q_lo + self.tun.fire_q_span * (0.7 * e.quality + 0.3 * e.experience);
+        let condition = (1.0 - 0.6 * e.suppression.min(1.0)) * (1.0 - 0.3 * e.fatigue) * Self::morale_factor(e.state) * (0.5 + 0.5 * e.cohesion) * if changing { 0.3 } else { 1.0 };
+        let wet = self.env.rain;
+        // cone overlap: fraction of shooter's frontage that bears on the target
+        let right = e_obb.right;
+        let rel = (t.pos - e.pos).dot(right);
+        let t_ext = t_obb.hw * t_obb.right.dot(right).abs() + t_obb.hd * t_obb.fwd.dot(right).abs() + r * self.tun.fire_cone;
+        let lo = (rel - t_ext).max(-e_obb.hw);
+        let hi = (rel + t_ext).min(e_obb.hw);
+        let ov = if f.all_round { 1.0 } else { ((hi - lo) / (2.0 * e_obb.hw).max(1.0)).clamp(0.0, 1.0) };
+        let is_gun = matches!(e.kind, Kind::Artillery | Kind::Engine);
+        // artillery uses canister when in range, else roundshot/shell
+        let weapons = &self.reg.unit_weapons[e.ut];
+        let canister_in_range = weapons.iter().enumerate().any(|(k, &(wi, _))| {
+            let w = &self.reg.weapons[wi];
+            w.mode == FireMode::Canister && r <= w.range * 0.9 && e.ammo[k] > 0.0
+        });
+        let first = if e.first_left > 0.0 { 1.0 } else { 0.0 };
+        let terr_cover_fire = tterr.cover_fire;
+        let terr_cover_art = tterr.cover_art;
+        let elev_bonus = {
+            let dz = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
+            (1.0 + (dz / r).clamp(-0.2, 0.2)).clamp(0.85, 1.15)
+        };
+        for (k, &(wi, per_man)) in weapons.iter().enumerate() {
+            let w = &self.reg.weapons[wi];
+            if e.ammo[k] <= 0.0 || r > w.range || r < w.min_range {
+                continue;
+            }
+            if moving && !w.fire_on_move {
+                continue;
+            }
+            if is_gun && (w.mode == FireMode::Roundshot || w.mode == FireMode::Shell) && canister_in_range && w.mode == FireMode::Roundshot {
+                continue;
+            }
+            if w.mode == FireMode::AntiTank {
+                continue;
+            }
+            let count = self.weapon_count(i, per_man);
+            if count <= 0.0 {
+                continue;
+            }
+            let firing = if is_gun || matches!(e.kind, Kind::Elephant | Kind::Chariot) {
+                count
+            } else if f.all_round {
+                // one face (two if attacked at a corner) of a square
+                count * (f.fire_ranks / e.ranks.max(1.0)).min(1.0) * 0.3
+            } else {
+                let files = (e.width / f.file_w).max(1.0);
+                count.min(files * f.fire_ranks * per_man.min(1.0)) * ov
+            };
+            if firing <= 0.0 {
+                continue;
+            }
+            let misfire = w.misfire + w.rain_misfire * wet;
+            let rof = w.rof * e.drill.clamp(0.5, 1.6) * condition * (1.0 - misfire).max(0.05);
+            let shots = firing * rof * self.dt / 60.0;
+            let first_mult = 1.0 + (w.first_volley - 1.0) * first;
+            let vis = vis_smoke * vis_fog;
+            let class_prot = self.protection(tj, w.class, aspect, false);
+            let defeat = defeat_prob(w.pen, class_prot);
+            let missile_def = if w.class == DamageClass::Missile { tf.missile_def.max(0.1) } else { 1.0 };
+            let mut cas;
+            let mut supp = shots * w.suppression / t.men.max(10.0);
+            match w.mode {
+                FireMode::Direct => {
+                    let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * elev_bonus / missile_def;
+                    cas = shots * p * w.lethality * defeat;
+                }
+                FireMode::Canister => {
+                    let p = w.p_at(r) * self.tun.art_mult * tf.target_mult.sqrt() * terr_cover_fire * vis * qual * first_mult;
+                    cas = shots * w.pellets * p * w.lethality * defeat;
+                }
+                FireMode::Roundshot => {
+                    let p = (w.p_at(r) * self.tun.art_mult * vis * qual * elev_bonus).min(0.95);
+                    // files struck along the line of fire: depth when hit frontally, length when enfiladed
+                    let files_in_path = match aspect {
+                        Aspect::Front | Aspect::Rear => (t.depth / tf.rank_d.max(0.5)).max(1.0),
+                        Aspect::Flank => (t.width / tf.file_w.max(0.5)).min(self.tun.roundshot_max_files),
+                    }
+                    .min(self.tun.roundshot_max_files);
+                    let mud = self.env.wet * tterr.mud_sens * self.tun.ricochet_wet_k;
+                    let ricochet = (1.0 - mud).clamp(0.3, 1.0);
+                    let mounted = if tf.mounted { 1.4 } else { 1.0 };
+                    let cover = terr_cover_art;
+                    cas = shots * p * w.lethality * files_in_path.powf(0.85) * ricochet * mounted * cover * tf.target_mult.sqrt();
+                    supp *= 2.0;
+                }
+                FireMode::Shell => {
+                    let p = w.p_at(r) * self.tun.art_mult * vis * qual;
+                    let density = (t.men / (t.width * t.depth).max(1.0)).min(3.0);
+                    let area = std::f32::consts::PI * w.blast_radius * w.blast_radius;
+                    let wet_dud = 1.0 - 0.3 * self.env.wet * tterr.mud_sens; // shells bury in mud
+                    cas = shots * p * density * area * w.lethality * terr_cover_art * wet_dud;
+                }
+                FireMode::AntiTank => {
+                    cas = 0.0;
+                }
+            }
+            // bonus vs tags (e.g. javelins vs elephants)
+            cas *= self.tag_bonus(e.ut, t.ut, t.state);
+            if !cas.is_finite() {
+                cas = 0.0;
+            }
+            out.hits.push(Hit { target: tj as u32, src: i as u32, cas, supp, fear: w.fear, cause: if is_gun { Cause::Artillery } else { Cause::Fire }, aspect });
+            if w.ammo > 0.0 {
+                out.ammo_use.push((k, shots / (count * w.ammo).max(1e-3)));
+            }
+            out.reload_add.push((k, rof * self.dt / 60.0));
+            out.smoke += shots * w.smoke;
+            out.fired = true;
+        }
+        let _ = (cas_dummy(), wet);
+        out
+    }
+
+    /// Multiplier from the attacker type's `bonus_vs` table against the defender's tags.
+    pub fn tag_bonus(&self, aut: usize, dut: usize, dstate: MState) -> f32 {
+        let a = &self.reg.unit_types[aut];
+        if a.bonus_vs.is_empty() {
+            return 1.0;
+        }
+        let d = &self.reg.unit_types[dut];
+        let mut m = 1.0;
+        for tag in &d.tags {
+            if let Some(b) = a.bonus_vs.get(tag) {
+                m *= b;
+            }
+        }
+        let kind_tag = match d.kind {
+            Kind::Infantry => "infantry",
+            Kind::Cavalry => "cavalry",
+            Kind::Chariot => "chariot",
+            Kind::Elephant => "elephant",
+            Kind::Artillery | Kind::Engine => "artillery",
+            Kind::Vehicle => "vehicle",
+        };
+        if !d.tags.iter().any(|t| t == kind_tag) {
+            if let Some(b) = a.bonus_vs.get(kind_tag) {
+                m *= b;
+            }
+        }
+        if dstate.fleeing() {
+            if let Some(b) = a.bonus_vs.get("broken") {
+                m *= b;
+            }
+        }
+        m
+    }
+
+    pub fn fire_phase(&mut self) {
+        let n = self.els.len();
+        let outs: Vec<FireOut> = {
+            #[cfg(feature = "parallel")]
+            {
+                use rayon::prelude::*;
+                let me = &*self;
+                (0..n).into_par_iter().map(|i| me.compute_fire(i)).collect()
+            }
+            #[cfg(not(feature = "parallel"))]
+            {
+                (0..n).map(|i| self.compute_fire(i)).collect()
+            }
+        };
+        for (i, o) in outs.into_iter().enumerate() {
+            let e = &mut self.els[i];
+            if o.fired {
+                if e.idle_fire_s > 90.0 {
+                    e.first_left = 60.0 / 2.0;
+                }
+                e.idle_fire_s = 0.0;
+                e.first_left = (e.first_left - self.dt).max(0.0);
+                for (k, a) in o.ammo_use {
+                    e.ammo[k] = (e.ammo[k] - a).max(0.0);
+                }
+                for (k, rl) in o.reload_add {
+                    e.reload[k] += rl;
+                    if k == 0 && e.reload[k] >= 1.0 {
+                        e.reload[k] -= 1.0;
+                        e.volleys += 1;
+                    } else if e.reload[k] >= 1.0 {
+                        e.reload[k] -= 1.0;
+                        if self.reg.unit_weapons[e.ut].len() > 1 && e.reload[0] < 0.01 {
+                            e.volleys += 1;
+                        }
+                    }
+                }
+                let p = e.pos;
+                self.env.add_smoke(p, o.smoke);
+                self.els[i].fatigue += self.tun.f_fire * self.dt / 60.0;
+            } else {
+                e.idle_fire_s += self.dt;
+                if e.idle_fire_s > 90.0 {
+                    e.first_left = 0.0;
+                }
+            }
+            for h in o.hits {
+                self.apply_hit(h);
+            }
+        }
+    }
+
+    /// Apply a hit: stochastic casualties, suppression, fear.
+    pub fn apply_hit(&mut self, h: Hit) {
+        let ti = h.target as usize;
+        if !self.els[ti].active() {
+            return;
+        }
+        let mut rng = self.rng(ti as u64 * 7919 + h.src as u64, h.cause as u64);
+        let cas = rng.poisson(h.cas).min(self.els[ti].men);
+        {
+            let t = &mut self.els[ti];
+            t.suppression = (t.suppression + h.supp).min(2.0);
+            t.incoming_tick += h.cas.max(0.01);
+        }
+        if cas > 0.0 {
+            self.casualties(ti, cas, h.cause, h.fear);
+        }
+    }
+
+    /// Remove men from an element with killed/wounded/captured split and leader risk.
+    pub fn casualties(&mut self, ti: usize, cas: f32, cause: Cause, fear: f32) {
+        let before = self.els[ti].men;
+        if before <= 0.0 {
+            return;
+        }
+        let cas = cas.min(before);
+        let (kill_frac, capture_frac) = match cause {
+            Cause::Fire => (0.25, 0.0),
+            Cause::Artillery => (0.35, 0.0),
+            Cause::Melee => (0.3, 0.0),
+            Cause::Impact => (0.3, 0.0),
+            Cause::Pursuit => (0.45, self.tun.capture_frac),
+            Cause::Trample => (0.5, 0.0),
+        };
+        {
+            let t = &mut self.els[ti];
+            t.men -= cas;
+            let cap = cas * capture_frac;
+            t.captured += cap;
+            t.killed += (cas - cap) * kill_frac;
+            t.wounded += (cas - cap) * (1.0 - kill_frac);
+            t.cas_tick += cas;
+            t.fear_tick += cas * fear;
+        }
+        // leader risk: leaders standing with this element
+        let pos = self.els[ti].pos;
+        let rad = self.els[ti].obb().radius() + 25.0;
+        let mut c = Some(self.els[ti].cmd);
+        let frac = cas / before;
+        while let Some(ci) = c {
+            if let Some(l) = &self.cmds[ci].leader {
+                if l.alive && !l.fled && l.pos.dist(pos) < rad {
+                    let exposure = if l.spec.leads_from_front { 2.5 } else { 0.4 } * self.tun.leader_exposure;
+                    let p = (frac * exposure * if cause == Cause::Artillery { 1.5 } else { 1.0 }).min(0.5);
+                    let mut rng = self.rng(0x1EAD0 ^ ci as u64, ti as u64);
+                    if rng.chance(p) {
+                        let killed = rng.chance(0.55);
+                        let name = l.spec.name.clone();
+                        let side = self.cmds[ci].side as i32;
+                        if killed {
+                            let lm = self.cmds[ci].leader.as_mut().unwrap();
+                            lm.alive = false;
+                            lm.killed_t = Some(self.t);
+                            self.event("leader_killed", side, ci as i32, ti as i32, format!("{name} is killed!"));
+                            let shock = if self.cmds[ci].depth == 0 { 0.3 } else { 0.15 };
+                            self.leader_lost_shock(ci, shock);
+                        } else if !self.cmds[ci].leader.as_ref().unwrap().wounded {
+                            self.cmds[ci].leader.as_mut().unwrap().wounded = true;
+                            self.event("leader_wounded", side, ci as i32, ti as i32, format!("{name} is wounded"));
+                            self.leader_lost_shock(ci, 0.05);
+                            self.cmds[ci].leaderless_until = self.t;
+                        }
+                    }
+                }
+            }
+            c = self.cmds[ci].parent;
+        }
+        if self.els[ti].men < 1.0 {
+            let t = &mut self.els[ti];
+            t.dispersed += t.men.max(0.0);
+            t.men = 0.0;
+            t.state = MState::Gone;
+            let name = t.name.clone();
+            let (s, cm) = (t.side as i32, t.cmd as i32);
+            self.event("destroyed", s, cm, ti as i32, format!("{name} destroyed"));
+        }
+    }
+
+    /// Steadiness of a target facing a charge, 0..1.
+    pub fn steadiness(&self, ti: usize) -> f32 {
+        let t = &self.els[ti];
+        let sf = match t.state {
+            MState::Steady => 1.0,
+            MState::Shaken => 0.75,
+            MState::Wavering => 0.45,
+            MState::Rallying => 0.3,
+            _ => 0.0,
+        };
+        let forming = if t.form_left > 0.0 { 0.45 } else { 1.0 };
+        let fb = self.reg.formations[t.form].morale_bonus;
+        (t.morale * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
+    }
+
+    /// Charge resolution: the moment of truth ~25 m out, then impact.
+    pub fn resolve_charges(&mut self) {
+        let n = self.els.len();
+        for i in 0..n {
+            let Some(ti) = self.els[i].charge else { continue };
+            let ti = ti as usize;
+            if !self.els[i].fighting() || !self.els[ti].active() {
+                self.els[i].charge = None;
+                continue;
+            }
+            if !matches!(self.els[i].act, Act::Charging | Act::Pursuing) {
+                continue;
+            }
+            let gap = self.els[i].obb().gap(&self.els[ti].obb());
+            let a_kind = self.els[i].kind;
+            let mounted = matches!(a_kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+            let t_fleeing = self.els[ti].state.fleeing();
+            if !self.els[i].charge_decided && gap < 25.0 && !t_fleeing {
+                self.els[i].charge_decided = true;
+                let s = self.steadiness(ti);
+                let t_obb = self.els[ti].obb();
+                let asp = aspect_of(&t_obb, self.els[i].pos, self.els[i].width * 0.5);
+                let tf = &self.reg.formations[self.els[ti].form];
+                let all_round = tf.all_round;
+                let asp = if all_round { Aspect::Front } else { asp };
+                let mut resist = if self.els[ti].form_left > 0.0 {
+                    let tgt = &self.reg.formations[self.els[ti].form_target];
+                    tf.cav_resist.min(tgt.cav_resist) * 0.5
+                } else {
+                    tf.cav_resist
+                };
+                if matches!(self.els[ti].kind, Kind::Cavalry | Kind::Chariot) {
+                    resist = 0.0;
+                }
+                if self.terrain.def_at(self.els[ti].pos).blocks_cav && a_kind != Kind::Elephant {
+                    resist = 1.0;
+                }
+                let aspf = match asp {
+                    Aspect::Front => 1.0,
+                    Aspect::Flank => 0.3,
+                    Aspect::Rear => 0.1,
+                };
+                let aut = &self.reg.unit_types[self.els[i].ut];
+                let shock = aut.shock.max(0.2);
+                let terror = aut.terror;
+                let aq = self.els[i].quality;
+                let mut rng = self.rng(i as u64, 0xC4A6 + ti as u64);
+                // horses facing elephants (untrained) refuse
+                let horse_vs_elephant = a_kind == Kind::Cavalry && self.els[ti].kind == Kind::Elephant;
+                if mounted {
+                    let mut p_ref = self.tun.refuse_k * resist * smoothstep(0.3, 0.85, s) * aspf * (1.0 - 0.35 * aq);
+                    if a_kind == Kind::Elephant {
+                        p_ref *= 0.5;
+                    }
+                    if horse_vs_elephant {
+                        p_ref = p_ref.max(0.75);
+                    }
+                    // a volley at close range staggers the charge
+                    if self.els[ti].first_left > 0.0 || self.els[ti].incoming_tick > 0.0 {
+                        p_ref += 0.05;
+                    }
+                    if rng.chance(p_ref.min(0.97)) {
+                        let retreat = self.sides[self.els[i].side as usize].retreat;
+                        let e = &mut self.els[i];
+                        e.charge = None;
+                        e.act = Act::Milling;
+                        e.mill_left = rng.range(30.0, 90.0);
+                        e.cohesion = (e.cohesion - 0.12).max(0.0);
+                        e.morale -= 0.04;
+                        e.goal = e.pos + retreat * 300.0;
+                        e.mode = Mode::Withdraw;
+                        let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
+                        let fname = self.reg.formations[self.els[ti].form].id.clone();
+                        self.event("charge_refused", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s horses refuse to close with {tn} ({fname}); they swirl around and fall back"));
+                        continue;
+                    }
+                }
+                let asp_m = match asp {
+                    Aspect::Front => 0.5,
+                    Aspect::Flank => 1.3,
+                    Aspect::Rear => 1.8,
+                };
+                let resist_eff = if mounted { resist * smoothstep(0.2, 0.8, s) } else { 0.0 };
+                let mut p_break = self.tun.break_before_k * shock * terror * asp_m * (1.15 - s).max(0.0).powi(2) * 1.6 * (1.0 - 0.85 * resist_eff) * self.els[i].cohesion.max(0.2);
+                if self.els[ti].kind == Kind::Cavalry && matches!(a_kind, Kind::Elephant) {
+                    p_break += 0.3;
+                }
+                if rng.chance(p_break.clamp(0.0, 0.95)) {
+                    let th = self.tun.th_rout;
+                    let t = &mut self.els[ti];
+                    t.morale = t.morale.min(th - 0.05);
+                    t.state = MState::Routing;
+                    t.rout_t = self.t;
+                    t.routs += 1;
+                    if mounted {
+                        t.broken_by_cav_in = Some(t.form);
+                    }
+                    let (an, tn) = (self.els[i].name.clone(), self.els[ti].name.clone());
+                    self.event("broke_before_contact", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{tn} breaks before {an}'s charge"));
+                    self.els[i].act = Act::Pursuing;
+                    self.els[i].pursue_origin = self.els[i].pos;
+                }
+            }
+            if gap < 2.0 && self.els[i].act == Act::Charging {
+                // impact
+                let s = self.steadiness(ti);
+                let tf = self.reg.formations[self.els[ti].form].clone();
+                let resist = if matches!(self.els[ti].kind, Kind::Cavalry | Kind::Chariot) { 0.0 } else { tf.cav_resist };
+                let aut = self.reg.unit_types[self.els[i].ut].clone();
+                let speed = self.els[i].vel.len();
+                let speed_f = (speed / aut.run.max(1.0)).clamp(0.2, 1.2);
+                let blown_f = 1.0 - 0.5 * self.els[i].blown;
+                let af = &self.reg.formations[self.els[i].form];
+                let files = (self.els[i].width.min(self.els[ti].width) / af.file_w).max(1.0);
+                let t_obb = self.els[ti].obb();
+                let asp = aspect_of(&t_obb, self.els[i].pos, self.els[i].width * 0.5);
+                let asp = if tf.all_round { Aspect::Front } else { asp };
+                let held = if mounted { resist * s } else { 0.0 };
+                let prot = self.protection(ti, DamageClass::Missile, asp, true);
+                let impact = self.tun.impact_k * files * 0.04 * aut.shock * speed_f * blown_f * (1.0 - held).max(0.05) * defeat_prob(aut.melee_pen, prot) * self.els[i].cohesion.max(0.3);
+                let recoil = if mounted { files * 0.03 * held * (1.0 + resist) } else { files * 0.005 };
+                let mut rng = self.rng(i as u64, 0x1A9AC7);
+                let ci = rng.poisson(impact);
+                let cr = rng.poisson(recoil);
+                self.casualties(ti, ci, Cause::Impact, aut.terror * 1.5);
+                self.casualties(i, cr, Cause::Impact, 1.0);
+                // deform defender's line at the point of impact
+                let push = aut.shock * 3.0 * speed_f * (1.0 - held).max(0.1);
+                self.deform(ti, self.els[i].pos, self.els[i].width, push);
+                let e = &mut self.els[i];
+                e.charge_bonus = aut.shock * speed_f * blown_f * 0.6;
+                e.charge = None;
+                e.act = Act::Melee;
+                let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
+                self.event("impact", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an} crashes into {tn}"));
+            }
+        }
+    }
+
+    /// Push segments of element ti near world point p (attacker of width w) back by `amount` metres.
+    pub fn deform(&mut self, ti: usize, p: V2, w: f32, amount: f32) {
+        let obb = self.els[ti].obb();
+        let (u, _) = obb.local(p);
+        let width = self.els[ti].width.max(1.0);
+        let segw = width / NSEG as f32;
+        let lo = u - w * 0.5;
+        let hi = u + w * 0.5;
+        let depth = self.els[ti].depth;
+        let breach_at = self.tun.breach_m.min((depth * 0.8).max(2.0));
+        let mut breach = false;
+        {
+            let t = &mut self.els[ti];
+            for s in 0..NSEG {
+                let s0 = -width * 0.5 + s as f32 * segw;
+                let s1 = s0 + segw;
+                if s1 >= lo && s0 <= hi {
+                    t.seg[s] = (t.seg[s] + amount).min(depth + 10.0);
+                    if t.seg[s] > breach_at {
+                        breach = true;
+                    }
+                }
+            }
+        }
+        if breach && self.els[ti].breach_left <= 0.0 && !self.reg.formations[self.els[ti].form].all_round || breach && self.els[ti].breach_left <= 0.0 && self.els[ti].cohesion < 0.4 {
+            let t = &mut self.els[ti];
+            t.breach_left = 60.0;
+            t.flank_hit_left = 60.0;
+            t.cohesion = (t.cohesion - 0.2).max(0.0);
+            t.morale -= 0.12 * (1.3 - 0.6 * t.quality);
+            let name = t.name.clone();
+            self.event("breach", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{name}'s line is broken through"));
+        }
+    }
+
+    /// Melee and pursuit for all contacting pairs.
+    pub fn melee_phase(&mut self) {
+        let n = self.els.len();
+        let mut pairs: Vec<(usize, usize, Aspect, Aspect)> = vec![];
+        for i in 0..n {
+            if !self.els[i].active() {
+                continue;
+            }
+            for &(j, asp_i) in &self.els[i].contacts {
+                let j = j as usize;
+                if j <= i {
+                    continue;
+                }
+                let asp_j = self.els[j].contacts.iter().find(|c| c.0 as usize == i).map(|c| c.1).unwrap_or(0);
+                pairs.push((i, j, aspect_from(asp_i), aspect_from(asp_j)));
+            }
+        }
+        // contact count for crowding (multi-sided pressure: Cannae)
+        let mut sides_hit: Vec<u8> = vec![0; n];
+        for &(i, j, ai, aj) in &pairs {
+            sides_hit[i] |= 1 << (ai as u8);
+            sides_hit[j] |= 1 << (aj as u8);
+        }
+        for (i, j, asp_i, asp_j) in pairs {
+            if !self.els[i].active() || !self.els[j].active() {
+                continue;
+            }
+            let fi = self.els[i].state.fleeing() && !self.els[i].feigning;
+            let fj = self.els[j].state.fleeing() && !self.els[j].feigning;
+            if fi && fj {
+                continue;
+            }
+            if fi || fj {
+                let (p, r) = if fi { (j, i) } else { (i, j) };
+                self.pursuit_hit(p, r, sides_hit[r]);
+                continue;
+            }
+            if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
+                continue;
+            }
+            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j]);
+        }
+        // record melee time
+        for e in self.els.iter_mut() {
+            if e.melee_any {
+                e.melee_s += self.dt;
+            }
+        }
+    }
+
+    fn engaged_men(&self, ei: usize, w: f32, asp: Aspect) -> f32 {
+        let e = &self.els[ei];
+        let f = &self.reg.formations[e.form];
+        match e.kind {
+            Kind::Elephant | Kind::Chariot | Kind::Artillery | Kind::Engine => {
+                let crew = self.reg.unit_types[e.ut].crew.max(self.reg.unit_types[e.ut].crew_per_gun).max(1.0);
+                let units = (e.men / crew).max(1.0);
+                let frac = (w / e.width.max(1.0)).min(1.0);
+                return units * frac * crew.min(4.0);
+            }
+            _ => {}
+        }
+        let ranks = e.ranks.max(1.0);
+        let fr = f.melee_ranks.min(ranks);
+        let men = e.men;
+        let v = match (asp, f.all_round) {
+            (_, true) => (w / f.file_w) * fr.min(2.0),
+            (Aspect::Front, _) => (w / f.file_w) * fr,
+            (Aspect::Flank, _) => (w / f.rank_d.max(0.5)).min(ranks) * 1.5,
+            (Aspect::Rear, _) => (w / f.file_w) * 0.5,
+        };
+        v.min(men)
+    }
+
+    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8) {
+        let dt = self.dt;
+        let ea = self.els[a].obb();
+        let eb = self.els[b].obb();
+        let axis = (self.els[b].pos - self.els[a].pos).norm();
+        let perp = axis.perp();
+        let w = ea.overlap_on(&eb, perp).min(self.els[a].width).min(self.els[b].width).max(2.0);
+        // breach makes the broken side fight as if flanked
+        let asp_a = if self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
+        let asp_b = if self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
+        let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
+        let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b);
+        // casualties
+        let cas_b = pa.0 * self.casualty_mult(b, asp_b, hit_b) * dt / 60.0;
+        let cas_a = pb.0 * self.casualty_mult(a, asp_a, hit_a) * dt / 60.0;
+        let mut rng = self.rng(a as u64 * 131 + b as u64, 0x4E1EE);
+        let ca = rng.poisson(cas_a);
+        let cb = rng.poisson(cas_b);
+        let fear_a = self.reg.unit_types[self.els[b].ut].terror;
+        let fear_b = self.reg.unit_types[self.els[a].ut].terror;
+        self.casualties(a, ca, Cause::Melee, fear_a);
+        self.casualties(b, cb, Cause::Melee, fear_b);
+        if !self.els[a].active() || !self.els[b].active() {
+            return;
+        }
+        // pressure / push
+        let s = (pa.1 - pb.1) / (pa.1 + pb.1).max(1e-3);
+        let (loser, winner, mag) = if s < 0.0 { (a, b, -s) } else { (b, a, s) };
+        let push = mag * self.tun.push_speed * dt;
+        let wpos = self.els[winner].pos;
+        self.deform(loser, wpos, w, push * 0.6);
+        {
+            let back = (self.els[loser].pos - wpos).norm();
+            let l = &mut self.els[loser];
+            if !self.reg.formations[l.form].all_round || mag > 0.5 {
+                l.pos += back * push * 0.5;
+            }
+            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0).max(0.0);
+            l.fear_tick += mag * 2.0;
+        }
+        // fatigue (armour weight makes it worse)
+        for &x in &[a, b] {
+            let load = self.reg.unit_types[self.els[x].ut].load_kg;
+            let fmul = self.reg.formations[self.els[x].form].fatigue;
+            let mud = 1.0 + self.env.wet * self.terrain.def_at(self.els[x].pos).mud_sens;
+            let e = &mut self.els[x];
+            e.fatigue = (e.fatigue + self.tun.melee_fatigue * (0.6 + load / 30.0) * fmul * mud * dt / 60.0).min(1.0);
+        }
+        // Sabin pulse: both exhausted and neither winning -> lull, step apart
+        let lf = self.tun.lull_fatigue;
+        if self.els[a].fatigue > lf && self.els[b].fatigue > lf && mag < 0.3 {
+            let away = axis;
+            for (x, dir) in [(a, -away), (b, away)] {
+                let e = &mut self.els[x];
+                e.lull_left = 90.0;
+                e.act = Act::Lull;
+                e.pos += dir * 12.0;
+            }
+            if self.tick % 20 == 0 {
+                let (an, bn) = (self.els[a].name.clone(), self.els[b].name.clone());
+                self.event("lull", -1, -1, a as i32, format!("{an} and {bn} draw apart, exhausted"));
+            }
+        }
+        // cavalry does not stay in a static melee against formed infantry: recoil
+        for (c, o) in [(a, b), (b, a)] {
+            let ce = &self.els[c];
+            let oe = &self.els[o];
+            if ce.kind == Kind::Cavalry && oe.kind == Kind::Infantry && !oe.state.fleeing() && ce.charge_bonus < 0.1 {
+                let winning = (c == winner) && mag > 0.35;
+                if !winning {
+                    let mut rng = self.rng(c as u64, 0x2EC011);
+                    if rng.chance(0.25 * dt / 10.0) {
+                        let retreat = self.sides[ce.side as usize].retreat;
+                        let e = &mut self.els[c];
+                        e.act = Act::Milling;
+                        e.mill_left = 40.0;
+                        e.mode = Mode::Withdraw;
+                        e.goal = e.pos + retreat * 300.0;
+                        e.cohesion = (e.cohesion - 0.1).max(0.0);
+                        e.pos += retreat * 10.0;
+                    }
+                }
+            }
+        }
+    }
+
+    /// (casualty-producing power, push pressure) for attacker x vs defender y.
+    fn melee_power(&self, x: usize, y: usize, w: f32, asp_x: Aspect, asp_y: Aspect, hit_x: u8) -> (f32, f32) {
+        let ex = &self.els[x];
+        let ey = &self.els[y];
+        let ux = &self.reg.unit_types[ex.ut];
+        let uy = &self.reg.unit_types[ey.ut];
+        let fx = &self.reg.formations[ex.form];
+        let engaged = self.engaged_men(x, w, asp_x);
+        let morale = Self::morale_factor(ex.state);
+        let fatigue = 1.0 - 0.6 * ex.fatigue;
+        let coh = ex.cohesion.max(0.05).powf(0.7);
+        let q = 0.5 + 0.7 * ex.quality + 0.2 * ex.experience;
+        // crowding: pressed from several sides -> men can't use weapons
+        let sides = hit_x.count_ones() as f32;
+        let crowd = 1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0));
+        // reach: long pikes keep shorter weapons at bay while the block is intact
+        let mut reach = 1.0;
+        if uy.reach - ux.reach > self.tun.reach_gap_m && ey.cohesion > 0.5 && asp_y == Aspect::Front && ey.breach_left <= 0.0 {
+            reach = self.tun.reach_penalty;
+        }
+        // slope: fighting uphill is hard
+        let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);
+        let dist = ex.pos.dist(ey.pos).max(5.0);
+        let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
+        let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
+        let charge = 1.0 + ex.charge_bonus;
+        let power = engaged * ux.melee * q * coh * fatigue * morale * fx.melee_mult * bonus * charge * reach * slope * crowd * self.tun.melee_mult;
+        let pen = defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp_y, true));
+        // pressure: depth matters for push formations; mass for horses/elephants
+        let mass = match ex.kind {
+            Kind::Cavalry => 1.6,
+            Kind::Elephant => 6.0,
+            Kind::Chariot => 2.5,
+            _ => 1.0,
+        };
+        let depth_f = if fx.push_depth { 1.0 + 0.06 * ex.ranks.min(30.0) } else { 1.0 };
+        let terr = self.terrain.def_at(ex.pos).melee_def;
+        let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * charge * crowd * slope * terr * fx.melee_mult.sqrt();
+        (power * pen, pressure)
+    }
+
+    fn casualty_mult(&self, y: usize, asp_y: Aspect, hit_y: u8) -> f32 {
+        let ey = &self.els[y];
+        let fy = &self.reg.formations[ey.form];
+        let terr = self.terrain.def_at(ey.pos).melee_def;
+        let mut m = 1.0 / (fy.melee_def.max(0.2) * terr);
+        if !fy.all_round {
+            m *= match asp_y {
+                Aspect::Front => 1.0,
+                Aspect::Flank => 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure,
+                Aspect::Rear => 1.0 + (self.tun.rear_mult - 1.0) * fy.rear_exposure,
+            };
+            // shield on the left: the right flank is the naked side
+            if asp_y == Aspect::Flank && fy.shield_side < 0.0 {
+                m *= 1.15;
+            }
+        }
+        // surrounded men cannot defend themselves (Cannae)
+        let sides = hit_y.count_ones() as f32;
+        m *= 1.0 + 0.5 * (sides - 1.0).max(0.0);
+        if ey.form_left > 0.0 {
+            m *= 1.4;
+        }
+        m
+    }
+
+    fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8) {
+        let pe = &self.els[p];
+        let pu = &self.reg.unit_types[pe.ut];
+        let pf = &self.reg.formations[pe.form];
+        let files = (pe.width.min(self.els[r].width) / pf.file_w).max(1.0);
+        let engaged = (files * pf.melee_ranks.min(pe.ranks)).min(pe.men);
+        let surrounded = 1.0 + 0.7 * (hit_r.count_ones() as f32 - 1.0).max(0.0);
+        let blown = 1.0 - 0.4 * pe.blown;
+        let cas = engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * 10.0;
+        let mut rng = self.rng(p as u64 * 31 + r as u64, 0x9A85);
+        let c = rng.poisson(cas);
+        // surrender when caught & enclosed
+        if hit_r.count_ones() >= 2 && rng.chance(0.15 * self.dt / 60.0 * 3.0) {
+            let rr = &mut self.els[r];
+            rr.captured += rr.men;
+            rr.men = 0.0;
+            rr.state = MState::Surrendered;
+            let name = rr.name.clone();
+            self.event("surrender", self.els[r].side as i32, self.els[r].cmd as i32, r as i32, format!("{name} is surrounded and surrenders"));
+            return;
+        }
+        self.casualties(r, c, Cause::Pursuit, 1.0);
+    }
+
+    /// Rampaging elephants trample whatever they touch, friend or foe.
+    pub fn rampage_phase(&mut self) {
+        let n = self.els.len();
+        for i in 0..n {
+            if self.els[i].act != Act::Rampage || !self.els[i].active() {
+                continue;
+            }
+            let obb = self.els[i].obb();
+            let mut victims = vec![];
+            self.grid.query(self.els[i].pos, obb.radius() + 10.0, |j| {
+                victims.push(j as usize);
+            });
+            let beasts = self.weapon_count(i, 1.0);
+            for j in victims {
+                if j == i || !self.els[j].active() {
+                    continue;
+                }
+                if obb.gap(&self.els[j].obb()) < 1.0 {
+                    let cas = beasts * 1.5 * self.dt / 60.0;
+                    let mut rng = self.rng(i as u64, j as u64 + 0xE1E);
+                    let c = rng.poisson(cas);
+                    self.casualties(j, c, Cause::Trample, 3.0);
+                    let v = &mut self.els[j];
+                    v.cohesion = (v.cohesion - 0.03 * self.dt).max(0.0);
+                }
+            }
+            // mahouts kill their maddened beasts (Livy's chisel)
+            let mut rng = self.rng(i as u64, 0xC415E1);
+            if rng.chance(0.12 * self.dt / 60.0) {
+                let men = self.els[i].men;
+                let crew = self.reg.unit_types[self.els[i].ut].crew.max(1.0);
+                self.casualties(i, crew.min(men), Cause::Fire, 0.0);
+            }
+        }
+    }
+}
+
+fn aspect_from(x: u8) -> Aspect {
+    match x {
+        1 => Aspect::Flank,
+        2 => Aspect::Rear,
+        _ => Aspect::Front,
+    }
+}
+
+#[inline]
+fn cas_dummy() {}

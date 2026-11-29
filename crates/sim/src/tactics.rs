@@ -1,0 +1,522 @@
+//! Element-level perception and decision making: the "NCO brain".
+//! Target selection, auto-square vs cavalry, skirmisher evasion, attack
+//! styles (shock / fire / fire-then-charge), morale-gated stalls,
+//! disobedient pursuit, feigned flights and elephant rampages.
+
+use crate::data::{FireMode, Kind};
+use crate::geom::{aspect_of, wrap_angle, Aspect, V2};
+use crate::scenario::AttackStyle;
+use crate::world::*;
+
+impl World {
+    pub fn rebuild_grid(&mut self) {
+        self.grid.clear();
+        for (i, e) in self.els.iter().enumerate() {
+            if e.active() {
+                let r = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
+                self.grid.insert(i as u32, e.pos, r);
+            }
+        }
+    }
+
+    pub fn max_range(&self, ei: usize) -> f32 {
+        let e = &self.els[ei];
+        let mut r: f32 = 0.0;
+        for (k, &(wi, _)) in self.reg.unit_weapons[e.ut].iter().enumerate() {
+            if e.ammo[k] > 0.0 {
+                r = r.max(self.reg.weapons[wi].range);
+            }
+        }
+        r
+    }
+
+    /// Cached LOS factor between two elements (refreshed every 20 s).
+    pub fn los_between(&mut self, a: usize, b: usize) -> f32 {
+        let key = if a < b { (a as u32, b as u32) } else { (b as u32, a as u32) };
+        if let Some(&(t, v)) = self.los_cache.get(&key) {
+            if self.t - t < 20.0 {
+                return v;
+            }
+        }
+        let ea = &self.els[a];
+        let eb = &self.els[b];
+        let ha = self.reg.unit_types[ea.ut].eye;
+        let hb = self.reg.unit_types[eb.ut].eye;
+        let v = self.terrain.los(ea.pos, ha, eb.pos, hb);
+        self.los_cache.insert(key, (self.t, v));
+        v
+    }
+
+    pub fn perceive(&mut self) {
+        let n = self.els.len();
+        let every = self.tun.perceive_every.max(1) as u64;
+        let full = self.tick % every == 0;
+        let mut near_buf: Vec<u32> = Vec::with_capacity(64);
+        for i in 0..n {
+            if !self.els[i].active() {
+                continue;
+            }
+            // contacts every tick (cheap)
+            let me_obb = self.els[i].obb();
+            let side = self.els[i].side;
+            let my_r = me_obb.radius();
+            near_buf.clear();
+            let qr = if full { self.max_range(i).max(700.0) } else { my_r + 60.0 };
+            let pos = self.els[i].pos;
+            self.grid.query(pos, qr, |id| near_buf.push(id));
+            let mut contacts: Vec<(u32, u8)> = vec![];
+            let mut nearest: Option<(u32, f32)> = None;
+            let mut threat_cav = 1e9f32;
+            let mut threat_flank = 0u8;
+            let mut best_target: Option<(u32, f32)> = None;
+            let rng_max = self.max_range(i);
+            let face = V2::from_bearing(self.els[i].facing);
+            let all_round = self.reg.formations[self.els[i].form].all_round;
+            let is_art = matches!(self.els[i].kind, Kind::Artillery | Kind::Engine);
+            let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
+            for &j in near_buf.iter() {
+                let j = j as usize;
+                if j == i {
+                    continue;
+                }
+                let o = &self.els[j];
+                if o.side == side || !o.active() {
+                    continue;
+                }
+                let oobb = o.obb();
+                let gap = me_obb.gap(&oobb);
+                if gap < 2.5 {
+                    let asp = aspect_of(&me_obb, o.pos, o.width * 0.5);
+                    contacts.push((j as u32, asp as u8));
+                }
+                if !full {
+                    continue;
+                }
+                if o.state.fleeing() && !o.feigning {
+                    // routers are pursuit targets, not threats
+                    if nearest.map(|x| gap.max(0.0) < x.1).unwrap_or(true) && gap < 60.0 {
+                        nearest = Some((j as u32, gap.max(0.0)));
+                    }
+                    continue;
+                }
+                let d = gap.max(0.0);
+                if nearest.map(|x| d < x.1).unwrap_or(true) {
+                    nearest = Some((j as u32, d));
+                }
+                if matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && d < 600.0 {
+                    // approaching? (velocity toward me, or charging me)
+                    let to_me = (pos - o.pos).norm();
+                    let closing = o.vel.dot(to_me) > 0.5 || o.charge == Some(i as u32);
+                    if closing || d < 120.0 {
+                        threat_cav = threat_cav.min(d);
+                    }
+                }
+                if d < 150.0 && !all_round {
+                    match aspect_of(&me_obb, o.pos, o.width * 0.5) {
+                        Aspect::Flank => threat_flank = threat_flank.max(1),
+                        Aspect::Rear => threat_flank = 2,
+                        Aspect::Front => {}
+                    }
+                }
+                // fire target selection
+                if rng_max > 0.0 && d <= rng_max {
+                    let dir = (o.pos - pos).norm();
+                    let in_arc = all_round || dir.dot(face) >= arc_cos;
+                    if in_arc {
+                        // prefer closest; threatening cavalry and close infantry get priority
+                        let mut score = d;
+                        if matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && d < 300.0 {
+                            score *= 0.6;
+                        }
+                        if o.kind == Kind::Artillery && !is_art {
+                            score *= 1.3;
+                        }
+                        if best_target.map(|b| score < b.1).unwrap_or(true) {
+                            best_target = Some((j as u32, score));
+                        }
+                    }
+                }
+            }
+            // LOS on chosen target (only on full ticks)
+            let e = &mut self.els[i];
+            e.contacts = contacts;
+            if full {
+                e.nearest_enemy = nearest;
+                e.threat_cav = threat_cav;
+                e.threat_flank = threat_flank;
+                e.target = best_target.map(|b| b.0);
+            }
+            e.melee_any = !e.contacts.is_empty();
+            if full {
+                if let Some(t) = self.els[i].target {
+                    let v = self.los_between(i, t as usize);
+                    if v < 0.15 {
+                        self.els[i].target = None;
+                    }
+                }
+            }
+        }
+        // can_reply: does the element have any weapon able to reach its nearest enemy?
+        for i in 0..n {
+            let e = &self.els[i];
+            if !e.active() {
+                continue;
+            }
+            let r = self.max_range(i);
+            let reply = match e.nearest_enemy {
+                Some((_, d)) => r >= d || e.melee_any,
+                None => true,
+            };
+            self.els[i].can_reply = reply;
+        }
+    }
+
+    /// Element decisions for this tick.
+    pub fn decide(&mut self) {
+        let n = self.els.len();
+        for i in 0..n {
+            if !self.els[i].active() {
+                continue;
+            }
+            let mut rng = self.rng(i as u64, 0xDEC1);
+            let st = self.els[i].state;
+            let kind = self.els[i].kind;
+            let ut = self.els[i].ut;
+            let udef_skirm = self.reg.unit_types[ut].skirmisher;
+            // timers
+            let dt = self.dt;
+            {
+                let e = &mut self.els[i];
+                e.mill_left = (e.mill_left - dt).max(0.0);
+                e.lull_left = (e.lull_left - dt).max(0.0);
+                e.evade_left = (e.evade_left - dt).max(0.0);
+                e.breach_left = (e.breach_left - dt).max(0.0);
+                e.flank_hit_left = (e.flank_hit_left - dt).max(0.0);
+                e.charge_bonus = (e.charge_bonus - dt / 60.0).max(0.0);
+            }
+            if st.fleeing() {
+                let e = &mut self.els[i];
+                e.charge = None;
+                if e.feigning {
+                    continue;
+                }
+                e.act = if e.act == Act::Rampage { Act::Rampage } else { Act::Fleeing };
+                continue;
+            }
+            if st == MState::Rallying {
+                self.els[i].act = Act::Idle;
+                self.els[i].charge = None;
+                continue;
+            }
+            // elephants rampage when maddened (wounded, routing nearby, low morale)
+            if kind == Kind::Elephant {
+                let e = &self.els[i];
+                let mad = (e.morale < 0.35) as i32 as f32 * 0.08 + e.loss_rate * 2.0 + e.fear_tick * 0.002;
+                if e.act != Act::Rampage && rng.chance(mad * dt / 60.0 * 6.0) {
+                    let ang = rng.range(-3.14, 3.14);
+                    let ee = &mut self.els[i];
+                    ee.act = Act::Rampage;
+                    ee.rampage_dir = V2::from_bearing(ang);
+                    ee.state = MState::Routing;
+                    ee.rout_t = self.t;
+                    let name = ee.name.clone();
+                    self.event("rampage", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name}: elephants run amok"));
+                    continue;
+                }
+            }
+            if self.els[i].melee_any {
+                // in contact: fight (melee.rs). Charging continues into melee.
+                let e = &mut self.els[i];
+                if e.lull_left <= 0.0 {
+                    e.act = Act::Melee;
+                }
+                // squares and phalanxes don't chase; pursuit handled after rout
+                continue;
+            }
+            // formation reaction: auto-square against cavalry
+            let doctrine_sq = self.cmds[self.els[i].cmd].doctrine.auto_square;
+            if kind == Kind::Infantry && doctrine_sq {
+                if let Some(sq) = self.reg.formation("square") {
+                    let allowed = self.reg.unit_formations[ut].contains(&sq);
+                    let e = &mut self.els[i];
+                    if allowed && e.threat_cav < 400.0 && e.form != sq && e.form_target != sq && !st.fleeing() {
+                        e.form_target = sq;
+                        e.form_left = -1.0;
+                        e.cav_clear_s = 0.0;
+                    } else if e.form == sq && e.base_form != sq {
+                        if e.threat_cav > 700.0 {
+                            e.cav_clear_s += dt;
+                            if e.cav_clear_s > 90.0 && e.form_target == sq {
+                                e.form_target = e.base_form;
+                                e.form_left = -1.0;
+                            }
+                        } else {
+                            e.cav_clear_s = 0.0;
+                        }
+                    }
+                }
+            }
+            // skirmisher evasion of close-order troops & cavalry
+            if udef_skirm || self.els[i].style == AttackStyle::Skirmish {
+                if let Some((j, d)) = self.els[i].nearest_enemy {
+                    let o = &self.els[j as usize];
+                    let heavy = matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) || !self.reg.unit_types[o.ut].skirmisher;
+                    let evade_d = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 200.0 } else { 70.0 };
+                    if heavy && d < evade_d && !o.state.fleeing() && self.els[i].mode != Mode::Hold || (heavy && d < 35.0) {
+                        let away = (self.els[i].pos - o.pos).norm();
+                        let e = &mut self.els[i];
+                        if e.evade_left <= 0.0 {
+                            e.evade_left = 60.0;
+                            e.goal = e.pos + away * 180.0;
+                            e.act = Act::Evading;
+                        }
+                    }
+                }
+            }
+            if self.els[i].evade_left > 0.0 {
+                continue;
+            }
+            if self.els[i].mill_left > 0.0 {
+                self.els[i].act = Act::Milling;
+                continue;
+            }
+            // pursuit temptation (disobedience) when routers / feigners are near
+            if let Some((j, d)) = self.els[i].nearest_enemy {
+                let o = &self.els[j as usize];
+                if o.state.fleeing() && d < 120.0 && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
+                    let disc = self.els[i].discipline;
+                    let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
+                    let pursue_ok = self.els[i].pursue_ok;
+                    let cav = matches!(kind, Kind::Cavalry | Kind::Chariot);
+                    let form_sticky = self.reg.formations[self.els[i].form].all_round;
+                    let p_min = if pursue_ok { 0.9 } else { ((1.0 - disc) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 }).min(0.95) };
+                    if !form_sticky && rng.chance(1.0 - (1.0 - p_min).powf(dt / 60.0 * 4.0)) {
+                        let e = &mut self.els[i];
+                        e.act = Act::Pursuing;
+                        e.target = Some(j);
+                        e.charge = Some(j);
+                        e.pursue_origin = e.pos;
+                        let name = e.name.clone();
+                        let ordered = pursue_ok;
+                        self.event(
+                            "pursuit",
+                            self.els[i].side as i32,
+                            self.els[i].cmd as i32,
+                            i as i32,
+                            if ordered { format!("{name} pursues") } else { format!("{name} breaks ranks to pursue!") },
+                        );
+                        continue;
+                    }
+                }
+            }
+            if self.els[i].act == Act::Pursuing {
+                // stop when target gone, too far, or exhausted
+                let e = &self.els[i];
+                let keep = e.charge.map(|t| {
+                    let o = &self.els[t as usize];
+                    o.active() && o.state.fleeing()
+                }).unwrap_or(false);
+                let far = e.pos.dist(e.pursue_origin) > if e.pursue_ok { 500.0 } else { 1800.0 };
+                if !keep || far || e.fatigue > 0.85 || e.blown > 0.95 {
+                    let e = &mut self.els[i];
+                    e.act = Act::Idle;
+                    e.charge = None;
+                    // ordered pursuers re-form; disobedient ones are out of the fight for a while
+                    if !e.pursue_ok {
+                        e.cohesion = (e.cohesion - 0.15).max(0.0);
+                    }
+                    e.mode = Mode::Rally;
+                    e.goal = e.pos;
+                } else {
+                    // retarget nearest router
+                    if let Some((j, _)) = e.nearest_enemy {
+                        if self.els[j as usize].state.fleeing() {
+                            self.els[i].charge = Some(j);
+                        }
+                    }
+                    continue;
+                }
+            }
+            // feint: after running the distance, turn on pursuers
+            if self.els[i].mode == Mode::Feint {
+                let e = &mut self.els[i];
+                e.feigning = true;
+                if e.pos.dist(e.goal) < 20.0 {
+                    e.feigning = false;
+                    e.mode = Mode::Attack;
+                    e.style = AttackStyle::Shock;
+                    e.engage_r = 500.0;
+                    e.goal = e.pos;
+                    let name = e.name.clone();
+                    self.event("feint_turn", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} turns about and charges its pursuers"));
+                }
+                self.els[i].act = Act::Moving;
+                continue;
+            }
+            // volleys-then-retire (Cowpens militia, Hastings?)
+            if let Some(n) = self.els[i].volleys_then_retire {
+                if self.els[i].volleys >= n {
+                    let e = &mut self.els[i];
+                    e.volleys_then_retire = None;
+                    e.mode = Mode::Withdraw;
+                    if let Some(r) = e.retire_to {
+                        e.goal = r;
+                    }
+                    let name = e.name.clone();
+                    self.event("retire", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} fires its volleys and retires as ordered"));
+                    continue;
+                }
+            }
+            // ---- mode behaviour
+            let mode = self.els[i].mode;
+            match mode {
+                Mode::Attack => self.decide_attack(i, &mut rng),
+                Mode::Hold | Mode::Bombard | Mode::Rally => {
+                    let e = &mut self.els[i];
+                    e.charge = None;
+                    e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
+                    // wheel to face a close threat in front sector or flank
+                    if let Some((j, d)) = e.nearest_enemy {
+                        if d < 250.0 {
+                            let o = self.els[j as usize].pos;
+                            let e = &mut self.els[i];
+                            let b = (o - e.pos).bearing();
+                            if wrap_angle(b - e.goal_facing).abs() < 1.6 {
+                                e.goal_facing = b;
+                            }
+                        }
+                    }
+                }
+                Mode::Move | Mode::Withdraw | Mode::Leave => {
+                    let e = &mut self.els[i];
+                    e.act = Act::Moving;
+                    e.charge = None;
+                }
+                Mode::Skirmish => {
+                    let e = &mut self.els[i];
+                    e.style = AttackStyle::Skirmish;
+                    self.decide_attack(i, &mut rng);
+                }
+                Mode::Feint => {}
+            }
+        }
+    }
+
+    fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
+        let kind = self.els[i].kind;
+        let st = self.els[i].state;
+        let engage_r = if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { self.els[i].engage_r.max(600.0) } else { self.els[i].engage_r };
+        // choose enemy to close with
+        let tgt = self.els[i].nearest_enemy.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() || (d < 80.0));
+        let Some((j, d)) = tgt else {
+            let e = &mut self.els[i];
+            e.act = if e.pos.dist(e.goal) > 15.0 { Act::Moving } else { Act::Idle };
+            e.charge = None;
+            return;
+        };
+        let j = j as usize;
+        let doctrine = self.cmds[self.els[i].cmd].doctrine.clone();
+        let mut style = self.els[i].style;
+        // Wavering troops won't close; Shaken ones may stall into a firefight
+        if st == MState::Wavering {
+            let e = &mut self.els[i];
+            e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
+            e.goal = e.pos;
+            e.charge = None;
+            return;
+        }
+        if st == MState::Shaken && style == AttackStyle::Shock && d < 200.0 {
+            let disc = self.els[i].discipline;
+            if !self.els[i].stalled && rng.chance((1.0 - disc) * 0.4 * self.dt / 60.0 * 3.0) {
+                self.els[i].stalled = true;
+                let name = self.els[i].name.clone();
+                self.event("stall", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} halts under fire and will not close"));
+            }
+        }
+        if self.els[i].stalled {
+            style = AttackStyle::Fire;
+            if st == MState::Steady && rng.chance(0.02 * self.dt) {
+                self.els[i].stalled = false;
+            }
+        }
+        let has_missiles = self.max_range(i) > 0.0;
+        let charge_d = match kind {
+            Kind::Cavalry | Kind::Chariot | Kind::Elephant => self.tun.cav_charge_dist,
+            _ => self.tun.inf_charge_dist,
+        };
+        let fire_range = doctrine.fire_range.unwrap_or_else(|| self.effective_range(i));
+        let opos = self.els[j].pos;
+        let e = &mut self.els[i];
+        match style {
+            AttackStyle::Shock => {
+                if d < charge_d {
+                    if e.charge != Some(j as u32) {
+                        e.charge = Some(j as u32);
+                        e.charge_dist = 0.0;
+                        e.charge_decided = false;
+                    }
+                    e.act = Act::Charging;
+                } else {
+                    e.act = Act::Moving;
+                    e.goal = opos;
+                }
+            }
+            AttackStyle::Fire | AttackStyle::Skirmish => {
+                if has_missiles && d <= fire_range {
+                    e.act = Act::Firing;
+                    e.goal = e.pos;
+                    e.goal_facing = (opos - e.pos).bearing();
+                    e.charge = None;
+                } else if !has_missiles {
+                    e.act = Act::Moving;
+                    e.goal = opos;
+                } else {
+                    e.act = Act::Moving;
+                    e.goal = opos;
+                }
+            }
+            AttackStyle::FireThenCharge => {
+                let n = doctrine.volleys_before_charge.unwrap_or(2);
+                if e.volleys >= n || e.charge == Some(j as u32) || !has_missiles {
+                    if d < charge_d * 1.5 {
+                        if e.charge != Some(j as u32) {
+                            e.charge = Some(j as u32);
+                            e.charge_dist = 0.0;
+                            e.charge_decided = false;
+                        }
+                        e.act = Act::Charging;
+                    } else {
+                        e.act = Act::Moving;
+                        e.goal = opos;
+                    }
+                } else if d <= fire_range.min(100.0) {
+                    e.act = Act::Firing;
+                    e.goal = e.pos;
+                    e.goal_facing = (opos - e.pos).bearing();
+                } else {
+                    e.act = Act::Moving;
+                    e.goal = opos;
+                }
+            }
+        }
+    }
+
+    /// Range at which this element prefers to open fire.
+    pub fn effective_range(&self, i: usize) -> f32 {
+        let e = &self.els[i];
+        let mut r: f32 = 0.0;
+        for (k, &(wi, _)) in self.reg.unit_weapons[e.ut].iter().enumerate() {
+            if e.ammo[k] <= 0.0 {
+                continue;
+            }
+            let w = &self.reg.weapons[wi];
+            let eff = match w.mode {
+                FireMode::Direct => w.range * 0.5,
+                _ => w.range * 0.8,
+            };
+            r = r.max(eff);
+        }
+        // poorly disciplined troops open fire too early
+        r * (1.0 + (0.6 - e.discipline).max(0.0))
+    }
+}

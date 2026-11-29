@@ -1,0 +1,667 @@
+//! Command & control: historical script -> orders -> couriers (delay, loss)
+//! -> leader processing (personality) -> deployment slots -> elements.
+//! Leaders also act on their own initiative (Ney, Sickles), hesitate (Ewell),
+//! flee (Darius) or die (Harold, Picton), with succession delays.
+
+use crate::data::Kind;
+use crate::geom::{wrap_angle, V2};
+use crate::scenario::*;
+use crate::world::*;
+
+impl World {
+    pub fn era_courier(&self, side: u8) -> f32 {
+        let s = self.sides[side as usize].courier;
+        if s > 0.0 {
+            return s;
+        }
+        if self.tun.courier_mps > 0.0 {
+            return self.tun.courier_mps;
+        }
+        match self.era {
+            Era::Ancient => 3.5,
+            Era::Medieval => 4.0,
+            Era::EarlyModern | Era::Napoleonic | Era::Acw => 4.5,
+        }
+    }
+
+    /// Base minutes for a leader at tree depth to turn an order into action.
+    fn base_processing_min(&self, depth: u32) -> f32 {
+        let (top, mid, low) = match self.era {
+            Era::Ancient => (2.0, 1.5, 0.7),
+            Era::Medieval => (3.0, 2.0, 1.0),
+            Era::EarlyModern => (6.0, 3.5, 1.5),
+            Era::Napoleonic => (8.0, 4.0, 1.5),
+            Era::Acw => (10.0, 5.0, 2.0),
+        };
+        (match depth {
+            0 => top,
+            1 => mid,
+            _ => low,
+        }) * self.tun.staff_min
+    }
+
+    fn leader_pos(&self, c: usize) -> V2 {
+        if let Some(l) = &self.cmds[c].leader {
+            if l.alive && !l.fled && l.pos != V2::ZERO {
+                return l.pos;
+            }
+        }
+        if let Some(p) = self.cmd_centroid(c) {
+            return p;
+        }
+        // not arrived yet: entry point
+        self.cmds[c].entry.unwrap_or(V2::ZERO)
+    }
+
+    /// Issue an order from one command to another, via courier.
+    pub fn send_order(&mut self, from: Option<usize>, to: usize, spec: OrderSpec, note: String) {
+        if spec.immediate {
+            if !note.is_empty() {
+                self.event("order", self.cmds[to].side as i32, to as i32, -1, format!("{} receives orders: {}", self.cmds[to].name, note));
+            }
+            self.set_order(to, spec, true);
+            return;
+        }
+        let side = self.cmds[to].side;
+        let from = from.or(self.cmds[to].parent);
+        let src = from.map(|f| self.leader_pos(f)).unwrap_or_else(|| self.leader_pos(to));
+        let dst = self.leader_pos(to);
+        let dist = src.dist(dst);
+        let courier = self.era_courier(side);
+        let issuer_skill = from.and_then(|f| self.cmds[f].leader.as_ref().map(|l| l.spec.skill)).unwrap_or(0.5);
+        let staff = match from {
+            Some(f) => self.base_processing_min(self.cmds[f].depth) * 0.5 * (1.5 - issuer_skill),
+            None => 0.0,
+        };
+        // Voice/trumpet range: near-instant
+        let travel = if dist < 250.0 { dist / 30.0 } else { dist / courier };
+        let mut rng = self.rng(0xC0DE ^ to as u64, self.script.len() as u64 + self.events.len() as u64);
+        let base_loss = match self.era {
+            Era::Ancient => 0.01,
+            Era::Medieval => 0.02,
+            _ => 0.025,
+        } * self.tun.order_loss;
+        let loss_p = if dist < 250.0 { 0.0 } else { base_loss + 0.01 * (dist / 1000.0) };
+        let lost = rng.chance(loss_p);
+        let eta = self.t + staff * 60.0 + travel;
+        self.cmds[to].inbox.push(Message { order: spec, eta, lost, misread: false, note: note.clone() });
+        if lost {
+            self.event("order_lost", side as i32, to as i32, -1, format!("Courier to {} lost ({})", self.cmds[to].name, note));
+        }
+    }
+
+    pub fn process_inboxes(&mut self) {
+        for c in 0..self.cmds.len() {
+            if self.cmds[c].inbox.is_empty() {
+                continue;
+            }
+            let t = self.t;
+            let (ready, rest): (Vec<Message>, Vec<Message>) = std::mem::take(&mut self.cmds[c].inbox).into_iter().partition(|m| m.eta <= t);
+            self.cmds[c].inbox = rest;
+            for m in ready {
+                if m.lost {
+                    continue;
+                }
+                // discretionary orders: personality decides
+                if m.order.discretionary {
+                    let (agg, ini, cau) = self.cmds[c]
+                        .leader
+                        .as_ref()
+                        .map(|l| (l.spec.aggression, l.spec.initiative, l.spec.caution))
+                        .unwrap_or((0.5, 0.5, 0.5));
+                    let p = (0.2 + 0.6 * agg + 0.3 * ini - 0.6 * cau).clamp(0.05, 0.95);
+                    let mut rng = self.rng(0xD15C ^ c as u64, 7);
+                    if !rng.chance(p) {
+                        self.event(
+                            "order_declined",
+                            self.cmds[c].side as i32,
+                            c as i32,
+                            -1,
+                            format!("{} judges the discretionary order impracticable ({})", self.leader_name(c), m.note),
+                        );
+                        continue;
+                    }
+                }
+                if !m.note.is_empty() {
+                    self.event("order", self.cmds[c].side as i32, c as i32, -1, format!("{} receives orders: {}", self.cmds[c].name, m.note));
+                }
+                self.set_order(c, m.order, false);
+            }
+        }
+    }
+
+    pub fn leader_name(&self, c: usize) -> String {
+        self.cmds[c].leader.as_ref().map(|l| l.spec.name.clone()).unwrap_or_else(|| self.cmds[c].name.clone())
+    }
+
+    /// Accept an order: schedule it after the leader's processing time.
+    pub fn set_order(&mut self, c: usize, spec: OrderSpec, immediate: bool) {
+        let mut delay = 0.0;
+        if !immediate {
+            let base = self.base_processing_min(self.cmds[c].depth);
+            let (skill, caution) = self.cmds[c].leader.as_ref().filter(|l| l.alive).map(|l| (l.spec.skill, l.spec.caution)).unwrap_or((0.3, 0.5));
+            delay = base * (1.5 - skill) * (0.7 + 0.6 * caution) * 60.0;
+            if self.cmds[c].leaderless_until > self.t {
+                delay += self.cmds[c].leaderless_until - self.t;
+            }
+        }
+        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0 });
+    }
+
+    pub fn resolve_target(&self, c: usize, t: &Option<Target>) -> Option<V2> {
+        match t {
+            None => None,
+            Some(Target::Pos(p)) => Some(V2::new(p[0], p[1])),
+            Some(Target::Named(n)) => {
+                if let Some(&ci) = self.cmd_ix.get(n) {
+                    return self.cmd_centroid(ci).or_else(|| self.cmds[ci].entry);
+                }
+                if let Some(z) = self.zones.iter().find(|z| &z.id == n) {
+                    let (lo, hi) = z.shape.bbox();
+                    return Some((lo + hi) * 0.5);
+                }
+                let _ = c;
+                None
+            }
+        }
+    }
+
+    fn mean_facing(&self, c: usize) -> f32 {
+        let mut v = V2::ZERO;
+        for &e in &self.cmds[c].all_elements {
+            if self.els[e].active() {
+                v += V2::from_bearing(self.els[e].facing);
+            }
+        }
+        if v.len2() < 1e-6 {
+            0.0
+        } else {
+            v.bearing()
+        }
+    }
+
+    /// Distribute ready orders to children.
+    pub fn execute_orders(&mut self) {
+        for c in 0..self.cmds.len() {
+            if !self.cmds[c].arrived {
+                continue;
+            }
+            let Some(o) = &self.cmds[c].order else { continue };
+            if o.ready_t > self.t {
+                continue;
+            }
+            let needs_retarget = matches!(o.spec.target, Some(Target::Named(_))) && matches!(o.spec.kind, OrderKind::Attack) && o.distributed && self.t >= o.retarget_t;
+            if o.distributed && !needs_retarget {
+                continue;
+            }
+            let spec = o.spec.clone();
+            self.distribute(c, spec, needs_retarget);
+        }
+    }
+
+    fn natural_width(&self, c: usize) -> f32 {
+        let mut w = 0.0;
+        for &e in &self.cmds[c].elements {
+            if self.els[e].active() {
+                w += self.els[e].width + 8.0;
+            }
+        }
+        for &ch in &self.cmds[c].children {
+            w += self.natural_width(ch) + 20.0;
+        }
+        w
+    }
+
+    fn distribute(&mut self, c: usize, spec: OrderSpec, retarget: bool) {
+        let centroid = self.cmd_centroid(c).unwrap_or_else(|| self.cmds[c].entry.unwrap_or(V2::ZERO));
+        let tgt = self.resolve_target(c, &spec.target);
+        let target = tgt.unwrap_or(centroid);
+        let cur_face = self.mean_facing(c);
+        let facing = match spec.facing {
+            Some(f) => f.to_radians(),
+            None => {
+                if (target - centroid).len() > 30.0 {
+                    if matches!(spec.kind, OrderKind::Withdraw | OrderKind::LeaveField | OrderKind::Feint) {
+                        cur_face
+                    } else {
+                        (target - centroid).bearing()
+                    }
+                } else {
+                    cur_face
+                }
+            }
+        };
+        {
+            let o = self.cmds[c].order.as_mut().unwrap();
+            o.distributed = true;
+            o.retarget_t = self.t + 90.0;
+            o.target_pos = target;
+            o.facing = facing;
+        }
+        if !retarget && !matches!(spec.kind, OrderKind::Hold | OrderKind::Rally) {
+            // nothing
+        }
+        // children slots
+        enum Child {
+            El(usize),
+            Cmd(usize),
+        }
+        let mut kids: Vec<Child> = vec![];
+        for &e in &self.cmds[c].elements {
+            if self.els[e].present && !self.els[e].state.out() {
+                kids.push(Child::El(e));
+            }
+        }
+        for &ch in &self.cmds[c].children {
+            if self.cmds[ch].arrived {
+                kids.push(Child::Cmd(ch));
+            }
+        }
+        if kids.is_empty() {
+            return;
+        }
+        let deploy = spec.deploy.unwrap_or(DeployKind::Keep);
+        let fwd = V2::from_bearing(facing);
+        let right = fwd.perp();
+        let kid_pos = |w: &World, k: &Child| -> V2 {
+            match k {
+                Child::El(e) => w.els[*e].pos,
+                Child::Cmd(ch) => w.cmd_centroid(*ch).unwrap_or_else(|| w.cmds[*ch].entry.unwrap_or(centroid)),
+            }
+        };
+        let kid_w = |w: &World, k: &Child| -> f32 {
+            match k {
+                Child::El(e) => w.els[*e].width,
+                Child::Cmd(ch) => w.natural_width(*ch),
+            }
+        };
+        let mut slots: Vec<V2> = Vec::with_capacity(kids.len());
+        match deploy {
+            DeployKind::Keep => {
+                // rotate the current arrangement about its centroid to the new facing, then translate
+                let rot = wrap_angle(facing - cur_face);
+                let (s, co) = rot.sin_cos();
+                for k in &kids {
+                    let d = kid_pos(self, k) - centroid;
+                    let r = V2::new(d.x * co - d.y * s, d.x * s + d.y * co);
+                    slots.push(target + r);
+                }
+            }
+            DeployKind::Line | DeployKind::Echelon | DeployKind::Lines | DeployKind::Column => {
+                // order kids left-to-right by their lateral position relative to new facing
+                let mut order: Vec<usize> = (0..kids.len()).collect();
+                order.sort_by(|&a, &b| {
+                    let pa = (kid_pos(self, &kids[a]) - centroid).dot(right);
+                    let pb = (kid_pos(self, &kids[b]) - centroid).dot(right);
+                    pa.partial_cmp(&pb).unwrap_or(std::cmp::Ordering::Equal)
+                });
+                let nlines = if deploy == DeployKind::Lines { spec.lines.unwrap_or(2).max(1) as usize } else { 1 };
+                let line_gap = spec.line_gap.unwrap_or(if self.era == Era::Ancient { 60.0 } else { 150.0 });
+                slots = vec![V2::ZERO; kids.len()];
+                if deploy == DeployKind::Column {
+                    let mut back = 0.0;
+                    for &ki in &order {
+                        slots[ki] = target - fwd * back;
+                        back += match &kids[ki] {
+                            Child::El(e) => self.els[*e].depth + spec.gap.unwrap_or(10.0),
+                            Child::Cmd(_) => line_gap,
+                        };
+                    }
+                } else {
+                    let per = order.len().div_ceil(nlines);
+                    for (li, chunk) in order.chunks(per).enumerate() {
+                        let widths: Vec<f32> = chunk.iter().map(|&ki| kid_w(self, &kids[ki])).collect();
+                        let sumw: f32 = widths.iter().sum();
+                        let n = chunk.len() as f32;
+                        let gap = match spec.frontage {
+                            Some(f) => ((f - sumw) / (n - 1.0).max(1.0)).max(0.0),
+                            None => spec.gap.unwrap_or(10.0),
+                        };
+                        let total = sumw + gap * (n - 1.0);
+                        let mut x = -total * 0.5;
+                        for (j, &ki) in chunk.iter().enumerate() {
+                            let cx = x + widths[j] * 0.5;
+                            let back = li as f32 * line_gap + if deploy == DeployKind::Echelon { j as f32 * line_gap * 0.5 } else { 0.0 };
+                            slots[ki] = target + right * cx - fwd * back;
+                            x += widths[j] + gap;
+                        }
+                    }
+                }
+            }
+        }
+        for (k, slot) in kids.iter().zip(slots) {
+            match k {
+                Child::El(e) => self.apply_to_element(*e, &spec, slot, facing),
+                Child::Cmd(ch) => {
+                    let mut sub = spec.clone();
+                    sub.target = Some(Target::Pos([slot.x, slot.y]));
+                    sub.facing = Some(facing.to_degrees());
+                    sub.deploy = Some(DeployKind::Keep);
+                    sub.frontage = None;
+                    if retarget {
+                        sub.immediate = true;
+                        self.set_order(*ch, sub, true);
+                    } else {
+                        // subordinate processes it after a short delay (voice/ADC)
+                        self.set_order(*ch, sub, false);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn apply_to_element(&mut self, ei: usize, spec: &OrderSpec, slot: V2, facing: f32) {
+        let doctrine_style = self.cmds[self.els[ei].cmd].doctrine.attack_style;
+        let fid = spec.formation.as_ref().and_then(|f| self.reg.formation(f));
+        let ut = self.els[ei].ut;
+        let allowed = fid.map(|f| self.reg.unit_formations[ut].contains(&f)).unwrap_or(false);
+        let retreat = self.sides[self.els[ei].side as usize].retreat;
+        let e = &mut self.els[ei];
+        if e.state.out() {
+            return;
+        }
+        e.order_t = self.t;
+        e.goal = slot;
+        e.goal_facing = facing;
+        e.via = spec.via.iter().map(|p| V2::new(p[0], p[1])).collect();
+        e.pace = match spec.pace.as_deref() {
+            Some("quick") => 1,
+            Some("run") => 2,
+            _ => 0,
+        };
+        if let Some(s) = spec.style.or(doctrine_style) {
+            // skirmishers keep skirmishing unless explicitly told otherwise
+            if spec.style.is_some() || e.style != AttackStyle::Skirmish {
+                e.style = s;
+            }
+        }
+        e.pursue_ok = spec.pursue.unwrap_or(false);
+        e.volleys_then_retire = spec.volleys_then_retire;
+        e.retire_to = spec.retire_to.map(|p| V2::new(p[0], p[1]));
+        e.volleys = 0;
+        e.charge = None;
+        e.charge_decided = false;
+        if allowed {
+            let f = fid.unwrap();
+            e.base_form = f;
+            if f != e.form && f != e.form_target {
+                e.form_target = f;
+                e.form_left = -1.0; // start change at next movement tick
+            }
+        }
+        e.mode = match spec.kind {
+            OrderKind::Move => Mode::Move,
+            OrderKind::Attack => Mode::Attack,
+            OrderKind::Hold => Mode::Hold,
+            OrderKind::Withdraw => Mode::Withdraw,
+            OrderKind::Bombard => Mode::Bombard,
+            OrderKind::Skirmish => Mode::Skirmish,
+            OrderKind::Feint => {
+                e.feint_left = spec.distance.unwrap_or(300.0);
+                Mode::Feint
+            }
+            OrderKind::RotateLines => Mode::Hold,
+            OrderKind::Rally => Mode::Rally,
+            OrderKind::LeaveField => {
+                e.goal = e.pos + retreat * 5000.0;
+                Mode::Leave
+            }
+            OrderKind::Surrender => {
+                e.captured += e.men;
+                e.men = 0.0;
+                e.state = MState::Surrendered;
+                Mode::Hold
+            }
+        };
+        if e.mode == Mode::Feint {
+            e.goal = e.pos + retreat * e.feint_left;
+        }
+    }
+
+    /// Scripted orders whose time/conditions are met get issued.
+    pub fn run_script(&mut self) {
+        for i in 0..self.script.len() {
+            if self.script[i].fired || self.t < self.script[i].at_s {
+                continue;
+            }
+            let ok = match &self.script[i].entry.when {
+                None => true,
+                Some(c) => self.eval_cond(c),
+            };
+            if !ok {
+                continue;
+            }
+            self.script[i].fired = true;
+            let e = self.script[i].entry.clone();
+            let to = self.cmd_ix[&e.to];
+            let from = e.from.as_ref().and_then(|f| self.cmd_ix.get(f).copied());
+            let note = if e.note.is_empty() { format!("{:?}", e.order.kind) } else { e.note.clone() };
+            self.send_order(from, to, e.order, note);
+        }
+    }
+
+    pub fn eval_cond(&self, c: &Condition) -> bool {
+        let ci = |n: &str| self.cmd_ix.get(n).copied();
+        match c {
+            Condition::After { time } => self.t >= self.parse_t(time),
+            Condition::ZoneHeld { zone, side } => {
+                let si = self.sides.iter().position(|s| &s.id == side).map(|x| x as i8).unwrap_or(-2);
+                self.zones.iter().any(|z| &z.id == zone && z.owner == si)
+            }
+            Condition::StrengthBelow { command, frac } => ci(command).map(|c| 1.0 - self.cmd_routing_frac(c) - self.cmd_losses(c) / self.cmds[c].men0.max(1.0) * 0.0 < *frac).unwrap_or(false),
+            Condition::Routed { command, frac } => ci(command).map(|c| self.cmd_routing_frac(c) >= *frac).unwrap_or(false),
+            Condition::EnemyNear { command, dist } => ci(command)
+                .and_then(|c| self.cmd_centroid(c).map(|p| (c, p)))
+                .map(|(c, p)| {
+                    let side = self.cmds[c].side;
+                    self.els.iter().any(|e| e.side != side && e.fighting() && e.pos.dist(p) < *dist)
+                })
+                .unwrap_or(false),
+            Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || l.fled).unwrap_or(false),
+            Condition::Engaged { command } => ci(command).map(|c| self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any)).unwrap_or(false),
+            Condition::FatigueAbove { command, value } => ci(command)
+                .map(|c| {
+                    let v: Vec<f32> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.els[e].fatigue).collect();
+                    !v.is_empty() && v.iter().cloned().fold(0.0, f32::max) > *value
+                })
+                .unwrap_or(false),
+            Condition::All(v) => v.iter().all(|c| self.eval_cond(c)),
+            Condition::Any(v) => v.iter().any(|c| self.eval_cond(c)),
+        }
+    }
+
+    /// Reinforcements arriving on schedule.
+    pub fn arrivals(&mut self) {
+        for c in 0..self.cmds.len() {
+            if self.cmds[c].arrived {
+                continue;
+            }
+            if let Some(at) = self.cmds[c].arrive_t {
+                if self.t >= at {
+                    self.cmds[c].arrived = true;
+                    for &e in &self.cmds[c].elements.clone() {
+                        self.els[e].present = true;
+                    }
+                    if self.cmds[c].parent.map(|p| self.cmds[p].arrived).unwrap_or(true) || self.cmds[c].depth <= 1 {
+                        self.event("arrive", self.cmds[c].side as i32, c as i32, -1, format!("{} arrives on the field", self.cmds[c].name));
+                    }
+                }
+            }
+        }
+    }
+
+    /// Leader positions; personality-driven behaviour (initiative, flight, hesitation).
+    pub fn update_leaders(&mut self) {
+        for c in 0..self.cmds.len() {
+            let Some(l) = &self.cmds[c].leader else { continue };
+            if !l.alive || l.fled {
+                continue;
+            }
+            let front = l.spec.leads_from_front;
+            let side = self.cmds[c].side;
+            let retreat = self.sides[side as usize].retreat;
+            let mut best: Option<(V2, f32)> = None;
+            if front {
+                // the element closest to the enemy
+                for &e in &self.cmds[c].all_elements {
+                    let el = &self.els[e];
+                    if !el.fighting() {
+                        continue;
+                    }
+                    let d = el.nearest_enemy.map(|x| x.1).unwrap_or(1e9);
+                    if best.map(|b| d < b.1).unwrap_or(true) {
+                        best = Some((el.pos, d));
+                    }
+                }
+            }
+            let pos = match best {
+                Some((p, _)) => Some(p),
+                None => self.cmd_centroid(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }),
+            };
+            if let Some(p) = pos {
+                self.cmds[c].leader.as_mut().unwrap().pos = p;
+            }
+        }
+    }
+
+    /// Every minute: leaders with initiative act; cowards flee.
+    pub fn leader_ai(&mut self) {
+        if self.tick % ((60.0 / self.dt).max(1.0) as u64) != 0 {
+            return;
+        }
+        for c in 0..self.cmds.len() {
+            if !self.cmds[c].arrived {
+                continue;
+            }
+            let Some(l) = self.cmds[c].leader.clone() else { continue };
+            if !l.alive || l.fled {
+                continue;
+            }
+            let side = self.cmds[c].side;
+            // nearest enemy to leader
+            let mut near = (1e9f32, usize::MAX);
+            for (i, e) in self.els.iter().enumerate() {
+                if e.side != side && e.fighting() {
+                    let d = e.pos.dist(l.pos);
+                    if d < near.0 {
+                        near = (d, i);
+                    }
+                }
+            }
+            let mut rng = self.rng(0x1EAD ^ c as u64, 3);
+            // Flight (Darius at Issus/Gaugamela)
+            if l.spec.courage < 0.45 && near.0 < 250.0 {
+                let p = (0.45 - l.spec.courage) * 0.9 * (1.0 + self.cmd_routing_frac(c));
+                if rng.chance(p) {
+                    self.cmds[c].leader.as_mut().unwrap().fled = true;
+                    self.event("leader_fled", side as i32, c as i32, -1, format!("{} flees the field!", l.spec.name));
+                    self.leader_lost_shock(c, 0.25);
+                    continue;
+                }
+            }
+            // Initiative: unordered attacks by aggressive, independent-minded leaders
+            let idle = match &self.cmds[c].order {
+                None => true,
+                Some(o) => matches!(o.spec.kind, OrderKind::Hold | OrderKind::Move) && o.ready_t <= self.t,
+            };
+            if idle && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
+                let enemy = &self.els[near.1];
+                let enemy_vulnerable = matches!(enemy.state, MState::Shaken | MState::Wavering) || enemy.cohesion < 0.6 || enemy.act == Act::Pursuing;
+                let my_cav = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).any(|&e| self.els[e].kind == Kind::Cavalry);
+                let mut p = 0.04 * l.spec.aggression * l.spec.initiative * (1.0 - l.spec.obedience) * 4.0;
+                if enemy_vulnerable {
+                    p *= 3.0;
+                }
+                if my_cav && enemy_vulnerable && near.0 < 1000.0 {
+                    p += 0.25 * l.spec.aggression * l.spec.initiative;
+                }
+                if self.cmds[c].depth == 0 {
+                    p *= 0.2;
+                }
+                if rng.chance(p) {
+                    self.cmds[c].last_initiative_t = self.t;
+                    let ecmd = self.els[near.1].cmd;
+                    let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[ecmd].id.clone())), pursue: Some(l.spec.aggression > 0.7), ..Default::default() };
+                    self.event(
+                        "initiative",
+                        side as i32,
+                        c as i32,
+                        -1,
+                        format!("{} attacks {} on own initiative", l.spec.name, self.cmds[ecmd].name),
+                    );
+                    self.set_order(c, spec, false);
+                }
+            }
+            // Caution: halt costly attacks
+            if let Some(o) = &self.cmds[c].order {
+                if matches!(o.spec.kind, OrderKind::Attack) && o.distributed {
+                    let loss = self.cmd_losses(c) / self.cmds[c].men0.max(1.0);
+                    if loss > 0.25 + 0.4 * (1.0 - l.spec.caution) && rng.chance(0.3 * l.spec.caution) {
+                        self.event("halt", side as i32, c as i32, -1, format!("{} halts the costly attack", l.spec.name));
+                        let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
+                        self.set_order(c, spec, true);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn leader_lost_shock(&mut self, c: usize, shock: f32) {
+        let els = self.cmds[c].all_elements.clone();
+        for e in els {
+            let q = self.els[e].quality;
+            self.els[e].morale -= shock * (1.3 - 0.6 * q);
+            self.els[e].cohesion -= shock * 0.4;
+        }
+        let side = self.cmds[c].side as usize;
+        if self.sides[side].root_cmd == Some(c) {
+            self.sides[side].demoralization += shock * 1.5;
+        }
+        let succ = match self.era {
+            Era::Ancient | Era::Medieval => 40.0,
+            _ => 25.0,
+        } * self.tun.succession_min;
+        self.cmds[c].leaderless_until = self.t + succ * 60.0;
+    }
+
+    /// Thermopylae / Roman line relief: swap exhausted front elements with fresh rear ones.
+    pub fn rotate_lines(&mut self) {
+        if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
+            return;
+        }
+        for c in 0..self.cmds.len() {
+            let Some(o) = &self.cmds[c].order else { continue };
+            if o.spec.kind != OrderKind::RotateLines || !o.distributed {
+                continue;
+            }
+            let face = V2::from_bearing(o.facing);
+            let els: Vec<usize> = self.cmds[c].all_elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
+            if els.len() < 2 {
+                continue;
+            }
+            // front = most forward along facing
+            let mut sorted = els.clone();
+            sorted.sort_by(|&a, &b| self.els[b].goal.dot(face).partial_cmp(&self.els[a].goal.dot(face)).unwrap());
+            let front_line = sorted[0];
+            let fe = &self.els[front_line];
+            let tired = fe.fatigue > 0.6 || fe.morale < fe.morale0 * 0.75 || fe.men < fe.men0 * 0.6;
+            if !tired {
+                continue;
+            }
+            // freshest rear element
+            let Some(&fresh) = sorted[1..].iter().filter(|&&e| self.els[e].fatigue < 0.3 && self.els[e].morale > self.els[e].morale0 * 0.85).min_by(|&&a, &&b| self.els[a].fatigue.partial_cmp(&self.els[b].fatigue).unwrap()) else {
+                continue;
+            };
+            let g1 = self.els[front_line].goal;
+            let g2 = self.els[fresh].goal;
+            self.els[front_line].goal = g2;
+            self.els[front_line].mode = Mode::Withdraw;
+            self.els[fresh].goal = g1;
+            self.els[fresh].mode = Mode::Attack;
+            self.els[fresh].engage_r = 150.0;
+            let n1 = self.els[front_line].name.clone();
+            let n2 = self.els[fresh].name.clone();
+            self.event("relief", self.cmds[c].side as i32, c as i32, front_line as i32, format!("{n2} relieves {n1} in the front line"));
+        }
+    }
+}

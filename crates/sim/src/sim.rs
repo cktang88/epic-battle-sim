@@ -1,0 +1,366 @@
+//! Tick orchestration, zones, history, outcome and checkpoint evaluation,
+//! and the flat render buffer consumed by the WASM/PixiJS viewer.
+
+use crate::scenario::CheckTest;
+use crate::world::*;
+use serde::Serialize;
+
+impl World {
+    /// Advance one fixed tick.
+    pub fn step(&mut self) {
+        if self.ended {
+            return;
+        }
+        self.t += self.dt;
+        self.tick += 1;
+        for e in self.els.iter_mut() {
+            e.cas_tick = 0.0;
+            e.incoming_tick = 0.0;
+            e.fear_tick = 0.0;
+        }
+        self.env.update(self.t, self.dt, self.tun.smoke_half_life_s);
+        self.arrivals();
+        if self.tick % 5 == 0 {
+            self.run_script();
+        }
+        self.process_inboxes();
+        self.execute_orders();
+        self.rotate_lines();
+        self.update_leaders();
+        self.leader_ai();
+        self.rebuild_grid();
+        self.perceive();
+        self.decide();
+        self.fire_phase();
+        self.resolve_charges();
+        self.melee_phase();
+        self.rampage_phase();
+        self.morale_phase();
+        self.movement_phase();
+        self.army_phase();
+        if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
+            self.update_zones();
+        }
+        if self.tick % ((60.0 / self.dt).max(1.0) as u64) == 0 {
+            self.record();
+        }
+        if self.t >= self.duration {
+            self.finish();
+        }
+    }
+
+    /// Run for `secs` of simulated time (fast-forward).
+    pub fn advance(&mut self, secs: f32) {
+        let n = (secs / self.dt).ceil() as u64;
+        for _ in 0..n {
+            if self.ended {
+                break;
+            }
+            self.step();
+        }
+    }
+
+    pub fn run_to_end(&mut self) {
+        while !self.ended {
+            self.step();
+        }
+    }
+
+    pub fn update_zones(&mut self) {
+        for zi in 0..self.zones.len() {
+            let mut men = vec![0.0f32; self.sides.len()];
+            for e in &self.els {
+                if e.fighting() && self.zones[zi].shape.contains(e.pos) {
+                    men[e.side as usize] += e.men;
+                }
+            }
+            let total: f32 = men.iter().sum();
+            if total > 0.0 {
+                let (best, &m) = men.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap()).unwrap();
+                if m / total > 0.75 {
+                    let old = self.zones[zi].owner;
+                    if old != best as i8 {
+                        self.zones[zi].owner = best as i8;
+                        if old >= 0 {
+                            let (zid, sname) = (self.zones[zi].id.clone(), self.sides[best].name.clone());
+                            self.event("zone", best as i32, -1, -1, format!("{sname} take {zid}"));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn record(&mut self) {
+        self.hist.t.push(self.t);
+        for c in 0..self.cmds.len() {
+            let l = self.cmd_losses(c);
+            let r = self.cmd_routing_frac(c);
+            self.hist.cmd_losses[c].push(l);
+            self.hist.cmd_routing[c].push(r);
+            if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
+                self.hist.cmd_contact_t[c] = Some(self.t);
+            }
+        }
+        for z in 0..self.zones.len() {
+            let o = self.zones[z].owner;
+            self.hist.zone_owner[z].push(o);
+        }
+        for s in 0..self.sides.len() {
+            let l = self.side_losses(s as u8);
+            let p: f32 = self.els.iter().filter(|e| e.side as usize == s && e.fighting()).map(|e| e.men).sum();
+            self.hist.side_losses[s].push(l);
+            self.hist.side_present[s].push(p);
+        }
+    }
+
+    fn finish(&mut self) {
+        self.record();
+        self.ended = true;
+        let broken: Vec<bool> = self.sides.iter().map(|s| s.broken).collect();
+        let unbroken: Vec<usize> = (0..self.sides.len()).filter(|&s| !broken[s]).collect();
+        self.winner = if unbroken.len() == 1 {
+            Some(unbroken[0] as u8)
+        } else {
+            // neither (or both) broken: compare key zones held, then relative losses
+            let mut score = vec![0.0f32; self.sides.len()];
+            for z in &self.zones {
+                if z.key && z.owner >= 0 {
+                    score[z.owner as usize] += 1.0;
+                }
+            }
+            for s in 0..self.sides.len() {
+                let lf = self.side_losses(s as u8) / self.sides[s].men0.max(1.0);
+                score[s] -= lf * 2.0;
+            }
+            let (b, _) = score.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap()).unwrap();
+            Some(b as u8)
+        };
+        let w = self.winner.map(|w| self.sides[w as usize].name.clone()).unwrap_or_default();
+        self.event("end", -1, -1, -1, format!("Battle ends. Victory: {w}"));
+    }
+
+    fn minute_index(&self, t: f32) -> usize {
+        let idx = self.hist.t.iter().position(|&x| x >= t - 1.0).unwrap_or(self.hist.t.len().saturating_sub(1));
+        idx.min(self.hist.t.len().saturating_sub(1))
+    }
+
+    fn side_idx(&self, id: &str) -> Option<usize> {
+        self.sides.iter().position(|s| s.id == id)
+    }
+
+    /// Evaluate all checkpoints after a run.
+    pub fn evaluate(&self) -> Vec<CheckResult> {
+        let mut out = vec![];
+        let end = self.hist.t.len().saturating_sub(1);
+        let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
+        for cp in &self.checkpoints {
+            let (pass, value) = match &cp.test {
+                CheckTest::Winner { side } => {
+                    let si = self.side_idx(side);
+                    (si.is_some() && self.winner.map(|w| w as usize) == si, self.winner.map(|w| w as f32).unwrap_or(-1.0))
+                }
+                CheckTest::ZoneHeld { zone, side, at, from, to, never } => {
+                    let zi = self.zones.iter().position(|z| &z.id == zone);
+                    let si = self.side_idx(side).map(|s| s as i8);
+                    match (zi, si) {
+                        (Some(zi), Some(si)) => {
+                            let h = &self.hist.zone_owner[zi];
+                            if *never {
+                                (!h.iter().any(|&o| o == si), 0.0)
+                            } else if from.is_some() || to.is_some() {
+                                let a = self.minute_index(tparse(from, 0.0));
+                                let b = self.minute_index(tparse(to, self.duration));
+                                let held = h[a..=b.max(a)].iter().filter(|&&o| o == si).count() as f32 / (b.max(a) - a + 1) as f32;
+                                (held >= 0.95, held)
+                            } else {
+                                let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                                (h.get(i).copied() == Some(si), h.get(i).copied().unwrap_or(-1) as f32)
+                            }
+                        }
+                        _ => (false, -1.0),
+                    }
+                }
+                CheckTest::Losses { side, command, min, max, at, absolute } => {
+                    let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                    let (l, base) = if let Some(s) = side {
+                        let si = self.side_idx(s).unwrap_or(0);
+                        (self.hist.side_losses[si].get(i).copied().unwrap_or(0.0), self.sides[si].men0)
+                    } else if let Some(c) = command {
+                        let ci = self.cmd_ix.get(c).copied().unwrap_or(0);
+                        (self.hist.cmd_losses[ci].get(i).copied().unwrap_or(0.0), self.cmds[ci].men0)
+                    } else {
+                        (0.0, 1.0)
+                    };
+                    let v = if *absolute { l } else { l / base.max(1.0) };
+                    (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                }
+                CheckTest::LossRatio { a, b, min, max, at } => {
+                    let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                    let la = self.side_idx(a).map(|s| self.hist.side_losses[s].get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
+                    let lb = self.side_idx(b).map(|s| self.hist.side_losses[s].get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
+                    let v = la / lb.max(1.0);
+                    (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                }
+                CheckTest::Routs { command, from, to, frac, never } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let h = &self.hist.cmd_routing[ci];
+                    let first = h.iter().position(|&r| r >= *frac).map(|i| self.hist.t[i]);
+                    let v = first.unwrap_or(-1.0);
+                    if *never {
+                        (first.is_none(), v)
+                    } else {
+                        let a = tparse(from, 0.0);
+                        let b = tparse(to, self.duration);
+                        (first.map(|t| t >= a && t <= b).unwrap_or(false), v)
+                    }
+                }
+                CheckTest::Contact { command, from, to, never } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let first = self.hist.cmd_contact_t[ci];
+                    let v = first.unwrap_or(-1.0);
+                    if *never {
+                        (first.is_none(), v)
+                    } else {
+                        let a = tparse(from, 0.0);
+                        let b = tparse(to, self.duration);
+                        (first.map(|t| t >= a && t <= b).unwrap_or(false), v)
+                    }
+                }
+                CheckTest::ArmyBreaks { side, from, to, never } => {
+                    let si = self.side_idx(side).unwrap_or(0);
+                    let bt = self.sides[si].broken_t;
+                    let v = bt.unwrap_or(-1.0);
+                    if *never {
+                        (bt.is_none(), v)
+                    } else {
+                        let a = tparse(from, 0.0);
+                        let b = tparse(to, self.duration);
+                        (bt.map(|t| t >= a && t <= b).unwrap_or(false), v)
+                    }
+                }
+                CheckTest::LeaderKilled { command, from, to, never } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let kt = self.cmds[ci].leader.as_ref().and_then(|l| l.killed_t);
+                    let v = kt.unwrap_or(-1.0);
+                    if *never {
+                        (kt.is_none(), v)
+                    } else {
+                        let a = tparse(from, 0.0);
+                        let b = tparse(to, self.duration);
+                        (kt.map(|t| t >= a && t <= b).unwrap_or(false), v)
+                    }
+                }
+                CheckTest::NoBreakInFormation { command, formation } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let fi = self.reg.formation(formation);
+                    let broken = self.cmds[ci].all_elements.iter().filter(|&&e| self.els[e].broken_by_cav_in.is_some() && self.els[e].broken_by_cav_in == fi).count();
+                    (broken == 0, broken as f32)
+                }
+            };
+            out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), pass, value });
+        }
+        out
+    }
+
+    /// Summary of the run for reports.
+    pub fn summary(&self) -> RunSummary {
+        let sides = self
+            .sides
+            .iter()
+            .enumerate()
+            .map(|(s, sd)| {
+                let els = self.els.iter().filter(|e| e.side as usize == s);
+                let (mut k, mut w, mut c, mut d) = (0.0, 0.0, 0.0, 0.0);
+                for e in els {
+                    k += e.killed;
+                    w += e.wounded;
+                    c += e.captured;
+                    d += e.dispersed;
+                }
+                SideSummary { id: sd.id.clone(), name: sd.name.clone(), men0: sd.men0, killed: k, wounded: w, captured: c, dispersed: d, losses: self.side_losses(s as u8), broken_t: sd.broken_t }
+            })
+            .collect();
+        RunSummary { name: self.name.clone(), t: self.t, winner: self.winner.map(|w| self.sides[w as usize].id.clone()), sides }
+    }
+
+    /// Flat render buffer: RENDER_STRIDE floats per element.
+    pub fn render_buffer(&self, out: &mut Vec<f32>) {
+        out.clear();
+        for e in &self.els {
+            let fid = e.form as f32;
+            out.extend_from_slice(&[
+                e.pos.x,
+                e.pos.y,
+                e.facing,
+                e.width,
+                e.depth,
+                e.side as f32,
+                e.state.code() as f32,
+                if e.men0 > 0.0 { e.men / e.men0 } else { 0.0 },
+                e.morale,
+                kind_code(e.kind),
+                e.cmd as f32,
+                if e.present { 1.0 } else { 0.0 },
+                e.act as u8 as f32,
+                e.cohesion,
+                e.fatigue,
+                fid,
+                e.men,
+                e.seg[0],
+                e.seg[1],
+                e.seg[2],
+                e.seg[3],
+                e.seg[4],
+                e.seg[5],
+                e.seg[6],
+                e.seg[7],
+            ]);
+        }
+    }
+}
+
+pub const RENDER_STRIDE: usize = 25;
+
+fn kind_code(k: crate::data::Kind) -> f32 {
+    use crate::data::Kind::*;
+    match k {
+        Infantry => 0.0,
+        Cavalry => 1.0,
+        Artillery => 2.0,
+        Vehicle => 3.0,
+        Chariot => 4.0,
+        Elephant => 5.0,
+        Engine => 6.0,
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct CheckResult {
+    pub id: String,
+    pub desc: String,
+    pub grade: String,
+    pub pass: bool,
+    pub value: f32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SideSummary {
+    pub id: String,
+    pub name: String,
+    pub men0: f32,
+    pub killed: f32,
+    pub wounded: f32,
+    pub captured: f32,
+    pub dispersed: f32,
+    pub losses: f32,
+    pub broken_t: Option<f32>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct RunSummary {
+    pub name: String,
+    pub t: f32,
+    pub winner: Option<String>,
+    pub sides: Vec<SideSummary>,
+}

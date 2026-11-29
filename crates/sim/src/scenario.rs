@@ -244,6 +244,13 @@ pub struct CommandSpec {
     /// Doctrine overrides for this command.
     #[serde(default)]
     pub doctrine: Option<Doctrine>,
+    /// Defaults applied to all unit groups below (unless a group overrides).
+    #[serde(default)]
+    pub experience: Option<f32>,
+    #[serde(default)]
+    pub motivation: Option<f32>,
+    #[serde(default)]
+    pub rest: Option<f32>,
 }
 
 /// A group of identical elements laid out along a line (or at a point).
@@ -280,6 +287,15 @@ pub struct UnitGroupSpec {
     /// Ammo multiplier (KGL at La Haye Sainte had limited rifle ammunition).
     #[serde(default)]
     pub ammo: Option<f32>,
+    /// Combat experience 0..1 (raw recruits 0, veterans of many campaigns 1). Separate from drill.
+    #[serde(default)]
+    pub experience: Option<f32>,
+    /// Motivation -1..1: defending home soil / sacred cause (+), pressed levies / unpaid mercs (-).
+    #[serde(default)]
+    pub motivation: Option<f32>,
+    /// Rest 0..1: 1 = good night's sleep & fed; 0 = marched all night, hungry (Cowpens British, Agincourt English were hungry).
+    #[serde(default)]
+    pub rest: Option<f32>,
     /// If arranged in multiple lines: elements per line; extra lines go behind at `line_gap`.
     #[serde(default)]
     pub per_line: Option<u32>,

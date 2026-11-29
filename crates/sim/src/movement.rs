@@ -1,0 +1,355 @@
+//! Movement: pace, terrain cost, slope, mud, fatigue, horse wind, wheeling,
+//! formation changes, friendly spacing, enemy contact, rout flight.
+
+use crate::data::Kind;
+use crate::geom::{wrap_angle, V2};
+use crate::terrain::Terrain;
+use crate::world::*;
+
+impl World {
+    pub fn movement_phase(&mut self) {
+        let dt = self.dt;
+        let dtm = dt / 60.0;
+        let n = self.els.len();
+        let wet = self.env.wet;
+        let heat = if self.env.w.temp_c > 26.0 { 1.0 + (self.env.w.temp_c - 26.0) * 0.05 } else { 1.0 };
+        for i in 0..n {
+            if !self.els[i].active() {
+                continue;
+            }
+            // ---- formation change
+            if self.els[i].form_left < 0.0 {
+                let tgt = self.els[i].form_target;
+                let f = &self.reg.formations[tgt];
+                let e = &self.els[i];
+                let t = f.change_s / e.drill.max(0.3) * (1.4 - 0.8 * e.quality) * (1.0 + 0.5 * e.fatigue) * (2.0 - e.cohesion);
+                self.els[i].form_left = t.max(5.0);
+            }
+            if self.els[i].form_left > 0.0 {
+                let e = &mut self.els[i];
+                e.form_left -= dt;
+                if e.form_left <= 0.0 {
+                    e.form_left = 0.0;
+                    e.form = e.form_target;
+                    e.ranks = self.reg.formations[e.form].ranks.max(1.0);
+                    let mut c = e.clone();
+                    self.recompute_dims(&mut c);
+                    let e = &mut self.els[i];
+                    e.width = c.width;
+                    e.depth = c.depth;
+                    e.seg = [0.0; NSEG];
+                    let fid = self.reg.formations[e.form].id.clone();
+                    if fid == "square" {
+                        let name = e.name.clone();
+                        let (sd, cm) = (e.side as i32, e.cmd as i32);
+                        self.event("formed_square", sd, cm, i as i32, format!("{name} forms square"));
+                    }
+                }
+                if self.els[i].form_left > 0.0 && !self.els[i].state.fleeing() {
+                    self.els[i].vel = V2::ZERO;
+                    continue;
+                }
+            }
+            if self.tick % 15 == (i as u64 % 15) && self.els[i].form_left <= 0.0 {
+                let mut c = self.els[i].clone();
+                self.recompute_dims(&mut c);
+                self.els[i].width = c.width;
+                self.els[i].depth = c.depth;
+            }
+            let e = &self.els[i];
+            let ut = &self.reg.unit_types[e.ut];
+            let f = &self.reg.formations[e.form];
+            let retreat = self.sides[e.side as usize].retreat;
+            // ---- choose destination and pace
+            let (dest, pace): (Option<V2>, u8) = match (e.state, e.act) {
+                (_, Act::Rampage) => (Some(e.pos + e.rampage_dir * 100.0), 2),
+                (MState::Routing | MState::Broken, _) if !e.feigning => {
+                    let mut away = retreat;
+                    if let Some((j, d)) = e.nearest_enemy {
+                        if d < 300.0 {
+                            away = (away + (e.pos - self.els[j as usize].pos).norm()).norm();
+                        }
+                    }
+                    (Some(e.pos + away * 200.0), 2)
+                }
+                (MState::Rallying | MState::Surrendered | MState::Gone, _) => (None, 0),
+                (_, Act::Melee | Act::Lull | Act::Firing) => (None, 0),
+                (_, Act::Charging) | (_, Act::Pursuing) => match e.charge {
+                    Some(t) => {
+                        let tp = self.els[t as usize].pos;
+                        let d = e.obb().gap(&self.els[t as usize].obb());
+                        let pace = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
+                            if d < 150.0 && e.blown < 0.9 { 2 } else { 1 }
+                        } else if d < self.tun.inf_charge_dist || e.act == Act::Pursuing {
+                            2
+                        } else {
+                            1
+                        };
+                        (Some(tp), pace)
+                    }
+                    None => (None, 0),
+                },
+                (_, Act::Milling) => (Some(e.goal), 0),
+                (_, Act::Evading) => (Some(e.goal), 2),
+                _ => {
+                    let g = e.via.front().copied().unwrap_or(e.goal);
+                    let pace = match e.mode {
+                        Mode::Feint => 2,
+                        Mode::Withdraw | Mode::Leave => e.pace.max(1),
+                        _ => e.pace,
+                    };
+                    (Some(g), pace)
+                }
+            };
+            let mounted = f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+            let tracked = false;
+            let mut speed = match pace {
+                0 => ut.walk,
+                1 => ut.walk * 1.4,
+                _ => ut.run,
+            };
+            let fleeing = e.state.fleeing() && !e.feigning;
+            if fleeing {
+                speed = ut.run * if mounted { 0.6 } else { 0.85 };
+            }
+            speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
+            if mounted && e.blown > 0.8 {
+                speed = speed.min(ut.walk * 1.6);
+            }
+            if e.state == MState::Shaken && !fleeing {
+                speed *= 0.9;
+            }
+            let Some(dest) = dest else {
+                // stationary: turn to goal facing / target
+                let face_to = match e.target {
+                    Some(t) if e.act == Act::Firing || e.mode == Mode::Hold || e.mode == Mode::Bombard => (self.els[t as usize].pos - e.pos).bearing(),
+                    _ => e.goal_facing,
+                };
+                let turn = self.turn_rate(i);
+                let all_round = f.all_round;
+                let e = &mut self.els[i];
+                if !all_round && e.act != Act::Melee {
+                    e.turn_toward(face_to, turn, dt);
+                }
+                e.vel = V2::ZERO;
+                self.relax_segments(i);
+                continue;
+            };
+            let to = dest - e.pos;
+            let dist = to.len();
+            if dist < 3.0 {
+                let e = &mut self.els[i];
+                e.vel = V2::ZERO;
+                if e.via.pop_front().is_some() {
+                    continue;
+                }
+                match e.mode {
+                    Mode::Move | Mode::Withdraw => {
+                        if e.act != Act::Charging && e.act != Act::Pursuing && e.act != Act::Milling && e.act != Act::Evading {
+                            e.mode = Mode::Hold;
+                            e.act = Act::Idle;
+                        }
+                    }
+                    _ => {}
+                }
+                if e.act == Act::Evading {
+                    e.evade_left = 0.0;
+                    e.act = Act::Idle;
+                }
+                let gf = e.goal_facing;
+                let turn = self.turn_rate(i);
+                self.els[i].turn_toward(gf, turn, dt);
+                self.relax_segments(i);
+                continue;
+            }
+            let dir = to * (1.0 / dist);
+            // terrain & slope
+            let probe = e.pos + dir * (e.depth * 0.5 + 3.0);
+            let cost = self.terrain.move_cost(probe, e.kind, tracked, mounted, wet);
+            let slope = self.terrain.slope_along(e.pos, dir);
+            let sf = Terrain::slope_factor(slope, e.kind);
+            let mut step_dir = dir;
+            let mut cost_used = cost;
+            if cost >= 99.0 {
+                // try to slide around the obstacle
+                let mut found = false;
+                for ang in [0.6f32, -0.6, 1.2, -1.2, 1.8, -1.8] {
+                    let d2 = V2::from_bearing(dir.bearing() + ang);
+                    let p2 = e.pos + d2 * (e.depth * 0.5 + 3.0);
+                    let c2 = self.terrain.move_cost(p2, e.kind, tracked, mounted, wet);
+                    if c2 < 99.0 {
+                        step_dir = d2;
+                        cost_used = c2;
+                        found = true;
+                        break;
+                    }
+                }
+                if !found {
+                    let e = &mut self.els[i];
+                    e.vel = V2::ZERO;
+                    if fleeing {
+                        // trapped against water/cliff: men are cut down or surrender
+                        e.cohesion = 0.0;
+                    }
+                    continue;
+                }
+            }
+            speed = speed / cost_used.max(0.3) * sf;
+            // facing: wheel toward movement direction (formed bodies only advance where they face)
+            let want = step_dir.bearing();
+            let diff = wrap_angle(want - e.facing).abs();
+            let turn = self.turn_rate(i);
+            let all_round = f.all_round;
+            let backstep = matches!(e.mode, Mode::Withdraw) && diff > 2.2 && !fleeing && e.act != Act::Milling;
+            let e = &mut self.els[i];
+            if fleeing {
+                e.facing = want;
+            } else if backstep {
+                // retire in order: step back facing the enemy (slow), or about-face
+                speed *= 0.6;
+            } else if !all_round {
+                e.turn_toward(want, turn, dt);
+                let d2 = wrap_angle(want - e.facing).abs();
+                if d2 > 0.5 {
+                    speed *= (1.0 - d2 / 1.6).max(0.1);
+                }
+            }
+            let mut step = (speed * dt).min(dist);
+            // don't walk into enemies: stop at contact
+            let next = e.pos + step_dir * step;
+            let old = e.pos;
+            let _ = next;
+            let me_obb = crate::geom::Obb::new(old + step_dir * step, e.facing, e.width, e.depth);
+            let side = e.side;
+            let mut blocked = false;
+            let mut nb: Vec<u32> = Vec::new();
+            self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
+            for &j in &nb {
+                let j = j as usize;
+                if j == i {
+                    continue;
+                }
+                let o = &self.els[j];
+                if !o.active() || o.side == side {
+                    continue;
+                }
+                if o.state.fleeing() && !fleeing {
+                    continue; // pursue through routers
+                }
+                let g = me_obb.gap(&o.obb());
+                if g < 0.5 {
+                    // shrink step until just touching
+                    let cur = crate::geom::Obb::new(old, self.els[i].facing, self.els[i].width, self.els[i].depth).gap(&o.obb());
+                    step = (cur - 0.5).max(0.0).min(step);
+                    blocked = true;
+                }
+            }
+            let e = &mut self.els[i];
+            e.pos = old + step_dir * step;
+            e.vel = step_dir * (step / dt);
+            if !self.terrain.in_bounds(e.pos) {
+                if fleeing || e.mode == Mode::Leave {
+                    let left = e.mode == Mode::Leave && !fleeing;
+                    if !left {
+                        e.dispersed += e.men;
+                        e.men = 0.0;
+                    } else {
+                        e.left = true;
+                    }
+                    e.state = MState::Gone;
+                    e.present = false;
+                    continue;
+                }
+                e.pos = old;
+            }
+            let _ = blocked;
+            // ---- fatigue, cohesion, wind
+            let moved = step;
+            let load = ut.load_kg;
+            let td = self.terrain.def_at(e.pos);
+            let rate = match pace {
+                0 => self.tun.f_walk,
+                1 => self.tun.f_quick,
+                _ => self.tun.f_run,
+            };
+            let lf = if mounted { 0.7 } else { 0.5 + load / 40.0 };
+            let up = 1.0 + 8.0 * slope.max(0.0);
+            let mud = 1.0 + wet * td.mud_sens * 1.5;
+            if moved > 0.05 {
+                e.fatigue = (e.fatigue + rate * lf * f.fatigue * up * mud * heat * dtm).min(1.0);
+                e.cohesion = (e.cohesion - td.disorder * f.rough_sens * dtm * 3.0).max(0.0);
+                if pace == 2 && mounted {
+                    e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3))).max(0.0);
+                    e.blown = (e.blown + dt / self.tun.gallop_blow_s).min(1.0);
+                } else if pace == 2 && !fleeing {
+                    e.cohesion = (e.cohesion - 0.02 * moved / 100.0).max(0.0);
+                }
+                if e.act == Act::Charging {
+                    e.charge_dist += moved;
+                }
+            }
+            self.relax_segments(i);
+            // friendly spacing (routers barge through, disordering friends)
+            self.separate(i, fleeing);
+        }
+    }
+
+    fn turn_rate(&self, i: usize) -> f32 {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let ut = &self.reg.unit_types[e.ut];
+        // pivot wheel: outer flank marches ut.walk*1.3 along an arc of radius = width
+        let r = (e.width * 0.5).max(5.0);
+        (ut.walk * 1.3 / r * f.turn * (0.6 + 0.4 * e.drill)).clamp(0.003, 1.5)
+    }
+
+    fn relax_segments(&mut self, i: usize) {
+        if self.els[i].melee_any {
+            return;
+        }
+        let k = (-self.dt / 45.0).exp();
+        for s in self.els[i].seg.iter_mut() {
+            *s *= k;
+        }
+    }
+
+    fn separate(&mut self, i: usize, fleeing: bool) {
+        let pos = self.els[i].pos;
+        let obb = self.els[i].obb();
+        let side = self.els[i].side;
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(pos, obb.radius() + 5.0, |j| nb.push(j));
+        for j in nb {
+            let j = j as usize;
+            if j == i {
+                continue;
+            }
+            let o = &self.els[j];
+            if o.side != side || !o.active() {
+                continue;
+            }
+            let g = obb.gap(&o.obb());
+            if g >= -0.5 {
+                continue;
+            }
+            if fleeing {
+                if !o.state.fleeing() {
+                    // routers pass through, carrying panic and disorder (Agincourt, Waterloo)
+                    let dtm = self.dt / 60.0;
+                    let o = &mut self.els[j];
+                    o.cohesion = (o.cohesion - 0.15 * dtm * 2.0).max(0.0);
+                    o.morale -= 0.03 * dtm * 2.0;
+                }
+                continue;
+            }
+            if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || o.melee_any {
+                continue; // passage of lines
+            }
+            // push i out along centre difference, gently
+            let d = (pos - o.pos).norm();
+            let d = if d.len2() < 1e-6 { V2::from_bearing(self.els[i].facing).perp() } else { d };
+            let push = (-g).min(1.5) * 0.5;
+            self.els[i].pos += d * push;
+        }
+    }
+}
