@@ -129,6 +129,8 @@ pub struct Element {
     pub absent: f32,
     /// Scratch: share-weighted magnitude of being driven back this tick (0..1).
     pub push_tick: f32,
+    /// Scratch: share of the front already engaged by melee contacts this tick (capped at 1).
+    pub engaged_share: f32,
     /// Discipline with a full cadre; effective discipline falls as officers are lost.
     pub disc0: f32,
     pub via: VecDeque<V2>,
@@ -652,6 +654,7 @@ impl World {
                 fire_seq: 0,
                 absent: 0.0,
                 push_tick: 0.0,
+                engaged_share: 0.0,
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 pace: 0,

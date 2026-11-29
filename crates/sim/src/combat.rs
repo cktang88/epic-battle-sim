@@ -821,6 +821,16 @@ impl World {
         // breach makes the broken side fight as if flanked
         let asp_a = if self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
         let asp_b = if self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
+        // share of each body's front this contact engages; overlapping contacts cannot engage
+        // more than the whole front (a maniple pressed by several syntagmata is one front)
+        let mut shares = [0.0f32; 2];
+        for (k, &x) in [a, b].iter().enumerate() {
+            let e = &mut self.els[x];
+            let want = (w / e.width.max(1.0)).clamp(0.0, 1.0);
+            let got = want.min((1.0 - e.engaged_share).max(0.0));
+            e.engaged_share += got;
+            shares[k] = got;
+        }
         let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
         let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b);
         // casualties
@@ -852,7 +862,7 @@ impl World {
             // each contact acts on the share of the body's front it engages: four narrow enemy
             // blocks against one wide line are one push spread along it, not four whole-body pushes
             // a garrison behind walls cannot be shoved out of its position, only stormed
-            let share = (w / self.els[loser].width.max(1.0)).clamp(0.0, 1.0) * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
+            let share = shares[if loser == a { 0 } else { 1 }] * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
             let back = (self.els[loser].pos - wpos).norm();
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {
@@ -867,7 +877,7 @@ impl World {
             let fmul = self.reg.formations[self.els[x].form].fatigue;
             let mud = 1.0 + self.env.wet * self.terrain.def_at(self.els[x].pos).mud_sens;
             // only the engaged share of the body is fighting (and tiring) in this contact
-            let share = (w / self.els[x].width.max(1.0)).clamp(0.0, 1.0);
+            let share = shares[if x == a { 0 } else { 1 }];
             let e = &mut self.els[x];
             e.fatigue = (e.fatigue + self.tun.melee_fatigue * (0.6 + load / 30.0) * fmul * mud * share * dt / 60.0).min(1.0);
         }
