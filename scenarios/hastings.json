@@ -1194,7 +1194,7 @@
    "command": "royal",
    "from": "15:30",
    "to": "17:45",
-   "desc": "Harold killed at twilight (16:30-18:00 +-45min)"
+   "desc": "Harold killed late in the battle, before dusk (sources give no clock time; window is scenario-derived)"
   },
   {
    "id": "en_breaks",
@@ -1219,9 +1219,9 @@
    "grade": "A",
    "kind": "losses",
    "side": "en",
-   "min": 0.4,
-   "max": 0.85,
-   "desc": "English dead 3,000-5,000 of ~7,500"
+   "min": 0.38,
+   "max": 0.7,
+   "desc": "English dead 3,000-5,000 of 7,700 (0.39-0.65; Wikipedia infobox, Marren) plus a margin for wounded taken; crosscheck/hastings.md"
   },
   {
    "id": "ratio",
@@ -1229,8 +1229,8 @@
    "kind": "loss_ratio",
    "a": "en",
    "b": "nm",
-   "min": 1.3,
-   "desc": "English losses about twice Norman"
+   "min": 1.5,
+   "desc": "English losses about twice Norman (Marren 4,000:2,000; Wikipedia 'about twice'); crosscheck/hastings.md"
   },
   {
    "id": "william_lives",

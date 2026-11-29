@@ -2317,7 +2317,7 @@
   },
   {
    "id": "per_breaks",
-   "grade": "A",
+   "grade": "B",
    "kind": "army_breaks",
    "side": "per",
    "from": "07:30",
@@ -2434,7 +2434,7 @@
    "side": "per",
    "min": 0.2,
    "max": 0.7,
-   "desc": "Persian losses 40,000-90,000 dead on modern strengths of ~55,000+ (G10)"
+   "desc": "Persian losses 20-70% of the sim's ~53,000. Ancient figures (Curtius 40,000; Arrian/Diodorus far higher) are judged unusable by moderns (Bichler, Worthington via Wikipedia), so the band is wide; crosscheck/gaugamela.md"
   },
   {
    "id": "mac_losses",
@@ -2452,7 +2452,7 @@
    "min": 100.0,
    "max": 3500.0,
    "absolute": true,
-   "desc": "Macedonian casualties 100-1,500 dead (plus wounded)"
+   "desc": "Macedonian casualties: 100-1,500 dead (Arrian, Curtius, Diodorus) plus wounded, so up to ~3,500 all causes"
   },
   {
    "id": "ratio",
@@ -2462,7 +2462,7 @@
    "b": "mac",
    "min": 15.0,
    "max": 200.0,
-   "desc": "Persian:Macedonian loss ratio 25:1 to 80:1 band (G12)"
+   "desc": "Persian:Macedonian loss ratio, Wikipedia-derived range ~27:1 to 82:1, widened for casualty-definition mismatch (G12)"
   },
   {
    "id": "gau_simmias_halt",

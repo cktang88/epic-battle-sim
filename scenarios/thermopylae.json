@@ -1405,9 +1405,9 @@
    "kind": "loss_ratio",
    "a": "persian",
    "b": "greek",
-   "min": 0.5,
+   "min": 0.3,
    "max": 5.0,
-   "desc": "Persian:Greek dead 1:1 to 5:1 (Herodotus implies more; moderns less)"
+   "desc": "Persian:Greek dead. Herodotus' 20,000:4,000 is judged inflated (Wikipedia); moderns (Cole, Livingston) give ~1,000:2,000 for the whole battle, so low ratios are allowed; crosscheck/thermopylae.md"
   },
   {
    "id": "kolonos_stand",

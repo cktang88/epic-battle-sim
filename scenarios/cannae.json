@@ -2155,8 +2155,8 @@
    "kind": "losses",
    "side": "car",
    "min": 0.08,
-   "max": 0.16,
-   "desc": "Carthaginian losses 8-16% (5,700 Polybius / 8,000 Livy)"
+   "max": 0.17,
+   "desc": "Carthaginian losses 0.116-0.162 (5,700 Polybius / 8,000 Livy of 49,300); crosscheck/cannae.md"
   },
   {
    "id": "ratio",
