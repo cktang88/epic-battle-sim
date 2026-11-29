@@ -1,0 +1,915 @@
+{
+ "name": "Marathon, 490 BC",
+ "date": "-0490-09-12",
+ "description": "Athenians and Plataeans (c. 10,000 hoplites under Miltiades and Callimachus) advance ~1.5 km and run the last stretch into a Persian host of ~25,000 infantry on the plain; the Greek centre is thinned to four ranks, the wings eight. Wings win, centre is pushed back, the wings close in. Sources: Herodotus 6.102-117; Krentz 2010; Lazenby 1993; docs/research/conduct/marathon.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "07:00",
+ "duration_h": 3.0,
+ "dt": 2,
+ "map": {
+  "width": 3000,
+  "height": 3000,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      250,
+      1500
+     ],
+     [
+      350,
+      3000
+     ]
+    ],
+    "width": 300,
+    "h": 40
+   },
+   {
+    "type": "hill",
+    "c": [
+     450,
+     2750
+    ],
+    "r": [
+     250,
+     300
+    ],
+    "h": 50
+   }
+  ],
+  "features": [
+   {
+    "terrain": "rocky",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      420,
+      0
+     ],
+     [
+      330,
+      1500
+     ],
+     [
+      420,
+      3000
+     ],
+     [
+      0,
+      3000
+     ]
+    ]
+   },
+   {
+    "terrain": "marsh",
+    "shape": "poly",
+    "pts": [
+     [
+      1950,
+      150
+     ],
+     [
+      2550,
+      150
+     ],
+     [
+      2600,
+      900
+     ],
+     [
+      2050,
+      1000
+     ],
+     [
+      1900,
+      600
+     ]
+    ]
+   },
+   {
+    "terrain": "beach",
+    "shape": "poly",
+    "pts": [
+     [
+      2500,
+      0
+     ],
+     [
+      3000,
+      0
+     ],
+     [
+      3000,
+      1700
+     ],
+     [
+      2700,
+      1700
+     ],
+     [
+      2550,
+      900
+     ]
+    ]
+   },
+   {
+    "terrain": "sea",
+    "shape": "poly",
+    "pts": [
+     [
+      2750,
+      0
+     ],
+     [
+      3000,
+      0
+     ],
+     [
+      3000,
+      1500
+     ],
+     [
+      2800,
+      1500
+     ]
+    ]
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      1500,
+      3000
+     ],
+     [
+      1480,
+      2400
+     ],
+     [
+      1900,
+      2000
+     ],
+     [
+      2300,
+      1800
+     ]
+    ],
+    "width": 8
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.1,
+  "temp_c": 24,
+  "wind_bearing": 225,
+  "wind_speed": 2,
+  "sunrise": "06:00",
+  "sunset": "18:30"
+ },
+ "sides": [
+  {
+   "id": "greek",
+   "name": "Athenians and Plataeans",
+   "color": "#3b6fd1",
+   "retreat_bearing": 225,
+   "army_break": 0.6,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "persian",
+   "name": "Persians (Datis & Artaphernes)",
+   "color": "#d1443b",
+   "retreat_bearing": 60,
+   "army_break": 0.65,
+   "doctrine": {
+    "attack_style": "fire",
+    "fire_range": 190
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "greek_army",
+   "name": "Athenian-Plataean army (Miltiades / Callimachus)",
+   "side": "greek",
+   "echelon": "army",
+   "experience": 0.55,
+   "motivation": 0.75,
+   "rest": 0.85,
+   "leader": {
+    "name": "Miltiades (strategos) / Callimachus (polemarch)",
+    "skill": 0.85,
+    "aggression": 0.8,
+    "initiative": 0.85,
+    "caution": 0.3,
+    "charisma": 0.75,
+    "obedience": 0.8,
+    "courage": 0.85
+   },
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "children": [
+    {
+     "id": "plataeans",
+     "name": "Plataeans (far left)",
+     "echelon": "regiment",
+     "motivation": 0.85,
+     "leader": {
+      "name": "Plataean commander",
+      "skill": 0.5,
+      "aggression": 0.7,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.85,
+      "courage": 0.9
+     },
+     "units": [
+      {
+       "type": "athenian_hoplite",
+       "count": 1,
+       "men": 1000,
+       "name": "Plataean hoplites",
+       "at": [
+        756.25,
+        2250
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 8,
+       "experience": 0.5
+      }
+     ]
+    },
+    {
+     "id": "athens_left",
+     "name": "Athenian left wing (4 tribes)",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Left-wing tribal strategoi",
+      "skill": 0.6,
+      "aggression": 0.7,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.8,
+      "courage": 0.85
+     },
+     "units": [
+      {
+       "type": "athenian_hoplite",
+       "count": 4,
+       "men": 900,
+       "name": "Athenian tribal taxis (left)",
+       "line": [
+        [
+         812.5,
+         2250
+        ],
+        [
+         1233.5,
+         2250
+        ]
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      }
+     ]
+    },
+    {
+     "id": "athens_centre",
+     "name": "Athenian centre (Leontis & Antiochis, thinned)",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Themistocles / Aristides",
+      "skill": 0.7,
+      "aggression": 0.45,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.65,
+      "obedience": 0.9,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "units": [
+      {
+       "type": "athenian_hoplite",
+       "count": 2,
+       "men": 900,
+       "name": "Athenian tribal taxis (centre, 4 deep)",
+       "line": [
+        [
+         1233.5,
+         2250
+        ],
+        [
+         1646.5,
+         2250
+        ]
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 4
+      }
+     ]
+    },
+    {
+     "id": "athens_right",
+     "name": "Athenian right wing (Callimachus)",
+     "echelon": "brigade",
+     "motivation": 0.8,
+     "leader": {
+      "name": "Callimachus the polemarch",
+      "skill": 0.6,
+      "aggression": 0.75,
+      "initiative": 0.5,
+      "caution": 0.35,
+      "charisma": 0.7,
+      "obedience": 0.8,
+      "courage": 0.92,
+      "leads_from_front": true,
+      "successor": "Miltiades"
+     },
+     "units": [
+      {
+       "type": "athenian_hoplite",
+       "count": 4,
+       "men": 900,
+       "name": "Athenian tribal taxis (right)",
+       "line": [
+        [
+         1646.5,
+         2250
+        ],
+        [
+         2067.5,
+         2250
+        ]
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "persian_army",
+   "name": "Persian expeditionary army (Datis / Artaphernes)",
+   "side": "persian",
+   "echelon": "army",
+   "experience": 0.4,
+   "motivation": 0.3,
+   "rest": 0.8,
+   "leader": {
+    "name": "Datis",
+    "skill": 0.55,
+    "aggression": 0.5,
+    "initiative": 0.3,
+    "caution": 0.6,
+    "charisma": 0.5,
+    "obedience": 0.6,
+    "courage": 0.6
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "children": [
+    {
+     "id": "persian_w",
+     "name": "Persian west wing (levies)",
+     "echelon": "division",
+     "leader": {
+      "name": "Wing commander (west)",
+      "skill": 0.4,
+      "aggression": 0.5,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.4,
+      "obedience": 0.7,
+      "courage": 0.5
+     },
+     "units": [
+      {
+       "type": "persian_sparabara",
+       "count": 8,
+       "men": 1000,
+       "name": "Persian hazarabam (west wing)",
+       "line": [
+        [
+         690,
+         770
+        ],
+        [
+         1163.142857142857,
+         770
+        ]
+       ],
+       "facing": 180,
+       "formation": "deep_mass",
+       "ranks": 14
+      }
+     ]
+    },
+    {
+     "id": "persian_centre",
+     "name": "Persian centre (Persians and Sakae)",
+     "echelon": "division",
+     "leader": {
+      "name": "Centre commander",
+      "skill": 0.45,
+      "aggression": 0.65,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.7,
+      "courage": 0.6
+     },
+     "doctrine": {
+      "pursuit": "free"
+     },
+     "motivation": 0.5,
+     "experience": 0.7,
+     "units": [
+      {
+       "type": "persian_sparabara",
+       "count": 8,
+       "men": 1000,
+       "name": "Persian & Sakae hazarabam (centre)",
+       "line": [
+        [
+         1163.142857142857,
+         770
+        ],
+        [
+         1636.2857142857142,
+         770
+        ]
+       ],
+       "facing": 180,
+       "formation": "deep_mass",
+       "ranks": 14,
+       "quality": 0.62,
+       "discipline": 0.65
+      }
+     ]
+    },
+    {
+     "id": "persian_e",
+     "name": "Persian east wing (levies)",
+     "echelon": "division",
+     "leader": {
+      "name": "Wing commander (east)",
+      "skill": 0.4,
+      "aggression": 0.5,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.4,
+      "obedience": 0.7,
+      "courage": 0.5
+     },
+     "units": [
+      {
+       "type": "persian_sparabara",
+       "count": 9,
+       "men": 1000,
+       "name": "Persian hazarabam (east wing)",
+       "line": [
+        [
+         1636.2857142857142,
+         770
+        ],
+        [
+         2168.5714285714284,
+         770
+        ]
+       ],
+       "facing": 180,
+       "formation": "deep_mass",
+       "ranks": 14
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "07:00",
+   "to": "plataeans",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     756.25,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": true
+   },
+   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "enemy_near": {
+     "command": "greek_army",
+     "dist": 330
+    }
+   },
+   "to": "plataeans",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     756.25,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "pursue": true,
+    "immediate": true
+   },
+   "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
+  },
+  {
+   "at": "07:00",
+   "to": "athens_left",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1023.0,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": true
+   },
+   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "enemy_near": {
+     "command": "greek_army",
+     "dist": 330
+    }
+   },
+   "to": "athens_left",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1023.0,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "pursue": true,
+    "immediate": true
+   },
+   "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
+  },
+  {
+   "at": "07:00",
+   "to": "athens_centre",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1440.0,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false
+   },
+   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "enemy_near": {
+     "command": "greek_army",
+     "dist": 330
+    }
+   },
+   "to": "athens_centre",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1440.0,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
+  },
+  {
+   "at": "07:00",
+   "to": "athens_right",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1857.0,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": true
+   },
+   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "enemy_near": {
+     "command": "greek_army",
+     "dist": 330
+    }
+   },
+   "to": "athens_right",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1857.0,
+     780
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "pursue": true,
+    "immediate": true
+   },
+   "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "engaged": {
+     "command": "athens_centre"
+    }
+   },
+   "to": "persian_centre",
+   "from": "persian_army",
+   "order": {
+    "kind": "attack",
+    "target": "athens_centre",
+    "pursue": true,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Persians and Sakae in the centre counter-attack the thin Greek centre and press it inland (Hdt 6.113)"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_w",
+     "frac": 0.4
+    }
+   },
+   "to": "plataeans",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": "persian_centre",
+    "pursue": false,
+    "pace": "quick"
+   },
+   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_w",
+     "frac": 0.4
+    }
+   },
+   "to": "athens_left",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": "persian_centre",
+    "pursue": false,
+    "pace": "quick"
+   },
+   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_e",
+     "frac": 0.4
+    }
+   },
+   "to": "athens_right",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": "persian_centre",
+    "pursue": false,
+    "pace": "quick"
+   },
+   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+  }
+ ],
+ "zones": [
+  {
+   "id": "plain",
+   "shape": "rect",
+   "c": [
+    1400,
+    1000
+   ],
+   "size": [
+    1700,
+    500
+   ],
+   "key": true
+  },
+  {
+   "id": "centre_inland",
+   "shape": "rect",
+   "c": [
+    1430,
+    1500
+   ],
+   "size": [
+    500,
+    300
+   ]
+  },
+  {
+   "id": "marsh_shore",
+   "shape": "rect",
+   "c": [
+    2300,
+    500
+   ],
+   "size": [
+    800,
+    700
+   ]
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "greek_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "greek",
+   "desc": "Athenian victory"
+  },
+  {
+   "id": "persian_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "persian",
+   "from": "08:00",
+   "to": "09:30",
+   "desc": "Persian army collapses 45-150 min after contact (wings first, then centre enveloped)"
+  },
+  {
+   "id": "persian_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "persian",
+   "min": 0.22,
+   "max": 0.6,
+   "desc": "Persian losses: 6,400 counted dead (~26%) plus marsh/ship dead and wounded"
+  },
+  {
+   "id": "greek_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "greek",
+   "max": 0.05,
+   "desc": "Greek losses light: 192 Athenian dead (~2%)"
+  },
+  {
+   "id": "greek_losses_floor",
+   "grade": "B",
+   "kind": "losses",
+   "side": "greek",
+   "min": 0.006,
+   "max": 0.05,
+   "desc": "Greek dead ~190-250 (~2%), not negligible"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "persian",
+   "b": "greek",
+   "min": 12,
+   "max": 60,
+   "desc": "Persian:Greek dead about 33:1 (6,400:192)"
+  },
+  {
+   "id": "centre_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "athens_centre",
+   "from": "07:20",
+   "to": "07:40",
+   "desc": "Greek centre closes within ~10 min of the run starting"
+  },
+  {
+   "id": "persian_w_routs",
+   "grade": "B",
+   "kind": "routs",
+   "command": "persian_w",
+   "from": "07:20",
+   "to": "08:30",
+   "desc": "Persian wing is defeated first (Hdt 6.113)"
+  },
+  {
+   "id": "persian_e_routs",
+   "grade": "B",
+   "kind": "routs",
+   "command": "persian_e",
+   "from": "07:20",
+   "to": "08:30",
+   "desc": "Persian wing is defeated first (Hdt 6.113)"
+  },
+  {
+   "id": "persian_centre_routs",
+   "grade": "B",
+   "kind": "routs",
+   "command": "persian_centre",
+   "from": "07:45",
+   "to": "09:30",
+   "desc": "Persian centre breaks only after the wings turn in on it"
+  },
+  {
+   "id": "centre_not_broken",
+   "grade": "B",
+   "kind": "routs",
+   "command": "athens_centre",
+   "never": true,
+   "frac": 0.5,
+   "desc": "Thin Greek centre gives ground but does not dissolve"
+  },
+  {
+   "id": "centre_pushed",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "centre_inland",
+   "side": "persian",
+   "at": "07:55",
+   "desc": "Persian centre drives the Greek centre 200-400 m inland before the wings turn"
+  },
+  {
+   "id": "callimachus",
+   "grade": "C",
+   "kind": "leader_killed",
+   "command": "athens_right",
+   "from": "07:25",
+   "to": "09:30",
+   "desc": "Callimachus the polemarch falls (Hdt 6.114)"
+  },
+  {
+   "id": "shore_taken",
+   "grade": "C",
+   "kind": "zone_held",
+   "zone": "marsh_shore",
+   "side": "greek",
+   "desc": "Greeks drive the Persians to the marsh and ships"
+  }
+ ]
+}
