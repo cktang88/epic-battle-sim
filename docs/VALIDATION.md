@@ -124,3 +124,10 @@ Sabin: victors lose at most ~5% over hours). Total engaged man-minutes are ~10x 
 logs 39k, against ~500k for a 700 m wall fighting 6 h. Battles are decided by morale in minutes,
 and per-minute lethality compensates. Changes to one keep exposing the other.
 
+- Push to disorder: losing a push costs 0.3 cohesion/min x magnitude, which totals full disorder after
+  ~35 m driven back. With melee now at the research lethality, this unsourced constant decides
+  Thermopylae (Persian divisions rout in a minute with ~0 losses) and Cannae (Gauls). The evidence
+  is qualitative only (`ground_given.md`). Polybius 18.25 has the Roman left driven downhill "at a
+  slow pace", yielding "in good order"; Britannica has the Cannae crescent fall back without
+  breaking. No metre or minute figure exists, so the constant is unchanged pending a sourced model
+  (e.g. disorder tied to drill/depth and to whether the retreat is controlled).
