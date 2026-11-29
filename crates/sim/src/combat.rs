@@ -845,13 +845,16 @@ impl World {
         let wpos = self.els[winner].pos;
         self.deform(loser, wpos, w, push * 0.6);
         {
+            // each contact acts on the share of the body's front it engages: four narrow enemy
+            // blocks against one wide line are one push spread along it, not four whole-body pushes
+            let share = (w / self.els[loser].width.max(1.0)).clamp(0.0, 1.0);
             let back = (self.els[loser].pos - wpos).norm();
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {
-                l.pos += back * push * 0.5;
+                l.pos += back * push * 0.5 * share;
             }
-            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0).max(0.0);
-            l.fear_tick += mag * 4.0 * dt / 60.0;
+            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share).max(0.0);
+            l.fear_tick += mag * 4.0 * dt / 60.0 * share;
         }
         // fatigue (armour weight makes it worse)
         for &x in &[a, b] {
