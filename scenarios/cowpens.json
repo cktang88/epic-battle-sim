@@ -402,12 +402,12 @@
       "immediate": true
      },
      "doctrine": {
-      "pursuit": "limited"
+      "pursuit": "free"
      }
     }
    ],
    "doctrine": {
-    "pursuit": "never"
+    "pursuit": "limited"
    }
   },
   {

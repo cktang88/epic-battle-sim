@@ -246,6 +246,7 @@ impl World {
                 }
             }
         }
+        self.surrender_phase();
         // rallied bodies are led back by their officers under the command's standing order
         for i in rejoin {
             let c = self.els[i].cmd;
@@ -343,6 +344,74 @@ impl World {
                     }
                 }
             }
+        }
+    }
+
+    /// Men who cannot get away give themselves up. A fleeing (or wavering, hemmed-in) body
+    /// surrenders when the enemy is on it, its line of retreat is blocked or enemy horse is
+    /// at hand (infantry cannot outrun cavalry), scaled by exhaustion and by whether quarter
+    /// is customarily given in this era.
+    pub fn surrender_phase(&mut self) {
+        use crate::scenario::Era;
+        let dtm = self.dt / 60.0;
+        let quarter = match self.era {
+            Era::Ancient => 0.5,
+            Era::Medieval => 0.45,
+            _ => 0.85,
+        };
+        let n = self.els.len();
+        let mut give_up: Vec<usize> = vec![];
+        for i in 0..n {
+            let e = &self.els[i];
+            if !e.active() || e.feigning || matches!(e.kind, Kind::Elephant) {
+                continue;
+            }
+            let fleeing = e.state.fleeing();
+            let hemmed = e.state == MState::Wavering && e.contacts.len() >= 2;
+            if !fleeing && !hemmed {
+                continue;
+            }
+            let side = e.side;
+            let pos = e.pos;
+            let retreat = self.sides[side as usize].retreat;
+            let mounted = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+            let (mut near, mut blocked, mut cav) = (false, false, false);
+            let els = &self.els;
+            self.grid.query(pos, 150.0, |j| {
+                let o = &els[j as usize];
+                if o.side == side || !o.fighting() {
+                    return;
+                }
+                let d = o.pos.dist(pos);
+                if d < 60.0 {
+                    near = true;
+                }
+                if d < 150.0 && (o.pos - pos).norm().dot(retreat) > 0.5 {
+                    blocked = true;
+                }
+                if d < 100.0 && matches!(o.kind, Kind::Cavalry | Kind::Chariot) && !mounted {
+                    cav = true;
+                }
+            });
+            if !near && !hemmed {
+                continue;
+            }
+            let trapped = 0.05 + if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 };
+            let exhausted = 0.4 + e.fatigue.min(1.0);
+            let resolve = 1.0 - 0.5 * e.quality * e.motivation;
+            let hz = quarter * trapped * exhausted * resolve; // per minute
+            let mut rng = self.rng(i as u64, 0x5A2E);
+            if rng.chance(1.0 - (-hz * dtm).exp()) {
+                give_up.push(i);
+            }
+        }
+        for i in give_up {
+            let e = &mut self.els[i];
+            e.captured += e.men;
+            e.men = 0.0;
+            e.state = MState::Surrendered;
+            let name = e.name.clone();
+            self.event("surrender", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name}, cut off and spent, lays down its arms"));
         }
     }
 }
