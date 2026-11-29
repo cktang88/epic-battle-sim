@@ -202,8 +202,8 @@
      "units": [
       {
        "type": "rifleman",
-       "count": 3,
-       "men": 50,
+       "count": 4,
+       "men": 51,
        "name": "Rifle coy",
        "line": [
         [
@@ -248,7 +248,7 @@
       {
        "type": "militia",
        "count": 4,
-       "men": 220,
+       "men": 245,
        "name": "Militia bn",
        "line": [
         [
@@ -386,7 +386,7 @@
       {
        "type": "light_dragoon_awi",
        "count": 1,
-       "men": 45,
+       "men": 75,
        "name": "Mounted militia (McCall)",
        "at": [
         1280,
@@ -542,7 +542,7 @@
       {
        "type": "highlander",
        "count": 3,
-       "men": 83,
+       "men": 111,
        "name": "1/71st coy",
        "line": [
         [
