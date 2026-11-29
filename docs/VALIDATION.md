@@ -162,3 +162,21 @@ to 16:00, Waterloo French casualty min to Barbero's 0.36. Open (strength changes
 OOB sources): Waterloo under-strength (Wellington -20%, Prussians -30% vs infobox), Cannae
 Roman light infantry 6,000 vs 15,000, Gaugamela Macedonian infantry 33,600 vs ~40,000, Zama
 elephant count (80 vs 20 units).
+
+### Held-out baseline (2026-11-29, 5 battles, 16 runs): mean fidelity 62.5%
+Three of five are won by the wrong side; the one manoeuvre battle scores 90.7%. Mechanism-level
+failures reported by the held-out agent, ranked (this is the generalisation backlog):
+1. Casualties come almost only from pursuit; formed melee kills tens of men, so attrition,
+   crush, last-stand and costly-repulse battles cannot be reproduced (5/5). The killed:wounded:captured split is off by 2-3x.
+2. Mounted skirmishers cannot keep a stand-off: evasion only vs non-skirmishers at 70 m;
+   light horse cannot disengage from melee; pursuit kills ignore speed difference (2/5).
+3. Obstacles (walls, wagons, stakes) protect only a body whose centre is on the cell (2-3/5).
+4. Fire is never masked by friendly bodies (rear lines shoot through the front) (3/5).
+5. Gunpowder constants are Napoleonic-only and reused for every era (pike-and-shot).
+6. Being pressed against water or bog has no effect (no crush, drowning, blocked flight) (2/5).
+7. Night only cuts visibility; armies never disengage at dusk (3/5).
+8. Bug: an `immediate` t=0 order on a command with an `initial` order is lost when its
+   elements rejoin after evasion or pursuit (they revert to Hold).
+9. No combined pike-and-shot body.
+Overfitting signs: per-scenario `army_break` (0.4-0.97) acts as an outcome knob; the
+pursuit-driven loss model suits a rout-heavy training set.

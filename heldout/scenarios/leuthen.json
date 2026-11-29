@@ -1,0 +1,1734 @@
+{
+ "name": "Leuthen, 5 December 1757 (held-out)",
+ "date": "1757-12-05",
+ "description": "Held-out validation battle. After a demonstration against the Austrian right, Frederick marches his army south behind low hills and attacks the Austrian left at Sagschuetz in oblique order; the Wurttemberg and Bavarian troops break, the Austrians re-form a front through Leuthen, Lucchesi's cavalry counter-attack is taken in flank by Driesen and the Austrian army collapses at dusk. Sources: Wikipedia; Duffy, Frederick the Great: a Military Life / Prussia's Glory; Showalter. See heldout/research/leuthen.md.",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "early_modern",
+ "start": "09:30",
+ "duration_h": 8.0,
+ "dt": 2,
+ "map": {
+  "width": 13000,
+  "height": 12000,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      3900,
+      5600
+     ],
+     [
+      4200,
+      7500
+     ],
+     [
+      4600,
+      9300
+     ]
+    ],
+    "width": 900,
+    "h": 14
+   },
+   {
+    "type": "hill",
+    "c": [
+     6300,
+     9500
+    ],
+    "r": [
+     500,
+     400
+    ],
+    "h": 10
+   },
+   {
+    "type": "hill",
+    "c": [
+     7700,
+     5200
+    ],
+    "r": [
+     700,
+     500
+    ],
+    "h": 8
+   }
+  ],
+  "features": [
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     7300,
+     6300
+    ],
+    "size": [
+     500,
+     400
+    ]
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     7300,
+     6250
+    ],
+    "size": [
+     120,
+     100
+    ]
+   },
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     7250,
+     1800
+    ],
+    "size": [
+     400,
+     300
+    ]
+   },
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     7150,
+     4100
+    ],
+    "size": [
+     350,
+     300
+    ]
+   },
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     6900,
+     9300
+    ],
+    "size": [
+     350,
+     300
+    ]
+   },
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     5600,
+     6000
+    ],
+    "size": [
+     300,
+     250
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "rect",
+    "c": [
+     6650,
+     8600
+    ],
+    "size": [
+     300,
+     400
+    ]
+   },
+   {
+    "terrain": "marsh",
+    "shape": "rect",
+    "c": [
+     7500,
+     1200
+    ],
+    "size": [
+     1500,
+     300
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.1,
+  "temp_c": -1,
+  "humidity": 0.85,
+  "cloud": 0.6,
+  "sun_peak": 0.3,
+  "sunrise": "07:45",
+  "sunset": "15:45",
+  "fog": [
+   [
+    0,
+    1500
+   ],
+   [
+    0.75,
+    3000
+   ],
+   [
+    1.5,
+    20000
+   ]
+  ],
+  "wind_bearing": 90,
+  "wind_speed": 3
+ },
+ "sides": [
+  {
+   "id": "au",
+   "name": "Austrians (Charles of Lorraine)",
+   "color": "#ecf0f1",
+   "retreat_bearing": 90,
+   "army_break": 0.5
+  },
+  {
+   "id": "pr",
+   "name": "Prussians (Frederick II)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 270,
+   "army_break": 0.5
+  }
+ ],
+ "oob": [
+  {
+   "id": "au_army",
+   "name": "Austrian army (Charles of Lorraine, Daun)",
+   "echelon": "army",
+   "leader": {
+    "name": "Prince Charles of Lorraine",
+    "skill": 0.4,
+    "aggression": 0.4,
+    "initiative": 0.3,
+    "caution": 0.5,
+    "charisma": 0.5,
+    "obedience": 0.5,
+    "courage": 0.7,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "au_lucchesi",
+     "name": "Right-wing cavalry (Lucchesi)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Joseph Lucchesi d'Abarra",
+      "skill": 0.55,
+      "aggression": 0.75,
+      "initiative": 0.6,
+      "caution": 0.3,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 6,
+       "men": 600,
+       "name": "Austrian cuirassiers (right)",
+       "facing": 270,
+       "line": [
+        [
+         7100,
+         1400
+        ],
+        [
+         7100,
+         2500
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.7
+      },
+      {
+       "type": "dragoon",
+       "count": 4,
+       "men": 600,
+       "name": "Austrian dragoons (right)",
+       "facing": 270,
+       "line": [
+        [
+         7400,
+         1500
+        ],
+        [
+         7400,
+         2400
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "au_inf",
+     "name": "Main line infantry (Daun)",
+     "echelon": "infantry",
+     "leader": {
+      "name": "Leopold Joseph von Daun",
+      "skill": 0.7,
+      "aggression": 0.3,
+      "initiative": 0.4,
+      "caution": 0.8,
+      "charisma": 0.6,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "children": [
+      {
+       "id": "au_inf1",
+       "name": "First line",
+       "echelon": "line",
+       "leader": {
+        "name": "Generals of the first line",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "austrian_line",
+         "count": 18,
+         "men": 1200,
+         "name": "Austrian infantry (first line)",
+         "facing": 270,
+         "line": [
+          [
+           7000,
+           2800
+          ],
+          [
+           6850,
+           7500
+          ]
+         ],
+         "formation": "line3",
+         "ranks": 3,
+         "experience": 0.5,
+         "motivation": 0.2,
+         "rest": 0.7
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "au_inf2",
+       "name": "Second line",
+       "echelon": "line",
+       "leader": {
+        "name": "Generals of the second line",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "austrian_line",
+         "count": 12,
+         "men": 1200,
+         "name": "Austrian infantry (second line)",
+         "facing": 270,
+         "line": [
+          [
+           7500,
+           3000
+          ],
+          [
+           7400,
+           7400
+          ]
+         ],
+         "formation": "line3",
+         "ranks": 3,
+         "experience": 0.5,
+         "motivation": 0.2,
+         "rest": 0.7
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "au_nadasdy",
+     "name": "Left wing (Nadasdy): Wurttemberg and Bavarian foot",
+     "echelon": "wing",
+     "leader": {
+      "name": "Franz Leopold Nadasdy",
+      "skill": 0.65,
+      "aggression": 0.5,
+      "initiative": 0.6,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.5,
+      "courage": 0.85,
+      "leads_from_front": false
+     },
+     "children": [
+      {
+       "id": "au_nad_inf",
+       "name": "Wurttemberg and Bavarian infantry",
+       "echelon": "contingent",
+       "leader": {
+        "name": "Wurttemberg generals",
+        "skill": 0.4,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.6,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "austrian_line",
+         "count": 5,
+         "men": 1200,
+         "name": "Wurttemberg/Bavarian foot",
+         "facing": 250,
+         "line": [
+          [
+           6830,
+           7800
+          ],
+          [
+           6750,
+           9100
+          ]
+         ],
+         "formation": "line3",
+         "ranks": 3,
+         "experience": 0.3,
+         "motivation": -0.3,
+         "rest": 0.7,
+         "quality": 0.4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "au_nad_cav",
+       "name": "Nadasdy's cavalry",
+       "echelon": "horse",
+       "leader": {
+        "name": "Nadasdy's cavalry generals",
+        "skill": 0.6,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "cuirassier",
+         "count": 3,
+         "men": 600,
+         "name": "Austrian cuirassiers (left)",
+         "facing": 225,
+         "line": [
+          [
+           6800,
+           9500
+          ],
+          [
+           7500,
+           9900
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.5,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "light_cav",
+         "count": 3,
+         "men": 600,
+         "name": "Hussars (left)",
+         "facing": 225,
+         "line": [
+          [
+           7600,
+           9800
+          ],
+          [
+           8200,
+           10100
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.5,
+         "motivation": 0.2,
+         "rest": 0.7
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "au_reserve",
+     "name": "Reserve (cavalry and grenadiers)",
+     "echelon": "reserve",
+     "leader": {
+      "name": "Reserve commander",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.6,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 4,
+       "men": 600,
+       "name": "Reserve cuirassiers",
+       "facing": 270,
+       "line": [
+        [
+         8100,
+         4600
+        ],
+        [
+         8100,
+         5600
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.7
+      },
+      {
+       "type": "austrian_line",
+       "count": 2,
+       "men": 1200,
+       "name": "Reserve grenadiers",
+       "facing": 270,
+       "line": [
+        [
+         7900,
+         5000
+        ],
+        [
+         7900,
+         5500
+        ]
+       ],
+       "formation": "line3",
+       "ranks": 3,
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "au_guns",
+     "name": "Austrian artillery",
+     "echelon": "artillery",
+     "leader": {
+      "name": "Austrian artillery",
+      "skill": 0.6,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "foot_art_12",
+       "count": 6,
+       "men": 104,
+       "name": "Austrian battery",
+       "facing": 270,
+       "line": [
+        [
+         6940,
+         3200
+        ],
+        [
+         6800,
+         8600
+        ]
+       ],
+       "formation": "battery",
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ],
+   "doctrine": {
+    "attack_style": "fire",
+    "pursuit": "never",
+    "auto_square": false
+   },
+   "side": "au"
+  },
+  {
+   "id": "pr_army",
+   "name": "Prussian army (Frederick II)",
+   "echelon": "army",
+   "leader": {
+    "name": "Frederick II",
+    "skill": 0.95,
+    "aggression": 0.8,
+    "initiative": 0.9,
+    "caution": 0.3,
+    "charisma": 0.9,
+    "obedience": 0.5,
+    "courage": 0.85,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "pr_wedel",
+     "name": "Advance guard (Wedel) with the Brummer battery",
+     "echelon": "advance guard",
+     "leader": {
+      "name": "Carl Heinrich von Wedel",
+      "skill": 0.75,
+      "aggression": 0.8,
+      "initiative": 0.5,
+      "caution": 0.2,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "prussian_line",
+       "count": 3,
+       "men": 550,
+       "name": "Advance-guard grenadiers",
+       "facing": 90,
+       "line": [
+        [
+         3700,
+         5400
+        ],
+        [
+         3700,
+         5700
+        ]
+       ],
+       "formation": "march",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 130,
+       "name": "Brummer battery (10 x 12-pdr fortress guns)",
+       "facing": 90,
+       "at": [
+        3550,
+        5550
+       ],
+       "formation": "limbered",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "pr_right_inf",
+     "name": "Right wing infantry (Prince Moritz of Anhalt-Dessau)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Prince Moritz of Anhalt-Dessau",
+      "skill": 0.75,
+      "aggression": 0.75,
+      "initiative": 0.5,
+      "caution": 0.3,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "prussian_line",
+       "count": 10,
+       "men": 1100,
+       "name": "Prussian infantry (right wing)",
+       "facing": 90,
+       "line": [
+        [
+         3400,
+         4200
+        ],
+        [
+         3400,
+         5300
+        ]
+       ],
+       "formation": "march",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "pr_left_inf",
+     "name": "Left wing infantry (refused)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Wolf Friedrich von Retzow",
+      "skill": 0.65,
+      "aggression": 0.55,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.85,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "prussian_line",
+       "count": 7,
+       "men": 1100,
+       "name": "Prussian infantry (left wing)",
+       "facing": 90,
+       "line": [
+        [
+         3100,
+         4200
+        ],
+        [
+         3100,
+         5300
+        ]
+       ],
+       "formation": "march",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "pr_reserve",
+     "name": "Second line infantry",
+     "echelon": "line",
+     "leader": {
+      "name": "Generals of the second line",
+      "skill": 0.6,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "prussian_line",
+       "count": 3,
+       "men": 1100,
+       "name": "Prussian infantry (second line)",
+       "facing": 90,
+       "line": [
+        [
+         2800,
+         4400
+        ],
+        [
+         2800,
+         5100
+        ]
+       ],
+       "formation": "march",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "pr_guns",
+     "name": "Prussian heavy artillery",
+     "echelon": "artillery",
+     "leader": {
+      "name": "Prussian artillery",
+      "skill": 0.7,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "foot_art_12",
+       "count": 3,
+       "men": 104,
+       "name": "Prussian battery",
+       "facing": 90,
+       "line": [
+        [
+         3250,
+         4400
+        ],
+        [
+         3250,
+         5000
+        ]
+       ],
+       "formation": "limbered",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "pr_zieten",
+     "name": "Right-wing cavalry (Zieten)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Hans Joachim von Zieten",
+      "skill": 0.85,
+      "aggression": 0.75,
+      "initiative": 0.8,
+      "caution": 0.3,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 5,
+       "men": 600,
+       "name": "Prussian cuirassiers (Zieten)",
+       "facing": 90,
+       "line": [
+        [
+         3900,
+         5800
+        ],
+        [
+         3900,
+         6500
+        ]
+       ],
+       "formation": "cav_column",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      },
+      {
+       "type": "light_cav",
+       "count": 5,
+       "men": 600,
+       "name": "Prussian hussars (Zieten)",
+       "facing": 90,
+       "line": [
+        [
+         3700,
+         5900
+        ],
+        [
+         3700,
+         6600
+        ]
+       ],
+       "formation": "cav_column",
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "pr_driesen",
+     "name": "Left-wing cavalry (Driesen)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Georg Wilhelm von Driesen",
+      "skill": 0.8,
+      "aggression": 0.7,
+      "initiative": 0.8,
+      "caution": 0.3,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 4,
+       "men": 600,
+       "name": "Prussian cuirassiers (Driesen)",
+       "facing": 90,
+       "line": [
+        [
+         3300,
+         3300
+        ],
+        [
+         3300,
+         3900
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      },
+      {
+       "type": "dragoon",
+       "count": 3,
+       "men": 600,
+       "name": "Bayreuth dragoons (Driesen)",
+       "facing": 90,
+       "line": [
+        [
+         3100,
+         3300
+        ],
+        [
+         3100,
+         3800
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "pr_feint",
+     "name": "Demonstration toward the Austrian right",
+     "echelon": "detachment",
+     "leader": {
+      "name": "Prince Eugen of Wurttemberg",
+      "skill": 0.7,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "light_cav",
+       "count": 3,
+       "men": 600,
+       "name": "Hussars (demonstration)",
+       "facing": 90,
+       "line": [
+        [
+         4000,
+         2800
+        ],
+        [
+         4000,
+         3400
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.75,
+       "motivation": 0.4,
+       "rest": 0.55
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ],
+   "doctrine": {
+    "attack_style": "fire_then_charge",
+    "volleys_before_charge": 3,
+    "pursuit": "limited",
+    "auto_square": false
+   },
+   "side": "pr"
+  }
+ ],
+ "script": [
+  {
+   "at": "09:35",
+   "to": "pr_feint",
+   "order": {
+    "kind": "move",
+    "target": [
+     5300,
+     2300
+    ],
+    "facing": 90,
+    "pace": "walk"
+   },
+   "note": "Frederick makes a show of force toward the Austrian right at Nypern (Duffy; Wikipedia)",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:30",
+   "to": "au_reserve",
+   "order": {
+    "kind": "move",
+    "target": [
+     7700,
+     2300
+    ],
+    "facing": 270,
+    "pace": "quick"
+   },
+   "note": "Lucchesi calls for help against the apparent attack on the right; Daun sends the reserve north",
+   "from": "au_army",
+   "when": {
+    "enemy_near": {
+     "command": "au_lucchesi",
+     "dist": 2500
+    }
+   }
+  },
+  {
+   "at": "10:00",
+   "to": "pr_wedel",
+   "order": {
+    "kind": "move",
+    "target": [
+     6265,
+     10446
+    ],
+    "via": [
+     [
+      4500,
+      7400
+     ],
+     [
+      5600,
+      9900
+     ]
+    ],
+    "formation": "march",
+    "facing": 40,
+    "pace": "walk"
+   },
+   "note": "The advance guard leads the march south behind the low hills (Duffy; Wikipedia)",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:00",
+   "to": "pr_right_inf",
+   "order": {
+    "kind": "move",
+    "target": [
+     5154,
+     9514
+    ],
+    "via": [
+     [
+      4300,
+      7300
+     ],
+     [
+      5000,
+      9700
+     ]
+    ],
+    "formation": "line3",
+    "deploy": "line",
+    "frontage": 2600,
+    "facing": 40,
+    "pace": "walk"
+   },
+   "note": "The infantry columns march south and wheel into line obliquely across the Austrian left (Frederick's oblique order)",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:00",
+   "to": "pr_left_inf",
+   "order": {
+    "kind": "move",
+    "target": [
+     3545,
+     8165
+    ],
+    "via": [
+     [
+      4000,
+      7200
+     ],
+     [
+      4500,
+      8600
+     ]
+    ],
+    "formation": "line3",
+    "deploy": "line",
+    "frontage": 1800,
+    "facing": 40,
+    "pace": "walk"
+   },
+   "note": "The left wing follows, refused (held back) in echelon",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:00",
+   "to": "pr_reserve",
+   "order": {
+    "kind": "move",
+    "target": [
+     4800,
+     9300
+    ],
+    "via": [
+     [
+      4000,
+      7400
+     ]
+    ],
+    "formation": "line3",
+    "deploy": "line",
+    "facing": 40,
+    "pace": "walk"
+   },
+   "note": "Second line follows behind the right",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:00",
+   "to": "pr_guns",
+   "order": {
+    "kind": "move",
+    "target": [
+     4311,
+     8807
+    ],
+    "via": [
+     [
+      4300,
+      7400
+     ],
+     [
+      4900,
+      9200
+     ]
+    ],
+    "formation": "battery",
+    "facing": 40,
+    "pace": "walk"
+   },
+   "note": "Heavy guns accompany the columns",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:00",
+   "to": "pr_zieten",
+   "order": {
+    "kind": "move",
+    "target": [
+     6500,
+     10900
+    ],
+    "via": [
+     [
+      4700,
+      7600
+     ],
+     [
+      5700,
+      10500
+     ]
+    ],
+    "formation": "cav_line",
+    "facing": 20,
+    "pace": "walk"
+   },
+   "note": "Zieten's cavalry marches on the outer flank to cover the right of the attack",
+   "from": "pr_army"
+  },
+  {
+   "at": "10:00",
+   "to": "pr_driesen",
+   "order": {
+    "kind": "move",
+    "target": [
+     5200,
+     6500
+    ],
+    "facing": 90,
+    "formation": "cav_line",
+    "pace": "walk"
+   },
+   "note": "Driesen's cavalry is held back behind the refused left (near Radaxdorf)",
+   "from": "pr_army"
+  },
+  {
+   "at": "12:50",
+   "to": "pr_wedel",
+   "order": {
+    "kind": "attack",
+    "target": "au_nad_inf",
+    "formation": "line3"
+   },
+   "note": "Wedel's advance guard and the Brummers open the attack on the Austrian left at Sagschuetz",
+   "from": "pr_army"
+  },
+  {
+   "at": "12:55",
+   "to": "pr_right_inf",
+   "order": {
+    "kind": "attack",
+    "target": "au_nad_inf",
+    "deploy": "echelon",
+    "pace": "walk"
+   },
+   "note": "The right wing advances in echelon from the right against the flank",
+   "from": "pr_army"
+  },
+  {
+   "at": "12:55",
+   "to": "pr_guns",
+   "order": {
+    "kind": "bombard",
+    "target": "au_nad_inf"
+   },
+   "note": "The heavy guns support the attack",
+   "from": "pr_army"
+  },
+  {
+   "at": "13:00",
+   "to": "pr_zieten",
+   "order": {
+    "kind": "attack",
+    "target": "au_nad_cav"
+   },
+   "note": "Zieten charges Nadasdy's cavalry",
+   "from": "pr_army"
+  },
+  {
+   "at": "13:30",
+   "to": "pr_left_inf",
+   "order": {
+    "kind": "attack",
+    "target": "au_nadasdy",
+    "pace": "walk"
+   },
+   "note": "The refused wing comes up in echelon",
+   "from": "pr_army"
+  },
+  {
+   "at": "13:00",
+   "to": "au_inf",
+   "order": {
+    "kind": "move",
+    "target": [
+     7400,
+     6500
+    ],
+    "facing": 205,
+    "deploy": "line",
+    "frontage": 3000,
+    "formation": "line3",
+    "pace": "quick"
+   },
+   "note": "Charles and Daun swing the army round to a new front facing south through Leuthen",
+   "from": "au_army",
+   "when": {
+    "routed": {
+     "command": "au_nadasdy",
+     "frac": 0.4
+    }
+   }
+  },
+  {
+   "at": "13:00",
+   "to": "au_reserve",
+   "order": {
+    "kind": "move",
+    "target": [
+     7600,
+     6700
+    ],
+    "facing": 205,
+    "pace": "quick"
+   },
+   "note": "The reserve is brought back to the new front at Leuthen",
+   "from": "au_army",
+   "when": {
+    "routed": {
+     "command": "au_nadasdy",
+     "frac": 0.4
+    }
+   }
+  },
+  {
+   "at": "13:00",
+   "to": "pr_right_inf",
+   "order": {
+    "kind": "attack",
+    "target": "leuthen",
+    "pace": "walk"
+   },
+   "note": "The Prussians wheel north and storm Leuthen",
+   "from": "pr_army",
+   "when": {
+    "routed": {
+     "command": "au_nadasdy",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "13:00",
+   "to": "pr_reserve",
+   "order": {
+    "kind": "attack",
+    "target": "leuthen",
+    "pace": "walk"
+   },
+   "note": "Second line joins the attack on Leuthen",
+   "from": "pr_army",
+   "when": {
+    "routed": {
+     "command": "au_nadasdy",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "13:00",
+   "to": "pr_left_inf",
+   "order": {
+    "kind": "attack",
+    "target": "au_inf",
+    "pace": "walk"
+   },
+   "note": "The left wing attacks the new Austrian front west of Leuthen",
+   "from": "pr_army",
+   "when": {
+    "all": [
+     {
+      "routed": {
+       "command": "au_nadasdy",
+       "frac": 0.5
+      }
+     },
+     {
+      "after": {
+       "time": "14:45"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "13:00",
+   "to": "pr_guns",
+   "order": {
+    "kind": "bombard",
+    "target": "leuthen"
+   },
+   "note": "The guns are turned on Leuthen",
+   "from": "pr_army",
+   "when": {
+    "routed": {
+     "command": "au_nadasdy",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "15:30",
+   "to": "au_lucchesi",
+   "order": {
+    "kind": "attack",
+    "target": "pr_left_inf",
+    "pace": "quick"
+   },
+   "note": "Lucchesi leads the right-wing cavalry against the exposed Prussian left flank",
+   "from": "au_lucchesi",
+   "when": {
+    "zone_held": {
+     "zone": "leuthen",
+     "side": "pr"
+    }
+   }
+  },
+  {
+   "at": "15:30",
+   "to": "au_lucchesi",
+   "order": {
+    "kind": "attack",
+    "target": "pr_left_inf",
+    "pace": "quick"
+   },
+   "note": "Lucchesi's counterattack (late afternoon)",
+   "from": "au_lucchesi",
+   "when": {
+    "after": {
+     "time": "16:00"
+    }
+   }
+  },
+  {
+   "at": "15:30",
+   "to": "pr_driesen",
+   "order": {
+    "kind": "attack",
+    "target": "au_lucchesi"
+   },
+   "note": "Driesen, waiting behind Radaxdorf, takes Lucchesi's cavalry in flank and rear",
+   "from": "pr_driesen",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "15:00"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "pr_driesen",
+       "dist": 1600
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "leuthen",
+   "shape": "rect",
+   "c": [
+    7300,
+    6300
+   ],
+   "size": [
+    500,
+    400
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "pr_wins",
+   "grade": "A",
+   "kind": "winner",
+   "desc": "Prussian victory",
+   "side": "pr"
+  },
+  {
+   "id": "pr_unbroken",
+   "grade": "A",
+   "kind": "army_breaks",
+   "desc": "Prussian army never broken",
+   "side": "pr",
+   "never": true
+  },
+  {
+   "id": "au_breaks",
+   "grade": "B",
+   "kind": "army_breaks",
+   "desc": "Austrian army collapses around dusk after Lucchesi's defeat (Wikipedia: 'within seven hours'; Duffy)",
+   "side": "au",
+   "from": "15:30",
+   "to": "17:30"
+  },
+  {
+   "id": "nadasdy_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "The Wurttemberg/Bavarian troops of the Austrian left break under the oblique attack in the early afternoon",
+   "command": "au_nad_inf",
+   "from": "13:00",
+   "to": "14:45"
+  },
+  {
+   "id": "lucchesi_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "Lucchesi's cavalry routed by Driesen",
+   "command": "au_lucchesi",
+   "from": "15:30",
+   "to": "17:15"
+  },
+  {
+   "id": "driesen_contact",
+   "grade": "B",
+   "kind": "contact",
+   "desc": "Driesen's counter-charge",
+   "command": "pr_driesen",
+   "from": "15:15",
+   "to": "17:00"
+  },
+  {
+   "id": "leuthen_taken",
+   "grade": "B",
+   "kind": "zone_held",
+   "desc": "Leuthen village in Prussian hands by dusk (taken after ~40 min of street and churchyard fighting, ~15:30-16:30)",
+   "zone": "leuthen",
+   "side": "pr",
+   "at": "16:45"
+  },
+  {
+   "id": "flank_march_done",
+   "grade": "A",
+   "kind": "position",
+   "desc": "Oblique order: by early afternoon the Prussian right-wing infantry has marched round and stands south-west of the Austrian left (design point on the deployment line)",
+   "command": "pr_right_inf",
+   "at": "12:45",
+   "pos": [
+    5450,
+    9600
+   ],
+   "tol": 900
+  },
+  {
+   "id": "attack_at_sagschutz",
+   "grade": "B",
+   "kind": "position",
+   "desc": "The Prussian attack mass is at the Austrian left flank (Sagschuetz) in the early afternoon",
+   "command": "pr_right_inf",
+   "at": "13:45",
+   "pos": [
+    6500,
+    9000
+   ],
+   "tol": 800
+  },
+  {
+   "id": "new_front_leuthen",
+   "grade": "B",
+   "kind": "position",
+   "desc": "The Austrian infantry has re-formed on a new front through Leuthen",
+   "command": "au_inf",
+   "at": "15:30",
+   "pos": [
+    7400,
+    6500
+   ],
+   "tol": 1000
+  },
+  {
+   "id": "au_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Austrian losses 22,000 (3,000 k, 7,000 w, 12,000 captured) of ~60,000-66,000 => 0.30-0.40; band widened 0.25-0.45 for strength uncertainty",
+   "side": "au",
+   "min": 0.25,
+   "max": 0.45
+  },
+  {
+   "id": "au_captured",
+   "grade": "B",
+   "kind": "losses",
+   "desc": "Austrian captured ~12,000 on the field (21,000 including the Breslau garrison later is excluded) => 0.15-0.25",
+   "side": "au",
+   "count": "captured",
+   "min": 0.15,
+   "max": 0.25
+  },
+  {
+   "id": "au_killed",
+   "grade": "C",
+   "kind": "losses",
+   "desc": "Austrian killed ~3,000 => ~0.05",
+   "side": "au",
+   "count": "killed",
+   "min": 0.03,
+   "max": 0.08
+  },
+  {
+   "id": "pr_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Prussian losses 6,344 (1,141 k, 5,118 w, 85 c) of 33,000-36,000 => 0.18-0.19; band 0.14-0.23",
+   "side": "pr",
+   "min": 0.14,
+   "max": 0.23
+  },
+  {
+   "id": "pr_killed",
+   "grade": "C",
+   "kind": "losses",
+   "desc": "Prussian killed 1,141 => ~0.03",
+   "side": "pr",
+   "count": "killed",
+   "min": 0.025,
+   "max": 0.045
+  },
+  {
+   "id": "lucchesi_killed",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Lucchesi killed by a cannonball",
+   "command": "au_lucchesi"
+  },
+  {
+   "id": "frederick_survives",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Frederick survives",
+   "command": "pr_army",
+   "never": true
+  },
+  {
+   "id": "charles_survives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Charles of Lorraine survives",
+   "command": "au_army",
+   "never": true
+  },
+  {
+   "id": "daun_survives",
+   "grade": "C",
+   "kind": "leader_killed",
+   "desc": "Daun survives",
+   "command": "au_inf",
+   "never": true
+  }
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 3,
+  "event": 2,
+  "losses": 2,
+  "leaders": 1,
+  "note": "Leuthen is the classic oblique-order battle: whether the army can march round and strike the flank (position) matters as much as the result; losses are well documented; leaders' fates matter little."
+ }
+}
