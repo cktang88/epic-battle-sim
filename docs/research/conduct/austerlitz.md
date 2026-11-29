@@ -109,7 +109,7 @@ Sources disagree on timing, unit strength and outcome:
 - **Fatigue.** Davout's corps arrived tired; "despite an impressive march Davout's corps didn't arrive in time or in enough strength" [S] (search snippet). Exact fatigue values [K].
 - **Russian soldier quality.** "A Russian soldier was considered steadfast though, backed by fine artillery crewed by tough gunners" [S] Wikipedia.
 - **Cold and frozen water.** Wintry conditions: frozen lakes at Satschan and Menitz (see §6).
-- **Przybyszewski's rearguard.** "Many soldiers... engaged in battle from 7 a.m. to 4 p.m., [who] had no cartridges left" [S] historyofwar (his report). Ammunition exhaustion is documented here.
+- **Przybyszewski's rearguard.** "Many soldiers... engaged in battle from 7 a.m. to 4 p.m., [who] had no cartridges left" [S] Wikipedia (fetched text, quoting his report). Ammunition exhaustion is documented here.
 - **Schema.** `fatigue` 0.5–0.6 for Davout's III Corps on arrival (after 110 km) [K]; `rest` 0.3 for Davout, 0.6 for the Allied columns that marched overnight [K]; `ammo` 0.2 for Przybyszewski's rearguard [S-based inference].
 
 ## 6. Fog, Satschan and Menitz ponds

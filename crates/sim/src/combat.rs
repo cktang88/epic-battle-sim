@@ -139,6 +139,9 @@ impl World {
                 None => self.effective_range(i),
             };
             let threatened = matches!(t.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && r < 150.0;
+            // the hold-fire order is for an approaching enemy: once he halts and his fire is
+            // costing us men, officers give the word and the line replies at its natural range
+            let fr = if e.loss_rate > 0.003 { fr.max(self.effective_range(i)) } else { fr };
             if r > fr && !threatened {
                 return out;
             }

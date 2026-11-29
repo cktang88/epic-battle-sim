@@ -121,10 +121,19 @@ impl World {
                     }
                 }
                 if d < 150.0 && !all_round {
-                    match aspect_of(&me_obb, o.pos, o.width * 0.5) {
-                        Aspect::Flank => threat_flank = threat_flank.max(1),
-                        Aspect::Rear => threat_flank = 2,
-                        Aspect::Front => {}
+                    let asp = aspect_of(&me_obb, o.pos, o.width * 0.5);
+                    if asp != Aspect::Front {
+                        // a flank is only threatened if the enemy is oriented on it and no friendly
+                        // body stands between (a covered flank is the neighbour's front)
+                        let facing_me = V2::from_bearing(o.facing).dot((pos - o.pos).norm()) > 0.3 || o.charge == Some(i as u32);
+                        let covered = facing_me
+                            && near_buf.iter().any(|&k| {
+                                let f = &self.els[k as usize];
+                                k as usize != i && f.side == side && f.active() && !f.state.fleeing() && f.obb().gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
+                            });
+                        if facing_me && !covered {
+                            threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
+                        }
                     }
                 }
                 // fire target selection

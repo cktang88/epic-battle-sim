@@ -6,7 +6,7 @@ Tags: **[S]** stated in a fetched source (named below). **[K]** background knowl
 
 ## 0. Source access and limits (read first)
 
-- Fetched and used: English Wikipedia "Battle of Waterloo" (two sections of the article, offsets 0 and 100000 characters), napoleon-empire.org Waterloo page, napoleonguide.com Waterloo part 2 (an index page for part 2 only was readable), historyhit.com "How the Battle of Waterloo Unfolded", plus search snippets from warfarehistorynetwork, Britannica (search snippet only; the page returned 403), and popular sites.
+- Fetched and used: English Wikipedia "Battle of Waterloo" (two sections of the article, offsets 0 and 100000 characters), napoleon-empire.org Waterloo page (the main source for d'Erlon columns, Grand Battery, Ney waves, Guard and Prussian times), napoleonguide.com battle_waterloo2 (partial: Hougoumont, d'Erlon's 1:30 attack, Picton's volley; no unit tables), historyhit.com "How the Battle of Waterloo Unfolded", plus search snippets from warfarehistorynetwork, Britannica (search snippet only; the page returned 403), and popular sites.
 - Not accessed: Siborne (*History of the War in France and Belgium*, 1844; *Waterloo Letters*), Adkin (*The Waterloo Companion*), Barbero (*The Battle*), Hofschröer, Muir, Field (*The French Perspective*), Haythornthwaite, Uffindell. The Gutenberg text (pg 58268) and napoleonguide's order-of-battle sub-pages returned 503 or no detail. **Unit-level figures below (battalion counts, squadron counts, frontages per man, gun numbers per battery) are therefore mostly [U] or [K] and must be checked against Siborne and Adkin before they become hard assertions.**
 - Caveat on popular sources: historyhit.com contains claims that conflict with Wikipedia and napoleon-empire (for example a "Dutch bayonet charge" and "about 50,000 killed or wounded"). Those are not used here as fact.
 
@@ -19,15 +19,15 @@ Use the same figures as `battles/waterloo.md` §2.1, with these additions.
 | French field army | 72,000–74,500 (infobox vs text) | [S] Wikipedia |
 | Anglo-allied field army | 68,000 (infobox) to 74,326 (text) | [S] Wikipedia; [U] |
 | Prussians present | ~50,000 in total; not all engaged at once | [S] Wikipedia |
-| I Corps (d'Erlon), infantry attacking 13:30 | ~16,000 infantry in 4 divisions (Wikipedia); 17,000 (napoleonguide) | [S]/[U] |
+| I Corps (d'Erlon), infantry attacking 13:30 | ~16,000 infantry in 4 divisions (Wikipedia); 17,000 (napoleon-empire.org) | [S]/[U] |
 | d'Erlon attack force | "more than 18,000 French bayonets" advancing (napoleon-empire) | [S]; conflicts with 16–17k |
 | Ney's cavalry, first wave | ~4,800 sabres (Milhaud's cuirassiers + Lefebvre-Desnoëttes) | [S] Wikipedia |
-| Ney's cavalry, full | ~9,000 cavalry in 67 squadrons (Kellermann, Guyot joined) | [S] Wikipedia; napoleonguide gives "10,000 horses" [U] |
+| Ney's cavalry, full | ~9,000 cavalry in 67 squadrons (Kellermann, Guyot joined) | [S] Wikipedia; napoleon-empire.org gives "10,000 horses" [U] |
 | Union Brigade (Royals, Scots Greys, Inniskillings) | 2,651 on paper, ~2,000 in estimates | [S] Wikipedia |
 | Hougoumont French force | 33 battalions, ~14,000 (Wikipedia); "more than 10,000" (napoleonguide) | [S]/[U] |
 | Hougoumont Allied force | 21 battalions, ~12,000 (Wikipedia); "2,000 British Guardsmen" (napoleonguide) | [S]/[U]. The 2,000 figure appears to count only the Guards companies |
-| La Haye Sainte garrison | 400 KGL light infantry (Wikipedia); napoleonguide's "42 survivors" is an internal claim | [S]/[U] |
-| Middle Guard attack | five battalions (Wikipedia) vs "nine battalions, not more than 6,000" (napoleonguide) | [U] |
+| La Haye Sainte garrison | 400 KGL light infantry (Wikipedia); napoleon-empire.org's "42 survivors" is an internal claim | [S]/[U] |
+| Middle Guard attack | five battalions (Wikipedia) vs "nine battalions, not more than 6,000" (napoleon-empire.org) | [U] |
 
 ## 2. Formation and frontage by corps / division / brigade
 
@@ -37,12 +37,12 @@ Frontage per man is not given in any fetched source. Values below are [K] standa
 
 | Division | Commander | Notes |
 |---|---|---|
-| 1st (Quiot) | d'Erlon's corps; division commander Quiot | Deployed two brigades side by side toward La Haye Sainte [S] Wikipedia. Skirmished rather than attacked [S] napoleonguide |
-| 2nd (Donzelot) | Donzelot | Deep column; reported "totally disorganized" by napoleonguide [S] |
-| 3rd (Marcognet) | Marcognet | Deep column; "totally disorganized" [S] napoleonguide |
-| 4th (Durutte) | Durutte | Only skirmished, on Smohain / Haye-Sainte [S] napoleonguide |
+| 1st (Quiot) | d'Erlon's corps; division commander Quiot | Deployed two brigades side by side toward La Haye Sainte [S] Wikipedia. Skirmished rather than attacked [S] napoleon-empire.org |
+| 2nd (Donzelot) | Donzelot | Deep column; reported "totally disorganized" by napoleon-empire.org [S] |
+| 3rd (Marcognet) | Marcognet | Deep column; "totally disorganized" [S] napoleon-empire.org |
+| 4th (Durutte) | Durutte | Only skirmished, on Smohain / Haye-Sainte [S] napoleon-empire.org |
 
-- **Formation.** Wikipedia: "Three divisions were in deep columns, 8–9 battalions each, with five paces between battalions" [S]. napoleonguide: "The battalions were lined up one behind another in compact masses, 180 men wide by 24" [S]. The brief's 200-by-24-to-27 figure is therefore not confirmed; the nearest sourced value is **180 files × 24 ranks**. Treat 180×24 as the primary target with a range of 180–200 files and 24–27 ranks. [U]
+- **Formation.** Wikipedia: "Three divisions were in deep columns, 8–9 battalions each, with five paces between battalions" [S]. napoleon-empire.org: "The battalions were lined up one behind another in compact masses, 180 men wide by 24" [S]. The brief's 200-by-24-to-27 figure is therefore not confirmed; the nearest sourced value is **180 files × 24 ranks**. Treat 180×24 as the primary target with a range of 180–200 files and 24–27 ranks. [U]
 - **Simulator mapping.** `formation: "mass_column"` (24 ranks, rank_d 1.0). Use `ranks: 24` and a file count per element chosen so the front is about 180 men. Pick `men` per element so that battalions of about 600–800 men fit the 8–9 battalion column [K].
 - **Frontage (derived, [D]).** 180 files × ~0.4 m per file (close column) ≈ 70–75 m. Depth: 24 ranks × ~0.9–1.0 m ≈ 22–24 m, plus the 5-pace gaps between battalions [K]. Wikipedia's "roughly 14,000 men over about 1,000 m" gives a *spread* across the attack, not a column width [S/U].
 - **Pace.** Advance across ploughed or wet ground at column pace. Pace field: "walk" for the mass column, to reflect the mud [K].
@@ -61,12 +61,12 @@ Frontage per man is not given in any fetched source. Values below are [K] standa
 
 ### 2.4 French cavalry
 
-- **Milhaud's cuirassiers**, **Lefebvre-Desnoëttes' light cavalry**, **Kellermann's** and **Guyot's** heavy cavalry (Guard, from 17:00 per napoleonguide) [S] Wikipedia / napoleonguide.
+- **Milhaud's cuirassiers**, **Lefebvre-Desnoëttes' light cavalry**, **Kellermann's** and **Guyot's** heavy cavalry (Guard, from 17:00 per napoleon-empire.org) [S] Wikipedia / napoleon-empire.org.
 - Schema: `cuirassier` (default `cav_column`, alternative `cav_line`), `light_cav` / `lancer`. Ney's attacks were in mass; the sim should represent them as deep `cav_column` with 8 ranks [K].
 
 ### 2.5 Other French and Allied units named in sources
 
-- **VI Corps (Lobau)**, held in reserve, deployed against the Prussians at Plancenoit. Young Guard divisions under Duhesme, plus two regiments of Old Guard grenadiers and foot chasseurs under Morand and Pelet [S] napoleonguide.
+- **VI Corps (Lobau)**, held in reserve, deployed against the Prussians at Plancenoit. Young Guard divisions under Duhesme, plus two regiments of Old Guard grenadiers and foot chasseurs under Morand and Pelet [S] napoleon-empire.org.
 - **Imperial Guard.** Middle Guard attack under Ney, about 19:30 [S].
 - **Grand Battery** (see §4.1).
 - **Dutch and Belgian skirmishers** and **Kempt's** and **Pack's** skirmish lines occupy the crest forward of the reverse slope in the Grand Battery's targeting [S] Wikipedia.
@@ -74,13 +74,13 @@ Frontage per man is not given in any fetched source. Values below are [K] standa
 ### 2.6 Squares
 
 - No square count or frontage per square is given in fetched sources [U]. Standard square of four ranks (the schema's `square` formation, all-round) is [K].
-- Sources record squares being formed by the British infantry against Ney's cavalry [S] Britannica snippet, napoleonguide, Wikipedia.
+- Sources record squares being formed by the British infantry against Ney's cavalry [S] Britannica snippet, napoleon-empire.org, Wikipedia.
 
 ## 3. Fire conduct
 
 ### 3.1 Infantry volleys and charges
 
-- **Picton's division at d'Erlon's attack.** Multiple popular sources and napoleon-empire say the 5th Division stood up and fired "a devastating volley" into the deploying French column, then Picton ordered a bayonet charge. He was killed while leading it [S] napoleon-empire, Kempt-brigade eyewitness account in the Warfare History Network search result [S, secondary].
+- **Picton's division at d'Erlon's attack.** Multiple popular sources and napoleonguide say the 5th Division stood up and fired "a devastating volley" into the deploying French column, then Picton ordered a bayonet charge. He was killed while leading it [S] napoleon-empire, Kempt-brigade eyewitness account in the Warfare History Network search result [S, secondary].
 - **Number of volleys.** One volley is the sources' common count for Picton's own division [S, popular]. No source fetched says two or more volleys [U].
 - **Pack's brigade.** Wikipedia says Pack's regiments "faltered and fired instead of charging" [S]. This conflicts with a clean volley-and-charge across the whole division. The brief's statement that "Picton's brigade fired one volley then charged d'Erlon" is supported for Picton's own brigade(s) but **not confirmed for Pack's**. [U]
 - **Dispatch.** Wellington's dispatch: Picton "fell gloriously leading his division to a charge with bayonets, by which one of the most serious attacks made by the enemy on our position was repulsed" [S] quoted by napoleon-empire and the search snippet.
@@ -93,9 +93,9 @@ Frontage per man is not given in any fetched source. Values below are [K] standa
 
 ### 3.3 Skirmisher screens
 
-- **French.** Sources name no tirailleur density for d'Erlon [U]. The 1st and 4th divisions "only skirmished" rather than attacking [S] napoleonguide. Schema: `skirmish` formation with `skirmish` attack style for the 1st and 4th divisions [K].
+- **French.** Sources name no tirailleur density for d'Erlon [U]. The 1st and 4th divisions "only skirmished" rather than attacking [S] napoleon-empire.org. Schema: `skirmish` formation with `skirmish` attack style for the 1st and 4th divisions [K].
 - **Allied.** Dutch-Belgian and British skirmishers on the forward slope were the Grand Battery's targets [S] Wikipedia. Kempt's brigade contained light/rifle elements (95th) [K].
-- **95th Rifles.** Napoleonguide notes a detachment of 95th riflemen forced from a gravel pit near La Haye Sainte [S] napoleon-empire (cited via search snippet from napoleon-empire.org/en/battles/waterloo.php). The 95th's skirmish density is not given [U].
+- **95th Rifles.** Napoleonguide notes a detachment of 95th riflemen forced from a gravel pit near La Haye Sainte [S] napoleonguide.com (battle_waterloo2 fetch). The 95th's skirmish density is not given [U].
 
 ### 3.4 Musketry effects on columns
 
@@ -107,7 +107,7 @@ Frontage per man is not given in any fetched source. Values below are [K] standa
 
 - **Guns.** 80 guns (Wikipedia [S]; napoleon-empire "80 (or 78)" [S]; the sum of the Grand Battery in the infobox is not separately given [U]). Napoleon's total guns on the field are 246–254 (per `battles/waterloo.md`).
 - **Position.** Described as covering "1,400 metres facing the Anglo-Dutch centre" [S] napoleon-empire. Sources also say the battery was too far back to aim accurately [S] Wikipedia.
-- **Opening time.** Lord Hill gives 11:50 [S] Wikipedia, one source gives 11:30 [S] historyhit, and napoleonguide has "about half an hour of preparation from roughly 12:30–1 p.m." [S] with a second preparation 15:00–16:00 [S]. The Brown timeline gives 11:50 to 13:30 [S per existing doc]. **The sim must accept 11:30–13:30.** [U]
+- **Opening time.** Lord Hill gives 11:50 [S] Wikipedia, one source gives 11:30 [S] historyhit, and napoleon-empire.org has "about half an hour of preparation from roughly 12:30–1 p.m." [S] with a second preparation 15:00–16:00 [S]. The Brown timeline gives 11:50 to 13:30 [S per existing doc]. **The sim must accept 11:30–13:30.** [U]
 - **Targets.** Skirmishers of Kempt, Pack and Perponcher's 2nd Dutch division [S] Wikipedia. Most shot landed on the reverse slope and bounced/skidded over the crest [S] Wikipedia and napoleon-empire. Wikipedia reports the bombardment forced the Union Brigade to move left to reduce casualties [S].
 - **Effect.** Napoleon-empire: "ineffective because the enemy was hidden behind the ridge and the muddy ground stopped ricochets" [S]. This supports the reverse-slope and mud penalties in `tuning`.
 - **Schema mapping.** Use unit type `foot_art_12` (roundshot_12) or `foot_art_9`, count 80 across battery groups of about 8 guns, `formation: "battery"`, `attack_style` `fire`, `order kind: "bombard"`. The schema has no field for "fire over the crest"; use `Bombard` at the crest and rely on the reverse_slope doctrine on the target side [K].
@@ -124,7 +124,7 @@ Frontage per man is not given in any fetched source. Values below are [K] standa
 
 ### 4.4 Horse artillery and cavalry support
 
-- Ney's cavalry waves had **no horse artillery or infantry support** [S] Wikipedia ("No horse artillery or infantry supported it"); napoleonguide says the French cavalry "neglected to have it backed up by the artillery" [S].
+- Ney's cavalry waves had **no horse artillery or infantry support** [S] Wikipedia ("No horse artillery or infantry supported it"); napoleon-empire.org says the French cavalry "neglected to have it backed up by the artillery" [S].
 - Schema: `horse_art` (battery, `limbered` alternate) with no attached cavalry order for the Ney phase, to reproduce the historical absence.
 
 ### 4.5 Gunners sheltering in squares and guns left unspiked
@@ -183,11 +183,11 @@ Each entry: what the sources report; the schema values suggested are [K] for cal
 | Leader | Sourced behaviour | Suggested schema (K) |
 |---|---|---|
 | **Napoleon** | Judged Ney's first cavalry attack an hour too soon [S] Wikipedia. Delayed the battle for drying ground [S] snippets. Sent the Guard forward at ~19:30 [S] Wikipedia. Mud reportedly made him fear for cavalry horses [S popular]. | skill 0.9, aggression 0.7, initiative 0.4, caution 0.5, charisma 0.9, obedience 0.8 |
-| **Ney** | Led the cavalry attacks and the Middle Guard attack personally [S] Wikipedia/napoleonguide; "attacked again and again twelve times" [S] napoleonguide; believed Allies withdrawing [S] historyhit. Led from the front [S] Wikipedia implicitly. | skill 0.55, aggression 0.95, initiative 0.85, caution 0.1, charisma 0.85, obedience 0.35, courage 0.95, leads_from_front true |
+| **Ney** | Led the cavalry attacks and the Middle Guard attack personally [S] Wikipedia/napoleon-empire.org; "attacked again and again twelve times" [S] napoleon-empire.org; believed Allies withdrawing [S] historyhit. Led from the front [S] Wikipedia implicitly. | skill 0.55, aggression 0.95, initiative 0.85, caution 0.1, charisma 0.85, obedience 0.35, courage 0.95, leads_from_front true |
 | **Wellington** | Reverse-slope deployment of most infantry [S] Wikipedia; ordered the Union cavalry's recall apparently ignored by Ponsonby (Uxbridge's order) [S snippet]; "Night or the Prussians must come" [S historyhit, quotation unverified in primary]. | skill 0.9, aggression 0.3, initiative 0.4, caution 0.8, charisma 0.8, obedience 0.9, courage 0.7 |
 | **Blücher** | Not directly in the fetched narrative. Prussian arrival times depend on Bülow and Zieten [S] Wikipedia. | skill 0.7, aggression 0.9, initiative 0.8, caution 0.3, charisma 0.8, obedience 0.6 [K] |
-| **Picton** | Killed leading the bayonet charge [S] Wikipedia / dispatch. Stood the division up behind the crest to fire [S] napoleon-empire. Killing time not given [U]. | skill 0.8, aggression 0.8, initiative 0.7, caution 0.3, charisma 0.85, obedience 0.6, courage 0.9, leads_from_front true, successor "Kempt" [S: Kempt took command] |
-| **d'Erlon** | Commanded I Corps; his four divisions attacked in deep columns [S]. Sources do not give personality. The 2nd and 3rd divisions were disorganised [S] napoleonguide. | skill 0.6, aggression 0.6, initiative 0.4, caution 0.4, charisma 0.6, obedience 0.8 [K] |
+| **Picton** | Killed leading the bayonet charge [S] Wikipedia / dispatch. Stood the division up behind the crest to fire [S] napoleonguide. Killing time not given [U]. | skill 0.8, aggression 0.8, initiative 0.7, caution 0.3, charisma 0.85, obedience 0.6, courage 0.9, leads_from_front true, successor "Kempt" [S: Kempt took command] |
+| **d'Erlon** | Commanded I Corps; his four divisions attacked in deep columns [S]. Sources do not give personality. The 2nd and 3rd divisions were disorganised [S] napoleon-empire.org. | skill 0.6, aggression 0.6, initiative 0.4, caution 0.4, charisma 0.6, obedience 0.8 [K] |
 | **Uxbridge** | "Carte blanche" from Wellington to commit cavalry at discretion [S] historyhit; Ponsonby ignored recall [S snippet]; "Wellington had no more cavalry" [S napoleon-empire]. | skill 0.7, aggression 0.8, initiative 0.7, caution 0.4, charisma 0.8, obedience 0.6 [K] |
 | **Ponsonby** | Led the Union Brigade beyond control; captured and killed [S/U]. | aggression 0.85, initiative 0.4, obedience 0.4, courage 0.85 [K] |
 | **Soult / Grouchy / Lobau** | Grouchy's absence at Wavre [S] Wikipedia context. Lobau held the VI Corps against Bülow [S]. | Lobau skill 0.75 [K] |
@@ -202,7 +202,7 @@ Each entry: what the sources report; the schema values suggested are [K] for cal
 | Grand Battery bombardment | 11:30–13:30 | ~1.5–2 h before d'Erlon | [U] |
 | d'Erlon's attack and repulse | 13:30–~14:30 | ~1 h | [S]/[K] |
 | Union Brigade charge | ~14:00–15:00 | ~30–60 min | [U] |
-| Ney's cavalry waves | ~16:00–17:30 | ~1.5 h | [S] napoleonguide, [U] Wikipedia |
+| Ney's cavalry waves | ~16:00–17:30 | ~1.5 h | [S] napoleon-empire.org, [U] Wikipedia |
 | La Haye Sainte falls | ~17:30–18:30 | | [S]/[U] |
 | Prussian pressure on Plancenoit | 16:30–20:00 | ~3 h | [S] |
 | Middle Guard attack and rout | ~19:30–20:30 | ~30–60 min | [S] |
@@ -212,7 +212,7 @@ Each entry: what the sources report; the schema values suggested are [K] for cal
 
 - **Overall.** Anglo-allied 15,000–20,000 (Wikipedia: Wellington's army killed 3,500, wounded 10,200, missing 3,300, total 17,000) [S]. Napoleon-empire gives "29,500" Allied losses, which conflicts with its own breakdown summing to 26,100 [U]. Prussians 6,604–7,000 [S]. French killed and wounded 24,000–27,000 [S]; French captured about 8,000, deserted about 15,000 [S] Wikipedia.
 - **By phase.** No fetched source gives casualties by phase. Hougoumont losses: 685 Nassau killed [S] (footnote, Hougoumont page via existing doc). Union Brigade: 1,205 troopers and 1,303 horses [S]. Horses: at least 7,000 dead or wounded (both sides) [S]. Phase-level values must be taken from Siborne or Barbero [U].
-- **Cause.** Canister at close range against squares, and musketry against the cavalry, are the cited causes of the square losses [S] Wikipedia/napoleonguide. Artillery at Hougoumont was the main cause of building fires [S] Wikipedia.
+- **Cause.** Canister at close range against squares, and musketry against the cavalry, are the cited causes of the square losses [S] Wikipedia/napoleon-empire.org. Artillery at Hougoumont was the main cause of building fires [S] Wikipedia.
 
 ### 8.3 Checkpoints (grade per `battles/waterloo.md` §7; tolerance in brackets)
 
@@ -297,11 +297,11 @@ See §7. Suggested:
 ## 11. Scholarly disagreements to resolve
 
 - Picton's d'Erlon volley: one volley (Kempt account, napoleon-empire) vs Pack's brigade faltering and firing without charging (Wikipedia). Source: Siborne; Adkin.
-- d'Erlon's column width: 180 (napoleonguide) vs 200 (brief) [U].
-- Grand Battery opening: 11:30 (historyhit), 11:50 (Hill via Wikipedia), 12:30 to 13:00 (napoleonguide preparation). Source: Adkin; Brown timeline.
-- Ney's first cavalry attack: 16:00 (Wikipedia) vs 17:00 (napoleonguide second wave).
-- Middle Guard: five battalions (Wikipedia) vs nine battalions, not more than 6,000 (napoleonguide).
-- Zieten's engagement: 18:00 (Wikipedia) vs about 19:00 (napoleonguide).
+- d'Erlon's column width: 180 (napoleon-empire.org) vs 200 (brief) [U].
+- Grand Battery opening: 11:30 (historyhit), 11:50 (Hill via Wikipedia), 12:30 to 13:00 (napoleon-empire.org preparation). Source: Adkin; Brown timeline.
+- Ney's first cavalry attack: 16:00 (Wikipedia) vs 17:00 (napoleon-empire.org second wave).
+- Middle Guard: five battalions (Wikipedia) vs nine battalions, not more than 6,000 (napoleon-empire.org).
+- Zieten's engagement: 18:00 (Wikipedia) vs about 19:00 (napoleon-empire.org).
 - Ponsonby's killer: lancer (Wikipedia) vs Jacquinot's men capturing him (search snippet).
 - Union Brigade losses: 1,205 troopers and 1,303 horses (Wikipedia) vs about 600 dead and wounded out of 1,000 (search snippet).
 - Allied losses: 26,100 (napoleon-empire breakdown) vs 29,500 (its stated total).
