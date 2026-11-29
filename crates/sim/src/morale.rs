@@ -67,6 +67,7 @@ impl World {
         let elephants: Vec<(u8, V2)> = self.els.iter().filter(|e| e.fighting() && e.kind == Kind::Elephant).map(|e| (e.side, e.pos)).collect();
         let mut new_routs: Vec<usize> = vec![];
         let mut rejoin: Vec<usize> = vec![];
+        let mut friend_seen: Vec<f32> = vec![1.0; n];
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
@@ -76,17 +77,32 @@ impl World {
             let demor = self.sides[side as usize].demoralization;
             // supports: a fighting friendly behind us, not in contact
             let mut support = false;
-            let mut contagion = 0.0f32;
+            let contagion: f32;
             let pos = self.els[i].pos;
             let back = -V2::from_bearing(self.els[i].facing);
-            // panic spreads in proportion to how much of what a man can see is running:
-            // a fleeing company barely affects a division, a fleeing division sweeps a company away
-            let my_men = self.els[i].men.max(10.0);
-            for &(s, p, rm) in &routers {
-                let d = p.dist(pos);
-                if s == side && d < tun.m_contagion_r && p != pos {
-                    contagion += (rm / my_men).sqrt().min(1.5) * (1.0 - d / tun.m_contagion_r);
-                }
+            // Panic spreads in proportion to how much of what a man can see is running: the
+            // (distance-weighted) fleeing fraction of friendly men around him. This is independent
+            // of how the army is divided into elements.
+            let _ = &routers;
+            {
+                let r = tun.m_contagion_r;
+                let (mut seen, mut fleeing) = (self.els[i].men.max(10.0), 0.0f32);
+                let els = &self.els;
+                self.grid.query(pos, r, |j| {
+                    let o = &els[j as usize];
+                    if j as usize != i && o.side == side && o.active() {
+                        let d = o.pos.dist(pos);
+                        if d < r {
+                            let w = o.men * (1.0 - d / r);
+                            seen += w;
+                            if o.state.fleeing() && !o.feigning {
+                                fleeing += w;
+                            }
+                        }
+                    }
+                });
+                contagion = 4.0 * fleeing / seen;
+                friend_seen[i] = seen;
             }
             let mut horse_fear = 0.0;
             if self.els[i].kind == Kind::Cavalry {
@@ -276,7 +292,8 @@ impl World {
                 let d = self.els[j].pos.dist(pos);
                 if j != i && self.els[j].side == side && self.els[j].fighting() && d < r {
                     let q = self.els[j].quality;
-                    let scale = (rmen / self.els[j].men.max(10.0)).sqrt().min(1.5) * (1.0 - d / r);
+                    // the shock is the share of what this witness can see that has just broken
+                    let scale = (4.0 * rmen * (1.0 - d / r) / friend_seen[j].max(10.0)).min(2.0);
                     self.els[j].morale -= shock * scale * (1.3 - 0.6 * q);
                 }
             }
@@ -377,7 +394,9 @@ impl World {
                 continue;
             }
             let fleeing = e.state.fleeing();
-            let hemmed = e.state == MState::Wavering && e.contacts.len() >= 2;
+            // hemmed in = attacked on genuinely different sides, not two neighbours along a line
+            let sides_mask = e.contacts.iter().fold(0u8, |m, c| m | (1 << c.1));
+            let hemmed = e.state == MState::Wavering && sides_mask.count_ones() >= 2;
             let mounted_self = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             if !fleeing && !hemmed {
                 continue;
