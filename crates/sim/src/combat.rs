@@ -424,8 +424,29 @@ impl World {
             }),
             Cause::Trample => (0.5, 0.0),
         };
+        let cas_band = self.cas_band;
         {
             let t = &mut self.els[ti];
+            if t.band {
+                // depth bands: a face-to-face fight strikes the front ranks (their places are then
+                // filled from the rear, band_reconcile); an attack from behind the rear; missiles
+                // and flank attacks fall across the depth
+                let tot = t.front_men + t.rear_men;
+                if tot > 0.0 {
+                    let rear_share = match (cas_band, cause) {
+                        (1, _) => 0.0,
+                        (2, _) => 1.0,
+                        (3, _) => t.rear_men / tot,
+                        (_, Cause::Melee | Cause::Impact) => 0.0,
+                        _ => t.rear_men / tot,
+                    };
+                    let from_r = (cas * rear_share).min(t.rear_men);
+                    let from_f = (cas - from_r).min(t.front_men);
+                    let from_r = (cas - from_f).min(t.rear_men);
+                    t.front_men -= from_f;
+                    t.rear_men -= from_r;
+                }
+            }
             t.men -= cas;
             let cap = cas * capture_frac;
             t.captured += cap;
@@ -877,7 +898,8 @@ impl World {
         let men = e.men;
         let v = match (asp, f.all_round) {
             (_, true) => (w / f.file_w) * fr.min(2.0),
-            (Aspect::Front, _) => (w / f.file_w) * fr,
+            // gaps in the front band not yet filled from the rear do not strike
+            (Aspect::Front, _) => (w / f.file_w) * fr * self.front_fill(ei),
             (Aspect::Flank, _) => (w / f.rank_d.max(0.5)).min(ranks) * 1.5,
             (Aspect::Rear, _) => (w / f.file_w) * 0.5,
         };
@@ -927,8 +949,16 @@ impl World {
                 st[3] += c as f64;
             }
         }
+        let band_of = |asp: Aspect| match asp {
+            Aspect::Front => 1u8,
+            Aspect::Flank => 3,
+            Aspect::Rear => 2,
+        };
+        self.cas_band = band_of(asp_a);
         self.casualties(a, ca, Cause::Melee, fear_a);
+        self.cas_band = band_of(asp_b);
         self.casualties(b, cb, Cause::Melee, fear_b);
+        self.cas_band = 0;
         if !self.els[a].active() || !self.els[b].active() {
             return;
         }
@@ -1037,7 +1067,7 @@ impl World {
         }
         // Sabin pulse: both exhausted and neither winning -> lull, step apart
         let lf = self.tun.lull_fatigue;
-        if self.els[a].fatigue > lf && self.els[b].fatigue > lf && mag < 0.3 {
+        if self.els[a].fatigue_front() > lf && self.els[b].fatigue_front() > lf && mag < 0.3 {
             let away = axis;
             for (x, dir) in [(a, -away), (b, away)] {
                 let e = &mut self.els[x];
@@ -1133,7 +1163,7 @@ impl World {
         let wrap_len = overhang.min(ey.depth + 20.0) * wrap;
         let men = (wrap_len / fx.file_w * fr * 0.6).min(ex.men * 0.4);
         let q = 0.5 + 0.7 * ex.quality;
-        let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue) * Self::morale_factor(ex.state) * self.tun.melee_mult;
+        let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue_front()) * Self::morale_factor(ex.state) * self.tun.melee_mult;
         let mult = 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure;
         let pen = defeat_prob(ux.melee_pen, self.protection(y, crate::data::DamageClass::Missile, Aspect::Flank, true));
         let cas = rng.poisson(power * mult * pen * self.dt / 60.0);
@@ -1162,7 +1192,9 @@ impl World {
         if wrap_len >= ey_depth {
             ey.threat_flank = 2;
         }
+        self.cas_band = 3;
         self.casualties(y, cas, Cause::Melee, terror * 1.3);
+        self.cas_band = 0;
     }
 
     /// (casualty-producing power, push pressure) for attacker x vs defender y.
@@ -1174,7 +1206,8 @@ impl World {
         let fx = &self.reg.formations[ex.form];
         let engaged = self.engaged_men(x, w, asp_x);
         let morale = Self::morale_factor(ex.state);
-        let fatigue = 1.0 - 0.6 * ex.fatigue;
+        // the men who fight are the front band: their fatigue, not the body's mean
+        let fatigue = 1.0 - 0.6 * ex.fatigue_front();
         let coh = fighting_order(ex.cohesion);
         let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         // crowding: pressed from several sides -> men can't use weapons

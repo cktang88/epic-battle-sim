@@ -118,6 +118,8 @@ impl World {
             self.hist.cmd_killed[c].push(k);
             self.hist.cmd_captured[c].push(cp);
             self.hist.cmd_pos[c].push(if sm > 0.0 { Some(V2::new(sx / sm, sy / sm)) } else { None });
+            let (fled, rear0) = self.cmds[c].all_elements.iter().fold((0.0f32, 0.0f32), |a, &e| (a.0 + self.els[e].rear_fled, a.1 + self.els[e].rear0.max(self.els[e].rear_men + self.els[e].rear_fled)));
+            self.hist.cmd_rear_shed[c].push(if rear0 > 0.0 { fled / rear0 } else { 0.0 });
             if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
                 self.hist.cmd_contact_t[c] = Some(self.t);
                 if std::env::var("BSIM_DEBUG_CONTACT").is_ok() { for &e in &self.cmds[c].all_elements { if self.els[e].melee_any { let o = self.els[e].contacts[0].0 as usize; eprintln!("contact t={:.0} {} <-> {} ({:?}/{:?})", self.t, self.els[e].name, self.els[o].name, self.els[o].state, self.els[o].act); } } }
@@ -296,6 +298,14 @@ impl World {
                         None => (false, -1.0),
                     }
                 }
+                CheckTest::RearShed { command, min, frac } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let h = &self.hist.cmd_routing[ci];
+                    // the minute before the rout is recorded: what had gone while the body still stood
+                    let i = h.iter().position(|&r| r >= *frac).map(|i| i.saturating_sub(1)).unwrap_or(end);
+                    let v = self.hist.cmd_rear_shed[ci].get(i).copied().unwrap_or(0.0);
+                    (v >= *min, v)
+                }
                 CheckTest::NoBreakInFormation { command, formation } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
                     let fi = self.reg.formation(formation);
@@ -339,6 +349,7 @@ impl World {
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
             CheckTest::Position { tol, .. } => if value < 0.0 { 2.0 } else { ((value - tol) / tol.max(1.0)).clamp(0.0, 4.0) },
+            CheckTest::RearShed { min, .. } => band(value, &Some(*min), &None),
             _ => 1.0,
         }
     }

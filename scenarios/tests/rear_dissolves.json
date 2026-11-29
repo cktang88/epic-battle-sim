@@ -1,0 +1,25 @@
+{
+  "name": "Micro: deep infantry block fought in front with horse standing on its rear (rear-first dissolution: du Picq; Caesar BG 2.25)",
+  "libraries": ["ancient"], "era": "ancient", "start": "10:00", "duration_h": 1.0, "dt": 2,
+  "map": {"width": 2000, "height": 2000, "cell": 20},
+  "sides": [
+    {"id": "ga", "name": "Warband", "retreat_bearing": 180},
+    {"id": "ro", "name": "Romans", "retreat_bearing": 0}
+  ],
+  "oob": [
+    {"id": "block", "name": "Deep block", "side": "ga", "leader": {"name": "Chief", "skill": 0.4},
+     "units": [{"type": "gallic_warrior", "count": 1, "men": 2400, "at": [1000, 1000], "facing": 0, "formation": "deep_mass", "ranks": 20}],
+     "initial": {"kind": "hold", "immediate": true}},
+    {"id": "front", "name": "Legion front", "side": "ro", "leader": {"name": "Tribune", "skill": 0.5},
+     "units": [{"type": "roman_legionary", "count": 1, "men": 1800, "at": [1000, 900], "facing": 180, "formation": "manipular", "ranks": 6}],
+     "initial": {"kind": "attack", "target": [1000, 1000], "immediate": true}},
+    {"id": "horse", "name": "Horse on the rear", "side": "ro", "leader": {"name": "Prefect", "skill": 0.5},
+     "units": [{"type": "roman_cav", "count": 1, "men": 1200, "at": [1000, 1110], "facing": 0, "formation": "cav_line"}],
+     "initial": {"kind": "hold", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "rear_goes_first", "grade": "A", "kind": "rear_shed", "command": "block", "min": 0.2, "frac": 0.5, "desc": "At least a fifth of the block's rear ranks have slipped away before the block routs"},
+    {"id": "block_routs", "grade": "A", "kind": "routs", "command": "block", "frac": 0.5, "desc": "The block, threatened behind and fought in front, breaks"},
+    {"id": "front_holds", "grade": "B", "kind": "routs", "command": "front", "never": true, "desc": "The legion in front does not break"}
+  ]
+}

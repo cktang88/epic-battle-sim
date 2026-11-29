@@ -95,6 +95,29 @@ pub struct Tuning {
     pub m_push: f32,
     pub rally_clear_m: f32,
 
+    // ---- depth bands (docs/design/subunits.md phase 1)
+    /// How much more strongly the rear band feels fear terms (flank/rear threat, unanswered fire,
+    /// contagion from routing friends) than the front, and the front the blow terms (losses, being
+    /// driven back, frightening casualties) than the rear; the men-weighted mean is conserved.
+    /// PROVISIONAL 2.0: du Picq (rear ranks "subjected to the poignant emotions of combat without
+    /// being supported by the animation of the fight"; "flight began in the rear ranks") and Caesar
+    /// BG 2.25 give the direction; no source gives a number. 1.0 = no split (pre-band behaviour).
+    pub band_fear_k: f32,
+    /// Time constant (s) for a rear man to step into a gap in the front band; lengthened when the
+    /// rear hesitates (du Picq line ~2906). PROVISIONAL 4 s: two paces (du Picq line 1974) at a
+    /// walk plus reaction. 0 = instantaneous.
+    pub band_step_s: f32,
+    /// Time constant (s) of relief by ranks (front and rear exchange places and so their fatigue),
+    /// divided by drill (du Picq: maniples "self-renewing", Gauls limited "to the strength of a
+    /// single man", lines 2923-2925). PROVISIONAL 240 s: front-rank contests "lasted but a short
+    /// time" (du Picq), flurries "brief" (Sabin; melee_bouts_lulls.md). 0 = instantaneous (one store).
+    pub band_relief_s: f32,
+    /// Fraction of the rear band per minute that slips away at morale 0, scaled by how far below
+    /// the rout threshold its morale is. PROVISIONAL 0.5/min: Caesar BG 2.25 rear ranks drifting
+    /// away, du Picq "often they could not stand it until their turn came; they gave way" (line
+    /// 1984); no rate given.
+    pub band_leave_k: f32,
+
     // ---- fatigue (per minute)
     pub f_walk: f32,
     pub f_quick: f32,
@@ -182,6 +205,11 @@ impl Default for Tuning {
             m_shock: 0.35,
             m_push: 0.12,
             rally_clear_m: 400.0,
+
+            band_fear_k: 2.0,
+            band_step_s: 4.0,
+            band_relief_s: 240.0,
+            band_leave_k: 0.5,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,

@@ -208,10 +208,48 @@ impl World {
             let air_v = wind + v;
             let sun = irr * if mounted { 0.6 } else { 0.25 } * body.area * 0.7 * if mounted { 1.0 } else { 1.0 / (1.0 + 0.5 * clo) };
             let (s, evap) = heat_storage(&body, m, if mounted { 0.3 } else { clo }, ta, rh, air_v, v, sun);
+            // Depth bands with relief by ranks that is not instantaneous: the front band does the
+            // fighting (all of `fight`, concentrated on its men), the rear band only stands; each has
+            // its own short-term reserve and relief exchanges men (and so fatigue) between them.
+            let banded = !mounted && e.band && e.rear_men > 0.0 && e.front_men > 0.0 && self.tun.band_relief_s > 0.0;
+            let band_m = if banded {
+                let n = e.front_men + e.rear_men;
+                let load = ut.load_kg + 2.5 * soak * (clo0 - 0.4).max(0.0);
+                let eta = e.mv_eta * fm.fatigue.max(0.5);
+                let fight_f = (fight * n / e.front_men).min(1.0);
+                let mf = foot_power(MAN_KG, load, ut.limb_load_kg, v, e.mv_grade, eta, e.mv_sink, fight_f);
+                let mr = foot_power(MAN_KG, load, ut.limb_load_kg, v, e.mv_grade, eta, e.mv_sink, 0.0);
+                Some((mf, mr))
+            } else {
+                None
+            };
+            let relief_tau = self.tun.band_relief_s / e.drill.max(0.3);
             let e = &mut self.els[i];
             // short-term reserve W' ~18 kJ of work (Black et al. 2016) = ~80 kJ metabolic at ~23%
             // efficiency; recovery after Skiba (2012). Horses' wind is `blown`.
-            if !mounted {
+            let wp_step = |ff: f32, m: f32| -> f32 {
+                let wp = 80_000.0;
+                if m > cp {
+                    (ff + (m - cp) * dt / wp).min(1.0)
+                } else {
+                    let d_mech = 0.25 * (cp - m);
+                    let tau = 546.0 * (-0.01 * d_mech).exp() + 316.0;
+                    ff * (-dt / tau).exp()
+                }
+            };
+            if let Some((mf, mr)) = band_m {
+                let (nf, nr) = (e.front_men, e.rear_men);
+                let mut ff = wp_step(e.ff_f, mf);
+                let mut fr = wp_step(e.ff_r, mr);
+                // relief: a share x of the front changes places with as many rear men
+                let x = (dt / relief_tau).min(1.0);
+                let d = fr - ff;
+                ff += d * x;
+                fr -= d * x * (nf / nr).min(1.0 / x.max(1e-6));
+                e.ff_f = ff.clamp(0.0, 1.0);
+                e.ff_r = fr.clamp(0.0, 1.0);
+                e.fat_fast = (nf * e.ff_f + nr * e.ff_r) / (nf + nr);
+            } else if !mounted {
                 let wp = 80_000.0;
                 if m > cp {
                     e.fat_fast = (e.fat_fast + (m - cp) * dt / wp).min(1.0);
@@ -256,6 +294,19 @@ impl World {
             let heat = 0.6 * smoothstep(1.5, 3.0, e.core);
             let fast = if mounted { 0.0 } else { 0.85 * e.fat_fast };
             e.fatigue = (1.0 - (1.0 - fast) * (1.0 - e.fat_slow) + heat).clamp(0.0, 1.0);
+            if band_m.is_some() {
+                let (nf, nr) = (e.front_men, e.rear_men);
+                let ff = (1.0 - (1.0 - 0.85 * e.ff_f) * (1.0 - e.fat_slow) + heat).clamp(0.0, 1.0);
+                let fr = (1.0 - (1.0 - 0.85 * e.ff_r) * (1.0 - e.fat_slow) + heat).clamp(0.0, 1.0);
+                e.fatigue = (nf * ff + nr * fr) / (nf + nr);
+                e.fat_df = ff - e.fatigue;
+                e.fat_dr = fr - e.fatigue;
+            } else {
+                e.fat_df = 0.0;
+                e.fat_dr = 0.0;
+                e.ff_f = e.fat_fast;
+                e.ff_r = e.fat_fast;
+            }
             let _ = wet;
         }
     }

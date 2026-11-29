@@ -215,6 +215,27 @@ pub struct Element {
     pub mdbg: [f32; 9],
     /// Integral of mdbg (morale drained per cause) since the start (instrumentation).
     pub mdrain_acc: [f32; 9],
+    // ---- depth bands (docs/design/subunits.md phase 1). A close-order body is a FRONT band (the
+    // ranks that strike: formation melee_ranks, at least 1) and a REAR band (the rest). The scalar
+    // `morale` and `fatigue` above are the men-weighted means of the bands; each band is stored as
+    // an offset from that mean, so every other write to the scalar moves both bands alike.
+    /// This body is banded this tick (close-order foot or horse, formed, not fleeing).
+    pub band: bool,
+    pub front_men: f32,
+    pub rear_men: f32,
+    /// Largest rear band this body has had (for the rear-dissolution checkpoint).
+    pub rear0: f32,
+    /// Men who slipped away from the rear band (cumulative; they are counted in `absent`).
+    pub rear_fled: f32,
+    /// Band morale = morale + offset (front, rear); men-weighted offsets sum to zero.
+    pub mor_df: f32,
+    pub mor_dr: f32,
+    /// Band fatigue = fatigue + offset (front, rear).
+    pub fat_df: f32,
+    pub fat_dr: f32,
+    /// Per-band short-term reserve used (W'), when relief by ranks is not instantaneous.
+    pub ff_f: f32,
+    pub ff_r: f32,
 }
 
 impl Element {
@@ -231,6 +252,20 @@ impl Element {
     /// what an army's morale feels as lost.
     pub fn losses(&self) -> f32 {
         self.men0 - self.men - self.absent
+    }
+    /// Morale of the front band (the ranks that fight).
+    pub fn morale_front(&self) -> f32 {
+        if self.mor_df == 0.0 { self.morale } else { (self.morale + self.mor_df).clamp(0.0, 1.0) }
+    }
+    /// Morale of the rear band (the ranks that wait and watch).
+    pub fn morale_rear(&self) -> f32 {
+        if self.mor_dr == 0.0 { self.morale } else { (self.morale + self.mor_dr).clamp(0.0, 1.0) }
+    }
+    pub fn fatigue_front(&self) -> f32 {
+        if self.fat_df == 0.0 { self.fatigue } else { (self.fatigue + self.fat_df).clamp(0.0, 1.0) }
+    }
+    pub fn fatigue_rear(&self) -> f32 {
+        if self.fat_dr == 0.0 { self.fatigue } else { (self.fatigue + self.fat_dr).clamp(0.0, 1.0) }
     }
     /// Casualties in the historical sense: killed, wounded and captured.
     pub fn casualties(&self) -> f32 {
@@ -341,6 +376,8 @@ pub struct History {
     pub side_killed: Vec<Vec<f32>>,
     pub side_captured: Vec<Vec<f32>>,
     pub side_present: Vec<Vec<f32>>,
+    /// [cmd][minute] = share of the command's rear-band men who have slipped away
+    pub cmd_rear_shed: Vec<Vec<f32>>,
 }
 
 pub struct Zone {
@@ -396,6 +433,9 @@ pub struct World {
     pub cas_cause: Vec<[f32; 6]>,
     /// Scratch: officer-targeting multiplier for the casualties being applied.
     pub officer_bias: f32,
+    /// Scratch: which depth band the casualties being applied fall on (0 by cause, 1 front,
+    /// 2 rear, 3 spread over both).
+    pub cas_band: u8,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -494,6 +534,7 @@ impl World {
             winner: None,
             cas_cause: vec![],
             officer_bias: 1.0,
+            cas_band: 0,
         };
 
         for c in &sc.oob {
@@ -539,6 +580,7 @@ impl World {
         w.hist.cmd_killed = vec![vec![]; ncmd];
         w.hist.cmd_captured = vec![vec![]; ncmd];
         w.hist.cmd_contact_t = vec![None; ncmd];
+        w.hist.cmd_rear_shed = vec![vec![]; ncmd];
         w.hist.zone_owner = vec![vec![]; w.zones.len()];
         w.hist.side_losses = vec![vec![]; w.sides.len()];
         w.hist.side_killed = vec![vec![]; w.sides.len()];
@@ -787,6 +829,17 @@ impl World {
                 press_recv: 0.0,
                 press_recv_prev: 0.0,
                 recoil_t: 0.0,
+                band: false,
+                front_men: g.men,
+                rear_men: 0.0,
+                rear0: 0.0,
+                rear_fled: 0.0,
+                mor_df: 0.0,
+                mor_dr: 0.0,
+                fat_df: 0.0,
+                fat_dr: 0.0,
+                ff_f: 0.0,
+                ff_r: 0.0,
             };
             self.recompute_dims(&mut e);
             self.cmds[cmd].elements.push(self.els.len());
@@ -834,6 +887,127 @@ impl World {
         let files = (men / ranks).max(1.0);
         e.width = files * f.file_w;
         e.depth = ranks * f.rank_d;
+    }
+
+    /// Whether a body is made of depth bands: close-order foot or horse (not skirmishers, guns,
+    /// engines, elephants, chariots, squares or open/loose order).
+    pub fn banded(&self, e: &Element) -> bool {
+        if !matches!(e.kind, Kind::Infantry | Kind::Cavalry) || self.reg.unit_types[e.ut].skirmisher {
+            return false;
+        }
+        let f = &self.reg.formations[e.form];
+        !f.all_round && f.files <= 0.0 && f.file_w <= 1.2 && f.ranks >= 1.0
+    }
+
+    /// Men the front band holds when full: files x the ranks that can strike (at least 1).
+    pub fn front_cap(&self, e: &Element) -> f32 {
+        let f = &self.reg.formations[e.form];
+        let ranks = e.ranks.max(1.0);
+        (e.men * f.melee_ranks.max(1.0).min(ranks) / ranks).min(e.men)
+    }
+
+    /// Weights by which a morale term is split between the bands, conserving the men-weighted
+    /// mean: (fear on front, fear on rear, blow on front, blow on rear). Fear terms (what men see
+    /// and cannot act on) weigh `band_fear_k` times more on the rear than on the front; blow terms
+    /// (losses, being driven back, frightening casualties) the same factor more on the front.
+    /// All 1.0 when the body has no rear band or the factor is 1.
+    pub fn band_weights(&self, e: &Element) -> (f32, f32, f32, f32) {
+        let k = self.tun.band_fear_k.max(0.01);
+        let (nf, nr) = (e.front_men, e.rear_men);
+        if !e.band || nf <= 0.0 || nr <= 0.0 || k == 1.0 {
+            return (1.0, 1.0, 1.0, 1.0);
+        }
+        let n = nf + nr;
+        let ff = n / (nf + k * nr);
+        let br = n / (k * nf + nr);
+        (ff, k * ff, k * br, br)
+    }
+
+    /// Keep the bands consistent with the body: account for men gained or lost outside the band
+    /// bookkeeping, let rear men step up into gaps in the front (du Picq: "replaced by the man of
+    /// the second rank"; slower when the rear hesitates, du Picq line ~2906), and re-centre the band
+    /// offsets on the men-weighted mean.
+    pub fn band_reconcile(&mut self, i: usize) {
+        let band = self.els[i].active() && !self.els[i].state.fleeing() && self.banded(&self.els[i]);
+        let cap = self.front_cap(&self.els[i]);
+        let (step_s, dt) = (self.tun.band_step_s, self.dt);
+        let (th_rout, th_shaken) = (self.tun.th_rout, self.tun.th_shaken);
+        let e = &mut self.els[i];
+        if !band {
+            // a fleeing or loose body is one crowd: the bands merge at the mean
+            e.band = false;
+            e.front_men = e.men;
+            e.rear_men = 0.0;
+            e.mor_df = 0.0;
+            e.mor_dr = 0.0;
+            e.fat_df = 0.0;
+            e.fat_dr = 0.0;
+            e.ff_f = e.fat_fast;
+            e.ff_r = e.fat_fast;
+            return;
+        }
+        if !e.band {
+            e.front_men = e.men;
+            e.rear_men = 0.0;
+            e.ff_f = e.fat_fast;
+            e.ff_r = e.fat_fast;
+        }
+        e.band = true;
+        let tot = e.front_men + e.rear_men;
+        if tot <= 0.0 {
+            e.front_men = e.men;
+            e.rear_men = 0.0;
+        } else {
+            let d = e.men - tot;
+            if d >= 0.0 {
+                // men coming back to the colours fall in at the rear
+                e.rear_men += d;
+            } else {
+                let k = e.men / tot;
+                e.front_men *= k;
+                e.rear_men *= k;
+            }
+        }
+        if e.front_men > cap {
+            e.rear_men += e.front_men - cap;
+            e.front_men = cap;
+        } else if e.rear_men > 0.0 {
+            let need = (cap - e.front_men).min(e.rear_men);
+            let x = if step_s <= 0.0 {
+                1.0
+            } else {
+                let will = ((e.morale_rear() - th_rout) / (th_shaken - th_rout).max(0.01)).clamp(0.1, 1.0);
+                1.0 - (-dt * will / step_s).exp()
+            };
+            e.front_men += need * x;
+            e.rear_men -= need * x;
+        }
+        e.rear0 = e.rear0.max(e.rear_men);
+        let n = e.front_men + e.rear_men;
+        if n > 0.0 {
+            if e.mor_df != 0.0 || e.mor_dr != 0.0 {
+                let c = (e.front_men * e.mor_df + e.rear_men * e.mor_dr) / n;
+                e.morale = (e.morale + c).clamp(0.0, 1.0);
+                e.mor_df -= c;
+                e.mor_dr -= c;
+            }
+            if e.fat_df != 0.0 || e.fat_dr != 0.0 {
+                let c = (e.front_men * e.fat_df + e.rear_men * e.fat_dr) / n;
+                e.fatigue = (e.fatigue + c).clamp(0.0, 1.0);
+                e.fat_df -= c;
+                e.fat_dr -= c;
+            }
+        }
+    }
+
+    /// Share of the front band's places filled (1 when rear men step up at once).
+    pub fn front_fill(&self, ei: usize) -> f32 {
+        let e = &self.els[ei];
+        if self.tun.band_step_s <= 0.0 || !e.band {
+            return 1.0;
+        }
+        let cap = self.front_cap(e);
+        if cap <= 0.0 { 1.0 } else { (e.front_men / cap).min(1.0) }
     }
 
     pub fn clock(&self) -> f32 {

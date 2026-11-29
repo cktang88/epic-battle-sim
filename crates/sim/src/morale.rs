@@ -72,6 +72,7 @@ impl World {
             if !self.els[i].active() {
                 continue;
             }
+            self.band_reconcile(i);
             let aura = self.leader_aura(i);
             let side = self.els[i].side;
             let demor = self.sides[side as usize].demoralization;
@@ -130,6 +131,10 @@ impl World {
             let contact_flank = self.els[i].contacts.iter().filter(|c| !self.els[c.0 as usize].state.fleeing()).map(|c| c.1).max().unwrap_or(0);
             // the weight of a threat is its fighting power: men in order (a trampled crowd is not an envelopment)
             let contact_flank_men: f32 = self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| { let o = &self.els[c.0 as usize]; o.men * crate::combat::fighting_order(o.cohesion) }).sum();
+            // depth bands: how each term is shared between the ranks that fight and those that wait
+            let (wf_f, wf_r, wb_f, wb_r) = self.band_weights(&self.els[i]);
+            let melee_r = self.reg.formations[self.els[i].form].melee_ranks.max(1.0);
+            let rank_d = self.reg.formations[self.els[i].form].rank_d;
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;
@@ -138,6 +143,17 @@ impl World {
             let lr = e.loss_rate;
             let amp = if lr > 0.03 { 1.0 + (lr - 0.03) / 0.03 } else { 1.0 };
             let sens = (1.3 - 0.6 * e.quality - 0.25 * e.experience).max(0.3);
+            // Per band (front, rear), terms in the same order as the single-body sum so that with no
+            // split (all weights 1) the result is bit-identical. Blow terms (losses, push, shock) load
+            // the front; fear terms (flank/rear threat, unanswered fire, contagion) the rear (du Picq:
+            // the rear ranks feel the danger without the release of fighting); the rest both alike.
+            let fat_b = [e.fatigue_front(), e.fatigue_rear()];
+            let wf = [wf_f, wf_r];
+            let wb = [wb_f, wb_r];
+            let mut drain_b = [0.0f32; 2];
+            for b in 0..2 {
+                drain_b[b] = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * fat_b[b] + horse_fear;
+            }
             let mut drain = tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * e.fatigue + horse_fear;
             // threatened / attacked from flank or rear
             let mut flank = e.threat_flank;
@@ -149,24 +165,36 @@ impl World {
             // a battalion (proportional, like contagion; a flank is decisive when it is a real force)
             let flank_men = e.threat_men + e.wrap_men + contact_flank_men;
             let weight = (flank_men / e.men.max(1.0)).min(1.0);
-            drain += match flank {
+            let flank_term = match flank {
                 1 => tun.m_flank,
                 2 => tun.m_rear,
                 _ => 0.0,
             } * (1.0 - 0.7 * fort) * weight;
+            drain += flank_term;
+            for b in 0..2 {
+                drain_b[b] += wf[b] * flank_term;
+            }
             // (no extra multiplier for being engaged in front as well: a flank attack on an engaged
             // body works through the casualties and disorder it inflicts -- flank_mult/rear_mult in
             // melee -- and surrounded men fought on and were killed in place, Cannae (Polybius
             // 3.116) and the kolonos (Hdt 7.225); flank_attack_break.md)
             if e.incoming_tick > 0.0 && !e.can_reply {
                 drain += tun.m_unanswered;
+                for b in 0..2 {
+                    drain_b[b] += wf[b] * tun.m_unanswered;
+                }
             }
             // continuing drain while friends in view are running: a rate per routing neighbour, not
             // growing with how many run (morale_cohesion.md 5: 0.02/min while a neighbour routs, halved
             // with a leader present). Saturates once a quarter of what is seen is running.
             let steady = 1.0 - 0.5 * aura.min(1.0);
-            drain += tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * steady;
+            let contag_term = tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * steady;
+            drain += contag_term;
             drain += tun.m_army_drain * demor;
+            for b in 0..2 {
+                drain_b[b] += wf[b] * contag_term;
+                drain_b[b] += tun.m_army_drain * demor;
+            }
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
             // men who went back with wounded drift back to the colours once things are quiet
@@ -187,6 +215,10 @@ impl World {
             // instantaneous shock from frightening casualties (artillery, impact, trampling)
             // being driven back: the front rank gives ground, the press from behind falters
             drain += tun.m_push * e.push_tick;
+            for b in 0..2 {
+                drain_b[b] += wb[b] * (tun.m_push * e.push_tick);
+            }
+            let _ = drain;
             let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens;
             {
                 let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * weight;
@@ -206,9 +238,24 @@ impl World {
                 }
             }
             let cap = (e.morale0 + 0.08 * aura + 0.05).min(1.0);
-            let m_new = e.morale + (rec - drain * sens) * dtm - shock;
-            // leaders/supports can lift men a little above their baseline, never far
-            e.morale = if m_new > cap { e.morale.max(cap.min(m_new)).min(e.morale.max(cap)) } else { m_new }.clamp(0.0, 1.0);
+            let m_old = [e.morale_front(), e.morale_rear()];
+            let mut m_b = [0.0f32; 2];
+            for b in 0..2 {
+                let m = m_old[b];
+                let m_new = m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock;
+                // leaders/supports can lift men a little above their baseline, never far
+                m_b[b] = if m_new > cap { m.max(cap.min(m_new)).min(m.max(cap)) } else { m_new }.clamp(0.0, 1.0);
+            }
+            let (nf, nr) = (e.front_men, e.rear_men);
+            if !e.band || nr <= 0.0 || nf <= 0.0 || m_b[0] == m_b[1] {
+                e.morale = m_b[0];
+                e.mor_df = 0.0;
+                e.mor_dr = 0.0;
+            } else {
+                e.morale = (nf * m_b[0] + nr * m_b[1]) / (nf + nr);
+                e.mor_df = m_b[0] - e.morale;
+                e.mor_dr = m_b[1] - e.morale;
+            }
             // cohesion
             e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
             if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
@@ -228,13 +275,34 @@ impl World {
             if e.feigning {
                 // feigned flight: looks like a rout but is under control
             } else if !st.fleeing() && st != MState::Rallying {
-                if e.morale < th_rout || (e.cohesion < 0.1 && e.morale < tun.th_waver) {
+                // the body breaks when its fighting ranks do -- or when its rear has melted away and
+                // the front, left without supports or replacements, wavers
+                let mf = e.morale_front();
+                let rear_gone = e.band && e.rear_fled > 0.0 && e.rear_men < 0.1 * (e.rear_men + e.rear_fled);
+                if mf < th_rout || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver) {
                     e.state = MState::Routing;
                     e.rout_t = self.t;
                     e.routs += 1;
                     e.charge = None;
                     new_routs.push(i);
                 } else {
+                    // rear-first dissolution: men of a rear band whose morale is below the rout
+                    // threshold slip away (du Picq: "demoralization and flight began in the rear
+                    // ranks"; Caesar BG 2.25), faster the further below; the body loses depth
+                    let mr = e.morale_rear();
+                    if e.band && e.rear_men > 0.0 && mr < th_rout {
+                        let frac = (tun.band_leave_k * (th_rout - mr) / th_rout.max(0.05) * dtm).min(1.0);
+                        let leave = (e.rear_men * frac).min(e.men);
+                        let files = e.men / e.ranks.max(1.0);
+                        e.rear_men -= leave;
+                        e.men -= leave;
+                        e.absent += leave;
+                        e.rear_fled += leave;
+                        if files > 0.0 {
+                            e.ranks = (e.ranks - leave / files).max(melee_r.min(e.ranks));
+                            e.depth = e.ranks * rank_d;
+                        }
+                    }
                     let h = 0.03;
                     e.state = if e.morale < tun.th_waver - if st == MState::Wavering { -h } else { 0.0 } {
                         MState::Wavering
@@ -322,7 +390,14 @@ impl World {
                     let q = self.els[j].quality;
                     // the shock is the share of what this witness can see that has just broken
                     let scale = (4.0 * rmen * (1.0 - d / r) / friend_seen[j].max(10.0)).min(2.0);
-                    self.els[j].morale -= shock * scale * (1.3 - 0.6 * q);
+                    let hit = shock * scale * (1.3 - 0.6 * q);
+                    self.els[j].morale -= hit;
+                    // what the rear ranks see running hits them harder than the front, busy fighting
+                    let (wf, wr, _, _) = self.band_weights(&self.els[j]);
+                    if wf != 1.0 || wr != 1.0 {
+                        self.els[j].mor_df -= hit * (wf - 1.0);
+                        self.els[j].mor_dr -= hit * (wr - 1.0);
+                    }
                 }
             }
             if elite {
