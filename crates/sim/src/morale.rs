@@ -140,15 +140,17 @@ impl World {
             // threatened / attacked from flank or rear
             let mut flank = e.threat_flank;
             flank = flank.max(contact_flank);
+            // a garrison behind walls defends all round and cannot see the panic outside
+            let fort = self.terrain.fortified_at(pos);
             drain += match flank {
                 1 => tun.m_flank,
                 2 => tun.m_rear,
                 _ => 0.0,
-            } * if e.melee_any { 2.0 } else { 1.0 };
+            } * if e.melee_any { 2.0 } else { 1.0 } * (1.0 - 0.7 * fort);
             if e.incoming_tick > 0.0 && !e.can_reply {
                 drain += tun.m_unanswered;
             }
-            drain += tun.m_contagion * contagion.min(4.0);
+            drain += tun.m_contagion * contagion.min(4.0) * (1.0 - 0.7 * fort);
             drain += tun.m_army_drain * demor;
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
@@ -397,7 +399,9 @@ impl World {
             let fleeing = e.state.fleeing();
             // hemmed in = attacked on genuinely different sides, not two neighbours along a line
             let sides_mask = e.contacts.iter().fold(0u8, |m, c| m | (1 << c.1));
-            let hemmed = e.state == MState::Wavering && sides_mask.count_ones() >= 2;
+            // a garrison is not "hemmed in" while its walls hold and it has ammunition
+            let garrisoned = self.terrain.fortified_at(e.pos) > 0.5 && e.ammo.iter().any(|&a| a > 0.05);
+            let hemmed = e.state == MState::Wavering && sides_mask.count_ones() >= 2 && !garrisoned;
             let mounted_self = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             if !fleeing && !hemmed {
                 continue;

@@ -851,7 +851,8 @@ impl World {
         {
             // each contact acts on the share of the body's front it engages: four narrow enemy
             // blocks against one wide line are one push spread along it, not four whole-body pushes
-            let share = (w / self.els[loser].width.max(1.0)).clamp(0.0, 1.0);
+            // a garrison behind walls cannot be shoved out of its position, only stormed
+            let share = (w / self.els[loser].width.max(1.0)).clamp(0.0, 1.0) * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
             let back = (self.els[loser].pos - wpos).norm();
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {

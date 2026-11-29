@@ -219,6 +219,11 @@ impl Terrain {
         p.x >= 0.0 && p.y >= 0.0 && p.x < self.width && p.y < self.height
     }
     #[inline]
+    /// 0..1: how far the ground at p is a defensible strongpoint (walled farm, buildings, works).
+    pub fn fortified_at(&self, p: V2) -> f32 {
+        let d = self.def_at(p);
+        crate::geom::smoothstep(1.3, 2.2, d.melee_def)
+    }
     pub fn def_at(&self, p: V2) -> &TerrainDef {
         &self.defs[self.kind[self.idx(p)] as usize]
     }
