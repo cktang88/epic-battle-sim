@@ -3,5 +3,5 @@
 R=${1:-32}
 for s in scenarios/tests/*.json scenarios/*.json; do
   printf "%-40s " "$(basename $s .json)"
-  ./target/release/battlesim eval "$s" --runs $R 2>&1 | tail -1 | sed 's/.*SCORE: //'
+  ${BSIM:-./target/release/battlesim} eval "$s" --runs $R 2>&1 | tail -1 | sed 's/.*SCORE: //'
 done

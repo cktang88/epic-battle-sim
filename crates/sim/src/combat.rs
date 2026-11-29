@@ -866,8 +866,10 @@ impl World {
             let load = self.reg.unit_types[self.els[x].ut].load_kg;
             let fmul = self.reg.formations[self.els[x].form].fatigue;
             let mud = 1.0 + self.env.wet * self.terrain.def_at(self.els[x].pos).mud_sens;
+            // only the engaged share of the body is fighting (and tiring) in this contact
+            let share = (w / self.els[x].width.max(1.0)).clamp(0.0, 1.0);
             let e = &mut self.els[x];
-            e.fatigue = (e.fatigue + self.tun.melee_fatigue * (0.6 + load / 30.0) * fmul * mud * dt / 60.0).min(1.0);
+            e.fatigue = (e.fatigue + self.tun.melee_fatigue * (0.6 + load / 30.0) * fmul * mud * share * dt / 60.0).min(1.0);
         }
         // Sabin pulse: both exhausted and neither winning -> lull, step apart
         let lf = self.tun.lull_fatigue;
@@ -917,10 +919,26 @@ impl World {
             return;
         }
         // lateral overhang of x beyond y's extent, measured along x's frontage
-        let (u, _) = ex.obb().local(ey.pos);
+        let xo = ex.obb();
+        let (u, _) = xo.local(ey.pos);
         let half_y = ey.width * 0.5;
-        let left = (-(ex.width * 0.5) - (u - half_y)).max(0.0); // x's files left of y
-        let right = ((ex.width * 0.5) - (u + half_y)).max(0.0);
+        let hw = ex.width * 0.5;
+        let mut left = (u - half_y + hw).max(0.0); // x's files beyond y's left end
+        let mut right = (hw - (u + half_y)).max(0.0); // ... beyond its right end
+        // those files can only wheel in if that stretch of x's front is not itself engaged with
+        // another enemy body (a flank covered by a neighbour cannot be enveloped)
+        for &(j, _) in &ex.contacts {
+            let j = j as usize;
+            if j == y || self.els[j].state.fleeing() {
+                continue;
+            }
+            let (uj, _) = xo.local(self.els[j].pos);
+            if uj < u {
+                left = 0.0;
+            } else {
+                right = 0.0;
+            }
+        }
         let overhang = (left + right).min(ex.width - w).max(0.0);
         if overhang < 8.0 {
             return;
