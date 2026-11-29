@@ -52,6 +52,8 @@ The engine is validated against history, not tuned to it.
 | Cynoscephalae right phalanx: inner end broken alone, whole wing cascades before the rear attack | (1) elements turned toward the Roman left without wheeling the line, so the wing advanced as a 130 m echelon; (2) each contact-flicker re-wheeled the block toward the pushed-back maniple (turned 32-deep blocks ~90°); (3) targets behind the front rank were chosen and caused about-faces | dressing on the line (no oblique with a neighbour abreast; a body ahead checks its pace); no wheel while in hand contact; follow-up steps straight; front-target choice penalises enemies behind the front (line_dressing.md) |
 | Agincourt English losses 70-90%; English line sallies and breaks | a `limited` pursuit doctrine counted as an order to pursue for bodies holding a defensive line, so Camoys' men-at-arms chased the routed French horse 130 m into the crossbows' flank | a holding body follows up only a foe it was fighting; other pursuit is ill-discipline (temptation) only |
 | Hastings fyrd breaks before charges taken "in flank" at first contact | the pre-contact nerve test used the raw box aspect at 25 m: an attacker just beyond a narrow element's width read as Flank (x1.6) though the neighbour's front covered it | one shared `line_aspect` (a flank resting on an adjacent friend is two fronts) used by contacts, the nerve test and impact |
+| Thermopylae: Hydarnes never takes the Greeks in the rear | scenario bug: the column's move target (2800,640) lay outside the `greek_rear` zone that triggers its attack, so it halted on the hillside | move target on the road inside the zone; descent starts with Xerxes' attack, since Hdt 7.225 puts the Immortals in the rear after the sortie |
+| Thermopylae: dismissed allies cut down; Greek army counted broken | out-of-bounds counted as an impassable obstacle, so bodies leaving the field were deflected along the map edge and never exited (and met a straying Immortals block) | the map edge is an exit for bodies leaving the field or fleeing |
 
 Mechanisms added from the conduct research:
 
@@ -81,4 +83,5 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
   about 1.4 km east of it. Polybius says nothing explicit about a gap or overlap
   (`conduct/cynoscephalae_geometry.md`). Livy 33.8-9 and Hammond 1988 are still unread. Do not
   move the wings until a source places them.
+
 

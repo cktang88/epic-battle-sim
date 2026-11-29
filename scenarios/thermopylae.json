@@ -1051,14 +1051,14 @@
    "note": "The Phocians, shot at, retire to the summit and arm for battle (Hdt 7.218)"
   },
   {
-   "at": "07:45",
+   "at": "09:00",
    "to": "hydarnes",
    "from": "persians",
    "order": {
     "kind": "move",
     "target": [
-     2800,
-     640
+     2700,
+     380
     ],
     "via": [
      [
@@ -1078,7 +1078,7 @@
     "deploy": "keep",
     "immediate": true
    },
-   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223)"
+   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223). Herodotus 7.225 has his men appear in the Greek rear only after the sortie and the fight over Leonidas' body, so the descent starts with Xerxes' attack; the departure time is [D]"
   },
   {
    "at": "07:45",
