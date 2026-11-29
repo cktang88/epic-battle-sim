@@ -395,6 +395,9 @@ impl World {
                 if o.state.fleeing() && d < 120.0 && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
+                    // obedience of the commander to the order he was given (scenario leader spec)
+                    let obey = self.cmds[self.els[i].cmd].leader.as_ref().filter(|l| l.alive).map(|l| l.spec.obedience).unwrap_or(0.5);
+                    let exp = self.els[i].experience;
                     let pursue_ok = self.els[i].pursue_ok;
                     let cav = matches!(kind, Kind::Cavalry | Kind::Chariot);
                     let form_sticky = self.reg.formations[self.els[i].form].all_round;
@@ -408,8 +411,11 @@ impl World {
                     let my_foe = self.els[i].contacts.iter().any(|c| c.0 == j) || self.els[i].melee_any;
                     let holding = self.els[i].mode == Mode::Hold;
                     let ordered = pursue_ok || free || (matches!(policy, Some(crate::scenario::PursuitPolicy::Limited)) && (!holding || my_foe));
-                    let temptation = (1.0 - disc) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 };
-                    let p_min = if ordered { 0.9 } else if never { (temptation * 0.4).min(0.6) } else { temptation.min(0.95) };
+                    // veterans keep their ranks (Caesar's cohorts; Cromwell's horse rallied where Rupert's
+                    // pursued) and levies break them (the fyrd at Hastings). PROVISIONAL weights: the
+                    // sources give the direction, not the size (rates_audit.md).
+                    let temptation = (1.0 - disc) * (1.0 - 0.6 * exp) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 };
+                    let p_min = if ordered { 0.9 } else if never { (temptation * 0.4 * (1.0 - obey)).min(0.6) } else { temptation.min(0.95) };
                     if !form_sticky && rng.chance(1.0 - (1.0 - p_min).powf(dt / 60.0 * 4.0)) {
                         let e = &mut self.els[i];
                         e.act = Act::Pursuing;
