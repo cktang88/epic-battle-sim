@@ -945,7 +945,7 @@
    "note": "Heavy infantry advance to the shield wall"
   },
   {
-   "at": "10:15",
+   "at": "09:40",
    "to": "bre_kn",
    "from": "norman",
    "order": {
@@ -954,10 +954,15 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged"
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "when": {
+    "engaged": {
+     "command": "bre_inf"
+    }
+   }
   },
   {
-   "at": "10:15",
+   "at": "09:40",
    "to": "nor_kn1",
    "from": "norman",
    "order": {
@@ -966,10 +971,15 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged"
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "when": {
+    "engaged": {
+     "command": "nor_inf"
+    }
+   }
   },
   {
-   "at": "10:15",
+   "at": "09:40",
    "to": "nor_kn2",
    "from": "norman",
    "order": {
@@ -978,10 +988,15 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged"
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "when": {
+    "engaged": {
+     "command": "nor_inf"
+    }
+   }
   },
   {
-   "at": "10:15",
+   "at": "09:40",
    "to": "odo",
    "from": "norman",
    "order": {
@@ -990,10 +1005,15 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged"
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "when": {
+    "engaged": {
+     "command": "nor_inf"
+    }
+   }
   },
   {
-   "at": "10:15",
+   "at": "09:40",
    "to": "fla_kn",
    "from": "norman",
    "order": {
@@ -1002,7 +1022,12 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged"
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "when": {
+    "engaged": {
+     "command": "fla_inf"
+    }
+   }
   },
   {
    "at": "10:15",

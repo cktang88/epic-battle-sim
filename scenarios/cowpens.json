@@ -687,19 +687,10 @@
   {
    "at": "07:05",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "militia",
-       "frac": 0.25
-      }
-     },
-     {
-      "after": {
-       "time": "07:14"
-      }
-     }
-    ]
+    "routed": {
+     "command": "militia",
+     "frac": 0.25
+    }
    },
    "to": "drag_r",
    "from": "tarleton",
@@ -743,11 +734,6 @@
       "enemy_near": {
        "command": "militia",
        "dist": 120
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
       }
      }
     ]

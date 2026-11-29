@@ -380,7 +380,7 @@
       "courage": 0.8
      },
      "doctrine": {
-      "pursuit": "free"
+      "pursuit": "limited"
      },
      "initial": {
       "kind": "hold",
@@ -429,7 +429,7 @@
       "leads_from_front": true
      },
      "doctrine": {
-      "pursuit": "free"
+      "pursuit": "limited"
      },
      "initial": {
       "kind": "hold",
@@ -947,19 +947,10 @@
    },
    "note": "Hastati advance in columns on the mercenaries",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "car_eleph",
-       "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
-      }
-     }
-    ]
+    "routed": {
+     "command": "car_eleph",
+     "frac": 0.4
+    }
    }
   },
   {
@@ -976,19 +967,10 @@
    },
    "note": "Principes follow the hastati, still behind them",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "car_eleph",
-       "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
-      }
-     }
-    ]
+    "routed": {
+     "command": "car_eleph",
+     "frac": 0.4
+    }
    }
   },
   {
@@ -1005,19 +987,10 @@
    },
    "note": "Principes follow the hastati, still behind them",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "car_eleph",
-       "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
-      }
-     }
-    ]
+    "routed": {
+     "command": "car_eleph",
+     "frac": 0.4
+    }
    }
   },
   {
@@ -1034,19 +1007,10 @@
    },
    "note": "Triarii follow",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "car_eleph",
-       "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
-      }
-     }
-    ]
+    "routed": {
+     "command": "car_eleph",
+     "frac": 0.4
+    }
    }
   },
   {
@@ -1063,19 +1027,10 @@
    },
    "note": "Triarii follow",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "car_eleph",
-       "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
-      }
-     }
-    ]
+    "routed": {
+     "command": "car_eleph",
+     "frac": 0.4
+    }
    }
   },
   {
@@ -1213,78 +1168,6 @@
     "pace": "walk"
    },
    "note": "Mercenaries advance on the Roman line"
-  },
-  {
-   "at": "08:10",
-   "to": "rom_cav_l",
-   "from": "rom_army",
-   "order": {
-    "kind": "attack",
-    "target": [
-     2800,
-     2420
-    ],
-    "via": [
-     [
-      4500,
-      2260
-     ]
-    ],
-    "pace": "quick",
-    "pursue": true
-   },
-   "note": "Laelius returns from the pursuit and charges Hannibal's rear",
-   "when": {
-    "all": [
-     {
-      "routed": {
-       "command": "car_cav_r",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "08:10"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "at": "08:10",
-   "to": "rom_cav_r",
-   "from": "rom_army",
-   "order": {
-    "kind": "attack",
-    "target": [
-     2800,
-     2420
-    ],
-    "via": [
-     [
-      1100,
-      2260
-     ]
-    ],
-    "pace": "quick",
-    "pursue": true
-   },
-   "note": "Masinissa returns from the pursuit and charges Hannibal's rear",
-   "when": {
-    "all": [
-     {
-      "routed": {
-       "command": "car_cav_l",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "08:10"
-      }
-     }
-    ]
-   }
   }
  ],
  "zones": [

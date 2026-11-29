@@ -2018,7 +2018,7 @@
     "facing": 90,
     "pace": "quick"
    },
-   "note": "Libyans wheel inward on the Roman flanks as the legions pass them",
+   "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
    "when": {
     "any": [
      {
@@ -2028,18 +2028,10 @@
       }
      },
      {
-      "all": [
-       {
-        "engaged": {
-         "command": "car_centre"
-        }
-       },
-       {
-        "after": {
-         "time": "07:15"
-        }
-       }
-      ]
+      "fatigue_above": {
+       "command": "car_centre",
+       "value": 0.5
+      }
      }
     ]
    }
@@ -2054,7 +2046,7 @@
     "facing": 270,
     "pace": "quick"
    },
-   "note": "Libyans wheel inward on the Roman flanks as the legions pass them",
+   "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
    "when": {
     "any": [
      {
@@ -2064,18 +2056,10 @@
       }
      },
      {
-      "all": [
-       {
-        "engaged": {
-         "command": "car_centre"
-        }
-       },
-       {
-        "after": {
-         "time": "07:15"
-        }
-       }
-      ]
+      "fatigue_above": {
+       "command": "car_centre",
+       "value": 0.5
+      }
      }
     ]
    }

@@ -7423,11 +7423,6 @@
       "engaged": {
        "command": "pack"
       }
-     },
-     {
-      "after": {
-       "time": "14:15"
-      }
      }
     ]
    }
@@ -7453,11 +7448,6 @@
      {
       "engaged": {
        "command": "pack"
-      }
-     },
-     {
-      "after": {
-       "time": "14:15"
       }
      }
     ]
@@ -7534,19 +7524,10 @@
    "note": "I Corps rallies on its starting ridge",
    "from": "ney",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "donzelot",
-       "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "15:20"
-      }
-     }
-    ]
+    "routed": {
+     "command": "donzelot",
+     "frac": 0.4
+    }
    }
   },
   {

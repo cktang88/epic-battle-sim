@@ -968,19 +968,10 @@
    },
    "note": "Horse archers (1,000) launched against the Indian left wing to disorder it by the storm of arrows",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "ind_son",
-       "frac": 0.6
-      }
-     },
-     {
-      "after": {
-       "time": "08:05"
-      }
-     }
-    ]
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.6
+    }
    }
   },
   {
@@ -997,19 +988,10 @@
    },
    "note": "Alexander leads the Companions and Bactrian horse against the Indian left once the horse archers have thrown it into disorder",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "ind_son",
-       "frac": 0.6
-      }
-     },
-     {
-      "after": {
-       "time": "08:10"
-      }
-     }
-    ]
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.6
+    }
    }
   },
   {
@@ -1036,19 +1018,10 @@
    },
    "note": "Coenus with his own and Demetrius' hipparchies sent round to the Indian right, to fall on the rear when the Indian cavalry has committed Route round the Indian right.",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "ind_son",
-       "frac": 0.6
-      }
-     },
-     {
-      "after": {
-       "time": "08:10"
-      }
-     }
-    ]
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.6
+    }
    }
   },
   {
@@ -1101,11 +1074,6 @@
        "command": "ind_cavr",
        "frac": 0.4
       }
-     },
-     {
-      "after": {
-       "time": "10:30"
-      }
      }
     ]
    }
@@ -1132,11 +1100,6 @@
       "routed": {
        "command": "ind_cavr",
        "frac": 0.4
-      }
-     },
-     {
-      "after": {
-       "time": "10:30"
       }
      }
     ]
@@ -1219,7 +1182,7 @@
    }
   },
   {
-   "at": "10:30",
+   "at": "09:15",
    "to": "mac_craterus",
    "from": "mac_army",
    "order": {
@@ -1228,10 +1191,11 @@
     "pace": "quick",
     "pursue": true
    },
-   "note": "Craterus' fresh troops join the pursuit",
+   "note": "Craterus' fresh troops join the pursuit [Arrian 5.18.1: Craterus takes over the pursuit; trigger is the Indian centre breaking, no clock time]",
    "when": {
-    "after": {
-     "time": "10:30"
+    "routed": {
+     "command": "ind_centre",
+     "frac": 0.5
     }
    }
   },
@@ -1266,19 +1230,10 @@
    "note": "The infantry follows at a slow pace and in regular order (Arrian 5.14) and is halted short of the elephants until the Indian cavalry is disordered (Arrian 5.16); hold distance 400-600 m is an estimate (hydaspes.md 3.2)",
    "at": "07:05",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "ind_son",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "07:40"
-      }
-     }
-    ]
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.5
+    }
    }
   },
   {
@@ -1295,19 +1250,10 @@
    "note": "Light infantry with the phalanx (Arrian 5.14)",
    "at": "07:05",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "ind_son",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "07:40"
-      }
-     }
-    ]
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.5
+    }
    }
   },
   {
@@ -1322,19 +1268,10 @@
    "note": "Coenus is to keep close behind the barbarians once they ride out against Alexander (Arrian 5.16), and falls on their rear (5.17): he follows the Indian right-wing horse, not a fixed point",
    "at": "08:20",
    "when": {
-    "any": [
-     {
-      "enemy_near": {
-       "command": "mac_coenus",
-       "dist": 900
-      }
-     },
-     {
-      "after": {
-       "time": "08:45"
-      }
-     }
-    ]
+    "enemy_near": {
+     "command": "mac_coenus",
+     "dist": 900
+    }
    }
   }
  ],

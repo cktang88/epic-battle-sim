@@ -1145,11 +1145,6 @@
        "command": "cav_e",
        "frac": 0.3
       }
-     },
-     {
-      "after": {
-       "time": "10:55"
-      }
      }
     ]
    }
@@ -1166,18 +1161,9 @@
    },
    "note": "The main battle follows the vanguard",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "vanguard"
-      }
-     },
-     {
-      "after": {
-       "time": "11:15"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "vanguard"
+    }
    }
   },
   {
@@ -1192,18 +1178,9 @@
    },
    "note": "The rearguard advances to support",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "main"
-      }
-     },
-     {
-      "after": {
-       "time": "11:50"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "main"
+    }
    }
   },
   {

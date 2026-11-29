@@ -6362,19 +6362,10 @@
    "note": "Kutuzov turns the 4th Column back to retake the Pratzen",
    "from": "col4",
    "when": {
-    "any": [
-     {
-      "enemy_near": {
-       "command": "col4",
-       "dist": 700
-      }
-     },
-     {
-      "after": {
-       "time": "09:25"
-      }
-     }
-    ]
+    "enemy_near": {
+     "command": "col4",
+     "dist": 700
+    }
    }
   },
   {
@@ -6391,19 +6382,10 @@
    "note": "Kollowrath's Austrians turn back toward the Pratzen",
    "from": "col4",
    "when": {
-    "any": [
-     {
-      "enemy_near": {
-       "command": "col4",
-       "dist": 700
-      }
-     },
-     {
-      "after": {
-       "time": "09:25"
-      }
-     }
-    ]
+    "enemy_near": {
+     "command": "col4",
+     "dist": 700
+    }
    }
   },
   {
@@ -6500,18 +6482,9 @@
    "note": "Constantine: the Chevalier Guards charge",
    "from": "rguard",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rguard_inf"
-      }
-     },
-     {
-      "after": {
-       "time": "12:15"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rguard_inf"
+    }
    }
   },
   {
@@ -6556,7 +6529,7 @@
    "from": "napoleon"
   },
   {
-   "at": "10:00",
+   "at": "09:00",
    "to": "nansouty",
    "order": {
     "kind": "attack",
@@ -6564,11 +6537,17 @@
     "pursue": true,
     "pace": "run"
    },
-   "note": "Murat's cuirassiers charge the Allied cavalry covering the centre",
-   "from": "murat"
+   "note": "Murat's cuirassiers charge the Allied cavalry covering the centre [no source gives the time: issued when the Allied horse comes within 600 m, after the 09:00 general advance]",
+   "from": "murat",
+   "when": {
+    "enemy_near": {
+     "command": "nansouty",
+     "dist": 600
+    }
+   }
   },
   {
-   "at": "10:15",
+   "at": "09:00",
    "to": "hautpoul",
    "order": {
     "kind": "attack",
@@ -6576,11 +6555,17 @@
     "pursue": true,
     "pace": "run"
    },
-   "note": "d'Hautpoul's cuirassiers charge Bagration's flank",
-   "from": "murat"
+   "note": "d'Hautpoul's cuirassiers charge Bagration's flank [no source gives the time: issued when the Allied horse comes within 600 m, after the 09:00 general advance]",
+   "from": "murat",
+   "when": {
+    "enemy_near": {
+     "command": "hautpoul",
+     "dist": 600
+    }
+   }
   },
   {
-   "at": "10:30",
+   "at": "09:00",
    "to": "kellermann",
    "order": {
     "kind": "attack",
@@ -6588,8 +6573,14 @@
     "pursue": true,
     "pace": "run"
    },
-   "note": "Kellermann's light cavalry screens Lannes",
-   "from": "murat"
+   "note": "Kellermann's light cavalry screens Lannes [no source gives the time: issued when the Allied horse comes within 600 m, after the 09:00 general advance]",
+   "from": "murat",
+   "when": {
+    "enemy_near": {
+     "command": "kellermann",
+     "dist": 600
+    }
+   }
   },
   {
    "at": "10:00",

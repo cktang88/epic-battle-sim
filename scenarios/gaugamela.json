@@ -1686,19 +1686,10 @@
    },
    "note": "Darius: the left wing rides round the Macedonian right (the oblique takes Alexander onto ground unfit for chariots)",
    "when": {
-    "any": [
-     {
-      "enemy_near": {
-       "command": "per_scyth",
-       "dist": 1100
-      }
-     },
-     {
-      "after": {
-       "time": "06:55"
-      }
-     }
-    ]
+    "enemy_near": {
+     "command": "per_scyth",
+     "dist": 1100
+    }
    }
   },
   {
@@ -1721,19 +1712,10 @@
    },
    "note": "Bessus follows with the Bactrians to outflank the Macedonian right",
    "when": {
-    "any": [
-     {
-      "enemy_near": {
-       "command": "per_bact",
-       "dist": 900
-      }
-     },
-     {
-      "after": {
-       "time": "07:00"
-      }
-     }
-    ]
+    "enemy_near": {
+     "command": "per_bact",
+     "dist": 900
+    }
    }
   },
   {
@@ -1817,7 +1799,27 @@
     ],
     "pace": "quick"
    },
-   "note": "Darius orders Mazaeus to envelop the Macedonian left (the line is stretched; Persian right outflanks)"
+   "note": "Darius orders Mazaeus to envelop the Macedonian left (the line is stretched; Persian right outflanks) [no source gives a time: issued once the left-wing cavalry battle is joined or the Macedonian left comes near]",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "per_scyth"
+      }
+     },
+     {
+      "engaged": {
+       "command": "per_bact"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "per_right",
+       "dist": 900
+      }
+     }
+    ]
+   }
   },
   {
    "at": "07:20",
@@ -1833,18 +1835,9 @@
    },
    "note": "Indian and Persian horse ordered round the shaken Macedonian centre to the camp (to rescue the royal women, loot the baggage)",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "mac_phalanx"
-      }
-     },
-     {
-      "after": {
-       "time": "08:00"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "mac_phalanx"
+    }
    }
   },
   {
@@ -1895,19 +1888,10 @@
    },
    "note": "Alexander engages the Persian left wing as it rides round",
    "when": {
-    "any": [
-     {
-      "enemy_near": {
-       "command": "mac_light",
-       "dist": 350
-      }
-     },
-     {
-      "after": {
-       "time": "07:20"
-      }
-     }
-    ]
+    "enemy_near": {
+     "command": "mac_light",
+     "dist": 350
+    }
    }
   },
   {
@@ -1953,27 +1937,9 @@
    },
    "note": "Alexander wheels the Companions into the gap and drives straight at Darius",
    "when": {
-    "all": [
-     {
-      "after": {
-       "time": "07:15"
-      }
-     },
-     {
-      "any": [
-       {
-        "engaged": {
-         "command": "mac_left"
-        }
-       },
-       {
-        "after": {
-         "time": "07:45"
-        }
-       }
-      ]
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
@@ -1990,27 +1956,9 @@
    },
    "note": "Phalanx right and hypaspists follow the wedge",
    "when": {
-    "all": [
-     {
-      "after": {
-       "time": "07:15"
-      }
-     },
-     {
-      "any": [
-       {
-        "engaged": {
-         "command": "mac_left"
-        }
-       },
-       {
-        "after": {
-         "time": "07:45"
-        }
-       }
-      ]
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
@@ -2027,27 +1975,9 @@
    },
    "note": "Phalanx right and hypaspists follow the wedge",
    "when": {
-    "all": [
-     {
-      "after": {
-       "time": "07:15"
-      }
-     },
-     {
-      "any": [
-       {
-        "engaged": {
-         "command": "mac_left"
-        }
-       },
-       {
-        "after": {
-         "time": "07:45"
-        }
-       }
-      ]
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
@@ -2064,27 +1994,9 @@
    },
    "note": "Phalanx right and hypaspists follow the wedge",
    "when": {
-    "all": [
-     {
-      "after": {
-       "time": "07:15"
-      }
-     },
-     {
-      "any": [
-       {
-        "engaged": {
-         "command": "mac_left"
-        }
-       },
-       {
-        "after": {
-         "time": "07:45"
-        }
-       }
-      ]
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
@@ -2101,27 +2013,9 @@
    },
    "note": "Phalanx right and hypaspists follow the wedge",
    "when": {
-    "all": [
-     {
-      "after": {
-       "time": "07:15"
-      }
-     },
-     {
-      "any": [
-       {
-        "engaged": {
-         "command": "mac_left"
-        }
-       },
-       {
-        "after": {
-         "time": "07:45"
-        }
-       }
-      ]
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
@@ -2138,27 +2032,9 @@
    },
    "note": "Phalanx right and hypaspists follow the wedge",
    "when": {
-    "all": [
-     {
-      "after": {
-       "time": "07:15"
-      }
-     },
-     {
-      "any": [
-       {
-        "engaged": {
-         "command": "mac_left"
-        }
-       },
-       {
-        "after": {
-         "time": "07:45"
-        }
-       }
-      ]
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
@@ -2170,10 +2046,10 @@
     "target": "per_royal",
     "pursue": true
    },
-   "note": "Sarissophoroi support the wedge",
+   "note": "Sarissophoroi support the wedge [no source gives a time: committed once the wedge is in contact]",
    "when": {
-    "after": {
-     "time": "07:25"
+    "engaged": {
+     "command": "mac_comp"
     }
    }
   },

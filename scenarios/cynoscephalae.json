@@ -1105,18 +1105,9 @@
    "note": "Flamininus, seeing his left driven back, takes the right wing against the Macedonian left still in marching order",
    "at": "09:10",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rom_left"
-      }
-     },
-     {
-      "after": {
-       "time": "09:40"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rom_left"
+    }
    }
   },
   {
@@ -1130,18 +1121,9 @@
    "note": "Flamininus places the elephants in front",
    "at": "09:10",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rom_left"
-      }
-     },
-     {
-      "after": {
-       "time": "09:40"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rom_left"
+    }
    }
   },
   {
@@ -1155,18 +1137,9 @@
    "note": "Cavalry covers the right",
    "at": "09:15",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rom_left"
-      }
-     },
-     {
-      "after": {
-       "time": "09:40"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rom_left"
+    }
    }
   },
   {

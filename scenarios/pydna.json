@@ -1416,18 +1416,9 @@
    "note": "Perseus orders the phalanx forward as the skirmish spreads (Plutarch 18: the Bronze-shield lines fill the plain)",
    "at": "15:20",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rom_guard"
-      }
-     },
-     {
-      "after": {
-       "time": "15:35"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rom_guard"
+    }
    }
   },
   {
@@ -1440,18 +1431,9 @@
    "note": "Light troops cover the left",
    "at": "15:20",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rom_guard"
-      }
-     },
-     {
-      "after": {
-       "time": "15:35"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rom_guard"
+    }
    }
   },
   {
@@ -1464,18 +1446,9 @@
    "note": "Light troops cover the right",
    "at": "15:20",
    "when": {
-    "any": [
-     {
-      "engaged": {
-       "command": "rom_guard"
-      }
-     },
-     {
-      "after": {
-       "time": "15:35"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "rom_guard"
+    }
    }
   },
   {
