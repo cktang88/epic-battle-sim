@@ -300,7 +300,9 @@ impl World {
                 // broken ground disorders a moving body toward a level set by the ground and the
                 // formation's sensitivity; officers and file closers keep re-dressing the ranks, so
                 // the loss does not accumulate without limit
-                let cap = (1.0 - td.disorder * f.rough_sens * 10.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0);
+                // calibrated so a sarissa phalanx on rocky ground falls to ~0.3 ("useless", Polybius 18.31)
+                // while ordinary line infantry stays workable at ~0.7
+                let cap = (1.0 - td.disorder * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0);
                 if e.cohesion > cap {
                     e.cohesion = (e.cohesion - (e.cohesion - cap) * (0.5 * dtm).min(1.0)).max(cap);
                 }
