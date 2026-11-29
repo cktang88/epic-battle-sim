@@ -1,0 +1,1416 @@
+{
+ "name": "Agincourt, 25 October 1415",
+ "date": "1415-10-25",
+ "description": "Henry V's sick, hungry army (about 6,000, five in six archers) stands between the woods of Tramecourt and Agincourt, 690 m apart, behind re-planted stakes; the French (about 13,000) charge with mounted wings, then crowd across freshly ploughed, rain-soaked ground. Sources: Gesta Henrici Quinti, Barker, Curry, Keegan; see docs/research/conduct/agincourt.md.",
+ "libraries": [
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "10:30",
+ "duration_h": 4.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2400,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "tilt",
+    "bearing": 0,
+    "grade": 0.0006
+   }
+  ],
+  "features": [
+   {
+    "terrain": "plough",
+    "shape": "rect",
+    "c": [
+     1000,
+     1150
+    ],
+    "size": [
+     690,
+     1500
+    ]
+   },
+   {
+    "terrain": "forest",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      300
+     ],
+     [
+      655,
+      320
+     ],
+     [
+      648,
+      900
+     ],
+     [
+      655,
+      1700
+     ],
+     [
+      0,
+      1750
+     ]
+    ]
+   },
+   {
+    "terrain": "forest",
+    "shape": "poly",
+    "pts": [
+     [
+      1345,
+      320
+     ],
+     [
+      2000,
+      300
+     ],
+     [
+      2000,
+      1750
+     ],
+     [
+      1345,
+      1700
+     ],
+     [
+      1352,
+      900
+     ]
+    ]
+   },
+   {
+    "terrain": "stakes",
+    "shape": "line",
+    "pts": [
+     [
+      665,
+      1176
+     ],
+     [
+      790.0,
+      1176
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "stakes",
+    "shape": "line",
+    "pts": [
+     [
+      866.25,
+      1176
+     ],
+     [
+      949.5,
+      1176
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "stakes",
+    "shape": "line",
+    "pts": [
+     [
+      1044.5,
+      1176
+     ],
+     [
+      1127.75,
+      1176
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "stakes",
+    "shape": "line",
+    "pts": [
+     [
+      1204.0,
+      1176
+     ],
+     [
+      1329.0,
+      1176
+     ]
+    ],
+    "width": 8
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.95,
+  "rain": [
+   [
+    0,
+    0.25
+   ],
+   [
+    1.5,
+    0.1
+   ],
+   [
+    3,
+    0.0
+   ]
+  ],
+  "temp_c": 9,
+  "sunrise": "07:10",
+  "sunset": "17:05",
+  "wind_bearing": 180,
+  "wind_speed": 3
+ },
+ "sides": [
+  {
+   "id": "en",
+   "name": "English (Henry V)",
+   "color": "#c0392b",
+   "retreat_bearing": 180,
+   "army_break": 0.6
+  },
+  {
+   "id": "fr",
+   "name": "French (d'Albret)",
+   "color": "#2c4a9a",
+   "retreat_bearing": 0,
+   "army_break": 0.75
+  }
+ ],
+ "oob": [
+  {
+   "id": "english",
+   "name": "English army (Henry V)",
+   "side": "en",
+   "echelon": "army",
+   "rest": 0.3,
+   "experience": 0.55,
+   "motivation": 0.55,
+   "children": [
+    {
+     "id": "eng_arch_w",
+     "name": "Archers (left wing)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_longbowman",
+       "count": 5,
+       "men": 300,
+       "name": "Archers (left wing)",
+       "line": [
+        [
+         665,
+         1560
+        ],
+        [
+         790.0,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "archer_block",
+       "ranks": 12,
+       "ammo": 0.75,
+       "experience": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "Sir Thomas Erpingham's captains",
+      "skill": 0.7,
+      "charisma": 0.7,
+      "obedience": 0.9
+     },
+     "doctrine": {
+      "fire_range": 265
+     }
+    },
+    {
+     "id": "eng_ma_l",
+     "name": "Lord Camoys' battle (left)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_man_at_arms",
+       "count": 2,
+       "men": 150,
+       "name": "Lord Camoys' battle (left)",
+       "line": [
+        [
+         800.0,
+         1560
+        ],
+        [
+         856.25,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "shield_wall",
+       "ranks": 4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "Thomas, Lord Camoys",
+      "skill": 0.6,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.85,
+      "courage": 0.85,
+      "leads_from_front": true
+     }
+    },
+    {
+     "id": "eng_wedge_w",
+     "name": "Archers (left wedge)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_longbowman",
+       "count": 3,
+       "men": 333,
+       "name": "Archers (left wedge)",
+       "line": [
+        [
+         866.25,
+         1560
+        ],
+        [
+         949.5,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "archer_block",
+       "ranks": 12,
+       "ammo": 0.75,
+       "experience": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "Archer captains (left)",
+      "skill": 0.6
+     },
+     "doctrine": {
+      "fire_range": 265
+     }
+    },
+    {
+     "id": "eng_ma_c",
+     "name": "King's battle (centre)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_man_at_arms",
+       "count": 2,
+       "men": 200,
+       "name": "King's battle (centre)",
+       "line": [
+        [
+         959.5,
+         1560
+        ],
+        [
+         1034.5,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "shield_wall",
+       "ranks": 4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "King Henry V",
+      "skill": 0.85,
+      "aggression": 0.7,
+      "initiative": 0.6,
+      "caution": 0.4,
+      "charisma": 0.92,
+      "obedience": 0.9,
+      "courage": 0.95,
+      "leads_from_front": true
+     }
+    },
+    {
+     "id": "eng_wedge_e",
+     "name": "Archers (right wedge)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_longbowman",
+       "count": 3,
+       "men": 333,
+       "name": "Archers (right wedge)",
+       "line": [
+        [
+         1044.5,
+         1560
+        ],
+        [
+         1127.75,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "archer_block",
+       "ranks": 12,
+       "ammo": 0.75,
+       "experience": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "Archer captains (right)",
+      "skill": 0.6
+     },
+     "doctrine": {
+      "fire_range": 265
+     }
+    },
+    {
+     "id": "eng_ma_r",
+     "name": "Duke of York's battle (right)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_man_at_arms",
+       "count": 2,
+       "men": 150,
+       "name": "Duke of York's battle (right)",
+       "line": [
+        [
+         1137.75,
+         1560
+        ],
+        [
+         1194.0,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "shield_wall",
+       "ranks": 4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "Edward, Duke of York",
+      "skill": 0.5,
+      "aggression": 0.7,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.8,
+      "courage": 0.85,
+      "leads_from_front": true
+     }
+    },
+    {
+     "id": "eng_arch_e",
+     "name": "Archers (right wing)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "english_longbowman",
+       "count": 5,
+       "men": 300,
+       "name": "Archers (right wing)",
+       "line": [
+        [
+         1204.0,
+         1560
+        ],
+        [
+         1329.0,
+         1560
+        ]
+       ],
+       "facing": 0,
+       "formation": "archer_block",
+       "ranks": 12,
+       "ammo": 0.75,
+       "experience": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "leader": {
+      "name": "Sir Thomas Erpingham's captains (right)",
+      "skill": 0.7,
+      "charisma": 0.7,
+      "obedience": 0.9
+     },
+     "doctrine": {
+      "fire_range": 265
+     }
+    }
+   ],
+   "doctrine": {
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "french",
+   "name": "French army (Constable d'Albret)",
+   "side": "fr",
+   "echelon": "army",
+   "rest": 0.7,
+   "experience": 0.5,
+   "motivation": 0.6,
+   "doctrine": {
+    "pursuit": "free"
+   },
+   "children": [
+    {
+     "id": "vanguard",
+     "name": "Vanguard",
+     "echelon": "wing",
+     "children": [
+      {
+       "id": "van_a",
+       "name": "Vanguard (Constable's battle)",
+       "echelon": "battalion",
+       "units": [
+        {
+         "type": "french_man_at_arms",
+         "count": 6,
+         "men": 400,
+         "name": "Vanguard (Constable's battle)",
+         "line": [
+          [
+           830,
+           900
+          ],
+          [
+           1000,
+           900
+          ]
+         ],
+         "facing": 180,
+         "formation": "deep_mass",
+         "ranks": 12,
+         "discipline": 0.35
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "leader": {
+        "name": "Charles d'Albret, Constable of France",
+        "skill": 0.4,
+        "aggression": 0.7,
+        "initiative": 0.3,
+        "caution": 0.3,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.85,
+        "leads_from_front": true
+       }
+      },
+      {
+       "id": "van_b",
+       "name": "Vanguard (Bourbon & Orleans)",
+       "echelon": "battalion",
+       "units": [
+        {
+         "type": "french_man_at_arms",
+         "count": 6,
+         "men": 400,
+         "name": "Vanguard (Bourbon & Orleans)",
+         "line": [
+          [
+           1000,
+           900
+          ],
+          [
+           1170,
+           900
+          ]
+         ],
+         "facing": 180,
+         "formation": "deep_mass",
+         "ranks": 12,
+         "discipline": 0.35
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "leader": {
+        "name": "Duke of Bourbon / Orleans",
+        "skill": 0.4,
+        "aggression": 0.7,
+        "initiative": 0.4,
+        "caution": 0.3,
+        "charisma": 0.55,
+        "obedience": 0.6,
+        "courage": 0.8
+       }
+      }
+     ]
+    },
+    {
+     "id": "main",
+     "name": "Main battle",
+     "echelon": "wing",
+     "children": [
+      {
+       "id": "main_a",
+       "name": "Main battle (Alencon)",
+       "echelon": "battalion",
+       "units": [
+        {
+         "type": "french_man_at_arms",
+         "count": 4,
+         "men": 400,
+         "name": "Main battle (Alencon)",
+         "line": [
+          [
+           830,
+           700
+          ],
+          [
+           1000,
+           700
+          ]
+         ],
+         "facing": 180,
+         "formation": "deep_mass",
+         "ranks": 12
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "leader": {
+        "name": "Duke of Alencon",
+        "skill": 0.4,
+        "aggression": 0.8,
+        "initiative": 0.5,
+        "caution": 0.2,
+        "charisma": 0.55,
+        "obedience": 0.5,
+        "courage": 0.9,
+        "leads_from_front": true
+       }
+      },
+      {
+       "id": "main_b",
+       "name": "Main battle (Bar & Nevers)",
+       "echelon": "battalion",
+       "units": [
+        {
+         "type": "french_man_at_arms",
+         "count": 4,
+         "men": 400,
+         "name": "Main battle (Bar & Nevers)",
+         "line": [
+          [
+           1000,
+           700
+          ],
+          [
+           1170,
+           700
+          ]
+         ],
+         "facing": 180,
+         "formation": "deep_mass",
+         "ranks": 12
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "leader": {
+        "name": "Duke of Bar",
+        "skill": 0.4,
+        "aggression": 0.6,
+        "charisma": 0.5
+       }
+      }
+     ]
+    },
+    {
+     "id": "rear",
+     "name": "Rearguard",
+     "echelon": "wing",
+     "children": [
+      {
+       "id": "rear_foot",
+       "name": "Rearguard foot (Marle, Dammartin, Fauquembergues)",
+       "echelon": "battalion",
+       "units": [
+        {
+         "type": "french_man_at_arms",
+         "count": 4,
+         "men": 350,
+         "name": "Rearguard foot (Marle, Dammartin, Fauquembergues)",
+         "line": [
+          [
+           850,
+           480
+          ],
+          [
+           1150,
+           480
+          ]
+         ],
+         "facing": 180,
+         "formation": "deep_mass",
+         "ranks": 12,
+         "motivation": -0.1,
+         "experience": 0.3
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "leader": {
+        "name": "Count of Marle",
+        "skill": 0.3,
+        "aggression": 0.5,
+        "initiative": 0.2,
+        "caution": 0.4,
+        "charisma": 0.35,
+        "obedience": 0.4,
+        "courage": 0.6
+       }
+      },
+      {
+       "id": "rear_cav",
+       "name": "Rearguard mounted",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Count of Marle",
+        "skill": 0.3,
+        "aggression": 0.5,
+        "initiative": 0.2,
+        "caution": 0.4,
+        "charisma": 0.35,
+        "obedience": 0.4,
+        "courage": 0.6
+       },
+       "units": [
+        {
+         "type": "french_knight_mounted",
+         "count": 1,
+         "men": 200,
+         "name": "Rear mounted",
+         "line": [
+          [
+           980,
+           420
+          ],
+          [
+           1020,
+           420
+          ]
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "cav_w",
+     "name": "Mounted men-at-arms (west wing)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Clignet de Brebant",
+      "skill": 0.4,
+      "aggression": 0.85,
+      "initiative": 0.6,
+      "caution": 0.2,
+      "charisma": 0.4,
+      "obedience": 0.4,
+      "courage": 0.8,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "french_knight_mounted",
+       "count": 8,
+       "men": 75,
+       "name": "Mounted men-at-arms (west wing)",
+       "line": [
+        [
+         665,
+         890
+        ],
+        [
+         775,
+         890
+        ]
+       ],
+       "facing": 180,
+       "formation": "cav_line",
+       "ranks": 3,
+       "per_line": 4,
+       "line_gap": 35,
+       "experience": 0.5,
+       "motivation": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "cav_e",
+     "name": "Mounted men-at-arms (east wing)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Louis de Bosredon",
+      "skill": 0.4,
+      "aggression": 0.85,
+      "initiative": 0.6,
+      "caution": 0.2,
+      "charisma": 0.4,
+      "obedience": 0.4,
+      "courage": 0.8,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "french_knight_mounted",
+       "count": 8,
+       "men": 75,
+       "name": "Mounted men-at-arms (east wing)",
+       "line": [
+        [
+         1225,
+         890
+        ],
+        [
+         1335,
+         890
+        ]
+       ],
+       "facing": 180,
+       "formation": "cav_line",
+       "ranks": 3,
+       "per_line": 4,
+       "line_gap": 35,
+       "experience": 0.5,
+       "motivation": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "xb_w",
+     "name": "French crossbowmen & archers (west)",
+     "echelon": "battalion",
+     "leader": {
+      "name": "Genoese/crossbow captains",
+      "skill": 0.4
+     },
+     "units": [
+      {
+       "type": "french_crossbow",
+       "count": 4,
+       "men": 300,
+       "name": "Crossbowmen (west)",
+       "line": [
+        [
+         700,
+         930
+        ],
+        [
+         810,
+         930
+        ]
+       ],
+       "facing": 180,
+       "formation": "archer_block",
+       "ranks": 8,
+       "per_line": 2,
+       "line_gap": 15,
+       "experience": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "fire_range": 220
+     }
+    },
+    {
+     "id": "xb_e",
+     "name": "French crossbowmen & archers (east)",
+     "echelon": "battalion",
+     "leader": {
+      "name": "French archer captains",
+      "skill": 0.4
+     },
+     "units": [
+      {
+       "type": "french_crossbow",
+       "count": 4,
+       "men": 300,
+       "name": "Crossbowmen (east)",
+       "line": [
+        [
+         1190,
+         930
+        ],
+        [
+         1300,
+         930
+        ]
+       ],
+       "facing": 180,
+       "formation": "archer_block",
+       "ranks": 8,
+       "per_line": 2,
+       "line_gap": 15,
+       "experience": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "fire_range": 220
+     }
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "10:32",
+   "to": "eng_arch_w",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     727.5,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:32",
+   "to": "eng_ma_l",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     828.125,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:32",
+   "to": "eng_wedge_w",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     907.875,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:32",
+   "to": "eng_ma_c",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     997.0,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:32",
+   "to": "eng_wedge_e",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     1086.125,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:32",
+   "to": "eng_ma_r",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     1165.875,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:32",
+   "to": "eng_arch_e",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "move",
+    "target": [
+     1266.5,
+     1200
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   },
+   "note": "Henry advances the army to bowshot (~300 yd); the archers re-plant their stakes"
+  },
+  {
+   "at": "10:30",
+   "to": "cav_w",
+   "from": "vanguard",
+   "order": {
+    "kind": "attack",
+    "target": "eng_arch_w",
+    "style": "shock"
+   },
+   "note": "French mounted wing charges the English archers",
+   "when": {
+    "enemy_near": {
+     "command": "cav_w",
+     "dist": 330
+    }
+   }
+  },
+  {
+   "at": "10:30",
+   "to": "cav_e",
+   "from": "vanguard",
+   "order": {
+    "kind": "attack",
+    "target": "eng_arch_e",
+    "style": "shock"
+   },
+   "note": "French mounted wing charges the English archers",
+   "when": {
+    "enemy_near": {
+     "command": "cav_e",
+     "dist": 330
+    }
+   }
+  },
+  {
+   "at": "10:30",
+   "to": "xb_w",
+   "from": "vanguard",
+   "order": {
+    "kind": "attack",
+    "target": "eng_arch_w",
+    "style": "fire"
+   },
+   "note": "French crossbowmen answer the English archers",
+   "when": {
+    "enemy_near": {
+     "command": "xb_w",
+     "dist": 330
+    }
+   }
+  },
+  {
+   "at": "10:30",
+   "to": "xb_e",
+   "from": "vanguard",
+   "order": {
+    "kind": "attack",
+    "target": "eng_arch_e",
+    "style": "fire"
+   },
+   "note": "French crossbowmen answer the English archers",
+   "when": {
+    "enemy_near": {
+     "command": "xb_e",
+     "dist": 330
+    }
+   }
+  },
+  {
+   "at": "10:36",
+   "to": "vanguard",
+   "from": "french",
+   "order": {
+    "kind": "attack",
+    "target": "eng_ma_c",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "The dismounted vanguard advances across the ploughed field on the English line",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "cav_w",
+       "frac": 0.3
+      }
+     },
+     {
+      "routed": {
+       "command": "cav_e",
+       "frac": 0.3
+      }
+     },
+     {
+      "after": {
+       "time": "10:55"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "10:36",
+   "to": "main",
+   "from": "french",
+   "order": {
+    "kind": "attack",
+    "target": "eng_ma_c",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "The main battle follows the vanguard",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "vanguard"
+      }
+     },
+     {
+      "after": {
+       "time": "11:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "10:36",
+   "to": "rear",
+   "from": "french",
+   "order": {
+    "kind": "attack",
+    "target": "eng_ma_c",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "The rearguard advances to support",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "main"
+      }
+     },
+     {
+      "after": {
+       "time": "11:50"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "11:15",
+   "to": "eng_arch_w",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "attack",
+    "target": "vanguard",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "when": {
+    "engaged": {
+     "command": "eng_ma_c"
+    }
+   }
+  },
+  {
+   "at": "11:15",
+   "to": "eng_wedge_w",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "attack",
+    "target": "vanguard",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "when": {
+    "engaged": {
+     "command": "eng_ma_c"
+    }
+   }
+  },
+  {
+   "at": "11:15",
+   "to": "eng_wedge_e",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "attack",
+    "target": "vanguard",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "when": {
+    "engaged": {
+     "command": "eng_ma_c"
+    }
+   }
+  },
+  {
+   "at": "11:15",
+   "to": "eng_arch_e",
+   "from": "eng_ma_c",
+   "order": {
+    "kind": "attack",
+    "target": "vanguard",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "when": {
+    "engaged": {
+     "command": "eng_ma_c"
+    }
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "field",
+   "shape": "rect",
+   "c": [
+    1000,
+    1150
+   ],
+   "size": [
+    690,
+    300
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "en_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "en",
+   "desc": "English victory"
+  },
+  {
+   "id": "cav_fails",
+   "grade": "A",
+   "kind": "routs",
+   "command": "cav_w",
+   "from": "10:35",
+   "to": "11:10",
+   "desc": "West mounted wing repulsed (stakes, arrows, mud)"
+  },
+  {
+   "id": "cav_fails_e",
+   "grade": "A",
+   "kind": "routs",
+   "command": "cav_e",
+   "from": "10:35",
+   "to": "11:10",
+   "desc": "East mounted wing repulsed"
+  },
+  {
+   "id": "cav_no_line",
+   "grade": "B",
+   "kind": "contact",
+   "command": "cav_w",
+   "never": true,
+   "desc": "No mounted unit reaches the archers' line in order (west)"
+  },
+  {
+   "id": "van_contact",
+   "grade": "A",
+   "kind": "contact",
+   "command": "vanguard",
+   "from": "10:50",
+   "to": "11:50",
+   "desc": "French vanguard reaches the English line after a long advance through mud"
+  },
+  {
+   "id": "archers_melee",
+   "grade": "B",
+   "kind": "contact",
+   "command": "eng_arch_w",
+   "from": "11:10",
+   "to": "13:00",
+   "desc": "English archers join the melee once out of arrows"
+  },
+  {
+   "id": "fr_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "fr",
+   "from": "11:30",
+   "to": "14:30",
+   "desc": "French army collapses within ~3 h of contact"
+  },
+  {
+   "id": "fr_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "fr",
+   "min": 0.25,
+   "max": 0.6,
+   "desc": "French dead 4,000-6,500+ (25-45%+ of ~13,000)"
+  },
+  {
+   "id": "en_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "en",
+   "max": 0.12,
+   "desc": "English losses light (100-600 of ~6,000)"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "fr",
+   "b": "en",
+   "min": 6.0,
+   "desc": "French:English loss ratio high (historical >10)"
+  },
+  {
+   "id": "henry_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "eng_ma_c",
+   "never": true,
+   "desc": "Henry survives (helm struck)"
+  },
+  {
+   "id": "york_killed",
+   "grade": "C",
+   "kind": "leader_killed",
+   "command": "eng_ma_r",
+   "from": "11:15",
+   "to": "13:30",
+   "desc": "York falls in the melee"
+  },
+  {
+   "id": "dalbret_killed",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "van_a",
+   "from": "11:10",
+   "to": "13:30",
+   "desc": "Constable d'Albret killed in the vanguard"
+  },
+  {
+   "id": "van_routs",
+   "grade": "A",
+   "kind": "routs",
+   "command": "vanguard",
+   "from": "11:10",
+   "to": "13:30",
+   "desc": "Vanguard routs"
+  }
+ ]
+}

@@ -170,14 +170,14 @@
    "name": "English (Harold)",
    "color": "#c0392b",
    "retreat_bearing": 0,
-   "army_break": 0.55
+   "army_break": 0.85
   },
   {
    "id": "nm",
    "name": "Normans & allies (William)",
    "color": "#2c4a9a",
    "retreat_bearing": 180,
-   "army_break": 0.45,
+   "army_break": 0.7,
    "doctrine": {
     "attack_style": "shock"
    }
@@ -190,8 +190,8 @@
    "side": "en",
    "echelon": "army",
    "rest": 0.45,
-   "experience": 0.3,
-   "motivation": 0.4,
+   "experience": 0.35,
+   "motivation": 0.85,
    "doctrine": {
     "pursuit": "never"
    },
@@ -203,19 +203,19 @@
      "leader": {
       "name": "Earl Gyrth",
       "skill": 0.55,
-      "aggression": 0.6,
-      "initiative": 0.5,
-      "caution": 0.4,
+      "aggression": 0.35,
+      "initiative": 0.15,
+      "caution": 0.5,
       "charisma": 0.6,
-      "obedience": 0.7,
+      "obedience": 0.9,
       "courage": 0.9,
       "leads_from_front": true
      },
      "units": [
       {
        "type": "fyrd",
-       "count": 12,
-       "men": 237.5,
+       "count": 6,
+       "men": 475.0,
        "name": "Fyrd (western shires)",
        "line": [
         [
@@ -247,19 +247,19 @@
      "leader": {
       "name": "King Harold Godwinson",
       "skill": 0.6,
-      "aggression": 0.4,
-      "initiative": 0.4,
+      "aggression": 0.35,
+      "initiative": 0.15,
       "caution": 0.6,
       "charisma": 0.85,
-      "obedience": 0.8,
+      "obedience": 0.95,
       "courage": 0.92,
       "leads_from_front": true
      },
      "units": [
       {
        "type": "huscarl",
-       "count": 8,
-       "men": 150.0,
+       "count": 4,
+       "men": 300.0,
        "name": "Housecarls",
        "line": [
         [
@@ -288,19 +288,19 @@
      "leader": {
       "name": "Earl Leofwine",
       "skill": 0.5,
-      "aggression": 0.6,
-      "initiative": 0.5,
-      "caution": 0.4,
+      "aggression": 0.35,
+      "initiative": 0.15,
+      "caution": 0.5,
       "charisma": 0.55,
-      "obedience": 0.7,
+      "obedience": 0.9,
       "courage": 0.9,
       "leads_from_front": true
      },
      "units": [
       {
        "type": "fyrd",
-       "count": 12,
-       "men": 237.5,
+       "count": 6,
+       "men": 475.0,
        "name": "Fyrd (eastern shires)",
        "line": [
         [
@@ -338,16 +338,16 @@
      "units": [
       {
        "type": "fyrd",
-       "count": 4,
-       "men": 200,
+       "count": 2,
+       "men": 400,
        "name": "Levy / javelins",
        "line": [
         [
-         901.4375,
+         941.4375,
          405
         ],
         [
-         1101.4375,
+         1061.4375,
          405
         ]
        ],
@@ -410,13 +410,15 @@
        "echelon": "battalion",
        "leader": {
         "name": "Breton archer captain",
-        "skill": 0.5
+        "skill": 0.5,
+        "initiative": 0.1,
+        "aggression": 0.3
        },
        "units": [
         {
          "type": "norman_archer",
-         "count": 5,
-         "men": 80.0,
+         "count": 2,
+         "men": 200.0,
          "name": "Breton archers",
          "line": [
           [
@@ -431,12 +433,13 @@
          "facing": 0,
          "formation": "archer_block",
          "ranks": 2,
+         "ammo": 3.0,
          "discipline": 0.5
         }
        ],
        "doctrine": {
         "attack_style": "fire",
-        "fire_range": 120
+        "fire_range": 165
        },
        "initial": {
         "kind": "hold",
@@ -449,13 +452,15 @@
        "echelon": "brigade",
        "leader": {
         "name": "Breton infantry captain",
-        "skill": 0.5
+        "skill": 0.5,
+        "initiative": 0.1,
+        "aggression": 0.3
        },
        "units": [
         {
          "type": "norman_infantry",
-         "count": 8,
-         "men": 100.0,
+         "count": 4,
+         "men": 200.0,
          "name": "Breton infantry",
          "line": [
           [
@@ -489,13 +494,15 @@
         "name": "Breton knights' captains",
         "skill": 0.4,
         "aggression": 0.7,
-        "charisma": 0.4
+        "charisma": 0.4,
+        "initiative": 0.15,
+        "obedience": 0.7
        },
        "units": [
         {
          "type": "norman_knight",
-         "count": 12,
-         "men": 50,
+         "count": 6,
+         "men": 100,
          "name": "Breton knights",
          "line": [
           [
@@ -536,13 +543,15 @@
        "echelon": "battalion",
        "leader": {
         "name": "Norman archer captain",
-        "skill": 0.5
+        "skill": 0.5,
+        "initiative": 0.1,
+        "aggression": 0.3
        },
        "units": [
         {
          "type": "norman_archer",
-         "count": 8,
-         "men": 81.25,
+         "count": 4,
+         "men": 162.5,
          "name": "Norman archers",
          "line": [
           [
@@ -556,12 +565,13 @@
          ],
          "facing": 0,
          "formation": "archer_block",
-         "ranks": 2
+         "ranks": 2,
+         "ammo": 3.0
         }
        ],
        "doctrine": {
         "attack_style": "fire",
-        "fire_range": 120
+        "fire_range": 165
        },
        "initial": {
         "kind": "hold",
@@ -574,13 +584,15 @@
        "echelon": "brigade",
        "leader": {
         "name": "Norman infantry captain",
-        "skill": 0.5
+        "skill": 0.5,
+        "initiative": 0.1,
+        "aggression": 0.3
        },
        "units": [
         {
          "type": "norman_infantry",
-         "count": 15,
-         "men": 100.0,
+         "count": 8,
+         "men": 187.5,
          "name": "Norman infantry",
          "line": [
           [
@@ -609,13 +621,15 @@
        "leader": {
         "name": "William's household captains",
         "skill": 0.6,
-        "aggression": 0.6
+        "aggression": 0.6,
+        "initiative": 0.15,
+        "obedience": 0.7
        },
        "units": [
         {
          "type": "norman_knight",
-         "count": 12,
-         "men": 50,
+         "count": 6,
+         "men": 100,
          "name": "Duke's knights (first echelon)",
          "line": [
           [
@@ -645,13 +659,15 @@
        "leader": {
         "name": "Norman knights' captains",
         "skill": 0.55,
-        "aggression": 0.6
+        "aggression": 0.6,
+        "initiative": 0.15,
+        "obedience": 0.7
        },
        "units": [
         {
          "type": "norman_knight",
-         "count": 11,
-         "men": 50,
+         "count": 5,
+         "men": 110,
          "name": "Duke's knights (second echelon)",
          "line": [
           [
@@ -691,9 +707,9 @@
        "units": [
         {
          "type": "norman_knight",
-         "count": 2,
-         "men": 50,
-         "name": "Bayeux retinues",
+         "count": 1,
+         "men": 100,
+         "name": "Bayeux retinue",
          "line": [
           [
            1090,
@@ -744,13 +760,15 @@
        "echelon": "battalion",
        "leader": {
         "name": "Franco-Flemish archer captain",
-        "skill": 0.5
+        "skill": 0.5,
+        "initiative": 0.1,
+        "aggression": 0.3
        },
        "units": [
         {
          "type": "norman_archer",
-         "count": 7,
-         "men": 78.57142857142857,
+         "count": 3,
+         "men": 183.33333333333334,
          "name": "Franco-Flemish archers",
          "line": [
           [
@@ -764,12 +782,13 @@
          ],
          "facing": 0,
          "formation": "archer_block",
-         "ranks": 2
+         "ranks": 2,
+         "ammo": 3.0
         }
        ],
        "doctrine": {
         "attack_style": "fire",
-        "fire_range": 120
+        "fire_range": 165
        },
        "initial": {
         "kind": "hold",
@@ -782,13 +801,15 @@
        "echelon": "brigade",
        "leader": {
         "name": "Franco-Flemish infantry captain",
-        "skill": 0.5
+        "skill": 0.5,
+        "initiative": 0.1,
+        "aggression": 0.3
        },
        "units": [
         {
          "type": "norman_infantry",
-         "count": 9,
-         "men": 100.0,
+         "count": 4,
+         "men": 225.0,
          "name": "Franco-Flemish infantry",
          "line": [
           [
@@ -817,13 +838,15 @@
        "leader": {
         "name": "Boulogne knights' captains",
         "skill": 0.5,
-        "aggression": 0.65
+        "aggression": 0.65,
+        "initiative": 0.15,
+        "obedience": 0.7
        },
        "units": [
         {
          "type": "norman_knight",
-         "count": 13,
-         "men": 50,
+         "count": 7,
+         "men": 93,
          "name": "Boulogne / Picard / Flemish knights",
          "line": [
           [
