@@ -1,0 +1,2336 @@
+{
+ "name": "Gaugamela, 1 October 331 BC",
+ "date": "-0331-10-01",
+ "description": "Alexander's oblique advance to the right over Darius' levelled plain; scythed chariots absorbed by light troops and open ranks; Mazaeus envelops Parmenion; the Macedonian line parts; the Companion wedge drives at Darius. Persians stood under arms all night. Sources: Arrian Anabasis 3.8-15; Bosworth; Marsden; Engels; see docs/research/conduct/gaugamela.md and docs/research/battles/thermopylae_gaugamela.md (modern strengths, not the ancient millions).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "06:30",
+ "duration_h": 6.0,
+ "dt": 2,
+ "map": {
+  "width": 7000,
+  "height": 5600,
+  "cell": 20,
+  "base": "open",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      1500,
+      4800
+     ],
+     [
+      5500,
+      4800
+     ]
+    ],
+    "width": 300,
+    "h": 4
+   }
+  ],
+  "features": [
+   {
+    "terrain": "plough",
+    "shape": "poly",
+    "pts": [
+     [
+      4900,
+      1100
+     ],
+     [
+      7000,
+      1100
+     ],
+     [
+      7000,
+      3800
+     ],
+     [
+      5000,
+      3800
+     ],
+     [
+      4800,
+      2600
+     ]
+    ]
+   },
+   {
+    "terrain": "grass",
+    "shape": "rect",
+    "c": [
+     500,
+     2400
+    ],
+    "size": [
+     1000,
+     4800
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 20,
+  "sunrise": "05:55",
+  "sunset": "17:50",
+  "wind_bearing": 180,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "mac",
+   "name": "Macedonians & Greek allies (Alexander)",
+   "color": "#3b6fd1",
+   "retreat_bearing": 180,
+   "army_break": 0.4,
+   "doctrine": {
+    "attack_style": "shock"
+   }
+  },
+  {
+   "id": "per",
+   "name": "Persian Empire (Darius III)",
+   "color": "#d19a3b",
+   "retreat_bearing": 10,
+   "army_break": 0.45,
+   "doctrine": {
+    "attack_style": "shock"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "mac_army",
+   "name": "Macedonian army",
+   "echelon": "army",
+   "children": [
+    {
+     "id": "mac_left",
+     "name": "Left wing (Parmenion)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Parmenion",
+      "skill": 0.75,
+      "aggression": 0.3,
+      "initiative": 0.35,
+      "caution": 0.8,
+      "charisma": 0.7,
+      "obedience": 0.9,
+      "courage": 0.75,
+      "successor": "Craterus"
+     },
+     "children": [
+      {
+       "id": "mac_thess",
+       "name": "Thessalian cavalry (Philip)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Philip son of Menelaus",
+        "skill": 0.65,
+        "aggression": 0.55,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.6,
+        "obedience": 0.85,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "greek_cav",
+         "count": 6,
+         "men": 300,
+         "name": "Thessalian ile",
+         "facing": 0,
+         "line": [
+          [
+           1750,
+           3000
+          ],
+          [
+           2300,
+           3000
+          ]
+         ],
+         "quality": 0.84,
+         "discipline": 0.8,
+         "ranks": 4
+        }
+       ]
+      },
+      {
+       "id": "mac_allcav",
+       "name": "Allied Greek & Odrysian horse (Coeranus, Agathon)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Coeranus",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.85,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "greek_cav",
+         "count": 2,
+         "men": 300,
+         "name": "Allied Greek ile",
+         "facing": 0,
+         "line": [
+          [
+           2370,
+           3000
+          ],
+          [
+           2530,
+           3000
+          ]
+         ],
+         "quality": 0.72,
+         "discipline": 0.7,
+         "ranks": 4
+        },
+        {
+         "type": "greek_cav",
+         "count": 2,
+         "men": 250,
+         "name": "Odrysian horse",
+         "facing": 0,
+         "line": [
+          [
+           2600,
+           3000
+          ],
+          [
+           2740,
+           3000
+          ]
+         ],
+         "quality": 0.62,
+         "discipline": 0.55,
+         "ranks": 4
+        }
+       ]
+      },
+      {
+       "id": "mac_thrace",
+       "name": "Thracian horse flank guard (Sitalces)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Sitalces",
+        "skill": 0.5,
+        "aggression": 0.55,
+        "initiative": 0.5,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "greek_cav",
+         "count": 1,
+         "men": 400,
+         "name": "Thracian horse (refused flank)",
+         "facing": 300,
+         "at": [
+          1550,
+          3150
+         ],
+         "quality": 0.6,
+         "discipline": 0.5,
+         "ranks": 4
+        }
+       ]
+      },
+      {
+       "id": "mac_craterus",
+       "name": "Left infantry (Craterus)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Craterus",
+        "skill": 0.7,
+        "aggression": 0.55,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.65,
+        "obedience": 0.9,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "greek_hoplite",
+         "count": 2,
+         "men": 1500,
+         "name": "Allied hoplites (Peloponnesian)",
+         "facing": 0,
+         "line": [
+          [
+           2830,
+           3000
+          ],
+          [
+           3040,
+           3000
+          ]
+         ],
+         "formation": "hoplite_phalanx",
+         "ranks": 8
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 1500,
+         "name": "Craterus' taxis",
+         "facing": 0,
+         "at": [
+          3200,
+          3000
+         ],
+         "ranks": 12
+        }
+       ]
+      }
+     ],
+     "rest": 0.8,
+     "experience": 0.8,
+     "motivation": 0.2,
+     "doctrine": {
+      "pursuit": "never"
+     }
+    },
+    {
+     "id": "mac_phalanx",
+     "name": "Pezhetairoi (phalanx)",
+     "echelon": "corps",
+     "children": [
+      {
+       "id": "tx_simmias",
+       "name": "Simmias' taxis (Amyntas')",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Simmias",
+        "skill": 0.5,
+        "aggression": 0.4,
+        "initiative": 0.2,
+        "caution": 0.7,
+        "charisma": 0.5,
+        "obedience": 0.95,
+        "courage": 0.65
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 1500,
+         "name": "Simmias' taxis (Amyntas')",
+         "facing": 0,
+         "at": [
+          3350,
+          3000
+         ],
+         "ranks": 12
+        }
+       ]
+      },
+      {
+       "id": "tx_polyperchon",
+       "name": "Polyperchon's taxis",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Polyperchon",
+        "skill": 0.65,
+        "aggression": 0.55,
+        "initiative": 0.45,
+        "caution": 0.5,
+        "charisma": 0.55,
+        "obedience": 0.9,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 1500,
+         "name": "Polyperchon's taxis",
+         "facing": 0,
+         "at": [
+          3490,
+          3000
+         ],
+         "ranks": 12
+        }
+       ]
+      },
+      {
+       "id": "tx_meleager",
+       "name": "Meleager's taxis",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Meleager",
+        "skill": 0.6,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.45,
+        "charisma": 0.55,
+        "obedience": 0.85,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 1500,
+         "name": "Meleager's taxis",
+         "facing": 0,
+         "at": [
+          3630,
+          3000
+         ],
+         "ranks": 12
+        }
+       ]
+      },
+      {
+       "id": "tx_perdiccas",
+       "name": "Perdiccas' taxis",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Perdiccas",
+        "skill": 0.7,
+        "aggression": 0.65,
+        "initiative": 0.55,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 0.85,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 1500,
+         "name": "Perdiccas' taxis",
+         "facing": 0,
+         "at": [
+          3770,
+          3000
+         ],
+         "ranks": 12
+        }
+       ]
+      },
+      {
+       "id": "tx_coenus",
+       "name": "Coenus' taxis",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Coenus",
+        "skill": 0.72,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.45,
+        "charisma": 0.6,
+        "obedience": 0.9,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 1500,
+         "name": "Coenus' taxis",
+         "facing": 0,
+         "at": [
+          3910,
+          3000
+         ],
+         "ranks": 12
+        }
+       ]
+      },
+      {
+       "id": "mac_hypasp",
+       "name": "Hypaspists (Nicanor)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Nicanor",
+        "skill": 0.7,
+        "aggression": 0.65,
+        "initiative": 0.55,
+        "caution": 0.4,
+        "charisma": 0.65,
+        "obedience": 0.9,
+        "courage": 0.85
+       },
+       "units": [
+        {
+         "type": "hypaspist",
+         "count": 2,
+         "men": 1500,
+         "name": "Hypaspist chiliarchy",
+         "facing": 0,
+         "line": [
+          [
+           4090,
+           3000
+          ],
+          [
+           4260,
+           3000
+          ]
+         ],
+         "ranks": 8
+        }
+       ]
+      }
+     ],
+     "rest": 0.85,
+     "experience": 0.8,
+     "motivation": 0.3,
+     "doctrine": {
+      "pursuit": "never",
+      "attack_style": "shock"
+     }
+    },
+    {
+     "id": "mac_right",
+     "name": "Right wing (Alexander)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Alexander III",
+      "skill": 0.93,
+      "aggression": 0.9,
+      "initiative": 0.92,
+      "caution": 0.2,
+      "charisma": 0.97,
+      "obedience": 0.5,
+      "courage": 1.0,
+      "leads_from_front": true,
+      "radius": 350,
+      "successor": "Coenus"
+     },
+     "children": [
+      {
+       "id": "mac_comp",
+       "name": "Companion cavalry (Cleitus)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Cleitus the Black",
+        "skill": 0.6,
+        "aggression": 0.8,
+        "initiative": 0.6,
+        "caution": 0.25,
+        "charisma": 0.7,
+        "obedience": 0.8,
+        "courage": 0.95,
+        "leads_from_front": true
+       },
+       "units": [
+        {
+         "type": "companion_cav",
+         "count": 8,
+         "men": 225,
+         "name": "Companion ile",
+         "facing": 0,
+         "line": [
+          [
+           4400,
+           3000
+          ],
+          [
+           4850,
+           3000
+          ]
+         ],
+         "ranks": 6
+        }
+       ]
+      },
+      {
+       "id": "mac_prodromoi",
+       "name": "Sarissophoroi & Paeonians (Aretes, Ariston)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Aretes",
+        "skill": 0.6,
+        "aggression": 0.7,
+        "initiative": 0.6,
+        "caution": 0.35,
+        "charisma": 0.5,
+        "obedience": 0.75,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "greek_cav",
+         "count": 3,
+         "men": 300,
+         "name": "Prodromoi (sarissophoroi)",
+         "facing": 0,
+         "line": [
+          [
+           4900,
+           2910
+          ],
+          [
+           5140,
+           2910
+          ]
+         ],
+         "quality": 0.8,
+         "discipline": 0.75,
+         "ranks": 4
+        },
+        {
+         "type": "greek_cav",
+         "count": 2,
+         "men": 250,
+         "name": "Paeonian horse",
+         "facing": 0,
+         "line": [
+          [
+           4950,
+           2780
+          ],
+          [
+           5090,
+           2780
+          ]
+         ],
+         "quality": 0.72,
+         "discipline": 0.6,
+         "ranks": 4
+        }
+       ]
+      },
+      {
+       "id": "mac_menidas",
+       "name": "Greek mercenary horse (Menidas)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Menidas",
+        "skill": 0.5,
+        "aggression": 0.55,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "greek_cav",
+         "count": 1,
+         "men": 400,
+         "name": "Mercenary horse (Menidas)",
+         "facing": 0,
+         "at": [
+          5250,
+          2800
+         ],
+         "quality": 0.68,
+         "discipline": 0.6,
+         "ranks": 4
+        }
+       ]
+      },
+      {
+       "id": "mac_light",
+       "name": "Light troops on the right (Balacrus, Attalus, Briso)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Attalus",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.85
+       },
+       "units": [
+        {
+         "type": "agrianian",
+         "count": 2,
+         "men": 500,
+         "name": "Agrianians",
+         "facing": 0,
+         "line": [
+          [
+           4560,
+           2670
+          ],
+          [
+           4780,
+           2670
+          ]
+         ],
+         "ranks": 8
+        },
+        {
+         "type": "greek_light",
+         "count": 2,
+         "men": 450,
+         "name": "Balacrus' javelin-men",
+         "facing": 0,
+         "line": [
+          [
+           4950,
+           2670
+          ],
+          [
+           5150,
+           2670
+          ]
+         ],
+         "ranks": 8,
+         "quality": 0.6
+        },
+        {
+         "type": "cretan_archer",
+         "count": 2,
+         "men": 300,
+         "name": "Macedonian archers (Briso)",
+         "facing": 0,
+         "line": [
+          [
+           4300,
+           2780
+          ],
+          [
+           4430,
+           2780
+          ]
+         ],
+         "ranks": 6
+        }
+       ]
+      },
+      {
+       "id": "mac_flankguard",
+       "name": "Angled flank guard (Cleander's mercenaries)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Cleander",
+        "skill": 0.6,
+        "aggression": 0.45,
+        "initiative": 0.4,
+        "caution": 0.6,
+        "charisma": 0.5,
+        "obedience": 0.85,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "merc_hoplite",
+         "count": 2,
+         "men": 1000,
+         "name": "Veteran mercenary hoplites",
+         "facing": 90,
+         "line": [
+          [
+           5350,
+           3120
+          ],
+          [
+           5350,
+           3280
+          ]
+         ],
+         "formation": "hoplite_phalanx",
+         "ranks": 8,
+         "quality": 0.82
+        }
+       ]
+      }
+     ],
+     "rest": 0.85,
+     "experience": 0.85,
+     "motivation": 0.4,
+     "doctrine": {
+      "pursuit": "free"
+     }
+    },
+    {
+     "id": "mac_second",
+     "name": "Second line (reserve phalanx array)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Rear-line commanders (Polyperchon's reserve)",
+      "skill": 0.55,
+      "aggression": 0.55,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.8,
+      "courage": 0.8
+     },
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 3,
+       "men": 1500,
+       "name": "Allied hoplites (second line, left)",
+       "facing": 0,
+       "line": [
+        [
+         2700,
+         3220
+        ],
+        [
+         3150,
+         3220
+        ]
+       ],
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      },
+      {
+       "type": "merc_hoplite",
+       "count": 2,
+       "men": 1500,
+       "name": "Greek mercenary hoplites (second line)",
+       "facing": 0,
+       "line": [
+        [
+         3500,
+         3220
+        ],
+        [
+         3800,
+         3220
+        ]
+       ],
+       "formation": "hoplite_phalanx",
+       "ranks": 8,
+       "quality": 0.72
+      },
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 1500,
+       "name": "Rear taxis (second line)",
+       "facing": 0,
+       "line": [
+        [
+         4150,
+         3240
+        ],
+        [
+         4350,
+         3240
+        ]
+       ],
+       "ranks": 12
+      }
+     ],
+     "rest": 0.85,
+     "experience": 0.65,
+     "motivation": 0.2,
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "mac_rear",
+     "name": "Rear guard (Thracians, Illyrians, Cretans)",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Rear reserve commanders",
+      "skill": 0.5,
+      "aggression": 0.55,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.75,
+      "courage": 0.8
+     },
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 2,
+       "men": 750,
+       "name": "Thracian & Illyrian foot",
+       "facing": 0,
+       "line": [
+        [
+         3300,
+         4150
+        ],
+        [
+         3700,
+         4150
+        ]
+       ],
+       "ranks": 8,
+       "quality": 0.6
+      },
+      {
+       "type": "cretan_archer",
+       "count": 1,
+       "men": 500,
+       "name": "Cretan archers",
+       "facing": 0,
+       "at": [
+        3100,
+        4150
+       ],
+       "ranks": 6
+      }
+     ],
+     "rest": 0.85,
+     "experience": 0.6,
+     "motivation": 0.2
+    },
+    {
+     "id": "mac_camp",
+     "name": "Camp and baggage guard",
+     "echelon": "battalion",
+     "leader": {
+      "name": "Camp commandant",
+      "skill": 0.3,
+      "aggression": 0.2,
+      "initiative": 0.5,
+      "caution": 0.7,
+      "charisma": 0.5,
+      "obedience": 0.8,
+      "courage": 0.5
+     },
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 2,
+       "men": 800,
+       "name": "Baggage guard and servants",
+       "facing": 0,
+       "line": [
+        [
+         3250,
+         4450
+        ],
+        [
+         3550,
+         4450
+        ]
+       ],
+       "ranks": 8,
+       "quality": 0.3,
+       "discipline": 0.3,
+       "formation": "skirmish"
+      }
+     ],
+     "rest": 0.9,
+     "experience": 0.2
+    }
+   ],
+   "side": "mac",
+   "doctrine": {
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "per_army",
+   "name": "Persian army (Darius III)",
+   "echelon": "army",
+   "leader": {
+    "name": "Darius III",
+    "skill": 0.4,
+    "aggression": 0.3,
+    "initiative": 0.2,
+    "caution": 0.65,
+    "charisma": 0.5,
+    "obedience": 0.8,
+    "courage": 0.2,
+    "radius": 350
+   },
+   "children": [
+    {
+     "id": "per_right",
+     "name": "Right wing (Mazaeus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Mazaeus",
+      "skill": 0.72,
+      "aggression": 0.72,
+      "initiative": 0.6,
+      "caution": 0.45,
+      "charisma": 0.65,
+      "obedience": 0.8,
+      "courage": 0.75,
+      "leads_from_front": true,
+      "successor": "Bessus"
+     },
+     "children": [
+      {
+       "id": "per_arm",
+       "name": "Armenian & Cappadocian horse",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Orontes",
+        "skill": 0.5,
+        "aggression": 0.65,
+        "initiative": 0.5,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.7,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "persian_heavy_cav",
+         "count": 5,
+         "men": 700,
+         "name": "Armenian/Cappadocian horse",
+         "facing": 0,
+         "line": [
+          [
+           1000,
+           1700
+          ],
+          [
+           1800,
+           1700
+          ]
+         ],
+         "ranks": 6,
+         "quality": 0.66
+        }
+       ]
+      },
+      {
+       "id": "per_syr",
+       "name": "Syrian & Mesopotamian horse",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Syrian satraps",
+        "skill": 0.45,
+        "aggression": 0.55,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.7,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "persian_heavy_cav",
+         "count": 3,
+         "men": 650,
+         "name": "Syrian/Mesopotamian horse",
+         "facing": 0,
+         "line": [
+          [
+           1900,
+           1700
+          ],
+          [
+           2350,
+           1700
+          ]
+         ],
+         "ranks": 6,
+         "quality": 0.52,
+         "discipline": 0.5
+        }
+       ]
+      },
+      {
+       "id": "per_med",
+       "name": "Median, Parthian & Sacian horse",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Atropates",
+        "skill": 0.55,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.7,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "persian_heavy_cav",
+         "count": 2,
+         "men": 650,
+         "name": "Median horse",
+         "facing": 0,
+         "line": [
+          [
+           2450,
+           1700
+          ],
+          [
+           2700,
+           1700
+          ]
+         ],
+         "ranks": 6,
+         "quality": 0.66
+        },
+        {
+         "type": "horse_archer",
+         "count": 2,
+         "men": 600,
+         "name": "Parthian/Sacian horse archers",
+         "facing": 0,
+         "line": [
+          [
+           900,
+           1880
+          ],
+          [
+           1700,
+           1880
+          ]
+         ],
+         "ranks": 3
+        }
+       ]
+      },
+      {
+       "id": "per_chariots_r",
+       "name": "Scythed chariots, right (50)",
+       "echelon": "battery",
+       "leader": {
+        "name": "Chariot commander (right)",
+        "skill": 0.3,
+        "aggression": 0.8,
+        "initiative": 0.2,
+        "caution": 0.2,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.7
+       },
+       "units": [
+        {
+         "type": "scythed_chariot",
+         "count": 1,
+         "men": 100,
+         "name": "Scythed chariots (right)",
+         "facing": 0,
+         "line": [
+          [
+           1200,
+           1920
+          ],
+          [
+           1800,
+           1920
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "rest": 0.28,
+     "experience": 0.5,
+     "motivation": 0.1,
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "per_centre",
+     "name": "Centre (Darius' Royal Line)",
+     "echelon": "corps",
+     "children": [
+      {
+       "id": "per_royal",
+       "name": "Royal squadron (Kinsmen)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Kinsmen commander",
+        "skill": 0.55,
+        "aggression": 0.55,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.6,
+        "obedience": 0.8,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "persian_heavy_cav",
+         "count": 3,
+         "men": 350,
+         "name": "Royal Kinsmen cavalry",
+         "facing": 0,
+         "line": [
+          [
+           3300,
+           1670
+          ],
+          [
+           3650,
+           1670
+          ]
+         ],
+         "ranks": 5,
+         "quality": 0.8,
+         "discipline": 0.7
+        }
+       ]
+      },
+      {
+       "id": "per_indian",
+       "name": "Indian & Persian horse (centre)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Indian horse commander",
+        "skill": 0.4,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.3,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.6
+       },
+       "units": [
+        {
+         "type": "indian_cav",
+         "count": 2,
+         "men": 500,
+         "name": "Indian cavalry",
+         "facing": 0,
+         "line": [
+          [
+           3000,
+           1670
+          ],
+          [
+           3200,
+           1670
+          ]
+         ],
+         "ranks": 6
+        },
+        {
+         "type": "persian_heavy_cav",
+         "count": 1,
+         "men": 500,
+         "name": "Persian horse (centre)",
+         "facing": 0,
+         "at": [
+          3800,
+          1670
+         ],
+         "ranks": 6,
+         "quality": 0.58
+        }
+       ]
+      },
+      {
+       "id": "per_elephants",
+       "name": "Elephants (15)",
+       "echelon": "battery",
+       "leader": {
+        "name": "Elephant masters",
+        "skill": 0.3,
+        "aggression": 0.4,
+        "initiative": 0.2,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "indian_elephant",
+         "count": 1,
+         "men": 60,
+         "name": "Indian elephants (15)",
+         "facing": 0,
+         "at": [
+          3480,
+          1820
+         ],
+         "experience": 0.3
+        }
+       ]
+      },
+      {
+       "id": "per_chariots_c",
+       "name": "Scythed chariots, centre (50)",
+       "echelon": "battery",
+       "leader": {
+        "name": "Chariot commander (centre)",
+        "skill": 0.3,
+        "aggression": 0.8,
+        "initiative": 0.2,
+        "caution": 0.2,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.7
+       },
+       "units": [
+        {
+         "type": "scythed_chariot",
+         "count": 1,
+         "men": 100,
+         "name": "Scythed chariots (centre)",
+         "facing": 0,
+         "line": [
+          [
+           3000,
+           1940
+          ],
+          [
+           3700,
+           1940
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "id": "per_greeks",
+       "name": "Greek mercenary hoplites",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Glaucus",
+        "skill": 0.6,
+        "aggression": 0.55,
+        "initiative": 0.45,
+        "caution": 0.5,
+        "charisma": 0.6,
+        "obedience": 0.8,
+        "courage": 0.85
+       },
+       "units": [
+        {
+         "type": "merc_hoplite",
+         "count": 3,
+         "men": 1000,
+         "name": "Greek mercenary hoplites",
+         "facing": 0,
+         "line": [
+          [
+           2850,
+           1760
+          ],
+          [
+           3150,
+           1760
+          ]
+         ],
+         "formation": "hoplite_phalanx",
+         "ranks": 8,
+         "quality": 0.8,
+         "experience": 0.75
+        }
+       ]
+      },
+      {
+       "id": "per_guard",
+       "name": "Immortals & Apple-bearers",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Orxines (Guard commander)",
+        "skill": 0.55,
+        "aggression": 0.55,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.6,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "units": [
+        {
+         "type": "immortal",
+         "count": 3,
+         "men": 1000,
+         "name": "Immortals/Guard",
+         "facing": 0,
+         "line": [
+          [
+           3300,
+           1730
+          ],
+          [
+           3700,
+           1730
+          ]
+         ],
+         "ranks": 10
+        }
+       ]
+      },
+      {
+       "id": "per_inf",
+       "name": "Persian & subject infantry (second line)",
+       "echelon": "corps",
+       "leader": {
+        "name": "Infantry satraps",
+        "skill": 0.4,
+        "aggression": 0.4,
+        "initiative": 0.3,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.6
+       },
+       "units": [
+        {
+         "type": "persian_sparabara",
+         "count": 10,
+         "men": 2000,
+         "name": "Persian/Median line infantry",
+         "facing": 0,
+         "line": [
+          [
+           2500,
+           1480
+          ],
+          [
+           4300,
+           1480
+          ]
+         ],
+         "ranks": 20
+        },
+        {
+         "type": "persian_levy",
+         "count": 4,
+         "men": 2000,
+         "name": "Levy infantry (reserve)",
+         "facing": 0,
+         "line": [
+          [
+           2700,
+           1280
+          ],
+          [
+           4100,
+           1280
+          ]
+         ],
+         "ranks": 20,
+         "quality": 0.28
+        }
+       ]
+      }
+     ],
+     "rest": 0.22,
+     "experience": 0.5,
+     "motivation": 0.1,
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "per_left",
+     "name": "Left wing (Bessus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Bessus",
+      "skill": 0.5,
+      "aggression": 0.8,
+      "initiative": 0.6,
+      "caution": 0.2,
+      "charisma": 0.55,
+      "obedience": 0.55,
+      "courage": 0.7,
+      "leads_from_front": true,
+      "successor": "Mazaeus"
+     },
+     "children": [
+      {
+       "id": "per_bact",
+       "name": "Bactrian, Arachosian & Persian horse",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Bessus' Bactrian hipparchs",
+        "skill": 0.5,
+        "aggression": 0.75,
+        "initiative": 0.55,
+        "caution": 0.25,
+        "charisma": 0.5,
+        "obedience": 0.55,
+        "courage": 0.75
+       },
+       "units": [
+        {
+         "type": "persian_heavy_cav",
+         "count": 5,
+         "men": 700,
+         "name": "Bactrian horse",
+         "facing": 0,
+         "line": [
+          [
+           4150,
+           1700
+          ],
+          [
+           4850,
+           1700
+          ]
+         ],
+         "ranks": 6,
+         "quality": 0.72
+        },
+        {
+         "type": "persian_heavy_cav",
+         "count": 2,
+         "men": 600,
+         "name": "Arachosian/Persian horse",
+         "facing": 0,
+         "line": [
+          [
+           4950,
+           1700
+          ],
+          [
+           5150,
+           1700
+          ]
+         ],
+         "ranks": 6,
+         "quality": 0.6
+        }
+       ]
+      },
+      {
+       "id": "per_scyth",
+       "name": "Scythian & Dahae horse archers",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Scythian chiefs",
+        "skill": 0.45,
+        "aggression": 0.8,
+        "initiative": 0.65,
+        "caution": 0.15,
+        "charisma": 0.5,
+        "obedience": 0.4,
+        "courage": 0.7
+       },
+       "units": [
+        {
+         "type": "horse_archer",
+         "count": 3,
+         "men": 700,
+         "name": "Scythian/Massagetae horse archers",
+         "facing": 0,
+         "line": [
+          [
+           5250,
+           1760
+          ],
+          [
+           5700,
+           1760
+          ]
+         ],
+         "ranks": 3,
+         "quality": 0.74
+        },
+        {
+         "type": "horse_archer",
+         "count": 2,
+         "men": 600,
+         "name": "Dahae horse archers",
+         "facing": 0,
+         "line": [
+          [
+           5250,
+           1580
+          ],
+          [
+           5500,
+           1580
+          ]
+         ],
+         "ranks": 3
+        }
+       ]
+      },
+      {
+       "id": "per_chariots_l",
+       "name": "Scythed chariots, left (100)",
+       "echelon": "battery",
+       "leader": {
+        "name": "Chariot commander (left)",
+        "skill": 0.3,
+        "aggression": 0.8,
+        "initiative": 0.2,
+        "caution": 0.2,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.7
+       },
+       "units": [
+        {
+         "type": "scythed_chariot",
+         "count": 2,
+         "men": 100,
+         "name": "Scythed chariots (left)",
+         "facing": 0,
+         "line": [
+          [
+           4400,
+           1940
+          ],
+          [
+           5300,
+           1940
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "rest": 0.3,
+     "experience": 0.55,
+     "motivation": 0.1,
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ],
+   "side": "per",
+   "doctrine": {
+    "pursuit": "limited"
+   }
+  }
+ ],
+ "script": [
+  {
+   "at": "06:30",
+   "to": "mac_right",
+   "order": {
+    "kind": "move",
+    "target": [
+     4650,
+     2350
+    ],
+    "facing": 0,
+    "pace": "walk",
+    "immediate": true
+   },
+   "note": "Alexander advances the right wing obliquely, edging beyond the cleared ground"
+  },
+  {
+   "at": "06:30",
+   "to": "mac_phalanx",
+   "order": {
+    "kind": "move",
+    "target": [
+     3750,
+     2600
+    ],
+    "facing": 0,
+    "pace": "walk",
+    "immediate": true
+   },
+   "note": "Phalanx and hypaspists follow in echelon at the measured pace"
+  },
+  {
+   "at": "06:30",
+   "to": "mac_second",
+   "order": {
+    "kind": "move",
+    "target": [
+     3350,
+     2900
+    ],
+    "facing": 0,
+    "pace": "walk",
+    "immediate": true
+   },
+   "note": "Second line follows the first, ready to wheel about if surrounded"
+  },
+  {
+   "at": "06:30",
+   "to": "mac_left",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Parmenion holds the left and refuses the flank"
+  },
+  {
+   "at": "06:30",
+   "to": "per_chariots_l",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Chariots stand ready on the levelled ground"
+  },
+  {
+   "at": "06:45",
+   "to": "per_scyth",
+   "from": "per_left",
+   "order": {
+    "kind": "attack",
+    "target": "mac_right",
+    "via": [
+     [
+      5700,
+      2000
+     ]
+    ],
+    "pace": "quick",
+    "pursue": true
+   },
+   "note": "Darius: the left wing rides round the Macedonian right (the oblique takes Alexander onto ground unfit for chariots)",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "per_scyth",
+       "dist": 1100
+      }
+     },
+     {
+      "after": {
+       "time": "06:55"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "06:50",
+   "to": "per_bact",
+   "from": "per_left",
+   "order": {
+    "kind": "attack",
+    "target": "mac_right",
+    "via": [
+     [
+      5500,
+      2100
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Bessus follows with the Bactrians to outflank the Macedonian right",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "per_bact",
+       "dist": 900
+      }
+     },
+     {
+      "after": {
+       "time": "07:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "06:40",
+   "to": "per_chariots_l",
+   "from": "per_left",
+   "order": {
+    "kind": "attack",
+    "target": "mac_right",
+    "pace": "run"
+   },
+   "note": "Chariots launched at the Macedonian right (the oblique is carrying it off the levelled ground)",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "per_chariots_l",
+       "dist": 480
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "06:40",
+   "to": "per_chariots_c",
+   "from": "per_centre",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "pace": "run"
+   },
+   "note": "Central chariots launched at the phalanx",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "per_chariots_c",
+       "dist": 480
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "06:40",
+   "to": "per_chariots_r",
+   "from": "per_right",
+   "order": {
+    "kind": "attack",
+    "target": "mac_left",
+    "pace": "run"
+   },
+   "note": "Right-wing chariots launched",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "per_chariots_r",
+       "dist": 480
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:10",
+   "to": "per_right",
+   "from": "per_army",
+   "order": {
+    "kind": "attack",
+    "target": "mac_left",
+    "via": [
+     [
+      1000,
+      2700
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Darius orders Mazaeus to envelop the Macedonian left (the line is stretched; Persian right outflanks)"
+  },
+  {
+   "at": "07:30",
+   "to": "per_indian",
+   "from": "per_centre",
+   "order": {
+    "kind": "attack",
+    "target": "mac_camp",
+    "pace": "quick",
+    "discretionary": false
+   },
+   "note": "Indian and Persian horse ordered to the Macedonian camp (to rescue the royal women, loot the baggage)",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "tx_simmias"
+      }
+     },
+     {
+      "after": {
+       "time": "07:50"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:40",
+   "to": "per_royal",
+   "from": "per_centre",
+   "order": {
+    "kind": "attack",
+    "target": "mac_comp",
+    "pace": "quick"
+   },
+   "note": "Royal squadron counter-charges the Companion wedge",
+   "when": {
+    "enemy_near": {
+     "command": "per_royal",
+     "dist": 380
+    }
+   }
+  },
+  {
+   "at": "07:40",
+   "to": "per_greeks",
+   "from": "per_centre",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "pace": "walk"
+   },
+   "note": "Mercenaries advance against the phalanx",
+   "when": {
+    "enemy_near": {
+     "command": "per_greeks",
+     "dist": 300
+    }
+   }
+  },
+  {
+   "at": "07:00",
+   "to": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_left",
+    "pursue": false,
+    "pace": "walk"
+   },
+   "note": "Alexander engages the Persian left wing as it rides round",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "mac_light",
+       "dist": 350
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:30",
+   "to": "mac_left",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Parmenion: stand fast, form front to the flank; send word to Alexander",
+   "when": {
+    "enemy_near": {
+     "command": "mac_left",
+     "dist": 350
+    }
+   }
+  },
+  {
+   "at": "07:45",
+   "to": "tx_simmias",
+   "from": "mac_left",
+   "order": {
+    "kind": "hold"
+   },
+   "note": "Parmenion's call for help: Simmias halts the left-centre taxis to support the left (gap opens)",
+   "when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "mac_left"
+      }
+     },
+     {
+      "after": {
+       "time": "07:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "mac_comp",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_royal",
+    "pursue": true,
+    "pace": "run",
+    "style": "shock"
+   },
+   "note": "Alexander wheels the Companions into the gap and drives straight at Darius",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "07:45"
+      }
+     },
+     {
+      "routed": {
+       "command": "per_chariots_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "tx_polyperchon",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_centre",
+    "pace": "quick"
+   },
+   "note": "Phalanx right and hypaspists follow the wedge",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "07:45"
+      }
+     },
+     {
+      "routed": {
+       "command": "per_chariots_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "tx_meleager",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_centre",
+    "pace": "quick"
+   },
+   "note": "Phalanx right and hypaspists follow the wedge",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "07:45"
+      }
+     },
+     {
+      "routed": {
+       "command": "per_chariots_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "tx_perdiccas",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_centre",
+    "pace": "quick"
+   },
+   "note": "Phalanx right and hypaspists follow the wedge",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "07:45"
+      }
+     },
+     {
+      "routed": {
+       "command": "per_chariots_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "tx_coenus",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_centre",
+    "pace": "quick"
+   },
+   "note": "Phalanx right and hypaspists follow the wedge",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "07:45"
+      }
+     },
+     {
+      "routed": {
+       "command": "per_chariots_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "mac_hypasp",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_centre",
+    "pace": "quick"
+   },
+   "note": "Phalanx right and hypaspists follow the wedge",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "07:45"
+      }
+     },
+     {
+      "routed": {
+       "command": "per_chariots_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:00",
+   "to": "mac_prodromoi",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_royal",
+    "pursue": true
+   },
+   "note": "Sarissophoroi support the wedge",
+   "when": {
+    "after": {
+     "time": "07:55"
+    }
+   }
+  },
+  {
+   "at": "08:00",
+   "to": "mac_rear",
+   "from": "mac_second",
+   "order": {
+    "kind": "attack",
+    "target": "per_indian",
+    "pace": "quick"
+   },
+   "note": "Rear reserve falls on the raiders at the baggage",
+   "when": {
+    "enemy_near": {
+     "command": "mac_camp",
+     "dist": 300
+    }
+   }
+  },
+  {
+   "at": "08:20",
+   "to": "mac_thess",
+   "from": "mac_left",
+   "order": {
+    "kind": "attack",
+    "target": "per_right",
+    "pursue": false
+   },
+   "note": "Thessalians counter-charge the Persian right once Mazaeus is blown",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "per_centre",
+       "frac": 0.4
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "right_shift",
+   "shape": "rect",
+   "c": [
+    4900,
+    2300
+   ],
+   "size": [
+    900,
+    500
+   ]
+  },
+  {
+   "id": "camp",
+   "shape": "rect",
+   "c": [
+    3400,
+    4450
+   ],
+   "size": [
+    700,
+    300
+   ],
+   "key": true
+  },
+  {
+   "id": "levelled",
+   "shape": "rect",
+   "c": [
+    3300,
+    2300
+   ],
+   "size": [
+    3200,
+    1600
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "mac_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "mac",
+   "desc": "Macedonian victory"
+  },
+  {
+   "id": "per_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "per",
+   "from": "08:00",
+   "to": "10:30",
+   "desc": "Persian army collapses roughly 2-4 h after the advance began"
+  },
+  {
+   "id": "oblique",
+   "grade": "A",
+   "kind": "zone_held",
+   "zone": "right_shift",
+   "side": "mac",
+   "at": "07:20",
+   "desc": "Macedonian right has shifted 300-500 m to the right before the main cavalry contact (G1)"
+  },
+  {
+   "id": "chariots_l",
+   "grade": "A",
+   "kind": "losses",
+   "command": "per_chariots_l",
+   "min": 0.6,
+   "at": "07:30",
+   "desc": "Left-wing chariots killed/disabled/dispersed within ~25 min of contact (G2)"
+  },
+  {
+   "id": "chariot_cost",
+   "grade": "A",
+   "kind": "losses",
+   "command": "mac_right",
+   "max": 0.1,
+   "at": "07:30",
+   "desc": "Chariots cost the right wing under 10% (G3)"
+  },
+  {
+   "id": "mazaeus_contact",
+   "grade": "A",
+   "kind": "contact",
+   "command": "per_right",
+   "from": "07:10",
+   "to": "08:30",
+   "desc": "Mazaeus' flank attack on Parmenion lands before the Companion charge (G4)"
+  },
+  {
+   "id": "parmenion_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "mac_left",
+   "frac": 0.5,
+   "never": true,
+   "desc": "Parmenion's wing is hard pressed but never breaks (G4/G5)"
+  },
+  {
+   "id": "gap",
+   "grade": "A",
+   "kind": "contact",
+   "command": "tx_simmias",
+   "from": "07:40",
+   "to": "08:30",
+   "desc": "Simmias halts to support the left and fights there (G6)"
+  },
+  {
+   "id": "darius_flees",
+   "grade": "A",
+   "kind": "routs",
+   "command": "per_centre",
+   "frac": 0.4,
+   "from": "07:50",
+   "to": "09:15",
+   "desc": "Persian centre breaks after the Companion charge (G7)"
+  },
+  {
+   "id": "wings_hold_first",
+   "grade": "B",
+   "kind": "routs",
+   "command": "per_left",
+   "frac": 0.5,
+   "never": true,
+   "from": "06:30",
+   "to": "07:45",
+   "desc": "Persian wings have not collapsed before the centre does (G7 ordering)"
+  },
+  {
+   "id": "raid",
+   "grade": "B",
+   "kind": "contact",
+   "command": "per_indian",
+   "from": "07:45",
+   "to": "09:15",
+   "desc": "Persian/Indian horse reach the camp area (G8)"
+  },
+  {
+   "id": "camp_zone",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "camp",
+   "side": "mac",
+   "desc": "Macedonians hold the baggage camp at the end (G8)"
+  },
+  {
+   "id": "per_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "per",
+   "min": 0.35,
+   "max": 0.9,
+   "desc": "Persian losses 40,000-90,000 on modern strengths of ~50,000-60,000; mostly in pursuit (G10)"
+  },
+  {
+   "id": "mac_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "max": 0.06,
+   "desc": "Macedonian losses well under 5% (G11)"
+  },
+  {
+   "id": "mac_losses_abs",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "min": 100.0,
+   "max": 3500.0,
+   "absolute": true,
+   "desc": "Macedonian casualties 100-1,500 dead (plus wounded)"
+  },
+  {
+   "id": "ratio",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "per",
+   "b": "mac",
+   "min": 15.0,
+   "max": 200.0,
+   "desc": "Persian:Macedonian loss ratio 25:1 to 80:1 band (G12)"
+  }
+ ]
+}

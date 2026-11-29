@@ -1,0 +1,1238 @@
+{
+ "name": "Hastings, 14 October 1066",
+ "date": "1066-10-14",
+ "description": "William of Normandy storms Harold's shield wall on Senlac ridge: archers, then infantry, then cavalry; the Breton flight and the undisciplined English pursuit; feigned flights; Harold's fall at twilight. Sources: William of Poitiers, Carmen de Hastingae Proelio, ASC, Lawson, Marren, Gravett; see docs/research/conduct/hastings.md.",
+ "libraries": [
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "08:45",
+ "duration_h": 9.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 1500,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      450,
+      500
+     ],
+     [
+      1600,
+      500
+     ]
+    ],
+    "width": 290,
+    "h": 32
+   }
+  ],
+  "features": [
+   {
+    "terrain": "forest",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      2000,
+      0
+     ],
+     [
+      2000,
+      250
+     ],
+     [
+      1500,
+      300
+     ],
+     [
+      500,
+      300
+     ],
+     [
+      0,
+      250
+     ]
+    ]
+   },
+   {
+    "terrain": "marsh",
+    "shape": "poly",
+    "pts": [
+     [
+      380,
+      560
+     ],
+     [
+      640,
+      600
+     ],
+     [
+      620,
+      900
+     ],
+     [
+      400,
+      950
+     ],
+     [
+      300,
+      800
+     ]
+    ]
+   },
+   {
+    "terrain": "marsh",
+    "shape": "poly",
+    "pts": [
+     [
+      1420,
+      640
+     ],
+     [
+      1750,
+      620
+     ],
+     [
+      1760,
+      900
+     ],
+     [
+      1480,
+      930
+     ]
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      250,
+      450
+     ],
+     [
+      420,
+      450
+     ],
+     [
+      400,
+      700
+     ],
+     [
+      230,
+      720
+     ]
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      1700,
+      420
+     ],
+     [
+      1900,
+      420
+     ],
+     [
+      1900,
+      700
+     ],
+     [
+      1720,
+      700
+     ]
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.2,
+  "temp_c": 14,
+  "sunrise": "06:48",
+  "sunset": "16:54",
+  "wind_bearing": 0,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "en",
+   "name": "English (Harold)",
+   "color": "#c0392b",
+   "retreat_bearing": 0,
+   "army_break": 0.55
+  },
+  {
+   "id": "nm",
+   "name": "Normans & allies (William)",
+   "color": "#2c4a9a",
+   "retreat_bearing": 180,
+   "army_break": 0.45,
+   "doctrine": {
+    "attack_style": "shock"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "english",
+   "name": "English army (Harold)",
+   "side": "en",
+   "echelon": "army",
+   "rest": 0.45,
+   "experience": 0.3,
+   "motivation": 0.4,
+   "doctrine": {
+    "pursuit": "never"
+   },
+   "children": [
+    {
+     "id": "gyrth",
+     "name": "West wing (Gyrth Godwinson)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Earl Gyrth",
+      "skill": 0.55,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.7,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "fyrd",
+       "count": 12,
+       "men": 237.5,
+       "name": "Fyrd (western shires)",
+       "line": [
+        [
+         678,
+         500
+        ],
+        [
+         945.1875,
+         500
+        ]
+       ],
+       "facing": 180,
+       "formation": "shield_wall",
+       "ranks": 8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "royal",
+     "name": "Royal standard (Harold, housecarls)",
+     "echelon": "regiment",
+     "experience": 0.85,
+     "motivation": 0.8,
+     "rest": 0.55,
+     "leader": {
+      "name": "King Harold Godwinson",
+      "skill": 0.6,
+      "aggression": 0.4,
+      "initiative": 0.4,
+      "caution": 0.6,
+      "charisma": 0.85,
+      "obedience": 0.8,
+      "courage": 0.92,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "huscarl",
+       "count": 8,
+       "men": 150.0,
+       "name": "Housecarls",
+       "line": [
+        [
+         945.1875,
+         498
+        ],
+        [
+         1057.6875,
+         498
+        ]
+       ],
+       "facing": 180,
+       "formation": "shield_wall",
+       "ranks": 8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "leofwine",
+     "name": "East wing (Leofwine Godwinson)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Earl Leofwine",
+      "skill": 0.5,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.55,
+      "obedience": 0.7,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "fyrd",
+       "count": 12,
+       "men": 237.5,
+       "name": "Fyrd (eastern shires)",
+       "line": [
+        [
+         1057.6875,
+         500
+        ],
+        [
+         1324.875,
+         500
+        ]
+       ],
+       "facing": 180,
+       "formation": "shield_wall",
+       "ranks": 8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "levy",
+     "name": "Levy & light troops (rear)",
+     "echelon": "battalion",
+     "experience": 0.1,
+     "motivation": 0.3,
+     "rest": 0.4,
+     "leader": {
+      "name": "Local thegns",
+      "skill": 0.35,
+      "charisma": 0.35,
+      "aggression": 0.4
+     },
+     "units": [
+      {
+       "type": "fyrd",
+       "count": 4,
+       "men": 200,
+       "name": "Levy / javelins",
+       "line": [
+        [
+         901.4375,
+         405
+        ],
+        [
+         1101.4375,
+         405
+        ]
+       ],
+       "facing": 180,
+       "formation": "deep_mass",
+       "ranks": 4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "norman",
+   "name": "Norman army (Duke William)",
+   "side": "nm",
+   "echelon": "army",
+   "leader": {
+    "name": "Duke William of Normandy",
+    "skill": 0.9,
+    "aggression": 0.6,
+    "initiative": 0.6,
+    "caution": 0.3,
+    "charisma": 0.92,
+    "obedience": 0.8,
+    "courage": 0.95,
+    "leads_from_front": true
+   },
+   "motivation": 0.25,
+   "experience": 0.5,
+   "rest": 0.7,
+   "doctrine": {
+    "pursuit": "limited"
+   },
+   "children": [
+    {
+     "id": "breton",
+     "name": "Left division (Alan the Red: Bretons, Angevins, Poitevins)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Alan the Red",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.4,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.6,
+      "courage": 0.7
+     },
+     "motivation": 0.1,
+     "experience": 0.45,
+     "rest": 0.7,
+     "children": [
+      {
+       "id": "bre_arch",
+       "name": "Breton archers/crossbowmen",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Breton archer captain",
+        "skill": 0.5
+       },
+       "units": [
+        {
+         "type": "norman_archer",
+         "count": 5,
+         "men": 80.0,
+         "name": "Breton archers",
+         "line": [
+          [
+           560,
+           880
+          ],
+          [
+           840,
+           880
+          ]
+         ],
+         "facing": 0,
+         "formation": "archer_block",
+         "ranks": 2,
+         "discipline": 0.5
+        }
+       ],
+       "doctrine": {
+        "attack_style": "fire",
+        "fire_range": 120
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "bre_inf",
+       "name": "Breton heavy infantry",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Breton infantry captain",
+        "skill": 0.5
+       },
+       "units": [
+        {
+         "type": "norman_infantry",
+         "count": 8,
+         "men": 100.0,
+         "name": "Breton infantry",
+         "line": [
+          [
+           560,
+           935
+          ],
+          [
+           840,
+           935
+          ]
+         ],
+         "facing": 0,
+         "formation": "deep_mass",
+         "ranks": 4,
+         "quality": 0.55,
+         "discipline": 0.4,
+         "experience": 0.3,
+         "motivation": 0.05
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "bre_kn",
+       "name": "Breton knights",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Breton knights' captains",
+        "skill": 0.4,
+        "aggression": 0.7,
+        "charisma": 0.4
+       },
+       "units": [
+        {
+         "type": "norman_knight",
+         "count": 12,
+         "men": 50,
+         "name": "Breton knights",
+         "line": [
+          [
+           560,
+           1010
+          ],
+          [
+           840,
+           1010
+          ]
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "ranks": 3,
+         "quality": 0.7,
+         "discipline": 0.45,
+         "experience": 0.4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "centre",
+     "name": "Centre (Duke William's Normans)",
+     "echelon": "wing",
+     "children": [
+      {
+       "id": "nor_arch",
+       "name": "Norman archers/crossbowmen",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Norman archer captain",
+        "skill": 0.5
+       },
+       "units": [
+        {
+         "type": "norman_archer",
+         "count": 8,
+         "men": 81.25,
+         "name": "Norman archers",
+         "line": [
+          [
+           860,
+           880
+          ],
+          [
+           1140,
+           880
+          ]
+         ],
+         "facing": 0,
+         "formation": "archer_block",
+         "ranks": 2
+        }
+       ],
+       "doctrine": {
+        "attack_style": "fire",
+        "fire_range": 120
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "nor_inf",
+       "name": "Norman heavy infantry",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Norman infantry captain",
+        "skill": 0.5
+       },
+       "units": [
+        {
+         "type": "norman_infantry",
+         "count": 15,
+         "men": 100.0,
+         "name": "Norman infantry",
+         "line": [
+          [
+           860,
+           935
+          ],
+          [
+           1140,
+           935
+          ]
+         ],
+         "facing": 0,
+         "formation": "deep_mass",
+         "ranks": 4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "nor_kn1",
+       "name": "Duke's knights (first echelon)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "William's household captains",
+        "skill": 0.6,
+        "aggression": 0.6
+       },
+       "units": [
+        {
+         "type": "norman_knight",
+         "count": 12,
+         "men": 50,
+         "name": "Duke's knights (first echelon)",
+         "line": [
+          [
+           860,
+           1010
+          ],
+          [
+           1000,
+           1010
+          ]
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "nor_kn2",
+       "name": "Duke's knights (second echelon)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Norman knights' captains",
+        "skill": 0.55,
+        "aggression": 0.6
+       },
+       "units": [
+        {
+         "type": "norman_knight",
+         "count": 11,
+         "men": 50,
+         "name": "Duke's knights (second echelon)",
+         "line": [
+          [
+           1000,
+           1010
+          ],
+          [
+           1140,
+           1010
+          ]
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "odo",
+       "name": "Odo of Bayeux & clerical retinues",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Bishop Odo of Bayeux",
+        "skill": 0.5,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 0.7,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "norman_knight",
+         "count": 2,
+         "men": 50,
+         "name": "Bayeux retinues",
+         "line": [
+          [
+           1090,
+           1055
+          ],
+          [
+           1140,
+           1055
+          ]
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.5
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "franco",
+     "name": "Right division (fitzOsbern & Eustace of Boulogne)",
+     "echelon": "wing",
+     "leader": {
+      "name": "William fitzOsbern / Eustace of Boulogne",
+      "skill": 0.6,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.7,
+      "courage": 0.85
+     },
+     "motivation": 0.25,
+     "experience": 0.45,
+     "rest": 0.7,
+     "children": [
+      {
+       "id": "fla_arch",
+       "name": "Franco-Flemish archers/crossbowmen",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Franco-Flemish archer captain",
+        "skill": 0.5
+       },
+       "units": [
+        {
+         "type": "norman_archer",
+         "count": 7,
+         "men": 78.57142857142857,
+         "name": "Franco-Flemish archers",
+         "line": [
+          [
+           1160,
+           880
+          ],
+          [
+           1440,
+           880
+          ]
+         ],
+         "facing": 0,
+         "formation": "archer_block",
+         "ranks": 2
+        }
+       ],
+       "doctrine": {
+        "attack_style": "fire",
+        "fire_range": 120
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "fla_inf",
+       "name": "Franco-Flemish heavy infantry",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Franco-Flemish infantry captain",
+        "skill": 0.5
+       },
+       "units": [
+        {
+         "type": "norman_infantry",
+         "count": 9,
+         "men": 100.0,
+         "name": "Franco-Flemish infantry",
+         "line": [
+          [
+           1160,
+           935
+          ],
+          [
+           1440,
+           935
+          ]
+         ],
+         "facing": 0,
+         "formation": "deep_mass",
+         "ranks": 4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "fla_kn",
+       "name": "Boulogne / Picard / Flemish knights",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Boulogne knights' captains",
+        "skill": 0.5,
+        "aggression": 0.65
+       },
+       "units": [
+        {
+         "type": "norman_knight",
+         "count": 13,
+         "men": 50,
+         "name": "Boulogne / Picard / Flemish knights",
+         "line": [
+          [
+           1160,
+           1010
+          ],
+          [
+           1440,
+           1010
+          ]
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "ranks": 3,
+         "experience": 0.5
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "09:00",
+   "to": "bre_arch",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "gyrth",
+    "style": "fire"
+   },
+   "note": "Archers and crossbowmen advance first and open fire up the slope"
+  },
+  {
+   "at": "09:00",
+   "to": "nor_arch",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "royal",
+    "style": "fire"
+   },
+   "note": "Archers and crossbowmen advance first and open fire up the slope"
+  },
+  {
+   "at": "09:00",
+   "to": "fla_arch",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "leofwine",
+    "style": "fire"
+   },
+   "note": "Archers and crossbowmen advance first and open fire up the slope"
+  },
+  {
+   "at": "09:40",
+   "to": "bre_inf",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "gyrth",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "Heavy infantry advance to the shield wall"
+  },
+  {
+   "at": "09:40",
+   "to": "nor_inf",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "royal",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "Heavy infantry advance to the shield wall"
+  },
+  {
+   "at": "09:40",
+   "to": "fla_inf",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "leofwine",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "Heavy infantry advance to the shield wall"
+  },
+  {
+   "at": "10:15",
+   "to": "bre_kn",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "gyrth",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Cavalry attack once the infantry are engaged"
+  },
+  {
+   "at": "10:15",
+   "to": "nor_kn1",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "royal",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Cavalry attack once the infantry are engaged"
+  },
+  {
+   "at": "10:15",
+   "to": "nor_kn2",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "royal",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Cavalry attack once the infantry are engaged"
+  },
+  {
+   "at": "10:15",
+   "to": "odo",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "royal",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Cavalry attack once the infantry are engaged"
+  },
+  {
+   "at": "10:15",
+   "to": "fla_kn",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "leofwine",
+    "style": "shock",
+    "pursue": false
+   },
+   "note": "Cavalry attack once the infantry are engaged"
+  },
+  {
+   "at": "10:15",
+   "to": "nor_kn1",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "gyrth",
+    "style": "shock",
+    "pursue": true
+   },
+   "note": "Duke William rides to rally the Bretons and counter-attacks the English who have broken ranks",
+   "when": {
+    "routed": {
+     "command": "bre_inf",
+     "frac": 0.25
+    }
+   }
+  },
+  {
+   "at": "10:15",
+   "to": "nor_kn2",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "gyrth",
+    "style": "shock",
+    "pursue": true
+   },
+   "note": "Second echelon counter-attacks",
+   "when": {
+    "routed": {
+     "command": "bre_inf",
+     "frac": 0.25
+    }
+   }
+  },
+  {
+   "at": "12:30",
+   "to": "nor_kn1",
+   "from": "norman",
+   "order": {
+    "kind": "feint",
+    "distance": 220,
+    "pace": "run"
+   },
+   "note": "First feigned flight (William of Poitiers)"
+  },
+  {
+   "at": "14:30",
+   "to": "nor_kn2",
+   "from": "norman",
+   "order": {
+    "kind": "feint",
+    "distance": 220,
+    "pace": "run"
+   },
+   "note": "Second feigned flight"
+  },
+  {
+   "at": "14:45",
+   "to": "fla_kn",
+   "from": "norman",
+   "order": {
+    "kind": "feint",
+    "distance": 220,
+    "pace": "run"
+   },
+   "note": "Flemish knights also feign"
+  },
+  {
+   "at": "15:30",
+   "to": "bre_arch",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "gyrth",
+    "style": "fire"
+   },
+   "note": "Archers shoot high over the wall"
+  },
+  {
+   "at": "15:30",
+   "to": "nor_arch",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "royal",
+    "style": "fire"
+   },
+   "note": "Archers shoot high over the wall"
+  },
+  {
+   "at": "15:30",
+   "to": "fla_arch",
+   "from": "norman",
+   "order": {
+    "kind": "attack",
+    "target": "leofwine",
+    "style": "fire"
+   },
+   "note": "Archers shoot high over the wall"
+  }
+ ],
+ "zones": [
+  {
+   "id": "crest",
+   "shape": "rect",
+   "c": [
+    1000,
+    520
+   ],
+   "size": [
+    700,
+    120
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "nm_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "nm",
+   "desc": "Norman victory"
+  },
+  {
+   "id": "en_wall_holds_10",
+   "grade": "A",
+   "kind": "losses",
+   "side": "en",
+   "max": 0.12,
+   "at": "10:00",
+   "desc": "English wall holds through the first hour (losses <= 10%)"
+  },
+  {
+   "id": "breton_rout",
+   "grade": "A",
+   "kind": "routs",
+   "command": "bre_inf",
+   "from": "10:00",
+   "to": "11:15",
+   "desc": "Breton division gives way ~10:00-11:00"
+  },
+  {
+   "id": "en_pursuit_dest",
+   "grade": "A",
+   "kind": "losses",
+   "command": "gyrth",
+   "min": 0.15,
+   "at": "13:00",
+   "desc": "English pursuers cut down on the slope (west wing losses by 13:00)"
+  },
+  {
+   "id": "en_loss_15",
+   "grade": "A",
+   "kind": "losses",
+   "side": "en",
+   "min": 0.2,
+   "at": "15:00",
+   "desc": "English wall thinned by 15:00"
+  },
+  {
+   "id": "gyrth_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "command": "gyrth",
+   "from": "13:00",
+   "to": "17:30",
+   "desc": "Gyrth falls before the end"
+  },
+  {
+   "id": "leofwine_killed",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "leofwine",
+   "from": "13:00",
+   "to": "17:30",
+   "desc": "Leofwine falls before the end"
+  },
+  {
+   "id": "harold_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "command": "royal",
+   "from": "15:30",
+   "to": "17:45",
+   "desc": "Harold killed at twilight (16:30-18:00 +-45min)"
+  },
+  {
+   "id": "en_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "en",
+   "from": "16:00",
+   "to": "18:30",
+   "desc": "English army breaks within ~30 min of Harold's death"
+  },
+  {
+   "id": "nm_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "nm",
+   "min": 0.1,
+   "max": 0.3,
+   "desc": "Norman dead < 30% (about 2,000 of ~7,500)"
+  },
+  {
+   "id": "en_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "en",
+   "min": 0.4,
+   "max": 0.85,
+   "desc": "English dead 3,000-5,000 of ~7,500"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "en",
+   "b": "nm",
+   "min": 1.3,
+   "desc": "English losses about twice Norman"
+  },
+  {
+   "id": "william_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "norman",
+   "never": true,
+   "desc": "William survives (unhorsed three times)"
+  },
+  {
+   "id": "crest_held",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "crest",
+   "side": "nm",
+   "desc": "Normans hold the crest at the end"
+  },
+  {
+   "id": "early_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "nor_inf",
+   "from": "09:15",
+   "to": "10:15",
+   "desc": "Norman infantry reach the wall in the first hours"
+  }
+ ]
+}

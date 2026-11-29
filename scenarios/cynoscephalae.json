@@ -1,0 +1,1339 @@
+{
+ "name": "Cynoscephalae, June 197 BC",
+ "date": "-0197-06-01",
+ "description": "Flamininus vs Philip V on the 'Dogs' Heads' ridge in Thessaly. Mist; Philip's peltasts and right, doubled in depth, drive down the ridge and push back the Roman left; Nicanor's left is still in marching order when Flamininus' elephants and right strike it; a tribune takes twenty maniples against the victorious phalanx's rear. Sources: Polybius 18.18-27 and 18.28-32; Livy 33.7-10; Plutarch Flam. 7-8; Hammond JHS 108. See docs/research/conduct/cynoscephalae.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:30",
+ "duration_h": 4.0,
+ "dt": 2,
+ "map": {
+  "width": 7600,
+  "height": 4600,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      300,
+      2050
+     ],
+     [
+      7300,
+      2050
+     ]
+    ],
+    "width": 420,
+    "h": 110
+   },
+   {
+    "type": "hill",
+    "c": [
+     2300,
+     2020
+    ],
+    "r": [
+     380,
+     260
+    ],
+    "h": 35
+   },
+   {
+    "type": "hill",
+    "c": [
+     4300,
+     2000
+    ],
+    "r": [
+     320,
+     240
+    ],
+    "h": 30
+   }
+  ],
+  "features": [
+   {
+    "terrain": "rocky",
+    "shape": "poly",
+    "pts": [
+     [
+      2800,
+      1930
+     ],
+     [
+      6600,
+      1930
+     ],
+     [
+      6600,
+      2160
+     ],
+     [
+      2800,
+      2160
+     ]
+    ]
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2200,
+     2400
+    ],
+    "r": 110
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      7600,
+      0
+     ],
+     [
+      7600,
+      1400
+     ],
+     [
+      0,
+      1400
+     ]
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.5,
+  "temp_c": 18,
+  "sunrise": "05:30",
+  "sunset": "19:30",
+  "wind_bearing": 0,
+  "wind_speed": 2,
+  "fog": [
+   [
+    0,
+    40
+   ],
+   [
+    1.0,
+    50
+   ],
+   [
+    2.0,
+    1500
+   ]
+  ]
+ },
+ "sides": [
+  {
+   "id": "mac",
+   "name": "Macedonians (Philip V)",
+   "color": "#c89b3a",
+   "retreat_bearing": 0,
+   "army_break": 0.5,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "rom",
+   "name": "Romans and allies (Flamininus)",
+   "color": "#b3322f",
+   "retreat_bearing": 180,
+   "army_break": 0.45,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "macedon",
+   "name": "Macedonian army (Philip V)",
+   "side": "mac",
+   "echelon": "army",
+   "experience": 0.55,
+   "rest": 0.6,
+   "leader": {
+    "name": "Philip V",
+    "skill": 0.6,
+    "aggression": 0.8,
+    "initiative": 0.6,
+    "caution": 0.3,
+    "charisma": 0.6,
+    "obedience": 0.5,
+    "courage": 0.8,
+    "leads_from_front": true
+   },
+   "children": [
+    {
+     "id": "mac_right",
+     "name": "Macedonian right (Philip: peltasts and phalanx)",
+     "echelon": "wing",
+     "experience": 0.62,
+     "units": [
+      {
+       "type": "hypaspist",
+       "count": 8,
+       "men": 250,
+       "name": "Peltasts (depth doubled)",
+       "line": [
+        [
+         1678.0,
+         2050
+        ],
+        [
+         1902.0,
+         2050
+        ]
+       ],
+       "facing": 180,
+       "formation": "hoplite_phalanx",
+       "ranks": 16,
+       "experience": 0.65
+      },
+      {
+       "type": "phalangite",
+       "count": 12,
+       "men": 512,
+       "name": "Right phalanx (paired syntagmata, 32 deep)",
+       "line": [
+        [
+         1980.0,
+         2050
+        ],
+        [
+         2190.0,
+         2050
+        ]
+       ],
+       "facing": 180,
+       "ranks": 32
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_right_light",
+     "name": "Light infantry (right)",
+     "echelon": "battalion",
+     "experience": 0.5,
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 12,
+       "men": 250,
+       "name": "Thracian/Illyrian light infantry",
+       "line": [
+        [
+         796.0,
+         2150
+        ],
+        [
+         1204.0,
+         2150
+        ]
+       ],
+       "facing": 180,
+       "formation": "skirmish",
+       "ranks": 5
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_cav_r",
+     "name": "Macedonian and Thessalian horse (Leon)",
+     "echelon": "regiment",
+     "experience": 0.55,
+     "leader": {
+      "name": "Leon of Thessaly",
+      "skill": 0.5,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.6,
+      "courage": 0.7
+     },
+     "units": [
+      {
+       "type": "greek_cav",
+       "count": 6,
+       "men": 100,
+       "name": "Thessalian horse",
+       "line": [
+        [
+         1300.0,
+         2200
+        ],
+        [
+         1600.0,
+         2200
+        ]
+       ],
+       "facing": 180
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_left",
+     "name": "Macedonian left (Nicanor), in marching order",
+     "echelon": "wing",
+     "experience": 0.5,
+     "rest": 0.5,
+     "leader": {
+      "name": "Nicanor the Elephant",
+      "skill": 0.4,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.6,
+      "charisma": 0.4,
+      "obedience": 0.6,
+      "courage": 0.5
+     },
+     "children": [
+      {
+       "id": "mac_left_a",
+       "name": "Left, head of column",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 16,
+         "men": 256,
+         "name": "Left phalanx (head)",
+         "line": [
+          [
+           3780,
+           2085
+          ],
+          [
+           2500,
+           2085
+          ]
+         ],
+         "facing": 270,
+         "formation": "march"
+        }
+       ]
+      },
+      {
+       "id": "mac_left_b",
+       "name": "Left, tail of column",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 22,
+         "men": 256,
+         "name": "Left phalanx (tail)",
+         "line": [
+          [
+           5560,
+           2085
+          ],
+          [
+           3800,
+           2085
+          ]
+         ],
+         "facing": 270,
+         "formation": "march"
+        }
+       ]
+      },
+      {
+       "id": "mac_merc",
+       "name": "Mercenary hoplites",
+       "echelon": "battalion",
+       "experience": 0.5,
+       "units": [
+        {
+         "type": "greek_hoplite",
+         "count": 6,
+         "men": 250,
+         "name": "Mercenary hoplites",
+         "line": [
+          [
+           3222.0,
+           2170
+          ],
+          [
+           3378.0,
+           2170
+          ]
+         ],
+         "facing": 180,
+         "formation": "hoplite_phalanx"
+        }
+       ]
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_left_light",
+     "name": "Light infantry (left)",
+     "echelon": "battalion",
+     "experience": 0.45,
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 10,
+       "men": 250,
+       "name": "Light infantry (left)",
+       "line": [
+        [
+         5030.0,
+         2160
+        ],
+        [
+         5370.0,
+         2160
+        ]
+       ],
+       "facing": 180,
+       "formation": "skirmish",
+       "ranks": 5
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_cav_l",
+     "name": "Cavalry (left)",
+     "echelon": "regiment",
+     "units": [
+      {
+       "type": "greek_cav",
+       "count": 4,
+       "men": 100,
+       "name": "Horse (left)",
+       "line": [
+        [
+         5000.0,
+         2160
+        ],
+        [
+         5200.0,
+         2160
+        ]
+       ],
+       "facing": 180
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "roman",
+   "name": "Roman army (T. Quinctius Flamininus)",
+   "side": "rom",
+   "echelon": "army",
+   "experience": 0.62,
+   "rest": 0.7,
+   "children": [
+    {
+     "id": "rom_left",
+     "name": "Roman left",
+     "echelon": "wing",
+     "leader": {
+      "name": "Legate commanding the left",
+      "skill": 0.5,
+      "aggression": 0.55,
+      "initiative": 0.45,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.7,
+      "courage": 0.75
+     },
+     "children": [
+      {
+       "id": "leg2",
+       "name": "Legio II",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 240,
+         "name": "Legio II velites",
+         "line": [
+          [
+           1750.0,
+           3015
+          ],
+          [
+           2150.0,
+           3015
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 6
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 120,
+         "name": "Legio II hastati",
+         "line": [
+          [
+           1740.0,
+           2800
+          ],
+          [
+           2160.0,
+           2800
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 120,
+         "name": "Legio II principes",
+         "line": [
+          [
+           1761.0,
+           2870
+          ],
+          [
+           2181.0,
+           2870
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 60,
+         "name": "Legio II triarii",
+         "line": [
+          [
+           1740.0,
+           2940
+          ],
+          [
+           2160.0,
+           2940
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        }
+       ],
+       "experience": 0.65
+      },
+      {
+       "id": "alaS",
+       "name": "Ala sinistra (Latin allies)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 240,
+         "name": "Ala sinistra velites",
+         "line": [
+          [
+           2550.0,
+           3035
+          ],
+          [
+           2950.0,
+           3035
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 6
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 120,
+         "name": "Ala sinistra hastati",
+         "line": [
+          [
+           2540.0,
+           2820
+          ],
+          [
+           2960.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 120,
+         "name": "Ala sinistra principes",
+         "line": [
+          [
+           2561.0,
+           2890
+          ],
+          [
+           2981.0,
+           2890
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 60,
+         "name": "Ala sinistra triarii",
+         "line": [
+          [
+           2540.0,
+           2960
+          ],
+          [
+           2960.0,
+           2960
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        }
+       ]
+      },
+      {
+       "id": "aetol",
+       "name": "Aetolians and Athamanians",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "greek_light",
+         "count": 14,
+         "men": 500,
+         "name": "Aetolian foot",
+         "line": [
+          [
+           380.0,
+           2770
+          ],
+          [
+           1220.0,
+           2770
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8,
+         "experience": 0.5
+        },
+        {
+         "type": "greek_light",
+         "count": 4,
+         "men": 300,
+         "name": "Athamanians",
+         "line": [
+          [
+           1320.0,
+           2770
+          ],
+          [
+           1480.0,
+           2770
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8
+        },
+        {
+         "type": "greek_cav",
+         "count": 4,
+         "men": 100,
+         "name": "Aetolian horse",
+         "line": [
+          [
+           200.0,
+           2770
+          ],
+          [
+           400.0,
+           2770
+          ]
+         ],
+         "facing": 0
+        }
+       ],
+       "leader": {
+        "name": "Archedamus the Aetolian",
+        "skill": 0.45,
+        "aggression": 0.7,
+        "initiative": 0.6,
+        "caution": 0.3,
+        "charisma": 0.5,
+        "obedience": 0.35,
+        "courage": 0.7
+       },
+       "experience": 0.5
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_right",
+     "name": "Roman right (Flamininus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "T. Quinctius Flamininus",
+      "skill": 0.8,
+      "aggression": 0.6,
+      "initiative": 0.7,
+      "caution": 0.4,
+      "charisma": 0.7,
+      "obedience": 0.6,
+      "courage": 0.8,
+      "leads_from_front": true
+     },
+     "children": [
+      {
+       "id": "leg1",
+       "name": "Legio I",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 240,
+         "name": "Legio I velites",
+         "line": [
+          [
+           3350.0,
+           3035
+          ],
+          [
+           3750.0,
+           3035
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 6
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 120,
+         "name": "Legio I hastati",
+         "line": [
+          [
+           3340.0,
+           2820
+          ],
+          [
+           3760.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 60,
+         "name": "Legio I triarii",
+         "line": [
+          [
+           3340.0,
+           2960
+          ],
+          [
+           3760.0,
+           2960
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        }
+       ],
+       "experience": 0.65
+      },
+      {
+       "id": "alaD",
+       "name": "Ala dextra (Latin allies)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 240,
+         "name": "Ala dextra velites",
+         "line": [
+          [
+           4150.0,
+           3035
+          ],
+          [
+           4550.0,
+           3035
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 6
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 120,
+         "name": "Ala dextra hastati",
+         "line": [
+          [
+           4140.0,
+           2820
+          ],
+          [
+           4560.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 60,
+         "name": "Ala dextra triarii",
+         "line": [
+          [
+           4140.0,
+           2960
+          ],
+          [
+           4560.0,
+           2960
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        }
+       ]
+      },
+      {
+       "id": "rom_eleph",
+       "name": "Elephants",
+       "echelon": "battery",
+       "experience": 0.4,
+       "units": [
+        {
+         "type": "african_elephant",
+         "count": 1,
+         "men": 24,
+         "name": "Elephants (8 beasts)",
+         "at": [
+          3900,
+          2650
+         ],
+         "facing": 0
+        }
+       ]
+      },
+      {
+       "id": "rom_cav",
+       "name": "Roman and allied cavalry",
+       "echelon": "regiment",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 8,
+         "men": 200,
+         "name": "Roman cavalry",
+         "line": [
+          [
+           4750.0,
+           2760
+          ],
+          [
+           5550.0,
+           2760
+          ]
+         ],
+         "facing": 0
+        }
+       ]
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "tribune",
+     "name": "Tribune's detachment (twenty maniples)",
+     "echelon": "brigade",
+     "experience": 0.62,
+     "leader": {
+      "name": "A military tribune (unnamed)",
+      "skill": 0.65,
+      "aggression": 0.8,
+      "initiative": 0.9,
+      "caution": 0.2,
+      "charisma": 0.5,
+      "obedience": 0.4,
+      "courage": 0.8,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 10,
+       "men": 120,
+       "name": "Legio I principes",
+       "line": [
+        [
+         3361.0,
+         2890
+        ],
+        [
+         3781.0,
+         2890
+        ]
+       ],
+       "facing": 0,
+       "formation": "manipular",
+       "ranks": 6
+      },
+      {
+       "type": "roman_legionary",
+       "count": 10,
+       "men": 120,
+       "name": "Ala dextra principes",
+       "line": [
+        [
+         4161.0,
+         2890
+        ],
+        [
+         4581.0,
+         2890
+        ]
+       ],
+       "facing": 0,
+       "formation": "manipular",
+       "ranks": 6
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "to": "mac_right",
+   "from": "macedon",
+   "order": {
+    "kind": "attack",
+    "target": "rom_left",
+    "pace": "quick"
+   },
+   "note": "Philip leads the peltasts and right of the phalanx, doubled in depth, onto the ridge and down at the Romans",
+   "at": "08:30"
+  },
+  {
+   "to": "mac_right_light",
+   "from": "macedon",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_left"
+   },
+   "note": "Light troops screen the right",
+   "at": "08:30"
+  },
+  {
+   "to": "mac_cav_r",
+   "from": "macedon",
+   "order": {
+    "kind": "attack",
+    "target": "aetol"
+   },
+   "note": "Leon's horse engages the Aetolian cavalry",
+   "at": "08:35"
+  },
+  {
+   "to": "mac_left",
+   "from": "macedon",
+   "order": {
+    "kind": "move",
+    "target": [
+     3150,
+     2100
+    ],
+    "facing": 180,
+    "deploy": "line",
+    "gap": 6,
+    "formation": "sarissa_phalanx",
+    "pace": "walk"
+   },
+   "note": "Nicanor hurries the left up the ridge to form on the right wing",
+   "at": "08:30"
+  },
+  {
+   "to": "mac_left_light",
+   "from": "macedon",
+   "order": {
+    "kind": "move",
+    "target": [
+     3500,
+     2150
+    ],
+    "facing": 180
+   },
+   "note": "Left-wing light troops go ahead",
+   "at": "08:30"
+  },
+  {
+   "to": "rom_left",
+   "from": "roman",
+   "order": {
+    "kind": "attack",
+    "target": "mac_right",
+    "pace": "quick"
+   },
+   "note": "The Roman left advances up the slope to support the skirmishers",
+   "at": "08:30"
+  },
+  {
+   "to": "aetol",
+   "from": "rom_left",
+   "order": {
+    "kind": "attack",
+    "target": "mac_right_light"
+   },
+   "note": "Aetolians and Athamanians contest the hill",
+   "at": "08:30"
+  },
+  {
+   "to": "rom_right",
+   "from": "rom_right",
+   "order": {
+    "kind": "attack",
+    "target": "mac_left",
+    "pace": "quick"
+   },
+   "note": "Flamininus, seeing his left driven back, takes the right wing against the Macedonian left still in marching order",
+   "at": "09:10",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_left"
+      }
+     },
+     {
+      "after": {
+       "time": "09:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "rom_eleph",
+   "from": "rom_right",
+   "order": {
+    "kind": "attack",
+    "target": "mac_left",
+    "pace": "quick"
+   },
+   "note": "Flamininus places the elephants in front",
+   "at": "09:10",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_left"
+      }
+     },
+     {
+      "after": {
+       "time": "09:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "rom_cav",
+   "from": "rom_right",
+   "order": {
+    "kind": "attack",
+    "target": "mac_cav_l",
+    "pace": "quick"
+   },
+   "note": "Cavalry covers the right",
+   "at": "09:15",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_left"
+      }
+     },
+     {
+      "after": {
+       "time": "09:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "tribune",
+   "from": "rom_right",
+   "order": {
+    "kind": "attack",
+    "target": "mac_right",
+    "via": [
+     [
+      3000,
+      2400
+     ],
+     [
+      2500,
+      1850
+     ]
+    ],
+    "pace": "quick",
+    "discretionary": true
+   },
+   "note": "A tribune sees the Macedonian right committed and the left in rout: he takes twenty maniples round the ridge against its rear",
+   "at": "09:20",
+   "when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "mac_right"
+      }
+     },
+     {
+      "routed": {
+       "command": "mac_left",
+       "frac": 0.3
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "slope",
+   "shape": "rect",
+   "c": [
+    2150,
+    2450
+   ],
+   "size": [
+    700,
+    400
+   ],
+   "key": true
+  },
+  {
+   "id": "crest",
+   "shape": "rect",
+   "c": [
+    2300,
+    2050
+   ],
+   "size": [
+    900,
+    200
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "rom_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "rom",
+   "desc": "Roman victory"
+  },
+  {
+   "id": "mac_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "mac",
+   "from": "10:30",
+   "to": "12:30",
+   "desc": "The Macedonian army collapses (about 2-3 h of action)"
+  },
+  {
+   "id": "mac_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "min": 0.4,
+   "max": 0.9,
+   "desc": "Macedonian losses ~8,000 dead + 5,000+ captured of ~25,000"
+  },
+  {
+   "id": "rom_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "rom",
+   "max": 0.08,
+   "desc": "Roman dead ~700 of ~26,000"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "mac",
+   "b": "rom",
+   "min": 6.0,
+   "desc": "Macedonian:Roman loss ratio >= 6 (historical 8000:700)"
+  },
+  {
+   "id": "right_first",
+   "grade": "A",
+   "kind": "contact",
+   "command": "mac_right",
+   "from": "08:30",
+   "to": "09:20",
+   "desc": "Macedonian right is in melee before the Roman right engages (CN-4)"
+  },
+  {
+   "id": "right_pushes",
+   "grade": "A",
+   "kind": "losses",
+   "command": "rom_left",
+   "min": 0.03,
+   "at": "09:30",
+   "desc": "Roman left bleeds and is pushed back by the phalanx right"
+  },
+  {
+   "id": "right_unhurt",
+   "grade": "B",
+   "kind": "losses",
+   "command": "mac_right",
+   "max": 0.06,
+   "at": "09:30",
+   "desc": "Phalanx front barely hurt while intact and downhill"
+  },
+  {
+   "id": "left_contact",
+   "grade": "A",
+   "kind": "contact",
+   "command": "rom_right",
+   "from": "09:10",
+   "to": "10:15",
+   "desc": "Roman right attacks the Macedonian left"
+  },
+  {
+   "id": "left_routs",
+   "grade": "A",
+   "kind": "routs",
+   "command": "mac_left",
+   "from": "09:15",
+   "to": "10:30",
+   "frac": 0.5,
+   "desc": "Left, still in column, routs under the elephants and Roman right (CN-6)"
+  },
+  {
+   "id": "tribune_rear",
+   "grade": "B",
+   "kind": "contact",
+   "command": "tribune",
+   "from": "09:30",
+   "to": "11:00",
+   "desc": "Tribune's maniples fall on the right (CN-7)"
+  },
+  {
+   "id": "right_routs",
+   "grade": "A",
+   "kind": "routs",
+   "command": "mac_right",
+   "from": "09:45",
+   "to": "11:45",
+   "frac": 0.5,
+   "desc": "The victorious right is broken after the rear attack"
+  },
+  {
+   "id": "tribune_holds",
+   "grade": "B",
+   "kind": "routs",
+   "command": "tribune",
+   "never": true,
+   "desc": "Tribune's detachment never breaks"
+  }
+ ]
+}
