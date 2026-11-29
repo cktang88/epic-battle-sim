@@ -55,6 +55,7 @@ The engine is validated against history, not tuned to it.
 | Thermopylae: Hydarnes never takes the Greeks in the rear | scenario bug: the column's move target (2800,640) lay outside the `greek_rear` zone that triggers its attack, so it halted on the hillside | move target on the road inside the zone; descent starts with Xerxes' attack, since Hdt 7.225 puts the Immortals in the rear after the sortie |
 | Thermopylae: dismissed allies cut down; Greek army counted broken | out-of-bounds counted as an impassable obstacle, so bodies leaving the field were deflected along the map edge and never exited (and met a straying Immortals block) | the map edge is an exit for bodies leaving the field or fleeing |
 | Cowpens British losses 98% once fugitives could leave the map | the loss checkpoints counted men who ran off and escaped (`dispersed`) as losses; historical figures are killed + wounded + captured | `cmd_losses`/`side_losses` count casualties (K+W+C); morale's army-break and leaders' caution still count every man gone from the ranks |
+| Gaugamela: whole Persian army deployed with its back to Alexander | scenario bug: Persian units at facing 0 (north) while the Macedonians stood to the south; every engagement struck them in flank/rear, which had kept Macedonian losses low | Persian facings 180. Score dips (79->77) because Macedonian losses rise to ~2,000 (pursuit of routed Macedonian units + horse-archer fire): the old score rested on the bug |
 
 Mechanisms added from the conduct research:
 
@@ -122,3 +123,4 @@ engaged man per minute. That is 10-30x the research figure (0.0003-0.0006, `mele
 Sabin: victors lose at most ~5% over hours). Total engaged man-minutes are ~10x too few: Hastings
 logs 39k, against ~500k for a 700 m wall fighting 6 h. Battles are decided by morale in minutes,
 and per-minute lethality compensates. Changes to one keep exposing the other.
+

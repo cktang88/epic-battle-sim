@@ -987,7 +987,7 @@
          "count": 5,
          "men": 700,
          "name": "Armenian/Cappadocian horse",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            1000,
@@ -1023,7 +1023,7 @@
          "count": 3,
          "men": 650,
          "name": "Syrian/Mesopotamian horse",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            1900,
@@ -1060,7 +1060,7 @@
          "count": 2,
          "men": 650,
          "name": "Median horse",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            2450,
@@ -1079,7 +1079,7 @@
          "count": 2,
          "men": 600,
          "name": "Parthian/Sacian horse archers",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            900,
@@ -1114,7 +1114,7 @@
          "count": 1,
          "men": 100,
          "name": "Scythed chariots (right)",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            1200,
@@ -1161,7 +1161,7 @@
          "count": 3,
          "men": 350,
          "name": "Royal Kinsmen cavalry",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            3300,
@@ -1198,7 +1198,7 @@
          "count": 2,
          "men": 500,
          "name": "Indian cavalry",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            3000,
@@ -1216,7 +1216,7 @@
          "count": 1,
          "men": 500,
          "name": "Persian horse (centre)",
-         "facing": 0,
+         "facing": 180,
          "at": [
           3800,
           1670
@@ -1246,7 +1246,7 @@
          "count": 1,
          "men": 60,
          "name": "Indian elephants (15)",
-         "facing": 0,
+         "facing": 180,
          "at": [
           3480,
           1820
@@ -1275,7 +1275,7 @@
          "count": 1,
          "men": 100,
          "name": "Scythed chariots (centre)",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            3000,
@@ -1309,7 +1309,7 @@
          "count": 3,
          "men": 1000,
          "name": "Greek mercenary hoplites",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            2850,
@@ -1347,7 +1347,7 @@
          "count": 3,
          "men": 1000,
          "name": "Immortals/Guard",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            3300,
@@ -1382,7 +1382,7 @@
          "count": 10,
          "men": 2000,
          "name": "Persian/Median line infantry",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            2500,
@@ -1400,7 +1400,7 @@
          "count": 4,
          "men": 2000,
          "name": "Levy infantry (reserve)",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            2700,
@@ -1460,7 +1460,7 @@
          "count": 5,
          "men": 700,
          "name": "Bactrian horse",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            4150,
@@ -1481,7 +1481,7 @@
          "count": 2,
          "men": 600,
          "name": "Arachosian/Persian horse",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            4950,
@@ -1517,7 +1517,7 @@
          "count": 3,
          "men": 700,
          "name": "Scythian/Massagetae horse archers",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            5250,
@@ -1538,7 +1538,7 @@
          "count": 2,
          "men": 600,
          "name": "Dahae horse archers",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            5250,
@@ -1573,7 +1573,7 @@
          "count": 2,
          "men": 100,
          "name": "Scythed chariots (left)",
-         "facing": 0,
+         "facing": 180,
          "line": [
           [
            4400,
