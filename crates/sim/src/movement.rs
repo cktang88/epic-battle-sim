@@ -105,7 +105,7 @@ impl World {
             let tracked = false;
             let mut speed = match pace {
                 0 => ut.walk,
-                1 => ut.walk * 1.4,
+                1 => ut.walk * 1.44, // quick step 108 vs ordinary 75 paces/min
                 _ => ut.run,
             };
             let fleeing = e.state.fleeing() && !e.feigning;

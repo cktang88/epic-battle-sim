@@ -122,7 +122,7 @@ impl World {
         let vis_fog = if r > vis_r { (vis_r / r).powi(2) } else { 1.0 };
         let qual = (self.tun.fire_q_lo + self.tun.fire_q_span * (0.7 * e.quality + 0.3 * e.experience)) * self.leadership(i);
         let condition = (1.0 - 0.6 * e.suppression.min(1.0)) * (1.0 - 0.3 * e.fatigue) * Self::morale_factor(e.state) * (0.5 + 0.5 * e.cohesion) * if changing { 0.3 } else { 1.0 };
-        let wet = self.env.rain;
+        let wet = self.env.rain.clamp(0.0, 1.0); // rain intensity 0..1
         // cone overlap: fraction of shooter's frontage that bears on the target
         let right = e_obb.right;
         let rel = (t.pos - e.pos).dot(right);
