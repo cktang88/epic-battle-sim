@@ -1,0 +1,170 @@
+# Grading reference: Waterloo (18 June 1815)
+
+Companion to `scenarios/waterloo.json` and `docs/research/conduct/waterloo.md`. Scope: aims of each side, aspect weights, position and loss checks for grading the sim.
+
+Source status for this file:
+- The conduct doc (`docs/research/conduct/waterloo.md`) is the base for timings, unit behaviour and CW-1 to CW-15. Its sources are Wikipedia, napoleon-empire.org, napoleonguide.com and historyhit, not the primary Siborne or Adkin texts.
+- Four web searches this session, all returning search snippets rather than full pages: (1) Wellington's dispatch to Bathurst (Wikisource), (2) Napoleon's aim, (3) Blucher's promises to Wellington, (4) Uxbridge's wound and Ponsonby's death. One search remains unused.
+- Not verified: the exact "Night or the Prussians must come" wording, the exact Blucher letter, and any clock time for Uxbridge's wound or Ponsonby's death. These are marked [U] where used.
+- Sim totals were computed from `scenarios/waterloo.json` (count x men summed over each command's units and children). Results: French (`napoleon`) 66,176; Wellington (`wellington`) 54,904; Blucher (`blucher`) 35,118; side `al` 90,022.
+
+Tags: [S] stated in a fetched or searched source; [K] background knowledge; [U] unverified or conflicting; [D] derived arithmetic.
+
+---
+
+## 1. Aims of each side
+
+### Wellington (allies)
+
+- **Aim:** hold the Mont-Saint-Jean ridge until the Prussians arrive. Wellington's dispatch to Bathurst (19 June 1815) records that Blucher "had promised me that, in case we should be attacked, he would support me with one or more corps, as might be necessary" [S, search snippet of the Wikisource transcription; full text not read].
+- **Commitment:** after a 15 June meeting he reported "the most satisfactory promises of support" from Blucher [S, Clausewitzstudies note citing a letter from Gerlach; search snippet].
+- **Willing to pay:** a defensive battle on a reverse-slope position with the infantry in the open, with cavalry committed at its discretion. Uxbridge's cavalry charge (Union Brigade) was part of this, and it was lost [S, Wikipedia via conduct doc §5.1].
+- **Clock aim:** survive until the Prussians arrive. The often-quoted "Night or the Prussians must come" is [U]; it is in the conduct doc but not in any primary text read.
+
+### Napoleon (French)
+
+- **Aim:** defeat Wellington before the Prussians can join in. Searched sources describe Napoleon wanting to beat Wellington "before the Prussians could arrive in force" [S, Britannica and National Geographic search snippets; secondary].
+- **Method:** a diversion against Hougoumont, then a main assault on the centre to open the road to Brussels [S, same snippets].
+- **Why speed mattered:** Wellington had withdrawn after Ligny and planned to hold until the Prussians came to his aid [S, search snippet]. Grouchy's absence meant no help from the south-east [S, search snippet].
+- **Willing to pay:** the Guard and most of the cavalry, committed late in the day. The Middle Guard attack at about 19:30 was the last throw [S, conduct doc §5.2 and §8.1].
+
+### Blucher (Prussians)
+
+- **Aim:** join Wellington at Waterloo with enough corps to make a decisive difference. Wellington's dispatch records Blucher's promise of support [S, as above]. The 17 June aide-de-camp reached Blucher at about 11:00 and reported that Wellington was fighting a defensive battle [S, search snippet, Clausewitzstudies/napoleon.org material].
+- **Willing to pay:** the Prussian march from Wavre under Bulow, with Zieten and Pirch following. Historians credit the Prussian arrival with the decisive effect [S, search snippet; conduct doc §8].
+- **Blucher's own letter** to Wellington with "we will" wording was not found [U]. Do not grade on that wording.
+
+---
+
+## 2. Recommended aspect weights (0-3)
+
+| Aspect | Weight | Justification |
+|---|---|---|
+| objective | **3** | The outcome is the best-attested fact in the battle: the allied hold of the ridge, the French defeat, and the collapse after the Guard's repulse. Wellington's dispatch, Napoleon's aim and Blucher's arrival are all in the searched sources. |
+| position | **2** | Historic positions (ridge, Hougoumont, La Haye Sainte, Plancenoit) are well attested in maps and secondary text. But the sim's coordinates are derived, not sourced, and the strengths differ from history (see section 4), so weight below objective. |
+| event | **2** | The d'Erlon attack (about 13:30) and the Guard attack (about 19:30) have wide agreement. The cavalry timing (16:00 vs 17:00) and the La Haye Sainte fall (17:30 to 18:30) conflict across sources [U]. |
+| losses | **2** | Totals agree in outline (Allied about 17,000; Prussian about 6,600-7,000; French about 25,000 killed and wounded plus about 8,000 captured) but the denominators do not. The sim's army sizes are below the historical ones. Bands, not points. |
+| leaders | **2** | Picton's death in the bayonet charge is well attested (Wellington's dispatch, conduct doc §7). Ponsonby's death is attested without a time [U]. Uxbridge's leg wound is attested, late in the action, without a clock time [U]. Ney's horses and Napoleon's presence are narrative, not checkable. |
+
+Note on losses weight: the sim's French strength is 66,176 against a historical 72,000 to 74,500, and Wellington's is 54,904 against 68,000 to 74,326. Losses are graded as fractions of the sim's own start strength, so the sim's smaller armies make the bands tighter for the French and looser for Wellington. See section 4.
+
+**Ready-to-paste:**
+```json
+{"grading": {"objective": 3, "position": 2, "event": 2, "losses": 2, "leaders": 2, "note": "Outcome and aims are attested in Wellington's dispatch, Napoleon's aims and Blucher's arrival; positions are derived from the map, not sourced; event timings conflict for the cavalry and La Haye Sainte; loss totals agree in outline but the sim's army sizes differ from history."}}
+```
+
+---
+
+## 3. Position checkpoints
+
+### Coordinate frame
+
+- Map 9000 x 6000 m (`map.width`, `map.height`). Allied ridge zone centre (4500, 1950), size 3500 x 200 (`zones.ridge`).
+- Allied line sits on the reverse slope south-facing reverse: Picton at (4440-5410, 1935), Maitland (3250, 1935), Byng (2900, 1935). The ridge crest is at y about 2000 (`map.heights` ridge at y 2010-2040).
+- French attack from the south (y 3300-4300). The Brussels road runs west from the crossroads at (4000, 2000) (`map.features`).
+- Plancenoit zone centre (5450, 4450), size 320 x 260 (`zones.plancenoit`), so the east edge is x 5610 and the north edge y 4320.
+- Prussians arrive from the east (Bulow at x 8650).
+
+### Checkpoints
+
+Each checkpoint below is derived from the historical description and the map zones. Where a script target falls close to the checkpoint position, the overlap is stated.
+
+```json
+{"id": "bulow_plancenoit_contact", "grade": "B", "kind": "position", "command": "hiller", "at": "17:00", "pos": [5610, 4450], "tol": 200, "desc": "Prussian IV Corps (Hiller's brigade) at the eastern edge of Plancenoit by 17:00. Sources: conduct doc CW-11 (Prussians reach Plancenoit 16:30-17:00, +/-30 min) and section 8.1 (Prussian pressure on Plancenoit 16:30-20:00). Coordinates: the east edge of zones.plancenoit (5450 + 160). Prussians came from the east. Overlap: the script's Hiller target is near this point, so the check tests contact at the village edge rather than the order's target."}
+```
+
+```json
+{"id": "wellington_ridge_centre", "grade": "A", "kind": "position", "command": "wellington", "at": "15:00", "pos": [4000, 2000], "tol": 250, "desc": "Wellington on the ridge at the Brussels road junction through the day. Sources: Wellington's dispatch (Wikisource, search snippet) and the reverse-slope deployment in conduct doc section 7. Coordinates: where the Brussels road polyline meets the ridge (map.features road vertex at (4000, 2000)), not a script target. Tests that the allied command stays on the ridge, not that it moves to a specific point."}
+```
+
+```json
+{"id": "middleguard_ridge", "grade": "B", "kind": "position", "command": "middleguard", "at": "19:30", "pos": [3600, 2050], "tol": 300, "desc": "Middle Guard column reaches the allied crest about 19:30, between La Haye Sainte and the Brussels road, opposite Maitland and Adam. Sources: conduct doc CW-13 (Middle Guard attack about 19:30, repulsed by Maitland's Foot Guards and Chassé's Dutch) and section 8.1. Coordinates: midway between La Haye Sainte (3965, 2240) and Maitland's brigade (3250, 1935). Overlap: the script's Middle Guard target is about 100 m away, so the check tests arrival at the crest, not the order."}
+```
+
+```json
+{"id": "union_charge_valley", "grade": "C", "kind": "position", "command": "union", "at": "14:15", "pos": [4300, 2350], "tol": 300, "desc": "Union Brigade has charged down the reverse slope into the valley south of the crest, near La Haye Sainte. Sources: conduct doc section 5.1 (Union Brigade charge 14:00-15:00, after d'Erlon's repulse; Ponsonby's counter-charge). Coordinates: an estimate of the charge's extent in the valley, derived from the brigade's start (4600, 1770) and the French column front. Only the direction is sourced; grade C."}
+```
+
+```json
+{"id": "derlon_mid_slope", "grade": "B", "kind": "position", "command": "derlon", "at": "13:50", "pos": [4500, 2500], "tol": 300, "desc": "I Corps columns about halfway up the slope toward the allied crest at 13:50, having begun the attack at about 13:30. Sources: conduct doc section 6.2 and CW-2 (d'Erlon's attack begins no earlier than 13:00, reaches the allied line by 13:30, +/-15 min). Coordinates: the French start line at y about 3300 and the crest at y about 2000, halved and rounded. Overlap: the script's Donzelot target is at (4470, 2060), but the check is the midpoint of the approach, not the crest."}
+```
+
+```json
+{"id": "milhaud_front_squares", "grade": "C", "kind": "position", "command": "milhaud", "at": "16:00", "pos": [3800, 2300], "tol": 300, "desc": "Milhaud's cuirassiers in the valley below the squares near La Haye Sainte at about 16:00, first wave. Sources: conduct doc section 5.2 and CW-7 (first Ney cavalry attack 15:30-16:00, about 4,800 sabres). Coordinates: the valley just south of the crest and west of La Haye Sainte, derived from Milhaud's start (4300-4450, 3720) and the squares' line. Only the timing and direction are sourced; grade C."}
+```
+
+What is not checkpointed, and why: the Gallic and Prussian arrival at Plancenoit before 16:30 (not supported); Uxbridge's wound (no clock time); Ponsonby's death (no time and no sourced position).
+
+---
+
+## 4. Prisoner and killed checks
+
+### Starting strength (sum of count x men from `waterloo.json`)
+
+- French `napoleon`: **66,176**
+- Wellington `wellington`: **54,904**
+- Blucher `blucher`: **35,118**
+- Side `al` (Wellington plus Blucher): 90,022
+- Side `fr`: 66,176
+
+Historical start strengths for comparison: French 72,000-74,500 [S, Wikipedia]; Anglo-allied field army 68,000-74,326 [S, Wikipedia]; Prussians about 50,000 present [S, Wikipedia].
+
+### Source figures against sim strength
+
+| Quantity | Source | Figure | Fraction of sim start |
+|---|---|---|---|
+| French killed and wounded | Wikipedia | 24,000-27,000 | 24,000/66,176 = 0.363; 27,000/66,176 = 0.408 |
+| French captured | Wikipedia | about 8,000 | 8,000/66,176 = 0.121 |
+| French casualties (killed+wounded+captured) | derived | 32,000-35,000 | 0.483-0.529 |
+| Wellington killed | Wikipedia | 3,500 | 3,500/54,904 = 0.064 |
+| Wellington total | Wikipedia | 17,000 (killed 3,500, wounded 10,200, missing 3,300) | 17,000/54,904 = 0.310; without missing 13,700/54,904 = 0.250 |
+| Prussian total | Wikipedia | 6,604-7,000 | 6,604/35,118 = 0.188; 7,000/35,118 = 0.199 |
+
+Denominator caution: against the historical strengths the fractions shift. Wellington's 17,000 against 68,000 is 0.250; against 74,326 it is 0.229. Prussians' 7,000 against 50,000 is 0.140. The bands below take the wider of the sim-based and history-based values.
+
+### Scenario semantics (from `crates/sim/src/scenario.rs` and `sim.rs`)
+
+- The default count is "casualties" (killed+wounded+captured). `killed` is killed only. `captured` applies to a side only.
+- The user's format lists only "captured" or "killed". Casualty totals are therefore written without a `count` key, which selects the default. The `count` key is listed where the source gives killed or captured alone.
+
+### Checks
+
+```json
+{"id": "fr_casualties", "grade": "B", "kind": "losses", "side": "fr", "min": 0.42, "max": 0.56, "desc": "French casualties (killed+wounded+captured, default count) 42-56% of the sim's 66,176. Sources: Wikipedia, 24,000-27,000 killed and wounded plus about 8,000 captured = 32,000-35,000 (0.48-0.53 of 66,176). Band widened to cover the historical denominator (72,000-74,500 gives 0.43-0.49) and the sim's own range. Deserters (about 15,000, Wikipedia) are excluded. The scenario's loss_french check (24,000-45,000 absolute) is consistent with this."}
+```
+
+```json
+{"id": "fr_captured", "grade": "B", "kind": "losses", "side": "fr", "count": "captured", "min": 0.10, "max": 0.14, "desc": "French captured 10-14% of 66,176. Source: Wikipedia, about 8,000 captured (8,000/66,176 = 0.121). Band covers about 6,600 to 9,300."}
+```
+
+```json
+{"id": "wellington_killed", "grade": "B", "kind": "losses", "command": "wellington", "count": "killed", "min": 0.05, "max": 0.08, "desc": "Wellington's army killed 5-8% of 54,904. Source: Wikipedia, 3,500 killed (3,500/54,904 = 0.064; against a 68,000 historical strength, 0.051). Killed only; wounded and missing are excluded."}
+```
+
+```json
+{"id": "wellington_casualties", "grade": "B", "kind": "losses", "command": "wellington", "min": 0.22, "max": 0.34, "desc": "Wellington's army casualties (killed+wounded+captured) 22-34% of 54,904. Source: Wikipedia, 17,000 total of which 3,300 missing; excluding missing gives 13,700 (0.250), and the total gives 0.310. Lower bound covers the missing-excluded figure. Upper bound covers the total against the sim's smaller strength. Consistent with the scenario's loss_wellington check (0.18-0.32), which is widened to 0.34 here."}
+```
+
+```json
+{"id": "blucher_casualties", "grade": "B", "kind": "losses", "command": "blucher", "min": 0.13, "max": 0.22, "desc": "Prussian casualties 13-22% of the sim's 35,118. Source: Wikipedia, 6,604-7,000 total. Against the sim's strength: 0.188-0.199. Against the historical 50,000 present: 0.132-0.140. The band covers both."}
+```
+
+Ratio check: French casualties 32,000-35,000 against Allied 17,000 + Prussian 6,600-7,000 gives 1.5 to 1.9. The scenario's ratio check (1.0-2.2) already covers this range.
+
+---
+
+## 5. Ready-to-paste grading
+
+```json
+{"grading": {"objective": 3, "position": 2, "event": 2, "losses": 2, "leaders": 2, "note": "Outcome and aims are attested in Wellington's dispatch, Napoleon's aims and Blucher's arrival; positions are derived from the map, not sourced; event timings conflict for the cavalry and La Haye Sainte; loss totals agree in outline but the sim's army sizes differ from history."}}
+```
+
+---
+
+## Open items
+
+- Full text of Wellington's Waterloo dispatch (Wikisource) to confirm the Blucher support sentence and any "Night or the Prussians" line.
+- Blucher's letter to Wellington, if it exists in the form the conduct doc suggests; not found.
+- Clock times for Uxbridge's wound and Ponsonby's death (Union Brigade timing, conduct doc section 5.1).
+- Whether the sim's `killed` count should include wounded in the Prussian and Wellington checks, or stay killed-only as written.
+- The French strength gap (66,176 in the sim against 72,000-74,500 historical) and the Wellington gap (54,904 against 68,000-74,326) should be decided before losses are read as pass or fail.
