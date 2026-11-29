@@ -38,6 +38,9 @@ The engine is validated against history, not tuned to it.
 | Whole columns surrendered to a company; Spartans surrendered | Surrender ignored force ratio, era and culture | Surrender needs a locally superior enemy; quarter varies by era; elite motivated troops resist; mounted men only when ridden down |
 | Routers ran to the map edge forever | Fleeing had no notion of safety | Fugitives stop once out of danger; broken units re-form slowly around surviving officers |
 | Columns arrived with zero cohesion after crossing crops | Terrain disorder accumulated without limit | Disorder pulls cohesion toward a ground-set level; officers keep re-dressing the ranks |
+| Roman maniples at Pydna tore apart under the phalanx's push | Being driven back by an intact pike hedge was treated as being crushed shield to shield | The points keep the bodies apart: the loser gives ground without compressing its ranks |
+| Theban 50-deep column and Sacred Band routed at Leuctra with ~0 losses | Flank/rear fear was the same whatever the size of the threat; an overlap counted as a rear attack at once | Flank fear weighted by threatening men / my men; rear threatened only once the wings have curled round the body's depth |
+| Fatigue was a per-pace constant blind to heat, armour placement, ground and recovery | No physiology | `physio.rs`: Pandolf energy cost, limb-borne armour (Askew), combat cost, critical power / W', slow endurance store, ISO 7933 heat balance, dehydration |
 
 Mechanisms added from the conduct research:
 
@@ -48,3 +51,11 @@ Mechanisms added from the conduct research:
 - strongpoint garrisons
 
 See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
+
+## Open regressions
+
+- Agincourt (61.7% -> 47.4%) and Pydna (39.9% -> 31.0%) after the physiology model: speed and effort are
+  decoupled, so mud slows men without tiring them (Pandolf's cost per metre vanishes at low speed;
+  Lejeune 1998 shows it stays high on yielding ground). Fix: ordered pace sets the effort, speed is what
+  that effort buys given load, ground and slope, plus a sinkage cost per metre (research in progress:
+  `docs/research/params/soft_ground_energetics.md`).
