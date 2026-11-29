@@ -1,0 +1,32 @@
+{
+  "weapons": [
+    {"id":"rifle_musket","name":"Springfield/Enfield rifle-musket","mode":"direct","class":"ballistic","range":450,"rof":2.0,
+     "p_hit":[[0,0.12],[50,0.08],[100,0.05],[200,0.025],[300,0.012],[450,0.004]],"lethality":0.95,"pen":0.95,"ammo":60,"smoke":1.0,"misfire":0.04,"rain_misfire":0.15,"first_volley":1.8,"suppression":0.7},
+    {"id":"breech_carbine","name":"Sharps/Burnside breech-loading carbine","mode":"direct","class":"ballistic","range":350,"rof":5.0,
+     "p_hit":[[0,0.08],[50,0.05],[100,0.03],[200,0.014],[350,0.004]],"lethality":0.95,"pen":0.9,"ammo":80,"smoke":0.8,"misfire":0.03,"rain_misfire":0.1,"first_volley":1.3,"suppression":0.8},
+    {"id":"napoleon_round","name":"12-pdr Napoleon solid shot/shell","mode":"roundshot","class":"roundshot","range":1500,"rof":1.5,
+     "p_hit":[[0,0.8],[400,0.62],[800,0.42],[1200,0.22],[1500,0.08]],"lethality":0.45,"crew":9,"ammo":100,"smoke":5,"setup_s":60,"fear":1.7,"suppression":2.5},
+    {"id":"napoleon_canister","name":"12-pdr Napoleon canister","mode":"canister","class":"ballistic","range":400,"rof":2.5,"pellets":27,
+     "p_hit":[[0,0.16],[100,0.11],[200,0.07],[300,0.04],[400,0.012]],"lethality":0.8,"pen":0.95,"crew":9,"ammo":16,"smoke":5,"setup_s":60,"fear":2.0,"suppression":1.2},
+    {"id":"rifled_shell","name":"3-inch Ordnance / 10-pdr Parrott shell","mode":"shell","class":"blast","range":2000,"rof":1.5,"blast_radius":4,
+     "p_hit":[[0,0.55],[600,0.45],[1200,0.3],[2000,0.12]],"lethality":0.06,"crew":9,"ammo":100,"smoke":4,"setup_s":60,"fear":1.6,"suppression":2.5}
+  ],
+  "unit_types": [
+    {"id":"us_inf","name":"Union infantry","kind":"infantry","weapons":[{"weapon":"rifle_musket"}],"melee":0.005,"melee_pen":0.6,"reach":1.9,"load_kg":22,"walk":1.3,"run":2.8,
+     "formations":["line2","column","skirmish","march"],"default_formation":"line2","shock":0.6,"quality":0.6,"discipline":0.65,"tags":["infantry","line_inf"]},
+    {"id":"us_veteran_inf","name":"Union veteran infantry (Iron Brigade, II Corps)","kind":"infantry","weapons":[{"weapon":"rifle_musket"}],"melee":0.006,"melee_pen":0.6,"reach":1.9,"load_kg":22,"walk":1.3,"run":2.8,
+     "formations":["line2","column","skirmish","march"],"default_formation":"line2","shock":0.7,"quality":0.78,"discipline":0.78,"drill":1.1,"tags":["infantry","line_inf","elite"]},
+    {"id":"us_xi_corps","name":"Union XI Corps infantry","kind":"infantry","weapons":[{"weapon":"rifle_musket"}],"melee":0.005,"melee_pen":0.6,"reach":1.9,"load_kg":22,"walk":1.3,"run":2.8,
+     "formations":["line2","column","skirmish","march"],"default_formation":"line2","shock":0.55,"quality":0.5,"discipline":0.55,"tags":["infantry","line_inf"]},
+    {"id":"cs_inf","name":"Confederate infantry","kind":"infantry","weapons":[{"weapon":"rifle_musket"}],"melee":0.006,"melee_pen":0.6,"reach":1.9,"load_kg":18,"walk":1.35,"run":3.0,
+     "formations":["line2","column","skirmish","march"],"default_formation":"line2","shock":0.75,"quality":0.68,"discipline":0.6,"tags":["infantry","line_inf"]},
+    {"id":"us_dismounted_cav","name":"Union dismounted cavalry (Buford)","kind":"infantry","weapons":[{"weapon":"breech_carbine"}],"melee":0.004,"melee_pen":0.5,"reach":1.0,"load_kg":14,"walk":1.4,"run":3.0,
+     "formations":["skirmish","line2","march"],"default_formation":"skirmish","shock":0.3,"quality":0.72,"discipline":0.72,"skirmisher":true,"tags":["infantry","light_inf"]},
+    {"id":"acw_cav","name":"Mounted cavalry (ACW)","kind":"cavalry","weapons":[{"weapon":"breech_carbine","per_man":1.0}],"melee":0.018,"melee_pen":0.5,"reach":1.2,"protection":{"missile":0.2,"melee":0.2},"load_kg":18,"walk":1.8,"run":7.5,
+     "formations":["cav_line","cav_column"],"default_formation":"cav_column","shock":1.2,"quality":0.65,"discipline":0.6,"pursuit":0.08,"eye":2.6,"tags":["cavalry"]},
+    {"id":"acw_art_napoleon","name":"Battery of 12-pdr Napoleons","kind":"artillery","weapons":[{"weapon":"napoleon_round"},{"weapon":"napoleon_canister"}],"crew_per_gun":20,"melee":0.002,"reach":1.0,"load_kg":15,"walk":1.2,"run":2.5,
+     "formations":["battery","limbered"],"default_formation":"battery","quality":0.72,"discipline":0.75,"tags":["artillery"]},
+    {"id":"acw_art_rifled","name":"Battery of 3-inch rifles / Parrotts","kind":"artillery","weapons":[{"weapon":"rifled_shell"},{"weapon":"napoleon_canister","per_man":0.6}],"crew_per_gun":20,"melee":0.002,"reach":1.0,"load_kg":15,"walk":1.2,"run":2.5,
+     "formations":["battery","limbered"],"default_formation":"battery","quality":0.72,"discipline":0.75,"tags":["artillery"]}
+  ]
+}

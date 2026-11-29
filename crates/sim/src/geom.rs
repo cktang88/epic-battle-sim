@@ -1,0 +1,242 @@
+//! 2D geometry. World coords in metres: x = east, y = south (screen-like).
+//! Bearings in radians, 0 = north (−y), clockwise positive.
+
+use serde::{Deserialize, Serialize};
+use std::ops::{Add, AddAssign, Mul, Neg, Sub};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct V2 {
+    pub x: f32,
+    pub y: f32,
+}
+
+impl V2 {
+    pub const ZERO: V2 = V2 { x: 0.0, y: 0.0 };
+    #[inline]
+    pub fn new(x: f32, y: f32) -> V2 {
+        V2 { x, y }
+    }
+    #[inline]
+    pub fn dot(self, o: V2) -> f32 {
+        self.x * o.x + self.y * o.y
+    }
+    #[inline]
+    pub fn cross(self, o: V2) -> f32 {
+        self.x * o.y - self.y * o.x
+    }
+    #[inline]
+    pub fn len2(self) -> f32 {
+        self.dot(self)
+    }
+    #[inline]
+    pub fn len(self) -> f32 {
+        self.len2().sqrt()
+    }
+    #[inline]
+    pub fn norm(self) -> V2 {
+        let l = self.len();
+        if l > 1e-6 {
+            self * (1.0 / l)
+        } else {
+            V2::ZERO
+        }
+    }
+    #[inline]
+    pub fn dist(self, o: V2) -> f32 {
+        (self - o).len()
+    }
+    /// Unit vector for a bearing.
+    #[inline]
+    pub fn from_bearing(b: f32) -> V2 {
+        V2::new(b.sin(), -b.cos())
+    }
+    /// Bearing of this vector.
+    #[inline]
+    pub fn bearing(self) -> f32 {
+        self.x.atan2(-self.y)
+    }
+    /// Right-hand perpendicular (for a facing vector this points to the unit's right).
+    #[inline]
+    pub fn perp(self) -> V2 {
+        V2::new(-self.y, self.x)
+    }
+    #[inline]
+    pub fn lerp(self, o: V2, t: f32) -> V2 {
+        self + (o - self) * t
+    }
+}
+
+impl Add for V2 {
+    type Output = V2;
+    #[inline]
+    fn add(self, o: V2) -> V2 {
+        V2::new(self.x + o.x, self.y + o.y)
+    }
+}
+impl AddAssign for V2 {
+    #[inline]
+    fn add_assign(&mut self, o: V2) {
+        self.x += o.x;
+        self.y += o.y;
+    }
+}
+impl Sub for V2 {
+    type Output = V2;
+    #[inline]
+    fn sub(self, o: V2) -> V2 {
+        V2::new(self.x - o.x, self.y - o.y)
+    }
+}
+impl Mul<f32> for V2 {
+    type Output = V2;
+    #[inline]
+    fn mul(self, s: f32) -> V2 {
+        V2::new(self.x * s, self.y * s)
+    }
+}
+impl Neg for V2 {
+    type Output = V2;
+    #[inline]
+    fn neg(self) -> V2 {
+        V2::new(-self.x, -self.y)
+    }
+}
+
+/// Wrap angle to (−π, π].
+#[inline]
+pub fn wrap_angle(mut a: f32) -> f32 {
+    use std::f32::consts::PI;
+    while a > PI {
+        a -= 2.0 * PI;
+    }
+    while a <= -PI {
+        a += 2.0 * PI;
+    }
+    a
+}
+
+#[inline]
+pub fn clamp01(x: f32) -> f32 {
+    x.clamp(0.0, 1.0)
+}
+
+#[inline]
+pub fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = clamp01((x - e0) / (e1 - e0));
+    t * t * (3.0 - 2.0 * t)
+}
+
+#[inline]
+pub fn sigmoid(x: f32) -> f32 {
+    1.0 / (1.0 + (-x).exp())
+}
+
+/// Oriented rectangle: centre, facing bearing, frontage (width) and depth.
+#[derive(Clone, Copy, Debug)]
+pub struct Obb {
+    pub c: V2,
+    pub fwd: V2,
+    pub right: V2,
+    pub hw: f32,
+    pub hd: f32,
+}
+
+impl Obb {
+    pub fn new(c: V2, facing: f32, width: f32, depth: f32) -> Obb {
+        let fwd = V2::from_bearing(facing);
+        Obb { c, fwd, right: fwd.perp(), hw: width * 0.5, hd: depth * 0.5 }
+    }
+    /// Point to local (u = along right, v = along forward).
+    #[inline]
+    pub fn local(&self, p: V2) -> (f32, f32) {
+        let d = p - self.c;
+        (d.dot(self.right), d.dot(self.fwd))
+    }
+    #[inline]
+    pub fn radius(&self) -> f32 {
+        (self.hw * self.hw + self.hd * self.hd).sqrt()
+    }
+    pub fn corners(&self) -> [V2; 4] {
+        let r = self.right * self.hw;
+        let f = self.fwd * self.hd;
+        [self.c + f - r, self.c + f + r, self.c - f + r, self.c - f - r]
+    }
+    #[inline]
+    fn proj_extent(&self, axis: V2) -> f32 {
+        self.hw * self.right.dot(axis).abs() + self.hd * self.fwd.dot(axis).abs()
+    }
+    /// Separating-axis gap between two OBBs (negative = overlap depth).
+    pub fn gap(&self, o: &Obb) -> f32 {
+        let d = o.c - self.c;
+        let mut g = f32::MIN;
+        for ax in [self.fwd, self.right, o.fwd, o.right] {
+            let s = d.dot(ax).abs() - self.proj_extent(ax) - o.proj_extent(ax);
+            if s > g {
+                g = s;
+            }
+        }
+        g
+    }
+    /// Overlap length of the two boxes projected on `axis`.
+    pub fn overlap_on(&self, o: &Obb, axis: V2) -> f32 {
+        let a0 = self.c.dot(axis);
+        let ea = self.proj_extent(axis);
+        let b0 = o.c.dot(axis);
+        let eb = o.proj_extent(axis);
+        ((a0 + ea).min(b0 + eb) - (a0 - ea).max(b0 - eb)).max(0.0)
+    }
+    pub fn contains(&self, p: V2) -> bool {
+        let (u, v) = self.local(p);
+        u.abs() <= self.hw && v.abs() <= self.hd
+    }
+}
+
+/// Aspect from which a threat at `p` engages box `b`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Aspect {
+    Front,
+    Flank,
+    Rear,
+}
+
+pub fn aspect_of(b: &Obb, p: V2, attacker_half_width: f32) -> Aspect {
+    let (u, v) = b.local(p);
+    let lateral_slack = attacker_half_width * 0.5;
+    if u.abs() <= b.hw + lateral_slack {
+        if v >= 0.0 {
+            Aspect::Front
+        } else {
+            Aspect::Rear
+        }
+    } else {
+        // Off the end of the line: flank, unless clearly behind
+        if v < -b.hd - 0.5 * (u.abs() - b.hw) {
+            Aspect::Rear
+        } else {
+            Aspect::Flank
+        }
+    }
+}
+
+pub fn point_in_poly(p: V2, poly: &[V2]) -> bool {
+    let mut inside = false;
+    let n = poly.len();
+    if n < 3 {
+        return false;
+    }
+    let mut j = n - 1;
+    for i in 0..n {
+        let (a, b) = (poly[i], poly[j]);
+        if (a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y + 1e-12) + a.x {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
+}
+
+pub fn dist_point_segment(p: V2, a: V2, b: V2) -> f32 {
+    let ab = b - a;
+    let t = ((p - a).dot(ab) / ab.len2().max(1e-9)).clamp(0.0, 1.0);
+    p.dist(a + ab * t)
+}

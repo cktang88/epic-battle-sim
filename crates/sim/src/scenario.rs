@@ -1,0 +1,484 @@
+//! Scenario file format (JSON). A scenario = map + weather + sides + order of
+//! battle (command tree with named historical leaders) + historical script of
+//! orders (with delays, conditions) + objectives + validation checkpoints.
+
+use crate::data::Library;
+use crate::terrain::{MapSpec, Shape};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Scenario {
+    pub name: String,
+    #[serde(default)]
+    pub date: String,
+    #[serde(default)]
+    pub description: String,
+    /// Built-in libraries to load ("common" is always loaded).
+    #[serde(default)]
+    pub libraries: Vec<String>,
+    /// Scenario-local additions/overrides of weapons, unit types, formations.
+    #[serde(default)]
+    pub library: Option<Library>,
+    /// Clock time of sim t=0, "HH:MM".
+    #[serde(default = "default_start")]
+    pub start: String,
+    /// Battle duration in hours.
+    pub duration_h: f32,
+    #[serde(default = "default_dt")]
+    pub dt: f32,
+    #[serde(default)]
+    pub seed: u64,
+    #[serde(default)]
+    pub era: Era,
+    pub map: MapSpec,
+    #[serde(default)]
+    pub weather: Weather,
+    pub sides: Vec<SideSpec>,
+    pub oob: Vec<CommandSpec>,
+    #[serde(default)]
+    pub script: Vec<ScriptEntry>,
+    #[serde(default)]
+    pub zones: Vec<ZoneSpec>,
+    #[serde(default)]
+    pub checkpoints: Vec<Checkpoint>,
+    /// Optional override of global tuning constants for calibration experiments.
+    #[serde(default)]
+    pub tuning: Option<serde_json::Value>,
+}
+fn default_start() -> String {
+    "06:00".into()
+}
+fn default_dt() -> f32 {
+    2.0
+}
+
+/// Era sets command/communication defaults (see docs/research/command_control.md).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Era {
+    Ancient,
+    Medieval,
+    EarlyModern,
+    #[default]
+    Napoleonic,
+    Acw,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Weather {
+    /// Rain intensity 0..1 over time: [[hours_from_start, value], ...]
+    #[serde(default)]
+    pub rain: Vec<[f32; 2]>,
+    /// Ground wetness 0..1 (0.8 = Waterloo after the night's storm; 1.0 = Agincourt ploughland).
+    #[serde(default)]
+    pub ground_wet: f32,
+    /// Wind direction (bearing degrees the wind blows TOWARD) and speed m/s.
+    #[serde(default)]
+    pub wind_bearing: f32,
+    #[serde(default = "default_wind")]
+    pub wind_speed: f32,
+    /// Fog visibility (m) over time: [[hours, vis_m], ...]; empty = clear.
+    #[serde(default)]
+    pub fog: Vec<[f32; 2]>,
+    /// Fog only in terrain below this elevation (Austerlitz valley fog). None = everywhere.
+    #[serde(default)]
+    pub fog_below: Option<f32>,
+    #[serde(default = "default_sunrise")]
+    pub sunrise: String,
+    #[serde(default = "default_sunset")]
+    pub sunset: String,
+    /// Temperature C (heat exhaustion above ~28).
+    #[serde(default = "default_temp")]
+    pub temp_c: f32,
+}
+fn default_wind() -> f32 {
+    2.0
+}
+fn default_sunrise() -> String {
+    "05:00".into()
+}
+fn default_sunset() -> String {
+    "20:00".into()
+}
+fn default_temp() -> f32 {
+    18.0
+}
+impl Default for Weather {
+    fn default() -> Self {
+        Weather {
+            rain: vec![],
+            ground_wet: 0.0,
+            wind_bearing: 90.0,
+            wind_speed: 2.0,
+            fog: vec![],
+            fog_below: None,
+            sunrise: default_sunrise(),
+            sunset: default_sunset(),
+            temp_c: 18.0,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SideSpec {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub color: String,
+    /// Bearing (degrees) toward this side's rear / line of retreat.
+    pub retreat_bearing: f32,
+    /// Army breaks when this fraction of its men are routed/broken/lost (plus events).
+    #[serde(default = "default_army_break")]
+    pub army_break: f32,
+    /// Side-wide doctrine defaults.
+    #[serde(default)]
+    pub doctrine: Doctrine,
+    /// Base courier speed m/s (overrides era default).
+    #[serde(default)]
+    pub courier_speed: Option<f32>,
+    /// Nationality/reputation: morale effect on enemies facing this side's units.
+    #[serde(default)]
+    pub reputation: f32,
+}
+fn default_army_break() -> f32 {
+    0.45
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AttackStyle {
+    /// Close to contact without stopping (columns, phalanx, cavalry, Highland charge).
+    #[default]
+    Shock,
+    /// Halt at effective range and fire until enemy breaks or ordered on.
+    Fire,
+    /// Halt at close range, deliver volleys, then charge (British "volley and bayonet").
+    FireThenCharge,
+    /// Skirmish at range, evade contact.
+    Skirmish,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Doctrine {
+    #[serde(default)]
+    pub attack_style: Option<AttackStyle>,
+    /// Infantry automatically forms square when cavalry threatens (Napoleonic drill).
+    #[serde(default)]
+    pub auto_square: bool,
+    /// Range (m) at which fire-style attackers halt to fire.
+    #[serde(default)]
+    pub fire_range: Option<f32>,
+    /// Volleys before the charge (FireThenCharge).
+    #[serde(default)]
+    pub volleys_before_charge: Option<u32>,
+    /// Infantry lie down / shelter behind crest when under artillery fire and not engaged.
+    #[serde(default)]
+    pub reverse_slope: bool,
+}
+
+/// A historical commander. Personality is a first-class sim input.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct LeaderSpec {
+    pub name: String,
+    /// Tactical skill / staff competence 0..1: deployment speed, judgement, order clarity.
+    #[serde(default = "half")]
+    pub skill: f32,
+    /// Aggression 0..1: tendency to attack, charge without orders, pursue (Ney, Tarleton).
+    #[serde(default = "half")]
+    pub aggression: f32,
+    /// Initiative 0..1: acts on own judgement when orders are stale/absent (Sickles = high).
+    #[serde(default = "half")]
+    pub initiative: f32,
+    /// Caution 0..1: delays, reads discretionary orders conservatively (Ewell, Grouchy).
+    #[serde(default = "half")]
+    pub caution: f32,
+    /// Charisma 0..1: morale aura on units in command radius.
+    #[serde(default = "half")]
+    pub charisma: f32,
+    /// Obedience 0..1: follows orders literally vs deviates.
+    #[serde(default = "half")]
+    pub obedience: f32,
+    /// Physical courage 0..1: low = flees when personally threatened (Darius).
+    #[serde(default = "default_courage")]
+    pub courage: f32,
+    /// Fights in/near the front rank (Alexander, Leonidas, Harold, Ney). Morale bonus, death risk.
+    #[serde(default)]
+    pub leads_from_front: bool,
+    /// Command radius (m) for voice/visual control; default by era.
+    #[serde(default)]
+    pub radius: Option<f32>,
+    /// Successor name if killed (otherwise next senior subordinate, with delay).
+    #[serde(default)]
+    pub successor: Option<String>,
+}
+fn half() -> f32 {
+    0.5
+}
+fn default_courage() -> f32 {
+    0.8
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CommandSpec {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub side: Option<String>,
+    #[serde(default)]
+    pub leader: Option<LeaderSpec>,
+    /// Echelon label (army, wing, corps, division, brigade, regiment, battalion...).
+    #[serde(default)]
+    pub echelon: String,
+    #[serde(default)]
+    pub children: Vec<CommandSpec>,
+    #[serde(default)]
+    pub units: Vec<UnitGroupSpec>,
+    /// Initial standing order (e.g. hold position). Applied at t=0 without delay.
+    #[serde(default)]
+    pub initial: Option<OrderSpec>,
+    /// Arrives on map at this clock time (reinforcement) at `entry` point.
+    #[serde(default)]
+    pub arrive: Option<String>,
+    #[serde(default)]
+    pub entry: Option<[f32; 2]>,
+    /// Doctrine overrides for this command.
+    #[serde(default)]
+    pub doctrine: Option<Doctrine>,
+}
+
+/// A group of identical elements laid out along a line (or at a point).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct UnitGroupSpec {
+    #[serde(rename = "type")]
+    pub unit_type: String,
+    #[serde(default = "one_u")]
+    pub count: u32,
+    /// Men per element.
+    pub men: f32,
+    #[serde(default)]
+    pub name: Option<String>,
+    /// Either a line [[x0,y0],[x1,y1]] the elements are spaced along, or a single point.
+    #[serde(default)]
+    pub line: Option<[[f32; 2]; 2]>,
+    #[serde(default)]
+    pub at: Option<[f32; 2]>,
+    /// Facing bearing in degrees.
+    pub facing: f32,
+    #[serde(default)]
+    pub formation: Option<String>,
+    #[serde(default)]
+    pub ranks: Option<f32>,
+    #[serde(default)]
+    pub quality: Option<f32>,
+    #[serde(default)]
+    pub discipline: Option<f32>,
+    #[serde(default)]
+    pub morale: Option<f32>,
+    /// Starting fatigue (forced march: Cowpens British, Davout's III Corps).
+    #[serde(default)]
+    pub fatigue: Option<f32>,
+    /// Ammo multiplier (KGL at La Haye Sainte had limited rifle ammunition).
+    #[serde(default)]
+    pub ammo: Option<f32>,
+    /// If arranged in multiple lines: elements per line; extra lines go behind at `line_gap`.
+    #[serde(default)]
+    pub per_line: Option<u32>,
+    #[serde(default)]
+    pub line_gap: Option<f32>,
+}
+fn one_u() -> u32 {
+    1
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Target {
+    Pos([f32; 2]),
+    Named(String),
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OrderKind {
+    /// Move to position, then hold.
+    Move,
+    /// Advance on target and engage until it breaks; then hold (or pursue if allowed).
+    #[default]
+    Attack,
+    /// Hold position (defend). Engage what comes in range.
+    Hold,
+    /// Withdraw in order to position (not a rout).
+    Withdraw,
+    /// Artillery/missile troops fire on target from current or given position.
+    Bombard,
+    /// Feigned flight: run away (looking routed) for `distance`, then turn and counter-attack.
+    Feint,
+    /// Skirmish forward: harass with missiles, evade contact.
+    Skirmish,
+    /// Relieve front line: swap front/back lines when front is tired (Thermopylae, Roman lines).
+    RotateLines,
+    /// Rally and re-form at position.
+    Rally,
+    /// Leave the field (Leonidas dismisses allies; Grouchy-style no-shows).
+    LeaveField,
+    /// Surrender (scripted — e.g. Thebans at Thermopylae).
+    Surrender,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DeployKind {
+    /// Children side by side.
+    #[default]
+    Line,
+    /// Children one behind another.
+    Column,
+    /// Children split into N lines (supports/reserves).
+    Lines,
+    /// Keep current relative arrangement; translate/rotate as a body.
+    Keep,
+    /// Wedge / echelon (oblique).
+    Echelon,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct OrderSpec {
+    #[serde(default)]
+    pub kind: OrderKind,
+    #[serde(default)]
+    pub target: Option<Target>,
+    /// Intermediate waypoints (march routes, Ephialtes' path).
+    #[serde(default)]
+    pub via: Vec<[f32; 2]>,
+    /// Facing at destination, degrees. Default: toward enemy / movement direction.
+    #[serde(default)]
+    pub facing: Option<f32>,
+    #[serde(default)]
+    pub formation: Option<String>,
+    #[serde(default)]
+    pub deploy: Option<DeployKind>,
+    /// Number of lines for DeployKind::Lines.
+    #[serde(default)]
+    pub lines: Option<u32>,
+    #[serde(default)]
+    pub gap: Option<f32>,
+    #[serde(default)]
+    pub line_gap: Option<f32>,
+    /// Total frontage (m) to cover; children are spread/compressed to fit.
+    #[serde(default)]
+    pub frontage: Option<f32>,
+    /// Pace: "walk" | "quick" | "run".
+    #[serde(default)]
+    pub pace: Option<String>,
+    /// Discretionary ("if practicable") — leader personality decides.
+    #[serde(default)]
+    pub discretionary: bool,
+    /// Allow pursuit after the target breaks.
+    #[serde(default)]
+    pub pursue: Option<bool>,
+    /// Fire N volleys then withdraw to `retire_to` (Cowpens militia).
+    #[serde(default)]
+    pub volleys_then_retire: Option<u32>,
+    #[serde(default)]
+    pub retire_to: Option<[f32; 2]>,
+    /// Feint distance (m).
+    #[serde(default)]
+    pub distance: Option<f32>,
+    /// Attack style override.
+    #[serde(default)]
+    pub style: Option<AttackStyle>,
+    /// Force the order to arrive instantly (pre-battle standing orders).
+    #[serde(default)]
+    pub immediate: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ScriptEntry {
+    /// Clock time "HH:MM" the order is *issued* (historically). Default: start.
+    #[serde(default)]
+    pub at: Option<String>,
+    /// Additional condition; order is issued at the first time both hold.
+    #[serde(default)]
+    pub when: Option<Condition>,
+    /// Recipient command id.
+    pub to: String,
+    /// Issuing command id (default: recipient's parent); courier travels from issuer HQ.
+    #[serde(default)]
+    pub from: Option<String>,
+    pub order: OrderSpec,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Condition {
+    /// Zone controlled by side.
+    ZoneHeld { zone: String, side: String },
+    /// Command's strength (fraction of initial men present & not routed) below value.
+    StrengthBelow { command: String, frac: f32 },
+    /// Command has (mostly) routed/broken: fraction of its men routing >= frac.
+    Routed { command: String, #[serde(default = "half")] frac: f32 },
+    /// Any enemy within distance of command centroid.
+    EnemyNear { command: String, dist: f32 },
+    /// Command's leader killed.
+    LeaderLost { command: String },
+    /// Command's elements are engaged in melee (any).
+    Engaged { command: String },
+    /// Fatigue of command's front elements above value.
+    FatigueAbove { command: String, value: f32 },
+    /// Clock time reached.
+    After { time: String },
+    All(Vec<Condition>),
+    Any(Vec<Condition>),
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ZoneSpec {
+    pub id: String,
+    #[serde(flatten)]
+    pub shape: Shape,
+    /// Strongpoint: defenders get building/wall terrain bonuses already via terrain;
+    /// this flags it for reporting & AI interest.
+    #[serde(default)]
+    pub key: bool,
+}
+
+/// Measurable assertion about the outcome, used by `battlesim eval`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Checkpoint {
+    pub id: String,
+    #[serde(default)]
+    pub desc: String,
+    /// Grade A (must) / B (should) / C (nice).
+    #[serde(default = "grade_b")]
+    pub grade: String,
+    #[serde(flatten)]
+    pub test: CheckTest,
+}
+fn grade_b() -> String {
+    "B".into()
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum CheckTest {
+    /// Side wins (enemy army broken or field held at end).
+    Winner { side: String },
+    /// Zone held by side at time (or at end) / throughout [from,to].
+    ZoneHeld { zone: String, side: String, #[serde(default)] at: Option<String>, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
+    /// Losses (killed+wounded+captured+dispersed) of side or command within [min,max] fraction at time (default end).
+    Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool },
+    /// Ratio losses(a)/losses(b) in [min,max] at time.
+    LossRatio { a: String, b: String, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String> },
+    /// Command routs (>= frac of men routing/broken) within [from, to] (or never).
+    Routs { command: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default = "half")] frac: f32, #[serde(default)] never: bool },
+    /// Command makes melee contact within [from, to].
+    Contact { command: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
+    /// Army of side breaks within [from, to] (or never).
+    ArmyBreaks { side: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
+    /// Leader killed within window (or never).
+    LeaderKilled { command: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
+    /// No element of `command` in given formation gets broken by cavalry melee (squares hold).
+    NoBreakInFormation { command: String, formation: String },
+}

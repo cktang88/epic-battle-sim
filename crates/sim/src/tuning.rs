@@ -1,0 +1,179 @@
+//! Global tuning constants. Every number here is a calibration knob, with a
+//! default from docs/research and overridable per scenario (`"tuning": {...}`)
+//! for sensitivity analysis.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Tuning {
+    // ---- fire
+    /// Global multiplier on direct-fire hit probability (Rowland battle degradation already in tables).
+    pub fire_mult: f32,
+    pub art_mult: f32,
+    /// Shooter quality effect: p *= q_lo + q_span*quality
+    pub fire_q_lo: f32,
+    pub fire_q_span: f32,
+    /// Fire cone half-angle tangent (files can engage targets within this lateral spread).
+    pub fire_cone: f32,
+    /// Fire arc half-angle (degrees) relative to facing.
+    pub fire_arc_deg: f32,
+    /// Smoke visibility: vis = 1/(1 + smoke*k)
+    pub smoke_k: f32,
+    pub smoke_half_life_s: f32,
+    /// Ricochet multiplier for roundshot on wet ground (1 - wet*k).
+    pub ricochet_wet_k: f32,
+    /// Max files a single roundshot can strike.
+    pub roundshot_max_files: f32,
+
+    // ---- melee
+    pub melee_mult: f32,
+    /// Casualty multiplier taken when attacked in flank / rear.
+    pub flank_mult: f32,
+    pub rear_mult: f32,
+    /// Reach advantage: shorter weapon's effect when reach gap > reach_gap_m and long side intact.
+    pub reach_gap_m: f32,
+    pub reach_penalty: f32,
+    /// Pursuit lethality multiplier.
+    pub pursuit_mult: f32,
+    /// Fraction of routers in contact with pursuers who are captured rather than cut down.
+    pub capture_frac: f32,
+    /// Melee fatigue per minute of contact (scaled by load).
+    pub melee_fatigue: f32,
+    /// Lull threshold: both sides above this fatigue break contact (Sabin pulse).
+    pub lull_fatigue: f32,
+    /// Push velocity scale m/s
+    pub push_speed: f32,
+    /// Segment displacement (m) that constitutes a breach.
+    pub breach_m: f32,
+
+    // ---- charges
+    pub refuse_k: f32,
+    pub break_before_k: f32,
+    pub impact_k: f32,
+    /// Cohesion lost per 100m at the gallop.
+    pub gallop_cohesion_per_100m: f32,
+    /// Seconds of gallop before horses are blown.
+    pub gallop_blow_s: f32,
+    pub blown_recover_s: f32,
+    /// Charge launch distances (m).
+    pub cav_charge_dist: f32,
+    pub inf_charge_dist: f32,
+
+    // ---- morale (rates per minute unless stated)
+    pub m_loss_k: f32,
+    pub m_loss_ref: f32,
+    pub m_supp_k: f32,
+    pub m_flank: f32,
+    pub m_rear: f32,
+    pub m_contagion: f32,
+    pub m_contagion_shock: f32,
+    pub m_contagion_r: f32,
+    pub m_unanswered: f32,
+    pub m_fatigue: f32,
+    pub m_recover: f32,
+    pub m_leader: f32,
+    pub m_support: f32,
+    pub m_army_drain: f32,
+    pub th_shaken: f32,
+    pub th_waver: f32,
+    pub th_rout: f32,
+    pub rally_base: f32,
+    pub broken_after_min: f32,
+    pub broken_strength: f32,
+
+    // ---- fatigue (per minute)
+    pub f_walk: f32,
+    pub f_quick: f32,
+    pub f_run: f32,
+    pub f_fire: f32,
+    pub f_recover: f32,
+
+    // ---- command
+    /// Staff processing minutes by era scale (multiplied by leader skill/caution).
+    pub staff_min: f32,
+    pub courier_mps: f32,
+    pub order_loss: f32,
+    pub misread: f32,
+    pub succession_min: f32,
+    pub leader_exposure: f32,
+
+    // ---- misc
+    pub perceive_every: u32,
+    pub cell_m: f32,
+}
+
+impl Default for Tuning {
+    fn default() -> Self {
+        Tuning {
+            fire_mult: 1.0,
+            art_mult: 1.0,
+            fire_q_lo: 0.6,
+            fire_q_span: 0.8,
+            fire_cone: 0.58,
+            fire_arc_deg: 60.0,
+            smoke_k: 0.6,
+            smoke_half_life_s: 150.0,
+            ricochet_wet_k: 0.6,
+            roundshot_max_files: 20.0,
+
+            melee_mult: 1.0,
+            flank_mult: 2.0,
+            rear_mult: 3.0,
+            reach_gap_m: 2.0,
+            reach_penalty: 0.4,
+            pursuit_mult: 1.0,
+            capture_frac: 0.35,
+            melee_fatigue: 0.035,
+            lull_fatigue: 0.75,
+            push_speed: 0.35,
+            breach_m: 6.0,
+
+            refuse_k: 1.0,
+            break_before_k: 1.0,
+            impact_k: 1.0,
+            gallop_cohesion_per_100m: 0.04,
+            gallop_blow_s: 150.0,
+            blown_recover_s: 2400.0,
+            cav_charge_dist: 250.0,
+            inf_charge_dist: 70.0,
+
+            m_loss_k: 0.10,
+            m_loss_ref: 0.01,
+            m_supp_k: 0.03,
+            m_flank: 0.10,
+            m_rear: 0.18,
+            m_contagion: 0.025,
+            m_contagion_shock: 0.07,
+            m_contagion_r: 200.0,
+            m_unanswered: 0.03,
+            m_fatigue: 0.02,
+            m_recover: 0.04,
+            m_leader: 0.03,
+            m_support: 0.012,
+            m_army_drain: 0.06,
+            th_shaken: 0.55,
+            th_waver: 0.4,
+            th_rout: 0.25,
+            rally_base: 0.04,
+            broken_after_min: 15.0,
+            broken_strength: 0.25,
+
+            f_walk: 0.004,
+            f_quick: 0.009,
+            f_run: 0.04,
+            f_fire: 0.002,
+            f_recover: 0.02,
+
+            staff_min: 1.0,
+            courier_mps: 0.0,
+            order_loss: 1.0,
+            misread: 1.0,
+            succession_min: 1.0,
+            leader_exposure: 1.0,
+
+            perceive_every: 3,
+            cell_m: 120.0,
+        }
+    }
+}

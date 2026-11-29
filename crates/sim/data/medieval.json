@@ -1,0 +1,40 @@
+{
+  "weapons": [
+    {"id":"longbow","mode":"direct","class":"missile","range":280,"rof":8,"p_hit":[[0,0.14],[50,0.11],[100,0.08],[150,0.05],[200,0.03],[250,0.015],[280,0.006]],"lethality":0.55,"pen":0.5,"ammo":72,"fear":1.4},
+    {"id":"shortbow","mode":"direct","class":"missile","range":180,"rof":6,"p_hit":[[0,0.11],[50,0.08],[100,0.05],[180,0.015]],"lethality":0.5,"pen":0.38,"ammo":40},
+    {"id":"crossbow","mode":"direct","class":"missile","range":250,"rof":2,"p_hit":[[0,0.2],[50,0.15],[100,0.1],[200,0.04],[250,0.012]],"lethality":0.6,"pen":0.65,"ammo":30},
+    {"id":"thrown_axe","mode":"direct","class":"missile","range":20,"rof":2,"p_hit":[[0,0.25],[20,0.08]],"lethality":0.6,"pen":0.55,"ammo":2}
+  ],
+  "unit_types": [
+    {"id":"huscarl","name":"Housecarls","kind":"infantry","weapons":[{"weapon":"thrown_axe","per_man":0.3}],"melee":0.02,"melee_pen":0.75,"reach":1.6,
+     "protection":{"missile":0.55,"melee":0.55,"shield":0.25},"load_kg":25,"walk":1.15,"run":2.8,
+     "formations":["shield_wall","deep_mass"],"default_formation":"shield_wall","shock":0.8,"quality":0.92,"discipline":0.85,"drill":1.2,"tags":["infantry","heavy_inf","elite"]},
+    {"id":"fyrd","name":"Select fyrd","kind":"infantry","weapons":[{"weapon":"thrown_axe","per_man":0.2}],"melee":0.012,"melee_pen":0.5,"reach":1.8,
+     "protection":{"missile":0.35,"melee":0.3,"shield":0.22},"load_kg":15,"walk":1.2,"run":3.0,
+     "formations":["shield_wall","deep_mass"],"default_formation":"shield_wall","shock":0.7,"quality":0.5,"discipline":0.3,"pursuit":0.02,"tags":["infantry","levy"]},
+    {"id":"norman_knight","name":"Norman / Breton / Flemish knights","kind":"cavalry","melee":0.024,"melee_pen":0.6,"reach":2.8,
+     "protection":{"missile":0.45,"melee":0.5},"load_kg":22,"walk":1.6,"run":7.0,
+     "formations":["cav_line","cav_column"],"default_formation":"cav_line","shock":1.6,"terror":1.2,"quality":0.8,"discipline":0.6,"pursuit":0.08,"eye":2.6,"tags":["cavalry","heavy_cav"]},
+    {"id":"norman_infantry","name":"Norman heavy infantry","kind":"infantry","melee":0.014,"melee_pen":0.55,"reach":2.0,
+     "protection":{"missile":0.45,"melee":0.45,"shield":0.2},"load_kg":22,"walk":1.2,"run":3.0,
+     "formations":["deep_mass","shield_wall"],"default_formation":"deep_mass","shock":0.8,"quality":0.62,"discipline":0.55,"tags":["infantry","heavy_inf"]},
+    {"id":"norman_archer","name":"Norman archers & crossbowmen","kind":"infantry","weapons":[{"weapon":"shortbow","per_man":0.8},{"weapon":"crossbow","per_man":0.2}],"melee":0.005,"reach":1.0,
+     "protection":{"missile":0.15,"melee":0.15},"load_kg":10,"walk":1.3,"run":3.5,
+     "formations":["archer_block","skirmish"],"default_formation":"archer_block","quality":0.6,"discipline":0.6,"skirmisher":true,"tags":["infantry","archer"]},
+    {"id":"english_longbowman","name":"English longbowmen","kind":"infantry","weapons":[{"weapon":"longbow","per_man":1.0}],"melee":0.009,"melee_pen":0.5,"reach":1.0,
+     "protection":{"missile":0.2,"melee":0.15},"load_kg":12,"walk":1.3,"run":3.5,
+     "formations":["archer_block","skirmish"],"default_formation":"archer_block","shock":0.6,"quality":0.82,"discipline":0.72,"drill":1.2,"pursuit":0.03,"tags":["infantry","archer"],"bonus_vs":{"exhausted":1.8}},
+    {"id":"english_man_at_arms","name":"English men-at-arms (dismounted)","kind":"infantry","melee":0.02,"melee_pen":0.75,"reach":1.8,
+     "protection":{"missile":0.88,"melee":0.75,"ballistic":0.2},"load_kg":30,"walk":1.1,"run":2.5,
+     "formations":["deep_mass","shield_wall"],"default_formation":"shield_wall","shock":0.9,"quality":0.9,"discipline":0.85,"drill":1.2,"tags":["infantry","heavy_inf","men_at_arms"]},
+    {"id":"french_man_at_arms","name":"French men-at-arms (dismounted)","kind":"infantry","melee":0.02,"melee_pen":0.75,"reach":1.8,
+     "protection":{"missile":0.88,"melee":0.75,"ballistic":0.2},"load_kg":32,"walk":1.05,"run":2.4,
+     "formations":["deep_mass","shield_wall"],"default_formation":"deep_mass","shock":0.9,"quality":0.78,"discipline":0.35,"pursuit":0.02,"tags":["infantry","heavy_inf","men_at_arms"]},
+    {"id":"french_knight_mounted","name":"French mounted men-at-arms","kind":"cavalry","melee":0.03,"melee_pen":0.75,"reach":3.0,
+     "protection":{"missile":0.35,"melee":0.7,"ballistic":0.15},"load_kg":34,"walk":1.5,"run":6.5,
+     "formations":["cav_line","cav_column"],"default_formation":"cav_line","shock":2.3,"terror":1.4,"quality":0.75,"discipline":0.3,"pursuit":0.08,"eye":2.6,"tags":["cavalry","heavy_cav","men_at_arms"]},
+    {"id":"french_crossbow","name":"French / Genoese crossbowmen","kind":"infantry","weapons":[{"weapon":"crossbow","per_man":1.0}],"melee":0.006,"reach":1.0,
+     "protection":{"missile":0.3,"melee":0.25,"shield":0.15},"load_kg":16,"walk":1.2,"run":3.0,
+     "formations":["archer_block","skirmish"],"default_formation":"archer_block","quality":0.55,"discipline":0.5,"tags":["infantry","archer"]}
+  ]
+}

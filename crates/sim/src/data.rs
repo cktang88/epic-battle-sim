@@ -1,0 +1,451 @@
+//! Data-driven definitions: weapons, formations, unit types, terrain types.
+//! Everything era-specific lives in JSON libraries (crates/sim/data/*.json),
+//! so the same engine runs Thermopylae and Omaha Beach.
+//!
+//! Parameter provenance is documented in docs/research/*.md and docs/PARAMETERS.md.
+
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+/// Damage class determines which protection value applies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DamageClass {
+    /// Arrows, sling stones, javelins
+    Missile,
+    /// Musket/rifle/MG bullets, canister balls
+    Ballistic,
+    /// Shell fragments / blast
+    Blast,
+    /// Solid shot (smashes through files)
+    Roundshot,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FireMode {
+    /// Aimed/volley direct fire at a formation (bows, muskets, rifles, MGs).
+    Direct,
+    /// Solid shot: casualties scale with files in the line of fire (depth) and ricochet.
+    Roundshot,
+    /// Shotgun-like cone (canister / grape). Hits per shot = pellets * p(range).
+    Canister,
+    /// Explosive shell: casualties = density * lethal area.
+    Shell,
+    /// Anti-armour: hits vs vehicles resolved against armour thickness.
+    AntiTank,
+}
+
+fn one() -> f32 {
+    1.0
+}
+fn zero() -> f32 {
+    0.0
+}
+fn t() -> bool {
+    true
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct WeaponDef {
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    pub mode: FireMode,
+    pub class: DamageClass,
+    /// Max range (m)
+    pub range: f32,
+    #[serde(default)]
+    pub min_range: f32,
+    /// Sustained *battle* rate of fire, shots per weapon per minute (not drill-ground).
+    pub rof: f32,
+    /// Piecewise-linear P(hit | shot) vs a standing close-order target, by range (m).
+    /// These are battlefield values (already degraded for stress, per Rowland/Hughes).
+    pub p_hit: Vec<[f32; 2]>,
+    /// P(casualty | hit) against an unprotected man.
+    #[serde(default = "one")]
+    pub lethality: f32,
+    /// Penetration in 0..1 "protection units" (see sim::combat::defeat_prob).
+    #[serde(default = "one")]
+    pub pen: f32,
+    /// Armour penetration (mm RHA) by range, for AntiTank / vehicle guns.
+    #[serde(default)]
+    pub pen_mm: Vec<[f32; 2]>,
+    /// Pellets per shot (canister) or effective lethal radius (m) for shells.
+    #[serde(default)]
+    pub pellets: f32,
+    #[serde(default)]
+    pub blast_radius: f32,
+    /// Men per weapon (gun crew). 1 for personal weapons.
+    #[serde(default = "one")]
+    pub crew: f32,
+    /// Rounds carried per weapon. 0 = unlimited.
+    #[serde(default)]
+    pub ammo: f32,
+    /// Fires indirectly (no LOS needed if observer has LOS).
+    #[serde(default)]
+    pub indirect: bool,
+    /// Can fire while moving (skirmishers, horse archers, MG on the move = false)
+    #[serde(default)]
+    pub fire_on_move: bool,
+    /// Black-powder smoke produced per shot (arbitrary units; musket = 1).
+    #[serde(default)]
+    pub smoke: f32,
+    /// Fraction of shots lost to misfire in heavy rain (flintlock ~0.5).
+    #[serde(default)]
+    pub rain_misfire: f32,
+    /// Base dry misfire (flintlock ~0.15).
+    #[serde(default)]
+    pub misfire: f32,
+    /// Suppression contributed per shot received (modern weapons are loud).
+    #[serde(default = "one")]
+    pub suppression: f32,
+    /// Morale shock per casualty inflicted (artillery and cavalry are frightening).
+    #[serde(default = "one")]
+    pub fear: f32,
+    /// Seconds to unlimber / set up before firing after moving.
+    #[serde(default)]
+    pub setup_s: f32,
+    /// Multiplier on first shot after a pause (loaded, aimed, clear air). Muskets ~2.
+    #[serde(default = "one")]
+    pub first_volley: f32,
+}
+
+impl WeaponDef {
+    pub fn p_at(&self, r: f32) -> f32 {
+        interp(&self.p_hit, r)
+    }
+    pub fn pen_mm_at(&self, r: f32) -> f32 {
+        interp(&self.pen_mm, r)
+    }
+}
+
+pub fn interp(table: &[[f32; 2]], x: f32) -> f32 {
+    if table.is_empty() {
+        return 0.0;
+    }
+    if x <= table[0][0] {
+        return table[0][1];
+    }
+    for w in table.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        if x <= b[0] {
+            let t = (x - a[0]) / (b[0] - a[0]).max(1e-6);
+            return a[1] + (b[1] - a[1]) * t;
+        }
+    }
+    0.0
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct FormationDef {
+    pub id: String,
+    /// Lateral metres per file.
+    pub file_w: f32,
+    /// Metres per rank in depth.
+    pub rank_d: f32,
+    /// Default number of ranks. Depth = ranks * rank_d. 0 = derive square (all-round).
+    pub ranks: f32,
+    /// Ranks able to fire.
+    pub fire_ranks: f32,
+    /// Ranks able to fight hand to hand (sarissa phalanx 5, hoplite 2, line 1-2).
+    pub melee_ranks: f32,
+    /// Melee multiplier (cohesion of the block / push).
+    #[serde(default = "one")]
+    pub melee_mult: f32,
+    /// Whether depth adds pressure in a push (phalanx, column, pike).
+    #[serde(default)]
+    pub push_depth: bool,
+    /// Square/orb/hedgehog: no flank or rear; fires from all faces.
+    #[serde(default)]
+    pub all_round: bool,
+    /// 0..1: how strongly a STEADY unit in this formation makes horses refuse.
+    pub cav_resist: f32,
+    /// Movement speed multiplier.
+    #[serde(default = "one")]
+    pub speed: f32,
+    /// Seconds to form *into* this formation for an average-drill unit.
+    pub change_s: f32,
+    /// Sensitivity to rough terrain disorder (phalanx 2.0, skirmish 0.2).
+    #[serde(default = "one")]
+    pub rough_sens: f32,
+    /// Target-size multiplier for incoming direct fire (skirmish 0.3, prone 0.25).
+    #[serde(default = "one")]
+    pub target_mult: f32,
+    /// Can charge from this formation.
+    #[serde(default = "t")]
+    pub can_charge: bool,
+    /// Mounted formation.
+    #[serde(default)]
+    pub mounted: bool,
+    /// Artillery limbered (cannot fire).
+    #[serde(default)]
+    pub limbered: bool,
+    /// Concealment bonus (prone/dispersed).
+    #[serde(default)]
+    pub conceal: f32,
+    /// Fixed number of files (march column = 4). 0 = derive from ranks.
+    #[serde(default)]
+    pub files: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Infantry,
+    Cavalry,
+    Artillery,
+    Vehicle,
+    Chariot,
+    Elephant,
+    /// Stationary/slow engines: scorpions, ballistae, onagers.
+    Engine,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct WeaponSlot {
+    pub weapon: String,
+    /// Fraction of men carrying it (archers 1.0, an MG per 12 men = 0.083), or per-crew for guns.
+    #[serde(default = "one")]
+    pub per_man: f32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+pub struct Protection {
+    #[serde(default)]
+    pub missile: f32,
+    #[serde(default)]
+    pub melee: f32,
+    #[serde(default)]
+    pub ballistic: f32,
+    /// Frontal-only extra protection from a large shield (aspis, scutum, pavise).
+    #[serde(default)]
+    pub shield: f32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+pub struct VehicleDef {
+    pub armor_front: f32,
+    pub armor_side: f32,
+    pub crew: f32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct UnitTypeDef {
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    pub kind: Kind,
+    #[serde(default)]
+    pub weapons: Vec<WeaponSlot>,
+    /// Melee casualties inflicted per engaged man per minute vs unprotected, steady opponent.
+    pub melee: f32,
+    /// Melee penetration vs protection.
+    #[serde(default = "half")]
+    pub melee_pen: f32,
+    /// Weapon reach in metres (sarissa 5.5, hoplite spear 2.4, sword 1, lance 3).
+    #[serde(default = "one")]
+    pub reach: f32,
+    #[serde(default)]
+    pub protection: Protection,
+    /// Kg carried (armour + kit). Drives fatigue.
+    #[serde(default = "default_load")]
+    pub load_kg: f32,
+    /// Walk / march speed m/s, and run / charge speed m/s.
+    pub walk: f32,
+    pub run: f32,
+    pub formations: Vec<String>,
+    pub default_formation: String,
+    /// Shock value of a charge by this type (cuirassier 2.0, knights 2.5, inf 0.6).
+    #[serde(default)]
+    pub shock: f32,
+    /// How frightening this unit is to face (elephants, heavy cav).
+    #[serde(default = "one")]
+    pub terror: f32,
+    /// Default training/quality 0..1 and discipline 0..1 (obedience, restraint from pursuit).
+    #[serde(default = "half")]
+    pub quality: f32,
+    #[serde(default = "half")]
+    pub discipline: f32,
+    /// Drill speed multiplier for formation changes and reloading.
+    #[serde(default = "one")]
+    pub drill: f32,
+    /// Pursuit lethality: fraction of routers in contact cut down per minute.
+    #[serde(default = "default_pursuit")]
+    pub pursuit: f32,
+    #[serde(default)]
+    pub vehicle: Option<VehicleDef>,
+    /// Eye height (m) for LOS.
+    #[serde(default = "default_eye")]
+    pub eye: f32,
+    /// Can evade / skirmish (light troops fall back before heavy contact).
+    #[serde(default)]
+    pub skirmisher: bool,
+    /// Men per gun for artillery.
+    #[serde(default)]
+    pub crew_per_gun: f32,
+    /// Matchup tags (e.g. "pike", "heavy_cav", "lancer", "archer", "elephant").
+    #[serde(default)]
+    pub tags: Vec<String>,
+    /// Melee damage multiplier vs targets carrying a tag: the unit-vs-unit lookup table.
+    /// e.g. pikes {"cavalry": 1.8}, lancers {"infantry_broken": 2.0}, camels {"cavalry": 1.4}.
+    #[serde(default)]
+    pub bonus_vs: HashMap<String, f32>,
+}
+
+fn half() -> f32 {
+    0.5
+}
+fn default_load() -> f32 {
+    25.0
+}
+fn default_pursuit() -> f32 {
+    0.02
+}
+fn default_eye() -> f32 {
+    1.7
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct TerrainDef {
+    pub id: String,
+    /// Movement cost multipliers (speed = base / cost). >= 99 means impassable.
+    pub foot: f32,
+    pub horse: f32,
+    pub wheeled: f32,
+    pub tracked: f32,
+    /// Probability-of-hit multiplier for direct fire at a target in this terrain.
+    pub cover_fire: f32,
+    /// Multiplier vs artillery/shell.
+    pub cover_art: f32,
+    /// Obstruction height (m) for LOS (forest 15, town 8, hedge 2).
+    pub block_h: f32,
+    /// LOS attenuation per 10 m traversed (forest ~0.25, smoke handled separately).
+    pub los_atten: f32,
+    /// Cohesion lost per minute while moving through (order breaks up).
+    pub disorder: f32,
+    /// Defensive melee multiplier (walls, buildings, stakes).
+    #[serde(default = "one")]
+    pub melee_def: f32,
+    /// Horses refuse to enter (stakes, hedgehogs, steep scarp).
+    #[serde(default)]
+    pub blocks_cav: bool,
+    /// Ground softness: how much wetness turns it to mud (ploughed field 1.0, road 0.2).
+    #[serde(default = "half_f")]
+    pub mud_sens: f32,
+    #[serde(default)]
+    pub water: bool,
+    /// Render colour (hex string) for viewers.
+    #[serde(default)]
+    pub color: String,
+}
+fn half_f() -> f32 {
+    0.5
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Library {
+    #[serde(default)]
+    pub weapons: Vec<WeaponDef>,
+    #[serde(default)]
+    pub formations: Vec<FormationDef>,
+    #[serde(default)]
+    pub unit_types: Vec<UnitTypeDef>,
+    #[serde(default)]
+    pub terrain: Vec<TerrainDef>,
+}
+
+/// Resolved, index-based registry used at runtime.
+#[derive(Clone, Debug, Default)]
+pub struct Registry {
+    pub weapons: Vec<WeaponDef>,
+    pub formations: Vec<FormationDef>,
+    pub unit_types: Vec<UnitTypeDef>,
+    pub terrain: Vec<TerrainDef>,
+    pub weapon_ix: HashMap<String, usize>,
+    pub formation_ix: HashMap<String, usize>,
+    pub unit_ix: HashMap<String, usize>,
+    pub terrain_ix: HashMap<String, usize>,
+    /// Per unit type: resolved (weapon index, per_man).
+    pub unit_weapons: Vec<Vec<(usize, f32)>>,
+    pub unit_formations: Vec<Vec<usize>>,
+}
+
+pub const BUILTIN: &[(&str, &str)] = &[
+    ("common", include_str!("../data/common.json")),
+    ("ancient", include_str!("../data/ancient.json")),
+    ("medieval", include_str!("../data/medieval.json")),
+    ("napoleonic", include_str!("../data/napoleonic.json")),
+    ("acw", include_str!("../data/acw.json")),
+];
+
+impl Registry {
+    pub fn add(&mut self, lib: Library) {
+        for w in lib.weapons {
+            upsert(&mut self.weapons, &mut self.weapon_ix, w.id.clone(), w);
+        }
+        for f in lib.formations {
+            upsert(&mut self.formations, &mut self.formation_ix, f.id.clone(), f);
+        }
+        for u in lib.unit_types {
+            upsert(&mut self.unit_types, &mut self.unit_ix, u.id.clone(), u);
+        }
+        for t in lib.terrain {
+            upsert(&mut self.terrain, &mut self.terrain_ix, t.id.clone(), t);
+        }
+    }
+    pub fn add_builtin(&mut self, name: &str) -> Result<(), String> {
+        let src = BUILTIN
+            .iter()
+            .find(|(n, _)| *n == name)
+            .ok_or_else(|| format!("unknown library '{name}'"))?
+            .1;
+        let lib: Library = serde_json::from_str(src).map_err(|e| format!("library {name}: {e}"))?;
+        self.add(lib);
+        Ok(())
+    }
+    pub fn resolve(&mut self) -> Result<(), String> {
+        self.unit_weapons.clear();
+        self.unit_formations.clear();
+        for u in &self.unit_types {
+            let mut ws = Vec::new();
+            for s in &u.weapons {
+                let wi = *self
+                    .weapon_ix
+                    .get(&s.weapon)
+                    .ok_or_else(|| format!("unit {}: unknown weapon {}", u.id, s.weapon))?;
+                ws.push((wi, s.per_man));
+            }
+            self.unit_weapons.push(ws);
+            let mut fs = Vec::new();
+            for f in &u.formations {
+                fs.push(
+                    *self
+                        .formation_ix
+                        .get(f)
+                        .ok_or_else(|| format!("unit {}: unknown formation {}", u.id, f))?,
+                );
+            }
+            if !self.formation_ix.contains_key(&u.default_formation) {
+                return Err(format!("unit {}: unknown default formation {}", u.id, u.default_formation));
+            }
+            self.unit_formations.push(fs);
+        }
+        Ok(())
+    }
+    pub fn formation(&self, id: &str) -> Option<usize> {
+        self.formation_ix.get(id).copied()
+    }
+    pub fn terrain_id(&self, id: &str) -> Option<usize> {
+        self.terrain_ix.get(id).copied()
+    }
+}
+
+fn upsert<T>(v: &mut Vec<T>, ix: &mut HashMap<String, usize>, k: String, item: T) {
+    if let Some(&i) = ix.get(&k) {
+        v[i] = item;
+    } else {
+        ix.insert(k, v.len());
+        v.push(item);
+    }
+}
