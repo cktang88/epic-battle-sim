@@ -170,8 +170,9 @@ impl Default for Tuning {
             m_push: 0.12,
             rally_clear_m: 400.0,
 
-            f_walk: 0.004,
-            f_quick: 0.009,
+            // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
+            f_walk: 0.0007,
+            f_quick: 0.0017,
             f_run: 0.04,
             f_fire: 0.002,
             f_recover: 0.02,
