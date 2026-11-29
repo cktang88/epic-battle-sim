@@ -1,0 +1,23 @@
+{
+  "name": "Micro: hoplite phalanx vs Persian sparabara block, frontal, open ground (Marathon wings / Plataea)",
+  "libraries": ["ancient"], "era": "ancient", "start": "07:00", "duration_h": 1.0, "dt": 2,
+  "map": {"width": 2000, "height": 2000, "cell": 20},
+  "sides": [
+    {"id": "gr", "name": "Greeks", "retreat_bearing": 180},
+    {"id": "pe", "name": "Persians", "retreat_bearing": 0}
+  ],
+  "oob": [
+    {"id": "hop", "name": "Hoplites", "side": "gr", "leader": {"name": "Strategos", "skill": 0.6, "aggression": 0.6},
+     "units": [{"type": "athenian_hoplite", "count": 1, "men": 900, "at": [1000, 1150], "facing": 0, "formation": "hoplite_phalanx", "ranks": 8}],
+     "initial": {"kind": "attack", "target": [1000, 850], "immediate": true}},
+    {"id": "spa", "name": "Sparabara", "side": "pe", "leader": {"name": "Hazarapatish", "skill": 0.5},
+     "units": [{"type": "persian_sparabara", "count": 1, "men": 1000, "at": [1000, 850], "facing": 180, "formation": "deep_mass", "ranks": 10}],
+     "initial": {"kind": "hold", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "persians_rout", "grade": "A", "kind": "routs", "command": "spa", "frac": 0.5, "desc": "Sparabara block is broken by the hoplites"},
+    {"id": "hoplites_hold", "grade": "A", "kind": "routs", "command": "hop", "never": true, "desc": "Hoplites do not break"},
+    {"id": "hop_losses", "grade": "B", "kind": "losses", "command": "hop", "max": 0.10, "desc": "Hoplite losses light (<10%)"},
+    {"id": "pe_losses", "grade": "B", "kind": "losses", "command": "spa", "min": 0.10, "desc": "Persian losses substantial (>10%)"}
+  ]
+}

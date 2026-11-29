@@ -422,17 +422,17 @@
        "name": "Persian hazarabam (west wing)",
        "line": [
         [
-         690,
+         717.6215644820296,
          770
         ],
         [
-         1163.142857142857,
+         1149.4186046511627,
          770
         ]
        ],
        "facing": 180,
        "formation": "deep_mass",
-       "ranks": 14
+       "ranks": 15
       }
      ]
     },
@@ -463,17 +463,17 @@
        "name": "Persian & Sakae hazarabam (centre)",
        "line": [
         [
-         1163.142857142857,
+         1149.4186046511627,
          770
         ],
         [
-         1636.2857142857142,
+         1581.215644820296,
          770
         ]
        ],
        "facing": 180,
        "formation": "deep_mass",
-       "ranks": 14,
+       "ranks": 15,
        "quality": 0.62,
        "discipline": 0.65
       }
@@ -501,17 +501,17 @@
        "name": "Persian hazarabam (east wing)",
        "line": [
         [
-         1636.2857142857142,
+         1581.215644820296,
          770
         ],
         [
-         2168.5714285714284,
+         2066.9873150105705,
          770
         ]
        ],
        "facing": 180,
        "formation": "deep_mass",
-       "ranks": 14
+       "ranks": 15
       }
      ]
     }
