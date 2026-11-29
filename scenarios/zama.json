@@ -1432,6 +1432,96 @@
    "command": "rom_army",
    "never": true,
    "desc": "Scipio survives"
+  },
+  {
+   "id": "zm_cav_l_rear_east",
+   "grade": "B",
+   "kind": "position",
+   "command": "rom_cav_l",
+   "at": "08:25",
+   "pos": [
+    3700,
+    2350
+   ],
+   "tol": 250,
+   "desc": "Laelius's Italian horse back on the Carthaginian rear on the east flank, after the pursuit. Polybius 15.14.7-8 (cavalry return and rear attack, as read in conduct doc) [H]; Livy 30.35 'returned from the pursuit at the right moment and attacked the enemy in the rear' [H, summary]. Derivation: the east end of the veterans' line is x 3600 at y 2200 (scenario JSON, car_vets E); the point is 100 m beyond that end and 150 m behind the veterans' line, in the free ground at the Carthaginian rear. Time 08:25 is a design window: 15 min after the 08:10 return order, to allow the ride back. Not the script's target point. [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zm_cav_r_rear_west",
+   "grade": "B",
+   "kind": "position",
+   "command": "rom_cav_r",
+   "at": "08:25",
+   "pos": [
+    1700,
+    2350
+   ],
+   "tol": 300,
+   "desc": "Masinissa's Numidians back on the Carthaginian rear on the west flank, after routing the Numidian allies. Polybius 15.14.7-8 [H, as read in conduct doc]; Livy 30.35 [H, summary]. Derivation: the west end of the veterans' line is x 2000 at y 2200 and the west end of the second line is x 1900 at y 1960; the point is 300 m west of the veterans' start and 150 m behind their line. Tolerance 300 covers the uncertainty in the west edge of the rear. Time 08:25 is a design window (see zm_cav_l_rear_east). [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zm_vets_deploy_rear",
+   "grade": "C",
+   "kind": "position",
+   "command": "car_vets",
+   "at": "07:00",
+   "pos": [
+    2800,
+    2150
+   ],
+   "tol": 120,
+   "desc": "Hannibal's veterans from Italy placed behind the second line by about a stade. Polybius 15.11.2 'more than a stade' behind the second line [H, as read in conduct doc]. Attic stade about 185 m (conduct doc), so the line is about 1960 + 185 = 2145 m. Tolerance 120 m covers the spread in the stade's length and the sim's centroid. Grade C: a deployment check, not an outcome, and the stade's length is an approximation. [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zm_second_holds",
+   "grade": "C",
+   "kind": "position",
+   "command": "car_second",
+   "at": "07:40",
+   "pos": [
+    2800,
+    1960
+   ],
+   "tol": 150,
+   "desc": "The Libyan and Carthaginian second line keeps its position while the principes engage it, and does not give way until the cavalry return. Polybius 15.14.5-6 'for long doubtful' [H, as read in conduct doc]; Livy 30.34: the second line 'did not support' the auxiliaries [H, summary]. Position is the second line's deployment line (JSON car_second, y 1960). Grade C: the source says the contest was doubtful, not that the line held an exact position; this tests the design choice that the second line is held rather than advanced. [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zm_car_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "car",
+   "count": "killed",
+   "min": 0.37,
+   "max": 0.6,
+   "desc": "Carthaginian killed about 15,000 to 20,000+ of 40,500 (sim start). Low end 15,000 / 40,500 = 0.370 (modern estimate, conduct doc). High end 20,000 / 40,500 = 0.494 (Polybius 15.14.9 and Livy 30.35 'above 20,000'); the 0.60 upper bound covers 'above' in Livy (24,300). Source: Polybius 15.14.9 as read in conduct doc; Livy 30.35 [H, summary]. [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zm_car_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "car",
+   "count": "captured",
+   "min": 0.3,
+   "max": 0.5,
+   "desc": "Carthaginian captured 'almost as many' as the dead (Livy 30.35) or 'nearly the same number' (Polybius 15.14.9). Band 0.30-0.50 of 40,500 is 12,150 to 20,250, which covers the modern 15,000-20,000 band and the 'nearly as many' reading. The combined dead-plus-captured total would exceed the sim's army at the high end; see the conflict note in section 4. [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zm_rom_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "rom",
+   "count": "killed",
+   "min": 0.02,
+   "max": 0.08,
+   "desc": "Roman dead about 1,500 (Polybius 15.14.9 'more than fifteen hundred'; Livy 30.35 '1500'). 1,500 / 35,460 = 0.042. Band 0.02-0.08 is 709 to 2,837 men, which matches the scenario's absolute band 500-3,000 at the sim's strength. [grading proposal: docs/research/grading/zama.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 1,
+  "losses": 2,
+  "leaders": 2,
+  "note": "Both sources agree on the Roman victory, the Carthaginian destruction and the rear attack by the cavalry; the sources give no clock times, so event weight is lowest. Position rests on the attested rear envelopment and on coordinates derived from the scenario frame, not on source coordinates. Losses use bands; the sim's Carthaginian strength (40,500) is close to the dead-plus-captured sum in the sources, which is flagged as a conflict. Hannibal's escape is inferred from silence."
+ }
 }

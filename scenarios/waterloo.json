@@ -8468,6 +8468,113 @@
    "b": "al",
    "min": 1.0,
    "max": 2.2
+  },
+  {
+   "id": "wellington_ridge_centre",
+   "grade": "A",
+   "kind": "position",
+   "command": "wellington",
+   "at": "15:00",
+   "pos": [
+    4000,
+    2000
+   ],
+   "tol": 250,
+   "desc": "Wellington on the ridge at the Brussels road junction through the day. Sources: Wellington's dispatch (Wikisource, search snippet) and the reverse-slope deployment in conduct doc section 7. Coordinates: where the Brussels road polyline meets the ridge (map.features road vertex at (4000, 2000)), not a script target. Tests that the allied command stays on the ridge, not that it moves to a specific point. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "union_charge_valley",
+   "grade": "C",
+   "kind": "position",
+   "command": "union",
+   "at": "14:15",
+   "pos": [
+    4300,
+    2350
+   ],
+   "tol": 300,
+   "desc": "Union Brigade has charged down the reverse slope into the valley south of the crest, near La Haye Sainte. Sources: conduct doc section 5.1 (Union Brigade charge 14:00-15:00, after d'Erlon's repulse; Ponsonby's counter-charge). Coordinates: an estimate of the charge's extent in the valley, derived from the brigade's start (4600, 1770) and the French column front. Only the direction is sourced; grade C. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "derlon_mid_slope",
+   "grade": "B",
+   "kind": "position",
+   "command": "derlon",
+   "at": "13:50",
+   "pos": [
+    4500,
+    2500
+   ],
+   "tol": 300,
+   "desc": "I Corps columns about halfway up the slope toward the allied crest at 13:50, having begun the attack at about 13:30. Sources: conduct doc section 6.2 and CW-2 (d'Erlon's attack begins no earlier than 13:00, reaches the allied line by 13:30, +/-15 min). Coordinates: the French start line at y about 3300 and the crest at y about 2000, halved and rounded. Overlap: the script's Donzelot target is at (4470, 2060), but the check is the midpoint of the approach, not the crest. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "milhaud_front_squares",
+   "grade": "C",
+   "kind": "position",
+   "command": "milhaud",
+   "at": "16:00",
+   "pos": [
+    3800,
+    2300
+   ],
+   "tol": 300,
+   "desc": "Milhaud's cuirassiers in the valley below the squares near La Haye Sainte at about 16:00, first wave. Sources: conduct doc section 5.2 and CW-7 (first Ney cavalry attack 15:30-16:00, about 4,800 sabres). Coordinates: the valley just south of the crest and west of La Haye Sainte, derived from Milhaud's start (4300-4450, 3720) and the squares' line. Only the timing and direction are sourced; grade C. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "fr_casualties",
+   "grade": "B",
+   "kind": "losses",
+   "side": "fr",
+   "min": 0.42,
+   "max": 0.56,
+   "desc": "French casualties (killed+wounded+captured, default count) 42-56% of the sim's 66,176. Sources: Wikipedia, 24,000-27,000 killed and wounded plus about 8,000 captured = 32,000-35,000 (0.48-0.53 of 66,176). Band widened to cover the historical denominator (72,000-74,500 gives 0.43-0.49) and the sim's own range. Deserters (about 15,000, Wikipedia) are excluded. The scenario's loss_french check (24,000-45,000 absolute) is consistent with this. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "fr_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "fr",
+   "count": "captured",
+   "min": 0.1,
+   "max": 0.14,
+   "desc": "French captured 10-14% of 66,176. Source: Wikipedia, about 8,000 captured (8,000/66,176 = 0.121). Band covers about 6,600 to 9,300. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "wellington_killed",
+   "grade": "B",
+   "kind": "losses",
+   "command": "wellington",
+   "count": "killed",
+   "min": 0.05,
+   "max": 0.08,
+   "desc": "Wellington's army killed 5-8% of 54,904. Source: Wikipedia, 3,500 killed (3,500/54,904 = 0.064; against a 68,000 historical strength, 0.051). Killed only; wounded and missing are excluded. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "wellington_casualties",
+   "grade": "B",
+   "kind": "losses",
+   "command": "wellington",
+   "min": 0.22,
+   "max": 0.34,
+   "desc": "Wellington's army casualties (killed+wounded+captured) 22-34% of 54,904. Source: Wikipedia, 17,000 total of which 3,300 missing; excluding missing gives 13,700 (0.250), and the total gives 0.310. Lower bound covers the missing-excluded figure. Upper bound covers the total against the sim's smaller strength. Consistent with the scenario's loss_wellington check (0.18-0.32), which is widened to 0.34 here. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "blucher_casualties",
+   "grade": "B",
+   "kind": "losses",
+   "command": "blucher",
+   "min": 0.13,
+   "max": 0.22,
+   "desc": "Prussian casualties 13-22% of the sim's 35,118. Source: Wikipedia, 6,604-7,000 total. Against the sim's strength: 0.188-0.199. Against the historical 50,000 present: 0.132-0.140. The band covers both. [grading proposal: docs/research/grading/waterloo.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 2,
+  "losses": 2,
+  "leaders": 2,
+  "note": "Outcome and aims are attested in Wellington's dispatch, Napoleon's aims and Blucher's arrival; positions are derived from the map, not sourced; event timings conflict for the cavalry and La Haye Sainte; loss totals agree in outline but the sim's army sizes differ from history."
+ }
 }
