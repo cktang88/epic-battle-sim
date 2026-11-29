@@ -170,6 +170,8 @@ impl World {
             }
             rec += 0.01 * fb + 0.004 * e.motivation;
             // instantaneous shock from frightening casualties (artillery, impact, trampling)
+            // being driven back: the front rank gives ground, the press from behind falters
+            drain += tun.m_push * e.push_tick;
             let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens;
             {
                 let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * if e.melee_any { 2.0 } else { 1.0 };
@@ -181,7 +183,7 @@ impl World {
                     tun.m_contagion * contagion.min(4.0) * sens,
                     tun.m_army_drain * demor * sens,
                     (tun.m_fatigue * e.fatigue + horse_fear) * sens,
-                    shock / dtm,
+                    shock / dtm + tun.m_push * e.push_tick * sens,
                     rec,
                 ];
             }

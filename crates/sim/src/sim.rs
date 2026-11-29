@@ -17,6 +17,7 @@ impl World {
             e.cas_tick = 0.0;
             e.incoming_tick = 0.0;
             e.fear_tick = 0.0;
+            e.push_tick = 0.0;
         }
         self.env.update(self.t, self.dt, self.tun.smoke_half_life_s);
         self.arrivals();

@@ -89,7 +89,19 @@ impl World {
                 let oobb = o.obb();
                 let gap = me_obb.gap(&oobb);
                 if gap < 2.5 {
-                    let asp = aspect_obb(&me_obb, &oobb);
+                    let mut asp = aspect_obb(&me_obb, &oobb);
+                    // an enemy body striking the junction between us and an adjacent friendly body
+                    // meets two fronts, not a naked flank
+                    if asp == Aspect::Flank {
+                        let side_sign = (o.pos - pos).dot(me_obb.right).signum();
+                        let anchored = near_buf.iter().any(|&k| {
+                            let f = &self.els[k as usize];
+                            k as usize != i && f.side == side && f.active() && !f.state.fleeing() && f.obb().gap(&me_obb) < 30.0 && (f.pos - pos).dot(me_obb.right).signum() == side_sign && f.obb().gap(&oobb) < 5.0
+                        });
+                        if anchored {
+                            asp = Aspect::Front;
+                        }
+                    }
                     contacts.push((j as u32, asp as u8));
                 }
                 if !full {
@@ -126,12 +138,26 @@ impl World {
                         // a flank is only threatened if the enemy is oriented on it and no friendly
                         // body stands between (a covered flank is the neighbour's front)
                         let facing_me = V2::from_bearing(o.facing).dot((pos - o.pos).norm()) > 0.3 || o.charge == Some(i as u32);
+                        // a flank resting on an adjacent friendly body (a continuous line) is not in
+                        // the air; for the rear, a friendly body between us and the threat covers it
+                        let side_sign = (o.pos - pos).dot(me_obb.right).signum();
                         let covered = facing_me
                             && near_buf.iter().any(|&k| {
                                 let f = &self.els[k as usize];
-                                k as usize != i && f.side == side && f.active() && !f.state.fleeing() && f.obb().gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
+                                if k as usize == i || f.side != side || !f.active() || f.state.fleeing() {
+                                    return false;
+                                }
+                                if asp == Aspect::Flank {
+                                    // anchored on an adjacent friend, or a friend stands between us and the threat on that side
+                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (f.obb().gap(&me_obb) < 30.0 || f.obb().gap(&oobb) < gap * 0.9)
+                                } else {
+                                    f.obb().gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
+                                }
                             });
                         if facing_me && !covered {
+                            if std::env::var("BSIM_DEBUG_EL").map(|n| n == self.els[i].name).unwrap_or(false) {
+                                eprintln!("   flank threat from {} asp={:?} gap={:.0}", o.name, asp, gap);
+                            }
                             threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
                         }
                     }
@@ -158,6 +184,12 @@ impl World {
             // LOS on chosen target (only on full ticks)
             // front_enemy keeps the true gap distance as its value
             let front = front.map(|(j, _)| (j, me_obb.gap(&self.els[j as usize].obb()).max(0.0)));
+            if let Ok(nm) = std::env::var("BSIM_DEBUG_EL") {
+                if self.els[i].name == nm && full {
+                    let cs: Vec<String> = contacts.iter().map(|&(j, a)| format!("{}:{}", self.els[j as usize].name, a)).collect();
+                    eprintln!("dbg t={:.0} {} threat_flank={} contacts={:?}", self.t, nm, threat_flank, cs);
+                }
+            }
             let e = &mut self.els[i];
             e.contacts = contacts;
             if full {

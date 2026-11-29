@@ -85,6 +85,8 @@ pub struct Tuning {
     pub rally_min_s: f32,
     /// Instant morale shock per (fear-weighted casualty / men).
     pub m_shock: f32,
+    /// Morale drain per minute when being driven back along the whole front at full disadvantage.
+    pub m_push: f32,
     pub rally_clear_m: f32,
 
     // ---- fatigue (per minute)
@@ -165,6 +167,7 @@ impl Default for Tuning {
             broken_strength: 0.25,
             rally_min_s: 300.0,
             m_shock: 0.35,
+            m_push: 0.12,
             rally_clear_m: 400.0,
 
             f_walk: 0.004,

@@ -859,7 +859,7 @@ impl World {
                 l.pos += back * push * 0.5 * share;
             }
             l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share).max(0.0);
-            l.fear_tick += mag * 4.0 * dt / 60.0 * share;
+            l.push_tick = (l.push_tick + mag * share).min(1.0);
         }
         // fatigue (armour weight makes it worse)
         for &x in &[a, b] {
@@ -937,6 +937,21 @@ impl World {
                 left = 0.0;
             } else {
                 right = 0.0;
+            }
+        }
+        // nor can they wheel round a flank that rests on an adjacent friendly body of y
+        {
+            let yo = ey.obb();
+            for (k, f) in self.els.iter().enumerate() {
+                if k == y || f.side != ey.side || !f.active() || f.state.fleeing() || f.obb().gap(&yo) > 30.0 {
+                    continue;
+                }
+                let (uf, _) = xo.local(f.pos);
+                if uf < u {
+                    left = 0.0;
+                } else {
+                    right = 0.0;
+                }
             }
         }
         let overhang = (left + right).min(ex.width - w).max(0.0);
@@ -1021,9 +1036,13 @@ impl World {
             Kind::Chariot => 2.5,
             _ => 1.0,
         };
-        let depth_f = if fx.push_depth { 1.0 + 0.06 * ex.ranks.min(30.0) } else { 1.0 };
+        // depth helps the push with diminishing returns (rear ranks steady and shove the front)
+        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() } else { 1.0 };
         let terr = self.terrain.def_at(ex.pos).melee_def;
-        let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * charge * crowd * slope * terr * fx.melee_mult.sqrt();
+        // big shields and body armour are what let a front rank lean into the enemy and hold
+        // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
+        let armour = 0.6 + ux.protection.melee + 0.5 * ux.protection.shield;
+        let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd * slope * terr * fx.melee_mult.sqrt();
         (power * pen, pressure)
     }
 

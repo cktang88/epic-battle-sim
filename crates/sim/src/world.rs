@@ -127,6 +127,8 @@ pub struct Element {
     pub fire_seq: u32,
     /// Able men temporarily out of the ranks (helping wounded to the rear, skulking); they drift back when quiet.
     pub absent: f32,
+    /// Scratch: share-weighted magnitude of being driven back this tick (0..1).
+    pub push_tick: f32,
     /// Discipline with a full cadre; effective discipline falls as officers are lost.
     pub disc0: f32,
     pub via: VecDeque<V2>,
@@ -649,6 +651,7 @@ impl World {
                 officers: 1.0,
                 fire_seq: 0,
                 absent: 0.0,
+                push_tick: 0.0,
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 pace: 0,
