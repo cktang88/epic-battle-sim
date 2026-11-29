@@ -356,7 +356,12 @@ impl World {
             t.incoming_tick += h.cas.max(0.01);
         }
         if cas > 0.0 {
+            // aimed rifle fire picks out officers ("aim for the epaulettes")
+            let src = &self.els[h.src as usize];
+            let marksmen = self.reg.unit_weapons[src.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].id.contains("rifle") && !self.reg.weapons[wi].id.contains("musket"));
+            self.officer_bias = if marksmen && h.cause == Cause::Fire { 4.0 } else { 1.0 };
             self.casualties(ti, cas, h.cause, h.fear);
+            self.officer_bias = 1.0;
         }
     }
 
@@ -386,6 +391,15 @@ impl World {
             t.wounded += (cas - cap) * (1.0 - kill_frac);
             t.cas_tick += cas;
             t.fear_tick += cas * fear;
+            // officers stand in front, are conspicuous and lead charges: they fall disproportionately
+            let exposure = match cause {
+                Cause::Fire => 1.6,
+                Cause::Melee | Cause::Impact => 2.0,
+                _ => 1.0,
+            } * self.officer_bias;
+            let lost = (cas / before * exposure).min(1.0);
+            t.officers = (t.officers * (1.0 - lost)).max(0.0);
+            t.discipline = t.disc0 * (0.5 + 0.5 * t.officers);
         }
         // leader risk: leaders standing with this element
         let pos = self.els[ti].pos;

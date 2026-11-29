@@ -121,6 +121,10 @@ pub struct Element {
     pub axis: f32,
     /// Slot this element was last assigned by its command (to rejoin after rallying).
     pub slot: V2,
+    /// Surviving fraction of the company officers / NCO cadre (file closers, sergeants).
+    pub officers: f32,
+    /// Discipline with a full cadre; effective discipline falls as officers are lost.
+    pub disc0: f32,
     pub via: VecDeque<V2>,
     pub pace: u8,
     pub style: AttackStyle,
@@ -330,6 +334,8 @@ pub struct World {
     pub winner: Option<u8>,
     /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
     pub cas_cause: Vec<[f32; 6]>,
+    /// Scratch: officer-targeting multiplier for the casualties being applied.
+    pub officer_bias: f32,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -416,6 +422,7 @@ impl World {
             ended: false,
             winner: None,
             cas_cause: vec![],
+            officer_bias: 1.0,
         };
 
         for c in &sc.oob {
@@ -635,6 +642,8 @@ impl World {
                 goal_facing: facing,
                 axis: facing,
                 slot: pos,
+                officers: 1.0,
+                disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 pace: 0,
                 style: udef_style(&udef),

@@ -133,7 +133,8 @@ impl World {
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
             if e.morale < e.morale0 {
-                rec += tun.m_recover * (e.morale0 - e.morale) * if quiet { 1.0 } else { 0.25 };
+                // officers and sergeants steady the men; without them recovery is slow
+                rec += tun.m_recover * (e.morale0 - e.morale) * if quiet { 1.0 } else { 0.25 } * (0.4 + 0.6 * e.officers);
             }
             rec += tun.m_leader * aura;
             if support {
@@ -222,7 +223,7 @@ impl World {
                     if demor > 1.0 {
                         mult *= 0.2;
                     }
-                    let p = (tun.rally_base * mult).min(0.5) * dtm;
+                    let p = (tun.rally_base * mult * (0.3 + 0.7 * e.officers)).min(0.5) * dtm;
                     let mut rng = crate::rng::Rng::stream(self.seed, i as u64 ^ 0xA11, self.tick);
                     if rng.chance(p) {
                         e.state = MState::Rallying;
