@@ -8300,7 +8300,7 @@
   },
   {
    "id": "lhs_falls",
-   "grade": "A",
+   "grade": "B",
    "desc": "La Haye Sainte French by 19:00 (fell ~18:00-18:30 when the KGL ran out of ammunition)",
    "kind": "zone_held",
    "zone": "la_haye_sainte",
@@ -8338,7 +8338,7 @@
   {
    "id": "union_destroyed",
    "grade": "B",
-   "desc": "The Union Brigade is destroyed by the counter-charge of Milhaud's cuirassiers and Jacquinot's lancers (14:00-15:30)",
+   "desc": "The Union Brigade is destroyed by the counter-charge of Milhaud's cuirassiers and Jacquinot's lancers (14:00-15:30) [Wikipedia: the charge 'drove back' d'Erlon, then was cut up by counter-charge; 'destroyed' is disputed]",
    "kind": "routs",
    "command": "union",
    "frac": 0.5,
@@ -8417,7 +8417,7 @@
   },
   {
    "id": "guard_repulsed",
-   "grade": "A",
+   "grade": "B",
    "desc": "The Middle Guard is repulsed: at least half rout 19:40-20:40",
    "kind": "routs",
    "command": "middleguard",
@@ -8521,9 +8521,9 @@
    "grade": "B",
    "kind": "losses",
    "side": "fr",
-   "min": 0.42,
+   "min": 0.36,
    "max": 0.56,
-   "desc": "French casualties (killed+wounded+captured, default count) 42-56% of the sim's 66,176. Sources: Wikipedia, 24,000-27,000 killed and wounded plus about 8,000 captured = 32,000-35,000 (0.48-0.53 of 66,176). Band widened to cover the historical denominator (72,000-74,500 gives 0.43-0.49) and the sim's own range. Deserters (about 15,000, Wikipedia) are excluded. The scenario's loss_french check (24,000-45,000 absolute) is consistent with this. [grading proposal: docs/research/grading/waterloo.md]"
+   "desc": "French casualties (killed+wounded+captured, default count) 42-56% of the sim's 66,176. Sources: Wikipedia, 24,000-27,000 killed and wounded plus about 8,000 captured = 32,000-35,000 (0.48-0.53 of 66,176). Band widened to cover the historical denominator (72,000-74,500 gives 0.43-0.49) and the sim's own range. Deserters (about 15,000, Wikipedia) are excluded. The scenario's loss_french check (24,000-45,000 absolute) is consistent with this. [grading proposal: docs/research/grading/waterloo.md] [min lowered to Barbero's reading, 0.36; crosscheck/waterloo.md]"
   },
   {
    "id": "fr_captured",

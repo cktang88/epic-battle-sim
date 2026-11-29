@@ -154,3 +154,11 @@ Gaugamela +2.1. Losses: Cannae 86.9->80.7, Hydaspes 81.0->75.0, Hastings 72.0->6
 Kept: it is a physical constraint (a formed close-order body cannot be run through), and the
 net is positive. Open: why Cannae drops, since the encircled Romans' inability to flee is
 exactly the press.
+
+### Cross-check batch 2 (Agincourt, Zama, Pydna, Waterloo)
+Applied: description/band mismatches, overstated grades (A->B where Wikipedia gives no time),
+Zama cavalry rout window to 07:42 (40 min after the 07:02 charge), Pydna break windows widened
+to 16:00, Waterloo French casualty min to Barbero's 0.36. Open (strength changes, need modern
+OOB sources): Waterloo under-strength (Wellington -20%, Prussians -30% vs infobox), Cannae
+Roman light infantry 6,000 vs 15,000, Gaugamela Macedonian infantry 33,600 vs ~40,000, Zama
+elephant count (80 vs 20 units).

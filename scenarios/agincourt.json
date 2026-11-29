@@ -1358,7 +1358,7 @@
    "side": "fr",
    "min": 0.25,
    "max": 0.6,
-   "desc": "French dead 4,000-6,500+ (25-45%+ of ~13,000)"
+   "desc": "French casualties (killed+captured): 4,000-6,500 dead (30-49% of 13,200; Wikipedia, Curry, Sumption) plus 700-2,200 prisoners; crosscheck/agincourt.md"
   },
   {
    "id": "en_losses",
@@ -1375,7 +1375,7 @@
    "a": "fr",
    "b": "en",
    "min": 6.0,
-   "desc": "French:English loss ratio high (historical >10)"
+   "desc": "French:English loss ratio high (Wikipedia ~10:1, 6,000:600); min 6 allows for low French estimates"
   },
   {
    "id": "henry_lives",
@@ -1423,7 +1423,7 @@
     1200
    ],
    "tol": 60,
-   "desc": "King's battle (Henry) at the centre of the field after the bowshot advance. Sources: Henry fought in the centre (Gesta; Wikipedia via conduct §2.1, §6.3); field centre x=1000 from the woods at 655 and 1345 (Sumption p.454 via WP, 690 m frontage). Timing from the walking advance at 10:32 over about 360 m at walk pace (X). [grading proposal: docs/research/grading/agincourt.md]"
+   "desc": "King's battle (Henry) at the centre of the field after the bowshot advance. Sources: Henry fought in the centre (Gesta; conduct §2.1, §6.3); field centre x=1000 from the woods at 655 and 1345 (Sumption p.454 via WP, 690 m frontage). Timing from the walking advance at 10:32 over about 360 m at walk pace (X). [grading proposal: docs/research/grading/agincourt.md] [Wikipedia gives no positions; crosscheck/agincourt.md]"
   },
   {
    "id": "pos_eng_archers_w_flank",
@@ -1436,7 +1436,7 @@
     1200
    ],
    "tol": 40,
-   "desc": "Left-wing archers forward on the flank, between stakes and the west woods. Sources: archers on the flanks, forward, woods both sides (Mortimer pp.436-439; Wikipedia via conduct §2.1, §3.1). x=728 is the centre of the JSON left-wing line (665-790), which is itself derived from the 690 m frontage. [grading proposal: docs/research/grading/agincourt.md]"
+   "desc": "Left-wing archers forward on the flank, between stakes and the west woods. Sources: archers on the flanks, forward, woods both sides (Mortimer pp.436-439; conduct §2.1, §3.1). x=728 is the centre of the JSON left-wing line (665-790), which is itself derived from the 690 m frontage. [grading proposal: docs/research/grading/agincourt.md] [Wikipedia gives no positions; crosscheck/agincourt.md]"
   },
   {
    "id": "pos_eng_archers_e_flank",
@@ -1449,7 +1449,7 @@
     1200
    ],
    "tol": 40,
-   "desc": "Right-wing archers forward on the east flank, mirror of the west wing. Same sources as pos_eng_archers_w_flank. x=1266 is the centre of the JSON right-wing line (1204-1329). [grading proposal: docs/research/grading/agincourt.md]"
+   "desc": "Right-wing archers forward on the east flank, mirror of the west wing. Same sources as pos_eng_archers_w_flank. x=1266 is the centre of the JSON right-wing line (1204-1329). [grading proposal: docs/research/grading/agincourt.md] [Wikipedia gives no positions; crosscheck/agincourt.md]"
   },
   {
    "id": "pos_van_a_contact",

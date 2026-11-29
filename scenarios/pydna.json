@@ -1623,9 +1623,9 @@
    "grade": "A",
    "kind": "army_breaks",
    "side": "mac",
-   "from": "16:15",
+   "from": "16:00",
    "to": "18:00",
-   "desc": "Phalanx collapses within ~1 h of the gaps opening; ~2-3 h total"
+   "desc": "Phalanx collapses within ~1 h of the gaps opening; ~2-3 h total [window widened earlier: Wikipedia has the centres engage ~15:00 and the battle last ~1 h; crosscheck/pydna.md]"
   },
   {
    "id": "mac_losses",
@@ -1655,7 +1655,7 @@
   },
   {
    "id": "cav_never",
-   "grade": "A",
+   "grade": "B",
    "kind": "contact",
    "command": "mac_cav",
    "never": true,
@@ -1663,7 +1663,7 @@
   },
   {
    "id": "pael_hurt",
-   "grade": "B",
+   "grade": "C",
    "kind": "losses",
    "command": "rom_pael",
    "min": 0.06,
@@ -1672,7 +1672,7 @@
   },
   {
    "id": "phalanx_front",
-   "grade": "A",
+   "grade": "B",
    "kind": "losses",
    "command": "mac_phalanx",
    "max": 0.06,
@@ -1684,10 +1684,10 @@
    "grade": "A",
    "kind": "routs",
    "command": "mac_phalanx",
-   "from": "16:15",
+   "from": "16:00",
    "to": "17:45",
    "frac": 0.5,
-   "desc": "Phalanx breaks after the gaps open (PY-7)"
+   "desc": "Phalanx breaks after the gaps open (PY-7) [window widened earlier: Wikipedia has the centres engage ~15:00 and the battle last ~1 h; crosscheck/pydna.md]"
   },
   {
    "id": "agema_dies",

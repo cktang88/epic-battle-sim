@@ -1,0 +1,1120 @@
+{
+ "name": "Bannockburn (second day), 24 June 1314 (held-out)",
+ "date": "1314-06-24",
+ "description": "Held-out validation battle. At dawn the Scottish spear divisions advance from the dry ground on to the carse where the English army spent the night, hemmed by the Bannock burn and the Pelstream; Gloucester's charge fails, the cavalry is crushed against the schiltrons, the flank archers are scattered by Keith's horse, and the English army breaks. Sources: Barbour, The Bruce XI-XIII; Vita Edwardi Secundi; Lanercost; Scalacronica; Barrow; Cornell; Armstrong. See heldout/research/bannockburn.md.",
+ "libraries": [
+  "ancient",
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "04:15",
+ "duration_h": 5.0,
+ "dt": 2,
+ "map": {
+  "width": 4500,
+  "height": 3200,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "tilt",
+    "bearing": 90,
+    "grade": -0.006
+   },
+   {
+    "type": "set",
+    "h": 0,
+    "shape": "rect",
+    "c": [
+     4400,
+     1600
+    ],
+    "size": [
+     200,
+     3200
+    ]
+   }
+  ],
+  "features": [
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      0,
+      2650
+     ],
+     [
+      1600,
+      2600
+     ],
+     [
+      2600,
+      2500
+     ],
+     [
+      3500,
+      1900
+     ],
+     [
+      3900,
+      1000
+     ],
+     [
+      4300,
+      600
+     ]
+    ],
+    "width": 14
+   },
+   {
+    "terrain": "marsh",
+    "shape": "line",
+    "pts": [
+     [
+      1600,
+      2620
+     ],
+     [
+      2600,
+      2520
+     ],
+     [
+      3500,
+      1920
+     ],
+     [
+      3900,
+      1020
+     ]
+    ],
+    "width": 60
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      1300,
+      500
+     ],
+     [
+      2500,
+      560
+     ],
+     [
+      3600,
+      600
+     ],
+     [
+      4300,
+      600
+     ]
+    ],
+    "width": 10
+   },
+   {
+    "terrain": "marsh",
+    "shape": "line",
+    "pts": [
+     [
+      1300,
+      520
+     ],
+     [
+      2500,
+      580
+     ],
+     [
+      3600,
+      620
+     ]
+    ],
+    "width": 50
+   },
+   {
+    "terrain": "marsh",
+    "shape": "line",
+    "pts": [
+     [
+      2800,
+      900
+     ],
+     [
+      3000,
+      1500
+     ],
+     [
+      2950,
+      2200
+     ]
+    ],
+    "width": 25
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "rect",
+    "c": [
+     300,
+     1600
+    ],
+    "size": [
+     600,
+     1800
+    ]
+   },
+   {
+    "terrain": "river",
+    "shape": "rect",
+    "c": [
+     4430,
+     1600
+    ],
+    "size": [
+     140,
+     3200
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.35,
+  "temp_c": 14,
+  "humidity": 0.75,
+  "cloud": 0.5,
+  "sun_peak": 0.85,
+  "sunrise": "04:30",
+  "sunset": "21:40",
+  "wind_bearing": 90,
+  "wind_speed": 3
+ },
+ "sides": [
+  {
+   "id": "sco",
+   "name": "Scots (Robert I)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 270,
+   "army_break": 0.6
+  },
+  {
+   "id": "eng",
+   "name": "English (Edward II)",
+   "color": "#c0392b",
+   "retreat_bearing": 90,
+   "army_break": 0.45
+  }
+ ],
+ "oob": [
+  {
+   "id": "sco_army",
+   "name": "Scots (Robert I)",
+   "echelon": "army",
+   "leader": {
+    "name": "Robert I (Robert Bruce)",
+    "skill": 0.9,
+    "aggression": 0.5,
+    "initiative": 0.7,
+    "caution": 0.5,
+    "charisma": 0.9,
+    "obedience": 0.8,
+    "courage": 0.9,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "sco_eb",
+     "name": "Edward Bruce's schiltron",
+     "echelon": "schiltron",
+     "leader": {
+      "name": "Edward Bruce, earl of Carrick",
+      "skill": 0.6,
+      "aggression": 0.85,
+      "initiative": 0.7,
+      "caution": 0.2,
+      "charisma": 0.7,
+      "obedience": 0.5,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 750.0,
+       "name": "Edward Bruce's schiltron",
+       "facing": 90,
+       "line": [
+        [
+         1250,
+         1950
+        ],
+        [
+         1250,
+         2250
+        ]
+       ],
+       "formation": "sarissa_phalanx",
+       "ranks": 10,
+       "experience": 0.6,
+       "motivation": 0.8,
+       "rest": 0.75,
+       "quality": 0.62,
+       "discipline": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "sco_moray",
+     "name": "Moray's schiltron",
+     "echelon": "schiltron",
+     "leader": {
+      "name": "Thomas Randolph, earl of Moray",
+      "skill": 0.75,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.7,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 750.0,
+       "name": "Moray's schiltron",
+       "facing": 90,
+       "line": [
+        [
+         1150,
+         1550
+        ],
+        [
+         1150,
+         1850
+        ]
+       ],
+       "formation": "sarissa_phalanx",
+       "ranks": 10,
+       "experience": 0.6,
+       "motivation": 0.8,
+       "rest": 0.75,
+       "quality": 0.62,
+       "discipline": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "sco_douglas",
+     "name": "Douglas' schiltron (the Steward)",
+     "echelon": "schiltron",
+     "leader": {
+      "name": "Sir James Douglas",
+      "skill": 0.75,
+      "aggression": 0.7,
+      "initiative": 0.5,
+      "caution": 0.3,
+      "charisma": 0.7,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 750.0,
+       "name": "Douglas' schiltron (the Steward)",
+       "facing": 90,
+       "line": [
+        [
+         1050,
+         1150
+        ],
+        [
+         1050,
+         1450
+        ]
+       ],
+       "formation": "sarissa_phalanx",
+       "ranks": 10,
+       "experience": 0.6,
+       "motivation": 0.8,
+       "rest": 0.75,
+       "quality": 0.62,
+       "discipline": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "sco_king",
+     "name": "The king's schiltron (reserve)",
+     "echelon": "schiltron",
+     "leader": {
+      "name": "Robert I's household knights",
+      "skill": 0.7,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 1000.0,
+       "name": "The king's schiltron (reserve)",
+       "facing": 90,
+       "line": [
+        [
+         750,
+         1450
+        ],
+        [
+         750,
+         1950
+        ]
+       ],
+       "formation": "sarissa_phalanx",
+       "ranks": 10,
+       "experience": 0.6,
+       "motivation": 0.8,
+       "rest": 0.75,
+       "quality": 0.62,
+       "discipline": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "sco_keith",
+     "name": "Keith's horse",
+     "echelon": "horse",
+     "leader": {
+      "name": "Sir Robert Keith, the Marischal",
+      "skill": 0.7,
+      "aggression": 0.7,
+      "initiative": 0.7,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "norman_knight",
+       "count": 2,
+       "men": 250,
+       "name": "Keith's horsemen",
+       "facing": 90,
+       "line": [
+        [
+         650,
+         1000
+        ],
+        [
+         650,
+         1200
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "experience": 0.6,
+       "motivation": 0.8,
+       "rest": 0.75,
+       "quality": 0.65,
+       "discipline": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ],
+   "doctrine": {
+    "pursuit": "limited"
+   },
+   "side": "sco"
+  },
+  {
+   "id": "eng_army",
+   "name": "English army (Edward II)",
+   "echelon": "army",
+   "leader": {
+    "name": "Edward II",
+    "skill": 0.3,
+    "aggression": 0.5,
+    "initiative": 0.3,
+    "caution": 0.4,
+    "charisma": 0.3,
+    "obedience": 0.5,
+    "courage": 0.5,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "eng_cav",
+     "name": "English cavalry",
+     "echelon": "cavalry",
+     "leader": {
+      "name": "Constables of the host",
+      "skill": 0.4,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "children": [
+      {
+       "id": "eng_van",
+       "name": "Vanguard (Gloucester and Hereford)",
+       "echelon": "battle",
+       "leader": {
+        "name": "Gilbert de Clare, earl of Gloucester",
+        "skill": 0.35,
+        "aggression": 0.95,
+        "initiative": 0.8,
+        "caution": 0.05,
+        "charisma": 0.6,
+        "obedience": 0.3,
+        "courage": 1.0,
+        "leads_from_front": true
+       },
+       "units": [
+        {
+         "type": "french_knight_mounted",
+         "count": 3,
+         "men": 200,
+         "name": "Vanguard men-at-arms",
+         "facing": 270,
+         "line": [
+          [
+           2050,
+           1850
+          ],
+          [
+           2050,
+           2250
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "eng_main_cav",
+       "name": "Main cavalry battles (Clifford and others)",
+       "echelon": "battle",
+       "leader": {
+        "name": "Robert, lord Clifford",
+        "skill": 0.5,
+        "aggression": 0.75,
+        "initiative": 0.5,
+        "caution": 0.3,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.95,
+        "leads_from_front": true
+       },
+       "units": [
+        {
+         "type": "french_knight_mounted",
+         "count": 6,
+         "men": 280,
+         "name": "Mounted men-at-arms",
+         "facing": 270,
+         "line": [
+          [
+           2250,
+           1050
+          ],
+          [
+           2250,
+           1900
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.4
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "eng_foot",
+     "name": "English foot",
+     "echelon": "foot",
+     "leader": {
+      "name": "Captains of the foot",
+      "skill": 0.35,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.6,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "norman_infantry",
+       "count": 11,
+       "men": 1000,
+       "name": "English foot",
+       "facing": 270,
+       "line": [
+        [
+         2700,
+         900
+        ],
+        [
+         2700,
+         2350
+        ]
+       ],
+       "formation": "deep_mass",
+       "ranks": 10,
+       "per_line": 6,
+       "line_gap": 120,
+       "quality": 0.5,
+       "discipline": 0.4,
+       "experience": 0.45,
+       "motivation": 0.0,
+       "rest": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "eng_arch",
+     "name": "Archers behind the horse",
+     "echelon": "archers",
+     "leader": {
+      "name": "Captains of archers",
+      "skill": 0.4,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "english_longbowman",
+       "count": 5,
+       "men": 500,
+       "name": "Archers (rear)",
+       "facing": 270,
+       "line": [
+        [
+         2500,
+         1100
+        ],
+        [
+         2500,
+         2200
+        ]
+       ],
+       "formation": "archer_block",
+       "ranks": 8,
+       "quality": 0.65,
+       "discipline": 0.6,
+       "experience": 0.45,
+       "motivation": 0.0,
+       "rest": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "fire_range": 200
+     }
+    },
+    {
+     "id": "eng_arch_flank",
+     "name": "Archers on the flank",
+     "echelon": "archers",
+     "leader": {
+      "name": "Captain of the flank archers",
+      "skill": 0.5,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "english_longbowman",
+       "count": 1,
+       "men": 500,
+       "name": "Archers (flank)",
+       "facing": 270,
+       "at": [
+        2300,
+        800
+       ],
+       "formation": "archer_block",
+       "ranks": 8,
+       "quality": 0.65,
+       "discipline": 0.6,
+       "experience": 0.45,
+       "motivation": 0.0,
+       "rest": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "fire_range": 220
+     }
+    },
+    {
+     "id": "eng_king",
+     "name": "King's household (Pembroke, d'Argentan)",
+     "echelon": "household",
+     "leader": {
+      "name": "Aymer de Valence, earl of Pembroke",
+      "skill": 0.6,
+      "aggression": 0.3,
+      "initiative": 0.5,
+      "caution": 0.6,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "french_knight_mounted",
+       "count": 1,
+       "men": 500,
+       "name": "Royal household",
+       "facing": 270,
+       "at": [
+        3200,
+        1600
+       ],
+       "formation": "cav_line",
+       "ranks": 4,
+       "experience": 0.45,
+       "motivation": 0.0,
+       "rest": 0.4
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ],
+   "doctrine": {
+    "pursuit": "free"
+   },
+   "side": "eng"
+  }
+ ],
+ "script": [
+  {
+   "at": "04:20",
+   "to": "sco_eb",
+   "order": {
+    "kind": "attack",
+    "target": "eng_van",
+    "pace": "walk"
+   },
+   "note": "Edward Bruce's division leads the advance on to the carse, the others in echelon to its left (Barbour XII; Vita Edwardi)",
+   "from": "sco_army"
+  },
+  {
+   "at": "04:25",
+   "to": "sco_moray",
+   "order": {
+    "kind": "attack",
+    "target": "eng_main_cav",
+    "pace": "walk"
+   },
+   "note": "Moray's division advances beside Edward Bruce's (Barbour XII)",
+   "from": "sco_army"
+  },
+  {
+   "at": "04:30",
+   "to": "sco_douglas",
+   "order": {
+    "kind": "attack",
+    "target": "eng_main_cav",
+    "pace": "walk"
+   },
+   "note": "The third division (Douglas and the Steward) advances on the left (Barbour XII)",
+   "from": "sco_army"
+  },
+  {
+   "at": "04:20",
+   "to": "eng_van",
+   "order": {
+    "kind": "attack",
+    "target": "sco_eb",
+    "style": "shock",
+    "pace": "quick"
+   },
+   "note": "Gloucester, stung by the king's taunt of cowardice, charges Edward Bruce's division with few men (Vita Edwardi; Barbour XII)",
+   "from": "eng_van",
+   "when": {
+    "enemy_near": {
+     "command": "eng_van",
+     "dist": 700
+    }
+   }
+  },
+  {
+   "at": "04:20",
+   "to": "eng_main_cav",
+   "order": {
+    "kind": "attack",
+    "target": "sco_moray",
+    "style": "shock"
+   },
+   "note": "The English cavalry battles charge the advancing schiltrons (Barbour XII-XIII; Lanercost)",
+   "from": "eng_army",
+   "when": {
+    "enemy_near": {
+     "command": "eng_main_cav",
+     "dist": 600
+    }
+   }
+  },
+  {
+   "at": "04:40",
+   "to": "eng_arch_flank",
+   "order": {
+    "kind": "move",
+    "target": [
+     1700,
+     950
+    ],
+    "facing": 180,
+    "pace": "quick"
+   },
+   "note": "A body of English archers moves out on the flank to shoot into the Scots (Barbour XIII; Vita Edwardi)",
+   "from": "eng_army"
+  },
+  {
+   "at": "05:00",
+   "to": "eng_arch_flank",
+   "order": {
+    "kind": "bombard",
+    "target": "sco_douglas"
+   },
+   "note": "The flank archers shoot into the Scottish division",
+   "from": "eng_army",
+   "when": {
+    "enemy_near": {
+     "command": "eng_arch_flank",
+     "dist": 450
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "sco_keith",
+   "order": {
+    "kind": "attack",
+    "target": "eng_arch_flank",
+    "via": [
+     [
+      900,
+      700
+     ]
+    ],
+    "pursue": true
+   },
+   "note": "Bruce sends Keith's horsemen against the archers, who are ridden down and scattered (Barbour XIII)",
+   "from": "sco_army",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "05:00"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "eng_arch_flank",
+       "dist": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "sco_king",
+   "order": {
+    "kind": "attack",
+    "target": "eng_main_cav",
+    "pace": "walk"
+   },
+   "note": "Bruce commits his own division to the fight (Barbour XIII)",
+   "from": "sco_army",
+   "when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "sco_moray"
+      }
+     },
+     {
+      "after": {
+       "time": "05:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "eng_king",
+   "order": {
+    "kind": "leave_field",
+    "target": [
+     4100,
+     600
+    ]
+   },
+   "note": "Pembroke and d'Argentan lead the king off the field when the day is lost (Barbour XIII; Vita Edwardi)",
+   "from": "eng_king",
+   "when": {
+    "routed": {
+     "command": "eng_cav",
+     "frac": 0.45
+    }
+   }
+  }
+ ],
+ "zones": [],
+ "checkpoints": [
+  {
+   "id": "sco_wins",
+   "grade": "A",
+   "kind": "winner",
+   "desc": "Scottish victory",
+   "side": "sco"
+  },
+  {
+   "id": "sco_unbroken",
+   "grade": "A",
+   "kind": "army_breaks",
+   "desc": "The Scottish army never breaks",
+   "side": "sco",
+   "never": true
+  },
+  {
+   "id": "eng_breaks",
+   "grade": "B",
+   "kind": "army_breaks",
+   "desc": "The English army breaks the same morning (no clock times in the sources; window 05:15-09:00 is a design estimate from a dawn start)",
+   "side": "eng",
+   "from": "05:15",
+   "to": "09:00"
+  },
+  {
+   "id": "eng_cav_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "The English cavalry, crushed against the schiltrons and the burns, is driven off (Barbour XIII; Lanercost)",
+   "command": "eng_cav",
+   "from": "05:00",
+   "to": "08:30"
+  },
+  {
+   "id": "archers_scattered",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "The flank archers are ridden down and scattered by Keith's horse (Barbour XIII)",
+   "command": "eng_arch_flank",
+   "from": "04:45",
+   "to": "07:30"
+  },
+  {
+   "id": "van_contact",
+   "grade": "B",
+   "kind": "contact",
+   "desc": "Gloucester's vanguard charges home on Edward Bruce's division soon after the advance begins",
+   "command": "eng_van",
+   "from": "04:25",
+   "to": "05:30"
+  },
+  {
+   "id": "gloucester_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Gloucester killed in the first charge (Vita Edwardi; Barbour XII)",
+   "command": "eng_van"
+  },
+  {
+   "id": "clifford_killed",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Robert Clifford killed (Vita Edwardi; Lanercost)",
+   "command": "eng_main_cav"
+  },
+  {
+   "id": "edward_escapes",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Edward II escapes",
+   "command": "eng_army",
+   "never": true
+  },
+  {
+   "id": "pembroke_escapes",
+   "grade": "C",
+   "kind": "leader_killed",
+   "desc": "Pembroke escapes with the king",
+   "command": "eng_king",
+   "never": true
+  },
+  {
+   "id": "bruce_lives",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Robert Bruce survives",
+   "command": "sco_army",
+   "never": true
+  },
+  {
+   "id": "eb_lives",
+   "grade": "C",
+   "kind": "leader_killed",
+   "desc": "Edward Bruce survives",
+   "command": "sco_eb",
+   "never": true
+  },
+  {
+   "id": "eng_cav_losses",
+   "grade": "B",
+   "kind": "losses",
+   "desc": "English horse: ~700 men-at-arms killed (Walsingham) and ~500 held for ransom of ~2,000-2,500 => 0.35-0.75",
+   "command": "eng_cav",
+   "min": 0.35,
+   "max": 0.75
+  },
+  {
+   "id": "eng_losses",
+   "grade": "C",
+   "kind": "losses",
+   "desc": "English total losses: chronicles vague; Reese suggests most of the foot never returned (~11,000 of ~16,000), lower modern readings ~ cavalry loss plus a fraction of the foot => 0.15-0.75",
+   "side": "eng",
+   "min": 0.15,
+   "max": 0.75
+  },
+  {
+   "id": "eng_captured",
+   "grade": "C",
+   "kind": "losses",
+   "desc": "Prisoners: ~500 men-at-arms spared for ransom plus fugitives taken at Stirling and on the road; >= 2% of the army",
+   "side": "eng",
+   "count": "captured",
+   "min": 0.02,
+   "max": 0.2
+  },
+  {
+   "id": "sco_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Scottish losses light (two knights named; Wikipedia 'light'); <= 6%",
+   "side": "sco",
+   "min": 0.002,
+   "max": 0.06
+  },
+  {
+   "id": "scots_onto_carse",
+   "grade": "B",
+   "kind": "position",
+   "desc": "The schiltrons advance on to the carse and push the English horse back on their own foot toward the burns: Scottish divisions' centre about 2 km east of their start by mid-morning (design point)",
+   "command": "sco_army",
+   "at": "07:00",
+   "pos": [
+    2150,
+    1650
+   ],
+   "tol": 450
+  }
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 2,
+  "losses": 2,
+  "leaders": 2,
+  "note": "The outcome and the destruction of the English cavalry against the schiltrons are certain; the geometry (which carse) is disputed but the confinement between the burns is agreed; casualty totals are chronicle figures, the leaders' fates are well recorded."
+ }
+}

@@ -1,0 +1,2154 @@
+{
+ "name": "Rocroi, 19 May 1643 (held-out)",
+ "date": "1643-05-19",
+ "description": "Held-out validation battle. Enghien's cavalry beats the Spanish left and rides round behind the Spanish army while La Fert\u00e9's wing is repulsed and Sirot's reserve restores the left; the Walloon and German foot dissolve, the Spanish tercios beat off repeated attacks before being destroyed or surrendering. Pike-and-shot units are approximated with shared pike and musket components. Sources: Wikipedia; Wilson, Europe's Tragedy; Aumale; Melo's report as cited. See heldout/research/rocroi.md.",
+ "libraries": [
+  "ancient",
+  "napoleonic"
+ ],
+ "era": "early_modern",
+ "start": "04:30",
+ "duration_h": 6.0,
+ "dt": 2,
+ "map": {
+  "width": 5000,
+  "height": 3800,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      600,
+      1450
+     ],
+     [
+      4400,
+      1450
+     ]
+    ],
+    "width": 500,
+    "h": 6
+   },
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      600,
+      2560
+     ],
+     [
+      4400,
+      2560
+     ]
+    ],
+    "width": 500,
+    "h": 5
+   }
+  ],
+  "features": [
+   {
+    "terrain": "forest",
+    "shape": "rect",
+    "c": [
+     250,
+     1900
+    ],
+    "size": [
+     500,
+     3800
+    ]
+   },
+   {
+    "terrain": "forest",
+    "shape": "rect",
+    "c": [
+     4750,
+     1900
+    ],
+    "size": [
+     500,
+     3800
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "rect",
+    "c": [
+     4150,
+     1950
+    ],
+    "size": [
+     450,
+     500
+    ]
+   },
+   {
+    "terrain": "marsh",
+    "shape": "rect",
+    "c": [
+     950,
+     2050
+    ],
+    "size": [
+     600,
+     300
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.2,
+  "temp_c": 12,
+  "humidity": 0.7,
+  "cloud": 0.3,
+  "sun_peak": 0.85,
+  "sunrise": "04:50",
+  "sunset": "20:10",
+  "wind_bearing": 90,
+  "wind_speed": 3
+ },
+ "sides": [
+  {
+   "id": "sp",
+   "name": "Spanish (Melo)",
+   "color": "#c0392b",
+   "retreat_bearing": 0,
+   "army_break": 0.6
+  },
+  {
+   "id": "fr",
+   "name": "French (Enghien)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 180,
+   "army_break": 0.5
+  }
+ ],
+ "oob": [
+  {
+   "id": "sp_army",
+   "name": "Army of Flanders (Francisco de Melo)",
+   "echelon": "army",
+   "leader": {
+    "name": "Francisco de Melo",
+    "skill": 0.5,
+    "aggression": 0.5,
+    "initiative": 0.5,
+    "caution": 0.5,
+    "charisma": 0.5,
+    "obedience": 0.5,
+    "courage": 0.6,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "sp_left_cav",
+     "name": "Left-wing horse (Alburquerque)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Duke of Alburquerque",
+      "skill": 0.45,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 5,
+       "men": 500,
+       "name": "Spanish horse (left)",
+       "facing": 180,
+       "line": [
+        [
+         3800,
+         1500
+        ],
+        [
+         4300,
+         1500
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "quality": 0.6,
+       "experience": 0.5,
+       "motivation": 0.0,
+       "rest": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "sp_wood",
+     "name": "Musketeers in the wood",
+     "echelon": "detachment",
+     "leader": {
+      "name": "Sergeant-major of the musketeers",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "austrian_line",
+       "count": 1,
+       "men": 1000,
+       "name": "Musketeers in the wood",
+       "facing": 180,
+       "at": [
+        4100,
+        1900
+       ],
+       "formation": "line3",
+       "ranks": 4,
+       "experience": 0.8,
+       "motivation": 0.4,
+       "rest": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "sp_centre",
+     "name": "Infantry (Count of Fontaine)",
+     "echelon": "infantry",
+     "leader": {
+      "name": "Paul-Bernard, comte de Fontaine",
+      "skill": 0.75,
+      "aggression": 0.4,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.8,
+      "obedience": 0.5,
+      "courage": 1.0,
+      "leads_from_front": true
+     },
+     "children": [
+      {
+       "id": "sp_tercios",
+       "name": "Spanish tercios",
+       "echelon": "tercios",
+       "leader": {
+        "name": "Maestres de campo",
+        "skill": 0.7,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.95,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 600,
+         "name": "Tercio Viejo de Velada (pikes)",
+         "facing": 180,
+         "at": [
+          1750,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 800,
+         "name": "Tercio Viejo de Velada (shot)",
+         "facing": 180,
+         "at": [
+          1750,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 600,
+         "name": "Tercio de Villalba (pikes)",
+         "facing": 180,
+         "at": [
+          2050,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 800,
+         "name": "Tercio de Villalba (shot)",
+         "facing": 180,
+         "at": [
+          2050,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 600,
+         "name": "Tercio de Garciez (pikes)",
+         "facing": 180,
+         "at": [
+          2350,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 800,
+         "name": "Tercio de Garciez (shot)",
+         "facing": 180,
+         "at": [
+          2350,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 600,
+         "name": "Tercio de Castelv\u00ed (pikes)",
+         "facing": 180,
+         "at": [
+          2650,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 800,
+         "name": "Tercio de Castelv\u00ed (shot)",
+         "facing": 180,
+         "at": [
+          2650,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 600,
+         "name": "Tercio de Alburquerque (foot) (pikes)",
+         "facing": 180,
+         "at": [
+          2950,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 800,
+         "name": "Tercio de Alburquerque (foot) (shot)",
+         "facing": 180,
+         "at": [
+          2950,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.75
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "sp_ital",
+       "name": "Italian tercios",
+       "echelon": "tercios",
+       "leader": {
+        "name": "Italian maestres de campo",
+        "skill": 0.6,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 650,
+         "name": "Tercio de Visconti (pikes)",
+         "facing": 180,
+         "at": [
+          3250,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.65
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 850,
+         "name": "Tercio de Visconti (shot)",
+         "facing": 180,
+         "at": [
+          3250,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.65
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 650,
+         "name": "Tercio de Strozzi (pikes)",
+         "facing": 180,
+         "at": [
+          3550,
+          1500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.65
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 850,
+         "name": "Tercio de Strozzi (shot)",
+         "facing": 180,
+         "at": [
+          3550,
+          1535
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.8,
+         "motivation": 0.4,
+         "rest": 0.75,
+         "quality": 0.65
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "sp_line2",
+       "name": "Second line: Walloon and German regiments",
+       "echelon": "regiments",
+       "leader": {
+        "name": "Colonels of the second line",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 500,
+         "name": "Walloon regiment A (pikes)",
+         "facing": 180,
+         "at": [
+          1900,
+          1200
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 900,
+         "name": "Walloon regiment A (shot)",
+         "facing": 180,
+         "at": [
+          1900,
+          1235
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 500,
+         "name": "Walloon regiment B (pikes)",
+         "facing": 180,
+         "at": [
+          2300,
+          1200
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 900,
+         "name": "Walloon regiment B (shot)",
+         "facing": 180,
+         "at": [
+          2300,
+          1235
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 500,
+         "name": "Walloon regiment C (pikes)",
+         "facing": 180,
+         "at": [
+          2700,
+          1200
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 900,
+         "name": "Walloon regiment C (shot)",
+         "facing": 180,
+         "at": [
+          2700,
+          1235
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 500,
+         "name": "German regiment A (pikes)",
+         "facing": 180,
+         "at": [
+          3100,
+          1200
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 900,
+         "name": "German regiment A (shot)",
+         "facing": 180,
+         "at": [
+          3100,
+          1235
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 500,
+         "name": "German regiment B (pikes)",
+         "facing": 180,
+         "at": [
+          3500,
+          1200
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        },
+        {
+         "type": "austrian_line",
+         "count": 1,
+         "men": 900,
+         "name": "German regiment B (shot)",
+         "facing": 180,
+         "at": [
+          3500,
+          1235
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.75,
+         "quality": 0.5
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "sp_guns",
+     "name": "Artillery (18 guns)",
+     "echelon": "artillery",
+     "leader": {
+      "name": "General of artillery",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "foot_art_12",
+       "count": 3,
+       "men": 78,
+       "name": "Spanish battery",
+       "facing": 180,
+       "line": [
+        [
+         2100,
+         1580
+        ],
+        [
+         3200,
+         1580
+        ]
+       ],
+       "formation": "battery",
+       "experience": 0.5,
+       "motivation": 0.0,
+       "rest": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "sp_right_cav",
+     "name": "Right-wing horse (Isembourg)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Count of Isembourg",
+      "skill": 0.65,
+      "aggression": 0.7,
+      "initiative": 0.6,
+      "caution": 0.3,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.85,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 5,
+       "men": 500,
+       "name": "Alsatian horse (right)",
+       "facing": 180,
+       "line": [
+        [
+         700,
+         1500
+        ],
+        [
+         1450,
+         1500
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "quality": 0.72,
+       "experience": 0.8,
+       "motivation": 0.4,
+       "rest": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "free"
+     }
+    }
+   ],
+   "doctrine": {
+    "pursuit": "limited",
+    "attack_style": "fire",
+    "fire_range": 120
+   },
+   "side": "sp"
+  },
+  {
+   "id": "fr_army",
+   "name": "French army (duc d'Enghien)",
+   "echelon": "army",
+   "leader": {
+    "name": "Louis, duc d'Enghien",
+    "skill": 0.85,
+    "aggression": 0.85,
+    "initiative": 0.85,
+    "caution": 0.2,
+    "charisma": 0.9,
+    "obedience": 0.5,
+    "courage": 1.0,
+    "leads_from_front": true
+   },
+   "children": [
+    {
+     "id": "fr_right_cav",
+     "name": "Right-wing horse (Gassion and Enghien)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Jean de Gassion",
+      "skill": 0.8,
+      "aggression": 0.8,
+      "initiative": 0.8,
+      "caution": 0.2,
+      "charisma": 0.7,
+      "obedience": 0.5,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 3,
+       "men": 500,
+       "name": "French horse (Gassion)",
+       "facing": 0,
+       "line": [
+        [
+         3650,
+         2500
+        ],
+        [
+         4250,
+         2500
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "quality": 0.7,
+       "experience": 0.5,
+       "motivation": 0.3,
+       "rest": 0.6
+      },
+      {
+       "type": "cuirassier",
+       "count": 3,
+       "men": 500,
+       "name": "French horse (Enghien)",
+       "facing": 0,
+       "line": [
+        [
+         3650,
+         2700
+        ],
+        [
+         4250,
+         2700
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "quality": 0.7,
+       "experience": 0.5,
+       "motivation": 0.3,
+       "rest": 0.6
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "fr_musk",
+     "name": "Commanded musketeers",
+     "echelon": "detachment",
+     "leader": {
+      "name": "Captain of the commanded musketeers",
+      "skill": 0.6,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "fr_light",
+       "count": 1,
+       "men": 500,
+       "name": "Commanded musketeers",
+       "facing": 0,
+       "at": [
+        4000,
+        2300
+       ],
+       "formation": "skirmish",
+       "ranks": 4,
+       "experience": 0.5,
+       "motivation": 0.3,
+       "rest": 0.6
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "fr_inf",
+     "name": "Infantry (d'Espenan)",
+     "echelon": "infantry",
+     "leader": {
+      "name": "Roger de Bossost, baron d'Espenan",
+      "skill": 0.55,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "children": [
+      {
+       "id": "fr_inf1",
+       "name": "First line of foot",
+       "echelon": "line",
+       "leader": {
+        "name": "Brigadiers, first line",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 1 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          1750,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 1 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          1750,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 2 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          1990,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 2 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          1990,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 3 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          2230,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 3 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          2230,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 4 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          2470,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 4 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          2470,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 5 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          2710,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 5 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          2710,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 6 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          2950,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 6 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          2950,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 7 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          3190,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 7 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          3190,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 8 (first line) (pikes)",
+         "facing": 0,
+         "at": [
+          3430,
+          2500
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 8 (first line) (shot)",
+         "facing": 0,
+         "at": [
+          3430,
+          2465
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "fr_inf2",
+       "name": "Second line of foot",
+       "echelon": "line",
+       "leader": {
+        "name": "Brigadiers, second line",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 1 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          1850,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 1 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          1850,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 2 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          2110,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 2 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          2110,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 3 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          2370,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 3 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          2370,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 4 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          2630,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 4 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          2630,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 5 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          2890,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 5 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          2890,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 6 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          3150,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 6 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          3150,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Bataillon 7 (second line) (pikes)",
+         "facing": 0,
+         "at": [
+          3410,
+          2750
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Bataillon 7 (second line) (shot)",
+         "facing": 0,
+         "at": [
+          3410,
+          2715
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.58
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "fr_guns",
+     "name": "Artillery (12 guns)",
+     "echelon": "artillery",
+     "leader": {
+      "name": "Commissaire of artillery",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "foot_art_6",
+       "count": 2,
+       "men": 48,
+       "name": "French battery",
+       "facing": 0,
+       "line": [
+        [
+         2300,
+         2410
+        ],
+        [
+         2900,
+         2410
+        ]
+       ],
+       "formation": "battery",
+       "experience": 0.5,
+       "motivation": 0.3,
+       "rest": 0.6
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "fr_left_cav",
+     "name": "Left-wing horse (La Fert\u00e9-Senneterre)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Henri de La Fert\u00e9-Senneterre",
+      "skill": 0.45,
+      "aggression": 0.8,
+      "initiative": 0.8,
+      "caution": 0.2,
+      "charisma": 0.5,
+      "obedience": 0.3,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "cuirassier",
+       "count": 5,
+       "men": 500,
+       "name": "French horse (La Fert\u00e9)",
+       "facing": 0,
+       "line": [
+        [
+         700,
+         2500
+        ],
+        [
+         1450,
+         2500
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 3,
+       "quality": 0.62,
+       "experience": 0.5,
+       "motivation": 0.3,
+       "rest": 0.6
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "free"
+     }
+    },
+    {
+     "id": "fr_reserve",
+     "name": "Reserve (Sirot)",
+     "echelon": "reserve",
+     "leader": {
+      "name": "Claude de L\u00e9touf, baron de Sirot",
+      "skill": 0.75,
+      "aggression": 0.6,
+      "initiative": 0.8,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": false
+     },
+     "children": [
+      {
+       "id": "fr_res_cav",
+       "name": "Reserve horse",
+       "echelon": "squadrons",
+       "leader": {
+        "name": "Sirot's squadron leaders",
+        "skill": 0.6,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "cuirassier",
+         "count": 2,
+         "men": 500,
+         "name": "Reserve horse",
+         "facing": 0,
+         "line": [
+          [
+           1500,
+           3050
+          ],
+          [
+           1900,
+           3050
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 3,
+         "quality": 0.65,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "fr_res_inf",
+       "name": "Reserve foot",
+       "echelon": "bataillons",
+       "leader": {
+        "name": "Sirot's colonels",
+        "skill": 0.6,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Reserve bataillon 1 (pikes)",
+         "facing": 0,
+         "at": [
+          2300,
+          3050
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Reserve bataillon 1 (shot)",
+         "facing": 0,
+         "at": [
+          2300,
+          3015
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Reserve bataillon 2 (pikes)",
+         "facing": 0,
+         "at": [
+          2600,
+          3050
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Reserve bataillon 2 (shot)",
+         "facing": 0,
+         "at": [
+          2600,
+          3015
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "phalangite",
+         "count": 1,
+         "men": 300,
+         "name": "Reserve bataillon 3 (pikes)",
+         "facing": 0,
+         "at": [
+          2900,
+          3050
+         ],
+         "formation": "sarissa_phalanx",
+         "ranks": 16,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "Reserve bataillon 3 (shot)",
+         "facing": 0,
+         "at": [
+          2900,
+          3015
+         ],
+         "formation": "line3",
+         "ranks": 6,
+         "experience": 0.5,
+         "motivation": 0.3,
+         "rest": 0.6,
+         "quality": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ],
+   "doctrine": {
+    "pursuit": "limited",
+    "attack_style": "fire_then_charge",
+    "volleys_before_charge": 2
+   },
+   "side": "fr"
+  }
+ ],
+ "script": [
+  {
+   "at": "04:35",
+   "to": "fr_musk",
+   "order": {
+    "kind": "attack",
+    "target": "sp_wood"
+   },
+   "note": "Enghien sends commanded musketeers to clear the wood where Melo had posted an ambush (Wilson; Aumale)",
+   "from": "fr_army"
+  },
+  {
+   "at": "04:45",
+   "to": "fr_right_cav",
+   "order": {
+    "kind": "attack",
+    "target": "sp_left_cav",
+    "pursue": false
+   },
+   "note": "Gassion and Enghien charge the Spanish left-wing horse (Alburquerque)",
+   "from": "fr_army"
+  },
+  {
+   "at": "04:45",
+   "to": "fr_left_cav",
+   "order": {
+    "kind": "attack",
+    "target": "sp_right_cav",
+    "pursue": true
+   },
+   "note": "La Fert\u00e9, against orders, advances across the marshy ground on Isembourg's horse",
+   "from": "fr_left_cav"
+  },
+  {
+   "at": "04:45",
+   "to": "sp_right_cav",
+   "order": {
+    "kind": "attack",
+    "target": "fr_left_cav",
+    "pursue": true
+   },
+   "note": "Isembourg counter-charges La Fert\u00e9 and pursues toward the French guns",
+   "from": "sp_army",
+   "when": {
+    "enemy_near": {
+     "command": "sp_right_cav",
+     "dist": 700
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_inf1",
+   "order": {
+    "kind": "attack",
+    "target": "sp_tercios",
+    "pace": "walk"
+   },
+   "note": "The French first line of foot advances on the Spanish centre",
+   "from": "fr_inf"
+  },
+  {
+   "at": "05:00",
+   "to": "fr_reserve",
+   "order": {
+    "kind": "attack",
+    "target": "sp_right_cav"
+   },
+   "note": "Sirot brings up the reserve against Isembourg's victorious horse",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "fr_left_cav",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_right_cav",
+   "order": {
+    "kind": "attack",
+    "target": "sp_line2",
+    "via": [
+     [
+      3700,
+      900
+     ],
+     [
+      2900,
+      900
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Having broken Alburquerque, Enghien wheels behind the Spanish infantry and falls on the second line from the rear",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "sp_left_cav",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_right_cav",
+   "order": {
+    "kind": "attack",
+    "target": "sp_right_cav",
+    "via": [
+     [
+      1700,
+      900
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Enghien rides on behind the Spanish army and takes Isembourg's horse in the rear",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "sp_line2",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_inf",
+   "order": {
+    "kind": "attack",
+    "target": "sp_tercios"
+   },
+   "note": "General assault on the Spanish tercios by foot, horse and guns",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "sp_right_cav",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_right_cav",
+   "order": {
+    "kind": "attack",
+    "target": "sp_tercios"
+   },
+   "note": "Enghien's horse charge the tercios repeatedly",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "sp_right_cav",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_reserve",
+   "order": {
+    "kind": "attack",
+    "target": "sp_tercios"
+   },
+   "note": "Sirot's reserve joins the assault on the tercios",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "sp_right_cav",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "05:00",
+   "to": "fr_guns",
+   "order": {
+    "kind": "bombard",
+    "target": "sp_tercios"
+   },
+   "note": "French guns are brought to bear on the tercios",
+   "from": "fr_army",
+   "when": {
+    "routed": {
+     "command": "sp_right_cav",
+     "frac": 0.5
+    }
+   }
+  }
+ ],
+ "zones": [],
+ "checkpoints": [
+  {
+   "id": "fr_wins",
+   "grade": "A",
+   "kind": "winner",
+   "desc": "French victory",
+   "side": "fr"
+  },
+  {
+   "id": "fr_unbroken",
+   "grade": "A",
+   "kind": "army_breaks",
+   "desc": "French army never broken",
+   "side": "fr",
+   "never": true
+  },
+  {
+   "id": "sp_left_cav_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "Alburquerque's horse broken by Gassion and Enghien early in the battle (window from a dawn start is a design estimate)",
+   "command": "sp_left_cav",
+   "from": "04:50",
+   "to": "06:45"
+  },
+  {
+   "id": "fr_left_cav_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "La Fert\u00e9's wing repulsed by Isembourg",
+   "command": "fr_left_cav",
+   "from": "04:50",
+   "to": "07:00"
+  },
+  {
+   "id": "sp_right_cav_routs",
+   "grade": "C",
+   "kind": "routs",
+   "desc": "Isembourg's horse broken when taken in the rear by Enghien",
+   "command": "sp_right_cav",
+   "from": "05:45",
+   "to": "08:30"
+  },
+  {
+   "id": "sp_line2_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "The Walloon and German infantry give way before the Spanish tercios do",
+   "command": "sp_line2",
+   "from": "05:30",
+   "to": "08:45"
+  },
+  {
+   "id": "tercios_hold_late",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "The Spanish tercios beat off repeated attacks and are broken (or surrender) only at the end of the morning",
+   "command": "sp_tercios",
+   "from": "08:00",
+   "to": "10:30"
+  },
+  {
+   "id": "enghien_behind",
+   "grade": "B",
+   "kind": "position",
+   "desc": "Enghien's horse behind the Spanish centre during its ride round (design point behind the Spanish second line)",
+   "command": "fr_right_cav",
+   "at": "07:00",
+   "pos": [
+    2600,
+    950
+   ],
+   "tol": 700
+  },
+  {
+   "id": "sp_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Spanish killed+wounded+captured 7,300-15,000 of ~23,000-26,000 (Wikipedia infobox; Melo 6,000 cas + 4,000 captured)",
+   "side": "sp",
+   "min": 0.28,
+   "max": 0.65
+  },
+  {
+   "id": "sp_captured",
+   "grade": "B",
+   "kind": "losses",
+   "desc": "Spanish prisoners ~4,000 (Melo) to ~7,000 of ~23,000",
+   "side": "sp",
+   "count": "captured",
+   "min": 0.12,
+   "max": 0.35
+  },
+  {
+   "id": "fr_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "French losses ~2,000-4,000 of ~22,000-23,000",
+   "side": "fr",
+   "min": 0.08,
+   "max": 0.2
+  },
+  {
+   "id": "fontaine_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Fontaine killed with the tercios",
+   "command": "sp_centre"
+  },
+  {
+   "id": "enghien_survives",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Enghien survives",
+   "command": "fr_army",
+   "never": true
+  },
+  {
+   "id": "melo_survives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Melo escapes",
+   "command": "sp_army",
+   "never": true
+  }
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 1,
+  "event": 2,
+  "losses": 2,
+  "leaders": 1,
+  "note": "The battle is known for its sequence (wing cavalry victory, ride round, the tercios' last stand) and its outcome; casualty figures vary by a factor of two between sources; no clock times survive beyond a dawn start and a morning finish."
+ }
+}

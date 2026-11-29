@@ -554,19 +554,93 @@
      "units": [
       {
        "type": "gallic_warrior",
-       "count": 6,
+       "count": 1,
        "men": 1000,
-       "name": "Gothic warriors (south arc)",
-       "facing": 180,
-       "line": [
-        [
-         3300,
-         2015
-        ],
-        [
-         3700,
-         2015
-        ]
+       "name": "Gothic warriors at the wagons 1",
+       "facing": 146,
+       "at": [
+        3657,
+        2032
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 1,
+       "men": 1000,
+       "name": "Gothic warriors at the wagons 2",
+       "facing": 160,
+       "at": [
+        3596,
+        2063
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 1,
+       "men": 1000,
+       "name": "Gothic warriors at the wagons 3",
+       "facing": 174,
+       "at": [
+        3529,
+        2078
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 1,
+       "men": 1000,
+       "name": "Gothic warriors at the wagons 4",
+       "facing": 188,
+       "at": [
+        3461,
+        2077
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 1,
+       "men": 1000,
+       "name": "Gothic warriors at the wagons 5",
+       "facing": 202,
+       "at": [
+        3395,
+        2060
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 1,
+       "men": 1000,
+       "name": "Gothic warriors at the wagons 6",
+       "facing": 216,
+       "at": [
+        3335,
+        2027
        ],
        "formation": "deep_mass",
        "ranks": 12,
