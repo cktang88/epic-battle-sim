@@ -190,3 +190,13 @@ fighting order vs closed). To test as a separate experiment, checked on the held
 Also open from Vegetius 1.12 / Polybius 2.30-33: thrust kills more than cut (gladius/spear vs
 Gallic long sword); killed share of melee casualties ~11% in a stand-up fight (Ilerda) vs the
 engine's unsourced 30%.
+
+## Principle: outcomes are emergent, never scripted
+How long a front holds, when a body breaks, how many die in melee: none of these may be set per
+battle. Scenarios give only what history fixes -- ground, weather, orders of battle, troop types,
+leaders, the commanders' orders. Durations from the sources (Vegetius 3.9: 2-3 h; Caesar BG 1.26,
+BC 1.47: 5-6 h; Sabin) are YARDSTICKS to test the emergent result against, not inputs.
+Known violation to remove: per-scenario `army_break` (0.4-0.97) is an outcome knob; it must be
+derived from the army's composition, cohesion and command (held-out report, overfitting sign 1).
+Research in progress for the morale model: combat_psychology.md, civ_era_morale.md,
+collapse_triggers.md, contact_durations.md.

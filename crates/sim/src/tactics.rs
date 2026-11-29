@@ -47,37 +47,52 @@ impl World {
         v
     }
 
-    /// Is the line of fire from body i to body j blocked by another body of i's side? Flat-trajectory
-    /// fire (musketry, roundshot, canister) cannot pass through friends: infantry and guns needed a
-    /// clear front, which is why skirmishers cleared away and guns were sited in the intervals or on
-    /// the flanks (musket_fire.md, artillery.md). Arcing missiles are handled separately (fire_masking.md).
-    pub fn fire_masked(&self, i: usize, j: usize, near: &[u32]) -> bool {
-        let (a, b) = (self.els[i].pos, self.els[j].pos);
-        let side = self.els[i].side;
-        let len = a.dist(b);
-        if len < 1.0 {
-            return false;
+    /// Share (0..1) of body i's frontage that has a clear flat-trajectory line of fire to body j.
+    /// Musket balls, roundshot and canister cannot pass through friends (musket_fire.md,
+    /// artillery.md), but a line of fire that passes over their heads -- guns on a rise, or a
+    /// shot over a lower body in front -- is clear, and a wide line is only masked where a friend
+    /// actually stands in front of it. Rays from five points across i's front to the matching
+    /// points of j; each ray is blocked where it passes inside a friendly body below head height.
+    pub fn fire_clear(&self, i: usize, j: usize, near: &[u32]) -> f32 {
+        let (ei, ej) = (&self.els[i], &self.els[j]);
+        let (oi, oj) = (ei.obb(), ej.obb());
+        let side = ei.side;
+        let za = self.terrain.elev_at(ei.pos) + self.reg.unit_types[ei.ut].eye;
+        let zb = self.terrain.elev_at(ej.pos) + 0.6 * self.reg.unit_types[ej.ut].eye;
+        let friends: Vec<usize> = near
+            .iter()
+            .map(|&k| k as usize)
+            .filter(|&k| k != i && k != j && self.els[k].side == side && self.els[k].active())
+            .collect();
+        if friends.is_empty() {
+            return 1.0;
         }
-        near.iter().any(|&k| {
-            let k = k as usize;
-            if k == i || k == j {
-                return false;
+        const N: usize = 5;
+        let mut clear = 0;
+        for r in 0..N {
+            let u = (r as f32 + 0.5) / N as f32 * 2.0 - 1.0;
+            let a = oi.c + oi.right * (u * oi.hw);
+            let b = oj.c + oj.right * (u * oj.hw * oj.right.dot(oi.right).signum());
+            let len = a.dist(b);
+            let n = (len / 6.0).ceil().max(1.0) as i32;
+            let blocked = (1..n).any(|s| {
+                let t = s as f32 / n as f32;
+                let p = a.lerp(b, t);
+                if oi.contains(p) {
+                    return false;
+                }
+                let zline = za + (zb - za) * t;
+                friends.iter().any(|&k| {
+                    let f = &self.els[k];
+                    // the line passes over a friend whose heads are below it (0.5 m clearance)
+                    f.obb().contains(p) && zline < self.terrain.elev_at(p) + self.reg.unit_types[f.ut].eye + 0.5
+                })
+            });
+            if !blocked {
+                clear += 1;
             }
-            let f = &self.els[k];
-            if f.side != side || !f.active() {
-                return false;
-            }
-            if crate::geom::dist_point_segment(f.pos, a, b) > f.obb().radius() {
-                return false;
-            }
-            let fo = f.obb();
-            // sample the line of fire outside the shooter's own body
-            let n = (len / 6.0).ceil() as i32;
-            (1..n).any(|s| {
-                let p = a.lerp(b, s as f32 / n as f32);
-                fo.contains(p) && !self.els[i].obb().contains(p)
-            })
-        })
+        }
+        clear as f32 / N as f32
     }
 
     pub fn perceive(&mut self) {
@@ -203,7 +218,7 @@ impl World {
                 if rng_max > 0.0 && d <= rng_max {
                     let dir = (o.pos - pos).norm();
                     let in_arc = all_round || dir.dot(face) >= arc_cos;
-                    if in_arc && !(flat && self.fire_masked(i, j, &near_buf)) {
+                    if in_arc && !(flat && self.fire_clear(i, j, &near_buf) < 0.2) {
                         // prefer closest; threatening cavalry and close infantry get priority
                         let mut score = d + 1.5 * lat_excess;
                         if matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && d < 300.0 {

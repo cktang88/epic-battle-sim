@@ -130,6 +130,15 @@ impl World {
         let lo = (rel - t_ext).max(-e_obb.hw);
         let hi = (rel + t_ext).min(e_obb.hw);
         let ov = if f.all_round { 1.0 } else { ((hi - lo) / (2.0 * e_obb.hw).max(1.0)).clamp(0.0, 1.0) };
+        // flat-trajectory fire only from the part of the front with a clear line (tactics::fire_clear)
+        let flat = self.reg.unit_weapons[e.ut].iter().any(|&(w, _)| matches!(self.reg.weapons[w].class, DamageClass::Ballistic | DamageClass::Roundshot));
+        let ov = if flat {
+            let mut nb: Vec<u32> = Vec::new();
+            self.grid.query(e.pos.lerp(t.pos, 0.5), e.pos.dist(t.pos) * 0.5 + e.width + 30.0, |k| nb.push(k));
+            ov * self.fire_clear(i, tj, &nb)
+        } else {
+            ov
+        };
         let is_gun = matches!(e.kind, Kind::Artillery | Kind::Engine);
         // fire discipline: hold fire until the ordered / effective range (green troops open fire too early)
         if !is_gun {
