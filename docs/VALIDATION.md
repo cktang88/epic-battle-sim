@@ -213,3 +213,14 @@ front is the total of all enemies pressing it (last tick's sums); being driven b
 only when cramped (a friend pressing forward behind, or impassable ground) -- otherwise it is
 orderly giving of ground (Polybius 2.68-9 via Sabin p. 7; BG 1.25). Result: the crescent gives
 ~280 m over ~2 h and stays Steady (seed 1).
+
+### Pharsalus (new, 48 BC) -- reserves, fourth line, plans as conditional orders
+16 runs: Caesar wins 10/16, fidelity 82.6%. Plans executed as written: Pompey's foot stood to
+receive the charge; Labienus' horse charged as the lines met; Caesar's six cohorts met them and the
+squadrons refused or broke; the third line was held ~40 min then committed. Without the fourth line
+Pompey wins 8/8 -- the battle turns on it, as Caesar says (BC 3.94). Open, mechanism-level:
+- cohorts break ranks to pursue although their pursuit doctrine is "never" (bug to trace);
+- routed horse rallies within minutes; sources have it fleeing to the hills (rally rules);
+- veterans gain no real edge over a 2:1 enemy (experience/quality weighting);
+- missing: concealment of formed infantry, army commander leaving the field with morale effect,
+  camp assault / next-day surrender (captures), Gallic/German and mixed eastern horse unit types.
