@@ -414,3 +414,26 @@ discipline, "coh" cohesion, "fat" fatigue. All rates are per minute unless state
 - Use sites were found by grepping every `tun.<field>` reference. Fields with no use site, or whose
   effect is overwritten, are marked DEAD.
 - Counts were produced by tallying the Cls column of the tables above (S(weak) counted as S).
+
+---
+
+## Corrections applied
+
+Pass of 2026-11-29. Rule used: change the engine only where the research doc's value rests on a cited source. A value marked [J], [E], [M], "suggested", "prior", "placeholder" or "design assumption" is not a sourced contradiction. **Result: no engine or data constant was changed.** Battle fidelity is therefore unchanged (no before/after runs were needed).
+
+| Item | Code value | Doc value and what the doc rests on | Decision |
+|---|---|---|---|
+| Musket `first_volley` | 2.0 | `params/musket_fire.md` s9: 1.1-1.3x, Low, "design assumption from unattributed sources" (s1: "unattributed in the Wikipedia snippet") | skipped: not sourced |
+| Depth push factor | 1+0.5 ln(1+ranks/4), uncapped | `params/melee_dynamics.md` s9: 0.05/rank, cap 4 extra ranks, Low, "no measured value [J]"; s3 says "the sources give no measured effect of depth on push" | skipped: not sourced (the cap is a judgement) |
+| Suppression decay | tau 30 s | `morale_cohesion.md` s6: 0.1-0.2/min, "low; inferred from modern doctrine ... verify exact FM numbers before citing" | skipped: not sourced |
+| Leader succession / leader-death effect | 25-40 min; morale -0.3x.., cohesion -0.12 | `morale_cohesion.md` s9.1: ~10 min, -0.05/-0.10. The whole s9 is a proposed parameter set; s9.3 rates "all numerical coefficients" Low. `command_control.md` calls succession delays "my engineering estimates" | skipped: not sourced |
+| Pursuit kill rate | ~0.8 kills/trooper/min | `params/rout_pursuit.md` table: 1%/min of fugitives, basis "no source with rate"; s3: "Kill rates must be assumptions". `melee_dynamics.md` 0.01/man/min is [J] | skipped: not sourced |
+| Medieval surrender kill share | 55% (`spared` 0.45) | `params/rout_pursuit.md`: "probabilistic 20%" (0-50%), Low. Basis is Agincourt ">3,000" executed with no denominator (prisoner total not given), so the 20% is not derived from the source | skipped: not sourced |
+| Courier speed / terrain | 3.5-4.5 m/s, no mud term | `params/command_control.md`: 12 km/h road (8-15) rests on a Wavre lag that is hours, not a speed, and a march-rate appendix the doc says is "not courier-with-message figures"; mud 5 km/h is Low from an uncited popular site. `command_control.md` (top level) gives 13-16 km/h with relays [K/E], which matches the code | skipped: not sourced, and the two docs disagree |
+| Order loss | 1-2.5% + 1%/km | `params/command_control.md`: 10%/dispatch, "No sourced figure; prior"; `command_control.md`: 5-15% [E] | skipped: not sourced |
+| Broken vs Routing rally order; rally duration 10-30+ min | Broken x0.08-0.3 of Routing; 2-5 min, `rally_min_s` 300 | `morale_cohesion.md` s7: "Rally probability per minute (suggested) ... tune per class"; s9.3 rally probabilities Low. `params/rout_pursuit.md` rally 60 min: "no hour figure" | skipped: not sourced |
+| Rain misfire additive vs multiplicative; bows misfire | 0.15+0.55·rain; `indian_longbow` 0.5 | `missile_and_firearms.md` s2.3: "anecdotal and unverified multiplier of 1.5-2.5 [E]"; `data_audit.md`: "No checked source on rain misfire". Bow x0.9 accuracy is [E] | skipped: not sourced. The bow misfire is still a category error and the unclamped `env.rain` input is a code issue, but neither has a sourced replacement value |
+| Musket `lethality` | 0.95 | `missile_and_firearms.md` s2.1/s6: "Use 0.3 per hit as a rough aggregate [E]" | skipped: not sourced |
+| `canister_12` pellets | 100 | `data_audit.md` item 1: 27 balls, cited (Wikipedia M1841 12-pdr howitzer; HistoryNet). But that source covers the US M1841/M1857 12-pdr (1841-1857), not the Napoleonic weapon this entry models. The period source checked in this pass (Wikipedia, "Canon de 12 Gribeauval" / "Gribeauval system") gives 41 balls for large canister and 112 for small canister in the Gribeauval 12-pdr. 100 falls inside 41-112 | skipped: the cited source is for a different gun; the period source does not contradict 100. Open question: should the entry model light case (~112) or heavy case (41)? |
+
+The other rows of "Constants that contradict the research docs" (army break delay, contagion radius, loss-rate morale, morale coefficients, cohesion regen, misinterpretation, per-scenario `army_break`) were outside the scope of this pass. Each rests on `morale_cohesion.md` s9 proposals, [E] estimates in `command_control.md`, or a validation principle. None is a sourced value.
