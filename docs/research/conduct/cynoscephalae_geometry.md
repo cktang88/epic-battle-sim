@@ -46,3 +46,29 @@ Sources tried:
 - Retrieve Livy 33.8-9 (Latin or Foster translation) from a working URL, and verify all Polybius quotes against the Shuckburgh text.
 - Check the missing sections (24.7, 26.2, 26.5) directly.
 - Check Hammond, JHS 1988 for the distance and frontage estimates.
+
+## Livy and Hammond (second pass)
+
+Status: Livy 33.7-10 was still NOT retrieved as primary text. Every Livy claim below is UNVERIFIED. No Hammond text was retrieved, so Hammond's wing placement and distances are UNVERIFIED.
+
+Sources tried in this pass (6 of 8 allowed fetch/search calls used):
+- Wikisource, https://en.wikisource.org/wiki/The_History_of_Rome_(Livy)/Book_33: HTTP 404.
+- McAdams, https://mcadams.posc.mu.edu/txt/ah/Livy/Livy33.html: 302 redirect to an unrelated domain (www.jfk-assassination.net). Not followed.
+- Project Gutenberg, https://www.gutenberg.org/cache/epub/44592/pg44592.txt: HTTP 503 (Retry-After 21600). The ebook number was a guess, not a confirmed Livy edition.
+- Perseus and Thayer Livy 33: already failed in the first pass.
+- Hammond, JHS 108 (1988) 60-82: the Cambridge Core article page was found by search (https://resolve.cambridge.org/core/journals/journal-of-hellenic-studies/article/campaign-and-the-battle-of-cynoscephalae-in-197-bc1/3030F1658585A849FCA858884FF7C9B6), but its full text was not fetched.
+- Search results (secondary, UNVERIFIED): a search summary of an English Livy translation PDF (Hamburg blog) reports that one tribune with about twenty maniples "gets behind the Macedonians, and charges their rear." The same summary says the Macedonians could not face round singly. Exact Livy wording was not seen.
+- livius.org, https://www.livius.org/articles/battle/cynoscephalae-197-bce/ (fetched): cites Polybius 18.28-31 and Plutarch, Life of Flamininus 8. It does not cite Livy 33.8-9 or Polybius 18.24-26.
+
+## Answers to the five questions
+
+1. Nicanor / Macedonian left vs Philip's right: UNVERIFIED. No Livy text retrieved. livius.org makes no statement about Nicanor or the Macedonian left. Plutarch, Flamininus 8, as quoted on livius.org: "With his right wing, then, Philip had the advantage." Adjacent vs separate, and any gap, remain UNVERIFIED.
+2. Roman left overlap or outflank of Philip's right: UNVERIFIED for Livy. livius.org says only that the tribune "turned his troops and attacked the Macedonian phalanx in the rear" (citing Polybius 18.28-31). It does not say the Roman left overlapped Philip's right. This is consistent with the first-pass Polybius 26.3 reading, but it is not a verified Livy statement.
+3. Tribune with about twenty maniples (Livy 33.9): the search summary says he gets behind the Macedonians and charges their rear. Where he started and the route are UNVERIFIED. livius.org gives no maniple count and says the tribune's name is not recorded. It gives Plutarch's account in which Titus, not a tribune, makes the move. Secondary sources disagree on whether the twenty maniples were triarii. That identification is UNVERIFIED.
+4. Frontage, distance, timing: no Livy or Hammond figures retrieved. livius.org gives no frontage or inter-wing distance. It says the battle was "north of Pharsalus, along the road to Larisa, in Thessaly," in "June 197," with fighting starting "towards morning on the following day," in fog (Plutarch, Flamininus 8, as quoted). These are UNVERIFIED as to the Livy/Polybius chronology.
+5. Hammond's placement of the two Macedonian wings: UNVERIFIED. livius.org says Hammond "identifies the battlefield as a site between the small villages Zoodochos and Chalciades." A forum summary (pothos.org, UNVERIFIED) reports Hammond's site is contested and suggests a Macedonian right strength of 5000 rather than 8000. Neither source gives wing adjacency or distances.
+
+## Next steps
+
+- Retry the Gutenberg text after the 503 clears, or find a working Livy Book 33 host. Check 33.7-10 directly.
+- Read the Hammond JHS article text (Cambridge Core or JSTOR) for wing placement and distances.

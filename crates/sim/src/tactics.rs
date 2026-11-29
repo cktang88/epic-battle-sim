@@ -90,19 +90,9 @@ impl World {
                 let oobb = o.obb();
                 let gap = me_obb.gap(&oobb);
                 if gap < 2.5 {
-                    let mut asp = aspect_obb(&me_obb, &oobb);
                     // an enemy body striking the junction between us and an adjacent friendly body
                     // meets two fronts, not a naked flank
-                    if asp == Aspect::Flank {
-                        let side_sign = (o.pos - pos).dot(me_obb.right).signum();
-                        let anchored = near_buf.iter().any(|&k| {
-                            let f = &self.els[k as usize];
-                            k as usize != i && f.side == side && f.active() && !f.state.fleeing() && f.obb().gap(&me_obb) < 30.0 && (f.pos - pos).dot(me_obb.right).signum() == side_sign && f.obb().gap(&oobb) < 5.0
-                        });
-                        if anchored {
-                            asp = Aspect::Front;
-                        }
-                    }
+                    let asp = self.line_aspect(i, j);
                     contacts.push((j as u32, asp as u8));
                 }
                 if !full {
@@ -354,7 +344,13 @@ impl World {
                     let policy = self.cmds[self.els[i].cmd].doctrine.pursuit;
                     let free = matches!(policy, Some(crate::scenario::PursuitPolicy::Free));
                     let never = matches!(policy, Some(crate::scenario::PursuitPolicy::Never));
-                    let ordered = pursue_ok || free || matches!(policy, Some(crate::scenario::PursuitPolicy::Limited));
+                    // a limited pursuit is a follow-up to secure one's own victory: a body ordered to hold
+                    // its ground follows up only a foe it was itself fighting, not routers passing by
+                    // while the enemy's main body is still to come (Agincourt: the English line stood
+                    // as the French horse fled; conduct/agincourt.md)
+                    let my_foe = self.els[i].contacts.iter().any(|c| c.0 == j) || self.els[i].melee_any;
+                    let holding = self.els[i].mode == Mode::Hold;
+                    let ordered = pursue_ok || free || (matches!(policy, Some(crate::scenario::PursuitPolicy::Limited)) && (!holding || my_foe));
                     let temptation = (1.0 - disc) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 };
                     let p_min = if ordered { 0.9 } else if never { (temptation * 0.4).min(0.6) } else { temptation.min(0.95) };
                     if !form_sticky && rng.chance(1.0 - (1.0 - p_min).powf(dt / 60.0 * 4.0)) {

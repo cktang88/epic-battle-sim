@@ -504,6 +504,34 @@ impl World {
         (t.morale * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue) * (0.6 + 0.4 * t.quality) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
     }
 
+    /// Aspect from which body `a` strikes body `t`, allowing for the line: a "flank" that rests on an
+    /// adjacent friendly body (within 30 m, on that side) which is at least as close to the attacker
+    /// is the junction of two fronts, not a naked flank. Used by contact and charge resolution alike.
+    pub fn line_aspect(&self, t: usize, a: usize) -> Aspect {
+        let tf = &self.reg.formations[self.els[t].form];
+        let t_obb = self.els[t].obb();
+        let a_obb = self.els[a].obb();
+        let asp = if tf.all_round { Aspect::Front } else { aspect_obb(&t_obb, &a_obb) };
+        if asp != Aspect::Flank {
+            return asp;
+        }
+        let gap_ta = t_obb.gap(&a_obb);
+        let side_sign = (self.els[a].pos - self.els[t].pos).dot(t_obb.right).signum();
+        let (side, pos) = (self.els[t].side, self.els[t].pos);
+        let mut covered = false;
+        self.grid.query(pos, 120.0, |k| {
+            let k = k as usize;
+            if covered || k == t {
+                return;
+            }
+            let f = &self.els[k];
+            if f.side == side && f.active() && !f.state.fleeing() && f.obb().gap(&t_obb) < 30.0 && (f.pos - pos).dot(t_obb.right).signum() == side_sign && f.obb().gap(&a_obb) < gap_ta + 5.0 {
+                covered = true;
+            }
+        });
+        if covered { Aspect::Front } else { Aspect::Flank }
+    }
+
     /// Charge resolution: the moment of truth ~25 m out, then impact.
     pub fn resolve_charges(&mut self) {
         let n = self.els.len();
@@ -524,11 +552,8 @@ impl World {
             if !self.els[i].charge_decided && gap < 25.0 && !t_fleeing {
                 self.els[i].charge_decided = true;
                 let s = self.steadiness(ti);
-                let t_obb = self.els[ti].obb();
-                let asp = aspect_obb(&t_obb, &self.els[i].obb());
+                let asp = self.line_aspect(ti, i);
                 let tf = &self.reg.formations[self.els[ti].form];
-                let all_round = tf.all_round;
-                let asp = if all_round { Aspect::Front } else { asp };
                 let mut resist = if self.els[ti].form_left > 0.0 {
                     let tgt = &self.reg.formations[self.els[ti].form_target];
                     tf.cav_resist.min(tgt.cav_resist) * 0.5
@@ -630,6 +655,10 @@ impl World {
                     let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
                     let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
                     let roll = rng.f32();
+                    if std::env::var("BSIM_DEBUG_CHARGE").is_ok() {
+                        eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",
+                            self.t, self.els[i].name, self.els[ti].name, asp, sa, shock, terror, self.els[i].cohesion, a, s, fired, tdef, hedge, d, r, era_k, p_break, p_falter, roll);
+                    }
                     if roll < p_break {
                         self.break_before(i, ti, false);
                     } else if roll < p_break + p_falter {
@@ -655,9 +684,7 @@ impl World {
                 let blown_f = 1.0 - 0.5 * self.els[i].blown;
                 let af = &self.reg.formations[self.els[i].form];
                 let files = (self.els[i].width.min(self.els[ti].width) / af.file_w).max(1.0);
-                let t_obb = self.els[ti].obb();
-                let asp = aspect_obb(&t_obb, &self.els[i].obb());
-                let asp = if tf.all_round { Aspect::Front } else { asp };
+                let asp = self.line_aspect(ti, i);
                 let held = if mounted { resist * s } else { 0.0 };
                 let prot = self.protection(ti, DamageClass::Missile, asp, true);
                 let impact = self.tun.impact_k * files * 0.04 * aut.shock * speed_f * blown_f * (1.0 - held).max(0.05) * defeat_prob(aut.melee_pen, prot) * self.els[i].cohesion.max(0.3);
