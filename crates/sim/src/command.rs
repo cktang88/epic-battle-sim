@@ -354,8 +354,23 @@ impl World {
                     let mut sub = spec.clone();
                     sub.target = Some(Target::Pos([slot.x, slot.y]));
                     sub.facing = Some(facing.to_degrees());
-                    sub.deploy = Some(DeployKind::Keep);
-                    sub.frontage = None;
+                    // a sub-command allotted a stretch of the parent's line forms line on that stretch;
+                    // rotating its current arrangement instead would turn a column of march into a deep
+                    // file pointed at the enemy (Cynoscephalae: the left came up in column, Polybius 25.6)
+                    match deploy {
+                        DeployKind::Line | DeployKind::Lines | DeployKind::Echelon => {
+                            sub.deploy = Some(DeployKind::Line);
+                            sub.frontage = Some(self.natural_width(*ch));
+                        }
+                        DeployKind::Column => {
+                            sub.deploy = Some(DeployKind::Column);
+                            sub.frontage = None;
+                        }
+                        _ => {
+                            sub.deploy = Some(DeployKind::Keep);
+                            sub.frontage = None;
+                        }
+                    }
                     if retarget {
                         sub.immediate = true;
                         self.set_order(*ch, sub, true);

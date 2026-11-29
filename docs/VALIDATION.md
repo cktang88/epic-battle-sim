@@ -70,3 +70,4 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
 - Agincourt: the French now cross the mud at 0.3-0.5 m/s (supported) but arrive only moderately tired.
   Candidate causes (closed visors restricting breathing, the press of following ranks, hurrying under
   the arrows) have only judgement-level values so far (`armour_breathing_press.md`); not implemented.
+| Cynoscephalae left phalanx column marched into the Roman elephants | sub-commands of a Line/Lines/Echelon parent were given Keep, which rotated their march column to face the enemy | sub-commands form Line on their natural-width share (command.rs distribute) |
