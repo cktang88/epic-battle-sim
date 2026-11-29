@@ -1063,16 +1063,7 @@ impl World {
         let cas = engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * 10.0;
         let mut rng = self.rng(p as u64 * 31 + r as u64, 0x9A85);
         let c = rng.poisson(cas);
-        // surrender when caught & enclosed
-        if hit_r.count_ones() >= 2 && rng.chance(0.15 * self.dt / 60.0 * 3.0) {
-            let rr = &mut self.els[r];
-            rr.captured += rr.men;
-            rr.men = 0.0;
-            rr.state = MState::Surrendered;
-            let name = rr.name.clone();
-            self.event("surrender", self.els[r].side as i32, self.els[r].cmd as i32, r as i32, format!("{name} is surrounded and surrenders"));
-            return;
-        }
+        // (surrender is decided in morale::surrender_phase, from the fugitives' situation)
         self.casualties(r, c, Cause::Pursuit, 1.0);
     }
 

@@ -411,6 +411,12 @@ impl World {
             let retreat = self.sides[side as usize].retreat;
             let mounted = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             let (mut near, mut blocked, mut cav) = (false, false, false);
+            // the direction the fugitives actually run (as in movement): rearward, away from the nearest enemy
+            let my_men = e.men;
+            let flight = match e.nearest_enemy {
+                Some((j, d)) if d < 300.0 => (retreat + (pos - self.els[j as usize].pos).norm()).norm(),
+                _ => retreat,
+            };
             let mut enemy_men = 0.0f32;
             let els = &self.els;
             self.grid.query(pos, 150.0, |j| {
@@ -425,7 +431,8 @@ impl World {
                 if d < 60.0 {
                     near = true;
                 }
-                if d < 150.0 && (o.pos - pos).norm().dot(retreat) > 0.5 {
+                // the way out is barred only by a real body standing across the line of flight
+                if d < 120.0 && (o.pos - pos).norm().dot(flight) > 0.7 && o.men > 0.3 * my_men && !o.state.fleeing() {
                     blocked = true;
                 }
                 if d < 100.0 && matches!(o.kind, Kind::Cavalry | Kind::Chariot) && !mounted {
@@ -443,14 +450,25 @@ impl World {
             if mounted_self && !(blocked && !e.contacts.is_empty()) {
                 continue;
             }
-            let caught = fleeing && !e.contacts.is_empty(); // overtaken: pursuers are among them
-            let trapped = 0.05 + if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 } + if caught { 0.35 } else { 0.0 };
+            // Men give up only when they cannot get away: the way back is barred, horsemen are on
+            // foot fugitives, or pursuers are among men too spent to run on. A body that has just
+            // broken out of a fight still runs (the first minute of a rout is flight, not surrender).
+            let caught = fleeing && !e.contacts.is_empty() && e.fatigue > 0.85; // too spent to run another step
+            let fresh_rout = fleeing && self.t - e.rout_t < 60.0;
+            let no_escape = blocked || cav || caught || hemmed;
+            if !no_escape || (fresh_rout && !blocked) {
+                continue;
+            }
+            let trapped = if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 } + if caught { 0.3 } else { 0.0 };
             let exhausted = 0.4 + e.fatigue.min(1.0);
             // elite, highly motivated troops (Spartans, the Guard) virtually never lay down their arms
             let resolve = (1.0 - 0.9 * e.quality * e.motivation).max(0.03);
             let hz = quarter * trapped * exhausted * resolve; // per minute
             let mut rng = self.rng(i as u64, 0x5A2E);
             if rng.chance(1.0 - (-hz * dtm).exp()) {
+                if std::env::var("BSIM_DEBUG_SURRENDER").is_ok() {
+                    eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
+                }
                 give_up.push(i);
             }
         }
