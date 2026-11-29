@@ -112,7 +112,15 @@ impl World {
             if fleeing {
                 speed = ut.run * if mounted { 0.6 } else { 0.85 };
             }
-            speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
+            if pace == 2 && !mounted {
+                // running draws on a reserve that fatigue depletes: spent men can only walk
+                let run = speed;
+                let walk = ut.walk * if fleeing { 1.1 } else { 1.0 };
+                speed = walk + (run - walk).max(0.0) * (1.0 - e.fatigue).max(0.0).powf(1.5);
+                speed *= f.speed.max(0.05).max(if fleeing { 0.8 } else { 0.0 });
+            } else {
+                speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
+            }
             if mounted && e.blown > 0.8 {
                 speed = speed.min(ut.walk * 1.6);
             }

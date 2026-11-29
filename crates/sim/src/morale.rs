@@ -406,7 +406,8 @@ impl World {
             if !near && !hemmed {
                 continue;
             }
-            let trapped = 0.05 + if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 };
+            let caught = fleeing && !e.contacts.is_empty(); // overtaken: pursuers are among them
+            let trapped = 0.05 + if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 } + if caught { 0.35 } else { 0.0 };
             let exhausted = 0.4 + e.fatigue.min(1.0);
             let resolve = 1.0 - 0.5 * e.quality * e.motivation;
             let hz = quarter * trapped * exhausted * resolve; // per minute
