@@ -1,0 +1,1437 @@
+{
+ "name": "Zama, October 202 BC",
+ "date": "-0202-10-19",
+ "description": "Scipio against Hannibal: 80 elephants in front, three Carthaginian lines; Roman maniples in columns with open lanes and velites at their heads; Laelius (left, Italian horse) and Masinissa (right, Numidians) drive off the Carthaginian horse, then return on the rear. Sources: Polybius 15.9-15; Livy 30.29-35; see docs/research/conduct/zama.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "06:30",
+ "duration_h": 5.0,
+ "dt": 2,
+ "map": {
+  "width": 5600,
+  "height": 3600,
+  "cell": 10,
+  "base": "grass",
+  "heights": [],
+  "features": []
+ },
+ "weather": {
+  "ground_wet": 0.05,
+  "temp_c": 22,
+  "sunrise": "06:00",
+  "sunset": "18:00",
+  "wind_bearing": 0,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans and allies (Scipio)",
+   "color": "#c0392b",
+   "retreat_bearing": 0,
+   "army_break": 0.7
+  },
+  {
+   "id": "car",
+   "name": "Carthaginians (Hannibal)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 180,
+   "army_break": 0.75
+  }
+ ],
+ "oob": [
+  {
+   "id": "rom_army",
+   "name": "Roman army (Scipio)",
+   "side": "rom",
+   "echelon": "army",
+   "leader": {
+    "name": "P. Cornelius Scipio",
+    "skill": 0.9,
+    "aggression": 0.55,
+    "initiative": 0.6,
+    "caution": 0.5,
+    "charisma": 0.85,
+    "obedience": 0.7,
+    "courage": 0.85
+   },
+   "doctrine": {
+    "pursuit": "never"
+   },
+   "children": [
+    {
+     "id": "rom_vel",
+     "name": "Velites (heads of the lanes)",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "velites",
+       "count": 30,
+       "men": 200,
+       "name": "Velites",
+       "facing": 180,
+       "line": [
+        [
+         1810.0,
+         1470
+        ],
+        [
+         3790.0,
+         1470
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 14,
+       "experience": 0.6,
+       "motivation": 0.2,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Prefect of the velites",
+      "skill": 0.55,
+      "aggression": 0.4,
+      "initiative": 0.2,
+      "obedience": 0.9
+     },
+     "doctrine": {
+      "pursuit": "never",
+      "fire_range": 30
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_hast",
+     "name": "Hastati (first line)",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 15,
+       "men": 320,
+       "name": "Hastati W",
+       "facing": 180,
+       "line": [
+        [
+         1810.0,
+         1400
+        ],
+        [
+         2800.0,
+         1400
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 8,
+       "experience": 0.75,
+       "motivation": 0.2,
+       "rest": 0.8
+      },
+      {
+       "type": "roman_legionary",
+       "count": 15,
+       "men": 320,
+       "name": "Hastati E",
+       "facing": 180,
+       "line": [
+        [
+         2800.0,
+         1400
+        ],
+        [
+         3790.0,
+         1400
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 8,
+       "experience": 0.75,
+       "motivation": 0.2,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Tribunes of the hastati",
+      "skill": 0.6,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.75
+     },
+     "doctrine": {
+      "attack_style": "fire_then_charge",
+      "volleys_before_charge": 1,
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_prin_w",
+     "name": "Principes, right half",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 15,
+       "men": 320,
+       "name": "Principes W",
+       "facing": 180,
+       "line": [
+        [
+         1810.0,
+         1355
+        ],
+        [
+         2800.0,
+         1355
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 8,
+       "experience": 0.75,
+       "motivation": 0.2,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Tribunes of the principes (right)",
+      "skill": 0.6,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.75
+     },
+     "doctrine": {
+      "attack_style": "fire_then_charge",
+      "volleys_before_charge": 1,
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_prin_e",
+     "name": "Principes, left half",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 15,
+       "men": 320,
+       "name": "Principes E",
+       "facing": 180,
+       "line": [
+        [
+         2800.0,
+         1355
+        ],
+        [
+         3790.0,
+         1355
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 8,
+       "experience": 0.75,
+       "motivation": 0.2,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Tribunes of the principes (left)",
+      "skill": 0.6,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.75
+     },
+     "doctrine": {
+      "attack_style": "fire_then_charge",
+      "volleys_before_charge": 1,
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_tri_w",
+     "name": "Triarii, right half",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "roman_triarius",
+       "count": 15,
+       "men": 160,
+       "name": "Triarii W",
+       "facing": 180,
+       "line": [
+        [
+         1810.0,
+         1310
+        ],
+        [
+         2800.0,
+         1310
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 6,
+       "experience": 0.8,
+       "motivation": 0.2,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Tribunes of the triarii (right)",
+      "skill": 0.6,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "attack_style": "shock",
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_tri_e",
+     "name": "Triarii, left half",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "roman_triarius",
+       "count": 15,
+       "men": 160,
+       "name": "Triarii E",
+       "facing": 180,
+       "line": [
+        [
+         2800.0,
+         1310
+        ],
+        [
+         3790.0,
+         1310
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 6,
+       "experience": 0.8,
+       "motivation": 0.2,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Tribunes of the triarii (left)",
+      "skill": 0.6,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "attack_style": "shock",
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_cav_l",
+     "name": "Left wing: Italian horse (Laelius)",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "roman_cav",
+       "count": 5,
+       "men": 300,
+       "name": "Italian horse (Laelius)",
+       "facing": 180,
+       "line": [
+        [
+         3830.0,
+         1400
+        ],
+        [
+         3980.0,
+         1400
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 6,
+       "experience": 0.7,
+       "motivation": 0.3,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "C. Laelius",
+      "skill": 0.7,
+      "aggression": 0.75,
+      "initiative": 0.6,
+      "obedience": 0.8,
+      "charisma": 0.7,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "pursuit": "free"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_cav_r",
+     "name": "Right wing: Numidian horse (Masinissa)",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "numidian_cav",
+       "count": 12,
+       "men": 330,
+       "name": "Numidians (Masinissa)",
+       "facing": 180,
+       "line": [
+        [
+         1290.0,
+         1400
+        ],
+        [
+         1770.0,
+         1400
+        ]
+       ],
+       "formation": "cav_loose",
+       "ranks": 8,
+       "experience": 0.9,
+       "motivation": 0.6,
+       "rest": 0.8,
+       "per_line": 6,
+       "line_gap": 45
+      }
+     ],
+     "leader": {
+      "name": "Masinissa",
+      "skill": 0.8,
+      "aggression": 0.95,
+      "initiative": 0.8,
+      "caution": 0.2,
+      "obedience": 0.5,
+      "charisma": 0.85,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "doctrine": {
+      "pursuit": "free"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "car_army",
+   "name": "Carthaginian army (Hannibal)",
+   "side": "car",
+   "echelon": "army",
+   "leader": {
+    "name": "Hannibal Barca",
+    "skill": 0.9,
+    "aggression": 0.5,
+    "initiative": 0.5,
+    "caution": 0.6,
+    "charisma": 0.8,
+    "obedience": 0.5,
+    "courage": 0.85
+   },
+   "doctrine": {
+    "pursuit": "limited"
+   },
+   "children": [
+    {
+     "id": "car_eleph",
+     "name": "Elephants (80)",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "african_elephant",
+       "count": 20,
+       "men": 12,
+       "name": "Elephants",
+       "facing": 0,
+       "line": [
+        [
+         1950,
+         1750
+        ],
+        [
+         3650,
+         1750
+        ]
+       ],
+       "formation": "elephant_line",
+       "experience": 0.4,
+       "motivation": 0.0,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Mahouts",
+      "skill": 0.3,
+      "aggression": 0.5,
+      "courage": 0.4
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_sling",
+     "name": "Balearic slingers",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "balearic_slinger",
+       "count": 6,
+       "men": 500,
+       "name": "Balearic slingers",
+       "facing": 0,
+       "line": [
+        [
+         1950,
+         1720
+        ],
+        [
+         3650,
+         1720
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 24,
+       "experience": 0.5,
+       "motivation": -0.1,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Balearic chiefs",
+      "skill": 0.5,
+      "aggression": 0.4,
+      "initiative": 0.2,
+      "obedience": 0.9
+     },
+     "doctrine": {
+      "pursuit": "never",
+      "fire_range": 110
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_mercs",
+     "name": "Mercenaries: Ligurians, Celts, Moors",
+     "echelon": "brigade",
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "leader": {
+      "name": "Mago (mercenary commander)",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.6
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "units": [
+      {
+       "type": "gallic_warrior",
+       "count": 12,
+       "men": 360,
+       "name": "Ligurians & Celts W",
+       "facing": 0,
+       "line": [
+        [
+         2000,
+         1810
+        ],
+        [
+         2800,
+         1810
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 5,
+       "experience": 0.3,
+       "motivation": -0.2,
+       "rest": 0.7,
+       "quality": 0.6,
+       "discipline": 0.5
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 12,
+       "men": 360,
+       "name": "Ligurians & Celts E",
+       "facing": 0,
+       "line": [
+        [
+         2800,
+         1810
+        ],
+        [
+         3600,
+         1810
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 5,
+       "experience": 0.3,
+       "motivation": -0.2,
+       "rest": 0.7,
+       "quality": 0.6,
+       "discipline": 0.5
+      }
+     ]
+    },
+    {
+     "id": "car_second",
+     "name": "Second line: Libyans and Carthaginians",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "libyan_heavy",
+       "count": 15,
+       "men": 400,
+       "name": "Libyans & Carthaginians W",
+       "facing": 0,
+       "line": [
+        [
+         1900,
+         1960
+        ],
+        [
+         2800,
+         1960
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 10,
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.8,
+       "quality": 0.72,
+       "discipline": 0.7
+      },
+      {
+       "type": "libyan_heavy",
+       "count": 15,
+       "men": 400,
+       "name": "Libyans & Carthaginians E",
+       "facing": 0,
+       "line": [
+        [
+         2800,
+         1960
+        ],
+        [
+         3700,
+         1960
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 10,
+       "experience": 0.5,
+       "motivation": 0.2,
+       "rest": 0.8,
+       "quality": 0.72,
+       "discipline": 0.7
+      }
+     ],
+     "leader": {
+      "name": "Carthaginian generals",
+      "skill": 0.55,
+      "initiative": 0.1,
+      "obedience": 0.95,
+      "courage": 0.7
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_vets",
+     "name": "Third line: veterans of Italy",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "libyan_heavy",
+       "count": 15,
+       "men": 400,
+       "name": "Veterans of Italy W",
+       "facing": 0,
+       "line": [
+        [
+         2000,
+         2200
+        ],
+        [
+         2800,
+         2200
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 12,
+       "experience": 0.9,
+       "motivation": 0.4,
+       "rest": 0.7
+      },
+      {
+       "type": "iberian_scutarius",
+       "count": 15,
+       "men": 400,
+       "name": "Veterans of Italy E",
+       "facing": 0,
+       "line": [
+        [
+         2800,
+         2200
+        ],
+        [
+         3600,
+         2200
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 12,
+       "experience": 0.9,
+       "motivation": 0.4,
+       "rest": 0.7,
+       "quality": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Hannibal's veteran captains",
+      "skill": 0.8,
+      "initiative": 0.1,
+      "obedience": 0.95,
+      "courage": 0.9
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_cav_l",
+     "name": "Left wing: Numidian allies",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "numidian_cav",
+       "count": 8,
+       "men": 330,
+       "name": "Numidian allies",
+       "facing": 0,
+       "line": [
+        [
+         1480.0,
+         1810
+        ],
+        [
+         1840.0,
+         1810
+        ]
+       ],
+       "formation": "cav_loose",
+       "ranks": 8,
+       "experience": 0.6,
+       "motivation": 0.0,
+       "rest": 0.8,
+       "per_line": 4,
+       "line_gap": 45
+      }
+     ],
+     "leader": {
+      "name": "Numidian chiefs",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.6
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_cav_r",
+     "name": "Right wing: Carthaginian horse",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "carthaginian_heavy_cav",
+       "count": 6,
+       "men": 330,
+       "name": "Carthaginian horse",
+       "facing": 0,
+       "line": [
+        [
+         3760.0,
+         1810
+        ],
+        [
+         3940.0,
+         1810
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 6,
+       "experience": 0.6,
+       "motivation": 0.3,
+       "rest": 0.8
+      }
+     ],
+     "leader": {
+      "name": "Carthaginian cavalry commander",
+      "skill": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.2,
+      "obedience": 0.9,
+      "courage": 0.6
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "07:00",
+   "to": "car_eleph",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_hast",
+    "pace": "run",
+    "style": "shock"
+   },
+   "note": "Hannibal orders the elephants forward"
+  },
+  {
+   "at": "07:00",
+   "to": "car_sling",
+   "from": "car_army",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_vel"
+   },
+   "note": "Balearic slingers advance with the elephants"
+  },
+  {
+   "at": "07:00",
+   "to": "rom_vel",
+   "from": "rom_army",
+   "order": {
+    "kind": "skirmish",
+    "target": "car_eleph"
+   },
+   "note": "Velites skirmish at the heads of the lanes, javelins on the elephants"
+  },
+  {
+   "at": "07:02",
+   "to": "rom_cav_l",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_cav_r",
+    "pursue": true
+   },
+   "note": "Laelius charges the Carthaginian horse"
+  },
+  {
+   "at": "07:02",
+   "to": "rom_cav_r",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_cav_l",
+    "pursue": true
+   },
+   "note": "Masinissa charges the Numidian allies"
+  },
+  {
+   "at": "07:02",
+   "to": "car_cav_l",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_cav_r"
+   },
+   "note": "Numidian allies advance"
+  },
+  {
+   "at": "07:02",
+   "to": "car_cav_r",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_cav_l"
+   },
+   "note": "Carthaginian horse advance"
+  },
+  {
+   "at": "07:03",
+   "to": "rom_vel",
+   "from": "rom_army",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     2800,
+     1230
+    ],
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Velites retire through the lanes to the rear when the elephants close",
+   "when": {
+    "enemy_near": {
+     "command": "rom_vel",
+     "dist": 220
+    }
+   }
+  },
+  {
+   "at": "07:10",
+   "to": "rom_hast",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_mercs",
+    "pace": "walk"
+   },
+   "note": "Hastati advance in columns on the mercenaries",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "car_eleph",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:10",
+   "to": "rom_prin_w",
+   "from": "rom_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     2300,
+     1440
+    ],
+    "pace": "walk"
+   },
+   "note": "Principes follow the hastati, still behind them",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "car_eleph",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:10",
+   "to": "rom_prin_e",
+   "from": "rom_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     3300,
+     1440
+    ],
+    "pace": "walk"
+   },
+   "note": "Principes follow the hastati, still behind them",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "car_eleph",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:10",
+   "to": "rom_tri_w",
+   "from": "rom_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     2300,
+     1390
+    ],
+    "pace": "walk"
+   },
+   "note": "Triarii follow",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "car_eleph",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:10",
+   "to": "rom_tri_e",
+   "from": "rom_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     3300,
+     1390
+    ],
+    "pace": "walk"
+   },
+   "note": "Triarii follow",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "car_eleph",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:30",
+   "to": "rom_prin_w",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_second",
+    "via": [
+     [
+      1750,
+      1700
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Scipio re-forms the line: principes extend the front to the wing",
+   "when": {
+    "routed": {
+     "command": "car_mercs",
+     "frac": 0.45
+    }
+   }
+  },
+  {
+   "at": "07:30",
+   "to": "rom_prin_e",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_second",
+    "via": [
+     [
+      3850,
+      1700
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Scipio re-forms the line: principes extend the front to the wing",
+   "when": {
+    "routed": {
+     "command": "car_mercs",
+     "frac": 0.45
+    }
+   }
+  },
+  {
+   "at": "07:30",
+   "to": "rom_tri_w",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_second",
+    "via": [
+     [
+      1500,
+      1700
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Triarii extend beyond the principes",
+   "when": {
+    "routed": {
+     "command": "car_mercs",
+     "frac": 0.45
+    }
+   }
+  },
+  {
+   "at": "07:30",
+   "to": "rom_tri_e",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_second",
+    "via": [
+     [
+      4100,
+      1700
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Triarii extend beyond the principes",
+   "when": {
+    "routed": {
+     "command": "car_mercs",
+     "frac": 0.45
+    }
+   }
+  },
+  {
+   "at": "07:35",
+   "to": "rom_hast",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_second",
+    "pace": "walk"
+   },
+   "note": "Hastati recalled and re-formed, then advance on the second line",
+   "when": {
+    "routed": {
+     "command": "car_mercs",
+     "frac": 0.45
+    }
+   }
+  },
+  {
+   "at": "07:30",
+   "to": "car_vets",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_hast",
+    "pace": "walk"
+   },
+   "note": "Hannibal's veterans advance to cover the second line",
+   "when": {
+    "engaged": {
+     "command": "car_second"
+    }
+   }
+  },
+  {
+   "at": "07:08",
+   "to": "car_mercs",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_hast",
+    "pace": "walk"
+   },
+   "note": "Mercenaries advance on the Roman line"
+  },
+  {
+   "at": "08:10",
+   "to": "rom_cav_l",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2800,
+     2420
+    ],
+    "via": [
+     [
+      4500,
+      2260
+     ]
+    ],
+    "pace": "quick",
+    "pursue": true
+   },
+   "note": "Laelius returns from the pursuit and charges Hannibal's rear",
+   "when": {
+    "all": [
+     {
+      "routed": {
+       "command": "car_cav_r",
+       "frac": 0.5
+      }
+     },
+     {
+      "after": {
+       "time": "08:10"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:10",
+   "to": "rom_cav_r",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2800,
+     2420
+    ],
+    "via": [
+     [
+      1100,
+      2260
+     ]
+    ],
+    "pace": "quick",
+    "pursue": true
+   },
+   "note": "Masinissa returns from the pursuit and charges Hannibal's rear",
+   "when": {
+    "all": [
+     {
+      "routed": {
+       "command": "car_cav_l",
+       "frac": 0.5
+      }
+     },
+     {
+      "after": {
+       "time": "08:10"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "field",
+   "shape": "rect",
+   "c": [
+    2800,
+    1800
+   ],
+   "size": [
+    2800,
+    900
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "rom_wins",
+   "grade": "A",
+   "kind": "winner",
+   "side": "rom",
+   "desc": "Roman victory"
+  },
+  {
+   "id": "car_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "car",
+   "min": 0.45,
+   "max": 1.0,
+   "desc": "Carthaginian dead+captured ~40,000 of ~40,000 (Polybius 20,000 + 'nearly as many')"
+  },
+  {
+   "id": "car_dead",
+   "grade": "A",
+   "kind": "losses",
+   "side": "car",
+   "absolute": true,
+   "min": 15000,
+   "max": 45000,
+   "desc": "Carthaginian losses 15,000-45,000"
+  },
+  {
+   "id": "rom_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "rom",
+   "absolute": true,
+   "min": 500,
+   "max": 3000,
+   "desc": "Roman dead ~1,500 (Polybius, Livy)"
+  },
+  {
+   "id": "ratio",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "car",
+   "b": "rom",
+   "min": 8.0,
+   "max": 40.0,
+   "desc": "Carthaginian:Roman losses >= 8"
+  },
+  {
+   "id": "car_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "car",
+   "from": "07:45",
+   "to": "10:30",
+   "desc": "Carthaginian army breaks around the cavalry return"
+  },
+  {
+   "id": "hannibal_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "car_army",
+   "never": true,
+   "desc": "Hannibal escapes"
+  },
+  {
+   "id": "car_cav_r_routed",
+   "grade": "B",
+   "kind": "routs",
+   "command": "car_cav_r",
+   "to": "07:50",
+   "desc": "Carthaginian horse driven off by Laelius within 40 min"
+  },
+  {
+   "id": "car_cav_l_routed",
+   "grade": "B",
+   "kind": "routs",
+   "command": "car_cav_l",
+   "to": "07:50",
+   "desc": "Numidian allies driven off by Masinissa within 40 min"
+  },
+  {
+   "id": "eleph_spent",
+   "grade": "B",
+   "kind": "routs",
+   "command": "car_eleph",
+   "to": "07:30",
+   "desc": "Elephants routed/spent within 30 min"
+  },
+  {
+   "id": "mercs_break",
+   "grade": "B",
+   "kind": "routs",
+   "command": "car_mercs",
+   "from": "07:20",
+   "to": "08:15",
+   "desc": "Mercenaries beaten by the hastati 20-60 min after contact"
+  },
+  {
+   "id": "vets_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "car_vets",
+   "from": "07:30",
+   "to": "10:00",
+   "desc": "Veterans come to blows (commit variant)"
+  },
+  {
+   "id": "rom_hast_holds",
+   "grade": "B",
+   "kind": "routs",
+   "command": "rom_hast",
+   "never": true,
+   "frac": 0.5,
+   "desc": "Hastati never break"
+  },
+  {
+   "id": "scipio_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "rom_army",
+   "never": true,
+   "desc": "Scipio survives"
+  }
+ ]
+}

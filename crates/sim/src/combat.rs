@@ -607,7 +607,11 @@ impl World {
                     let a = sa * (0.5 + 0.5 * shock) * terror * asp_m * self.els[i].cohesion.max(0.2);
                     let fired = if self.els[ti].idle_fire_s < 30.0 { 1.0 } else { 0.0 };
                     let tdef = self.reg.formations[self.els[ti].form].melee_def.sqrt() * self.terrain.def_at(self.els[ti].pos).melee_def;
-                    let d = s * (0.8 + 0.4 * fired) * tdef;
+                    // a hedge of longer points faced frontally by a formed body daunts the attacker
+                    // (Paullus at Pydna; Polybius 18.29-30: five sarissa points per legionary)
+                    let reach_gap = self.reg.unit_types[self.els[ti].ut].reach - self.reg.unit_types[self.els[i].ut].reach;
+                    let hedge = if asp == Aspect::Front && reach_gap > 0.0 { 1.0 + (reach_gap / 3.0).min(1.5) * self.els[ti].cohesion } else { 1.0 };
+                    let d = s * (0.8 + 0.4 * fired) * tdef * hedge;
                     let r = a / (a + d).max(1e-3);
                     // Before firearms there is no killing volley at the moment of contact: close-order
                     // shielded bodies were built to receive a charge and usually did collide (Hanson,
@@ -973,9 +977,15 @@ impl World {
         let sides = hit_x.count_ones() as f32;
         let crowd = 1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0));
         // reach: long pikes keep shorter weapons at bay while the block is intact
+        // The hedge protects in proportion to how intact the block is (Polybius 18.29-32); once its
+        // order breaks up and swordsmen get inside the points, the long weapon becomes a liability.
         let mut reach = 1.0;
-        if uy.reach - ux.reach > self.tun.reach_gap_m && ey.cohesion > 0.5 && asp_y == Aspect::Front && ey.breach_left <= 0.0 {
-            reach = self.tun.reach_penalty;
+        if uy.reach - ux.reach > self.tun.reach_gap_m && asp_y == Aspect::Front && ey.breach_left <= 0.0 {
+            let intact = smoothstep(0.3, 0.8, ey.cohesion);
+            reach = 1.0 - (1.0 - self.tun.reach_penalty) * intact;
+        }
+        if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
+            reach *= 0.45 + 0.55 * smoothstep(0.1, 0.5, ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
         }
         // slope: fighting uphill is hard
         let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);

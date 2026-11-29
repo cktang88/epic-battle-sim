@@ -1,0 +1,2267 @@
+{
+ "name": "Cannae, 2 August 216 BC",
+ "date": "-0216-08-02",
+ "description": "Hannibal's double envelopment: a convex crescent of Gauls and Iberians gives ground before the deepened Roman centre while Libyan blocks on each wing wheel inward; Hasdrubal's heavy horse beat the Roman horse by the Aufidus and ride round to the legions' rear. Sources: Polybius 3.107-118; Livy 22.44-52; Sabin JRS 90 (2000); see docs/research/conduct/cannae.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "06:30",
+ "duration_h": 7.0,
+ "dt": 2,
+ "map": {
+  "width": 6000,
+  "height": 3600,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "tilt",
+    "bearing": 180,
+    "grade": 0.002
+   }
+  ],
+  "features": [
+   {
+    "terrain": "river",
+    "shape": "line",
+    "pts": [
+     [
+      1630,
+      0
+     ],
+     [
+      1640,
+      900
+     ],
+     [
+      1610,
+      1800
+     ],
+     [
+      1630,
+      2700
+     ],
+     [
+      1590,
+      3600
+     ]
+    ],
+    "width": 60
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      1550,
+      0
+     ],
+     [
+      1540,
+      900
+     ],
+     [
+      1500,
+      1800
+     ]
+    ],
+    "width": 12
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 30,
+  "sunrise": "05:30",
+  "sunset": "19:30",
+  "wind_bearing": 315,
+  "wind_speed": 5
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans and allies",
+   "color": "#c0392b",
+   "retreat_bearing": 0,
+   "army_break": 0.97
+  },
+  {
+   "id": "car",
+   "name": "Carthaginians",
+   "color": "#2c3e8a",
+   "retreat_bearing": 180,
+   "army_break": 0.9
+  }
+ ],
+ "oob": [
+  {
+   "id": "rom_army",
+   "name": "Roman & allied army (consuls Paullus and Varro)",
+   "side": "rom",
+   "echelon": "army",
+   "leader": {
+    "name": "C. Terentius Varro (consul, day command)",
+    "skill": 0.4,
+    "aggression": 0.8,
+    "initiative": 0.5,
+    "caution": 0.3,
+    "charisma": 0.5,
+    "obedience": 0.6,
+    "courage": 0.5
+   },
+   "doctrine": {
+    "pursuit": "never"
+   },
+   "children": [
+    {
+     "id": "rom_vel",
+     "name": "Velites (light infantry screen)",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "velites",
+       "count": 8,
+       "men": 750,
+       "name": "Velites",
+       "facing": 180,
+       "line": [
+        [
+         2080,
+         1460
+        ],
+        [
+         3000.0,
+         1460
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 40,
+       "experience": 0.3,
+       "motivation": 0.0,
+       "rest": 0.7
+      }
+     ],
+     "leader": {
+      "name": "Prefect of the velites",
+      "skill": 0.45,
+      "aggression": 0.5
+     },
+     "doctrine": {
+      "pursuit": "limited",
+      "fire_range": 30
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_right",
+     "name": "Right wing (Paullus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "L. Aemilius Paullus (consul)",
+      "skill": 0.55,
+      "aggression": 0.4,
+      "initiative": 0.4,
+      "caution": 0.7,
+      "charisma": 0.7,
+      "obedience": 0.8,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "children": [
+      {
+       "id": "rom_cav_r",
+       "name": "Roman citizen horse (by the Aufidus)",
+       "echelon": "regiment",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 5,
+         "men": 480,
+         "name": "Roman equites",
+         "facing": 180,
+         "line": [
+          [
+           1705,
+           1390
+          ],
+          [
+           2050,
+           1390
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 18,
+         "experience": 0.4,
+         "motivation": 0.0,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Prefect of the Roman horse",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "pursuit": "limited"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "rom_inf_r",
+       "name": "Right legions (hastati, principes, triarii)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 13,
+         "men": 520,
+         "name": "Hastati R",
+         "facing": 180,
+         "line": [
+          [
+           2120,
+           1380
+          ],
+          [
+           2393.0,
+           1380
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 13,
+         "men": 520,
+         "name": "Principes R",
+         "facing": 180,
+         "line": [
+          [
+           2120,
+           1335
+          ],
+          [
+           2393.0,
+           1335
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 6,
+         "men": 520,
+         "name": "Triarii R",
+         "facing": 180,
+         "line": [
+          [
+           2330.0,
+           1290
+          ],
+          [
+           2456.0,
+           1290
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Legates, right",
+        "skill": 0.5,
+        "courage": 0.7
+       },
+       "doctrine": {
+        "attack_style": "fire_then_charge",
+        "volleys_before_charge": 1,
+        "pursuit": "never"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "rom_centre",
+     "name": "Centre (M. Servilius Geminus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Cn. Servilius Geminus (proconsul)",
+      "skill": 0.55,
+      "aggression": 0.5,
+      "courage": 0.8
+     },
+     "children": [
+      {
+       "id": "rom_inf_c",
+       "name": "Centre legions",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 14,
+         "men": 520,
+         "name": "Hastati C",
+         "facing": 180,
+         "line": [
+          [
+           2393.0,
+           1380
+          ],
+          [
+           2687.0,
+           1380
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 14,
+         "men": 520,
+         "name": "Principes C",
+         "facing": 180,
+         "line": [
+          [
+           2393.0,
+           1335
+          ],
+          [
+           2687.0,
+           1335
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 8,
+         "men": 520,
+         "name": "Triarii C",
+         "facing": 180,
+         "line": [
+          [
+           2456.0,
+           1290
+          ],
+          [
+           2624.0,
+           1290
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Legates, centre",
+        "skill": 0.5,
+        "courage": 0.7
+       },
+       "doctrine": {
+        "attack_style": "fire_then_charge",
+        "volleys_before_charge": 1,
+        "pursuit": "never"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "rom_left",
+     "name": "Left wing (M. Atilius Regulus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "M. Atilius Regulus (proconsul)",
+      "skill": 0.55,
+      "aggression": 0.5,
+      "courage": 0.8
+     },
+     "children": [
+      {
+       "id": "rom_inf_l",
+       "name": "Left legions",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 13,
+         "men": 520,
+         "name": "Hastati L",
+         "facing": 180,
+         "line": [
+          [
+           2687.0,
+           1380
+          ],
+          [
+           2960.0,
+           1380
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 13,
+         "men": 520,
+         "name": "Principes L",
+         "facing": 180,
+         "line": [
+          [
+           2687.0,
+           1335
+          ],
+          [
+           2960.0,
+           1335
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.45,
+         "motivation": 0.0,
+         "rest": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 6,
+         "men": 520,
+         "name": "Triarii L",
+         "facing": 180,
+         "line": [
+          [
+           2624.0,
+           1290
+          ],
+          [
+           2750.0,
+           1290
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 26,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Legates, left",
+        "skill": 0.5,
+        "courage": 0.7
+       },
+       "doctrine": {
+        "attack_style": "fire_then_charge",
+        "volleys_before_charge": 1,
+        "pursuit": "never"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "rom_cav_l",
+       "name": "Allied horse (socii)",
+       "echelon": "regiment",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 7,
+         "men": 530,
+         "name": "Allied horse",
+         "facing": 180,
+         "line": [
+          [
+           3000.0,
+           1390
+          ],
+          [
+           3245.0,
+           1390
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 18,
+         "quality": 0.47,
+         "discipline": 0.5,
+         "experience": 0.35,
+         "motivation": 0.0,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Prefect of the allied horse",
+        "skill": 0.45,
+        "aggression": 0.7,
+        "caution": 0.3,
+        "courage": 0.6
+       },
+       "doctrine": {
+        "pursuit": "limited"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "car_army",
+   "name": "Carthaginian army (Hannibal)",
+   "side": "car",
+   "echelon": "army",
+   "leader": {
+    "name": "Hannibal Barca",
+    "skill": 0.95,
+    "aggression": 0.6,
+    "initiative": 0.8,
+    "caution": 0.4,
+    "charisma": 0.9,
+    "obedience": 0.5,
+    "courage": 0.9
+   },
+   "doctrine": {
+    "pursuit": "limited"
+   },
+   "children": [
+    {
+     "id": "car_sling",
+     "name": "Balearic slingers & light troops",
+     "echelon": "battalion",
+     "units": [
+      {
+       "type": "balearic_slinger",
+       "count": 8,
+       "men": 400,
+       "name": "Balearic slingers",
+       "facing": 0,
+       "line": [
+        [
+         2529.0,
+         1720
+        ],
+        [
+         3191.0,
+         1720
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 20,
+       "experience": 0.6,
+       "motivation": 0.1,
+       "rest": 0.8
+      }
+     ],
+     "experience": 0.6,
+     "leader": {
+      "name": "Balearic chiefs",
+      "skill": 0.5,
+      "aggression": 0.6
+     },
+     "doctrine": {
+      "pursuit": "limited",
+      "fire_range": 110
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_cav_l",
+     "name": "Left wing: Spanish & Gallic heavy horse (Hasdrubal)",
+     "echelon": "wing",
+     "units": [
+      {
+       "type": "carthaginian_heavy_cav",
+       "count": 12,
+       "men": 500,
+       "name": "Spanish & Gallic horse",
+       "facing": 0,
+       "line": [
+        [
+         2139.0,
+         2100
+        ],
+        [
+         2379.0,
+         2100
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 18,
+       "experience": 0.8,
+       "motivation": 0.6,
+       "rest": 0.8,
+       "per_line": 6,
+       "line_gap": 45
+      }
+     ],
+     "leader": {
+      "name": "Hasdrubal (cavalry commander)",
+      "skill": 0.85,
+      "aggression": 0.85,
+      "initiative": 0.8,
+      "caution": 0.3,
+      "charisma": 0.75,
+      "obedience": 0.6,
+      "courage": 0.9
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_lib_w",
+     "name": "Libyans, left wing",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "libyan_heavy",
+       "count": 10,
+       "men": 480,
+       "name": "Libyans W",
+       "facing": 0,
+       "line": [
+        [
+         2409.0,
+         2120
+        ],
+        [
+         2539.0,
+         2120
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 30,
+       "experience": 0.85,
+       "motivation": 0.3,
+       "rest": 0.8,
+       "per_line": 5,
+       "line_gap": 40
+      }
+     ],
+     "leader": {
+      "name": "Libyan taxiarch (left)",
+      "skill": 0.65,
+      "aggression": 0.55,
+      "obedience": 0.8,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_centre",
+     "name": "Centre: Iberian & Gallic crescent (Hannibal, Mago)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Mago Barca / Hannibal",
+      "skill": 0.8,
+      "aggression": 0.45,
+      "initiative": 0.6,
+      "caution": 0.5,
+      "charisma": 0.9,
+      "obedience": 0.7,
+      "courage": 0.9
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "children": [
+      {
+       "id": "car_iber_w",
+       "name": "Iberians (west of centre)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W front 1",
+         "facing": 298.5,
+         "at": [
+          2581.0,
+          2097.4
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W front 2",
+         "facing": 300.7,
+         "at": [
+          2605.0,
+          2055.0
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W front 3",
+         "facing": 303.2,
+         "at": [
+          2629.0,
+          2016.4
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W front 4",
+         "facing": 306.1,
+         "at": [
+          2653.0,
+          1981.7
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W front 5",
+         "facing": 309.6,
+         "at": [
+          2677.0,
+          1950.7
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W rear 1",
+         "facing": 298.5,
+         "at": [
+          2629.4,
+          2123.6
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W rear 2",
+         "facing": 300.7,
+         "at": [
+          2652.3,
+          2083.1
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W rear 3",
+         "facing": 303.2,
+         "at": [
+          2675.0,
+          2046.6
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W rear 4",
+         "facing": 306.1,
+         "at": [
+          2697.4,
+          2014.1
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians W rear 5",
+         "facing": 309.6,
+         "at": [
+          2719.4,
+          1985.8
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        }
+       ],
+       "experience": 0.8,
+       "leader": {
+        "name": "Iberian chiefs W",
+        "skill": 0.6,
+        "courage": 0.8
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "car_gaul_w",
+       "name": "Gauls (west of centre)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 1",
+         "facing": 313.1,
+         "at": [
+          2698.5,
+          1926.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 2",
+         "facing": 316.7,
+         "at": [
+          2717.5,
+          1907.1
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 3",
+         "facing": 320.8,
+         "at": [
+          2736.5,
+          1890.4
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 4",
+         "facing": 325.4,
+         "at": [
+          2755.5,
+          1876.1
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 5",
+         "facing": 330.5,
+         "at": [
+          2774.5,
+          1864.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 6",
+         "facing": 336.3,
+         "at": [
+          2793.5,
+          1854.6
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 7",
+         "facing": 342.6,
+         "at": [
+          2812.5,
+          1847.5
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 8",
+         "facing": 349.3,
+         "at": [
+          2831.5,
+          1842.7
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W front 9",
+         "facing": 356.4,
+         "at": [
+          2850.5,
+          1840.3
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 1",
+         "facing": 313.1,
+         "at": [
+          2738.6,
+          1963.8
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 2",
+         "facing": 316.7,
+         "at": [
+          2755.2,
+          1947.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 3",
+         "facing": 320.8,
+         "at": [
+          2771.3,
+          1933.0
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 4",
+         "facing": 325.4,
+         "at": [
+          2786.8,
+          1921.4
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 5",
+         "facing": 330.5,
+         "at": [
+          2801.6,
+          1912.0
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 6",
+         "facing": 336.3,
+         "at": [
+          2815.6,
+          1905.0
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 7",
+         "facing": 342.6,
+         "at": [
+          2829.0,
+          1899.9
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 8",
+         "facing": 349.3,
+         "at": [
+          2841.7,
+          1896.7
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls W rear 9",
+         "facing": 356.4,
+         "at": [
+          2853.9,
+          1895.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Gallic chiefs W",
+        "skill": 0.5,
+        "aggression": 0.4,
+        "initiative": 0.2,
+        "courage": 0.75,
+        "obedience": 0.95
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "car_gaul_e",
+       "name": "Gauls (east of centre)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 1",
+         "facing": 3.6,
+         "at": [
+          2869.5,
+          1840.3
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 2",
+         "facing": 10.7,
+         "at": [
+          2888.5,
+          1842.7
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 3",
+         "facing": 17.4,
+         "at": [
+          2907.5,
+          1847.5
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 4",
+         "facing": 23.7,
+         "at": [
+          2926.5,
+          1854.6
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 5",
+         "facing": 29.5,
+         "at": [
+          2945.5,
+          1864.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 6",
+         "facing": 34.6,
+         "at": [
+          2964.5,
+          1876.1
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 7",
+         "facing": 39.2,
+         "at": [
+          2983.5,
+          1890.4
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 8",
+         "facing": 43.3,
+         "at": [
+          3002.5,
+          1907.1
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E front 9",
+         "facing": 46.9,
+         "at": [
+          3021.5,
+          1926.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 1",
+         "facing": 3.6,
+         "at": [
+          2866.1,
+          1895.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 2",
+         "facing": 10.7,
+         "at": [
+          2878.3,
+          1896.7
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 3",
+         "facing": 17.4,
+         "at": [
+          2891.0,
+          1899.9
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 4",
+         "facing": 23.7,
+         "at": [
+          2904.4,
+          1905.0
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 5",
+         "facing": 29.5,
+         "at": [
+          2918.4,
+          1912.0
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 6",
+         "facing": 34.6,
+         "at": [
+          2933.2,
+          1921.4
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 7",
+         "facing": 39.2,
+         "at": [
+          2948.7,
+          1933.0
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 8",
+         "facing": 43.3,
+         "at": [
+          2964.8,
+          1947.2
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        },
+        {
+         "type": "gallic_warrior",
+         "count": 1,
+         "men": 500,
+         "name": "Gauls E rear 9",
+         "facing": 46.9,
+         "at": [
+          2981.4,
+          1963.8
+         ],
+         "formation": "deep_mass",
+         "ranks": 24,
+         "quality": 0.72,
+         "discipline": 0.65,
+         "experience": 0.7,
+         "motivation": 0.3,
+         "rest": 0.7
+        }
+       ],
+       "leader": {
+        "name": "Gallic chiefs E",
+        "skill": 0.5,
+        "aggression": 0.4,
+        "initiative": 0.2,
+        "courage": 0.75,
+        "obedience": 0.95
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "car_iber_e",
+       "name": "Iberians (east of centre)",
+       "echelon": "brigade",
+       "units": [
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E front 1",
+         "facing": 50.4,
+         "at": [
+          3043.0,
+          1950.7
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E front 2",
+         "facing": 53.9,
+         "at": [
+          3067.0,
+          1981.7
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E front 3",
+         "facing": 56.8,
+         "at": [
+          3091.0,
+          2016.4
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E front 4",
+         "facing": 59.3,
+         "at": [
+          3115.0,
+          2055.0
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E front 5",
+         "facing": 61.5,
+         "at": [
+          3139.0,
+          2097.4
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E rear 1",
+         "facing": 50.4,
+         "at": [
+          3000.6,
+          1985.8
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E rear 2",
+         "facing": 53.9,
+         "at": [
+          3022.6,
+          2014.1
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E rear 3",
+         "facing": 56.8,
+         "at": [
+          3045.0,
+          2046.6
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E rear 4",
+         "facing": 59.3,
+         "at": [
+          3067.7,
+          2083.1
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        },
+        {
+         "type": "iberian_scutarius",
+         "count": 1,
+         "men": 450,
+         "name": "Iberians E rear 5",
+         "facing": 61.5,
+         "at": [
+          3090.6,
+          2123.6
+         ],
+         "formation": "manipular",
+         "ranks": 24,
+         "experience": 0.8,
+         "motivation": 0.2,
+         "rest": 0.7
+        }
+       ],
+       "experience": 0.8,
+       "leader": {
+        "name": "Iberian chiefs E",
+        "skill": 0.6,
+        "courage": 0.8
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "car_lib_e",
+     "name": "Libyans, right wing (Hanno)",
+     "echelon": "brigade",
+     "units": [
+      {
+       "type": "libyan_heavy",
+       "count": 10,
+       "men": 480,
+       "name": "Libyans E",
+       "facing": 0,
+       "line": [
+        [
+         3181.0,
+         2120
+        ],
+        [
+         3311.0,
+         2120
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 30,
+       "experience": 0.85,
+       "motivation": 0.3,
+       "rest": 0.8,
+       "per_line": 5,
+       "line_gap": 40
+      }
+     ],
+     "leader": {
+      "name": "Hanno (Libyan wing)",
+      "skill": 0.65,
+      "aggression": 0.55,
+      "obedience": 0.8,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "pursuit": "never"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "car_cav_r",
+     "name": "Right wing: Numidian horse (Maharbal)",
+     "echelon": "wing",
+     "units": [
+      {
+       "type": "numidian_cav",
+       "count": 7,
+       "men": 500,
+       "name": "Numidian horse",
+       "facing": 0,
+       "line": [
+        [
+         3351.0,
+         2100
+        ],
+        [
+         3711.0,
+         2100
+        ]
+       ],
+       "formation": "cav_loose",
+       "ranks": 18,
+       "experience": 0.9,
+       "motivation": 0.5,
+       "rest": 0.8,
+       "per_line": 4,
+       "line_gap": 45
+      }
+     ],
+     "leader": {
+      "name": "Maharbal (Numidian horse)",
+      "skill": 0.8,
+      "aggression": 0.9,
+      "initiative": 0.8,
+      "caution": 0.2,
+      "charisma": 0.7,
+      "obedience": 0.6,
+      "courage": 0.9
+     },
+     "doctrine": {
+      "pursuit": "free"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "06:30",
+   "to": "rom_vel",
+   "from": "rom_army",
+   "order": {
+    "kind": "skirmish",
+    "target": "car_sling",
+    "immediate": true
+   },
+   "note": "Velites advance to open the battle"
+  },
+  {
+   "at": "06:30",
+   "to": "car_sling",
+   "from": "car_army",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_vel",
+    "immediate": true
+   },
+   "note": "Slingers and light troops meet the velites"
+  },
+  {
+   "at": "06:45",
+   "to": "car_cav_l",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_cav_r",
+    "pursue": true
+   },
+   "note": "Hasdrubal's heavy horse ride down the Roman citizen cavalry against the river"
+  },
+  {
+   "at": "06:45",
+   "to": "rom_cav_r",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_cav_l"
+   },
+   "note": "Roman horse meet the charge"
+  },
+  {
+   "at": "06:45",
+   "to": "car_cav_r",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_cav_l"
+   },
+   "note": "Numidians engage the allied horse"
+  },
+  {
+   "at": "06:45",
+   "to": "rom_cav_l",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_cav_r"
+   },
+   "note": "Allied horse engage the Numidians"
+  },
+  {
+   "at": "06:40",
+   "to": "rom_inf_r",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_centre",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "Legions advance in deep order on the Gallic centre"
+  },
+  {
+   "at": "06:40",
+   "to": "rom_inf_c",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_centre",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "Legions advance in deep order on the Gallic centre"
+  },
+  {
+   "at": "06:40",
+   "to": "rom_inf_l",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_centre",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "Legions advance in deep order on the Gallic centre"
+  },
+  {
+   "at": "06:50",
+   "to": "car_cav_l",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_cav_l",
+    "via": [
+     [
+      2160,
+      980
+     ],
+     [
+      3560,
+      980
+     ]
+    ],
+    "pursue": false,
+    "pace": "quick"
+   },
+   "note": "Hasdrubal sweeps behind the Roman line to the allied horse",
+   "when": {
+    "routed": {
+     "command": "rom_cav_r",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "07:00",
+   "to": "car_cav_l",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2860,
+     1180
+    ],
+    "pace": "quick"
+   },
+   "note": "Hasdrubal strikes the legions in the rear",
+   "when": {
+    "all": [
+     {
+      "routed": {
+       "command": "rom_cav_l",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "06:50",
+   "to": "car_lib_w",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_inf_r",
+    "facing": 90,
+    "pace": "quick"
+   },
+   "note": "Libyans wheel inward on the Roman flanks as the legions pass them",
+   "when": {
+    "any": [
+     {
+      "zone_held": {
+       "zone": "pocket",
+       "side": "rom"
+      }
+     },
+     {
+      "all": [
+       {
+        "engaged": {
+         "command": "car_centre"
+        }
+       },
+       {
+        "after": {
+         "time": "07:15"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "06:50",
+   "to": "car_lib_e",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_inf_l",
+    "facing": 270,
+    "pace": "quick"
+   },
+   "note": "Libyans wheel inward on the Roman flanks as the legions pass them",
+   "when": {
+    "any": [
+     {
+      "zone_held": {
+       "zone": "pocket",
+       "side": "rom"
+      }
+     },
+     {
+      "all": [
+       {
+        "engaged": {
+         "command": "car_centre"
+        }
+       },
+       {
+        "after": {
+         "time": "07:15"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:00",
+   "to": "car_cav_r",
+   "from": "car_army",
+   "order": {
+    "kind": "attack",
+    "target": "rom_inf_l",
+    "pursue": true
+   },
+   "note": "Numidians fall on the fugitives and the Roman left flank",
+   "when": {
+    "routed": {
+     "command": "rom_cav_l",
+     "frac": 0.5
+    }
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "rom_rear",
+   "shape": "rect",
+   "c": [
+    2760,
+    1030
+   ],
+   "size": [
+    1900,
+    500
+   ],
+   "key": false
+  },
+  {
+   "id": "pocket",
+   "shape": "rect",
+   "c": [
+    2860,
+    2180
+   ],
+   "size": [
+    682.0,
+    280
+   ],
+   "key": false
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "car_wins",
+   "grade": "A",
+   "kind": "winner",
+   "side": "car",
+   "desc": "Carthaginian victory"
+  },
+  {
+   "id": "rom_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "rom",
+   "min": 0.55,
+   "max": 0.95,
+   "desc": "Roman killed+captured 55-90% of the field army"
+  },
+  {
+   "id": "car_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "car",
+   "min": 0.08,
+   "max": 0.16,
+   "desc": "Carthaginian losses 8-16% (5,700 Polybius / 8,000 Livy)"
+  },
+  {
+   "id": "ratio",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "rom",
+   "b": "car",
+   "min": 5.0,
+   "max": 15.0,
+   "desc": "Roman:Carthaginian dead 5-15"
+  },
+  {
+   "id": "rom_cav_r_broken",
+   "grade": "B",
+   "kind": "routs",
+   "command": "rom_cav_r",
+   "from": "06:55",
+   "to": "08:20",
+   "desc": "Roman right cavalry broken 30-90 min after contact"
+  },
+  {
+   "id": "rom_cav_l_broken",
+   "grade": "B",
+   "kind": "routs",
+   "command": "rom_cav_l",
+   "to": "08:45",
+   "desc": "Allied horse broken by the Numidians/Hasdrubal"
+  },
+  {
+   "id": "hasdrubal_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "car_cav_l",
+   "from": "06:50",
+   "to": "08:30",
+   "desc": "Hasdrubal's horse come to blows"
+  },
+  {
+   "id": "lib_w_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "car_lib_w",
+   "from": "07:00",
+   "to": "10:00",
+   "desc": "Libyans engage the Roman flank after the Gauls give ground"
+  },
+  {
+   "id": "lib_e_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "car_lib_e",
+   "from": "07:00",
+   "to": "10:00",
+   "desc": "Libyans engage the Roman flank"
+  },
+  {
+   "id": "crescent_holds",
+   "grade": "B",
+   "kind": "routs",
+   "command": "car_centre",
+   "to": "09:30",
+   "never": true,
+   "frac": 0.5,
+   "desc": "Crescent gives ground but does not rout through the encirclement phase"
+  },
+  {
+   "id": "rom_army_breaks",
+   "grade": "B",
+   "kind": "army_breaks",
+   "side": "rom",
+   "from": "08:30",
+   "to": "13:00",
+   "desc": "Roman army destroyed over 2-6 hours"
+  },
+  {
+   "id": "rear_taken",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "rom_rear",
+   "side": "car",
+   "at": "10:30",
+   "desc": "Carthaginian horse/Libyans hold the ground behind the legions (encirclement closed)"
+  },
+  {
+   "id": "paullus_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "command": "rom_right",
+   "desc": "Paullus killed"
+  },
+  {
+   "id": "hannibal_lives",
+   "grade": "A",
+   "kind": "leader_killed",
+   "command": "car_army",
+   "never": true,
+   "desc": "Hannibal survives"
+  },
+  {
+   "id": "varro_lives",
+   "grade": "C",
+   "kind": "leader_killed",
+   "command": "rom_army",
+   "never": true,
+   "desc": "Varro escapes"
+  }
+ ]
+}
