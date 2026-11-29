@@ -68,6 +68,7 @@ impl World {
             let mut nearest: Option<(u32, f32)> = None;
             let mut threat_cav = 1e9f32;
             let mut threat_flank = 0u8;
+            let mut threat_men = 0.0f32;
             let mut best_target: Option<(u32, f32)> = None;
             let mut front: Option<(u32, f32)> = None;
             let axis_r = V2::from_bearing(self.els[i].axis).perp();
@@ -159,6 +160,7 @@ impl World {
                                 eprintln!("   flank threat from {} asp={:?} gap={:.0}", o.name, asp, gap);
                             }
                             threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
+                            threat_men += o.men;
                         }
                     }
                 }
@@ -197,6 +199,7 @@ impl World {
                 e.front_enemy = front;
                 e.threat_cav = threat_cav;
                 e.threat_flank = threat_flank;
+                e.threat_men = threat_men;
                 e.target = best_target.map(|b| b.0);
             }
             e.melee_any = !e.contacts.is_empty();

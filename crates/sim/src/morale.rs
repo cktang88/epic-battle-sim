@@ -128,6 +128,7 @@ impl World {
             let fb = self.reg.formations[self.els[i].form].morale_bonus;
             // a fleeing mob brushing past the flank is no attack on it
             let contact_flank = self.els[i].contacts.iter().filter(|c| !self.els[c.0 as usize].state.fleeing()).map(|c| c.1).max().unwrap_or(0);
+            let contact_flank_men: f32 = self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| self.els[c.0 as usize].men).sum();
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;
@@ -142,11 +143,16 @@ impl World {
             flank = flank.max(contact_flank);
             // a garrison behind walls defends all round and cannot see the panic outside
             let fort = self.terrain.fortified_at(pos);
+            // the fear of being taken in flank scales with the weight of the threat against the body
+            // threatened: 400 men wheeling onto a 3,700-man column (Leuctra) are not 3,000 falling on
+            // a battalion (proportional, like contagion; a flank is decisive when it is a real force)
+            let flank_men = e.threat_men + e.wrap_men + contact_flank_men;
+            let weight = (flank_men / e.men.max(1.0)).min(1.0);
             drain += match flank {
                 1 => tun.m_flank,
                 2 => tun.m_rear,
                 _ => 0.0,
-            } * if e.melee_any { 2.0 } else { 1.0 } * (1.0 - 0.7 * fort);
+            } * if e.melee_any { 2.0 } else { 1.0 } * (1.0 - 0.7 * fort) * weight;
             if e.incoming_tick > 0.0 && !e.can_reply {
                 drain += tun.m_unanswered;
             }
@@ -199,10 +205,8 @@ impl World {
             }
             e.suppression *= (-dt / 30.0).exp();
             // fatigue recovery
-            let floor = (1.0 - e.rest) * 0.2;
-            if quiet && e.vel.len() < 0.3 && e.fatigue > floor {
-                e.fatigue = (e.fatigue - tun.f_recover * dtm).max(floor);
-            }
+            // (recovery of strength is in physio.rs)
+            let _ = quiet;
             if e.blown > 0.0 && e.vel.len() < 4.0 {
                 e.blown = (e.blown - dt / tun.blown_recover_s * if e.vel.len() < 0.5 { 2.0 } else { 1.0 }).max(0.0);
             }

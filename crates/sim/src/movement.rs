@@ -17,6 +17,7 @@ impl World {
             if !self.els[i].active() {
                 continue;
             }
+            self.els[i].mv_speed = 0.0;
             // ---- formation change
             if self.els[i].form_left < 0.0 {
                 let tgt = self.els[i].form_target;
@@ -292,11 +293,17 @@ impl World {
                 1 => self.tun.f_quick,
                 _ => self.tun.f_run,
             };
-            let lf = if mounted { 0.7 } else { 0.5 + load / 40.0 };
-            let up = 1.0 + 8.0 * slope.max(0.0);
-            let mud = 1.0 + wet * td.mud_sens * 1.5;
+            let _ = (rate, load, heat);
+            // energy budget inputs (physio.rs): soft ground tends toward bog (eta 1.8) as it wets;
+            // lying snow by depth (Pandolf 1977: 2.5/3.3/4.1 at 15/25/35 cm, i.e. 1.3 + 0.08 z)
+            let mut eta = td.eta + (1.8 - td.eta).max(0.0) * (wet * td.mud_sens).min(1.0);
+            if self.env.w.snow_cm > 0.0 {
+                eta = eta.max(1.3 + 0.08 * self.env.w.snow_cm);
+            }
+            e.mv_speed = moved / dt;
+            e.mv_grade = slope;
+            e.mv_eta = eta;
             if moved > 0.05 {
-                e.fatigue = (e.fatigue + rate * lf * f.fatigue * up * mud * heat * dtm).min(1.0);
                 // broken ground disorders a moving body toward a level set by the ground and the
                 // formation's sensitivity; officers and file closers keep re-dressing the ranks, so
                 // the loss does not accumulate without limit

@@ -12,6 +12,7 @@ pub mod env;
 pub mod geom;
 pub mod morale;
 pub mod movement;
+pub mod physio;
 pub mod rng;
 pub mod scenario;
 pub mod sim;

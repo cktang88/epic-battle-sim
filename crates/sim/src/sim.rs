@@ -19,6 +19,7 @@ impl World {
             e.fear_tick = 0.0;
             e.push_tick = 0.0;
             e.engaged_share = 0.0;
+            e.wrap_men = 0.0;
         }
         self.env.update(self.t, self.dt, self.tun.smoke_half_life_s);
         self.arrivals();
@@ -39,6 +40,7 @@ impl World {
         self.rampage_phase();
         self.morale_phase();
         self.movement_phase();
+        self.physio_phase();
         self.army_phase();
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
             self.update_zones();

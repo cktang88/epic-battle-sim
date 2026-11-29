@@ -174,6 +174,10 @@ pub struct Element {
     pub contacts: Vec<(u32, u8)>,
     pub threat_cav: f32,
     pub threat_flank: u8,
+    /// Men in the bodies threatening my flank/rear (last full tactics tick).
+    pub threat_men: f32,
+    /// Scratch: men of enemy overhangs wheeling onto my flank this tick.
+    pub wrap_men: f32,
     pub nearest_enemy: Option<(u32, f32)>,
     /// Nearest non-fleeing enemy within this element's frontal corridor (score-weighted).
     pub front_enemy: Option<(u32, f32)>,
@@ -702,6 +706,8 @@ impl World {
                 contacts: vec![],
                 threat_cav: 1e9,
                 threat_flank: 0,
+                threat_men: 0.0,
+                wrap_men: 0.0,
                 nearest_enemy: None,
                 front_enemy: None,
                 melee_any: false,

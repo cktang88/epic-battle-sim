@@ -63,10 +63,10 @@ fn main() {
                         for e in w.els.iter().filter(|e| e.present && (tr == "*" || e.name.contains(tr.as_str()) || w.cmds[e.cmd].id == tr)) {
                             let ne = e.nearest_enemy.map(|x| format!("{:.0}m", x.1)).unwrap_or("-".into());
                             println!(
-                                "  {} {:<34} men {:>5.0} M {:.2} C {:.2} F {:.2} S {:.2} {:?}/{:?}/{:?} form {} ne {} pos ({:.0},{:.0}) w {:.0} d {:.0} ammo {:.2} | drain/min L{:.2} S{:.2} F{:.2} U{:.2} C{:.2} A{:.2} T{:.2} X{:.2} +{:.2} lr{:.3}",
+                                "  {} {:<34} men {:>5.0} M {:.2} C {:.2} F {:.2} S {:.2} {:?}/{:?}/{:?} form {} ne {} pos ({:.0},{:.0}) w {:.0} d {:.0} ammo {:.2} | drain/min L{:.2} S{:.2} F{:.2} U{:.2} C{:.2} A{:.2} T{:.2} X{:.2} +{:.2} lr{:.3} | phys fast {:.2} slow {:.2} core +{:.1}C water -{:.1}% v {:.1} eta {:.1}",
                                 w.clock_str(w.t), e.name, e.men, e.morale, e.cohesion, e.fatigue, e.suppression, e.state, e.mode, e.act,
                                 w.reg.formations[e.form].id, ne, e.pos.x, e.pos.y, e.width, e.depth, e.ammo.first().copied().unwrap_or(0.0),
-                                e.mdbg[0], e.mdbg[1], e.mdbg[2], e.mdbg[3], e.mdbg[4], e.mdbg[5], e.mdbg[6], e.mdbg[7], e.mdbg[8], e.loss_rate
+                                e.mdbg[0], e.mdbg[1], e.mdbg[2], e.mdbg[3], e.mdbg[4], e.mdbg[5], e.mdbg[6], e.mdbg[7], e.mdbg[8], e.loss_rate, e.fat_fast, e.fat_slow, e.core, e.dehyd * 100.0, e.mv_speed, e.mv_eta
                             );
                         }
                     }

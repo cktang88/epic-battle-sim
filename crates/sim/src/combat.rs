@@ -893,16 +893,7 @@ impl World {
             l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held)).max(0.0);
             l.push_tick = (l.push_tick + mag * share).min(1.0);
         }
-        // fatigue (armour weight makes it worse)
-        for &x in &[a, b] {
-            let load = self.reg.unit_types[self.els[x].ut].load_kg;
-            let fmul = self.reg.formations[self.els[x].form].fatigue;
-            let mud = 1.0 + self.env.wet * self.terrain.def_at(self.els[x].pos).mud_sens;
-            // only the engaged share of the body is fighting (and tiring) in this contact
-            let share = shares[if x == a { 0 } else { 1 }];
-            let e = &mut self.els[x];
-            e.fatigue = (e.fatigue + self.tun.melee_fatigue * (0.6 + load / 30.0) * fmul * mud * share * dt / 60.0).min(1.0);
-        }
+        // fatigue from fighting is the energy budget in physio.rs (engaged_share)
         // Sabin pulse: both exhausted and neither winning -> lull, step apart
         let lf = self.tun.lull_fatigue;
         if self.els[a].fatigue > lf && self.els[b].fatigue > lf && mag < 0.3 {
@@ -1021,7 +1012,11 @@ impl World {
         }
         let ey = &mut self.els[y];
         ey.threat_flank = ey.threat_flank.max(1);
-        if wrap > 0.6 && overhang > ey_width * 0.5 {
+        ey.wrap_men += men;
+        // the rear is threatened only once the curling wings have actually reached round the whole
+        // depth of the body; a deep column (Leuctra, 50 ranks) is not taken in rear by an overlap
+        let _ = ey_width;
+        if wrap_len >= ey_depth {
             ey.threat_flank = 2;
         }
         self.casualties(y, cas, Cause::Melee, terror * 1.3);
