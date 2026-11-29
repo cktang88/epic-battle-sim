@@ -199,6 +199,10 @@ pub struct Element {
     /// fall-back point it re-forms and returns to its command's order (cavalry charged formed
     /// foot again and again: Waterloo, Ney's 6-15 charges, melee_dynamics.md).
     pub recoil: bool,
+    /// Total pressure all enemies in contact put on this body (this tick / last tick): the weight of
+    /// several bodies pressing one front adds up (Polybius 3.113-115, the deepened legions at Cannae).
+    pub press_recv: f32,
+    pub press_recv_prev: f32,
     /// Time at which a recoiled body has re-formed and resumes its order.
     pub recoil_t: f32,
     pub stalled: bool,
@@ -780,6 +784,8 @@ impl World {
                 mdbg: [0.0; 9],
                 mdrain_acc: [0.0; 9],
                 recoil: false,
+                press_recv: 0.0,
+                press_recv_prev: 0.0,
                 recoil_t: 0.0,
             };
             self.recompute_dims(&mut e);

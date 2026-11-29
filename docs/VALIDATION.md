@@ -200,3 +200,16 @@ Known violation to remove: per-scenario `army_break` (0.4-0.97) is an outcome kn
 derived from the army's composition, cohesion and command (held-out report, overfitting sign 1).
 Research in progress for the morale model: combat_psychology.md, civ_era_morale.md,
 collapse_triggers.md, contact_durations.md.
+
+### Ground given (Cannae crescent) and scripting rule (owner, this session)
+Rule: fixed times only for orders a commander actually gave (pre-battle plan or an order in battle,
+with a source); anything unordered (routs, rallies, returns from pursuit) must emerge. Audit of all
+script entries in progress (docs/research/script_audit.md).
+Cannae trace showed the Gallic centre never gave ground: (1) a Hold body pushed back walked straight
+back to its slot; (2) the shove was decided pair by pair, so one Gallic block pressed by three Roman
+bodies (the deepened, compressed legions, Polybius 3.113) matched each singly; (3) being pushed cost
+cohesion even with open ground behind. Fixed: ground given moves the hold position; pressure on a
+front is the total of all enemies pressing it (last tick's sums); being driven back costs cohesion
+only when cramped (a friend pressing forward behind, or impassable ground) -- otherwise it is
+orderly giving of ground (Polybius 2.68-9 via Sabin p. 7; BG 1.25). Result: the crescent gives
+~280 m over ~2 h and stays Steady (seed 1).

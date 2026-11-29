@@ -19,6 +19,8 @@ impl World {
             e.incoming_tick = 0.0;
             e.fear_tick = 0.0;
             e.push_tick = 0.0;
+            e.press_recv_prev = e.press_recv;
+            e.press_recv = 0.0;
             e.engaged_share = 0.0;
             e.wrap_men = 0.0;
         }

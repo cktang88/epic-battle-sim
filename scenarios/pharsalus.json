@@ -1,0 +1,2160 @@
+{
+ "name": "Pharsalus, 9 August 48 BC",
+ "date": "-0047-08-09",
+ "description": "Caesar (22,000 legionaries in 80 cohorts, 1,000 horse) against Pompey (45,000 in 110 cohorts, 7,000 horse, archers and slingers) on the plain by the Enipeus. Pompey's infantry stands to receive the charge while his massed horse on the left turns Caesar's right; Caesar holds his third line back and places a fourth line of six cohorts obliquely behind his right to meet the horse. Sources: Caesar BC 3.84-99; Plutarch Caesar 42-46, Pompey 67-72; Appian BC 2.70-82; see docs/research/conduct/pharsalus.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "07:00",
+ "duration_h": 6.0,
+ "dt": 2,
+ "map": {
+  "width": 4200,
+  "height": 4000,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "tilt",
+    "bearing": 0,
+    "grade": 0.003
+   }
+  ],
+  "features": [
+   {
+    "terrain": "river",
+    "shape": "line",
+    "pts": [
+     [
+      440,
+      0
+     ],
+     [
+      420,
+      1000
+     ],
+     [
+      445,
+      1900
+     ],
+     [
+      425,
+      3000
+     ],
+     [
+      440,
+      4000
+     ]
+    ],
+    "width": 40
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 31,
+  "humidity": 0.35,
+  "cloud": 0.05,
+  "sun_peak": 0.97,
+  "sunrise": "04:45",
+  "sunset": "19:15",
+  "wind_bearing": 90,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "cae",
+   "name": "Caesarians (Caesar)",
+   "color": "#c0392b",
+   "retreat_bearing": 180,
+   "army_break": 0.65,
+   "reputation": 0.1
+  },
+  {
+   "id": "pom",
+   "name": "Pompeians (Pompey)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 0,
+   "army_break": 0.5
+  }
+ ],
+ "oob": [
+  {
+   "id": "cae_army",
+   "name": "Caesar's army",
+   "side": "cae",
+   "echelon": "army",
+   "leader": {
+    "name": "C. Julius Caesar",
+    "skill": 0.95,
+    "aggression": 0.7,
+    "initiative": 0.85,
+    "caution": 0.3,
+    "charisma": 0.95,
+    "obedience": 0.5,
+    "courage": 0.95
+   },
+   "doctrine": {
+    "pursuit": "never"
+   },
+   "children": [
+    {
+     "id": "cae_left",
+     "name": "Left wing (Antony): IX and VIII",
+     "echelon": "wing",
+     "leader": {
+      "name": "M. Antonius",
+      "skill": 0.7,
+      "aggression": 0.75,
+      "initiative": 0.5,
+      "caution": 0.3,
+      "charisma": 0.8,
+      "obedience": 0.85,
+      "courage": 0.9
+     },
+     "children": [
+      {
+       "id": "cae_l1",
+       "name": "Left, first line (IX, VIII)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of IX and VIII (first line)",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.3,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 8,
+         "men": 275,
+         "name": "IX/VIII 1st line",
+         "facing": 0,
+         "line": [
+          [
+           529.7,
+           2300
+          ],
+          [
+           945.3,
+           2300
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.95,
+         "motivation": 0.5,
+         "rest": 0.75
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "cae_l2",
+       "name": "Left, second line (IX, VIII)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of IX and VIII (second line)",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.3,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 6,
+         "men": 275,
+         "name": "IX/VIII 2nd line",
+         "facing": 0,
+         "line": [
+          [
+           539.6,
+           2380
+          ],
+          [
+           935.4,
+           2380
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.95,
+         "motivation": 0.5,
+         "rest": 0.75
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "cae_centre",
+     "name": "Centre (Cn. Domitius Calvinus): VI, XII, XI, XIII",
+     "echelon": "wing",
+     "leader": {
+      "name": "Cn. Domitius Calvinus",
+      "skill": 0.7,
+      "aggression": 0.55,
+      "initiative": 0.4,
+      "caution": 0.45,
+      "charisma": 0.65,
+      "obedience": 0.9,
+      "courage": 0.85
+     },
+     "children": [
+      {
+       "id": "cae_c1",
+       "name": "Centre, first line",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of the centre (first line)",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.3,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 16,
+         "men": 275,
+         "name": "Centre 1st line",
+         "facing": 0,
+         "line": [
+          [
+           1004.7,
+           2300
+          ],
+          [
+           1895.3,
+           2300
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.9,
+         "motivation": 0.5,
+         "rest": 0.8
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "cae_c2",
+       "name": "Centre, second line",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of the centre (second line)",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.3,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 275,
+         "name": "Centre 2nd line",
+         "facing": 0,
+         "line": [
+          [
+           1014.6,
+           2380
+          ],
+          [
+           1885.4,
+           2380
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.9,
+         "motivation": 0.5,
+         "rest": 0.8
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "cae_right",
+     "name": "Right wing (P. Sulla): VII and X",
+     "echelon": "wing",
+     "leader": {
+      "name": "P. Cornelius Sulla",
+      "skill": 0.7,
+      "aggression": 0.6,
+      "initiative": 0.45,
+      "caution": 0.4,
+      "charisma": 0.65,
+      "obedience": 0.9,
+      "courage": 0.85
+     },
+     "children": [
+      {
+       "id": "cae_r1",
+       "name": "Right, first line (VII, X)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of VII and X (first line)",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.3,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 8,
+         "men": 275,
+         "name": "VII/X 1st line",
+         "facing": 0,
+         "line": [
+          [
+           1954.7,
+           2300
+          ],
+          [
+           2370.3,
+           2300
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.95,
+         "motivation": 0.5,
+         "rest": 0.8
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "cae_r2",
+       "name": "Right, second line (VII, X)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of VII and X (second line)",
+        "skill": 0.65,
+        "aggression": 0.6,
+        "initiative": 0.3,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 0.85,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 6,
+         "men": 275,
+         "name": "VII/X 2nd line",
+         "facing": 0,
+         "line": [
+          [
+           1964.6,
+           2380
+          ],
+          [
+           2360.4,
+           2380
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.95,
+         "motivation": 0.5,
+         "rest": 0.8
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "cae_third",
+     "name": "Third line (reserve, held by Caesar)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Tribunes of the third line",
+      "skill": 0.65,
+      "aggression": 0.45,
+      "initiative": 0.2,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.92,
+      "courage": 0.85
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "children": [
+      {
+       "id": "cae_l3",
+       "name": "Third line, left",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, third line left",
+        "skill": 0.65,
+        "aggression": 0.45,
+        "initiative": 0.2,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 0.92,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 5,
+         "men": 275,
+         "name": "3rd line left",
+         "facing": 0,
+         "line": [
+          [
+           547.5,
+           2460
+          ],
+          [
+           927.5,
+           2460
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.95,
+         "motivation": 0.5,
+         "rest": 0.75
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "cae_c3",
+       "name": "Third line, centre",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, third line centre",
+        "skill": 0.65,
+        "aggression": 0.45,
+        "initiative": 0.2,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 0.92,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 9,
+         "men": 275,
+         "name": "3rd line centre",
+         "facing": 0,
+         "line": [
+          [
+           1027.8,
+           2460
+          ],
+          [
+           1872.2,
+           2460
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.9,
+         "motivation": 0.5,
+         "rest": 0.8
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "cae_r3",
+       "name": "Third line, right",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, third line right",
+        "skill": 0.65,
+        "aggression": 0.45,
+        "initiative": 0.2,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 0.92,
+        "courage": 0.85
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 4,
+         "men": 275,
+         "name": "3rd line right",
+         "facing": 0,
+         "line": [
+          [
+           1984.4,
+           2460
+          ],
+          [
+           2340.6,
+           2460
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 6,
+         "experience": 0.95,
+         "motivation": 0.5,
+         "rest": 0.8
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "cae_fourth",
+     "name": "Fourth line: six cohorts behind the right",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Tribunes of the six cohorts",
+      "skill": 0.75,
+      "aggression": 0.6,
+      "initiative": 0.2,
+      "caution": 0.3,
+      "charisma": 0.7,
+      "obedience": 0.95,
+      "courage": 0.9
+     },
+     "doctrine": {
+      "preset": "roman_manipular"
+     },
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 6,
+       "men": 275,
+       "name": "Six cohorts (4th line)",
+       "facing": 45,
+       "line": [
+        [
+         2440,
+         2420
+        ],
+        [
+         2700,
+         2680
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 6,
+       "experience": 0.95,
+       "motivation": 0.5,
+       "rest": 0.8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "facing": 45,
+      "immediate": true
+     }
+    },
+    {
+     "id": "cae_cav",
+     "name": "Caesar's horse with the antesignani",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Prefects of Caesar's horse",
+      "skill": 0.65,
+      "aggression": 0.6,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.85,
+      "courage": 0.8
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "units": [
+      {
+       "type": "roman_cav",
+       "count": 4,
+       "men": 250,
+       "name": "Gallic and German horse",
+       "facing": 0,
+       "line": [
+        [
+         2510.0,
+         2300
+        ],
+        [
+         2810.0,
+         2300
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 4,
+       "experience": 0.9,
+       "motivation": 0.4,
+       "rest": 0.75
+      },
+      {
+       "type": "velites",
+       "count": 2,
+       "men": 200,
+       "name": "Antesignani (with the horse)",
+       "facing": 0,
+       "line": [
+        [
+         2585.0,
+         2330
+        ],
+        [
+         2735.0,
+         2330
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 14,
+       "experience": 0.85,
+       "motivation": 0.5,
+       "rest": 0.8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "pom_army",
+   "name": "Pompey's army",
+   "side": "pom",
+   "echelon": "army",
+   "leader": {
+    "name": "Cn. Pompeius Magnus",
+    "skill": 0.8,
+    "aggression": 0.3,
+    "initiative": 0.4,
+    "caution": 0.7,
+    "charisma": 0.75,
+    "obedience": 0.5,
+    "courage": 0.7
+   },
+   "doctrine": {
+    "pursuit": "limited"
+   },
+   "children": [
+    {
+     "id": "pom_right",
+     "name": "Right wing (Cilician legion, Spanish cohorts)",
+     "echelon": "wing",
+     "leader": {
+      "name": "L. Cornelius Lentulus Crus",
+      "skill": 0.45,
+      "aggression": 0.35,
+      "initiative": 0.3,
+      "caution": 0.65,
+      "charisma": 0.5,
+      "obedience": 0.8,
+      "courage": 0.75
+     },
+     "children": [
+      {
+       "id": "pom_r1",
+       "name": "Right wing (Cilician legion, Spanish cohorts), first line",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, Right wing (Cilician legion, Spanish cohorts) first line",
+        "skill": 0.55,
+        "aggression": 0.35,
+        "initiative": 0.15,
+        "caution": 0.55,
+        "charisma": 0.55,
+        "obedience": 0.92,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 409,
+         "name": "Right wing (Cilician legion, Spanish cohorts) 1st line",
+         "facing": 180,
+         "line": [
+          [
+           581.6,
+           1900
+          ],
+          [
+           1056.4,
+           1900
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.55,
+         "motivation": 0.2,
+         "rest": 0.9
+        }
+       ]
+      },
+      {
+       "id": "pom_r2",
+       "name": "Right wing (Cilician legion, Spanish cohorts), second and third lines",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, Right wing (Cilician legion, Spanish cohorts) rear lines",
+        "skill": 0.55,
+        "aggression": 0.35,
+        "initiative": 0.15,
+        "caution": 0.55,
+        "charisma": 0.55,
+        "obedience": 0.92,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 9,
+         "men": 409,
+         "name": "Right wing (Cilician legion, Spanish cohorts) 2nd line",
+         "facing": 180,
+         "line": [
+          [
+           588.8,
+           1830
+          ],
+          [
+           1049.2,
+           1830
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.55,
+         "motivation": 0.2,
+         "rest": 0.9
+        },
+        {
+         "type": "roman_legionary",
+         "count": 9,
+         "men": 409,
+         "name": "Right wing (Cilician legion, Spanish cohorts) 3rd line",
+         "facing": 180,
+         "line": [
+          [
+           588.8,
+           1760
+          ],
+          [
+           1049.2,
+           1760
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.55,
+         "motivation": 0.2,
+         "rest": 0.9
+        }
+       ]
+      },
+      {
+       "id": "pom_pontic",
+       "name": "Pontic horse by the river",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Prefect of the Pontic horse",
+        "skill": 0.5,
+        "aggression": 0.4,
+        "initiative": 0.2,
+        "obedience": 0.85
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "greek_cav",
+         "count": 1,
+         "men": 600,
+         "name": "Pontic horse",
+         "at": [
+          500,
+          1880
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "ranks": 8,
+         "experience": 0.5,
+         "motivation": 0.1,
+         "rest": 0.9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pom_centre",
+     "name": "Centre (Scipio: Syrian legions)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Q. Caecilius Metellus Scipio",
+      "skill": 0.5,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.6,
+      "charisma": 0.55,
+      "obedience": 0.85,
+      "courage": 0.8
+     },
+     "children": [
+      {
+       "id": "pom_c1",
+       "name": "Centre (Scipio: Syrian legions), first line",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, Centre (Scipio: Syrian legions) first line",
+        "skill": 0.55,
+        "aggression": 0.35,
+        "initiative": 0.15,
+        "caution": 0.55,
+        "charisma": 0.55,
+        "obedience": 0.92,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 20,
+         "men": 409,
+         "name": "Centre (Scipio: Syrian legions) 1st line",
+         "facing": 180,
+         "line": [
+          [
+           1099.6,
+           1900
+          ],
+          [
+           1920.4,
+           1900
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.35,
+         "motivation": 0.2,
+         "rest": 0.9
+        }
+       ]
+      },
+      {
+       "id": "pom_c2",
+       "name": "Centre (Scipio: Syrian legions), second and third lines",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, Centre (Scipio: Syrian legions) rear lines",
+        "skill": 0.55,
+        "aggression": 0.35,
+        "initiative": 0.15,
+        "caution": 0.55,
+        "charisma": 0.55,
+        "obedience": 0.92,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 15,
+         "men": 409,
+         "name": "Centre (Scipio: Syrian legions) 2nd line",
+         "facing": 180,
+         "line": [
+          [
+           1106.8,
+           1830
+          ],
+          [
+           1913.2,
+           1830
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.35,
+         "motivation": 0.2,
+         "rest": 0.9
+        },
+        {
+         "type": "roman_legionary",
+         "count": 15,
+         "men": 409,
+         "name": "Centre (Scipio: Syrian legions) 3rd line",
+         "facing": 180,
+         "line": [
+          [
+           1106.8,
+           1760
+          ],
+          [
+           1913.2,
+           1760
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.35,
+         "motivation": 0.2,
+         "rest": 0.9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pom_left",
+     "name": "Left wing (legions I and III)",
+     "echelon": "wing",
+     "leader": {
+      "name": "L. Domitius Ahenobarbus",
+      "skill": 0.5,
+      "aggression": 0.55,
+      "initiative": 0.35,
+      "caution": 0.45,
+      "charisma": 0.55,
+      "obedience": 0.85,
+      "courage": 0.8
+     },
+     "children": [
+      {
+       "id": "pom_l1",
+       "name": "Left wing (legions I and III), first line",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, Left wing (legions I and III) first line",
+        "skill": 0.55,
+        "aggression": 0.35,
+        "initiative": 0.15,
+        "caution": 0.55,
+        "charisma": 0.55,
+        "obedience": 0.92,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 409,
+         "name": "Left wing (legions I and III) 1st line",
+         "facing": 180,
+         "line": [
+          [
+           1963.6,
+           1900
+          ],
+          [
+           2438.4,
+           1900
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.75,
+         "motivation": 0.2,
+         "rest": 0.9
+        }
+       ]
+      },
+      {
+       "id": "pom_l2",
+       "name": "Left wing (legions I and III), second and third lines",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes, Left wing (legions I and III) rear lines",
+        "skill": 0.55,
+        "aggression": 0.35,
+        "initiative": 0.15,
+        "caution": 0.55,
+        "charisma": 0.55,
+        "obedience": 0.92,
+        "courage": 0.8
+       },
+       "doctrine": {
+        "preset": "roman_manipular"
+       },
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 9,
+         "men": 409,
+         "name": "Left wing (legions I and III) 2nd line",
+         "facing": 180,
+         "line": [
+          [
+           1970.8,
+           1830
+          ],
+          [
+           2431.2,
+           1830
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.75,
+         "motivation": 0.2,
+         "rest": 0.9
+        },
+        {
+         "type": "roman_legionary",
+         "count": 9,
+         "men": 409,
+         "name": "Left wing (legions I and III) 3rd line",
+         "facing": 180,
+         "line": [
+          [
+           1970.8,
+           1760
+          ],
+          [
+           2431.2,
+           1760
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 10,
+         "experience": 0.75,
+         "motivation": 0.2,
+         "rest": 0.9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pom_cav",
+     "name": "Pompey's horse (Labienus)",
+     "echelon": "wing",
+     "leader": {
+      "name": "T. Labienus",
+      "skill": 0.7,
+      "aggression": 0.85,
+      "initiative": 0.6,
+      "caution": 0.25,
+      "charisma": 0.7,
+      "obedience": 0.75,
+      "courage": 0.85
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "units": [
+      {
+       "type": "greek_cav",
+       "count": 14,
+       "men": 500,
+       "name": "Pompeian horse",
+       "facing": 180,
+       "line": [
+        [
+         2560,
+         1890
+        ],
+        [
+         3100,
+         1890
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 8,
+       "per_line": 7,
+       "line_gap": 60,
+       "experience": 0.35,
+       "motivation": 0.3,
+       "rest": 0.9
+      }
+     ]
+    },
+    {
+     "id": "pom_light",
+     "name": "Archers and slingers (behind the horse)",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Prefects of the archers and slingers",
+      "skill": 0.5,
+      "aggression": 0.45,
+      "initiative": 0.2,
+      "caution": 0.5,
+      "obedience": 0.85,
+      "courage": 0.6
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "units": [
+      {
+       "type": "cretan_archer",
+       "count": 6,
+       "men": 500,
+       "name": "Archers",
+       "facing": 180,
+       "line": [
+        [
+         2588.3,
+         1740
+        ],
+        [
+         3071.7,
+         1740
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 12,
+       "experience": 0.5,
+       "motivation": 0.0,
+       "rest": 0.9
+      },
+      {
+       "type": "balearic_slinger",
+       "count": 6,
+       "men": 400,
+       "name": "Slingers",
+       "facing": 180,
+       "line": [
+        [
+         2588.3,
+         1700
+        ],
+        [
+         3071.7,
+         1700
+        ]
+       ],
+       "formation": "skirmish",
+       "ranks": 12,
+       "experience": 0.5,
+       "motivation": 0.0,
+       "rest": 0.9
+      }
+     ]
+    },
+    {
+     "id": "pom_hq",
+     "name": "Pompey's escort",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Pompey's staff",
+      "skill": 0.6,
+      "aggression": 0.2,
+      "initiative": 0.1,
+      "caution": 0.7,
+      "obedience": 0.95,
+      "courage": 0.7
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "units": [
+      {
+       "type": "greek_cav",
+       "count": 1,
+       "men": 200,
+       "name": "Pompey's escort",
+       "at": [
+        2300,
+        1640
+       ],
+       "facing": 180,
+       "formation": "cav_line",
+       "ranks": 4,
+       "experience": 0.6,
+       "motivation": 0.3,
+       "rest": 0.9
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "to": "cae_l1",
+   "order": {
+    "kind": "move",
+    "target": [
+     737.5,
+     2100
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "facing": 0
+   },
+   "note": "Signal by trumpet (BC 3.90): the first line runs forward",
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_l1",
+   "order": {
+    "kind": "attack",
+    "target": "pom_r1",
+    "deploy": "keep",
+    "pace": "run"
+   },
+   "note": "Halfway, seeing the Pompeians stand, the first line checks, gets its breath and runs in: pila, then swords (BC 3.93)",
+   "when": {
+    "enemy_near": {
+     "command": "cae_l1",
+     "dist": 210
+    }
+   }
+  },
+  {
+   "to": "cae_l2",
+   "order": {
+    "kind": "move",
+    "target": [
+     737.5,
+     2180
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "facing": 0
+   },
+   "note": "Second line follows the first",
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_l2",
+   "order": {
+    "kind": "move",
+    "target": [
+     737.5,
+     2000
+    ],
+    "deploy": "keep",
+    "pace": "quick",
+    "facing": 0
+   },
+   "note": "Second line closes up behind the engaged first line",
+   "when": {
+    "engaged": {
+     "command": "cae_l1"
+    }
+   }
+  },
+  {
+   "to": "cae_l2",
+   "order": {
+    "kind": "attack",
+    "target": "pom_r1",
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Second line goes in to support the tiring first line (triplex acies)",
+   "when": {
+    "any": [
+     {
+      "fatigue_above": {
+       "command": "cae_l1",
+       "value": 0.5
+      }
+     },
+     {
+      "routed": {
+       "command": "cae_l1",
+       "frac": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "cae_c1",
+   "order": {
+    "kind": "move",
+    "target": [
+     1450.0,
+     2100
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "facing": 0
+   },
+   "note": "Signal by trumpet (BC 3.90): the first line runs forward",
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_c1",
+   "order": {
+    "kind": "attack",
+    "target": "pom_c1",
+    "deploy": "keep",
+    "pace": "run"
+   },
+   "note": "Halfway, seeing the Pompeians stand, the first line checks, gets its breath and runs in: pila, then swords (BC 3.93)",
+   "when": {
+    "enemy_near": {
+     "command": "cae_c1",
+     "dist": 210
+    }
+   }
+  },
+  {
+   "to": "cae_c2",
+   "order": {
+    "kind": "move",
+    "target": [
+     1450.0,
+     2180
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "facing": 0
+   },
+   "note": "Second line follows the first",
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_c2",
+   "order": {
+    "kind": "move",
+    "target": [
+     1450.0,
+     2000
+    ],
+    "deploy": "keep",
+    "pace": "quick",
+    "facing": 0
+   },
+   "note": "Second line closes up behind the engaged first line",
+   "when": {
+    "engaged": {
+     "command": "cae_c1"
+    }
+   }
+  },
+  {
+   "to": "cae_c2",
+   "order": {
+    "kind": "attack",
+    "target": "pom_c1",
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Second line goes in to support the tiring first line (triplex acies)",
+   "when": {
+    "any": [
+     {
+      "fatigue_above": {
+       "command": "cae_c1",
+       "value": 0.5
+      }
+     },
+     {
+      "routed": {
+       "command": "cae_c1",
+       "frac": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "cae_r1",
+   "order": {
+    "kind": "move",
+    "target": [
+     2162.5,
+     2100
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "facing": 0
+   },
+   "note": "Signal by trumpet (BC 3.90): the first line runs forward",
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_r1",
+   "order": {
+    "kind": "attack",
+    "target": "pom_l1",
+    "deploy": "keep",
+    "pace": "run"
+   },
+   "note": "Halfway, seeing the Pompeians stand, the first line checks, gets its breath and runs in: pila, then swords (BC 3.93)",
+   "when": {
+    "enemy_near": {
+     "command": "cae_r1",
+     "dist": 210
+    }
+   }
+  },
+  {
+   "to": "cae_r2",
+   "order": {
+    "kind": "move",
+    "target": [
+     2162.5,
+     2180
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "facing": 0
+   },
+   "note": "Second line follows the first",
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_r2",
+   "order": {
+    "kind": "move",
+    "target": [
+     2162.5,
+     2000
+    ],
+    "deploy": "keep",
+    "pace": "quick",
+    "facing": 0
+   },
+   "note": "Second line closes up behind the engaged first line",
+   "when": {
+    "engaged": {
+     "command": "cae_r1"
+    }
+   }
+  },
+  {
+   "to": "cae_r2",
+   "order": {
+    "kind": "attack",
+    "target": "pom_l1",
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Second line goes in to support the tiring first line (triplex acies)",
+   "when": {
+    "any": [
+     {
+      "fatigue_above": {
+       "command": "cae_r1",
+       "value": 0.5
+      }
+     },
+     {
+      "routed": {
+       "command": "cae_r1",
+       "frac": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "cae_l3",
+   "order": {
+    "kind": "attack",
+    "target": "pom_r1",
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Caesar's signal to the third line, held back till now, to relieve the fatigued (BC 3.89, 3.94)",
+   "when": {
+    "all": [
+     {
+      "any": [
+       {
+        "engaged": {
+         "command": "cae_l1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "cae_c1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "cae_r1"
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "routed": {
+         "command": "pom_cav",
+         "frac": 0.5
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_l1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_c1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_r1",
+         "value": 0.6
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_c3",
+   "order": {
+    "kind": "attack",
+    "target": "pom_c1",
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Caesar's signal to the third line, held back till now, to relieve the fatigued (BC 3.89, 3.94)",
+   "when": {
+    "all": [
+     {
+      "any": [
+       {
+        "engaged": {
+         "command": "cae_l1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "cae_c1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "cae_r1"
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "routed": {
+         "command": "pom_cav",
+         "frac": 0.5
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_l1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_c1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_r1",
+         "value": 0.6
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_r3",
+   "order": {
+    "kind": "attack",
+    "target": "pom_l1",
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Caesar's signal to the third line, held back till now, to relieve the fatigued (BC 3.89, 3.94)",
+   "when": {
+    "all": [
+     {
+      "any": [
+       {
+        "engaged": {
+         "command": "cae_l1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "cae_c1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "cae_r1"
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "routed": {
+         "command": "pom_cav",
+         "frac": 0.5
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_l1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_c1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_r1",
+         "value": 0.6
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "from": "cae_army"
+  },
+  {
+   "to": "cae_cav",
+   "order": {
+    "kind": "attack",
+    "target": "pom_cav",
+    "pace": "quick"
+   },
+   "note": "Caesar's horse meet the Pompeian charge (Appian BC 2.78)",
+   "when": {
+    "enemy_near": {
+     "command": "cae_cav",
+     "dist": 400
+    }
+   }
+  },
+  {
+   "to": "cae_fourth",
+   "order": {
+    "kind": "attack",
+    "target": "pom_cav",
+    "pace": "run",
+    "pursue": false
+   },
+   "note": "Caesar's pre-arranged signal: the six cohorts run out at the horse once Caesar's cavalry gives ground or the squadrons come round the flank (BC 3.93; Plut. Pomp. 71.4)",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "cae_cav",
+       "frac": 0.3
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "cae_fourth",
+       "dist": 250
+      }
+     }
+    ]
+   },
+   "from": "cae_fourth"
+  },
+  {
+   "to": "cae_fourth",
+   "order": {
+    "kind": "attack",
+    "target": "pom_l1",
+    "pace": "quick",
+    "seek_flanks": true
+   },
+   "note": "The cohorts, pursuing their success, wheel upon Pompey's left wing and attack it in the rear (BC 3.93; Plut. Pomp. 71.5)",
+   "when": {
+    "routed": {
+     "command": "pom_cav",
+     "frac": 0.5
+    }
+   },
+   "from": "cae_fourth"
+  },
+  {
+   "to": "pom_cav",
+   "order": {
+    "kind": "attack",
+    "target": "cae_cav",
+    "pace": "run"
+   },
+   "note": "Pompey's plan: as soon as the armies meet, the horse charge Caesar's right (BC 3.86, 3.93)",
+   "when": {
+    "any": [
+     {
+      "any": [
+       {
+        "engaged": {
+         "command": "pom_l1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "pom_c1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "pom_r1"
+        }
+       }
+      ]
+     },
+     {
+      "enemy_near": {
+       "command": "pom_cav",
+       "dist": 500
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "pom_cav",
+   "order": {
+    "kind": "attack",
+    "target": "cae_r1",
+    "via": [
+     [
+      3000,
+      2450
+     ]
+    ],
+    "pace": "quick",
+    "seek_flanks": true
+   },
+   "note": "Caesar's horse giving way, the squadrons file off to take Caesar's right in flank and rear (BC 3.86, 3.93)",
+   "when": {
+    "routed": {
+     "command": "cae_cav",
+     "frac": 0.4
+    }
+   }
+  },
+  {
+   "to": "pom_light",
+   "order": {
+    "kind": "skirmish",
+    "target": "cae_cav"
+   },
+   "note": "The archers and slingers pour after the horse (BC 3.93)",
+   "when": {
+    "any": [
+     {
+      "any": [
+       {
+        "engaged": {
+         "command": "pom_l1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "pom_c1"
+        }
+       },
+       {
+        "engaged": {
+         "command": "pom_r1"
+        }
+       }
+      ]
+     },
+     {
+      "enemy_near": {
+       "command": "pom_cav",
+       "dist": 500
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "pom_light",
+   "order": {
+    "kind": "skirmish",
+    "target": "cae_r1"
+   },
+   "note": "Archers and slingers follow the horse round Caesar's flank",
+   "when": {
+    "routed": {
+     "command": "cae_cav",
+     "frac": 0.4
+    }
+   }
+  },
+  {
+   "to": "pom_hq",
+   "order": {
+    "kind": "leave_field"
+   },
+   "note": "Seeing his cavalry routed, Pompey despairs and rides off to his camp (BC 3.94; Plut. Caes. 45.7)",
+   "when": {
+    "routed": {
+     "command": "pom_cav",
+     "frac": 0.5
+    }
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "pom_left_rear",
+   "shape": "rect",
+   "c": [
+    2250,
+    1600
+   ],
+   "size": [
+    500,
+    300
+   ],
+   "key": false
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "cae_wins",
+   "grade": "A",
+   "kind": "winner",
+   "side": "cae",
+   "desc": "Caesarian victory (all sources: BC 3.94-95; Plut. Caes. 45; Appian BC 2.80-82)"
+  },
+  {
+   "id": "pom_army_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "pom",
+   "desc": "The Pompeian army breaks and flees to its camp (BC 3.94-95: 'all fled'; Appian BC 2.80)"
+  },
+  {
+   "id": "pom_breaks_by_noon",
+   "grade": "C",
+   "kind": "army_breaks",
+   "side": "pom",
+   "to": "12:30",
+   "desc": "Field battle over by about mid-day ('the battle had continued till mid-day', BC 3.95). The 07:00 start is a design frame, so the window is loose and grade C"
+  },
+  {
+   "id": "pom_cav_routed",
+   "grade": "A",
+   "kind": "routs",
+   "aspect": "event",
+   "command": "pom_cav",
+   "frac": 0.5,
+   "desc": "Pompey's horse routed: 'not a man of them stood; but all wheeling about... galloped forward to seek a refuge in the highest mountains' (BC 3.93; Plut. Caes. 45.5; Pomp. 71.5; Appian BC 2.78)"
+  },
+  {
+   "id": "fourth_line_contact",
+   "grade": "A",
+   "kind": "contact",
+   "command": "cae_fourth",
+   "desc": "The fourth line comes to blows with the horse: 'They instantly rushed forward and charged Pompey's horse' (BC 3.93; Plut. Pomp. 71.4; Appian BC 2.78)"
+  },
+  {
+   "id": "fourth_line_holds",
+   "grade": "B",
+   "kind": "routs",
+   "command": "cae_fourth",
+   "frac": 0.5,
+   "never": true,
+   "desc": "The six cohorts are not broken by the cavalry (BC 3.93-94: by them the cavalry were routed)"
+  },
+  {
+   "id": "cae_cav_gives_ground",
+   "grade": "C",
+   "kind": "routs",
+   "command": "cae_cav",
+   "frac": 0.3,
+   "desc": "Caesar's horse 'did not withstand their charge: but gave ground a little' (BC 3.93); Plut. Pomp. 71.4 'his cavalry retired'. 30% routing stands for 'giving ground'"
+  },
+  {
+   "id": "pom_light_cut_down",
+   "grade": "C",
+   "kind": "losses",
+   "command": "pom_light",
+   "min": 0.25,
+   "desc": "Archers and slingers, left defenceless, 'were all cut to pieces' (BC 3.93). Caesar's 'all' is a boast; band is >= 25% casualties"
+  },
+  {
+   "id": "pom_left_routs",
+   "grade": "A",
+   "kind": "routs",
+   "aspect": "event",
+   "command": "pom_l1",
+   "frac": 0.5,
+   "desc": "Pompey's left wing, surrounded, 'obliged to be the first to flee' (BC 3.94; Plut. Pomp. 71.6; Appian BC 2.79-80)"
+  },
+  {
+   "id": "pom_left_turned",
+   "grade": "B",
+   "kind": "zone_held",
+   "aspect": "event",
+   "zone": "pom_left_rear",
+   "side": "cae",
+   "desc": "Pompey's left turned: Caesarians hold the ground behind Pompey's left wing at the end (BC 3.93 'wheeled about upon Pompey's left wing... and attacked them in the rear'; Appian BC 2.79). Proxy: zone behind the deployed Pompeian left"
+  },
+  {
+   "id": "pom_centre_breaks",
+   "grade": "B",
+   "kind": "routs",
+   "aspect": "event",
+   "command": "pom_c1",
+   "frac": 0.5,
+   "desc": "The rest of the Pompeian line gives way after the left: 'Pompey's men were not able to maintain their ground, but all fled' (BC 3.94; Appian BC 2.80)"
+  },
+  {
+   "id": "pom_right_breaks",
+   "grade": "B",
+   "kind": "routs",
+   "aspect": "event",
+   "command": "pom_r1",
+   "frac": 0.5,
+   "desc": "The Pompeian right also gives way (BC 3.94 'all fled'; Appian BC 2.80 'the rest of Pompey's Italian legions... turned in flight')"
+  },
+  {
+   "id": "third_line_engaged",
+   "grade": "B",
+   "kind": "contact",
+   "command": "cae_c3",
+   "desc": "Caesar's third line, 'which till then had not been engaged', is committed and fights (BC 3.94)"
+  },
+  {
+   "id": "pompey_leaves",
+   "grade": "B",
+   "kind": "routs",
+   "aspect": "leaders",
+   "command": "pom_hq",
+   "frac": 0.9,
+   "desc": "Pompey quits the field for his camp when he sees his cavalry routed (BC 3.94; Plut. Caes. 45.7; Pomp. 72.1; Appian BC 2.81). Proxy: Pompey's escort command leaves the field (engine cannot move the army commander himself)"
+  },
+  {
+   "id": "cae_killed",
+   "grade": "A",
+   "kind": "losses",
+   "side": "cae",
+   "count": "killed",
+   "absolute": true,
+   "min": 200,
+   "max": 1200,
+   "desc": "Caesarian killed 200-1,200: 'no more than two hundred privates... about thirty centurions' (BC 3.99); 'or, as some authorities have it, 1,200' (Appian BC 2.82)"
+  },
+  {
+   "id": "pom_killed",
+   "grade": "A",
+   "kind": "losses",
+   "side": "pom",
+   "count": "killed",
+   "absolute": true,
+   "min": 6000,
+   "max": 15000,
+   "desc": "Pompeian killed 6,000-15,000: Asinius Pollio 6,000 soldiers (Plut. Caes. 46.3; Pomp. 72.3; Appian BC 2.82) to Caesar's 'about fifteen thousand' (BC 3.99)"
+  },
+  {
+   "id": "pom_captured",
+   "grade": "C",
+   "kind": "losses",
+   "side": "pom",
+   "count": "captured",
+   "absolute": true,
+   "min": 20000,
+   "max": 26000,
+   "desc": "Pompeian captured 'upwards of twenty-four thousand' (BC 3.99), band 20,000-26,000. Most surrendered on the hill next morning (BC 3.97-98) or in the forts (3.99), which the sim does not model; expected to fail for that reason"
+  },
+  {
+   "id": "cae_captured_none",
+   "grade": "C",
+   "kind": "losses",
+   "side": "cae",
+   "count": "captured",
+   "absolute": true,
+   "max": 200,
+   "desc": "No Caesarian prisoners are recorded in any source (BC 3.99; Appian BC 2.82)"
+  },
+  {
+   "id": "caesar_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "cae_army",
+   "never": true,
+   "desc": "Caesar survives (all sources)"
+  },
+  {
+   "id": "pompey_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "pom_army",
+   "never": true,
+   "desc": "Pompey escapes to Larissa (BC 3.96; Appian BC 2.81)"
+  },
+  {
+   "id": "labienus_lives",
+   "grade": "C",
+   "kind": "leader_killed",
+   "command": "pom_cav",
+   "never": true,
+   "desc": "Labienus survives (he fought on in Africa and Spain)"
+  },
+  {
+   "id": "domitius_killed",
+   "grade": "C",
+   "kind": "leader_killed",
+   "command": "pom_left",
+   "desc": "L. Domitius Ahenobarbus killed by the horse while fleeing from the camp to the hills (BC 3.99; Appian BC 2.82). Happened after the field battle, so grade C"
+  }
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 1,
+  "event": 3,
+  "losses": 1,
+  "leaders": 1,
+  "note": "The battle was fought over Pompey's plan to win with his cavalry on Caesar's right and Caesar's counter to it: all three narratives agree on the victory, the rout of the horse by the fourth line, the turning of Pompey's left and Pompey's departure, so objective and event weigh most. Losses weigh least: Caesar's own figures are partisan and the sources differ by a factor of 2.5 (Pompeian dead) to 5 (Caesarian dead), and the prisoner total includes the next day's surrender. No source gives positions or clock times beyond 'till mid-day', so there are no position checks."
+ }
+}

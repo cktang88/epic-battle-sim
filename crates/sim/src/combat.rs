@@ -839,6 +839,27 @@ impl World {
         }
     }
 
+    /// Can body `l` give ground away from `w`? Not if a formed friendly body stands close behind it
+    /// (its own supports pressing up: the Agincourt crush, Hdt 7.223) or the ground behind is impassable.
+    fn room_behind(&self, l: usize, w: usize) -> bool {
+        let (le, we) = (&self.els[l], &self.els[w]);
+        let back = (le.pos - we.pos).norm();
+        let step = self.tun.bout_step_m;
+        let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + step), le.facing, le.width * 0.8, step * 2.0);
+        if !self.terrain.in_bounds(probe.c) || self.terrain.def_at(probe.c).foot <= 0.05 {
+            return false;
+        }
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
+        !nb.iter().any(|&j| {
+            let o = &self.els[j as usize];
+            // a friend behind pins you only if it is pressing forward (attacking toward the enemy:
+            // the following French battles at Agincourt); a body standing behind gives ground with you
+            let pressing = o.mode == Mode::Attack && o.vel.dot(-back) > 0.1;
+            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && o.obb().gap(&probe) < 1.0
+        })
+    }
+
     fn engaged_men(&self, ei: usize, w: f32, asp: Aspect) -> f32 {
         let e = &self.els[ei];
         let f = &self.reg.formations[e.form];
@@ -918,7 +939,14 @@ impl World {
             return;
         }
         // pressure / push
-        let s = (pa.1 - pb.1) / (pa.1 + pb.1).max(1e-3);
+        // the shove is decided by the total weight on each front, not pair by pair: one body pressed
+        // by three gives ground even if it matches each singly (last tick's totals; this pair's own
+        // values as the floor on the first tick of contact)
+        self.els[b].press_recv += pa.1 * shares[0];
+        self.els[a].press_recv += pb.1 * shares[1];
+        let on_b = self.els[b].press_recv_prev.max(pa.1 * shares[0]);
+        let on_a = self.els[a].press_recv_prev.max(pb.1 * shares[1]);
+        let s = (on_b - on_a) / (on_b + on_a).max(1e-3);
         if let Ok(n) = std::env::var("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {
                 eprintln!("melee t={:.0} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
@@ -948,11 +976,25 @@ impl World {
                     0.0
                 }
             };
+            let l_cramped = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {
-                l.pos += back * push * 0.5 * share;
+                let d = back * push * 0.5 * share;
+                l.pos += d;
+                // ground given stays given: a holding body driven back holds where it now stands, it
+                // does not walk forward again into the enemy -- that is how Hannibal's convex centre
+                // became concave under the legions' pressure (Polybius 3.115; Sabin p. 7)
+                if l.mode == Mode::Hold {
+                    l.goal += d;
+                    l.slot += d;
+                }
             }
-            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held)).max(0.0);
+            // Ground given with room behind is given in order -- men "stepped back gradually while
+            // still facing the enemy" (Polybius 2.68-9 via Sabin p. 7); the Helvetii fell back a mile
+            // and fought on (BG 1.25). Disorder from pressure needs bodies compressed into friends or
+            // an obstacle behind them (compression_crush.md). `cramped` is that compression.
+            let cramped = l_cramped;
+            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
             l.push_tick = (l.push_tick + mag * share).min(1.0);
         }
         // fatigue from fighting is the energy budget in physio.rs (engaged_share)
@@ -973,16 +1015,7 @@ impl World {
             // ... and only with room behind: a body with its own formed ranks pressing up close behind
             // cannot step back -- the Agincourt crush, the French "so tightly packed ... they could not
             // lift their arms" (compression_crush.md); Hdt 7.223 the Persians driven on from behind
-            let room = {
-                let back = (le.pos - we.pos).norm();
-                let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + self.tun.bout_step_m), le.facing, le.width * 0.8, self.tun.bout_step_m * 2.0);
-                let mut nb: Vec<u32> = Vec::new();
-                self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
-                !nb.iter().any(|&j| {
-                    let o = &self.els[j as usize];
-                    j as usize != loser && o.side == le.side && o.active() && !o.state.fleeing() && o.obb().gap(&probe) < 1.0
-                })
-            };
+            let room = self.room_behind(loser, winner);
             if foot && free && room && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
                 // the worse the exchange goes, the sooner it ends: mean bout ~1/(k*mag) min
                 let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);
@@ -993,6 +1026,10 @@ impl World {
                         e.lull_left = self.tun.bout_lull_s;
                         e.act = Act::Lull;
                         e.pos += back * d;
+                        if e.mode == Mode::Hold {
+                            e.goal += back * d;
+                            e.slot += back * d;
+                        }
                     }
                     self.bouts += 1;
                 }
