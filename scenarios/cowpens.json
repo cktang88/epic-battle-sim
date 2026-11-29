@@ -301,7 +301,7 @@
        "type": "militia",
        "count": 1,
        "men": 100,
-       "name": "Virginia militia (ex-Continentals, right)",
+       "name": "Virginia militia (ex-Continentals, left)",
        "at": [
         1430,
         850
@@ -334,7 +334,7 @@
        "type": "militia",
        "count": 2,
        "men": 100,
-       "name": "Virginia militia (ex-Continentals, left)",
+       "name": "Virginia militia (ex-Continentals, right)",
        "line": [
         [
          860,
