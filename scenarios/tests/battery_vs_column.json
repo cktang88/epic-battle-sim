@@ -1,0 +1,7 @@
+{"name":"Micro: 8-gun 6-pdr battery vs a battalion column at ~800 m for 10 minutes (Hughes, Firepower: ~0.5-1 casualty per round)","libraries":["napoleonic"],"era":"napoleonic","start":"09:00","duration_h":0.167,"dt":2,
+ "map":{"width":2000,"height":2000,"cell":10},
+ "sides":[{"id":"a","name":"Guns","retreat_bearing":180},{"id":"b","name":"Column","retreat_bearing":0}],
+ "oob":[{"id":"g","name":"Battery","side":"a","units":[{"type":"foot_art_6","count":1,"men":80,"at":[1000,1500],"facing":0}],"initial":{"kind":"bombard","immediate":true}},
+        {"id":"c","name":"Column","side":"b","units":[{"type":"fr_line","count":1,"men":600,"at":[1000,700],"facing":180,"formation":"column","morale":1.0}],"initial":{"kind":"hold","immediate":true}}],
+ "checkpoints":[{"id":"col_loss_low","grade":"A","kind":"losses","command":"c","max":0.20,"desc":"<= ~120 casualties (0.5-1 per round x ~120 rounds)"},
+                {"id":"col_loss_high","grade":"A","kind":"losses","command":"c","min":0.08,"desc":">= ~50 casualties"}]}

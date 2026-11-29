@@ -455,7 +455,12 @@ impl World {
         let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() || (d < 80.0));
         let tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
         let Some((j, d)) = tgt else {
+            // nobody within reach: resume the advance on the ordered objective (a firefight or
+            // charge may have overwritten the goal with the spot where it was fought)
             let e = &mut self.els[i];
+            if e.via.is_empty() {
+                e.goal = e.slot;
+            }
             e.act = if e.pos.dist(e.goal) > 15.0 { Act::Moving } else { Act::Idle };
             e.charge = None;
             return;
