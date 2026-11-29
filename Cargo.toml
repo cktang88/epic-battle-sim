@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["crates/sim", "crates/cli", "crates/wasm"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+
+[profile.release.package.battlesim-wasm]
+opt-level = 3

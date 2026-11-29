@@ -1,0 +1,3 @@
+target/
+web/battlesim.wasm
+*.snap.json
