@@ -1,0 +1,1201 @@
+{
+ "name": "Carrhae, 9 June 53 BC (held-out)",
+ "date": "-0053-06-09",
+ "description": "Held-out validation battle. Crassus' army in a hollow square on open steppe is shot at by Surena's horse archers (resupplied with arrows from a camel train) and pressed by cataphracts; Publius' sortie is drawn off by a feigned flight and destroyed. Sources: Plutarch Crassus 23-31; Cassius Dio 40.21-24. See heldout/research/carrhae.md.",
+ "libraries": [
+  "ancient",
+  "medieval"
+ ],
+ "era": "ancient",
+ "start": "09:30",
+ "duration_h": 10.0,
+ "dt": 2,
+ "map": {
+  "width": 9000,
+  "height": 9000,
+  "cell": 10,
+  "base": "open",
+  "heights": [
+   {
+    "type": "tilt",
+    "bearing": 90,
+    "grade": 0.001
+   },
+   {
+    "type": "hill",
+    "c": [
+     4800,
+     4800
+    ],
+    "r": [
+     900,
+     900
+    ],
+    "h": 6
+   }
+  ],
+  "features": [
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      4200,
+      8990
+     ],
+     [
+      4300,
+      7200
+     ],
+     [
+      4100,
+      6500
+     ]
+    ],
+    "width": 10
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 37,
+  "humidity": 0.2,
+  "cloud": 0.0,
+  "sun_peak": 0.97,
+  "sunrise": "04:50",
+  "sunset": "19:20",
+  "wind_bearing": 120,
+  "wind_speed": 3
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans (Crassus)",
+   "color": "#c0392b",
+   "retreat_bearing": 270,
+   "army_break": 0.5
+  },
+  {
+   "id": "par",
+   "name": "Parthians (Surena)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 90,
+   "army_break": 0.6
+  }
+ ],
+ "oob": [
+  {
+   "id": "rom_army",
+   "name": "Roman army (M. Licinius Crassus)",
+   "echelon": "army",
+   "leader": {
+    "name": "M. Licinius Crassus (proconsul)",
+    "skill": 0.35,
+    "aggression": 0.5,
+    "initiative": 0.4,
+    "caution": 0.5,
+    "charisma": 0.4,
+    "obedience": 0.5,
+    "courage": 0.6,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "rom_main",
+     "name": "Main body (hollow square)",
+     "echelon": "square",
+     "leader": {
+      "name": "Crassus' staff",
+      "skill": 0.4,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "children": [
+      {
+       "id": "rom_face_n",
+       "name": "Cohorts, north face",
+       "echelon": "legion group",
+       "leader": {
+        "name": "C. Cassius Longinus (quaestor)",
+        "skill": 0.7,
+        "aggression": 0.4,
+        "initiative": 0.5,
+        "caution": 0.6,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 480,
+         "name": "Cohorts, north face",
+         "facing": 0,
+         "line": [
+          [
+           4130,
+           4600
+          ],
+          [
+           4870,
+           4600
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_face_e",
+       "name": "Cohorts, east face",
+       "echelon": "legion group",
+       "leader": {
+        "name": "Octavius (legate)",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.85,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 480,
+         "name": "Cohorts, east face",
+         "facing": 90,
+         "line": [
+          [
+           4900,
+           4630
+          ],
+          [
+           4900,
+           5370
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_face_s",
+       "name": "Cohorts, south face",
+       "echelon": "legion group",
+       "leader": {
+        "name": "Legate, south face",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 480,
+         "name": "Cohorts, south face",
+         "facing": 180,
+         "line": [
+          [
+           4130,
+           5400
+          ],
+          [
+           4870,
+           5400
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_face_w",
+       "name": "Cohorts, west face",
+       "echelon": "legion group",
+       "leader": {
+        "name": "Legate, west face",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 480,
+         "name": "Cohorts, west face",
+         "facing": 270,
+         "line": [
+          [
+           4100,
+           4630
+          ],
+          [
+           4100,
+           5370
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.5,
+         "motivation": 0.0,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_cav_n",
+       "name": "Horse behind north face",
+       "echelon": "squadrons",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 3,
+         "men": 225,
+         "name": "Horse behind north face",
+         "facing": 0,
+         "line": [
+          [
+           4250,
+           4690
+          ],
+          [
+           4750,
+           4690
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.4,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_cav_e",
+       "name": "Horse behind east face",
+       "echelon": "squadrons",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 3,
+         "men": 225,
+         "name": "Horse behind east face",
+         "facing": 90,
+         "line": [
+          [
+           4810,
+           4750
+          ],
+          [
+           4810,
+           5250
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.4,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_cav_s",
+       "name": "Horse behind south face",
+       "echelon": "squadrons",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 3,
+         "men": 225,
+         "name": "Horse behind south face",
+         "facing": 180,
+         "line": [
+          [
+           4250,
+           5310
+          ],
+          [
+           4750,
+           5310
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.4,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_cav_w",
+       "name": "Horse behind west face",
+       "echelon": "squadrons",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 3,
+         "men": 225,
+         "name": "Horse behind west face",
+         "facing": 270,
+         "line": [
+          [
+           4190,
+           4750
+          ],
+          [
+           4190,
+           5250
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.4,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      },
+      {
+       "id": "rom_light",
+       "name": "Light-armed (inside the square)",
+       "echelon": "light",
+       "leader": {
+        "name": "Prefect of the light troops",
+        "skill": 0.45,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "velites",
+         "count": 8,
+         "men": 500,
+         "name": "Light infantry",
+         "facing": 0,
+         "line": [
+          [
+           4280,
+           4800
+          ],
+          [
+           4720,
+           4800
+          ]
+         ],
+         "formation": "skirmish",
+         "ranks": 8,
+         "per_line": 2,
+         "line_gap": 90,
+         "experience": 0.3,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "limited",
+        "fire_range": 30
+       }
+      },
+      {
+       "id": "rom_reserve",
+       "name": "Reserve cohorts (centre of the square)",
+       "echelon": "cohorts",
+       "leader": {
+        "name": "Tribunes of the reserve",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 4,
+         "men": 480,
+         "name": "Reserve cohort",
+         "facing": 0,
+         "line": [
+          [
+           4300,
+           5120
+          ],
+          [
+           4700,
+           5120
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.5,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       },
+       "doctrine": {
+        "pursuit": "never"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rom_publius",
+     "name": "P. Crassus' detachment (Gallic horse, archers, eight cohorts)",
+     "echelon": "detachment",
+     "leader": {
+      "name": "P. Licinius Crassus",
+      "skill": 0.55,
+      "aggression": 0.9,
+      "initiative": 0.7,
+      "caution": 0.15,
+      "charisma": 0.85,
+      "obedience": 0.7,
+      "courage": 1.0,
+      "leads_from_front": true
+     },
+     "children": [
+      {
+       "id": "rom_pub_cav",
+       "name": "Gallic horse (Publius)",
+       "echelon": "squadrons",
+       "units": [
+        {
+         "type": "roman_cav",
+         "count": 4,
+         "men": 325,
+         "name": "Gallic horse",
+         "facing": 90,
+         "line": [
+          [
+           4650,
+           4750
+          ],
+          [
+           4650,
+           5250
+          ]
+         ],
+         "formation": "cav_line",
+         "ranks": 4,
+         "experience": 0.75,
+         "quality": 0.7,
+         "motivation": 0.3,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "rom_pub_arch",
+       "name": "Archers (Publius)",
+       "echelon": "archers",
+       "units": [
+        {
+         "type": "cretan_archer",
+         "count": 1,
+         "men": 500,
+         "name": "Archers with Publius",
+         "facing": 90,
+         "at": [
+          4580,
+          5000
+         ],
+         "formation": "skirmish",
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "rom_pub_inf",
+       "name": "Eight cohorts (Publius)",
+       "echelon": "cohorts",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 8,
+         "men": 480,
+         "name": "Publius' cohort",
+         "facing": 90,
+         "line": [
+          [
+           4450,
+           4700
+          ],
+          [
+           4450,
+           5300
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.5,
+         "rest": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "free"
+     }
+    }
+   ],
+   "side": "rom"
+  },
+  {
+   "id": "par_army",
+   "name": "Parthian army (Surena)",
+   "echelon": "army",
+   "leader": {
+    "name": "Surena",
+    "skill": 0.9,
+    "aggression": 0.6,
+    "initiative": 0.7,
+    "caution": 0.5,
+    "charisma": 0.85,
+    "obedience": 0.6,
+    "courage": 0.85,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "par_ha_n",
+     "name": "Horse archers, north",
+     "echelon": "horse archers",
+     "leader": {
+      "name": "Parthian noble, Horse archers, north",
+      "skill": 0.7,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "horse_archer",
+       "count": 6,
+       "men": 500,
+       "name": "Horse archers, north",
+       "facing": 180,
+       "line": [
+        [
+         3400,
+         3300
+        ],
+        [
+         5600,
+         3300
+        ]
+       ],
+       "formation": "cav_loose",
+       "experience": 0.8,
+       "motivation": 0.3,
+       "rest": 0.85,
+       "ammo": 12
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "par_ha_e",
+     "name": "Horse archers, east",
+     "echelon": "horse archers",
+     "leader": {
+      "name": "Parthian noble, Horse archers, east",
+      "skill": 0.7,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "horse_archer",
+       "count": 6,
+       "men": 500,
+       "name": "Horse archers, east",
+       "facing": 270,
+       "line": [
+        [
+         6200,
+         4100
+        ],
+        [
+         6200,
+         6100
+        ]
+       ],
+       "formation": "cav_loose",
+       "experience": 0.8,
+       "motivation": 0.3,
+       "rest": 0.85,
+       "ammo": 12
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "par_ha_w",
+     "name": "Horse archers, west",
+     "echelon": "horse archers",
+     "leader": {
+      "name": "Parthian noble, Horse archers, west",
+      "skill": 0.7,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "horse_archer",
+       "count": 6,
+       "men": 500,
+       "name": "Horse archers, west",
+       "facing": 90,
+       "line": [
+        [
+         2800,
+         4100
+        ],
+        [
+         2800,
+         6100
+        ]
+       ],
+       "formation": "cav_loose",
+       "experience": 0.8,
+       "motivation": 0.3,
+       "rest": 0.85,
+       "ammo": 12
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "par_cata",
+     "name": "Cataphracts",
+     "echelon": "heavy horse",
+     "leader": {
+      "name": "Commander of the mailed horse",
+      "skill": 0.7,
+      "aggression": 0.7,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "french_knight_mounted",
+       "count": 4,
+       "men": 250,
+       "name": "Cataphracts",
+       "facing": 180,
+       "line": [
+        [
+         4100,
+         3450
+        ],
+        [
+         4900,
+         3450
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 4,
+       "experience": 0.8,
+       "motivation": 0.3,
+       "rest": 0.85,
+       "quality": 0.8,
+       "discipline": 0.7
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ],
+   "side": "par"
+  }
+ ],
+ "script": [
+  {
+   "at": "09:30",
+   "to": "par_ha_n",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_face_n"
+   },
+   "note": "Surena's horse archers ride round the square and shoot from beyond javelin range (Plut. Crass. 24)",
+   "from": "par_army"
+  },
+  {
+   "at": "09:30",
+   "to": "par_ha_e",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_face_e"
+   },
+   "note": "Horse archers envelop the east face",
+   "from": "par_army"
+  },
+  {
+   "at": "09:30",
+   "to": "par_ha_w",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_face_w"
+   },
+   "note": "Horse archers envelop the west face",
+   "from": "par_army"
+  },
+  {
+   "at": "09:40",
+   "to": "rom_light",
+   "order": {
+    "kind": "skirmish",
+    "target": "par_ha_n"
+   },
+   "note": "Crassus sends out the light-armed (Plut. Crass. 24.5)",
+   "from": "rom_army"
+  },
+  {
+   "at": "10:30",
+   "to": "par_ha_w",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_face_s",
+    "via": [
+     [
+      3000,
+      6500
+     ]
+    ]
+   },
+   "note": "Parthians extend round to the rear of the square (Plut. Crass. 25.1)",
+   "from": "par_army"
+  },
+  {
+   "at": "11:30",
+   "to": "rom_publius",
+   "order": {
+    "kind": "attack",
+    "target": "par_ha_e",
+    "pursue": true,
+    "pace": "quick"
+   },
+   "note": "Crassus orders Publius to charge before the army is surrounded (Plut. Crass. 25.2)",
+   "from": "rom_army"
+  },
+  {
+   "at": "11:30",
+   "to": "par_ha_e",
+   "order": {
+    "kind": "feint",
+    "distance": 1500
+   },
+   "note": "The horse archers before Publius turn and flee to draw him off (Plut. Crass. 25.3)",
+   "from": "par_army",
+   "when": {
+    "enemy_near": {
+     "command": "par_ha_e",
+     "dist": 450
+    }
+   }
+  },
+  {
+   "at": "11:30",
+   "to": "par_cata",
+   "order": {
+    "kind": "attack",
+    "target": "rom_publius",
+    "pace": "quick"
+   },
+   "note": "The mailed horse and the archers turn on Publius' detachment (Plut. Crass. 25.4-8)",
+   "from": "par_army",
+   "when": {
+    "all": [
+     {
+      "after": {
+       "time": "11:40"
+      }
+     },
+     {
+      "any": [
+       {
+        "engaged": {
+         "command": "rom_publius"
+        }
+       },
+       {
+        "enemy_near": {
+         "command": "rom_publius",
+         "dist": 600
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "11:30",
+   "to": "par_cata",
+   "order": {
+    "kind": "attack",
+    "target": "rom_face_e",
+    "pace": "quick"
+   },
+   "note": "After Publius' fall the cataphracts press the main body, the archers shoot (Plut. Crass. 27.1-2)",
+   "from": "par_army",
+   "when": {
+    "routed": {
+     "command": "rom_publius",
+     "frac": 0.6
+    }
+   }
+  },
+  {
+   "at": "11:30",
+   "to": "par_ha_e",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_face_e"
+   },
+   "note": "Horse archers resume shooting at the main body",
+   "from": "par_army",
+   "when": {
+    "routed": {
+     "command": "rom_publius",
+     "frac": 0.6
+    }
+   }
+  },
+  {
+   "at": "19:00",
+   "to": "par_ha_n",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     4500,
+     800
+    ]
+   },
+   "note": "The Parthians draw off at nightfall (Plut. Crass. 27.6)",
+   "from": "par_army"
+  },
+  {
+   "at": "19:00",
+   "to": "par_ha_e",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     6000,
+     800
+    ]
+   },
+   "note": "The Parthians draw off at nightfall",
+   "from": "par_army"
+  },
+  {
+   "at": "19:00",
+   "to": "par_ha_w",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     3000,
+     800
+    ]
+   },
+   "note": "The Parthians draw off at nightfall",
+   "from": "par_army"
+  },
+  {
+   "at": "19:00",
+   "to": "par_cata",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     4500,
+     600
+    ]
+   },
+   "note": "The Parthians draw off at nightfall",
+   "from": "par_army"
+  }
+ ],
+ "zones": [],
+ "checkpoints": [
+  {
+   "id": "par_wins",
+   "grade": "A",
+   "kind": "winner",
+   "desc": "Parthian victory: the Romans abandon the field during the night (Plut. Crass. 27-28; Dio 40.24)",
+   "side": "par"
+  },
+  {
+   "id": "par_unbroken",
+   "grade": "A",
+   "kind": "army_breaks",
+   "desc": "Parthian army never broken",
+   "side": "par",
+   "never": true
+  },
+  {
+   "id": "rom_holds_by_day",
+   "grade": "B",
+   "kind": "army_breaks",
+   "desc": "Roman main body stays formed until dark; the rout comes in the night retreat and following days (Plut. Crass. 27-29)",
+   "side": "rom",
+   "never": true
+  },
+  {
+   "id": "publius_destroyed",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Publius' detachment annihilated: about 500 taken alive of ~5,800 (Plut. Crass. 25.12)",
+   "command": "rom_publius",
+   "min": 0.8,
+   "max": 1.0
+  },
+  {
+   "id": "publius_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Publius dies with his detachment (Plut. Crass. 25.11)",
+   "command": "rom_publius"
+  },
+  {
+   "id": "publius_contact",
+   "grade": "C",
+   "kind": "contact",
+   "desc": "Publius' detachment comes to blows with the cataphracts (Plut. Crass. 25.6-8); window is a design estimate",
+   "command": "rom_publius",
+   "from": "11:30",
+   "to": "14:00"
+  },
+  {
+   "id": "crassus_survives_day",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Crassus survives the battle (killed two days later at the parley, Plut. Crass. 31)",
+   "command": "rom_army",
+   "never": true
+  },
+  {
+   "id": "surena_survives",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Surena survives",
+   "command": "par_army",
+   "never": true
+  },
+  {
+   "id": "rom_losses_day",
+   "grade": "B",
+   "kind": "losses",
+   "desc": "Roman casualties on the battle day 15-45%: Publius' ~5,800 plus the ~4,000 wounded abandoned that night (Plut. Crass. 28.1) are already ~25% of ~40,000; the 20,000 dead and 10,000 captured of the campaign (Plut. 31.7) include the retreat",
+   "side": "rom",
+   "min": 0.15,
+   "max": 0.45
+  },
+  {
+   "id": "par_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Parthian losses minimal (no source gives a figure; Plutarch and Dio describe almost no Parthian loss); <=5%",
+   "side": "par",
+   "max": 0.05
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "desc": "Roman:Parthian losses >= 8",
+   "a": "rom",
+   "b": "par",
+   "min": 8.0
+  },
+  {
+   "id": "rom_captured_day",
+   "grade": "C",
+   "kind": "losses",
+   "desc": "Few prisoners on the battle day (500 of Publius' men; the mass surrenders came later)",
+   "side": "rom",
+   "count": "captured",
+   "max": 0.05
+  },
+  {
+   "id": "square_stands",
+   "grade": "C",
+   "kind": "position",
+   "desc": "Roman main body still stands near where it formed up at dusk (it moved only a short way toward Publius, Plut. Crass. 26)",
+   "command": "rom_main",
+   "at": "18:30",
+   "pos": [
+    4500,
+    5000
+   ],
+   "tol": 800
+  }
+ ],
+ "grading": {
+  "objective": 2,
+  "position": 1,
+  "event": 2,
+  "losses": 3,
+  "leaders": 2,
+  "note": "Carrhae was decided by missile attrition against an immobile square and by the destruction of the sortie; losses (who bled, and how lopsidedly) are the best-attested and most diagnostic aspect. Objective is the field at nightfall. Positions are a design frame (Plutarch gives no geometry beyond the square)."
+ }
+}

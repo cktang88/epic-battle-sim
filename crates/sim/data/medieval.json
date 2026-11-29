@@ -36,5 +36,23 @@
     {"id":"french_crossbow", "clo": 0.75,"name":"French / Genoese crossbowmen","kind":"infantry","weapons":[{"weapon":"crossbow","per_man":1.0}],"melee":0.006,"reach":1.0,
      "protection":{"missile":0.3,"melee":0.25,"shield":0.15},"load_kg":16,"walk":1.2,"run":3.0,
      "formations":["archer_block","skirmish"],"default_formation":"archer_block","quality":0.55,"discipline":0.5,"tags":["infantry","archer"]}
-  ]
+  ],
+ "doctrines": [
+  {
+   "id": "longbow_archers",
+   "fire_range": 265,
+   "note": "English longbowmen open at long range (~250-300 m maximum for war arrows: Strickland and Hardy, The Great Warbow; Mary Rose arrow trials). Usually behind stakes or on the flanks of dismounted men-at-arms."
+  },
+  {
+   "id": "crossbow_line",
+   "fire_range": 220,
+   "note": "Genoese/French crossbowmen behind pavises; effective range shorter than the war longbow, and slower (Strickland and Hardy; DeVries, Medieval Military Technology)."
+  },
+  {
+   "id": "shortbow_archers",
+   "attack_style": "fire",
+   "fire_range": 165,
+   "note": "11th-century self-bow archers (Bayeux Tapestry) shoot to soften a shield wall before the assault; shorter effective range than later war bows (Bradbury, The Battle of Hastings)."
+  }
+ ]
 }

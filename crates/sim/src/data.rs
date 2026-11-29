@@ -396,6 +396,20 @@ pub struct Library {
     pub unit_types: Vec<UnitTypeDef>,
     #[serde(default)]
     pub terrain: Vec<TerrainDef>,
+    /// Named doctrine presets (civilisation/era tactics), each with a source note.
+    #[serde(default)]
+    pub doctrines: Vec<DoctrineDef>,
+}
+
+/// A reusable, documented doctrine: what a given army of a given era was drilled to do.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct DoctrineDef {
+    pub id: String,
+    /// Sources / reasoning for the preset.
+    #[serde(default)]
+    pub note: String,
+    #[serde(flatten)]
+    pub doctrine: crate::scenario::Doctrine,
 }
 
 /// Resolved, index-based registry used at runtime.
@@ -409,6 +423,7 @@ pub struct Registry {
     pub formation_ix: HashMap<String, usize>,
     pub unit_ix: HashMap<String, usize>,
     pub terrain_ix: HashMap<String, usize>,
+    pub doctrines: HashMap<String, crate::scenario::Doctrine>,
     /// Per unit type: resolved (weapon index, per_man).
     pub unit_weapons: Vec<Vec<(usize, f32)>>,
     pub unit_formations: Vec<Vec<usize>>,
@@ -436,6 +451,28 @@ impl Registry {
         for t in lib.terrain {
             upsert(&mut self.terrain, &mut self.terrain_ix, t.id.clone(), t);
         }
+        for d in lib.doctrines {
+            self.doctrines.insert(d.id, d.doctrine);
+        }
+    }
+    /// Expand a doctrine's preset chain (preset fields first, then the doctrine's own).
+    pub fn expand_doctrine(&self, d: &crate::scenario::Doctrine) -> Result<crate::scenario::Doctrine, String> {
+        let mut out = crate::scenario::Doctrine::default();
+        let mut chain = vec![d.clone()];
+        let mut cur = d.preset.clone();
+        while let Some(id) = cur {
+            if chain.len() > 8 {
+                return Err(format!("doctrine preset loop at '{id}'"));
+            }
+            let p = self.doctrines.get(&id).ok_or_else(|| format!("unknown doctrine preset '{id}'"))?;
+            cur = p.preset.clone();
+            chain.push(p.clone());
+        }
+        for c in chain.iter().rev() {
+            crate::scenario::merge_doctrine(&mut out, c);
+        }
+        out.preset = None;
+        Ok(out)
     }
     pub fn add_builtin(&mut self, name: &str) -> Result<(), String> {
         let src = BUILTIN

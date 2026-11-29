@@ -1456,5 +1456,48 @@
     "heavy_inf"
    ]
   }
+ ],
+ "doctrines": [
+  {
+   "id": "hoplite_phalanx",
+   "attack_style": "shock",
+   "note": "Close-order spear block that fights by pushing and stabbing at contact; no missile phase (Hanson, The Western Way of War; van Wees, Greek Warfare). Pursuit is a commander's choice, set per command."
+  },
+  {
+   "id": "spartan_phalanx",
+   "preset": "hoplite_phalanx",
+   "pursuit": "never",
+   "note": "Spartans did not pursue far, keeping ranks once the enemy broke (Thucydides 5.73; Plutarch, Lycurgus 22)."
+  },
+  {
+   "id": "macedonian_phalanx",
+   "attack_style": "shock",
+   "pursuit": "never",
+   "note": "Sarissa phalanx pins the enemy line and holds formation while the Companion cavalry delivers the decisive blow and pursues (Arrian, Anabasis 3.14; Polybius 18.29-32 on the phalanx needing to keep order)."
+  },
+  {
+   "id": "roman_manipular",
+   "attack_style": "fire_then_charge",
+   "volleys_before_charge": 1,
+   "pursuit": "never",
+   "note": "Hastati and principes throw the pilum once at close range, then close with the gladius (Polybius 6.23; Caesar, BG 1.25). Legions kept order rather than pursue; the cavalry pursued."
+  },
+  {
+   "id": "roman_triarii",
+   "attack_style": "shock",
+   "pursuit": "never",
+   "note": "Triarii carry the hasta, not the pilum, and fight as a spear line of last resort (Polybius 6.23; Livy 8.8)."
+  },
+  {
+   "id": "persian_archer_line",
+   "attack_style": "fire",
+   "note": "Achaemenid sparabara/archer infantry: wicker-shield front with archers shooting from behind it; the battle is meant to be won by the arrow storm (Herodotus 7.61, 9.61-62). Fire range set per command from the bow and the ground."
+  },
+  {
+   "id": "persian_levy_driven",
+   "attack_style": "shock",
+   "pursuit": "free",
+   "note": "Persian subject levies driven forward by officers with whips (Herodotus 7.223); they press the attack regardless of casualties and pursue loosely."
+  }
  ]
 }

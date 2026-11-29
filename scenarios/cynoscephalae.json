@@ -132,7 +132,7 @@
    "retreat_bearing": 0,
    "army_break": 0.5,
    "doctrine": {
-    "attack_style": "shock",
+    "preset": "macedonian_phalanx",
     "pursuit": "limited"
    }
   },
@@ -143,8 +143,7 @@
    "retreat_bearing": 180,
    "army_break": 0.45,
    "doctrine": {
-    "attack_style": "fire_then_charge",
-    "volleys_before_charge": 1,
+    "preset": "roman_manipular",
     "fire_range": 25,
     "pursuit": "limited"
    }

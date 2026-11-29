@@ -369,8 +369,7 @@
      "experience": 0.9,
      "motivation": 0.4,
      "doctrine": {
-      "pursuit": "never",
-      "attack_style": "shock"
+      "preset": "macedonian_phalanx"
      }
     },
     {

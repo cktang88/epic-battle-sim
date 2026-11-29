@@ -286,7 +286,7 @@ impl World {
                 continue;
             }
             // formation reaction: auto-square against cavalry
-            let doctrine_sq = self.cmds[self.els[i].cmd].doctrine.auto_square;
+            let doctrine_sq = self.cmds[self.els[i].cmd].doctrine.auto_square.unwrap_or(false);
             if kind == Kind::Infantry && doctrine_sq {
                 if let Some(sq) = self.reg.formation("square") {
                     let allowed = self.reg.unit_formations[ut].contains(&sq);

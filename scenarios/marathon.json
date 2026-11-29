@@ -185,7 +185,7 @@
    "retreat_bearing": 225,
    "army_break": 0.6,
    "doctrine": {
-    "attack_style": "shock",
+    "preset": "hoplite_phalanx",
     "pursuit": "limited"
    }
   },
@@ -196,7 +196,7 @@
    "retreat_bearing": 60,
    "army_break": 0.65,
    "doctrine": {
-    "attack_style": "fire",
+    "preset": "persian_archer_line",
     "fire_range": 190
    }
   }
@@ -221,7 +221,7 @@
     "courage": 0.85
    },
    "doctrine": {
-    "attack_style": "shock",
+    "preset": "hoplite_phalanx",
     "pursuit": "limited"
    },
    "initial": {

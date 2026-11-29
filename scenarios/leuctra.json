@@ -119,7 +119,7 @@
    "army_break": 0.5,
    "reputation": 0.0,
    "doctrine": {
-    "attack_style": "shock",
+    "preset": "hoplite_phalanx",
     "pursuit": "limited"
    }
   },
@@ -131,8 +131,7 @@
    "army_break": 0.45,
    "reputation": 0.3,
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "never"
+    "preset": "spartan_phalanx"
    }
   }
  ],
@@ -158,7 +157,7 @@
     "successor": "Pelopidas"
    },
    "doctrine": {
-    "attack_style": "shock",
+    "preset": "hoplite_phalanx",
     "pursuit": "limited"
    },
    "initial": {
@@ -337,8 +336,7 @@
     "leads_from_front": true
    },
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "never"
+    "preset": "spartan_phalanx"
    },
    "initial": {
     "kind": "hold",

@@ -526,8 +526,7 @@
    "retreat_bearing": 270,
    "army_break": 0.5,
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "never"
+    "preset": "french_column_assault"
    }
   },
   {
@@ -537,9 +536,7 @@
    "retreat_bearing": 90,
    "army_break": 0.65,
    "doctrine": {
-    "attack_style": "shock",
-    "auto_square": true,
-    "pursuit": "never"
+    "preset": "russian_1805"
    }
   }
  ],

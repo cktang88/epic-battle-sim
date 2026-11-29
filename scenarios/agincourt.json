@@ -234,7 +234,7 @@
       "obedience": 0.9
      },
      "doctrine": {
-      "fire_range": 265
+      "preset": "longbow_archers"
      }
     },
     {
@@ -314,7 +314,7 @@
       "skill": 0.6
      },
      "doctrine": {
-      "fire_range": 265
+      "preset": "longbow_archers"
      }
     },
     {
@@ -394,7 +394,7 @@
       "skill": 0.6
      },
      "doctrine": {
-      "fire_range": 265
+      "preset": "longbow_archers"
      }
     },
     {
@@ -476,7 +476,7 @@
       "obedience": 0.9
      },
      "doctrine": {
-      "fire_range": 265
+      "preset": "longbow_archers"
      }
     }
    ],
@@ -887,7 +887,7 @@
       "immediate": true
      },
      "doctrine": {
-      "fire_range": 220
+      "preset": "crossbow_line"
      }
     },
     {
@@ -927,7 +927,7 @@
       "immediate": true
      },
      "doctrine": {
-      "fire_range": 220
+      "preset": "crossbow_line"
      }
     }
    ]

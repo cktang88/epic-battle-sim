@@ -168,8 +168,7 @@
    "retreat_bearing": 180,
    "army_break": 0.45,
    "doctrine": {
-    "attack_style": "fire_then_charge",
-    "volleys_before_charge": 1
+    "preset": "british_awi_rush"
    }
   }
  ],
@@ -291,10 +290,7 @@
       "obedience": 0.7
      },
      "doctrine": {
-      "attack_style": "fire_then_charge",
-      "volleys_before_charge": 1,
-      "fire_range": 60,
-      "pursuit": "limited"
+      "preset": "continental_line"
      },
      "units": [
       {

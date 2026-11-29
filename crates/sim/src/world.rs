@@ -423,13 +423,13 @@ impl World {
         let mut sides: Vec<Side> = sc
             .sides
             .iter()
-            .map(|s| Side {
+            .map(|s| Ok(Side {
                 id: s.id.clone(),
                 name: s.name.clone(),
                 color: s.color.clone(),
                 retreat: V2::from_bearing(s.retreat_bearing.to_radians()),
                 army_break: s.army_break,
-                doctrine: s.doctrine.clone(),
+                doctrine: reg.expand_doctrine(&s.doctrine).map_err(|e| format!("side {}: {e}", s.id))?,
                 courier: s.courier_speed.unwrap_or(0.0),
                 reputation: s.reputation,
                 broken: false,
@@ -439,8 +439,8 @@ impl World {
                 break_pressure_s: 0.0,
                 bad_frac: 0.0,
                 root_cmd: None,
-            })
-            .collect();
+            }))
+            .collect::<Result<Vec<Side>, String>>()?;
         let side_ix: HashMap<String, u8> = sides.iter().enumerate().map(|(i, s)| (s.id.clone(), i as u8)).collect();
 
         let mut w = World {
@@ -544,7 +544,7 @@ impl World {
             None => sides[side as usize].doctrine.clone(),
         };
         if let Some(d) = &c.doctrine {
-            merge_doctrine(&mut doctrine, d);
+            merge_doctrine(&mut doctrine, &self.reg.expand_doctrine(d)?);
         }
         let arrive_t = match &c.arrive {
             Some(a) => Some(parse_clock(a)? - self.start_clock_s),
@@ -903,26 +903,6 @@ fn udef_style(u: &crate::data::UnitTypeDef) -> AttackStyle {
     }
 }
 
-fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
-    if o.attack_style.is_some() {
-        d.attack_style = o.attack_style;
-    }
-    if o.auto_square {
-        d.auto_square = true;
-    }
-    if o.fire_range.is_some() {
-        d.fire_range = o.fire_range;
-    }
-    if o.volleys_before_charge.is_some() {
-        d.volleys_before_charge = o.volleys_before_charge;
-    }
-    if o.reverse_slope {
-        d.reverse_slope = true;
-    }
-    if o.pursuit.is_some() {
-        d.pursuit = o.pursuit;
-    }
-}
 
 fn initial_orders(oob: &[CommandSpec]) -> Vec<(String, OrderSpec)> {
     let mut out = vec![];

@@ -437,8 +437,7 @@
    "army_break": 0.9,
    "reputation": 0.2,
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "never"
+    "preset": "spartan_phalanx"
    }
   },
   {
@@ -448,8 +447,7 @@
    "retreat_bearing": 270,
    "army_break": 0.7,
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "free"
+    "preset": "persian_levy_driven"
    }
   }
  ],
@@ -473,8 +471,7 @@
     "courage": 0.95
    },
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "never"
+    "preset": "spartan_phalanx"
    },
    "initial": {
     "kind": "hold",
@@ -788,8 +785,7 @@
     "immediate": true
    },
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "free"
+    "preset": "persian_levy_driven"
    },
    "children": [
     {
@@ -931,7 +927,7 @@
       "courage": 0.6
      },
      "doctrine": {
-      "attack_style": "fire",
+      "preset": "persian_archer_line",
       "fire_range": 170
      },
      "units": [
@@ -976,7 +972,7 @@
       "leads_from_front": true
      },
      "doctrine": {
-      "attack_style": "fire",
+      "preset": "persian_archer_line",
       "fire_range": 150,
       "pursuit": "free"
      },

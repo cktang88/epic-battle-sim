@@ -1,0 +1,969 @@
+{
+ "name": "Adrianople, 9 August 378 (held-out)",
+ "date": "0378-08-09",
+ "description": "Held-out validation battle. Valens' army arrives tired and thirsty in the afternoon heat in front of the Gothic wagon laager; an unauthorised attack starts the battle before the line is formed, the left-wing cavalry reaches the wagons unsupported and the returning Greuthungi and Alan horse strike it, then envelop the crowded infantry. Sources: Ammianus 31.12-13; Heather; Burns; MacDowall. See heldout/research/adrianople.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "14:00",
+ "duration_h": 6.5,
+ "dt": 2,
+ "map": {
+  "width": 7000,
+  "height": 6200,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "hill",
+    "c": [
+     3500,
+     1800
+    ],
+    "r": [
+     800,
+     700
+    ],
+    "h": 22
+   },
+   {
+    "type": "hill",
+    "c": [
+     900,
+     900
+    ],
+    "r": [
+     900,
+     700
+    ],
+    "h": 30
+   }
+  ],
+  "features": [
+   {
+    "terrain": "wall",
+    "shape": "line",
+    "pts": [
+     [
+      3500,
+      1520
+     ],
+     [
+      3596,
+      1537
+     ],
+     [
+      3680,
+      1586
+     ],
+     [
+      3742,
+      1660
+     ],
+     [
+      3776,
+      1751
+     ],
+     [
+      3776,
+      1849
+     ],
+     [
+      3742,
+      1940
+     ],
+     [
+      3680,
+      2014
+     ],
+     [
+      3596,
+      2063
+     ],
+     [
+      3500,
+      2080
+     ],
+     [
+      3404,
+      2063
+     ],
+     [
+      3320,
+      2014
+     ],
+     [
+      3258,
+      1940
+     ],
+     [
+      3224,
+      1849
+     ],
+     [
+      3224,
+      1751
+     ],
+     [
+      3258,
+      1660
+     ],
+     [
+      3320,
+      1586
+     ],
+     [
+      3404,
+      1537
+     ],
+     [
+      3500,
+      1520
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "crops",
+    "shape": "rect",
+    "c": [
+     3500,
+     3600
+    ],
+    "size": [
+     5000,
+     1200
+    ]
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      3000,
+      6200
+     ],
+     [
+      3200,
+      4200
+     ],
+     [
+      3500,
+      3200
+     ]
+    ],
+    "width": 8
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 33,
+  "humidity": 0.3,
+  "cloud": 0.05,
+  "sun_peak": 0.9,
+  "sunrise": "05:15",
+  "sunset": "19:05",
+  "wind_bearing": 180,
+  "wind_speed": 3
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans (Valens)",
+   "color": "#c0392b",
+   "retreat_bearing": 180,
+   "army_break": 0.5
+  },
+  {
+   "id": "goth",
+   "name": "Goths (Fritigern)",
+   "color": "#2c3e8a",
+   "retreat_bearing": 0,
+   "army_break": 0.6
+  }
+ ],
+ "oob": [
+  {
+   "id": "rom_army",
+   "name": "Eastern Roman field army (Valens)",
+   "echelon": "army",
+   "leader": {
+    "name": "Valens (Augustus)",
+    "skill": 0.4,
+    "aggression": 0.7,
+    "initiative": 0.5,
+    "caution": 0.3,
+    "charisma": 0.4,
+    "obedience": 0.5,
+    "courage": 0.75,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "rom_inf",
+     "name": "Infantry (Sebastianus)",
+     "echelon": "infantry",
+     "leader": {
+      "name": "Sebastianus (magister peditum)",
+      "skill": 0.65,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "children": [
+      {
+       "id": "rom_inf_1",
+       "name": "First line (Traianus)",
+       "echelon": "line",
+       "leader": {
+        "name": "Traianus (comes)",
+        "skill": 0.55,
+        "aggression": 0.6,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.9,
+        "leads_from_front": true
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 12,
+         "men": 500,
+         "name": "Legion/auxilium (first line)",
+         "facing": 0,
+         "line": [
+          [
+           2650,
+           2850
+          ],
+          [
+           4150,
+           2850
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.6,
+         "motivation": 0.0,
+         "rest": 0.3,
+         "fatigue": 0.25
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "rom_inf_2",
+       "name": "Second line",
+       "echelon": "line",
+       "leader": {
+        "name": "Tribunes, second line",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.5,
+        "courage": 0.8,
+        "leads_from_front": false
+       },
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 8,
+         "men": 500,
+         "name": "Legion/auxilium (second line)",
+         "facing": 0,
+         "line": [
+          [
+           2850,
+           3010
+          ],
+          [
+           3950,
+           3010
+          ]
+         ],
+         "formation": "manipular",
+         "ranks": 8,
+         "experience": 0.6,
+         "motivation": 0.0,
+         "rest": 0.3,
+         "fatigue": 0.25
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "never",
+      "attack_style": "fire_then_charge",
+      "volleys_before_charge": 1
+     }
+    },
+    {
+     "id": "rom_cav_r",
+     "name": "Right-wing cavalry (Victor)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Victor (magister equitum)",
+      "skill": 0.6,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.7,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "roman_cav",
+       "count": 4,
+       "men": 500,
+       "name": "Cavalry, right wing",
+       "facing": 0,
+       "line": [
+        [
+         4350,
+         2850
+        ],
+        [
+         5100,
+         2850
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 4,
+       "experience": 0.6,
+       "motivation": 0.0,
+       "rest": 0.3,
+       "fatigue": 0.25
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "rom_bacurius",
+     "name": "Scutarii and sagittarii (Bacurius and Cassio)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Bacurius the Iberian",
+      "skill": 0.5,
+      "aggression": 0.85,
+      "initiative": 0.8,
+      "caution": 0.2,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.9,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "roman_cav",
+       "count": 1,
+       "men": 500,
+       "name": "Scutarii",
+       "facing": 0,
+       "at": [
+        4300,
+        2600
+       ],
+       "formation": "cav_line",
+       "ranks": 4,
+       "experience": 0.6,
+       "motivation": 0.0,
+       "rest": 0.3,
+       "fatigue": 0.25
+      },
+      {
+       "type": "horse_archer",
+       "count": 1,
+       "men": 500,
+       "name": "Sagittarii",
+       "facing": 0,
+       "at": [
+        4450,
+        2600
+       ],
+       "formation": "cav_loose",
+       "experience": 0.6,
+       "motivation": 0.0,
+       "rest": 0.3,
+       "fatigue": 0.25
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "rom_cav_l",
+     "name": "Left-wing cavalry (still on the road)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Commander, left-wing cavalry",
+      "skill": 0.5,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.7,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "roman_cav",
+       "count": 4,
+       "men": 500,
+       "name": "Cavalry, left wing",
+       "facing": 0,
+       "line": [
+        [
+         2600,
+         5900
+        ],
+        [
+         3400,
+         5900
+        ]
+       ],
+       "formation": "cav_column",
+       "experience": 0.6,
+       "motivation": 0.0,
+       "rest": 0.3,
+       "fatigue": 0.25
+      }
+     ],
+     "doctrine": {
+      "pursuit": "limited"
+     },
+     "arrive": "14:20",
+     "entry": [
+      3000,
+      5900
+     ]
+    },
+    {
+     "id": "rom_reserve",
+     "name": "Reserve (Batavians)",
+     "echelon": "reserve",
+     "leader": {
+      "name": "Tribune of the Batavians",
+      "skill": 0.45,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.6,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.8,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 2,
+       "men": 500,
+       "name": "Batavi",
+       "facing": 0,
+       "line": [
+        [
+         3300,
+         3250
+        ],
+        [
+         3600,
+         3250
+        ]
+       ],
+       "formation": "manipular",
+       "ranks": 8,
+       "experience": 0.6,
+       "motivation": 0.0,
+       "rest": 0.3,
+       "fatigue": 0.25
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ],
+   "side": "rom"
+  },
+  {
+   "id": "goth_army",
+   "name": "Goths (Fritigern)",
+   "echelon": "army",
+   "leader": {
+    "name": "Fritigern",
+    "skill": 0.8,
+    "aggression": 0.4,
+    "initiative": 0.7,
+    "caution": 0.6,
+    "charisma": 0.8,
+    "obedience": 0.6,
+    "courage": 0.8,
+    "leads_from_front": false
+   },
+   "children": [
+    {
+     "id": "goth_inf",
+     "name": "Tervingi infantry in the wagon laager",
+     "echelon": "host",
+     "leader": {
+      "name": "Gothic war-leaders",
+      "skill": 0.55,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.85,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "gallic_warrior",
+       "count": 6,
+       "men": 1000,
+       "name": "Gothic warriors (south arc)",
+       "facing": 180,
+       "line": [
+        [
+         3300,
+         2015
+        ],
+        [
+         3700,
+         2015
+        ]
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "gallic_warrior",
+       "count": 4,
+       "men": 1000,
+       "name": "Gothic warriors (reserve)",
+       "facing": 180,
+       "line": [
+        [
+         3340,
+         1780
+        ],
+        [
+         3660,
+         1780
+        ]
+       ],
+       "formation": "deep_mass",
+       "ranks": 12,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "free"
+     }
+    },
+    {
+     "id": "goth_cav",
+     "name": "Greuthungi and Alan cavalry (Alatheus and Saphrax)",
+     "echelon": "horse",
+     "leader": {
+      "name": "Alatheus and Saphrax",
+      "skill": 0.7,
+      "aggression": 0.8,
+      "initiative": 0.7,
+      "caution": 0.3,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.85,
+      "leads_from_front": false
+     },
+     "units": [
+      {
+       "type": "carthaginian_heavy_cav",
+       "count": 6,
+       "men": 500,
+       "name": "Greuthungi horse",
+       "facing": 90,
+       "line": [
+        [
+         500,
+         1100
+        ],
+        [
+         500,
+         1900
+        ]
+       ],
+       "formation": "cav_line",
+       "ranks": 4,
+       "quality": 0.7,
+       "discipline": 0.6,
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      },
+      {
+       "type": "horse_archer",
+       "count": 2,
+       "men": 500,
+       "name": "Alan horse",
+       "facing": 90,
+       "line": [
+        [
+         300,
+         1300
+        ],
+        [
+         300,
+         1700
+        ]
+       ],
+       "formation": "cav_loose",
+       "experience": 0.6,
+       "motivation": 0.6,
+       "rest": 0.8
+      }
+     ],
+     "doctrine": {
+      "pursuit": "free"
+     },
+     "arrive": "14:45",
+     "entry": [
+      700,
+      1500
+     ]
+    }
+   ],
+   "side": "goth"
+  }
+ ],
+ "script": [
+  {
+   "at": "14:01",
+   "to": "rom_cav_l",
+   "order": {
+    "kind": "move",
+    "target": [
+     2050,
+     2850
+    ],
+    "facing": 0,
+    "pace": "quick",
+    "formation": "cav_line"
+   },
+   "note": "The left-wing cavalry, strung out on the road, hurries up to take its place in the line (Amm. 31.12.11-12)",
+   "from": "rom_army"
+  },
+  {
+   "at": "14:30",
+   "to": "rom_bacurius",
+   "order": {
+    "kind": "attack",
+    "target": "goth_inf",
+    "pace": "quick"
+   },
+   "note": "The scutarii and archers under Bacurius and Cassio attack the wagons without orders, and are thrown back (Amm. 31.12.16)",
+   "from": "rom_bacurius"
+  },
+  {
+   "at": "14:35",
+   "to": "rom_cav_l",
+   "order": {
+    "kind": "attack",
+    "target": "goth_inf"
+   },
+   "note": "The battle becomes general: the left wing advances up to the wagons (Amm. 31.13.2)",
+   "from": "rom_army",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_bacurius"
+      }
+     },
+     {
+      "after": {
+       "time": "14:50"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "14:35",
+   "to": "rom_inf",
+   "order": {
+    "kind": "attack",
+    "target": "goth_inf",
+    "pace": "walk"
+   },
+   "note": "The infantry lines go forward against the laager (Amm. 31.13.1-2)",
+   "from": "rom_army",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_bacurius"
+      }
+     },
+     {
+      "after": {
+       "time": "14:50"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "14:45",
+   "to": "goth_cav",
+   "order": {
+    "kind": "attack",
+    "target": "rom_cav_l",
+    "pace": "quick",
+    "pursue": true
+   },
+   "note": "Alatheus and Saphrax, summoned by Fritigern, fall on the Roman left 'like a thunderbolt' (Amm. 31.12.17)",
+   "from": "goth_army"
+  },
+  {
+   "at": "14:45",
+   "to": "goth_inf",
+   "order": {
+    "kind": "attack",
+    "target": "rom_inf",
+    "pursue": true
+   },
+   "note": "The Goths pour out of the laager on the disordered Roman infantry (Amm. 31.13.2-4)",
+   "from": "goth_army",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "rom_cav_l",
+       "frac": 0.5
+      }
+     },
+     {
+      "routed": {
+       "command": "rom_bacurius",
+       "frac": 0.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "14:45",
+   "to": "goth_cav",
+   "order": {
+    "kind": "attack",
+    "target": "rom_inf",
+    "pursue": true
+   },
+   "note": "The Gothic horse turn on the flank and rear of the infantry (Amm. 31.13.2)",
+   "from": "goth_army",
+   "when": {
+    "routed": {
+     "command": "rom_cav_l",
+     "frac": 0.6
+    }
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "laager",
+   "shape": "circle",
+   "c": [
+    3500,
+    1800
+   ],
+   "r": 270,
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "goth_wins",
+   "grade": "A",
+   "kind": "winner",
+   "desc": "Gothic victory (Amm. 31.13)",
+   "side": "goth"
+  },
+  {
+   "id": "goth_unbroken",
+   "grade": "A",
+   "kind": "army_breaks",
+   "desc": "The Gothic army never breaks",
+   "side": "goth",
+   "never": true
+  },
+  {
+   "id": "laager_held",
+   "grade": "A",
+   "kind": "zone_held",
+   "desc": "The Goths hold their wagon laager throughout",
+   "zone": "laager",
+   "side": "goth",
+   "from": "14:00",
+   "to": "20:00"
+  },
+  {
+   "id": "rom_breaks",
+   "grade": "B",
+   "kind": "army_breaks",
+   "desc": "Roman army collapses in the late afternoon/evening; the rout ends at nightfall (Amm. 31.13.11-12); window is a design estimate",
+   "side": "rom",
+   "from": "15:00",
+   "to": "20:00"
+  },
+  {
+   "id": "rom_cav_l_routs",
+   "grade": "B",
+   "kind": "routs",
+   "desc": "The Roman left-wing cavalry, unsupported at the wagons, is routed by the returning Gothic horse (Amm. 31.13.2)",
+   "command": "rom_cav_l",
+   "from": "14:45",
+   "to": "16:30"
+  },
+  {
+   "id": "goth_cav_contact",
+   "grade": "B",
+   "kind": "contact",
+   "desc": "Gothic cavalry come into action soon after the fighting starts (Amm. 31.12.17)",
+   "command": "goth_cav",
+   "from": "14:40",
+   "to": "15:45"
+  },
+  {
+   "id": "rom_losses",
+   "grade": "A",
+   "kind": "losses",
+   "desc": "Roman losses about two-thirds: 'barely a third escaped' (Amm. 31.13.18); Heather 10-15k of ~15k, Williams & Friell ~20k of ~30k",
+   "side": "rom",
+   "min": 0.55,
+   "max": 0.85
+  },
+  {
+   "id": "rom_killed",
+   "grade": "B",
+   "kind": "losses",
+   "desc": "Most Roman losses were dead (no quarter in the rout; Amm. 31.13.11-19)",
+   "side": "rom",
+   "count": "killed",
+   "min": 0.4,
+   "max": 0.85
+  },
+  {
+   "id": "ratio",
+   "grade": "C",
+   "kind": "loss_ratio",
+   "desc": "Gothic losses unrecorded but evidently small against the Roman massacre; Roman:Gothic >= 3 (judgement from Amm. 31.13)",
+   "a": "rom",
+   "b": "goth",
+   "min": 3.0
+  },
+  {
+   "id": "valens_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "desc": "Valens killed, body never found (Amm. 31.13.12-16)",
+   "command": "rom_army"
+  },
+  {
+   "id": "sebastianus_killed",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Sebastianus killed (Amm. 31.13.18)",
+   "command": "rom_inf"
+  },
+  {
+   "id": "traianus_killed",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Traianus killed (Amm. 31.13.18)",
+   "command": "rom_inf_1"
+  },
+  {
+   "id": "victor_survives",
+   "grade": "C",
+   "kind": "leader_killed",
+   "desc": "Victor escapes (Amm. 31.13.9)",
+   "command": "rom_cav_r",
+   "never": true
+  },
+  {
+   "id": "fritigern_survives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "desc": "Fritigern survives",
+   "command": "goth_army",
+   "never": true
+  },
+  {
+   "id": "inf_pressed_to_wagons",
+   "grade": "C",
+   "kind": "position",
+   "desc": "The Roman infantry is fought out close in front of the wagons, crowded together (Amm. 31.13.2-5); design point 450 m south of the laager centre",
+   "command": "rom_inf",
+   "at": "16:00",
+   "pos": [
+    3500,
+    2250
+   ],
+   "tol": 450
+  }
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 1,
+  "event": 2,
+  "losses": 2,
+  "leaders": 2,
+  "note": "The battle was about the destruction of the Eastern field army in front of the laager: outcome and the scale of Roman loss and of the officer cull are what Ammianus is sure of; timings and positions rest on his relative sequence only."
+ }
+}

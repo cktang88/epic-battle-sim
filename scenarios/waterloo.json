@@ -483,8 +483,7 @@
    "retreat_bearing": 180,
    "army_break": 0.5,
    "doctrine": {
-    "attack_style": "shock",
-    "pursuit": "never"
+    "preset": "french_column_assault"
    }
   },
   {
@@ -494,11 +493,7 @@
    "retreat_bearing": 0,
    "army_break": 0.6,
    "doctrine": {
-    "auto_square": true,
-    "reverse_slope": true,
-    "fire_range": 120,
-    "attack_style": "fire",
-    "pursuit": "never"
+    "preset": "british_line_1815"
    }
   }
  ],

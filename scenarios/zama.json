@@ -163,9 +163,7 @@
       "courage": 0.75
      },
      "doctrine": {
-      "attack_style": "fire_then_charge",
-      "volleys_before_charge": 1,
-      "pursuit": "never"
+      "preset": "roman_manipular"
      },
      "initial": {
       "kind": "hold",
@@ -208,9 +206,7 @@
       "courage": 0.75
      },
      "doctrine": {
-      "attack_style": "fire_then_charge",
-      "volleys_before_charge": 1,
-      "pursuit": "never"
+      "preset": "roman_manipular"
      },
      "initial": {
       "kind": "hold",
@@ -253,9 +249,7 @@
       "courage": 0.75
      },
      "doctrine": {
-      "attack_style": "fire_then_charge",
-      "volleys_before_charge": 1,
-      "pursuit": "never"
+      "preset": "roman_manipular"
      },
      "initial": {
       "kind": "hold",
@@ -298,8 +292,7 @@
       "courage": 0.8
      },
      "doctrine": {
-      "attack_style": "shock",
-      "pursuit": "never"
+      "preset": "roman_triarii"
      },
      "initial": {
       "kind": "hold",
@@ -342,8 +335,7 @@
       "courage": 0.8
      },
      "doctrine": {
-      "attack_style": "shock",
-      "pursuit": "never"
+      "preset": "roman_triarii"
      },
      "initial": {
       "kind": "hold",

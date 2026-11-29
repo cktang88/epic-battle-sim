@@ -1389,5 +1389,43 @@
     "artillery"
    ]
   }
+ ],
+ "doctrines": [
+  {
+   "id": "french_column_assault",
+   "attack_style": "shock",
+   "pursuit": "never",
+   "note": "French attack columns covered by skirmishers advance to carry the position with the bayonet rather than win a firefight (Chandler, Campaigns of Napoleon; Nosworthy, With Musket, Cannon and Sword). Ranks keep order; cavalry pursues."
+  },
+  {
+   "id": "british_line_1815",
+   "attack_style": "fire",
+   "fire_range": 120,
+   "auto_square": true,
+   "reverse_slope": true,
+   "pursuit": "never",
+   "note": "Wellington's system: two-deep line sheltered behind the crest, a close volley then the bayonet, squares against cavalry (Oman, Wellington's Army; Haythornthwaite, Wellington's Infantry). Effective volley range ~100 m."
+  },
+  {
+   "id": "russian_1805",
+   "attack_style": "shock",
+   "auto_square": true,
+   "pursuit": "never",
+   "note": "Suvorov's bayonet tradition ('the bullet is a fool, the bayonet a fine fellow', Science of Victory); Russian and Austrian infantry form square against cavalry (Duffy, Austerlitz 1805)."
+  },
+ {
+  "id": "british_awi_rush",
+  "attack_style": "fire_then_charge",
+  "volleys_before_charge": 1,
+  "note": "British infantry in America in open order: one volley then a rapid bayonet charge (Spring, With Zeal and With Bayonets Only, ch. 7)."
+ },
+ {
+  "id": "continental_line",
+  "attack_style": "fire_then_charge",
+  "fire_range": 60,
+  "volleys_before_charge": 1,
+  "pursuit": "limited",
+  "note": "Steuben-drilled Continental line: close-range volley then the bayonet (Steuben, Regulations 1779; Babits, A Devil of a Whipping, on Howard at Cowpens)."
+ }
  ]
 }

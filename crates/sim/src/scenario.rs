@@ -187,11 +187,16 @@ pub enum AttackStyle {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Doctrine {
+    /// Named doctrine preset from the era libraries (e.g. "macedonian_phalanx"); the
+    /// fields given here override it. Lets scenarios recombine documented, sourced
+    /// civilisation/era tactics instead of restating them inline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset: Option<String>,
     #[serde(default)]
     pub attack_style: Option<AttackStyle>,
     /// Infantry automatically forms square when cavalry threatens (Napoleonic drill).
     #[serde(default)]
-    pub auto_square: bool,
+    pub auto_square: Option<bool>,
     /// Range (m) at which fire-style attackers halt to fire.
     #[serde(default)]
     pub fire_range: Option<f32>,
@@ -204,7 +209,7 @@ pub struct Doctrine {
     pub controlled_volleys: Option<u32>,
     /// Infantry lie down / shelter behind crest when under artillery fire and not engaged.
     #[serde(default)]
-    pub reverse_slope: bool,
+    pub reverse_slope: Option<bool>,
     /// Pursuit policy ordered by this commander: never (keep ranks), limited (short, then re-form), free (ride them down).
     #[serde(default)]
     pub pursuit: Option<PursuitPolicy>,
@@ -608,4 +613,29 @@ pub enum CheckTest {
     /// Where a command stood: its men-weighted centre (fighting, unrouted bodies) at `at` lies
     /// within `tol` metres of `pos`. Error = metres beyond tol / tol.
     Position { command: String, at: String, pos: [f32; 2], #[serde(default = "pos_tol")] tol: f32 },
+}
+
+/// Overlay `o` onto `d`: every field `o` sets wins (including explicit `false`).
+pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
+    if o.attack_style.is_some() {
+        d.attack_style = o.attack_style;
+    }
+    if o.auto_square.is_some() {
+        d.auto_square = o.auto_square;
+    }
+    if o.fire_range.is_some() {
+        d.fire_range = o.fire_range;
+    }
+    if o.volleys_before_charge.is_some() {
+        d.volleys_before_charge = o.volleys_before_charge;
+    }
+    if o.controlled_volleys.is_some() {
+        d.controlled_volleys = o.controlled_volleys;
+    }
+    if o.reverse_slope.is_some() {
+        d.reverse_slope = o.reverse_slope;
+    }
+    if o.pursuit.is_some() {
+        d.pursuit = o.pursuit;
+    }
 }

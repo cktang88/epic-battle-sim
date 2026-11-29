@@ -438,8 +438,7 @@
         }
        ],
        "doctrine": {
-        "attack_style": "fire",
-        "fire_range": 165
+        "preset": "shortbow_archers"
        },
        "initial": {
         "kind": "hold",
@@ -570,8 +569,7 @@
         }
        ],
        "doctrine": {
-        "attack_style": "fire",
-        "fire_range": 165
+        "preset": "shortbow_archers"
        },
        "initial": {
         "kind": "hold",
@@ -787,8 +785,7 @@
         }
        ],
        "doctrine": {
-        "attack_style": "fire",
-        "fire_range": 165
+        "preset": "shortbow_archers"
        },
        "initial": {
         "kind": "hold",

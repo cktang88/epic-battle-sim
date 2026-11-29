@@ -131,3 +131,26 @@ and per-minute lethality compensates. Changes to one keep exposing the other.
   slow pace", yielding "in good order"; Britannica has the Cannae crescent fall back without
   breaking. No metre or minute figure exists, so the constant is unchanged pending a sourced model
   (e.g. disorder tied to drill/depth and to whether the retreat is controlled).
+
+## Doctrine library (generalisation)
+Doctrine is now a library component, like weapons and unit types. Era libraries carry named,
+sourced presets (`doctrines` in crates/sim/data/*.json): hoplite_phalanx, spartan_phalanx,
+macedonian_phalanx, roman_manipular, roman_triarii, persian_archer_line, persian_levy_driven,
+longbow_archers, crossbow_line, shortbow_archers, french_column_assault, british_line_1815,
+russian_1805, british_awi_rush, continental_line. A command writes `{"preset": "...", ...overrides}`;
+presets can chain. 42 inline doctrines were replaced; every battle's run is byte-identical
+(seed 3), so this is a pure refactor. Fixed with it: merge now carries `controlled_volleys`,
+and `auto_square`/`reverse_slope` are tri-state so a child (Hougoumont, La Haye Sainte) can
+switch an inherited `true` off. Pursuit stays per command: it is an order, not a drill.
+
+## Held-out set
+A separate agent owns 5 held-out battles in heldout/ (different eras and tactics from the
+training 14). The main session does not read those scenarios or their bands; it receives only
+mechanism-level reports of why the engine fails to generalise.
+
+## The press (fugitives blocked by formed friends), 16-run suites
+Gains: Zama 65.7->89.5, Agincourt 61.8->66.3, Austerlitz 78.1->81.5, Cynoscephalae +2.8,
+Gaugamela +2.1. Losses: Cannae 86.9->80.7, Hydaspes 81.0->75.0, Hastings 72.0->68.3, Pydna -2.6.
+Kept: it is a physical constraint (a formed close-order body cannot be run through), and the
+net is positive. Open: why Cannae drops, since the encircled Romans' inability to flee is
+exactly the press.
