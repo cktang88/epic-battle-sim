@@ -6,6 +6,8 @@ Status: a partial research pass. Figures marked **[V]** were read in a source re
 
 Caution on sources: most retrieved material is secondary, translated, or popular. No primary trial table for Hughes, Müller 1811 (beyond a secondary report), or Scharnhorst was read in full.
 
+Pass 2 log (no new sources): the web search budget for this session was exhausted before any query in this pass ran, and the local proxy README could not be read (a shell permission was denied). No figure in this file was changed by Pass 2. The primary sources the brief named (US 1861 *Instruction for Field Artillery*, Gibbon 1860 *Artillerist's Manual*, Adye *Bombardier and Pocket Gunner*, Hughes *Open Fire*, napoleon-series.org, HathiTrust and Google Books copies) are **not yet read**. Sections 5 and 6 remain placeholders. Open items are listed under "Gaps and next steps" with search targets.
+
 ---
 
 ## Sources retrieved in this pass
@@ -181,3 +183,10 @@ Values are ranges for the simulator, with the midpoint as a default. "Confidence
 4. Verify the Napoleonic crew and limber/caisson load figures from a specialist source (e.g. Gribeauval manuals, the British *Instructions for the Exercise of Artillery*).
 5. Check counter-battery, overheating, spiking, and morale in the period memoir literature and in `docs/research/morale_cohesion.md`.
 6. Confirm the Jaxartes and Crécy engine evidence against primary chronicles (Arrian, Froissart) before using them as checkpoints.
+7. Still open from the Pass 2 brief (none researched yet):
+   - Canister hit fraction vs range against a battalion-size target: read Gibbon 1860 and the 1861 Instruction canister trial tables (archive.org or HathiTrust full text).
+   - Roundshot penetration: men per shot vs file depth, from the same manuals and from Adye's *Bombardier and Pocket Gunner*.
+   - Crew size and rate of fire by gun, and ammunition per limber/caisson by army: the 1861 Instruction and Gibbon give the US figures. The Napoleonic and British figures need Adye or a Gribeauval source.
+   - Limber and unlimber times: drill manuals only; no figure yet.
+   - Counter-battery effectiveness, gunners abandoning or recovering guns (Waterloo squares), and morale accounts: Hughes *Open Fire* and period memoirs.
+   - Scharnhorst, Hughes and Müller primary text: still only secondary reports. Keep the values above labelled as secondary until the books are read.

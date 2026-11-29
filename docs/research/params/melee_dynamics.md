@@ -8,7 +8,9 @@ Evidence grades used below:
 - **[M]** from memory of the literature, not re-checked this session. Treat as a lead to verify.
 - **[J]** my judgment, for calibration.
 
-Important limitation: the search tool returned mostly reviews, popular summaries and forum posts. The Sabin article PDF is a scanned image and could not be read. Several cited works (Krentz 1985, Muir on bayonets, Daly on Cannae, Goldsworthy, Zhmodikov's text) were not reached in primary form. Section 8 lists what is still open.
+Important limitation: the search tool returned mostly reviews, popular summaries and forum posts. The Sabin article PDF is a scanned image and could not be read. Several cited works (Krentz 1985, Muir on bayonets, Daly on Cannae, Goldsworthy, Zhmodikov's text) were not reached in primary form. Section 10 lists what is still open.
+
+Second pass (this session, later): the WebSearch budget for the turn was exhausted after a few queries, so no new secondary searches were run. Primary texts were fetched directly from Perseus (Thucydides 4.93–96, Livy 22.49 and 22.51) and Thayer (Polybius 3.116–117). The Krentz PDF was fetched again and returned only binary/scan data, so it is still unread. Upgrades from this pass are marked "(pass 2)".
 
 ---
 
@@ -60,7 +62,8 @@ Important limitation: the search tool returned mostly reviews, popular summaries
 **Depth.**
 - Standard hoplite depth: about eight ranks, per Thucydides and Herodotus [S].
 - **Leuctra (371 BC): the Theban left at "at least fifty shields deep," Xenophon, *Hellenica* 6.4.12 [V, via Wikipedia's Battle of Leuctra article citing Xenophon].** The Spartan line is described as "not more than twelve men deep" [V]. Plutarch, *Agesilaus* and *Pelopidas*, gives related accounts; their numbers were not read in primary form [M].
-- **Delium (424 BC): the Theban right wing "to a depth of 25 men, rather than the usual 8," per Wikipedia's Battle of Delium article, which gives no citation for the figure [V, but the article is weakly cited].** Thucydides 4.93 is the primary source and was not read [M]. Treat 25 as a single source claim until checked.
+- **Delium (424 BC), primary text now read (pass 2) [V].** Thucydides 4.93 (Hobbes translation, Perseus): the Thebans "were ordered by twentyfive in file; but the rest, every one as it fell out." Thucydides 4.94.1: the Athenian men-at-arms were "ordered by eight in file throughout." So the "25 deep vs usual 8" comparison in Wikipedia is supported by the primary text, but the 8 is the Athenian depth at Delium, not a general hoplite norm. Caveat: this is one translation (Hobbes, 1843); the Greek was not checked for the depth noun.
+- **Delium, the fight (pass 2) [V].** Thucydides 4.96: the Theban right wing "had the better of the Athenians, and by little and little forced them to give ground" (§5). Pagondas sent two companies of horse "secretly about the hill" (§6). The Athenians, "doubly terrified" and with ranks broken by the Thebans who "continually won ground," fled (§7). Some went toward Delium and the sea, some toward Oropus (§7). Thucydides gives no total for either side's losses. Athenian men died in the press when they "through ignorance slew one another" (§4). The Thespians who died "were hewed down in the very fight" (§3). The pursuit was by "the Boeotians, especially their horse and those Locrians that came in after the enemy was already defeated," until "night surprising them" ended it (§8). No clock duration for the melee is given; the sequence runs from the Theban right's pushing to the rout over a single day.
 
 **What depth achieved.** The sources give no measured effect of depth on push. The orthodox claim is that depth converts into mass pressure. Krentz and van Wees argue that rear-rank pressure rarely reached the front. The model should treat rear-rank push as a modest, capped contribution (section 9) [J].
 
@@ -70,7 +73,7 @@ Important limitation: the search tool returned mostly reviews, popular summaries
 
 ## 4. Melee duration
 
-- **Cannae (216 BC).** Daly (*Cannae: The Experience of Battle in the Second Punic War*, Routledge 2002) is the main modern study. The search did not return his timing. The best available statement is a summary that roughly one hundred Romans died per minute at the height of the battle, taken from ancient casualty estimates [S, rough, not a timed account]. Roman totals are estimated at 60,000 to 80,000 dead [S, Wikipedia infobox and EBSCO].
+- **Cannae (216 BC).** Daly (*Cannae: The Experience of Battle in the Second Punic War*, Routledge 2002) is the main modern study; his text was not reached. The best available statement is a summary that roughly one hundred Romans died per minute at the height of the battle, taken from ancient casualty estimates [S, rough, not a timed account]. Pass 2 primary texts: Polybius 3.117.1 gives "about seventy thousand" Roman dead (the infantry and cavalry not captured or escaped) [V]. Polybius 3.116.5 says the legions "finally all were killed where they stood" after being surrounded [V]. Polybius 3.117.1 gives about 10,000 infantry captured and about 3,000 escaping to neighbouring towns [V]; 3.117.7 adds about 2,000 Romans killed in the camp and the rest made prisoners [V]. Livy 22.49.15 gives 45,500 Roman infantry and 2,700 cavalry killed [V, as shown on Perseus]. Livy 22.49.18 gives 3,000 infantry and 1,500 cavalry captured "in the battle" [V]. The two accounts disagree on captures (Polybius ~10,000 in the battle, Livy 4,500 in the battle), so the capture figure is a range, not a point. Neither Polybius nor Livy (22.49, 22.51) gives an hour, a time of day, or a duration for the slaughter. Livy 22.51.5 has the Romans' dead being gathered "the next day, as soon as it grew light," which shows the field was not cleared the same day [V]. The "hours" claim for Cannae therefore stays [S]. Polybius 3.113.1 has the Roman army moving "just after sunrise" [V]. Roman totals of 60,000 to 80,000 dead are the Wikipedia/EBSCO estimate range [S]; the 70,000 Polybius figure sits inside it.
 - **Hastings (1066).** About 9 am to dusk, roughly 9 hours [V, Wikipedia summary citing Marren 1066 p. 114 and Lawson, *The Battle of Hastings*, pp. 212–213]. Phases: morning Norman attacks failed and a Norman retreat followed; a lull; afternoon feigned flights (William of Poitiers); late collapse of the English line after Harold's death. The article gives no duration for hand-to-hand fighting [V].
 - **Zama (202 BC) and Magnesia (190 BC).** Durations not verified.
 - **Bayonet melees.** Du Picq (*Battle Studies*, 1880; trans. Greely 1921) and Muir (*Tactics and the Experience of Battle in the Age of Napoleon*, Yale 1998) are the standard sources. The searches did not reach their text. Buechler (*Civil War History* 7.2, 1961) argues the bayonet's role was overstated and that bayonet charges persisted for reasons other than effect. Another source argues that the musket plus bayonet was important in close-quarter fights [S, sources conflict]. Treat claims of "minutes" for bayonet encounters as unverified [M].
@@ -136,14 +139,14 @@ Rates are per engaged man per minute of contact (proportion of engaged men lost 
 | Napoleonic line, bayonet, fighting ranks | 1–2 | 1–2 | Low | Muir, Buechler conflict [S] |
 | Cavalry lance, engaged ranks | 1 (front) | 1–2 | Medium | [J] |
 | Push effect of depth, per extra rank beyond fighting ranks | 0.05 of front-rank pressure per rank | 0.02–0.15, cap at 4 extra ranks | Low | Orthodox claim vs Krentz/van Wees critique; no measured value [J] |
-| Melee duration, decided battle, hours | 1–3 h (Cannae, Hastings-scale) | 0.5–9 h | Medium | Hastings ~9 h [V]; Cannae hours [S] |
+| Melee duration, decided battle, hours | 1–3 h (Cannae, Hastings-scale) | 0.5–9 h | Medium | Hastings ~9 h [V]; Cannae hours [S], no hour figure in Polybius or Livy read in pass 2 |
 | Bayonet melee duration per encounter, minutes | 1–5 min | 0.5–10 min | Low | Du Picq, Muir [M, not read] |
 | Frontage per man, hoplite close order (m) | 0.9–1.0 | 0.9–1.2 | Medium | [S] |
 | Frontage per man, Roman legion (m) | 1.0–1.8 | 1.0–2.0 | Low | Sabin [M, not read] |
 | Frontage per man, Swiss/pike block (m) | 1.2–1.5 | 1.0–1.8 | Low | [S, weak] |
 | Depth, standard hoplite (ranks) | 8 | 8–12 | Medium | Thucydides, Herodotus [S] |
 | Depth, Theban left at Leuctra (ranks) | 50 | 25–50 | Medium | Xenophon 6.4.12 [V] |
-| Depth, Theban right at Delium (ranks) | 25 | 8–25 | Low | Wikipedia, no citation [V, weak] |
+| Depth, Theban right at Delium (ranks) | 25 | 20–25 | Medium | Thucydides 4.93 "ordered by twentyfive in file" (Hobbes) [V, pass 2]; Athenians 8 at 4.94.1 [V] |
 | Elephant panic, probability of trampling own line when volleyed | 0.5 | 0.25–0.75 | Low | Magnesia, Zama [S] |
 
 **Notes for calibration.**
@@ -154,16 +157,18 @@ Rates are per engaged man per minute of contact (proportion of engaged men lost 
 
 ## 10. Open items (not verified in this session)
 
-1. Sabin 2000, full text (scanned PDF, not readable). Needed for the 5% figure, Roman frontage (1.8 m), and melee-vs-missile share.
-2. Krentz 1985, "Casualties in hoplite battles," *GRBS* 26. Likely has the best hoplite casualty data.
-3. Zhmodikov 2000, *Historia* 49.1. Needed for Roman heavy-infantry ranks and page numbers.
+1. Sabin 2000, full text (scanned PDF, not readable). Needed for the 5% figure, Roman frontage (1.8 m), and melee-vs-missile share. Still [S]. Pass 2 search budget ran out before a Sabin-specific search.
+2. Krentz 1985, "Casualties in hoplite battles," *GRBS* 26. Pass 2: the PDF at grbs.library.duke.edu returned only binary/scan data; no text layer, so the 5% and 14% casualty figures and the Krentz page numbers remain unverified. Needs OCR or a text copy.
+3. Zhmodikov 2000, *Historia* 49.1. Needed for Roman heavy-infantry ranks and page numbers. Not reached.
 4. Polybius 18.28–30 is verified. The Roman-legion frontage is not.
-5. Thucydides 4.93 (Delium depth; the 25-deep claim has only a weak source).
+5. Thucydides 4.93–96 (Delium depth and fight): resolved in pass 2 (section 3). Only one English translation was read per section; the Greek depth terms were not checked.
 6. Du Picq and Muir on bayonet use and casualties. Not reached.
-7. Daly 2002 on Cannae timing. Not reached.
+7. Daly 2002 on Cannae timing. Not reached. Polybius and Livy give no timing (section 4).
 8. Cavalry-vs-cavalry and "cavalry refused to charge horses" claims. No support found.
-9. Primary texts for Hydaspes, Gaugamela, Zama, Magnesia (Arrian, Livy, Plutarch) not read; section numbers are from memory.
+9. Primary texts for Hydaspes, Gaugamela, Zama, Magnesia (Arrian, Livy, Plutarch) not read; section numbers are from memory. Livy 30.33–35 and 37.41 remain unchecked.
 10. The Waterloo casualty figure in the search result (25,000 Allied vs 43,500 French) conflicts with common ranges and should not be used.
+11. Goldsworthy's pursuit and lull passages; Hanson's *Western Way of War* othismos chapter; Matthew's chapters. Not reached.
+12. Polybius 3.116–117 and Livy 22.49, 22.51 read (pass 2). Livy 22.49's Roman-dead figure (45,500 + 2,700) differs from the ~43,000 that appeared in earlier notes; the earlier figure is not in the text read. Capture figures conflict (Polybius ~10,000 vs Livy 4,500 in the battle).
 
 ## Sources consulted
 
@@ -178,4 +183,6 @@ Rates are per engaged man per minute of contact (proportion of engaged men lost 
 - Muir, R., *Tactics and the Experience of Battle in the Age of Napoleon* (Yale 1998) (publisher page only).
 - Buechler, J., *Civil War History* 7.2 (1961) (excerpt).
 - Waterloo Association members' page; Britannica "Battle of Waterloo"; National Army Museum (summaries).
+- Pass 2 primary texts: Thucydides 4.93, 4.94.1, 4.96 (Perseus, Hobbes translation; 4.95 and the rest of 4.94 not reachable on the page fetched); Livy 22.49 and 22.51 (Perseus); Polybius 3.113–117 (Thayer, offset fetch). Thucydides 4.95 is the Athenian speech; the Boeotian formation and the first clash in 4.95 were not read.
+- Failed or not reached in pass 2: Krentz PDF (binary); Bodart (too large for the fetch tool); Caesar *Civil Wars* 3.99 (Perseus and Thayer URLs did not resolve); Gutenberg Crawley Thucydides (503).
 - Existing repo notes: `docs/research/combat_conduct.md`, `close_order_infantry.md`, `melee_armor.md`, `cavalry_charges.md`.

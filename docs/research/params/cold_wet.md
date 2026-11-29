@@ -6,6 +6,8 @@ Confidence scale: **High** = peer-reviewed or primary, numbers checked. **Medium
 
 **Big caveat up front:** the searches did not reach the full texts of several key sources (Heus 1995 full text, Hughes *Firepower*, Nosworthy). Numbers below that come from abstracts or secondary web pages are flagged. Verify before treating any value as settled.
 
+**Status of the latest revision pass:** the web search budget for this turn was exhausted before the first search ran, so **no gap in section 7 was closed in this pass**. The edits below only correct labels, flag unsourced numbers, and record open items. No new sources were added. Sections 7 items 1-7 remain open.
+
 ---
 
 ## 1. Cold stress
@@ -33,6 +35,8 @@ Confidence scale: **High** = peer-reviewed or primary, numbers checked. **Medium
 - Wool's scales resist liquid penetration, so a soaked coat holds mostly liquid between fibres and yarns. **No reliable figure for a rain-soaked wool coat was found.**
 
 **Proposal:** a soaked wool greatcoat or gambeson gains **+20% to +60%** of its dry weight in liquid (range is wide; centre about +35%). Confidence: **Low**. Weigh a real wool garment dry and wet to tighten this.
+
+Caution: the centre value (+35%) matches the upper vapour-regain figure above, but vapour regain is moisture absorbed from humid air, not liquid water held after soaking. Do not treat the vapour figure as support for the liquid-soak proposal. The +35% centre is an unsourced guess.
 
 ### 1d. Shivering, hypothermia timescales
 
@@ -77,6 +81,8 @@ Confidence scale: **High** = peer-reviewed or primary, numbers checked. **Medium
 | Percussion, any | 0.01 | 0.00-0.02 | Medium |
 
 Covering the lock and pan (cap, wrapper) is what period accounts describe as the mitigation (Waterloo, Dresden accounts). The pan-covered row is a model judgment.
+
+**Unsourced in this table:** the Damp, Light rain, Heavy rain and pan-covered numbers (0.20, 0.30, 0.50, 0.25) are proposals. Dresden and Katzbach give qualitative failure only, with no rate. The 50%+ figure is from an unsourced popular site. The "Dry 0.12" row rests on one forum-quoted 1834 figure that has not been checked against the trial record.
 
 ### 2c. Wet cartridges and priming
 
@@ -160,36 +166,39 @@ Towton supports the headwind-into-archers direction (Lancastrians shot into snow
 | Parameter | Recommended | Range | Confidence | Basis |
 |---|---|---|---|---|
 | Flintlock misfire, dry | 0.12 / shot | 0.08-0.18 | Medium | 1834 trial (secondary) |
-| Flintlock misfire, heavy rain, unprotected | 0.50 / shot | 0.35-0.70 | Low | Dresden, Katzbach, popular sources |
+| Flintlock misfire, heavy rain, unprotected | 0.50 / shot | 0.35-0.70 | Low (proposal) | Proposal. Dresden and Katzbach are qualitative only; the rate comes from an unsourced popular site |
 | Flintlock misfire, heavy rain, lock covered | 0.25 / shot | 0.15-0.35 | Low | Proposal |
 | Percussion misfire, any | 0.01 / shot | 0.00-0.02 | Medium | Forum and popular sources |
-| Crossbow wet-string penalty | 0.20 / volley | 0.15-0.30 | Low | Crécy accounts, disputed |
+| Crossbow wet-string penalty | 0.20 / volley | 0.15-0.30 | Low (proposal) | Proposal. Crécy wet-string account is a disputed later tradition; it gives no rate |
 | Longbow with dry strings | ~0 | 0 | Low | Crécy, Agincourt accounts |
-| Reload slowdown, cold numb hands | +20% | +10% to +30% | Low | Proposal from Heus 1995 thresholds |
+| Reload slowdown, cold numb hands | +20% | +10% to +30% | Low (proposal) | Proposal. Heus 1995 gives temperature thresholds, not reload times; Cowpens gives a qualitative point only |
 | Hand skin temp dexterity knee | 15 C | 15 C | Medium | Heus 1995 abstract; Havenith gripping study |
-| Wet wool coat weight gain | +35% dry weight | +20% to +60% | Low | Textile sources, no direct test |
+| Wet wool coat weight gain | +35% dry weight | +20% to +60% | Low (proposal) | Proposal. Vapour-regain figures do not support liquid soak; no test data |
 | Shivering metabolic surcharge, cold-wet | +30% | +20% to +50% | Low | Proposal |
 | Wet mid-layer extra heat loss | 5-6 W/m2 | 4-8 W/m2 | Medium | Manikin study |
 | Headwind 15 mph, arrow range | -15% | -10% to -20% | Low | Hobbyist drag figure |
 | Tailwind 15 mph, arrow range | +6% | +3% to +10% | Low | Physics, proposal |
 | Crosswind 15 mph, arrow drift | 1 m per 50 m | 0.5-2 m per 50 m | Low | Proposal |
-| Towton snow penalty to upwind archery | -30% | -20% to -40% | Low | Proposal |
-| Heavy ground speed, heavy troops | 0.7 of dry | 0.6-0.8 | Low | Agincourt mud accounts, proposal |
+| Towton snow penalty to upwind archery | -30% | -20% to -40% | Low (proposal) | Proposal. Towton sources support the direction only |
+| Heavy ground speed, heavy troops | 0.7 of dry | 0.6-0.8 | Low (proposal) | Agincourt mud accounts support the direction only; the 0.6-0.8 value is a proposal |
 | Dust into faces, archery penalty | -15% | -10% to -25% | Low | Cannae Livy, proposal |
 | Low sun in eyes, missile penalty | -10% | -5% to -15% | Low | Proposal, unverified at Cannae |
-| Smoke clearing, 15 mph wind | 80% per 10 min | 60-90% | Low | Proposal |
+| Smoke clearing, 15 mph wind | 80% per 10 min | 60-90% | Low (proposal) | Proposal. No quantified smoke-dispersal source found |
 
 ---
 
 ## 7. Gaps and next steps
 
-1. **Hughes *Firepower*:** not found. Need the book or a library copy for flintlock misfire tables by weather.
-2. **Nosworthy, *With Musket, Cannon and Sword*:** only a review was found; the wet-weather passages are not checked.
-3. **Heus 1995 full text:** only abstract-level thresholds confirmed.
-4. **Eylau musket misfire:** no source found. The search for frozen-lock failures returned nothing usable.
-5. **Slings in rain:** no source found.
-6. **Wet wool weight:** no test data. A bench test would settle it.
-7. **Musket smoke and wind:** no quantified study found. Check Muir and Doughty.
+1. **Hughes *Firepower*:** not found. Need the book or a library copy for flintlock misfire tables by weather. (Open; not searched in the latest pass.)
+2. **Nosworthy, *With Musket, Cannon and Sword*:** only a review was found; the wet-weather passages are not checked. (Open.)
+3. **Heus 1995 full text:** only abstract-level thresholds confirmed. Dexterity results by temperature and reload-time data are still missing. (Open.)
+4. **Eylau musket misfire:** no source found. The search for frozen-lock failures returned nothing usable. (Open.)
+5. **Slings in rain:** no source found. (Open.)
+6. **Wet wool weight:** no test data. A bench test would settle it. Textile sources on liquid soak (not vapour regain) are also needed. (Open.)
+7. **Musket smoke and wind:** no quantified study found. Check Muir and Doughty; smoke at Borodino and Waterloo accounts not yet read. (Open.)
+8. **Archery wind:** Shen et al. (2025) was read from a search snippet only; the full text and the wind-range figures in 4a are unverified. Historical arrow ballistics (longbow, not modern carbon arrows) are not sourced. (Open.)
+9. **Source URLs to verify:** the Katzbach Wikipedia link uses a nonstandard domain spelling (en.Wikipedia.com), and the PubMed link (pubmed.gov/18084775) should be checked against the canonical pubmed.ncbi.nlm.nih.gov form. Neither was fetched. (Open.)
+10. **Cold-wet metabolic surcharge (1d) and cold-to-reload (1e):** entirely proposals; no source found. (Open.)
 
 ---
 

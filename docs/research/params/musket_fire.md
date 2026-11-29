@@ -173,6 +173,8 @@ Single-man target hit probability is not directly supported by these sources. Th
 7. Huger's Harper's Ferry report (1853-54): Minié trial hit rates (archive.org copy located).
 8. Cowpens, Maida, Albuera, Waterloo: British hold-fire orders, from a specialist source.
 
+**Status of the follow-up pass:** a later research pass attempted items 1-8 above, but the turn's web search allowance was exhausted before any query ran (the search tool returned a budget-exhausted notice on its first five calls). No item was closed, no source was read, and no confidence label or figure in this file was changed. The search can be resumed in a follow-up turn with a higher `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION`.
+
 ## Sources cited
 
 - Krenn, P., Kalaus, P., & Hall, B. (1995). "Test-Firing Early Modern Small Arms." *Material Culture Review* 42, art. 9. https://journals.lib.unb.ca/index.php/MCR/article/download/17669/22312

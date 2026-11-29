@@ -1,6 +1,6 @@
 # Battlefield Command and Control: Parameter Research (Ancient to Napoleonic)
 
-Status: research note, 2026-11-29. Written by a web-search pass with limited depth. Confidence is stated per item. Several figures are secondary (popular-history sites) and are flagged as such. Items marked [GK] come from general background knowledge and were not re-verified in this session. Nothing here has been checked against a primary dispatch register.
+Status: research note, 2026-11-29. Written by a web-search pass with limited depth, then a second pass that read a few primary texts (Dundas 1795, the 1797 British light infantry regulation). Confidence is stated per item. Several figures are secondary (popular-history sites) and are flagged as such. Items marked [GK] come from general background knowledge and were not re-verified in this session. Nothing here has been checked against a primary dispatch register. Web search became unavailable partway through the second pass (per-turn budget exhausted), so the courier, Wavre, Balaclava, and Cynoscephalae items below were not re-checked.
 
 ## Summary of findings
 
@@ -10,7 +10,7 @@ Status: research note, 2026-11-29. Written by a web-search pass with limited dep
 4. Ney's unsupported cavalry charge at Waterloo (about 15:30) and Napoleon's comment that it came "an hour too early" are well attested in general accounts. Ney was not the only actor: Guard light cavalry joined the charge after waiting for an order (de Brack account, secondary).
 5. Rupert at Edgehill (1642) pursued and plundered while the Royalist foot were left exposed. This is well attested in multiple popular and British Civil Wars sources, but not quantified.
 6. Cynoscephalae (197 BC): an unnamed tribune's decision to wheel 20 maniples against the Macedonian rear is attested in Polybius and Livy (via secondary summaries). Count of maniples and tribune identity are disputed.
-7. Drill cadences are well documented: 75 paces/min ordinary, 108 quick, 120 charge/quickest (British 1807, Prussian, French regulations as summarised in search results). Measured deployment times under fire were not found.
+7. Drill cadences: Dundas 1795 (second edition, OCR) gives ordinary march about 80 steps/min at 30-inch steps (about 2¼ mph), quick march 120/min (may be raised to 150). Earlier search-snippet figures for the 1807 British manual (75 ordinary, 108 quick, 120 quickest) remain unverified and differ from Dundas. Measured deployment times under fire were not found.
 8. Signal ranges (drum, bugle, voice) lack a primary or academic source in this pass. A "few hundred metres" figure appears only in a popular site. Confidence is low.
 9. Commander position: Wellington rode the line and personally directed; Napoleon stayed further back and relied on reports and subordinates at Waterloo. Epaminondas and Alexander led from the strike wing. Sources here are weak on how they controlled the army after contact.
 10. Recommended model values are given in the table below with explicit ranges. Most values are low to medium confidence and should be validated before the sim relies on them.
@@ -64,6 +64,8 @@ Causal claim: the 13:00 order's delay is a principal cause of Grouchy's non-part
 ### 1e. Signals: trumpets, drums, flags, standards, voice
 
 - Cambridge (peer-reviewed, found via search snippet): bugles and trumpets were crucial for relaying tactical commands to dispersed skirmishers and cavalry; British drums were less often heard under fire. Confidence: medium on the qualitative point.
+- **Primary text (1797 British *Light Infantry Exercise*, napoleon-series.org, read this pass):** signals "are to be always considered as fixed and determined ones, and are never to be changed" (advance, retreat, halt, cease firing, assemble). Each company bugler must "make himself perfect master of them," and "all signals are to be repeated." Signals from the line are passed to companies "by word or signal." No range, time, or drum-signal figure given. Confidence: High for the wording; Medium for applicability to the line.
+- The same regulation states that light companies "are never to run unless particularly directed" and that the velocity "must never exceed that at which the divisions can keep together." Relevant to the sim's cohesion-speed rule. Confidence: High for the wording.
 - Oxford DPhil on British military music (indexed; snippet only).
 - A book summary (Everand, "Instruments of Battle") says drums had limited battlefield signalling utility, bugles were handier but also limited, and voice was the most effective method. Confidence: medium.
 - historyrise on Wagram: thunderstorm disrupted flag signals for nearly an hour; commanders relied on drums and mounted messengers. Single-event anecdote. Confidence: low.
@@ -93,7 +95,11 @@ Frequency of deviation from orders: no quantified study found. Qualitative patte
 ## 4. Execution speed: drilled vs raw troops
 
 - Drill cadences (search snippets citing 1807 British manual and French/Prussian regulations): British ordinary 75 paces/min, quick 108, quickest 120 (1807). Prussian ordinary 75, quick 108. French route march 85-90, accelerated 100, charge step 120. Attribution to a specific French regulation year varies between sources. Confidence: medium on the numbers, low on the attribution.
-- Wargaming article (designer judgement, not historical measurement): troops could hold 75 for long periods and 108 briefly; 120 breaks formation quickly. Treat as opinion.
+- Dundas 1795 (second edition, archive.org OCR; read this pass): ordinary march "eighty in a minute; each step thirty inches," about "two miles and one quarter per hour"; quick march "one hundred and twenty in a minute, each step 30 inches," which "may be increased to one hundred and fifty." File march uses 24-inch steps. Cross-check: 80 steps/min × 30 in is about 3.7 km/h, consistent with the stated 2¼ mph. Confidence: Medium (OCR, page numbers partly legible).
+
+Arithmetic correction to the earlier version of this note: 75 paces/min at a 75 cm pace is about 56 m/min, or 0.94 m/s, not 0.56 m/s as previously written.
+
+Wargaming article (designer judgement, not historical measurement): troops could hold 75 for long periods and 108 briefly; 120 breaks formation quickly. Treat as opinion.
 - Engels-type march rates (lerugray appendix): sustained army march 10-16 mi/day for Alexander and Roman legions; Napoleonic 15 sustained. These are per day, not per minute, and include halts.
 - Deployment time (line from column, column from line) under fire was not found in any source. Estimates for drilled line units deploying in a few minutes at drill, and much longer under fire, are plausible but unsourced.
 - Raw vs drilled: no quantified comparison in the sources reviewed. Qualitative consensus (Napoleonic and Civil War sources) is that conscripts and militia lost cohesion faster in manoeuvre, especially in column-to-line changes. Confidence: low on numbers, medium on direction.
@@ -125,8 +131,8 @@ Units: minutes unless stated. "Echelon" means one level in the chain: commander 
 | Probability of misinterpretation, single-hop verbal | 5% | 2-15% | Low | Balaclava as one case; prior |
 | Probability of misinterpretation, written order | 2% | 1-5% | Low | Prior |
 | Probability of misinterpretation, multi-hop (3+ echelons) | 15% | 8-25% | Low | Balaclava, Wavre; prior |
-| Drilled line unit, 75 paces/min ordinary march | 75 paces/min (~0.56 m/s at 75 cm pace) | 70-80 | Medium | 1807 British, Prussian manuals |
-| Drilled line, quick step | 108 paces/min | 100-120 | Medium | Same |
+| Drilled line unit, ordinary march | 80 steps/min at 30 in (~3.7 km/h) | 75-80 | Medium | Dundas 1795 (OCR); 1807 British 75/min unverified |
+| Drilled line, quick step | 120 steps/min at 30 in (~5.5 km/h; up to 150) | 108-150 | Medium | Dundas 1795 (OCR) |
 | Raw/conscript, ordinary march | 60-70 paces/min | 50-75 | Low | Prior; no source |
 | Column-to-line deployment, drilled, no contact | 3-5 min per battalion | 2-8 min | Low | No source; prior |
 | Column-to-line deployment, under fire or raw | 8-15 min | 5-25 min | Low | No source; prior |
@@ -142,6 +148,8 @@ Notes on use:
 
 ## Gaps and next steps
 
+- Hardee 1855 (archive.org) and the Thucydides/Xenophon passages on signals and depth were not reachable in this pass.
+- Vegetius 3.14-15 (signal and distance passages) was not reached; the Wikisource, Tertullian, and Thayer URLs returned 404.
 - Primary dispatch registers and ADC memoirs (e.g., Fleury's and Gourgaud's memoirs, Berthier staff registers) for actual message timestamps.
 - Clausewitz, *On War*, Book 2 ch. 1-2 ("friction" and the "courier" anecdotes). Not read in full.
 - Jaycock and David, *Wellington's Command*; Chandler, *Campaigns of Napoleon*; Hofschröer, *1815: The Waterloo Campaign*; Roberts, *Napoleon and Wellington* (2005).

@@ -2,17 +2,17 @@
 
 Research date: 2026-11-29. Scope: frontage and rank spacing, depth, unit sizes, formation-change times, and combat effects of formations, for the battle simulator's parameter model.
 
-Confidence key: **High** = primary text checked or multiple reliable sources agree. **Medium** = one reliable secondary source or a primary text read only through a translation excerpt. **Low** = recalled from general knowledge or inferred; not verified in this session.
+Confidence key: **High** = primary text checked or multiple reliable sources agree. **Medium** = one reliable secondary source, or a primary text read only through a translation or editor's note. **Low** = recalled from general knowledge or inferred; not verified in this session.
 
-Note on method: web search returned mostly forum and blog material. Primary texts were fetched where possible (Polybius Book 18 via Fordham Sourcebook, Asclepiodotus ch. 4 via Thayer/Loeb). Several items could not be verified and are marked as such.
+Note on method: the first pass (earlier today) used web search, which returned mostly forum and blog material. This second pass read primary texts directly where they were reachable: Polybius 18 (Thayer/Lacus Curtius, Paton translation), Asclepiodotus chs. 2 and 4 (Thayer, Loeb translation with editor's notes), Dundas 1795 second edition (archive.org OCR, partial), and the British 1797 light infantry regulation (napoleon-series.org transcription). Vegetius, the 1791 French Règlement article text, Hardee 1855, and Thucydides/Xenophon could not be read in this pass (see Unresolved). Web search became unavailable mid-session (per-turn budget exhausted), so no new secondary sources were added after that point.
 
 ---
 
 ## 1. Frontage per man and rank spacing
 
-### Ancient Greek phalanx (Asclepiodotus, Tactica ch. 4)
+### Ancient Greek phalanx (Asclepiodotus, Tactica chs. 2 and 4)
 
-Asclepiodotus gives three intervals, measured in cubits. The Thayer editor's note puts a cubit at about 18 inches (roughly 1.5 ft).
+Asclepiodotus gives three intervals, measured in cubits. The Thayer editor's note (note 19) puts a cubit at about 18 inches (roughly 1.5 ft).
 
 | Order | Text (ch. 4 sec. 1) | Approx. per-man spacing | Use (ch. 4 sec. 3) |
 |---|---|---|---|
@@ -20,20 +20,33 @@ Asclepiodotus gives three intervals, measured in cubits. The Thayer editor's not
 | Compact | "distant two cubits from one another on all sides" | ~3 ft (0.9 m) | Advancing on the enemy |
 | Locked shields (synaspismos) | "with locked shields each man is a cubit distant" | ~1.5 ft (0.45 m) | Receiving a charge |
 
-- Source: Asclepiodotus, *Tactica* ch. 4 (Loeb 1928 translation, reproduced at Bill Thayer's site, https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Asclepiodotus/4*.html). Confidence for the numbers: **High** (primary text read). The terms "pyknosis" and "synaspismos" are scholarly labels, not used in the Asclepiodotus text.
-- Frontage totals in ch. 4 sec. 4 (file-leaders 1024 in the front; the editor reads these as 4096 cubits open, 5 stades 48 cubits compact, 2½ stades 24 cubits locked) are a worked example for a 16,384-man phalanx drawn 16 deep (editor's note 24). Confidence: **Medium** (translation excerpt).
-- Polybius 18.29-32 (Fordham Sourcebook: https://sourcebooks.fordham.edu/ancient/polybius-maniple.asp) describes close order as "a man in close order of battle occupies a space of three feet" and the phalanx as "sixteen deep." Confidence: **Medium**. The same excerpt says the Roman soldier needs "three square feet" in one place and "an interval of at least three feet" in another, so the Roman figure is ambiguous. I did not verify the exact Greek of 18.29 or 18.30.
+- Source: Asclepiodotus, *Tactica* ch. 4 (Thayer, Loeb translation): https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Asclepiodotus/4*.html. Re-read this pass; the three quoted intervals are confirmed. Confidence for the numbers: **High**.
+- Editor's note 20 on the one-cubit interval: "seems hardly enough, but it was used only in receiving a charge." Useful as a secondary check on the locked-shield case.
+- The terms "pyknosis" and "synaspismos" are scholarly labels, not used in the Asclepiodotus text.
+- Ch. 4 §4 gives 1024 file-leaders for the front. Editor's note 24 works out a 16,384-man phalanx drawn 16 deep. Ch. 4 itself does not state the depth; the "16 deep" comes from the editor. Confidence: **Medium**.
+- Syntagma size: see Section 3. Confidence on 256 is now **Medium-High** (see Section 3).
+
+### Polybius Book 18 (Macedonian phalanx and Roman legion)
+
+Read in this pass via Thayer's Lacus Curtius copy of the Paton translation (Book 18, sections 28-32; page 1 of 2 on the fetched site).
+
+- **Macedonian phalanx spacing (18.29.2):** "each man, with his arms, occupies a space of three feet in breadth." Confidence: **High** for the translated wording; **Medium** for the exact Greek (not read).
+- **Macedonian phalanx depth (18.30.1):** "a charge by the whole phalanx when it is sixteen deep." This is the text's own depth statement for the full phalanx. Confidence: **Medium-High** (translation; the phrase is descriptive, not a general rule). Note that the 18.29 "sixteen cubits" refers to pike length, not depth.
+- **Roman spacing (18.30.6):** "each soldier with his arms occupies a space of three feet in breadth." Confidence: **High** for the translated wording.
+- **Roman inter-man distance (18.30.8):** "each man must be at a distance of at least three feet from the man next him." Confidence: **High** for the translated wording.
+- **Roman depth or maniple frontage:** Not stated in 18.28-32. Section 18.30.9 only sets a relational point ("one Roman must stand opposite two men in the first rank of the phalanx"). Confidence: n/a.
+- **Correction to the earlier version of this file:** the earlier note said Polybius gives "three square feet" in one place. The fetched text does not contain that phrase; the only spacing measure used is "three feet in breadth" (and "a distance of at least three feet"). The "three square feet" reading should be treated as not supported by the text read here.
 
 ### Hoplites (archaic/classical Greek)
 
-- Frontage: about 3 ft (0.9–1.0 m) per man in close order; this is the common modern estimate, not verified against a primary source in this session. Confidence: **Low**.
-- Depth: 8 is the conventional standard depth (Herodotus, Thucydides references; not re-verified). Confidence: **Low–Medium**.
+- Frontage: about 3 ft (0.9-1.0 m) per man in close order, consistent with Asclepiodotus's compact order (two cubits between men, about 3 ft from centre to centre). Confidence: **Medium** (inference from Asclepiodotus, not a hoplite-specific source).
+- Depth: 8 is the conventional standard depth. Not re-verified against Thucydides or Xenophon this pass (see Unresolved). Confidence: **Low-Medium**.
 
 ### Roman manipular legion (Polybius 18.30; Vegetius)
 
-- Polybius 18.30 frontage: the three-foot interval is generally read as spacing between men, with possible six- or nine-foot readings depending on whether the soldier's own footprint is included. The Wikipedia "Triplex acies" article notes this is disputed (https://en.wikipedia.org/wiki/Triplex_acies). Confidence: **Low** on exact frontage.
-- Vegetius (Epitoma 3.14-15): reported as three feet between soldiers, with depth figures in 3.15. I did not read the Latin or a translation of 3.14 directly. Confidence: **Low–Medium** (secondary report via a forum post and Wikipedia-level summary).
-- Recommended model value: 1.0 m frontage per man (about 3 ft plus space), rank spacing about 1.5 m. Confidence: **Low**.
+- Polybius 18.30.6 and 18.30.8 give three feet per soldier (space and minimum distance). Confidence: **High** for the translation; **Medium** for applying it to the manipular interval, since the text speaks of the individual soldier.
+- Vegetius (Epitoma 3.14-15): not read in this pass; all Wikisource, Tertullian, and Thayer URLs tried returned 404, and the Perseus link redirected to an invalid query page. The earlier "three feet" report stays unverified. Confidence: **Low**.
+- Recommended model value: 1.0 m frontage per man (about 3 ft plus space), rank spacing about 1.5 m. Confidence: **Medium** for frontage (Polybius), **Low** for rank spacing.
 
 ### Manipular intervals
 
@@ -41,39 +54,57 @@ Asclepiodotus gives three intervals, measured in cubits. The Thayer editor's not
 
 ### Shield wall (Germanic/Anglo-Saxon/Viking)
 
-- Frontage about 0.6–0.9 m per man (shoulder-to-shoulder with shields overlapping); depth 2–4. Confidence: **Low** (general knowledge, not verified this session).
+- Frontage about 0.6-0.9 m per man (shoulder-to-shoulder with shields overlapping); depth 2-4. Confidence: **Low** (general knowledge, not verified this session).
 
 ### Medieval foot and men-at-arms
 
-- Foot: ~0.8–1.0 m per man, depth 4–8. Men-at-arms in line: roughly 1.5–2 m per lance/horse. Confidence: **Low**.
+- Foot: about 0.8-1.0 m per man, depth 4-8. Men-at-arms in line: roughly 1.5-2 m per lance/horse. Confidence: **Low** (not verified this session).
 
 ### Swiss pike
 
-- Pike block: frontage and depth varied; blocks of several hundred to a few thousand, depth around 8–16 with pikes projecting ahead. No Ceresole/Pavia-specific measurement was found. Confidence: **Low**.
+- Pike block: frontage and depth varied; blocks of several hundred to a few thousand, depth around 8-16 with pikes projecting ahead. No Ceresole/Pavia-specific measurement found. Confidence: **Low**.
 
 ### Tercio (Spanish pike and shot)
 
-- Pike block roughly 10 or more ranks deep, with shot "sleeves"; a Tilly-era reconstruction gives a block 12 deep by 40 wide (Guthrie, via balagan.info; https://balagan.info/william-guthrie-on-tillys-big-tercios). Confidence: **Medium** for Thirty Years' War; **Low** for Pavia-era (1525) depth. The sources did not support 16 ranks for 1525.
+- Pike block roughly 10 or more ranks deep, with shot "sleeves"; a Tilly-era reconstruction gives a block 12 deep by 40 wide (Guthrie, via balagan.info; https://balagan.info/william-guthrie-on-tillys-big-tercios; secondary, not re-read this pass). Confidence: **Medium** for Thirty Years' War; **Low** for Pavia-era (1525) depth.
 
-### Napoleonic line infantry
+### Napoleonic and late-18th-century line infantry
 
-- French regulation (1791): fundamental formation three ranks; two ranks used in exercise. From 1808 to 1815 the line was described as two ranks (blog summary; no primary text located). Confidence: **Medium**.
-- Per-man spacing: "22 inches (56 cm) per man" attributed to Haythornthwaite (2008) and Nosworthy (1995) (secondary: https://balagan.info/battalion-line-column-and-square-tactical-formations-during-the-napoleonic-wars). The same blog's battalion frontage arithmetic is internally inconsistent (its 111 m figure looks like an error); do not use that figure. Confidence: **Medium** for 56 cm.
-- British line: two ranks, with 22 inches per file used in the same secondary source. Wikipedia and forum summaries confirm the thin two-rank line under Wellington. Confidence: **Medium**.
+**Dundas, *Principles of Military Movements* (second edition, 1795; archive.org OCR).** Read in this pass, partially (the first 200,000 of about 700,000 characters). The first edition (1792) was not located; figures below are from the 1795 second edition and may differ.
+
+- Companies "form three deep" in the standard line (around p. 51, OCR). Two ranks at open files are described as an occasional exception. Confidence: **Medium** (OCR; page numbers only partly legible).
+- Ranks are "three paces asunder" when open and "one pace" when close (around pp. 48-49). A fourth rank of supernumeraries and NCOs is also mentioned. Confidence: **Medium**.
+- Interval between battalions in line: "twelve paces" with cannon, "six paces" without (same section, OCR). Confidence: **Medium**.
+- Half- or quarter-interval column: the column "must preserve a distance betwixt battalions, equal to the front of the column." Confidence: **Medium**.
+- Close column: "no distances, but the several bodies ... are closed up to each other." No numeric interval given. Confidence: **Medium**.
+- These numbers are pace-based, not inches; a pace in Dundas is the step length as set out in his march section, not a fixed 75 cm. Use 3 paces as roughly 2-2.5 m for conversion only if the pace length is confirmed. Confidence on conversion: **Low**.
+
+**British light infantry, *Light Infantry Exercise* (1797; napoleon-series.org transcription, https://www.napoleon-series.org/military/organization/Britain/Infantry/LightInfantry/Regulations/c_britlightinfreg.html).** Read in this pass. This is the light-infantry regulation, not the line, so it applies to skirmish and open-order spacing only.
+
+- Open order: "two feet between each file." Confidence: **High** for the wording; **Medium** for applicability to the sim.
+- Files loosened when not in line: "six inches." Light companies formed in battalion: "the files are to be loosened to the distance of six inches." Confidence: **High**.
+- Light infantry attached to line: divisions "observe the distance of thirty paces" and cover the front "at the distance of fifty paces." Confidence: **High**.
+- Companies in echelon: "each retired six paces from the preceding one." Confidence: **High**.
+
+**Line frontage per file (22 in / 0.56 m).** The earlier figure (attributed to Haythornthwaite 2008 and Nosworthy 1995 via balagan.info) is still not verified against a primary text. The 1791 Règlement article text was not reached (see Unresolved). Confidence: **Low-Medium** (downgraded from Medium: no primary text supports it this pass).
+
+**French 1791 Règlement (napoleon-series.org).** Only the table of contents was read. It lists "distance entière," "demi-distance," "distance de section," and "en masse" categories, but no numeric intervals; it does not state the number of ranks in line or battalion frontage. Confidence on the 1791 structure: **Medium** (from the TOC only).
+
+**British line:** two ranks under Wellington; the same secondary source gives 22 in per file. Confidence: **Medium** (unchanged; not re-read this pass).
 
 ### Cavalry
 
-- Knee-to-knee spacing: the sources found give about 3 ft (0.9 m) per trooper knee-to-knee, not 1 m (an American Civil War-era article; secondary). Recommended model value: 0.9–1.0 m per horse. Confidence: **Medium**.
-- Depth: one cavalry drill manual gives horse length as 3 yards and two ranks occupying 6 yards (about 2.7 m per rank including spacing); a 1911 Britannica entry describes a two-deep shock line with men knee to knee within squadrons. The 3 m per rank figure is therefore plausible. Confidence: **Medium**.
-- Prussian 1796 regulations switched to two ranks and stirrup-to-stirrup riding (per a secondary source). Confidence: **Low–Medium**.
+- Knee-to-knee spacing: the sources found give about 3 ft (0.9 m) per trooper, not 1 m (an American Civil War-era article; secondary). Recommended model value: 0.9-1.0 m per horse. Confidence: **Medium**.
+- Depth: one cavalry manual gives horse length as 3 yards and two ranks occupying 6 yards (about 2.7 m per rank including spacing). A 1911 Britannica entry describes a two-deep shock line. Confidence: **Medium**.
+- Prussian 1796 regulations: two ranks, stirrup-to-stirrup (secondary). Confidence: **Low-Medium**.
 
 ### Skirmish order
 
-- Typically 2–5 m between skirmishers in open order (general knowledge; no source located). Confidence: **Low**.
+- Light-infantry sources give a 2-foot file interval in open order (1797 British, above) and 30-50 paces for light companies covering the line. Typical 2-5 m between skirmishers remains a general-knowledge figure. Confidence: **Low** for 2-5 m; **High** for the 1797 values.
 
 ### American Civil War
 
-- Two-rank line was the standard; regimental frontage figures from secondary sources are inconsistent: a 1,000-man regiment in two ranks is cited as about 250 yards (≈ 0.23 m per man, which conflicts with the 22-inch figure), and 300–400 men as 75–100 yards. A post-war assumption of 3 ft per soldier is also cited. The sources may count differently (total men vs. front rank). Recommended model value: 0.6–0.9 m per man in line. Confidence: **Low**.
+- Two-rank line was the standard; regimental frontage figures are inconsistent across secondary sources (see first-pass notes; not re-checked). Recommended model value: 0.6-0.9 m per man in line. Confidence: **Low**.
 
 ---
 
@@ -81,16 +112,16 @@ Asclepiodotus gives three intervals, measured in cubits. The Thayer editor's not
 
 | Formation | Typical depth | Range | Confidence |
 |---|---|---|---|
-| Hoplite phalanx | 8 | 8–12 | Low–Medium |
-| Theban column (Leuctra) | 50 | 25–50 | Medium (Xenophon, Hell. 6.4.12, via secondary scholarship; Theban depth is exceptional) |
-| Macedonian phalanx | 16 | 8–16 | Medium (Polybius 18.29 via Fordham; Asclepiodotus editor's note 24) |
+| Hoplite phalanx | 8 | 8-12 | Low-Medium (Thucydides/Xenophon not re-read) |
+| Theban column (Leuctra) | 50 | 25-50 | Medium (Xenophon, Hell. 6.4.12, via secondary scholarship) |
+| Macedonian phalanx | 16 | 8-16 | **Medium-High** (Polybius 18.30.1 "sixteen deep," translation; Asclepiodotus note 24) |
 | Roman manipular legion | 3 lines (hastati, principes, triarii) | 3 lines | Medium on structure; Low on per-line depth |
-| Napoleonic line, French | 3 (1791–1808), 2 (1808–15) | 2–3 | Medium |
-| Napoleonic line, British | 2 | 2 (3 in some earlier practice) | Medium |
-| Napoleonic column (division) | Battalion column of several companies deep | 1 company wide, many ranks | Low (general) |
-| Square | 4 sides, 1–2 ranks each | 1–2 ranks per side | Medium (formation structure); Low (exact depth) |
-| Tercio pike block | 10+ (Pavia-era not verified) | 10–16 | Low–Medium |
-| Cavalry squadron | 2 ranks | 2–3 | Medium |
+| Napoleonic line, French (1791 structure) | 3 (1791-1808), 2 (1808-15) | 2-3 | Medium (3 ranks: Dundas 1795; 1791 TOC only) |
+| Napoleonic line, British | 2 | 2 (3 in some earlier practice) | Medium (3 deep: Dundas 1795; Hardee and the 1807 sources not read) |
+| Napoleonic column | Battalion column of several companies deep | 1 company wide, many ranks | Low (general) |
+| Square | 4 sides, 1-2 ranks each | 1-2 ranks per side | Medium (formation structure); Low (exact depth) |
+| Tercio pike block | 10+ (Pavia-era not verified) | 10-16 | Low-Medium |
+| Cavalry squadron | 2 ranks | 2-3 | Medium |
 
 ---
 
@@ -98,42 +129,50 @@ Asclepiodotus gives three intervals, measured in cubits. The Thayer editor's not
 
 | Unit | Era | Size | Source | Confidence |
 |---|---|---|---|---|
-| Syntagma | Macedonian | 256 (16×16) | Not verified this session | Low |
-| Maniple (hastati/principes) | Roman manipular | 120 (two centuries of 60) | Polybius 18 standard reading, secondary summaries | Medium–High |
+| Syntagma | Macedonian | 256 (16×16) | Asclepiodotus ch. 2 §8 and editor's notes 10, 13: "a perfect square of 16 ranks and 16 files"; "battalion" = twice a company, "the real unit of the phalanx" | **Medium-High** (translation with editor's notes) |
+| Maniple (hastati/principes) | Roman manipular | 120 (two centuries of 60) | Polybius 18 standard reading, secondary summaries | Medium-High |
 | Half-maniple (triarii) | Roman manipular | 60 | Same | Medium |
 | Cohort | Roman, mid-Republic | 480 (4 maniples) | Numantia camp evidence, disputed (2008 reassessment) | Medium |
 | Tercio | Spanish, 16th c. | Up to 3,000 nominal; usually under half | Secondary (Wikipedia-level sources) | Medium |
-| Napoleonic battalion | French, 1791 | ~568–600 (regulation counts vary; 9 companies in some sources) | Secondary | Low–Medium |
+| Napoleonic battalion | French, 1791 | ~568-600 (regulation counts vary; 9 companies in some sources) | Secondary | Low-Medium |
 | Napoleonic battalion | British | ~600 (10 companies, 1 grenadier + 9 battalion) | Secondary, recalled | Medium |
 | Company | Napoleonic | ~60 (British/French per company) | Secondary | Medium |
-| ACW regiment | US | ~1,000 nominal; 300–400 in battle | Secondary | Medium |
+| ACW regiment | US | ~1,000 nominal; 300-400 in battle | Secondary | Medium |
 
 ---
 
-## 4. Formation change times
+## 4. Formation change times and drill cadence
 
-- No sourced measured times were found for line/column/square changes.
+### Cadence (now partly primary)
+
+- **Dundas 1795 (OCR):** ordinary or flow march "eighty in a minute; each step thirty inches" (around p. 38). Ordinary pace stated as "nearly at the rate of two miles and one quarter per hour." Quick march: "one hundred and twenty in a minute, each step 30 inches," and "may be increased to one hundred and fifty in a minute" (p. 39). File march: 24-inch steps. Cross-check: 80 × 30 in/min ≈ 3.7 km/h, consistent with 2¼ mph. Confidence: **Medium** (OCR; one passage at a time, page numbers partly legible).
+- **British 1807 and Prussian/French values (75, 108, 120 paces/min):** from search snippets in the earlier pass; not re-verified. Note these differ from Dundas's 80 ordinary. Confidence: **Low-Medium**.
+- Hardee 1855 cadence: not read (archive.org text not reachable).
+
+### Formation-change times
+
+- **Dundas 1795:** no time figure given for line-to-column change, deployment, or forming square. The only timing references are qualitative ("an instant is sufficient to form in order" under Close Column; "the celerity of forming is great" for Prussian practice). Confidence: **Medium** that no numeric time is given in the sections read.
+- **Wheeling:** done "at a pace considerably quicker than what the body" is moving at (around p. 44). No time figure. Confidence: **Medium**.
 - French square: a regulation figure of about 100 seconds for a line to form square is cited by a secondary blog (citing a Polish site); not verified. Confidence: **Low**.
-- Column-to-line and column-to-square were described as faster than line-to-square in secondary commentary. Confidence: **Low**.
-- Ancient deployment: no measured times located. Confidence: **Low**.
+- No measured deployment times under fire found. Ancient deployment: no measured times located. Confidence: **Low**.
 
-Recommended model defaults (estimates, not sourced):
-- Battalion line ↔ column: 30–60 s.
-- Column → square: 60–100 s (align with the ~100 s figure above).
-- Deploy from march column to line: 60–120 s.
-- Ancient phalanx change of depth/order: 30–60 s per unit (estimate).
+Recommended model defaults (estimates, not sourced; unchanged in this pass):
+- Battalion line ↔ column: 30-60 s.
+- Column → square: 60-100 s (align with the ~100 s figure above).
+- Deploy from march column to line: 60-120 s.
+- Ancient phalanx change of depth/order: 30-60 s per unit (estimate).
 
 Confidence on all: **Low**.
 
 ---
 
-## 5. Effects of formation (analytical; mostly unsourced in this session)
+## 5. Effects of formation (analytical; mostly unsourced)
 
-- **Ranks able to fire:** Napoleonic 3-rank line: front rank and often the second fire; 2-rank line: both fire. Confidence: **Medium** (general treatments).
+- **Ranks able to fire:** Napoleonic 3-rank line: front rank and often the second fire; 2-rank line: both fire. Confidence: **Medium** (general treatments; Dundas's three-deep standard consistent).
 - **Artillery vulnerability:** casualties scale with frontage × depth; deeper columns and squares are more vulnerable to roundshot. Confidence: **Medium** (general, not quantified here).
 - **Melee/shock:** depth adds sustained push (pike blocks, columns); two-rank lines rely on musket fire and discipline. Confidence: **Medium** (qualitative).
 - **Speed:** columns move faster on roads; lines are slower to reform. Confidence: **Medium**.
-- **Cohesion over terrain:** lines lose cohesion crossing broken ground; columns handle it better. Confidence: **Low–Medium**.
+- **Cohesion over terrain:** lines lose cohesion crossing broken ground; columns handle it better. Confidence: **Low-Medium**.
 - **Flank vulnerability:** lines and columns are both vulnerable at flanks; squares have no flanks but are vulnerable to artillery and to being overrun at corners. Confidence: **Medium** (qualitative).
 
 ---
@@ -142,59 +181,67 @@ Confidence on all: **Low**.
 
 | Parameter | Recommended | Range | Confidence |
 |---|---|---|---|
-| Phalanx frontage, open | 1.8 m (6 ft) per man | 1.5–2.0 m | High |
-| Phalanx frontage, compact (close order) | 0.9 m (3 ft) per man | 0.8–1.0 m | High |
-| Phalanx frontage, locked shields | 0.45 m (1.5 ft) per man | 0.4–0.5 m | High |
-| Phalanx depth (default) | 16 | 8–16 | Medium |
-| Hoplite frontage | 0.9–1.0 m per man | 0.8–1.1 m | Low |
-| Hoplite depth | 8 | 8–12 | Low–Medium |
-| Legion frontage per man | 1.0 m | 0.9–1.2 m | Low |
+| Phalanx frontage, open | 1.8 m (6 ft) per man | 1.5-2.0 m | High (Asclepiodotus ch. 4) |
+| Phalanx frontage, compact (close order) | 0.9 m (3 ft) per man | 0.8-1.0 m | High (Asclepiodotus ch. 4; Polybius 18.29) |
+| Phalanx frontage, locked shields | 0.45 m (1.5 ft) per man | 0.4-0.5 m | High (Asclepiodotus ch. 4) |
+| Phalanx depth (Macedonian) | 16 | 8-16 | **Medium-High** (Polybius 18.30.1) |
+| Syntagma size | 256 (16×16) | 256 | **Medium-High** (Asclepiodotus ch. 2) |
+| Hoplite frontage | 0.9-1.0 m per man | 0.8-1.1 m | Low-Medium |
+| Hoplite depth | 8 | 8-12 | Low-Medium (not re-verified) |
+| Legion frontage per man | 0.9-1.0 m (3 ft) | 0.9-1.2 m | **Medium** (Polybius 18.30.6, 18.30.8) |
 | Legion structure | 3 lines | 3 | Medium |
-| Maniple size | 120 (triarii half: 60) | 120 | Medium–High |
+| Maniple size | 120 (triarii half: 60) | 120 | Medium-High |
 | Cohort size | 480 | 480 | Medium |
-| Syntagma size | 256 | 256 | Low |
-| Tercio size | 1,500–3,000 | 1,000–3,000 | Medium |
-| Tercio pike depth | 10 | 10–16 | Low–Medium |
-| Napoleonic line frontage per file | 0.56 m (22 in) | 0.5–0.6 m | Medium |
-| Napoleonic line depth, French (1791–1808) | 3 | 2–3 | Medium |
-| Napoleonic line depth, French (1808–15) | 2 | 2 | Medium |
-| Napoleonic line depth, British | 2 | 2 | Medium |
-| Napoleonic battalion size | 600 | 500–800 | Low–Medium |
-| Napoleonic company size | 60 | 50–80 | Medium |
-| Cavalry frontage per horse | 0.9–1.0 m | 0.9–1.0 m | Medium |
-| Cavalry rank depth (incl. spacing) | 2.7 m | 2.5–3.0 m | Medium |
-| ACW line frontage per man | 0.7 m | 0.6–0.9 m | Low |
-| ACW regiment size (nominal) | 1,000 | 300–1,000 | Medium |
-| Skirmish spacing | 3 m | 2–5 m | Low |
-| Line ↔ column change time | 45 s | 30–60 s | Low |
-| Column → square | 80 s | 60–100 s | Low |
+| Tercio size | 1,500-3,000 | 1,000-3,000 | Medium |
+| Tercio pike depth | 10 | 10-16 | Low-Medium |
+| Napoleonic line frontage per file | 0.56 m (22 in) | 0.5-0.6 m | Low-Medium (downgraded; not in a primary text read) |
+| Napoleonic line rank spacing, open | 3 paces (~2-2.5 m, if pace confirmed) | 2-2.5 m | Low (Dundas 1795; pace length not confirmed) |
+| Napoleonic line depth, French (1791-1808) | 3 | 2-3 | Medium |
+| Napoleonic line depth, French (1808-15) | 2 | 2 | Medium |
+| Napoleonic line depth, British | 2 (3 in 1795 Dundas) | 2-3 | Medium |
+| Battalion interval in line | 12 paces with artillery; 6 without (Dundas 1795) | 6-12 paces | Medium |
+| Light infantry open-order file interval | 2 ft (0.6 m) | 0.6-0.9 m | High (text), Medium (applicability) |
+| Light infantry loosened files | 6 in (0.15 m) | 0.15 m | High (text) |
+| Napoleonic battalion size | 600 | 500-800 | Low-Medium |
+| Napoleonic company size | 60 | 50-80 | Medium |
+| Cavalry frontage per horse | 0.9-1.0 m | 0.9-1.0 m | Medium |
+| Cavalry rank depth (incl. spacing) | 2.7 m | 2.5-3.0 m | Medium |
+| ACW line frontage per man | 0.7 m | 0.6-0.9 m | Low |
+| ACW regiment size (nominal) | 1,000 | 300-1,000 | Medium |
+| Skirmish spacing | 3 m | 2-5 m | Low |
+| Marching cadence, ordinary (Napoleonic-era) | 80 steps/min, 30 in step (~3.7 km/h) | 75-80 | Medium (Dundas 1795); 75 (1807 British) Low-Medium |
+| Marching cadence, quick | 120 steps/min (up to 150) | 108-150 | Medium (Dundas 1795) |
+| Line ↔ column change time | 45 s | 30-60 s | Low |
+| Column → square | 80 s | 60-100 s | Low |
 
 ---
 
-## Key open gaps
+## Unresolved
 
-1. Polybius 18.29-30 exact Greek and the "three feet" vs "three square feet" discrepancy: check the Loeb/Teubner text.
-2. Asclepiodotus ch. 4 is confirmed; the "16 deep" depth statement is from an editor's note only.
-3. Napoleonic 1791 regulation text: the 22-inch figure and the 1808 change to two ranks should be checked against Nosworthy (1995) or Haythornthwaite (2008) directly.
-4. Cavalry 1 m vs 0.9 m knee-to-knee: sources conflict; verify against the French or British 1790s–1800s drill manuals.
-5. Formation change times: no primary source located; treat as parameters to calibrate, not facts.
-6. Syntagma 256 and hoplite depth 8: not verified this session.
+1. **Vegetius 3.14-15:** not read. Wikisource, Tertullian.org, and Thayer URLs returned 404; Perseus redirected to an invalid query. The "three feet between soldiers" claim stays unverified. Next step: find a working Latin or Clarke (1767) text.
+2. **French 1791 Règlement article text:** only the table of contents was reached (napoleon-series.org `reg1791/c_regtitle.html`). The article pages (e.g., `Titre4/c_regtitre4e.html` for battalion deployment) were not fetched. The 22-inch figure and the ranks-in-line claim are not checked against the regulation. Next step: fetch the deployment article pages and the archive.org scan.
+3. **Hardee 1855:** the archive.org stream returned only navigation; the download redirect returned 403. Cadence, file intervals, and change timings unverified. Next step: a working full-text copy (archive.org details page or Google Books).
+4. **Dundas first edition (1792):** only the 1795 second edition was read; OCR is poor on page numbers. Next step: confirm figures in the 1792 text.
+5. **Thucydides and Xenophon (hoplite depth):** Thayer's Thucydides URLs returned 404; Gutenberg returned 503 (retry after 6 h). Delium (4.93) and Mantinea (5.68) depth passages not read. Hoplite depth 8 remains unverified.
+6. **Formation change times:** no primary source gives a timed line-to-column, column-to-square, or deployment figure. Dundas 1795 gives none. Treat all values as calibration parameters.
+7. **Cavalry 1 m vs 0.9 m knee-to-knee:** unchanged; needs a 1790s-1800s French or British cavalry regulation.
+8. **Polybius Greek:** the translation was read; the exact Greek of 18.29-30 is not checked. Teubner or Loeb text would settle any wording question.
+9. **Syntagma size:** now supported by Asclepiodotus ch. 2 and editor's notes, but the chapter-2 text was read through a translation; the Greek is unchecked.
+10. **Deviation frequency and sign-off on subordinate deviation:** not covered by this file (see command_control.md).
 
 ---
 
 ## Sources
 
-- Asclepiodotus, *Tactica* ch. 4 (Thayer / Loeb 1928): https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Asclepiodotus/4*.html
-- Polybius, *Histories* Book XVIII (Fordham Sourcebook, Paton/Loeb translation): https://sourcebooks.fordham.edu/ancient/polybius-maniple.asp
-- Asclepiodotus index: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Asclepiodotus/home.html
-- "Triplex acies" (Wikipedia): https://en.wikipedia.org/wiki/Triplex_acies
-- "Polybian legion" (Wikipedia): https://en.wikipedia.com/wiki/Polybian_legion
-- Maniple (Wikipedia): https://en.Wikipedia.com/wiki/Maniple_(military_unit)
-- Napoleonic battalion formations (balagan.info): https://balagan.info/battalion-line-column-and-square-tactical-formations-during-the-napoleonic-wars
-- Guthrie on Tilly's tercios (balagan.info): https://balagan.info/william-guthrie-on-tillys-big-tercios
+- Asclepiodotus, *Tactica* ch. 2 and ch. 4 (Thayer / Loeb 1928 with editor's notes): https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Asclepiodotus/4*.html and https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Asclepiodotus/2*.html
+- Polybius, *Histories* Book XVIII, sections 28-32 (Thayer / Lacus Curtius, Paton translation; page read in two parts): https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/18*.html
+- Dundas, *Principles of Military Movements* (second edition 1795), archive.org OCR: https://archive.org/details/bim_eighteenth-century_principles-of-military-m_dundas-right-hon-sir-d_1795
+- *Light Infantry Exercise* (1797 British regulation, napoleon-series.org transcription): https://www.napoleon-series.org/military/organization/Britain/Infantry/LightInfantry/Regulations/c_britlightinfreg.html
+- Règlement concernant l'exercice et les manoeuvres de l'infanterie (1791), napoleon-series.org table of contents only: https://www.napoleon-series.org/military/organization/France/Infantry/reg1791/c_regtitle.html
+- Guthrie on Tilly's tercios (balagan.info; secondary, first pass): https://balagan.info/william-guthrie-on-tillys-big-tercios
+- Napoleonic battalion formations (balagan.info; secondary, first pass): https://balagan.info/battalion-line-column-and-square-tactical-formations-during-the-napoleonic-wars
+- Cavalry tactics (napolun mirror; secondary, first pass): https://napolun.com/mirror/napoleonistyka.atspace.com/cavalry_tactics.html
+- Britannica 1911, cavalry entry (secondary): https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AEB1911_-_Volume_05.djvu/596
+- Civil War regiment frontages (cigarboxbattle.com; secondary, first pass): https://www.cigarboxbattle.com/acw-frontages/
+- Triplex acies (Wikipedia; disputed frontage): https://en.wikipedia.org/wiki/Triplex_acies
 - Tercio (Wikipedia): https://en.wikipedia.org/wiki/Tercio
-- Cavalry tactics (napolun mirror): https://napolun.com/mirror/napoleonistyka.atspace.com/cavalry_tactics.html
-- Britannica 1911, cavalry entry: https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AEB1911_-_Volume_05.djvu/596
-- Civil War regiment frontages (cigarboxbattle.com): https://www.cigarboxbattle.com/acw-frontages/
-- Infantry in the American Civil War (Wikipedia): https://en.wikipedia.org/wiki/Infantry_in_the_American_Civil_War
-- Nosworthy, *The Anatomy of Victory* (1995) and Haythornthwaite, *The Napoleonic Source Book* (2008): cited by the balagan.info article; not read directly.

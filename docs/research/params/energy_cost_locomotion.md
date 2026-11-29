@@ -4,6 +4,8 @@ Research note for the battle simulator. Compiled from web search and fetched abs
 
 Repo status: no other files edited, nothing committed.
 
+**Verification pass, 2026-11-29 (partial).** The turn's WebSearch budget ran out after 5 searches, all of which returned no results. Only two direct page fetches succeeded in confirming content: Askew et al. 2011 full text (PMC, see section 4b, now **[verified]**). The Soule & Goldman 1972 journal page returned HTTP 403, and the PubMed record for Richmond et al. 2019 (PMID 30487109) returned only a cookie notice. Everything else in this file is **still [unverified]**. Items that were searched for but not found: Soule & Goldman 1972 grass and plowed-field values, Pandolf 1976 snow table, Richmond 2019 snow equation and its z units, Epstein 1987 coefficients, Santee 2001 corrected equation, Soule & Goldman 1969 multipliers, mail armour and Roman legionary kit masses (Roth), Napoleonic kit with and without pack, and skeletal stature and mass (Koepke & Baten; Komlos). A follow-up session with search budget is needed for these.
+
 ---
 
 ## 1. Pandolf (1977) load-carriage equation
@@ -141,16 +143,16 @@ Secondary summaries (Lloyd et al. 2010, Ergonomics; Extra Load Index table):
 
 **Citation:** Askew GN, Formenti F, Minetti AE (2011; print vol. 279, pp. 640–644, 2012). "Limitations imposed by wearing armour on Medieval soldiers' locomotor performance." *Proc R Soc B* 279(1729):640–644. doi:10.1098/rspb.2011.0816. PMCID PMC3248716. (Year: online 2011, print volume 2012 — the user's "2012" is the print year.)
 
-**Subjects:** 4 male fight-interpreters experienced in replica armour; height 175 ± 4 cm, mass 79 ± 10 kg, age 36 ± 4 y.
+**Subjects [verified, PMC full text]:** 4 male subjects experienced in replica armour; height 175 ± 4 cm, mass 79 ± 10 kg, age 36 ± 4 y.
 
-**Armour:** 35 ± 5 kg (44 ± 3% of body mass), including arming doublet. Distributed over the whole body (limbs, head, neck, trunk). Field armour of the period: 30–50 kg.
+**Armour [verified, PMC full text]:** 35 ± 5 kg (44 ± 3% of body mass), including arming doublet. Distributed over the whole body (head, neck, trunk, limbs); lower limbs carry sabatons, greaves and cuisses. Armour types: English (1470–1480), Milanese (mid to late 15th c.) and Germanic Gothic (late 15th c.). Field armour of the period: 30–50 kg (**[unverified]**, not checked in the paper).
 
-**Energetics (net Cmet, treadmill):**
-- Walking (0.5–2.0 m/s): armoured Cmet **2.1–2.3×** unloaded.
-- Running (1.7–2.0 m/s): armoured Cmet **1.9×** unloaded (p = 0.009).
+**Energetics (net Cmet, treadmill) [verified, PMC full text]:**
+- Walking: armoured Cmet **2.1–2.3×** unloaded.
+- Running: armoured Cmet **1.9×** unloaded (p = 0.009).
 - The increase exceeds the 1.4× rise in body mass.
-- Cited comparison: armoured walking ≈1.9× the cost of limb-and-trunk backpack loads; the paper cites about +70% for backpack-loaded walking and +50% for backpack-loaded running (as summarised).
-- Absolute values are reported in J kg⁻¹ m⁻¹ but were not in the fetched text.
+- Cited comparison to backpack loads: the +70% (walking) and +50% (running) figures and the "≈1.9×" ratio are **[unverified]**. They came from a secondary summary and were not seen in the fetched text.
+- Absolute Cmet values are **not in the text**. They appear only in Figure 2 (not extracted). Do not state J kg⁻¹ m⁻¹ values until the figure is read.
 
 **Mechanics:** stride kinematics largely unchanged. Mechanical power to swing the legs rose about **63%**, mainly from leg armour.
 
@@ -269,7 +271,10 @@ Confidence: H = high (multiple consistent primary sources), M = medium (one prim
 - Epstein, Stroschein & Pandolf 1987 running-with-load equation.
 - Ludlow & Weyand updates (not found).
 - Hoplite greaves / leg armour weight; medieval mail infantry load; Napoleonic kit with and without pack; body mass for all eras.
-- Absolute Cmet values from Askew et al. 2011/2012 (text gives J kg⁻¹ m⁻¹ without absolute numbers in the summary).
+- Absolute Cmet values from Askew et al. 2011/2012: only in Figure 2 of the paper, which the text fetch did not include. Read the figure or the supplementary data.
+- Soule & Goldman 1972 and 1969 terrain and placement values: journal page returned HTTP 403. Try the DTIC or archive.org copies.
+- Richmond et al. 2019 snow equation: PubMed record gave no abstract. Try the Applied Ergonomics article page directly.
+- Pandolf 1976 snow table: the file cites Pandolf 1977 for the legacy snow values. The "1976" date has not been checked against any source.
 
 ---
 

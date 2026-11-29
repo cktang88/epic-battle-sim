@@ -139,6 +139,8 @@ Time-to-exhaustion at a given %VO2max for soldiers: not found in this session (*
 
 ## Gaps to close before use
 
+Research status (this session): the WebSearch budget for the turn was exhausted on the first query, so no new sources were searched. One direct WebFetch of PubMed 22382171 (Skiba 2012) returned only a cookie notice, with no abstract. No values in this file were changed, and no U or S item was upgraded. All items below remain open.
+
 - Primary text of Skiba 2012 (abstract at PubMed 22382171) and Caen 2019 / Chorley 2019 (attributions unverified).
 - Jones 2010 and Monod & Scherrer 1965 W' values for trained men (**U**).
 - Bink 1962 full text (*Ergonomics* 5:25–28).
