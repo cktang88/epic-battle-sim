@@ -4,7 +4,7 @@
 //! disobedient pursuit, feigned flights and elephant rampages.
 
 use crate::data::{FireMode, Kind};
-use crate::geom::{aspect_of, wrap_angle, Aspect, V2};
+use crate::geom::{aspect_obb, wrap_angle, Aspect, V2};
 use crate::scenario::AttackStyle;
 use crate::world::*;
 
@@ -89,7 +89,7 @@ impl World {
                 let oobb = o.obb();
                 let gap = me_obb.gap(&oobb);
                 if gap < 2.5 {
-                    let asp = aspect_of(&me_obb, o.pos, o.width * 0.5);
+                    let asp = aspect_obb(&me_obb, &oobb);
                     contacts.push((j as u32, asp as u8));
                 }
                 if !full {
@@ -121,7 +121,7 @@ impl World {
                     }
                 }
                 if d < 150.0 && !all_round {
-                    let asp = aspect_of(&me_obb, o.pos, o.width * 0.5);
+                    let asp = aspect_obb(&me_obb, &oobb);
                     if asp != Aspect::Front {
                         // a flank is only threatened if the enemy is oriented on it and no friendly
                         // body stands between (a covered flank is the neighbour's front)

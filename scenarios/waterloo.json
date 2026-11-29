@@ -1,0 +1,8473 @@
+{
+ "name": "Waterloo, 18 June 1815",
+ "date": "1815-06-18",
+ "description": "Wellington's reverse-slope defence of Mont-Saint-Jean (Hougoumont, La Haye Sainte, Papelotte) against Napoleon's Armee du Nord, with Blucher's Prussians arriving from the east from ~16:00. Orders only: Hougoumont diversion, Grand Battery, d'Erlon's columns, Picton's volley and charge, the Union Brigade, Ney's cavalry, La Haye Sainte, Plancenoit, the Guard attack. Sources: docs/research/battles/waterloo.md, docs/research/conduct/waterloo.md.",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "11:00",
+ "duration_h": 10.0,
+ "dt": 2,
+ "map": {
+  "width": 9000,
+  "height": 6000,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      1300,
+      2010
+     ],
+     [
+      4000,
+      2000
+     ],
+     [
+      6600,
+      2040
+     ]
+    ],
+    "width": 230,
+    "h": 14
+   },
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      1300,
+      3500
+     ],
+     [
+      4000,
+      3430
+     ],
+     [
+      6600,
+      3380
+     ]
+    ],
+    "width": 300,
+    "h": 14
+   },
+   {
+    "type": "hill",
+    "c": [
+     7300,
+     2500
+    ],
+    "r": [
+     400,
+     500
+    ],
+    "h": 8
+   }
+  ],
+  "features": [
+   {
+    "terrain": "grass",
+    "shape": "poly",
+    "pts": [
+     [
+      1500,
+      2150
+     ],
+     [
+      6500,
+      2150
+     ],
+     [
+      6500,
+      3350
+     ],
+     [
+      1500,
+      3350
+     ]
+    ]
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      3850,
+      0
+     ],
+     [
+      3950,
+      1200
+     ],
+     [
+      4000,
+      2250
+     ],
+     [
+      4050,
+      3500
+     ],
+     [
+      4150,
+      4300
+     ],
+     [
+      4350,
+      6000
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      3900,
+      1400
+     ],
+     [
+      3000,
+      1900
+     ],
+     [
+      2400,
+      2300
+     ],
+     [
+      1700,
+      2750
+     ],
+     [
+      900,
+      3300
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      1300,
+      2010
+     ],
+     [
+      4000,
+      2000
+     ]
+    ],
+    "width": 6
+   },
+   {
+    "terrain": "sunken_road",
+    "shape": "line",
+    "pts": [
+     [
+      4000,
+      2015
+     ],
+     [
+      5200,
+      2025
+     ],
+     [
+      6400,
+      2040
+     ]
+    ],
+    "width": 10
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      2430,
+      2760
+     ],
+     [
+      2650,
+      2770
+     ],
+     [
+      2680,
+      3060
+     ],
+     [
+      2470,
+      3090
+     ]
+    ]
+   },
+   {
+    "terrain": "orchard",
+    "shape": "poly",
+    "pts": [
+     [
+      2700,
+      2730
+     ],
+     [
+      2880,
+      2730
+     ],
+     [
+      2900,
+      2900
+     ],
+     [
+      2700,
+      2900
+     ]
+    ]
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     2760,
+     2650
+    ],
+    "size": [
+     260,
+     150
+    ]
+   },
+   {
+    "terrain": "building",
+    "shape": "rect",
+    "c": [
+     2745,
+     2650
+    ],
+    "size": [
+     200,
+     110
+    ]
+   },
+   {
+    "terrain": "sunken_road",
+    "shape": "line",
+    "pts": [
+     [
+      2900,
+      2570
+     ],
+     [
+      2930,
+      2300
+     ],
+     [
+      2960,
+      2030
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "hedge",
+    "shape": "rect",
+    "c": [
+     3965,
+     2185
+    ],
+    "size": [
+     70,
+     40
+    ]
+   },
+   {
+    "terrain": "orchard",
+    "shape": "rect",
+    "c": [
+     3960,
+     2315
+    ],
+    "size": [
+     80,
+     60
+    ]
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     3965,
+     2240
+    ],
+    "size": [
+     90,
+     80
+    ]
+   },
+   {
+    "terrain": "building",
+    "shape": "rect",
+    "c": [
+     3965,
+     2240
+    ],
+    "size": [
+     60,
+     50
+    ]
+   },
+   {
+    "terrain": "hedge",
+    "shape": "line",
+    "pts": [
+     [
+      5150,
+      2300
+     ],
+     [
+      5350,
+      2290
+     ],
+     [
+      5400,
+      2450
+     ]
+    ],
+    "width": 4
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     5350,
+     2340
+    ],
+    "size": [
+     50,
+     40
+    ]
+   },
+   {
+    "terrain": "building",
+    "shape": "rect",
+    "c": [
+     5350,
+     2340
+    ],
+    "size": [
+     30,
+     20
+    ]
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     5760,
+     2300
+    ],
+    "size": [
+     70,
+     60
+    ]
+   },
+   {
+    "terrain": "building",
+    "shape": "rect",
+    "c": [
+     5760,
+     2300
+    ],
+    "size": [
+     40,
+     30
+    ]
+   },
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     6050,
+     2650
+    ],
+    "size": [
+     110,
+     80
+    ]
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      7100,
+      2400
+     ],
+     [
+      6950,
+      3300
+     ],
+     [
+      6900,
+      4300
+     ],
+     [
+      6800,
+      5200
+     ]
+    ],
+    "width": 10
+   },
+   {
+    "terrain": "forest",
+    "shape": "poly",
+    "pts": [
+     [
+      6300,
+      3700
+     ],
+     [
+      6750,
+      3650
+     ],
+     [
+      6800,
+      4150
+     ],
+     [
+      6350,
+      4250
+     ]
+    ]
+   },
+   {
+    "terrain": "town",
+    "shape": "rect",
+    "c": [
+     5450,
+     4450
+    ],
+    "size": [
+     300,
+     240
+    ]
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     5520,
+     4400
+    ],
+    "size": [
+     70,
+     50
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.8,
+  "temp_c": 16,
+  "sunrise": "04:00",
+  "sunset": "20:30",
+  "wind_bearing": 45,
+  "wind_speed": 3,
+  "rain": []
+ },
+ "sides": [
+  {
+   "id": "fr",
+   "name": "French (Napoleon)",
+   "color": "#3b6fd1",
+   "retreat_bearing": 180,
+   "army_break": 0.5,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "never"
+   }
+  },
+  {
+   "id": "al",
+   "name": "Allies (Wellington & Blucher)",
+   "color": "#d1443b",
+   "retreat_bearing": 0,
+   "army_break": 0.6,
+   "doctrine": {
+    "auto_square": true,
+    "reverse_slope": true,
+    "fire_range": 120,
+    "attack_style": "fire",
+    "pursuit": "never"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "napoleon",
+   "name": "Armee du Nord (Napoleon)",
+   "echelon": "army",
+   "side": "fr",
+   "leader": {
+    "name": "Emperor Napoleon I",
+    "skill": 0.9,
+    "aggression": 0.65,
+    "initiative": 0.4,
+    "caution": 0.5,
+    "charisma": 0.95,
+    "obedience": 0.8,
+    "courage": 0.85
+   },
+   "children": [
+    {
+     "id": "ney",
+     "name": "Left wing (Ney)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Marshal Michel Ney",
+      "skill": 0.55,
+      "aggression": 0.95,
+      "initiative": 0.85,
+      "caution": 0.1,
+      "charisma": 0.85,
+      "obedience": 0.3,
+      "courage": 0.97
+     },
+     "children": [
+      {
+       "id": "reille",
+       "name": "II Corps (Reille)",
+       "echelon": "corps",
+       "leader": {
+        "name": "Gen. Honore Reille",
+        "skill": 0.7,
+        "aggression": 0.45,
+        "initiative": 0.5,
+        "caution": 0.55,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.85
+       },
+       "children": [
+        {
+         "id": "jerome",
+         "name": "6th Division (Jerome Bonaparte)",
+         "echelon": "division",
+         "leader": {
+          "name": "Prince Jerome Bonaparte",
+          "skill": 0.4,
+          "aggression": 0.85,
+          "initiative": 0.75,
+          "caution": 0.15,
+          "charisma": 0.55,
+          "obedience": 0.45,
+          "courage": 0.85
+         },
+         "children": [
+          {
+           "id": "soye",
+           "name": "1st Bde (Soye)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Soye",
+            "skill": 0.55,
+            "aggression": 0.58,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "1er Leger 1/2",
+             "at": [
+              2200,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "1er Leger 2/2",
+             "at": [
+              2350,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "3e Ligne 1/2",
+             "at": [
+              2500,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "3e Ligne 2/2",
+             "at": [
+              2650,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            }
+           ]
+          },
+          {
+           "id": "baudouin",
+           "name": "2nd Bde (Baudouin)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Baudouin",
+            "skill": 0.55,
+            "aggression": 0.58,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.9,
+            "leads_from_front": true
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "1er Ligne 1/2",
+             "at": [
+              2750,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "1er Ligne 2/2",
+             "at": [
+              2900,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "2e Ligne 1/2",
+             "at": [
+              3050,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 690,
+             "name": "2e Ligne 2/2",
+             "at": [
+              3200,
+              3300
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "bachelu",
+         "name": "5th Division (Bachelu)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Bachelu",
+          "skill": 0.6,
+          "aggression": 0.55,
+          "initiative": 0.5,
+          "caution": 0.5,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "children": [
+          {
+           "id": "husson",
+           "name": "1st Bde (Husson)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Husson",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "2e Leger 1/2",
+             "at": [
+              3300,
+              3340
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "2e Leger 2/2",
+             "at": [
+              3450,
+              3340
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "61e Ligne 1/2",
+             "at": [
+              3600,
+              3340
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "61e Ligne 2/2",
+             "at": [
+              3750,
+              3340
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            }
+           ]
+          },
+          {
+           "id": "campi",
+           "name": "2nd Bde (Campi)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Campi",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "72e Ligne 1/2",
+             "at": [
+              3300,
+              3480
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "72e Ligne 2/2",
+             "at": [
+              3450,
+              3480
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "108e Ligne 1/2",
+             "at": [
+              3600,
+              3480
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 520,
+             "name": "108e Ligne 2/2",
+             "at": [
+              3750,
+              3480
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "foy",
+         "name": "9th Division (Foy)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Maximilien Foy",
+          "skill": 0.75,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.45,
+          "charisma": 0.7,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "children": [
+          {
+           "id": "gauthier",
+           "name": "1st Bde (Gauthier)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Gauthier",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "92e Ligne 1/2",
+             "at": [
+              2300,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "92e Ligne 2/2",
+             "at": [
+              2450,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "93e Ligne 1/2",
+             "at": [
+              2600,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "93e Ligne 2/2",
+             "at": [
+              2750,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            }
+           ]
+          },
+          {
+           "id": "jamin",
+           "name": "2nd Bde (Jamin)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Jamin",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "4e Leger 1/2",
+             "at": [
+              2850,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "4e Leger 2/2",
+             "at": [
+              3000,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "100e Ligne 1/2",
+             "at": [
+              3150,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            },
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 580,
+             "name": "100e Ligne 2/2",
+             "at": [
+              3300,
+              3450
+             ],
+             "facing": 0,
+             "formation": "column",
+             "experience": 0.65
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "pire",
+         "name": "2nd Cavalry Division (Pire)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Hippolyte Pire",
+          "skill": 0.6,
+          "aggression": 0.58,
+          "initiative": 0.7,
+          "caution": 0.3,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.85
+         },
+         "units": [
+          {
+           "type": "light_cav",
+           "count": 1,
+           "men": 340,
+           "name": "1er Chasseurs a Cheval",
+           "at": [
+            1750,
+            3250
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "light_cav",
+           "count": 1,
+           "men": 340,
+           "name": "6e Chasseurs a Cheval",
+           "at": [
+            1917,
+            3250
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "lancer",
+           "count": 1,
+           "men": 340,
+           "name": "5e Lanciers",
+           "at": [
+            2083,
+            3250
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "lancer",
+           "count": 1,
+           "men": 340,
+           "name": "6e Lanciers",
+           "at": [
+            2250,
+            3250
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          }
+         ],
+         "doctrine": {
+          "pursuit": "limited"
+         }
+        },
+        {
+         "id": "reille_arty",
+         "name": "II Corps artillery",
+         "echelon": "battery",
+         "units": [
+          {
+           "type": "foot_art_6",
+           "count": 1,
+           "men": 64,
+           "name": "Jerome's foot battery",
+           "at": [
+            2600,
+            3230
+           ],
+           "facing": 0,
+           "formation": "battery"
+          },
+          {
+           "type": "foot_art_6",
+           "count": 1,
+           "men": 64,
+           "name": "Bachelu's foot battery",
+           "at": [
+            3550,
+            3260
+           ],
+           "facing": 0,
+           "formation": "battery"
+          },
+          {
+           "type": "foot_art_6",
+           "count": 1,
+           "men": 64,
+           "name": "Foy's foot battery",
+           "at": [
+            3000,
+            3380
+           ],
+           "facing": 0,
+           "formation": "battery"
+          },
+          {
+           "type": "horse_art",
+           "count": 1,
+           "men": 54,
+           "name": "II Corps horse battery",
+           "at": [
+            2000,
+            3340
+           ],
+           "facing": 0,
+           "formation": "battery"
+          }
+         ]
+        }
+       ],
+       "experience": 0.65,
+       "motivation": 0.3,
+       "rest": 0.4
+      },
+      {
+       "id": "derlon",
+       "name": "I Corps (d'Erlon)",
+       "echelon": "corps",
+       "leader": {
+        "name": "Gen. Jean-Baptiste Drouet d'Erlon",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.4,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.85
+       },
+       "children": [
+        {
+         "id": "quiot",
+         "name": "1st Division (Quiot)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Quiot",
+          "skill": 0.6,
+          "aggression": 0.58,
+          "initiative": 0.4,
+          "caution": 0.4,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "children": [
+          {
+           "id": "charlet",
+           "name": "1st Bde (Charlet)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Charlet",
+            "skill": 0.55,
+            "aggression": 0.58,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 1950,
+             "name": "54e & 55e Ligne (column)",
+             "at": [
+              4290,
+              3300
+             ],
+             "facing": 0,
+             "formation": "mass_column",
+             "ranks": 12,
+             "experience": 0.6
+            },
+            {
+             "type": "fr_light",
+             "count": 1,
+             "men": 100,
+             "name": "Charlet's tirailleurs",
+             "at": [
+              4290,
+              3200
+             ],
+             "facing": 0,
+             "formation": "skirmish",
+             "experience": 0.6
+            }
+           ]
+          },
+          {
+           "id": "bourgeois",
+           "name": "2nd Bde (Bourgeois)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Bourgeois",
+            "skill": 0.55,
+            "aggression": 0.58,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 1900,
+             "name": "28e & 105e Ligne (column)",
+             "at": [
+              4290,
+              3345
+             ],
+             "facing": 0,
+             "formation": "mass_column",
+             "ranks": 12,
+             "experience": 0.6
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "donzelot",
+         "name": "2nd Division (Donzelot)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Donzelot",
+          "skill": 0.65,
+          "aggression": 0.55,
+          "initiative": 0.4,
+          "caution": 0.45,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "children": [
+          {
+           "id": "schmitz",
+           "name": "1st Bde (Schmitz)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Schmitz",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 2150,
+             "name": "13e Leger & 17e Ligne (column)",
+             "at": [
+              4620,
+              3300
+             ],
+             "facing": 0,
+             "formation": "mass_column",
+             "ranks": 12,
+             "experience": 0.6
+            },
+            {
+             "type": "fr_light",
+             "count": 1,
+             "men": 100,
+             "name": "Schmitz's tirailleurs",
+             "at": [
+              4620,
+              3200
+             ],
+             "facing": 0,
+             "formation": "skirmish",
+             "experience": 0.6
+            }
+           ]
+          },
+          {
+           "id": "aulard",
+           "name": "2nd Bde (Aulard)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Aulard",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 2150,
+             "name": "19e & 51e Ligne (column)",
+             "at": [
+              4620,
+              3345
+             ],
+             "facing": 0,
+             "formation": "mass_column",
+             "ranks": 12,
+             "experience": 0.6
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "marcognet",
+         "name": "3rd Division (Marcognet)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Marcognet",
+          "skill": 0.5,
+          "aggression": 0.55,
+          "initiative": 0.4,
+          "caution": 0.45,
+          "charisma": 0.5,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "children": [
+          {
+           "id": "nogues",
+           "name": "1st Bde (Nogues)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Nogues",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 2000,
+             "name": "21e & 46e Ligne (column)",
+             "at": [
+              4950,
+              3300
+             ],
+             "facing": 0,
+             "formation": "mass_column",
+             "ranks": 12,
+             "experience": 0.6
+            },
+            {
+             "type": "fr_light",
+             "count": 1,
+             "men": 100,
+             "name": "Nogues's tirailleurs",
+             "at": [
+              4950,
+              3200
+             ],
+             "facing": 0,
+             "formation": "skirmish",
+             "experience": 0.6
+            }
+           ]
+          },
+          {
+           "id": "grenier",
+           "name": "2nd Bde (Grenier)",
+           "echelon": "brigade",
+           "leader": {
+            "name": "Gen. Grenier",
+            "skill": 0.55,
+            "aggression": 0.5,
+            "initiative": 0.5,
+            "caution": 0.5,
+            "charisma": 0.5,
+            "obedience": 1.0,
+            "courage": 0.8
+           },
+           "units": [
+            {
+             "type": "fr_line",
+             "count": 1,
+             "men": 2000,
+             "name": "25e & 45e Ligne (column)",
+             "at": [
+              4950,
+              3345
+             ],
+             "facing": 0,
+             "formation": "mass_column",
+             "ranks": 12,
+             "experience": 0.6
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "durutte",
+         "name": "4th Division (Durutte)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Durutte",
+          "skill": 0.7,
+          "aggression": 0.55,
+          "initiative": 0.5,
+          "caution": 0.5,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "8e Ligne 1/2",
+           "at": [
+            5250,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "8e Ligne 2/2",
+           "at": [
+            5329,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "29e Ligne 1/2",
+           "at": [
+            5407,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "29e Ligne 2/2",
+           "at": [
+            5486,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "85e Ligne 1/2",
+           "at": [
+            5564,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "85e Ligne 2/2",
+           "at": [
+            5643,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "95e Ligne 1/2",
+           "at": [
+            5721,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_line",
+           "count": 1,
+           "men": 480,
+           "name": "95e Ligne 2/2",
+           "at": [
+            5800,
+            3320
+           ],
+           "facing": 0,
+           "formation": "column",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_light",
+           "count": 1,
+           "men": 100,
+           "name": "Durutte's tirailleurs 1",
+           "at": [
+            5350,
+            3220
+           ],
+           "facing": 0,
+           "formation": "skirmish",
+           "experience": 0.6
+          },
+          {
+           "type": "fr_light",
+           "count": 1,
+           "men": 100,
+           "name": "Durutte's tirailleurs 2",
+           "at": [
+            5650,
+            3220
+           ],
+           "facing": 0,
+           "formation": "skirmish",
+           "experience": 0.6
+          }
+         ]
+        },
+        {
+         "id": "jacquinot",
+         "name": "1st Cavalry Division (Jacquinot)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Charles Jacquinot",
+          "skill": 0.65,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.4,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.85
+         },
+         "units": [
+          {
+           "type": "light_cav",
+           "count": 1,
+           "men": 330,
+           "name": "3e Chasseurs a Cheval",
+           "at": [
+            5550,
+            3450
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "light_cav",
+           "count": 1,
+           "men": 330,
+           "name": "7e Hussards",
+           "at": [
+            5717,
+            3450
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "lancer",
+           "count": 1,
+           "men": 330,
+           "name": "3e Lanciers",
+           "at": [
+            5883,
+            3450
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "lancer",
+           "count": 1,
+           "men": 330,
+           "name": "4e Lanciers",
+           "at": [
+            6050,
+            3450
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          }
+         ],
+         "doctrine": {
+          "pursuit": "limited"
+         }
+        },
+        {
+         "id": "derlon_arty",
+         "name": "I Corps artillery",
+         "echelon": "battery",
+         "units": [
+          {
+           "type": "foot_art_6",
+           "count": 1,
+           "men": 48,
+           "name": "Durutte's foot battery",
+           "at": [
+            5500,
+            3250
+           ],
+           "facing": 0,
+           "formation": "battery"
+          },
+          {
+           "type": "horse_art",
+           "count": 1,
+           "men": 54,
+           "name": "I Corps horse battery",
+           "at": [
+            5800,
+            3300
+           ],
+           "facing": 0,
+           "formation": "battery"
+          }
+         ]
+        }
+       ],
+       "experience": 0.6,
+       "motivation": 0.3,
+       "rest": 0.4
+      },
+      {
+       "id": "milhaud",
+       "name": "IV Cavalry Corps (Milhaud)",
+       "echelon": "corps",
+       "leader": {
+        "name": "Gen. Edouard Milhaud",
+        "skill": 0.65,
+        "aggression": 0.58,
+        "initiative": 0.7,
+        "caution": 0.25,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "children": [
+        {
+         "id": "wathier",
+         "name": "13th Division (Wathier)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Wathier",
+          "skill": 0.6,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.3,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "1er Cuirassiers",
+           "at": [
+            4450,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "4e Cuirassiers",
+           "at": [
+            4667,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "7e Cuirassiers",
+           "at": [
+            4883,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "12e Cuirassiers",
+           "at": [
+            5100,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          }
+         ]
+        },
+        {
+         "id": "delort",
+         "name": "14th Division (Delort)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Delort",
+          "skill": 0.7,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.3,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 370,
+           "name": "5e Cuirassiers",
+           "at": [
+            4450,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 370,
+           "name": "10e Cuirassiers",
+           "at": [
+            4667,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 370,
+           "name": "6e Cuirassiers",
+           "at": [
+            4883,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 370,
+           "name": "9e Cuirassiers",
+           "at": [
+            5100,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          }
+         ]
+        },
+        {
+         "id": "milhaud_arty",
+         "name": "IV Corps horse artillery",
+         "echelon": "battery",
+         "units": [
+          {
+           "type": "horse_art",
+           "count": 1,
+           "men": 54,
+           "name": "IV Cav Corps horse battery 1",
+           "at": [
+            4300,
+            3680
+           ],
+           "facing": 0,
+           "formation": "battery"
+          },
+          {
+           "type": "horse_art",
+           "count": 1,
+           "men": 54,
+           "name": "IV Cav Corps horse battery 2",
+           "at": [
+            5250,
+            3680
+           ],
+           "facing": 0,
+           "formation": "battery"
+          }
+         ]
+        }
+       ],
+       "experience": 0.7,
+       "motivation": 0.3,
+       "rest": 0.45,
+       "doctrine": {
+        "pursuit": "free"
+       }
+      },
+      {
+       "id": "kellermann",
+       "name": "III Cavalry Corps (Kellermann)",
+       "echelon": "corps",
+       "leader": {
+        "name": "Gen. Francois Kellermann",
+        "skill": 0.75,
+        "aggression": 0.58,
+        "initiative": 0.7,
+        "caution": 0.25,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "children": [
+        {
+         "id": "lheritier",
+         "name": "11th Division (Lheritier)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Lheritier",
+          "skill": 0.65,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.25,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "dragoon",
+           "count": 1,
+           "men": 350,
+           "name": "2e Dragons",
+           "at": [
+            2900,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "dragoon",
+           "count": 1,
+           "men": 350,
+           "name": "7e Dragons",
+           "at": [
+            3117,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "8e Cuirassiers",
+           "at": [
+            3333,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "11e Cuirassiers",
+           "at": [
+            3550,
+            3720
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          }
+         ]
+        },
+        {
+         "id": "roussel",
+         "name": "12th Division (Roussel d'Hurbal)",
+         "echelon": "division",
+         "leader": {
+          "name": "Gen. Roussel d'Hurbal",
+          "skill": 0.6,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.3,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 400,
+           "name": "1er Carabiniers",
+           "at": [
+            2900,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line",
+           "quality": 0.88
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 400,
+           "name": "2e Carabiniers",
+           "at": [
+            3117,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line",
+           "quality": 0.88
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "2e Cuirassiers",
+           "at": [
+            3333,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          },
+          {
+           "type": "cuirassier",
+           "count": 1,
+           "men": 350,
+           "name": "3e Cuirassiers",
+           "at": [
+            3550,
+            3850
+           ],
+           "facing": 0,
+           "formation": "cav_line"
+          }
+         ]
+        },
+        {
+         "id": "kellermann_arty",
+         "name": "III Corps horse artillery",
+         "echelon": "battery",
+         "units": [
+          {
+           "type": "horse_art",
+           "count": 1,
+           "men": 54,
+           "name": "III Cav Corps horse battery 1",
+           "at": [
+            2800,
+            3680
+           ],
+           "facing": 0,
+           "formation": "battery"
+          },
+          {
+           "type": "horse_art",
+           "count": 1,
+           "men": 54,
+           "name": "III Cav Corps horse battery 2",
+           "at": [
+            3650,
+            3680
+           ],
+           "facing": 0,
+           "formation": "battery"
+          }
+         ]
+        }
+       ],
+       "experience": 0.7,
+       "motivation": 0.3,
+       "rest": 0.45,
+       "doctrine": {
+        "pursuit": "free"
+       }
+      }
+     ]
+    },
+    {
+     "id": "lobau",
+     "name": "VI Corps (Lobau)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Gen. Georges Mouton, Comte de Lobau",
+      "skill": 0.75,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.6,
+      "charisma": 0.6,
+      "obedience": 1.0,
+      "courage": 0.9
+     },
+     "children": [
+      {
+       "id": "simmer",
+       "name": "19th Division (Simmer)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Simmer",
+        "skill": 0.6,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "5e Ligne 1/2",
+         "at": [
+          4450,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "5e Ligne 2/2",
+         "at": [
+          4529,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "11e Ligne 1/2",
+         "at": [
+          4607,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "11e Ligne 2/2",
+         "at": [
+          4686,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "27e Ligne 1/2",
+         "at": [
+          4764,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "27e Ligne 2/2",
+         "at": [
+          4843,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "84e Ligne 1/2",
+         "at": [
+          4921,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 540,
+         "name": "84e Ligne 2/2",
+         "at": [
+          5000,
+          4150
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        }
+       ]
+      },
+      {
+       "id": "jeannin",
+       "name": "20th Division (Jeannin)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Jeannin",
+        "skill": 0.6,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "5e Leger 1/2",
+         "at": [
+          5050,
+          4170
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "5e Leger 2/2",
+         "at": [
+          5140,
+          4170
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "10e Ligne 1/2",
+         "at": [
+          5230,
+          4170
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "10e Ligne 2/2",
+         "at": [
+          5320,
+          4170
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "107e Ligne 1/2",
+         "at": [
+          5410,
+          4170
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        },
+        {
+         "type": "fr_line",
+         "count": 1,
+         "men": 500,
+         "name": "107e Ligne 2/2",
+         "at": [
+          5500,
+          4170
+         ],
+         "facing": 0,
+         "formation": "column",
+         "experience": 0.6
+        }
+       ]
+      },
+      {
+       "id": "domon",
+       "name": "3rd Cavalry Division (Domon)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Domon",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 330,
+         "name": "3e Chasseurs (Domon)",
+         "at": [
+          5550,
+          4100
+         ],
+         "facing": 0,
+         "formation": "cav_line"
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 330,
+         "name": "4e Chasseurs (Domon)",
+         "at": [
+          5750,
+          4100
+         ],
+         "facing": 0,
+         "formation": "cav_line"
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 330,
+         "name": "12e Chasseurs (Domon)",
+         "at": [
+          5950,
+          4100
+         ],
+         "facing": 0,
+         "formation": "cav_line"
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "subervie",
+       "name": "5th Cavalry Division (Subervie)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Subervie",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 300,
+         "name": "1er Chasseurs (Subervie)",
+         "at": [
+          5500,
+          4250
+         ],
+         "facing": 0,
+         "formation": "cav_line"
+        },
+        {
+         "type": "lancer",
+         "count": 1,
+         "men": 300,
+         "name": "2e Lanciers (Subervie)",
+         "at": [
+          5700,
+          4250
+         ],
+         "facing": 0,
+         "formation": "cav_line"
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 300,
+         "name": "11e Chasseurs (Subervie)",
+         "at": [
+          5900,
+          4250
+         ],
+         "facing": 0,
+         "formation": "cav_line"
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "lobau_arty",
+       "name": "VI Corps artillery",
+       "echelon": "battery",
+       "units": [
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "19th Div foot battery",
+         "at": [
+          4700,
+          4050
+         ],
+         "facing": 0,
+         "formation": "battery"
+        },
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "20th Div foot battery",
+         "at": [
+          5250,
+          4070
+         ],
+         "facing": 0,
+         "formation": "battery"
+        },
+        {
+         "type": "horse_art",
+         "count": 1,
+         "men": 54,
+         "name": "VI Corps horse battery",
+         "at": [
+          5650,
+          4020
+         ],
+         "facing": 0,
+         "formation": "battery"
+        }
+       ]
+      }
+     ],
+     "experience": 0.6,
+     "motivation": 0.3,
+     "rest": 0.45
+    },
+    {
+     "id": "guard",
+     "name": "Imperial Guard (Drouot)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Gen. Antoine Drouot",
+      "skill": 0.8,
+      "aggression": 0.5,
+      "initiative": 0.3,
+      "caution": 0.6,
+      "charisma": 0.8,
+      "obedience": 1.0,
+      "courage": 0.9
+     },
+     "children": [
+      {
+       "id": "oldguard",
+       "name": "Old Guard (Friant)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Friant",
+        "skill": 0.75,
+        "aggression": 0.55,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.75,
+        "obedience": 1.0,
+        "courage": 0.95
+       },
+       "units": [
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "1er Grenadiers 1/2",
+         "at": [
+          3900,
+          3940
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "1er Grenadiers 2/2",
+         "at": [
+          3970,
+          3940
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "2e Grenadiers 1/2",
+         "at": [
+          4040,
+          3940
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "2e Grenadiers 2/2",
+         "at": [
+          4110,
+          3940
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "2e Chasseurs 1/2",
+         "at": [
+          4180,
+          3940
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "2e Chasseurs 2/2",
+         "at": [
+          4250,
+          3940
+         ],
+         "facing": 0,
+         "formation": "column"
+        }
+       ]
+      },
+      {
+       "id": "oldguard_plan",
+       "name": "Old Guard detachment (1er Chasseurs)",
+       "echelon": "battalion",
+       "leader": {
+        "name": "Gen. Pelet (1er Chasseurs)",
+        "skill": 0.75,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.4,
+        "charisma": 0.7,
+        "obedience": 1.0,
+        "courage": 0.95
+       },
+       "units": [
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "1er Chasseurs 1/2",
+         "at": [
+          4450,
+          3950
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "1er Chasseurs 2/2",
+         "at": [
+          4560,
+          3950
+         ],
+         "facing": 0,
+         "formation": "column"
+        }
+       ]
+      },
+      {
+       "id": "middleguard",
+       "name": "Middle Guard - attack column (Morand/Ney)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Morand",
+        "skill": 0.7,
+        "aggression": 0.58,
+        "initiative": 0.4,
+        "caution": 0.45,
+        "charisma": 0.7,
+        "obedience": 1.0,
+        "courage": 0.95
+       },
+       "units": [
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "3e Grenadiers 1/2",
+         "at": [
+          3850,
+          3850
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "3e Grenadiers 2/2",
+         "at": [
+          3960,
+          3850
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "4e Grenadiers 1/2",
+         "at": [
+          4070,
+          3850
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "3e Chasseurs 1/2",
+         "at": [
+          4180,
+          3850
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "4e Chasseurs 1/2",
+         "at": [
+          4290,
+          3850
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        }
+       ]
+      },
+      {
+       "id": "middleguard_res",
+       "name": "Middle Guard - reserve squares",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Harlet",
+        "skill": 0.65,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "4e Grenadiers 2/2 (reserve)",
+         "at": [
+          3950,
+          3900
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "3e Chasseurs 2/2 (reserve)",
+         "at": [
+          4120,
+          3900
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        },
+        {
+         "type": "fr_old_guard",
+         "count": 1,
+         "men": 520,
+         "name": "4e Chasseurs 2/2 (reserve)",
+         "at": [
+          4300,
+          3900
+         ],
+         "facing": 0,
+         "formation": "column",
+         "quality": 0.88,
+         "discipline": 0.88
+        }
+       ]
+      },
+      {
+       "id": "youngguard",
+       "name": "Young Guard (Duhesme)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Duhesme",
+        "skill": 0.65,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.35,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "1er Tirailleurs 1/2",
+         "at": [
+          4500,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "1er Tirailleurs 2/2",
+         "at": [
+          4579,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "3e Tirailleurs 1/2",
+         "at": [
+          4657,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "3e Tirailleurs 2/2",
+         "at": [
+          4736,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "1er Voltigeurs 1/2",
+         "at": [
+          4814,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "1er Voltigeurs 2/2",
+         "at": [
+          4893,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "3e Voltigeurs 1/2",
+         "at": [
+          4971,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        },
+        {
+         "type": "fr_young_guard",
+         "count": 1,
+         "men": 500,
+         "name": "3e Voltigeurs 2/2",
+         "at": [
+          5050,
+          4380
+         ],
+         "facing": 0,
+         "formation": "column"
+        }
+       ]
+      },
+      {
+       "id": "guardcav_light",
+       "name": "Guard Light Cavalry (Lefebvre-Desnouettes)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Charles Lefebvre-Desnouettes",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.8,
+        "caution": 0.15,
+        "charisma": 0.7,
+        "obedience": 1.0,
+        "courage": 0.9,
+        "leads_from_front": true
+       },
+       "units": [
+        {
+         "type": "lancer",
+         "count": 1,
+         "men": 450,
+         "name": "Guard Lancers (Red) 1",
+         "at": [
+          3550,
+          3750
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.85,
+         "discipline": 0.7,
+         "experience": 0.8
+        },
+        {
+         "type": "lancer",
+         "count": 1,
+         "men": 450,
+         "name": "Guard Lancers (Red) 2",
+         "at": [
+          3733,
+          3750
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.85,
+         "discipline": 0.7,
+         "experience": 0.8
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 450,
+         "name": "Guard Chasseurs a Cheval 1",
+         "at": [
+          3917,
+          3750
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.85,
+         "discipline": 0.7,
+         "experience": 0.8
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 450,
+         "name": "Guard Chasseurs a Cheval 2",
+         "at": [
+          4100,
+          3750
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.85,
+         "discipline": 0.7,
+         "experience": 0.8
+        }
+       ],
+       "doctrine": {
+        "pursuit": "free"
+       }
+      },
+      {
+       "id": "guardcav_heavy",
+       "name": "Guard Heavy Cavalry (Guyot)",
+       "echelon": "division",
+       "leader": {
+        "name": "Gen. Claude-Etienne Guyot",
+        "skill": 0.7,
+        "aggression": 0.58,
+        "initiative": 0.6,
+        "caution": 0.3,
+        "charisma": 0.7,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "cuirassier",
+         "count": 1,
+         "men": 400,
+         "name": "Grenadiers a Cheval 1",
+         "at": [
+          3700,
+          4150
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.9,
+         "discipline": 0.75,
+         "experience": 0.85
+        },
+        {
+         "type": "cuirassier",
+         "count": 1,
+         "men": 400,
+         "name": "Grenadiers a Cheval 2",
+         "at": [
+          3917,
+          4150
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.9,
+         "discipline": 0.75,
+         "experience": 0.85
+        },
+        {
+         "type": "dragoon",
+         "count": 1,
+         "men": 350,
+         "name": "Empress Dragoons 1",
+         "at": [
+          4133,
+          4150
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.9,
+         "discipline": 0.75,
+         "experience": 0.85
+        },
+        {
+         "type": "dragoon",
+         "count": 1,
+         "men": 350,
+         "name": "Empress Dragoons 2",
+         "at": [
+          4350,
+          4150
+         ],
+         "facing": 0,
+         "formation": "cav_line",
+         "quality": 0.9,
+         "discipline": 0.75,
+         "experience": 0.85
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "guard_arty",
+       "name": "Guard artillery (light & horse)",
+       "echelon": "battery",
+       "units": [
+        {
+         "type": "foot_art_9",
+         "count": 1,
+         "men": 80,
+         "name": "Old Guard foot battery",
+         "at": [
+          3900,
+          4250
+         ],
+         "facing": 0,
+         "formation": "battery",
+         "quality": 0.85
+        },
+        {
+         "type": "foot_art_9",
+         "count": 1,
+         "men": 80,
+         "name": "Middle Guard foot battery",
+         "at": [
+          4100,
+          4250
+         ],
+         "facing": 0,
+         "formation": "battery",
+         "quality": 0.85
+        },
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "Young Guard foot battery",
+         "at": [
+          4750,
+          4250
+         ],
+         "facing": 0,
+         "formation": "battery",
+         "quality": 0.85
+        },
+        {
+         "type": "horse_art",
+         "count": 1,
+         "men": 54,
+         "name": "Guard horse battery 1",
+         "at": [
+          3800,
+          4150
+         ],
+         "facing": 0,
+         "formation": "battery",
+         "quality": 0.85
+        },
+        {
+         "type": "horse_art",
+         "count": 1,
+         "men": 54,
+         "name": "Guard horse battery 2",
+         "at": [
+          4150,
+          4150
+         ],
+         "facing": 0,
+         "formation": "battery",
+         "quality": 0.85
+        },
+        {
+         "type": "horse_art",
+         "count": 1,
+         "men": 54,
+         "name": "Guard horse battery 3",
+         "at": [
+          4300,
+          4150
+         ],
+         "facing": 0,
+         "formation": "battery",
+         "quality": 0.85
+        }
+       ]
+      }
+     ],
+     "experience": 0.8,
+     "motivation": 0.5,
+     "rest": 0.5
+    },
+    {
+     "id": "grandbattery",
+     "name": "Grand Battery (80 guns)",
+     "echelon": "artillery",
+     "leader": {
+      "name": "Gen. Ruty (artillery commander)",
+      "skill": 0.8,
+      "aggression": 0.5,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.6,
+      "obedience": 1.0,
+      "courage": 0.8
+     },
+     "units": [
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "I Corps 8-pdr battery 1",
+       "at": [
+        4150,
+        3340
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "I Corps 8-pdr battery 2",
+       "at": [
+        4300,
+        3350
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "I Corps 8-pdr battery 3",
+       "at": [
+        4450,
+        3340
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "I Corps 8-pdr battery 4",
+       "at": [
+        4600,
+        3350
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 104,
+       "name": "Reserve 12-pdr battery 1",
+       "at": [
+        3700,
+        3340
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 104,
+       "name": "Reserve 12-pdr battery 2",
+       "at": [
+        3850,
+        3350
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 104,
+       "name": "Reserve 12-pdr battery 3",
+       "at": [
+        4750,
+        3340
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 104,
+       "name": "Reserve 12-pdr battery 4",
+       "at": [
+        4890,
+        3350
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 104,
+       "name": "Reserve 12-pdr battery 5",
+       "at": [
+        5030,
+        3340
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      },
+      {
+       "type": "foot_art_12",
+       "count": 1,
+       "men": 104,
+       "name": "Reserve 12-pdr battery 6",
+       "at": [
+        5170,
+        3350
+       ],
+       "facing": 0,
+       "formation": "limbered"
+      }
+     ],
+     "experience": 0.7,
+     "motivation": 0.3,
+     "rest": 0.5
+    }
+   ]
+  },
+  {
+   "id": "wellington",
+   "name": "Anglo-Allied Army (Wellington)",
+   "echelon": "army",
+   "side": "al",
+   "leader": {
+    "name": "Field Marshal Arthur Wellesley, Duke of Wellington",
+    "skill": 0.92,
+    "aggression": 0.3,
+    "initiative": 0.4,
+    "caution": 0.8,
+    "charisma": 0.85,
+    "obedience": 1.0,
+    "courage": 0.9
+   },
+   "children": [
+    {
+     "id": "orange",
+     "name": "I Corps (Prince of Orange)",
+     "echelon": "corps",
+     "leader": {
+      "name": "William, Prince of Orange",
+      "skill": 0.4,
+      "aggression": 0.58,
+      "initiative": 0.75,
+      "caution": 0.2,
+      "charisma": 0.6,
+      "obedience": 1.0,
+      "courage": 0.9
+     },
+     "children": [
+      {
+       "id": "cooke",
+       "name": "1st Division (Cooke)",
+       "echelon": "division",
+       "leader": {
+        "name": "Maj-Gen George Cooke",
+        "skill": 0.6,
+        "aggression": 0.45,
+        "initiative": 0.4,
+        "caution": 0.6,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "children": [
+        {
+         "id": "maitland",
+         "name": "1st Guards Brigade (Maitland)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Maj-Gen Peregrine Maitland",
+          "skill": 0.75,
+          "aggression": 0.5,
+          "initiative": 0.45,
+          "caution": 0.5,
+          "charisma": 0.75,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "units": [
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 850,
+           "name": "2/1st Foot Guards (Grenadier)",
+           "at": [
+            3250,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2"
+          },
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 900,
+           "name": "3/1st Foot Guards (Grenadier)",
+           "at": [
+            3420,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2"
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         },
+         "experience": 0.7
+        },
+        {
+         "id": "byng",
+         "name": "2nd Guards Brigade (Byng)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Maj-Gen Sir John Byng",
+          "skill": 0.7,
+          "aggression": 0.5,
+          "initiative": 0.45,
+          "caution": 0.5,
+          "charisma": 0.7,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "units": [
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 850,
+           "name": "2/2nd (Coldstream) Foot Guards",
+           "at": [
+            2900,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2"
+          },
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 850,
+           "name": "2/3rd (Scots) Foot Guards",
+           "at": [
+            3060,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2"
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         },
+         "experience": 0.7
+        },
+        {
+         "id": "hougoumont",
+         "name": "Hougoumont garrison (Macdonell)",
+         "echelon": "battalion",
+         "leader": {
+          "name": "Lt-Col James Macdonell (Coldstream)",
+          "skill": 0.75,
+          "aggression": 0.55,
+          "initiative": 0.6,
+          "caution": 0.5,
+          "charisma": 0.95,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 100,
+           "name": "Coldstream light companies 1",
+           "at": [
+            2700,
+            2625
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.9
+          },
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 100,
+           "name": "Coldstream light companies 2",
+           "at": [
+            2740,
+            2640
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.9
+          },
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 100,
+           "name": "1st Guards light companies 1",
+           "at": [
+            2800,
+            2630
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.9
+          },
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 100,
+           "name": "1st Guards light companies 2",
+           "at": [
+            2830,
+            2655
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.9
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 280,
+           "name": "1/2nd Nassau (Hougoumont) 1",
+           "at": [
+            2760,
+            2600
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.55
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 280,
+           "name": "1/2nd Nassau (Hougoumont) 2",
+           "at": [
+            2540,
+            2850
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.55
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 350,
+           "name": "Luneburg Landwehr (Hougoumont)",
+           "at": [
+            2790,
+            2760
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.4
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 100,
+           "name": "Hanoverian Field Jagers (Hougoumont)",
+           "at": [
+            2600,
+            2800
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "quality": 0.8
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 80,
+           "name": "Hanoverian Jager skirmishers",
+           "at": [
+            2560,
+            2720
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "quality": 0.8
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         },
+         "experience": 0.7,
+         "rest": 0.5,
+         "motivation": 0.3,
+         "doctrine": {
+          "auto_square": false
+         }
+        }
+       ]
+      },
+      {
+       "id": "alten",
+       "name": "3rd Division (Alten)",
+       "echelon": "division",
+       "leader": {
+        "name": "Maj-Gen Baron Charles Alten",
+        "skill": 0.75,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "children": [
+        {
+         "id": "halkett",
+         "name": "5th British Brigade (Halkett)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Maj-Gen Sir Colin Halkett",
+          "skill": 0.65,
+          "aggression": 0.5,
+          "initiative": 0.45,
+          "caution": 0.5,
+          "charisma": 0.65,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "units": [
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 500,
+           "name": "30th Foot",
+           "at": [
+            3600,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.6
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 450,
+           "name": "73rd Foot",
+           "at": [
+            3760,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.55
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 500,
+           "name": "33rd Foot",
+           "at": [
+            3600,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.7
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 450,
+           "name": "69th Foot",
+           "at": [
+            3760,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.6
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "ompteda",
+         "name": "2nd KGL Brigade (Ompteda)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Col Christian von Ompteda",
+          "skill": 0.65,
+          "aggression": 0.58,
+          "initiative": 0.5,
+          "caution": 0.45,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.95
+         },
+         "units": [
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 560,
+           "name": "1st Line Bn KGL",
+           "at": [
+            3900,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.7,
+           "quality": 0.8
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 560,
+           "name": "2nd Line Bn KGL",
+           "at": [
+            3900,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.7,
+           "quality": 0.8
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 520,
+           "name": "5th Line Bn KGL",
+           "at": [
+            3760,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.7,
+           "quality": 0.8
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 520,
+           "name": "8th Line Bn KGL",
+           "at": [
+            3600,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.7,
+           "quality": 0.8
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "kielmansegge",
+         "name": "1st Hanoverian Brigade (Kielmansegge)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Count Kielmansegge",
+          "skill": 0.6,
+          "aggression": 0.5,
+          "initiative": 0.45,
+          "caution": 0.5,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Bremervorde",
+           "at": [
+            4130,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Osnabruck",
+           "at": [
+            4290,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Quakenbruck",
+           "at": [
+            4130,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Salzgitter",
+           "at": [
+            4290,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 120,
+           "name": "Hanoverian Field Bn Grubenhagen (skirm.)",
+           "at": [
+            4060,
+            2060
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "quality": 0.7
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "baring",
+         "name": "2nd Light Bn KGL (La Haye Sainte)",
+         "echelon": "battalion",
+         "leader": {
+          "name": "Maj Georg Baring",
+          "skill": 0.7,
+          "aggression": 0.5,
+          "initiative": 0.5,
+          "caution": 0.5,
+          "charisma": 0.7,
+          "obedience": 1.0,
+          "courage": 0.97
+         },
+         "units": [
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 100,
+           "name": "2nd Light KGL coy 1",
+           "at": [
+            3955,
+            2225
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "ammo": 0.35,
+           "quality": 0.85
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 100,
+           "name": "2nd Light KGL coy 2",
+           "at": [
+            3985,
+            2225
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "ammo": 0.35,
+           "quality": 0.85
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 100,
+           "name": "2nd Light KGL coy 3",
+           "at": [
+            3955,
+            2255
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "ammo": 0.35,
+           "quality": 0.85
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 100,
+           "name": "2nd Light KGL coy 4",
+           "at": [
+            3985,
+            2255
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "ammo": 0.35,
+           "quality": 0.85
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 60,
+           "name": "2nd Light KGL (orchard skirmishers)",
+           "at": [
+            3960,
+            2320
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "ammo": 0.35,
+           "quality": 0.85
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         },
+         "experience": 0.7,
+         "doctrine": {
+          "auto_square": false
+         }
+        }
+       ]
+      },
+      {
+       "id": "perponcher",
+       "name": "2nd Netherlands Division (Perponcher)",
+       "echelon": "division",
+       "leader": {
+        "name": "Lt-Gen Hendrik de Perponcher",
+        "skill": 0.65,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "children": [
+        {
+         "id": "bylandt",
+         "name": "1st Netherlands Brigade (Bylandt)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Gen. Willem van Bylandt",
+          "skill": 0.45,
+          "aggression": 0.4,
+          "initiative": 0.3,
+          "caution": 0.6,
+          "charisma": 0.4,
+          "obedience": 1.0,
+          "courage": 0.7
+         },
+         "units": [
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 650,
+           "name": "7th Line (Belgian)",
+           "at": [
+            4440,
+            2085
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.52,
+           "experience": 0.5,
+           "discipline": 0.55
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 600,
+           "name": "27th Jager (Dutch)",
+           "at": [
+            4600,
+            2085
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.52,
+           "experience": 0.5,
+           "discipline": 0.55
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 500,
+           "name": "5th National Militia",
+           "at": [
+            4760,
+            2085
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.45,
+           "experience": 0.15,
+           "discipline": 0.5
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 500,
+           "name": "7th National Militia",
+           "at": [
+            4440,
+            2000
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.45,
+           "experience": 0.15,
+           "discipline": 0.5
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 600,
+           "name": "8th National Militia",
+           "at": [
+            4760,
+            2000
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.45,
+           "experience": 0.15,
+           "discipline": 0.5
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "saxeweimar",
+         "name": "2nd Netherlands Brigade (Saxe-Weimar)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Prince Bernhard of Saxe-Weimar",
+          "skill": 0.65,
+          "aggression": 0.58,
+          "initiative": 0.6,
+          "caution": 0.45,
+          "charisma": 0.7,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "units": [
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 700,
+           "name": "2/2nd Nassau (Papelotte)",
+           "at": [
+            5750,
+            2335
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.55
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 700,
+           "name": "3/2nd Nassau (La Haie)",
+           "at": [
+            5350,
+            2380
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.55
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 600,
+           "name": "28th Orange-Nassau (Smohain)",
+           "at": [
+            6050,
+            2610
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.4
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 90,
+           "name": "Dutch Jager skirmishers (Papelotte)",
+           "at": [
+            5700,
+            2370
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "quality": 0.6
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hill",
+     "name": "II Corps (Hill)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Lt-Gen Lord Rowland Hill",
+      "skill": 0.8,
+      "aggression": 0.4,
+      "initiative": 0.45,
+      "caution": 0.7,
+      "charisma": 0.8,
+      "obedience": 1.0,
+      "courage": 0.9
+     },
+     "children": [
+      {
+       "id": "clinton",
+       "name": "2nd Division (Clinton)",
+       "echelon": "division",
+       "leader": {
+        "name": "Lt-Gen Sir Henry Clinton",
+        "skill": 0.7,
+        "aggression": 0.45,
+        "initiative": 0.45,
+        "caution": 0.6,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "children": [
+        {
+         "id": "adam",
+         "name": "3rd British Brigade (Adam)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Maj-Gen Frederick Adam",
+          "skill": 0.7,
+          "aggression": 0.58,
+          "initiative": 0.55,
+          "caution": 0.45,
+          "charisma": 0.65,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "units": [
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 1000,
+           "name": "52nd Light Infantry",
+           "at": [
+            3500,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.82,
+           "experience": 0.75
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 600,
+           "name": "71st Highland Light Infantry",
+           "at": [
+            3850,
+            1700
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.78,
+           "experience": 0.75
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 450,
+           "name": "2/95th Rifles",
+           "at": [
+            3450,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line2"
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 450,
+           "name": "3/95th Rifles",
+           "at": [
+            3200,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line2"
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "duplat",
+         "name": "1st KGL Brigade (Du Plat)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Col Charles von Du Plat",
+          "skill": 0.6,
+          "aggression": 0.5,
+          "initiative": 0.4,
+          "caution": 0.5,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 500,
+           "name": "1st Light Bn KGL",
+           "at": [
+            3250,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.82,
+           "experience": 0.7
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 500,
+           "name": "3rd Line Bn KGL",
+           "at": [
+            3000,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.8,
+           "experience": 0.7
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 500,
+           "name": "4th Line Bn KGL",
+           "at": [
+            2750,
+            1850
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "quality": 0.8,
+           "experience": 0.7
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "hewhalkett",
+         "name": "3rd Hanoverian Brigade (H. Halkett)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Col Hugh Halkett",
+          "skill": 0.65,
+          "aggression": 0.55,
+          "initiative": 0.5,
+          "caution": 0.5,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Hameln",
+           "at": [
+            3725,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Gifhorn",
+           "at": [
+            3875,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Hildesheim",
+           "at": [
+            4025,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          },
+          {
+           "type": "landwehr",
+           "count": 1,
+           "men": 600,
+           "name": "Landwehr Peine",
+           "at": [
+            4175,
+            1760
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.5,
+           "experience": 0.35
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "colville",
+       "name": "4th Division (Colville) - Mitchell's brigade",
+       "echelon": "division",
+       "leader": {
+        "name": "Lt-Gen Charles Colville",
+        "skill": 0.65,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.55,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "children": [
+        {
+         "id": "mitchell",
+         "name": "4th British Brigade (Mitchell)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Col Hugh Mitchell",
+          "skill": 0.65,
+          "aggression": 0.5,
+          "initiative": 0.4,
+          "caution": 0.5,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 550,
+           "name": "3/14th Foot",
+           "at": [
+            2000,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.55
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 550,
+           "name": "1/23rd (Royal Welch Fusiliers)",
+           "at": [
+            2160,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.7
+          },
+          {
+           "type": "br_line",
+           "count": 1,
+           "men": 550,
+           "name": "51st Foot",
+           "at": [
+            2320,
+            1935
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "experience": 0.75
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        }
+       ]
+      },
+      {
+       "id": "chasse",
+       "name": "3rd Netherlands Division (Chasse)",
+       "echelon": "division",
+       "leader": {
+        "name": "Lt-Gen David Chasse (\"General Bayonet\")",
+        "skill": 0.8,
+        "aggression": 0.58,
+        "initiative": 0.8,
+        "caution": 0.3,
+        "charisma": 0.75,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "children": [
+        {
+         "id": "detmers",
+         "name": "1st Bde (Detmers)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Col Hendrik Detmers",
+          "skill": 0.6,
+          "aggression": 0.58,
+          "initiative": 0.55,
+          "caution": 0.4,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "2nd Line (Dutch)",
+           "at": [
+            2425,
+            1790
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.58,
+           "experience": 0.5,
+           "discipline": 0.6
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "35th Jager (Belgian)",
+           "at": [
+            2575,
+            1790
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.58,
+           "experience": 0.5,
+           "discipline": 0.6
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "4th National Militia",
+           "at": [
+            2725,
+            1790
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.58,
+           "experience": 0.5,
+           "discipline": 0.6
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "6th National Militia",
+           "at": [
+            2875,
+            1790
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.58,
+           "experience": 0.5,
+           "discipline": 0.6
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        },
+        {
+         "id": "aubreme",
+         "name": "2nd Bde (d'Aubreme)",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Col d'Aubreme",
+          "skill": 0.6,
+          "aggression": 0.55,
+          "initiative": 0.5,
+          "caution": 0.45,
+          "charisma": 0.55,
+          "obedience": 1.0,
+          "courage": 0.8
+         },
+         "units": [
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "3rd Line (Dutch)",
+           "at": [
+            2425,
+            1690
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.45,
+           "discipline": 0.58
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "12th Line (Dutch)",
+           "at": [
+            2575,
+            1690
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.45,
+           "discipline": 0.58
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "13th Line (Dutch)",
+           "at": [
+            2725,
+            1690
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.45,
+           "discipline": 0.58
+          },
+          {
+           "type": "allied_line",
+           "count": 1,
+           "men": 620,
+           "name": "36th Jager (Belgian)",
+           "at": [
+            2875,
+            1690
+           ],
+           "facing": 180,
+           "formation": "line3",
+           "quality": 0.55,
+           "experience": 0.45,
+           "discipline": 0.58
+          }
+         ],
+         "initial": {
+          "kind": "hold",
+          "immediate": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "picton",
+     "name": "5th Division (Picton)",
+     "echelon": "division",
+     "leader": {
+      "name": "Lt-Gen Sir Thomas Picton",
+      "skill": 0.8,
+      "aggression": 0.58,
+      "initiative": 0.7,
+      "caution": 0.3,
+      "charisma": 0.85,
+      "obedience": 1.0,
+      "courage": 0.95,
+      "leads_from_front": true,
+      "successor": "Kempt"
+     },
+     "children": [
+      {
+       "id": "kempt",
+       "name": "8th British Brigade (Kempt)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir James Kempt",
+        "skill": 0.7,
+        "aggression": 0.55,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.7,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 550,
+         "name": "28th (North Gloucestershire)",
+         "at": [
+          4440,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.75
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 600,
+         "name": "32nd (Cornwall)",
+         "at": [
+          4610,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.75
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 600,
+         "name": "79th Cameron Highlanders",
+         "at": [
+          4780,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.75
+        },
+        {
+         "type": "br_rifles",
+         "count": 1,
+         "men": 100,
+         "name": "1/95th Rifles (sandpit & hedge) 1",
+         "at": [
+          4330,
+          2060
+         ],
+         "facing": 180,
+         "formation": "skirmish"
+        },
+        {
+         "type": "br_rifles",
+         "count": 1,
+         "men": 100,
+         "name": "1/95th Rifles (sandpit & hedge) 2",
+         "at": [
+          4560,
+          2062
+         ],
+         "facing": 180,
+         "formation": "skirmish"
+        },
+        {
+         "type": "br_rifles",
+         "count": 1,
+         "men": 100,
+         "name": "1/95th Rifles (sandpit & hedge) 3",
+         "at": [
+          4790,
+          2062
+         ],
+         "facing": 180,
+         "formation": "skirmish"
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "pack",
+       "name": "9th British Brigade (Pack)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir Denis Pack",
+        "skill": 0.65,
+        "aggression": 0.5,
+        "initiative": 0.45,
+        "caution": 0.5,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 560,
+         "name": "3/1st Royal Scots",
+         "at": [
+          4960,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.7
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 500,
+         "name": "42nd Black Watch",
+         "at": [
+          5130,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.75
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 500,
+         "name": "92nd Gordon Highlanders",
+         "at": [
+          5300,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.75
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 400,
+         "name": "44th (East Essex)",
+         "at": [
+          5130,
+          1850
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "best",
+       "name": "4th Hanoverian Brigade (Best)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Col Best",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.5,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 600,
+         "name": "Landwehr Verden",
+         "at": [
+          5410,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 600,
+         "name": "Landwehr Luneburg",
+         "at": [
+          5570,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 600,
+         "name": "Landwehr Osterode",
+         "at": [
+          5730,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 600,
+         "name": "Landwehr Munden",
+         "at": [
+          5890,
+          1935
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "cole",
+     "name": "6th Division (Cole) - Lambert's brigade",
+     "echelon": "division",
+     "leader": {
+      "name": "Lt-Gen Sir Galbraith Lowry Cole",
+      "skill": 0.65,
+      "aggression": 0.5,
+      "initiative": 0.4,
+      "caution": 0.55,
+      "charisma": 0.6,
+      "obedience": 1.0,
+      "courage": 0.8
+     },
+     "children": [
+      {
+       "id": "lambert",
+       "name": "10th British Brigade (Lambert)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir John Lambert",
+        "skill": 0.7,
+        "aggression": 0.5,
+        "initiative": 0.45,
+        "caution": 0.5,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 500,
+         "name": "4th (King's Own)",
+         "at": [
+          4700,
+          1760
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.65
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 750,
+         "name": "27th (Inniskilling)",
+         "at": [
+          4870,
+          1760
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.7
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 550,
+         "name": "40th (2nd Somersetshire)",
+         "at": [
+          5040,
+          1760
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.7
+        },
+        {
+         "type": "br_line",
+         "count": 1,
+         "men": 500,
+         "name": "81st Foot",
+         "at": [
+          5210,
+          1760
+         ],
+         "facing": 180,
+         "formation": "line2",
+         "experience": 0.5
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "brunswick",
+     "name": "Brunswick Corps (Olfermann)",
+     "echelon": "division",
+     "leader": {
+      "name": "Col Olfermann",
+      "skill": 0.55,
+      "aggression": 0.55,
+      "initiative": 0.45,
+      "caution": 0.5,
+      "charisma": 0.55,
+      "obedience": 1.0,
+      "courage": 0.85
+     },
+     "children": [
+      {
+       "id": "brunswick_light",
+       "name": "Brunswick Light Brigade (Buttlar)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Lt-Col Buttlar",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick Avantgarde",
+         "at": [
+          3790,
+          1670
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        },
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick 1st Light",
+         "at": [
+          3930,
+          1670
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        },
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick 2nd Light",
+         "at": [
+          4070,
+          1670
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        },
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick 3rd Light",
+         "at": [
+          4210,
+          1670
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "brunswick_line",
+       "name": "Brunswick Line Brigade (Specht)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Col Specht",
+        "skill": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick Leib Bn",
+         "at": [
+          3790,
+          1580
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        },
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick 1st Line",
+         "at": [
+          3930,
+          1580
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        },
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick 2nd Line",
+         "at": [
+          4070,
+          1580
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        },
+        {
+         "type": "allied_line",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick 3rd Line",
+         "at": [
+          4210,
+          1580
+         ],
+         "facing": 180,
+         "formation": "line3",
+         "quality": 0.55,
+         "experience": 0.4,
+         "discipline": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "uxbridge",
+     "name": "Cavalry (Uxbridge)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Lt-Gen Henry Paget, Earl of Uxbridge",
+      "skill": 0.7,
+      "aggression": 0.58,
+      "initiative": 0.7,
+      "caution": 0.3,
+      "charisma": 0.8,
+      "obedience": 1.0,
+      "courage": 0.95
+     },
+     "children": [
+      {
+       "id": "household",
+       "name": "Household Brigade (Somerset)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Lord Edward Somerset",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.35,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 440,
+         "name": "1st Life Guards",
+         "at": [
+          3680,
+          1790
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        },
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 440,
+         "name": "2nd Life Guards",
+         "at": [
+          3863,
+          1790
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        },
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 380,
+         "name": "Royal Horse Guards (Blues)",
+         "at": [
+          4047,
+          1790
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        },
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 440,
+         "name": "1st (King's) Dragoon Guards",
+         "at": [
+          4230,
+          1790
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "union",
+       "name": "Union Brigade (Ponsonby)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir William Ponsonby",
+        "skill": 0.45,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.15,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 400,
+         "name": "1st (Royal) Dragoons",
+         "at": [
+          4600,
+          1770
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        },
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 400,
+         "name": "6th (Inniskilling) Dragoons",
+         "at": [
+          4900,
+          1770
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        },
+        {
+         "type": "br_heavy_cav",
+         "count": 1,
+         "men": 400,
+         "name": "2nd (Royal North British) Dragoons - Scots Greys",
+         "at": [
+          5200,
+          1770
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.74
+        }
+       ],
+       "doctrine": {
+        "pursuit": "free"
+       }
+      },
+      {
+       "id": "vandeleur",
+       "name": "4th Cavalry Brigade (Vandeleur)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir John Vandeleur",
+        "skill": 0.65,
+        "aggression": 0.58,
+        "initiative": 0.55,
+        "caution": 0.45,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "11th Light Dragoons",
+         "at": [
+          5700,
+          1880
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "12th Light Dragoons",
+         "at": [
+          5925,
+          1880
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "16th Light Dragoons",
+         "at": [
+          6150,
+          1880
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "vivian",
+       "name": "6th Cavalry Brigade (Vivian)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir Hussey Vivian",
+        "skill": 0.8,
+        "aggression": 0.58,
+        "initiative": 0.8,
+        "caution": 0.3,
+        "charisma": 0.7,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "10th Hussars",
+         "at": [
+          6200,
+          1990
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "18th Hussars",
+         "at": [
+          6425,
+          1990
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "1st KGL Hussars",
+         "at": [
+          6650,
+          1990
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "dornberg",
+       "name": "3rd Cavalry Brigade (Dornberg)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Wilhelm von Dornberg",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.45,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "23rd Light Dragoons",
+         "at": [
+          3500,
+          1650
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "1st KGL Light Dragoons",
+         "at": [
+          3725,
+          1650
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "2nd KGL Light Dragoons",
+         "at": [
+          3950,
+          1650
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "grant",
+       "name": "5th Cavalry Brigade (Grant)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Maj-Gen Sir Colquhoun Grant",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.5,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "7th Hussars",
+         "at": [
+          2900,
+          1640
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "15th Hussars",
+         "at": [
+          3125,
+          1640
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 400,
+         "name": "13th Light Dragoons",
+         "at": [
+          3350,
+          1640
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "experience": 0.6,
+         "quality": 0.68
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      },
+      {
+       "id": "dutchcav",
+       "name": "Netherlands Cavalry Division (Collaert)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Lt-Gen Baron Collaert",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.4,
+        "caution": 0.55,
+        "charisma": 0.5,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "cuirassier",
+         "count": 1,
+         "men": 650,
+         "name": "Dutch Carabiniers (Trip)",
+         "at": [
+          4100,
+          1700
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "quality": 0.65,
+         "experience": 0.45
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 450,
+         "name": "5th Belgian Light Dragoons",
+         "at": [
+          4650,
+          1560
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "quality": 0.55,
+         "experience": 0.4
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 450,
+         "name": "6th Dutch Hussars",
+         "at": [
+          4850,
+          1560
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "quality": 0.6,
+         "experience": 0.4
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 600,
+         "name": "Brunswick Hussars & Uhlans",
+         "at": [
+          3300,
+          1570
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "quality": 0.6,
+         "experience": 0.3
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 300,
+         "name": "Cumberland Hussars",
+         "at": [
+          3100,
+          1580
+         ],
+         "facing": 180,
+         "formation": "cav_line",
+         "quality": 0.45,
+         "experience": 0.2,
+         "discipline": 0.4
+        }
+       ],
+       "doctrine": {
+        "pursuit": "limited"
+       }
+      }
+     ]
+    },
+    {
+     "id": "allied_arty",
+     "name": "Allied artillery (Col Sir George Wood)",
+     "echelon": "artillery",
+     "leader": {
+      "name": "Col Sir George Wood",
+      "skill": 0.7,
+      "aggression": 0.4,
+      "initiative": 0.4,
+      "caution": 0.5,
+      "charisma": 0.5,
+      "obedience": 1.0,
+      "courage": 0.8
+     },
+     "units": [
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Bolton battery",
+       "at": [
+        2950,
+        2030
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "horse_art",
+       "count": 1,
+       "men": 54,
+       "name": "Mercer's G Troop RHA battery",
+       "at": [
+        3150,
+        2030
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Sympher (KGL horse) battery",
+       "at": [
+        3300,
+        2030
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Bull's howitzers battery",
+       "at": [
+        3480,
+        2030
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Cleeves (KGL) battery",
+       "at": [
+        3640,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Lloyd battery",
+       "at": [
+        3790,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Rettberg (Hanoverian) battery",
+       "at": [
+        3920,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Ross's RHA battery",
+       "at": [
+        4080,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "horse_art",
+       "count": 1,
+       "men": 54,
+       "name": "Whinyates (rocket) battery",
+       "at": [
+        4220,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Sandham battery",
+       "at": [
+        4380,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Krahmer de Bichin (Dutch) battery",
+       "at": [
+        4530,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Webber Smith battery",
+       "at": [
+        4700,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "horse_art",
+       "count": 1,
+       "men": 54,
+       "name": "Gardiner's RHA battery",
+       "at": [
+        4850,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Rogers battery",
+       "at": [
+        5000,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Ramsay's RHA battery",
+       "at": [
+        5150,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Stevenart (Dutch) battery",
+       "at": [
+        5300,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_9",
+       "count": 1,
+       "men": 80,
+       "name": "Hawker battery",
+       "at": [
+        5450,
+        2020
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Bijleveld (Dutch horse) battery",
+       "at": [
+        5600,
+        2060
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 64,
+       "name": "Braun (Hanoverian) battery",
+       "at": [
+        5800,
+        2060
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "experience": 0.6
+    }
+   ],
+   "experience": 0.6,
+   "motivation": 0.1,
+   "rest": 0.5
+  },
+  {
+   "id": "blucher",
+   "name": "Prussian Army of the Lower Rhine (Blucher)",
+   "echelon": "army",
+   "side": "al",
+   "leader": {
+    "name": "Field Marshal Gebhard Leberecht von Blucher",
+    "skill": 0.65,
+    "aggression": 0.58,
+    "initiative": 0.9,
+    "caution": 0.1,
+    "charisma": 0.95,
+    "obedience": 1.0,
+    "courage": 0.97
+   },
+   "children": [
+    {
+     "id": "bulow",
+     "name": "IV Corps (Bulow)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Gen. Friedrich Wilhelm von Bulow",
+      "skill": 0.7,
+      "aggression": 0.58,
+      "initiative": 0.7,
+      "caution": 0.3,
+      "charisma": 0.65,
+      "obedience": 1.0,
+      "courage": 0.9
+     },
+     "children": [
+      {
+       "id": "losthin",
+       "name": "15th Brigade (Losthin)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Losthin",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.6,
+        "caution": 0.35,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "18th IR 1/3",
+         "at": [
+          8650,
+          3450
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "18th IR 2/3",
+         "at": [
+          8725,
+          3475
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "18th IR 3/3",
+         "at": [
+          8800,
+          3450
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "1st Silesian Landwehr 1/3",
+         "at": [
+          8875,
+          3475
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "1st Silesian Landwehr 2/3",
+         "at": [
+          8950,
+          3450
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "1st Silesian Landwehr 3/3",
+         "at": [
+          9025,
+          3475
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "15:50",
+       "entry": [
+        8950,
+        3450
+       ]
+      },
+      {
+       "id": "hiller",
+       "name": "16th Brigade (Hiller)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Hiller von Gaertringen",
+        "skill": 0.7,
+        "aggression": 0.58,
+        "initiative": 0.7,
+        "caution": 0.3,
+        "charisma": 0.65,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "15th IR 1/3",
+         "at": [
+          8650,
+          3750
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "15th IR 2/3",
+         "at": [
+          8725,
+          3775
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "15th IR 3/3",
+         "at": [
+          8800,
+          3750
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "1st Westphalian Landwehr 1/3",
+         "at": [
+          8875,
+          3775
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "1st Westphalian Landwehr 2/3",
+         "at": [
+          8950,
+          3750
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "1st Westphalian Landwehr 3/3",
+         "at": [
+          9025,
+          3775
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "16:15",
+       "entry": [
+        8950,
+        3750
+       ]
+      },
+      {
+       "id": "hacke",
+       "name": "13th Brigade (Hacke)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Hacke",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "10th IR 1/3",
+         "at": [
+          8650,
+          4050
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "10th IR 2/3",
+         "at": [
+          8725,
+          4075
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "10th IR 3/3",
+         "at": [
+          8800,
+          4050
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "2nd Neumark Landwehr 1/3",
+         "at": [
+          8875,
+          4075
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "2nd Neumark Landwehr 2/3",
+         "at": [
+          8950,
+          4050
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "2nd Neumark Landwehr 3/3",
+         "at": [
+          9025,
+          4075
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "16:45",
+       "entry": [
+        8950,
+        4050
+       ]
+      },
+      {
+       "id": "ryssel",
+       "name": "14th Brigade (Ryssel)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Ryssel",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "11th IR 1/3",
+         "at": [
+          8650,
+          4350
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "11th IR 2/3",
+         "at": [
+          8725,
+          4375
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 680,
+         "name": "11th IR 3/3",
+         "at": [
+          8800,
+          4350
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "2nd Pomeranian Landwehr 1/3",
+         "at": [
+          8875,
+          4375
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "2nd Pomeranian Landwehr 2/3",
+         "at": [
+          8950,
+          4350
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 680,
+         "name": "2nd Pomeranian Landwehr 3/3",
+         "at": [
+          9025,
+          4375
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "17:15",
+       "entry": [
+        8950,
+        4350
+       ]
+      },
+      {
+       "id": "pwilliam",
+       "name": "IV Corps cavalry (Prince William of Prussia)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Prince William of Prussia",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.7,
+        "caution": 0.3,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.9
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 350,
+         "name": "Silesian Hussars",
+         "at": [
+          8600,
+          3600
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        },
+        {
+         "type": "lancer",
+         "count": 1,
+         "men": 350,
+         "name": "Silesian Uhlans",
+         "at": [
+          8700,
+          3600
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 330,
+         "name": "Silesian Landwehr Cavalry",
+         "at": [
+          8800,
+          3600
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3,
+         "quality": 0.5
+        },
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 350,
+         "name": "Pomeranian Hussars",
+         "at": [
+          8900,
+          3600
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        }
+       ],
+       "arrive": "16:10",
+       "entry": [
+        8950,
+        3600
+       ]
+      },
+      {
+       "id": "bulow_arty",
+       "name": "IV Corps artillery",
+       "echelon": "battery",
+       "units": [
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "IV Corps battery 1",
+         "at": [
+          8800,
+          3900
+         ],
+         "facing": 270,
+         "formation": "battery"
+        },
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "IV Corps battery 2",
+         "at": [
+          8860,
+          3940
+         ],
+         "facing": 270,
+         "formation": "battery"
+        },
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "IV Corps battery 3",
+         "at": [
+          8920,
+          3900
+         ],
+         "facing": 270,
+         "formation": "battery"
+        },
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "IV Corps battery 4",
+         "at": [
+          8980,
+          3940
+         ],
+         "facing": 270,
+         "formation": "battery"
+        },
+        {
+         "type": "horse_art",
+         "count": 1,
+         "men": 54,
+         "name": "IV Corps horse battery",
+         "at": [
+          8900,
+          3700
+         ],
+         "facing": 270,
+         "formation": "battery"
+        }
+       ],
+       "arrive": "16:20",
+       "entry": [
+        8950,
+        3900
+       ]
+      }
+     ],
+     "rest": 0.25,
+     "motivation": 0.45,
+     "experience": 0.5
+    },
+    {
+     "id": "pirch",
+     "name": "II Corps (Pirch I)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Gen. Georg von Pirch I",
+      "skill": 0.6,
+      "aggression": 0.58,
+      "initiative": 0.55,
+      "caution": 0.45,
+      "charisma": 0.55,
+      "obedience": 1.0,
+      "courage": 0.8
+     },
+     "children": [
+      {
+       "id": "tippelskirch",
+       "name": "5th Brigade (Tippelskirch)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Tippelskirch",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.45,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "2nd Silesian IR 1/3",
+         "at": [
+          8650,
+          4700
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "2nd Silesian IR 2/3",
+         "at": [
+          8725,
+          4725
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "2nd Silesian IR 3/3",
+         "at": [
+          8800,
+          4700
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Silesian Landwehr 1/3",
+         "at": [
+          8875,
+          4725
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Silesian Landwehr 2/3",
+         "at": [
+          8950,
+          4700
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Silesian Landwehr 3/3",
+         "at": [
+          9025,
+          4725
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "17:45",
+       "entry": [
+        8950,
+        4700
+       ]
+      },
+      {
+       "id": "krafft",
+       "name": "6th Brigade (Krafft)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Krafft",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.45,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "9th IR 1/3",
+         "at": [
+          8650,
+          5000
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "9th IR 2/3",
+         "at": [
+          8725,
+          5025
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "9th IR 3/3",
+         "at": [
+          8800,
+          5000
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Pomeranian Landwehr 1/3",
+         "at": [
+          8875,
+          5025
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Pomeranian Landwehr 2/3",
+         "at": [
+          8950,
+          5000
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Pomeranian Landwehr 3/3",
+         "at": [
+          9025,
+          5025
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "18:15",
+       "entry": [
+        8950,
+        5000
+       ]
+      },
+      {
+       "id": "pirch_arty",
+       "name": "II Corps artillery",
+       "echelon": "battery",
+       "units": [
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "II Corps battery 1",
+         "at": [
+          8800,
+          4850
+         ],
+         "facing": 270,
+         "formation": "battery"
+        },
+        {
+         "type": "foot_art_6",
+         "count": 1,
+         "men": 64,
+         "name": "II Corps battery 2",
+         "at": [
+          8860,
+          4850
+         ],
+         "facing": 270,
+         "formation": "battery"
+        }
+       ],
+       "arrive": "18:00",
+       "entry": [
+        8950,
+        4850
+       ]
+      }
+     ],
+     "rest": 0.25,
+     "motivation": 0.45,
+     "experience": 0.5
+    },
+    {
+     "id": "zieten",
+     "name": "I Corps (Zieten)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Gen. Hans Ernst von Zieten",
+      "skill": 0.65,
+      "aggression": 0.5,
+      "initiative": 0.5,
+      "caution": 0.6,
+      "charisma": 0.6,
+      "obedience": 1.0,
+      "courage": 0.85
+     },
+     "children": [
+      {
+       "id": "steinmetz",
+       "name": "1st Brigade (Steinmetz)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Steinmetz",
+        "skill": 0.65,
+        "aggression": 0.58,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.6,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "12th IR 1/3",
+         "at": [
+          8650,
+          1800
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "12th IR 2/3",
+         "at": [
+          8725,
+          1825
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "12th IR 3/3",
+         "at": [
+          8800,
+          1800
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Westphalian Landwehr 1/3",
+         "at": [
+          8875,
+          1825
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Westphalian Landwehr 2/3",
+         "at": [
+          8950,
+          1800
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Westphalian Landwehr 3/3",
+         "at": [
+          9025,
+          1825
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "18:20",
+       "entry": [
+        8950,
+        1800
+       ]
+      },
+      {
+       "id": "pirch2",
+       "name": "2nd Brigade (Pirch II)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Pirch II",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.5,
+        "caution": 0.45,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "6th IR 1/3",
+         "at": [
+          8650,
+          2100
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "6th IR 2/3",
+         "at": [
+          8725,
+          2125
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "prussian_line",
+         "count": 1,
+         "men": 650,
+         "name": "6th IR 3/3",
+         "at": [
+          8800,
+          2100
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.62,
+         "experience": 0.5
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Silesian Landwehr II 1/3",
+         "at": [
+          8875,
+          2125
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Silesian Landwehr II 2/3",
+         "at": [
+          8950,
+          2100
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        },
+        {
+         "type": "landwehr",
+         "count": 1,
+         "men": 650,
+         "name": "Silesian Landwehr II 3/3",
+         "at": [
+          9025,
+          2125
+         ],
+         "facing": 270,
+         "formation": "column",
+         "quality": 0.42,
+         "discipline": 0.5,
+         "experience": 0.3
+        }
+       ],
+       "arrive": "18:50",
+       "entry": [
+        8950,
+        2100
+       ]
+      },
+      {
+       "id": "roder",
+       "name": "I Corps cavalry (Roder)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Gen. Roder",
+        "skill": 0.6,
+        "aggression": 0.58,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.55,
+        "obedience": 1.0,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "light_cav",
+         "count": 1,
+         "men": 350,
+         "name": "Brandenburg Hussars",
+         "at": [
+          8600,
+          2400
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        },
+        {
+         "type": "lancer",
+         "count": 1,
+         "men": 350,
+         "name": "Brandenburg Uhlans",
+         "at": [
+          8700,
+          2400
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        },
+        {
+         "type": "dragoon",
+         "count": 1,
+         "men": 350,
+         "name": "West Prussian Dragoons",
+         "at": [
+          8800,
+          2400
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        },
+        {
+         "type": "lancer",
+         "count": 1,
+         "men": 330,
+         "name": "Silesian Uhlans II",
+         "at": [
+          8900,
+          2400
+         ],
+         "facing": 270,
+         "formation": "cav_line",
+         "rest": 0.3
+        }
+       ],
+       "arrive": "18:40",
+       "entry": [
+        8950,
+        2400
+       ]
+      }
+     ],
+     "rest": 0.25,
+     "motivation": 0.45,
+     "experience": 0.5
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "11:25",
+   "to": "jerome",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2570,
+     2800
+    ],
+    "deploy": "line",
+    "gap": 20,
+    "pace": "quick"
+   },
+   "note": "Hougoumont: Napoleon's diversion on the Allied right opens; Jerome's division attacks the wood",
+   "from": "reille"
+  },
+  {
+   "at": "11:50",
+   "to": "grandbattery",
+   "order": {
+    "kind": "bombard",
+    "formation": "battery"
+   },
+   "note": "The Grand Battery unlimbers and opens on Wellington's centre-left",
+   "from": "napoleon"
+  },
+  {
+   "at": "12:30",
+   "to": "foy",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2780,
+     2780
+    ],
+    "deploy": "line",
+    "gap": 30,
+    "pace": "quick"
+   },
+   "note": "Reille feeds Foy's division into the Hougoumont fight",
+   "from": "reille"
+  },
+  {
+   "at": "12:00",
+   "to": "byng",
+   "order": {
+    "kind": "move",
+    "target": [
+     2790,
+     2610
+    ],
+    "facing": 180,
+    "pace": "quick",
+    "formation": "column",
+    "deploy": "line",
+    "gap": 20
+   },
+   "note": "Wellington reinforces Hougoumont from Byng's Guards brigade (into the garden and courtyard)",
+   "from": "wellington"
+  },
+  {
+   "at": "13:15",
+   "to": "duplat",
+   "order": {
+    "kind": "move",
+    "target": [
+     2820,
+     2600
+    ],
+    "facing": 180,
+    "pace": "quick",
+    "formation": "column",
+    "deploy": "line",
+    "gap": 20
+   },
+   "note": "KGL light brigade sent down to Hougoumont's orchard and hollow way",
+   "from": "wellington"
+  },
+  {
+   "at": "14:30",
+   "to": "bachelu",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3000,
+     2700
+    ],
+    "deploy": "line",
+    "gap": 30,
+    "pace": "walk"
+   },
+   "note": "Bachelu's division joins the attack between Hougoumont and the ridge",
+   "from": "reille"
+  },
+  {
+   "at": "13:40",
+   "to": "simmer",
+   "order": {
+    "kind": "move",
+    "target": [
+     5950,
+     3950
+    ],
+    "facing": 90,
+    "formation": "line3",
+    "deploy": "line",
+    "gap": 40
+   },
+   "note": "Napoleon orders VI Corps to face the Prussians on the right",
+   "from": "lobau"
+  },
+  {
+   "at": "13:40",
+   "to": "jeannin",
+   "order": {
+    "kind": "move",
+    "target": [
+     5950,
+     3500
+    ],
+    "facing": 90,
+    "formation": "line3",
+    "deploy": "line",
+    "gap": 40
+   },
+   "note": "Napoleon orders VI Corps to face the Prussians on the right",
+   "from": "lobau"
+  },
+  {
+   "at": "13:40",
+   "to": "domon",
+   "order": {
+    "kind": "move",
+    "target": [
+     6250,
+     3750
+    ],
+    "facing": 90,
+    "deploy": "line",
+    "gap": 40
+   },
+   "note": "Light cavalry screen the right",
+   "from": "lobau"
+  },
+  {
+   "at": "13:40",
+   "to": "subervie",
+   "order": {
+    "kind": "move",
+    "target": [
+     6250,
+     4150
+    ],
+    "facing": 90,
+    "deploy": "line",
+    "gap": 40
+   },
+   "note": "Light cavalry screen the right",
+   "from": "lobau"
+  },
+  {
+   "at": "13:40",
+   "to": "lobau_arty",
+   "order": {
+    "kind": "move",
+    "target": [
+     5800,
+     3900
+    ],
+    "facing": 90
+   },
+   "note": "VI Corps batteries to the right front",
+   "from": "lobau"
+  },
+  {
+   "at": "13:00",
+   "to": "quiot",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3990,
+     2300
+    ],
+    "formation": "mass_column",
+    "pace": "walk"
+   },
+   "note": "Quiot: attack La Haye Sainte in deep columns",
+   "from": "derlon"
+  },
+  {
+   "at": "13:00",
+   "to": "donzelot",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4470,
+     2060
+    ],
+    "formation": "mass_column",
+    "pace": "walk"
+   },
+   "note": "Donzelot: deep column against the ridge east of the farm",
+   "from": "derlon"
+  },
+  {
+   "at": "13:00",
+   "to": "marcognet",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4850,
+     2060
+    ],
+    "formation": "mass_column",
+    "pace": "walk"
+   },
+   "note": "Marcognet: deep column against Picton",
+   "from": "derlon"
+  },
+  {
+   "at": "13:00",
+   "to": "durutte",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5450,
+     2350
+    ],
+    "pace": "walk"
+   },
+   "note": "Durutte: attack Papelotte and La Haie",
+   "from": "derlon"
+  },
+  {
+   "at": "13:00",
+   "to": "jacquinot",
+   "order": {
+    "kind": "move",
+    "target": [
+     5650,
+     3050
+    ],
+    "pace": "quick"
+   },
+   "note": "Jacquinot's lancers cover d'Erlon's right",
+   "from": "derlon"
+  },
+  {
+   "at": "13:45",
+   "to": "wathier",
+   "order": {
+    "kind": "move",
+    "target": [
+     4350,
+     2850
+    ],
+    "pace": "walk"
+   },
+   "note": "Cuirassiers advance in support of I Corps on the right of the road",
+   "from": "milhaud"
+  },
+  {
+   "at": "13:30",
+   "to": "kempt",
+   "order": {
+    "kind": "attack",
+    "target": "derlon",
+    "style": "fire_then_charge",
+    "immediate": true
+   },
+   "note": "Picton: 'Charge! Hurrah!' - the division rises, fires a volley and goes in with the bayonet",
+   "from": "picton",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "kempt",
+       "dist": 110
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "pack",
+       "dist": 110
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "13:30",
+   "to": "pack",
+   "order": {
+    "kind": "attack",
+    "target": "derlon",
+    "style": "fire_then_charge",
+    "immediate": true
+   },
+   "note": "Picton: the division rises, fires a volley and goes in with the bayonet",
+   "from": "picton",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "kempt",
+       "dist": 110
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "pack",
+       "dist": 110
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "13:30",
+   "to": "union",
+   "order": {
+    "kind": "attack",
+    "target": "derlon",
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Uxbridge: the Union Brigade charges the broken columns",
+   "from": "uxbridge",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "kempt"
+      }
+     },
+     {
+      "engaged": {
+       "command": "pack"
+      }
+     },
+     {
+      "after": {
+       "time": "14:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "13:30",
+   "to": "household",
+   "order": {
+    "kind": "attack",
+    "target": "wathier",
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Uxbridge: the Household Brigade charges the cuirassiers on the Brussels road",
+   "from": "uxbridge",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "kempt"
+      }
+     },
+     {
+      "engaged": {
+       "command": "pack"
+      }
+     },
+     {
+      "after": {
+       "time": "14:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "13:45",
+   "to": "jacquinot",
+   "order": {
+    "kind": "attack",
+    "target": "union",
+    "pursue": true
+   },
+   "note": "Jacquinot's lancers and Milhaud's cuirassiers counter-charge the disordered Union Brigade",
+   "from": "derlon",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "donzelot",
+       "frac": 0.2
+      }
+     },
+     {
+      "routed": {
+       "command": "marcognet",
+       "frac": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "13:45",
+   "to": "delort",
+   "order": {
+    "kind": "attack",
+    "target": "union",
+    "pursue": true
+   },
+   "note": "Milhaud's second division counter-charges",
+   "from": "milhaud",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "donzelot",
+       "frac": 0.2
+      }
+     },
+     {
+      "routed": {
+       "command": "marcognet",
+       "frac": 0.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "14:50",
+   "to": "derlon",
+   "order": {
+    "kind": "move",
+    "target": [
+     4700,
+     3150
+    ],
+    "facing": 0,
+    "formation": "column",
+    "deploy": "line",
+    "gap": 40
+   },
+   "note": "I Corps rallies on its starting ridge",
+   "from": "ney",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "donzelot",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "15:20"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "15:40",
+   "to": "wathier",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3600,
+     2000
+    ],
+    "formation": "cav_column",
+    "pursue": true
+   },
+   "note": "Ney: first wave - Milhaud's cuirassiers attack the Allied centre-right",
+   "from": "ney"
+  },
+  {
+   "at": "15:40",
+   "to": "delort",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3500,
+     2000
+    ],
+    "formation": "cav_column",
+    "pursue": true
+   },
+   "note": "Ney: first wave - Milhaud's cuirassiers attack the Allied centre-right",
+   "from": "ney"
+  },
+  {
+   "at": "15:45",
+   "to": "guardcav_light",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3300,
+     2000
+    ],
+    "formation": "cav_column",
+    "pursue": true
+   },
+   "note": "Ney commits the Guard light cavalry without orders from the Emperor",
+   "from": "ney"
+  },
+  {
+   "at": "16:30",
+   "to": "lheritier",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3650,
+     2000
+    ],
+    "formation": "cav_column",
+    "pursue": true
+   },
+   "note": "Ney: Kellermann's corps joins the mass attack",
+   "from": "ney"
+  },
+  {
+   "at": "16:30",
+   "to": "roussel",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3450,
+     2000
+    ],
+    "formation": "cav_column",
+    "pursue": true
+   },
+   "note": "Ney: Kellermann's corps joins the mass attack",
+   "from": "ney"
+  },
+  {
+   "at": "17:00",
+   "to": "guardcav_heavy",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3550,
+     2000
+    ],
+    "formation": "cav_column",
+    "pursue": true
+   },
+   "note": "Ney calls up the Guard heavy cavalry; Napoleon concurs",
+   "from": "ney"
+  },
+  {
+   "at": "17:40",
+   "to": "bachelu",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3350,
+     2030
+    ],
+    "deploy": "line",
+    "gap": 30
+   },
+   "note": "Reille's infantry (Bachelu, Foy) attack the Allied right at last",
+   "from": "reille"
+  },
+  {
+   "at": "17:40",
+   "to": "foy",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3600,
+     2030
+    ],
+    "deploy": "line",
+    "gap": 30
+   },
+   "note": "Reille's infantry (Bachelu, Foy) attack the Allied right at last",
+   "from": "reille"
+  },
+  {
+   "at": "17:15",
+   "to": "quiot",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3990,
+     2270
+    ],
+    "formation": "column",
+    "pace": "quick"
+   },
+   "note": "Ney renews the assault on La Haye Sainte (13e Leger and Quiot's brigades, guns brought up)",
+   "from": "ney"
+  },
+  {
+   "at": "17:15",
+   "to": "donzelot",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3990,
+     2270
+    ],
+    "formation": "column",
+    "pace": "quick"
+   },
+   "note": "Ney renews the assault on La Haye Sainte (13e Leger and Quiot's brigades, guns brought up)",
+   "from": "ney"
+  },
+  {
+   "at": "17:15",
+   "to": "grenier",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3990,
+     2270
+    ],
+    "formation": "column",
+    "pace": "quick"
+   },
+   "note": "Ney renews the assault on La Haye Sainte (13e Leger and Quiot's brigades, guns brought up)",
+   "from": "ney"
+  },
+  {
+   "at": "17:15",
+   "to": "nogues",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3990,
+     2270
+    ],
+    "formation": "column",
+    "pace": "quick"
+   },
+   "note": "Ney renews the assault on La Haye Sainte (13e Leger and Quiot's brigades, guns brought up)",
+   "from": "ney"
+  },
+  {
+   "at": "16:40",
+   "to": "youngguard",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5450,
+     4300
+    ],
+    "formation": "column"
+   },
+   "note": "Young Guard sent to hold Plancenoit",
+   "from": "guard"
+  },
+  {
+   "at": "18:35",
+   "to": "oldguard_plan",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5450,
+     4400
+    ],
+    "formation": "column"
+   },
+   "note": "Two Old Guard battalions retake Plancenoit with the bayonet",
+   "from": "guard",
+   "when": {
+    "routed": {
+     "command": "youngguard",
+     "frac": 0.3
+    }
+   }
+  },
+  {
+   "at": "19:05",
+   "to": "middleguard",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3500,
+     2020
+    ],
+    "formation": "column",
+    "pace": "walk"
+   },
+   "note": "The Middle Guard marches on Wellington's centre-right",
+   "from": "napoleon"
+  },
+  {
+   "at": "19:15",
+   "to": "bachelu",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3300,
+     2040
+    ],
+    "deploy": "line",
+    "gap": 30
+   },
+   "note": "General advance in support of the Guard",
+   "from": "reille"
+  },
+  {
+   "at": "19:15",
+   "to": "donzelot",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4400,
+     2060
+    ],
+    "deploy": "line",
+    "gap": 30
+   },
+   "note": "General advance in support of the Guard",
+   "from": "derlon"
+  },
+  {
+   "at": "19:15",
+   "to": "marcognet",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4800,
+     2060
+    ],
+    "deploy": "line",
+    "gap": 30
+   },
+   "note": "General advance in support of the Guard",
+   "from": "derlon"
+  },
+  {
+   "at": "19:20",
+   "to": "maitland",
+   "order": {
+    "kind": "attack",
+    "target": "middleguard",
+    "style": "fire_then_charge",
+    "immediate": true
+   },
+   "note": "Wellington: 'Now, Maitland, now's your time!' - the Guards rise, volley and charge",
+   "from": "maitland",
+   "when": {
+    "enemy_near": {
+     "command": "maitland",
+     "dist": 100
+    }
+   }
+  },
+  {
+   "at": "19:20",
+   "to": "halkett",
+   "order": {
+    "kind": "attack",
+    "target": "middleguard",
+    "style": "fire_then_charge",
+    "immediate": true
+   },
+   "note": "Halkett's brigade engages the Guard",
+   "from": "halkett",
+   "when": {
+    "enemy_near": {
+     "command": "maitland",
+     "dist": 120
+    }
+   }
+  },
+  {
+   "at": "19:20",
+   "to": "adam",
+   "order": {
+    "kind": "attack",
+    "target": "middleguard",
+    "pace": "quick"
+   },
+   "note": "Colborne wheels the 52nd out of line onto the Guard's flank",
+   "from": "adam",
+   "when": {
+    "enemy_near": {
+     "command": "maitland",
+     "dist": 150
+    }
+   }
+  },
+  {
+   "at": "19:20",
+   "to": "detmers",
+   "order": {
+    "kind": "attack",
+    "target": "middleguard",
+    "pace": "quick"
+   },
+   "note": "Chasse's Dutch-Belgian brigade charges the Guard's flank",
+   "from": "chasse",
+   "when": {
+    "enemy_near": {
+     "command": "maitland",
+     "dist": 150
+    }
+   }
+  },
+  {
+   "at": "19:50",
+   "to": "vivian",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4300,
+     3300
+    ],
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Vivian and Vandeleur charge as the Guard falls back",
+   "from": "uxbridge",
+   "when": {
+    "routed": {
+     "command": "middleguard",
+     "frac": 0.3
+    }
+   }
+  },
+  {
+   "at": "19:50",
+   "to": "vandeleur",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4000,
+     3300
+    ],
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Vivian and Vandeleur charge as the Guard falls back",
+   "from": "uxbridge",
+   "when": {
+    "routed": {
+     "command": "middleguard",
+     "frac": 0.3
+    }
+   }
+  },
+  {
+   "at": "20:00",
+   "to": "orange",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4000,
+     3350
+    ]
+   },
+   "note": "Wellington signals the general advance",
+   "from": "wellington",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "middleguard",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "20:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "20:00",
+   "to": "hill",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3300,
+     3300
+    ]
+   },
+   "note": "Wellington signals the general advance",
+   "from": "wellington",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "middleguard",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "20:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "20:00",
+   "to": "picton",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4800,
+     3300
+    ]
+   },
+   "note": "Wellington signals the general advance",
+   "from": "wellington",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "middleguard",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "20:15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "15:50",
+   "to": "losthin",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5900,
+     3800
+    ],
+    "pace": "quick"
+   },
+   "note": "Bulow's advance guard attacks Lobau's right",
+   "from": "blucher"
+  },
+  {
+   "at": "16:15",
+   "to": "hiller",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5600,
+     4350
+    ],
+    "pace": "quick"
+   },
+   "note": "Hiller advances on Plancenoit",
+   "from": "blucher"
+  },
+  {
+   "at": "16:45",
+   "to": "hacke",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5500,
+     4250
+    ],
+    "pace": "quick"
+   },
+   "note": "Hacke's brigade supports against Plancenoit",
+   "from": "blucher"
+  },
+  {
+   "at": "17:15",
+   "to": "ryssel",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5800,
+     4000
+    ],
+    "pace": "quick"
+   },
+   "note": "Ryssel's brigade extends the attack on Lobau",
+   "from": "blucher"
+  },
+  {
+   "at": "16:10",
+   "to": "pwilliam",
+   "order": {
+    "kind": "attack",
+    "target": [
+     6000,
+     3900
+    ],
+    "pace": "run"
+   },
+   "note": "Prussian cavalry screens the advance",
+   "from": "bulow"
+  },
+  {
+   "at": "16:20",
+   "to": "bulow_arty",
+   "order": {
+    "kind": "move",
+    "target": [
+     6500,
+     3800
+    ],
+    "facing": 270
+   },
+   "note": "Prussian batteries unlimber against Lobau",
+   "from": "bulow"
+  },
+  {
+   "at": "17:50",
+   "to": "tippelskirch",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5450,
+     4450
+    ],
+    "pace": "quick"
+   },
+   "note": "Pirch's corps attacks Plancenoit",
+   "from": "blucher"
+  },
+  {
+   "at": "18:20",
+   "to": "krafft",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5450,
+     4450
+    ],
+    "pace": "quick"
+   },
+   "note": "Pirch's corps attacks Plancenoit",
+   "from": "blucher"
+  },
+  {
+   "at": "18:05",
+   "to": "pirch_arty",
+   "order": {
+    "kind": "move",
+    "target": [
+     6400,
+     4600
+    ],
+    "facing": 270
+   },
+   "note": "Batteries support the attack on Plancenoit",
+   "from": "pirch"
+  },
+  {
+   "at": "18:25",
+   "to": "steinmetz",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5300,
+     3000
+    ],
+    "pace": "quick"
+   },
+   "note": "Zieten's corps attacks the French right through Papelotte",
+   "from": "blucher"
+  },
+  {
+   "at": "18:55",
+   "to": "pirch2",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5500,
+     3000
+    ],
+    "pace": "quick"
+   },
+   "note": "Zieten's corps attacks the French right through Papelotte",
+   "from": "blucher"
+  },
+  {
+   "at": "18:45",
+   "to": "roder",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5500,
+     3100
+    ],
+    "pace": "run"
+   },
+   "note": "Prussian cavalry of Zieten's corps",
+   "from": "zieten"
+  }
+ ],
+ "zones": [
+  {
+   "id": "hougoumont",
+   "shape": "rect",
+   "c": [
+    2750,
+    2650
+   ],
+   "size": [
+    230,
+    130
+   ],
+   "key": true
+  },
+  {
+   "id": "la_haye_sainte",
+   "shape": "rect",
+   "c": [
+    3965,
+    2240
+   ],
+   "size": [
+    90,
+    80
+   ],
+   "key": true
+  },
+  {
+   "id": "plancenoit",
+   "shape": "rect",
+   "c": [
+    5450,
+    4450
+   ],
+   "size": [
+    320,
+    260
+   ],
+   "key": true
+  },
+  {
+   "id": "ridge",
+   "shape": "rect",
+   "c": [
+    4500,
+    1950
+   ],
+   "size": [
+    3500,
+    200
+   ],
+   "key": true
+  },
+  {
+   "id": "papelotte",
+   "shape": "rect",
+   "c": [
+    5600,
+    2340
+   ],
+   "size": [
+    500,
+    120
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "allies_win",
+   "grade": "A",
+   "desc": "Wellington and Blucher win; the Armee du Nord is broken",
+   "kind": "winner",
+   "side": "al"
+  },
+  {
+   "id": "fr_breaks",
+   "grade": "A",
+   "desc": "French army breaks after the repulse of the Guard (~19:45-20:30)",
+   "kind": "army_breaks",
+   "side": "fr",
+   "from": "19:30",
+   "to": "21:00"
+  },
+  {
+   "id": "al_never_breaks",
+   "grade": "A",
+   "desc": "The Allied army never breaks",
+   "kind": "army_breaks",
+   "side": "al",
+   "never": true
+  },
+  {
+   "id": "hougoumont_held",
+   "grade": "A",
+   "desc": "Hougoumont is held by the Allies all day (zone Allied at 20:00)",
+   "kind": "zone_held",
+   "zone": "hougoumont",
+   "side": "al",
+   "at": "20:00"
+  },
+  {
+   "id": "lhs_holds_midday",
+   "grade": "A",
+   "desc": "La Haye Sainte still Allied at 17:15 (after d'Erlon's repulse and the cavalry attacks)",
+   "kind": "zone_held",
+   "zone": "la_haye_sainte",
+   "side": "al",
+   "at": "17:15"
+  },
+  {
+   "id": "lhs_falls",
+   "grade": "A",
+   "desc": "La Haye Sainte French by 19:00 (fell ~18:00-18:30 when the KGL ran out of ammunition)",
+   "kind": "zone_held",
+   "zone": "la_haye_sainte",
+   "side": "fr",
+   "at": "19:00"
+  },
+  {
+   "id": "plancenoit_pruss",
+   "grade": "B",
+   "desc": "Plancenoit in Prussian hands by 20:30 (changed hands more than once)",
+   "kind": "zone_held",
+   "zone": "plancenoit",
+   "side": "al",
+   "at": "20:30"
+  },
+  {
+   "id": "derlon_repulsed",
+   "grade": "B",
+   "desc": "d'Erlon's columns are repulsed (rout) between 13:45 and 14:45",
+   "kind": "routs",
+   "command": "derlon",
+   "frac": 0.4,
+   "from": "13:45",
+   "to": "14:45"
+  },
+  {
+   "id": "picton_killed",
+   "grade": "C",
+   "desc": "Picton is killed in the d'Erlon fight (13:30-14:30)",
+   "kind": "leader_killed",
+   "command": "picton",
+   "from": "13:30",
+   "to": "14:30"
+  },
+  {
+   "id": "union_destroyed",
+   "grade": "B",
+   "desc": "The Union Brigade is destroyed by the counter-charge of Milhaud's cuirassiers and Jacquinot's lancers (14:00-15:30)",
+   "kind": "routs",
+   "command": "union",
+   "frac": 0.5,
+   "from": "14:00",
+   "to": "15:30"
+  },
+  {
+   "id": "ney_cav_contact",
+   "grade": "B",
+   "desc": "Ney's first cavalry waves (Guard light cavalry, cuirassiers) reach the Allied line 15:45-16:45",
+   "kind": "contact",
+   "command": "guardcav_light",
+   "from": "15:45",
+   "to": "16:45"
+  },
+  {
+   "id": "squares_hold",
+   "grade": "A",
+   "desc": "No British line brigade's square is broken by cavalry alone (Maitland, Halkett)",
+   "kind": "no_break_in_formation",
+   "command": "maitland",
+   "formation": "square"
+  },
+  {
+   "id": "squares_hold2",
+   "grade": "A",
+   "desc": "Halkett's squares hold",
+   "kind": "no_break_in_formation",
+   "command": "halkett",
+   "formation": "square"
+  },
+  {
+   "id": "squares_hold_all",
+   "grade": "B",
+   "desc": "No Allied square anywhere is broken by cavalry alone",
+   "kind": "no_break_in_formation",
+   "command": "wellington",
+   "formation": "square"
+  },
+  {
+   "id": "ney_cav_cost",
+   "grade": "B",
+   "desc": "Milhaud's and Kellermann's corps are bled white by 18:00 (30-90% lost)",
+   "kind": "losses",
+   "command": "milhaud",
+   "min": 0.3,
+   "max": 0.95,
+   "at": "18:00"
+  },
+  {
+   "id": "prussians_arrive",
+   "grade": "B",
+   "desc": "Bulow's corps is in contact with the French right 16:15-17:15",
+   "kind": "contact",
+   "command": "bulow",
+   "from": "16:15",
+   "to": "17:15"
+  },
+  {
+   "id": "hougoumont_attack",
+   "grade": "B",
+   "desc": "The attack on Hougoumont opens 11:10-12:00",
+   "kind": "contact",
+   "command": "jerome",
+   "from": "11:10",
+   "to": "12:00"
+  },
+  {
+   "id": "guard_contact",
+   "grade": "B",
+   "desc": "The Middle Guard closes with Wellington's line 19:20-20:15",
+   "kind": "contact",
+   "command": "middleguard",
+   "from": "19:20",
+   "to": "20:15"
+  },
+  {
+   "id": "guard_repulsed",
+   "grade": "A",
+   "desc": "The Middle Guard is repulsed: at least half rout 19:40-20:40",
+   "kind": "routs",
+   "command": "middleguard",
+   "frac": 0.5,
+   "from": "19:40",
+   "to": "20:40"
+  },
+  {
+   "id": "loss_french",
+   "grade": "A",
+   "desc": "French losses (killed+wounded+captured) 24,000-45,000",
+   "kind": "losses",
+   "side": "fr",
+   "min": 24000,
+   "max": 45000,
+   "absolute": true
+  },
+  {
+   "id": "loss_wellington",
+   "grade": "A",
+   "desc": "Wellington's army loses 20-32% (history 17,000 of 68-74,000)",
+   "kind": "losses",
+   "command": "wellington",
+   "min": 0.2,
+   "max": 0.32
+  },
+  {
+   "id": "loss_prussians",
+   "grade": "B",
+   "desc": "Prussian losses 6,000-7,500",
+   "kind": "losses",
+   "command": "blucher",
+   "min": 4500,
+   "max": 9500,
+   "absolute": true
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "desc": "French:Allied loss ratio 1.1-2.0 (history ~1.3-1.5)",
+   "kind": "loss_ratio",
+   "a": "fr",
+   "b": "al",
+   "min": 1.0,
+   "max": 2.2
+  }
+ ]
+}

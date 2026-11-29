@@ -110,6 +110,8 @@ impl World {
                 });
             }
             let fb = self.reg.formations[self.els[i].form].morale_bonus;
+            // a fleeing mob brushing past the flank is no attack on it
+            let contact_flank = self.els[i].contacts.iter().filter(|c| !self.els[c.0 as usize].state.fleeing()).map(|c| c.1).max().unwrap_or(0);
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;
@@ -121,9 +123,7 @@ impl World {
             let mut drain = tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * e.fatigue + horse_fear;
             // threatened / attacked from flank or rear
             let mut flank = e.threat_flank;
-            for &(_, a) in &e.contacts {
-                flank = flank.max(a);
-            }
+            flank = flank.max(contact_flank);
             drain += match flank {
                 1 => tun.m_flank,
                 2 => tun.m_rear,
@@ -378,6 +378,7 @@ impl World {
             }
             let fleeing = e.state.fleeing();
             let hemmed = e.state == MState::Wavering && e.contacts.len() >= 2;
+            let mounted_self = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             if !fleeing && !hemmed {
                 continue;
             }
@@ -404,6 +405,10 @@ impl World {
                 }
             });
             if !near && !hemmed {
+                continue;
+            }
+            // horsemen can outrun anything but horsemen: they give up only when ridden down and cut off
+            if mounted_self && !(blocked && !e.contacts.is_empty()) {
                 continue;
             }
             let caught = fleeing && !e.contacts.is_empty(); // overtaken: pursuers are among them

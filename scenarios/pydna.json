@@ -1383,7 +1383,7 @@
    "order": {
     "kind": "attack",
     "target": "mac_thracians",
-    "pursue": true,
+    "pursue": false,
     "immediate": true
    },
    "note": "A loose beast bolts for the far bank; the river guard goes after it and the Thracians on the far bank engage them (Livy 44.40, Plutarch Aem. 18)",

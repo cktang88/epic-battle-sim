@@ -218,6 +218,15 @@ pub fn aspect_of(b: &Obb, p: V2, attacker_half_width: f32) -> Aspect {
     }
 }
 
+/// Aspect of body `o` relative to body `b`, judged at the point where `o` actually touches /
+/// approaches `b` (its nearest point), not at its centre: a deep column's centre lies far behind its
+/// front, and judging by it makes a frontal collision look like a flank attack.
+pub fn aspect_obb(b: &Obb, o: &Obb) -> Aspect {
+    let (u, v) = o.local(b.c);
+    let p = o.c + o.right * u.clamp(-o.hw, o.hw) + o.fwd * v.clamp(-o.hd, o.hd);
+    aspect_of(b, p, 0.0)
+}
+
 pub fn point_in_poly(p: V2, poly: &[V2]) -> bool {
     let mut inside = false;
     let n = poly.len();

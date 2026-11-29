@@ -5,7 +5,7 @@
 //! element order so results are deterministic regardless of threading.
 
 use crate::data::{DamageClass, FireMode, Kind};
-use crate::geom::{aspect_of, sigmoid, smoothstep, Aspect, V2};
+use crate::geom::{aspect_obb, aspect_of, sigmoid, smoothstep, Aspect, V2};
 use crate::world::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -447,7 +447,8 @@ impl World {
                     // leaders lead the charge and fight in the front rank (melee exposure), but against
                     // missiles they are one target among many, usually the best-armoured man present
                     let by_cause: f32 = match cause {
-                        Cause::Melee | Cause::Impact => 2.5,
+                        // front rank, but armoured and shielded by a bodyguard
+                        Cause::Melee | Cause::Impact => 1.5,
                         Cause::Artillery => 1.5,
                         Cause::Fire => if matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval) { 0.5 } else { 1.0 },
                         _ => 1.0,
@@ -524,7 +525,7 @@ impl World {
                 self.els[i].charge_decided = true;
                 let s = self.steadiness(ti);
                 let t_obb = self.els[ti].obb();
-                let asp = aspect_of(&t_obb, self.els[i].pos, self.els[i].width * 0.5);
+                let asp = aspect_obb(&t_obb, &self.els[i].obb());
                 let tf = &self.reg.formations[self.els[ti].form];
                 let all_round = tf.all_round;
                 let asp = if all_round { Aspect::Front } else { asp };
@@ -643,7 +644,7 @@ impl World {
                 let af = &self.reg.formations[self.els[i].form];
                 let files = (self.els[i].width.min(self.els[ti].width) / af.file_w).max(1.0);
                 let t_obb = self.els[ti].obb();
-                let asp = aspect_of(&t_obb, self.els[i].pos, self.els[i].width * 0.5);
+                let asp = aspect_obb(&t_obb, &self.els[i].obb());
                 let asp = if tf.all_round { Aspect::Front } else { asp };
                 let held = if mounted { resist * s } else { 0.0 };
                 let prot = self.protection(ti, DamageClass::Missile, asp, true);

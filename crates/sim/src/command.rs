@@ -330,6 +330,19 @@ impl World {
             }
         }
         for (k, slot) in kids.iter().zip(slots) {
+            if retarget {
+                // tracking a moving enemy only updates where our own bodies are heading; it does not
+                // re-issue the order (which would wipe waypoints and subordinates' own later orders)
+                if let Child::El(e) = k {
+                    let el = &mut self.els[*e];
+                    if el.mode == Mode::Attack && el.via.is_empty() {
+                        el.goal = slot;
+                        el.slot = slot;
+                        el.axis = facing;
+                    }
+                }
+                continue;
+            }
             match k {
                 Child::El(e) => self.apply_to_element(*e, &spec, slot, facing),
                 Child::Cmd(ch) => {
@@ -541,7 +554,9 @@ impl World {
                 // the element closest to the enemy
                 for &e in &self.cmds[c].all_elements {
                     let el = &self.els[e];
-                    if !el.fighting() {
+                    // he leads his main body, not the skirmish screen, the chariots or the guns
+                    let ut = &self.reg.unit_types[el.ut];
+                    if !el.fighting() || ut.skirmisher || matches!(el.kind, Kind::Chariot | Kind::Artillery | Kind::Engine | Kind::Elephant) {
                         continue;
                     }
                     let d = el.nearest_enemy.map(|x| x.1).unwrap_or(1e9);
@@ -611,7 +626,12 @@ impl World {
             // Initiative: unordered attacks by aggressive, independent-minded leaders
             let idle = match &self.cmds[c].order {
                 None => true,
-                Some(o) => matches!(o.spec.kind, OrderKind::Hold | OrderKind::Move) && o.ready_t <= self.t,
+                // holding, or arrived at the end of a move: a leader executing a march is not idle
+                Some(o) => o.ready_t <= self.t && match o.spec.kind {
+                    OrderKind::Hold => true,
+                    OrderKind::Move => self.cmds[c].all_elements.iter().all(|&e| !self.els[e].fighting() || self.els[e].pos.dist(self.els[e].goal) < 60.0),
+                    _ => false,
+                },
             };
             if idle && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let enemy = &self.els[near.1];
@@ -625,7 +645,7 @@ impl World {
                 if near.0 > 1000.0 {
                     p *= 0.3;
                 }
-                if self.cmds[c].depth == 0 || !self.cmds[c].children.is_empty() && self.cmds[c].elements.is_empty() && self.cmds[c].depth <= 1 && self.cmds[c].all_elements.len() > 12 {
+                if self.cmds[c].depth == 0 {
                     p = 0.0; // army/wing commanders don't throw everything in on a whim
                 }
                 if rng.chance(p) {
