@@ -493,6 +493,21 @@ impl World {
     }
 
     /// Leader positions; personality-driven behaviour (initiative, flight, hesitation).
+    /// Put an element back under its command's standing order (after rallying or a pursuit).
+    pub fn rejoin_order(&mut self, i: usize) {
+        let c = self.els[i].cmd;
+        if let Some(o) = &self.cmds[c].order {
+            if o.distributed {
+                let (spec, facing) = (o.spec.clone(), o.facing);
+                let slot = self.els[i].slot;
+                self.apply_to_element(i, &spec, slot, facing);
+                return;
+            }
+        }
+        self.els[i].mode = Mode::Hold;
+        self.els[i].goal = self.els[i].pos;
+    }
+
     /// Coordinate-wise median of a command's fighting elements (robust to detachments).
     pub fn cmd_median(&self, c: usize) -> Option<V2> {
         let mut xs: Vec<f32> = vec![];

@@ -365,12 +365,12 @@ impl World {
                     let e = &mut self.els[i];
                     e.act = Act::Idle;
                     e.charge = None;
-                    // ordered pursuers re-form; disobedient ones are out of the fight for a while
+                    // pursuers re-form (disobedient ones are scattered and take longer) and return to
+                    // their command's standing order
                     if !e.pursue_ok {
                         e.cohesion = (e.cohesion - 0.15).max(0.0);
                     }
-                    e.mode = Mode::Rally;
-                    e.goal = e.pos;
+                    self.rejoin_order(i);
                 } else {
                     // retarget nearest router
                     if let Some((j, _)) = e.nearest_enemy {

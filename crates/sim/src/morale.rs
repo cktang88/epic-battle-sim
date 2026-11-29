@@ -260,14 +260,7 @@ impl World {
         self.surrender_phase();
         // rallied bodies are led back by their officers under the command's standing order
         for i in rejoin {
-            let c = self.els[i].cmd;
-            if let Some(o) = &self.cmds[c].order {
-                if o.distributed {
-                    let (spec, facing) = (o.spec.clone(), o.facing);
-                    let slot = self.els[i].slot;
-                    self.apply_to_element(i, &spec, slot, facing);
-                }
-            }
+            self.rejoin_order(i);
         }
         for i in new_routs {
             let side = self.els[i].side;
