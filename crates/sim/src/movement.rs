@@ -64,13 +64,22 @@ impl World {
             let (dest, pace): (Option<V2>, u8) = match (e.state, e.act) {
                 (_, Act::Rampage) => (Some(e.pos + e.rampage_dir * 100.0), 2),
                 (MState::Routing | MState::Broken, _) if !e.feigning => {
+                    // fugitives run until they feel safe, then drift rearward and stop
+                    let near_d = e.nearest_enemy.map(|x| x.1).unwrap_or(1e9);
                     let mut away = retreat;
                     if let Some((j, d)) = e.nearest_enemy {
                         if d < 300.0 {
                             away = (away + (e.pos - self.els[j as usize].pos).norm()).norm();
                         }
                     }
-                    (Some(e.pos + away * 200.0), 2)
+                    let since = self.t - e.rout_t;
+                    if near_d > 900.0 && since > 180.0 {
+                        (None, 0)
+                    } else if near_d > 450.0 && since > 120.0 {
+                        (Some(e.pos + away * 200.0), 0)
+                    } else {
+                        (Some(e.pos + away * 200.0), 2)
+                    }
                 }
                 (MState::Rallying | MState::Surrendered | MState::Gone, _) => (None, 0),
                 (_, Act::Melee | Act::Lull | Act::Firing) => (None, 0),
@@ -288,7 +297,13 @@ impl World {
             let mud = 1.0 + wet * td.mud_sens * 1.5;
             if moved > 0.05 {
                 e.fatigue = (e.fatigue + rate * lf * f.fatigue * up * mud * heat * dtm).min(1.0);
-                e.cohesion = (e.cohesion - td.disorder * f.rough_sens * dtm * 3.0).max(0.0);
+                // broken ground disorders a moving body toward a level set by the ground and the
+                // formation's sensitivity; officers and file closers keep re-dressing the ranks, so
+                // the loss does not accumulate without limit
+                let cap = (1.0 - td.disorder * f.rough_sens * 10.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0);
+                if e.cohesion > cap {
+                    e.cohesion = (e.cohesion - (e.cohesion - cap) * (0.5 * dtm).min(1.0)).max(cap);
+                }
                 if pace == 2 && mounted {
                     e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3))).max(0.0);
                     e.blown = (e.blown + dt / self.tun.gallop_blow_s).min(1.0);

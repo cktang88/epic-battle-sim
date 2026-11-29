@@ -243,7 +243,8 @@ impl World {
                         mult *= 1.3;
                     }
                     if e.state == MState::Broken {
-                        mult *= if aura > 0.3 { 0.3 } else { 0.0 };
+                        // broken men re-form slowly around surviving officers once safe; a general helps
+                        mult *= if aura > 0.3 { 0.3 } else { 0.08 };
                     }
                     mult *= 0.5 + e.quality;
                     if demor > 1.0 {
@@ -406,6 +407,7 @@ impl World {
             let retreat = self.sides[side as usize].retreat;
             let mounted = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             let (mut near, mut blocked, mut cav) = (false, false, false);
+            let mut enemy_men = 0.0f32;
             let els = &self.els;
             self.grid.query(pos, 150.0, |j| {
                 let o = &els[j as usize];
@@ -413,6 +415,9 @@ impl World {
                     return;
                 }
                 let d = o.pos.dist(pos);
+                if d < 150.0 {
+                    enemy_men += o.men * if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 2.0 } else { 1.0 };
+                }
                 if d < 60.0 {
                     near = true;
                 }
@@ -424,6 +429,10 @@ impl World {
                 }
             });
             if !near && !hemmed {
+                continue;
+            }
+            // men surrender to a force that can actually overpower them, not to a passing company
+            if enemy_men < 0.4 * e.men {
                 continue;
             }
             // horsemen can outrun anything but horsemen: they give up only when ridden down and cut off

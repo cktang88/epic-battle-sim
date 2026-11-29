@@ -677,7 +677,7 @@ impl World {
                 fear_tick: 0.0,
                 can_reply: true,
                 contacts: vec![],
-                threat_cav: 0.0,
+                threat_cav: 1e9,
                 threat_flank: 0,
                 nearest_enemy: None,
                 front_enemy: None,

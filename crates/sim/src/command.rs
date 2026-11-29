@@ -494,6 +494,20 @@ impl World {
             if let Some(at) = self.cmds[c].arrive_t {
                 if self.t >= at {
                     self.cmds[c].arrived = true;
+                    // a command with an entry point marches onto the field there, keeping its layout
+                    if let Some(entry) = self.cmds[c].entry {
+                        let els = self.cmds[c].all_elements.clone();
+                        let n = els.len().max(1) as f32;
+                        let cen = els.iter().fold(V2::ZERO, |a, &e| a + self.els[e].pos) * (1.0 / n);
+                        let shift = entry - cen;
+                        for &e in &els {
+                            if !self.els[e].present {
+                                self.els[e].pos += shift;
+                                self.els[e].goal += shift;
+                                self.els[e].slot += shift;
+                            }
+                        }
+                    }
                     for &e in &self.cmds[c].elements.clone() {
                         self.els[e].present = true;
                     }
@@ -640,7 +654,7 @@ impl World {
                 let ai = (l.spec.aggression * l.spec.initiative).powf(1.5);
                 let mut p = 0.1 * ai * (1.0 - l.spec.obedience) * if enemy_vulnerable { 2.0 } else { 0.3 };
                 if my_cav && enemy_vulnerable && near.0 < 1000.0 && l.spec.aggression > 0.6 {
-                    p += 0.08 * ai;
+                    p += 0.08 * ai * (1.0 - l.spec.obedience);
                 }
                 if near.0 > 1000.0 {
                     p *= 0.3;
