@@ -952,7 +952,7 @@
       "initiative": 0.9,
       "caution": 0.2,
       "charisma": 0.5,
-      "obedience": 0.55,
+      "obedience": 0.75,
       "courage": 0.8,
       "leads_from_front": true
      },
