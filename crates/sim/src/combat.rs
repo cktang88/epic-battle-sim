@@ -403,7 +403,10 @@ impl World {
         let (kill_frac, capture_frac) = match cause {
             Cause::Fire => (0.25, 0.0),
             Cause::Artillery => (0.35, 0.0),
-            Cause::Melee => (0.3, 0.0),
+            // stand-up fight between formed bodies: Ilerda, five hours, ~70 killed and ~600 wounded on
+            // the side that held (Caesar BC 1.46, verified; classical_melee_passages.md) = 0.11. Most hits
+            // were cuts on limbs and shield side (Vegetius 1.12); the killing came in the rout (Pursuit).
+            Cause::Melee => (0.11, 0.0),
             Cause::Impact => (0.3, 0.0),
             Cause::Pursuit => (0.45, self.tun.capture_frac * match self.era {
                 crate::scenario::Era::Ancient => 0.4,
