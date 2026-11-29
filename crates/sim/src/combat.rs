@@ -538,7 +538,8 @@ impl World {
         };
         let forming = if t.form_left > 0.0 { 0.45 } else { 1.0 };
         let fb = self.reg.formations[t.form].morale_bonus;
-        (t.morale * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue) * (0.6 + 0.4 * t.quality) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
+        // the charge is met by the front ranks: their morale and fatigue (depth bands)
+        (t.morale_front() * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue_front()) * (0.6 + 0.4 * t.quality) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
     }
 
     /// Aspect from which body `a` strikes body `t`, allowing for the line: a "flank" that rests on an

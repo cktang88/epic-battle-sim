@@ -195,6 +195,14 @@ impl World {
                 drain_b[b] += wf[b] * contag_term;
                 drain_b[b] += tun.m_army_drain * demor;
             }
+            // the front sees its own rear melting away: "the contagion of flight spreads from the last
+            // ranks to the first" (du Picq, Battle Studies, lines 2948-2950)
+            let th_rout_e = tun.th_rout + 0.1 * (0.5 - e.quality) - 0.03 * e.motivation;
+            if e.band && e.rear_men > 0.0 && e.morale_rear() < th_rout_e {
+                let own = 4.0 * e.rear_men / e.men.max(10.0);
+                let extra = (contagion + own).min(1.0) - contagion.min(1.0);
+                drain_b[0] += tun.m_contagion * extra * (1.0 - 0.7 * fort) * steady;
+            }
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
             // men who went back with wounded drift back to the colours once things are quiet
@@ -427,7 +435,8 @@ impl World {
                 }
                 let value = e.quality.clamp(0.05, 1.0).powf(1.5);
                 men0 += e.men0 * value;
-                let mut b = e.losses();
+                // men who slipped away from the rear ranks are fugitives to the army, not stragglers
+                let mut b = e.losses() + e.rear_fled.min(e.absent);
                 if e.state == MState::Broken {
                     b += e.men;
                 } else if e.state == MState::Routing && !e.feigning {
