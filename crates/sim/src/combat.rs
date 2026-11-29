@@ -604,6 +604,7 @@ impl World {
                         e.morale -= 0.04;
                         e.goal = e.pos + retreat * 300.0;
                         e.mode = Mode::Withdraw;
+                        e.recoil = true;
                         let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
                         let fname = self.reg.formations[self.els[ti].form].id.clone();
                         self.event("charge_refused", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s horses refuse to close with {tn} ({fname}); they swirl around and fall back"));
@@ -972,6 +973,7 @@ impl World {
                         e.act = Act::Milling;
                         e.mill_left = 40.0;
                         e.mode = Mode::Withdraw;
+                        e.recoil = true;
                         e.goal = e.pos + retreat * 300.0;
                         e.cohesion = (e.cohesion - 0.1).max(0.0);
                         e.pos += retreat * 10.0;

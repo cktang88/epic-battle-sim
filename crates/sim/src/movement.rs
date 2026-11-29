@@ -13,9 +13,20 @@ impl World {
         let n = self.els.len();
         let wet = self.env.wet;
         let heat = if self.env.w.temp_c > 26.0 { 1.0 + (self.env.w.temp_c - 26.0) * 0.05 } else { 1.0 };
+        let mut recoiled: Vec<usize> = vec![];
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
+            }
+            {
+                let e = &mut self.els[i];
+                if e.recoil && e.recoil_t > 0.0 && self.t >= e.recoil_t {
+                    e.recoil = false;
+                    e.recoil_t = 0.0;
+                    if e.mode == Mode::Hold && !e.state.fleeing() {
+                        recoiled.push(i);
+                    }
+                }
             }
             self.els[i].mv_speed = 0.0;
             // ---- formation change
@@ -168,6 +179,12 @@ impl World {
                         if e.act != Act::Charging && e.act != Act::Pursuing && e.act != Act::Milling && e.act != Act::Evading {
                             e.mode = Mode::Hold;
                             e.act = Act::Idle;
+                            if e.recoil && e.recoil_t <= 0.0 {
+                                // re-form before coming on again. Waterloo: 6-15 charges on the squares in
+                                // about 2 h (melee_dynamics.md) is an 8-20 min cycle; less the ~3-4 min
+                                // ride back and forward, about 5 min to dress ranks and blow the horses.
+                                e.recoil_t = self.t + 300.0;
+                            }
                         }
                     }
                     _ => {}
@@ -357,6 +374,10 @@ impl World {
             self.relax_segments(i);
             // friendly spacing (routers barge through, disordering friends)
             self.separate(i, fleeing);
+        }
+        // fallen back and re-formed: take up the command's order again
+        for i in recoiled {
+            self.rejoin_order(i);
         }
     }
 

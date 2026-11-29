@@ -1,0 +1,111 @@
+{
+ "name": "Micro: cavalry repulsed by formed foot should resume its order (order rejoin after fall-back)",
+ "description": "Repro: a cavalry command with an initial Hold is ordered to attack a formed foot block. When its charge is refused (or it loses the cavalry-vs-infantry melee) it is set to Withdraw with a 300 m fall-back goal; on reaching it the element is put in Hold and never resumes the command's active order. Expected: return to the command's current order, as rejoin_order does after a pursuit.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Cavalry side",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "b",
+   "name": "Foot",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "a_army",
+   "name": "Side A",
+   "side": "a",
+   "children": [
+    {
+     "id": "cav",
+     "name": "Cavalry",
+     "units": [
+      {
+       "type": "greek_cav",
+       "count": 1,
+       "men": 300,
+       "name": "Horsemen",
+       "at": [
+        1000,
+        1500
+       ],
+       "facing": 0,
+       "formation": "cav_line"
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "b_army",
+   "name": "Side B",
+   "side": "b",
+   "children": [
+    {
+     "id": "foot",
+     "name": "Foot block",
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 1,
+       "men": 480,
+       "at": [
+        1000,
+        900
+       ],
+       "facing": 180,
+       "formation": "manipular",
+       "ranks": 8
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "10:01",
+   "to": "cav",
+   "from": "a_army",
+   "order": {
+    "kind": "attack",
+    "target": "foot"
+   },
+   "note": "attack the foot"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "cav_keeps_order",
+   "grade": "A",
+   "kind": "contact",
+   "command": "cav",
+   "from": "10:15",
+   "to": "10:30",
+   "desc": "The cavalry comes back to the attack after its first fall-back (it is still under its attack order)"
+  }
+ ]
+}

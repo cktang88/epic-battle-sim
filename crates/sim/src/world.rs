@@ -195,6 +195,12 @@ pub struct Element {
     pub cav_clear_s: f32,
     pub pursue_origin: V2,
     pub feigning: bool,
+    /// Fell back after a refused charge or a failed melee with formed foot: on reaching the
+    /// fall-back point it re-forms and returns to its command's order (cavalry charged formed
+    /// foot again and again: Waterloo, Ney's 6-15 charges, melee_dynamics.md).
+    pub recoil: bool,
+    /// Time at which a recoiled body has re-formed and resumes its order.
+    pub recoil_t: f32,
     pub stalled: bool,
     pub first_left: f32,
     pub melee_s: f32,
@@ -203,6 +209,8 @@ pub struct Element {
     pub rest: f32,
     /// Debug: last per-minute morale terms [loss, supp, flank, unanswered, contagion, army, fatigue, shock, recover]
     pub mdbg: [f32; 9],
+    /// Integral of mdbg (morale drained per cause) since the start (instrumentation).
+    pub mdrain_acc: [f32; 9],
 }
 
 impl Element {
@@ -370,6 +378,10 @@ pub struct World {
     /// melee lethality instrumentation per side: [engaged man-minutes, melee casualties, of which
     /// while that side was formed (cohesion > 0.5)]
     pub melee_stat: [[f64; 4]; 4],
+    /// Per rout of a body that had fought hand to hand: (side, melee minutes, loss fraction).
+    pub rout_melee: Vec<(u8, f32, f32)>,
+    /// Per side: summed morale drain by cause of bodies at the moment they routed.
+    pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     pub ended: bool,
@@ -467,6 +479,8 @@ impl World {
             events: vec![],
             hist: History::default(),
             melee_stat: [[0.0; 4]; 4],
+            rout_melee: vec![],
+            rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             los_cache: HashMap::new(),
             ended: false,
@@ -761,6 +775,9 @@ impl World {
                 motivation,
                 rest,
                 mdbg: [0.0; 9],
+                mdrain_acc: [0.0; 9],
+                recoil: false,
+                recoil_t: 0.0,
             };
             self.recompute_dims(&mut e);
             self.cmds[cmd].elements.push(self.els.len());

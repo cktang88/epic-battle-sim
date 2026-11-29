@@ -105,6 +105,27 @@ fn main() {
                 println!("    melee lethality: {:.0} engaged man-min, {:.0} melee cas -> {:.5}/engaged man/min (formed: {:.0} man-min, {:.5}/min)",
                     m[0], m[1], m[1] / m[0].max(1.0), m[2], m[3] / m[2].max(1.0));
             }
+            for si in 0..w.sides.len() {
+                let d = w.rout_drain[si.min(3)];
+                let tot: f64 = d[..8].iter().sum();
+                if tot > 0.0 {
+                    let n = ["loss", "supp", "flank", "unans", "contag", "army", "fatigue", "push+shock"];
+                    let parts: Vec<String> = (0..8).map(|k| format!("{} {:.0}%", n[k], 100.0 * d[k] / tot)).collect();
+                    println!("  {} morale drained before routs, by cause: {} (recovered {:.0}% of drain)", w.sides[si].id, parts.join(" "), 100.0 * d[8] / tot);
+                }
+            }
+            for si in 0..w.sides.len() {
+                let mut v: Vec<(f32, f32)> = w.rout_melee.iter().filter(|r| r.0 as usize == si).map(|r| (r.1, r.2)).collect();
+                if v.is_empty() {
+                    continue;
+                }
+                v.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+                let q = |f: f32| v[((v.len() - 1) as f32 * f) as usize];
+                let mut lf: Vec<f32> = v.iter().map(|x| x.1).collect();
+                lf.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                println!("  {} melee before rout ({} bodies): minutes p10 {:.1} p50 {:.1} p90 {:.1}; losses at rout p50 {:.1}%",
+                    w.sides[si].id, v.len(), q(0.1).0, q(0.5).0, q(0.9).0, lf[lf.len() / 2] * 100.0);
+            }
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
             let res = w.evaluate();
             if !res.is_empty() {

@@ -154,7 +154,7 @@ impl Default for Tuning {
             m_supp_k: 0.015,
             m_flank: 0.10,
             m_rear: 0.18,
-            m_contagion: 0.025,
+            m_contagion: 0.02, // per min while neighbours rout (morale_cohesion.md 5)
             m_contagion_shock: 0.07,
             m_contagion_r: 200.0,
             m_unanswered: 0.03,

@@ -161,7 +161,11 @@ impl World {
             if e.incoming_tick > 0.0 && !e.can_reply {
                 drain += tun.m_unanswered;
             }
-            drain += tun.m_contagion * contagion.min(4.0) * (1.0 - 0.7 * fort);
+            // continuing drain while friends in view are running: a rate per routing neighbour, not
+            // growing with how many run (morale_cohesion.md 5: 0.02/min while a neighbour routs, halved
+            // with a leader present). Saturates once a quarter of what is seen is running.
+            let steady = 1.0 - 0.5 * aura.min(1.0);
+            drain += tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * steady;
             drain += tun.m_army_drain * demor;
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
@@ -191,12 +195,15 @@ impl World {
                     tun.m_supp_k * e.suppression.min(1.5) * sens,
                     fl * sens,
                     if e.incoming_tick > 0.0 && !e.can_reply { tun.m_unanswered * sens } else { 0.0 },
-                    tun.m_contagion * contagion.min(4.0) * sens,
+                    tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * (1.0 - 0.5 * aura.min(1.0)) * sens,
                     tun.m_army_drain * demor * sens,
                     (tun.m_fatigue * e.fatigue + horse_fear) * sens,
                     shock / dtm + tun.m_push * e.push_tick * sens,
                     rec,
                 ];
+                for k in 0..9 {
+                    e.mdrain_acc[k] += e.mdbg[k] * dtm;
+                }
             }
             let cap = (e.morale0 + 0.08 * aura + 0.05).min(1.0);
             let m_new = e.morale + (rec - drain * sens) * dtm - shock;
@@ -298,6 +305,13 @@ impl World {
             let name = self.els[i].name.clone();
             let elite = self.reg.unit_types[self.els[i].ut].tags.iter().any(|t| t == "guard" || t == "elite");
             self.event("rout", side as i32, self.els[i].cmd as i32, i as i32, format!("{name} routs!"));
+            for k in 0..9 {
+                self.rout_drain[(side as usize).min(3)][k] += self.els[i].mdrain_acc[k] as f64;
+            }
+            if self.els[i].melee_s > 0.0 {
+                let lf = self.els[i].losses() / self.els[i].men0.max(1.0);
+                self.rout_melee.push((side, self.els[i].melee_s / 60.0, lf));
+            }
             // contagion shock to visible friends
             let r = self.tun.m_contagion_r;
             let shock = self.tun.m_contagion_shock * if elite { 2.0 } else { 1.0 };
