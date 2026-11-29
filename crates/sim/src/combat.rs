@@ -217,7 +217,8 @@ impl World {
             let defeat = defeat_prob(w.pen, class_prot);
             let missile_def = if w.class == DamageClass::Missile { tf.missile_def.max(0.1) } else { 1.0 };
             let mut cas;
-            let mut supp = shots * w.suppression / t.men.max(10.0);
+            // suppression is fear of being hit: arrows rattling off plate frighten little
+            let mut supp = shots * w.suppression / t.men.max(10.0) * (0.25 + 0.75 * defeat);
             match w.mode {
                 FireMode::Direct => {
                     let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * acc_ctl * elev_bonus / missile_def;
@@ -400,7 +401,11 @@ impl World {
             Cause::Artillery => (0.35, 0.0),
             Cause::Melee => (0.3, 0.0),
             Cause::Impact => (0.3, 0.0),
-            Cause::Pursuit => (0.45, self.tun.capture_frac),
+            Cause::Pursuit => (0.45, self.tun.capture_frac * match self.era {
+                crate::scenario::Era::Ancient => 0.4,
+                crate::scenario::Era::Medieval => 0.6,
+                _ => 1.0,
+            }),
             Cause::Trample => (0.5, 0.0),
         };
         {
@@ -439,8 +444,16 @@ impl World {
         while let Some(ci) = c {
             if let Some(l) = &self.cmds[ci].leader {
                 if l.alive && !l.fled && l.pos.dist(pos) < rad {
-                    let exposure = if l.spec.leads_from_front { 2.5 } else { 0.4 } * self.tun.leader_exposure;
-                    let p = (frac * exposure * if cause == Cause::Artillery { 1.5 } else { 1.0 }).min(0.5);
+                    // leaders lead the charge and fight in the front rank (melee exposure), but against
+                    // missiles they are one target among many, usually the best-armoured man present
+                    let by_cause: f32 = match cause {
+                        Cause::Melee | Cause::Impact => 2.5,
+                        Cause::Artillery => 1.5,
+                        Cause::Fire => if matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval) { 0.5 } else { 1.0 },
+                        _ => 1.0,
+                    };
+                    let exposure = if l.spec.leads_from_front { by_cause } else { 0.4 * by_cause.min(1.5) } * self.tun.leader_exposure;
+                    let p = (frac * exposure).min(0.5);
                     let mut rng = self.rng(0x1EAD0 ^ ci as u64, ti as u64);
                     if rng.chance(p) {
                         let killed = rng.chance(0.55);
@@ -595,7 +608,13 @@ impl World {
                     let tdef = self.reg.formations[self.els[ti].form].melee_def.sqrt() * self.terrain.def_at(self.els[ti].pos).melee_def;
                     let d = s * (0.8 + 0.4 * fired) * tdef;
                     let r = a / (a + d).max(1e-3);
-                    let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k).clamp(0.0, 0.9);
+                    // Before firearms there is no killing volley at the moment of contact: close-order
+                    // shielded bodies were built to receive a charge and usually did collide (Hanson,
+                    // Sabin); breaking before contact was the exception, mostly of loose or light troops.
+                    let tf = &self.reg.formations[self.els[ti].form];
+                    let pre_gunpowder = matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval);
+                    let era_k = if pre_gunpowder && tf.file_w < 1.2 { 0.35 } else { 1.0 };
+                    let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
                     let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
                     let roll = rng.f32();
                     if roll < p_break {

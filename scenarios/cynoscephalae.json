@@ -61,31 +61,22 @@
     "shape": "poly",
     "pts": [
      [
-      2800,
+      2600,
       1930
      ],
      [
-      6600,
+      6900,
       1930
      ],
      [
-      6600,
+      6900,
       2160
      ],
      [
-      2800,
+      2600,
       2160
      ]
     ]
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2200,
-     2400
-    ],
-    "r": 110
    },
    {
     "terrain": "light_woods",
@@ -152,7 +143,9 @@
    "retreat_bearing": 180,
    "army_break": 0.45,
    "doctrine": {
-    "attack_style": "shock",
+    "attack_style": "fire_then_charge",
+    "volleys_before_charge": 1,
+    "fire_range": 25,
     "pursuit": "limited"
    }
   }
@@ -326,11 +319,11 @@
          "name": "Left phalanx (head)",
          "line": [
           [
-           3780,
+           4380,
            2085
           ],
           [
-           2500,
+           3100,
            2085
           ]
          ],
@@ -351,11 +344,11 @@
          "name": "Left phalanx (tail)",
          "line": [
           [
-           5560,
+           6160,
            2085
           ],
           [
-           3800,
+           4400,
            2085
           ]
          ],
@@ -377,11 +370,11 @@
          "name": "Mercenary hoplites",
          "line": [
           [
-           3222.0,
+           2722.0,
            2170
           ],
           [
-           3378.0,
+           2878.0,
            2170
           ]
          ],
@@ -492,11 +485,11 @@
          "name": "Legio II velites",
          "line": [
           [
-           1750.0,
+           1500.0,
            3015
           ],
           [
-           2150.0,
+           1900.0,
            3015
           ]
          ],
@@ -511,17 +504,20 @@
          "name": "Legio II hastati",
          "line": [
           [
-           1740.0,
+           1510.0,
            2800
           ],
           [
-           2160.0,
+           1890.0,
            2800
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.75
         },
         {
          "type": "roman_legionary",
@@ -530,17 +526,20 @@
          "name": "Legio II principes",
          "line": [
           [
-           1761.0,
+           1529.0,
            2870
           ],
           [
-           2181.0,
+           1909.0,
            2870
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.75
         },
         {
          "type": "roman_triarius",
@@ -549,11 +548,11 @@
          "name": "Legio II triarii",
          "line": [
           [
-           1740.0,
+           1510.0,
            2940
           ],
           [
-           2160.0,
+           1890.0,
            2940
           ]
          ],
@@ -578,11 +577,11 @@
          "name": "Ala sinistra velites",
          "line": [
           [
-           2550.0,
+           1910.0,
            3035
           ],
           [
-           2950.0,
+           2310.0,
            3035
           ]
          ],
@@ -597,17 +596,20 @@
          "name": "Ala sinistra hastati",
          "line": [
           [
-           2540.0,
+           1920.0,
            2820
           ],
           [
-           2960.0,
+           2300.0,
            2820
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.75
         },
         {
          "type": "roman_legionary",
@@ -616,17 +618,20 @@
          "name": "Ala sinistra principes",
          "line": [
           [
-           2561.0,
+           1939.0,
            2890
           ],
           [
-           2981.0,
+           2319.0,
            2890
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.75
         },
         {
          "type": "roman_triarius",
@@ -635,11 +640,11 @@
          "name": "Ala sinistra triarii",
          "line": [
           [
-           2540.0,
+           1920.0,
            2960
           ],
           [
-           2960.0,
+           2300.0,
            2960
           ]
          ],
@@ -759,11 +764,11 @@
          "name": "Legio I velites",
          "line": [
           [
-           3350.0,
+           2850.0,
            3035
           ],
           [
-           3750.0,
+           3250.0,
            3035
           ]
          ],
@@ -778,17 +783,20 @@
          "name": "Legio I hastati",
          "line": [
           [
-           3340.0,
+           2860.0,
            2820
           ],
           [
-           3760.0,
+           3240.0,
            2820
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.75
         },
         {
          "type": "roman_triarius",
@@ -797,11 +805,11 @@
          "name": "Legio I triarii",
          "line": [
           [
-           3340.0,
+           2860.0,
            2960
           ],
           [
-           3760.0,
+           3240.0,
            2960
           ]
          ],
@@ -826,11 +834,11 @@
          "name": "Ala dextra velites",
          "line": [
           [
-           4150.0,
+           3300.0,
            3035
           ],
           [
-           4550.0,
+           3700.0,
            3035
           ]
          ],
@@ -845,17 +853,20 @@
          "name": "Ala dextra hastati",
          "line": [
           [
-           4140.0,
+           3310.0,
            2820
           ],
           [
-           4560.0,
+           3690.0,
            2820
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.75
         },
         {
          "type": "roman_triarius",
@@ -864,11 +875,11 @@
          "name": "Ala dextra triarii",
          "line": [
           [
-           4140.0,
+           3310.0,
            2960
           ],
           [
-           4560.0,
+           3690.0,
            2960
           ]
          ],
@@ -892,7 +903,7 @@
          "men": 24,
          "name": "Elephants (8 beasts)",
          "at": [
-          3900,
+          3300,
           2650
          ],
          "facing": 0
@@ -911,11 +922,11 @@
          "name": "Roman cavalry",
          "line": [
           [
-           4750.0,
+           3950.0,
            2760
           ],
           [
-           5550.0,
+           4750.0,
            2760
           ]
          ],
@@ -941,7 +952,7 @@
       "initiative": 0.9,
       "caution": 0.2,
       "charisma": 0.5,
-      "obedience": 0.4,
+      "obedience": 0.55,
       "courage": 0.8,
       "leads_from_front": true
      },
@@ -953,17 +964,20 @@
        "name": "Legio I principes",
        "line": [
         [
-         3361.0,
+         2879.0,
          2890
         ],
         [
-         3781.0,
+         3259.0,
          2890
         ]
        ],
        "facing": 0,
        "formation": "manipular",
-       "ranks": 6
+       "ranks": 6,
+       "quality": 0.7,
+       "discipline": 0.8,
+       "experience": 0.75
       },
       {
        "type": "roman_legionary",
@@ -972,17 +986,20 @@
        "name": "Ala dextra principes",
        "line": [
         [
-         4161.0,
+         3329.0,
          2890
         ],
         [
-         4581.0,
+         3709.0,
          2890
         ]
        ],
        "facing": 0,
        "formation": "manipular",
-       "ranks": 6
+       "ranks": 6,
+       "quality": 0.7,
+       "discipline": 0.8,
+       "experience": 0.75
       }
      ],
      "initial": {
@@ -1031,7 +1048,7 @@
    "order": {
     "kind": "move",
     "target": [
-     3150,
+     3300,
      2100
     ],
     "facing": 180,
@@ -1049,7 +1066,7 @@
    "order": {
     "kind": "move",
     "target": [
-     3500,
+     3400,
      2150
     ],
     "facing": 180
@@ -1161,11 +1178,11 @@
     "target": "mac_right",
     "via": [
      [
-      3000,
+      2650,
       2400
      ],
      [
-      2500,
+      2150,
       1850
      ]
     ],
@@ -1326,6 +1343,14 @@
    "to": "11:45",
    "frac": 0.5,
    "desc": "The victorious right is broken after the rear attack"
+  },
+  {
+   "id": "philip_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "macedon",
+   "never": true,
+   "desc": "Philip escapes the field"
   },
   {
    "id": "tribune_holds",

@@ -1,0 +1,1715 @@
+{
+ "name": "Pydna, 22 June 168 BC",
+ "date": "-0168-06-22",
+ "description": "Aemilius Paullus vs Perseus on the plain below Mount Olocrus. A river skirmish over a loose beast starts an unplanned battle; the Macedonian phalanx drives the Paelignians back, then loses its alignment on broken ground and the Roman maniples go into the gaps; Perseus quits the field early. Sources: Plutarch Aem. 18-21; Livy 44.40-42. See docs/research/conduct/pydna.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "14:30",
+ "duration_h": 3.5,
+ "dt": 2,
+ "map": {
+  "width": 6400,
+  "height": 4400,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "tilt",
+    "bearing": 180,
+    "grade": 0.008
+   },
+   {
+    "type": "hill",
+    "c": [
+     2300,
+     4200
+    ],
+    "r": [
+     1800,
+     700
+    ],
+    "h": 90
+   },
+   {
+    "type": "hill",
+    "c": [
+     700,
+     3300
+    ],
+    "r": [
+     500,
+     500
+    ],
+    "h": 35
+   }
+  ],
+  "features": [
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      4950,
+      0
+     ],
+     [
+      4930,
+      1800
+     ],
+     [
+      4960,
+      2600
+     ],
+     [
+      5000,
+      4400
+     ]
+    ],
+    "width": 14
+   },
+   {
+    "terrain": "rocky",
+    "shape": "poly",
+    "pts": [
+     [
+      1500,
+      2860
+     ],
+     [
+      3300,
+      2860
+     ],
+     [
+      3300,
+      3200
+     ],
+     [
+      1500,
+      3200
+     ]
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      6400,
+      0
+     ],
+     [
+      6400,
+      900
+     ],
+     [
+      0,
+      900
+     ]
+    ]
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1502,
+     2301
+    ],
+    "r": 57
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1455,
+     2413
+    ],
+    "r": 69
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1481,
+     2588
+    ],
+    "r": 63
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1700,
+     2312
+    ],
+    "r": 51
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1699,
+     2429
+    ],
+    "r": 56
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1649,
+     2601
+    ],
+    "r": 57
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1893,
+     2335
+    ],
+    "r": 54
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1808,
+     2415
+    ],
+    "r": 64
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1819,
+     2564
+    ],
+    "r": 67
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     1992,
+     2295
+    ],
+    "r": 55
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2004,
+     2428
+    ],
+    "r": 58
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2038,
+     2574
+    ],
+    "r": 64
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2253,
+     2282
+    ],
+    "r": 58
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2216,
+     2406
+    ],
+    "r": 71
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2207,
+     2580
+    ],
+    "r": 51
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2372,
+     2321
+    ],
+    "r": 72
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2433,
+     2463
+    ],
+    "r": 49
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2372,
+     2535
+    ],
+    "r": 53
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2564,
+     2300
+    ],
+    "r": 61
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2615,
+     2457
+    ],
+    "r": 50
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2549,
+     2598
+    ],
+    "r": 60
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2806,
+     2303
+    ],
+    "r": 57
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2744,
+     2409
+    ],
+    "r": 49
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2756,
+     2583
+    ],
+    "r": 69
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2951,
+     2319
+    ],
+    "r": 49
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2997,
+     2403
+    ],
+    "r": 54
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     2984,
+     2541
+    ],
+    "r": 64
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     3161,
+     2331
+    ],
+    "r": 67
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     3142,
+     2433
+    ],
+    "r": 72
+   },
+   {
+    "terrain": "rocky",
+    "shape": "circle",
+    "c": [
+     3124,
+     2581
+    ],
+    "r": 48
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.1,
+  "temp_c": 27,
+  "sunrise": "05:20",
+  "sunset": "20:10",
+  "wind_bearing": 0,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "mac",
+   "name": "Macedonians (Perseus)",
+   "color": "#c89b3a",
+   "retreat_bearing": 0,
+   "army_break": 0.5,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "rom",
+   "name": "Romans and allies (Paullus)",
+   "color": "#b3322f",
+   "retreat_bearing": 180,
+   "army_break": 0.45,
+   "doctrine": {
+    "attack_style": "fire_then_charge",
+    "volleys_before_charge": 1,
+    "fire_range": 25,
+    "pursuit": "limited"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "macedon",
+   "name": "Macedonian army (Perseus)",
+   "children": [
+    {
+     "id": "mac_phalanx",
+     "name": "Macedonian phalanx",
+     "children": [
+      {
+       "id": "mac_pl",
+       "name": "Phalanx left (leukaspides)",
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 28,
+         "men": 256,
+         "name": "Leukaspides (white shields)",
+         "line": [
+          [
+           1570.0,
+           1850
+          ],
+          [
+           2074.0,
+           1850
+          ]
+         ],
+         "facing": 180,
+         "quality": 0.84,
+         "discipline": 0.86,
+         "experience": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "mac_pc",
+       "name": "Phalanx centre",
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 28,
+         "men": 256,
+         "name": "Phalanx centre",
+         "line": [
+          [
+           2074.0,
+           1850
+          ],
+          [
+           2578.0,
+           1850
+          ]
+         ],
+         "facing": 180,
+         "quality": 0.86,
+         "discipline": 0.88,
+         "experience": 0.55
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "mac_pr",
+       "name": "Phalanx right (chalkaspides)",
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 24,
+         "men": 256,
+         "name": "Chalkaspides (bronze shields)",
+         "line": [
+          [
+           2578.0,
+           1850
+          ],
+          [
+           3010.0,
+           1850
+          ]
+         ],
+         "facing": 180,
+         "quality": 0.9,
+         "discipline": 0.9,
+         "experience": 0.6
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      },
+      {
+       "id": "mac_agema",
+       "name": "Agema (3,000 picked men)",
+       "units": [
+        {
+         "type": "phalangite",
+         "count": 12,
+         "men": 250,
+         "name": "Agema (royal guard)",
+         "line": [
+          [
+           3030.0,
+           1850
+          ],
+          [
+           3222.0,
+           1850
+          ]
+         ],
+         "facing": 180,
+         "quality": 0.96,
+         "discipline": 0.96,
+         "experience": 0.8,
+         "motivation": 0.3
+        }
+       ],
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "leader": {
+      "name": "Phalanx commanders (Hippias, Milo)",
+      "skill": 0.55,
+      "aggression": 0.55,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.7,
+      "courage": 0.7
+     },
+     "echelon": "wing",
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_light_w",
+     "name": "Light infantry and mercenaries (left)",
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 8,
+       "men": 250,
+       "name": "Light infantry (left)",
+       "line": [
+        [
+         1064.0,
+         1850
+        ],
+        [
+         1336.0,
+         1850
+        ]
+       ],
+       "facing": 180,
+       "formation": "skirmish",
+       "ranks": 5
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_light_e",
+     "name": "Light infantry and mercenaries (right)",
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 6,
+       "men": 250,
+       "name": "Light infantry (right)",
+       "line": [
+        [
+         3448.0,
+         1880
+        ],
+        [
+         3652.0,
+         1880
+        ]
+       ],
+       "facing": 180,
+       "formation": "skirmish",
+       "ranks": 5
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_cav",
+     "name": "Macedonian horse (Perseus' cavalry)",
+     "units": [
+      {
+       "type": "greek_cav",
+       "count": 14,
+       "men": 250,
+       "name": "Macedonian cavalry (right)",
+       "line": [
+        [
+         3460.0,
+         1870
+        ],
+        [
+         4440.0,
+         1870
+        ]
+       ],
+       "facing": 180,
+       "quality": 0.8
+      },
+      {
+       "type": "greek_cav",
+       "count": 2,
+       "men": 250,
+       "name": "Macedonian cavalry (left)",
+       "line": [
+        [
+         730.0,
+         1870
+        ],
+        [
+         870.0,
+         1870
+        ]
+       ],
+       "facing": 180
+      }
+     ],
+     "leader": {
+      "name": "Perseus' cavalry commanders",
+      "skill": 0.4,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.4,
+      "obedience": 0.7,
+      "courage": 0.5
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_thracians",
+     "name": "Thracians at the river",
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 4,
+       "men": 200,
+       "name": "Thracians (river)",
+       "line": [
+        [
+         5070.0,
+         2200
+        ],
+        [
+         5230.0,
+         2200
+        ]
+       ],
+       "facing": 180,
+       "formation": "skirmish",
+       "ranks": 5,
+       "quality": 0.6
+      }
+     ],
+     "leader": {
+      "name": "Alexander (Thracian commander)",
+      "skill": 0.5,
+      "aggression": 0.7,
+      "initiative": 0.7,
+      "caution": 0.2,
+      "charisma": 0.5,
+      "obedience": 0.5,
+      "courage": 0.7
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    }
+   ],
+   "side": "mac",
+   "echelon": "army",
+   "experience": 0.5,
+   "rest": 0.8,
+   "leader": {
+    "name": "Perseus",
+    "skill": 0.3,
+    "aggression": 0.3,
+    "initiative": 0.2,
+    "caution": 0.6,
+    "charisma": 0.3,
+    "obedience": 0.5,
+    "courage": 0.2
+   }
+  },
+  {
+   "id": "roman",
+   "name": "Roman army (L. Aemilius Paullus)",
+   "children": [
+    {
+     "id": "rom_main",
+     "name": "Roman main body",
+     "children": [
+      {
+       "id": "alaS",
+       "name": "Ala sinistra (allies)",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Ala sinistra hastati",
+         "line": [
+          [
+           1570.0,
+           2750
+          ],
+          [
+           1950.0,
+           2750
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Ala sinistra principes",
+         "line": [
+          [
+           1589.0,
+           2820
+          ],
+          [
+           1969.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 75,
+         "name": "Ala sinistra triarii",
+         "line": [
+          [
+           1570.0,
+           2890
+          ],
+          [
+           1950.0,
+           2890
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        },
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 300,
+         "name": "Ala sinistra velites",
+         "line": [
+          [
+           1560.0,
+           2965
+          ],
+          [
+           1960.0,
+           2965
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8
+        }
+       ],
+       "echelon": "brigade",
+       "experience": 0.6,
+       "leader": {
+        "name": "Legate of the left ala",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.6,
+        "courage": 0.75
+       }
+      },
+      {
+       "id": "leg2",
+       "name": "Legio II",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Legio II hastati",
+         "line": [
+          [
+           1960.0,
+           2750
+          ],
+          [
+           2340.0,
+           2750
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Legio II principes",
+         "line": [
+          [
+           1979.0,
+           2820
+          ],
+          [
+           2359.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 75,
+         "name": "Legio II triarii",
+         "line": [
+          [
+           1960.0,
+           2890
+          ],
+          [
+           2340.0,
+           2890
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        },
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 300,
+         "name": "Legio II velites",
+         "line": [
+          [
+           1950.0,
+           2965
+          ],
+          [
+           2350.0,
+           2965
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8
+        }
+       ],
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of the 2nd legion",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.6,
+        "courage": 0.75
+       }
+      },
+      {
+       "id": "leg1",
+       "name": "Legio I",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Legio I hastati",
+         "line": [
+          [
+           2350.0,
+           2750
+          ],
+          [
+           2730.0,
+           2750
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Legio I principes",
+         "line": [
+          [
+           2369.0,
+           2820
+          ],
+          [
+           2749.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 75,
+         "name": "Legio I triarii",
+         "line": [
+          [
+           2350.0,
+           2890
+          ],
+          [
+           2730.0,
+           2890
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        },
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 300,
+         "name": "Legio I velites",
+         "line": [
+          [
+           2340.0,
+           2965
+          ],
+          [
+           2740.0,
+           2965
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8
+        }
+       ],
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of the 1st legion",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.6,
+        "courage": 0.75
+       }
+      },
+      {
+       "id": "alaD",
+       "name": "Ala dextra (allies)",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Ala dextra hastati",
+         "line": [
+          [
+           2740.0,
+           2750
+          ],
+          [
+           3120.0,
+           2750
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Ala dextra principes",
+         "line": [
+          [
+           2759.0,
+           2820
+          ],
+          [
+           3139.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 75,
+         "name": "Ala dextra triarii",
+         "line": [
+          [
+           2740.0,
+           2890
+          ],
+          [
+           3120.0,
+           2890
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        },
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 300,
+         "name": "Ala dextra velites",
+         "line": [
+          [
+           2730.0,
+           2965
+          ],
+          [
+           3130.0,
+           2965
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8
+        }
+       ],
+       "echelon": "brigade",
+       "experience": 0.6,
+       "leader": {
+        "name": "Legate of the right ala",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.6,
+        "courage": 0.75
+       }
+      },
+      {
+       "id": "rom_pael",
+       "name": "Paelignians (Salvius)",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 5,
+         "men": 200,
+         "name": "Paelignians",
+         "line": [
+          [
+           3175.0,
+           2720
+          ],
+          [
+           3425.0,
+           2720
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.65,
+         "discipline": 0.6,
+         "experience": 0.5,
+         "motivation": 0.4
+        }
+       ],
+       "leader": {
+        "name": "Salvius (Paelignian commander)",
+        "skill": 0.5,
+        "aggression": 0.9,
+        "initiative": 0.8,
+        "caution": 0.1,
+        "charisma": 0.6,
+        "obedience": 0.55,
+        "courage": 0.9,
+        "leads_from_front": true
+       },
+       "echelon": "battalion",
+       "initial": {
+        "kind": "hold",
+        "immediate": true
+       }
+      }
+     ],
+     "echelon": "wing",
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "rom_cav",
+     "name": "Roman and allied cavalry",
+     "units": [
+      {
+       "type": "roman_cav",
+       "count": 6,
+       "men": 200,
+       "name": "Cavalry (left)",
+       "line": [
+        [
+         940.0,
+         2750
+        ],
+        [
+         1360.0,
+         2750
+        ]
+       ],
+       "facing": 0
+      },
+      {
+       "type": "roman_cav",
+       "count": 8,
+       "men": 200,
+       "name": "Cavalry (right)",
+       "line": [
+        [
+         3370.0,
+         2750
+        ],
+        [
+         3930.0,
+         2750
+        ]
+       ],
+       "facing": 0
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "echelon": "regiment"
+    },
+    {
+     "id": "rom_guard",
+     "name": "River guard (Marrucini, Paelignians, Samnite horse)",
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 2,
+       "men": 300,
+       "name": "Marrucini/Paelignian cohorts",
+       "line": [
+        [
+         4640.0,
+         2380
+        ],
+        [
+         4760.0,
+         2380
+        ]
+       ],
+       "facing": 0,
+       "formation": "manipular",
+       "ranks": 6,
+       "experience": 0.5
+      },
+      {
+       "type": "roman_cav",
+       "count": 2,
+       "men": 60,
+       "name": "Samnite squadrons",
+       "line": [
+        [
+         4750.0,
+         2430
+        ],
+        [
+         4850.0,
+         2430
+        ]
+       ],
+       "facing": 0
+      }
+     ],
+     "leader": {
+      "name": "Officer of the river guard",
+      "skill": 0.4,
+      "aggression": 0.7,
+      "initiative": 0.7,
+      "caution": 0.2,
+      "charisma": 0.4,
+      "obedience": 0.3,
+      "courage": 0.7
+     },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "echelon": "battalion"
+    },
+    {
+     "id": "rom_nasica",
+     "name": "Scipio Nasica's flank column",
+     "units": [
+      {
+       "type": "roman_legionary",
+       "count": 20,
+       "men": 200,
+       "name": "Nasica's column",
+       "line": [
+        [
+         400.0,
+         3150
+        ],
+        [
+         1000.0,
+         3150
+        ]
+       ],
+       "facing": 0,
+       "formation": "manipular",
+       "ranks": 8,
+       "quality": 0.7,
+       "discipline": 0.8,
+       "experience": 0.7
+      },
+      {
+       "type": "roman_cav",
+       "count": 1,
+       "men": 120,
+       "name": "Nasica's horse",
+       "line": [
+        [
+         670.0,
+         3250
+        ],
+        [
+         730.0,
+         3250
+        ]
+       ],
+       "facing": 0
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "echelon": "brigade",
+     "leader": {
+      "name": "P. Cornelius Scipio Nasica",
+      "skill": 0.7,
+      "aggression": 0.6,
+      "initiative": 0.8,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.6,
+      "courage": 0.7,
+      "leads_from_front": false
+     }
+    }
+   ],
+   "side": "rom",
+   "echelon": "army",
+   "experience": 0.62,
+   "rest": 0.8,
+   "leader": {
+    "name": "L. Aemilius Paullus",
+    "skill": 0.8,
+    "aggression": 0.5,
+    "initiative": 0.7,
+    "caution": 0.6,
+    "charisma": 0.7,
+    "obedience": 0.6,
+    "courage": 0.8
+   }
+  }
+ ],
+ "script": [
+  {
+   "to": "rom_guard",
+   "from": "rom_guard",
+   "order": {
+    "kind": "attack",
+    "target": "mac_thracians",
+    "pursue": true,
+    "immediate": true
+   },
+   "note": "A loose beast bolts for the far bank; the river guard goes after it and the Thracians on the far bank engage them (Livy 44.40, Plutarch Aem. 18)",
+   "at": "15:00"
+  },
+  {
+   "to": "mac_thracians",
+   "from": "mac_thracians",
+   "order": {
+    "kind": "attack",
+    "target": "rom_guard",
+    "immediate": true
+   },
+   "note": "Alexander's Thracians sally across the stream",
+   "at": "15:03",
+   "when": {
+    "enemy_near": {
+     "command": "mac_thracians",
+     "dist": 350
+    }
+   }
+  },
+  {
+   "to": "mac_phalanx",
+   "from": "macedon",
+   "order": {
+    "kind": "attack",
+    "target": "rom_main",
+    "pace": "walk"
+   },
+   "note": "Perseus orders the phalanx forward as the skirmish spreads (Plutarch 18: the Bronze-shield lines fill the plain)",
+   "at": "15:20",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_guard"
+      }
+     },
+     {
+      "after": {
+       "time": "15:35"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "mac_light_w",
+   "from": "macedon",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_main"
+   },
+   "note": "Light troops cover the left",
+   "at": "15:20",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_guard"
+      }
+     },
+     {
+      "after": {
+       "time": "15:35"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "mac_light_e",
+   "from": "macedon",
+   "order": {
+    "kind": "skirmish",
+    "target": "rom_main"
+   },
+   "note": "Light troops cover the right",
+   "at": "15:20",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "rom_guard"
+      }
+     },
+     {
+      "after": {
+       "time": "15:35"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "rom_pael",
+   "from": "rom_pael",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "immediate": true,
+    "pursue": false
+   },
+   "note": "Salvius flings his standard into the enemy ranks and the Paelignians rush after it (Plutarch 20.1)",
+   "at": "15:25",
+   "when": {
+    "enemy_near": {
+     "command": "rom_pael",
+     "dist": 110
+    }
+   }
+  },
+  {
+   "to": "rom_main",
+   "from": "roman",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "pace": "quick"
+   },
+   "note": "Paullus sees clefts and intervals open in the phalanx on the uneven ground and sends cohorts into them (Plutarch 20.4)",
+   "at": "15:40",
+   "when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "mac_phalanx"
+      }
+     },
+     {
+      "after": {
+       "time": "15:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "rom_nasica",
+   "from": "roman",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "via": [
+     [
+      500,
+      2700
+     ],
+     [
+      500,
+      1400
+     ],
+     [
+      1300,
+      1250
+     ]
+    ],
+    "pace": "quick",
+    "discretionary": true
+   },
+   "note": "Nasica's column works round the left over the broken ground to fall on the phalanx's flank and rear (disputed role)",
+   "at": "15:40",
+   "when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "mac_phalanx"
+      }
+     },
+     {
+      "after": {
+       "time": "15:40"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "to": "mac_cav",
+   "from": "macedon",
+   "order": {
+    "kind": "leave_field",
+    "immediate": true
+   },
+   "note": "Perseus rides for Pella with the horse",
+   "at": "15:40",
+   "when": {
+    "leader_lost": {
+     "command": "macedon"
+    }
+   }
+  },
+  {
+   "to": "rom_cav",
+   "from": "roman",
+   "order": {
+    "kind": "attack",
+    "target": "mac_light_w",
+    "pursue": true
+   },
+   "note": "Roman horse rides down the routed",
+   "at": "16:00",
+   "when": {
+    "routed": {
+     "command": "mac_phalanx",
+     "frac": 0.4
+    }
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "plain",
+   "shape": "rect",
+   "c": [
+    2400,
+    2500
+   ],
+   "size": [
+    1800,
+    600
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "rom_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "rom",
+   "desc": "Roman victory"
+  },
+  {
+   "id": "mac_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "mac",
+   "from": "16:15",
+   "to": "18:00",
+   "desc": "Phalanx collapses within ~1 h of the gaps opening; ~2-3 h total"
+  },
+  {
+   "id": "mac_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "min": 0.55,
+   "max": 0.97,
+   "desc": "~20,000+ killed and ~11,000 captured of ~32,000"
+  },
+  {
+   "id": "rom_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "rom",
+   "max": 0.05,
+   "desc": "Roman dead 80-100 (wounded more numerous)"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "mac",
+   "b": "rom",
+   "min": 15.0,
+   "desc": "Macedonian:Roman loss ratio >> 10"
+  },
+  {
+   "id": "cav_never",
+   "grade": "A",
+   "kind": "contact",
+   "command": "mac_cav",
+   "never": true,
+   "desc": "Perseus' cavalry never closes (PY-3)"
+  },
+  {
+   "id": "pael_hurt",
+   "grade": "B",
+   "kind": "losses",
+   "command": "rom_pael",
+   "min": 0.06,
+   "at": "15:55",
+   "desc": "Paelignians take the heavy early losses (Plutarch 20.1-3)"
+  },
+  {
+   "id": "phalanx_front",
+   "grade": "A",
+   "kind": "losses",
+   "command": "mac_phalanx",
+   "max": 0.06,
+   "at": "15:50",
+   "desc": "Phalanx front invulnerable while compact"
+  },
+  {
+   "id": "gaps_then_rout",
+   "grade": "A",
+   "kind": "routs",
+   "command": "mac_phalanx",
+   "from": "16:15",
+   "to": "17:45",
+   "frac": 0.5,
+   "desc": "Phalanx breaks after the gaps open (PY-7)"
+  },
+  {
+   "id": "agema_dies",
+   "grade": "B",
+   "kind": "losses",
+   "command": "mac_agema",
+   "min": 0.8,
+   "desc": "The 3,000 picked men fight on to destruction"
+  },
+  {
+   "id": "perseus_lives",
+   "grade": "C",
+   "kind": "leader_killed",
+   "command": "macedon",
+   "never": true,
+   "desc": "Perseus escapes"
+  }
+ ]
+}

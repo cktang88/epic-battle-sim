@@ -493,6 +493,25 @@ impl World {
     }
 
     /// Leader positions; personality-driven behaviour (initiative, flight, hesitation).
+    /// Coordinate-wise median of a command's fighting elements (robust to detachments).
+    pub fn cmd_median(&self, c: usize) -> Option<V2> {
+        let mut xs: Vec<f32> = vec![];
+        let mut ys: Vec<f32> = vec![];
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if el.fighting() {
+                xs.push(el.pos.x);
+                ys.push(el.pos.y);
+            }
+        }
+        if xs.is_empty() {
+            return self.cmd_centroid(c);
+        }
+        xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        Some(V2::new(xs[xs.len() / 2], ys[ys.len() / 2]))
+    }
+
     pub fn update_leaders(&mut self) {
         for c in 0..self.cmds.len() {
             let Some(l) = &self.cmds[c].leader else { continue };
@@ -516,12 +535,25 @@ impl World {
                     }
                 }
             }
+            // a commander's post is behind the bulk of his command: use the median position, so a
+            // detached column far away does not drag him (Hydarnes' column at Thermopylae)
             let pos = match best {
                 Some((p, _)) => Some(p),
-                None => self.cmd_centroid(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }),
+                None => self.cmd_median(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }),
             };
             if let Some(p) = pos {
-                self.cmds[c].leader.as_mut().unwrap().pos = p;
+                let dt = self.dt;
+                let l = self.cmds[c].leader.as_mut().unwrap();
+                if l.pos == V2::ZERO || front {
+                    l.pos = p;
+                } else {
+                    // he rides to his post (trot ~3 m/s), he does not teleport
+                    let d = p - l.pos;
+                    let step = (3.0 * dt).min(d.len());
+                    if d.len() > 1e-3 {
+                        l.pos = l.pos + d.norm() * step;
+                    }
+                }
             }
         }
     }

@@ -62,7 +62,7 @@ impl World {
         let n = self.els.len();
         let tun = self.tun.clone();
         // routing positions for contagion
-        let routers: Vec<(u8, V2)> = self.els.iter().filter(|e| e.active() && e.state.fleeing() && !e.feigning).map(|e| (e.side, e.pos)).collect();
+        let routers: Vec<(u8, V2, f32)> = self.els.iter().filter(|e| e.active() && e.state.fleeing() && !e.feigning).map(|e| (e.side, e.pos, e.men)).collect();
         // enemy elephants (horses fear them)
         let elephants: Vec<(u8, V2)> = self.els.iter().filter(|e| e.fighting() && e.kind == Kind::Elephant).map(|e| (e.side, e.pos)).collect();
         let mut new_routs: Vec<usize> = vec![];
@@ -79,9 +79,13 @@ impl World {
             let mut contagion = 0.0f32;
             let pos = self.els[i].pos;
             let back = -V2::from_bearing(self.els[i].facing);
-            for &(s, p) in &routers {
-                if s == side && p.dist(pos) < tun.m_contagion_r && p != pos {
-                    contagion += 1.0;
+            // panic spreads in proportion to how much of what a man can see is running:
+            // a fleeing company barely affects a division, a fleeing division sweeps a company away
+            let my_men = self.els[i].men.max(10.0);
+            for &(s, p, rm) in &routers {
+                let d = p.dist(pos);
+                if s == side && d < tun.m_contagion_r && p != pos {
+                    contagion += (rm / my_men).sqrt().min(1.5) * (1.0 - d / tun.m_contagion_r);
                 }
             }
             let mut horse_fear = 0.0;
@@ -274,10 +278,13 @@ impl World {
             // contagion shock to visible friends
             let r = self.tun.m_contagion_r;
             let shock = self.tun.m_contagion_shock * if elite { 2.0 } else { 1.0 };
+            let rmen = self.els[i].men;
             for j in 0..n {
-                if j != i && self.els[j].side == side && self.els[j].fighting() && self.els[j].pos.dist(pos) < r {
+                let d = self.els[j].pos.dist(pos);
+                if j != i && self.els[j].side == side && self.els[j].fighting() && d < r {
                     let q = self.els[j].quality;
-                    self.els[j].morale -= shock * (1.3 - 0.6 * q);
+                    let scale = (rmen / self.els[j].men.max(10.0)).sqrt().min(1.5) * (1.0 - d / r);
+                    self.els[j].morale -= shock * scale * (1.3 - 0.6 * q);
                 }
             }
             if elite {
@@ -409,16 +416,25 @@ impl World {
             let caught = fleeing && !e.contacts.is_empty(); // overtaken: pursuers are among them
             let trapped = 0.05 + if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 } + if caught { 0.35 } else { 0.0 };
             let exhausted = 0.4 + e.fatigue.min(1.0);
-            let resolve = 1.0 - 0.5 * e.quality * e.motivation;
+            // elite, highly motivated troops (Spartans, the Guard) virtually never lay down their arms
+            let resolve = (1.0 - 0.9 * e.quality * e.motivation).max(0.03);
             let hz = quarter * trapped * exhausted * resolve; // per minute
             let mut rng = self.rng(i as u64, 0x5A2E);
             if rng.chance(1.0 - (-hz * dtm).exp()) {
                 give_up.push(i);
             }
         }
+        // how many of those who try to surrender are actually taken alive: in antiquity and the
+        // middle ages (outside ransomable nobles) men who threw down their arms were mostly cut down
+        let spared = match self.era {
+            Era::Ancient => 0.35,
+            Era::Medieval => 0.45,
+            _ => 0.95,
+        };
         for i in give_up {
             let e = &mut self.els[i];
-            e.captured += e.men;
+            e.captured += e.men * spared;
+            e.killed += e.men * (1.0 - spared);
             e.men = 0.0;
             e.state = MState::Surrendered;
             let name = e.name.clone();
