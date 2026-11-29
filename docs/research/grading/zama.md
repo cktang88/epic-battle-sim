@@ -91,7 +91,7 @@ What is not checkpointed, and why:
 
 ## 4. Prisoner and killed checks
 
-### Starting strength (sum of count x men from `zamma.json`)
+### Starting strength (sum of count x men from `scenarios/zama.json`)
 
 Roman and allied (`rom`):
 - rom_vel 30 x 200 = 6,000

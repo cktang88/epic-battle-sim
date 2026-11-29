@@ -1,0 +1,126 @@
+# Grading reference: Leuctra (6 July 371 BC)
+
+Companion to `scenarios/leuctra.json` and `docs/research/conduct/leuctra.md`. Format follows `docs/research/grading/cannae.md`. The scenario JSON has not been edited.
+
+Source status. The primary texts are taken from the conduct doc's record of its fetched translations: Xenophon *Hellenica* 6.4.2-17, Plutarch *Pelopidas* 17-23, Diodorus 15.51-56, Pausanias 9.13. I re-checked none of them here and ran no web searches, since the conduct doc already covers the gaps. Its note applies: the Xenophon sub-section numbers may be off by one. Tags: [S] = in a fetched primary text (as recorded in the conduct doc); [D] = design assumption; [M] = modern reconstruction.
+
+Starting strength, from the JSON (count x men):
+- Boeotian side (`boeotian`): `theban_column` 1 x 3,700 = 3,700; `sacred_band` 1 x 300 = 300; `boeotian_right` 5 x 500 = 2,500; `boeotian_cav` 2 x 400 = 800. **Total 7,300** (matches the JSON description).
+- Spartan side (`spartan`): `spartan_army` = `lac_left` 800 + `spartiates` 700 + `lac_right` 800 = **2,300** (the Lacedaemonian wing); `spartan_allies` 7 x 1,000 = 7,000; `spartan_cav` 2 x 500 = 1,000. **Total 10,300.**
+
+---
+
+## 1. Aims of each side
+
+### Boeotians (Epaminondas, with the Theban column)
+
+- **Decision to fight.** The seven boeotarchs divide; the vote to fight carries, Epaminondas pressing it. Diod. 15.53.3 [S] (4:3); Paus. 9.13.6-7 [S] (3:3, then Brachyllides' vote).
+- **Shape of the attack.** The best troops go on one wing, with Epaminondas in person; the weaker wing is told to avoid battle and withdraw gradually. Diod. 15.55.2 [S] ("intending to give to the finish with them himself"; oblique formation).
+- **Direction.** Plutarch has the phalanx drawn "obliquely towards the left", i.e. away from the Spartan centre towards the Spartan right. Plut. *Pel.* 23.1 [S].
+- **Target.** The column is aimed at "that part of the army which was around the king". Xen. 6.4.12 [S, per conduct doc].
+- **Pace.** The column runs at the last stretch. Diod. 15.55.3 [S] ("double-quick").
+- **Sacred Band.** Pelopidas moves out at the run, before the Spartan wing has extended or closed. Plut. *Pel.* 23.2 [S].
+- **Cavalry.** The Boeotian horse is posted in front of the phalanx and rides at the Spartan horse. Xen. 6.4.10 [S].
+
+### Lacedaemonians (King Cleombrotus)
+
+- **Decision to fight.** The king is pushed to fight by opinion at home, and his army fights. Xen. 6.4.5 [S]; the vote is recorded at Diod. 15.53.3 and Paus. 9.13.6-7 [S].
+- **Aim.** To hold the field and fight the enemy from the front. The king leads the army against the Boeotians. Xen. 6.4.13 [S].
+- **Manoeuvre.** Open out the right to outflank and envelop the Boeotian column. Plut. *Pel.* 23.1-2 [S] ("to surround Epaminondas and envelop him"). Diodorus has both wings in a crescent. Diod. 15.55.3 [S]. The two descriptions may be one manoeuvre [M] (conduct doc section 9.5).
+- **Hold the line.** The Spartan dead sell their ground without breaking formation. Diod. 15.56.2 [S] ("at first, as they gave ground they would not break their formation").
+- **Allies.** Unwilling; the left is not committed. Xen. 6.4.15 [S] ("without heart for fighting"); Paus. 9.13.9 [S] (allies "giving way wherever the enemy attacked").
+
+### Where the sources disagree on aims
+
+Xenophon never names Epaminondas or Pelopidas in the fight; the Boeotian aim is drawn from Diodorus and Plutarch alone. Diodorus has no cavalry action (conduct doc section 1). The sim therefore treats the Boeotian aim as attested in outline (weak right held back, strong left strikes) and the Spartan aim as attested in outline (king's wing to envelop, left unwilling).
+
+---
+
+## 2. Recommended aspect weights (0-3)
+
+| Aspect | Weight | Justification |
+|---|---|---|
+| objective | **3** | All four sources agree on a Boeotian victory and on the Spartan right/king's wing being broken (Xen. 6.4.14; Diod. 15.56.2; Plut. *Pel.* 23.2; Paus. 9.13.10). This is the most reliable thing in the set. |
+| position | **2** | Relative positions are well sourced: the Boeotian left (east) strikes the Spartan right (east), the Boeotian right is refused (Diod. 15.55.2; Plut. 23.1), and the Spartan right is pushed back to the camp across the trench (Xen. 6.4.14). But no source gives metres, and the frame (650 m between lines, tolerances, the x of each unit) is [D]. Weighting 3 would give the design frame more force than the sources do. |
+| event | **1** | The order cavalry, then column, then Spartan right, then left is sourced (Xen. 6.4.13-14; Plut. 23.2), but only Xenophon has the cavalry action and Diodorus omits it. No ancient source gives a clock time for the battle; the sim starts at 13:00 [D], and all checkpoint times are [D]. |
+| losses | **2** | The bands are reliable (Spartan dead about 1,000, the Spartiates about 400 of 700, Boeotians 47 to about 300), but point values conflict. Xenophon, Pausanias and Diodorus differ by a factor of four on Spartan dead (Xen. 6.4.15 "almost a thousand"; Paus. 9.13.12 "more than a thousand"; Diod. 15.56.4 "more than four thousand"). Weight held at 2 for that reason. |
+| leaders | **2** | Cleombrotus's mortal wounding is attested (Xen. 6.4.13; Diod. 15.55.5; Paus. 9.13.10), and Epaminondas survives (Paus. 9.13.11, post-battle burial order). But Xenophon says Cleombrotus was carried off alive, which conflicts with Diodorus' death on the field. Deinon, Sphodrias and Cleonymus fall only in Xenophon (6.4.14). Leader effects in the sim are not well tested by the sources. |
+
+**Ready-to-paste:** see Section 6.
+
+---
+
+## 3. Position checkpoints
+
+### Coordinate frame
+
+- x is east, y is south, and facing 0 is north (conduct doc section 3). Boeotians sit north (y ~1130-1340) and face south (`facing` 180). The Spartan line is south (y ~1810-1906) and faces north (`facing` 0). For both sides, the right is east: the Spartan right (`spartiates` x 1614, `lac_right` x 1670) is opposite the Boeotian left (`theban_column` x 1614).
+- Lines: Boeotian refused right at y 1130 (`boeotian_right`); column start y 1225; Boeotian horse y 1340. Spartan horse y 1810; Spartan phalanx front y 1906 (`lac_left`, `spartiates`, `lac_right`); Peloponnesian allies y 1900 (x 793-1468).
+- Trench: `map.features` line at y 2230, x 600-2300. Camp zone: `spartan_camp`, centre (1300, 2450), 1,600 x 400, so y 2250-2650 and x 500-2100.
+- The sim anchor for a unit is assumed to be its centre. This is a [D] assumption to confirm against the engine. For a column 50 ranks deep (50 m), the centre sits about 25 m behind the front.
+
+### Checkpoints
+
+```json
+{"id": "column_meets_spartan_front", "grade": "B", "kind": "position", "command": "theban_column", "at": "13:10", "pos": [1613.8, 1850], "tol": 120, "desc": "The Theban column's centre is at the Spartan front at the east end, where its front has met the Spartan horse-screen and the Spartiates. Xen. 6.4.13 (the Theban companies charge once the horse has gone); Diod. 15.55.3 (double-quick); Plut. 23.2. Derivation: Spartan phalanx front y 1906, horse screen y 1810; column front reaches the line near y 1880, centre about 25 m behind it, so about 1850-1880. x is the column's own oob x (1613.8), which is straight ahead and matches the Spartan king's position. Time 13:10 is [D] (no source gives a clock time). The tolerance covers a few minutes of walk versus run pace."}
+```
+
+```json
+{"id": "spartan_horse_falls_on_phalanx", "grade": "B", "kind": "position", "command": "spartan_cav", "at": "13:15", "pos": [1613.8, 1885], "tol": 90, "desc": "The beaten Lacedaemonian horse falls back into its own hoplites before the phalanxes meet. Xen. 6.4.13 ('they had fallen foul of their own hoplites'). Derivation: horse line at y 1810 and phalanx front at y 1906 (oob), 96 m apart; the retreat closes that gap, so the horse ends just in front of the phalanx at about 1885. x is the centre of the horse line (1543.8 to 1683.8). The source gives the direction, not the distance; tol 90 covers the horse's depth. Time sits inside spartan_cav_first (13:00-13:25)."}
+```
+
+```json
+{"id": "refused_wing_holds_back", "grade": "C", "kind": "position", "command": "boeotian_right", "at": "13:30", "pos": [1424.8, 1080], "tol": 120, "desc": "The refused Boeotian centre and right stays out of the fight and ends north of its start line (y 1130). Diod. 15.55.2-3 ('avoid battle', 'withdraw gradually as the enemy attacks'). No source gives a distance withdrawn, so the point 1080 and tol 120 (960-1200, which includes the start line) are [D]; grade C for that reason. x is the centre of its line (1312.3 to 1537.3)."}
+```
+
+```json
+{"id": "allies_cross_trench", "grade": "B", "kind": "position", "command": "spartan_allies", "at": "14:00", "pos": [1300, 2300], "tol": 250, "desc": "The Spartan left (Peloponnesian allies) gives way and crosses the trench in front of the camp. Xen. 6.4.14 ('crossed the trench which chanced to be in front of their camp'); Paus. 9.13.9 (allies giving way). Derivation: trench at y 2230; camp zone y 2250-2650 and centred at x 1300 (`spartan_camp`). The point is just south of the trench at the camp's centre x. Time is inside spartan_army_breaks (13:15-15:00) and is [D]."}
+```
+
+```json
+{"id": "right_pushed_back", "grade": "C", "kind": "position", "command": "lac_right", "at": "13:45", "pos": [1670, 2000], "tol": 150, "desc": "The outer Lacedaemonian mora, beside the Spartiates, is pushed back south from its 1906 line toward the camp. Xen. 6.4.14 ('the right wing was being pushed back'); Diod. 15.56.2 (gave ground, not breaking formation). The direction is sourced; the distance is not, so the centre of 100 m back and tol 150 are [D]. x is its oob centre (1670). Time is inside spartan_right_routs (13:05-14:30)."}
+```
+
+---
+
+## 4. Killed checks
+
+Each fraction is killed / starting strength from Section 0 of this file (the JSON `count` x `men`).
+
+```json
+{"id": "spartan_side_dead", "grade": "B", "kind": "losses", "side": "spartan", "count": "killed", "min": 0.08, "max": 0.12, "desc": "Spartan side dead about 1,000 Lacedaemonians (Xen. 6.4.15 'almost a thousand'; Paus. 9.13.12 'more than a thousand') plus few allies (Paus. 9.13.11). Arithmetic: 900 / 10,300 = 0.087; 1,200 / 10,300 = 0.117. Diodorus' 'more than four thousand' (15.56.4) would be 0.39 and is excluded (Loeb note, conduct doc section 1)."}
+```
+
+```json
+{"id": "lacedaemonian_wing_dead", "grade": "B", "kind": "losses", "command": "spartan_army", "count": "killed", "min": 0.36, "max": 0.50, "desc": "The Lacedaemonian wing (lac_left + spartiates + lac_right = 2,300). Xen. 6.4.15 'almost a thousand', all Lacedaemonian, so allies are excluded. Arithmetic: 900 / 2,300 = 0.39; 1,000 / 2,300 = 0.43; 1,150 / 2,300 = 0.50. Upper bound allows Paus. 9.13.12 'more than a thousand'."}
+```
+
+```json
+{"id": "spartiates_dead", "grade": "B", "kind": "losses", "command": "spartiates", "count": "killed", "min": 0.50, "max": 0.65, "desc": "About 400 of some 700 Spartiates fall (Xen. 6.4.15). Arithmetic: 400 / 700 = 0.571; band 0.50-0.65 is 350-455 men, which allows Xenophon's 'about'."}
+```
+
+```json
+{"id": "boeotian_side_dead", "grade": "B", "kind": "losses", "side": "boeotian", "count": "killed", "min": 0.005, "max": 0.05, "desc": "Boeotian dead 47 (Paus. 9.13.12) to about 300 (Diod. 15.56.4) of 7,300. Arithmetic: 47 / 7,300 = 0.006; 300 / 7,300 = 0.041. Xenophon gives no Boeotian figure. Covers the same range as the existing boeotian_losses (grade A, max 0.06)."}
+```
+
+```json
+{"id": "spartan_allies_dead", "grade": "B", "kind": "losses", "command": "spartan_allies", "count": "killed", "min": 0.0, "max": 0.04, "desc": "Allies took up few dead, and some took up none (Paus. 9.13.11); Xen. 6.4.15 says they fought without heart. Arithmetic: 0.04 x 7,000 = 280 at most. Matches the existing allies_light (max 0.04)."}
+```
+
+Not graded: no source gives a dead count for `theban_column`, `sacred_band` or `boeotian_right` alone. The refused wing is said to avoid battle (Diod. 15.55.2), which suggests few losses, but that is not a number.
+
+---
+
+## 5. Leaders
+
+- Cleombrotus: keep `cleombrotus_falls` (grade A, `leader_killed`, 13:05-15:00). Xenophon says he was carried off alive (6.4.13), and Diodorus has him dying of many wounds on the field (15.55.5). Both fit a `leader_killed` check that counts death, which the conduct doc also uses.
+- Epaminondas: keep `epaminondas_lives` (grade B, `never`). Pausanias 9.13.11 has him supervising the burial order after the battle.
+- Deinon, Sphodrias and Cleonymus (Xen. 6.4.14): sourced in Xenophon only. Not graded as separate checks.
+
+---
+
+## 6. Ready-to-paste grading
+
+```json
+{"grading": {"objective": 3, "position": 2, "event": 1, "losses": 2, "leaders": 2, "note": "All four sources agree on a Boeotian victory and on the Spartan king's wing being broken, so objective carries the most weight. Relative positions are sourced (the left-wing column strikes the Spartan right, the Boeotian right is refused, the Spartan right is pushed back over the trench), but the metres and clock times are design, so position and event sit below objective. Losses are graded as bands, not point values: Xenophon's about 1,000 Lacedaemonian dead and about 400 of 700 Spartiates against Pausanias and Diodorus; Boeotians 47 to about 300. Cleombrotus's death is attested by two sources, though Xenophon says he was carried off alive."}}
+```
