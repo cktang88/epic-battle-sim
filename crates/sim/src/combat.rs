@@ -190,7 +190,26 @@ impl World {
                 continue;
             }
             let misfire = w.misfire + w.rain_misfire * wet;
-            let rof = w.rof * e.drill.clamp(0.5, 1.6) * condition * (1.0 - misfire).max(0.05);
+            // Fire control: formed musketeers open with volleys given by word of command (slower,
+            // levelled together, officers checking the aim) and then the fire degenerates into
+            // fire at will (faster, hasty, high, through the smoke) — Muir, Nosworthy, Hughes.
+            // Loose-order troops always fire individually aimed shots.
+            let (rof_ctl, acc_ctl) = if w.class == DamageClass::Ballistic && w.mode == FireMode::Direct && f.file_w < 1.5 {
+                let n_ctl = self.cmds[e.cmd].doctrine.controlled_volleys.unwrap_or(match self.era {
+                    crate::scenario::Era::EarlyModern | crate::scenario::Era::Napoleonic => 2,
+                    crate::scenario::Era::Acw => 1,
+                    _ => 0,
+                });
+                let controlled = e.fire_seq < n_ctl && e.officers > 0.4 && matches!(e.state, MState::Steady | MState::Shaken);
+                if controlled {
+                    (0.6, 1.3)
+                } else {
+                    (1.0, 0.75 + 0.25 * e.discipline)
+                }
+            } else {
+                (1.0, 1.0)
+            };
+            let rof = w.rof * rof_ctl * e.drill.clamp(0.5, 1.6) * condition * (1.0 - misfire).max(0.05);
             let shots = firing * rof * self.dt / 60.0;
             let first_mult = 1.0 + (w.first_volley - 1.0) * first;
             let vis = vis_smoke * vis_fog;
@@ -201,7 +220,7 @@ impl World {
             let mut supp = shots * w.suppression / t.men.max(10.0);
             match w.mode {
                 FireMode::Direct => {
-                    let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * elev_bonus / missile_def;
+                    let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * acc_ctl * elev_bonus / missile_def;
                     cas = shots * p * w.lethality * defeat;
                 }
                 FireMode::Canister => {
@@ -320,6 +339,7 @@ impl World {
                     if k == 0 && e.reload[k] >= 1.0 {
                         e.reload[k] -= 1.0;
                         e.volleys += 1;
+                        e.fire_seq += 1;
                     } else if e.reload[k] >= 1.0 {
                         e.reload[k] -= 1.0;
                         if self.reg.unit_weapons[e.ut].len() > 1 && e.reload[0] < 0.01 {
@@ -334,6 +354,7 @@ impl World {
                 e.idle_fire_s += self.dt;
                 if e.idle_fire_s > 90.0 {
                     e.first_left = 0.0;
+                    e.fire_seq = 0;
                 }
             }
             for h in o.hits {
@@ -397,6 +418,15 @@ impl World {
                 Cause::Melee | Cause::Impact => 2.0,
                 _ => 1.0,
             } * self.officer_bias;
+            // comrades help the wounded to the rear (and some use it as an excuse to leave):
+            // common among militia and raw troops, rare where officers and file closers hold the ranks
+            if t.kind == Kind::Infantry && !t.state.fleeing() && matches!(cause, Cause::Fire | Cause::Artillery) {
+                let wounded = (cas - cap) * (1.0 - kill_frac);
+                let k = (0.6 * (1.0 - t.discipline) * (1.15 - 0.5 * t.officers)).clamp(0.0, 0.8);
+                let leave = (wounded * k).min(t.men);
+                t.men -= leave;
+                t.absent += leave;
+            }
             let lost = (cas / before * exposure).min(1.0);
             t.officers = (t.officers * (1.0 - lost)).max(0.0);
             t.discipline = t.disc0 * (0.5 + 0.5 * t.officers);

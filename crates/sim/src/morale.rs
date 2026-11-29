@@ -132,6 +132,12 @@ impl World {
             drain += tun.m_army_drain * demor;
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
+            // men who went back with wounded drift back to the colours once things are quiet
+            if quiet && !e.state.fleeing() && e.absent > 0.0 {
+                let back = e.absent * (dtm / 25.0).min(1.0);
+                e.absent -= back;
+                e.men += back;
+            }
             if e.morale < e.morale0 {
                 // officers and sergeants steady the men; without them recovery is slow
                 rec += tun.m_recover * (e.morale0 - e.morale) * if quiet { 1.0 } else { 0.25 } * (0.4 + 0.6 * e.officers);

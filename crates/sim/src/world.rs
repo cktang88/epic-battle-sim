@@ -123,6 +123,10 @@ pub struct Element {
     pub slot: V2,
     /// Surviving fraction of the company officers / NCO cadre (file closers, sergeants).
     pub officers: f32,
+    /// Volleys fired since this element opened fire (reset after a pause in firing).
+    pub fire_seq: u32,
+    /// Able men temporarily out of the ranks (helping wounded to the rear, skulking); they drift back when quiet.
+    pub absent: f32,
     /// Discipline with a full cadre; effective discipline falls as officers are lost.
     pub disc0: f32,
     pub via: VecDeque<V2>,
@@ -190,7 +194,7 @@ impl Element {
         self.active() && !self.state.fleeing()
     }
     pub fn losses(&self) -> f32 {
-        self.men0 - self.men
+        self.men0 - self.men - self.absent
     }
     pub fn turn_toward(&mut self, b: f32, max_rate: f32, dt: f32) {
         let d = wrap_angle(b - self.facing);
@@ -643,6 +647,8 @@ impl World {
                 axis: facing,
                 slot: pos,
                 officers: 1.0,
+                fire_seq: 0,
+                absent: 0.0,
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 pace: 0,

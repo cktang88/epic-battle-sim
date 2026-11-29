@@ -171,6 +171,10 @@ pub struct Doctrine {
     /// Volleys before the charge (FireThenCharge).
     #[serde(default)]
     pub volleys_before_charge: Option<u32>,
+    /// Controlled (word-of-command) volleys before fire degenerates into fire at will.
+    /// Default by era: 2 for linear-era muskets, 1 for ACW, 0 for missile troops.
+    #[serde(default)]
+    pub controlled_volleys: Option<u32>,
     /// Infantry lie down / shelter behind crest when under artillery fire and not engaged.
     #[serde(default)]
     pub reverse_slope: bool,
