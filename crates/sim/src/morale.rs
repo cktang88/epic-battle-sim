@@ -297,39 +297,42 @@ impl World {
             if self.sides[s].broken {
                 continue;
             }
+            // Weight each body by its military value: an army is beaten when its fighting core is,
+            // not when expendable levies or skirmishers run (Morgan *planned* for his militia to go).
             let mut men0 = 0.0;
             let mut bad = 0.0;
             for e in &self.els {
                 if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
                     continue;
                 }
-                men0 += e.men0;
-                bad += e.men0 - e.men;
+                let value = e.quality.clamp(0.05, 1.0).powf(1.5);
+                men0 += e.men0 * value;
+                let mut b = e.losses();
                 if e.state == MState::Broken {
-                    bad += e.men;
+                    b += e.men;
                 } else if e.state == MState::Routing && !e.feigning {
-                    bad += e.men * 0.5;
+                    b += e.men * 0.5;
                 }
+                bad += b * value;
             }
             if men0 <= 0.0 {
                 continue;
             }
             let frac = bad / men0;
             self.sides[s].bad_frac = frac;
-            let root_gone = self.sides[s].root_cmd.and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || l.fled).unwrap_or(false);
-            let thr = self.sides[s].army_break * if root_gone { 0.6 } else { 1.0 } * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0));
-            // an army does not collapse while the enemy is collapsing faster
-            let enemy_bad = self.sides.iter().enumerate().filter(|(k, _)| *k != s).map(|(_, x)| x.bad_frac).fold(0.0f32, f32::max);
-            let _ = enemy_bad;
-            let over = frac > thr;
-            if over {
+            let root = self.sides[s].root_cmd.and_then(|c| self.cmds[c].leader.as_ref());
+            let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false);
+            // a stubborn commander-in-chief keeps a battered army in the field longer
+            let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);
+            let thr = self.sides[s].army_break * resolve * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0));
+            let _ = root_gone;
+            // the break must persist (~3 min) — momentary panics that rally do not end a battle
+            if frac > thr {
                 self.sides[s].break_pressure_s += 30.0;
             } else {
                 self.sides[s].break_pressure_s = (self.sides[s].break_pressure_s - 30.0).max(0.0);
             }
-            let frac_now = frac;
             let thr = if self.sides[s].break_pressure_s >= 180.0 { 0.0 } else { f32::MAX };
-            let frac = frac_now;
             if frac > thr {
                 self.sides[s].broken = true;
                 self.sides[s].broken_t = Some(self.t);
