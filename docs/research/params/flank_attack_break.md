@@ -76,3 +76,15 @@ Budget note: 8 web searches and 2 page fetches were used. Hastings, Marathon, Le
 - Muir (via a review) supports the view that cohesion, not casualty count, drives breaks. This is the only modern claim in hand and is UNVERIFIED against the book.
 - Order of magnitude: the sources do not support a number. The most defensible reading is that a break driven by flank/rear attack is a matter of sustained contact, not a single-blow event, in these cases. Treat any minute-scale figure as an assumption to be stated as such.
 - Next reads, in priority: Greek Polybius 18.26 and 15.14; Plutarch Aem. 20-21 text; Gutenberg du Picq (flank/panic); Dempsey, Albuera 1811; Fletcher, Quatre Bras; Muir pages on cavalry vs. infantry.
+
+## How the engine uses this (morale.rs)
+
+- **Flank attacks act through combat.** A body attacked in flank or rear takes more casualties
+  (`flank_mult`/`rear_mult`, with the shield side exposed) and loses order. Its morale falls
+  through the loss-rate term.
+- **Flank fear term.** `m_flank`/`m_rear` is weighted by the weight of the threatening force
+  against the body. It is no longer doubled when the body is also engaged in front. That doubling
+  had no source, and it broke elite bodies in about 5 minutes with ~5% losses: the Spartiates at
+  Thermopylae, Hastings fyrd, the Cynoscephalae phalanx end. That contradicts the sourced cases
+  where surrounded men fought on (Cannae, the kolonos). The base rates `m_flank` 0.10/min and
+  `m_rear` 0.18/min remain PROVISIONAL: no timed source exists.

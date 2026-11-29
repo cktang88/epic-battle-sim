@@ -153,7 +153,11 @@ impl World {
                 1 => tun.m_flank,
                 2 => tun.m_rear,
                 _ => 0.0,
-            } * if e.melee_any { 2.0 } else { 1.0 } * (1.0 - 0.7 * fort) * weight;
+            } * (1.0 - 0.7 * fort) * weight;
+            // (no extra multiplier for being engaged in front as well: a flank attack on an engaged
+            // body works through the casualties and disorder it inflicts -- flank_mult/rear_mult in
+            // melee -- and surrounded men fought on and were killed in place, Cannae (Polybius
+            // 3.116) and the kolonos (Hdt 7.225); flank_attack_break.md)
             if e.incoming_tick > 0.0 && !e.can_reply {
                 drain += tun.m_unanswered;
             }
@@ -181,7 +185,7 @@ impl World {
             drain += tun.m_push * e.push_tick;
             let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens;
             {
-                let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * if e.melee_any { 2.0 } else { 1.0 };
+                let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * weight;
                 e.mdbg = [
                     tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
                     tun.m_supp_k * e.suppression.min(1.5) * sens,
