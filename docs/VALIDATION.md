@@ -180,3 +180,13 @@ failures reported by the held-out agent, ranked (this is the generalisation back
 9. No combined pike-and-shot body.
 Overfitting signs: per-scenario `army_break` (0.4-0.97) acts as an outcome knob; the
 pursuit-driven loss model suits a rout-heavy training set.
+
+### Melee geometry vs Polybius 18.29-30 (melee_mechanics_ancient.md)
+Checked: sarissa phalanx 0.9 m/man and 5 ranks of points (engine 1.0 m, 5 ranks); hoplite 0.9 m
+(engine 0.9). Open: Roman 6 ft (1.8 m) per man incl. a 3 ft interval, one Roman facing 10 pike
+points (engine manipular 1.0 m). Not changed yet: widths are files x file_w, so 1.8 m widens every
+maniple 80% and alters Cannae/Pydna/Cynoscephalae deployments; and the figure is debated (open
+fighting order vs closed). To test as a separate experiment, checked on the held-out set.
+Also open from Vegetius 1.12 / Polybius 2.30-33: thrust kills more than cut (gladius/spear vs
+Gallic long sword); killed share of melee casualties ~11% in a stand-up fight (Ilerda) vs the
+engine's unsourced 30%.
