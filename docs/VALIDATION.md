@@ -54,6 +54,7 @@ The engine is validated against history, not tuned to it.
 | Hastings fyrd breaks before charges taken "in flank" at first contact | the pre-contact nerve test used the raw box aspect at 25 m: an attacker just beyond a narrow element's width read as Flank (x1.6) though the neighbour's front covered it | one shared `line_aspect` (a flank resting on an adjacent friend is two fronts) used by contacts, the nerve test and impact |
 | Thermopylae: Hydarnes never takes the Greeks in the rear | scenario bug: the column's move target (2800,640) lay outside the `greek_rear` zone that triggers its attack, so it halted on the hillside | move target on the road inside the zone; descent starts with Xerxes' attack, since Hdt 7.225 puts the Immortals in the rear after the sortie |
 | Thermopylae: dismissed allies cut down; Greek army counted broken | out-of-bounds counted as an impassable obstacle, so bodies leaving the field were deflected along the map edge and never exited (and met a straying Immortals block) | the map edge is an exit for bodies leaving the field or fleeing |
+| Cowpens British losses 98% once fugitives could leave the map | the loss checkpoints counted men who ran off and escaped (`dispersed`) as losses; historical figures are killed + wounded + captured | `cmd_losses`/`side_losses` count casualties (K+W+C); morale's army-break and leaders' caution still count every man gone from the ranks |
 
 Mechanisms added from the conduct research:
 
@@ -95,3 +96,4 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
   well as muskets (2 ranks in deep_mass). The evidence for how many archer ranks shoot over the
   front is weak (`archery_in_depth.md`: Arrian *Ektaxis* puts one archer rank behind 8 heavy ranks;
   9 Persian archer ranks is a single secondary claim). Left unchanged.
+

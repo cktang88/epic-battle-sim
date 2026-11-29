@@ -700,7 +700,7 @@ impl World {
             // Caution: halt costly attacks
             if let Some(o) = &self.cmds[c].order {
                 if matches!(o.spec.kind, OrderKind::Attack) && o.distributed {
-                    let loss = self.cmd_losses(c) / self.cmds[c].men0.max(1.0);
+                    let loss = self.cmds[c].all_elements.iter().map(|&e| self.els[e].losses()).sum::<f32>() / self.cmds[c].men0.max(1.0);
                     if loss > 0.25 + 0.4 * (1.0 - l.spec.caution) && rng.chance(0.3 * l.spec.caution) {
                         self.event("halt", side as i32, c as i32, -1, format!("{} halts the costly attack", l.spec.name));
                         let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };

@@ -215,8 +215,14 @@ impl Element {
     pub fn fighting(&self) -> bool {
         self.active() && !self.state.fleeing()
     }
+    /// Men no longer in the ranks for any reason (killed, wounded, captured, or scattered/escaped):
+    /// what an army's morale feels as lost.
     pub fn losses(&self) -> f32 {
         self.men0 - self.men - self.absent
+    }
+    /// Casualties in the historical sense: killed, wounded and captured.
+    pub fn casualties(&self) -> f32 {
+        self.killed + self.wounded + self.captured
     }
     pub fn turn_toward(&mut self, b: f32, max_rate: f32, dt: f32) {
         let d = wrap_angle(b - self.facing);
@@ -843,12 +849,15 @@ impl World {
         1.0 - fighting / present0
     }
 
+    /// Casualties of a command as history counts them: killed, wounded and captured. Men who ran
+    /// off the field and escaped are not casualties (Cowpens: 110 KIA, 229 WIA, ~600 captured).
     pub fn cmd_losses(&self, c: usize) -> f32 {
-        self.cmds[c].all_elements.iter().map(|&e| self.els[e].losses()).sum()
+        self.cmds[c].all_elements.iter().map(|&e| self.els[e].casualties()).sum()
     }
 
+    /// Casualties of a side (killed + wounded + captured); see `cmd_losses`.
     pub fn side_losses(&self, s: u8) -> f32 {
-        self.els.iter().filter(|e| e.side == s).map(|e| e.losses()).sum()
+        self.els.iter().filter(|e| e.side == s).map(|e| e.casualties()).sum()
     }
 }
 
