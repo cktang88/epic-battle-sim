@@ -285,8 +285,10 @@ impl Terrain {
         if base >= 99.0 {
             return base;
         }
-        // Mud: wetness (0..1) x ground sensitivity. Horses & wheels suffer most.
+        // Mud: wetness (0..1) x ground sensitivity. Horses & wheels suffer most. Men on foot are
+        // slowed by the energy cost of sinking in (physio::effort_speed), not by a multiplier here.
         let mud_mult = match kind {
+            Kind::Infantry if !mounted => 0.0,
             Kind::Infantry => 0.6,
             Kind::Cavalry | Kind::Chariot => 0.9,
             Kind::Elephant => 0.7,

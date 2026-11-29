@@ -272,3 +272,144 @@ Recommended parameters, provisional:
 
 - https://journals.biologists.com/jeb/article/201/13/2071/7687/Mechanics-and-Energetics-of-Human-Locomotion-on (abstract, checked)
 - https://doi.org/10.1242/jeb.201.13.2071 (redirect to the above)
+
+## Pass 3: mud, snow, water, sand per-speed data
+
+Status: partial. Seven web searches and about 10 fetches this pass. Sand has per-speed data
+(abstract level). Snow, mud and water have no usable per-speed net cost-of-transport (CoT)
+numbers yet. Confidence is stated per item below. Nothing in sections 1 to 4 or the pass 2
+section was changed.
+
+### Sand: Zamparo et al. 1992 (checked, abstract only)
+
+Zamparo P, Perini R, Orizio C, Sacher M, Ferretti G (1992), "The energy cost of walking or
+running on sand", *Eur J Appl Physiol* 65(2):183-187, doi 10.1007/BF00705078, PMID 1327762.
+Full text not open access. Abstract read via https://archive-ouverte.unige.ch/unige:10151.
+
+- Walking on sand: CoT rises roughly linearly with speed, 3.1 J/kg/m at 3 km/h and 5.5 J/kg/m
+  at 7 km/h.
+- Walking on firm ground: minimum 2.3 J/kg/m at 4.5 km/h, higher at both lower and higher speeds.
+- Running on sand: roughly flat at about 5.3 J/kg/m, about 1.2 times firm-ground running.
+- Walking ratio above 3 km/h: about 1.8 on sand versus firm.
+- The abstract does not say whether values are net or gross. The sand-to-firm walking ratio
+  is compared with the Lejeune abstract figures in pass 2.
+
+Fit to the walking sand data (two points from the abstract, so this is a line through two
+points, not a regression; v in m/s, CoT in J/kg/m, 3 km/h = 0.833 m/s, 7 km/h = 1.944 m/s):
+
+    C_sand(v) = 1.30 + 2.16 * v        (net CoT assumed; 3 km/h and 7 km/h points only)
+
+Mapping to the model form P/(W+L) = eta*1.5*v^2 + c_sink*v, with C = P/((W+L)v):
+
+- eta_sand (velocity term) = 2.16 / 1.5 = 1.44
+- c_sink,sand = 1.30 J/kg/m
+
+Ratios to firm ground, using the firm minimum 2.3 at 1.25 m/s as the baseline at that speed
+(a crude firm line, C_firm = 1.5v + 0.43, is used for the two speeds where no firm measurement is given):
+
+| Speed (m/s) | Sand C (J/kg/m) | Firm C (J/kg/m) | Ratio | Confidence |
+|---|---|---|---|---|
+| 0.83 (3 km/h) | 3.1 (measured) | about 1.7 (model) | about 1.9 | low |
+| 1.25 (4.5 km/h) | 4.0 (fit) | 2.3 (measured min) | about 1.7 | moderate |
+| 1.94 (7 km/h) | 5.5 (measured) | about 3.3 (model) | about 1.65 | low |
+
+Running on sand, from the abstract: CoT about 5.3 J/kg/m, ratio about 1.2 to firm. Do not use
+the walking eta for running.
+
+Comparison with the pass 2 placeholder: pass 2 set c_sink = 1.6 from an assumed P_stand of
+1.5 W/kg. The Zamparo-based fit gives c_sink about 1.3 and eta about 1.44 for the velocity term.
+The Pandolf eta of 2.1 (table, section 1) is larger than this fit. The two differ because the
+Pandolf eta multiplies a gross-cost term, while the fit here is on net CoT from an abstract
+with unknown net/gross basis. Use with caution. Confidence in the sand fit: low to moderate.
+
+### Snow: no per-speed cost data this pass (not obtained)
+
+- Pandolf, Haisman & Goldman (1976), "Metabolic energy expenditure and terrain coefficients for
+  walking on snow", *Ergonomics* 19:683-690. Found as a citation; full text not obtained. The
+  DTIC search did not return a copy. ADA056625 (apps.dtic.mil) returned HTTP 403 and was not read.
+- Richmond, Potter, Looney & Santee (2019), *Applied Ergonomics* 74:48-54, doi
+  10.1016/j.apergo.2018.08.017, PMID 30487109. Abstract read via PubMed snippet only. It proposes
+  a snow terrain coefficient eta built from depth h and density rho0, with z = h(1 - rho0/1.186),
+  and eta = 0.0005 z. Units and the depth/density inputs are not confirmed from the full text, so
+  do not use this formula in code yet. PubMed page itself returned a cookie prompt, not the text.
+- No CoT-vs-speed numbers for snow were obtained. The pass 1 eta table (2.5, 3.3, 4.1 at 15, 25,
+  35 cm) is still the only usable snow data. Confidence: high for eta at the three depths, no
+  per-speed information.
+
+### Water (wading): qualitative data only (checked, abstract/body text)
+
+Halsey, Tyler & Kuliukas (2014), "The energy costs of wading in water", *Biology Open* 3(7):571-574,
+doi 10.1242/bio.20147831, PMC4154292. Full text read.
+
+- Knee-height (n = 10) and thigh-height (n = 10) wading compared with land walking (control n = 16)
+  at four cadences (33, 45, 60, 90 steps/min) and one extra cadence (75 steps/min) for wading.
+- Differences between conditions at each speed were small. One-way ANOVAs at four speeds all gave
+  p > 0.15. Knee-height wading was slightly lower than the other conditions at every speed except
+  the highest.
+- Ghesquiere & Bunkens (chest-deep, 0.3-0.7 m/s): wading cost rose above land cost only above about
+  0.35 m/s. Curves for chest, waist and no-water converged below about 0.3 m/s.
+- Exact VO2 values are in Table 2 and Figure 1, which were not in the text. No CoT numbers obtained.
+
+Implication: this contradicts the pass 1 water estimates (knee eta 2.0-3.0, thigh 3.5-5.0). The
+drag-based sanity check in section 1 does not match these data at slow speed. Pohl et al. (2003,
+EWAC PDF) reports waist-deep water costs less than thigh-deep for running. Ivaniski-Mello et al.
+(2022) reports non-monotonic depth dependence. Confidence in pass 1 water eta: now low. Recommend
+setting knee-deep eta near 1.2-1.5 at speeds below 0.5 m/s, and treating faster or deeper cases as
+unresolved until Table 2 is checked.
+
+### Mud, wet clay, marsh, paddy: no data found
+
+One search on soldier mud/wet-clay energetics returned only general load-carriage work (USARIEM
+Military Medicine study on complex terrain: predictive equations underestimate cost; surfaces not
+confirmed to include mud). A second search on deformable substrates found no mud study. The
+closest measured surfaces are natural terrain: Kowalsky et al. (2021, PLoS One, PMC7806134), 10
+adults, outdoor, net metabolic rate at about 1.25-1.33 m/s:
+
+| Surface | Net metabolic rate (W) | Net CoT (as reported, unitless) | Ratio to sidewalk CoT |
+|---|---|---|---|
+| Sidewalk | 189.1 | 0.232 | 1.00 |
+| Dirt | 204.4 | 0.241 | about 1.04 |
+| Gravel | 218.9 | 0.272 | about 1.17 |
+| Grass | 223.2 | 0.275 | about 1.19 |
+| Woodchips | 240.8 | 0.294 | about 1.27 |
+
+These are not soft-deformable surfaces, and the CoT unit is unlabelled in the source. Use only as a
+bound that surface roughness alone costs roughly 5-30 percent. Mud remains unquantified.
+Confidence on mud: none (no number). Keep the pass 2 mud estimates, marked low or very low.
+
+### Other sources noted, not read
+
+- Pinnington & Dawson (2001), *Eur J Appl Physiol* 86(1):62-70, titled "Running economy of elite surf
+  iron men and male runners, on soft dry beachsand and grass". Search snippet only. It reports sand
+  running cost significantly higher than grass, in J/kg/m, aerobic plus anaerobic. A ratio of about
+  1.5-1.6 at 8 km/h appears in a separate snippet and could not be matched to this paper. Not used
+  in the fit.
+- Lejeune, Willems & Heglund (1998): full text PDF (LJMU mirror, /24141/8/) returned raw PDF
+  binary, not readable with WebFetch. Pass 2 abstract figures stand.
+- Davies & Mackinnon (2006), cited in an LJMU review: walking energy on sand up to 1.34 times
+  firm. Not checked at source. This is well below the Lejeune and Zamparo ratios, so sand ratios are
+  study-dependent.
+- Grant et al. (2022), J R Soc Interface, foam-substrate walking: CoT rises with foam thickness,
+  mechanism is longer strides. Not a soft-ground field study. Not used.
+
+### Pass 3 parameter updates (provisional)
+
+| Parameter | Pass 2 value | Pass 3 value | Range | Confidence |
+|---|---|---|---|---|
+| eta sand (velocity term) | 2.1 (Pandolf) | 1.44 (Zamparo fit) or 2.1 (Pandolf) | 1.4-2.1 | low-moderate |
+| c_sink sand | 1.6 (placeholder) | 1.3 (Zamparo fit) | 0.8-2.0 | low |
+| Sand walk ratio, 1.25 m/s | 2.1-2.7 (Lejeune energy) | about 1.7 (Zamparo, CoT) | 1.3-2.7 | low-moderate |
+| eta water, knee, speed < 0.5 m/s | 2.0-3.0 | 1.2-1.5 | 1.0-2.0 | low (Halsey 2014) |
+| eta snow | 1.3 + 0.08 d | unchanged | 2.5-4.1 at 15-35 cm | high at those depths |
+| c_sink snow, mud | none | none | none | no data |
+
+### Sources (this pass)
+
+- https://archive-ouverte.unige.ch/unige:10151 (Zamparo 1992 record and abstract numbers, checked)
+- https://doi.org/10.1007/BF00705078 (Zamparo 1992 DOI, not fetched)
+- https://pubmed.ncbi.nlm.nih.gov/30487109/ (Richmond 2019, cookie page only, abstract via search snippet)
+- https://www.biorxiv.org/content/biorxiv/early/2019/12/30/2019.12.29.890434.full.pdf (search result only, not read)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC4154292 (Halsey 2014 wading, checked)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC7806134 (Kowalsky 2021 natural surfaces, checked)
+- https://apps.dtic.mil/sti/pdfs/ADA056625.pdf (HTTP 403, not read)
+- https://researchonline.ljmu.ac.uk/24141/8/Human%20walking%20biomechanics%20on%20sand%20substrates%20of%20varying%20foot%20sinking%20depth.pdf (binary PDF, not readable)

@@ -37,10 +37,66 @@ pub fn p_sat(t: f32) -> f32 {
     0.611 * (17.27 * t / (t + 237.3)).exp()
 }
 
+/// Body mass of a pre-modern soldier: ~60-70 kg (energy_cost_locomotion.md, stature by era).
+pub const MAN_KG: f32 = 65.0;
+/// Effort men hold under a pace order, as a fraction of VO2max: self-paced load carriage tracks
+/// ~45% VO2max for 1-3.5 h marches (Knapik 1989), 0.40 march; quick step 0.55 (self_paced_effort.md).
+/// Charging/running is near-maximal effort, 0.90 (0.85-1.00; PROVISIONAL, no measured assault
+/// intensity found): above critical power (0.75) it spends the W' reserve, so men struggling forward
+/// through mud at a crawl still blow themselves (Agincourt: "could scarcely lift their weapons").
+pub const EFFORT_MARCH: f32 = 0.40;
+pub const EFFORT_QUICK: f32 = 0.55;
+pub const EFFORT_CHARGE: f32 = 0.90;
+/// Extra cost per metre on yielding ground, J/kg/m: loose sand 1.30 with eta 1.44 (two-point fit to
+/// Zamparo et al. 1992; soft_ground_energetics.md pass 3). Mud: no study found; wet soft ground
+/// uses the sand value scaled by wetness x softness (PROVISIONAL analogy).
+pub const SINK_SAND: f32 = 1.30;
+
+/// A soldier's working capacity: VO2max power (W). Modern trained soldiers ~49-50 ml/kg/min
+/// (endurance_recovery.md); levies lower (slope with quality PROVISIONAL).
+pub fn man_p_max(quality: f32) -> f32 {
+    let vo2 = 42.0 + 13.0 * quality.clamp(0.0, 1.0);
+    MAN_KG * vo2 * 20.1 / 60.0
+}
+
+/// Fraction of capacity left: falls above ~38.5 C core and beyond 2% body-mass water loss
+/// (Cheuvront & Kenefick 2014; slopes PROVISIONAL).
+pub fn capacity(core: f32, dehyd: f32) -> f32 {
+    (1.0 - 0.08 * (core - 1.5).max(0.0) - 0.03 * (dehyd * 100.0 - 2.0).max(0.0)).clamp(0.4, 1.0)
+}
+
+/// Yielding-ground cost per metre (J/kg/m) for terrain `sink` and wetness x softness `soft`.
+pub fn sinkage(sink: f32, soft: f32) -> f32 {
+    sink + SINK_SAND * soft.clamp(0.0, 1.0)
+}
+
+/// The fastest walking speed (m/s, <= v_max) at which a man's metabolic power stays within
+/// `p_target` W: men under a march order slow down on soft ground, uphill and under heavy loads
+/// rather than exceed the effort they can keep up (self_paced_effort.md).
+pub fn effort_speed(w: f32, load: f32, limb: f32, g: f32, eta: f32, sink: f32, p_target: f32, v_max: f32) -> f32 {
+    let p = |v: f32| foot_power(w, load, limb, v, g, eta, sink, 0.0);
+    if p(v_max) <= p_target {
+        return v_max;
+    }
+    if p(0.05) >= p_target {
+        return 0.05;
+    }
+    let (mut lo, mut hi) = (0.05f32, v_max);
+    for _ in 0..14 {
+        let mid = 0.5 * (lo + hi);
+        if p(mid) > p_target {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    lo
+}
+
 /// Metabolic power (W) of a man of mass w carrying `load` kg (limb-borne `limb` kg of it) moving
-/// at v m/s up grade `g` (rise/run), on ground of terrain factor `eta`, and fighting `fight`
-/// share of the time.
-pub fn foot_power(w: f32, load: f32, limb: f32, v: f32, g: f32, eta: f32, fight: f32) -> f32 {
+/// at v m/s up grade `g` (rise/run), on ground of terrain factor `eta` with an extra yielding-ground
+/// cost `sink` J/kg/m, and fighting `fight` share of the time.
+pub fn foot_power(w: f32, load: f32, limb: f32, v: f32, g: f32, eta: f32, sink: f32, fight: f32) -> f32 {
     // limb-borne kg cost ~2.7x torso kg: fitted to Askew et al. 2011 (35 kg harness, about half on
     // the limbs, raised walking cost 2.1-2.3x; leg-swing power +63%, breathing restricted)
     let l = load + 1.7 * limb;
@@ -52,8 +108,10 @@ pub fn foot_power(w: f32, load: f32, limb: f32, v: f32, g: f32, eta: f32, fight:
         // running: ~4 W/kg per m/s plus climbing (vertical work at ~25% efficiency)
         eta * (w + l) * (4.0 * v) + (w + l) * 9.81 * v * g.max(0.0) / 0.25
     };
+    // pulling the feet out of yielding ground costs per metre, however slowly one goes
+    let sinking = (w + l) * sink * v;
     // active exchanges at ~10 W/kg (12 in 35 kg of armour) for two-thirds of the time
-    stand + mv + fight * (2.0 / 3.0) * 10.0 * (w + 0.5 * l)
+    stand + mv + sinking + fight * (2.0 / 3.0) * 10.0 * (w + 0.5 * l)
 }
 
 /// Heat storage rate (W) for a body with metabolic power m under the given conditions.
@@ -136,20 +194,15 @@ impl World {
                 let m = r * b.p_max;
                 (b, m, r)
             } else {
-                // pre-modern soldiers ~60-70 kg (energy_cost_locomotion.md)
-                let mass = 65.0;
-                // VO2max: modern trained soldiers ~49-50 ml/kg/min; levies lower (PROVISIONAL slope)
-                let vo2 = 42.0 + 13.0 * e.quality.clamp(0.0, 1.0);
+                let mass = MAN_KG;
                 // sweat ceiling 0.65 L/h unacclimatised to 1.0 acclimatised (ISO 7933): midpoint
-                let b = Body { mass, area: 1.75, p_max: mass * vo2 * 20.1 / 60.0, sweat_max: 0.8 * 2.42e6 / 3600.0 };
+                let b = Body { mass, area: 1.75, p_max: man_p_max(e.quality), sweat_max: 0.8 * 2.42e6 / 3600.0 };
                 let load = ut.load_kg + 2.5 * soak * (clo0 - 0.4).max(0.0);
-                let m = foot_power(mass, load, ut.limb_load_kg, v, e.mv_grade, e.mv_eta * fm.fatigue.max(0.5), fight);
+                let m = foot_power(mass, load, ut.limb_load_kg, v, e.mv_grade, e.mv_eta * fm.fatigue.max(0.5), e.mv_sink, fight);
                 let r = m / b.p_max;
                 (b, m, r)
             };
-            // capacity falls above ~38.5 C core and beyond 2% body-mass water loss (Cheuvront &
-            // Kenefick 2014); slopes PROVISIONAL
-            let cap = (1.0 - 0.08 * (e.core - 1.5).max(0.0) - 0.03 * (e.dehyd * 100.0 - 2.0).max(0.0)).clamp(0.4, 1.0);
+            let cap = capacity(e.core, e.dehyd);
             // critical power 70-80% of VO2max (Poole et al. 2016)
             let cp = 0.75 * body.p_max * cap;
             let air_v = wind + v;
@@ -215,7 +268,7 @@ mod tests {
     #[test]
     fn pandolf_march() {
         // 70 kg soldier, 30 kg pack, 1.34 m/s on a road: ~400 W (Pandolf 1977)
-        let m = foot_power(70.0, 30.0, 0.0, 1.34, 0.0, 1.0, 0.0);
+        let m = foot_power(70.0, 30.0, 0.0, 1.34, 0.0, 1.0, 0.0, 0.0);
         assert!((350.0..450.0).contains(&m), "{m}");
     }
 
@@ -223,8 +276,8 @@ mod tests {
     fn armour_costs_more_on_limbs() {
         // Askew et al. 2011: 79 kg men, 35 kg plate harness, walking cost 2.1-2.3x unloaded
         for v in [1.0f32, 1.3] {
-            let plate = foot_power(79.0, 35.0, 17.5, v, 0.0, 1.0, 0.0);
-            let none = foot_power(79.0, 0.0, 0.0, v, 0.0, 1.0, 0.0);
+            let plate = foot_power(79.0, 35.0, 17.5, v, 0.0, 1.0, 0.0, 0.0);
+            let none = foot_power(79.0, 0.0, 0.0, v, 0.0, 1.0, 0.0, 0.0);
             assert!((2.0..2.5).contains(&(plate / none)), "{}", plate / none);
         }
     }
@@ -236,5 +289,23 @@ mod tests {
         let (hot, _) = heat_storage(&b, 450.0, 1.2, 34.0, 0.7, 2.0, 1.3, 150.0);
         assert!(cool <= 0.0, "{cool}");
         assert!(hot > 50.0, "{hot}");
+    }
+
+    #[test]
+    fn sand_cost_per_metre() {
+        // Zamparo 1992: walking on sand ~3.1 J/kg/m at 3 km/h vs ~2.3 minimum on firm ground
+        let w = 70.0;
+        let v = 3.0 / 3.6;
+        let sand = (foot_power(w, 0.0, 0.0, v, 0.0, 1.44, SINK_SAND, 0.0) - 1.5 * w) / (w * v);
+        assert!((2.4..3.6).contains(&sand), "{sand}");
+    }
+
+    #[test]
+    fn march_slows_on_soft_ground_and_under_load() {
+        let pt = EFFORT_MARCH * man_p_max(0.6);
+        let firm = effort_speed(MAN_KG, 25.0, 0.0, 0.0, 1.1, 0.0, pt, 1.6);
+        let mud = effort_speed(MAN_KG, 25.0, 0.0, 0.0, 1.8, SINK_SAND, pt, 1.6);
+        let plate_mud = effort_speed(MAN_KG, 32.0, 10.0, 0.0, 1.8, SINK_SAND, pt, 1.6);
+        assert!(firm > 1.2 && mud < firm && plate_mud < mud, "{firm} {mud} {plate_mud}");
     }
 }

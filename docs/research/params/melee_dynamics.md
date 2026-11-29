@@ -186,3 +186,44 @@ Rates are per engaged man per minute of contact (proportion of engaged men lost 
 - Pass 2 primary texts: Thucydides 4.93, 4.94.1, 4.96 (Perseus, Hobbes translation; 4.95 and the rest of 4.94 not reachable on the page fetched); Livy 22.49 and 22.51 (Perseus); Polybius 3.113–117 (Thayer, offset fetch). Thucydides 4.95 is the Athenian speech; the Boeotian formation and the first clash in 4.95 were not read.
 - Failed or not reached in pass 2: Krentz PDF (binary); Bodart (too large for the fetch tool); Caesar *Civil Wars* 3.99 (Perseus and Thayer URLs did not resolve); Gutenberg Crawley Thucydides (503).
 - Existing repo notes: `docs/research/combat_conduct.md`, `close_order_infantry.md`, `melee_armor.md`, `cavalry_charges.md`.
+
+## Pass 3: lethality while fronts hold
+
+Scope of this pass: casualty figures for battles where the front held for a long time, and where the dead fell. Searches used: about 6. The Krentz and Sabin PDFs are scans, so the primary arguments are still not read. Perseus fetches worked for Livy and Thucydides, but not for Xenophon Hellenica 6.4 (the page text was truncated before section 15).
+
+### 3.1 Primary figures read this pass
+
+- **Pydna (168 BC), Livy 44.42 [V, Perseus].** "As many as 20,000" Macedonians perished (§7). "Of the victors not more than 100 fell" (§8). Livy gives no Macedonian strength in this passage and no clock duration for the melee. Ratio: a Roman loss of roughly 100 against a Macedonian loss of 20,000 is a very lopsided outcome, but it is a single ancient total, not a rate.
+- **Cynoscephalae (197 BC), Livy 33.10 [V, Perseus].** "8000 of the enemy perished that day; 5000 were made prisoners. Of the victors about 700 fell" (§8). Livy says he adopts the lower Polybian totals (§10). Rival figures are inflated: Valerius 40,000 enemy dead, Claudius 32,000 (§8–9). Strengths are not in the chapter I read. A consular army of about 26,000 and a Macedonian force of about 25,500 (phalanx 16,000) come from a search snippet [S]. Using those, the Roman dead are about 2.7% of the Roman army, and the Macedonian dead about 31% (about 51% dead or captured). Livy's account of which part of the field broke first is in chapters 33.8–9 and was not read, so this pass cannot split the losses before and after the break.
+- **Mantinea (418 BC), Thucydides 5.74.2–3 [V, Perseus].** Argives, Orneatae and Cleonaeans lost 700 killed. Mantineans lost 200. Athenians and Aeginetans lost 200, including both captains. Spartans: "it is hard to know the certainty; but it is said there were slain three hundred." Allied Lacedaemonian dead are not reported, since those troops were "never pressed." The Spartans carried their own dead to Tegea (74.2). Chapter 74 gives no duration and no depth. Strengths of the armies are not in the chapter I read, so no percentages are computed here. Confidence on the 300 Spartan figure: low, because Thucydides himself hedges it.
+- **Leuctra (371 BC), Plutarch Agesilaus 28.5 [S, search snippet of a translation].** About 1,000 Lacedaemonians fell, "besides Cleombrotus the king, and around him the mightiest of the Spartans." Xenophon gives the same total (about 1,000 dead including Cleombrotus). A separate snippet puts about 400 of the dead as the most experienced Spartan soldiers. The earlier note's "400 of 700 Spartiates" is not rechecked this pass. Xenophon Hellenica 6.4.15 is the primary text and was not read because Perseus returned truncated page text. Where the Spartiates fell is supported only by Plutarch's "around him," which points to a cluster round the king. It says nothing about timing, the shove, or the rout. Confidence: medium on the total, low on the placement.
+- **Plutarch Agesilaus 29.1–5 [V, Perseus].** Covers the aftermath in Sparta (names sent to families, the mothers at the temples). It has no battle timing and no placement of the dead.
+
+### 3.2 Towton (1461) and Hastings: secondary only
+
+- **Towton [S].** Chroniclers give 20,000 to 28,000 dead. Modern estimates in the Wikipedia infobox are 3,000–4,500 Yorkist and 6,000–8,500 Lancastrian dead; the Battlefields Trust calls the chronicle figures gross exaggeration. Historic England places the main loss at the descent to Cock Beck, where fleeing Lancastrians were trapped by the snow-swollen stream. Mass-grave evidence (Towton Hall, 1996; Bradford project, Fiorato, Boylston and Knüsel, *Blood Red Roses*, 2007) is for a pit of about 43 men, located about a mile from the field. Reading: the bulk of Towton's killing seems to fall in the rout and at the crossing, not in a stable melee. Confidence: low, because the sources are summaries.
+- **Hastings [V, carried over from earlier passes].** No new casualty split for the front ranks versus the rear.
+
+### 3.3 Sabin 2000 and Krentz 1985: still unread
+
+- **Sabin, "The Face of Roman Battle," JRS 90 (2000).** The PDF on gwern.net is an 8-page scan with no text layer. The 5% victor claim is still from a blog summary of Sabin [S]. Not re-verified.
+- **Krentz, "Casualties in Hoplite Battles," GRBS 26 (1985), pp. 13–20.** The PDF on grbs.library.duke.edu is a scan and returned only binary. The search snippets confirm the thesis (casualties light unless one side retreated; Plataea 159 Greek dead cited by Cawkwell). The percentages in earlier notes (5% victors, 14% losers) are NOT verified and should not be used as inputs. The needed numbers are in Krentz's tables, which were not reached.
+
+### 3.4 Answer to the rate question (a)/(b)/(c)
+
+No source read in this pass gives deaths per engaged man per minute for any battle. Durations are missing from every primary text read here (Pydna, Cynoscephalae, Mantinea, Leuctra). So the per-minute rate cannot be computed from these sources. What the sources do support, as ratios:
+
+- **(a) Stable front, victor.** Mantinea: the Spartans and their allies (victors) lost about 300 Spartan dead on a field where the rest of their side was "never pressed" [V with hedge]. Pydna and Cynoscephalae show Roman victors losing about 100 and about 700 respectively. Confidence: medium that victor losses were small in these battles; the strengths are not confirmed.
+- **(b) Side being pushed or disordered, loser.** Cynoscephalae: the Macedonian dead were about 8,000 out of about 25,500, roughly 31% dead, and about half dead or captured. Confidence: low-medium, since the strength total is from a snippet.
+- **(c) Collapse or rout.** Towton: most killing seems to fall in the rout and at the crossing [S]. Leuctra: a Spartan loss of about 1,000 with the king killed, consistent with a rout-heavy finish [S]. Confidence: low.
+
+### 3.5 Front ranks versus rear, and before versus after the break
+
+- **Front versus rear.** Polybius 18.30 [V, from pass 2] says the rear ranks of a sarissa phalanx contributed weight, not blows. No source read gives a casualty split between front and rear ranks. Plutarch's cluster of Spartan dead around the king at Leuctra suggests the elite died at or near the front, but this is an interpretation [J].
+- **Before versus after the break.** No source read in this pass separates the vanquished's losses inside the melee from those in the pursuit for any battle. Cynoscephalae (Livy 33.8–9) and Towton are the best places to look; neither was read in primary form.
+
+### 3.6 Effect on the model table (section 9)
+
+- No row changes. The per-minute values in section 9 still have no timed primary source behind them.
+- Ratio evidence supports the existing direction (victor losses low, loser and collapse losses high). It does not give a number for the collapse rate.
+- Added open items: (1) Krentz tables (OCR or a text copy); (2) Sabin pp. 1–17 (OCR); (3) Livy 33.8–9 for Cynoscephalae's order of break; (4) Xenophon Hellenica 6.4.15 read in full, to check 400 and 700; (5) Pydna and Cynoscephalae strengths, from Livy 44 and 33.8 and a second source.

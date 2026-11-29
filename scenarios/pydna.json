@@ -1503,7 +1503,8 @@
    "order": {
     "kind": "attack",
     "target": "mac_phalanx",
-    "pace": "quick"
+    "pace": "quick",
+    "seek_flanks": true
    },
    "note": "Paullus sees clefts and intervals open in the phalanx on the uneven ground and sends cohorts into them (Plutarch 20.4)",
    "at": "15:40",

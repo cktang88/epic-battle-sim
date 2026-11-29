@@ -581,7 +581,12 @@ impl World {
                         continue;
                     }
                 }
-                if mounted {
+                // a body already locked in melee is not "receiving a charge": a fresh enemy adds weight
+                // and disorder to the fight it is in, but does not break a steady unit on its own
+                // before reaching it (Agincourt, Cannae; docs/research/params/charge_nerve.md R7)
+                let locked = self.els[ti].melee_any;
+                if locked {
+                } else if mounted {
                     // cavalry that did not refuse: will the target break before the horses arrive?
                     let asp_m = match asp {
                         Aspect::Front => 0.5,
@@ -881,7 +886,7 @@ impl World {
                 let (uw, ul) = (&self.reg.unit_types[ew.ut], &self.reg.unit_types[el.ut]);
                 let asp_w = if winner == a { asp_a } else { asp_b };
                 if uw.reach - ul.reach > self.tun.reach_gap_m && asp_w == Aspect::Front && ew.breach_left <= 0.0 {
-                    smoothstep(0.3, 0.8, ew.cohesion)
+                    files_intact(ew.cohesion)
                 } else {
                     0.0
                 }
@@ -1042,11 +1047,11 @@ impl World {
         // order breaks up and swordsmen get inside the points, the long weapon becomes a liability.
         let mut reach = 1.0;
         if uy.reach - ux.reach > self.tun.reach_gap_m && asp_y == Aspect::Front && ey.breach_left <= 0.0 {
-            let intact = smoothstep(0.3, 0.8, ey.cohesion);
+            let intact = files_intact(ey.cohesion);
             reach = 1.0 - (1.0 - self.tun.reach_penalty) * intact;
         }
         if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
-            reach *= 0.45 + 0.55 * smoothstep(0.1, 0.5, ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
+            reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
         }
         // slope: fighting uphill is hard
         let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);
@@ -1063,8 +1068,10 @@ impl World {
             Kind::Chariot => 2.5,
             _ => 1.0,
         };
-        // depth helps the push with diminishing returns (rear ranks steady and shove the front)
-        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() } else { 1.0 };
+        // depth helps the push with diminishing returns (rear ranks steady and shove the front), but
+        // only through closed files: once the order breaks up the rear ranks' weight no longer
+        // reaches the front (Polybius 18.31: a broken-up phalanx loses its whole effect)
+        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() * files_intact(ex.cohesion) } else { 1.0 };
         let terr = self.terrain.def_at(ex.pos).melee_def;
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
@@ -1160,3 +1167,10 @@ fn aspect_from(x: u8) -> Aspect {
 
 #[inline]
 fn cas_dummy() {}
+
+/// How far a body's files are still closed and dressed (0..1) at cohesion c: the pike hedge holds,
+/// rear ranks' weight reaches the front. A sarissa phalanx on broken ground falls to ~0.3 cohesion,
+/// where Polybius (18.31) calls it useless; ordinary good order is ~0.8 and above.
+pub fn files_intact(c: f32) -> f32 {
+    smoothstep(0.3, 0.8, c)
+}

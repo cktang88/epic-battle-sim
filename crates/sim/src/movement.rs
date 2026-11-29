@@ -213,6 +213,21 @@ impl World {
                 }
             }
             speed = speed / cost_used.max(0.3) * sf;
+            // Men under a march or quick-step order keep to an effort they can sustain, not to a
+            // speed: on soft ground, uphill and under heavy armour they slow down until the energy
+            // cost falls back to it (self_paced_effort.md). A charge is near-maximal effort: the ground
+            // decides how fast that gets them, and above critical power it spends the W' reserve.
+            if !mounted && !fleeing && e.kind == Kind::Infantry {
+                let (eta, sink) = ground_energetics(&self.terrain, e.pos, wet, self.env.w.snow_cm);
+                let effort = match pace {
+                    0 => crate::physio::EFFORT_MARCH,
+                    1 => crate::physio::EFFORT_QUICK,
+                    _ => crate::physio::EFFORT_CHARGE,
+                };
+                let target = effort * crate::physio::man_p_max(e.quality) * crate::physio::capacity(e.core, e.dehyd);
+                let ve = crate::physio::effort_speed(crate::physio::MAN_KG, ut.load_kg, ut.limb_load_kg, slope, eta, sink, target, speed.max(0.05));
+                speed = speed.min(ve);
+            }
             // facing: wheel toward movement direction (formed bodies only advance where they face)
             let want = step_dir.bearing();
             let diff = wrap_angle(want - e.facing).abs();
@@ -293,16 +308,13 @@ impl World {
                 1 => self.tun.f_quick,
                 _ => self.tun.f_run,
             };
-            let _ = (rate, load, heat);
-            // energy budget inputs (physio.rs): soft ground tends toward bog (eta 1.8) as it wets;
-            // lying snow by depth (Pandolf 1977: 2.5/3.3/4.1 at 15/25/35 cm, i.e. 1.3 + 0.08 z)
-            let mut eta = td.eta + (1.8 - td.eta).max(0.0) * (wet * td.mud_sens).min(1.0);
-            if self.env.w.snow_cm > 0.0 {
-                eta = eta.max(1.3 + 0.08 * self.env.w.snow_cm);
-            }
+            let _ = (rate, load, heat, td);
+            // energy budget inputs (physio.rs)
+            let (eta, sink) = ground_energetics(&self.terrain, e.pos, wet, self.env.w.snow_cm);
             e.mv_speed = moved / dt;
             e.mv_grade = slope;
             e.mv_eta = eta;
+            e.mv_sink = sink;
             if moved > 0.05 {
                 // broken ground disorders a moving body toward a level set by the ground and the
                 // formation's sensitivity; officers and file closers keep re-dressing the ranks, so
@@ -390,4 +402,17 @@ impl World {
             self.els[i].pos += d * push;
         }
     }
+}
+
+/// Energy factors of the ground at p: Pandolf terrain factor (soft ground tends toward bog, 1.8, as
+/// it wets; lying snow by depth, Pandolf 1977: 2.5/3.3/4.1 at 15/25/35 cm = 1.3 + 0.08 z) and the
+/// yielding-ground cost per metre (physio::sinkage).
+pub fn ground_energetics(t: &Terrain, p: V2, wet: f32, snow_cm: f32) -> (f32, f32) {
+    let td = t.def_at(p);
+    let soft = (wet * td.mud_sens).min(1.0);
+    let mut eta = td.eta + (1.8 - td.eta).max(0.0) * soft;
+    if snow_cm > 0.0 {
+        eta = eta.max(1.3 + 0.08 * snow_cm);
+    }
+    (eta, crate::physio::sinkage(td.sink, soft))
 }

@@ -375,6 +375,9 @@ pub struct TerrainDef {
     /// heavy brush 1.5, bog 1.8, loose sand 2.1; Soule & Goldman 1972, Pandolf 1977).
     #[serde(default = "one")]
     pub eta: f32,
+    /// Extra cost per metre on yielding ground (J/kg/m; loose sand 1.30, Zamparo 1992).
+    #[serde(default)]
+    pub sink: f32,
     /// Render colour (hex string) for viewers.
     #[serde(default)]
     pub color: String,

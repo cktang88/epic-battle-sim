@@ -41,6 +41,9 @@ The engine is validated against history, not tuned to it.
 | Roman maniples at Pydna tore apart under the phalanx's push | Being driven back by an intact pike hedge was treated as being crushed shield to shield | The points keep the bodies apart: the loser gives ground without compressing its ranks |
 | Theban 50-deep column and Sacred Band routed at Leuctra with ~0 losses | Flank/rear fear was the same whatever the size of the threat; an overlap counted as a rear attack at once | Flank fear weighted by threatening men / my men; rear threatened only once the wings have curled round the body's depth |
 | Fatigue was a per-pace constant blind to heat, armour placement, ground and recovery | No physiology | `physio.rs`: Pandolf energy cost, limb-borne armour (Askew), combat cost, critical power / W', slow endurance store, ISO 7933 heat balance, dehydration |
+| Mud slowed the French at Agincourt without tiring them | Speed and effort were separate models: a hand-set mud multiplier slowed foot troops, and Pandolf's cost per metre vanishes at low speed | Ordered pace sets the effort (march 0.40, quick 0.55, charge 0.90 VO2max); speed is what that buys given load, ground, slope (`physio::effort_speed`); yielding ground adds a cost per metre (Zamparo 1992 sand fit); the foot mud multiplier is removed |
+| Archers already locked in melee "broke before" a second charge | The pre-contact nerve test ran on bodies already in contact | A body locked in melee is not receiving a charge: the newcomer adds weight to the fight (charge_nerve.md) |
+| Pydna: disordered phalanx still out-pushed the maniples; Paullus' maniples hit the pikes frontally | Depth added push regardless of order; the exploit order was a plain frontal attack | Depth pushes only through closed files (`files_intact`, the same measure as the pike hedge); `seek_flanks` orders send unengaged maniples into intervals at exposed flanks (Plutarch Aem. 20.4, Polybius 18.31-32) |
 
 Mechanisms added from the conduct research:
 
@@ -54,8 +57,6 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
 
 ## Open regressions
 
-- Agincourt (61.7% -> 47.4%) and Pydna (39.9% -> 31.0%) after the physiology model: speed and effort are
-  decoupled, so mud slows men without tiring them (Pandolf's cost per metre vanishes at low speed;
-  Lejeune 1998 shows it stays high on yielding ground). Fix: ordered pace sets the effort, speed is what
-  that effort buys given load, ground and slope, plus a sinkage cost per metre (research in progress:
-  `docs/research/params/soft_ground_energetics.md`).
+- Agincourt: the French now cross the mud at 0.3-0.5 m/s (supported) but arrive only moderately tired.
+  Candidate causes (closed visors restricting breathing, the press of following ranks, hurrying under
+  the arrows) have only judgement-level values so far (`armour_breathing_press.md`); not implemented.

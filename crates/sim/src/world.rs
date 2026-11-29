@@ -141,10 +141,14 @@ pub struct Element {
     pub mv_speed: f32,
     pub mv_grade: f32,
     pub mv_eta: f32,
+    /// Yielding-ground cost per metre (J/kg/m) under the body last tick.
+    pub mv_sink: f32,
     /// Discipline with a full cadre; effective discipline falls as officers are lost.
     pub disc0: f32,
     pub via: VecDeque<V2>,
     pub pace: u8,
+    /// Ordered to go for exposed flanks in the enemy's intervals (OrderSpec::seek_flanks).
+    pub seek_flanks: bool,
     pub style: AttackStyle,
     pub pursue_ok: bool,
     pub volleys_then_retire: Option<u32>,
@@ -668,6 +672,7 @@ impl World {
                 fire_seq: 0,
                 absent: 0.0,
                 push_tick: 0.0,
+                seek_flanks: false,
                 engaged_share: 0.0,
                 fat_fast: 0.0,
                 fat_slow: g.fatigue.unwrap_or((1.0 - rest) * 0.35),
@@ -676,6 +681,7 @@ impl World {
                 mv_speed: 0.0,
                 mv_grade: 0.0,
                 mv_eta: 1.0,
+                mv_sink: 0.0,
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 pace: 0,

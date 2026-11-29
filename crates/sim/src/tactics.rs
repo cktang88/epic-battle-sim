@@ -543,7 +543,13 @@ impl World {
         let tgt_cohesion = self.els[j].cohesion;
         let tgt_steady = self.steadiness(j);
         let my_steady = self.steadiness(i);
-        let adv = self.advance_goal(i, opos);
+        let mut adv = self.advance_goal(i, opos);
+        if self.els[i].seek_flanks {
+            if let Some((p, face)) = self.flank_approach(i, j) {
+                adv = p;
+                self.els[i].goal_facing = face;
+            }
+        }
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
@@ -644,5 +650,44 @@ impl World {
         }
         // poorly disciplined troops open fire too early
         r * (1.0 + (0.6 - e.discipline).max(0.0))
+    }
+
+    /// Where to go to take enemy body j in flank through an interval in its line, if one is open:
+    /// the space beside one of j's ends must be free of j's friends (its neighbour there has hung
+    /// back or is absent). While still in front of j's line the body first moves to a point ahead of
+    /// the gap, so it enters the interval instead of marching into j's front. Returns (point,
+    /// facing toward j's flank).
+    pub fn flank_approach(&self, i: usize, j: usize) -> Option<(V2, f32)> {
+        let me = &self.els[i];
+        let o = &self.els[j];
+        if self.reg.formations[o.form].all_round || o.state.fleeing() {
+            return None;
+        }
+        let ob = o.obb();
+        let right = ob.right;
+        let fwd = V2::from_bearing(o.facing);
+        let off = o.width * 0.5 + me.width * 0.5 + 2.0;
+        let mut best: Option<(V2, f32)> = None;
+        for s in [-1.0f32, 1.0] {
+            let p = o.pos + right * (s * off);
+            // free: no other body of j's side overlapping the space my body would fill there
+            let probe = crate::geom::Obb::new(p, o.facing, me.width, o.depth.max(me.depth));
+            let blocked = self.els.iter().enumerate().any(|(k, f)| {
+                k != j && f.side == o.side && f.active() && !f.state.fleeing() && f.obb().gap(&probe) < 3.0
+            });
+            if blocked {
+                continue;
+            }
+            let d = me.pos.dist(p);
+            if best.map(|b| d < b.1).unwrap_or(true) {
+                best = Some((p, d));
+            }
+        }
+        let (p, _) = best?;
+        let ahead = (me.pos - o.pos).dot(fwd) > o.depth * 0.5 + 5.0;
+        let lateral = (me.pos - p).dot(right).abs();
+        let target = if ahead && lateral > me.width * 0.5 { p + fwd * (o.depth * 0.5 + me.depth + 10.0) } else { p };
+        let face = (o.pos - p).bearing();
+        Some((target, face))
     }
 }

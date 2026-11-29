@@ -426,6 +426,11 @@ pub struct OrderSpec {
     /// Pace: "walk" | "quick" | "run".
     #[serde(default)]
     pub pace: Option<String>,
+    /// Attack into the intervals of a broken-up enemy line and fall on the exposed flanks of its
+    /// bodies instead of meeting them front to front (Paullus at Pydna, Plutarch Aem. 20.4;
+    /// Polybius 18.31-32 on why maniples beat a phalanx that has lost its even front).
+    #[serde(default)]
+    pub seek_flanks: bool,
     /// Discretionary ("if practicable") — leader personality decides.
     #[serde(default)]
     pub discretionary: bool,
