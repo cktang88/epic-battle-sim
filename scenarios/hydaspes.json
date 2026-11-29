@@ -1,0 +1,1401 @@
+{
+ "name": "Hydaspes, 326 BC",
+ "date": "-0326-06-01",
+ "description": "After the night crossing in the monsoon storm, Alexander's 6,000 foot and 5,000 horse form on the east bank facing Porus' army: elephants a plethron apart in front of the infantry, cavalry and chariots on the wings. Alexander beats Porus' son's sortie, refuses the elephant centre, strikes the Indian left with horse archers and Companions while Coenus rides round the right; the phalanx is held until the cavalry is disordered. Sources: Arrian Anabasis 5.8-19; Diodorus 17.87-88; see docs/research/conduct/hydaspes.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "07:00",
+ "duration_h": 9.0,
+ "dt": 2,
+ "map": {
+  "width": 7400,
+  "height": 5600,
+  "cell": 20,
+  "base": "grass",
+  "heights": [],
+  "features": [
+   {
+    "terrain": "river",
+    "shape": "line",
+    "pts": [
+     [
+      430,
+      0
+     ],
+     [
+      380,
+      2800
+     ],
+     [
+      450,
+      5600
+     ]
+    ],
+    "width": 360
+   },
+   {
+    "terrain": "shallows",
+    "shape": "line",
+    "pts": [
+     [
+      620,
+      0
+     ],
+     [
+      570,
+      2800
+     ],
+     [
+      640,
+      5600
+     ]
+    ],
+    "width": 80
+   },
+   {
+    "terrain": "plough",
+    "shape": "rect",
+    "c": [
+     3300,
+     2500
+    ],
+    "size": [
+     4800,
+     700
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      5800,
+      0
+     ],
+     [
+      7400,
+      0
+     ],
+     [
+      7400,
+      1300
+     ],
+     [
+      6300,
+      1000
+     ]
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "rain": [
+   [
+    0.0,
+    0.4
+   ],
+   [
+    1.5,
+    0.15
+   ],
+   [
+    3.0,
+    0.0
+   ]
+  ],
+  "ground_wet": 0.75,
+  "temp_c": 31,
+  "sunrise": "05:15",
+  "sunset": "19:15",
+  "wind_bearing": 90,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "mac",
+   "name": "Macedonians (Alexander)",
+   "color": "#3b6fd1",
+   "retreat_bearing": 0,
+   "army_break": 0.55
+  },
+  {
+   "id": "ind",
+   "name": "Indians (Porus)",
+   "color": "#2fa36b",
+   "retreat_bearing": 180,
+   "army_break": 0.55
+  }
+ ],
+ "oob": [
+  {
+   "id": "mac_army",
+   "name": "Alexander's crossing party",
+   "echelon": "army",
+   "children": [
+    {
+     "id": "mac_alex",
+     "name": "Alexander's cavalry (Companions & Bactrian/Sogdian horse)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Alexander III",
+      "skill": 0.93,
+      "aggression": 0.85,
+      "initiative": 0.9,
+      "caution": 0.25,
+      "charisma": 0.97,
+      "obedience": 0.5,
+      "courage": 1.0,
+      "leads_from_front": true,
+      "radius": 350,
+      "successor": "Coenus"
+     },
+     "children": [
+      {
+       "id": "mac_comp",
+       "name": "Companion cavalry (Cleitus)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Cleitus the Black",
+        "skill": 0.6,
+        "aggression": 0.8,
+        "initiative": 0.6,
+        "caution": 0.25,
+        "charisma": 0.7,
+        "obedience": 0.8,
+        "courage": 0.95,
+        "leads_from_front": true
+       },
+       "units": [
+        {
+         "type": "companion_cav",
+         "count": 8,
+         "men": 225,
+         "name": "Companion ile",
+         "facing": 180,
+         "line": [
+          [
+           1500,
+           1450
+          ],
+          [
+           2200,
+           1450
+          ]
+         ],
+         "ranks": 6
+        }
+       ]
+      },
+      {
+       "id": "mac_bact",
+       "name": "Bactrian, Sogdian & Scythian horse (Ariston)",
+       "echelon": "regiment",
+       "leader": {
+        "name": "Cavalry hipparchs (Bactrians)",
+        "skill": 0.55,
+        "aggression": 0.7,
+        "initiative": 0.5,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.75,
+        "courage": 0.8
+       },
+       "units": [
+        {
+         "type": "persian_heavy_cav",
+         "count": 4,
+         "men": 250,
+         "name": "Bactrian/Sogdian horse",
+         "facing": 180,
+         "line": [
+          [
+           2300,
+           1450
+          ],
+          [
+           2700,
+           1450
+          ]
+         ],
+         "ranks": 5,
+         "quality": 0.72,
+         "discipline": 0.65
+        }
+       ]
+      }
+     ],
+     "rest": 0.45,
+     "experience": 0.9,
+     "motivation": 0.5,
+     "doctrine": {
+      "pursuit": "never"
+     }
+    },
+    {
+     "id": "mac_horsearch",
+     "name": "Dahae horse archers (Tauron)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Tauron",
+      "skill": 0.6,
+      "aggression": 0.65,
+      "initiative": 0.5,
+      "caution": 0.45,
+      "charisma": 0.5,
+      "obedience": 0.9,
+      "courage": 0.75
+     },
+     "units": [
+      {
+       "type": "horse_archer",
+       "count": 5,
+       "men": 200,
+       "name": "Dahae horse archers",
+       "facing": 180,
+       "line": [
+        [
+         1500,
+         1180
+        ],
+        [
+         2500,
+         1180
+        ]
+       ],
+       "ranks": 3,
+       "quality": 0.75,
+       "discipline": 0.6
+      }
+     ],
+     "rest": 0.45,
+     "experience": 0.9,
+     "motivation": 0.5,
+     "doctrine": {
+      "pursuit": "never"
+     }
+    },
+    {
+     "id": "mac_coenus",
+     "name": "Coenus' and Demetrius' hipparchies",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Coenus",
+      "skill": 0.72,
+      "aggression": 0.7,
+      "initiative": 0.7,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.9,
+      "courage": 0.7,
+      "successor": "Craterus"
+     },
+     "units": [
+      {
+       "type": "companion_cav",
+       "count": 2,
+       "men": 500,
+       "name": "Hipparchy (Coenus/Demetrius)",
+       "facing": 180,
+       "line": [
+        [
+         4300,
+         1450
+        ],
+        [
+         4600,
+         1450
+        ]
+       ],
+       "ranks": 6,
+       "quality": 0.88
+      }
+     ],
+     "rest": 0.45,
+     "experience": 0.9,
+     "motivation": 0.5,
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    },
+    {
+     "id": "mac_phalanx",
+     "name": "Phalanx & hypaspists (Seleucus, Antigenes)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Seleucus",
+      "skill": 0.65,
+      "aggression": 0.45,
+      "initiative": 0.2,
+      "caution": 0.55,
+      "charisma": 0.55,
+      "obedience": 0.97,
+      "courage": 0.8
+     },
+     "units": [
+      {
+       "type": "hypaspist",
+       "count": 1,
+       "men": 1500,
+       "name": "Hypaspists",
+       "facing": 180,
+       "at": [
+        3050,
+        1650
+       ],
+       "ranks": 8
+      },
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 1500,
+       "name": "Phalanx taxis (Antigenes)",
+       "facing": 180,
+       "line": [
+        [
+         3300,
+         1650
+        ],
+        [
+         3550,
+         1650
+        ]
+       ],
+       "ranks": 12
+      }
+     ],
+     "rest": 0.8,
+     "experience": 0.9,
+     "motivation": 0.4,
+     "doctrine": {
+      "pursuit": "never",
+      "attack_style": "shock"
+     }
+    },
+    {
+     "id": "mac_light",
+     "name": "Agrianians & archers",
+     "echelon": "battalion",
+     "leader": {
+      "name": "Attalus",
+      "skill": 0.65,
+      "aggression": 0.65,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.85,
+      "courage": 0.85
+     },
+     "units": [
+      {
+       "type": "agrianian",
+       "count": 2,
+       "men": 350,
+       "name": "Agrianians",
+       "facing": 180,
+       "line": [
+        [
+         2850,
+         1500
+        ],
+        [
+         3050,
+         1500
+        ]
+       ],
+       "ranks": 6
+      },
+      {
+       "type": "cretan_archer",
+       "count": 2,
+       "men": 400,
+       "name": "Macedonian archers",
+       "facing": 180,
+       "line": [
+        [
+         3700,
+         1500
+        ],
+        [
+         3900,
+         1500
+        ]
+       ],
+       "ranks": 6
+      }
+     ],
+     "rest": 0.8,
+     "experience": 0.9,
+     "motivation": 0.4
+    },
+    {
+     "id": "mac_craterus",
+     "name": "Craterus' force (crosses at the camp ford)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Craterus",
+      "skill": 0.65,
+      "aggression": 0.55,
+      "initiative": 0.5,
+      "caution": 0.5,
+      "charisma": 0.6,
+      "obedience": 0.9,
+      "courage": 0.75
+     },
+     "units": [
+      {
+       "type": "phalangite",
+       "count": 2,
+       "men": 1500,
+       "name": "Phalanx taxis (Alcetas, Polyperchon)",
+       "facing": 0,
+       "line": [
+        [
+         900,
+         5300
+        ],
+        [
+         1200,
+         5300
+        ]
+       ],
+       "ranks": 12
+      },
+      {
+       "type": "greek_cav",
+       "count": 2,
+       "men": 500,
+       "name": "Arachosian/Paropamisadae horse",
+       "facing": 0,
+       "line": [
+        [
+         1400,
+         5300
+        ],
+        [
+         1700,
+         5300
+        ]
+       ],
+       "ranks": 5,
+       "quality": 0.65
+      }
+     ],
+     "arrive": "09:15",
+     "entry": [
+      900,
+      5400
+     ],
+     "rest": 0.9,
+     "experience": 0.8,
+     "motivation": 0.4,
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ],
+   "side": "mac",
+   "doctrine": {
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "ind_army",
+   "name": "Indian army (Porus)",
+   "echelon": "army",
+   "children": [
+    {
+     "id": "ind_son",
+     "name": "Porus' son: cavalry & chariots (sortie)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Porus' son",
+      "skill": 0.3,
+      "aggression": 0.85,
+      "initiative": 0.5,
+      "caution": 0.15,
+      "charisma": 0.4,
+      "obedience": 0.6,
+      "courage": 0.8,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "indian_cav",
+       "count": 4,
+       "men": 500,
+       "name": "Cavalry of Porus' son",
+       "facing": 0,
+       "line": [
+        [
+         2400,
+         2150
+        ],
+        [
+         3200,
+         2150
+        ]
+       ],
+       "ranks": 6
+      },
+      {
+       "type": "indian_chariot",
+       "count": 2,
+       "men": 240,
+       "name": "Chariots of Porus' son",
+       "facing": 0,
+       "line": [
+        [
+         2500,
+         2000
+        ],
+        [
+         3100,
+         2000
+        ]
+       ]
+      }
+     ],
+     "rest": 0.7,
+     "experience": 0.45,
+     "motivation": 0.4
+    },
+    {
+     "id": "ind_cavl",
+     "name": "Indian left wing: cavalry & chariots (river flank)",
+     "echelon": "wing",
+     "leader": {
+      "name": "Indian cavalry commanders (left)",
+      "skill": 0.4,
+      "aggression": 0.6,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.75,
+      "courage": 0.7
+     },
+     "units": [
+      {
+       "type": "indian_chariot",
+       "count": 2,
+       "men": 270,
+       "name": "Chariots (left wing)",
+       "facing": 0,
+       "line": [
+        [
+         900,
+         2520
+        ],
+        [
+         1500,
+         2520
+        ]
+       ]
+      },
+      {
+       "type": "indian_cav",
+       "count": 4,
+       "men": 450,
+       "name": "Indian cavalry (left)",
+       "facing": 0,
+       "line": [
+        [
+         900,
+         2760
+        ],
+        [
+         1550,
+         2760
+        ]
+       ],
+       "ranks": 6
+      }
+     ],
+     "rest": 0.6,
+     "experience": 0.5,
+     "motivation": 0.4
+    },
+    {
+     "id": "ind_cavr",
+     "name": "Indian right wing: cavalry & chariots",
+     "echelon": "wing",
+     "leader": {
+      "name": "Indian cavalry commanders (right)",
+      "skill": 0.4,
+      "aggression": 0.6,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.75,
+      "courage": 0.7
+     },
+     "units": [
+      {
+       "type": "indian_chariot",
+       "count": 2,
+       "men": 270,
+       "name": "Chariots (right wing)",
+       "facing": 0,
+       "line": [
+        [
+         5100,
+         2520
+        ],
+        [
+         5700,
+         2520
+        ]
+       ]
+      },
+      {
+       "type": "indian_cav",
+       "count": 4,
+       "men": 450,
+       "name": "Indian cavalry (right)",
+       "facing": 0,
+       "line": [
+        [
+         5050,
+         2760
+        ],
+        [
+         5700,
+         2760
+        ]
+       ],
+       "ranks": 6
+      }
+     ],
+     "rest": 0.6,
+     "experience": 0.5,
+     "motivation": 0.4
+    },
+    {
+     "id": "ind_centre",
+     "name": "Porus' centre (elephants & infantry)",
+     "echelon": "corps",
+     "leader": {
+      "name": "Porus",
+      "skill": 0.55,
+      "aggression": 0.7,
+      "initiative": 0.4,
+      "caution": 0.3,
+      "charisma": 0.8,
+      "obedience": 0.8,
+      "courage": 0.85,
+      "radius": 350,
+      "successor": "Taxiles"
+     },
+     "children": [
+      {
+       "id": "ind_eleph",
+       "name": "Elephant line (85, one plethron apart)",
+       "echelon": "brigade",
+       "leader": {
+        "name": "Elephant masters",
+        "skill": 0.4,
+        "aggression": 0.5,
+        "initiative": 0.2,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.85,
+        "courage": 0.7
+       },
+       "units": [
+        {
+         "type": "indian_elephant",
+         "count": 5,
+         "men": 68,
+         "name": "Elephants (17)",
+         "facing": 0,
+         "line": [
+          [
+           2050,
+           2650
+          ],
+          [
+           4600,
+           2650
+          ]
+         ],
+         "quality": 0.55
+        }
+       ],
+       "rest": 0.7,
+       "experience": 0.5,
+       "motivation": 0.4
+      },
+      {
+       "id": "ind_inf",
+       "name": "Infantry behind the elephants & on the wings",
+       "echelon": "corps",
+       "leader": {
+        "name": "Indian infantry commanders",
+        "skill": 0.45,
+        "aggression": 0.5,
+        "initiative": 0.3,
+        "caution": 0.5,
+        "charisma": 0.5,
+        "obedience": 0.8,
+        "courage": 0.7
+       },
+       "units": [
+        {
+         "type": "indian_infantry",
+         "count": 10,
+         "men": 2000,
+         "name": "Indian infantry (behind elephants)",
+         "facing": 0,
+         "line": [
+          [
+           2150,
+           2810
+          ],
+          [
+           4500,
+           2810
+          ]
+         ],
+         "ranks": 10
+        },
+        {
+         "type": "indian_infantry",
+         "count": 2,
+         "men": 2000,
+         "name": "Indian infantry (left wing)",
+         "facing": 0,
+         "line": [
+          [
+           1650,
+           2770
+          ],
+          [
+           1850,
+           2770
+          ]
+         ],
+         "ranks": 10
+        },
+        {
+         "type": "indian_infantry",
+         "count": 2,
+         "men": 2000,
+         "name": "Indian infantry (right wing)",
+         "facing": 0,
+         "line": [
+          [
+           4750,
+           2770
+          ],
+          [
+           4950,
+           2770
+          ]
+         ],
+         "ranks": 10
+        }
+       ],
+       "rest": 0.65,
+       "experience": 0.5,
+       "motivation": 0.45
+      }
+     ],
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ],
+   "side": "ind",
+   "doctrine": {
+    "pursuit": "limited"
+   }
+  }
+ ],
+ "script": [
+  {
+   "at": "07:00",
+   "to": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2800,
+     1850
+    ],
+    "pace": "quick",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "Alexander takes the cavalry forward at speed against Porus' son's sortie (thinking it the main body)"
+  },
+  {
+   "at": "07:00",
+   "to": "mac_horsearch",
+   "order": {
+    "kind": "attack",
+    "target": "ind_son",
+    "pace": "run",
+    "immediate": true
+   },
+   "note": "Horse archers launched against the chariots of Porus' son"
+  },
+  {
+   "at": "07:00",
+   "to": "mac_phalanx",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Infantry follow slowly and in order; they rest until their strength is recruited"
+  },
+  {
+   "at": "07:00",
+   "to": "mac_light",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Light infantry with the phalanx"
+  },
+  {
+   "at": "07:00",
+   "to": "mac_coenus",
+   "order": {
+    "kind": "attack",
+    "target": [
+     4450,
+     1500
+    ],
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "Coenus' hipparchies stand on the left"
+  },
+  {
+   "at": "07:00",
+   "to": "ind_son",
+   "order": {
+    "kind": "attack",
+    "target": "mac_alex",
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Porus sends his son against the landing party with cavalry and chariots"
+  },
+  {
+   "at": "07:00",
+   "to": "ind_eleph",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Porus' line stands facing the new threat from the north"
+  },
+  {
+   "at": "07:00",
+   "to": "ind_inf",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Porus' line stands facing the new threat from the north"
+  },
+  {
+   "at": "07:00",
+   "to": "ind_cavl",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Porus' line stands facing the new threat from the north"
+  },
+  {
+   "at": "07:00",
+   "to": "ind_cavr",
+   "order": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "note": "Porus' line stands facing the new threat from the north"
+  },
+  {
+   "at": "07:05",
+   "to": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2100,
+     1620
+    ],
+    "pace": "walk",
+    "pursue": false
+   },
+   "note": "Alexander halts and re-forms the cavalry out of reach of the elephants, studying Porus' array",
+   "when": {
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "07:05",
+   "to": "mac_horsearch",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1800,
+     1560
+    ],
+    "pace": "walk",
+    "pursue": false
+   },
+   "note": "Horse archers draw off to re-form",
+   "when": {
+    "routed": {
+     "command": "ind_son",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "07:40",
+   "to": "mac_horsearch",
+   "from": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": "ind_cavl",
+    "pace": "quick"
+   },
+   "note": "Horse archers (1,000) launched against the Indian left wing to disorder it by the storm of arrows",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_son",
+       "frac": 0.6
+      }
+     },
+     {
+      "after": {
+       "time": "08:05"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1400,
+     2500
+    ],
+    "pace": "quick",
+    "pursue": false
+   },
+   "note": "Alexander leads the Companions and Bactrian horse against the Indian left once the horse archers have thrown it into disorder",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_son",
+       "frac": 0.6
+      }
+     },
+     {
+      "after": {
+       "time": "08:10"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "07:50",
+   "to": "mac_coenus",
+   "from": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5400,
+     3400
+    ],
+    "via": [
+     [
+      6500,
+      1900
+     ],
+     [
+      6300,
+      3000
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Coenus with his own and Demetrius' hipparchies sent round to the Indian right, to fall on the rear when the Indian cavalry has committed",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_son",
+       "frac": 0.6
+      }
+     },
+     {
+      "after": {
+       "time": "08:10"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:00",
+   "to": "ind_cavr",
+   "from": "ind_centre",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1900,
+     2650
+    ],
+    "pace": "quick"
+   },
+   "note": "Porus moves the right-wing cavalry and chariots across to the left against Alexander's thrust (leaving his right open)",
+   "when": {
+    "any": [
+     {
+      "enemy_near": {
+       "command": "ind_cavl",
+       "dist": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:30",
+   "to": "mac_phalanx",
+   "from": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3300,
+     2650
+    ],
+    "pace": "walk"
+   },
+   "note": "Phalanx advances only when the Indian cavalry is thrown into disorder",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_cavl",
+       "frac": 0.4
+      }
+     },
+     {
+      "routed": {
+       "command": "ind_cavr",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "10:30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:30",
+   "to": "mac_light",
+   "from": "mac_alex",
+   "order": {
+    "kind": "skirmish",
+    "target": "ind_eleph",
+    "pace": "quick"
+   },
+   "note": "Agrianians and archers go forward against the elephants (mahouts and legs) ahead of the phalanx",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_cavl",
+       "frac": 0.4
+      }
+     },
+     {
+      "routed": {
+       "command": "ind_cavr",
+       "frac": 0.4
+      }
+     },
+     {
+      "after": {
+       "time": "10:30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:40",
+   "to": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": "ind_inf",
+    "pursue": true,
+    "pace": "quick"
+   },
+   "note": "Companions and Bactrian horse press the infantry and elephants from the flank",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "ind_cavl",
+       "frac": 0.6
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": "08:40",
+   "to": "ind_eleph",
+   "from": "ind_centre",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "pace": "quick"
+   },
+   "note": "Porus launches the elephants at the Macedonian phalanx",
+   "when": {
+    "enemy_near": {
+     "command": "ind_eleph",
+     "dist": 420
+    }
+   }
+  },
+  {
+   "at": "08:40",
+   "to": "ind_inf",
+   "from": "ind_centre",
+   "order": {
+    "kind": "attack",
+    "target": "mac_phalanx",
+    "pace": "walk"
+   },
+   "note": "Indian infantry advance with the elephants",
+   "when": {
+    "enemy_near": {
+     "command": "ind_inf",
+     "dist": 330
+    }
+   }
+  },
+  {
+   "at": "09:15",
+   "to": "mac_craterus",
+   "from": "mac_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     3000,
+     3000
+    ],
+    "pace": "quick",
+    "pursue": true
+   },
+   "note": "Craterus crosses at the camp and falls on the Indian rear",
+   "when": {
+    "routed": {
+     "command": "ind_cavl",
+     "frac": 0.4
+    }
+   }
+  },
+  {
+   "at": "10:30",
+   "to": "mac_craterus",
+   "from": "mac_army",
+   "order": {
+    "kind": "attack",
+    "target": "ind_army",
+    "pace": "quick",
+    "pursue": true
+   },
+   "note": "Craterus' fresh troops join the pursuit",
+   "when": {
+    "after": {
+     "time": "10:30"
+    }
+   }
+  },
+  {
+   "at": "09:10",
+   "to": "mac_alex",
+   "order": {
+    "kind": "attack",
+    "target": "ind_army",
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Alexander pursues the broken army",
+   "when": {
+    "routed": {
+     "command": "ind_centre",
+     "frac": 0.5
+    }
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "indian_left",
+   "shape": "rect",
+   "c": [
+    1300,
+    2700
+   ],
+   "size": [
+    900,
+    500
+   ],
+   "key": true
+  },
+  {
+   "id": "field",
+   "shape": "rect",
+   "c": [
+    3300,
+    2600
+   ],
+   "size": [
+    4000,
+    1400
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "mac_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "mac",
+   "desc": "Macedonian victory (H8)"
+  },
+  {
+   "id": "ind_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "ind",
+   "min": 0.5,
+   "max": 0.98,
+   "desc": "Indian dead 12,000-23,000 plus ~9,000 captured (H1/H3)"
+  },
+  {
+   "id": "mac_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "mac",
+   "max": 0.09,
+   "desc": "Macedonian dead under 1,000 (~300 per Arrian) (H2)"
+  },
+  {
+   "id": "ratio",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "ind",
+   "b": "mac",
+   "min": 12.0,
+   "max": 300.0,
+   "desc": "Indian:Macedonian loss ratio 12:1 to 230:1 (H1/H2)"
+  },
+  {
+   "id": "son_destroyed",
+   "grade": "A",
+   "kind": "routs",
+   "command": "ind_son",
+   "frac": 0.5,
+   "from": "07:00",
+   "to": "09:00",
+   "desc": "Porus' son's sortie is destroyed within 1-2 h of contact (H4)"
+  },
+  {
+   "id": "cav_defeated",
+   "grade": "A",
+   "kind": "routs",
+   "command": "ind_cavl",
+   "frac": 0.5,
+   "from": "07:30",
+   "to": "11:00",
+   "desc": "Indian left-wing cavalry defeated before the end of the cavalry battle (H5)"
+  },
+  {
+   "id": "coenus_lands",
+   "grade": "B",
+   "kind": "contact",
+   "command": "mac_coenus",
+   "from": "08:15",
+   "to": "11:30",
+   "desc": "Coenus' flank march lands behind the Indian cavalry (H5)"
+  },
+  {
+   "id": "phalanx_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "mac_phalanx",
+   "from": "08:40",
+   "to": "12:00",
+   "desc": "Phalanx joins battle only after the cavalry is disordered (H7)"
+  },
+  {
+   "id": "phalanx_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "mac_phalanx",
+   "frac": 0.5,
+   "never": true,
+   "desc": "The phalanx is not broken by the elephants"
+  },
+  {
+   "id": "elephants_run",
+   "grade": "B",
+   "kind": "routs",
+   "command": "ind_eleph",
+   "frac": 0.4,
+   "desc": "Elephants panic/wheel back, injuring their own side (H6)"
+  },
+  {
+   "id": "ind_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "ind",
+   "from": "09:00",
+   "to": "13:00",
+   "desc": "Indian army breaks in the afternoon after cavalry and elephant defeat"
+  },
+  {
+   "id": "porus_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "ind_centre",
+   "never": true,
+   "desc": "Porus is wounded but survives to surrender (H8)"
+  },
+  {
+   "id": "alexander_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "mac_alex",
+   "never": true,
+   "desc": "Alexander survives"
+  }
+ ]
+}
