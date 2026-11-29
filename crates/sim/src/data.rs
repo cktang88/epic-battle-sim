@@ -371,6 +371,10 @@ pub struct TerrainDef {
     pub mud_sens: f32,
     #[serde(default)]
     pub water: bool,
+    /// Pandolf terrain factor for the energy cost of walking (road 1.0, dirt 1.1, light brush 1.2,
+    /// heavy brush 1.5, bog 1.8, loose sand 2.1; Soule & Goldman 1972, Pandolf 1977).
+    #[serde(default = "one")]
+    pub eta: f32,
     /// Render colour (hex string) for viewers.
     #[serde(default)]
     pub color: String,

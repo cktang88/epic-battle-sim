@@ -193,7 +193,7 @@
  ],
  "unit_types": [
   {
-   "id": "us_inf",
+   "id": "us_inf", "clo": 1.15,
    "name": "Union infantry",
    "kind": "infantry",
    "weapons": [
@@ -223,7 +223,7 @@
    ]
   },
   {
-   "id": "us_veteran_inf",
+   "id": "us_veteran_inf", "clo": 1.15,
    "name": "Union veteran infantry (Iron Brigade, II Corps)",
    "kind": "infantry",
    "weapons": [
@@ -255,7 +255,7 @@
    ]
   },
   {
-   "id": "us_xi_corps",
+   "id": "us_xi_corps", "clo": 1.15,
    "name": "Union XI Corps infantry",
    "kind": "infantry",
    "weapons": [
@@ -285,7 +285,7 @@
    ]
   },
   {
-   "id": "cs_inf",
+   "id": "cs_inf", "clo": 1.15,
    "name": "Confederate infantry",
    "kind": "infantry",
    "weapons": [
@@ -315,7 +315,7 @@
    ]
   },
   {
-   "id": "us_dismounted_cav",
+   "id": "us_dismounted_cav", "clo": 1.15,
    "name": "Union dismounted cavalry (Buford)",
    "kind": "infantry",
    "weapons": [
@@ -345,7 +345,7 @@
    ]
   },
   {
-   "id": "acw_cav",
+   "id": "acw_cav", "clo": 1.15,
    "name": "Mounted cavalry (ACW)",
    "kind": "cavalry",
    "weapons": [
@@ -379,7 +379,7 @@
    ]
   },
   {
-   "id": "acw_art_napoleon",
+   "id": "acw_art_napoleon", "clo": 1.15,
    "name": "Battery of 12-pdr Napoleons",
    "kind": "artillery",
    "weapons": [
@@ -408,7 +408,7 @@
    ]
   },
   {
-   "id": "acw_art_rifled",
+   "id": "acw_art_rifled", "clo": 1.15,
    "name": "Battery of 3-inch rifles / Parrotts",
    "kind": "artillery",
    "weapons": [

@@ -429,7 +429,7 @@
  ],
  "unit_types": [
   {
-   "id": "fr_line",
+   "id": "fr_line", "clo": 1.15,
    "name": "French line infantry",
    "kind": "infantry",
    "weapons": [
@@ -462,7 +462,7 @@
    ]
   },
   {
-   "id": "fr_light",
+   "id": "fr_light", "clo": 1.15,
    "name": "French light infantry / voltigeurs",
    "kind": "infantry",
    "weapons": [
@@ -494,7 +494,7 @@
    ]
   },
   {
-   "id": "fr_young_guard",
+   "id": "fr_young_guard", "clo": 1.15,
    "name": "Young Guard",
    "kind": "infantry",
    "weapons": [
@@ -526,7 +526,7 @@
    ]
   },
   {
-   "id": "fr_old_guard",
+   "id": "fr_old_guard", "clo": 1.15,
    "name": "Imperial Guard (Old/Middle Guard grenadiers & chasseurs)",
    "kind": "infantry",
    "weapons": [
@@ -559,7 +559,7 @@
    ]
   },
   {
-   "id": "br_line",
+   "id": "br_line", "clo": 1.15,
    "name": "British line infantry",
    "kind": "infantry",
    "weapons": [
@@ -591,7 +591,7 @@
    ]
   },
   {
-   "id": "br_guards",
+   "id": "br_guards", "clo": 1.15,
    "name": "British Foot Guards",
    "kind": "infantry",
    "weapons": [
@@ -624,7 +624,7 @@
    ]
   },
   {
-   "id": "br_rifles",
+   "id": "br_rifles", "clo": 1.15,
    "name": "95th Rifles / KGL light (rifle-armed)",
    "kind": "infantry",
    "weapons": [
@@ -656,7 +656,7 @@
    ]
   },
   {
-   "id": "allied_line",
+   "id": "allied_line", "clo": 1.15,
    "name": "Dutch-Belgian / Brunswick / Nassau line",
    "kind": "infantry",
    "weapons": [
@@ -687,7 +687,7 @@
    ]
   },
   {
-   "id": "landwehr",
+   "id": "landwehr", "clo": 1.15,
    "name": "Landwehr / militia line",
    "kind": "infantry",
    "weapons": [
@@ -719,7 +719,7 @@
    ]
   },
   {
-   "id": "prussian_line",
+   "id": "prussian_line", "clo": 1.15,
    "name": "Prussian line infantry",
    "kind": "infantry",
    "weapons": [
@@ -750,7 +750,7 @@
    ]
   },
   {
-   "id": "russian_line",
+   "id": "russian_line", "clo": 1.15,
    "name": "Russian line infantry",
    "kind": "infantry",
    "weapons": [
@@ -781,7 +781,7 @@
    ]
   },
   {
-   "id": "austrian_line",
+   "id": "austrian_line", "clo": 1.15,
    "name": "Austrian line infantry",
    "kind": "infantry",
    "weapons": [
@@ -812,7 +812,7 @@
    ]
   },
   {
-   "id": "russian_guard_inf",
+   "id": "russian_guard_inf", "clo": 1.15,
    "name": "Russian Imperial Guard infantry",
    "kind": "infantry",
    "weapons": [
@@ -843,7 +843,7 @@
    ]
   },
   {
-   "id": "cuirassier",
+   "id": "cuirassier", "clo": 1.15,
    "name": "Cuirassiers / carabiniers",
    "kind": "cavalry",
    "melee": 0.026,
@@ -875,7 +875,7 @@
    ]
   },
   {
-   "id": "lancer",
+   "id": "lancer", "clo": 1.15,
    "name": "Lancers",
    "kind": "cavalry",
    "melee": 0.024,
@@ -911,7 +911,7 @@
    }
   },
   {
-   "id": "light_cav",
+   "id": "light_cav", "clo": 1.15,
    "name": "Hussars / chasseurs / light dragoons",
    "kind": "cavalry",
    "weapons": [
@@ -947,7 +947,7 @@
    ]
   },
   {
-   "id": "br_heavy_cav",
+   "id": "br_heavy_cav", "clo": 1.15,
    "name": "British heavy cavalry (Household / Union)",
    "kind": "cavalry",
    "melee": 0.026,
@@ -977,7 +977,7 @@
    ]
   },
   {
-   "id": "dragoon",
+   "id": "dragoon", "clo": 1.15,
    "name": "Dragoons",
    "kind": "cavalry",
    "weapons": [
@@ -1011,7 +1011,7 @@
    ]
   },
   {
-   "id": "russian_guard_cav",
+   "id": "russian_guard_cav", "clo": 1.15,
    "name": "Russian Guard cavalry (Chevalier Gardes)",
    "kind": "cavalry",
    "melee": 0.026,
@@ -1042,7 +1042,7 @@
    ]
   },
   {
-   "id": "foot_art_6",
+   "id": "foot_art_6", "clo": 1.15,
    "name": "Foot artillery (6-pdr)",
    "kind": "artillery",
    "weapons": [
@@ -1072,7 +1072,7 @@
    ]
   },
   {
-   "id": "foot_art_9",
+   "id": "foot_art_9", "clo": 1.15,
    "name": "Foot artillery (9-pdr / 8-pdr)",
    "kind": "artillery",
    "weapons": [
@@ -1101,7 +1101,7 @@
    ]
   },
   {
-   "id": "foot_art_12",
+   "id": "foot_art_12", "clo": 1.15,
    "name": "Foot artillery (12-pdr) with howitzers",
    "kind": "artillery",
    "weapons": [
@@ -1135,7 +1135,7 @@
    ]
   },
   {
-   "id": "horse_art",
+   "id": "horse_art", "clo": 1.15,
    "name": "Horse artillery (6-pdr)",
    "kind": "artillery",
    "weapons": [
@@ -1165,7 +1165,7 @@
    ]
   },
   {
-   "id": "awi_redcoat",
+   "id": "awi_redcoat", "clo": 1.15,
    "name": "British regulars (AWI)",
    "kind": "infantry",
    "weapons": [
@@ -1198,7 +1198,7 @@
    ]
   },
   {
-   "id": "highlander",
+   "id": "highlander", "clo": 1.15,
    "name": "Highland regiment (AWI)",
    "kind": "infantry",
    "weapons": [
@@ -1229,7 +1229,7 @@
    ]
   },
   {
-   "id": "continental",
+   "id": "continental", "clo": 1.15,
    "name": "Continental Line",
    "kind": "infantry",
    "weapons": [
@@ -1261,7 +1261,7 @@
    ]
   },
   {
-   "id": "militia",
+   "id": "militia", "clo": 1.15,
    "name": "Militia",
    "kind": "infantry",
    "weapons": [
@@ -1292,7 +1292,7 @@
    ]
   },
   {
-   "id": "rifleman",
+   "id": "rifleman", "clo": 1.15,
    "name": "Frontier riflemen (no bayonets)",
    "kind": "infantry",
    "weapons": [
@@ -1325,7 +1325,7 @@
    "bonus_vs": {}
   },
   {
-   "id": "light_dragoon_awi",
+   "id": "light_dragoon_awi", "clo": 1.15,
    "name": "Light dragoons (AWI: Tarleton's Legion / Washington)",
    "kind": "cavalry",
    "weapons": [
@@ -1361,7 +1361,7 @@
    ]
   },
   {
-   "id": "awi_art_3",
+   "id": "awi_art_3", "clo": 1.15,
    "name": "Light field artillery (3/6-pdr grasshoppers)",
    "kind": "artillery",
    "weapons": [

@@ -1,0 +1,1005 @@
+{
+ "name": "Leuctra, 371 BC",
+ "date": "-0371-07-06",
+ "description": "Epaminondas masses the Thebans fifty shields deep on his left against Cleombrotus and the Spartiates on the Spartan right (twelve deep), holding the rest of the Boeotian line back. The beaten Spartan cavalry falls back on its own phalanx; Pelopidas runs in with the Sacred Band while the Spartan right is still extending. Sources: Xenophon Hellenica 6.4.4-15; Plutarch Pelopidas 20-23; Diodorus 15.51-56; Pausanias 9.13; docs/research/conduct/leuctra.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "13:00",
+ "duration_h": 3.0,
+ "dt": 2,
+ "map": {
+  "width": 3000,
+  "height": 3000,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      0,
+      650
+     ],
+     [
+      3000,
+      600
+     ]
+    ],
+    "width": 500,
+    "h": 30
+   },
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      0,
+      2500
+     ],
+     [
+      3000,
+      2550
+     ]
+    ],
+    "width": 500,
+    "h": 30
+   }
+  ],
+  "features": [
+   {
+    "terrain": "trench",
+    "shape": "line",
+    "pts": [
+     [
+      600,
+      2230
+     ],
+     [
+      2300,
+      2230
+     ]
+    ],
+    "width": 4
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      150,
+      0
+     ],
+     [
+      200,
+      1500
+     ],
+     [
+      120,
+      3000
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      2850,
+      0
+     ],
+     [
+      2800,
+      1500
+     ],
+     [
+      2880,
+      3000
+     ]
+    ],
+    "width": 8
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 32,
+  "wind_bearing": 180,
+  "wind_speed": 2,
+  "sunrise": "05:50",
+  "sunset": "20:30"
+ },
+ "sides": [
+  {
+   "id": "boeotian",
+   "name": "Thebans and Boeotians (Epaminondas)",
+   "color": "#3b6fd1",
+   "retreat_bearing": 10,
+   "army_break": 0.5,
+   "reputation": 0.0,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   }
+  },
+  {
+   "id": "spartan",
+   "name": "Lacedaemonians and allies (Cleombrotus)",
+   "color": "#c0392b",
+   "retreat_bearing": 180,
+   "army_break": 0.45,
+   "reputation": 0.3,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "never"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "boeotian_army",
+   "name": "Boeotian army (Epaminondas, boeotarch)",
+   "side": "boeotian",
+   "echelon": "army",
+   "experience": 0.6,
+   "motivation": 0.8,
+   "rest": 0.8,
+   "leader": {
+    "name": "Epaminondas",
+    "skill": 0.95,
+    "aggression": 0.75,
+    "initiative": 0.85,
+    "caution": 0.3,
+    "charisma": 0.85,
+    "obedience": 0.7,
+    "courage": 0.9,
+    "leads_from_front": true,
+    "successor": "Pelopidas"
+   },
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "limited"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "children": [
+    {
+     "id": "theban_column",
+     "name": "Theban column (50 deep)",
+     "echelon": "division",
+     "leader": {
+      "name": "Theban taxiarchs",
+      "skill": 0.6,
+      "aggression": 0.7,
+      "initiative": 0.5,
+      "caution": 0.35,
+      "charisma": 0.6,
+      "obedience": 0.9,
+      "courage": 0.85
+     },
+     "units": [
+      {
+       "type": "theban_hoplite",
+       "count": 1,
+       "men": 3700,
+       "name": "Theban hoplites (column)",
+       "at": [
+        1613.8,
+        1225.0
+       ],
+       "facing": 180,
+       "formation": "hoplite_phalanx",
+       "ranks": 50,
+       "experience": 0.7
+      }
+     ]
+    },
+    {
+     "id": "sacred_band",
+     "name": "Sacred Band (Pelopidas)",
+     "echelon": "regiment",
+     "motivation": 0.95,
+     "leader": {
+      "name": "Pelopidas",
+      "skill": 0.8,
+      "aggression": 0.9,
+      "initiative": 0.9,
+      "caution": 0.2,
+      "charisma": 0.85,
+      "obedience": 0.6,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "sacred_band",
+       "count": 1,
+       "men": 300,
+       "name": "Sacred Band (hieros lochos)",
+       "at": [
+        1660.3,
+        1244.0
+       ],
+       "facing": 180,
+       "formation": "hoplite_phalanx",
+       "ranks": 12,
+       "experience": 0.85
+      }
+     ]
+    },
+    {
+     "id": "boeotian_right",
+     "name": "Boeotian centre and right (held back)",
+     "echelon": "division",
+     "motivation": 0.4,
+     "experience": 0.5,
+     "leader": {
+      "name": "Boeotarchs of the right",
+      "skill": 0.55,
+      "aggression": 0.3,
+      "initiative": 0.4,
+      "caution": 0.6,
+      "charisma": 0.5,
+      "obedience": 0.85,
+      "courage": 0.7
+     },
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 5,
+       "men": 500.0,
+       "name": "Boeotian hoplites",
+       "line": [
+        [
+         1312.3,
+         1130
+        ],
+        [
+         1537.3,
+         1130
+        ]
+       ],
+       "facing": 180,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boeotian_cav",
+   "name": "Boeotian cavalry",
+   "side": "boeotian",
+   "echelon": "brigade",
+   "experience": 0.75,
+   "motivation": 0.7,
+   "rest": 0.8,
+   "leader": {
+    "name": "Boeotian hipparch",
+    "skill": 0.65,
+    "aggression": 0.75,
+    "initiative": 0.6,
+    "caution": 0.35,
+    "charisma": 0.6,
+    "obedience": 0.8,
+    "courage": 0.85
+   },
+   "doctrine": {
+    "pursuit": "limited"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "units": [
+    {
+     "type": "greek_cav",
+     "count": 2,
+     "men": 400,
+     "name": "Boeotian horse",
+     "line": [
+      [
+       1553.8,
+       1340
+      ],
+      [
+       1673.8,
+       1340
+      ]
+     ],
+     "facing": 180,
+     "formation": "cav_line",
+     "ranks": 4
+    }
+   ]
+  },
+  {
+   "id": "spartan_army",
+   "name": "Lacedaemonian army (King Cleombrotus)",
+   "side": "spartan",
+   "echelon": "army",
+   "experience": 0.75,
+   "motivation": 0.6,
+   "rest": 0.8,
+   "leader": {
+    "name": "King Cleombrotus",
+    "skill": 0.55,
+    "aggression": 0.6,
+    "initiative": 0.45,
+    "caution": 0.4,
+    "charisma": 0.6,
+    "obedience": 0.6,
+    "courage": 0.9,
+    "leads_from_front": true
+   },
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "never"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "children": [
+    {
+     "id": "lac_left",
+     "name": "Lacedaemonian mora (inner)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Polemarch (inner mora)",
+      "skill": 0.65,
+      "aggression": 0.55,
+      "initiative": 0.45,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.95,
+      "courage": 0.85
+     },
+     "units": [
+      {
+       "type": "perioikoi_hoplite",
+       "count": 1,
+       "men": 800,
+       "name": "Lacedaemonian mora (inner)",
+       "at": [
+        1557.5,
+        1906
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 12
+      }
+     ]
+    },
+    {
+     "id": "spartiates",
+     "name": "Spartiates about the king (hippeis)",
+     "echelon": "regiment",
+     "motivation": 0.8,
+     "experience": 0.85,
+     "leader": {
+      "name": "Deinon the polemarch",
+      "skill": 0.7,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.3,
+      "charisma": 0.7,
+      "obedience": 0.95,
+      "courage": 0.95,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "spartan_hoplite",
+       "count": 1,
+       "men": 700,
+       "name": "Spartiates and the royal hippeis",
+       "at": [
+        1613.8,
+        1906
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 12
+      }
+     ]
+    },
+    {
+     "id": "lac_right",
+     "name": "Lacedaemonian mora (outer right)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Polemarch (right mora)",
+      "skill": 0.65,
+      "aggression": 0.6,
+      "initiative": 0.5,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.95,
+      "courage": 0.85
+     },
+     "units": [
+      {
+       "type": "perioikoi_hoplite",
+       "count": 1,
+       "men": 800,
+       "name": "Lacedaemonian mora (outer right)",
+       "at": [
+        1670.0,
+        1906
+       ],
+       "facing": 0,
+       "formation": "hoplite_phalanx",
+       "ranks": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spartan_allies",
+   "name": "Peloponnesian allies (left wing)",
+   "side": "spartan",
+   "echelon": "division",
+   "experience": 0.5,
+   "motivation": -0.3,
+   "rest": 0.8,
+   "leader": {
+    "name": "Allied commanders",
+    "skill": 0.45,
+    "aggression": 0.3,
+    "initiative": 0.3,
+    "caution": 0.65,
+    "charisma": 0.4,
+    "obedience": 0.6,
+    "courage": 0.6
+   },
+   "doctrine": {
+    "pursuit": "never"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 7,
+     "men": 1000.0,
+     "name": "Peloponnesian allied hoplites",
+     "line": [
+      [
+       793.2,
+       1900
+      ],
+      [
+       1468.2,
+       1900
+      ]
+     ],
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8
+    }
+   ]
+  },
+  {
+   "id": "spartan_cav",
+   "name": "Lacedaemonian cavalry",
+   "side": "spartan",
+   "echelon": "brigade",
+   "experience": 0.2,
+   "motivation": -0.2,
+   "rest": 0.8,
+   "leader": {
+    "name": "Spartan hipparmost",
+    "skill": 0.4,
+    "aggression": 0.5,
+    "initiative": 0.3,
+    "caution": 0.5,
+    "charisma": 0.4,
+    "obedience": 0.8,
+    "courage": 0.6
+   },
+   "doctrine": {
+    "pursuit": "never"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "units": [
+    {
+     "type": "greek_cav",
+     "count": 2,
+     "men": 500,
+     "name": "Lacedaemonian horse",
+     "line": [
+      [
+       1543.8,
+       1810
+      ],
+      [
+       1683.8,
+       1810
+      ]
+     ],
+     "facing": 0,
+     "formation": "cav_line",
+     "ranks": 4,
+     "quality": 0.4,
+     "discipline": 0.4
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "13:00",
+   "to": "boeotian_cav",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "attack",
+    "target": "spartan_cav",
+    "pace": "quick",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The Boeotian horse, posted in front of the phalanx, ride at the Lacedaemonian horse (Xen. Hell. 6.4.10)"
+  },
+  {
+   "at": "13:00",
+   "to": "spartan_cav",
+   "from": "spartan_army",
+   "order": {
+    "kind": "attack",
+    "target": "boeotian_cav",
+    "pace": "quick",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The Lacedaemonian horse, posted in front of the phalanx, meet them (Xen. Hell. 6.4.10)"
+  },
+  {
+   "at": "13:00",
+   "when": {
+    "routed": {
+     "command": "spartan_cav",
+     "frac": 0.5
+    }
+   },
+   "to": "boeotian_cav",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     1780.3,
+     1450
+    ],
+    "facing": 180,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "With the Lacedaemonian horse driven off, the Boeotian horse clear the column's front and re-form on its outer flank [D]"
+  },
+  {
+   "at": "13:00",
+   "to": "theban_column",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1613.8,
+     1900
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The Theban column advances on the king's position, drawing the line obliquely to the left (Plut. Pel. 23.1)"
+  },
+  {
+   "at": "13:04",
+   "when": {
+    "enemy_near": {
+     "command": "theban_column",
+     "dist": 150
+    }
+   },
+   "to": "theban_column",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1613.8,
+     1900
+    ],
+    "deploy": "keep",
+    "pace": "run",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The elite wing closes at the double (Diod. 15.55.3)"
+  },
+  {
+   "at": "13:00",
+   "to": "sacred_band",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "attack",
+    "target": "lac_right",
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The Sacred Band advances on the shoulder of the column"
+  },
+  {
+   "at": "13:00",
+   "to": "boeotian_right",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     1424.8,
+     1280
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   },
+   "note": "The weaker wing follows in echelon, refused; ordered to avoid battle (Diod. 15.55.2)"
+  },
+  {
+   "at": "13:00",
+   "when": {
+    "enemy_near": {
+     "command": "boeotian_right",
+     "dist": 200
+    }
+   },
+   "to": "boeotian_right",
+   "from": "boeotian_army",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1424.8,
+     980
+    ],
+    "facing": 180,
+    "immediate": true
+   },
+   "note": "...and to withdraw gradually as the enemy attacks (Diod. 15.55.2-3)"
+  },
+  {
+   "at": "13:02",
+   "to": "spartiates",
+   "from": "spartan_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1613.8,
+     1250
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "Cleombrotus begins to lead the army against the enemy (Xen. Hell. 6.4.13)"
+  },
+  {
+   "at": "13:02",
+   "to": "lac_left",
+   "from": "spartan_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1557.5,
+     1250
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The Lacedaemonian morai advance with the king"
+  },
+  {
+   "at": "13:02",
+   "to": "lac_right",
+   "from": "spartan_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1670.0,
+     1250
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "The Lacedaemonian morai advance with the king"
+  },
+  {
+   "at": "13:02",
+   "to": "spartan_allies",
+   "from": "spartan_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1130.8,
+     1250
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "pursue": false
+   },
+   "note": "The allied left advances against the Boeotian line (Diod. 15.55.3: both wings in crescent)"
+  },
+  {
+   "at": "13:05",
+   "when": {
+    "enemy_near": {
+     "command": "lac_right",
+     "dist": 300
+    }
+   },
+   "to": "lac_right",
+   "from": "spartan_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     1760.0,
+     1720
+    ],
+    "facing": 270,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Seeing the column, the Spartans open out their right to outflank and envelop it (Plut. Pel. 23.1-2)"
+  },
+  {
+   "at": "13:05",
+   "when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "spartiates"
+      }
+     },
+     {
+      "after": {
+       "time": "13:07"
+      }
+     }
+    ]
+   },
+   "to": "lac_right",
+   "from": "spartan_army",
+   "order": {
+    "kind": "attack",
+    "target": "theban_column",
+    "pace": "quick",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "...and wheel in on the column's flank once the fronts are locked (Plut. Pel. 23.2: 'to surround Epaminondas and envelop him')"
+  },
+  {
+   "at": "13:05",
+   "when": {
+    "enemy_near": {
+     "command": "lac_right",
+     "dist": 300
+    }
+   },
+   "to": "sacred_band",
+   "from": "sacred_band",
+   "order": {
+    "kind": "attack",
+    "target": "lac_right",
+    "pace": "run",
+    "pursue": false,
+    "immediate": true
+   },
+   "note": "Pelopidas darts out with the 300 at the run before Cleombrotus has extended or closed his line (Plut. Pel. 23.2)"
+  }
+ ],
+ "zones": [
+  {
+   "id": "spartan_right_ground",
+   "shape": "rect",
+   "c": [
+    1613.8,
+    1900
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "key": true
+  },
+  {
+   "id": "spartan_camp",
+   "shape": "rect",
+   "c": [
+    1300,
+    2450
+   ],
+   "size": [
+    1600,
+    400
+   ]
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "boeotian_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "boeotian",
+   "desc": "Theban/Boeotian victory"
+  },
+  {
+   "id": "spartan_right_routs",
+   "grade": "A",
+   "kind": "routs",
+   "command": "spartan_army",
+   "from": "13:05",
+   "to": "14:30",
+   "frac": 0.5,
+   "desc": "The Spartan right (the king's wing) is broken by the Theban column (Xen. 6.4.14; Diod. 15.56.2)"
+  },
+  {
+   "id": "spartiates_break_window",
+   "grade": "B",
+   "kind": "routs",
+   "command": "spartiates",
+   "from": "13:10",
+   "to": "14:00",
+   "frac": 0.5,
+   "desc": "The Spartiates about the king give way within the hour of contact (short, decisive fight)"
+  },
+  {
+   "id": "spartan_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "spartan",
+   "min": 0.07,
+   "max": 0.2,
+   "desc": "Spartan-side losses ~1,000 Lacedaemonian dead plus few allies, ~9-12% of ~11,000 (Xen. 6.4.15; Paus. 9.13.12); Diodorus' 4,000 rejected"
+  },
+  {
+   "id": "lacedaemonian_losses",
+   "grade": "B",
+   "kind": "losses",
+   "command": "spartan_army",
+   "min": 0.3,
+   "max": 0.6,
+   "desc": "Lacedaemonian wing: ~1,000 of ~2,300 fall (Xen. 6.4.15)"
+  },
+  {
+   "id": "spartiate_losses",
+   "grade": "B",
+   "kind": "losses",
+   "command": "spartiates",
+   "min": 0.4,
+   "max": 0.75,
+   "desc": "About 400 of the 700 Spartiates fall (~57%; Xen. 6.4.15)"
+  },
+  {
+   "id": "boeotian_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "boeotian",
+   "max": 0.06,
+   "desc": "Boeotian losses light: 47 (Paus. 9.13.12) to ~300 (Diod. 15.56.4) of ~7,300"
+  },
+  {
+   "id": "boeotian_losses_floor",
+   "grade": "C",
+   "kind": "losses",
+   "side": "boeotian",
+   "min": 0.005,
+   "max": 0.06,
+   "desc": "Boeotian losses not negligible (tens to hundreds)"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "spartan",
+   "b": "boeotian",
+   "min": 3,
+   "max": 25,
+   "desc": "Spartan:Boeotian dead ~3:1 (Diodorus 1,000+/300) to ~20:1 (Pausanias 1,000/47)"
+  },
+  {
+   "id": "cleombrotus_falls",
+   "grade": "A",
+   "kind": "leader_killed",
+   "command": "spartan_army",
+   "from": "13:05",
+   "to": "15:00",
+   "desc": "King Cleombrotus is mortally wounded in the fight at the front (Xen. 6.4.13; Diod. 15.55.5)"
+  },
+  {
+   "id": "epaminondas_lives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "boeotian_army",
+   "never": true,
+   "desc": "Epaminondas survives Leuctra"
+  },
+  {
+   "id": "allies_light",
+   "grade": "B",
+   "kind": "losses",
+   "command": "spartan_allies",
+   "max": 0.04,
+   "desc": "The allies on the left barely fight; some took up no dead at all (Paus. 9.13.11-12)"
+  },
+  {
+   "id": "boeotian_right_unbroken",
+   "grade": "B",
+   "kind": "routs",
+   "command": "boeotian_right",
+   "never": true,
+   "frac": 0.5,
+   "desc": "The refused Boeotian wing is never broken"
+  },
+  {
+   "id": "spartan_cav_first",
+   "grade": "B",
+   "kind": "routs",
+   "command": "spartan_cav",
+   "from": "13:00",
+   "to": "13:25",
+   "frac": 0.5,
+   "desc": "The Lacedaemonian horse is beaten before the phalanxes meet (Xen. 6.4.13)"
+  },
+  {
+   "id": "column_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "theban_column",
+   "from": "13:05",
+   "to": "13:35",
+   "desc": "The Theban column meets the Spartan right soon after the cavalry action"
+  },
+  {
+   "id": "band_contact",
+   "grade": "C",
+   "kind": "contact",
+   "command": "sacred_band",
+   "from": "13:05",
+   "to": "13:35",
+   "desc": "Pelopidas' band is in contact with the Spartan right"
+  },
+  {
+   "id": "spartan_army_breaks",
+   "grade": "B",
+   "kind": "army_breaks",
+   "side": "spartan",
+   "from": "13:15",
+   "to": "15:00",
+   "desc": "The whole army retires once the right is pushed back (left gives way, Xen. 6.4.14)"
+  },
+  {
+   "id": "boeotian_army_holds",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "boeotian",
+   "never": true,
+   "desc": "The Boeotian army does not break"
+  }
+ ]
+}

@@ -32,6 +32,10 @@
   "name": "Hydaspes, 326 BC"
  },
  {
+  "path": "../scenarios/leuctra.json",
+  "name": "Leuctra, 371 BC"
+ },
+ {
   "path": "../scenarios/marathon.json",
   "name": "Marathon, 490 BC"
  },

@@ -252,7 +252,7 @@
  ],
  "unit_types": [
   {
-   "id": "spartan_hoplite",
+   "id": "spartan_hoplite", "clo": 0.4,
    "name": "Spartiate hoplites",
    "kind": "infantry",
    "melee": 0.016,
@@ -285,7 +285,7 @@
    ]
   },
   {
-   "id": "greek_hoplite",
+   "id": "greek_hoplite", "clo": 0.4,
    "name": "Allied hoplites",
    "kind": "infantry",
    "melee": 0.013,
@@ -317,7 +317,7 @@
    ]
   },
   {
-   "id": "merc_hoplite",
+   "id": "merc_hoplite", "clo": 0.4,
    "name": "Greek mercenary hoplites",
    "kind": "infantry",
    "melee": 0.014,
@@ -346,7 +346,7 @@
    ]
   },
   {
-   "id": "persian_sparabara",
+   "id": "persian_sparabara", "clo": 0.15,
    "name": "Persian/Median line infantry (shield + bow)",
    "kind": "infantry",
    "weapons": [
@@ -381,7 +381,7 @@
    ]
   },
   {
-   "id": "immortal",
+   "id": "immortal", "clo": 0.4,
    "name": "Immortals",
    "kind": "infantry",
    "weapons": [
@@ -416,7 +416,7 @@
    ]
   },
   {
-   "id": "persian_levy",
+   "id": "persian_levy", "clo": 0.15,
    "name": "Persian levy infantry",
    "kind": "infantry",
    "weapons": [
@@ -449,7 +449,7 @@
    ]
   },
   {
-   "id": "greek_light",
+   "id": "greek_light", "clo": 0.15,
    "name": "Greek/Phocian light infantry",
    "kind": "infantry",
    "weapons": [
@@ -487,7 +487,7 @@
    }
   },
   {
-   "id": "phalangite",
+   "id": "phalangite", "clo": 0.4,
    "name": "Macedonian pezhetairoi",
    "kind": "infantry",
    "melee": 0.015,
@@ -522,7 +522,7 @@
    }
   },
   {
-   "id": "hypaspist",
+   "id": "hypaspist", "clo": 0.4,
    "name": "Hypaspists",
    "kind": "infantry",
    "melee": 0.016,
@@ -552,7 +552,7 @@
    ]
   },
   {
-   "id": "agrianian",
+   "id": "agrianian", "clo": 0.15,
    "name": "Agrianian javelinmen",
    "kind": "infantry",
    "weapons": [
@@ -589,7 +589,7 @@
    }
   },
   {
-   "id": "cretan_archer",
+   "id": "cretan_archer", "clo": 0.15,
    "name": "Cretan archers",
    "kind": "infantry",
    "weapons": [
@@ -625,7 +625,7 @@
    }
   },
   {
-   "id": "companion_cav",
+   "id": "companion_cav", "clo": 0.4,
    "name": "Companion cavalry",
    "kind": "cavalry",
    "melee": 0.026,
@@ -658,7 +658,7 @@
    ]
   },
   {
-   "id": "greek_cav",
+   "id": "greek_cav", "clo": 0.4,
    "name": "Thessalian / allied Greek cavalry",
    "kind": "cavalry",
    "weapons": [
@@ -693,7 +693,7 @@
    ]
   },
   {
-   "id": "persian_heavy_cav",
+   "id": "persian_heavy_cav", "clo": 0.4,
    "name": "Bactrian / Persian noble cavalry",
    "kind": "cavalry",
    "weapons": [
@@ -728,7 +728,7 @@
    ]
   },
   {
-   "id": "horse_archer",
+   "id": "horse_archer", "clo": 0.15,
    "name": "Dahae / Scythian horse archers",
    "kind": "cavalry",
    "weapons": [
@@ -765,7 +765,7 @@
    ]
   },
   {
-   "id": "scythed_chariot",
+   "id": "scythed_chariot", "clo": 0.15,
    "name": "Scythed chariots",
    "kind": "chariot",
    "melee": 0.06,
@@ -794,7 +794,7 @@
    "crew": 2
   },
   {
-   "id": "roman_legionary",
+   "id": "roman_legionary", "clo": 0.4,
    "name": "Roman legionaries (hastati/principes)",
    "kind": "infantry",
    "weapons": [
@@ -830,7 +830,7 @@
    ]
   },
   {
-   "id": "roman_triarius",
+   "id": "roman_triarius", "clo": 0.4,
    "name": "Triarii",
    "kind": "infantry",
    "melee": 0.015,
@@ -859,7 +859,7 @@
    ]
   },
   {
-   "id": "velites",
+   "id": "velites", "clo": 0.15,
    "name": "Velites",
    "kind": "infantry",
    "weapons": [
@@ -895,7 +895,7 @@
    }
   },
   {
-   "id": "roman_cav",
+   "id": "roman_cav", "clo": 0.4,
    "name": "Roman citizen cavalry",
    "kind": "cavalry",
    "weapons": [
@@ -929,7 +929,7 @@
    ]
   },
   {
-   "id": "gallic_warrior",
+   "id": "gallic_warrior", "clo": 0.15,
    "name": "Gallic warband",
    "kind": "infantry",
    "weapons": [
@@ -965,7 +965,7 @@
    ]
   },
   {
-   "id": "iberian_scutarius",
+   "id": "iberian_scutarius", "clo": 0.4,
    "name": "Iberian scutarii",
    "kind": "infantry",
    "weapons": [
@@ -998,7 +998,7 @@
    ]
   },
   {
-   "id": "libyan_heavy",
+   "id": "libyan_heavy", "clo": 0.4,
    "name": "Libyan veteran infantry",
    "kind": "infantry",
    "melee": 0.017,
@@ -1029,7 +1029,7 @@
    ]
   },
   {
-   "id": "carthaginian_heavy_cav",
+   "id": "carthaginian_heavy_cav", "clo": 0.4,
    "name": "Iberian & Gallic heavy cavalry",
    "kind": "cavalry",
    "melee": 0.024,
@@ -1058,7 +1058,7 @@
    ]
   },
   {
-   "id": "numidian_cav",
+   "id": "numidian_cav", "clo": 0.15,
    "name": "Numidian light cavalry",
    "kind": "cavalry",
    "weapons": [
@@ -1095,7 +1095,7 @@
    ]
   },
   {
-   "id": "balearic_slinger",
+   "id": "balearic_slinger", "clo": 0.15,
    "name": "Balearic slingers",
    "kind": "infantry",
    "weapons": [
@@ -1206,7 +1206,7 @@
    }
   },
   {
-   "id": "indian_infantry",
+   "id": "indian_infantry", "clo": 0.15,
    "name": "Indian infantry (archers & swordsmen)",
    "kind": "infantry",
    "weapons": [
@@ -1239,7 +1239,7 @@
    ]
   },
   {
-   "id": "indian_chariot",
+   "id": "indian_chariot", "clo": 0.15,
    "name": "Indian heavy chariots",
    "kind": "chariot",
    "crew": 6,
@@ -1274,7 +1274,7 @@
    ]
   },
   {
-   "id": "indian_cav",
+   "id": "indian_cav", "clo": 0.15,
    "name": "Indian cavalry",
    "kind": "cavalry",
    "weapons": [
@@ -1333,7 +1333,7 @@
    ]
   },
   {
-   "id": "athenian_hoplite",
+   "id": "athenian_hoplite", "clo": 0.4,
    "name": "Athenian / Plataean hoplites",
    "kind": "infantry",
    "melee": 0.014,
@@ -1356,6 +1356,100 @@
    "quality": 0.68,
    "discipline": 0.7,
    "pursuit": 0.015,
+   "tags": [
+    "infantry",
+    "spear",
+    "heavy_inf"
+   ]
+  },
+  {
+   "id": "theban_hoplite", "clo": 0.4,
+   "name": "Theban / Boeotian hoplites",
+   "kind": "infantry",
+   "melee": 0.014,
+   "melee_pen": 0.55,
+   "reach": 2.4,
+   "protection": {
+    "missile": 0.75,
+    "melee": 0.55,
+    "shield": 0.25
+   },
+   "load_kg": 28,
+   "walk": 1.1,
+   "run": 3.0,
+   "formations": [
+    "hoplite_phalanx",
+    "deep_mass"
+   ],
+   "default_formation": "hoplite_phalanx",
+   "shock": 0.9,
+   "quality": 0.75,
+   "discipline": 0.75,
+   "drill": 1.1,
+   "pursuit": 0.015,
+   "tags": [
+    "infantry",
+    "spear",
+    "heavy_inf"
+   ]
+  },
+  {
+   "id": "sacred_band", "clo": 0.4,
+   "name": "Theban Sacred Band (hieros lochos)",
+   "kind": "infantry",
+   "melee": 0.016,
+   "melee_pen": 0.55,
+   "reach": 2.4,
+   "protection": {
+    "missile": 0.8,
+    "melee": 0.6,
+    "shield": 0.25
+   },
+   "load_kg": 30,
+   "walk": 1.1,
+   "run": 3.0,
+   "formations": [
+    "hoplite_phalanx",
+    "deep_mass"
+   ],
+   "default_formation": "hoplite_phalanx",
+   "shock": 0.9,
+   "quality": 0.95,
+   "discipline": 0.95,
+   "drill": 1.5,
+   "pursuit": 0.015,
+   "tags": [
+    "infantry",
+    "spear",
+    "heavy_inf",
+    "elite"
+   ]
+  },
+  {
+   "id": "perioikoi_hoplite", "clo": 0.4,
+   "name": "Lacedaemonian perioikoi hoplites (in the morai)",
+   "kind": "infantry",
+   "melee": 0.014,
+   "melee_pen": 0.55,
+   "reach": 2.4,
+   "protection": {
+    "missile": 0.8,
+    "melee": 0.6,
+    "shield": 0.25
+   },
+   "load_kg": 30,
+   "walk": 1.1,
+   "run": 3.0,
+   "formations": [
+    "hoplite_phalanx",
+    "deep_mass"
+   ],
+   "default_formation": "hoplite_phalanx",
+   "shock": 0.85,
+   "quality": 0.8,
+   "discipline": 0.85,
+   "drill": 1.4,
+   "pursuit": 0.01,
    "tags": [
     "infantry",
     "spear",
