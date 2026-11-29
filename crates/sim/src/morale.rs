@@ -66,6 +66,7 @@ impl World {
         // enemy elephants (horses fear them)
         let elephants: Vec<(u8, V2)> = self.els.iter().filter(|e| e.fighting() && e.kind == Kind::Elephant).map(|e| (e.side, e.pos)).collect();
         let mut new_routs: Vec<usize> = vec![];
+        let mut rejoin: Vec<usize> = vec![];
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
@@ -241,6 +242,18 @@ impl World {
                 if e.rally_left <= 0.0 {
                     e.state = MState::Shaken;
                     e.mode = Mode::Hold;
+                    rejoin.push(i);
+                }
+            }
+        }
+        // rallied bodies are led back by their officers under the command's standing order
+        for i in rejoin {
+            let c = self.els[i].cmd;
+            if let Some(o) = &self.cmds[c].order {
+                if o.distributed {
+                    let (spec, facing) = (o.spec.clone(), o.facing);
+                    let slot = self.els[i].slot;
+                    self.apply_to_element(i, &spec, slot, facing);
                 }
             }
         }

@@ -364,6 +364,7 @@ impl World {
         e.goal = slot;
         e.goal_facing = facing;
         e.axis = facing;
+        e.slot = slot;
         e.via = spec.via.iter().map(|p| V2::new(p[0], p[1])).collect();
         e.pace = match spec.pace.as_deref() {
             Some("quick") => 1,

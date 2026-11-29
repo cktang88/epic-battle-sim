@@ -119,6 +119,8 @@ pub struct Element {
     pub goal_facing: f32,
     /// Axis of advance of the current order (bearing). Formed lines march along it and only incline.
     pub axis: f32,
+    /// Slot this element was last assigned by its command (to rejoin after rallying).
+    pub slot: V2,
     pub via: VecDeque<V2>,
     pub pace: u8,
     pub style: AttackStyle,
@@ -632,6 +634,7 @@ impl World {
                 goal: pos,
                 goal_facing: facing,
                 axis: facing,
+                slot: pos,
                 via: VecDeque::new(),
                 pace: 0,
                 style: udef_style(&udef),
