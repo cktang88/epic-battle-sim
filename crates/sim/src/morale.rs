@@ -299,7 +299,8 @@ impl World {
             let thr = self.sides[s].army_break * if root_gone { 0.6 } else { 1.0 } * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0));
             // an army does not collapse while the enemy is collapsing faster
             let enemy_bad = self.sides.iter().enumerate().filter(|(k, _)| *k != s).map(|(_, x)| x.bad_frac).fold(0.0f32, f32::max);
-            let over = frac > thr && frac > enemy_bad * 1.15;
+            let _ = enemy_bad;
+            let over = frac > thr;
             if over {
                 self.sides[s].break_pressure_s += 30.0;
             } else {

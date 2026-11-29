@@ -202,19 +202,19 @@ pub enum Aspect {
 pub fn aspect_of(b: &Obb, p: V2, attacker_half_width: f32) -> Aspect {
     let (u, v) = b.local(p);
     let lateral_slack = attacker_half_width * 0.5;
-    if u.abs() <= b.hw + lateral_slack {
-        if v >= 0.0 {
-            Aspect::Front
-        } else {
-            Aspect::Rear
-        }
+    // how far beyond the end of the line the point lies
+    let ex = u.abs() - b.hw - lateral_slack;
+    if ex <= 0.0 {
+        return if v >= 0.0 { Aspect::Front } else { Aspect::Rear };
+    }
+    // beyond the end: measured from the end of the line, more ahead than beside = still frontal
+    // (a diagonal-front enemy is engaged by the end files, it does not threaten the flank)
+    if v >= ex {
+        Aspect::Front
+    } else if v < -b.hd - 0.5 * ex {
+        Aspect::Rear
     } else {
-        // Off the end of the line: flank, unless clearly behind
-        if v < -b.hd - 0.5 * (u.abs() - b.hw) {
-            Aspect::Rear
-        } else {
-            Aspect::Flank
-        }
+        Aspect::Flank
     }
 }
 

@@ -69,6 +69,9 @@ impl World {
             let mut threat_cav = 1e9f32;
             let mut threat_flank = 0u8;
             let mut best_target: Option<(u32, f32)> = None;
+            let mut front: Option<(u32, f32)> = None;
+            let axis_r = V2::from_bearing(self.els[i].axis).perp();
+            let my_half_w = self.els[i].width * 0.5;
             let rng_max = self.max_range(i);
             let face = V2::from_bearing(self.els[i].facing);
             let all_round = self.reg.formations[self.els[i].form].all_round;
@@ -103,6 +106,12 @@ impl World {
                 if nearest.map(|x| d < x.1).unwrap_or(true) {
                     nearest = Some((j as u32, d));
                 }
+                // how far the enemy lies outside my frontal corridor (troops engage what is in front of them)
+                let lat_excess = ((o.pos - pos).dot(axis_r).abs() - my_half_w - o.width * 0.5).max(0.0);
+                let fscore = d + 2.5 * lat_excess;
+                if front.map(|x| fscore < x.1).unwrap_or(true) {
+                    front = Some((j as u32, fscore));
+                }
                 if matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && d < 600.0 {
                     // approaching? (velocity toward me, or charging me)
                     let to_me = (pos - o.pos).norm();
@@ -124,7 +133,7 @@ impl World {
                     let in_arc = all_round || dir.dot(face) >= arc_cos;
                     if in_arc {
                         // prefer closest; threatening cavalry and close infantry get priority
-                        let mut score = d;
+                        let mut score = d + 1.5 * lat_excess;
                         if matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && d < 300.0 {
                             score *= 0.6;
                         }
@@ -138,10 +147,13 @@ impl World {
                 }
             }
             // LOS on chosen target (only on full ticks)
+            // front_enemy keeps the true gap distance as its value
+            let front = front.map(|(j, _)| (j, me_obb.gap(&self.els[j as usize].obb()).max(0.0)));
             let e = &mut self.els[i];
             e.contacts = contacts;
             if full {
                 e.nearest_enemy = nearest;
+                e.front_enemy = front;
                 e.threat_cav = threat_cav;
                 e.threat_flank = threat_flank;
                 e.target = best_target.map(|b| b.0);
@@ -325,7 +337,22 @@ impl World {
                 }).unwrap_or(false);
                 let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
                 let far = e.pos.dist(e.pursue_origin) > if e.pursue_ok && !free { 500.0 } else { 1800.0 };
-                if !keep || far || e.fatigue > 0.85 || e.blown > 0.95 {
+                // pursuers check before a fresh, formed enemy line (they will not run onto bayonets in disorder)
+                let mut fresh_ahead = false;
+                {
+                    let (pos, side, cav) = (e.pos, e.side, matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant));
+                    let r = if cav { 60.0 } else { 90.0 };
+                    let els = &self.els;
+                    self.grid.query(pos, r, |id| {
+                        let o = &els[id as usize];
+                        if o.side != side && o.active() && !o.state.fleeing() && o.cohesion > 0.55 && o.morale > 0.45 {
+                            if o.obb().gap(&els[i].obb()) < r {
+                                fresh_ahead = true;
+                            }
+                        }
+                    });
+                }
+                if !keep || far || fresh_ahead || e.fatigue > 0.85 || e.blown > 0.95 {
                     let e = &mut self.els[i];
                     e.act = Act::Idle;
                     e.charge = None;
@@ -415,7 +442,9 @@ impl World {
         let st = self.els[i].state;
         let engage_r = if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { self.els[i].engage_r.max(600.0) } else { self.els[i].engage_r };
         // choose enemy to close with
-        let tgt = self.els[i].nearest_enemy.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() || (d < 80.0));
+        // formed troops close with the enemy to their front; fall back to whoever is nearest
+        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() || (d < 80.0));
+        let tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
         let Some((j, d)) = tgt else {
             let e = &mut self.els[i];
             e.act = if e.pos.dist(e.goal) > 15.0 { Act::Moving } else { Act::Idle };
@@ -458,6 +487,7 @@ impl World {
         let tgt_cohesion = self.els[j].cohesion;
         let tgt_steady = self.steadiness(j);
         let my_steady = self.steadiness(i);
+        let adv = self.advance_goal(i, opos);
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
@@ -473,7 +503,7 @@ impl World {
                     e.act = Act::Charging;
                 } else {
                     e.act = Act::Moving;
-                    e.goal = opos;
+                    e.goal = adv;
                 }
             }
             AttackStyle::Fire | AttackStyle::Skirmish => {
@@ -484,17 +514,18 @@ impl World {
                     e.charge = None;
                 } else if !has_missiles {
                     e.act = Act::Moving;
-                    e.goal = opos;
+                    e.goal = adv;
                 } else {
                     e.act = Act::Moving;
-                    e.goal = opos;
+                    e.goal = adv;
                 }
             }
             AttackStyle::FireThenCharge => {
                 let n = doctrine.volleys_before_charge.unwrap_or(2);
                 // charge only once the enemy wavers, we clearly have the upper hand, or the firefight drags on
-                let enemy_wavers = tgt_state != MState::Steady || tgt_cohesion < 0.6;
-                let ready = e.volleys >= n && (enemy_wavers || my_steady > tgt_steady + 0.12 || e.volleys >= 3 * n);
+                // the commander's order fixes the volleys; whether the charge goes home is the contest of nerve
+                let _ = (tgt_state, tgt_cohesion, tgt_steady, my_steady);
+                let ready = e.volleys >= n;
                 if ready || e.charge == Some(j as u32) || !has_missiles {
                     if d < charge_d * 1.5 {
                         if e.charge != Some(j as u32) {
@@ -505,7 +536,7 @@ impl World {
                         e.act = Act::Charging;
                     } else {
                         e.act = Act::Moving;
-                        e.goal = opos;
+                        e.goal = adv;
                     }
                 } else if d <= fire_range.min(100.0) {
                     e.act = Act::Firing;
@@ -513,10 +544,31 @@ impl World {
                     e.goal_facing = (opos - e.pos).bearing();
                 } else {
                     e.act = Act::Moving;
-                    e.goal = opos;
+                    e.goal = adv;
                 }
             }
         }
+    }
+
+    /// Where a formed body advancing on `opos` actually marches: straight along its axis of advance,
+    /// inclining at most ~1:3 (oblique step / half-wheel). Lines keep their intervals instead of
+    /// converging on the nearest enemy. Loose troops, guns and anything with the enemy beside or
+    /// behind it head straight for the target.
+    fn advance_goal(&self, i: usize, opos: V2) -> V2 {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        if f.file_w >= 2.0 || f.all_round || matches!(e.kind, Kind::Artillery | Kind::Engine | Kind::Elephant) {
+            return opos;
+        }
+        let fwd = V2::from_bearing(e.axis);
+        let right = fwd.perp();
+        let rel = opos - e.pos;
+        let along = rel.dot(fwd);
+        if along < 30.0 {
+            return opos;
+        }
+        let lat = rel.dot(right).clamp(-along / 3.0, along / 3.0);
+        e.pos + fwd * along + right * lat
     }
 
     /// Range at which this element prefers to open fire.

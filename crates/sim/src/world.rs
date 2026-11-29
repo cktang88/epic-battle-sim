@@ -117,6 +117,8 @@ pub struct Element {
     pub mode: Mode,
     pub goal: V2,
     pub goal_facing: f32,
+    /// Axis of advance of the current order (bearing). Formed lines march along it and only incline.
+    pub axis: f32,
     pub via: VecDeque<V2>,
     pub pace: u8,
     pub style: AttackStyle,
@@ -149,6 +151,8 @@ pub struct Element {
     pub threat_cav: f32,
     pub threat_flank: u8,
     pub nearest_enemy: Option<(u32, f32)>,
+    /// Nearest non-fleeing enemy within this element's frontal corridor (score-weighted).
+    pub front_enemy: Option<(u32, f32)>,
     pub melee_any: bool,
     pub moving_fast: bool,
     // records
@@ -627,6 +631,7 @@ impl World {
                 mode: Mode::Hold,
                 goal: pos,
                 goal_facing: facing,
+                axis: facing,
                 via: VecDeque::new(),
                 pace: 0,
                 style: udef_style(&udef),
@@ -657,6 +662,7 @@ impl World {
                 threat_cav: 0.0,
                 threat_flank: 0,
                 nearest_enemy: None,
+                front_enemy: None,
                 melee_any: false,
                 moving_fast: false,
                 broken_by_cav_in: None,
