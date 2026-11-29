@@ -1,0 +1,1442 @@
+{
+ "name": "Thermopylae, 480 BC (day 3: Leonidas' last stand)",
+ "date": "-0480-08-20",
+ "description": "Final day at the Hot Gates. Hydarnes' Immortals descend the Anopaea path onto the Greek rear while Xerxes' divisions attack the Middle Gate; Leonidas dismisses the allies, sorties into the wider part of the pass with 300 Spartiates, 700 Thespians, 400 Thebans and helots, falls, and the survivors die on the hillock. Sources: Herodotus 7.213-225; Cartledge 2006; docs/research/conduct/thermopylae.md.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "06:00",
+ "duration_h": 6.0,
+ "dt": 2,
+ "map": {
+  "width": 3500,
+  "height": 1700,
+  "cell": 10,
+  "base": "rocky",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      0,
+      1500
+     ],
+     [
+      2500,
+      1450
+     ]
+    ],
+    "width": 500,
+    "h": 160
+   },
+   {
+    "type": "hill",
+    "c": [
+     1950,
+     355.75
+    ],
+    "r": [
+     70,
+     40
+    ],
+    "h": 14
+   },
+   {
+    "type": "hill",
+    "c": [
+     1500,
+     1640
+    ],
+    "r": [
+     100,
+     80
+    ],
+    "h": 50
+   }
+  ],
+  "features": [
+   {
+    "terrain": "forest",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      640
+     ],
+     [
+      2600,
+      520
+     ],
+     [
+      3000,
+      520
+     ],
+     [
+      3500,
+      520
+     ],
+     [
+      3500,
+      1700
+     ],
+     [
+      0,
+      1700
+     ]
+    ]
+   },
+   {
+    "terrain": "grass",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      100
+     ],
+     [
+      800,
+      320
+     ],
+     [
+      1000,
+      265
+     ],
+     [
+      1300,
+      235
+     ],
+     [
+      1600,
+      290
+     ],
+     [
+      1700,
+      295
+     ],
+     [
+      1900,
+      300
+     ],
+     [
+      2200,
+      325
+     ],
+     [
+      2400,
+      340
+     ],
+     [
+      2600,
+      300
+     ],
+     [
+      2900,
+      200
+     ],
+     [
+      3500,
+      150
+     ],
+     [
+      3500,
+      700
+     ],
+     [
+      2900,
+      620
+     ],
+     [
+      2600,
+      450
+     ],
+     [
+      2400,
+      390
+     ],
+     [
+      2200,
+      405
+     ],
+     [
+      1900,
+      415
+     ],
+     [
+      1700,
+      415
+     ],
+     [
+      1600,
+      425
+     ],
+     [
+      1300,
+      445
+     ],
+     [
+      1000,
+      430
+     ],
+     [
+      800,
+      385
+     ],
+     [
+      0,
+      650
+     ]
+    ]
+   },
+   {
+    "terrain": "sea",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      3500,
+      0
+     ],
+     [
+      3500,
+      150
+     ],
+     [
+      2900,
+      200
+     ],
+     [
+      2600,
+      300
+     ],
+     [
+      2400,
+      340
+     ],
+     [
+      2200,
+      325
+     ],
+     [
+      1900,
+      300
+     ],
+     [
+      1700,
+      295
+     ],
+     [
+      1600,
+      290
+     ],
+     [
+      1300,
+      235
+     ],
+     [
+      1000,
+      265
+     ],
+     [
+      800,
+      320
+     ],
+     [
+      0,
+      100
+     ]
+    ]
+   },
+   {
+    "terrain": "cliff",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      650
+     ],
+     [
+      800,
+      385
+     ],
+     [
+      1000,
+      430
+     ],
+     [
+      1300,
+      445
+     ],
+     [
+      1600,
+      425
+     ],
+     [
+      1700,
+      415
+     ],
+     [
+      1900,
+      415
+     ],
+     [
+      2200,
+      405
+     ],
+     [
+      2400,
+      390
+     ],
+     [
+      2600,
+      450
+     ],
+     [
+      2600,
+      520
+     ],
+     [
+      2400,
+      460
+     ],
+     [
+      2200,
+      475
+     ],
+     [
+      1900,
+      485
+     ],
+     [
+      1700,
+      485
+     ],
+     [
+      1600,
+      495
+     ],
+     [
+      1300,
+      515
+     ],
+     [
+      1000,
+      500
+     ],
+     [
+      800,
+      455
+     ],
+     [
+      0,
+      720
+     ]
+    ]
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      0,
+      375.0
+     ],
+     [
+      800,
+      352
+     ],
+     [
+      1300,
+      340
+     ],
+     [
+      1700,
+      355
+     ],
+     [
+      2200,
+      365
+     ],
+     [
+      2600,
+      380
+     ],
+     [
+      3500,
+      430
+     ]
+    ],
+    "width": 8
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      700,
+      1500
+     ],
+     [
+      1300,
+      1490
+     ],
+     [
+      1850,
+      1480
+     ],
+     [
+      2300,
+      1380
+     ],
+     [
+      2650,
+      1050
+     ],
+     [
+      2800,
+      700
+     ],
+     [
+      2860,
+      420
+     ]
+    ],
+    "width": 34
+   },
+   {
+    "terrain": "wall",
+    "shape": "rect",
+    "c": [
+     1700,
+     355.75
+    ],
+    "size": [
+     5,
+     140
+    ]
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.0,
+  "temp_c": 28,
+  "wind_bearing": 90,
+  "wind_speed": 1.5,
+  "sunrise": "05:30",
+  "sunset": "19:45"
+ },
+ "sides": [
+  {
+   "id": "greek",
+   "name": "Hellenic League rearguard",
+   "color": "#3b6fd1",
+   "retreat_bearing": 90,
+   "army_break": 0.9,
+   "reputation": 0.2,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "never"
+   }
+  },
+  {
+   "id": "persian",
+   "name": "Persians (Xerxes)",
+   "color": "#d1443b",
+   "retreat_bearing": 270,
+   "army_break": 0.7,
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "free"
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "league",
+   "name": "Hellenic League rearguard (Leonidas)",
+   "side": "greek",
+   "echelon": "army",
+   "experience": 0.6,
+   "motivation": 0.8,
+   "rest": 0.55,
+   "leader": {
+    "name": "Council of the rearguard",
+    "skill": 0.7,
+    "aggression": 0.6,
+    "initiative": 0.5,
+    "caution": 0.35,
+    "charisma": 0.8,
+    "obedience": 0.8,
+    "courage": 0.95
+   },
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "never"
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "children": [
+    {
+     "id": "spartans",
+     "name": "Spartiates (Leonidas)",
+     "echelon": "regiment",
+     "experience": 0.95,
+     "motivation": 0.95,
+     "rest": 0.5,
+     "leader": {
+      "name": "Leonidas I, king of Sparta",
+      "skill": 0.85,
+      "aggression": 0.75,
+      "initiative": 0.7,
+      "caution": 0.25,
+      "charisma": 0.92,
+      "obedience": 0.85,
+      "courage": 0.98,
+      "leads_from_front": true,
+      "radius": 300
+     },
+     "units": [
+      {
+       "type": "spartan_hoplite",
+       "count": 1,
+       "men": 300,
+       "name": "Spartiate hoplites",
+       "at": [
+        1762,
+        355.75
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      }
+     ]
+    },
+    {
+     "id": "thespians",
+     "name": "Thespians (Demophilos)",
+     "echelon": "regiment",
+     "experience": 0.5,
+     "motivation": 0.9,
+     "rest": 0.5,
+     "leader": {
+      "name": "Demophilos of Thespiae",
+      "skill": 0.55,
+      "aggression": 0.5,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.6,
+      "obedience": 0.85,
+      "courage": 0.92
+     },
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 350,
+       "name": "Thespian hoplites (north)",
+       "at": [
+        1762,
+        316.1875
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8,
+       "quality": 0.62
+      },
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 350,
+       "name": "Thespian hoplites (south)",
+       "at": [
+        1762,
+        395.3125
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8,
+       "quality": 0.62
+      }
+     ]
+    },
+    {
+     "id": "thebans",
+     "name": "Thebans (Leontiades, hostages)",
+     "echelon": "regiment",
+     "experience": 0.5,
+     "motivation": -0.5,
+     "rest": 0.5,
+     "leader": {
+      "name": "Leontiades of Thebes",
+      "skill": 0.4,
+      "aggression": 0.2,
+      "initiative": 0.1,
+      "caution": 0.7,
+      "charisma": 0.4,
+      "obedience": 0.4,
+      "courage": 0.4
+     },
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 400,
+       "name": "Theban hoplites",
+       "at": [
+        1795,
+        355.75
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8,
+       "quality": 0.6
+      }
+     ]
+    },
+    {
+     "id": "helots",
+     "name": "Helot attendants",
+     "echelon": "regiment",
+     "experience": 0.3,
+     "motivation": 0.7,
+     "rest": 0.5,
+     "leader": {
+      "name": "Helot overseers",
+      "skill": 0.3,
+      "aggression": 0.4,
+      "initiative": 0.2,
+      "caution": 0.5,
+      "charisma": 0.3,
+      "obedience": 0.9,
+      "courage": 0.7
+     },
+     "units": [
+      {
+       "type": "greek_light",
+       "count": 1,
+       "men": 500,
+       "name": "Helots",
+       "at": [
+        1830,
+        355.75
+       ],
+       "facing": 270,
+       "formation": "deep_mass",
+       "ranks": 20
+      }
+     ]
+    },
+    {
+     "id": "peloponnesians",
+     "name": "Peloponnesian contingents (dismissed)",
+     "echelon": "division",
+     "experience": 0.6,
+     "motivation": 0.6,
+     "rest": 0.5,
+     "leader": {
+      "name": "Peloponnesian commanders",
+      "skill": 0.45,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.4,
+      "obedience": 0.75,
+      "courage": 0.7
+     },
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 500,
+       "name": "Tegeans",
+       "at": [
+        1980,
+        325.75
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      },
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 500,
+       "name": "Mantineans",
+       "at": [
+        1980,
+        385.75
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      },
+      {
+       "type": "greek_hoplite",
+       "count": 2,
+       "men": 560,
+       "name": "Arcadians",
+       "line": [
+        [
+         2060,
+         315.75
+        ],
+        [
+         2060,
+         395.75
+        ]
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      },
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 400,
+       "name": "Corinthians",
+       "at": [
+        2140,
+        330.75
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      },
+      {
+       "type": "greek_hoplite",
+       "count": 1,
+       "men": 280,
+       "name": "Phliasians & Mycenaeans",
+       "at": [
+        2140,
+        380.75
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 8
+      }
+     ]
+    },
+    {
+     "id": "phocians",
+     "name": "Phocian guard of the Anopaea path",
+     "echelon": "regiment",
+     "experience": 0.4,
+     "motivation": 0.75,
+     "rest": 0.3,
+     "leader": {
+      "name": "Phocian commander",
+      "skill": 0.4,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.6,
+      "charisma": 0.4,
+      "obedience": 0.6,
+      "courage": 0.6
+     },
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 2,
+       "men": 500,
+       "name": "Phocian hoplites",
+       "line": [
+        [
+         1420,
+         1440
+        ],
+        [
+         1420,
+         1490
+        ]
+       ],
+       "facing": 270,
+       "formation": "hoplite_phalanx",
+       "ranks": 6,
+       "quality": 0.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "persians",
+   "name": "Persian army (Xerxes; Mardonius)",
+   "side": "persian",
+   "echelon": "army",
+   "experience": 0.5,
+   "motivation": 0.35,
+   "rest": 0.8,
+   "leader": {
+    "name": "Mardonius, for Xerxes (the Great King watches from his throne)",
+    "skill": 0.5,
+    "aggression": 0.55,
+    "initiative": 0.2,
+    "caution": 0.6,
+    "charisma": 0.9,
+    "obedience": 0.9,
+    "courage": 0.7
+   },
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "doctrine": {
+    "attack_style": "shock",
+    "pursuit": "free"
+   },
+   "children": [
+    {
+     "id": "wave1",
+     "name": "Persian first division (Medes & Cissians)",
+     "echelon": "corps",
+     "experience": 0.5,
+     "motivation": 0.25,
+     "leader": {
+      "name": "Median division commander",
+      "skill": 0.5,
+      "aggression": 0.7,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.85,
+      "courage": 0.6
+     },
+     "units": [
+      {
+       "type": "persian_sparabara",
+       "count": 4,
+       "men": 1000,
+       "name": "Median hazarabam",
+       "line": [
+        [
+         1000,
+         257.5
+        ],
+        [
+         1000,
+         437.5
+        ]
+       ],
+       "facing": 90,
+       "formation": "deep_mass",
+       "ranks": 16,
+       "per_line": 4,
+       "line_gap": 30
+      }
+     ]
+    },
+    {
+     "id": "wave2",
+     "name": "Persian second division (Persians & Sakae)",
+     "echelon": "corps",
+     "experience": 0.6,
+     "motivation": 0.3,
+     "leader": {
+      "name": "Persian division commander",
+      "skill": 0.5,
+      "aggression": 0.7,
+      "initiative": 0.4,
+      "caution": 0.4,
+      "charisma": 0.5,
+      "obedience": 0.85,
+      "courage": 0.65
+     },
+     "units": [
+      {
+       "type": "persian_sparabara",
+       "count": 4,
+       "men": 1000,
+       "name": "Persian hazarabam",
+       "line": [
+        [
+         910,
+         257.5
+        ],
+        [
+         910,
+         437.5
+        ]
+       ],
+       "facing": 90,
+       "formation": "deep_mass",
+       "ranks": 16,
+       "per_line": 4,
+       "line_gap": 30,
+       "quality": 0.55
+      }
+     ]
+    },
+    {
+     "id": "wave3",
+     "name": "Persian third division (Cissians, Hyrcanians)",
+     "echelon": "corps",
+     "experience": 0.4,
+     "motivation": 0.2,
+     "leader": {
+      "name": "Allied division commander",
+      "skill": 0.4,
+      "aggression": 0.6,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.4,
+      "obedience": 0.85,
+      "courage": 0.55
+     },
+     "units": [
+      {
+       "type": "persian_sparabara",
+       "count": 4,
+       "men": 1000,
+       "name": "Allied hazarabam",
+       "line": [
+        [
+         820,
+         257.5
+        ],
+        [
+         820,
+         437.5
+        ]
+       ],
+       "facing": 90,
+       "formation": "deep_mass",
+       "ranks": 16,
+       "per_line": 4,
+       "line_gap": 30,
+       "quality": 0.4
+      }
+     ]
+    },
+    {
+     "id": "archers",
+     "name": "Persian archers",
+     "echelon": "corps",
+     "experience": 0.5,
+     "motivation": 0.35,
+     "leader": {
+      "name": "Archer commanders",
+      "skill": 0.4,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.5,
+      "charisma": 0.4,
+      "obedience": 0.8,
+      "courage": 0.6
+     },
+     "doctrine": {
+      "attack_style": "fire",
+      "fire_range": 170
+     },
+     "units": [
+      {
+       "type": "persian_levy",
+       "count": 4,
+       "men": 1000,
+       "name": "Archer hazarabam",
+       "line": [
+        [
+         710,
+         257.5
+        ],
+        [
+         710,
+         437.5
+        ]
+       ],
+       "facing": 90,
+       "formation": "deep_mass",
+       "ranks": 16,
+       "per_line": 4
+      }
+     ]
+    },
+    {
+     "id": "hydarnes",
+     "name": "Hydarnes' Immortals (Anopaea flank column)",
+     "echelon": "corps",
+     "experience": 0.9,
+     "motivation": 0.65,
+     "rest": 0.25,
+     "leader": {
+      "name": "Hydarnes",
+      "skill": 0.75,
+      "aggression": 0.7,
+      "initiative": 0.7,
+      "caution": 0.35,
+      "charisma": 0.6,
+      "obedience": 0.9,
+      "courage": 0.8,
+      "leads_from_front": true
+     },
+     "doctrine": {
+      "attack_style": "fire",
+      "fire_range": 150,
+      "pursuit": "free"
+     },
+     "units": [
+      {
+       "type": "immortal",
+       "count": 10,
+       "men": 1000,
+       "name": "Immortals (flank column)",
+       "line": [
+        [
+         800,
+         1530
+        ],
+        [
+         1330,
+         1500
+        ]
+       ],
+       "facing": 90,
+       "formation": "deep_mass",
+       "ranks": 50,
+       "fatigue": 0.35
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "script": [
+  {
+   "at": "06:10",
+   "to": "peloponnesians",
+   "from": "spartans",
+   "order": {
+    "kind": "leave_field",
+    "immediate": true
+   },
+   "note": "Leonidas dismisses the allies: 'Sparta or its king must fall' (Hdt 7.219-222); the Peloponnesians march out eastward"
+  },
+  {
+   "at": "06:00",
+   "to": "hydarnes",
+   "from": "persians",
+   "order": {
+    "kind": "attack",
+    "target": "phocians",
+    "pace": "quick",
+    "pursue": false
+   },
+   "note": "Hydarnes' Immortals, arrived on the ridge at dawn, loose arrows at the Phocian guard (Hdt 7.217-218)"
+  },
+  {
+   "at": "06:00",
+   "when": {
+    "enemy_near": {
+     "command": "phocians",
+     "dist": 200
+    }
+   },
+   "to": "phocians",
+   "from": "phocians",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1500,
+     1640
+    ],
+    "facing": 270,
+    "immediate": true
+   },
+   "note": "The Phocians, shot at, retire to the summit and arm for battle (Hdt 7.218)"
+  },
+  {
+   "at": "07:45",
+   "to": "hydarnes",
+   "from": "persians",
+   "order": {
+    "kind": "move",
+    "target": [
+     2800,
+     640
+    ],
+    "via": [
+     [
+      1850,
+      1480
+     ],
+     [
+      2300,
+      1380
+     ],
+     [
+      2650,
+      1050
+     ]
+    ],
+    "pace": "walk",
+    "deploy": "keep"
+   },
+   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223)"
+  },
+  {
+   "at": "07:45",
+   "when": {
+    "zone_held": {
+     "zone": "greek_rear",
+     "side": "persian"
+    }
+   },
+   "to": "hydarnes",
+   "from": "persians",
+   "order": {
+    "kind": "attack",
+    "target": "thebans",
+    "pace": "quick",
+    "style": "shock"
+   },
+   "note": "The Immortals come down onto the road behind the Greeks and attack (Hdt 7.225)"
+  },
+  {
+   "at": "09:00",
+   "to": "wave1",
+   "from": "persians",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1760,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "At 'the filling of the agora' Xerxes sends the first division forward under the whips of its officers (Hdt 7.223)"
+  },
+  {
+   "at": "09:00",
+   "when": {
+    "engaged": {
+     "command": "wave1"
+    }
+   },
+   "to": "wave2",
+   "from": "persians",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1760,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Second division relieves the first as it is cut down (Hdt 7.223: 'they fell in heaps')"
+  },
+  {
+   "at": "09:00",
+   "when": {
+    "engaged": {
+     "command": "wave2"
+    }
+   },
+   "to": "wave3",
+   "from": "persians",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1760,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Third division follows the second into the pass"
+  },
+  {
+   "at": "09:00",
+   "to": "archers",
+   "from": "persians",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1450,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Archers follow the divisions and shoot over them (Hdt 7.223-226)"
+  },
+  {
+   "at": "08:50",
+   "to": "spartans",
+   "from": "league",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1320,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick",
+    "style": "shock"
+   },
+   "note": "Leonidas leads out beyond the narrows into the wider part to sell their lives dear (Hdt 7.223)"
+  },
+  {
+   "at": "08:50",
+   "to": "thespians",
+   "from": "league",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1320,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Thespians advance with the Spartans (Hdt 7.222-223)"
+  },
+  {
+   "at": "08:50",
+   "to": "thebans",
+   "from": "league",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1330,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Thebans held with the army advance with it (Hdt 7.222)"
+  },
+  {
+   "at": "08:50",
+   "to": "helots",
+   "from": "league",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1380,
+     355.75
+    ],
+    "deploy": "keep",
+    "pace": "quick"
+   },
+   "note": "Helot attendants follow in support"
+  },
+  {
+   "at": "06:00",
+   "when": {
+    "zone_held": {
+     "zone": "greek_rear",
+     "side": "persian"
+    }
+   },
+   "to": "league",
+   "from": "league",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1950,
+     355.75
+    ],
+    "facing": 270
+   },
+   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225)"
+  }
+ ],
+ "zones": [
+  {
+   "id": "middle_gate",
+   "shape": "rect",
+   "c": [
+    1700,
+    355.75
+   ],
+   "size": [
+    60,
+    130
+   ],
+   "key": true
+  },
+  {
+   "id": "greek_rear",
+   "shape": "rect",
+   "c": [
+    2650,
+    355.75
+   ],
+   "size": [
+    400,
+    250
+   ]
+  },
+  {
+   "id": "wide_part",
+   "shape": "rect",
+   "c": [
+    1330,
+    355.75
+   ],
+   "size": [
+    300,
+    200
+   ]
+  },
+  {
+   "id": "kolonos",
+   "shape": "circle",
+   "c": [
+    1950,
+    355.75
+   ],
+   "r": 50,
+   "key": true
+  },
+  {
+   "id": "anopaea_ridge",
+   "shape": "circle",
+   "c": [
+    1500,
+    1500
+   ],
+   "r": 200
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "persian_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "persian",
+   "desc": "The pass is forced; the Greek rearguard is destroyed"
+  },
+  {
+   "id": "leonidas_killed",
+   "grade": "A",
+   "kind": "leader_killed",
+   "command": "spartans",
+   "from": "09:15",
+   "to": "12:00",
+   "desc": "Leonidas falls in or after the sortie, fighting at the front (Hdt 7.224)"
+  },
+  {
+   "id": "spartans_contact",
+   "grade": "A",
+   "kind": "contact",
+   "command": "spartans",
+   "from": "08:50",
+   "to": "09:40",
+   "desc": "Spartans engage in the wider part around the agora hour"
+  },
+  {
+   "id": "allies_dismissed",
+   "grade": "A",
+   "kind": "contact",
+   "command": "peloponnesians",
+   "never": true,
+   "desc": "Dismissed allies leave before the fighting and never engage (Hdt 7.220-222)"
+  },
+  {
+   "id": "persian_army_holds",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "persian",
+   "never": true,
+   "desc": "The Persian host is not broken by 300 Spartans"
+  },
+  {
+   "id": "spartans_destroyed",
+   "grade": "A",
+   "kind": "losses",
+   "command": "spartans",
+   "min": 0.9,
+   "desc": "All 300 Spartiates dead (Hdt 7.224-225); losses count dead, wounded and captured"
+  },
+  {
+   "id": "thespians_destroyed",
+   "grade": "A",
+   "kind": "losses",
+   "command": "thespians",
+   "min": 0.85,
+   "desc": "The 700 Thespians die with Leonidas (Hdt 7.222)"
+  },
+  {
+   "id": "hydarnes_rear",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "greek_rear",
+   "side": "persian",
+   "at": "10:30",
+   "desc": "Hydarnes' column has come down onto the road behind the Greeks"
+  },
+  {
+   "id": "phocians_routed",
+   "grade": "B",
+   "kind": "routs",
+   "command": "phocians",
+   "from": "06:00",
+   "to": "07:00",
+   "desc": "Phocian guard abandons the path at dawn (Hdt 7.217-218)"
+  },
+  {
+   "id": "thebans_yield",
+   "grade": "B",
+   "kind": "losses",
+   "command": "thebans",
+   "min": 0.9,
+   "desc": "The Thebans give up (Hdt 7.233); counted as captured"
+  },
+  {
+   "id": "greek_total",
+   "grade": "B",
+   "kind": "losses",
+   "side": "greek",
+   "min": 1700,
+   "max": 3300,
+   "absolute": true,
+   "desc": "About 2,000 Greeks die in the final day (Spartans, Thespians, helots, Phocians; modern estimate +/-300)"
+  },
+  {
+   "id": "persian_total",
+   "grade": "B",
+   "kind": "losses",
+   "side": "persian",
+   "min": 800,
+   "max": 3500,
+   "absolute": true,
+   "desc": "Persian dead 1,000-2,500 on the final day (sortie 500-1,500 + hillock 500-1,000)"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "persian",
+   "b": "greek",
+   "min": 0.5,
+   "max": 5.0,
+   "desc": "Persian:Greek dead 1:1 to 5:1 (Herodotus implies more; moderns less)"
+  },
+  {
+   "id": "kolonos_stand",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "kolonos",
+   "side": "greek",
+   "at": "10:30",
+   "desc": "Survivors make their last stand on the hillock behind the wall (Hdt 7.225)"
+  },
+  {
+   "id": "wall_falls",
+   "grade": "C",
+   "kind": "zone_held",
+   "zone": "middle_gate",
+   "side": "persian",
+   "at": "12:00",
+   "desc": "Persians hold the Middle Gate by midday"
+  }
+ ]
+}
