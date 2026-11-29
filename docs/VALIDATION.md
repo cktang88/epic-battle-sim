@@ -48,6 +48,8 @@ The engine is validated against history, not tuned to it.
 | Hydaspes: Coenus arrived behind empty ground | His order was a fixed point; the Indian right horse had ridden off west | He follows the Indian right-wing cavalry (Arrian 5.16: "keep close behind the barbarians") |
 | Enemies pressing into a body counted as attacking its rear | `aspect_of` called any point behind the centre line "Rear", even inside the body's own depth | Rear only behind the rear rank |
 | Trampled, orderless crowds caused flank/rear panic at full head count | Threat weight counted men, not fighting power | Threat weighted by `fighting_order(cohesion)`, the same factor that scales melee power |
+| Cynoscephalae left phalanx column marched into the Roman elephants | sub-commands of a Line/Lines/Echelon parent were given Keep, which rotated their march column to face the enemy | sub-commands form Line on their natural-width share (command.rs distribute) |
+| Cynoscephalae right phalanx: inner end broken alone, whole wing cascades before the rear attack | (1) elements turned toward the Roman left without wheeling the line, so the wing advanced as a 130 m echelon; (2) each contact-flicker re-wheeled the block toward the pushed-back maniple (turned 32-deep blocks ~90°); (3) targets behind the front rank were chosen and caused about-faces | dressing on the line (no oblique with a neighbour abreast; a body ahead checks its pace); no wheel while in hand contact; follow-up steps straight; front-target choice penalises enemies behind the front (line_dressing.md) |
 
 Mechanisms added from the conduct research:
 
@@ -70,4 +72,10 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
 - Agincourt: the French now cross the mud at 0.3-0.5 m/s (supported) but arrive only moderately tired.
   Candidate causes (closed visors restricting breathing, the press of following ranks, hurrying under
   the arrows) have only judgement-level values so far (`armour_breathing_press.md`); not implemented.
-| Cynoscephalae left phalanx column marched into the Roman elephants | sub-commands of a Line/Lines/Echelon parent were given Keep, which rotated their march column to face the enemy | sub-commands form Line on their natural-width share (command.rs distribute) |
+
+
+- Cynoscephalae: the inner (left) end of Philip's right is open. Legio II's eastern maniples wheel
+  onto it and the wing breaks before the tribune's rear attack. The scenario forms Nicanor's left
+  about 1.4 km east of it. Polybius says nothing explicit about a gap or overlap
+  (`conduct/cynoscephalae_geometry.md`). Livy 33.8-9 and Hammond 1988 are still unread. Do not
+  move the wings until a source places them.

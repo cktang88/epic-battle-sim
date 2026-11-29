@@ -146,7 +146,9 @@ impl World {
                 let turn = self.turn_rate(i);
                 let all_round = f.all_round;
                 let e = &mut self.els[i];
-                if !all_round && e.act != Act::Melee {
+                // locked in hand contact a close-order body cannot wheel (see below)
+                let locked = e.act == Act::Melee || e.melee_any || (!e.contacts.is_empty() && f.file_w < 2.0);
+                if !all_round && !locked {
                     e.turn_toward(face_to, turn, dt);
                 }
                 e.vel = V2::ZERO;
@@ -175,8 +177,13 @@ impl World {
                     e.act = Act::Idle;
                 }
                 let gf = e.goal_facing;
+                let locked = e.melee_any || !e.contacts.is_empty();
+                let free = f.all_round || f.file_w >= 2.0 || !locked;
                 let turn = self.turn_rate(i);
-                self.els[i].turn_toward(gf, turn, dt);
+                // locked in hand contact a close-order body cannot wheel (see below)
+                if free {
+                    self.els[i].turn_toward(gf, turn, dt);
+                }
                 self.relax_segments(i);
                 continue;
             }
@@ -228,6 +235,16 @@ impl World {
                 let ve = crate::physio::effort_speed(crate::physio::MAN_KG, ut.load_kg, ut.limb_load_kg, slope, eta, sink, target, speed.max(0.05));
                 speed = speed.min(ve);
             }
+            // dressing ranks: a formed body that has got ahead of its neighbours in the line checks
+            // its pace until they come up, so a line advances as a line (line_dressing.md)
+            if !fleeing && f.file_w < 2.0 && !f.all_round && e.mode == Mode::Attack && e.act == Act::Moving && e.contacts.is_empty() && !e.melee_any {
+                let fwd = V2::from_bearing(e.axis);
+                let dr = self.dressing(i, fwd, fwd.perp());
+                if dr.lead > 3.0 {
+                    speed *= (1.0 - (dr.lead - 3.0) / 20.0).clamp(0.15, 1.0);
+                }
+            }
+            let e = &self.els[i];
             // facing: wheel toward movement direction (formed bodies only advance where they face)
             let want = step_dir.bearing();
             let diff = wrap_angle(want - e.facing).abs();
@@ -246,6 +263,10 @@ impl World {
                 e.facing = crate::geom::wrap_angle(e.facing + std::f32::consts::PI);
                 e.cohesion = (e.cohesion - 0.01).max(0.0);
                 speed *= 0.3;
+            } else if !all_round && !loose && (e.melee_any || !e.contacts.is_empty()) {
+                // a close-order body locked in hand contact cannot wheel: the pivot flank is held
+                // by the enemy and the outer files cannot march round (Polybius 18.30.4, the
+                // phalanx cannot face about once engaged); it fights to its front
             } else if !all_round {
                 e.turn_toward(want, turn, dt);
                 let d2 = wrap_angle(want - e.facing).abs();

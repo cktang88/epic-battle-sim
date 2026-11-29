@@ -121,7 +121,10 @@ impl World {
                 }
                 // how far the enemy lies outside my frontal corridor (troops engage what is in front of them)
                 let lat_excess = ((o.pos - pos).dot(axis_r).abs() - my_half_w - o.width * 0.5).max(0.0);
-                let fscore = d + 2.5 * lat_excess;
+                // ... and what is before them, not behind (an enemy past the front rank is no target
+                // for the advance; it is a flank or rear threat, handled below)
+                let behind = (-(o.pos - pos).dot(V2::from_bearing(self.els[i].facing)) - self.els[i].depth * 0.5).max(0.0);
+                let fscore = d + 2.5 * (lat_excess + behind);
                 if front.map(|x| fscore < x.1).unwrap_or(true) {
                     front = Some((j as u32, fscore));
                 }
@@ -630,10 +633,60 @@ impl World {
         let rel = opos - e.pos;
         let along = rel.dot(fwd);
         if along < 30.0 {
-            return opos;
+            // at close quarters a formed body closes straight on what is before its own frontage;
+            // following up a foe it has pushed back, it advances where it faces rather than
+            // wheeling after him (a formed line wheels only at the halt, not in the press)
+            let face = V2::from_bearing(e.facing);
+            let ahead = rel.dot(face);
+            if rel.dot(face.perp()).abs() <= e.width * 0.5 + 10.0 || ahead < 0.0 {
+                return opos;
+            }
+            return e.pos + face * ahead.max(3.0);
         }
-        let lat = rel.dot(right).clamp(-along / 3.0, along / 3.0);
+        let mut lat = rel.dot(right).clamp(-along / 3.0, along / 3.0);
+        // dressing: a body with a neighbour abreast in the line conforms to the line and marches
+        // straight on its axis (docs/research/params/line_dressing.md); only a body with no
+        // neighbour on the side it would oblique toward steers onto its own target
+        let Dress { free_l, free_r, .. } = self.dressing(i, fwd, right);
+        if (lat > 0.0 && !free_r) || (lat < 0.0 && !free_l) {
+            lat = 0.0;
+        }
         e.pos + fwd * along + right * lat
+    }
+
+    /// Dressing on the line (docs/research/params/line_dressing.md): whether body i may oblique
+    /// (left, right) — false on a side where a formed friendly body of its kind stands abreast in
+    /// line — and how far (m) it is ahead of those neighbours along its own facing ("Dress ranks!",
+    /// Asclepiodotus xii.11: a body ahead of the line checks its pace until the line comes up).
+    pub fn dressing(&self, i: usize, fwd: V2, right: V2) -> Dress {
+        let e = &self.els[i];
+        let mut d = Dress { free_l: true, free_r: true, lead: 0.0 };
+        let face = V2::from_bearing(e.facing);
+        let (mut sum, mut n) = (0.0f32, 0u32);
+        let r = e.width * 0.5 + 80.0;
+        self.grid.query(e.pos, r, |j| {
+            let j = j as usize;
+            let f = &self.els[j];
+            if j == i || f.side != e.side || !f.fighting() || f.state.fleeing() || f.kind != e.kind {
+                return;
+            }
+            let rel = f.pos - e.pos;
+            let fl = rel.dot(fwd);
+            let lt = rel.dot(right);
+            let gap = lt.abs() - 0.5 * (e.width + f.width);
+            if fl.abs() < 0.5 * (e.depth + f.depth) + 10.0 && gap < 40.0 {
+                if lt > 0.0 { d.free_r = false } else { d.free_l = false }
+                // only bodies facing the same way share a line to dress on
+                if V2::from_bearing(f.facing).dot(face) > 0.9 {
+                    sum += -rel.dot(face);
+                    n += 1;
+                }
+            }
+        });
+        if n > 0 {
+            d.lead = sum / n as f32;
+        }
+        d
     }
 
     /// Range at which this element prefers to open fire.
@@ -693,4 +746,13 @@ impl World {
         let face = (o.pos - p).bearing();
         Some((target, face))
     }
+}
+
+/// A body's place in the line it is dressing on (see `World::dressing`).
+#[derive(Clone, Copy, Debug)]
+pub struct Dress {
+    pub free_l: bool,
+    pub free_r: bool,
+    /// metres this body stands ahead of its abreast neighbours along its facing (negative: behind)
+    pub lead: f32,
 }
