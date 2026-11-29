@@ -73,3 +73,51 @@ Only a few points are supportable, and none carry numbers:
 - Du Picq Battle Studies (Gutenberg #7294): search "melee", "minutes", "charge", and the appendix "Memorandum on Infantry Battle". Not read.
 - Muir, bayonet encounters: not searched.
 - Wikipedia text on these topics: only snippet-level summaries seen. Not used as a primary source.
+
+## Pass 2: Sabin, "The Face of Roman Battle", JRS 90 (2000) 1-17, read in full [V]
+Read from an OCR of the JSTOR scan (pages as printed). Short quotations only.
+
+**Duration (pp. 4-5).** "Livy explicitly describes particular Roman battles as lasting several
+hours (e.g. 22.6, 23.40, 24.15, 25.19, 27.2, 27.12)"; Plutarch (Aem. 22) says Pydna "was decided
+unusually speedily in just one hour"; Vegetius 3.9 says battles were usually resolved in two or
+three hours; at Ilerda "an isolated contest between several cohorts of legionaries could indeed
+last as long as five hours" (Caesar BC 1.45-7). Grand-tactical "internal clocks" (Cannae: the
+cavalry beating the Roman horse and riding round) imply at least an hour.
+
+**Casualties (pp. 5-6).** Krentz's hoplite figures: "the victors lost an average of 5 per cent
+and the defeated side an average of 14 per cent". Victors "rarely suffered more than 5 per cent
+fatalities even in drawn-out engagements" (p. 8). Ilerda, five hours: Caesar's cohorts 70 dead
+and 600 wounded, the Pompeians 200 killed (BC 1.46). Jotapata, all day: Romans 13 dead, Jews 17
+killed and 600 wounded (Josephus 3.150-4). Wounded far outnumber killed in a stand-up fight.
+
+**Giving ground (p. 7).** "Infantry formations could give ground during combat ... without fleeing
+altogether." Retrograde movements of "hundreds rather than tens of yards"; the Helvetii "fell
+back no less than a mile after getting the worst of the initial clash, before resuming fierce
+resistance" (BG 1.25-6). Some troops stepped back "gradually while still facing the enemy"
+(Polybius 2.68-9; Appian BC 4.128); Celts sometimes ran and rallied once clear of pursuit.
+
+**Mechanism (pp. 14-15).** Lines stood at a "safety distance" of a few yards; "the lines did
+sporadically come into contact, as one side or the other surged forward for a brief and localized
+flurry of hand-to-hand combat. The flurry of combat would end when one side got the worst of the
+exchange, and its troops would step back to re-impose the 'safety distance' while brandishing
+their weapons to deter immediate enemy pursuit." The final break: "the panic of the losing troops
+due to the breaching of their line, a psychological shock such as the death of the general, or
+the sheer accumulation of casualties and fatigue". Goldsworthy (Roman Army at War, as summarised
+by Sabin p. 12): lulls to "catch their breath and replace wounded front-rankers" (Appian BC 3.68).
+Zhmodikov (as summarised p. 14): long missile stand-offs, sword play "minutes or even just seconds".
+
+| Parameter | Value | Range | Confidence | Source |
+|---|---|---|---|---|
+| Decided infantry battle, duration | 2-3 h | 1-5 h | Medium | Vegetius 3.9; Plutarch Aem. 22; Caesar BC 1.45-7 (via Sabin) [V] |
+| Victor dead | <=5% | 1-5% | Medium | Krentz; Sabin p. 8 [V] |
+| Loser dead in the fight itself (hoplite) | ~14% | - | Low-medium | Krentz via Sabin [V] |
+| Wounded : killed in a stand-up fight | ~3-9 : 1 | - | Low | Ilerda 600:70, Jotapata 600:17 [V] |
+| Ground given before a break | 100s of yards | up to ~1 mile | Low-medium | Sabin p. 7; BG 1.25 [V] |
+| Bout length | "brief" | seconds-minutes | Low | Sabin p. 14 (qualitative) [V] |
+| Step back after a lost bout | "a few yards" | - | Low | Sabin p. 14 [V] |
+| Lull length | not found | - | - | - |
+
+**Implemented (combat.rs, PROVISIONAL constants):** a face-to-face infantry bout ends when the loser
+steps back `bout_step_m` (8 m) and both pause `bout_lull_s` (90 s); chance per minute `bout_end_k` x
+push magnitude. Not available to a body taken in flank or rear or breached. Sim targets from this
+doc: melee before a break of an hour or more; victors <=5% dead; wounded > killed.
