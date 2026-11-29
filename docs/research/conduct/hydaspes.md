@@ -373,3 +373,29 @@ Secondary (orientation only):
 - Brief: `docs/research/battles/hydaspes_zama_marathon.md` (section 2)
 
 Not retrieved: Curtius 8.13–14; Diodorus 17.87–88; Plutarch *Alexander* 60; Bosworth 1980 (Arrian V commentary); Tarn; Heckel.
+
+## Curtius 8.13-14 (retrieved)
+
+**Status: not retrieved.** No English text of Curtius Book 8 chapters 13-14 was read in this session. Every item below is UNVERIFIED and carries no quotation. The lane, axe and bow claims in §1.3, §4 Phase 6 and §7.2 remain unverified.
+
+### Attempts (6 search/fetch budget used)
+
+1. **Thayer (penelope.uchicago.edu), Curtius book 8 page.** The English book 8 URL returned HTTP 404. The Thayer home page lists only the Latin text of Book VIII (`https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Curtius/8*.html`). It states that Thayer does not host English Curtius. Latin only; not used.
+2. **WebSearch (Rolfe / Curtius 8 elephants).** Results: a Cambridge article "Alexander and the elephants" (PDF, not opened); an archive.org PDF `bookviiichapsix00curt` (Latin, see 4); Project Gutenberg 46976 and 66388 (McCrindle's translation, per the search summary); attalus.org Curtius index (lists Book 8 chapters 1-14). The search did not return the text of chapter 14. Its outline describes chapter 14 as the battle on the left bank, with Porus surrendering. It does not mention elephants. Source: https://attalus.org/info/curtius.html (search summary only).
+3. **attalus.org/info/curtius.html** (fetch). HTTP 503. Not read.
+4. **archive.org `bookviiichapsix00curt.pdf`** (fetch, after redirect). The file is a Latin-language PDF (`/Lang (lat)`, 114 pages). Its text streams are compressed and not readable through the fetch tool. No English text and no chapters 13-14 were confirmed. Not usable.
+5. **Project Gutenberg 66388 (McCrindle, plain text)** (fetch). HTTP 503 with Retry-After 21600. Not read.
+
+### Item-by-item status
+
+1. **Indian archers' bows, ground slippery after rain (8.14.19 or nearby).** NOT RETRIEVED. No quote. The bow/mud passage named in the request is UNVERIFIED. Do not cite it as Curtius.
+2. **Chariots stuck in mud or rain (8.14.4 onward).** NOT RETRIEVED. The mud claim in §4 Phase 3 and §6 (Livius, secondary) remains unverified against Curtius.
+3. **Elephants: count, Macedonian attacks (axes, lanes, trunks and feet), elephants turning on their own side, duration (8.14.25-31).** NOT RETRIEVED. Elephant count of about 85 (§2.2, §9.2) is UNVERIFIED as a Curtius figure, as are the lane and axe mechanics in §1.3 and §8 H6 context.
+4. **Casualty figures; phalanx hard pressed by elephants.** NOT RETRIEVED. The Curtius casualty figures are not known from this session. The Arrian totals in §7.1 are unchanged.
+5. **Arrian Anabasis 5.15-5.17 (archers, mud).** Not re-fetched in this session. The existing Arrian notes above (§1.3, §2.1, §4 Phase 4-6) are from the earlier Wikisource read. Arrian XVI mentions horse archers "1000 in number" and does not mention mud or the elephants as targets of light troops (per the existing note). Any statement that Arrian mentions mud is UNVERIFIED in this session.
+
+### Next steps (for whoever retrieves this)
+
+- Open the Rolfe Loeb (Harvard/Loeb or HathiTrust) or McCrindle's translation (Gutenberg 66388) for Book VIII, ch. 13-14, and check the section numbers against the Latin.
+- Re-fetch the Wikisource Arrian Book V chapters XV-XVII to confirm any mud or archer wording directly.
+- Retry attalus.org and Gutenberg 66388 later (the 503 responses are transient).

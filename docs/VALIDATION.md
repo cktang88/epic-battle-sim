@@ -85,3 +85,13 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
   move the wings until a source places them.
 
 
+
+- Hydaspes: Indian archery inflicts 470-840 Macedonian casualties even in winning runs. The
+  candidate cause is that the long bows were braced on slippery wet ground (Curtius 8.14.19, from
+  memory). The weapon's `rain_misfire` follows falling rain, not ground wetness. Curtius 8.13-14 was
+  not retrievable (Thayer has only the Latin; Gutenberg and attalus returned 503). Implement once
+  the text is read.
+- Thermopylae: Persian archery kills only ~10-50 Greeks. Formation `fire_ranks` applies to bows as
+  well as muskets (2 ranks in deep_mass). The evidence for how many archer ranks shoot over the
+  front is weak (`archery_in_depth.md`: Arrian *Ektaxis* puts one archer rank behind 8 heavy ranks;
+  9 Persian archer ranks is a single secondary claim). Left unchanged.
