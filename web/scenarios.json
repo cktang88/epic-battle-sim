@@ -1,7 +1,71 @@
 [
  {
+  "path": "../scenarios/agincourt.json",
+  "name": "Agincourt, 25 October 1415"
+ },
+ {
+  "path": "../scenarios/austerlitz.json",
+  "name": "Austerlitz, 2 December 1805"
+ },
+ {
+  "path": "../scenarios/cannae.json",
+  "name": "Cannae, 2 August 216 BC"
+ },
+ {
+  "path": "../scenarios/cowpens.json",
+  "name": "Cowpens, 17 January 1781"
+ },
+ {
+  "path": "../scenarios/cynoscephalae.json",
+  "name": "Cynoscephalae, June 197 BC"
+ },
+ {
+  "path": "../scenarios/gaugamela.json",
+  "name": "Gaugamela, 1 October 331 BC"
+ },
+ {
+  "path": "../scenarios/hastings.json",
+  "name": "Hastings, 14 October 1066"
+ },
+ {
+  "path": "../scenarios/hydaspes.json",
+  "name": "Hydaspes, 326 BC"
+ },
+ {
+  "path": "../scenarios/marathon.json",
+  "name": "Marathon, 490 BC"
+ },
+ {
+  "path": "../scenarios/pydna.json",
+  "name": "Pydna, 22 June 168 BC"
+ },
+ {
+  "path": "../scenarios/thermopylae.json",
+  "name": "Thermopylae, 480 BC (day 3: Leonidas' last stand)"
+ },
+ {
+  "path": "../scenarios/waterloo.json",
+  "name": "Waterloo, 18 June 1815"
+ },
+ {
+  "path": "../scenarios/zama.json",
+  "name": "Zama, October 202 BC"
+ },
+ {
+  "path": "../scenarios/tests/battery_vs_column.json",
+  "name": "Micro: 8-gun 6-pdr battery vs a battalion column at ~800 m for 10 minutes (Hughes, Firepower: ~0.5-1 casualty per round)"
+ },
+ {
   "path": "../scenarios/tests/cav_vs_square.json",
   "name": "Micro: cuirassiers charge a British battalion that forms square"
+ },
+ {
+  "path": "../scenarios/tests/gun_vs_line.json",
+  "name": "Micro: two 3-pdrs vs a militia line at 300 m for 20 minutes"
+ },
+ {
+  "path": "../scenarios/tests/hoplite_vs_sparabara.json",
+  "name": "Micro: hoplite phalanx vs Persian sparabara block, frontal, open ground (Marathon wings / Plataea)"
  },
  {
   "path": "../scenarios/tests/line_vs_column.json",

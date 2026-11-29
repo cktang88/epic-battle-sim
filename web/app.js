@@ -488,7 +488,9 @@ await loadWasm();
 scenarios = await (await fetch('scenarios.json')).json();
 $('scenario').innerHTML = scenarios.map((s) => `<option value="${s.path}">${s.name}</option>`).join('');
 setSpeed(60);
-const q = new URLSearchParams(location.search).get('s');
+let q = new URLSearchParams(location.search).get('s');
+// accept a bare scenario name (?s=waterloo) as well as a path
+if (q && !q.includes('/')) q = (scenarios.find((s) => s.path.endsWith('/' + q + '.json')) || {}).path || null;
 if (q) $('scenario').value = q;
 await loadScenario(q || scenarios[0].path);
 window.__bsim = { cam, applyCam, draw, get meta() { return meta; }, wasm: () => wasm, play: () => { playing = true; }, setSpeed, loadScenario };
