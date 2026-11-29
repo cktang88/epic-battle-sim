@@ -190,8 +190,11 @@ impl World {
             let dir = to * (1.0 / dist);
             // terrain & slope
             let probe = e.pos + dir * (e.depth * 0.5 + 3.0);
-            // the map edge is no obstacle to a body leaving the field or running: it walks off it
-            let exiting = (fleeing || e.mode == Mode::Leave) && !self.terrain.in_bounds(probe);
+            // the map edge is no obstacle to a body marching off the field in order (Leonidas'
+            // dismissed allies). Fugitives stay on the map: the historical pursuit ran on for
+            // kilometres beyond any battlefield map (Pydna, Zama), and the edge stands in for that
+            // ground where pursuers keep catching them. An off-map pursuit model would replace this.
+            let exiting = e.mode == Mode::Leave && !fleeing && !self.terrain.in_bounds(probe);
             let cost = if exiting { 1.0 } else { self.terrain.move_cost(probe, e.kind, tracked, mounted, wet) };
             let slope = self.terrain.slope_along(e.pos, dir);
             let sf = Terrain::slope_factor(slope, e.kind);

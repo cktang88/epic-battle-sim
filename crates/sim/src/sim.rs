@@ -2,6 +2,7 @@
 //! and the flat render buffer consumed by the WASM/PixiJS viewer.
 
 use crate::scenario::CheckTest;
+use crate::geom::V2;
 use crate::world::*;
 use serde::Serialize;
 
@@ -102,6 +103,16 @@ impl World {
             let r = self.cmd_routing_frac(c);
             self.hist.cmd_losses[c].push(l);
             self.hist.cmd_routing[c].push(r);
+            let (mut sx, mut sy, mut sm) = (0.0f32, 0.0f32, 0.0f32);
+            for &e in &self.cmds[c].all_elements {
+                let el = &self.els[e];
+                if el.fighting() && !el.state.fleeing() {
+                    sx += el.pos.x * el.men;
+                    sy += el.pos.y * el.men;
+                    sm += el.men;
+                }
+            }
+            self.hist.cmd_pos[c].push(if sm > 0.0 { Some(V2::new(sx / sm, sy / sm)) } else { None });
             if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
                 self.hist.cmd_contact_t[c] = Some(self.t);
                 if std::env::var("BSIM_DEBUG_CONTACT").is_ok() { for &e in &self.cmds[c].all_elements { if self.els[e].melee_any { let o = self.els[e].contacts[0].0 as usize; eprintln!("contact t={:.0} {} <-> {} ({:?}/{:?})", self.t, self.els[e].name, self.els[o].name, self.els[o].state, self.els[o].act); } } }
@@ -115,6 +126,9 @@ impl World {
             let l = self.side_losses(s as u8);
             let p: f32 = self.els.iter().filter(|e| e.side as usize == s && e.fighting()).map(|e| e.men).sum();
             self.hist.side_losses[s].push(l);
+            let (k, c) = self.els.iter().filter(|e| e.side as usize == s).fold((0.0, 0.0), |a, e| (a.0 + e.killed, a.1 + e.captured));
+            self.hist.side_killed[s].push(k);
+            self.hist.side_captured[s].push(c);
             self.hist.side_present[s].push(p);
         }
     }
@@ -186,11 +200,16 @@ impl World {
                         _ => (false, -1.0),
                     }
                 }
-                CheckTest::Losses { side, command, min, max, at, absolute } => {
+                CheckTest::Losses { side, command, min, max, at, absolute, count } => {
                     let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
                     let (l, base) = if let Some(s) = side {
                         let si = self.side_idx(s).unwrap_or(0);
-                        (self.hist.side_losses[si].get(i).copied().unwrap_or(0.0), self.sides[si].men0)
+                        let series = match count.as_deref() {
+                            Some("killed") => &self.hist.side_killed[si],
+                            Some("captured") => &self.hist.side_captured[si],
+                            _ => &self.hist.side_losses[si],
+                        };
+                        (series.get(i).copied().unwrap_or(0.0), self.sides[si].men0)
                     } else if let Some(c) = command {
                         let ci = self.cmd_ix.get(c).copied().unwrap_or(0);
                         (self.hist.cmd_losses[ci].get(i).copied().unwrap_or(0.0), self.cmds[ci].men0)
@@ -256,6 +275,17 @@ impl World {
                         (kt.map(|t| t >= a && t <= b).unwrap_or(false), v)
                     }
                 }
+                CheckTest::Position { command, at, pos, tol } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let i = self.minute_index(self.parse_t(at));
+                    match self.hist.cmd_pos[ci].get(i).copied().flatten() {
+                        Some(p) => {
+                            let d = p.dist(V2::new(pos[0], pos[1]));
+                            (d <= *tol, d)
+                        }
+                        None => (false, -1.0),
+                    }
+                }
                 CheckTest::NoBreakInFormation { command, formation } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
                     let fi = self.reg.formation(formation);
@@ -263,9 +293,44 @@ impl World {
                     (broken == 0, broken as f32)
                 }
             };
-            out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), pass, value });
+            let err = if pass { 0.0 } else { self.check_err(&cp.test, value) };
+            out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect(), pass, value, err });
         }
         out
+    }
+
+    /// How far a failed checkpoint misses, as a continuous error (0 = within the historical band):
+    /// - quantities with a band (losses, loss ratios): log2 distance outside the band, so a value
+    ///   twice the maximum (or half the minimum) is 1;
+    /// - events in a time window: minutes outside the window / 30, so half an hour early or late is
+    ///   1; an expected event that never happens is 2; a forbidden event that happens is 1;
+    /// - yes/no outcomes (winner, ground held, formation breaks): 1.
+    /// A run's closeness to history on a checkpoint is 2^-err.
+    fn check_err(&self, test: &CheckTest, value: f32) -> f32 {
+        let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
+        let band = |v: f32, min: &Option<f32>, max: &Option<f32>| -> f32 {
+            let v = v.max(1e-6);
+            let lo = min.map(|m| if v < m { (m / v).log2() } else { 0.0 }).unwrap_or(0.0);
+            let hi = max.map(|m| if v > m { (v / m.max(1e-6)).log2() } else { 0.0 }).unwrap_or(0.0);
+            (lo + hi).min(4.0)
+        };
+        let window = |t: f32, from: &Option<String>, to: &Option<String>, never: bool| -> f32 {
+            if never {
+                return 1.0;
+            }
+            if t < 0.0 {
+                return 2.0;
+            }
+            let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+            let off = if t < a { a - t } else if t > b { t - b } else { 0.0 };
+            (off / 1800.0).min(4.0)
+        };
+        match test {
+            CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
+            CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
+            CheckTest::Position { tol, .. } => if value < 0.0 { 2.0 } else { ((value - tol) / tol.max(1.0)).clamp(0.0, 4.0) },
+            _ => 1.0,
+        }
     }
 
     /// Summary of the run for reports.
@@ -346,8 +411,12 @@ pub struct CheckResult {
     pub id: String,
     pub desc: String,
     pub grade: String,
+    /// objective / position / event / losses / leaders
+    pub aspect: String,
     pub pass: bool,
     pub value: f32,
+    /// continuous miss distance (0 when within the historical band); see `World::check_err`
+    pub err: f32,
 }
 
 #[derive(Clone, Debug, Serialize)]

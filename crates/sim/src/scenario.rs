@@ -41,6 +41,8 @@ pub struct Scenario {
     pub zones: Vec<ZoneSpec>,
     #[serde(default)]
     pub checkpoints: Vec<Checkpoint>,
+    #[serde(default)]
+    pub grading: Grading,
     /// Optional override of global tuning constants for calibration experiments.
     #[serde(default)]
     pub tuning: Option<serde_json::Value>,
@@ -514,8 +516,68 @@ pub struct Checkpoint {
     /// Grade A (must) / B (should) / C (nice).
     #[serde(default = "grade_b")]
     pub grade: String,
+    /// What the check measures, for per-battle weighting: objective, position, event, losses,
+    /// leaders. Inferred from the test kind when absent (see `Checkpoint::aspect`).
+    #[serde(default)]
+    pub aspect: Option<String>,
     #[serde(flatten)]
     pub test: CheckTest,
+}
+impl Checkpoint {
+    pub fn aspect(&self) -> String {
+        if let Some(a) = &self.aspect {
+            return a.clone();
+        }
+        match self.test {
+            CheckTest::Winner { .. } | CheckTest::ZoneHeld { .. } | CheckTest::ArmyBreaks { .. } => "objective",
+            CheckTest::Position { .. } => "position",
+            CheckTest::Losses { .. } | CheckTest::LossRatio { .. } => "losses",
+            CheckTest::LeaderKilled { .. } => "leaders",
+            _ => "event",
+        }
+        .into()
+    }
+}
+/// How much each aspect of a battle counts toward its fidelity, set per battle from what the sides
+/// were fighting for (Thermopylae: the pass, not Persian casualties). Defaults weight all equally.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Grading {
+    #[serde(default = "one")]
+    pub objective: f32,
+    #[serde(default = "one")]
+    pub position: f32,
+    #[serde(default = "one")]
+    pub event: f32,
+    #[serde(default = "one")]
+    pub losses: f32,
+    #[serde(default = "one")]
+    pub leaders: f32,
+    /// why these weights (the sides' aims, what the sources are confident about)
+    #[serde(default)]
+    pub note: String,
+}
+fn one() -> f32 {
+    1.0
+}
+impl Default for Grading {
+    fn default() -> Self {
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, note: String::new() }
+    }
+}
+impl Grading {
+    pub fn weight(&self, aspect: &str) -> f32 {
+        match aspect {
+            "objective" => self.objective,
+            "position" => self.position,
+            "event" => self.event,
+            "losses" => self.losses,
+            "leaders" => self.leaders,
+            _ => 1.0,
+        }
+    }
+}
+fn pos_tol() -> f32 {
+    200.0
 }
 fn grade_b() -> String {
     "B".into()
@@ -529,7 +591,8 @@ pub enum CheckTest {
     /// Zone held by side at time (or at end) / throughout [from,to].
     ZoneHeld { zone: String, side: String, #[serde(default)] at: Option<String>, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
     /// Losses (killed+wounded+captured+dispersed) of side or command within [min,max] fraction at time (default end).
-    Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool },
+    Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool, /// what to count: "casualties" (killed+wounded+captured, default), "killed", "captured" (side only)
+        #[serde(default)] count: Option<String> },
     /// Ratio losses(a)/losses(b) in [min,max] at time.
     LossRatio { a: String, b: String, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String> },
     /// Command routs (>= frac of men routing/broken) within [from, to] (or never).
@@ -542,4 +605,7 @@ pub enum CheckTest {
     LeaderKilled { command: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
     /// No element of `command` in given formation gets broken by cavalry melee (squares hold).
     NoBreakInFormation { command: String, formation: String },
+    /// Where a command stood: its men-weighted centre (fighting, unrouted bodies) at `at` lies
+    /// within `tol` metres of `pos`. Error = metres beyond tol / tol.
+    Position { command: String, at: String, pos: [f32; 2], #[serde(default = "pos_tol")] tol: f32 },
 }

@@ -97,3 +97,28 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
   front is weak (`archery_in_depth.md`: Arrian *Ektaxis* puts one archer rank behind 8 heavy ranks;
   9 Persian archer ranks is a single secondary claim). Left unchanged.
 
+
+## Scoring (from this session)
+
+The pass-rate (share of runs in which each checkpoint's value falls inside its historical band)
+treated a near miss and a 10x miss alike, and it was noisy (about ±10% at 16 runs). The eval now
+also reports:
+
+- **closeness**: per checkpoint and run, 2^-error. The error is the log2 distance outside a
+  loss/ratio band, minutes outside a time window / 30, metres beyond a position tolerance /
+  tolerance, 2 for an expected event that never happens, and 1 for a forbidden event or a yes/no
+  miss (`World::check_err`).
+- **battle fidelity**: closeness averaged within each aspect (objective, position, event, losses,
+  leaders) and weighted by the battle's `grading`. The weights come from what the sides were
+  fighting for. At Thermopylae the Persians' aim was the pass, not sparing men.
+
+New check types: `Position` (a command's centre at a time, within a tolerance) and `Losses` with
+`count: killed|captured` (prisoners).
+
+## Melee tempo (highest-order open problem)
+
+Instrumentation (`melee lethality` in `battlesim run`) shows formed melee killing 0.003-0.013 per
+engaged man per minute. That is 10-30x the research figure (0.0003-0.0006, `melee_dynamics.md` 9;
+Sabin: victors lose at most ~5% over hours). Total engaged man-minutes are ~10x too few: Hastings
+logs 39k, against ~500k for a 700 m wall fighting 6 h. Battles are decided by morale in minutes,
+and per-minute lethality compensates. Changes to one keep exposing the other.

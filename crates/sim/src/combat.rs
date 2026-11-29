@@ -880,6 +880,19 @@ impl World {
         let cb = rng.poisson(cas_b);
         let fear_a = self.reg.unit_types[self.els[b].ut].terror;
         let fear_b = self.reg.unit_types[self.els[a].ut].terror;
+        // instrumentation: engaged men = files in contact x 2 fighting ranks (melee_dynamics.md 9)
+        for (x, c) in [(a, ca), (b, cb)] {
+            let fw = self.reg.formations[self.els[x].form].file_w.max(0.5);
+            let side = (self.els[x].side as usize).min(3);
+            let formed = self.els[x].cohesion > 0.5;
+            let st = &mut self.melee_stat[side];
+            st[0] += (w / fw * 2.0).min(self.els[x].men) as f64 * dt as f64 / 60.0;
+            st[1] += c as f64;
+            if formed {
+                st[2] += (w / fw * 2.0).min(self.els[x].men) as f64 * dt as f64 / 60.0;
+                st[3] += c as f64;
+            }
+        }
         self.casualties(a, ca, Cause::Melee, fear_a);
         self.casualties(b, cb, Cause::Melee, fear_b);
         if !self.els[a].active() || !self.els[b].active() {

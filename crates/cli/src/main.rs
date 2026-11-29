@@ -101,6 +101,9 @@ fn main() {
             }
             for (si, c) in w.cas_cause.iter().enumerate() {
                 println!("  {} casualties by cause: fire {:.0} artillery {:.0} melee {:.0} impact {:.0} pursuit {:.0} trample {:.0}", w.sides[si].id, c[0], c[1], c[2], c[3], c[4], c[5]);
+                let m = w.melee_stat[si.min(3)];
+                println!("    melee lethality: {:.0} engaged man-min, {:.0} melee cas -> {:.5}/engaged man/min (formed: {:.0} man-min, {:.5}/min)",
+                    m[0], m[1], m[1] / m[0].max(1.0), m[2], m[3] / m[2].max(1.0));
             }
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
             let res = w.evaluate();
@@ -142,6 +145,9 @@ fn main() {
             println!("  winners: {:?}", wins);
             let ncp = results[0].0.len();
             let mut score = 0.0;
+            let mut close = 0.0;
+            let mut asp: std::collections::BTreeMap<String, (f32, f32)> = Default::default();
+            let grading = load(path, Some(1)).grading.clone();
             let mut wsum = 0.0;
             for c in 0..ncp {
                 let passes = results.iter().filter(|r| r.0[c].pass).count() as f32;
@@ -153,11 +159,30 @@ fn main() {
                     "B" => 2.0,
                     _ => 1.0,
                 };
+                // closeness: mean over runs of 2^-err (1 = within the historical band every run)
+                let cl = results.iter().map(|r| 2f32.powf(-r.0[c].err)).sum::<f32>() / n;
+                let a = asp.entry(cp.aspect.clone()).or_insert((0.0f32, 0.0f32));
+                a.0 += wt * cl;
+                a.1 += wt;
                 score += wt * passes / n;
+                close += wt * cl;
                 wsum += wt;
-                println!("   [{}] {:>5.1}%  {:<30} median={:<9.3} {}", cp.grade, 100.0 * passes / n, cp.id, vals[vals.len() / 2], cp.desc);
+                println!("   [{}] {:>5.1}%  close {:>4.2}  {:<30} median={:<9.3} {}", cp.grade, 100.0 * passes / n, cl, cp.id, vals[vals.len() / 2], cp.desc);
             }
             if wsum > 0.0 {
+                println!("  HISTORICAL CLOSENESS: {:.1}%  (mean 2^-error over checkpoints and runs)", 100.0 * close / wsum);
+                // per aspect, then weighted by what this battle was fought over (scenario grading)
+                let (mut num, mut den) = (0.0, 0.0);
+                for (k, (sv, sw)) in &asp {
+                    let g = grading.weight(k);
+                    println!("    {:<10} closeness {:>5.1}%  (battle weight {:.1})", k, 100.0 * sv / sw.max(1e-6), g);
+                    num += g * sv / sw.max(1e-6);
+                    den += g;
+                }
+                if !grading.note.is_empty() {
+                    println!("    weights: {}", grading.note);
+                }
+                println!("  BATTLE FIDELITY (aspect-weighted closeness): {:.1}%", 100.0 * num / den.max(1e-6));
                 println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum);
             }
         }

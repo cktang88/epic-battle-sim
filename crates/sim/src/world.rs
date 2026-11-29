@@ -320,8 +320,12 @@ pub struct History {
     pub cmd_losses: Vec<Vec<f32>>,
     pub cmd_routing: Vec<Vec<f32>>,
     pub cmd_contact_t: Vec<Option<f32>>,
+    /// men-weighted centre of each command's fighting, unrouted bodies (None when none)
+    pub cmd_pos: Vec<Vec<Option<V2>>>,
     pub zone_owner: Vec<Vec<i8>>,
     pub side_losses: Vec<Vec<f32>>,
+    pub side_killed: Vec<Vec<f32>>,
+    pub side_captured: Vec<Vec<f32>>,
     pub side_present: Vec<Vec<f32>>,
 }
 
@@ -352,6 +356,7 @@ pub struct World {
     pub zones: Vec<Zone>,
     pub script: Vec<ScriptState>,
     pub checkpoints: Vec<Checkpoint>,
+    pub grading: crate::scenario::Grading,
     pub t: f32,
     pub tick: u64,
     pub dt: f32,
@@ -360,6 +365,9 @@ pub struct World {
     pub seed: u64,
     pub events: Vec<Event>,
     pub hist: History,
+    /// melee lethality instrumentation per side: [engaged man-minutes, melee casualties, of which
+    /// while that side was formed (cohesion > 0.5)]
+    pub melee_stat: [[f64; 4]; 4],
     pub grid: crate::spatial::Grid,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     pub ended: bool,
@@ -441,6 +449,7 @@ impl World {
             zones: vec![],
             script: vec![],
             checkpoints: sc.checkpoints.clone(),
+            grading: sc.grading.clone(),
             t: 0.0,
             tick: 0,
             dt: sc.dt,
@@ -449,6 +458,7 @@ impl World {
             seed,
             events: vec![],
             hist: History::default(),
+            melee_stat: [[0.0; 4]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             los_cache: HashMap::new(),
             ended: false,
@@ -496,9 +506,12 @@ impl World {
         let ncmd = w.cmds.len();
         w.hist.cmd_losses = vec![vec![]; ncmd];
         w.hist.cmd_routing = vec![vec![]; ncmd];
+        w.hist.cmd_pos = vec![vec![]; ncmd];
         w.hist.cmd_contact_t = vec![None; ncmd];
         w.hist.zone_owner = vec![vec![]; w.zones.len()];
         w.hist.side_losses = vec![vec![]; w.sides.len()];
+        w.hist.side_killed = vec![vec![]; w.sides.len()];
+        w.hist.side_captured = vec![vec![]; w.sides.len()];
         w.hist.side_present = vec![vec![]; w.sides.len()];
         // initial orders
         for (ci, spec) in initial_orders(&sc.oob) {
