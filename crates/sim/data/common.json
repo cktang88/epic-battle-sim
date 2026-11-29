@@ -196,7 +196,8 @@
    "regen": 0.4,
    "morale_bonus": 0.25,
    "flank_exposure": 1.5,
-   "rear_exposure": 1.5
+   "rear_exposure": 1.5,
+   "can_charge": false
   },
   {
    "id": "shield_wall",
@@ -220,7 +221,8 @@
    "regen": 0.5,
    "morale_bonus": 0.35,
    "flank_exposure": 1.1,
-   "rear_exposure": 1.3
+   "rear_exposure": 1.3,
+   "can_charge": false
   },
   {
    "id": "manipular",

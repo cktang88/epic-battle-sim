@@ -84,9 +84,14 @@ impl World {
         let loss_p = if dist < 250.0 { 0.0 } else { base_loss + 0.01 * (dist / 1000.0) };
         let lost = rng.chance(loss_p);
         let eta = self.t + staff * 60.0 + travel;
-        self.cmds[to].inbox.push(Message { order: spec, eta, lost, misread: false, note: note.clone() });
+        self.cmds[to].inbox.push(Message { order: spec.clone(), eta, lost, misread: false, note: note.clone() });
         if lost {
             self.event("order_lost", side as i32, to as i32, -1, format!("Courier to {} lost ({})", self.cmds[to].name, note));
+            // the general sees nothing happen and sends again (important orders often went by
+            // several aides at once); the second rider can be lost too
+            let notice = (25.0 - 15.0 * issuer_skill) * 60.0;
+            let lost2 = rng.chance(loss_p);
+            self.cmds[to].inbox.push(Message { order: spec, eta: eta + notice, lost: lost2, misread: false, note: format!("{note} (sent again)") });
         }
     }
 

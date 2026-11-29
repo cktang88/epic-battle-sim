@@ -523,9 +523,16 @@ impl World {
             }
         }
         let has_missiles = self.max_range(i) > 0.0;
-        let charge_d = match kind {
-            Kind::Cavalry | Kind::Chariot | Kind::Elephant => self.tun.cav_charge_dist,
-            _ => self.tun.inf_charge_dist,
+        // formations that cannot charge (pike phalanx, shield wall) close at a steady pace and
+        // fight by pressure: no charge, no break-before-contact, no impact
+        let can_charge = self.reg.formations[self.els[i].form].can_charge;
+        let charge_d = if !can_charge {
+            -1.0
+        } else {
+            match kind {
+                Kind::Cavalry | Kind::Chariot | Kind::Elephant => self.tun.cav_charge_dist,
+                _ => self.tun.inf_charge_dist,
+            }
         };
         let fire_range = doctrine.fire_range.unwrap_or_else(|| self.effective_range(i));
         let opos = self.els[j].pos;

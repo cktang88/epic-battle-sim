@@ -618,7 +618,10 @@ impl World {
                     // Sabin); breaking before contact was the exception, mostly of loose or light troops.
                     let tf = &self.reg.formations[self.els[ti].form];
                     let pre_gunpowder = matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval);
-                    let era_k = if pre_gunpowder && tf.file_w < 1.2 { 0.35 } else { 1.0 };
+                    let tu = &self.reg.unit_types[self.els[ti].ut];
+                    let heavy = tu.protection.melee >= 0.4 || tu.protection.shield >= 0.15;
+                    let _ = tf;
+                    let era_k = if pre_gunpowder && heavy { 0.35 } else { 1.0 };
                     let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
                     let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
                     let roll = rng.f32();
