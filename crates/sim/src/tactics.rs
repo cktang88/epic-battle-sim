@@ -262,7 +262,7 @@ impl World {
                     let o = &self.els[j as usize];
                     let heavy = matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) || !self.reg.unit_types[o.ut].skirmisher;
                     let evade_d = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 200.0 } else { 70.0 };
-                    if heavy && d < evade_d && !o.state.fleeing() && self.els[i].mode != Mode::Hold || (heavy && d < 35.0) {
+                    if heavy && d < evade_d && !o.state.fleeing() {
                         let away = (self.els[i].pos - o.pos).norm();
                         let e = &mut self.els[i];
                         if e.evade_left <= 0.0 {
@@ -289,15 +289,22 @@ impl World {
                     let pursue_ok = self.els[i].pursue_ok;
                     let cav = matches!(kind, Kind::Cavalry | Kind::Chariot);
                     let form_sticky = self.reg.formations[self.els[i].form].all_round;
-                    let p_min = if pursue_ok { 0.9 } else { ((1.0 - disc) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 }).min(0.95) };
+                    let policy = self.cmds[self.els[i].cmd].doctrine.pursuit;
+                    let free = matches!(policy, Some(crate::scenario::PursuitPolicy::Free));
+                    let never = matches!(policy, Some(crate::scenario::PursuitPolicy::Never));
+                    let ordered = pursue_ok || free || matches!(policy, Some(crate::scenario::PursuitPolicy::Limited));
+                    let temptation = (1.0 - disc) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 };
+                    let p_min = if ordered { 0.9 } else if never { (temptation * 0.4).min(0.6) } else { temptation.min(0.95) };
                     if !form_sticky && rng.chance(1.0 - (1.0 - p_min).powf(dt / 60.0 * 4.0)) {
                         let e = &mut self.els[i];
                         e.act = Act::Pursuing;
                         e.target = Some(j);
                         e.charge = Some(j);
                         e.pursue_origin = e.pos;
+                        if ordered && !free {
+                            e.pursue_ok = true;
+                        }
                         let name = e.name.clone();
-                        let ordered = pursue_ok;
                         self.event(
                             "pursuit",
                             self.els[i].side as i32,
@@ -316,7 +323,8 @@ impl World {
                     let o = &self.els[t as usize];
                     o.active() && o.state.fleeing()
                 }).unwrap_or(false);
-                let far = e.pos.dist(e.pursue_origin) > if e.pursue_ok { 500.0 } else { 1800.0 };
+                let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
+                let far = e.pos.dist(e.pursue_origin) > if e.pursue_ok && !free { 500.0 } else { 1800.0 };
                 if !keep || far || e.fatigue > 0.85 || e.blown > 0.95 {
                     let e = &mut self.els[i];
                     e.act = Act::Idle;
@@ -446,9 +454,16 @@ impl World {
         };
         let fire_range = doctrine.fire_range.unwrap_or_else(|| self.effective_range(i));
         let opos = self.els[j].pos;
+        let tgt_state = self.els[j].state;
+        let tgt_cohesion = self.els[j].cohesion;
+        let tgt_steady = self.steadiness(j);
+        let my_steady = self.steadiness(i);
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
+                if e.charge == Some(j as u32) && d > charge_d * 2.0 {
+                    e.charge = None; // target outran us: re-form the advance
+                }
                 if d < charge_d {
                     if e.charge != Some(j as u32) {
                         e.charge = Some(j as u32);
@@ -477,7 +492,10 @@ impl World {
             }
             AttackStyle::FireThenCharge => {
                 let n = doctrine.volleys_before_charge.unwrap_or(2);
-                if e.volleys >= n || e.charge == Some(j as u32) || !has_missiles {
+                // charge only once the enemy wavers, we clearly have the upper hand, or the firefight drags on
+                let enemy_wavers = tgt_state != MState::Steady || tgt_cohesion < 0.6;
+                let ready = e.volleys >= n && (enemy_wavers || my_steady > tgt_steady + 0.12 || e.volleys >= 3 * n);
+                if ready || e.charge == Some(j as u32) || !has_missiles {
                     if d < charge_d * 1.5 {
                         if e.charge != Some(j as u32) {
                             e.charge = Some(j as u32);

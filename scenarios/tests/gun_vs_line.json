@@ -1,0 +1,6 @@
+{"name":"Micro: two 3-pdrs vs a militia line at 300 m for 20 minutes","libraries":["napoleonic"],"start":"07:00","duration_h":0.34,"dt":2,
+ "map":{"width":1500,"height":1500,"cell":10},
+ "sides":[{"id":"a","name":"Guns","retreat_bearing":180},{"id":"b","name":"Line","retreat_bearing":0}],
+ "oob":[{"id":"g","name":"Guns","side":"a","units":[{"type":"awi_art_3","count":2,"men":14,"line":[[650,1000],[850,1000]],"facing":0}],"initial":{"kind":"bombard","immediate":true}},
+        {"id":"l","name":"Line","side":"b","units":[{"type":"militia","count":2,"men":220,"line":[[600,700],[900,700]],"facing":180,"formation":"awi_line","morale":1.0}],"initial":{"kind":"hold","immediate":true}}],
+ "checkpoints":[{"id":"line_loss","grade":"A","kind":"losses","command":"l","max":0.06,"desc":"Two light guns: ~2-6% losses over 20 min at 300 m"}]}

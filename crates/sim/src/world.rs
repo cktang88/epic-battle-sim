@@ -165,6 +165,8 @@ pub struct Element {
     pub experience: f32,
     pub motivation: f32,
     pub rest: f32,
+    /// Debug: last per-minute morale terms [loss, supp, flank, unanswered, contagion, army, fatigue, shock, recover]
+    pub mdbg: [f32; 9],
 }
 
 impl Element {
@@ -253,6 +255,8 @@ pub struct Side {
     pub broken_t: Option<f32>,
     pub demoralization: f32,
     pub men0: f32,
+    pub break_pressure_s: f32,
+    pub bad_frac: f32,
     pub root_cmd: Option<usize>,
 }
 
@@ -318,6 +322,8 @@ pub struct World {
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     pub ended: bool,
     pub winner: Option<u8>,
+    /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
+    pub cas_cause: Vec<[f32; 6]>,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -370,6 +376,8 @@ impl World {
                 broken_t: None,
                 demoralization: 0.0,
                 men0: 0.0,
+                break_pressure_s: 0.0,
+                bad_frac: 0.0,
                 root_cmd: None,
             })
             .collect();
@@ -401,6 +409,7 @@ impl World {
             los_cache: HashMap::new(),
             ended: false,
             winner: None,
+            cas_cause: vec![],
         };
 
         for c in &sc.oob {
@@ -423,6 +432,7 @@ impl World {
         for e in &w.els {
             sides[e.side as usize].men0 += e.men0;
         }
+        w.cas_cause = vec![[0.0; 6]; sides.len()];
         w.sides = sides;
         for z in &sc.zones {
             w.zones.push(Zone { id: z.id.clone(), shape: z.shape.clone(), owner: -1, key: z.key });
@@ -560,7 +570,7 @@ impl World {
             let pos = base + back * (li as f32 * line_gap);
             let nw = self.reg.unit_weapons[ut].len();
             let quality = g.quality.unwrap_or(udef.quality);
-            let morale0 = g.morale.unwrap_or(0.5 + 0.3 * quality + 0.12 * experience + 0.12 * motivation - 0.12 * (1.0 - rest)).clamp(0.2, 1.0);
+            let morale0 = g.morale.unwrap_or(0.55 + 0.3 * quality + 0.12 * experience + 0.12 * motivation - 0.12 * (1.0 - rest)).clamp(0.2, 1.0);
             let mut ammo = vec![1.0; nw];
             if let Some(a) = g.ammo {
                 for x in ammo.iter_mut() {
@@ -662,6 +672,7 @@ impl World {
                 experience,
                 motivation,
                 rest,
+                mdbg: [0.0; 9],
             };
             self.recompute_dims(&mut e);
             self.cmds[cmd].elements.push(self.els.len());
@@ -816,6 +827,9 @@ fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     }
     if o.reverse_slope {
         d.reverse_slope = true;
+    }
+    if o.pursuit.is_some() {
+        d.pursuit = o.pursuit;
     }
 }
 

@@ -81,6 +81,11 @@ pub struct Tuning {
     pub rally_base: f32,
     pub broken_after_min: f32,
     pub broken_strength: f32,
+    /// Minimum seconds a rout lasts before rallying is possible, and enemy-free radius required.
+    pub rally_min_s: f32,
+    /// Instant morale shock per (fear-weighted casualty / men).
+    pub m_shock: f32,
+    pub rally_clear_m: f32,
 
     // ---- fatigue (per minute)
     pub f_walk: f32,
@@ -138,11 +143,11 @@ impl Default for Tuning {
             cav_charge_dist: 250.0,
             inf_charge_dist: 70.0,
 
-            m_loss_k: 0.10,
+            m_loss_k: 0.03,
             m_loss_ref: 0.01,
-            m_supp_k: 0.03,
-            m_flank: 0.10,
-            m_rear: 0.18,
+            m_supp_k: 0.015,
+            m_flank: 0.05,
+            m_rear: 0.10,
             m_contagion: 0.025,
             m_contagion_shock: 0.07,
             m_contagion_r: 200.0,
@@ -152,12 +157,15 @@ impl Default for Tuning {
             m_leader: 0.03,
             m_support: 0.012,
             m_army_drain: 0.06,
-            th_shaken: 0.55,
-            th_waver: 0.4,
+            th_shaken: 0.5,
+            th_waver: 0.38,
             th_rout: 0.25,
-            rally_base: 0.04,
+            rally_base: 0.03,
             broken_after_min: 15.0,
             broken_strength: 0.25,
+            rally_min_s: 300.0,
+            m_shock: 0.35,
+            rally_clear_m: 400.0,
 
             f_walk: 0.004,
             f_quick: 0.009,

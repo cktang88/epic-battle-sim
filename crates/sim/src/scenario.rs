@@ -174,6 +174,17 @@ pub struct Doctrine {
     /// Infantry lie down / shelter behind crest when under artillery fire and not engaged.
     #[serde(default)]
     pub reverse_slope: bool,
+    /// Pursuit policy ordered by this commander: never (keep ranks), limited (short, then re-form), free (ride them down).
+    #[serde(default)]
+    pub pursuit: Option<PursuitPolicy>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PursuitPolicy {
+    Never,
+    Limited,
+    Free,
 }
 
 /// A historical commander. Personality is a first-class sim input.

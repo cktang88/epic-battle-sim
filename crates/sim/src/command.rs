@@ -568,15 +568,16 @@ impl World {
                 let enemy = &self.els[near.1];
                 let enemy_vulnerable = matches!(enemy.state, MState::Shaken | MState::Wavering) || enemy.cohesion < 0.6 || enemy.act == Act::Pursuing;
                 let my_cav = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).any(|&e| self.els[e].kind == Kind::Cavalry);
-                let mut p = 0.04 * l.spec.aggression * l.spec.initiative * (1.0 - l.spec.obedience) * 4.0;
-                if enemy_vulnerable {
-                    p *= 3.0;
+                let ai = (l.spec.aggression * l.spec.initiative).powf(1.5);
+                let mut p = 0.1 * ai * (1.0 - l.spec.obedience) * if enemy_vulnerable { 2.0 } else { 0.3 };
+                if my_cav && enemy_vulnerable && near.0 < 1000.0 && l.spec.aggression > 0.6 {
+                    p += 0.08 * ai;
                 }
-                if my_cav && enemy_vulnerable && near.0 < 1000.0 {
-                    p += 0.25 * l.spec.aggression * l.spec.initiative;
+                if near.0 > 1000.0 {
+                    p *= 0.3;
                 }
-                if self.cmds[c].depth == 0 {
-                    p *= 0.2;
+                if self.cmds[c].depth == 0 || !self.cmds[c].children.is_empty() && self.cmds[c].elements.is_empty() && self.cmds[c].depth <= 1 && self.cmds[c].all_elements.len() > 12 {
+                    p = 0.0; // army/wing commanders don't throw everything in on a whim
                 }
                 if rng.chance(p) {
                     self.cmds[c].last_initiative_t = self.t;

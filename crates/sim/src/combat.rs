@@ -120,7 +120,7 @@ impl World {
         let vis_smoke = 1.0 / (1.0 + smoke * self.tun.smoke_k);
         let vis_r = self.env.vis_range(self.terrain.elev_at(t.pos));
         let vis_fog = if r > vis_r { (vis_r / r).powi(2) } else { 1.0 };
-        let qual = self.tun.fire_q_lo + self.tun.fire_q_span * (0.7 * e.quality + 0.3 * e.experience);
+        let qual = (self.tun.fire_q_lo + self.tun.fire_q_span * (0.7 * e.quality + 0.3 * e.experience)) * self.leadership(i);
         let condition = (1.0 - 0.6 * e.suppression.min(1.0)) * (1.0 - 0.3 * e.fatigue) * Self::morale_factor(e.state) * (0.5 + 0.5 * e.cohesion) * if changing { 0.3 } else { 1.0 };
         let wet = self.env.rain;
         // cone overlap: fraction of shooter's frontage that bears on the target
@@ -131,6 +131,18 @@ impl World {
         let hi = (rel + t_ext).min(e_obb.hw);
         let ov = if f.all_round { 1.0 } else { ((hi - lo) / (2.0 * e_obb.hw).max(1.0)).clamp(0.0, 1.0) };
         let is_gun = matches!(e.kind, Kind::Artillery | Kind::Engine);
+        // fire discipline: hold fire until the ordered / effective range (green troops open fire too early)
+        if !is_gun {
+            let doc = self.cmds[e.cmd].doctrine.fire_range;
+            let fr = match doc {
+                Some(fr) => fr * (1.0 + (0.5 - e.discipline).max(0.0)),
+                None => self.effective_range(i),
+            };
+            let threatened = matches!(t.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && r < 150.0;
+            if r > fr && !threatened {
+                return out;
+            }
+        }
         // artillery uses canister when in range, else roundshot/shell
         let weapons = &self.reg.unit_weapons[e.ut];
         let canister_in_range = weapons.iter().enumerate().any(|(k, &(wi, _))| {
@@ -195,12 +207,14 @@ impl World {
                 }
                 FireMode::Roundshot => {
                     let p = (w.p_at(r) * self.tun.art_mult * vis * qual * elev_bonus).min(0.95);
-                    // files struck along the line of fire: depth when hit frontally, length when enfiladed
-                    let files_in_path = match aspect {
-                        Aspect::Front | Aspect::Rear => (t.depth / tf.rank_d.max(0.5)).max(1.0),
-                        Aspect::Flank => (t.width / tf.file_w.max(0.5)).min(self.tun.roundshot_max_files),
-                    }
-                    .min(self.tun.roundshot_max_files);
+                    // men struck along the ball's path through the target block (true geometry: frontal vs oblique vs enfilade)
+                    let shot = (t.pos - e.pos).norm();
+                    let c = shot.dot(t_obb.fwd).abs().max(1e-3);
+                    let sn = shot.dot(t_obb.right).abs().max(1e-3);
+                    let path = (t.depth / c).min(t.width / sn).max(0.5);
+                    let density = t.men / (t.width * t.depth).max(1.0);
+                    let lane = 0.7; // effective width of the ball's lethal lane incl. bounce
+                    let files_in_path = (path * density * lane).clamp(0.3, self.tun.roundshot_max_files);
                     let mud = self.env.wet * tterr.mud_sens * self.tun.ricochet_wet_k;
                     let ricochet = (1.0 - mud).clamp(0.3, 1.0);
                     let mounted = if tf.mounted { 1.4 } else { 1.0 };
@@ -223,6 +237,9 @@ impl World {
             cas *= self.tag_bonus(e.ut, t.ut, t.state);
             if !cas.is_finite() {
                 cas = 0.0;
+            }
+            if std::env::var("BSIM_DEBUG_FIRE").is_ok() {
+                eprintln!("fire {} -> {} w={} r={:.0} count={:.1} firing={:.1} shots={:.3} cas={:.4}", e.name, t.name, w.id, r, count, firing, shots, cas);
             }
             out.hits.push(Hit { target: tj as u32, src: i as u32, cas, supp, fear: w.fear, cause: if is_gun { Cause::Artillery } else { Cause::Fire }, aspect });
             if w.ammo > 0.0 {
@@ -347,6 +364,8 @@ impl World {
             return;
         }
         let cas = cas.min(before);
+        let side = self.els[ti].side as usize;
+        self.cas_cause[side][cause as usize] += cas;
         let (kill_frac, capture_frac) = match cause {
             Cause::Fire => (0.25, 0.0),
             Cause::Artillery => (0.35, 0.0),
@@ -421,7 +440,7 @@ impl World {
         };
         let forming = if t.form_left > 0.0 { 0.45 } else { 1.0 };
         let fb = self.reg.formations[t.form].morale_bonus;
-        (t.morale * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
+        (t.morale * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue) * (0.6 + 0.4 * t.quality) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
     }
 
     /// Charge resolution: the moment of truth ~25 m out, then impact.
@@ -501,30 +520,49 @@ impl World {
                         continue;
                     }
                 }
-                let asp_m = match asp {
-                    Aspect::Front => 0.5,
-                    Aspect::Flank => 1.3,
-                    Aspect::Rear => 1.8,
-                };
-                let resist_eff = if mounted { resist * smoothstep(0.2, 0.8, s) } else { 0.0 };
-                let mut p_break = self.tun.break_before_k * shock * terror * asp_m * (1.15 - s).max(0.0).powi(2) * 1.6 * (1.0 - 0.85 * resist_eff) * self.els[i].cohesion.max(0.2);
-                if self.els[ti].kind == Kind::Cavalry && matches!(a_kind, Kind::Elephant) {
-                    p_break += 0.3;
-                }
-                if rng.chance(p_break.clamp(0.0, 0.95)) {
-                    let th = self.tun.th_rout;
-                    let t = &mut self.els[ti];
-                    t.morale = t.morale.min(th - 0.05);
-                    t.state = MState::Routing;
-                    t.rout_t = self.t;
-                    t.routs += 1;
-                    if mounted {
-                        t.broken_by_cav_in = Some(t.form);
+                if mounted {
+                    // cavalry that did not refuse: will the target break before the horses arrive?
+                    let asp_m = match asp {
+                        Aspect::Front => 0.5,
+                        Aspect::Flank => 1.3,
+                        Aspect::Rear => 1.8,
+                    };
+                    let resist_eff = resist * smoothstep(0.2, 0.8, s);
+                    let mut p_break = self.tun.break_before_k * shock * terror * asp_m * (1.15 - s).max(0.0).powi(2) * (1.0 - 0.9 * resist_eff).powf(1.5) * self.els[i].cohesion.max(0.2);
+                    if self.els[ti].kind == Kind::Cavalry && a_kind == Kind::Elephant {
+                        p_break += 0.3;
                     }
-                    let (an, tn) = (self.els[i].name.clone(), self.els[ti].name.clone());
-                    self.event("broke_before_contact", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{tn} breaks before {an}'s charge"));
-                    self.els[i].act = Act::Pursuing;
-                    self.els[i].pursue_origin = self.els[i].pos;
+                    if rng.chance(p_break.clamp(0.0, 0.95)) {
+                        self.break_before(i, ti, true);
+                    }
+                } else {
+                    // infantry charge: a contest of nerve (du Picq). Attacker resolve vs defender steadiness.
+                    let sa = self.steadiness(i);
+                    let asp_m = match asp {
+                        Aspect::Front => 1.0,
+                        Aspect::Flank => 1.6,
+                        Aspect::Rear => 2.2,
+                    };
+                    let a = sa * (0.5 + 0.5 * shock) * terror * asp_m * self.els[i].cohesion.max(0.2);
+                    let fired = if self.els[ti].idle_fire_s < 30.0 { 1.0 } else { 0.0 };
+                    let tdef = self.reg.formations[self.els[ti].form].melee_def.sqrt() * self.terrain.def_at(self.els[ti].pos).melee_def;
+                    let d = s * (0.8 + 0.4 * fired) * tdef;
+                    let r = a / (a + d).max(1e-3);
+                    let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k).clamp(0.0, 0.9);
+                    let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
+                    let roll = rng.f32();
+                    if roll < p_break {
+                        self.break_before(i, ti, false);
+                    } else if roll < p_break + p_falter {
+                        let e = &mut self.els[i];
+                        e.charge = None;
+                        e.stalled = true;
+                        e.act = Act::Firing;
+                        e.goal = e.pos;
+                        e.morale -= 0.05;
+                        let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
+                        self.event("charge_faltered", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s charge falters short of {tn}; they halt and open fire"));
+                    }
                 }
             }
             if gap < 2.0 && self.els[i].act == Act::Charging {
@@ -561,6 +599,22 @@ impl World {
                 self.event("impact", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an} crashes into {tn}"));
             }
         }
+    }
+
+    fn break_before(&mut self, i: usize, ti: usize, mounted: bool) {
+        let th = self.tun.th_rout;
+        let t = &mut self.els[ti];
+        t.morale = t.morale.min(th - 0.05);
+        t.state = MState::Routing;
+        t.rout_t = self.t;
+        t.routs += 1;
+        if mounted {
+            t.broken_by_cav_in = Some(t.form);
+        }
+        let (an, tn) = (self.els[i].name.clone(), self.els[ti].name.clone());
+        self.event("broke_before_contact", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{tn} breaks before {an}'s charge"));
+        self.els[i].act = Act::Pursuing;
+        self.els[i].pursue_origin = self.els[i].pos;
     }
 
     /// Push segments of element ti near world point p (attacker of width w) back by `amount` metres.
@@ -716,7 +770,7 @@ impl World {
                 l.pos += back * push * 0.5;
             }
             l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0).max(0.0);
-            l.fear_tick += mag * 2.0;
+            l.fear_tick += mag * 4.0 * dt / 60.0;
         }
         // fatigue (armour weight makes it worse)
         for &x in &[a, b] {
@@ -830,7 +884,7 @@ impl World {
         let morale = Self::morale_factor(ex.state);
         let fatigue = 1.0 - 0.6 * ex.fatigue;
         let coh = ex.cohesion.max(0.05).powf(0.7);
-        let q = 0.5 + 0.7 * ex.quality + 0.2 * ex.experience;
+        let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         // crowding: pressed from several sides -> men can't use weapons
         let sides = hit_x.count_ones() as f32;
         let crowd = 1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0));

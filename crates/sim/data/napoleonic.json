@@ -357,6 +357,74 @@
    "setup_s": 75,
    "fear": 1.8,
    "suppression": 3
+  },
+  {
+   "id": "roundshot_3",
+   "name": "3-pdr roundshot",
+   "mode": "roundshot",
+   "class": "roundshot",
+   "range": 1000,
+   "rof": 1.8,
+   "p_hit": [
+    [
+     0,
+     0.7
+    ],
+    [
+     300,
+     0.5
+    ],
+    [
+     600,
+     0.3
+    ],
+    [
+     1000,
+     0.08
+    ]
+   ],
+   "lethality": 0.25,
+   "crew": 6,
+   "ammo": 50,
+   "smoke": 3,
+   "setup_s": 45,
+   "fear": 1.4,
+   "suppression": 1.5
+  },
+  {
+   "id": "canister_3",
+   "name": "3-pdr canister",
+   "mode": "canister",
+   "class": "ballistic",
+   "range": 350,
+   "rof": 2.2,
+   "pellets": 30,
+   "p_hit": [
+    [
+     0,
+     0.05
+    ],
+    [
+     100,
+     0.032
+    ],
+    [
+     200,
+     0.018
+    ],
+    [
+     350,
+     0.004
+    ]
+   ],
+   "lethality": 0.7,
+   "pen": 0.9,
+   "crew": 6,
+   "ammo": 15,
+   "smoke": 3,
+   "setup_s": 45,
+   "fear": 1.6,
+   "suppression": 1.0
   }
  ],
  "unit_types": [
@@ -1298,10 +1366,10 @@
    "kind": "artillery",
    "weapons": [
     {
-     "weapon": "roundshot_6"
+     "weapon": "roundshot_3"
     },
     {
-     "weapon": "canister_6"
+     "weapon": "canister_3"
     }
    ],
    "crew_per_gun": 7,

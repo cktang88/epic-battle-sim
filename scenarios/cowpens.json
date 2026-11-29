@@ -1,0 +1,954 @@
+{
+ "name": "Cowpens, 17 January 1781",
+ "date": "1781-01-17",
+ "description": "Morgan's defence in depth: riflemen, then militia who fire two volleys and retire, then the Continental line on the rise; Washington's dragoons behind the second rise. Tarleton's tired legion attacks at dawn after an all-night march. Sources: Babits 'A Devil of a Whipping'; see docs/research/battles/american_revolution.md.",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "06:45",
+ "duration_h": 1.5,
+ "dt": 2,
+ "map": {
+  "width": 2400,
+  "height": 2400,
+  "cell": 10,
+  "base": "grass",
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      500,
+      840
+     ],
+     [
+      1900,
+      840
+     ]
+    ],
+    "width": 160,
+    "h": 7
+   },
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      700,
+      520
+     ],
+     [
+      1700,
+      520
+     ]
+    ],
+    "width": 150,
+    "h": 8
+   },
+   {
+    "type": "tilt",
+    "bearing": 180,
+    "grade": -0.004
+   }
+  ],
+  "features": [
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      550,
+      0
+     ],
+     [
+      500,
+      2400
+     ],
+     [
+      0,
+      2400
+     ]
+    ]
+   },
+   {
+    "terrain": "light_woods",
+    "shape": "poly",
+    "pts": [
+     [
+      1900,
+      0
+     ],
+     [
+      2400,
+      0
+     ],
+     [
+      2400,
+      2400
+     ],
+     [
+      1950,
+      2400
+     ]
+    ]
+   },
+   {
+    "terrain": "road",
+    "shape": "line",
+    "pts": [
+     [
+      1250,
+      2400
+     ],
+     [
+      1220,
+      1200
+     ],
+     [
+      1200,
+      0
+     ]
+    ],
+    "width": 6
+   },
+   {
+    "terrain": "marsh",
+    "shape": "circle",
+    "c": [
+     450,
+     900
+    ],
+    "r": 120
+   },
+   {
+    "terrain": "stream",
+    "shape": "line",
+    "pts": [
+     [
+      1950,
+      200
+     ],
+     [
+      2050,
+      1200
+     ],
+     [
+      2000,
+      2400
+     ]
+    ],
+    "width": 8
+   }
+  ]
+ },
+ "weather": {
+  "ground_wet": 0.2,
+  "temp_c": 2,
+  "sunrise": "07:15",
+  "sunset": "17:30",
+  "wind_bearing": 90,
+  "wind_speed": 2
+ },
+ "sides": [
+  {
+   "id": "us",
+   "name": "Americans (Morgan)",
+   "color": "#3b6fd1",
+   "retreat_bearing": 0,
+   "army_break": 0.5
+  },
+  {
+   "id": "br",
+   "name": "British (Tarleton)",
+   "color": "#d1443b",
+   "retreat_bearing": 180,
+   "army_break": 0.45,
+   "doctrine": {
+    "attack_style": "fire_then_charge",
+    "volleys_before_charge": 1
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "morgan",
+   "name": "Morgan's command",
+   "side": "us",
+   "echelon": "army",
+   "leader": {
+    "name": "Brig. Gen. Daniel Morgan",
+    "skill": 0.92,
+    "aggression": 0.6,
+    "initiative": 0.7,
+    "caution": 0.4,
+    "charisma": 0.92,
+    "obedience": 0.7,
+    "courage": 0.95
+   },
+   "children": [
+    {
+     "id": "rifles",
+     "name": "Skirmish line (Cunningham & McDowell riflemen)",
+     "echelon": "battalion",
+     "leader": {
+      "name": "Maj. Charles McDowell",
+      "skill": 0.65,
+      "charisma": 0.6
+     },
+     "units": [
+      {
+       "type": "rifleman",
+       "count": 3,
+       "men": 50,
+       "name": "Rifle coy",
+       "line": [
+        [
+         930,
+         1140
+        ],
+        [
+         1470,
+         1140
+        ]
+       ],
+       "facing": 180,
+       "formation": "skirmish"
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true,
+      "volleys_then_retire": 2,
+      "retire_to": [
+       1200,
+       960
+      ]
+     },
+     "doctrine": {
+      "fire_range": 140
+     }
+    },
+    {
+     "id": "militia",
+     "name": "Militia line (Pickens)",
+     "echelon": "brigade",
+     "motivation": 0.3,
+     "leader": {
+      "name": "Col. Andrew Pickens",
+      "skill": 0.75,
+      "charisma": 0.75,
+      "aggression": 0.55,
+      "initiative": 0.6
+     },
+     "units": [
+      {
+       "type": "militia",
+       "count": 4,
+       "men": 220,
+       "name": "Militia bn",
+       "line": [
+        [
+         860,
+         990
+        ],
+        [
+         1540,
+         990
+        ]
+       ],
+       "facing": 180,
+       "formation": "awi_line"
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true,
+      "volleys_then_retire": 2,
+      "retire_to": [
+       760,
+       760
+      ]
+     },
+     "doctrine": {
+      "fire_range": 55
+     }
+    },
+    {
+     "id": "howard",
+     "name": "Main line (Howard)",
+     "echelon": "brigade",
+     "experience": 0.7,
+     "leader": {
+      "name": "Lt. Col. John Eager Howard",
+      "skill": 0.82,
+      "charisma": 0.75,
+      "aggression": 0.6,
+      "initiative": 0.75,
+      "obedience": 0.7
+     },
+     "doctrine": {
+      "attack_style": "fire_then_charge",
+      "volleys_before_charge": 1,
+      "fire_range": 60,
+      "pursuit": "limited"
+     },
+     "units": [
+      {
+       "type": "militia",
+       "count": 1,
+       "men": 100,
+       "name": "Virginia militia (ex-Continentals, right)",
+       "at": [
+        1430,
+        850
+       ],
+       "facing": 180,
+       "formation": "awi_line",
+       "quality": 0.55,
+       "discipline": 0.55,
+       "experience": 0.6
+      },
+      {
+       "type": "continental",
+       "count": 3,
+       "men": 97,
+       "name": "Maryland/Delaware Continentals",
+       "line": [
+        [
+         1050,
+         850
+        ],
+        [
+         1340,
+         850
+        ]
+       ],
+       "facing": 180,
+       "formation": "awi_line"
+      },
+      {
+       "type": "militia",
+       "count": 2,
+       "men": 100,
+       "name": "Virginia militia (ex-Continentals, left)",
+       "line": [
+        [
+         860,
+         850
+        ],
+        [
+         960,
+         850
+        ]
+       ],
+       "facing": 180,
+       "formation": "awi_line",
+       "quality": 0.55,
+       "discipline": 0.55,
+       "experience": 0.6
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "washington",
+     "name": "Washington's dragoons",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Lt. Col. William Washington",
+      "skill": 0.75,
+      "aggression": 0.88,
+      "initiative": 0.85,
+      "caution": 0.2,
+      "charisma": 0.7,
+      "obedience": 0.55,
+      "leads_from_front": true
+     },
+     "units": [
+      {
+       "type": "light_dragoon_awi",
+       "count": 1,
+       "men": 82,
+       "name": "3rd Continental Light Dragoons",
+       "at": [
+        1150,
+        470
+       ],
+       "facing": 180
+      },
+      {
+       "type": "light_dragoon_awi",
+       "count": 1,
+       "men": 45,
+       "name": "Mounted militia (McCall)",
+       "at": [
+        1280,
+        470
+       ],
+       "facing": 180,
+       "quality": 0.5,
+       "discipline": 0.45
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
+     "doctrine": {
+      "pursuit": "limited"
+     }
+    }
+   ],
+   "doctrine": {
+    "pursuit": "never"
+   }
+  },
+  {
+   "id": "tarleton",
+   "name": "Tarleton's legion",
+   "side": "br",
+   "echelon": "army",
+   "rest": 0.3,
+   "leader": {
+    "name": "Lt. Col. Banastre Tarleton",
+    "skill": 0.55,
+    "aggression": 0.95,
+    "initiative": 0.7,
+    "caution": 0.1,
+    "charisma": 0.6,
+    "obedience": 0.5,
+    "courage": 0.85
+   },
+   "children": [
+    {
+     "id": "brline",
+     "name": "British front line",
+     "echelon": "brigade",
+     "leader": {
+      "name": "Maj. Timothy Newmarsh",
+      "skill": 0.55,
+      "aggression": 0.7
+     },
+     "units": [
+      {
+       "type": "awi_redcoat",
+       "count": 2,
+       "men": 85,
+       "name": "7th Foot (Royal Fusiliers)",
+       "line": [
+        [
+         930,
+         1460
+        ],
+        [
+         1060,
+         1460
+        ]
+       ],
+       "facing": 0,
+       "formation": "awi_line",
+       "quality": 0.55,
+       "experience": 0.15
+      },
+      {
+       "type": "awi_redcoat",
+       "count": 3,
+       "men": 67,
+       "name": "British Legion infantry",
+       "line": [
+        [
+         1110,
+         1460
+        ],
+        [
+         1300,
+         1460
+        ]
+       ],
+       "facing": 0,
+       "formation": "awi_line",
+       "quality": 0.68,
+       "experience": 0.6
+      },
+      {
+       "type": "awi_redcoat",
+       "count": 2,
+       "men": 100,
+       "name": "Light infantry",
+       "line": [
+        [
+         1350,
+         1460
+        ],
+        [
+         1480,
+         1460
+        ]
+       ],
+       "facing": 0,
+       "formation": "awi_line",
+       "quality": 0.8,
+       "experience": 0.7
+      }
+     ]
+    },
+    {
+     "id": "brguns",
+     "name": "Grasshopper guns",
+     "echelon": "battery",
+     "units": [
+      {
+       "type": "awi_art_3",
+       "count": 2,
+       "men": 14,
+       "name": "3-pdr",
+       "line": [
+        [
+         1085,
+         1480
+        ],
+        [
+         1325,
+         1480
+        ]
+       ],
+       "facing": 0
+      }
+     ],
+     "initial": {
+      "kind": "bombard",
+      "immediate": true
+     }
+    },
+    {
+     "id": "71st",
+     "name": "71st Highlanders (reserve)",
+     "echelon": "battalion",
+     "experience": 0.75,
+     "leader": {
+      "name": "Maj. Archibald McArthur",
+      "skill": 0.7,
+      "aggression": 0.6,
+      "caution": 0.4
+     },
+     "units": [
+      {
+       "type": "highlander",
+       "count": 3,
+       "men": 83,
+       "name": "1/71st coy",
+       "line": [
+        [
+         900,
+         1660
+        ],
+        [
+         1080,
+         1660
+        ]
+       ],
+       "facing": 0,
+       "formation": "awi_line"
+      }
+     ]
+    },
+    {
+     "id": "drag_r",
+     "name": "17th Light Dragoons (right flank)",
+     "echelon": "troop",
+     "leader": {
+      "name": "Capt. David Ogilvie",
+      "aggression": 0.8,
+      "initiative": 0.6,
+      "obedience": 0.6
+     },
+     "units": [
+      {
+       "type": "light_dragoon_awi",
+       "count": 1,
+       "men": 50,
+       "name": "17th Light Dragoons",
+       "at": [
+        1600,
+        1470
+       ],
+       "facing": 0
+      }
+     ]
+    },
+    {
+     "id": "drag_l",
+     "name": "Legion dragoons (left flank)",
+     "echelon": "troop",
+     "units": [
+      {
+       "type": "light_dragoon_awi",
+       "count": 1,
+       "men": 50,
+       "name": "Legion dragoons (left)",
+       "at": [
+        820,
+        1470
+       ],
+       "facing": 0,
+       "quality": 0.6
+      }
+     ]
+    },
+    {
+     "id": "legion_cav",
+     "name": "British Legion cavalry (reserve)",
+     "echelon": "regiment",
+     "leader": {
+      "name": "Legion cavalry officers",
+      "skill": 0.45,
+      "aggression": 0.25,
+      "initiative": 0.2,
+      "caution": 0.8,
+      "obedience": 0.3,
+      "courage": 0.5
+     },
+     "units": [
+      {
+       "type": "light_dragoon_awi",
+       "count": 3,
+       "men": 50,
+       "name": "Legion dragoon troop",
+       "line": [
+        [
+         1150,
+         1760
+        ],
+        [
+         1350,
+         1760
+        ]
+       ],
+       "facing": 0,
+       "quality": 0.62,
+       "discipline": 0.45
+      }
+     ]
+    }
+   ],
+   "doctrine": {
+    "pursuit": "free"
+   }
+  }
+ ],
+ "script": [
+  {
+   "at": "06:55",
+   "to": "brline",
+   "from": "tarleton",
+   "order": {
+    "kind": "attack",
+    "target": [
+     1200,
+     850
+    ],
+    "deploy": "keep",
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Tarleton forms and advances at once, without waiting for the 71st"
+  },
+  {
+   "at": "06:55",
+   "to": "drag_l",
+   "from": "tarleton",
+   "order": {
+    "kind": "move",
+    "target": [
+     820,
+     1300
+    ],
+    "immediate": true
+   },
+   "note": "Flank dragoons keep pace"
+  },
+  {
+   "at": "06:55",
+   "to": "drag_r",
+   "from": "tarleton",
+   "order": {
+    "kind": "move",
+    "target": [
+     1600,
+     1300
+    ],
+    "immediate": true
+   },
+   "note": "Flank dragoons keep pace"
+  },
+  {
+   "at": "07:05",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "militia",
+       "frac": 0.25
+      }
+     },
+     {
+      "after": {
+       "time": "07:14"
+      }
+     }
+    ]
+   },
+   "to": "drag_r",
+   "from": "tarleton",
+   "order": {
+    "kind": "attack",
+    "target": "militia",
+    "pursue": true
+   },
+   "note": "17th Light Dragoons charge the retiring militia"
+  },
+  {
+   "at": "07:08",
+   "to": "71st",
+   "from": "tarleton",
+   "order": {
+    "kind": "attack",
+    "target": [
+     880,
+     860
+    ],
+    "via": [
+     [
+      860,
+      1300
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "71st sent forward around the British left"
+  },
+  {
+   "at": "07:10",
+   "when": {
+    "any": [
+     {
+      "engaged": {
+       "command": "drag_r"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "militia",
+       "dist": 120
+      }
+     },
+     {
+      "after": {
+       "time": "07:20"
+      }
+     }
+    ]
+   },
+   "to": "washington",
+   "from": "morgan",
+   "order": {
+    "kind": "attack",
+    "target": "drag_r",
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Washington charges the dragoons cutting at the militia"
+  },
+  {
+   "at": "07:20",
+   "when": {
+    "enemy_near": {
+     "command": "howard",
+     "dist": 90
+    }
+   },
+   "to": "howard",
+   "from": "howard",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1150,
+     740
+    ],
+    "facing": 180,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Order to refuse the right flank is misunderstood: the whole line faces about and retires in good order"
+  },
+  {
+   "at": "07:23",
+   "when": {
+    "enemy_near": {
+     "command": "howard",
+     "dist": 70
+    }
+   },
+   "to": "howard",
+   "from": "morgan",
+   "order": {
+    "kind": "attack",
+    "target": "brline",
+    "style": "fire_then_charge",
+    "immediate": true
+   },
+   "note": "Morgan: 'face about, give them one fire and the victory is ours' \u2014 volley at 30 yards and bayonet charge"
+  },
+  {
+   "at": "07:30",
+   "to": "militia",
+   "from": "morgan",
+   "order": {
+    "kind": "attack",
+    "target": "71st",
+    "via": [
+     [
+      700,
+      900
+     ]
+    ],
+    "pace": "quick"
+   },
+   "note": "Pickens's rallied militia return on the British left"
+  },
+  {
+   "at": "07:28",
+   "when": {
+    "routed": {
+     "command": "brline",
+     "frac": 0.3
+    }
+   },
+   "to": "washington",
+   "from": "morgan",
+   "order": {
+    "kind": "attack",
+    "target": "brline",
+    "pursue": true
+   },
+   "note": "Washington's dragoons strike the British right and rear"
+  },
+  {
+   "at": "07:35",
+   "when": {
+    "routed": {
+     "command": "brline",
+     "frac": 0.4
+    }
+   },
+   "to": "legion_cav",
+   "from": "tarleton",
+   "order": {
+    "kind": "attack",
+    "target": "howard",
+    "discretionary": true
+   },
+   "note": "Tarleton orders the Legion cavalry to charge \u2014 they refuse"
+  }
+ ],
+ "zones": [
+  {
+   "id": "rise",
+   "shape": "rect",
+   "c": [
+    1200,
+    820
+   ],
+   "size": [
+    800,
+    300
+   ],
+   "key": true
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "us_win",
+   "grade": "A",
+   "kind": "winner",
+   "side": "us",
+   "desc": "American victory"
+  },
+  {
+   "id": "br_breaks",
+   "grade": "A",
+   "kind": "army_breaks",
+   "side": "br",
+   "from": "07:20",
+   "to": "08:15",
+   "desc": "British army collapses within ~an hour of first contact"
+  },
+  {
+   "id": "br_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "br",
+   "min": 0.55,
+   "max": 0.97,
+   "desc": "British losses 60-90% (110 KIA, 229 WIA, ~600 captured of ~1,150)"
+  },
+  {
+   "id": "us_losses",
+   "grade": "A",
+   "kind": "losses",
+   "side": "us",
+   "max": 0.15,
+   "desc": "American losses light (~149 of ~1,900)"
+  },
+  {
+   "id": "ratio",
+   "grade": "B",
+   "kind": "loss_ratio",
+   "a": "br",
+   "b": "us",
+   "min": 3.0,
+   "desc": "British:American loss ratio >= 3 (historical ~6)"
+  },
+  {
+   "id": "drag_r_routed",
+   "grade": "B",
+   "kind": "routs",
+   "command": "drag_r",
+   "to": "07:50",
+   "desc": "17th Light Dragoons driven off by Washington"
+  },
+  {
+   "id": "howard_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "howard",
+   "from": "07:15",
+   "to": "08:05",
+   "desc": "Continental line comes to bayonet point"
+  },
+  {
+   "id": "howard_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "howard",
+   "never": true,
+   "frac": 0.5,
+   "desc": "Howard's line never breaks"
+  },
+  {
+   "id": "rise_held",
+   "grade": "B",
+   "kind": "zone_held",
+   "zone": "rise",
+   "side": "us",
+   "desc": "Americans hold the rise at the end"
+  }
+ ]
+}

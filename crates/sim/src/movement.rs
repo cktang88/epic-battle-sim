@@ -200,13 +200,16 @@ impl World {
             let diff = wrap_angle(want - e.facing).abs();
             let turn = self.turn_rate(i);
             let all_round = f.all_round;
-            let backstep = matches!(e.mode, Mode::Withdraw) && diff > 2.2 && !fleeing && e.act != Act::Milling;
+            let loose = f.file_w >= 2.0 || f.mounted && f.file_w >= 2.0;
             let e = &mut self.els[i];
-            if fleeing {
-                e.facing = want;
-            } else if backstep {
-                // retire in order: step back facing the enemy (slow), or about-face
-                speed *= 0.6;
+            if fleeing || loose {
+                // individuals simply turn and go
+                e.turn_toward(want, 1.2, dt);
+            } else if diff > 1.9 && !all_round {
+                // formed body: about-face (each man turns in place) costs a moment, not a wheel
+                e.facing = crate::geom::wrap_angle(e.facing + std::f32::consts::PI);
+                e.cohesion = (e.cohesion - 0.01).max(0.0);
+                speed *= 0.3;
             } else if !all_round {
                 e.turn_toward(want, turn, dt);
                 let d2 = wrap_angle(want - e.facing).abs();
@@ -299,6 +302,9 @@ impl World {
         let f = &self.reg.formations[e.form];
         let ut = &self.reg.unit_types[e.ut];
         // pivot wheel: outer flank marches ut.walk*1.3 along an arc of radius = width
+        if f.file_w >= 2.0 {
+            return 1.0;
+        }
         let r = (e.width * 0.5).max(5.0);
         (ut.walk * 1.3 / r * f.turn * (0.6 + 0.4 * e.drill)).clamp(0.003, 1.5)
     }

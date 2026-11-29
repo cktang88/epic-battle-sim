@@ -32,6 +32,30 @@ impl World {
         best
     }
 
+    /// Leadership effectiveness multiplier (Dupuy): 0.85 leaderless/out of reach .. 1.15 superb commander present.
+    pub fn leadership(&self, ei: usize) -> f32 {
+        let e = &self.els[ei];
+        let mut best: f32 = 0.0;
+        let mut c = Some(e.cmd);
+        let mut hops = 0;
+        while let Some(ci) = c {
+            if hops > 2 {
+                break;
+            }
+            if let Some(l) = &self.cmds[ci].leader {
+                if l.alive && !l.fled {
+                    let r = l.spec.radius.unwrap_or(400.0) * (0.7 + 0.6 * l.spec.skill);
+                    if l.pos.dist(e.pos) < r || hops == 0 && self.cmds[ci].leaderless_until <= self.t {
+                        best = best.max(l.spec.skill * (1.0 - 0.2 * hops as f32));
+                    }
+                }
+            }
+            c = self.cmds[ci].parent;
+            hops += 1;
+        }
+        0.85 + 0.3 * best
+    }
+
     pub fn morale_phase(&mut self) {
         let dt = self.dt;
         let dtm = dt / 60.0;
@@ -116,8 +140,25 @@ impl World {
             }
             rec += 0.01 * fb + 0.004 * e.motivation;
             // instantaneous shock from frightening casualties (artillery, impact, trampling)
-            let shock = (e.fear_tick / e.men.max(1.0)) * 0.6 * sens;
-            e.morale = (e.morale + (rec - drain * sens) * dtm - shock).clamp(0.0, 1.0);
+            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens;
+            {
+                let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * if e.melee_any { 2.0 } else { 1.0 };
+                e.mdbg = [
+                    tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
+                    tun.m_supp_k * e.suppression.min(1.5) * sens,
+                    fl * sens,
+                    if e.incoming_tick > 0.0 && !e.can_reply { tun.m_unanswered * sens } else { 0.0 },
+                    tun.m_contagion * contagion.min(4.0) * sens,
+                    tun.m_army_drain * demor * sens,
+                    (tun.m_fatigue * e.fatigue + horse_fear) * sens,
+                    shock / dtm,
+                    rec,
+                ];
+            }
+            let cap = (e.morale0 + 0.08 * aura + 0.05).min(1.0);
+            let m_new = e.morale + (rec - drain * sens) * dtm - shock;
+            // leaders/supports can lift men a little above their baseline, never far
+            e.morale = if m_new > cap { e.morale.max(cap.min(m_new)).min(e.morale.max(cap)) } else { m_new }.clamp(0.0, 1.0);
             // cohesion
             e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
             if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
@@ -159,8 +200,8 @@ impl World {
                 if e.men < tun.broken_strength * e.men0 || self.t - e.rout_t > tun.broken_after_min * 60.0 {
                     e.state = MState::Broken;
                 }
-                let enemy_near = e.nearest_enemy.map(|x| x.1 < 150.0).unwrap_or(false) || e.melee_any;
-                if !enemy_near && e.act != Act::Rampage {
+                let enemy_near = e.nearest_enemy.map(|x| x.1 < tun.rally_clear_m).unwrap_or(false) || e.melee_any;
+                if !enemy_near && e.act != Act::Rampage && self.t - e.rout_t > tun.rally_min_s {
                     let mut mult = 1.0;
                     if aura > 0.0 {
                         mult *= 1.0 + 1.5 * aura;
@@ -243,16 +284,30 @@ impl World {
                 }
                 men0 += e.men0;
                 bad += e.men0 - e.men;
-                if e.state.fleeing() && !e.feigning {
+                if e.state == MState::Broken {
                     bad += e.men;
+                } else if e.state == MState::Routing && !e.feigning {
+                    bad += e.men * 0.5;
                 }
             }
             if men0 <= 0.0 {
                 continue;
             }
             let frac = bad / men0;
+            self.sides[s].bad_frac = frac;
             let root_gone = self.sides[s].root_cmd.and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || l.fled).unwrap_or(false);
             let thr = self.sides[s].army_break * if root_gone { 0.6 } else { 1.0 } * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0));
+            // an army does not collapse while the enemy is collapsing faster
+            let enemy_bad = self.sides.iter().enumerate().filter(|(k, _)| *k != s).map(|(_, x)| x.bad_frac).fold(0.0f32, f32::max);
+            let over = frac > thr && frac > enemy_bad * 1.15;
+            if over {
+                self.sides[s].break_pressure_s += 30.0;
+            } else {
+                self.sides[s].break_pressure_s = (self.sides[s].break_pressure_s - 30.0).max(0.0);
+            }
+            let frac_now = frac;
+            let thr = if self.sides[s].break_pressure_s >= 180.0 { 0.0 } else { f32::MAX };
+            let frac = frac_now;
             if frac > thr {
                 self.sides[s].broken = true;
                 self.sides[s].broken_t = Some(self.t);
