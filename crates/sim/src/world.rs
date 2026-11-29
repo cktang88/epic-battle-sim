@@ -322,6 +322,8 @@ pub struct History {
     pub cmd_contact_t: Vec<Option<f32>>,
     /// men-weighted centre of each command's fighting, unrouted bodies (None when none)
     pub cmd_pos: Vec<Vec<Option<V2>>>,
+    pub cmd_killed: Vec<Vec<f32>>,
+    pub cmd_captured: Vec<Vec<f32>>,
     pub zone_owner: Vec<Vec<i8>>,
     pub side_losses: Vec<Vec<f32>>,
     pub side_killed: Vec<Vec<f32>>,
@@ -403,10 +405,16 @@ impl World {
             reg.add(lib);
         }
         reg.resolve()?;
-        let tun: Tuning = match &sc.tuning {
-            Some(v) => serde_json::from_value(v.clone()).map_err(|e| format!("tuning: {e}"))?,
-            None => Tuning::default(),
-        };
+        // experiments: BSIM_TUNE='{"melee_mult":0.1}' overrides tuning fields without editing files
+        let mut tv = sc.tuning.clone().unwrap_or_else(|| serde_json::json!({}));
+        if let Ok(over) = std::env::var("BSIM_TUNE") {
+            if let (Some(t), Ok(serde_json::Value::Object(o))) = (tv.as_object_mut(), serde_json::from_str::<serde_json::Value>(&over)) {
+                for (k, v) in o {
+                    t.insert(k, v);
+                }
+            }
+        }
+        let tun: Tuning = serde_json::from_value(tv).map_err(|e| format!("tuning: {e}"))?;
         let terrain = Terrain::build(&sc.map, &reg)?;
         let start_clock_s = parse_clock(&sc.start)?;
         let env = Env::new(&sc.weather, start_clock_s, &terrain)?;
@@ -507,6 +515,8 @@ impl World {
         w.hist.cmd_losses = vec![vec![]; ncmd];
         w.hist.cmd_routing = vec![vec![]; ncmd];
         w.hist.cmd_pos = vec![vec![]; ncmd];
+        w.hist.cmd_killed = vec![vec![]; ncmd];
+        w.hist.cmd_captured = vec![vec![]; ncmd];
         w.hist.cmd_contact_t = vec![None; ncmd];
         w.hist.zone_owner = vec![vec![]; w.zones.len()];
         w.hist.side_losses = vec![vec![]; w.sides.len()];

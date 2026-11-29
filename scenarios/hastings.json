@@ -1256,6 +1256,79 @@
    "from": "09:15",
    "to": "10:15",
    "desc": "Norman infantry reach the wall in the first hours"
+  },
+  {
+   "id": "en_crest_gyrth_0930",
+   "grade": "B",
+   "kind": "position",
+   "command": "gyrth",
+   "at": "09:30",
+   "pos": [
+    811,
+    500
+   ],
+   "tol": 80,
+   "desc": "West wing (Gyrth) on the Senlac crest at the start of the fight. Sources: WP Gesta II.16 and Carmen (English hold the hill in a wall); conduct §3.2 (frontage ~640 m). Derivation: centre of the gyrth sub-line (678-945) on the ridge line y=500. Position is a scenario-derived midpoint, not a source coordinate. [grading proposal: docs/research/grading/hastings.md]"
+  },
+  {
+   "id": "en_crest_royal_0930",
+   "grade": "B",
+   "kind": "position",
+   "command": "royal",
+   "at": "09:30",
+   "pos": [
+    1001,
+    498
+   ],
+   "tol": 60,
+   "desc": "Harold's housecarls on the crest by the royal standard at the start of the fight. Sources: conduct §4.7 and §5.3 (Harold on the crest; died at his position); ASC. Derivation: centre of the royal sub-line (945-1058) at the crest. The x-centre is a scenario-derived midpoint; the source places Harold near the standard on the crest, not at a given x. [grading proposal: docs/research/grading/hastings.md]"
+  },
+  {
+   "id": "en_crest_leofwine_0930",
+   "grade": "B",
+   "kind": "position",
+   "command": "leofwine",
+   "at": "09:30",
+   "pos": [
+    1191,
+    500
+   ],
+   "tol": 80,
+   "desc": "East wing (Leofwine) on the Senlac crest at the start of the fight. Sources: as for gyrth (WP Gesta II.16; Carmen; conduct §3.2). Derivation: centre of the leofwine sub-line (1058-1325) on the ridge line. Scenario-derived midpoint. [grading proposal: docs/research/grading/hastings.md]"
+  },
+  {
+   "id": "nor_arch_open_0900",
+   "grade": "C",
+   "kind": "position",
+   "command": "nor_arch",
+   "at": "09:00",
+   "pos": [
+    1000,
+    880
+   ],
+   "tol": 120,
+   "desc": "Norman archers in front of the infantry, opening fire up the slope at the start of the archery phase. Sources: Carmen l.337-344 ('to open the battle with arrows'); Gesta II.16 (archers in front). Derivation: the order (archers ahead, infantry behind) is attested; the distance from the crest is not. y=880 is the scenario deployment line (about 380 m from the crest). Grade C because the distance is inference. [grading proposal: docs/research/grading/hastings.md]"
+  },
+  {
+   "id": "en_crest_royal_1530",
+   "grade": "B",
+   "kind": "position",
+   "command": "royal",
+   "at": "15:30",
+   "pos": [
+    1001,
+    498
+   ],
+   "tol": 100,
+   "desc": "Harold still on the crest at the royal standard, before his death. Sources: conduct §4.7 (Harold died on the crest, 'about twilight', ASC MS D / Florence); Bayeux Tapestry death scene at the standard (conduct §1). The sources place him on the crest until his death. Derivation: same x-centre as the 09:30 checkpoint. The tolerance is wider because the source gives no exact position. [grading proposal: docs/research/grading/hastings.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 2,
+  "losses": 1,
+  "leaders": 2,
+  "note": "Norman victory and English army destruction are the best-attested facts; the English crest position and the Harold-death timing are secondary-sourced; casualty totals are secondary-only bands, so losses are a light check."
+ }
 }

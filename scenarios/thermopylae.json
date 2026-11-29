@@ -1362,22 +1362,6 @@
    "desc": "The Persian host is not broken by 300 Spartans"
   },
   {
-   "id": "spartans_destroyed",
-   "grade": "A",
-   "kind": "losses",
-   "command": "spartans",
-   "min": 0.9,
-   "desc": "All 300 Spartiates dead (Hdt 7.224-225); losses count dead, wounded and captured"
-  },
-  {
-   "id": "thespians_destroyed",
-   "grade": "A",
-   "kind": "losses",
-   "command": "thespians",
-   "min": 0.85,
-   "desc": "The 700 Thespians die with Leonidas (Hdt 7.222)"
-  },
-  {
    "id": "hydarnes_rear",
    "grade": "B",
    "kind": "zone_held",
@@ -1394,14 +1378,6 @@
    "from": "06:00",
    "to": "07:00",
    "desc": "Phocian guard abandons the path at dawn (Hdt 7.217-218)"
-  },
-  {
-   "id": "thebans_yield",
-   "grade": "B",
-   "kind": "losses",
-   "command": "thebans",
-   "min": 0.9,
-   "desc": "The Thebans give up (Hdt 7.233); counted as captured"
   },
   {
    "id": "greek_total",
@@ -1450,6 +1426,109 @@
    "side": "persian",
    "at": "12:00",
    "desc": "Persians hold the Middle Gate by midday"
+  },
+  {
+   "id": "spartans_sortie_wide_part",
+   "grade": "B",
+   "kind": "position",
+   "command": "spartans",
+   "at": "08:50",
+   "pos": [
+    1320,
+    355.75
+   ],
+   "tol": 120,
+   "desc": "Leonidas leads the Spartans out beyond the narrows into the wider part of the pass to sell their lives dear (Hdt 7.223 [H]; sim zone wide_part). The time is the market-hour attack in the conduct doc (Hdt 7.223 [H]), and the 08:50 start is a sim assumption. [grading proposal: docs/research/grading/thermopylae.md]"
+  },
+  {
+   "id": "phocians_peak",
+   "grade": "B",
+   "kind": "position",
+   "command": "phocians",
+   "at": "06:30",
+   "pos": [
+    1500,
+    1640
+   ],
+   "tol": 100,
+   "desc": "Phocians, shot at by the Immortals, flee to the topmost peak of the mountain (Hdt 7.218 [H]). Peak position matches the sim's withdraw target; the 06:30 time is a sim assumption after the 06:00 dawn alarm (Hdt 7.217-218). [grading proposal: docs/research/grading/thermopylae.md]"
+  },
+  {
+   "id": "wave1_middle_gate",
+   "grade": "B",
+   "kind": "position",
+   "command": "wave1",
+   "at": "09:00",
+   "pos": [
+    1700,
+    355.75
+   ],
+   "tol": 80,
+   "desc": "Median division attacks the Middle Gate at market hour and falls in heaps at the gate (Hdt 7.223 [H-mem]; conduct doc section 4 phase 4C). Position is the gate zone itself. [grading proposal: docs/research/grading/thermopylae.md]"
+  },
+  {
+   "id": "hydarnes_greek_rear",
+   "grade": "C",
+   "kind": "position",
+   "command": "hydarnes",
+   "at": "10:30",
+   "pos": [
+    2650,
+    355.75
+   ],
+   "tol": 200,
+   "desc": "Immortals appear in the Greek rear, after the sortie and the fight over Leonidas' body (Hdt 7.225 [H-mem]). Location is sourced; the 10:30 time is only the sim's hydarnes_rear checkpoint and is weakly sourced, so the grade is C. [grading proposal: docs/research/grading/thermopylae.md]"
+  },
+  {
+   "id": "spartans_hillock",
+   "grade": "B",
+   "kind": "position",
+   "command": "spartans",
+   "at": "11:00",
+   "pos": [
+    1950,
+    355.75
+   ],
+   "tol": 60,
+   "desc": "Survivors retreat to a hillock within the wall and are shot down with missiles (Hdt 7.225 [H-mem]); Kolonos hill location supported by Marinatos 1939 arrowheads [SEC]. Time is an assumption after Leonidas falls around midday (conduct doc phase 4D). [grading proposal: docs/research/grading/thermopylae.md]"
+  },
+  {
+   "id": "spartans_killed",
+   "grade": "A",
+   "kind": "losses",
+   "count": "killed",
+   "min": 0.9,
+   "max": 1.0,
+   "desc": "Spartiates all dead. Min 0.9 x 300 = 270; max 1.0 x 300 = 300. Herodotus gives no survivor among the 300 at the pass (7.224-225 [H-mem]); Eurytus and Aristodemus were at Alpeni, not at the pass (7.229-231 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]",
+   "command": "spartans"
+  },
+  {
+   "id": "thespians_killed",
+   "grade": "A",
+   "kind": "losses",
+   "count": "killed",
+   "min": 0.85,
+   "max": 1.0,
+   "desc": "Thespians die with Leonidas. Min 0.85 x 700 = 595; max 1.0 x 700 = 700. Herodotus names 700 Thespian dead (7.222, 7.227 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]",
+   "command": "thespians"
+  },
+  {
+   "id": "thebans_captured",
+   "grade": "B",
+   "kind": "losses",
+   "count": "captured",
+   "min": 0.5,
+   "max": 1.0,
+   "desc": "Thebans surrender to the Persians rather than fight (Hdt 7.233 [H-mem], Lexundria/Macaulay summary). Min 0.5 x 400 = 200; max 1.0 x 400 = 400. Herodotus does not split the surrendered from the killed, so the band is wide. Note: the JSON's current thebans_yield uses min 0.9; that is tighter than the source supports. [grading proposal: docs/research/grading/thermopylae.md]",
+   "command": "thebans"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 3,
+  "losses": 1,
+  "leaders": 3,
+  "note": "Aims and outcome are stated plainly in Herodotus (Xerxes forces the pass; Leonidas holds and dies) and event ordering is strong, but position coordinates are sparse and ancient casualty figures are inflated, so losses weigh least."
+ }
 }

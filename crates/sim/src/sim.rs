@@ -112,6 +112,9 @@ impl World {
                     sm += el.men;
                 }
             }
+            let (k, cp) = self.cmds[c].all_elements.iter().fold((0.0, 0.0), |a, &e| (a.0 + self.els[e].killed, a.1 + self.els[e].captured));
+            self.hist.cmd_killed[c].push(k);
+            self.hist.cmd_captured[c].push(cp);
             self.hist.cmd_pos[c].push(if sm > 0.0 { Some(V2::new(sx / sm, sy / sm)) } else { None });
             if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
                 self.hist.cmd_contact_t[c] = Some(self.t);
@@ -212,7 +215,12 @@ impl World {
                         (series.get(i).copied().unwrap_or(0.0), self.sides[si].men0)
                     } else if let Some(c) = command {
                         let ci = self.cmd_ix.get(c).copied().unwrap_or(0);
-                        (self.hist.cmd_losses[ci].get(i).copied().unwrap_or(0.0), self.cmds[ci].men0)
+                        let series = match count.as_deref() {
+                            Some("killed") => &self.hist.cmd_killed[ci],
+                            Some("captured") => &self.hist.cmd_captured[ci],
+                            _ => &self.hist.cmd_losses[ci],
+                        };
+                        (series.get(i).copied().unwrap_or(0.0), self.cmds[ci].men0)
                     } else {
                         (0.0, 1.0)
                     };

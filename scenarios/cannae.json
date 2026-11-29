@@ -2262,6 +2262,83 @@
    "command": "rom_army",
    "never": true,
    "desc": "Varro escapes"
+  },
+  {
+   "id": "car_cav_l_wheel_rear",
+   "grade": "B",
+   "kind": "position",
+   "command": "car_cav_l",
+   "at": "07:50",
+   "pos": [
+    2860,
+    1000
+   ],
+   "tol": 350,
+   "desc": "Hasdrubal's horse, having broken the Roman right horse by the Aufidus, wheel behind the legions toward the allied horse. Polybius 3.116 (rear manoeuvre, per conduct doc reading) [M]; Sabin JRS 90 (2000) p. 4, 'at least an hour' from contact at about 06:50. Coordinates: inside zones.rom_rear, its centre-south part, derived from the frame above. Timing is a design window, not a source time. [grading proposal: docs/research/grading/cannae.md]"
+  },
+  {
+   "id": "car_lib_w_flank",
+   "grade": "C",
+   "kind": "position",
+   "command": "car_lib_w",
+   "at": "08:00",
+   "pos": [
+    2330,
+    1500
+   ],
+   "tol": 250,
+   "desc": "Libyan left wing (west, Roman right side) has wheeled to strike the flank of the Roman right-centre legions. Polybius 3.115 as read in conduct doc ('faced to the right ... charged their right flank') [M]; Livy 22.47 [H, summary]. No source gives coordinates; position inferred as the contact point with rom_inf_r and the boundary with rom_inf_c (x 2393), just south of the Roman front (y 1380). Grade C: direction supported, point not. [grading proposal: docs/research/grading/cannae.md]"
+  },
+  {
+   "id": "car_cav_r_pursuit",
+   "grade": "C",
+   "kind": "position",
+   "command": "car_cav_r",
+   "at": "07:30",
+   "pos": [
+    3150,
+    1150
+   ],
+   "tol": 400,
+   "desc": "Numidian horse have broken the allied horse on the Roman left and are pursuing the fugitives north-east, behind the Roman left. Polybius 3.116-117 (pursuit of fugitives, per conduct doc) [M]. Position derived from the allied horse's line (x 3000-3245, y 1390) and the rom_rear zone. Only the direction is sourced. [grading proposal: docs/research/grading/cannae.md]"
+  },
+  {
+   "id": "rom_killed_livy",
+   "grade": "B",
+   "kind": "losses",
+   "side": "rom",
+   "count": "killed",
+   "min": 0.6,
+   "max": 0.85,
+   "desc": "Roman killed about 75% of the sim's starting strength. Livy 22.49: 45,500 infantry + 2,700 cavalry = 48,200 killed, over 64,110 (0.752). Polybius 3.117.1 'about seventy thousand' would exceed the sim's total and is not used; the upper bound 0.85 leaves headroom for it. [grading proposal: docs/research/grading/cannae.md]"
+  },
+  {
+   "id": "rom_captured",
+   "grade": "B",
+   "kind": "losses",
+   "side": "rom",
+   "count": "captured",
+   "min": 0.05,
+   "max": 0.16,
+   "desc": "Roman captured 4,500 (Livy 22.49: 3,000 inf + 1,500 cav, 0.070 of 64,110) to about 10,000 (Polybius 3.117.1 'about ten thousand infantry captured', 0.156). Livy 22.49-52 also gives a camp surrender (not confirmed here); it is excluded from this band. [grading proposal: docs/research/grading/cannae.md]"
+  },
+  {
+   "id": "car_killed",
+   "grade": "B",
+   "kind": "losses",
+   "side": "car",
+   "count": "killed",
+   "min": 0.11,
+   "max": 0.17,
+   "desc": "Carthaginian killed 11.6% (Polybius 3.117.1: 5,700 of 49,300) to 16.2% (Livy 22.52: 8,000 of 49,300). Upper bound 0.17 covers Livy. The existing scenario checkpoint car_losses (0.08-0.16) excludes Livy's figure (0.162); see note below. [grading proposal: docs/research/grading/cannae.md]"
   }
- ]
+ ],
+ "grading": {
+  "objective": 3,
+  "position": 2,
+  "event": 1,
+  "losses": 2,
+  "leaders": 2,
+  "note": "Both sources agree on Hannibal's enclosure and the destruction of the Roman army; positions are relative and clock times are design estimates, so event weight is lowest."
+ }
 }

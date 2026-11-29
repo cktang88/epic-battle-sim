@@ -1,0 +1,86 @@
+# Thermopylae (480 BC, day 3): grading notes for the fidelity score
+
+Scope: grading inputs for `scenarios/thermopylae.json`. Read with `docs/research/conduct/thermopylae.md`, which holds the OOB, timeline and tolerances. This file does not edit the scenario.
+
+Source tags: **[H]** Herodotus, checked this session in an English translation (Livius excerpts and the Perseids/Lexundria pages), **[H-mem]** Herodotus passage recalled from memory and not re-read here, **[SEC]** secondary summary only, **[M]** modern reconstruction, not retrieved here.
+
+Herodotus is the only near-contemporary narrative. The Perseus page for 7.219-225 did not load (redirect to an invalid query), so the wording of 7.224-225 is from memory and flagged.
+
+---
+
+## 1. Aims of each side
+
+### Persians (Xerxes, Mardonius; Hydarnes' Immortals on the flank)
+- **Aim: force the pass and open the road into central Greece.** Xerxes waited four days for the Greeks to disperse (7.210 [H-mem]). He then wanted the Greeks taken alive and sent to him (7.209 [H-mem], via Demaratus).
+- **Willingness to pay:** Herodotus says the Persian divisions were driven forward under the whips of their officers and "fell in heaps" at the gate (7.223 [H-mem]). Xerxes sent the Medes and the subject levies first, while the Immortals were held back for the flank. Herodotus's casualty framing ("very many of the barbarians fell", 7.223 [H]) suggests the king treated subject-levy losses as cheap, but this is an interpretation, not a stated number.
+- **Flank plan:** Ephialtes is hired to show a path around the pass (7.213-214 [H-mem]). Hydarnes leads the Immortals up the Anopaea path at lamp-lighting (7.215 [H-mem]). The aim is to take the Greeks in rear, not to win a frontal fight at the gate.
+- **Modern view:** [M] the Persian aim was pass control with minimal delay. Herodotus's 2.6 million figure is not credible, and modern field-army estimates run far lower (see conduct doc section 1).
+
+### Greeks (Leonidas; Hellenic League rearguard)
+- **Aim: hold the gate, or at least delay the army and keep the road closed.** Herodotus gives the motive as honour and an oracle: "Sparta or its king must fall" (7.220 [H-mem]). Leonidas sent away most allies, keeping Thespians (who stayed "very willingly", 7.222 [H]) and Thebans (held as hostages, 7.222 [H]). Megistias's sacrifice foretold death at dawn (7.219 [H-mem]).
+- **Willingness to pay:** total. Herodotus says Leonidas and the Spartans "advanced out much further" to die, selling their lives dearly (7.223 [H]). The Thespians refused to leave (7.222 [H]).
+- **Modern view:** [M] the dismissal of allies is a mix of honour and a military judgement, because the flank was known or suspected (see conduct doc section 9).
+
+### Phocians (guard of the Anopaea path)
+- **Aim: hold the path.** They were surprised at dawn and "fled and got away at once to the topmost peak of the mountain" (7.218 [H]). They did not hold the path.
+
+### Thebans
+- **Aim: none of their own.** They were hostages under Leontiades, and Herodotus says they stayed against their will (7.222 [H]). They later "changed sides" and surrendered when the Persians were winning (7.233 [H-mem], Lexundria/Macaulay summary).
+
+---
+
+## 2. Recommended aspect weights (0-3)
+
+| Aspect | Weight | Justification |
+|---|---|---|
+| objective | **3** | Both aims are stated plainly by the narrative: Xerxes forces the pass; Leonidas holds, then dies. Herodotus is clear on the outcome (the pass is forced, the rearguard destroyed). Confidence high on the outcome, medium on the motives. |
+| position | **2** | Where units stood is sourced only loosely (gate, wide part, hillock, rear, peak). There are few coordinates in Herodotus, so the checkpoints in section 3 are mostly qualitative. Weight is held back until the sim's zones are tied to the sources. |
+| event | **3** | Herodotus gives a clear ordering of events: the Phocian retreat, the dismissal, the sortie at market hour, the rear attack, Leonidas's death, the hillock. Ordering is the strongest part of the source; clock times are weak. |
+| losses | **1** | Ancient casualty figures are unreliable. Greek 4,000 and Persian 20,000 are rhetorical or inflated (conduct doc section 1). The only firm numbers are that the 300 Spartans and 700 Thespians died. Totals should carry little weight; use the Spartan and Thespian checks instead. |
+| leaders | **3** | Leonidas's death and the Thebans' surrender are the most secure facts in the narrative, and Herodotus names them. Xerxes' absence from the front is also firm. |
+
+Weights are for the battle's overall fidelity score and are not claims about a single outcome.
+
+---
+
+## 3. Position checkpoints
+
+All coordinates are in sim space from the scenario JSON. Zones: `wide_part` c=(1330,355.75); `middle_gate` c=(1700,355.75); `kolonos` c=(1950,355.75), r=50; `greek_rear` c=(2650,355.75); Phocian peak `(1500,1640)` (the sim's withdraw target).
+
+```json
+{"id": "spartans_sortie_wide_part", "grade": "B", "kind": "position", "command": "spartans", "at": "08:50", "pos": [1320, 355.75], "tol": 120, "desc": "Leonidas leads the Spartans out beyond the narrows into the wider part of the pass to sell their lives dear (Hdt 7.223 [H]; sim zone wide_part). The time is the market-hour attack in the conduct doc (Hdt 7.223 [H]), and the 08:50 start is a sim assumption."}
+{"id": "phocians_peak", "grade": "B", "kind": "position", "command": "phocians", "at": "06:30", "pos": [1500, 1640], "tol": 100, "desc": "Phocians, shot at by the Immortals, flee to the topmost peak of the mountain (Hdt 7.218 [H]). Peak position matches the sim's withdraw target; the 06:30 time is a sim assumption after the 06:00 dawn alarm (Hdt 7.217-218)."}
+{"id": "wave1_middle_gate", "grade": "B", "kind": "position", "command": "wave1", "at": "09:00", "pos": [1700, 355.75], "tol": 80, "desc": "Median division attacks the Middle Gate at market hour and falls in heaps at the gate (Hdt 7.223 [H-mem]; conduct doc section 4 phase 4C). Position is the gate zone itself."}
+{"id": "hydarnes_greek_rear", "grade": "C", "kind": "position", "command": "hydarnes", "at": "10:30", "pos": [2650, 355.75], "tol": 200, "desc": "Immortals appear in the Greek rear, after the sortie and the fight over Leonidas' body (Hdt 7.225 [H-mem]). Location is sourced; the 10:30 time is only the sim's hydarnes_rear checkpoint and is weakly sourced, so the grade is C."}
+{"id": "spartans_hillock", "grade": "B", "kind": "position", "command": "spartans", "at": "11:00", "pos": [1950, 355.75], "tol": 60, "desc": "Survivors retreat to a hillock within the wall and are shot down with missiles (Hdt 7.225 [H-mem]); Kolonos hill location supported by Marinatos 1939 arrowheads [SEC]. Time is an assumption after Leonidas falls around midday (conduct doc phase 4D)."}
+```
+
+Not used: Thebans' position at surrender. Herodotus does not place it (7.233 [H-mem]), so a checkpoint would be invented.
+
+---
+
+## 4. Prisoner and killed checks
+
+Arithmetic uses the JSON starting strengths: Spartiates 300 (one unit, 300 men); Thespians 700 (two units of 350); Thebans 400 (one unit).
+
+```json
+{"id": "spartans_killed", "grade": "A", "kind": "losses", "side": "greek", "count": "killed", "min": 0.9, "max": 1.0, "desc": "Spartiates all dead. Min 0.9 x 300 = 270; max 1.0 x 300 = 300. Herodotus gives no survivor among the 300 at the pass (7.224-225 [H-mem]); Eurytus and Aristodemus were at Alpeni, not at the pass (7.229-231 [H-mem])."}
+{"id": "thespians_killed", "grade": "A", "kind": "losses", "side": "greek", "count": "killed", "min": 0.85, "max": 1.0, "desc": "Thespians die with Leonidas. Min 0.85 x 700 = 595; max 1.0 x 700 = 700. Herodotus names 700 Thespian dead (7.222, 7.227 [H-mem])."}
+{"id": "thebans_captured", "grade": "B", "kind": "losses", "side": "greek", "count": "captured", "min": 0.5, "max": 1.0, "desc": "Thebans surrender to the Persians rather than fight (Hdt 7.233 [H-mem], Lexundria/Macaulay summary). Min 0.5 x 400 = 200; max 1.0 x 400 = 400. Herodotus does not split the surrendered from the killed, so the band is wide. Note: the JSON's current thebans_yield uses min 0.9; that is tighter than the source supports."}
+```
+
+---
+
+## 5. Ready-to-paste grading block
+
+```json
+{"grading": {"objective": 3, "position": 2, "event": 3, "losses": 1, "leaders": 3, "note": "Aims and outcome are stated plainly in Herodotus (Xerxes forces the pass; Leonidas holds and dies) and event ordering is strong, but position coordinates are sparse and ancient casualty figures are inflated, so losses weigh least."}}
+```
+
+---
+
+## 6. Open items and cautions
+
+- Herodotus 7.224-225 (Leonidas's death, the body fight, the hillock) and 7.233 (Thebans) are cited from memory. Re-check against a fetched translation before these checks are graded A or B.
+- The existing JSON `thebans_yield` (min 0.9 captured) is stronger than the source. Consider lowering to the 0.5-1.0 band above.
+- The existing JSON `persian_total` and `greek_total` are absolute counts with weak sourcing. They are not used in this grading.

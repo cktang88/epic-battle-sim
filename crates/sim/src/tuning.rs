@@ -124,7 +124,11 @@ impl Default for Tuning {
             ricochet_wet_k: 0.6,
             roundshot_max_files: 20.0,
 
-            melee_mult: 1.0,
+            // formed melee lethality calibrated to the research band: 0.0003-0.0006 deaths per engaged
+            // man per minute while fronts hold (melee_dynamics.md section 9; Sabin, victors <= 5% over
+            // hours). At 1.0 the unit `melee` values gave 0.003-0.013 (measured with the `melee
+            // lethality` instrumentation), deciding all-day battles (Hastings) in an hour.
+            melee_mult: 0.1,
             flank_mult: 2.0,
             rear_mult: 3.0,
             reach_gap_m: 2.0,

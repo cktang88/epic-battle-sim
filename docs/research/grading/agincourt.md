@@ -1,0 +1,166 @@
+# Grading brief: Agincourt, 25 October 1415
+
+Scope: grading inputs for `scenarios/agincourt.json`. Built from `docs/research/conduct/agincourt.md` plus five web searches. Source confidence matters here. I did **not** read Gesta Henrici Quinti, Le Fèvre, Monstrelet, Wavrin, Curry or Barker directly in this pass. Where a claim is attributed to one of them, the attribution is to the conduct note, a Wikipedia passage, or a search summary, and the citation says which.
+
+Confidence tags: [H] high, [M] medium, [L] low or contested, [X] inference or sim assumption.
+
+---
+
+## 0. Sim frame and derivations
+
+- **Frame:** 1 unit = 1 m. English line is at high y (deployed y=1560, advanced to y=1200 by script at 10:32). French is at low y (vanguard deployed y=900, main y=700, rear y=480). The English are the "south-facing-down" side of the field.
+- **Frontage:** woods at x=655 (west) and x=1345 (east), so the open width is 690 m. Source: Sumption p.454 via Wikipedia, "750 yd, about 690 m" [M]. The JSON woods and the 690 m figure match. The brief's 900–1,200 m is not supported by this source and is not used.
+- **Centre x:** (655+1345)/2 = 1000. Field zone centre is (1000,1150) in the JSON.
+- **Stakes line:** y=1176 (JSON, four segments between x=665 and x=1228). Gesta: stakes "before the archers", iron-bound, about 5–6 ft (conduct §4.2, via a National Archives blog summary) [M].
+- **Bowshot distance:** archers shot at about 300 yd (about 275 m) (Mortimer pp.436–439 via conduct §4.3) [M]. Archer line at y=1200 against the French vanguard deployment at y=900 gives 300 m, which is the right order of magnitude [X].
+- **Strength base:** the JSON `count` is the number of elements and `men` is men per element. Starting strength is `count × men`: English 5,998 (about 6,000, matching Gesta, Barker and Sumption) and French 13,200 (vanguard 2,400+2,400 = 4,800; main 1,600+1,600 = 3,200; rear foot 1,400; rear mounted 200; flank mounted 600+600; crossbows 1,200+1,200; sum 13,200). All loss fractions below use 13,200 for the French and 5,998 for the English.
+
+---
+
+## 1. Aims of each side
+
+### 1.1 Henry V (English)
+
+| Claim | Source and confidence |
+|---|---|
+| After the siege of Harfleur, Henry did not sail home. He marched his army toward Calais, the English-held port, and chose that over a return by sea that he judged would look like retreat. | Search summary of the National Archives "why the battle happened" and Wikipedia material [M]. The Gesta text itself was not read. |
+| The French tried to cut the road to Calais. Henry was forced south to find a ford, crossed the Somme on 19 October, then turned north, and was caught near Azincourt about 45 miles south of Calais. | Search summary, Wikipedia/NA framing [M]. |
+| Henry's stated fear before the battle was that the French would "compasse him a boute", so he placed stakes, "bound wt iron sharp at both endes ... of v or vi foote", in front of the archers. | Gesta Henrici Quinti, Latin, quoted in a National Archives blog summary (conduct §4.2) [M]. |
+| The English separated living and dead to hold prisoners for ransom, before the killing order. | Gesta Latin, via summary (conduct §9) [M for sense, L for wording]. |
+
+So Henry's aim was to **get through to Calais**, which needed the French blocking army to be beaten or avoided, and to hold a defensive position against a cavalry attack while doing so. The "to get through to Calais" claim is well attested from secondary sources and only partly from the Gesta text. The Gesta's explicit Calais wording was not confirmed in this pass (flagged by the search: "does not show what the Gesta says about Henry's aims in marching to Calais").
+
+### 1.2 Constable d'Albret and the French
+
+| Claim | Source and confidence |
+|---|---|
+| The French blocked the English route south and cut them off from Calais, which was the main French aim before the battle. | Search summary of the campaign history [M]. |
+| The French waited for reinforcements before fighting; they stood in the open overnight, drinking and boasting (the boasting is a later embellishment). | Barker p.290 via Wikipedia; drinking and boasting is weakly sourced (conduct §4.1) [M / L]. |
+| The French aim was to **destroy the English army**, and their Burgundian chroniclers (Le Fèvre, Monstrelet) present the battle as a French defeat by treachery and mud. | Conduct §1 and §9; Le Fèvre and Monstrelet not read directly [L]. |
+| Ransom mattered to the French nobility. Ambühl examined about 100 ransom contracts for captives taken at Agincourt, so the knightly prisoners were valuable. | Search summary of the Southampton prisoner work (Curry, Ambühl, Lobanov) [M]. |
+
+So the French aim was to **destroy or capture the English army** (for ransom as well as for victory), and to get the French vanguard and the mounted wings to decide the battle. The French ransom motive is well attested in the contract evidence, though the chronicles do not state it as the battle aim.
+
+---
+
+## 2. Recommended aspect weights
+
+Scale 0 to 3. Weights reflect how much the sim should be judged on each aspect given aim and source confidence.
+
+| Aspect | Weight | Justification |
+|---|---|---|
+| **objective** | **3** | Who held the field and whether the French army broke is the single most attested fact. Every source agrees the English held the field and the French army collapsed. Source confidence is high. Maps directly to Henry's and d'Albret's aims. |
+| **position** | **2** | The 690 m frontage, the stakes, the bowshot line and the centre x are all attested. But no source gives coordinates for mid-battle positions, so the position checks are partly derived (§3). Medium confidence. |
+| **event** | **2** | The mounted wing failure, the vanguard contact and the prisoner killing are each attested in direction by Gesta, Barker and the Chronique (conduct §4.4, §4.9). Timings and the scale of the killing are disputed (Keegan vs Barker, §4.9 below). Weight 2 rather than 3 because the sim should not be marked strictly on timing. |
+| **losses** | **2** | The direction is well attested: French losses far exceed English. The totals are contested: French dead about 6,000 (Curry, Sumption) against about 500 identified individuals (Curry's database, via BBC History Magazine search summary); English 112 identified (Barker p.324 via Wikipedia) against 600 (Monstrelet) and 1,600 (Wavrin). Weight 2 reflects that the bands are wide. |
+| **leaders** | **1** | Henry surviving is well attested (Gesta, Wikipedia, conduct §6.3) [M]. York's death and d'Albret's death are widely reported but were not verified in this pass [L]. One weight-1 aspect is enough for a small number of discrete facts. |
+
+Note: the sim's `en_losses` band (max 0.12, about 720 English dead) is consistent with the Barker/Monstrelet range. The `fr_losses` band in the JSON is wider than the sources support on the low side. See §4.
+
+---
+
+## 3. Position checkpoints
+
+Format matches `checkpoints` in the JSON. Frame: x across the field (woods at 655 and 1345), y down toward the French (English line near y=1200).
+
+Derivations:
+- x-centre of the field is 1000 (woods symmetry, JSON).
+- English archers on the flanks: x from the JSON left-wing line (665–790) and right-wing line (1204–1329). Their centres are 727 and 1266.
+- Stakes at y=1176, so anything that "reaches the stakes" has its front edge near y≈1176 and its centroid about a half-depth behind.
+- Vanguard depth: 16 ranks at about 1.2 m per rank gives about 20 m. Centroid sits about 10–20 m behind the front, so y≈1160 (X).
+
+```json
+{"id": "pos_eng_centre_bowshot", "grade": "B", "kind": "position", "command": "eng_ma_c", "at": "10:38", "pos": [1000, 1200], "tol": 60, "desc": "King's battle (Henry) at the centre of the field after the bowshot advance. Sources: Henry fought in the centre (Gesta; Wikipedia via conduct §2.1, §6.3); field centre x=1000 from the woods at 655 and 1345 (Sumption p.454 via WP, 690 m frontage). Timing from the walking advance at 10:32 over about 360 m at walk pace (X)."}
+{"id": "pos_eng_archers_w_flank", "grade": "B", "kind": "position", "command": "eng_arch_w", "at": "10:38", "pos": [728, 1200], "tol": 40, "desc": "Left-wing archers forward on the flank, between stakes and the west woods. Sources: archers on the flanks, forward, woods both sides (Mortimer pp.436-439; Wikipedia via conduct §2.1, §3.1). x=728 is the centre of the JSON left-wing line (665-790), which is itself derived from the 690 m frontage."}
+{"id": "pos_eng_archers_e_flank", "grade": "B", "kind": "position", "command": "eng_arch_e", "at": "10:38", "pos": [1266, 1200], "tol": 40, "desc": "Right-wing archers forward on the east flank, mirror of the west wing. Same sources as pos_eng_archers_w_flank. x=1266 is the centre of the JSON right-wing line (1204-1329)."}
+{"id": "pos_van_a_contact", "grade": "C", "kind": "position", "command": "van_a", "at": "11:10", "pos": [915, 1160], "tol": 60, "desc": "Constable's vanguard battle reaches the English stakes. Sources: the French vanguard walked a few hundred metres through thick mud and engaged the English line (Barker p.301 via Wikipedia; Curry p.159 'finally engaged the English line'; conduct §4.5-4.6). Front edge at stakes y=1176, centroid about 16 m behind (X). The 11:10 time is T+40 min from conduct §4.5 and is an assumption, which is why the grade is C."}
+{"id": "pos_van_b_contact", "grade": "C", "kind": "position", "command": "van_b", "at": "11:10", "pos": [1085, 1160], "tol": 60, "desc": "Bourbon/Orleans vanguard battle reaches the English stakes on the east half of the vanguard. Same sources as pos_van_a_contact. x=1085 is the centroid of the JSON deployment line (1000-1170)."}
+```
+
+Caveats on the checkpoints:
+- Only the English bowshot positions have a source that is close to the sim's own script (archers at about 300 yd). The check there tests the script's execution more than history.
+- The French contact positions are derived from the stakes line and the vanguard depth, not from a sourced coordinate. The grade is C.
+- No position checkpoint is given for the mounted wings. The sources describe the failure (Keegan pp.92–96, Barker p.297) but give no distance, so a position band would be invented.
+- The English division placement (York right, Henry centre, Camoys left) is disputed (conduct §9 item 4). Only Henry's centre is used.
+
+---
+
+## 4. Prisoner and killed checks
+
+French starting strength from the JSON: `count × men` over the French OOB = **13,200**. All fractions use this base.
+
+### 4.1 Captured
+
+- Barker 2015 pp.337–368 (via Wikipedia and conduct §4.9): **700–2,200 captured**.
+  - 700 / 13,200 = 0.053; 2,200 / 13,200 = 0.167.
+- Monstrelet, Le Fèvre, Wavrin (via search summary, not read directly): **1,500–1,600 claimed**. This is a chronicle figure, which the search summary notes historians treat as unreliable. 1,500 / 13,200 = 0.114; 1,600 / 13,200 = 0.121. Inside the band, so not a conflict.
+- Identified captured individuals in Curry's database (via BBC History Magazine search summary): **at least 320**. 320 / 13,200 = 0.024. Below the band. This is a floor from named individuals, not a total, so it is not used as a lower bound.
+
+Proposed check (grade B):
+
+```json
+{"id": "fr_captured_total", "grade": "B", "kind": "losses", "side": "fr", "count": "captured", "min": 0.05, "max": 0.17, "desc": "French prisoners taken at the battle, total before the killing order: 700-2,200 (Barker 2015 pp.337-368, via Wikipedia). Arithmetic: 700/13,200 = 0.053, 2,200/13,200 = 0.167. Chronicle claims of 1,500-1,600 (Monstrelet, Le Fevre, Wavrin; via search summary) fall inside the band. Identified-name floor of about 320 (Curry database, via BBC History) is below it and is not a total."}
+```
+
+Note on timing: this counts prisoners **taken**, not survivors after the killing order. If the sim tracks the killing as a loss event, the captured total should stay at the taken figure and the killing should be a separate event.
+
+### 4.2 Killed
+
+- French dead: about 6,000 (Curry 2000 pp.38, 121, 127; Sumption 2015 pp.459, 461, via conduct §10) [M]. 6,000 / 13,200 = 0.45.
+- Band from sources: Curry 4,000 to 6,500 (conduct §10) gives 4,000 / 13,200 = 0.30 and 6,500 / 13,200 = 0.49.
+- Walsingham's 3,069 knights and squires killed, and Berry's 10,000 men-at-arms, are partisan or inflated (conduct §1). Not used as bounds.
+- Identified dead: about 500 (Curry's database, via search summary). 500 / 13,200 = 0.038. This is a floor from named individuals and is not used as a bound.
+
+Proposed check (grade B):
+
+```json
+{"id": "fr_killed_total", "grade": "B", "kind": "losses", "side": "fr", "count": "killed", "min": 0.30, "max": 0.50, "desc": "French dead at the battle, all causes including prisoners killed: about 6,000 (Curry 2000 pp.38, 121, 127; Sumption 2015 pp.459, 461; via conduct §10). Band 4,000-6,500 (Curry, via conduct §10). Arithmetic: 4,000/13,200 = 0.303, 6,500/13,200 = 0.492. Identified names (about 500, Curry database) are a floor and not used. Walsingham 3,069 and Berry 10,000 men-at-arms are partisan and not used."}
+```
+
+Tightened from the JSON `fr_losses` band (min 0.25, max 0.6). The 0.25 floor is not supported by the sources and the 0.6 ceiling is above every sourced figure. Recommend changing `fr_losses` to these values or keeping the looser band as a sweep.
+
+### 4.3 Killed prisoners (no band)
+
+Sources do not agree on the number of prisoners killed, so no `count: killed` check is proposed for prisoners specifically:
+- Barker and the chroniclers: a mass killing of "possibly thousands" (Wikipedia, via conduct §4.9) [L].
+- Keegan pp.107–112: about 200 archers were involved, and few were killed before the order was rescinded (via conduct §4.9 and §9) [M].
+- Gesta, Latin, via summary: the killing was ordered "without regard to persons" after a fresh attack from the rear (conduct §9) [M for sense].
+- Chronique de Normandie: the fear was of the Sicilian troops, and the proclamation was "each man should put to death his prisoner, except the nobles" (conduct §9) [M].
+
+The sim should grade the killing order as an event (see the JSON `ratio` and `henry_lives` checks, and the event weight in §2), not as a numeric prisoner-death band. If a number is needed, use the French dead band above, which includes prisoners.
+
+### 4.4 English losses (for reference, not a requested check)
+
+- Barker p.324: 112 identified dead (1.9% of 5,998).
+- Monstrelet: 600 (10.0%). Wavrin: 1,600 (26.7%).
+- The JSON `en_losses` max 0.12 (about 720) covers Barker and Monstrelet. Wavrin's 1,600 is excluded as an outlier. This is a sensible band.
+
+### 4.5 Loss ratio
+
+The JSON `ratio` check (min 6.0, French:English) is safe. Under the proposed bands the ratio is 4,000 / 720 = 5.6 at the lowest, so the check can fail at the low corner of the band. Use min 5.0 if the bands above are adopted, or keep 6.0 and treat any ratio below it as a warning. Sourced ratios (6,000 / 112 = 54; 6,000 / 600 = 10) are all above 6.0.
+
+---
+
+## 5. Ready-to-paste grading
+
+```json
+{"grading": {"objective": 3, "position": 2, "event": 2, "losses": 2, "leaders": 1, "note": "Field outcome and French collapse are the best-attested facts; positions are partly derived and the killing and loss totals are contested, so event and losses are held at 2."}}
+```
+
+---
+
+## 6. Source list and what each was used for
+
+- Conduct note, `docs/research/conduct/agincourt.md`: stakes, frontage, mud, prisoner order, casualties (§1–§10, and the "Ground, fatigue and the French advance" section). Primary input.
+- Scenario JSON, `scenarios/agincourt.json`: OOB (strengths, lines), script timings, existing checkpoints.
+- Search summary, National Archives and Wikipedia material on the Calais march and route blocking (§1.1, §1.2).
+- Search summary of the Southampton/Curry prisoner work and BBC History Magazine: identified dead (about 500), identified prisoners (about 320), ransom contracts (about 100) (§1.2, §4).
+- Search summary of Monstrelet, Le Fèvre and Wavrin prisoner claims (1,500–1,600) (§4.1).
+- Not read directly in this pass: Gesta Henrici Quinti (Latin or Taylor & Roskell translation, 1975), Le Fèvre, Monstrelet, Wavrin, Curry 2000/2005/2006, Barker 2005/2015, Keegan 1976, Sumption 2015, Mortimer 2009. All citations to them above are through the conduct note or a search summary, and must be checked against the books before the grades are final.
+
+Open items to verify:
+1. Gesta text on Henry's Calais intention (Taylor & Roskell 1975 translation).
+2. Barker pp.337–368 for the 700–2,200 captured band and the exact killing order wording.
+3. Curry 2000 pp.38, 121, 127 for the 6,000 French dead.
+4. Whether d'Albret's death is attested in a primary chronicle (leaders weight depends on it).
+5. Vanguard contact time (11:10 assumed from conduct §4.5).
