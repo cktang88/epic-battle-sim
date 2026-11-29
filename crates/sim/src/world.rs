@@ -131,6 +131,16 @@ pub struct Element {
     pub push_tick: f32,
     /// Scratch: share of the front already engaged by melee contacts this tick (capped at 1).
     pub engaged_share: f32,
+    /// Physiology: short-term reserve used (0..1), long-term endurance used (0..1),
+    /// core temperature rise (C above 37), water deficit (fraction of body mass).
+    pub fat_fast: f32,
+    pub fat_slow: f32,
+    pub core: f32,
+    pub dehyd: f32,
+    /// Last tick's movement for the energy budget: speed m/s, grade (rise/run), terrain factor.
+    pub mv_speed: f32,
+    pub mv_grade: f32,
+    pub mv_eta: f32,
     /// Discipline with a full cadre; effective discipline falls as officers are lost.
     pub disc0: f32,
     pub via: VecDeque<V2>,
@@ -655,6 +665,13 @@ impl World {
                 absent: 0.0,
                 push_tick: 0.0,
                 engaged_share: 0.0,
+                fat_fast: 0.0,
+                fat_slow: g.fatigue.unwrap_or((1.0 - rest) * 0.35),
+                core: 0.0,
+                dehyd: 0.0,
+                mv_speed: 0.0,
+                mv_grade: 0.0,
+                mv_eta: 1.0,
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 pace: 0,

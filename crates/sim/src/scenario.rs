@@ -90,6 +90,27 @@ pub struct Weather {
     /// Temperature C (heat exhaustion above ~28).
     #[serde(default = "default_temp")]
     pub temp_c: f32,
+    /// Relative humidity 0..1.
+    #[serde(default = "default_rh")]
+    pub humidity: f32,
+    /// Cloud cover 0..1 (rain counts as overcast).
+    #[serde(default = "default_cloud")]
+    pub cloud: f32,
+    /// Sine of the sun's noon elevation (latitude and season); ~0.95 midsummer Mediterranean.
+    #[serde(default = "default_sun_peak")]
+    pub sun_peak: f32,
+    /// Lying snow depth (cm).
+    #[serde(default)]
+    pub snow_cm: f32,
+}
+fn default_rh() -> f32 {
+    0.5
+}
+fn default_cloud() -> f32 {
+    0.3
+}
+fn default_sun_peak() -> f32 {
+    0.8
 }
 fn default_wind() -> f32 {
     2.0
@@ -115,6 +136,10 @@ impl Default for Weather {
             sunrise: default_sunrise(),
             sunset: default_sunset(),
             temp_c: 18.0,
+            humidity: 0.5,
+            cloud: 0.3,
+            sun_peak: 0.8,
+            snow_cm: 0.0,
         }
     }
 }

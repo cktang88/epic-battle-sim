@@ -278,6 +278,12 @@ pub struct UnitTypeDef {
     /// Kg carried (armour + kit). Drives fatigue.
     #[serde(default = "default_load")]
     pub load_kg: f32,
+    /// Kg of that load borne on the limbs (greaves, vambraces, leg harness, mail sleeves/chausses).
+    #[serde(default)]
+    pub limb_load_kg: f32,
+    /// Clothing + armour insulation (clo). None = estimated from the load.
+    #[serde(default)]
+    pub clo: Option<f32>,
     /// Walk / march speed m/s, and run / charge speed m/s.
     pub walk: f32,
     pub run: f32,
