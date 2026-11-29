@@ -958,7 +958,20 @@ impl World {
             let asp_l = if loser == a { asp_a } else { asp_b };
             let foot = le.kind == Kind::Infantry && we.kind == Kind::Infantry;
             let free = asp_l == Aspect::Front && le.flank_hit_left <= 0.0 && le.breach_left <= 0.0 && !le.state.fleeing();
-            if foot && free && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
+            // ... and only with room behind: a body with its own formed ranks pressing up close behind
+            // cannot step back -- the Agincourt crush, the French "so tightly packed ... they could not
+            // lift their arms" (compression_crush.md); Hdt 7.223 the Persians driven on from behind
+            let room = {
+                let back = (le.pos - we.pos).norm();
+                let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + self.tun.bout_step_m), le.facing, le.width * 0.8, self.tun.bout_step_m * 2.0);
+                let mut nb: Vec<u32> = Vec::new();
+                self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
+                !nb.iter().any(|&j| {
+                    let o = &self.els[j as usize];
+                    j as usize != loser && o.side == le.side && o.active() && !o.state.fleeing() && o.obb().gap(&probe) < 1.0
+                })
+            };
+            if foot && free && room && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
                 // the worse the exchange goes, the sooner it ends: mean bout ~1/(k*mag) min
                 let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);
                 if rng.chance(p) {
