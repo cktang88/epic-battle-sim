@@ -96,7 +96,7 @@
    "name": "Persian Empire (Darius III)",
    "color": "#d19a3b",
    "retreat_bearing": 10,
-   "army_break": 0.45,
+   "army_break": 0.7,
    "doctrine": {
     "attack_style": "shock"
    }
@@ -347,10 +347,10 @@
         "name": "Polyperchon",
         "skill": 0.65,
         "aggression": 0.55,
-        "initiative": 0.45,
+        "initiative": 0.2,
         "caution": 0.5,
         "charisma": 0.55,
-        "obedience": 0.9,
+        "obedience": 0.95,
         "courage": 0.8
        },
        "units": [
@@ -375,11 +375,11 @@
        "leader": {
         "name": "Meleager",
         "skill": 0.6,
-        "aggression": 0.6,
-        "initiative": 0.5,
+        "aggression": 0.5,
+        "initiative": 0.2,
         "caution": 0.45,
         "charisma": 0.55,
-        "obedience": 0.85,
+        "obedience": 0.95,
         "courage": 0.8
        },
        "units": [
@@ -404,11 +404,11 @@
        "leader": {
         "name": "Perdiccas",
         "skill": 0.7,
-        "aggression": 0.65,
-        "initiative": 0.55,
+        "aggression": 0.55,
+        "initiative": 0.25,
         "caution": 0.4,
         "charisma": 0.6,
-        "obedience": 0.85,
+        "obedience": 0.95,
         "courage": 0.8
        },
        "units": [
@@ -433,11 +433,11 @@
        "leader": {
         "name": "Coenus",
         "skill": 0.72,
-        "aggression": 0.6,
-        "initiative": 0.5,
+        "aggression": 0.55,
+        "initiative": 0.2,
         "caution": 0.45,
         "charisma": 0.6,
-        "obedience": 0.9,
+        "obedience": 0.95,
         "courage": 0.8
        },
        "units": [
@@ -462,11 +462,11 @@
        "leader": {
         "name": "Nicanor",
         "skill": 0.7,
-        "aggression": 0.65,
-        "initiative": 0.55,
+        "aggression": 0.55,
+        "initiative": 0.25,
         "caution": 0.4,
         "charisma": 0.65,
-        "obedience": 0.9,
+        "obedience": 0.95,
         "courage": 0.85
        },
        "units": [
@@ -765,11 +765,11 @@
      "leader": {
       "name": "Rear-line commanders (Polyperchon's reserve)",
       "skill": 0.55,
-      "aggression": 0.55,
-      "initiative": 0.5,
+      "aggression": 0.5,
+      "initiative": 0.2,
       "caution": 0.5,
       "charisma": 0.5,
-      "obedience": 0.8,
+      "obedience": 0.92,
       "courage": 0.8
      },
      "units": [
@@ -964,7 +964,6 @@
       "charisma": 0.65,
       "obedience": 0.8,
       "courage": 0.75,
-      "leads_from_front": true,
       "successor": "Bessus"
      },
      "children": [
@@ -1131,8 +1130,8 @@
       }
      ],
      "rest": 0.28,
-     "experience": 0.5,
-     "motivation": 0.1,
+     "experience": 0.6,
+     "motivation": 0.4,
      "doctrine": {
       "pursuit": "limited"
      }
@@ -1418,9 +1417,9 @@
        ]
       }
      ],
-     "rest": 0.22,
-     "experience": 0.5,
-     "motivation": 0.1,
+     "rest": 0.25,
+     "experience": 0.6,
+     "motivation": 0.45,
      "doctrine": {
       "pursuit": "limited"
      }
@@ -1438,7 +1437,6 @@
       "charisma": 0.55,
       "obedience": 0.55,
       "courage": 0.7,
-      "leads_from_front": true,
       "successor": "Mazaeus"
      },
      "children": [
@@ -1474,7 +1472,9 @@
           ]
          ],
          "ranks": 6,
-         "quality": 0.72
+         "quality": 0.72,
+         "experience": 0.75,
+         "motivation": 0.3
         },
         {
          "type": "persian_heavy_cav",
@@ -1529,7 +1529,9 @@
           ]
          ],
          "ranks": 3,
-         "quality": 0.74
+         "quality": 0.74,
+         "experience": 0.75,
+         "motivation": 0.3
         },
         {
          "type": "horse_archer",
@@ -1587,8 +1589,8 @@
       }
      ],
      "rest": 0.3,
-     "experience": 0.55,
-     "motivation": 0.1,
+     "experience": 0.65,
+     "motivation": 0.4,
      "doctrine": {
       "pursuit": "limited"
      }
@@ -1622,8 +1624,8 @@
    "order": {
     "kind": "move",
     "target": [
-     3750,
-     2600
+     3600,
+     2380
     ],
     "facing": 0,
     "pace": "walk",
@@ -1638,7 +1640,7 @@
     "kind": "move",
     "target": [
      3350,
-     2900
+     2640
     ],
     "facing": 0,
     "pace": "walk",
@@ -1670,11 +1672,14 @@
    "from": "per_left",
    "order": {
     "kind": "attack",
-    "target": "mac_right",
+    "target": [
+     5000,
+     3050
+    ],
     "via": [
      [
-      5700,
-      2000
+      5900,
+      2300
      ]
     ],
     "pace": "quick",
@@ -1703,11 +1708,14 @@
    "from": "per_left",
    "order": {
     "kind": "attack",
-    "target": "mac_right",
+    "target": [
+     4800,
+     2950
+    ],
     "via": [
      [
-      5500,
-      2100
+      5650,
+      2300
      ]
     ],
     "pace": "quick"
@@ -1793,16 +1801,19 @@
    }
   },
   {
-   "at": "07:10",
+   "at": "06:55",
    "to": "per_right",
    "from": "per_army",
    "order": {
     "kind": "attack",
-    "target": "mac_left",
+    "target": [
+     2000,
+     3120
+    ],
     "via": [
      [
       1000,
-      2700
+      2750
      ]
     ],
     "pace": "quick"
@@ -1810,26 +1821,28 @@
    "note": "Darius orders Mazaeus to envelop the Macedonian left (the line is stretched; Persian right outflanks)"
   },
   {
-   "at": "07:30",
+   "at": "07:20",
    "to": "per_indian",
    "from": "per_centre",
    "order": {
     "kind": "attack",
-    "target": "mac_camp",
-    "pace": "quick",
-    "discretionary": false
+    "target": [
+     3400,
+     4400
+    ],
+    "pace": "quick"
    },
-   "note": "Indian and Persian horse ordered to the Macedonian camp (to rescue the royal women, loot the baggage)",
+   "note": "Indian and Persian horse ordered round the shaken Macedonian centre to the camp (to rescue the royal women, loot the baggage)",
    "when": {
     "any": [
      {
       "engaged": {
-       "command": "tx_simmias"
+       "command": "mac_phalanx"
       }
      },
      {
       "after": {
-       "time": "07:50"
+       "time": "08:00"
       }
      }
     ]
@@ -1911,30 +1924,22 @@
    }
   },
   {
-   "at": "07:45",
+   "at": "07:20",
    "to": "tx_simmias",
    "from": "mac_left",
    "order": {
-    "kind": "hold"
+    "kind": "hold",
+    "facing": 300
    },
    "note": "Parmenion's call for help: Simmias halts the left-centre taxis to support the left (gap opens)",
    "when": {
-    "all": [
-     {
-      "engaged": {
-       "command": "mac_left"
-      }
-     },
-     {
-      "after": {
-       "time": "07:40"
-      }
-     }
-    ]
+    "engaged": {
+     "command": "mac_left"
+    }
    }
   },
   {
-   "at": "07:50",
+   "at": "07:15",
    "to": "mac_comp",
    "from": "mac_right",
    "order": {
@@ -1949,25 +1954,36 @@
     "all": [
      {
       "after": {
-       "time": "07:45"
+       "time": "07:15"
       }
      },
      {
-      "routed": {
-       "command": "per_chariots_l",
-       "frac": 0.5
-      }
+      "any": [
+       {
+        "engaged": {
+         "command": "mac_left"
+        }
+       },
+       {
+        "after": {
+         "time": "07:45"
+        }
+       }
+      ]
      }
     ]
    }
   },
   {
-   "at": "07:50",
+   "at": "07:15",
    "to": "tx_polyperchon",
    "from": "mac_right",
    "order": {
     "kind": "attack",
-    "target": "per_centre",
+    "target": [
+     3500,
+     1800
+    ],
     "pace": "quick"
    },
    "note": "Phalanx right and hypaspists follow the wedge",
@@ -1975,25 +1991,36 @@
     "all": [
      {
       "after": {
-       "time": "07:45"
+       "time": "07:15"
       }
      },
      {
-      "routed": {
-       "command": "per_chariots_l",
-       "frac": 0.5
-      }
+      "any": [
+       {
+        "engaged": {
+         "command": "mac_left"
+        }
+       },
+       {
+        "after": {
+         "time": "07:45"
+        }
+       }
+      ]
      }
     ]
    }
   },
   {
-   "at": "07:50",
+   "at": "07:15",
    "to": "tx_meleager",
    "from": "mac_right",
    "order": {
     "kind": "attack",
-    "target": "per_centre",
+    "target": [
+     3640,
+     1800
+    ],
     "pace": "quick"
    },
    "note": "Phalanx right and hypaspists follow the wedge",
@@ -2001,25 +2028,36 @@
     "all": [
      {
       "after": {
-       "time": "07:45"
+       "time": "07:15"
       }
      },
      {
-      "routed": {
-       "command": "per_chariots_l",
-       "frac": 0.5
-      }
+      "any": [
+       {
+        "engaged": {
+         "command": "mac_left"
+        }
+       },
+       {
+        "after": {
+         "time": "07:45"
+        }
+       }
+      ]
      }
     ]
    }
   },
   {
-   "at": "07:50",
+   "at": "07:15",
    "to": "tx_perdiccas",
    "from": "mac_right",
    "order": {
     "kind": "attack",
-    "target": "per_centre",
+    "target": [
+     3780,
+     1800
+    ],
     "pace": "quick"
    },
    "note": "Phalanx right and hypaspists follow the wedge",
@@ -2027,25 +2065,36 @@
     "all": [
      {
       "after": {
-       "time": "07:45"
+       "time": "07:15"
       }
      },
      {
-      "routed": {
-       "command": "per_chariots_l",
-       "frac": 0.5
-      }
+      "any": [
+       {
+        "engaged": {
+         "command": "mac_left"
+        }
+       },
+       {
+        "after": {
+         "time": "07:45"
+        }
+       }
+      ]
      }
     ]
    }
   },
   {
-   "at": "07:50",
+   "at": "07:15",
    "to": "tx_coenus",
    "from": "mac_right",
    "order": {
     "kind": "attack",
-    "target": "per_centre",
+    "target": [
+     3920,
+     1800
+    ],
     "pace": "quick"
    },
    "note": "Phalanx right and hypaspists follow the wedge",
@@ -2053,25 +2102,36 @@
     "all": [
      {
       "after": {
-       "time": "07:45"
+       "time": "07:15"
       }
      },
      {
-      "routed": {
-       "command": "per_chariots_l",
-       "frac": 0.5
-      }
+      "any": [
+       {
+        "engaged": {
+         "command": "mac_left"
+        }
+       },
+       {
+        "after": {
+         "time": "07:45"
+        }
+       }
+      ]
      }
     ]
    }
   },
   {
-   "at": "07:50",
+   "at": "07:15",
    "to": "mac_hypasp",
    "from": "mac_right",
    "order": {
     "kind": "attack",
-    "target": "per_centre",
+    "target": [
+     4175,
+     1800
+    ],
     "pace": "quick"
    },
    "note": "Phalanx right and hypaspists follow the wedge",
@@ -2079,20 +2139,28 @@
     "all": [
      {
       "after": {
-       "time": "07:45"
+       "time": "07:15"
       }
      },
      {
-      "routed": {
-       "command": "per_chariots_l",
-       "frac": 0.5
-      }
+      "any": [
+       {
+        "engaged": {
+         "command": "mac_left"
+        }
+       },
+       {
+        "after": {
+         "time": "07:45"
+        }
+       }
+      ]
      }
     ]
    }
   },
   {
-   "at": "08:00",
+   "at": "07:20",
    "to": "mac_prodromoi",
    "from": "mac_right",
    "order": {
@@ -2103,7 +2171,7 @@
    "note": "Sarissophoroi support the wedge",
    "when": {
     "after": {
-     "time": "07:55"
+     "time": "07:25"
     }
    }
   },
@@ -2126,20 +2194,62 @@
   },
   {
    "at": "08:20",
+   "to": "mac_comp",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_army",
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Alexander pursues Darius and the fugitives with the Companions until dark",
+   "when": {
+    "routed": {
+     "command": "per_centre",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "08:25",
+   "to": "mac_prodromoi",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": "per_army",
+    "pursue": true,
+    "pace": "run"
+   },
+   "note": "Light cavalry join the pursuit",
+   "when": {
+    "routed": {
+     "command": "per_centre",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "08:30",
    "to": "mac_thess",
    "from": "mac_left",
    "order": {
     "kind": "attack",
     "target": "per_right",
-    "pursue": false
+    "pursue": true
    },
-   "note": "Thessalians counter-charge the Persian right once Mazaeus is blown",
+   "note": "Parmenion unleashes the Thessalians on Mazaeus' broken wing and moves on the Persian camp",
    "when": {
     "any": [
      {
       "routed": {
        "command": "per_centre",
-       "frac": 0.4
+       "frac": 0.5
+      }
+     },
+     {
+      "routed": {
+       "command": "per_right",
+       "frac": 0.6
       }
      }
     ]
@@ -2195,11 +2305,19 @@
    "desc": "Macedonian victory"
   },
   {
+   "id": "alexander_survives",
+   "grade": "B",
+   "kind": "leader_killed",
+   "command": "mac_right",
+   "never": true,
+   "desc": "Alexander is not killed"
+  },
+  {
    "id": "per_breaks",
    "grade": "A",
    "kind": "army_breaks",
    "side": "per",
-   "from": "08:00",
+   "from": "07:30",
    "to": "10:30",
    "desc": "Persian army collapses roughly 2-4 h after the advance began"
   },
@@ -2250,11 +2368,11 @@
   },
   {
    "id": "gap",
-   "grade": "A",
+   "grade": "B",
    "kind": "contact",
    "command": "tx_simmias",
-   "from": "07:40",
-   "to": "08:30",
+   "from": "07:15",
+   "to": "09:00",
    "desc": "Simmias halts to support the left and fights there (G6)"
   },
   {
@@ -2263,8 +2381,8 @@
    "kind": "routs",
    "command": "per_centre",
    "frac": 0.4,
-   "from": "07:50",
-   "to": "09:15",
+   "from": "07:30",
+   "to": "09:30",
    "desc": "Persian centre breaks after the Companion charge (G7)"
   },
   {
@@ -2275,15 +2393,26 @@
    "frac": 0.5,
    "never": true,
    "from": "06:30",
-   "to": "07:45",
+   "to": "07:20",
    "desc": "Persian wings have not collapsed before the centre does (G7 ordering)"
+  },
+  {
+   "id": "wings_hold_first_r",
+   "grade": "B",
+   "kind": "routs",
+   "command": "per_right",
+   "frac": 0.5,
+   "never": true,
+   "from": "06:30",
+   "to": "07:30",
+   "desc": "Mazaeus' wing is still fighting when the centre goes"
   },
   {
    "id": "raid",
    "grade": "B",
    "kind": "contact",
    "command": "per_indian",
-   "from": "07:45",
+   "from": "07:20",
    "to": "09:15",
    "desc": "Persian/Indian horse reach the camp area (G8)"
   },
@@ -2300,9 +2429,9 @@
    "grade": "A",
    "kind": "losses",
    "side": "per",
-   "min": 0.35,
-   "max": 0.9,
-   "desc": "Persian losses 40,000-90,000 on modern strengths of ~50,000-60,000; mostly in pursuit (G10)"
+   "min": 0.2,
+   "max": 0.7,
+   "desc": "Persian losses 40,000-90,000 dead on modern strengths of ~55,000+ (G10)"
   },
   {
    "id": "mac_losses",
