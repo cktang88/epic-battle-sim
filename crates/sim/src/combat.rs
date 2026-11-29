@@ -223,6 +223,10 @@ impl World {
                 FireMode::Direct => {
                     let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * acc_ctl * elev_bonus / missile_def;
                     cas = shots * p * w.lethality * defeat;
+                    if std::env::var("BSIM_DEBUG_FIRE").map(|n| n == e.name).unwrap_or(false) {
+                        eprintln!("fire t={:.0} {} -> {} r={:.0} firing={:.0} shots={:.1} p_at={:.3} p={:.4} (tgt_mult {:.2} cover {:.2} vis {:.2} qual {:.2} mdef {:.2}) defeat={:.3} leth={:.2} cas={:.3}",
+                            self.t, e.name, t.name, r, firing, shots, w.p_at(r), p, tf.target_mult, terr_cover_fire, vis, qual, missile_def, defeat, w.lethality, cas);
+                    }
                 }
                 FireMode::Canister => {
                     let p = w.p_at(r) * self.tun.art_mult * tf.target_mult.sqrt() * terr_cover_fire * vis * qual * first_mult;

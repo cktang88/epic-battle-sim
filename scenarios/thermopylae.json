@@ -495,7 +495,8 @@
       "initiative": 0.7,
       "caution": 0.25,
       "charisma": 0.92,
-      "obedience": 0.85,
+      "obedience": 1.0,
+      "obedience_note": "Leonidas commanded the whole force (Hdt 7.204); the scripted orders (dismissal, sortie at the agora hour) are his own plan, so the disobedience hazard of leader initiative does not apply to him",
       "courage": 0.98,
       "leads_from_front": true,
       "radius": 300
