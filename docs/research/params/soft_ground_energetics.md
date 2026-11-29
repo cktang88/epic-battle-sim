@@ -189,3 +189,86 @@ From memory, not verified (verify before relying on them):
 - Richmond 2019 (cited in the task; not located this session)
 - Knapik, Pandolf, Weyand self-pacing studies (not located this session)
 - Waterloo, Eylau, Passchendaele figures (not located this session)
+
+## Cost per metre vs speed on yielding ground (pass 2)
+
+Status: still partial. The web search budget for this turn ran out on the first batch of four
+searches, so Zamparo 1992, Pinnington & Dawson 2001, the snow and mud studies, and the
+wading studies were not searched for. One new source was fetched directly. Its full text is
+paywalled, so the brief's "open access" assumption for JEB does not hold for this paper.
+
+### Verified this pass
+
+**[checked, abstract only]** Lejeune, Willems & Heglund (1998), *J Exp Biol* 201:2071-2080,
+abstract at https://journals.biologists.com/jeb/article/201/13/2071/7687/Mechanics-and-Energetics-of-Human-Locomotion-on
+(doi 10.1242/jeb.201.13.2071).
+
+| Mode | Measure | Sand / hard ground at same speed |
+|---|---|---|
+| Walking | mechanical work | 1.6-2.5 |
+| Walking | energy expenditure | 2.1-2.7 |
+| Running | mechanical work | about 1.15 |
+| Running | energy expenditure | about 1.6 |
+
+The abstract attributes the extra energy mainly to work done on the sand and to lower
+efficiency of positive muscle and tendon work.
+
+Not obtained: net cost of transport in J/kg/m at each speed, sinkage depths, the speed range,
+and the firm-ground baseline. These are in the full text only.
+
+What this changes in the section 1 table:
+- The walking energy ratio (2.1-2.7) brackets the Pandolf sand eta of 2.1 at its low end.
+  eta is applied only to the velocity term, so comparing it with a whole-body energy ratio
+  is approximate. Keep eta = 2.1 as the Pandolf-consistent value, with 2.3 as a midpoint
+  option for energy-based fitting.
+- The running penalty (about 1.6 in energy) is not the walking penalty. Do not apply walking
+  eta to running on sand.
+
+### Model form for cost per metre
+
+Power per kg of body plus load, with v in m/s and P_stand the standing metabolic rate per kg:
+
+    P/(W+L) = P_stand + eta * 1.5 * v^2 + c_sink * v
+
+Cost per metre C = P/((W+L) v) is then:
+
+    C(v) = P_stand / v + eta * 1.5 * v + c_sink
+
+- The P_stand / v term is what makes cost per metre rise at low speed. This is already
+  implicit in Pandolf through the 1.5W term.
+- The c_sink term is a constant cost per metre, independent of speed. It is a per-step
+  extraction cost (sinkage work per stride times strides per metre). Pandolf's eta term
+  instead falls per metre as 1.5 * eta * v.
+- So the answer to the brief is: Pandolf alone does not keep cost per metre high at low speed
+  on soft ground. Only c_sink does, and only if it is present.
+
+**Illustrative calibration (not a fit).** Assume P_stand = 1.5 W/kg, which is the Pandolf
+standing term per kg. Firm ground has eta = 1 and c_sink = 0. Values in J/kg/m:
+
+| v (m/s) | Firm C | Sand, c_sink = 0 | Sand ratio, c_sink = 0 | Sand ratio, c_sink = 1.6 |
+|---|---|---|---|---|
+| 0.5 | 3.75 | 4.58 | 1.22 | 1.60 |
+| 1.0 | 3.00 | 4.65 | 1.55 | 2.08 |
+
+c_sink = 1.6 J/kg/m is the value that makes the sand/firm ratio at 1.0 m/s equal the lower
+energy ratio of about 2.1 under these assumptions. The result depends on the assumed P_stand
+and has no per-speed data behind it. Treat it as a placeholder, not a fitted value. The
+ratio at low speed is not measured by this study.
+
+Recommended parameters, provisional:
+- c_sink on loose sand: 1.6 J/kg/m, range 0.8-2.0. Confidence: low. The range comes from the
+  ratio band above, not from a measured speed series.
+- c_sink on snow, mud and water: not estimated. No source checked.
+
+### Status of other targets
+
+- Zamparo et al. 1992 (sand): not searched.
+- Pinnington & Dawson 2001 (running on sand): not searched.
+- Richmond snow studies, Pandolf 1977 wading, mud and paddy biomechanics: not searched.
+- Earlier estimates in sections 1 to 4 are unchanged. Only the Lejeune row has moved from
+  [memory, unverified] to [checked, abstract only].
+
+### Sources (this pass)
+
+- https://journals.biologists.com/jeb/article/201/13/2071/7687/Mechanics-and-Energetics-of-Human-Locomotion-on (abstract, checked)
+- https://doi.org/10.1242/jeb.201.13.2071 (redirect to the above)
