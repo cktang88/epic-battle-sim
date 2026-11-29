@@ -28,3 +28,17 @@ Diagnostic notes (traces, seed 1-3):
   20 min; French army breaks ~08:00 in all runs.
 - Leuthen: flank march, deployment and echelon attack all work (position 100%); killed share 2-3×
   the sourced killed:wounded split.
+
+## 2026-11-29 — run 2 (engine HEAD 046de98, clean; changes: cavalry re-forms and resumes after fall-back, contagion cap, skirmishers not a flank threat to close order, infantry melee bouts with step-back)
+
+| battle | fidelity | Δ vs baseline | winners | notes |
+|---|---|---|---|---|
+| carrhae | 45.8% | −0.5 | rom 15 / par 1 | unchanged; HA still lose ~50% almost all to pursuit |
+| adrianople | 66.0% | −2.2 | rom 10 / goth 6 | within noise; Gothic sally leaves the wagon line, then loses |
+| bannockburn | 43.0% | −11.5 | eng 16 | English horse now re-charge after each refusal (15 refusals/run), pinning the schiltrons under rear-archer fire; refusals cost the horse nothing; Scots break 16/16 |
+| rocroi | 51.9% | −0.9 | sp 16 | unchanged |
+| leuthen | 89.4% | −1.3 | pr 13 / au 3 | within noise |
+| **mean** | **59.2%** | −3.3 | | |
+
+Instrumentation (seeds 1-4, all five battles): melee minutes before rout p50 per side-run 2-36 min (median of medians ~11 min; p90 typically 20-40 min); losses at rout p50 mostly 0.2-3% for bodies broken by manoeuvre/contagion (ancient battles, Carrhae, Adrianople, English at Bannockburn, Austrians at Leuthen seed 1) and 8-30% where fire preceded the melee (Scots at Bannockburn 18-32%, French at Rocroi 6-19%, Prussians at Leuthen 2.5-14%). Morale drain before routs: "army" term 32-65% for the losing side in 4 of 5 battles, "flank" 18-50%; "loss" only 1-19%. Melee casualties still 8-258 per side per battle vs pursuit 300-21,000. Infantry bouts ended by a step back: 0 (Carrhae) to 56 per run.
+Micro repro order_rejoin: cavalry re-contacts in window 56% of runs (was 0%).

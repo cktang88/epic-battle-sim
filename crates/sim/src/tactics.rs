@@ -47,6 +47,39 @@ impl World {
         v
     }
 
+    /// Is the line of fire from body i to body j blocked by another body of i's side? Flat-trajectory
+    /// fire (musketry, roundshot, canister) cannot pass through friends: infantry and guns needed a
+    /// clear front, which is why skirmishers cleared away and guns were sited in the intervals or on
+    /// the flanks (musket_fire.md, artillery.md). Arcing missiles are handled separately (fire_masking.md).
+    pub fn fire_masked(&self, i: usize, j: usize, near: &[u32]) -> bool {
+        let (a, b) = (self.els[i].pos, self.els[j].pos);
+        let side = self.els[i].side;
+        let len = a.dist(b);
+        if len < 1.0 {
+            return false;
+        }
+        near.iter().any(|&k| {
+            let k = k as usize;
+            if k == i || k == j {
+                return false;
+            }
+            let f = &self.els[k];
+            if f.side != side || !f.active() {
+                return false;
+            }
+            if crate::geom::dist_point_segment(f.pos, a, b) > f.obb().radius() {
+                return false;
+            }
+            let fo = f.obb();
+            // sample the line of fire outside the shooter's own body
+            let n = (len / 6.0).ceil() as i32;
+            (1..n).any(|s| {
+                let p = a.lerp(b, s as f32 / n as f32);
+                fo.contains(p) && !self.els[i].obb().contains(p)
+            })
+        })
+    }
+
     pub fn perceive(&mut self) {
         let n = self.els.len();
         let every = self.tun.perceive_every.max(1) as u64;
@@ -77,6 +110,10 @@ impl World {
             let face = V2::from_bearing(self.els[i].facing);
             let all_round = self.reg.formations[self.els[i].form].all_round;
             let is_art = matches!(self.els[i].kind, Kind::Artillery | Kind::Engine);
+            // flat-trajectory weapons (musket balls, roundshot, canister) cannot fire through their own men
+            let flat = self.reg.unit_weapons[self.els[i].ut].iter().any(|&(w, _)| {
+                matches!(self.reg.weapons[w].class, crate::data::DamageClass::Ballistic | crate::data::DamageClass::Roundshot)
+            });
             let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
             for &j in near_buf.iter() {
                 let j = j as usize;
@@ -166,7 +203,7 @@ impl World {
                 if rng_max > 0.0 && d <= rng_max {
                     let dir = (o.pos - pos).norm();
                     let in_arc = all_round || dir.dot(face) >= arc_cos;
-                    if in_arc {
+                    if in_arc && !(flat && self.fire_masked(i, j, &near_buf)) {
                         // prefer closest; threatening cavalry and close infantry get priority
                         let mut score = d + 1.5 * lat_excess;
                         if matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && d < 300.0 {
