@@ -850,7 +850,20 @@ impl World {
                         eprintln!("mcharge t={:.0} {} -> {} asp={:?} s={:.2} resist={:.2} coh={:.2} p_break={:.3}",
                             self.t, self.els[i].name, self.els[ti].name, asp, s, resist, self.els[i].cohesion, p_break);
                     }
-                    if rng.chance(p_break.clamp(0.0, 0.95)) {
+                    // (jav_horse) javelin horse charged by horse it can outrun rides off before the
+                    // charge, it is not broken by it: "neither inflicted nor suffered much ... attacking
+                    // from all sides" (Polybius 3.116.5)
+                    let outrun = self.tun.jav_horse > 0.0 && self.jav_horse_kind(ti) && self.els[ti].blown < 0.8
+                        && self.reg.unit_types[self.els[ti].ut].run > self.reg.unit_types[self.els[i].ut].run;
+                    if outrun {
+                        let away = (self.els[ti].pos - self.els[i].pos).norm();
+                        let goal = self.ha_evade_goal(ti).unwrap_or(self.els[ti].pos + away * 200.0);
+                        let t = &mut self.els[ti];
+                        t.evade_left = t.evade_left.max(30.0);
+                        t.goal = goal;
+                        t.act = Act::Evading;
+                        t.charge = None;
+                    } else if rng.chance(p_break.clamp(0.0, 0.95)) {
                         self.break_before(i, ti, true);
                     }
                 } else {
@@ -1979,6 +1992,9 @@ impl World {
         }
         if !self.room_behind(i, w) {
             trap += 1.0;
+        }
+        if trap < self.tun.collapse_trap_min {
+            return;
         }
         if matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
             trap *= 0.3;

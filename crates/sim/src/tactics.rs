@@ -61,6 +61,31 @@ impl World {
         })
     }
 
+    /// (jav_horse) A javelin light-horse body: mounted, in loose order, a skirmisher whose missiles
+    /// are thrown on the move but do not outrange a charge (not a horse archer). Numidians.
+    pub fn jav_horse_kind(&self, ei: usize) -> bool {
+        let e = &self.els[ei];
+        if e.kind != Kind::Cavalry || self.reg.formations[e.form].file_w < 2.0 || !self.reg.unit_types[e.ut].skirmisher {
+            return false;
+        }
+        let thrown = self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| {
+            let w = &self.reg.weapons[wi];
+            w.fire_on_move && w.class == crate::data::DamageClass::Missile
+        });
+        thrown && !self.horse_archer_kind(ei, false)
+    }
+
+    /// (jav_horse) Is enemy body `j` a formed body javelin horse skirmishes with rather than fights
+    /// hand to hand: close-order horse or chariots, or foot, not running and not itself a swarm.
+    fn jav_formed(&self, j: usize) -> bool {
+        let o = &self.els[j];
+        !o.state.fleeing() && match o.kind {
+            Kind::Cavalry | Kind::Chariot => self.reg.formations[o.form].file_w < 2.0,
+            Kind::Infantry => true,
+            _ => false,
+        }
+    }
+
     /// Does the ha_standoff rule set apply to body i? (ha_bow_only: horse archers only.)
     pub fn ha_standoff_on(&self, i: usize) -> bool {
         self.tun.ha_standoff > 0.0 && (self.tun.ha_bow_only <= 0.0 || self.horse_archer_kind(i, false))
@@ -602,6 +627,12 @@ impl World {
                         if self.ha_standoff_on(i) && matches!(self.els[i].kind, Kind::Cavalry) && self.reg.unit_types[self.els[i].ut].skirmisher && o.kind == Kind::Infantry && gap > 30.0 {
                             facing_me = false;
                         }
+                        // (jav_horse) a javelin swarm free of contact has no flank to turn: its riders
+                        // face as they please, and it outrides the horse or foot behind it
+                        if self.tun.jav_horse > 0.0 && !self.els[i].melee_any && self.jav_horse_kind(i)
+                            && self.reg.unit_types[o.ut].run < self.reg.unit_types[self.els[i].ut].run {
+                            facing_me = false;
+                        }
                         if self.tun.flank_closing > 0.0 && facing_me && o.charge != Some(i as u32) && gap > 10.0 {
                             // (relative motion: a mass pressing on past a standing enemy that faces
                             // its flank is closing on it all the same -- Cannae, Polybius 3.115)
@@ -916,6 +947,30 @@ impl World {
                     }
                 }
             }
+            // (jav_horse) javelin horse touched by formed foot or close-order horse rides off: it is
+            // faster and has no ranks to keep, and does not stand to fight (Polybius 3.116.5)
+            if self.els[i].melee_any && self.tun.jav_horse > 0.0 && self.jav_horse_kind(i) && !self.els[i].contacts.is_empty()
+                && self.els[i].contacts.iter().all(|c| self.jav_formed(c.0 as usize))
+            {
+                let pos = self.els[i].pos;
+                let mut away = V2::ZERO;
+                for c in &self.els[i].contacts {
+                    away = away + (pos - self.els[c.0 as usize].pos).norm();
+                }
+                let goal = self.ha_evade_goal(i).unwrap_or_else(|| {
+                    let a = if away.len() > 1e-6 { away.norm() } else { V2::from_bearing(self.els[i].facing + std::f32::consts::PI) };
+                    pos + a * 200.0
+                });
+                let e = &mut self.els[i];
+                if e.act != Act::Evading {
+                    e.cohesion = (e.cohesion - 0.05).max(0.0);
+                }
+                e.evade_left = e.evade_left.max(30.0);
+                e.goal = goal;
+                e.act = Act::Evading;
+                e.charge = None;
+                continue;
+            }
             if self.els[i].melee_any {
                 // in contact: fight (melee.rs). Charging continues into melee.
                 let e = &mut self.els[i];
@@ -972,19 +1027,32 @@ impl World {
                 if let Some((j, d)) = self.els[i].nearest_enemy.filter(|&(j, _)| !(band_ha && matches!(self.els[j as usize].kind, Kind::Cavalry | Kind::Chariot))) {
                     let o = &self.els[j as usize];
                     let heavy = matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) || !self.reg.unit_types[o.ut].skirmisher;
-                    let evade_d = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 200.0 } else { 70.0 };
+                    let mut evade_d = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 200.0 } else { 70.0 };
+                    // (jav_horse) javelin horse rides in to throw: it flees a formed body only when that
+                    // comes on at it within twice its throwing range, and outruns it (Polybius 3.116.5)
+                    if self.tun.jav_horse > 0.0 && self.jav_horse_kind(i) && self.jav_formed(j as usize) {
+                        let me = &self.els[i];
+                        let charging_me = o.charge == Some(i as u32) || (o.act == Act::Charging && o.vel.dot(me.pos - o.pos) > 0.0);
+                        let closing = o.vel.dot((me.pos - o.pos).norm()) > 1.0;
+                        let reach = 2.0 * self.max_range(i).max(25.0);
+                        evade_d = if charging_me || closing { reach } else { 0.5 * reach.min(40.0) };
+                    }
                     let td = self.terrain.def_at(self.els[i].pos);
                     let walled = self.tun.x_evade > 0.0 && (self.terrain.fortified_at(self.els[i].pos) > 0.05 || td.horse >= 4.0 && matches!(o.kind, Kind::Cavalry | Kind::Chariot));
                     if heavy && d < evade_d && !o.state.fleeing() && !walled {
                         let away = (self.els[i].pos - o.pos).norm();
                         let x2 = self.tun.x_evade >= 2.0;
+                        // (jav_horse) the swarm rides off clear of all the enemy and of the field's
+                        // edge (ha_evade_goal), and comes again after a short ride
+                        let jav = self.tun.jav_horse > 0.0 && self.jav_horse_kind(i);
+                        let jgoal = if jav && self.els[i].evade_left <= 0.0 { self.ha_evade_goal(i) } else { None };
                         let e = &mut self.els[i];
                         if e.evade_left <= 0.0 {
                             if x2 && e.mode == Mode::Hold && e.x_home.is_none() {
                                 e.x_home = Some(e.goal);
                             }
-                            e.evade_left = 60.0;
-                            e.goal = e.pos + away * 180.0;
+                            e.evade_left = if jav { 25.0 } else { 60.0 };
+                            e.goal = jgoal.unwrap_or(e.pos + away * 180.0);
                             e.act = Act::Evading;
                         }
                     }
@@ -1365,6 +1433,9 @@ impl World {
         let ha_keep = (0.5 * fire_range).max(1.2 * self.tun.inf_charge_dist);
         let ha_fire = (0.8 * self.max_range(i)).max(ha_keep * 1.2);
         let fire_range = if ha { fire_range.max(ha_fire) } else { fire_range };
+        // (jav_horse) javelin horse with its javelins thrown hovers near a formed body, a threat it
+        // must watch, without riding in on it (Polybius 3.116.5: "attacking from all sides")
+        let jav_hover = self.tun.jav_horse > 0.0 && !has_missiles && self.jav_horse_kind(i) && self.jav_formed(j);
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
@@ -1415,6 +1486,20 @@ impl World {
                     e.act = if d < 300.0 { Act::Moving } else { Act::Idle };
                     e.goal = if d < 300.0 { e.pos + back * (320.0 - d) } else { e.pos };
                     e.charge = None;
+                } else if jav_hover {
+                    let back = (e.pos - opos).norm();
+                    e.goal_facing = (opos - e.pos).bearing();
+                    e.charge = None;
+                    if d < 60.0 {
+                        e.act = Act::Moving;
+                        e.goal = e.pos + back * (90.0 - d);
+                    } else if d > 120.0 {
+                        e.act = Act::Moving;
+                        e.goal = adv;
+                    } else {
+                        e.act = Act::Idle;
+                        e.goal = e.pos;
+                    }
                 } else if !has_missiles {
                     e.act = Act::Moving;
                     e.goal = adv;

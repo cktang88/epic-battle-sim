@@ -160,6 +160,20 @@ pub struct Tuning {
     /// (Hipparchicus 8.10). 0 = every loose mounted skirmisher with missiles takes the horse
     /// archer's stand-off rules (before).
     pub ha_bow_only: f32,
+    /// (jav_horse) Javelin light horse (loose order, mounted skirmishers whose missiles are thrown,
+    /// not shot: Numidians) skirmish with formed bodies instead of standing to them. "The Numidians
+    /// ... neither inflicted nor suffered much because of their peculiar way of fighting, but kept
+    /// the enemy's horse out of action by attacking them from all sides" (Polybius 3.116.5-6); the
+    /// same at the Bagradas and the Trebia (Polybius 1.34, 3.73). 1 = (a) such a body touched by
+    /// formed foot or close-order horse rides off at once (it is faster, and in loose order has no
+    /// ranks to break); (b) it flees formed horse or foot only when they come on at it within twice
+    /// its throwing range, instead of from 200 m (generic skirmisher evasion), so it can ride in to
+    /// throw; (c) with its javelins gone it hovers at 60-120 m, a threat, without riding in; (d) like
+    /// the horse archer's swarm it has no ranks to lose at the gallop (loose_k); (e) charged by horse
+    /// it outruns, it rides off instead of breaking before the charge; (f) free of contact it is not
+    /// outflanked by bodies it outrides. Numidian strength at 08:00 at Cannae (seeds 1-4, of 3,500):
+    /// off 2,864/1,174/2,419/1,747, on 3,476/3,472/3,010/3,056. 0 = off.
+    pub jav_horse: f32,
     /// 1 = (with ha_evade) horse archers fight horse and chariots from bowshot as they fight foot:
     /// they stand off inside their bowshot (not at the javelin horseman's or foot archer's 'effective
     /// range') and shoot; they ride clear of close-order horse or chariots that come on at them
@@ -306,6 +320,12 @@ pub struct Tuning {
     /// encircled legions "killed where they stood" (Polyb. 3.116.5). docs/research/params/
     /// melee_dynamics.md puts collapse lethality ~10x stable melee. 0 = off.
     pub collapse_k: f32,
+    /// (collapse_trap_min) collapse_k strikes only a body whose trap factor (before the horse
+    /// discount) is at least this: 2 = taken on two or more faces, or with no room behind; 3 = both.
+    /// The killing at the break is the trapped men's: those who can turn and get clear run and are
+    /// cut down in the pursuit, if at all; those enclosed are "killed where they stood" (Polyb.
+    /// 3.116.5; Livy 22.47-48). 0 = every collapse (collapse_k as before).
+    pub collapse_trap_min: f32,
     /// (leth_k) Killing concentrates where a front is being driven. Stable melee between formed
     /// fronts kills little (Sabin JRS 2000: <=5% before one side broke; Ilerda, five hours, ~70
     /// dead, Caesar BC 1.46): men step back to a safety distance and the wounded are passed to the
@@ -674,6 +694,7 @@ impl Default for Tuning {
             feint_shoot: 1.0,
             ha_disengage: 1.0,
             ha_bow_only: 1.0,
+            jav_horse: 0.0,
             ha_band: 1.0,
             ltc_pivot: 1.0,
             push_share_k: 1.0,
@@ -699,6 +720,7 @@ impl Default for Tuning {
             order_stick: 0.0,
             order_stick_mode: 1.0,
             collapse_k: 0.0,
+            collapse_trap_min: 0.0,
             leth_k: 0.0,
             leth_ground: 1.0,
             leth_dis: 1.0,

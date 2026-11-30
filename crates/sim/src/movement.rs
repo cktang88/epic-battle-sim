@@ -421,7 +421,7 @@ impl World {
                     }
                 }
             }
-            let so_on = self.ha_standoff_on(i);
+            let so_on = self.ha_standoff_on(i) || (self.tun.jav_horse > 0.0 && self.jav_horse_kind(i));
             let e = &mut self.els[i];
             e.pos = old + step_dir * step;
             e.vel = step_dir * (step / dt);
