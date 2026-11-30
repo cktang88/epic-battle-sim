@@ -105,6 +105,9 @@ pub struct Element {
     pub seg_mor: [f32; NSEG],
     /// Men who have slipped away from each segment (its files thin, then go).
     pub seg_gone: [f32; NSEG],
+    /// Fraction of each lateral segment in frontal contact with an enemy this tick (per-cell
+    /// contacts: only the cells touching an enemy fight).
+    pub seg_engaged: [f32; NSEG],
     /// Frontage (m) of the strongest threat or contact this tick on the [left, right] flank and on
     /// the rear (0 = none): what the cells must turn to meet.
     pub threat_w: [f32; 3],
@@ -758,6 +761,7 @@ impl World {
                 turned_rear: 0.0,
                 seg_mor: [0.0; NSEG],
                 seg_gone: [0.0; NSEG],
+                seg_engaged: [0.0; NSEG],
                 threat_w: [0.0; 3],
                 vel: V2::ZERO,
                 morale: morale0,

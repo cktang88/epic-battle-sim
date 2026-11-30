@@ -794,6 +794,21 @@ impl World {
     }
 
     /// Push segments of element ti near world point p (attacker of width w) back by `amount` metres.
+    /// Mark the lateral segments of body `ti` covered by a contact of width `w` centred on the
+    /// enemy at `p` (in the body's own frame).
+    pub fn mark_engaged(&mut self, ti: usize, p: V2, w: f32) {
+        let (u, _) = self.obbs[ti].local(p);
+        let width = self.els[ti].width.max(1.0);
+        let segw = width / NSEG as f32;
+        let (lo, hi) = (u - w * 0.5, u + w * 0.5);
+        let e = &mut self.els[ti];
+        for s in 0..NSEG {
+            let s0 = -width * 0.5 + s as f32 * segw;
+            let ov = ((s0 + segw).min(hi) - s0.max(lo)).max(0.0) / segw;
+            e.seg_engaged[s] = (e.seg_engaged[s] + ov).min(1.0);
+        }
+    }
+
     pub fn deform(&mut self, ti: usize, p: V2, w: f32, amount: f32) {
         let obb = self.els[ti].obb();
         let (u, _) = obb.local(p);
@@ -971,6 +986,12 @@ impl World {
             let got = want.min((1.0 - e.engaged_share).max(0.0));
             e.engaged_share += got;
             shares[k] = got;
+        }
+        // per-cell contacts: mark the segments of each body that this contact touches (frontal only)
+        for (x, y, asp) in [(a, b, asp_a), (b, a, asp_b)] {
+            if asp == Aspect::Front {
+                self.mark_engaged(x, self.els[y].pos, w);
+            }
         }
         let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
         let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b);
@@ -1288,7 +1309,8 @@ impl World {
         // depth helps the push with diminishing returns (rear ranks steady and shove the front), but
         // only through closed files: once the order breaks up the rear ranks' weight no longer
         // reaches the front (Polybius 18.31: a broken-up phalanx loses its whole effect)
-        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() * files_intact(ex.cohesion) } else { 1.0 };
+        // (rear ranks faced about to meet a threat behind no longer lean on the front: Polybius 18.30)
+        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
         let terr = self.terrain.def_at(ex.pos).melee_def;
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match

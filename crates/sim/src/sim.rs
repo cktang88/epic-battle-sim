@@ -22,6 +22,7 @@ impl World {
             e.press_recv_prev = e.press_recv;
             e.press_recv = 0.0;
             e.engaged_share = 0.0;
+            e.seg_engaged = [0.0; NSEG];
             e.wrap_men = 0.0;
         }
         crate::prof::time("env.update", || self.env.update(self.t, self.dt, self.tun.smoke_half_life_s));

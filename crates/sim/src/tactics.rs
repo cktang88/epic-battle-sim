@@ -172,24 +172,35 @@ impl World {
         let segw = (e.width / NSEG as f32).max(2.0);
         let wheel_s = std::f32::consts::FRAC_PI_2 * segw / 1.52;
         let rate = sf.min(1.0) * e.drill.max(0.3) / wheel_s * dt;
-        // turning cells while the front is locked in melee breaks the line up: as the ring closed at
+        // turning cells that are themselves locked in melee breaks the line up: as the ring closed at
         // Cannae the Romans fought "no longer in line, yet singly, or in maniples" (Polybius 3.116,
-        // compression_crush.md [V]). PROVISIONAL magnitude: 0.1 cohesion per segment turned under
-        // contact, less for better troops; no source gives a number.
-        let front_engaged = e.contacts.iter().any(|&(j, _)| aspect_obb(&self.obbs[i], &self.obbs[j as usize]) == Aspect::Front);
+        // compression_crush.md [V]); segments not in contact wheel freely (the uncommitted part of
+        // the line, BG 1.25). Rear ranks are not in the fight and face about without the cost.
+        // PROVISIONAL magnitude (second_front_cost per engaged segment turned), less for better troops.
         let q = e.quality;
+        let eng = e.seg_engaged;
         let e = &mut self.els[i];
-        let mut turned_now = 0.0;
+        let mut cost = 0.0;
         for k in 0..2 {
-            let d = (g[k] - e.turned[k]).clamp(-rate, rate);
+            let old = e.turned[k];
+            let d = (g[k] - old).clamp(-rate, rate);
             e.turned[k] += d;
-            turned_now += d.max(0.0);
+            if d > 0.0 {
+                // the segments swept by this turn, counted from that end
+                let (a, b) = (old, old + d);
+                for s in 0..NSEG {
+                    let ov = ((s as f32 + 1.0).min(b) - (s as f32).max(a)).max(0.0);
+                    if ov > 0.0 {
+                        let idx = if k == 0 { s } else { NSEG - 1 - s };
+                        cost += ov * eng[idx];
+                    }
+                }
+            }
         }
         let d = (g[2] - e.turned_rear).clamp(-rate / 2.0, rate / 2.0);
         e.turned_rear += d;
-        turned_now += d.max(0.0) * (NSEG as f32 / 4.0);
-        if front_engaged && turned_now > 0.0 {
-            e.cohesion = (e.cohesion - self.tun.second_front_cost * turned_now * (1.3 - 0.6 * q)).max(0.0);
+        if cost > 0.0 {
+            e.cohesion = (e.cohesion - self.tun.second_front_cost * cost * (1.3 - 0.6 * q)).max(0.0);
         }
     }
 
