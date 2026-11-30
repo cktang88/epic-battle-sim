@@ -6,7 +6,10 @@
 Q=/workspace/q; mkdir -p $Q/pending $Q/running $Q/done /workspace/res /root/w
 export PATH=$HOME/.cargo/bin:$PATH
 [ -x ~/.cargo/bin/cargo ] || bash /workspace/bootstrap.sh >> $Q/worker.log 2>&1
+ME=$(md5sum < /workspace/qworker.sh)
 while true; do
+  # a new version of this script was uploaded (podsuite.sh): restart into it between jobs
+  [ "$(md5sum < /workspace/qworker.sh)" != "$ME" ] && exec bash /workspace/qworker.sh
   job=$(ls $Q/pending/*.job 2>/dev/null | head -1)
   if [ -z "$job" ]; then sleep 3; continue; fi
   # keep the (small, ephemeral) root disk from filling: drop stale build dirs and cargo caches

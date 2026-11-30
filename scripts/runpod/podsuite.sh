@@ -17,7 +17,9 @@ if [ -n "$ENVX" ]; then printf 'export %s=%q\n' "${ENVX%%=*}" "${ENVX#*=}" > "$T
 python3 "$P" "mkdir -p /workspace/q/pending; rm -f /workspace/res/$L.txt" 30 >/dev/null
 [ -s "$TMPD/d.patch" ] && python3 "$P" --put "$TMPD/d.patch" /workspace/q/$L.patch >/dev/null || python3 "$P" "rm -f /workspace/q/$L.patch" 20 >/dev/null
 python3 "$P" --put "$TMPD/env.sh" /workspace/q/$L.env >/dev/null
-python3 "$P" --put "$here/qworker.sh" /workspace/qworker.sh >/dev/null
+# upload beside it and rename: a running bash keeps reading its old copy (rewriting in place corrupts it)
+python3 "$P" --put "$here/qworker.sh" /workspace/qworker.sh.new >/dev/null
+python3 "$P" "cmp -s /workspace/qworker.sh.new /workspace/qworker.sh || mv /workspace/qworker.sh.new /workspace/qworker.sh" 20 >/dev/null
 python3 "$P" --put "$TMPD/job" "/workspace/q/pending/$(date +%s%N)_$L.job" >/dev/null
 python3 "$P" "pgrep -f qworker.sh >/dev/null || (nohup bash /workspace/qworker.sh > /dev/null 2>&1 &); echo queued" 30 | grep -o queued | head -1
 echo "queued $L"
