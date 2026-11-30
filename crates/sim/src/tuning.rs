@@ -156,6 +156,10 @@ pub struct Tuning {
     /// which it stands on the shore and can be caught. PROVISIONAL 600 s: Hdt 6.115 has the
     /// Athenians fighting at the ships and taking seven, most getting away; no time given.
     pub embark_s: f32,
+    /// Seconds a halted stake-carrying unit takes to drive its stakes in. PROVISIONAL 180 s: the
+    /// stakes were replanted after Henry's advance before the French moved (Keegan pp. 90-91); no
+    /// time is given.
+    pub stake_plant_s: f32,
 
     // ---- fatigue (per minute)
     pub f_walk: f32,
@@ -266,6 +270,7 @@ impl Default for Tuning {
             second_front_k: 0.0,
             second_front_cost: 0.1,
             embark_s: 600.0,
+            stake_plant_s: 180.0,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,

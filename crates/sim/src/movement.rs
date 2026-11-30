@@ -7,7 +7,51 @@ use crate::terrain::Terrain;
 use crate::world::*;
 
 impl World {
+    /// Stake-carrying units that stand still out of contact plant a band of stakes just before their
+    /// front (cells repainted as `stakes` terrain), once per halt.
+    fn plant_stakes(&mut self) {
+        let Some(sk) = self.reg.terrain_id("stakes") else { return };
+        let sk = sk as u8;
+        let dt = self.dt;
+        for i in 0..self.els.len() {
+            let e = &self.els[i];
+            if !self.reg.unit_types[e.ut].stakes || !e.active() || e.state.fleeing() {
+                continue;
+            }
+            if e.vel.len() > 0.1 || e.melee_any {
+                self.els[i].halt_s = 0.0;
+                continue;
+            }
+            if self.els[i].halt_s < 0.0 {
+                continue;
+            }
+            self.els[i].halt_s += dt;
+            if self.els[i].halt_s < self.tun.stake_plant_s {
+                continue;
+            }
+            self.els[i].halt_s = -1.0;
+            let ob = self.obbs[i];
+            let cell = self.terrain.cell;
+            let n = ((2.0 * ob.hw) / cell).ceil().max(1.0) as i32;
+            for k in 0..=n {
+                let u = -ob.hw + (2.0 * ob.hw) * k as f32 / n as f32;
+                let p = ob.c + ob.right * u + ob.fwd * (ob.hd + 3.0);
+                if self.terrain.in_bounds(p) {
+                    let ix = self.terrain.idx(p);
+                    let cur = self.terrain.kind[ix] as usize;
+                    if !self.terrain.defs[cur].water && self.terrain.defs[cur].foot < 50.0 {
+                        self.terrain.kind[ix] = sk;
+                        self.terrain.version += 1;
+                    }
+                }
+            }
+            let name = self.els[i].name.clone();
+            self.event("stakes", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} plant their stakes"));
+        }
+    }
+
     pub fn movement_phase(&mut self) {
+        self.plant_stakes();
         let dt = self.dt;
         let dtm = dt / 60.0;
         let n = self.els.len();

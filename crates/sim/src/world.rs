@@ -110,6 +110,8 @@ pub struct Element {
     pub seg_engaged: [f32; NSEG],
     /// Seconds spent boarding at an embarkation refuge.
     pub embark_s: f32,
+    /// Seconds standing still out of contact (for planting carried stakes); <0 once planted here.
+    pub halt_s: f32,
     /// Frontage (m) of the strongest threat or contact this tick on the [left, right] flank and on
     /// the rear (0 = none): what the cells must turn to meet.
     pub threat_w: [f32; 3],
@@ -768,6 +770,7 @@ impl World {
                 seg_gone: [0.0; NSEG],
                 seg_engaged: [0.0; NSEG],
                 embark_s: 0.0,
+                halt_s: 0.0,
                 threat_w: [0.0; 3],
                 vel: V2::ZERO,
                 morale: morale0,

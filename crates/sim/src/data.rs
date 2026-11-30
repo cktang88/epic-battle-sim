@@ -301,6 +301,11 @@ pub struct UnitTypeDef {
     /// How frightening this unit is to face (elephants, heavy cav).
     #[serde(default = "one")]
     pub terror: f32,
+    /// Carries field stakes and plants them before its front when it halts (English archers:
+    /// stakes "before the archers", Gesta Henrici Quinti; pulled up and replanted after the
+    /// advance, Keegan pp. 90-91).
+    #[serde(default)]
+    pub stakes: bool,
     /// Default training/quality 0..1 and discipline 0..1 (obedience, restraint from pursuit).
     #[serde(default = "half")]
     pub quality: f32,
