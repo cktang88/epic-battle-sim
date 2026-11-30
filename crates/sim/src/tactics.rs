@@ -339,7 +339,16 @@ impl World {
                     if asp != Aspect::Front {
                         // a flank is only threatened if the enemy is oriented on it and no friendly
                         // body stands between (a covered flank is the neighbour's front)
-                        let facing_me = V2::from_bearing(o.facing).dot((pos - o.pos).norm()) > 0.3 || o.charge == Some(i as u32);
+                        let mut facing_me = V2::from_bearing(o.facing).dot((pos - o.pos).norm()) > 0.3 || o.charge == Some(i as u32);
+                        // ... and coming on: an enemy standing off our flank to throw or shoot is a
+                        // missile threat (suppression / unanswered fire), not a flank attack; the
+                        // flank is lost to a body that closes on it (Pharsalus: Pompeian cohorts in
+                        // the intervals of Caesar's line threw pila but did not take it in flank)
+                        if self.tun.flank_closing > 0.0 && facing_me && o.charge != Some(i as u32) && gap > 10.0 {
+                            // (relative motion: a mass pressing on past a standing enemy that faces
+                            // its flank is closing on it all the same -- Cannae, Polybius 3.115)
+                            facing_me = (o.vel - self.els[i].vel).dot((pos - o.pos).norm()) > 0.3;
+                        }
                         // a flank resting on an adjacent friendly body (a continuous line) is not in
                         // the air; for the rear, a friendly body between us and the threat covers it
                         let side_sign = (o.pos - pos).dot(me_obb.right).signum();
@@ -356,12 +365,16 @@ impl World {
                                     .collect(),
                             );
                         }
+                        let cover_gap = if self.tun.flank_interval > 0.0 { 30f32.max(self.els[i].width) } else { 30.0 };
                         let covered = facing_me
                             && friends_k.as_ref().unwrap().iter().any(|&(k, gap_me)| {
                                 let f = &self.els[k as usize];
                                 if asp == Aspect::Flank {
                                     // anchored on an adjacent friend, or a friend stands between us and the threat on that side
-                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (gap_me < 30.0 || self.obbs[k as usize].gap(&oobb) < gap * 0.9)
+                                    // (an interval no wider than our own front is part of the line: an
+                                    // enemy that enters it is itself between two fronts -- the
+                                    // cohort intervals of the triplex acies)
+                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (gap_me < cover_gap || self.obbs[k as usize].gap(&oobb) < gap * 0.9)
                                 } else {
                                     self.obbs[k as usize].gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
                                 }

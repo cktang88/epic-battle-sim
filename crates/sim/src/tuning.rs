@@ -66,6 +66,11 @@ pub struct Tuning {
     pub plan_waits: f32,
     /// 1 = a leader whose whole command is in flight goes with its largest body (bug hunt 1 #3).
     pub leader_follows: f32,
+    /// 1 = a flank threat needs an enemy closing on the flank (moving toward us, charging, or within
+    /// 10 m); 0 = any enemy facing the flank within 150 m (before).
+    pub flank_closing: f32,
+    /// 1 = a flank is covered by a friend on that side whose gap to us is under max(30 m, our width).
+    pub flank_interval: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -239,6 +244,8 @@ impl Default for Tuning {
             support_lateral: 0.0,
             plan_waits: 1.0,
             leader_follows: 1.0,
+            flank_closing: 0.0,
+            flank_interval: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             give_ground_disorder: 0.0,
