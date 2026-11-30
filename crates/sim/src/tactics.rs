@@ -1485,6 +1485,12 @@ impl World {
             e.goal_facing = (opos - e.pos).bearing();
             return;
         }
+        // (line_face_k) a formed body shooting at the enemy body before it faces square to that
+        // body's face, not onto its centre (see Tuning::line_face_k)
+        let fire_face = match self.square_to(i, j) {
+            Some((b, _, _)) if self.tun.line_face_k > 0.0 && self.reg.formations[self.els[i].form].file_w < 2.0 => b,
+            _ => (opos - self.els[i].pos).bearing(),
+        };
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
@@ -1518,7 +1524,7 @@ impl World {
                 if has_missiles && d <= fire_range {
                     e.act = Act::Firing;
                     e.goal = e.pos;
-                    e.goal_facing = (opos - e.pos).bearing();
+                    e.goal_facing = fire_face;
                     e.charge = None;
                 } else if !has_missiles && bow_empty {
                     // (bow_empty_k) bowmen with empty quivers stand off out of the enemy's reach
@@ -1578,7 +1584,7 @@ impl World {
                 } else if d <= fire_range.min(100.0) {
                     e.act = Act::Firing;
                     e.goal = e.pos;
-                    e.goal_facing = (opos - e.pos).bearing();
+                    e.goal_facing = fire_face;
                 } else {
                     e.act = Act::Moving;
                     e.goal = adv;
@@ -1625,6 +1631,42 @@ impl World {
             lat = 0.0;
         }
         e.pos + fwd * along + right * lat
+    }
+
+    /// (line_face_k / line_charge_k) The face of enemy body j that body i stands before -- the face
+    /// whose line i's centre lies furthest beyond -- when that face lies across i's own frontage
+    /// (their extents along the face overlap). Returns (bearing square to that face, i.e. facing
+    /// into it; signed lateral offset from i's centre to the face's centre along
+    /// V2::from_bearing(bearing).perp(); half-length of the face). None when i's centre is inside j
+    /// or the face is wholly off i's frontage: j is then beside i, not before it.
+    pub fn square_to(&self, i: usize, j: usize) -> Option<(f32, f32, f32)> {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        // a loose swarm has no face to square up to: its men stand where they please
+        if self.reg.formations[o.form].file_w >= 2.0 {
+            return None;
+        }
+        let ob = o.obb();
+        let rel = e.pos - ob.c;
+        let mut best = (f32::MIN, 0u8);
+        for k in 0..4u8 {
+            let (n, _, h, _) = ob.face(k);
+            let s = rel.dot(n) - h;
+            if s > best.0 {
+                best = (s, k);
+            }
+        }
+        if best.0 < 0.0 {
+            return None;
+        }
+        let (n, t, _, l) = ob.face(best.1);
+        // i's half-extent along the face
+        let me = e.obb();
+        let ext = me.hw * me.right.dot(t).abs() + me.hd * me.fwd.dot(t).abs();
+        if rel.dot(t).abs() >= l + ext {
+            return None;
+        }
+        let face = -n;
+        Some((face.bearing(), (ob.c - e.pos).dot(face.perp()), l))
     }
 
     /// Dressing on the line (docs/research/params/line_dressing.md): whether body i may oblique

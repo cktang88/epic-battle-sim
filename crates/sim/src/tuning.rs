@@ -872,6 +872,36 @@ pub struct Tuning {
     /// (fire_mdef, audit F-9) Drop the formation `missile_def` divisor: the shield is counted in
     /// `protection` (p.shield x aspect) already. 0 = old.
     pub fire_mdef: f32,
+    /// (line_face_k) 1 = a formed body that turns to an enemy body (to shoot at it, to receive it,
+    /// to close with it) turns square to the face of that body it stands before -- when that face
+    /// lies across its own frontage -- instead of toward the body's centre. Two lines meet front to
+    /// front along their whole overlap; a block that pivots on the centre of an enemy block 50 m to
+    /// one side presents a corner, and its men cannot all face the enemy (combat audit F9:
+    /// Marathon's Persian blocks 54-57 deg off their line, met corner-on). Sources: Polybius 18.29
+    /// (the phalanx fights to its front, files square to the enemy, 3 ft per man); Asclepiodotus
+    /// xii.11 and Vegetius 3.14-15 (the line dresses on the front and keeps its order); Hdt 6.111-112
+    /// (the Athenian line, lengthened to equal the Median front, charged it front to front).
+    /// 0 = old (pivot toward the centre of the target).
+    pub line_face_k: f32,
+    /// (line_charge_k) 1 = a formed body charging (or closing within charge distance of) an enemy
+    /// whose face lies across its own frontage runs straight at that face, square to it, inclining
+    /// laterally only as far as needed to cover the face (at most 1:3, an oblique step) and not at
+    /// all toward a side held by a neighbour in line; it does not converge on the enemy body's
+    /// centre. Each body so engages the enemy frontage directly before it and a line's contact
+    /// forms along the whole overlap instead of piling onto single enemy bodies (Polybius 15.13-14:
+    /// Scipio closes up principes and triarii on the hastati's wings to meet the veterans' front;
+    /// Hdt 6.111). An enemy wholly off its frontage is still closed with as before (the overlapping
+    /// wing wheels in). 0 = old (charge at the target's centre, wheeling to face it).
+    pub line_charge_k: f32,
+    /// (line_room_k) 1 = a formed foot or horse body cannot march into a formed friend that stands
+    /// in its path (one not withdrawing or fleeing): it is stopped behind it, in support, as by an
+    /// enemy; and a friend in the press no longer exempts two formed bodies from keeping apart.
+    /// Men occupy ground: a maniple cannot stand where another maniple stands. Without it, rear
+    /// lines and converging bodies walk into the bodies already fighting and stack 5-20 deep on
+    /// one enemy block (Cannae: 15 Roman bodies on one 17 m Gallic block; 64-93% of engaged
+    /// body-minutes overlap an engaged friend). The relief of lines is by withdrawal through the
+    /// intervals (Polybius 15.13-14, Livy 8.8.9-13), which stays allowed. 0 = old.
+    pub line_room_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1104,6 +1134,9 @@ impl Default for Tuning {
             fire_geo: 0.0,
             fire_sigma: 0.0,
             fire_mdef: 0.0,
+            line_face_k: 0.0,
+            line_charge_k: 0.0,
+            line_room_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

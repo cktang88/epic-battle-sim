@@ -122,6 +122,10 @@ impl World {
                 _ => self.sides[e.side as usize].retreat,
             };
             let to_refuge = refuge.map(|(p, r, _)| e.pos.dist(p) > r).unwrap_or(false);
+            // (line_charge_k) the facing a formed body closing with the enemy front keeps: square
+            // to the face before it (set below), instead of its direction of march
+            let mut sq_want: Option<f32> = None;
+            let formed_line = !f.all_round && f.file_w < 2.0 && !e.state.fleeing() && !matches!(e.kind, Kind::Elephant | Kind::Chariot | Kind::Artillery | Kind::Engine);
             // ---- choose destination and pace
             let (dest, pace): (Option<V2>, u8) = match (e.state, e.act) {
                 (_, Act::Rampage) => (Some(e.pos + e.rampage_dir * 100.0), 2),
@@ -159,13 +163,42 @@ impl World {
                         } else {
                             1
                         };
-                        (Some(tp), pace)
+                        // (line_charge_k) a formed body runs straight at the enemy face across its
+                        // own frontage, square to it, inclining (oblique step, at most 1:3) only as
+                        // far as it must to cover that face and never toward a neighbour in line;
+                        // it does not converge on the enemy body's centre (Polybius 15.13-14;
+                        // Hdt 6.111-112; line_dressing.md)
+                        let lc = if self.tun.line_charge_k > 0.0 && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() { self.square_to(i, t as usize) } else { None };
+                        if let Some((b, u, l)) = lc {
+                            let fwd = V2::from_bearing(b);
+                            let right = fwd.perp();
+                            let ahead = d.max(0.0) + 5.0;
+                            let need = u.signum() * (u.abs() - (0.5 * e.width - l).abs()).max(0.0);
+                            let mut lat = need.clamp(-ahead / 3.0, ahead / 3.0);
+                            let dr = self.dressing(i, fwd, right);
+                            if (lat > 0.0 && !dr.free_r) || (lat < 0.0 && !dr.free_l) {
+                                lat = 0.0;
+                            }
+                            sq_want = Some(b);
+                            (Some(e.pos + fwd * ahead + right * lat), pace)
+                        } else {
+                            (Some(tp), pace)
+                        }
                     }
                     None => (None, 0),
                 },
                 (_, Act::Milling) => (Some(e.goal), 0),
                 (_, Act::Evading) => (Some(e.goal), 2),
                 _ => {
+                    // (line_charge_k) closing on the enemy front at a walk: the front turns square
+                    // to the face before it as it comes within charge distance
+                    if self.tun.line_charge_k > 0.0 && formed_line && e.mode == Mode::Attack && e.act == Act::Moving && e.via.is_empty() {
+                        if let Some((j, d)) = e.front_enemy {
+                            if d < 2.0 * self.tun.inf_charge_dist && !self.els[j as usize].state.fleeing() {
+                                sq_want = self.square_to(i, j as usize).map(|s| s.0);
+                            }
+                        }
+                    }
                     let g = e.via.front().copied().unwrap_or(e.goal);
                     let pace = match e.mode {
                         Mode::Feint => 2,
@@ -224,6 +257,9 @@ impl World {
                 let face_to = match e.target {
                     Some(t) if e.act == Act::Firing || e.mode == Mode::Hold || e.mode == Mode::Bombard => {
                         let b = (self.els[t as usize].pos - e.pos).bearing();
+                        // (line_face_k) a formed body turns square to the face of the enemy body
+                        // before it, not onto its centre (Polybius 18.29; audit F9)
+                        let b = if self.tun.line_face_k > 0.0 && f.file_w < 2.0 { self.square_to(i, t as usize).map(|s| s.0).unwrap_or(b) } else { b };
                         if self.tun.x_a > 0.0 && e.mode == Mode::Hold && crate::geom::wrap_angle(b - e.goal_facing).abs() > self.tun.fire_arc_deg.to_radians() { e.goal_facing } else { b }
                     }
                     _ => e.goal_facing,
@@ -245,7 +281,7 @@ impl World {
                         let f0 = e.facing;
                         e.turn_toward(face_to, turn, dt);
                         let f1 = e.facing;
-                        if f.file_w >= 2.0 && !self.turn_clear(i, f0, f1) {
+                        if (f.file_w >= 2.0 && !self.turn_clear(i, f0, f1)) || !self.friend_turn_clear(i, f0, f1) {
                             self.els[i].facing = f0;
                         }
                     }
@@ -288,7 +324,11 @@ impl World {
                 let turn = self.turn_rate(i);
                 // locked in hand contact a close-order body cannot wheel (see below)
                 if free {
+                    let f0 = self.els[i].facing;
                     self.els[i].turn_toward(gf, turn, dt);
+                    if !self.friend_turn_clear(i, f0, self.els[i].facing) {
+                        self.els[i].facing = f0;
+                    }
                 }
                 self.relax_segments(i);
                 continue;
@@ -362,7 +402,7 @@ impl World {
             }
             let e = &self.els[i];
             // facing: wheel toward movement direction (formed bodies only advance where they face)
-            let want = step_dir.bearing();
+            let want = sq_want.unwrap_or(step_dir.bearing());
             let diff = wrap_angle(want - e.facing).abs();
             let turn = self.turn_rate(i);
             let all_round = f.all_round;
@@ -401,13 +441,19 @@ impl World {
                 // by the enemy and the outer files cannot march round (Polybius 18.30.4, the
                 // phalanx cannot face about once engaged); it fights to its front
             } else if !all_round {
+                let f0 = e.facing;
                 e.turn_toward(want, turn, dt);
+                if !self.friend_turn_clear(i, f0, self.els[i].facing) {
+                    self.els[i].facing = f0;
+                }
+                let e = &mut self.els[i];
                 let d2 = wrap_angle(want - e.facing).abs();
                 if d2 > 0.5 {
                     speed *= (1.0 - d2 / 1.6).max(0.1);
                 }
             }
             let step = (speed * dt).min(dist);
+            let e = &self.els[i];
             // don't walk into enemies: stop at contact
             let next = e.pos + step_dir * step;
             let old = e.pos;
@@ -509,6 +555,49 @@ impl World {
     ///   on from behind, trampled and pushed into the sea; Ammianus 31.13, packed so close "it
     ///   became impossible for us to escape by forcing a path through them"). Loose-order bodies on
     ///   either side filter through.
+    /// (line_room_k) May formed body i turn from facing f0 to f1? Not if the turned footprint would
+    /// cut into a formed friend that the present one is clear of: a block standing in a line
+    /// cannot pivot about its centre without its ends running into its neighbours (the men of the
+    /// end files would have to stand where the next block's men stand). Always true when off.
+    fn friend_turn_clear(&self, i: usize, f0: f32, f1: f32) -> bool {
+        if self.tun.line_room_k <= 0.0 || f0 == f1 {
+            return true;
+        }
+        let e = &self.els[i];
+        if self.reg.formations[e.form].file_w >= 2.0 || e.state.fleeing() || !matches!(e.kind, Kind::Infantry | Kind::Cavalry) {
+            return true;
+        }
+        let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
+        let new = crate::geom::Obb::new(e.pos, f1, e.width, e.depth);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, cur.radius() + 5.0, |j| nb.push(j));
+        !nb.iter().any(|&j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if j == i || o.side != e.side || !o.active() || o.state.fleeing() || !matches!(o.kind, Kind::Infantry | Kind::Cavalry) {
+                return false;
+            }
+            if self.reg.formations[o.form].file_w >= 2.0 || matches!(o.mode, Mode::Withdraw | Mode::Leave) {
+                return false;
+            }
+            let ob = o.obb();
+            let gn = new.gap(&ob);
+            gn < 0.0 && gn < cur.gap(&ob) - 0.05
+        })
+    }
+
+    /// (line_room_k) How far body i can be displaced along `dir` (pushed back, stepping back after a
+    /// bout) before it runs into a formed friend or an enemy: a body driven onto its own supports
+    /// is crammed against them (`room_behind`), it does not pass into their ground. `d` when off.
+    pub(crate) fn room_step(&self, i: usize, dir: V2, d: f32) -> f32 {
+        if self.tun.line_room_k <= 0.0 || d <= 0.0 {
+            return d;
+        }
+        let e = &self.els[i];
+        let loose = self.reg.formations[e.form].file_w >= 2.0;
+        self.clear_step(i, e.pos, dir, d, e.state.fleeing(), loose).0
+    }
+
     fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
         let e = &self.els[i];
         let side = e.side;
@@ -527,11 +616,35 @@ impl World {
             if !o.active() {
                 continue;
             }
+            // (line_room_k) a formed body cannot march through a formed friend: its men stand on
+            // that ground. It halts behind it, in support, unless one of the two is passing the
+            // other's line (withdrawing, as the hastati through the intervals: Polybius 15.13-14,
+            // Livy 8.8) -- the ground in the press is taken by whoever stands on it
+            let room = self.tun.line_room_k > 0.0
+                && o.side == side
+                && !fleeing
+                && !loose
+                && matches!(e.kind, Kind::Infantry | Kind::Cavalry)
+                && matches!(o.kind, Kind::Infantry | Kind::Cavalry)
+                && !o.state.fleeing()
+                && o.fighting()
+                && self.reg.formations[o.form].file_w < 2.0
+                && !matches!(o.mode, Mode::Withdraw | Mode::Leave)
+                && !matches!(e.mode, Mode::Withdraw | Mode::Leave);
             if o.side == side {
-                let solid = fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0;
+                let solid = (fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0) || room;
                 // only when running into it (bodies already overlapping may separate)
                 if !solid || (o.pos - old).dot(dir) <= 0.0 {
                     continue;
+                }
+                if room {
+                    // only a step that closes on it: a neighbour abreast (moving with us) or one we
+                    // already overlap does not stop us
+                    let cur = cur_obb.gap(&o.obb());
+                    let g = me_obb.gap(&o.obb());
+                    if g >= 0.5 || g >= cur - 0.1 {
+                        continue;
+                    }
                 }
             } else if o.state.fleeing() && !fleeing {
                 continue; // pursue through routers
@@ -759,7 +872,9 @@ impl World {
                 }
                 continue;
             }
-            if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || o.melee_any {
+            // (line_room_k) a friend in the press is no passage: formed bodies still keep apart
+            let press_ok = self.tun.line_room_k > 0.0 && self.reg.formations[o.form].file_w < 2.0 && self.reg.formations[self.els[i].form].file_w < 2.0;
+            if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || (o.melee_any && !press_ok) {
                 continue; // passage of lines
             }
             // push i out along centre difference, gently

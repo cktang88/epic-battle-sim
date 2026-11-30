@@ -1493,6 +1493,17 @@ impl World {
             // a friend behind pins you only if it is pressing forward (attacking toward the enemy:
             // the following French battles at Agincourt); a body standing behind gives ground with you
             let pressing = o.mode == Mode::Attack && o.vel.dot(-back) > 0.1;
+            // (line_room_k) ... or one that would advance but is stopped by the body before it:
+            // the press of the ranks behind is their will to go forward, held up by the men in
+            // front (Agincourt: "pressed forward by eager soldiers behind them", compression_crush.md)
+            let pressing = pressing
+                || (self.tun.line_room_k > 0.0
+                    && o.mode == Mode::Attack
+                    && match o.act {
+                        Act::Charging => true,
+                        Act::Moving => (o.goal - o.pos).dot(-back) > 0.0,
+                        _ => false,
+                    });
             j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && o.obb().gap(&probe) < 1.0
         })
     }
@@ -1763,10 +1774,21 @@ impl World {
             // compressed into its own rear ranks (the Romans at Pydna fell back on the hill in
             // order, Plutarch 20; Livy 44.41). Disorder from pressure needs bodies pressing together.
             let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
-            let l_cramped: f32 = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
-            let l = &mut self.els[loser];
-            if !self.reg.formations[l.form].all_round || mag > 0.5 {
+            let mut l_cramped: f32 = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
+            if !self.reg.formations[self.els[loser].form].all_round || mag > 0.5 {
                 let d = back * push * 0.5 * share;
+                // (line_room_k) not into its own supports' ground: driven onto them it is crammed
+                // against them (compression_crush.md), which is the `cramped` disorder below
+                let d = if self.tun.line_room_k > 0.0 {
+                    let free = self.room_step(loser, back, d.len());
+                    if free < 0.5 * d.len() {
+                        l_cramped = 1.0;
+                    }
+                    back * free
+                } else {
+                    d
+                };
+                let l = &mut self.els[loser];
                 l.pos += d;
                 // ground given stays given: a holding body driven back holds where it now stands, it
                 // does not walk forward again into the enemy -- that is how Hannibal's convex centre
@@ -1781,6 +1803,7 @@ impl World {
             // and fought on (BG 1.25). Disorder from pressure needs bodies compressed into friends or
             // an obstacle behind them (compression_crush.md). `cramped` is that compression.
             let cramped = l_cramped.max(self.tun.give_ground_disorder);
+            let l = &mut self.els[loser];
             if self.tun.push_coh_k > 0.0 {
                 // (push_coh_k) disorder = ground given while cramped / the slack between its ranks
                 let rd = self.reg.formations[l.form].rank_d;
@@ -1857,6 +1880,8 @@ impl World {
                         self.give_ground(loser, self.tun.bout_step_m, held);
                     }
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
+                        // (line_room_k) the step back stops at the supports behind
+                        let d = self.room_step(x, back, d);
                         let e = &mut self.els[x];
                         e.lull_left = self.tun.bout_lull_s;
                         e.act = Act::Lull;
@@ -1875,10 +1900,11 @@ impl World {
         if self.els[a].fatigue_front() > lf && self.els[b].fatigue_front() > lf && mag < 0.3 {
             let away = axis;
             for (x, dir) in [(a, -away), (b, away)] {
+                let d = self.room_step(x, dir, 12.0);
                 let e = &mut self.els[x];
                 e.lull_left = 90.0;
                 e.act = Act::Lull;
-                e.pos += dir * 12.0;
+                e.pos += dir * d;
             }
             if self.tick % 20 == 0 {
                 let (an, bn) = (self.els[a].name.clone(), self.els[b].name.clone());
