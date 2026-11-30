@@ -1,1 +1,348 @@
-# epic-battle-sim
+# Epic Battle Sim
+
+A large-scale, research-driven simulation of historical battles from Marathon (490 BC) to Waterloo (1815).
+Every soldier is accounted for, every number has a source, and **outcomes are emergent**: a scenario
+scripts only what the commanders actually ordered, and the engine works out what happens when tens of
+thousands of men with real weapons, armour, formations, fatigue and fear collide on real ground.
+
+- **Engine:** Rust (`crates/sim`, about 14k lines), deterministic per seed, parallel with rayon.
+- **Front ends:** a command-line tool (`crates/cli`) and a WebAssembly build (`crates/wasm`) with a PixiJS
+  viewer (`web/`).
+- **Validation:** 15 real battles plus 25 micro tests, graded against sourced historical checkpoints by Monte
+  Carlo, and a separate held-out set of battles the engine is never tuned on.
+
+---
+
+## Screenshots
+
+Taken in the web viewer at the current engine defaults, seed 1. The right-hand panel shows live losses
+per side and the historical checkpoints for that battle (pass/fail is final only at battle end). Unit
+colour shows state: white formed, amber shaken, red routing, green rallying.
+
+### Cannae, 216 BC
+
+The Roman legions (red) drive into Hannibal's Gallic and Spanish centre while the Libyans wait on the
+wings and Hasdrubal's heavy horse breaks the Roman cavalry by the river.
+
+| 06:30, deployment | 07:30, the centre engaged | 08:30 |
+|---|---|---|
+| ![Cannae deployment](docs/img/cannae_000min.png) | ![Cannae 07:30](docs/img/cannae_060min.png) | ![Cannae 08:30](docs/img/cannae_120min.png) |
+
+Close-up at 08:00: the maniples pressed into the Gallic crescent, individual soldiers drawn as dots.
+
+![Cannae close-up](docs/img/cannae_closeup.png)
+
+### Waterloo, 1815
+
+| 11:00 | 15:00, the cavalry charges on the squares | 18:00 |
+|---|---|---|
+| ![Waterloo 11:00](docs/img/waterloo_000min.png) | ![Waterloo 15:00](docs/img/waterloo_240min.png) | ![Waterloo 18:00](docs/img/waterloo_420min.png) |
+
+Close-up at 17:00 around Hougoumont: French cuirassiers, carabiniers and line infantry around the walled farm
+(the grey enclosure) and the wood, with batteries in action.
+
+![Waterloo close-up](docs/img/waterloo_closeup.png)
+
+### Agincourt, 1415
+
+The French battles advance across the ploughed field into the English line of men-at-arms and archer wedges.
+
+| 10:30 | 12:00 |
+|---|---|
+| ![Agincourt 10:30](docs/img/agincourt_000min.png) | ![Agincourt 12:00](docs/img/agincourt_090min.png) |
+
+![Agincourt close-up](docs/img/agincourt_closeup.png)
+
+### Gaugamela, Austerlitz, Hastings
+
+| Gaugamela 06:30 | Gaugamela 07:30 |
+|---|---|
+| ![Gaugamela 06:30](docs/img/gaugamela_000min.png) | ![Gaugamela 07:30](docs/img/gaugamela_060min.png) |
+
+| Austerlitz 06:30, in the fog | Austerlitz 09:30 |
+|---|---|
+| ![Austerlitz 06:30](docs/img/austerlitz_000min.png) | ![Austerlitz 09:30](docs/img/austerlitz_180min.png) |
+
+| Hastings 08:45 | Hastings 14:45 |
+|---|---|
+| ![Hastings 08:45](docs/img/hastings_000min.png) | ![Hastings 14:45](docs/img/hastings_360min.png) |
+
+---
+
+## Quick start
+
+```bash
+# build the CLI
+cargo build --release -p battlesim-cli
+
+# run one battle and print the summary and checkpoint table
+./target/release/battlesim run scenarios/cannae.json --seed 1
+
+# Monte Carlo against the historical checkpoints (16 runs by default)
+./target/release/battlesim eval scenarios/waterloo.json --runs 8
+
+# a time-stepped trace of one unit, with every morale-drain term
+./target/release/battlesim timeline scenarios/hastings.json --seed 3 --trace "Fyrd" --every 30
+
+# a machine-readable battle record (events, periodic snapshots of every body, end summary)
+./target/release/battlesim run scenarios/zama.json --seed 2 --snap zama.jsonl --snap-every 60
+python3 scripts/analysis/snap_summary.py zama.jsonl --every 10
+
+# performance benchmark on a synthetic 5,000-element battle
+./target/release/battlesim bench --elements 5000
+```
+
+### Web viewer
+
+```bash
+./scripts/build_web.sh                 # builds web/battlesim.wasm and web/scenarios.json
+python3 -m http.server 8000            # from the repo root
+# open http://localhost:8000/web/        or  http://localhost:8000/web/?s=waterloo
+```
+
+Viewer controls:
+- **Navigation:** drag to pan, wheel to zoom. Click a unit to inspect its men, morale, cohesion, fatigue and current order.
+- **Time:** Space plays and pauses, `[` and `]` change speed, and the +10m and +1h buttons jump ahead.
+- **Zoom levels:** zoomed out shows command boxes, mid zoom shows unit rectangles, and zoomed in shows one dot per soldier with weapon ticks.
+- **Settings (gear):** dot budget, fire lines, fallen markers, labels, echelon, hillshade, seed.
+
+---
+
+## The battles
+
+Fifteen training battles, each with a sourced scenario (order of battle, terrain, weather, the commanders'
+orders and their timing) and graded checkpoints:
+
+| Era | Battles |
+|---|---|
+| Classical Greek | Marathon (490 BC), Thermopylae (480 BC), Leuctra (371 BC) |
+| Macedonian | Gaugamela (331 BC), Hydaspes (326 BC) |
+| Roman Republic | Cannae (216 BC), Zama (202 BC), Cynoscephalae (197 BC), Pydna (168 BC), Pharsalus (48 BC) |
+| Medieval | Hastings (1066), Agincourt (1415) |
+| Gunpowder | Cowpens (1781), Austerlitz (1805), Waterloo (1815) |
+
+**Held-out set.** Carrhae, Adrianople, Bannockburn, Rocroi and Leuthen are run only by a separate validation
+agent. The engine is never tuned on them, and the main development loop never reads their scenarios. They
+measure whether a mechanism generalises or was overfit. Results live in `heldout/results.md`.
+
+**Micro tests** (`scenarios/tests/`, 25 of them) isolate one mechanism against unit-level evidence:
+- cavalry against a square, and line against column;
+- hoplites against sparabara, and pike against horse;
+- guns firing over a crest, canister ranges, enfilade against frontal musketry;
+- horse archers against a legion, and archers against a testudo or a pike phalanx;
+- knights against a schiltron;
+- rifles against muskets;
+- second fronts, and more.
+
+### Fidelity
+
+`eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of 2^-error,
+weighted by aspect (events, leaders, losses, objectives, positions). 100 means every run matches every
+checkpoint. Latest measured values at the current defaults (24 seeds; noise is about ±3 per battle):
+
+| Battle | Fidelity | | Battle | Fidelity |
+|---|---|---|---|---|
+| Pharsalus | 92 | | Thermopylae | 77 |
+| Zama | 86 | | Pydna | 74 |
+| Austerlitz | 84 | | Hastings | 72 |
+| Hydaspes | 81 | | Marathon | 72 |
+| Gaugamela | 80 | | Waterloo | 71 |
+| Cynoscephalae | 80 | | Cannae | 69 |
+| Cowpens | 80 | | Leuctra | 54 |
+| Agincourt | 79 | | | |
+
+Held-out mean is about 72 (Carrhae 85, Leuthen 88, Adrianople 75, Rocroi 59, Bannockburn 54).
+
+---
+
+## How the engine works
+
+### Bodies, not tokens
+
+Each **element** is a formed body: a maniple, a cohort, a hoplite taxis, a battalion, a squadron or a battery.
+It has:
+- a real **footprint**: frontage = files × file width, depth = ranks × rank spacing, both taken from drill
+  manuals per formation;
+- **men**, split between front ranks and rear bands;
+- **morale**, **cohesion** (order in the ranks), **fatigue** (a physiological energy model) and **ammunition**;
+- a **state**: formed, shaken, wavering, routing, rallying, broken or surrendered;
+- a **command** in a hierarchy: army, wing, division, brigade.
+
+Leaders are placed physically on the field and can be wounded, killed, captured or flee.
+
+### One tick (dt = 2 s by default)
+
+1. **Command:** script entries fire (on a clock time or a condition), orders are distributed down the
+   hierarchy, and leaders move to their posts.
+2. **Perception:** what each body can see is computed from line of sight over terrain, fog, darkness and
+   smoke. Bodies remember the last-seen position of an enemy that has gone out of sight. Threats to the
+   flank and rear are evaluated geometrically.
+3. **Tactics:** within its orders, each body chooses its target, facing, formation and mode: advance, hold,
+   fire, charge, skirmish, evade, pursue, rally or withdraw. Horse archers keep to bowshot, and javelin
+   cavalry skirmish.
+4. **Movement:** gaits come from the energy cost of locomotion; terrain and slope cost energy and
+   cohesion. Formed bodies dress on their neighbours and wheel at physical rates. Loose bodies turn on
+   their own ground. Fugitives look for a way round obstacles.
+5. **Fire:** muskets, rifles, bows, crossbows, slings, javelins, roundshot and canister.
+   - Hit chance comes from sourced test-firing curves.
+   - Line of fire is masked by friendly bodies, per weapon trajectory.
+   - Shot that cannot be answered harms morale more.
+6. **Melee:**
+   - **Contact geometry:** each pair of bodies in contact fights across the faces that touch.
+   - **Lethality** is a per-matchup formula: weapon class, armour penetration against protection, reach,
+     quality, cohesion, fatigue and charge impulse.
+   - **Push** depends on depth and mass.
+   - **Tempo:** fights come in bouts and lulls, and bodies wrap round an overhanging flank.
+7. **Morale:**
+   - **Drains:** losses, suppression, flank and rear threats, contagion from visible fugitives, fatigue,
+     and being pushed back.
+   - **Recovery:** helped by leaders and support behind.
+   - **Shocks:** news of a disaster, such as the commander killed or an elite corps broken.
+   - **Army break:** an army breaks when too large a share of its committed men are lost or fleeing.
+8. **Physiology:** fatigue, heat strain, breath, and recovery of energy during lulls.
+9. **Surrender and pursuit:** pursuit losses depend on relative speed and armour; quarter is given or
+   refused according to era and culture.
+
+### Data
+
+Unit types, weapons, formations and doctrines are defined per era in `crates/sim/data/`:
+
+| Library | Period |
+|---|---|
+| `ancient.json` | Greek, Persian, Macedonian, Roman, Carthaginian, Indian |
+| `medieval.json` | |
+| `early_modern.json` | 1600–1660: pike and shot, tercios, harquebusiers |
+| `linear.json` | 1700–1790: Prussian and Austrian linear armies, jaeger, hussars |
+| `napoleonic.json` | |
+| `acw.json` | |
+| `common.json` | shared across eras |
+
+Values carry their sources in the JSON or in `docs/research/params/`.
+
+### Tuning switches
+
+Every engine change lands behind a field in `crates/sim/src/tuning.rs` that defaults to the old behaviour.
+It is A/B tested over the whole suite, then adopted by flipping its default. Any run can override switches:
+
+```bash
+BSIM_TUNE='{"contact_face_k":3,"flank_once_k":1}' ./target/release/battlesim eval scenarios/cannae.json --runs 4
+```
+
+A scenario can also carry its own `"tuning"` block.
+
+---
+
+## Modelling principles
+
+See `docs/design/modeling_principles.md`. In short:
+
+1. **Outcomes are emergent.** Orders are scripted; routs, deaths and collapses are not.
+2. **Formulas, not constants.** Rates are functions of the physical inputs that drive them: weapon against
+   armour, formation, depth, fatigue, terrain, era, morale and time in contact. A bare number is allowed only
+   as a unit conversion set once from a sourced anchor, or as a sourced physical quantity.
+3. **One mechanism per cause, counted once.** No term may duplicate another, and no constant may exist to
+   cancel another error. Systematic audits of the engine for such compensations are in
+   `docs/research/audit/`.
+4. **Every number cited.** About 50 parameter research notes are in `docs/research/params/`, each grading
+   its quotes as verified, secondary or from memory.
+5. **Never fit to battle totals.** Calibrate each matchup against sourced anchors. When fixing a mechanism
+   lowers a score, trace the drop to the missing mechanism instead of hiding it.
+
+---
+
+## Research and documentation
+
+| Path | Contents |
+|---|---|
+| `docs/VALIDATION.md` | Validation methodology and the root-cause log of past fixes |
+| `docs/design/` | Design notes and modelling principles |
+| `docs/research/params/` | Sourced parameter notes, e.g. melee tempo (Sabin, verified), leader risk, compression and crush, armour masses, rout and pursuit, musket fire |
+| `docs/research/conduct/` | How each battle was actually fought, from the primary sources |
+| `docs/research/grading/` | The checkpoint proposals for each battle |
+| `docs/research/audit/` | Compensation audits (combat, morale, constants) and the fix reports: contact geometry, melee and pursuit, morale mechanisms, leader risk, fire geometry, line engagement |
+| `docs/research/*_report.md` | Battle deep dives: Marathon, Leuctra, Hydaspes, Cannae, Pharsalus, Hastings, Agincourt, Carrhae, and others |
+| `heldout/` | The held-out validation set and its results (maintained by a separate agent) |
+
+---
+
+## Debugging a battle
+
+When a run diverges from history, the workflow is: trace, find the mechanism, compare it with how real
+troops behaved, and fix the model.
+
+**Battle record:**
+- `--snap F.jsonl` writes every body's position, facing, men, state and contact widths at a fixed interval, plus all events.
+- `scripts/analysis/snap_summary.py F.jsonl --every 10 [--cmd ID] [--els]` summarises a record.
+
+**Debug environment variables** (set to a unit name, or `1`):
+
+| Variable | Prints |
+|---|---|
+| `BSIM_DEBUG_MOR` (with `BSIM_MOR_ALL`) | The morale-drain vector |
+| `BSIM_DEBUG_MELEE` | Melee pairs |
+| `BSIM_DEBUG_CHARGE` | Charge tests |
+| `BSIM_DEBUG_FIRE` | Every shot, with masking and geometry factors |
+| `BSIM_DEBUG_LEADER` | Leader risk |
+| `BSIM_DEBUG_ARMY` | Army-break state |
+| `BSIM_DEBUG_COVER` | Shield cover |
+| `BSIM_DEBUG_EL` | Per-unit perception |
+| `BSIM_DEBUG_PURSUIT` | Pursuit |
+
+**Profiling:** `cargo build --release -p battlesim-cli --features prof`, then
+`BSIM_PPROF=out.svg battlesim run ...` writes a flamegraph.
+
+---
+
+## Heavy runs on a pod
+
+Full-suite evaluations and A/B tests run on a RunPod machine through a small job queue (`scripts/runpod/`; see
+its README):
+
+| Script | Purpose |
+|---|---|
+| `podsuite.sh <label> [runs] [ENV] [glob] [seed0]` | Queue a whole-suite eval of local HEAD plus the uncommitted diff |
+| `podab.sh <label> '<tune json>'` | Sequential A/B: starts at 4 seeds and extends to 8, 16 and 24 only while the summed real-battle delta is inside its 2σ noise band |
+| `podq.sh` | Show the queue |
+| `podget.sh A B` | Compare two results |
+| `podwait.sh` | Wait for a label to finish |
+| `podfull.sh` | Fetch full per-scenario output |
+| `podcancel.sh` | Cancel queued jobs |
+
+The pod's address comes from the `RUNPOD_TERM_URL` environment variable or an untracked local config file.
+It is never committed.
+
+---
+
+## Repository layout
+
+```
+crates/sim/        engine: world.rs (state), sim.rs (tick loop), command.rs, tactics.rs, movement.rs,
+                   combat.rs, firegeo.rs, morale.rs, physio.rs, terrain.rs, env.rs, spatial.rs, tuning.rs
+crates/sim/data/   unit types, weapons, formations and doctrines per era
+crates/cli/        battlesim command-line tool (run, timeline, eval, bench)
+crates/wasm/       WebAssembly bindings for the viewer
+web/               PixiJS viewer (index.html, app.js)
+scenarios/         15 battles, plus tests/ with 25 micro tests
+scripts/           eval_all.sh, compare.sh, build_web.sh, analysis/, runpod/
+docs/              validation, design, research, screenshots (docs/img)
+heldout/           held-out validation battles and results
+```
+
+## Status
+
+The engine is in the middle of a correctness pass: removing compensations, where one wrong mechanism had
+been balanced by another wrong constant. These fixes are built and measured, and land behind switches, then
+get adopted together as one bundle:
+- contact width measured along the touching faces;
+- each flank effect counted once;
+- melee and pursuit lethality from weapon against armour;
+- recovery toward each unit's normal morale;
+- army break over committed troops;
+- leader risk from the leader's own position;
+- fire geometry with overhead shield cover and the pike canopy;
+- lines that meet square.
+
+In progress:
+- Roman triplex acies line relief and other documented relief doctrines;
+- compression crush of encircled bodies, as at Cannae and Agincourt;
+- a performance fix.

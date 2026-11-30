@@ -60,32 +60,96 @@
   "name": "Zama, October 202 BC"
  },
  {
+  "path": "../scenarios/tests/archers_behind_foot.json",
+  "name": "Micro: archers and crossbowmen shooting from behind their own foot vs from a wing"
+ },
+ {
+  "path": "../scenarios/tests/archers_vs_hoplites_halt_advance.json",
+  "name": "Micro: Persian archers on hoplites halted (shields raised) at 100 m and advancing from 190 m to 100 m (~2 minutes)"
+ },
+ {
+  "path": "../scenarios/tests/archers_vs_pike_phalanx.json",
+  "name": "Micro: archers on a sarissa phalanx and on the same men without the pike canopy (6 minutes)"
+ },
+ {
+  "path": "../scenarios/tests/archers_vs_testudo.json",
+  "name": "Micro: archers on legionaries in testudo and in open manipular order (6 minutes)"
+ },
+ {
+  "path": "../scenarios/tests/arrows_deep_vs_shallow.json",
+  "name": "Micro: longbow arrows at 180 m on a deep column and on a two-rank line (5 minutes)"
+ },
+ {
   "path": "../scenarios/tests/battery_vs_column.json",
   "name": "Micro: 8-gun 6-pdr battery vs a battalion column at ~800 m for 10 minutes (Hughes, Firepower: ~0.5-1 casualty per round)"
+ },
+ {
+  "path": "../scenarios/tests/canister_ranges.json",
+  "name": "Micro: a 6-pdr battery's canister on a column at 150 m and at 350 m (5 minutes)"
  },
  {
   "path": "../scenarios/tests/cav_vs_square.json",
   "name": "Micro: cuirassiers charge a British battalion that forms square"
  },
  {
+  "path": "../scenarios/tests/enfilade_vs_frontal.json",
+  "name": "Micro: 200 muskets at 70 m into a three-rank line from its front and from its flank (5 minutes)"
+ },
+ {
   "path": "../scenarios/tests/gun_vs_line.json",
   "name": "Micro: two 3-pdrs vs a militia line at 300 m for 20 minutes"
+ },
+ {
+  "path": "../scenarios/tests/guns_over_crest.json",
+  "name": "Micro: a 9-pdr battery on a crest fires over its own line on the forward slope at a column 700 m off; on level ground at 600 m it cannot"
  },
  {
   "path": "../scenarios/tests/hoplite_vs_sparabara.json",
   "name": "Micro: hoplite phalanx vs Persian sparabara block, frontal, open ground (Marathon wings / Plataea)"
  },
  {
+  "path": "../scenarios/tests/horse_archers_camel_resupply.json",
+  "name": "Micro: horse archers resupplied with arrows by a camel train keep up the shooting on a Roman square (Plutarch, Crassus 25.1)"
+ },
+ {
+  "path": "../scenarios/tests/horse_archers_vs_legion.json",
+  "name": "Micro: horse archers keep their distance from attacking heavy infantry (Carrhae stand-off)"
+ },
+ {
+  "path": "../scenarios/tests/horse_archers_vs_square.json",
+  "name": "Micro: horse archers ride round a Roman hollow square that stands its ground (Carrhae, before the lancers charge)"
+ },
+ {
+  "path": "../scenarios/tests/knights_vs_schiltron.json",
+  "name": "Micro: mounted knights charge a schiltron of spearmen (Bannockburn day 1 / Falkirk, 1298-1314)"
+ },
+ {
   "path": "../scenarios/tests/line_vs_column.json",
   "name": "Micro: British two-rank line vs French battalion column (Peninsula/Waterloo firefight)"
+ },
+ {
+  "path": "../scenarios/tests/mollwitz_firefight.json",
+  "name": "Micro: a Prussian and an Austrian battalion exchange fire at 80 m (c. 1741-57)"
  },
  {
   "path": "../scenarios/tests/order_rejoin.json",
   "name": "Micro: cavalry repulsed by formed foot should resume its order (order rejoin after fall-back)"
  },
  {
+  "path": "../scenarios/tests/pike_vs_horse.json",
+  "name": "Micro: a pike-and-shot regiment in battalia attacked by three regiments of horse (c. 1643)"
+ },
+ {
   "path": "../scenarios/tests/rear_dissolves.json",
   "name": "Micro: deep infantry block fought in front with horse standing on its rear (rear-first dissolution: du Picq; Caesar BG 2.25)"
+ },
+ {
+  "path": "../scenarios/tests/reverse_slope.json",
+  "name": "Micro: a British line behind a crest (reverse slope) under a 12-pdr battery at 700 m for 30 minutes"
+ },
+ {
+  "path": "../scenarios/tests/rifles_vs_muskets.json",
+  "name": "Micro: rifle-armed skirmishers vs a musket-armed line at 200 m for 20 minutes"
  },
  {
   "path": "../scenarios/tests/second_front_legion.json",
