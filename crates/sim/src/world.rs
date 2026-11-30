@@ -213,6 +213,7 @@ pub struct Element {
     pub packed: f32,
     /// (press_k) the press closed it up further this tick (no relaxation)
     pub packed_in: bool,
+
     /// Position at the last morale tick (to credit ground regained by coming on again).
     pub gg_pos: V2,
     pub evade_left: f32,
@@ -520,6 +521,9 @@ pub struct World {
     pub rout_melee: Vec<(u8, f32, f32)>,
     /// Infantry bouts ended by the loser stepping back (instrumentation).
     pub bouts: u32,
+    /// (friendly_overlap checkpoint) most pairs of formed friends overlapping, per side, in any
+    /// per-minute sample; measured only when a checkpoint asks for it
+    pub ovl_max: [u32; 4],
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
@@ -641,6 +645,7 @@ impl World {
             melee_class: vec![],
             rout_melee: vec![],
             bouts: 0,
+            ovl_max: [0; 4],
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
@@ -960,6 +965,7 @@ impl World {
                 ground_given: 0.0,
                 packed: 0.0,
                 packed_in: false,
+
                 gg_pos: V2::new(0.0, 0.0),
                 evade_left: 0.0,
                 rout_t: 0.0,

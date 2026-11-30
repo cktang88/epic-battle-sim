@@ -198,6 +198,21 @@ impl Obb {
         }
         g
     }
+    /// Separating-axis gap (as `gap`) and the axis it is measured on, pointing from `o` toward this
+    /// box: the shortest way to move this box out of `o` (the minimum translation axis).
+    pub fn gap_axis(&self, o: &Obb) -> (f32, V2) {
+        let d = self.c - o.c;
+        let mut g = f32::MIN;
+        let mut best = self.fwd;
+        for ax in [self.fwd, self.right, o.fwd, o.right] {
+            let s = d.dot(ax).abs() - self.proj_extent(ax) - o.proj_extent(ax);
+            if s > g {
+                g = s;
+                best = if d.dot(ax) >= 0.0 { ax } else { -ax };
+            }
+        }
+        (g, best)
+    }
     /// Overlap length of the two boxes projected on `axis`.
     pub fn overlap_on(&self, o: &Obb, axis: V2) -> f32 {
         let a0 = self.c.dot(axis);

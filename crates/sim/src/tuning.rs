@@ -1017,6 +1017,21 @@ pub struct Tuning {
     /// one enemy block (Cannae: 15 Roman bodies on one 17 m Gallic block; 64-93% of engaged
     /// body-minutes overlap an engaged friend). The relief of lines is by withdrawal through the
     /// intervals (Polybius 15.13-14, Livy 8.8.9-13), which stays allowed. 0 = old.
+    /// 2 = all of 1, and (docs/research/audit/interpenetration_report.md):
+    /// - formed friends standing on each other's ground step apart, at rest as well as on the move,
+    ///   the one not held by the enemy giving way, at a walk, along the shortest way out
+    ///   (movement.rs `give_way`; replaces `separate`'s 0.75 m/tick push);
+    /// - a body held up by a formed friend goes round it by the oblique step (up to 45 deg,
+    ///   line_dressing.md) through an interval wide enough for its front or round the friend's
+    ///   flank, else halts in support (intervals: Polybius 15.9.7 quincunx; 1791 Reglement 8 toises);
+    /// - relief at the commander's order: a fresh body sent to attack the enemy a friend of a
+    ///   relief doctrine is fighting, held up behind it, takes its place by the passage of lines in
+    ///   the next lull (BC 3.94, BC 1.45; command.rs `relieve_lines`);
+    /// - an overhang cannot wrap round an enemy flank into ground a friend already holds;
+    /// - a cavalry recoil stops at its own supports;
+    /// - only a body relieved in the passage of lines passes through friends' ground; any other
+    ///   withdrawal goes round them.
+    /// The crowding consequences (packing, lost weapon use, no step back, crush) are press_k's.
     pub line_room_k: f32,
     /// (reserve_shock) 1 = a fresh body thrown in where the enemy line is already engaged delivers
     /// a one-time morale shock to the enemy bodies it strikes and to those that see it strike

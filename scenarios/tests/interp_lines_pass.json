@@ -1,0 +1,162 @@
+{
+ "name": "Micro: two friendly lines marching past each other (no interpenetration)",
+ "description": "Interpenetration test (Tuning::line_room_k 2; docs/research/audit/interpenetration_report.md). Two lines of four maniples of the same side march head on through each other's ground. Each line has intervals of 24 m between 20 m maniples (the quincunx: intervals about a maniple's front, Polybius 15.9.7; line_relief.md, 10-20 m), but the second line is set 10 m off the first's intervals, so every maniple meets a maniple. Men occupy ground: a maniple cannot march through another; it must go round it by the oblique step (up to 45 deg, line_dressing.md) through the interval, or halt. Expected: zero overlapping pairs of formed friends at every minute.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans",
+   "retreat_bearing": 0,
+   "doctrine": {
+    "preset": "roman_manipular"
+   }
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "north",
+   "name": "North line",
+   "side": "rom",
+   "leader": {
+    "name": "North line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 4,
+     "men": 120,
+     "name": "North",
+     "facing": 180,
+     "formation": "manipular",
+     "ranks": 6,
+     "line": [
+      [
+       700,
+       900
+      ],
+      [
+       832,
+       900
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     766,
+     1300
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 180,
+    "immediate": true
+   }
+  },
+  {
+   "id": "south",
+   "name": "South line",
+   "side": "rom",
+   "leader": {
+    "name": "South line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 4,
+     "men": 120,
+     "name": "South",
+     "facing": 0,
+     "formation": "manipular",
+     "ranks": 6,
+     "line": [
+      [
+       710,
+       1300
+      ],
+      [
+       842,
+       1300
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     776,
+     900
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "facing": 0,
+    "immediate": true
+   }
+  },
+  {
+   "id": "far",
+   "name": "Distant enemy",
+   "side": "opp",
+   "leader": {
+    "name": "Distant enemy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 200,
+     "name": "Distant enemy",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1900,
+      1900
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "no_overlap",
+   "grade": "A",
+   "kind": "friendly_overlap",
+   "side": "rom",
+   "max": 0,
+   "desc": "No two friendly maniples stand on the same ground at any minute (men occupy ground)"
+  }
+ ]
+}

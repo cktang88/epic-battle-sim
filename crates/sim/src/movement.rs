@@ -288,6 +288,7 @@ impl World {
                 let e = &mut self.els[i];
                 e.vel = V2::ZERO;
                 self.relax_segments(i);
+                self.give_way(i, true);
                 continue;
             };
             let to = dest - e.pos;
@@ -330,6 +331,7 @@ impl World {
                     }
                 }
                 self.relax_segments(i);
+                self.give_way(i, true);
                 continue;
             }
             let dir = to * (1.0 / dist);
@@ -460,6 +462,39 @@ impl World {
             let mut step_dir = step_dir;
             let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
             let mut step = blk_step;
+            // (line_room_k >= 2) a formed body held up by a formed friend in its way goes round it
+            // by the oblique step -- each man half-faces, up to 45 deg, and marches on without the
+            // body wheeling (line_dressing.md: oblique step, body turned 45 deg) -- through an
+            // interval wide enough for its front (the quincunx: intervals equal to a maniple's
+            // front, Polybius 15.9.7, line_relief.md; battalion intervals of 8 toises = 15.6 m,
+            // Reglement 1791 Titre I, drill_manuals_1791_1792.md 2.2) or round the end of the
+            // friend's line. Closed intervals (a phalanx, Cannae's deepened maniples, Polyb.
+            // 3.113.3) leave no way through, and it halts behind, in support. Which way is open
+            // is the footprint geometry (clear_step); the only number is the drill's 45 deg.
+            // (A body already going round keeps its oblique -- last tick's heading -- and looks for
+            // a way afresh every GW_STRIDE ticks: a performance stride.)
+            let pv = self.els[i].vel;
+            let a_prev = if pv.len() > 0.05 { wrap_angle(pv.bearing() - step_dir.bearing()) } else { 0.0 };
+            let going_round = a_prev.abs() > 0.2 && a_prev.abs() < 0.9;
+            let search = self.tick % GW_STRIDE == i as u64 % GW_STRIDE;
+            if blocked_by_friend && !fleeing && !loose && self.tun.line_room_k >= 2.0 && step < 0.3 * speed * dt && (going_round || search) {
+                let mut best = step;
+                let mut nb: Vec<u32> = Vec::new();
+                let r = crate::geom::Obb::new(old, self.els[i].facing, self.els[i].width, self.els[i].depth).radius() + 2.0 * speed * dt + 5.0;
+                self.grid.query(old, r, |j| nb.push(j));
+                let all = [a_prev, 0.3927f32, -0.3927, 0.7854, -0.7854];
+                let tries: &[f32] = if search { if going_round { &all } else { &all[1..] } } else { &all[..1] };
+                for &ang in tries {
+                    let d2 = V2::from_bearing(step_dir.bearing() + ang);
+                    let (s2, _) = self.clear_step_nb(i, old, d2, speed * dt, false, false, &nb);
+                    // progress toward the destination
+                    if s2 * ang.cos() > best + 0.1 * speed * dt {
+                        best = s2 * ang.cos();
+                        step = s2;
+                        step_dir = d2;
+                    }
+                }
+            }
             // a fugitive held up by a formed body -- its own side's, or an enemy across its line of
             // flight -- looks for a way round it; only one hemmed in on every side is caught where
             // it stands (Cannae, Polybius 3.116)
@@ -548,7 +583,11 @@ impl World {
             }
             self.relax_segments(i);
             // friendly spacing (routers barge through, disordering friends)
-            self.separate(i, fleeing);
+            if self.tun.line_room_k >= 2.0 && !fleeing {
+                self.give_way(i, false);
+            } else {
+                self.separate(i, fleeing);
+            }
         }
         // fallen back and re-formed: take up the command's order again
         for i in recoiled {
@@ -607,16 +646,114 @@ impl World {
         self.clear_step(i, e.pos, dir, d, e.state.fleeing(), loose).0
     }
 
+    /// (line_room_k >= 2) A formed foot or horse body that occupies ground with men in it: close
+    /// order, not fleeing (fugitives barge through, `separate`), not passing another line by
+    /// withdrawal (the relief through the intervals, Polybius 15.13-14, Livy 8.8.9).
+    fn holds_ground(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        e.fighting() && matches!(e.kind, Kind::Infantry | Kind::Cavalry) && self.reg.formations[e.form].file_w < 2.0 && !self.passing_lines(i)
+    }
+
+    /// (line_room_k) Body i is passing another line and may go through its ground: at level 1 any
+    /// body withdrawing or leaving the field; at level 2 only a body relieved in the passage of
+    /// lines (relieve_lines), whose files pass through the open files and intervals of the line
+    /// behind (Livy 8.8.9 "in intervalla ordinum"; Polybius 18.30.6-8, three feet between men).
+    /// Any other withdrawal or retreat in order goes round its friends like any other march.
+    fn passing_lines(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        if self.tun.line_room_k >= 2.0 {
+            e.relief_back.is_some() || e.mode == Mode::Leave
+        } else {
+            matches!(e.mode, Mode::Withdraw | Mode::Leave)
+        }
+    }
+
+    /// (line_room_k >= 2) Formed friends standing on each other's ground step apart: two bodies of
+    /// men cannot stand on the same ground, and whoever is not held by the enemy gives way to the
+    /// one that is (a body locked in hand contact cannot move off; Polyb. 18.30.4). Each moves out
+    /// along the shortest way out of the other (the minimum translation axis), the two sharing the
+    /// overlap when neither or both are locked, at no more than its walk (men side-step at a walk,
+    /// ut.walk), and only as far as no enemy or other formed friend is in the way (clear_step). A
+    /// body standing at its place keeps the ground it was moved to (as a body driven back holds
+    /// where it now stands, combat.rs push). This replaces `separate`'s gentle push of 0.75 m a
+    /// tick, which had no physical basis, and applies to bodies at rest too (separate ran only for
+    /// bodies on the move, so two halted bodies overlapping stayed so: Zama, the recalled hastati).
+    fn give_way(&mut self, i: usize, at_rest: bool) {
+        if self.tun.line_room_k < 2.0 {
+            return;
+        }
+        // a body at rest is looked at every GW_STRIDE ticks (staggered), moving its walk for the
+        // whole interval: the same rate, at a quarter of the cost
+        let stride = if at_rest { GW_STRIDE } else { 1 };
+        if at_rest && self.tick % GW_STRIDE != i as u64 % GW_STRIDE {
+            return;
+        }
+        if !self.holds_ground(i) {
+            return;
+        }
+        let e = &self.els[i];
+        let locked = |o: &Element| o.melee_any || !o.contacts.is_empty();
+        let li = locked(e);
+        let ob = e.obb();
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, ob.radius() + 5.0, |j| nb.push(j));
+        let mut mv = V2::ZERO;
+        for &j in &nb {
+            let j = j as usize;
+            if j == i || self.els[j].side != e.side || !self.holds_ground(j) {
+                continue;
+            }
+            let o = &self.els[j];
+            let (g, ax) = ob.gap_axis(&o.obb());
+            if g >= 0.0 {
+                continue;
+            }
+            let share = match (li, locked(o)) {
+                (true, false) => 0.0,
+                (false, true) => 1.0,
+                _ => 0.5,
+            };
+            // out to the contact clearance clear_step keeps (0.5 m)
+            mv += ax * ((0.5 - g) * share);
+        }
+        let want = mv.len();
+
+        if want < 1e-3 {
+            return;
+        }
+        let dir = mv * (1.0 / want);
+        let d = want.min(self.reg.unit_types[e.ut].walk * self.dt * stride as f32);
+        let d = self.clear_step(i, e.pos, dir, d, false, false).0;
+        if d <= 0.0 {
+            return;
+        }
+        let e = &mut self.els[i];
+        e.pos += dir * d;
+        if at_rest && e.mode == Mode::Hold {
+            e.goal += dir * d;
+            e.slot += dir * d;
+        }
+    }
+
     pub(crate) fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
+        let e = &self.els[i];
+        let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
+        self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
+        self.clear_step_nb(i, old, dir, step, fleeing, loose, &nb)
+    }
+
+    /// clear_step over a given neighbour list (every body within the footprint's radius + step +
+    /// 5 m of `old`), so that several directions can be tried on one grid query.
+    #[allow(clippy::too_many_arguments)]
+    fn clear_step_nb(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, nb: &[u32]) -> (f32, bool) {
         let e = &self.els[i];
         let side = e.side;
         let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
         let cur_obb = crate::geom::Obb::new(old, e.facing, e.width, e.depth);
         let mut step = step;
         let mut by_friend = false;
-        let mut nb: Vec<u32> = Vec::with_capacity(64);
-        self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
-        for &j in &nb {
+        for &j in nb {
             let j = j as usize;
             if j == i {
                 continue;
@@ -638,12 +775,33 @@ impl World {
                 && !o.state.fleeing()
                 && o.fighting()
                 && self.reg.formations[o.form].file_w < 2.0
-                && !matches!(o.mode, Mode::Withdraw | Mode::Leave)
-                && !matches!(e.mode, Mode::Withdraw | Mode::Leave);
+                && !self.passing_lines(j)
+                && !self.passing_lines(i);
             if o.side == side {
                 let solid = (fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0) || room;
-                // only when running into it (bodies already overlapping may separate)
-                if !solid || (o.pos - old).dot(dir) <= 0.0 {
+                // only when running into it (bodies already overlapping may separate). (line_room_k
+                // >= 2: also any step that would itself carry the footprint into the friend's -- a
+                // body sliding along a turned or long friend whose centre lies behind its heading;
+                // a neighbour abreast is not stopped short at the clearance, only at contact)
+                if !solid {
+                    continue;
+                }
+                if (o.pos - old).dot(dir) <= 0.0 {
+                    // (shooters standing to fire before an advancing line fall back through it,
+                    // as the velites through the lanes and intervals, Polybius 15.9.9: the foot
+                    // may clip past their corners)
+                    if room && self.tun.line_room_k >= 2.0 && o.act != Act::Firing {
+                        let ob = self.obb_of(j);
+                        let (g, cur) = (me_obb.gap(&ob), cur_obb.gap(&ob));
+                        if g < 0.0 && g < cur - 0.01 {
+                            // stop at contact: the share of the step that keeps the gap >= 0
+                            let s2 = (step * cur.max(0.0) / (cur - g)).min(step);
+                            if s2 < step {
+                                step = s2;
+                                by_friend = true;
+                            }
+                        }
+                    }
                     continue;
                 }
                 // (nothing below acts on a body the moved footprint stays 0.5 m or more clear of)
@@ -922,6 +1080,9 @@ impl World {
         }
     }
 }
+
+/// (line_room_k >= 2) ticks between give-way checks of a body at rest (a performance stride)
+const GW_STRIDE: u64 = 4;
 
 /// Energy factors of the ground at p: Pandolf terrain factor (soft ground tends toward bog, 1.8, as
 /// it wets; lying snow by depth, Pandolf 1977: 2.5/3.3/4.1 at 15/25/35 cm = 1.3 + 0.08 z) and the

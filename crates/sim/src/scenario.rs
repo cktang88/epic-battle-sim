@@ -673,6 +673,11 @@ pub enum CheckTest {
     /// Rear-first dissolution: by the time the command first routs (>= `frac` of its men; or at the
     /// end if it never does) at least `min` of its rear-band men have slipped away.
     RearShed { command: String, min: f32, #[serde(default = "half")] frac: f32 },
+    /// Formed friendly bodies standing on each other's ground: the most pairs of formed (close
+    /// order, unrouted) bodies of one side whose footprints, shrunk to 0.9 as in
+    /// scripts/analysis/realism_audit.py, intersect, over the per-minute samples of the run, is at
+    /// most `max` (default 0). Optionally only `side`. Error = the excess pairs.
+    FriendlyOverlap { #[serde(default)] side: Option<String>, #[serde(default)] max: f32 },
 }
 
 /// Overlay `o` onto `d`: every field `o` sets wins (including explicit `false`).

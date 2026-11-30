@@ -1,0 +1,167 @@
+{
+ "name": "Micro: three-block line, the middle block's target off to one side (no pivot into neighbours)",
+ "description": "Interpenetration test (Tuning::line_room_k 2). Three hoplite blocks stand in line with 1 m intervals. The middle block alone is ordered to attack an enemy body standing 55 deg off its front, ahead of the left-hand block. A block in line cannot pivot about its centre without its ends running into its neighbours: hemmed in on both sides it cannot turn, and it cannot march sideways through its neighbour. Expected: zero overlapping pairs of formed friends at every minute.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "left",
+   "name": "Left block",
+   "side": "gr",
+   "leader": {
+    "name": "Left block leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Left",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      900,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "mid",
+   "name": "Middle block",
+   "side": "gr",
+   "leader": {
+    "name": "Middle block leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Middle",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      951,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "enemy",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  },
+  {
+   "id": "right",
+   "name": "Right block",
+   "side": "gr",
+   "leader": {
+    "name": "Right block leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Right",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1002,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "enemy",
+   "name": "Enemy off to the side",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy off to the side leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 300,
+     "name": "Enemy",
+     "facing": 90,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      780,
+      1085
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "no_overlap",
+   "grade": "A",
+   "kind": "friendly_overlap",
+   "side": "gr",
+   "max": 0,
+   "desc": "The middle block neither pivots nor sidesteps into its neighbours"
+  }
+ ]
+}

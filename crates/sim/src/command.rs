@@ -1057,12 +1057,50 @@ impl World {
             if dbg {
                 eprintln!("relief t={:.0} {} s_F={:.2} lull={:.0} melee={} fat={:.2} mor={:.2}", self.t, self.els[f].name, s_f, self.els[f].lull_left, self.els[f].melee_any, self.els[f].fatigue_front(), self.els[f].morale);
             }
-            if s_f > 0.5 {
+            let fwd = V2::from_bearing(self.els[f].facing);
+            let (fpos, fw, fd) = (self.els[f].pos, self.els[f].width, self.els[f].depth);
+            // (line_room_k >= 2) Relief at the commander's order: a fresh body sent in to attack the
+            // enemy F is fighting, held up close behind F (it cannot march through F's ground), takes
+            // F's place by the passage of lines -- "Caesar ordered the third line ... to advance. So,
+            // as they had come up fresh and vigorous in place of the exhausted troops" (BC 3.94);
+            // "the unexhausted were always taking the place of the exhausted" (BC 1.45); the second
+            // line "up ... into the intervals ... to take over the burden of the combat" (Sabin JRS
+            // 2000 p. 15-16). The order has been given (to R), so there is no "cannot win" test and
+            // no further latency; the passage itself is the same as below: in a lull, through the
+            // intervals, only if R would fight that enemy better than F. Without it the body sent
+            // in stood idle behind the fight (line_room_k's Pharsalus and Zama losses).
+            let mut ordered: Option<(usize, f32, bool)> = None;
+            if self.tun.line_room_k >= 2.0 {
+                let mut nb: Vec<u32> = Vec::new();
+                self.grid.query(fpos, fw + fd + 20.0, |k| nb.push(k));
+                for k in nb {
+                    let k = k as usize;
+                    let o = &self.els[k];
+                    if k == f || used.contains(&k) || o.side != self.els[f].side || !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || !relief_on(self, k) {
+                        continue;
+                    }
+                    if o.mode != Mode::Attack || !matches!(o.act, Act::Moving | Act::Charging) {
+                        continue;
+                    }
+                    let rel = fpos - o.pos;
+                    let along = rel.dot(fwd);
+                    // directly behind F, overlapping its front, and held up against it (the contact
+                    // clearance of movement's clear_step, 0.5 m, with a margin of one more)
+                    if along < 0.5 * (fd + o.depth) || rel.dot(fwd.perp()).abs() >= 0.5 * (fw + o.width) || o.obb().gap(&self.els[f].obb()) > 1.5 {
+                        continue;
+                    }
+                    if share(self, k) <= s_f {
+                        continue;
+                    }
+                    if ordered.map(|(_, a, _)| along < a).unwrap_or(true) {
+                        ordered = Some((k, along, false));
+                    }
+                }
+            }
+            if s_f > 0.5 && ordered.is_none() {
                 self.els[f].relief_since = -1.0;
                 continue;
             }
-            let fwd = V2::from_bearing(self.els[f].facing);
-            let (fpos, fw, fd) = (self.els[f].pos, self.els[f].width, self.els[f].depth);
             // the bodies of F's own command standing behind it and covering its front
             let mut best: Option<(usize, f32, bool)> = None;
             for &k in &self.cmds[self.els[f].cmd].elements {
@@ -1095,6 +1133,7 @@ impl World {
                     best = Some((k, along, reserve));
                 }
             }
+            let best = if ordered.is_some() { ordered } else { best };
             let Some((r, along, _)) = best else {
                 if dbg {
                     eprintln!("   no reliever behind");
@@ -1122,7 +1161,7 @@ impl World {
             let dist = lpos.dist(fpos);
             let signal = if dist < 250.0 { dist / 30.0 } else { dist / self.era_courier(self.els[f].side) };
             let latency = self.base_processing_min(self.cmds[c].depth) * (1.5 - skill) * 60.0 + signal;
-            if self.t - self.els[f].relief_since < latency {
+            if self.t - self.els[f].relief_since < latency && ordered.is_none() {
                 continue;
             }
             // the passage, in this lull

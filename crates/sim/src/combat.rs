@@ -2288,7 +2288,10 @@ impl World {
                         e.recoil = true;
                         e.goal = e.pos + retreat * 300.0;
                         e.cohesion = (e.cohesion - 0.1).max(0.0);
-                        e.pos += retreat * 10.0;
+                        // (line_room_k >= 2) not into the ground of its own supports behind it
+                        let d = if self.tun.line_room_k >= 2.0 { self.room_step(c, retreat, 10.0) } else { 10.0 };
+                        let e = &mut self.els[c];
+                        e.pos += retreat * d;
                         // (refuse_*) a charge that came to grips and was thrown back by formed foot
                         // is a failed charge as much as a refusal (Courtrai, Waterloo)
                         let resist = self.reg.formations[self.els[o].form].cav_resist;
@@ -2352,6 +2355,31 @@ impl World {
                 if uf < u {
                     left = 0.0;
                 } else {
+                    right = 0.0;
+                }
+            }
+        }
+        // (line_room_k >= 2) ... nor into ground where a formed body of x's own side stands: the
+        // overhanging files wheel forward round y's flank into the ground beside it, as far as y's
+        // depth; a friend already there (attacking that flank, or the next block of the line) holds
+        // that ground and the files cannot curl through it
+        if self.tun.line_room_k >= 2.0 && (left > 0.0 || right > 0.0) {
+            let zone = |off: f32, len: f32| crate::geom::Obb::new(xo.c + xo.right * off + xo.fwd * (xo.hd + 0.5 * (ey.depth + 20.0)), ex.facing, len, ey.depth + 20.0);
+            let zl = zone(u - half_y - 0.5 * left, left);
+            let zr = zone(u + half_y + 0.5 * right, right);
+            let mut nb: Vec<u32> = Vec::new();
+            self.grid.query(ey.pos, ex.width + ey.width + ey.depth + 20.0, |k| nb.push(k));
+            for k in nb {
+                let k = k as usize;
+                let f = &self.els[k];
+                if k == x || f.side != ex.side || !f.fighting() || self.reg.formations[f.form].file_w >= 2.0 || !matches!(f.kind, Kind::Infantry | Kind::Cavalry) {
+                    continue;
+                }
+                let fo = f.obb();
+                if left > 0.0 && zl.gap(&fo) < 0.0 {
+                    left = 0.0;
+                }
+                if right > 0.0 && zr.gap(&fo) < 0.0 {
                     right = 0.0;
                 }
             }

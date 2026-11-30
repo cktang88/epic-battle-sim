@@ -54,6 +54,14 @@ impl World {
         crate::prof::time("movement_phase", || self.movement_phase());
         crate::prof::time("physio_phase", || self.physio_phase());
         crate::prof::time("army_phase", || self.army_phase());
+        // (friendly_overlap checkpoint) sampled every tick: a body marching through another is
+        // inside it for only a few seconds
+        if self.checkpoints.iter().any(|c| matches!(c.test, CheckTest::FriendlyOverlap { .. })) {
+            let n = self.friendly_overlaps();
+            for s in 0..4 {
+                self.ovl_max[s] = self.ovl_max[s].max(n[s]);
+            }
+        }
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
             self.update_zones();
         }
@@ -109,6 +117,30 @@ impl World {
                 }
             }
         }
+    }
+
+    /// Pairs of formed friendly bodies whose footprints (shrunk to 0.9, as the realism audit)
+    /// intersect, per side.
+    pub fn friendly_overlaps(&self) -> [u32; 4] {
+        let mut n = [0u32; 4];
+        let formed = |e: &Element| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].file_w < 1.5 && e.kind != crate::data::Kind::Artillery;
+        let ob = |e: &Element| crate::geom::Obb::new(e.pos, e.facing, 0.9 * e.width, 0.9 * e.depth.max(1.0));
+        for i in 0..self.els.len() {
+            let a = &self.els[i];
+            if !formed(a) {
+                continue;
+            }
+            for j in i + 1..self.els.len() {
+                let b = &self.els[j];
+                if b.side != a.side || !formed(b) || a.pos.dist(b.pos) > 0.5 * (a.width + b.width + a.depth + b.depth) {
+                    continue;
+                }
+                if ob(a).gap(&ob(b)) < 0.0 {
+                    n[(a.side as usize).min(3)] += 1;
+                }
+            }
+        }
+        n
     }
 
     fn record(&mut self) {
@@ -367,6 +399,13 @@ impl World {
                     let v = self.hist.cmd_rear_shed[ci].get(i).copied().unwrap_or(0.0);
                     (v >= *min, v)
                 }
+                CheckTest::FriendlyOverlap { side, max } => {
+                    let v = match side.as_ref().and_then(|s| self.side_idx(s)) {
+                        Some(s) => self.ovl_max[s.min(3)],
+                        None => self.ovl_max.iter().copied().max().unwrap_or(0),
+                    } as f32;
+                    (v <= *max, v)
+                }
                 CheckTest::NoBreakInFormation { command, formation } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
                     let fi = self.reg.formation(formation);
@@ -420,6 +459,7 @@ impl World {
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
             CheckTest::Position { tol, .. } => if value < 0.0 { 2.0 } else { ((value - tol) / tol.max(1.0)).clamp(0.0, 4.0) },
             CheckTest::RearShed { min, .. } => band(value, &Some(*min), &None),
+            CheckTest::FriendlyOverlap { max, .. } => (value - max).clamp(0.0, 4.0),
             _ => 1.0,
         }
     }

@@ -1,0 +1,236 @@
+{
+ "name": "Micro: Cannae-style envelopment crush (no interpenetration; crowding kills)",
+ "description": "Interpenetration and compression test (Tuning::line_room_k 2 with press_k). Seven deep Roman blocks in line, intervals almost closed (Polybius 3.113.3), advance into an enemy centre; enemy blocks on both wings then wheel onto their flanks (Polybius 3.115). The encircled Romans are pressed together (3.115: the legions 'crowded up from the wings to the centre'), but men occupy ground: the crowding shows as packing, disorder and men unable to use their weapons (compression_crush.md), not as blocks standing inside each other. Expected: zero overlapping pairs of formed Roman bodies at every minute, and the Romans broken.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 1.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans",
+   "retreat_bearing": 0,
+   "doctrine": {
+    "preset": "roman_manipular"
+   }
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "rom",
+   "name": "Deep legion",
+   "side": "rom",
+   "leader": {
+    "name": "Deep legion leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 7,
+     "men": 600,
+     "name": "Maniples",
+     "facing": 180,
+     "formation": "manipular",
+     "ranks": 15,
+     "line": [
+      [
+       860,
+       1000
+      ],
+      [
+       1140,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "centre",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  },
+  {
+   "id": "centre",
+   "name": "Enemy centre",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy centre leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 4,
+     "men": 600,
+     "name": "Centre",
+     "facing": 0,
+     "formation": "deep_mass",
+     "ranks": 10,
+     "line": [
+      [
+       880,
+       1090
+      ],
+      [
+       1120,
+       1090
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "wingl",
+   "name": "Enemy left wing",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy left wing leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "libyan_heavy",
+     "count": 3,
+     "men": 600,
+     "name": "Wing L",
+     "facing": 90,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       790,
+       1100
+      ],
+      [
+       790,
+       960
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "wingr",
+   "name": "Enemy right wing",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy right wing leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "libyan_heavy",
+     "count": 3,
+     "men": 600,
+     "name": "Wing R",
+     "facing": 270,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       1210,
+       1100
+      ],
+      [
+       1210,
+       960
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "no_overlap",
+   "grade": "A",
+   "kind": "friendly_overlap",
+   "side": "rom",
+   "max": 0,
+   "desc": "The encircled maniples are crowded, not stacked: no two stand on the same ground"
+  },
+  {
+   "id": "rom_routs",
+   "grade": "B",
+   "kind": "routs",
+   "command": "rom",
+   "frac": 0.5,
+   "desc": "The encircled legion breaks (Polybius 3.116)"
+  }
+ ],
+ "script": [
+  {
+   "to": "wingl",
+   "order": {
+    "kind": "attack",
+    "target": "rom",
+    "deploy": "keep",
+    "pace": "walk",
+    "seek_flanks": true
+   },
+   "note": "the wings wheel in (Polybius 3.115)",
+   "when": {
+    "engaged": {
+     "command": "rom"
+    }
+   }
+  },
+  {
+   "to": "wingr",
+   "order": {
+    "kind": "attack",
+    "target": "rom",
+    "deploy": "keep",
+    "pace": "walk",
+    "seek_flanks": true
+   },
+   "note": "the wings wheel in",
+   "when": {
+    "engaged": {
+     "command": "rom"
+    }
+   }
+  }
+ ]
+}

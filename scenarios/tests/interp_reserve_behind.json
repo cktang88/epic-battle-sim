@@ -1,0 +1,171 @@
+{
+ "name": "Micro: a reserve moving up behind a fighting line (no interpenetration)",
+ "description": "Interpenetration test (Tuning::line_room_k 2). Three hoplite blocks fight an enemy line; three more blocks behind them are then sent in to attack the same enemy. Hoplites have no passage of lines (no relief doctrine): the reserve cannot march into the ground of the blocks fighting before it. It must halt behind them (pressing on them, Tuning::press_k) or go round an open flank. Expected: zero overlapping pairs of formed friends at every minute.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.75,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "front",
+   "name": "Front line",
+   "side": "gr",
+   "leader": {
+    "name": "Front line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 3,
+     "men": 400,
+     "name": "Front",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       880,
+       1000
+      ],
+      [
+       1120,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "enemy",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  },
+  {
+   "id": "reserve",
+   "name": "Reserve",
+   "side": "gr",
+   "leader": {
+    "name": "Reserve leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 3,
+     "men": 400,
+     "name": "Reserve",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       880,
+       880
+      ],
+      [
+       1120,
+       880
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "enemy",
+   "name": "Enemy line",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "persian_levy",
+     "count": 3,
+     "men": 500,
+     "name": "Enemy",
+     "facing": 0,
+     "formation": "deep_mass",
+     "ranks": 10,
+     "line": [
+      [
+       880,
+       1100
+      ],
+      [
+       1120,
+       1100
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "no_overlap",
+   "grade": "A",
+   "kind": "friendly_overlap",
+   "side": "gr",
+   "max": 0,
+   "desc": "The reserve never stands on the ground of the line fighting before it"
+  }
+ ],
+ "script": [
+  {
+   "to": "reserve",
+   "order": {
+    "kind": "attack",
+    "target": "enemy",
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "the reserve is sent in",
+   "when": {
+    "engaged": {
+     "command": "front"
+    }
+   }
+  }
+ ]
+}
