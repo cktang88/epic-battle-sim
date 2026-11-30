@@ -89,7 +89,7 @@ function texFor(kind, reach, ticks) {
 }
 
 // ---------------- state
-let meta = null, sideColors = [], cmdAncestor = [], playing = false, speed = 60, simAccum = 0, selected = -1;
+let meta = null, formClass = [], sideColors = [], cmdAncestor = [], playing = false, speed = 60, simAccum = 0, selected = -1;
 let lastSummary = 0, eventsDiv = $('events'), scenarios = [];
 const cam = { x: 0, y: 0, s: 0.2 };
 function applyCam() {
@@ -161,6 +161,9 @@ async function loadScenario(path) {
   $('err').style.display = 'none';
   meta = json(wasm.meta_json());
   sideColors = meta.sides.map((s, i) => hexToNum(s.color, i));
+  // formation class per formation id: 0 fighting line/block, 1 column (march, attack, limbered), 2 square, 3 loose
+  formClass = (meta.formations || []).map((id) =>
+    /^(march|limbered|column|mass_column|cav_column)$/.test(id) ? 1 : id === 'square' ? 2 : /^(skirmish|cav_loose|open_order)$/.test(id) ? 3 : 0);
   // map cmd -> ancestor at chosen echelon
   computeAncestors();
   buildTerrain();
@@ -220,11 +223,47 @@ function draw() {
       pts.push(x + rx * hw - fx * hd, y + ry * hw - fy * hd);
       pts.push(x - rx * hw - fx * hd, y - ry * hw - fy * hd);
       const col = sideColors[side] ?? 0x888888;
-      const alpha = lodDots ? 0.12 : (st >= 3 && st !== 4 ? 0.35 : 0.85) * (0.4 + 0.6 * Math.min(1, R[o + 7] * 1.2));
+      const fc = formClass[R[o + 15] | 0] ?? 0; // 0 line/block, 1 column, 2 square, 3 loose
+      const base = lodDots ? 0.12 : (st >= 3 && st !== 4 ? 0.35 : 0.85) * (0.4 + 0.6 * Math.min(1, R[o + 7] * 1.2));
+      const alpha = fc === 1 ? base * 0.45 : fc === 2 ? base * 0.25 : fc === 3 ? base * 0.3 : base;
       elG.poly(pts).fill({ color: col, alpha });
       // outline: side colour for formed bodies (a white outline swamped thin lines when zoomed out); the state
       // colour only when shaken, routing, rallying or broken, so trouble stands out
-      if (!lodCmd) elG.poly(pts).stroke({ width: Math.max(0.6, 1.2 / s), color: st === 0 ? mix(col, 0xffffff, 0.35) : (STATE_COLORS[st] ?? 0xffffff), alpha: lodDots ? 0.35 : 0.9 });
+      const ocol = st === 0 ? mix(col, 0xffffff, 0.35) : (STATE_COLORS[st] ?? 0xffffff);
+      const px = 1 / s; // one screen pixel in world metres
+      if (!lodCmd) {
+        if (fc === 3) {
+          // loose order: dashed outline (dashes along each side)
+          for (let k = 0; k < 4; k++) {
+            const a = [[-hw, hd], [hw, hd], [hw, -hd], [-hw, -hd]][k], b = [[hw, hd], [hw, -hd], [-hw, -hd], [-hw, hd]][k];
+            const L = Math.hypot(b[0] - a[0], b[1] - a[1]), step = 6 * px, nd = Math.max(1, Math.floor(L / (2 * step)));
+            for (let q = 0; q < nd; q++) {
+              const t0 = (2 * q * step) / L, t1 = Math.min(1, t0 + step / L);
+              const u0 = a[0] + (b[0] - a[0]) * t0, v0 = a[1] + (b[1] - a[1]) * t0, u1 = a[0] + (b[0] - a[0]) * t1, v1 = a[1] + (b[1] - a[1]) * t1;
+              elG.moveTo(x + rx * u0 + fx * v0, y + ry * u0 + fy * v0).lineTo(x + rx * u1 + fx * v1, y + ry * u1 + fy * v1);
+            }
+          }
+          elG.stroke({ width: Math.max(0.6, 1.2 * px), color: ocol, alpha: 0.9 });
+        } else {
+          elG.poly(pts).stroke({ width: Math.max(0.6, (fc === 2 ? 3 : 1.2) * px), color: ocol, alpha: lodDots ? 0.35 : 0.9 });
+        }
+        if (fc === 0) {
+          // fighting line: a bold bright front edge
+          elG.moveTo(pts[0], pts[1]);
+          for (let k = 2; k < 20; k += 2) elG.lineTo(pts[k], pts[k + 1]);
+          elG.stroke({ width: Math.max(1, 2.6 * px), color: mix(col, 0xffffff, 0.55), alpha: 0.95 });
+        } else if (fc === 1 && !lodDots) {
+          // column: forward chevrons along its depth (a marching arrow)
+          const nC = Math.max(1, Math.min(4, Math.round((2 * hd) / Math.max(10 * px, hw * 1.2))));
+          const cw = Math.max(hw * 0.8, 3 * px), ch = Math.max(Math.min(hw * 0.6, hd * 0.5), 2.5 * px);
+          for (let c = 0; c < nC; c++) {
+            const v = -hd + (2 * hd) * (c + 0.75) / nC;
+            const tipx = x + fx * v, tipy = y + fy * v;
+            elG.moveTo(tipx - rx * cw - fx * ch, tipy - ry * cw - fy * ch).lineTo(tipx, tipy).lineTo(tipx + rx * cw - fx * ch, tipy + ry * cw - fy * ch);
+          }
+          elG.stroke({ width: Math.max(0.8, 1.6 * px), color: mix(col, 0xffffff, 0.55), alpha: 0.95 });
+        }
+      }
       // facing arrow
       if (!lodDots && !lodCmd && s > 0.05) {
         const L = Math.max(8, Math.min(30, d + 6)), aw = Math.max(3, Math.min(10, w * 0.12));

@@ -22,6 +22,20 @@ Overview shots show every unit at its true footprint (a battalion is a few tens 
 cavalry regiment in two-rank line about 350 m). The viewer can instead draw a bounding box per command when
 zoomed out (Settings, "Command boxes"); those boxes enclose a whole column or corps on the march and are not units.
 
+### Formations at a glance
+
+The viewer draws each formation differently:
+- **Fighting line or block:** solid fill with a bright front edge.
+- **Column** (route, attack or limbered): pale fill with forward chevrons.
+- **Square:** a hollow heavy box.
+- **Skirmish or loose order:** dashed.
+
+The two shots below are Austerlitz at 09:30, with French columns (chevrons) climbing toward the Allied lines, and Waterloo at 15:30.
+
+| Austerlitz 09:30 | Waterloo 15:30 |
+|---|---|
+| ![Austerlitz formations](docs/img/austerlitz_formations.png) | ![Waterloo formations](docs/img/waterloo_formations.png) |
+
 ### Cannae, 216 BC
 
 The Roman legions (red) drive into Hannibal's Gallic and Spanish centre while the Libyans wait on the
