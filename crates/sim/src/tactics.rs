@@ -31,6 +31,107 @@ impl World {
         r
     }
 
+    /// A horse-archer body: mounted, in loose order, with a bow loosed on the move and arrows left.
+    pub fn is_horse_archer(&self, ei: usize) -> bool {
+        self.horse_archer_kind(ei, true)
+    }
+
+    /// As is_horse_archer; `need_ammo` false also counts a body that has shot its quivers empty.
+    pub fn horse_archer_kind(&self, ei: usize, need_ammo: bool) -> bool {
+        let e = &self.els[ei];
+        if e.kind != Kind::Cavalry || self.reg.formations[e.form].file_w < 2.0 {
+            return false;
+        }
+        self.reg.unit_weapons[e.ut].iter().enumerate().any(|(k, &(wi, _))| {
+            let w = &self.reg.weapons[wi];
+            // a bow that outranges the foot's charge: javelin horse (Numidians) must ride inside it
+            // to throw, and are not horse archers in this sense
+            w.fire_on_move && w.class == crate::data::DamageClass::Missile && w.range > 1.5 * self.tun.inf_charge_dist && (e.ammo[k] > 0.0 || !need_ammo)
+        })
+    }
+
+    /// (ha_evade) Where a horse-archer body rides when formed foot is within its charge reach (or is
+    /// charging it): the point some way off, among the directions from straight away to square across,
+    /// that leaves it furthest from all the enemy foot, inside the field and on ground horses can ride.
+    /// Riding back along a line straight away from one cohort leads into the next one or into a
+    /// corner; the swarm instead slides round the flank of the column (Plutarch, Crassus 24-25: the
+    /// Parthians "rode round" the square and kept it under fire from all sides). None = not threatened.
+    pub fn ha_evade_goal(&self, i: usize) -> Option<V2> {
+        let e = &self.els[i];
+        let me = self.obbs[i];
+        let keep = 1.2 * self.tun.inf_charge_dist;
+        let mut foot: Vec<usize> = Vec::new();
+        let mut threat = V2::ZERO;
+        let mut threatened = false;
+        let els = &self.els;
+        let side = e.side;
+        let mut near: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, 500.0 + me.radius(), |id| near.push(id));
+        for &j in &near {
+            let j = j as usize;
+            let o = &els[j];
+            if o.side == side || !o.active() || o.state.fleeing() || o.kind != Kind::Infantry {
+                continue;
+            }
+            foot.push(j);
+            let g = me.gap(&self.obbs[j]);
+            let charging_me = o.charge == Some(i as u32) || (o.act == Act::Charging && o.vel.dot(e.pos - o.pos) > 0.0);
+            if g < keep || (charging_me && g < 2.0 * keep) {
+                threatened = true;
+                threat = threat + (e.pos - o.pos).norm() * (1.0 / (g.max(5.0)));
+            }
+        }
+        if !threatened {
+            return None;
+        }
+        let away = if threat.len() > 1e-6 { threat.norm() } else { V2::from_bearing(e.facing + std::f32::consts::PI) };
+        let ride = keep + 160.0;
+        let (mut best, mut best_s) = (None, f32::MIN);
+        for k in -4i32..=4 {
+            let ang = k as f32 * 0.4; // 0..+-92 degrees off straight away
+            let (c, s) = (ang.cos(), ang.sin());
+            let dir = V2::new(away.x * c - away.y * s, away.x * s + away.y * c);
+            let p = e.pos + dir * ride;
+            let ob = crate::geom::Obb::new(p, e.facing, e.width, e.depth);
+            let mut clear = f32::MAX;
+            for &j in &foot {
+                // where the foot will be by the time we have ridden there and turned (about 40 s):
+                // riding straight back before an advancing line only puts off the reckoning
+                let mut fo = self.obbs[j];
+                fo.c = fo.c + els[j].vel * 40.0;
+                clear = clear.min(ob.gap(&self.obbs[j]).min(ob.gap(&fo)));
+                // ... and not through the intervals of the enemy line on the way
+                for t in [0.35f32, 0.7] {
+                    let mid = crate::geom::Obb::new(e.pos + dir * (ride * t), e.facing, e.width, e.depth);
+                    clear = clear.min(mid.gap(&self.obbs[j]) + 20.0);
+                }
+            }
+            // stay on the field: penalise corners of the footprint off the map, and being driven
+            // against its edge (a swarm pinned against an obstacle can be caught)
+            let off = ob.corners().iter().filter(|c| !self.terrain.in_bounds(**c)).count() as f32;
+            // room to go on riding this way before the field ends: a swarm that keeps falling straight
+            // back before an advancing line is soon pinned; it slips round the line's flank while
+            // there is still room (the Parthians rode round Crassus' square, Crassus 24.4)
+            let room = {
+                let tx = if dir.x > 1e-3 { (self.terrain.width - e.pos.x) / dir.x } else if dir.x < -1e-3 { e.pos.x / -dir.x } else { 1e9 };
+                let ty = if dir.y > 1e-3 { (self.terrain.height - e.pos.y) / dir.y } else if dir.y < -1e-3 { e.pos.y / -dir.y } else { 1e9 };
+                tx.min(ty) - me.radius()
+            };
+            let off = off + ((700.0 - room) / 250.0).clamp(0.0, 2.5);
+            let td = self.terrain.def_at(V2::new(p.x.clamp(0.0, self.terrain.width - 1.0), p.y.clamp(0.0, self.terrain.height - 1.0)));
+            let bad_ground = if td.horse >= 4.0 { 200.0 } else { 0.0 };
+            // keep to the line of retreat already chosen: a swarm that swings from one flank to the
+            // other at each look goes nowhere
+            let keep_line = if e.act == Act::Evading && e.goal.dist(e.pos) > 20.0 { 60.0 * dir.dot((e.goal - e.pos).norm()).max(0.0) } else { 0.0 };
+            let score = clear.min(400.0) - 150.0 * off - bad_ground - 5.0 * ang.abs() + keep_line;
+            if score > best_s {
+                best_s = score;
+                best = Some(p);
+            }
+        }
+        best
+    }
+
     /// Cached LOS factor between two elements (refreshed every 20 s).
     pub fn los_between(&mut self, a: usize, b: usize) -> f32 {
         let key = if a < b { (a as u32, b as u32) } else { (b as u32, a as u32) };
@@ -260,6 +361,9 @@ impl World {
                 matches!(self.reg.weapons[w].class, crate::data::DamageClass::Ballistic | crate::data::DamageClass::Roundshot)
             });
             let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
+            // (ha_shot) a horse archer turns in the saddle and shoots to either side and over the
+            // croup as he rides away: "the Parthians shot as they fled" (Plutarch, Crassus 24.6)
+            let fire_all_round = all_round || (self.tun.ha_shot > 0.0 && self.is_horse_archer(i));
             let mut friends_k: Option<Vec<(u32, f32)>> = None;
             let fog_low = self.env.w.fog_below.is_some();
             let vis_i = if full { self.env.vis_range(self.terrain.elev_at(pos)) } else { 1e9 };
@@ -334,6 +438,17 @@ impl World {
                 // behind or beside a formed body harasses it with missiles (counted as unanswered
                 // fire) but does not take it in flank or rear
                 let skirm_vs_formed = o.kind == Kind::Infantry && self.reg.unit_types[o.ut].skirmisher && self.els[i].cohesion > 0.5 && self.reg.formations[self.els[i].form].file_w < 2.0;
+                // (ha_flank) the same holds for horse archers riding round formed foot: they shoot
+                // into its flanks (unanswered fire) but do not charge home on it -- at Carrhae the
+                // square was shot at from all sides for hours and broke only when the mailed lancers
+                // charged (Plutarch, Crassus 25.4-27; Dio 40.22.2-3) -- unless they are charging it
+                let skirm_vs_formed = skirm_vs_formed
+                    || (self.tun.ha_flank > 0.0
+                        && self.els[i].kind == Kind::Infantry
+                        && o.charge != Some(i as u32)
+                        && self.els[i].cohesion > 0.5
+                        && self.reg.formations[self.els[i].form].file_w < 2.0
+                        && self.horse_archer_kind(j, false));
                 if d < 150.0 && !all_round && !skirm_vs_formed {
                     let asp = aspect_obb(&me_obb, &oobb);
                     if asp != Aspect::Front {
@@ -479,7 +594,7 @@ impl World {
                 // fire target selection
                 if rng_max > 0.0 && d <= rng_max {
                     let dir = (o.pos - pos).norm();
-                    let in_arc = all_round || dir.dot(face) >= arc_cos;
+                    let in_arc = fire_all_round || dir.dot(face) >= arc_cos;
                     if in_arc {
                         // prefer closest; threatening cavalry and close infantry get priority
                         let mut score = d + 1.5 * lat_excess;
@@ -651,6 +766,23 @@ impl World {
                             e.cav_clear_s = 0.0;
                         }
                     }
+                }
+            }
+            // (ha_evade) horse archers ride clear of formed foot before it can reach them, whatever their
+            // orders: Crassus' light troops and legionaries could not come to grips, "the Parthians
+            // shot as they fled" (Plutarch, Crassus 24.4-6); foot that charges a swarm finds nothing
+            if self.tun.ha_evade > 0.0 && self.horse_archer_kind(i, false) {
+                if let Some(goal) = self.ha_evade_goal(i) {
+                    let face = self.els[i].target.map(|t| (self.els[t as usize].pos - self.els[i].pos).bearing());
+                    let e = &mut self.els[i];
+                    e.evade_left = e.evade_left.max(2.0 * self.dt);
+                    e.goal = goal;
+                    e.act = Act::Evading;
+                    e.charge = None;
+                    if let Some(b) = face {
+                        e.goal_facing = b;
+                    }
+                    continue;
                 }
             }
             // skirmisher evasion of close-order troops & cavalry
@@ -962,6 +1094,7 @@ impl World {
         let foot_quarry = !self.els[j].state.fleeing() && !matches!(self.els[j].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
         // horse archers against foot shoot from beyond its charge, inside their bowshot
         let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && self.tun.ha_standoff > 0.0 && foot_quarry;
+        let ha_empty = self.tun.ha_evade > 0.0 && foot_quarry && !has_missiles && self.horse_archer_kind(i, false);
         let ha_keep = (0.5 * fire_range).max(1.2 * self.tun.inf_charge_dist);
         let ha_fire = (0.8 * self.max_range(i)).max(ha_keep * 1.2);
         let fire_range = if ha { fire_range.max(ha_fire) } else { fire_range };
@@ -999,6 +1132,14 @@ impl World {
                     e.act = Act::Firing;
                     e.goal = e.pos;
                     e.goal_facing = (opos - e.pos).bearing();
+                    e.charge = None;
+                } else if !has_missiles && ha_empty {
+                    // (ha_evade) horse archers who have shot their quivers empty do not ride in on the
+                    // foot with their light swords: they fall back out of its reach to refill from
+                    // the camel train and come again (Plutarch, Crassus 25.1)
+                    let back = (e.pos - opos).norm();
+                    e.act = if d < 300.0 { Act::Moving } else { Act::Idle };
+                    e.goal = if d < 300.0 { e.pos + back * (320.0 - d) } else { e.pos };
                     e.charge = None;
                 } else if !has_missiles {
                     e.act = Act::Moving;

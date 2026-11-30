@@ -201,6 +201,14 @@ impl World {
             } else {
                 speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
             }
+            // (ha_evade) horse archers keeping their distance from foot need only a canter (~6 m/s,
+            // 4.4-7.5: horses.md), twice a running legionary's pace and a gait a horse keeps up for
+            // many minutes; galloping away each time foot comes on would blow the horses within
+            // three minutes (gallop_blow_s) and leave them to be caught at a walk
+            let canter = self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false);
+            if canter {
+                speed = speed.min(6.0f32.max(ut.walk * 1.44));
+            }
             if mounted && e.blown > 0.8 {
                 speed = speed.min(ut.walk * 1.6);
             }
@@ -430,7 +438,10 @@ impl World {
                     // a loose swarm has no ranks to lose at the gallop (horse archers, Cossacks)
                     let loose_k = if self.tun.ha_standoff > 0.0 && f.file_w >= 2.0 { 0.2 } else { 1.0 };
                     e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3)) * loose_k).max(0.0);
-                    e.blown = (e.blown + dt / self.tun.gallop_blow_s).min(1.0);
+                    // a canter winds the horses at about a quarter of the gallop's rate (canter: 4.4-7.5
+                    // m/s, below the gait transition to the gallop's metabolic cost, Hoyt & Taylor 1981)
+                    let wind = if canter { 0.25 } else { 1.0 };
+                    e.blown = (e.blown + wind * dt / self.tun.gallop_blow_s).min(1.0);
                 } else if pace == 2 && !fleeing {
                     e.cohesion = (e.cohesion - 0.02 * moved / 100.0).max(0.0);
                 }

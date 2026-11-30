@@ -1,0 +1,28 @@
+{
+  "name": "Micro: horse archers ride round a Roman hollow square that stands its ground (Carrhae, before the lancers charge)",
+  "libraries": ["ancient"], "era": "ancient", "start": "11:00", "duration_h": 1.5, "dt": 2,
+  "map": {"width": 3000, "height": 3000, "cell": 20},
+  "sides": [
+    {"id": "rom", "name": "Romans", "retreat_bearing": 180},
+    {"id": "par", "name": "Parthians", "retreat_bearing": 0}
+  ],
+  "oob": [
+    {"id": "leg", "name": "Square", "side": "rom", "leader": {"name": "Crassus", "skill": 0.5, "aggression": 0.3},
+     "units": [
+       {"type": "roman_legionary", "count": 1, "men": 480, "at": [1500, 1435], "facing": 0, "formation": "manipular"},
+       {"type": "roman_legionary", "count": 1, "men": 480, "at": [1565, 1500], "facing": 90, "formation": "manipular"},
+       {"type": "roman_legionary", "count": 1, "men": 480, "at": [1500, 1565], "facing": 180, "formation": "manipular"},
+       {"type": "roman_legionary", "count": 1, "men": 480, "at": [1435, 1500], "facing": 270, "formation": "manipular"}
+     ],
+     "initial": {"kind": "hold", "immediate": true}},
+    {"id": "ha", "name": "Horse archers", "side": "par", "leader": {"name": "Surena's officer", "skill": 0.7},
+     "units": [{"type": "horse_archer", "count": 2, "men": 500, "line": [[1300, 1050], [1700, 1050]], "facing": 180, "formation": "cav_loose", "ranks": 4}],
+     "initial": {"kind": "attack", "target": "leg", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "square_holds", "grade": "A", "kind": "routs", "command": "leg", "never": true, "desc": "The hollow square (Crassus 23.3: twelve cohorts to a side) stands under the arrows; it broke only after the mailed lancers charged and Publius' detachment was destroyed (Plutarch, Crassus 24-27; Dio 40.22-24)"},
+    {"id": "square_shot", "grade": "B", "kind": "losses", "command": "leg", "min": 0.01, "max": 0.15, "desc": "The arrows wound men in the square ('struck down many', Dio 40.22.4), but a shielded, mailed body loses only a few per cent in an hour and a half without resupply"},
+    {"id": "ha_safe", "grade": "B", "kind": "losses", "command": "ha", "max": 0.03, "desc": "Horse archers lose almost nobody to a square that does not sally"},
+    {"id": "ha_not_routed", "grade": "B", "kind": "routs", "command": "ha", "never": true, "desc": "Horse archers are not caught and broken"}
+  ]
+}

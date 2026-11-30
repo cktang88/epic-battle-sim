@@ -237,10 +237,22 @@ impl World {
             // body works through the casualties and disorder it inflicts -- flank_mult/rear_mult in
             // melee -- and surrounded men fought on and were killed in place, Cannae (Polybius
             // 3.116) and the kolonos (Hdt 7.225); flank_attack_break.md)
+            // (unans_harm_k) the dread of fire one cannot answer grows with the harm it does: arrows
+            // that mostly stick in shields and mail are borne for hours (Carrhae: the square stood
+            // under the Parthian arrows from midday to nightfall, Plutarch, Crassus 24-27; Arsuf
+            // 1191: Frankish foot marched on with arrows standing in their mail, Baha ad-Din), while
+            // fire that drops men fast breaks them. Scaled so a loss rate of m_loss_ref (1%/min)
+            // gives the full m_unanswered, with a floor of (1 - unans_harm_k) for the noise and fear.
+            let m_unans = if tun.unans_harm_k > 0.0 {
+                let k = tun.unans_harm_k.min(1.0);
+                tun.m_unanswered * ((1.0 - k) + k * (lr / tun.m_loss_ref).min(1.0))
+            } else {
+                tun.m_unanswered
+            };
             if e.incoming_tick > 0.0 && !e.can_reply {
-                drain += tun.m_unanswered;
+                drain += m_unans;
                 for b in 0..2 {
-                    drain_b[b] += wf[b] * tun.m_unanswered;
+                    drain_b[b] += wf[b] * m_unans;
                 }
             }
             // continuing drain while friends in view are running: a rate per routing neighbour, not
@@ -312,7 +324,7 @@ impl World {
                     tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
                     tun.m_supp_k * e.suppression.min(1.5) * sens,
                     fl * sens,
-                    if e.incoming_tick > 0.0 && !e.can_reply { tun.m_unanswered * sens } else { 0.0 },
+                    if e.incoming_tick > 0.0 && !e.can_reply { m_unans * sens } else { 0.0 },
                     tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * (1.0 - 0.5 * aura.min(1.0)) * sens,
                     tun.m_army_drain * demor * sens,
                     (tun.m_fatigue * e.fatigue + horse_fear) * sens,

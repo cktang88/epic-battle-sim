@@ -1,0 +1,152 @@
+{
+ "name": "Micro: horse archers resupplied with arrows by a camel train keep up the shooting on a Roman square (Plutarch, Crassus 25.1)",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "11:00",
+ "duration_h": 1.5,
+ "dt": 2,
+ "map": {
+  "width": 3000,
+  "height": 3000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "rom",
+   "name": "Romans",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "par",
+   "name": "Parthians",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "leg",
+   "name": "Square",
+   "side": "rom",
+   "leader": {
+    "name": "Crassus",
+    "skill": 0.5,
+    "aggression": 0.3
+   },
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 480,
+     "at": [
+      1500,
+      1435
+     ],
+     "facing": 0,
+     "formation": "manipular"
+    },
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 480,
+     "at": [
+      1565,
+      1500
+     ],
+     "facing": 90,
+     "formation": "manipular"
+    },
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 480,
+     "at": [
+      1500,
+      1565
+     ],
+     "facing": 180,
+     "formation": "manipular"
+    },
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 480,
+     "at": [
+      1435,
+      1500
+     ],
+     "facing": 270,
+     "formation": "manipular"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "ha",
+   "name": "Horse archers",
+   "side": "par",
+   "leader": {
+    "name": "Surena's officer",
+    "skill": 0.7
+   },
+   "units": [
+    {
+     "type": "horse_archer",
+     "count": 2,
+     "men": 500,
+     "line": [
+      [
+       1300,
+       1050
+      ],
+      [
+       1700,
+       1050
+      ]
+     ],
+     "facing": 180,
+     "formation": "cav_loose",
+     "ranks": 4,
+     "ammo": 4,
+     "ammo_note": "ammo 4 = four quiver-loads (~160 arrows a man) for 1.5 h: the camels 'laden with arrows' from which the Parthians 'took a fresh supply' (Plutarch, Crassus 25.1); Dio 40.24.1 notes that without such supply bowstrings and arrows give out"
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "leg",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "square_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "leg",
+   "never": true,
+   "desc": "The square still stands: the Romans 'held out as long as they hoped the enemy would exhaust their missiles' and lost heart at the sight of the camels (Plutarch, Crassus 25.1), but they broke only after the lancers' charges and Publius' death, and fought on till nightfall (27.2)"
+  },
+  {
+   "id": "square_shot_more",
+   "grade": "B",
+   "kind": "losses",
+   "command": "leg",
+   "min": 0.03,
+   "max": 0.15,
+   "desc": "With unending arrows the losses mount: order of magnitude from Carrhae, some 9-10,000 horse archers shooting from about midday to night left ~4,000 men in the Roman camp (Plutarch, Crassus 28.1), ~0.1 casualties per archer-hour, i.e. ~8% here; floor 3% (more than the 1-2% of a single quiver-load)"
+  },
+  {
+   "id": "ha_safe",
+   "grade": "B",
+   "kind": "losses",
+   "command": "ha",
+   "max": 0.03,
+   "desc": "Horse archers lose almost nobody to a square that does not sally"
+  }
+ ]
+}

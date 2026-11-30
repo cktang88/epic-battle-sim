@@ -83,6 +83,22 @@ pub struct Tuning {
     /// 16 = a waiting enemy (no contact, not shooting) with its own line before it, between it and
     /// us, is a reserve, no threat. Recommended 27 (1+2+8+16); 0 = off (before).
     pub flank_free: f32,
+    /// 1 = horse archers (mounted, loose order, bow that shoots on the move) ride clear of any formed
+    /// foot within its charge reach or charging them, every tick and in any mode, choosing the line of
+    /// retreat that keeps them furthest from all the foot and inside the field (not straight back into
+    /// a corner); 0 = off (the ha_standoff check only against the attack target, at decision time).
+    pub ha_evade: f32,
+    /// 1 = horse archers shoot as a swarm: to any side (the 'Parthian shot' over the croup, Plutarch,
+    /// Crassus 24.6), from their whole bowshot band (beyond the foot's reach) and with the riders
+    /// rotating through the firing line (about half the men loosing at any moment, not only the
+    /// first two ranks of the box); 0 = off.
+    pub ha_shot: f32,
+    /// 1 = horse archers riding round formed foot (not charging it) are a missile threat to it, not a
+    /// flank attack -- as light foot skirmishers already are; 0 = off.
+    pub ha_flank: f32,
+    /// k in 0..1: the unanswered-fire drain is m_unanswered * ((1-k) + k * min(1, loss_rate / m_loss_ref)),
+    /// i.e. it grows with the harm the fire does; 0 = constant m_unanswered (old).
+    pub unans_harm_k: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -298,6 +314,10 @@ impl Default for Tuning {
             flank_interval: 1.0,
             ha_standoff: 0.0,
             flank_free: 0.0,
+            ha_evade: 0.0,
+            ha_shot: 0.0,
+            ha_flank: 0.0,
+            unans_harm_k: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 1.0,

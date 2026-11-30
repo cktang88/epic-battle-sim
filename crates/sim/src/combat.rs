@@ -138,6 +138,7 @@ impl World {
             ov
         };
         let is_gun = matches!(e.kind, Kind::Artillery | Kind::Engine);
+        let ha_swarm = self.tun.ha_shot > 0.0 && self.is_horse_archer(i);
         // fire discipline: hold fire until the ordered / effective range (green troops open fire too early)
         if !is_gun {
             let doc = self.cmds[e.cmd].doctrine.fire_range;
@@ -149,6 +150,10 @@ impl World {
             // the hold-fire order is for an approaching enemy: once he halts and his fire is
             // costing us men, officers give the word and the line replies at its natural range
             let fr = if e.loss_rate > 0.003 { fr.max(self.effective_range(i)) } else { fr };
+            // (ha_shot) horse archers shoot from the band between the foot's charge reach and most of
+            // their bowshot -- they keep out of reach and shoot from there, not at the 'effective range'
+            // of foot archers who hold their fire for the closing enemy (Plutarch, Crassus 24.4-5)
+            let fr = if ha_swarm { fr.max(0.8 * self.max_range(i)) } else { fr };
             if r > fr && !threatened {
                 return out;
             }
@@ -207,7 +212,12 @@ impl World {
                 count * (f.fire_ranks / e.ranks.max(1.0)).min(1.0) * 0.3
             } else {
                 let files = (e.width / f.file_w).max(1.0);
-                count.min(files * f.fire_ranks * per_man.min(1.0)) * ov
+                let front = count.min(files * f.fire_ranks * per_man.min(1.0));
+                // (ha_shot) a horse-archer swarm is not a box with a firing front: the riders come up
+                // in turn, loose, and wheel away (Arrian, Tactica 40; the Parthian circling of Carrhae,
+                // Plutarch, Crassus 24.4-25.1), so about half of them are loosing at any moment
+                let front = if ha_swarm { front.max(0.5 * count) } else { front };
+                front * ov
             };
             if firing <= 0.0 {
                 continue;
