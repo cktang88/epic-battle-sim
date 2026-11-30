@@ -937,7 +937,7 @@ impl Default for Tuning {
             rec_support: 0.3,
             army_news: 0.0,
             demor_decay_s: 900.0,
-            router_mor_k: 1.0,
+            router_mor_k: 0.0,
             flank_union: 0.0,
 
             perceive_every: 3,
