@@ -818,6 +818,36 @@ impl World {
     }
 
     pub fn leader_lost_shock(&mut self, c: usize, shock: f32) {
+        if self.tun.army_news > 0.0 {
+            // (army_news) counted once per body, as news falling off with distance from where the
+            // leader fell or rode off (collapse_triggers.md:46; Gesta Guillelmi II.18): the chief's
+            // loss reaches the whole army, a subordinate's his own command. The army-break
+            // threshold reads the chief's loss through `resolve` (army_phase); no lasting drain.
+            // Size: morale_cohesion.md 9.1, leader killed or wounded: morale -0.05, cohesion -0.10
+            // for men under him, x how much they leaned on him -- his standing with them, the same
+            // charisma x (1.5 leading from the front) that sets his aura -- and x the caller's
+            // killed : fled : wounded proportion (shock / 0.3). Fall-off: full within his aura
+            // radius (men who saw him fall), r/d beyond (the news, diluted).
+            let side = self.cmds[c].side as usize;
+            let (at, r, standing) = match self.cmds[c].leader.as_ref() {
+                Some(l) => (l.pos, l.spec.radius.unwrap_or(self.era_sight_r()), l.spec.charisma * if l.spec.leads_from_front { 1.5 } else { 1.0 }),
+                None => (self.cmd_centroid(c).unwrap_or(V2::ZERO), self.era_sight_r(), 1.0),
+            };
+            let k = standing * shock / 0.3;
+            let chief = self.sides[side].root_cmd.and_then(|r| self.chief_of(r)) == Some(c);
+            if chief {
+                self.news_shock(side, at, r, 0.05 * k, 0.10 * k, None);
+            } else {
+                let els = self.cmds[c].all_elements.clone();
+                self.news_shock(side, at, r, 0.05 * k, 0.10 * k, Some(&els));
+            }
+            let succ = match self.era {
+                Era::Ancient | Era::Medieval => 40.0,
+                _ => 25.0,
+            } * self.tun.succession_min;
+            self.cmds[c].leaderless_until = self.t + succ * 60.0;
+            return;
+        }
         let els = self.cmds[c].all_elements.clone();
         for e in els {
             let q = self.els[e].quality;

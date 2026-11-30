@@ -127,6 +127,7 @@ impl World {
             let aura = self.leader_aura(i);
             let side = self.els[i].side;
             let demor = self.sides[side as usize].demoralization;
+            let side_bad = self.sides[side as usize].bad_frac;
             // supports: a fighting friendly behind us, not in contact
             let mut support = false;
             let contagion: f32;
@@ -205,6 +206,11 @@ impl World {
             // a fleeing mob brushing past the flank is no attack on it
             let contact_flank = self.els[i].contacts.iter().filter(|c| !self.els[c.0 as usize].state.fleeing()).map(|c| c.1).max().unwrap_or(0);
             // the weight of a threat is its fighting power: men in order (a trampled crowd is not an envelopment)
+            let flank_contact_by: Vec<(u32, f32)> = if tun.flank_union > 0.0 {
+                self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| { let o = &self.els[c.0 as usize]; (c.0, o.men * crate::combat::fighting_order(o.cohesion)) }).collect()
+            } else {
+                vec![]
+            };
             let contact_flank_men: f32 = self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| { let o = &self.els[c.0 as usize]; o.men * crate::combat::fighting_order(o.cohesion) }).sum();
             // depth bands: how each term is shared between the ranks that fight and those that wait
             let (wf_f, wf_r, wb_f, wb_r) = self.band_weights(&self.els[i]);
@@ -246,7 +252,20 @@ impl World {
             // the fear of being taken in flank scales with the weight of the threat against the body
             // threatened: 400 men wheeling onto a 3,700-man column (Leuctra) are not 3,000 falling on
             // a battalion (proportional, like contagion; a flank is decisive when it is a real force)
-            let flank_men = e.threat_men + e.wrap_men + contact_flank_men;
+            let flank_men = if tun.flank_union > 0.0 {
+                // (flank_union) one enemy body is one threat: the largest of its three measures
+                // (perceived threat, overhang wheeling in, flank contact), summed over enemy bodies
+                let mut by: Vec<(u32, f32)> = Vec::with_capacity(e.threat_by.len() + e.wrap_by.len() + flank_contact_by.len());
+                for &(k, m) in e.threat_by.iter().chain(e.wrap_by.iter()).chain(flank_contact_by.iter()) {
+                    match by.iter_mut().find(|x| x.0 == k) {
+                        Some(x) => x.1 = x.1.max(m),
+                        None => by.push((k, m)),
+                    }
+                }
+                by.iter().map(|x| x.1).sum()
+            } else {
+                e.threat_men + e.wrap_men + contact_flank_men
+            };
             let weight = (flank_men / e.men.max(1.0)).min(1.0);
             let flank_term = match flank {
                 1 => tun.m_flank,
@@ -285,10 +304,12 @@ impl World {
             let steady = 1.0 - 0.5 * aura.min(1.0);
             let contag_term = tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * steady;
             drain += contag_term;
-            drain += tun.m_army_drain * demor;
+            // (army_news) no standing army-wide drain: the news of a disaster is a one-time shock
+            let army_term = if tun.army_news > 0.0 { 0.0 } else { tun.m_army_drain * demor };
+            drain += army_term;
             for b in 0..2 {
                 drain_b[b] += wf[b] * contag_term;
-                drain_b[b] += tun.m_army_drain * demor;
+                drain_b[b] += army_term;
             }
             // the front sees its own rear melting away: "the contagion of flight spreads from the last
             // ranks to the first" (du Picq, Battle Studies, lines 2948-2950)
@@ -319,15 +340,34 @@ impl World {
                 e.absent -= back;
                 e.men += back;
             }
-            if e.morale < e.morale0 {
+            // (mor_relax) gap-closing recovery: rate k toward a target, see Tuning::mor_relax
+            let relax = tun.mor_relax > 0.0;
+            let (rk, rtarget) = if relax {
+                let close = at_close || !quiet;
+                let k = tun.rec_k0
+                    * (0.4 + 0.6 * e.officers)
+                    * (0.5 + e.quality)
+                    * (1.0 + aura)
+                    * if support { 1.0 + tun.rec_support } else { 1.0 }
+                    * (1.0 + fb).max(0.5)
+                    * if close { tun.rec_contact } else { 1.0 };
+                (k, (e.morale0 + 0.08 * aura).min(1.0))
+            } else {
+                (0.0, 0.0)
+            };
+            if relax {
+                rec = rk * (rtarget - e.morale);
+            } else if e.morale < e.morale0 {
                 // officers and sergeants steady the men; without them recovery is slow
                 rec += tun.m_recover * (e.morale0 - e.morale) * if quiet { 1.0 } else { 0.25 } * (0.4 + 0.6 * e.officers);
             }
-            rec += tun.m_leader * aura;
-            if support {
-                rec += tun.m_support;
+            if !relax {
+                rec += tun.m_leader * aura;
+                if support {
+                    rec += tun.m_support;
+                }
+                rec += 0.01 * fb + 0.004 * e.motivation;
             }
-            rec += 0.01 * fb + 0.004 * e.motivation;
             // Face to face with the enemy, men do not get back the nerve they have lost: the general's
             // presence and a second line behind steady them (contagion is halved by the aura, the
             // leader's skill lifts their fighting), but confidence is restored by a respite, not
@@ -342,9 +382,9 @@ impl World {
             // friends running, arrows they cannot answer -- what a leader's presence counters, du
             // Picq), but cannot undo the blows themselves: men being cut down and driven back face
             // to face (the loss and push terms) lose heart whatever their officers do
-            let blow_only = tun.contact_rec_k >= 3.0 && at_close;
+            let blow_only = tun.contact_rec_k >= 3.0 && at_close && !relax;
             let losing = tun.contact_rec_k < 2.0 || self.t - e.beaten_t < 3.0 * tun.bout_lull_s;
-            if at_close && losing && tun.contact_rec_k > 0.0 && !blow_only {
+            if at_close && losing && tun.contact_rec_k > 0.0 && !blow_only && !relax {
                 rec *= (1.0 - tun.contact_rec_k.min(1.0)).max(0.0);
             }
             // instantaneous shock from frightening casualties (artillery, impact, trampling)
@@ -363,7 +403,7 @@ impl World {
                     fl * sens,
                     if e.incoming_tick > 0.0 && !e.can_reply { m_unans * sens } else { 0.0 },
                     tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * (1.0 - 0.5 * aura.min(1.0)) * sens,
-                    tun.m_army_drain * demor * sens,
+                    army_term * sens,
                     (tun.m_fatigue * e.fatigue + horse_fear) * sens,
                     shock / dtm + tun.m_push * e.push_tick * sens,
                     rec,
@@ -380,7 +420,9 @@ impl World {
             let mut m_b = [0.0f32; 2];
             for b in 0..2 {
                 let m = m_old[b];
-                let m_new = if blow_only {
+                let m_new = if relax {
+                    m + (rk * (rtarget - m) - drain_b[b] * sens) * dtm - wb[b] * shock
+                } else if blow_only {
                     let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick);
                     let other = (drain_b[b] - blow).max(0.0);
                     m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - wb[b] * shock
@@ -389,7 +431,7 @@ impl World {
                 };
                 // leaders/supports can lift men a little above their baseline, never far
                 // (mor_cap_fix) recovery may not lift a band above the cap, but drains always act
-                m_b[b] = if m_new > cap {
+                m_b[b] = if m_new > cap && !relax {
                     if tun.mor_cap_fix > 0.0 { m_new.min(m.max(cap)) } else { m.max(cap.min(m_new)).min(m.max(cap)) }
                 } else {
                     m_new
@@ -551,7 +593,12 @@ impl World {
                         mult *= if aura > 0.3 { 0.3 } else { 0.08 };
                     }
                     mult *= 0.5 + e.quality;
-                    if demor > 1.0 {
+                    if tun.army_news > 0.0 {
+                        // (army_news) men rally to an army that still stands: in proportion to the
+                        // share of it not lost or fleeing (the old rule: x0.2 once demoralization
+                        // passed 1.0, which the army break's +0.8 triggered)
+                        mult *= (1.0 - side_bad).max(0.0);
+                    } else if demor > 1.0 {
                         mult *= 0.2;
                     }
                     let p = (tun.rally_base * mult * (0.3 + 0.7 * e.officers)).min(0.5) * dtm;
@@ -607,7 +654,8 @@ impl World {
             }
             // contagion shock to visible friends
             let r = self.tun.m_contagion_r;
-            let shock = self.tun.m_contagion_shock * if elite { 2.0 } else { 1.0 };
+            // (army_news) the elite's flight is news to the whole army (below), not a double local shock
+            let shock = self.tun.m_contagion_shock * if elite && self.tun.army_news <= 0.0 { 2.0 } else { 1.0 };
             let rmen = self.els[i].men;
             for j in 0..n {
                 let d = self.els[j].pos.dist(pos);
@@ -625,7 +673,25 @@ impl World {
                     }
                 }
             }
-            if elite {
+            if elite && self.tun.army_news > 0.0 {
+                // (army_news) "La Garde recule!": a one-time shock by the share of the army's men in
+                // elite bodies that have broken (each body once, however the corps is divided)
+                // elite bodies that have broken (each body once, however the corps is divided). Same
+                // form and unit as the contagion shock, with the army in place of what a man sees:
+                // m_contagion_shock x min(4 x share, 2) (morale_cohesion.md 5: 0.05-0.10 one-time;
+                // panic saturates once a quarter of what is seen runs), the increment in the share
+                // delivered when it happens.
+                if !self.els[i].routed_once {
+                    let sd = &mut self.sides[side as usize];
+                    let f = |x: f32| (4.0 * x).min(2.0);
+                    let s0 = sd.elite_out_share;
+                    sd.elite_out_share += self.els[i].men0 / sd.men0.max(1.0);
+                    let add = self.tun.m_contagion_shock * (f(sd.elite_out_share) - f(s0));
+                    sd.demoralization += add;
+                    let r = self.era_sight_r();
+                    self.news_shock(side as usize, pos, r, add, 0.0, None);
+                }
+            } else if elite {
                 // "La Garde recule!" — the army's confidence rested on its elite
                 let frac = self.els[i].men0 / self.sides[side as usize].men0.max(1.0);
                 let cap = self.tun.elite_demor_cap;
@@ -649,6 +715,44 @@ impl World {
                 }
             }
             self.els[i].routed_once = true;
+        }
+    }
+
+    /// (army_news) One-time news of a disaster (the chief lost, the elite broken) to the bodies of
+    /// `side`: full within `r` of where it happened (the distance at which men see their general,
+    /// the leader-aura radius) and falling as r/d beyond (collapse_triggers.md:46: "a morale shock
+    /// to units near and within sight of the leader, weighted by proximity"). `only` restricts it
+    /// to these elements (a subordinate leader's own command). Sensitivity (1.3 - 0.6 q) as for
+    /// every other shock.
+    pub fn news_shock(&mut self, side: usize, at: V2, r: f32, mor: f32, coh: f32, only: Option<&[usize]>) {
+        if mor <= 0.0 && coh <= 0.0 {
+            return;
+        }
+        let all: Vec<usize>;
+        let list: &[usize] = match only {
+            Some(l) => l,
+            None => {
+                all = (0..self.els.len()).filter(|&j| self.els[j].side as usize == side).collect();
+                &all
+            }
+        };
+        for &j in list {
+            let e = &mut self.els[j];
+            if !e.fighting() {
+                continue;
+            }
+            let d = e.pos.dist(at);
+            let w = if d <= r { 1.0 } else { r / d };
+            e.morale -= mor * w * (1.3 - 0.6 * e.quality);
+            e.cohesion = (e.cohesion - coh * w).max(0.0);
+        }
+    }
+
+    /// The default leader-aura radius of this era (leader_aura): how far men see their general.
+    pub fn era_sight_r(&self) -> f32 {
+        match self.era {
+            crate::scenario::Era::Ancient | crate::scenario::Era::Medieval => 300.0,
+            _ => 450.0,
         }
     }
 
@@ -692,8 +796,18 @@ impl World {
             let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false);
             // a stubborn commander-in-chief keeps a battered army in the field longer
             let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);
-            let thr = self.sides[s].army_break * resolve * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0));
+            let thr = if self.tun.army_news > 0.0 {
+                // (army_news) the kept level only decays; the break is the lost-or-fleeing share
+                // against the chief's resolve (morale_cohesion.md 8)
+                self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).exp();
+                self.sides[s].army_break * resolve
+            } else {
+                self.sides[s].army_break * resolve * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0))
+            };
             let _ = root_gone;
+            if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() && (self.t as i64) % 600 == 0 {
+                eprintln!("army t={:.0} side={} bad_frac={:.3} thr={:.3} resolve={:.2} demor={:.3} chief_gone={}", self.t, s, frac, thr, resolve, self.sides[s].demoralization, root_gone);
+            }
             // the break must persist (~3 min) — momentary panics that rally do not end a battle
             if frac > thr {
                 self.sides[s].break_pressure_s += 30.0;
@@ -704,7 +818,9 @@ impl World {
             if frac > thr {
                 self.sides[s].broken = true;
                 self.sides[s].broken_t = Some(self.t);
-                self.sides[s].demoralization += 0.8;
+                if self.tun.army_news <= 0.0 {
+                    self.sides[s].demoralization += 0.8;
+                }
                 let name = self.sides[s].name.clone();
                 self.event("army_broken", s as i32, -1, -1, format!("The {name} army breaks! ({:.0}% lost or fleeing)", frac * 100.0));
                 for e in self.els.iter_mut() {

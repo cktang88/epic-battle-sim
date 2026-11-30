@@ -676,6 +676,63 @@ pub struct Tuning {
     /// x1.3 fear in the overhang wrap, and the 60 s breach relabel of the whole front as a flank.
     /// 2 = 1 and also no crowding (A/B only).
     pub flank_once_k: f32,
+    /// (mor_relax) 1 = morale recovers by closing the gap to a target, rec = k (target - M), instead
+    /// of the old deficit term plus constant leader (m_leader aura), support (m_support) and
+    /// formation/motivation (0.01 fb + 0.004 mot) terms, the cap morale0 + 0.08 aura + 0.05 they
+    /// needed, and the contact_rec_k exception the cap then needed (morale audit 2026-11-30 #3).
+    /// target = morale0 + 0.08 aura (the leader's bounded lift, the old cap's leader term);
+    /// k = rec_k0 (0.4 + 0.6 officers)(0.5 + quality)(1 + aura)(1 + rec_support [support])(1 + fb) x rec_contact
+    /// when under fire, in contact, in a bout lull or face to face. A target bounds the lift, so
+    /// no cap is needed, and a band left above its target (leader gone) relaxes down to it.
+    /// 0 = old.
+    pub mor_relax: f32,
+    /// (mor_relax) base gap-closing rate per minute for a quiet body with its full cadre and no
+    /// leader near. morale_cohesion.md 9.1: b1 C (1 - M) with b1 = 0.02/min, the same relaxation
+    /// form; and 7: rallied men take 10-30 min to Wavering and 30-90 min to Steady, i.e. the gap
+    /// With the doc's own thresholds and target 1 (Routing 0.3 -> Wavering 0.5: ln(0.7/0.5) in
+    /// 10-30 min; Wavering 0.5 -> Steady 0.75: ln 2 in 30-90 min) k = 0.011-0.034 and 0.008-0.023;
+    /// 0.02 lies in both. "Veteran units faster; conscripts slower" (7): x (0.5 + quality), = 1 at
+    /// q 0.5, the same form as the rally odds.
+    pub rec_k0: f32,
+    /// (mor_relax) factor on k under fire or face to face with the enemy: morale_cohesion.md 9.1 /
+    /// 7 "under fire x0.3" on recovery; Sabin JRS 90 (2000) p. 15 lines broke from accumulated loss
+    /// and fatigue (no recovery of nerve while the men who beat them stand a few paces off), du
+    /// Picq: a lull lets men breathe, not forget.
+    pub rec_contact: f32,
+    /// (mor_relax) extra share of k with a supporting line behind (morale_cohesion.md 7: reserve
+    /// within 300 m x1.3).
+    pub rec_support: f32,
+    /// (army_news) 1 = no army-wide demoralization drain (m_army_drain x demoralization on every
+    /// body every minute, a level that never fell) and no demoralization factor on the army break
+    /// threshold. The army breaks on its lost-or-fleeing share (bad_frac) against army_break x the
+    /// chief's resolve only (morale_cohesion.md 8). The chief's loss and an elite corps breaking
+    /// become one-time news shocks, falling off with distance from where it happened
+    /// (collapse_triggers.md:46: "a morale shock to units near and within sight of the leader,
+    /// weighted by proximity"; Gesta Guillelmi II.18, Hastings: the rumour of William's death set
+    /// the Norman line running and was reversed when he showed himself -- a shock men recover
+    /// from, not a lasting drain). The elite shock is by the share of the army's men in the elite
+    /// bodies that have broken (each body once), not per element, in the contagion shock's form
+    /// and unit (m_contagion_shock x min(4 share, 2)). The chief's/a leader's loss: morale 0.05,
+    /// cohesion 0.10 (morale_cohesion.md 9.1) x his standing (charisma, x1.5 leading from the
+    /// front), full within his aura radius, r/d beyond; replaces 0.3 x (1.3-0.6q) to his whole
+    /// tree at any distance + 1.5 x shock of lasting demoralization. The kept demoralization level
+    /// decays (demor_decay_s) and is read only for display. Rally odds x (1 - the side's
+    /// lost-or-fleeing share) instead of x0.2 once demoralization > 1. 0 = old.
+    pub army_news: f32,
+    /// (army_news) decay time of the kept demoralization level, s (morale audit #1(c): 10-20 min).
+    pub demor_decay_s: f32,
+    /// (router_mor_k) share of the old direct morale write (0.06/min per overlapping router) on a
+    /// formed body that fugitives pass through; the cohesion loss (the crowd breaking the ranks,
+    /// Agincourt, Waterloo) is kept. The fear of seeing friends run is the contagion term, which
+    /// already counts every fleeing friend within m_contagion_r, the overlapping one at the highest
+    /// weight; this write had no sensitivity, leader steadying or fort damping and was not logged
+    /// (morale audit #4). 1 = old, 0 = cohesion only.
+    pub router_mor_k: f32,
+    /// (flank_union) 1 = the weight of a flank threat is the union over enemy bodies: each enemy
+    /// counts once, by the largest of its perceived threat (threat_men), its overhang wheeling in
+    /// (wrap_men) and its flank contact, instead of the sum of the three, which counts an enemy in
+    /// contact on the flank and overlapping the end two or three times (morale audit #5). 0 = old.
+    pub flank_union: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -874,6 +931,14 @@ impl Default for Tuning {
             mor_cap_fix: 0.0,
             contact_face_k: 0.0,
             flank_once_k: 0.0,
+            mor_relax: 0.0,
+            rec_k0: 0.02,
+            rec_contact: 0.3,
+            rec_support: 0.3,
+            army_news: 0.0,
+            demor_decay_s: 900.0,
+            router_mor_k: 1.0,
+            flank_union: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

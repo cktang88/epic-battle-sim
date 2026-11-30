@@ -1890,6 +1890,7 @@ impl World {
         let ey = &mut self.els[y];
         ey.threat_flank = ey.threat_flank.max(1);
         ey.wrap_men += men * x_order;
+        ey.wrap_by.push((x as u32, men * x_order));
         // the rear is threatened only once the curling wings have actually reached round the whole
         // depth of the body; a deep column (Leuctra, 50 ranks) is not taken in rear by an overlap
         let _ = ey_width;

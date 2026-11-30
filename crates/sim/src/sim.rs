@@ -28,6 +28,7 @@ impl World {
             e.contact_w.clear();
             e.seg_engaged = [0.0; NSEG];
             e.wrap_men = 0.0;
+            e.wrap_by.clear();
         }
         crate::prof::time("env.update", || self.env.update(self.t, self.dt, self.tun.smoke_half_life_s));
         crate::prof::time("arrivals", || self.arrivals());

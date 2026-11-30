@@ -32,7 +32,7 @@ pub fn dbg_env(name: &'static str) -> Option<&'static str> {
     use std::sync::OnceLock;
     static CACHE: OnceLock<HashMap<&'static str, Option<String>>> = OnceLock::new();
     let m = CACHE.get_or_init(|| {
-        ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_COLLAPSE", "BSIM_DEBUG_LETH", "BSIM_DEBUG_LEADER"]
+        ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_COLLAPSE", "BSIM_DEBUG_LETH", "BSIM_DEBUG_LEADER", "BSIM_DEBUG_ARMY"]
             .iter()
             .map(|k| (*k, std::env::var(k).ok()))
             .collect()

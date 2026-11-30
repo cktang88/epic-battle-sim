@@ -744,7 +744,9 @@ impl World {
                     let dtm = self.dt / 60.0;
                     let o = &mut self.els[j];
                     o.cohesion = (o.cohesion - 0.15 * dtm * 2.0).max(0.0);
-                    o.morale -= 0.03 * dtm * 2.0;
+                    // (router_mor_k) the fear is the contagion term's (morale.rs): an overlapping
+                    // router is the nearest fleeing friend it counts; only the disorder is extra
+                    o.morale -= 0.03 * dtm * 2.0 * self.tun.router_mor_k;
                 }
                 continue;
             }

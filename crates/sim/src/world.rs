@@ -218,6 +218,9 @@ pub struct Element {
     pub threat_men: f32,
     /// Scratch: men of enemy overhangs wheeling onto my flank this tick.
     pub wrap_men: f32,
+    /// (flank_union) the same two measures per enemy body (id, men), for the union in morale.rs
+    pub threat_by: Vec<(u32, f32)>,
+    pub wrap_by: Vec<(u32, f32)>,
     pub nearest_enemy: Option<(u32, f32)>,
     /// Nearest non-fleeing enemy within this element's frontal corridor (score-weighted).
     pub front_enemy: Option<(u32, f32)>,
@@ -397,6 +400,8 @@ pub struct Side {
     pub demoralization: f32,
     /// demoralization added so far by elite bodies routing (elite_demor_cap)
     pub elite_demor: f32,
+    /// (army_news) share of the side's men in elite bodies that have broken at least once
+    pub elite_out_share: f32,
     pub men0: f32,
     pub break_pressure_s: f32,
     pub bad_frac: f32,
@@ -557,6 +562,7 @@ impl World {
                 broken_t: None,
                 demoralization: 0.0,
                 elite_demor: 0.0,
+                elite_out_share: 0.0,
                 men0: 0.0,
                 break_pressure_s: 0.0,
                 bad_frac: 0.0,
@@ -890,6 +896,8 @@ impl World {
                 threat_flank: 0,
                 threat_men: 0.0,
                 wrap_men: 0.0,
+                threat_by: vec![],
+                wrap_by: vec![],
                 nearest_enemy: None,
                 front_enemy: None,
                 melee_any: false,

@@ -505,6 +505,7 @@ impl World {
             let mut threat_cav = 1e9f32;
             let mut threat_flank = 0u8;
             let mut threat_men = 0.0f32;
+            let mut threat_by: Vec<(u32, f32)> = vec![];
             let mut best_target: Option<(u32, f32)> = None;
             let mut front: Option<(u32, f32)> = None;
             let axis_r = V2::from_bearing(self.els[i].axis).perp();
@@ -784,6 +785,7 @@ impl World {
                                     1.0
                                 };
                                 threat_men += imm * o.men * crate::combat::fighting_order(o.cohesion);
+                                threat_by.push((j as u32, imm * o.men * crate::combat::fighting_order(o.cohesion)));
                             }
                         }
                     }
@@ -861,6 +863,7 @@ impl World {
                 e.threat_cav = threat_cav;
                 e.threat_flank = threat_flank;
                 e.threat_men = threat_men;
+                e.threat_by = threat_by;
                 e.target = best_target.map(|b| b.0);
             }
             e.melee_any = !e.contacts.is_empty();
