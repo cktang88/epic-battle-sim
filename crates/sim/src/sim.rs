@@ -274,8 +274,14 @@ impl World {
                 }
                 CheckTest::LossRatio { a, b, min, max, at } => {
                     let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
-                    let la = self.side_idx(a).map(|s| self.hist.side_losses[s].get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
-                    let lb = self.side_idx(b).map(|s| self.hist.side_losses[s].get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
+                    // a side id, or else a command id (micro tests comparing two bodies of one side)
+                    let loss = |k: &String| -> f32 {
+                        match self.side_idx(k) {
+                            Some(s) => self.hist.side_losses[s].get(i).copied().unwrap_or(0.0),
+                            None => self.cmd_ix.get(k).map(|&c| self.hist.cmd_losses[c].get(i).copied().unwrap_or(0.0)).unwrap_or(0.0),
+                        }
+                    };
+                    let (la, lb) = (loss(a), loss(b));
                     let v = la / lb.max(1.0);
                     (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
                 }

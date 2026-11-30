@@ -1,0 +1,14 @@
+{"name":"Micro: longbow arrows at 180 m on a deep column and on a two-rank line (5 minutes)",
+ "description":"Arrows shot at long range plunge: at 180 m a longbow arrow falls at ~20 degrees and stays below head height over ~5 m of ground, so in a body 20 ranks deep an arrow that clears the front rank still comes down among the ranks behind, while over a two-rank line it falls on empty ground (beaten zone: audit F-8, constants_audit.md Top-10 #3; archery_in_depth.md: range dependence must be explicit; Agincourt, the French in deep 'battles' under the arrow storm). Same men, same armour, same archers; two pairs 3 km apart.",
+ "libraries":["medieval"],"era":"medieval","start":"10:00","duration_h":0.09,"dt":2,
+ "map":{"width":5000,"height":2000,"cell":10},
+ "sides":[{"id":"e","name":"Archers","retreat_bearing":180,"doctrine":{"fire_range":200}},{"id":"f","name":"Targets","retreat_bearing":0}],
+ "oob":[
+  {"id":"ad","name":"Archers on the column","side":"e","units":[{"type":"english_longbowman","count":1,"men":400,"at":[1000,1000],"facing":0}],"initial":{"kind":"hold","immediate":true}},
+  {"id":"deep","name":"Deep column","side":"f","units":[{"type":"norman_infantry","count":1,"men":800,"at":[1000,800],"facing":180,"formation":"deep_mass","morale":1.0}],"initial":{"kind":"hold","immediate":true}},
+  {"id":"al","name":"Archers on the line","side":"e","units":[{"type":"english_longbowman","count":1,"men":400,"at":[4000,1000],"facing":0}],"initial":{"kind":"hold","immediate":true}},
+  {"id":"shallow","name":"Two-rank line","side":"f","units":[{"type":"norman_infantry","count":1,"men":800,"at":[4000,800],"facing":180,"formation":"line2","morale":1.0}],"initial":{"kind":"hold","immediate":true}}
+ ],
+ "checkpoints":[
+  {"id":"deep_suffers_more","grade":"A","kind":"loss_ratio","a":"deep","b":"shallow","min":1.5,"desc":"The deep column loses at least half as many again as the two-rank line under the same arrows (beaten zone)"}
+ ]}

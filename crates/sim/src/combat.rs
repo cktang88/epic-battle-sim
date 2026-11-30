@@ -126,8 +126,13 @@ impl World {
         let vis_smoke = 1.0 / (1.0 + smoke * self.tun.smoke_k);
         let vis_r = self.env.vis_range(self.terrain.elev_at(t.pos));
         let vis_fog = if r > vis_r { (vis_r / r).powi(2) } else { 1.0 };
-        let qual = (self.tun.fire_q_lo + self.tun.fire_q_span * (0.7 * e.quality + 0.3 * e.experience)) * self.leadership(i);
-        let condition = (1.0 - 0.6 * e.suppression.min(1.0)) * (1.0 - 0.3 * e.fatigue) * Self::morale_factor(e.state) * (0.5 + 0.5 * e.cohesion) * if changing { 0.3 } else { 1.0 };
+        let geo = self.tun.fire_geo > 0.0;
+        let sig = geo && self.tun.fire_sigma > 0.0;
+        let qual_aim = self.tun.fire_q_lo + self.tun.fire_q_span * (0.7 * e.quality + 0.3 * e.experience);
+        let qual = qual_aim * self.leadership(i);
+        let supp_f = 1.0 - 0.6 * e.suppression.min(1.0);
+        // (fire_sigma) suppression spoils the aim (sigma), not the loading
+        let condition = (if sig { 1.0 } else { supp_f }) * (1.0 - 0.3 * e.fatigue) * Self::morale_factor(e.state) * (0.5 + 0.5 * e.cohesion) * if changing { 0.3 } else { 1.0 };
         let wet = self.env.rain.clamp(0.0, 1.0); // rain intensity 0..1
         // cone overlap: fraction of shooter's frontage that bears on the target
         let right = e_obb.right;
@@ -186,9 +191,21 @@ impl World {
         let first = if e.first_left > 0.0 { 1.0 } else { 0.0 };
         let terr_cover_fire = tterr.cover_fire;
         let terr_cover_art = tterr.cover_art;
-        let elev_bonus = {
-            let dz = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
-            (1.0 + (dz / r).clamp(-0.2, 0.2)).clamp(0.85, 1.15)
+        let dz_st = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
+        let elev_bonus = (1.0 + (dz_st / r).clamp(-0.2, 0.2)).clamp(0.85, 1.15);
+        // (fire_geo) the target as the shot sees it (sim::firegeo)
+        let tgeo = if geo {
+            let shot = (t.pos - e.pos).norm();
+            let c = shot.dot(t_obb.fwd).abs();
+            let s = shot.dot(t_obb.right).abs();
+            let body = crate::firegeo::body_of(t.kind, tf.mounted, prone && self.tun.prone_k > 0.0);
+            let bodies = match t.kind {
+                Kind::Elephant | Kind::Chariot => (t.men / self.reg.unit_types[t.ut].crew.max(1.0)).ceil(),
+                _ => t.men,
+            };
+            Some((crate::firegeo::TargetGeo::new(bodies, t.width, t.depth, c, s, body), body))
+        } else {
+            None
         };
         for (k, &(wi, per_man)) in weapons.iter().enumerate() {
             let w = &self.reg.weapons[wi];
@@ -295,29 +312,52 @@ impl World {
             let shots = firing * rof * self.dt / 60.0;
             let first_mult = 1.0 + (w.first_volley - 1.0) * first;
             let vis = vis_smoke * vis_fog;
+            // (fire_sigma) the shooter's aim: quality, smoke, controlled volley and the care of a first
+            // load widen or narrow sigma; the old linear factors become 1 below
+            let (aim_state, qual, vis, first_mult, acc_ctl) = if sig {
+                let first_care = 1.0 + (w.first_volley.min(1.2) - 1.0) * first;
+                let sup = if w.mode == FireMode::Direct { supp_f } else { 1.0 };
+                let acc = if w.mode == FireMode::Direct { acc_ctl } else { 1.0 };
+                (1.0 / (qual_aim * vis_smoke * first_care * sup * acc).max(0.05), qual / qual_aim, vis_fog, 1.0, 1.0)
+            } else {
+                (1.0, qual, vis, first_mult, acc_ctl)
+            };
+            let geo_mult = |w: &crate::data::WeaponDef| -> f32 {
+                match &tgeo {
+                    Some((tg, _)) => crate::firegeo::geo_ratio(w, r, dz_st, tg, aim_state),
+                    None => tf.target_mult,
+                }
+            };
             let class_prot = self.protection(tj, w.class, aspect, false);
             let defeat = defeat_prob(w.pen, class_prot);
-            let missile_def = if w.class == DamageClass::Missile { tf.missile_def.max(0.1) } else { 1.0 };
+            let missile_def = if w.class == DamageClass::Missile && self.tun.fire_mdef <= 0.0 { tf.missile_def.max(0.1) } else { 1.0 };
             let mut cas;
+            let mut dbg_tm = tf.target_mult;
             // suppression is fear of being hit: arrows rattling off plate frighten little
             let mut supp = shots * w.suppression / t.men.max(10.0) * (0.25 + 0.75 * defeat);
             match w.mode {
                 FireMode::Direct => {
-                    let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * acc_ctl * elev_bonus / missile_def;
+                    let tm = geo_mult(w);
+                    dbg_tm = tm;
+                    let eb = if geo { 1.0 } else { elev_bonus };
+                    let p = w.p_at(r) * self.tun.fire_mult * tm * terr_cover_fire * vis * qual * first_mult * acc_ctl * eb / missile_def;
+                    let p = if geo { p.min(0.95) } else { p };
                     cas = shots * p * w.lethality * defeat;
-                    if prone {
+                    if prone && !geo {
                         // a prone man presents ~1/4 of a standing man's target (data.rs target_mult note)
                         cas /= 1.0 + 3.0 * self.tun.prone_k;
                     }
                     if crate::dbg_env("BSIM_DEBUG_FIRE").map(|n| n == e.name).unwrap_or(false) {
                         eprintln!("fire t={:.0} {} -> {} r={:.0} firing={:.0} shots={:.1} p_at={:.3} p={:.4} (tgt_mult {:.2} cover {:.2} vis {:.2} qual {:.2} mdef {:.2}) defeat={:.3} leth={:.2} cas={:.3}",
-                            self.t, e.name, t.name, r, firing, shots, w.p_at(r), p, tf.target_mult, terr_cover_fire, vis, qual, missile_def, defeat, w.lethality, cas);
+                            self.t, e.name, t.name, r, firing, shots, w.p_at(r), p, tm, terr_cover_fire, vis, qual, missile_def, defeat, w.lethality, cas);
                     }
                 }
                 FireMode::Canister => {
-                    let p = w.p_at(r) * self.tun.art_mult * tf.target_mult.sqrt() * terr_cover_fire * vis * qual * first_mult;
+                    let tm = if geo { geo_mult(w) } else { tf.target_mult.sqrt() };
+                    dbg_tm = tm;
+                    let p = w.p_at(r) * self.tun.art_mult * tm * terr_cover_fire * vis * qual * first_mult;
                     cas = shots * w.pellets * p * w.lethality * defeat;
-                    if prone {
+                    if prone && !geo {
                         cas /= 1.0 + self.tun.prone_k;
                     }
                 }
@@ -329,11 +369,16 @@ impl World {
                     let sn = shot.dot(t_obb.right).abs().max(1e-3);
                     let path = (t.depth / c).min(t.width / sn).max(0.5);
                     let density = t.men / (t.width * t.depth).max(1.0);
-                    let lane = 0.7; // effective width of the ball's lethal lane incl. bounce
+                    // effective width of the ball's lethal lane incl. bounce: 0.7 m for a man seen from
+                    // the front; (fire_geo) the body's presented width + the same 0.25 m of ball and bounce
+                    let lane = match &tgeo {
+                        Some((_, b)) => b.a_front * c + b.a_side * sn + 0.25,
+                        None => 0.7,
+                    };
                     let files_in_path = (path * density * lane).clamp(0.3, self.tun.roundshot_max_files);
                     let mud = self.env.wet * tterr.mud_sens * self.tun.ricochet_wet_k;
                     let ricochet = (1.0 - mud).clamp(0.3, 1.0);
-                    let mounted = if tf.mounted { 1.4 } else { 1.0 };
+                    let mounted = if tf.mounted && !geo { 1.4 } else { 1.0 };
                     let cover = terr_cover_art;
                     // (rev_slope_k) the ball's lethal path through the body: ground falling away
                     // behind the crest lets the bounding ball pass over the files beyond the first,
@@ -352,7 +397,7 @@ impl World {
                     };
                     // (prone_k) men lying down: the ball strikes only where it grazes among them
                     let files_in_path = if prone { files_in_path / (1.0 + 3.0 * self.tun.prone_k) } else { files_in_path };
-                    cas = shots * p * w.lethality * files_in_path.powf(0.85) * ricochet * mounted * cover * tf.target_mult.sqrt();
+                    cas = shots * p * w.lethality * files_in_path.powf(0.85) * ricochet * mounted * cover * if geo { 1.0 } else { tf.target_mult.sqrt() };
                     supp *= 2.0;
                 }
                 FireMode::Shell => {
@@ -372,7 +417,7 @@ impl World {
                 cas = 0.0;
             }
             if crate::dbg_env("BSIM_DEBUG_FIRE").is_some() {
-                eprintln!("fire {} -> {} w={} r={:.0} count={:.1} firing={:.1} shots={:.3} cas={:.4}", e.name, t.name, w.id, r, count, firing, shots, cas);
+                eprintln!("fire {} -> {} w={} r={:.0} count={:.1} firing={:.1} shots={:.3} cas={:.4} form={} tm={:.3}", e.name, t.name, w.id, r, count, firing, shots, cas, tf.id, dbg_tm);
             }
             out.hits.push(Hit { target: tj as u32, src: i as u32, cas, supp, fear: w.fear, cause: if is_gun { Cause::Artillery } else { Cause::Fire }, aspect });
             if w.ammo > 0.0 {

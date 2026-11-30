@@ -853,6 +853,25 @@ pub struct Tuning {
     /// (push_once_k, audit F7) 1 = one push displacement: the segments of the loser's line bend by the
     /// same 0.5 x push as its body moves (old: 0.6 for the segments, 0.5 x share for the body).
     pub push_once_k: f32,
+    /// (fire_geo, constants audit Top-10 #3 / F-8, F-16, F-18) Hit probability of a shot from the
+    /// target's presented geometry (sim::firegeo): height, frontage and file interval, ranks and depth,
+    /// orientation (enfilade = the chord is the line's length), and the beaten zone of arcing missiles
+    /// (descent slope from the weapon's speed). Replaces the per-formation `target_mult` (direct fire
+    /// and canister), the 1+dz/r elevation bonus on direct fire (dz enters the descent angle), the
+    /// prone 1/(1+3k) (a prone man is 0.5 m high), and on roundshot the x1.4 mounted factor and
+    /// sqrt(target_mult) (the ball's lane = the body's presented width + 0.25 m of ball and bounce,
+    /// the old 0.7 m lane for a man of 0.45 m). 0 = old.
+    pub fire_geo: f32,
+    /// (fire_sigma, audit F-2/F-3/F-12/F-15; needs fire_geo) The shooter's state acts on his aim
+    /// dispersion sigma, not linearly on p: troop quality (sigma / (0.6 + 0.8 q)), suppression
+    /// (moved out of the rate of fire), smoke, controlled volleys and the first volley. The first
+    /// volley keeps only the care of loading, x1.2 (musket_fire.md: "modest, 1.1-1.3x"); its clean air
+    /// is the smoke term. Against a broad target sigma ~ 1/p (old behaviour); at short range and
+    /// against small targets the effect saturates. 0 = old.
+    pub fire_sigma: f32,
+    /// (fire_mdef, audit F-9) Drop the formation `missile_def` divisor: the shield is counted in
+    /// `protection` (p.shield x aspect) already. 0 = old.
+    pub fire_mdef: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1082,6 +1101,9 @@ impl Default for Tuning {
             impact_once_k: 0.0,
             push_coh: 0.3,
             push_once_k: 0.0,
+            fire_geo: 0.0,
+            fire_sigma: 0.0,
+            fire_mdef: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

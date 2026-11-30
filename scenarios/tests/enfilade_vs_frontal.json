@@ -1,0 +1,14 @@
+{"name":"Micro: 200 muskets at 70 m into a three-rank line from its front and from its flank (5 minutes)",
+ "description":"A ball fired along a line instead of across it travels the whole length of the line below head height: a ball high over the first file still comes down among the files beyond, so per shot enfilading fire hits more (Nosworthy, Battle Tactics of Napoleon: enfilade fire; audit F-8 enfilade = the chord through the body is the line's length). The targets carry no missile arms and cannot reply; the shooting body is narrow enough to bear entirely on both targets. Two pairs 3 km apart.",
+ "libraries":["napoleonic","medieval"],"era":"napoleonic","start":"10:00","duration_h":0.09,"dt":2,
+ "map":{"width":5000,"height":2000,"cell":10},
+ "sides":[{"id":"s","name":"Shooters","retreat_bearing":180},{"id":"t","name":"Targets","retreat_bearing":0}],
+ "oob":[
+  {"id":"sf","name":"Frontal shooters","side":"s","units":[{"type":"br_line","count":1,"men":200,"at":[1000,1000],"facing":0,"formation":"line2"}],"initial":{"kind":"hold","immediate":true}},
+  {"id":"front","name":"Target fired on frontally","side":"t","units":[{"type":"norman_infantry","count":1,"men":600,"at":[1000,930],"facing":180,"formation":"line3","morale":1.0}],"initial":{"kind":"hold","immediate":true}},
+  {"id":"se","name":"Enfilading shooters","side":"s","units":[{"type":"br_line","count":1,"men":200,"at":[4116,925],"facing":270,"formation":"line2"}],"initial":{"kind":"hold","immediate":true}},
+  {"id":"enf","name":"Target fired on in enfilade","side":"t","units":[{"type":"norman_infantry","count":1,"men":600,"at":[4000,930],"facing":180,"formation":"line3","morale":1.0}],"initial":{"kind":"hold","immediate":true}}
+ ],
+ "checkpoints":[
+  {"id":"enfilade_hits_more","grade":"A","kind":"loss_ratio","a":"enf","b":"front","min":1.0,"desc":"Per shot, the line fired on along its length loses at least as much as the one fired on from the front (flat ball: only the overs that drop into the further files add)"}
+ ]}
