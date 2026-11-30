@@ -526,6 +526,55 @@ pub struct Tuning {
     /// second side in the crowding terms (fewer men strike, more are struck): the Agincourt crush
     /// (compression_crush.md section 4). 0 = off.
     pub crush_k: f32,
+    /// (press_k) Compression killing. 1 = a body crammed with no room to step back, held between
+    /// enemies on two or more faces or between the enemy and its own pressing rear, is slaughtered
+    /// where it stands (Sabin JRS 2000 p.15: "when this flexibility was removed and troops became too
+    /// closely packed together ... they risked exposing themselves to one-sided slaughter. Something
+    /// like this clearly happened at Cannae"; Polyb. 3.116; Ammianus 31.13 "so crowded together that
+    /// hardly anyone could pull out his sword or draw back his arm"; Agincourt, the French van
+    /// crushed by its own following battles, men smothered in heaps: Gesta c.13, Monstrelet, Wavrin;
+    /// compression_crush.md, armour_breathing_press.md). State `packed` = share of the slack between
+    /// the ranks, (ranks - 1)(rank_d - push_rank_min), that the press has closed up. It grows by the
+    /// ground a loser of the shove is driven but cannot give (friends, enemies, impassable ground
+    /// behind it), by the rear pressing in at its walking pace x (1 - its discipline) while the front
+    /// is held, and by
+    /// fugitives hemmed in by the enemy running into the press; it opens again only as fast as the
+    /// men have room to move. Its effects, each a formula of it:
+    /// - the space between ranks is s = rank_d - packed (rank_d - push_rank_min), so the share of the
+    ///   fighting men with room to strike or ward is f = (s - s_min)/(rank_d - s_min) = 1 - packed;
+    ///   their blows and shove are x f (replaces the `crowd` term of flank_once_k and `crush_k`);
+    ///   the shield's warding share of protection is x f;
+    /// - the wounded cannot be passed back: Melee kill share k + (1 - k) packed;
+    /// - compressive asphyxia (Cause::Crush): the front rank, against the obstacle, bears the push
+    ///   of the n men pressing behind it -- the ranks of a friend pressing on its back x (1 - its
+    ///   discipline), or, in a crowd of fugitives hemmed in, its own ranks -- L = min(packed *
+    ///   press_force_n * (1 - 0.6 fatigue) * n, press_acute_n) (packed men cannot brace: the pushes
+    ///   add down the file, Fruin), and dies at the
+    ///   hazard of Hopkins et al. 1993 for that load, scaled by the man's breathing demand over his
+    ///   breathing capacity (1 + fatigue) / (1 - press_vent min(load_kg / press_harness_kg, 1))
+    ///   (Askew et al. 2011 via armour_breathing_press.md 1d);
+    /// - fugitives cut down while packed in where they stand are killed in place (Melee), not in
+    ///   pursuit, in the share `packed`.
+    /// When on, the duplicates of this cause are off: crush_k, collapse_k's trap terms (two faces, no
+    /// room) and leth_k's trap term and no-room distinction. 0 = off.
+    pub press_k: f32,
+    /// Sustained push of one man pressed in a crowd, N: NBS 609 N for 3 persons (Fruin 1993 via
+    /// armour_breathing_press.md 2c, 150-350 N).
+    pub press_force_n: f32,
+    /// Push a man tolerates against a bar, N: 623 N, rising to 800 N when he can push back (Hopkins
+    /// et al. 1993, armour_breathing_press.md 2a); interpolated by the share able to brace, 1 - packed.
+    pub press_tol_n: f32,
+    pub press_tol_push_n: f32,
+    /// Death estimates of Hopkins et al. 1993 (armour_breathing_press.md 2a): 1112 N sustained 4-6
+    /// min (5), 6227 N for 15 s. The hazard is linear in load between these and the tolerated load.
+    pub press_fatal_n: f32,
+    pub press_fatal_min: f32,
+    pub press_acute_n: f32,
+    pub press_acute_min: f32,
+    /// Breathing capacity lost to full armour and closed helm, 0.10 (5-15%), at a full harness of 35 kg
+    /// (Askew, Formenti & Minetti 2011; armour_breathing_press.md 1a, 1d).
+    pub press_vent: f32,
+    pub press_harness_kg: f32,
     /// 1 = the side that steps back at the end of a bout is drawn by pressure (the side behind with
     /// probability (1 + s)/2), not always the side behind; 0 = off.
     pub bout_luck: f32,
@@ -1157,6 +1206,16 @@ impl Default for Tuning {
             stake_plant_s: 180.0,
             barrier_k: 1.0,
             crush_k: 0.0,
+            press_k: 0.0,
+            press_force_n: 200.0,
+            press_tol_n: 623.0,
+            press_tol_push_n: 800.0,
+            press_fatal_n: 1112.0,
+            press_fatal_min: 5.0,
+            press_acute_n: 6227.0,
+            press_acute_min: 0.25,
+            press_vent: 0.10,
+            press_harness_kg: 35.0,
             bout_luck: 0.0,
             relief_k: 1.0,
 

@@ -465,7 +465,6 @@ impl World {
             // flight -- looks for a way round it; only one hemmed in on every side is caught where
             // it stands (Cannae, Polybius 3.116)
             if fleeing && step < 0.3 * speed * dt {
-                let _ = blocked_by_friend;
                 for ang in [0.7f32, -0.7, 1.4, -1.4, 2.1, -2.1] {
                     let d2 = V2::from_bearing(step_dir.bearing() + ang);
                     let (s2, _) = self.clear_step(i, old, d2, speed * dt * 0.7, fleeing, loose);
@@ -475,6 +474,17 @@ impl World {
                         break;
                     }
                 }
+            }
+            // (press_k) fugitives hemmed in on every side run into the mass before them: the ground
+            // they cannot cover closes up their ranks (compression_crush.md 4: deaths in the mass
+            // during routs; Polyb. 3.116, the circle "more and more contracted")
+            // Hemmed in by the enemy, that is: a fugitive crowd held up by its own formed bodies
+            // looks for a way round them or carries them away (blocked_by_friend).
+            if fleeing && self.tun.press_k > 0.0 && self.els[i].kind == Kind::Infantry && !blocked_by_friend && step < 0.3 * speed * dt {
+                let blocked = speed * dt - step;
+                let slack = self.press_slack(i);
+                let e = &mut self.els[i];
+                e.packed = (e.packed + blocked / slack).min(1.0);
             }
             let so_on = self.ha_standoff_on(i) || (self.tun.jav_horse > 0.0 && self.jav_horse_kind(i));
             let e = &mut self.els[i];
@@ -598,7 +608,7 @@ impl World {
         self.clear_step(i, e.pos, dir, d, e.state.fleeing(), loose).0
     }
 
-    fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
+    pub(crate) fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
         let e = &self.els[i];
         let side = e.side;
         let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);

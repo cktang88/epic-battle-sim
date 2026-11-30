@@ -166,7 +166,7 @@ fn real_main() {
                 );
             }
             for (si, c) in w.cas_cause.iter().enumerate() {
-                println!("  {} casualties by cause: fire {:.0} artillery {:.0} melee {:.0} impact {:.0} pursuit {:.0} trample {:.0}", w.sides[si].id, c[0], c[1], c[2], c[3], c[4], c[5]);
+                println!("  {} casualties by cause: fire {:.0} artillery {:.0} melee {:.0} impact {:.0} pursuit {:.0} trample {:.0} crush {:.0}", w.sides[si].id, c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
                 let m = w.melee_stat[si.min(3)];
                 println!("    melee lethality: {:.0} engaged man-min, {:.0} melee cas -> {:.5}/engaged man/min (formed: {:.0} man-min, {:.5}/min)",
                     m[0], m[1], m[1] / m[0].max(1.0), m[2], m[3] / m[2].max(1.0));

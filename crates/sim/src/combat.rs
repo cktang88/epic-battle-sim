@@ -22,6 +22,8 @@ pub enum Cause {
     Impact,
     Pursuit,
     Trample,
+    /// (press_k) crushed and smothered in a packed press (compressive asphyxia)
+    Crush,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -63,7 +65,9 @@ impl World {
             Aspect::Rear => 0.0,
         };
         if melee {
-            return (p.melee + p.shield * 0.5 * shield_f).min(0.97);
+            // (press_k) the shield's warding share needs room to move it: x the share of men with room
+            let ward = if self.tun.press_k > 0.0 && e.kind == Kind::Infantry { 1.0 - e.packed.clamp(0.0, 1.0) } else { 1.0 };
+            return (p.melee + p.shield * 0.5 * shield_f * ward).min(0.97);
         }
         match class {
             DamageClass::Missile => (p.missile + p.shield * shield_f).min(0.97),
@@ -671,11 +675,25 @@ impl World {
                 _ => 1.0,
             }),
             Cause::Trample => (0.5, 0.0),
+            // (press_k) the asphyxia hazard is a death hazard (Hopkins et al. 1993 death estimates,
+            // armour_breathing_press.md 2a); none is taken prisoner out of the press
+            Cause::Crush => (1.0, 0.0),
         };
         // (melee_kill_k) armour guards the vitals: the kill share falls with the victim's armour
         let kill_frac = if cause == Cause::Melee && self.tun.melee_kill_k > 0.0 {
             let pm = self.reg.unit_types[self.els[ti].ut].protection.melee;
             (self.tun.melee_kill_bare * (1.0 - self.tun.melee_kill_arm * pm)).clamp(0.03, self.tun.melee_kill_bare)
+        } else {
+            kill_frac
+        };
+        // (press_k) a man struck down in a packed press cannot be passed to the rear: he falls under
+        // the feet of the men pressed over him and is smothered (Agincourt, the heaps of the fallen:
+        // Gesta Henrici Quinti c.13, Monstrelet; Livy 22.51.6-8, men found at Cannae next day who had
+        // suffocated). Of the wounded, the share that falls where the ranks are closed up dies:
+        // kill = k + (1 - k) * packed, the press's own closed-up share of the rank slack.
+        let kill_frac = if cause == Cause::Melee && self.tun.press_k > 0.0 {
+            let p = self.els[ti].packed.clamp(0.0, 1.0);
+            kill_frac + (1.0 - kill_frac) * p
         } else {
             kill_frac
         };
@@ -1447,6 +1465,7 @@ impl World {
             }
             self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], pair_w[k]);
         }
+        self.press_phase(&sides_hit);
         // record melee time
         let mut first: Vec<usize> = vec![];
         for (k, e) in self.els.iter_mut().enumerate() {
@@ -1640,6 +1659,167 @@ impl World {
         })
     }
 
+    /// (press_k) The slack between the ranks of body `i`, m: how far its files can close up before
+    /// the men stand chest to back, (ranks - 1) x (rank_d - push_rank_min) (as push_coh_k).
+    pub(crate) fn press_slack(&self, i: usize) -> f32 {
+        let e = &self.els[i];
+        let rd = self.reg.formations[e.form].rank_d;
+        ((e.ranks - 1.0).max(1.0) * (rd - self.tun.push_rank_min).max(0.1)).max(0.5)
+    }
+
+    /// (press_k) The formed friend close at `l`'s back that is trying to go forward toward the enemy
+    /// -- marching or charging on, held up by `l` -- if any. A supporting line standing in its place
+    /// does not press (Polyb. 15.13-14; Sabin JRS 2000 p.15: rear lines held back), and loose order
+    /// is no press: its men slip between the files (the velites withdrawing through the intervals).
+    fn press_friend(&self, l: usize, w: usize) -> Option<usize> {
+        let (le, we) = (&self.els[l], &self.els[w]);
+        if self.reg.formations[le.form].file_w >= 2.0 {
+            return None;
+        }
+        let back = (le.pos - we.pos).norm();
+        let step = self.tun.bout_step_m;
+        let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + step), le.facing, le.width * 0.8, step * 2.0);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
+        nb.into_iter().map(|j| j as usize).find(|&j| {
+            let o = &self.els[j];
+            let pressing = o.mode == Mode::Attack
+                && (o.vel.dot(-back) > 0.1
+                    || match o.act {
+                        Act::Charging => true,
+                        Act::Moving => (o.goal - o.pos).dot(-back) > 0.0,
+                        _ => false,
+                    });
+            j != l && o.side == le.side && o.active() && !o.state.fleeing() && o.kind == Kind::Infantry && self.reg.formations[o.form].file_w < 2.0 && pressing && o.obb().gap(&probe) < 1.0
+        })
+    }
+
+    /// (press_k) Compression of the packed bodies after the tick's melee: the rear pressing in on a
+    /// held front, the press opening again where the men have room, and the men crushed and
+    /// smothered in it. See Tuning::press_k.
+    fn press_phase(&mut self, sides_hit: &[u8]) {
+        if self.tun.press_k <= 0.0 {
+            return;
+        }
+        let dt = self.dt;
+        for i in 0..self.els.len() {
+            let e = &self.els[i];
+            if !e.active() || e.kind != Kind::Infantry {
+                continue;
+            }
+            let fleeing = e.state.fleeing();
+            let faces = sides_hit[i].count_ones();
+            let front = e.contact_w.iter().find(|c| c.1 == Aspect::Front as u8).map(|c| c.0 as usize);
+            let slack = self.press_slack(i);
+            // the following ranks press in while the front is held by the enemy: the files close up
+            // at the pace the rear walks on ("pressed forward by eager soldiers behind them",
+            // compression_crush.md 1; Hdt 7.223, the Persians driven on from behind)
+            // pushers in the friend pressing on its back: its men who press on instead of halting
+            // at their station, 1 - discipline (Agincourt: the French battles, eager and ill-ordered,
+            // "pressed forward by eager soldiers behind them", compression_crush.md 1; against a
+            // Roman second line held back out of the fight, Polyb. 15.13-14, Sabin JRS 2000 p.15)
+            let mut friend_push = 0.0f32;
+            if !fleeing {
+                if let Some(o) = front {
+                    if let Some(f) = self.press_friend(i, o) {
+                        let fe = &self.els[f];
+                        let eager = (1.0 - fe.discipline).clamp(0.0, 1.0);
+                        let v = self.reg.unit_types[fe.ut].walk * eager;
+                        friend_push = fe.ranks.max(1.0) * eager * (1.0 - 0.6 * fe.fatigue);
+                        // the eager men close up the share of the slack that is theirs to fill:
+                        // the rest of the friend halts at its station
+                        if v > 0.0 && self.els[i].packed < eager {
+                            let e = &mut self.els[i];
+                            e.packed = (e.packed + v * dt / slack).min(eager);
+                            e.packed_in = true;
+                        } else if v > 0.0 {
+                            self.els[i].packed_in = true;
+                        }
+                    }
+                }
+            }
+            // the press opens again only as fast as the men have room to move: fugitives as they
+            // get away (their own pace, ~0 when hemmed in), a formed body at a walk when nothing
+            // holds it -- not while it is held on two faces or with no room behind it
+            if !self.els[i].packed_in && self.els[i].packed > 0.0 {
+                let e = &self.els[i];
+                let v = if fleeing {
+                    e.vel.len()
+                } else {
+                    let pinned = faces >= 2 || front.map(|o| !self.room_behind(i, o)).unwrap_or(false);
+                    if pinned { 0.0 } else { self.reg.unit_types[e.ut].walk }
+                };
+                let e = &mut self.els[i];
+                e.packed = (e.packed - v * dt / slack).max(0.0);
+            }
+            self.els[i].packed_in = false;
+            let e = &self.els[i];
+            let p = e.packed.clamp(0.0, 1.0);
+            if p <= 0.0 {
+                continue;
+            }
+            // files under load: the whole body when enclosed or a mass of fugitives hemmed in, else
+            // the share of its front held by the enemy
+            let share = if fleeing || faces >= 2 { 1.0 } else { e.engaged_share.clamp(0.0, 1.0) };
+            if share <= 0.0 {
+                continue;
+            }
+            let t = &self.tun;
+            let ut = &self.reg.unit_types[e.ut];
+            let ranks = e.ranks.max(1.0);
+            let files = e.men / ranks;
+            // he tolerates more when he can brace and push back (the share with room, 1 - p)
+            let tol = t.press_tol_n + (t.press_tol_push_n - t.press_tol_n) * (1.0 - p);
+            let h1 = 1.0 / t.press_fatal_min.max(0.01);
+            let h2 = 1.0 / t.press_acute_min.max(0.01);
+            let hazard = |l: f32| -> f32 {
+                if l <= tol {
+                    0.0
+                } else if l <= t.press_fatal_n {
+                    h1 * (l - tol) / (t.press_fatal_n - tol).max(1.0)
+                } else {
+                    h1 + (h2 - h1) * (l - t.press_fatal_n) / (t.press_acute_n - t.press_fatal_n).max(1.0)
+                }
+            };
+            // The men who push on the file: the friend's pressing ranks (above), and a crowd of
+            // fugitives hemmed in, every man pushing to get out (panic; Fruin, armour_breathing_
+            // press.md 2a). A formed body's own ranks brace on their feet and transmit the shove
+            // with the engine's diminishing law (depth_k), which never approaches a crushing load.
+            // Each man pushes press_force_n, less as he tires (the engine's exhaustion law of blows).
+            let own = if fleeing { 1.0 - 0.6 * e.fatigue } else { 0.0 };
+            // packed, the men's feet are carried and the pushes add down the file (Fruin's domino of
+            // leaning bodies: 3 persons 609 N, 5 persons 3430 N); with room the men brace and it
+            // does not (x packed). No crowd load in the sources exceeds the acute 6227 N (Hopkins;
+            // bent railings > 4500 N, Still): the load saturates there. The men who die are those
+            // against the obstacle -- the enemy's front, or the press they are driven into: the
+            // dead of crowd crushes lie at the barrier, and at Agincourt in heaps along the line
+            // of contact (Gesta c.13) -- the front rank, whose place the next man then takes.
+            let n = own * (ranks - 1.0) + friend_push;
+            let load = (p * t.press_force_n * n).min(t.press_acute_n);
+            let h_sum = hazard(load);
+            if h_sum <= 0.0 {
+                continue;
+            }
+            // breathing: demand over capacity -- a tired man is short of breath already, and armour
+            // and a closed helm restrict the chest (Askew et al. 2011)
+            let demand = 1.0 + e.fatigue_front();
+            let capacity = 1.0 - t.press_vent * (ut.load_kg / t.press_harness_kg.max(1.0)).min(1.0);
+            let cas = files * share * h_sum * demand / capacity.max(0.1) * dt / 60.0;
+            let mut rng = self.rng(i as u64 * 7919, 0xC2054);
+            let c = rng.poisson(cas).min(e.men);
+            if c > 0.0 {
+                if let Some(n) = crate::dbg_env("BSIM_DEBUG_PRESS") {
+                    if self.els[i].name == n || n == "*" {
+                        eprintln!("press t={:.0} {} men={:.0} packed={:.2} faces={} share={:.2} ranks={:.0}+{:.0} h={:.2} cas={} fl={}", self.t, self.els[i].name, self.els[i].men, p, faces, share, ranks, friend_push, h_sum, c, fleeing as u8);
+                    }
+                }
+                self.cas_band = 1;
+                self.casualties(i, c, Cause::Crush, 1.0);
+                self.cas_band = 0;
+            }
+        }
+    }
+
     fn engaged_men(&self, ei: usize, w: f32, asp: Aspect) -> f32 {
         let e = &self.els[ei];
         let f = &self.reg.formations[e.form];
@@ -1731,7 +1911,8 @@ impl World {
         // could barely lift their arms" (Wavrin), "pressed forward by eager soldiers behind them";
         // compression_crush.md section 4: pressed front and rear, fewer men can strike or ward.
         // Counted as a pressed side in the crowding terms of melee_power and casualty_mult.
-        let (hit_a, hit_b) = if self.tun.crush_k > 0.0 {
+        // (press_k) the press from behind is the compression state `packed` instead
+        let (hit_a, hit_b) = if self.tun.crush_k > 0.0 && self.tun.press_k <= 0.0 {
             let rear = 1u8 << (Aspect::Rear as u8);
             let ca = if self.pressed_from_behind(a, b) { rear } else { 0 };
             let cb = if self.pressed_from_behind(b, a) { rear } else { 0 };
@@ -1826,6 +2007,26 @@ impl World {
                 eprintln!("melee t={:.0} bar {:.2}/{:.2} on_a {:.0} on_b {:.0} s {:.2} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, bar_a, bar_b, on_a, on_b, s, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
             }
         }
+        // (press_k) A body held on one face and struck on its flank or rear is crowded in on itself
+        // by that blow (Sabin JRS 2000 p.15: flank and rear attacks "crowded the victims in on one
+        // another, removing their ability to re-establish the 'safety distance'"). The shove on a
+        // flank or rear is not answered by the push of its own front, which faces the other way:
+        // what packs it is this pair's own imbalance, at the speed of the push.
+        if self.tun.press_k > 0.0 {
+            for (x, asp_x, hx, sh, fin, fout) in [(a, asp_a, hit_a, shares[0], fb, fa), (b, asp_b, hit_b, shares[1], fa, fb)] {
+                if asp_x == Aspect::Front || hx.count_ones() < 2 || self.els[x].kind != Kind::Infantry {
+                    continue;
+                }
+                let local = (fin - fout) / (fin + fout).max(1e-3);
+                if local > 0.0 {
+                    let d = local * self.tun.push_speed * dt * 0.5 * sh.max(0.05);
+                    let slack = self.press_slack(x);
+                    let e = &mut self.els[x];
+                    e.packed = (e.packed + d / slack).min(1.0);
+                    e.packed_in = true;
+                }
+            }
+        }
         let (loser, winner, mag) = if s < 0.0 { (a, b, -s) } else { (b, a, s) };
         // stakes between the two fronts take the shove: neither side can be pushed through them
         // (the holder is not driven back, nor does he drive the enemy back across his own stakes)
@@ -1849,6 +2050,34 @@ impl World {
             let mut l_cramped: f32 = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
             if !self.reg.formations[self.els[loser].form].all_round || mag > 0.5 {
                 let d = back * push * 0.5 * share;
+                // (press_k) ground the loser is driven but cannot give -- its own pressing ranks or
+                // impassable ground behind it (room_behind), or a friend or an enemy body in the way
+                // -- closes up its ranks instead (compression_crush.md 4)
+                if self.tun.press_k > 0.0 && self.els[loser].kind == Kind::Infantry {
+                    let want = d.len();
+                    // held on two faces, it cannot slide away from either: the contact on the other
+                    // face holds it, and a blow on the flank or rear crowds the files in on one
+                    // another (Sabin JRS 2000 p.15: flank and rear attacks "crowded the victims in
+                    // on one another, removing their ability to re-establish the 'safety distance'")
+                    let held_two = (if loser == a { hit_a } else { hit_b }).count_ones() >= 2;
+                    let free = if l_cramped > 0.0 || held_two {
+                        0.0
+                    } else {
+                        let le = &self.els[loser];
+                        let loose = self.reg.formations[le.form].file_w >= 2.0;
+                        self.clear_step(loser, le.pos, back, want, false, loose).0
+                    };
+                    // driven by an intact pike hedge the loser is held at the points' length, not
+                    // pressed into its own ranks (the same (1 - 0.8 held) as its disorder below;
+                    // Pydna, the Romans fell back in order, Plut. Aem. 20, Livy 44.41)
+                    let blocked = (want - free).max(0.0) * (1.0 - 0.8 * held);
+                    if blocked > 0.0 {
+                        let slack = self.press_slack(loser);
+                        let l = &mut self.els[loser];
+                        l.packed = (l.packed + blocked / slack).min(1.0);
+                        l.packed_in = true;
+                    }
+                }
                 // (line_room_k) not into its own supports' ground: driven onto them it is crammed
                 // against them (compression_crush.md), which is the `cramped` disorder below
                 let d = if self.tun.line_room_k > 0.0 {
@@ -1995,7 +2224,8 @@ impl World {
             let hits = [hit_a, hit_b];
             let lead = self.tun.leth_lead_k > 0.0 && (self.lead_fight(a) || self.lead_fight(b));
             for (k, (y, o)) in [(a, b), (b, a)].into_iter().enumerate() {
-                let room = self.tun.leth_free < 1.0 && self.room_behind(y, o);
+                // (press_k) the killing of men with no room to give ground is the press's
+                let room = self.tun.press_k > 0.0 || (self.tun.leth_free < 1.0 && self.room_behind(y, o));
                 let m = self.leth_mult(y, s_ab[k], hits[k], room) * if lead { 1.0 + self.tun.leth_lead_k } else { 1.0 };
                 if m <= 1.0 || !self.els[y].active() {
                     continue;
@@ -2167,7 +2397,16 @@ impl World {
         let sides = hit_x.count_ones() as f32;
         // (flank_once_k 1 keeps this: compression is the defender's kill-back falling, compression_crush.md
         // 4, Ammianus 31.13 "could scarcely draw his sword"; 2 drops it for the A/B)
-        let crowd = if self.tun.flank_once_k >= 2.0 { 1.0 } else { 1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0)) };
+        // (press_k) the share of its fighting men with room between the ranks to strike, 1 - packed
+        // (Tuning::press_k), instead of a constant per extra face: being taken on two faces crowds
+        // men only as far as it closes up their ranks
+        let crowd = if self.tun.press_k > 0.0 {
+            if ex.kind == Kind::Infantry { 1.0 - ex.packed.clamp(0.0, 1.0) } else { 1.0 }
+        } else if self.tun.flank_once_k >= 2.0 {
+            1.0
+        } else {
+            1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0))
+        };
         // reach: long pikes keep shorter weapons at bay while the block is intact
         // The hedge protects in proportion to how intact the block is (Polybius 18.29-32); once its
         // order breaks up and swordsmen get inside the points, the long weapon becomes a liability.
@@ -2242,7 +2481,8 @@ impl World {
         if t.leth_k <= 0.0 || e.kind != Kind::Infantry {
             return 1.0;
         }
-        let faces = hit_y.count_ones().max(1) as f32;
+        // (press_k) being taken on two faces kills through the press (packed), not here
+        let faces = if t.press_k > 0.0 { 1.0 } else { hit_y.count_ones().max(1) as f32 };
         let trapped = faces >= 2.0;
         let g = (e.ground_given / 100.0).min(3.0);
         // disorder of the losing front: 1 - cohesion, or (leth_dis_mode 1) only order actually broken
@@ -2346,10 +2586,17 @@ impl World {
         }
         let Some((w, _)) = main else { return };
         let mut trap = 1.0;
-        if faces.count_ones() >= 2 {
+        // (press_k) the men who cannot get away -- enclosed, or jammed against their own ranks or
+        // impassable ground -- are killed where they stand by the press, not by this blow; what is
+        // left here is the stroke in the back of the men who turn
+        let press = self.tun.press_k > 0.0;
+        if press && self.tun.collapse_trap_min > 1.0 {
+            return;
+        }
+        if faces.count_ones() >= 2 && !press {
             trap += 1.0;
         }
-        if !self.room_behind(i, w) {
+        if !press && !self.room_behind(i, w) {
             trap += 1.0;
         }
         if trap < self.tun.collapse_trap_min {
@@ -2407,7 +2654,18 @@ let cas = if self.tun.pursuit_enc_k > 0.0 {
             eprintln!("pursuit t={:.0} side={} {} -> {} [{:?} men {:.0}] cas={}", self.t, self.els[p].side, self.els[p].name, self.els[r].name, self.els[r].state, self.els[r].men, c);
         }
         // (surrender is decided in morale::surrender_phase, from the fugitives' situation)
-        self.casualties(r, c, Cause::Pursuit, 1.0);
+        // (press_k) fugitives packed in where they stand, unable to run (packed), are cut down in
+        // place: killed in the press, not in a pursuit (Polyb. 3.116, "killed where they stood")
+        let p_in = if self.tun.press_k > 0.0 && self.els[r].kind == Kind::Infantry { self.els[r].packed.clamp(0.0, 1.0) } else { 0.0 };
+        if p_in > 0.0 && c > 0.0 {
+            let c_in = rng.poisson(cas * p_in).min(c);
+            self.cas_band = 3;
+            self.casualties(r, c_in, Cause::Melee, 1.0);
+            self.cas_band = 0;
+            self.casualties(r, c - c_in, Cause::Pursuit, 1.0);
+        } else {
+            self.casualties(r, c, Cause::Pursuit, 1.0);
+        }
     }
 
     /// (pursuit_catch_k) Share of the fugitives in contact that pursuer `p` can overtake:

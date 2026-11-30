@@ -208,6 +208,11 @@ pub struct Element {
     /// Ground given before the enemy in the current fight (m): push displacement plus bouts lost.
     /// Decays in a respite (push_ground_k).
     pub ground_given: f32,
+    /// (press_k) Compression: share of the slack between its ranks that the press has closed up,
+    /// 0 = its normal spacing, 1 = chest to back (push_rank_min). See Tuning::press_k.
+    pub packed: f32,
+    /// (press_k) the press closed it up further this tick (no relaxation)
+    pub packed_in: bool,
     /// Position at the last morale tick (to credit ground regained by coming on again).
     pub gg_pos: V2,
     pub evade_left: f32,
@@ -525,7 +530,7 @@ pub struct World {
     pub ended: bool,
     pub winner: Option<u8>,
     /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
-    pub cas_cause: Vec<[f32; 6]>,
+    pub cas_cause: Vec<[f32; 7]>,
     /// Scratch: officer-targeting multiplier for the casualties being applied.
     pub officer_bias: f32,
     /// (leader_risk_k) penetration of the weapon behind the hit being applied (-1 = none/unknown)
@@ -665,7 +670,7 @@ impl World {
         for e in &w.els {
             sides[e.side as usize].men0 += e.men0;
         }
-        w.cas_cause = vec![[0.0; 6]; sides.len()];
+        w.cas_cause = vec![[0.0; 7]; sides.len()];
         w.sides = sides;
         for z in &sc.zones {
             w.zones.push(Zone { id: z.id.clone(), shape: z.shape.clone(), owner: -1, key: z.key });
@@ -943,6 +948,8 @@ impl World {
                 sup_gap: 0.0,
                 beaten_t: -1e9,
                 ground_given: 0.0,
+                packed: 0.0,
+                packed_in: false,
                 gg_pos: V2::new(0.0, 0.0),
                 evade_left: 0.0,
                 rout_t: 0.0,
