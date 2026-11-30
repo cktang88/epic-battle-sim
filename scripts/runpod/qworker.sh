@@ -27,7 +27,12 @@ while true; do
   [ -n "$PATCH" ] && [ -s "$PATCH" ] && git apply "$PATCH" >> $Q/worker.log 2>&1
   [ -n "$ENVF" ] && [ -s "$ENVF" ] && . "$ENVF"
   export CARGO_TARGET_DIR=/root/tgt/$L
-  cargo build --release -q >> $Q/worker.log 2>&1
+  if ! cargo build --release -q >> $Q/worker.log 2>&1; then
+    echo "BUILD_FAILED see worker.log" > /workspace/res/$L.txt
+    echo "$(date +%T) BUILD_FAILED $L" >> $Q/worker.log
+    unset PATCH ENVF SCEN BSIM_TUNE; cd /; rm -rf /root/w/$L /root/tgt/$L; ( cd /root/ebs && git worktree prune )
+    mv $Q/running/$name.job $Q/done/; continue
+  fi
   # full eval output (checkpoint tables) per scenario in /workspace/res/<label>.full/ (podfull.sh)
   rm -rf /workspace/res/$L.full; mkdir -p /workspace/res/$L.full; export FULLD=/workspace/res/$L.full
   ls ${SCEN:-scenarios/*.json scenarios/tests/*.json} | xargs -P8 -I{} sh -c "o=\$FULLD/\$(echo {} | sed 's|scenarios/||; s|/|_|g'); \$CARGO_TARGET_DIR/release/battlesim eval {} --runs $R 2>/dev/null > \$o.txt; grep -o 'closeness): [0-9.]*' \$o.txt | sed 's|^|{} |'" | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp

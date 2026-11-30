@@ -1,6 +1,9 @@
 #!/bin/bash
 # Queue a whole-suite run on the pod for local HEAD + uncommitted diff, and return at once.
 #   scripts/runpod/podsuite.sh <label> [runs=4] ['ENV=value', e.g. 'BSIM_TUNE={"m_push":0.2}'] [scenario glob]
+# NOTE: the diff of the checkout you run it from is shipped -- agents must run it from their own
+# worktree (never the shared main checkout, where someone may be mid-edit). A build failure is
+# reported as BUILD_FAILED in the results.
 # The pod's worker (qworker.sh) runs queued jobs back to back at full parallelism; queue several so
 # the pod never idles. Results: podget.sh. Queue state: podq.sh. HEAD must be pushed.
 set -e
@@ -14,7 +17,8 @@ git diff HEAD -- crates scenarios > "$TMPD/d.patch"
 : > "$TMPD/env.sh"
 if [ -n "$ENVX" ]; then printf 'export %s=%q\n' "${ENVX%%=*}" "${ENVX#*=}" > "$TMPD/env.sh"; fi
 { echo "L=$L"; echo "H=$H"; echo "R=$R"; echo "PATCH=/workspace/q/$L.patch"; echo "ENVF=/workspace/q/$L.env"; [ -n "$SCEN" ] && echo "SCEN='$SCEN'"; } > "$TMPD/job"
-python3 "$P" "mkdir -p /workspace/q/pending; rm -f /workspace/res/$L.txt" 30 >/dev/null
+# re-queuing a label replaces its outdated pending job(s)
+python3 "$P" "mkdir -p /workspace/q/pending; rm -f /workspace/res/$L.txt /workspace/q/pending/*_$L.job" 30 >/dev/null
 [ -s "$TMPD/d.patch" ] && python3 "$P" --put "$TMPD/d.patch" /workspace/q/$L.patch >/dev/null || python3 "$P" "rm -f /workspace/q/$L.patch" 20 >/dev/null
 python3 "$P" --put "$TMPD/env.sh" /workspace/q/$L.env >/dev/null
 # upload beside it and rename: a running bash keeps reading its old copy (rewriting in place corrupts it)
