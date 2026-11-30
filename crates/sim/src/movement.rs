@@ -15,7 +15,7 @@ impl World {
         let dt = self.dt;
         for i in 0..self.els.len() {
             let e = &self.els[i];
-            if !self.reg.unit_types[e.ut].stakes || !e.active() || e.state.fleeing() {
+            if !e.stakes || !e.active() || e.state.fleeing() {
                 continue;
             }
             if e.vel.len() > 0.1 || e.melee_any {

@@ -235,6 +235,8 @@ pub struct Element {
     /// Time at which a recoiled body has re-formed and resumes its order.
     pub recoil_t: f32,
     pub stalled: bool,
+    /// Carries stakes to plant when halted (UnitGroupSpec.stakes or the unit type).
+    pub stakes: bool,
     pub first_left: f32,
     pub melee_s: f32,
     pub experience: f32,
@@ -866,6 +868,7 @@ impl World {
                 pursue_origin: pos,
                 feigning: false,
                 stalled: false,
+                stakes: g.stakes || udef.stakes,
                 first_left: 0.0,
                 melee_s: 0.0,
                 experience,

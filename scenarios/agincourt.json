@@ -143,6 +143,7 @@
      "units": [
       {
        "type": "english_longbowman",
+       "stakes": true,
        "count": 5,
        "men": 300,
        "name": "Archers (left wing)",
@@ -225,6 +226,7 @@
      "units": [
       {
        "type": "english_longbowman",
+       "stakes": true,
        "count": 3,
        "men": 333,
        "name": "Archers (left wedge)",
@@ -305,6 +307,7 @@
      "units": [
       {
        "type": "english_longbowman",
+       "stakes": true,
        "count": 3,
        "men": 333,
        "name": "Archers (right wedge)",
@@ -385,6 +388,7 @@
      "units": [
       {
        "type": "english_longbowman",
+       "stakes": true,
        "count": 5,
        "men": 300,
        "name": "Archers (right wing)",

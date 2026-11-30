@@ -330,6 +330,10 @@ pub struct CommandSpec {
 pub struct UnitGroupSpec {
     #[serde(rename = "type")]
     pub unit_type: String,
+    /// The men carry stakes to plant before their front when halted (a pre-battle order: Henry V had
+    /// every archer cut and carry a stake, Gesta Henrici Quinti ch. 11). Not a property of the type.
+    #[serde(default)]
+    pub stakes: bool,
     #[serde(default = "one_u")]
     pub count: u32,
     /// Men per element.
