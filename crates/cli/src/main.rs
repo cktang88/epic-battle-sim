@@ -351,6 +351,7 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 "fe": e.front_enemy.map(|(j, d)| format!("{}@{:.0}", j, d)),
                 "ch": e.charge,
                 "tg": e.target,
+                "kw": e.contact_w.iter().map(|&(j, a, w)| serde_json::json!([j, a, (w * 10.0).round() / 10.0])).collect::<Vec<_>>(),
                 "am": (e.ammo.iter().sum::<f32>() * 10.0).round() / 10.0,
             })
         })

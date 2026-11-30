@@ -584,6 +584,35 @@ pub struct Tuning {
     /// left above its cap (leader rode off or fell, band offsets re-centred) is frozen there until
     /// a one-off shock knocks it below (morale audit 2026-11-30).
     pub mor_cap_fix: f32,
+    /// (contact_face_k, audit F2/F12) How wide a melee contact is.
+    /// 0 = old: overlap of the two boxes projected across the line between their centres, per pair,
+    /// with no cap (a body met by several enemies fought each with its whole projected front).
+    /// 1 = the contact width is the length of the shared boundary: the part of each body's face in
+    /// contact (front/rear edge for a frontal/rear contact, the side edge for a flank contact) along
+    /// which the other body lies within the contact gap, the shorter of the two.
+    /// 2 = 1, and each body's face length is shared out among all its contacts on that face in
+    /// proportion to their raw width (order-independent), so the men counted as fighting on a face
+    /// never exceed the files a body actually has there: a man in the front rank strikes one enemy,
+    /// not one per enemy body touching him (melee_dynamics.md 9: engaged = files in contact x the
+    /// fighting ranks; formations_spacing.md: a file occupies file_w of frontage).
+    /// 3 = 2, and a fugitive body's frontage is likewise shared among the bodies pursuing it (F12),
+    /// instead of each pursuer cutting down min(its width, the fugitives' width) on its own.
+    pub contact_face_k: f32,
+    /// (flank_once_k, audit F3) Count each real effect of a flank or rear attack once.
+    /// The real effects (sources in combat.rs at the terms): fewer defenders can face the threat
+    /// (Polybius 18.26.4, 18.30.4: the phalanx cannot turn; BG 1.25: legions face about in two
+    /// divisions) = `engaged_men` on a flank/rear face, scaled by the formation's flank/rear
+    /// exposure; the unshielded side is exposed (Plutarch Aem. 20: "where their armour gave no
+    /// protection") = the shield term of `protection`; and the shock (du Picq, Battle Studies: "the
+    /// contagion of fear") = morale.rs m_flank/m_rear. Compression of a body pressed on several sides
+    /// (Ammianus 31.13; compression_crush.md 4: the defender's kill-back falls, the attacker's kill
+    /// rate per man is unchanged) stays as `crowd` in melee_power.
+    /// 0 = old. 1 = remove the duplicates: flank_mult/rear_mult on casualties (now the exposure
+    /// divides the defenders who can face), the 1.15 shield-side factor, the x1.5 per extra face
+    /// "surrounded" casualty multiplier and the pursuit x(1+0.7 per extra face), flank_mult and the
+    /// x1.3 fear in the overhang wrap, and the 60 s breach relabel of the whole front as a flank.
+    /// 2 = 1 and also no crowding (A/B only).
+    pub flank_once_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -774,6 +803,8 @@ impl Default for Tuning {
             elite_rally_k: 0.0,
             refuse_fire_fix: 0.0,
             mor_cap_fix: 0.0,
+            contact_face_k: 0.0,
+            flank_once_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

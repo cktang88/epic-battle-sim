@@ -1119,7 +1119,8 @@ impl World {
             sides_hit[i] |= 1 << (ai as u8);
             sides_hit[j] |= 1 << (aj as u8);
         }
-        for (i, j, asp_i, asp_j) in pairs {
+        let (pair_w, purs_scale) = self.contact_widths(&pairs);
+        for (k, (i, j, asp_i, asp_j)) in pairs.into_iter().enumerate() {
             if !self.els[i].active() || !self.els[j].active() {
                 continue;
             }
@@ -1130,13 +1131,13 @@ impl World {
             }
             if fi || fj {
                 let (p, r) = if fi { (j, i) } else { (i, j) };
-                self.pursuit_hit(p, r, sides_hit[r]);
+                self.pursuit_hit(p, r, sides_hit[r], purs_scale[r]);
                 continue;
             }
             if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
                 continue;
             }
-            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j]);
+            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], pair_w[k]);
         }
         // record melee time
         for e in self.els.iter_mut() {
@@ -1144,6 +1145,89 @@ impl World {
                 e.melee_s += self.dt;
             }
         }
+    }
+
+    /// (contact_face_k) Width of each melee contact, and per fugitive body the share of its frontage
+    /// each pursuer gets. None / 1.0 = old behaviour (projection across the centre line, per pair).
+    ///
+    /// The width of a contact is the stretch of each body's face along which the other body lies
+    /// within reach (`Obb::face_contact`: from 4 m inside the face line, where interpenetrating boxes
+    /// still stand face to face, to 3 m in front of it, a little beyond the 2.5 m contact gap of
+    /// tactics.rs), the shorter of the two bodies' measures. Then (contact_face_k >= 2) every face
+    /// is a budget: a body's front of W m holds W/file_w files, and a front-rank man fights the enemy
+    /// in front of him, not every enemy body that touches his line. Where several contacts claim more
+    /// than the face is long (stacked enemy bodies, two blocks against one, rotated boxes) the face
+    /// is shared out in proportion to each contact's raw width; each pair then takes the smaller of
+    /// its two sides' allocations. Proportional, so the result does not depend on the order in
+    /// which pairs are processed (x_contact_cap gave the whole face to the first pair).
+    fn contact_widths(&self, pairs: &[(usize, usize, Aspect, Aspect)]) -> (Vec<Option<f32>>, Vec<f32>) {
+        let n = self.els.len();
+        let cf = self.tun.contact_face_k;
+        let mut pair_w: Vec<Option<f32>> = vec![None; pairs.len()];
+        let mut purs_scale = vec![1.0f32; n];
+        if cf <= 0.0 {
+            return (pair_w, purs_scale);
+        }
+        let (tol, inner) = (3.0f32, 4.0f32);
+        let mut face_sum = vec![[0.0f32; 4]; n];
+        let mut raw: Vec<Option<(f32, u8, u8)>> = vec![None; pairs.len()];
+        let mut purs_sum = vec![0.0f32; n];
+        for (k, &(i, j, ai, aj)) in pairs.iter().enumerate() {
+            let (ei, ej) = (&self.els[i], &self.els[j]);
+            if !ei.active() || !ej.active() {
+                continue;
+            }
+            let fi = ei.state.fleeing() && !ei.feigning;
+            let fj = ej.state.fleeing() && !ej.feigning;
+            if fi && fj {
+                continue;
+            }
+            if fi || fj {
+                let (p, r) = if fi { (j, i) } else { (i, j) };
+                purs_sum[r] += self.els[p].width.min(self.els[r].width);
+                continue;
+            }
+            if ei.lull_left > 0.0 || ej.lull_left > 0.0 {
+                continue;
+            }
+            let (oi, oj) = (ei.obb(), ej.obb());
+            let (fa, fb) = (oi.face_of(ai as u8, &oj), oj.face_of(aj as u8, &oi));
+            let len_on = |o: &crate::geom::Obb, f: u8, other: &crate::geom::Obb| {
+                let l = o.face_contact(f, other, tol, inner);
+                if l >= 1.0 {
+                    return l;
+                }
+                // the other body lies wholly inside or beyond the band (deep interpenetration, or a
+                // label from line_aspect that is not this face): its lateral overlap with the face
+                o.overlap_on(other, o.face(f).1).min(2.0 * o.face(f).3)
+            };
+            let la = 2.0 * oi.face(fa).3;
+            let lb = 2.0 * oj.face(fb).3;
+            let w = len_on(&oi, fa, &oj).min(len_on(&oj, fb, &oi)).max(2.0).min(la).min(lb);
+            face_sum[i][fa as usize] += w;
+            face_sum[j][fb as usize] += w;
+            raw[k] = Some((w, fa, fb));
+        }
+        for (k, &(i, j, _, _)) in pairs.iter().enumerate() {
+            let Some((w, fa, fb)) = raw[k] else { continue };
+            if cf < 2.0 {
+                pair_w[k] = Some(w);
+                continue;
+            }
+            let cap = |x: usize, f: u8| {
+                let len = 2.0 * self.els[x].obb().face(f).3;
+                (len / face_sum[x][f as usize].max(1e-3)).min(1.0)
+            };
+            pair_w[k] = Some(w * cap(i, fa).min(cap(j, fb)));
+        }
+        if cf >= 3.0 {
+            for r in 0..n {
+                if purs_sum[r] > 0.0 {
+                    purs_scale[r] = (self.els[r].width / purs_sum[r]).min(1.0);
+                }
+            }
+        }
+        (pair_w, purs_scale)
     }
 
     /// Can body `l` give ground away from `w`? Not if a formed friendly body stands close behind it
@@ -1247,13 +1331,20 @@ impl World {
             // gaps in the front band not yet filled from the rear do not strike
             // the segments wheeled back to a flank no longer fight to the front (second front)
             (Aspect::Front, _) => (w / f.file_w) * fr * self.front_fill(ei) * (1.0 - (e.turned[0] + e.turned[1]) / NSEG as f32).max(0.0),
+            // (flank_once_k) the one term for "fewer defenders can face the threat": the men along the
+            // threatened side, fewer still in a formation that cannot turn (Polybius 18.26.4, 18.30.4:
+            // the phalanx cannot face about) and more in one that can split (BG 1.25: legions faced
+            // about in two divisions) -- the formation's flank/rear exposure, which used to scale
+            // the casualties as flank_mult/rear_mult instead
+            (Aspect::Flank, _) if self.tun.flank_once_k > 0.0 => (w / f.rank_d.max(0.5)).min(ranks) * 1.5 / f.flank_exposure.max(0.5),
+            (Aspect::Rear, _) if self.tun.flank_once_k > 0.0 => (w / f.file_w) * 0.5 / f.rear_exposure.max(0.5),
             (Aspect::Flank, _) => (w / f.rank_d.max(0.5)).min(ranks) * 1.5,
             (Aspect::Rear, _) => (w / f.file_w) * 0.5,
         };
         v.min(men)
     }
 
-    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8) {
+    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8, w_face: Option<f32>) {
         let dt = self.dt;
         let ea = self.els[a].obb();
         let eb = self.els[b].obb();
@@ -1261,14 +1352,20 @@ impl World {
         let perp = axis.perp();
         let w = ea.overlap_on(&eb, perp).min(self.els[a].width).min(self.els[b].width).max(2.0);
         // breach makes the broken side fight as if flanked
-        let asp_a = if self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
-        let asp_b = if self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
+        // (flank_once_k: no. The relabel cut the whole front's fighters ~20x (flank formula of
+        // engaged_men) and raised its losses by flank_mult, for 60 s, on top of the breach's own
+        // cohesion and morale blow; the men where the line is torn are already disordered there.)
+        let relabel = self.tun.flank_once_k <= 0.0;
+        let asp_a = if relabel && self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
+        let asp_b = if relabel && self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
         // share of each body's front this contact engages; overlapping contacts cannot engage
         // more than the whole front (a maniple pressed by several syntagmata is one front)
         let mut shares = [0.0f32; 2];
         // experiment: a contact cannot be wider than the free front left on either body
         let fi = |x: Aspect| match x { Aspect::Front => 0usize, Aspect::Flank => 1, Aspect::Rear => 2 };
-        let w = if self.tun.x_contact_cap > 0.0 {
+        let w = if let Some(wf) = w_face {
+            wf
+        } else if self.tun.x_contact_cap > 0.0 {
             let face_w = |e: &Element, x: Aspect| if x == Aspect::Flank { e.depth.max(2.0) * 2.0 } else { e.width };
             let (ea_, eb_) = (&self.els[a], &self.els[b]);
             let fa = if self.tun.x_contact_cap >= 2.0 { (1.0 - ea_.x_eng[fi(asp_a)]).max(0.0) * face_w(ea_, asp_a) } else { (1.0 - ea_.engaged_share).max(0.0) * ea_.width };
@@ -1281,9 +1378,11 @@ impl World {
             }
             wc
         } else { w };
-        if self.tun.x_contact_cap > 0.0 && w < 1.0 {
+        if self.tun.x_contact_cap > 0.0 && w_face.is_none() && w < 1.0 {
             return;
         }
+        self.els[a].contact_w.push((b as u32, asp_a as u8, w));
+        self.els[b].contact_w.push((a as u32, asp_b as u8, w));
         for (k, &x) in [a, b].iter().enumerate() {
             let e = &mut self.els[x];
             let want = (w / e.width.max(1.0)).clamp(0.0, 1.0);
@@ -1657,10 +1756,12 @@ impl World {
         let men = (wrap_len / fx.file_w * fr * 0.6).min(ex.men * 0.4);
         let q = 0.5 + 0.7 * ex.quality;
         let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue_front()) * Self::morale_factor(ex.state) * self.tun.melee_mult;
-        let mult = 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure;
+        let once = self.tun.flank_once_k > 0.0;
+        let mult = if once { 1.0 } else { 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure };
         let pen = defeat_prob(ux.melee_pen, self.protection(y, crate::data::DamageClass::Missile, Aspect::Flank, true));
         let cas = rng.poisson(power * mult * pen * self.dt / 60.0);
-        let terror = ux.terror;
+        // (flank_once_k) the fear of being taken in flank is morale.rs m_flank (fed by wrap_men below)
+        let terror = if once { ux.terror } else { ux.terror * 1.3 };
         let (ey_depth, ey_width) = (ey.depth, ey.width);
         // curl the wings forward for visuals / geometry
         {
@@ -1686,7 +1787,7 @@ impl World {
             ey.threat_flank = 2;
         }
         self.cas_band = 3;
-        self.casualties(y, cas, Cause::Melee, terror * 1.3);
+        self.casualties(y, cas, Cause::Melee, terror);
         self.cas_band = 0;
     }
 
@@ -1705,7 +1806,9 @@ impl World {
         let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         // crowding: pressed from several sides -> men can't use weapons
         let sides = hit_x.count_ones() as f32;
-        let crowd = 1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0));
+        // (flank_once_k 1 keeps this: compression is the defender's kill-back falling, compression_crush.md
+        // 4, Ammianus 31.13 "could scarcely draw his sword"; 2 drops it for the A/B)
+        let crowd = if self.tun.flank_once_k >= 2.0 { 1.0 } else { 1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0)) };
         // reach: long pikes keep shorter weapons at bay while the block is intact
         // The hedge protects in proportion to how intact the block is (Polybius 18.29-32); once its
         // order breaks up and swordsmen get inside the points, the long weapon becomes a liability.
@@ -1815,7 +1918,12 @@ impl World {
         let fy = &self.reg.formations[ey.form];
         let terr = self.ground_melee_def(ey.pos);
         let mut m = 1.0 / (fy.melee_def.max(0.2) * terr);
-        if !fy.all_round {
+        // (flank_once_k) none of these: the exposed side is the shield term of `protection` (Plutarch
+        // Aem. 20, the flank "where their armour gave no protection"); fewer men able to face is in
+        // engaged_men; the attacker's own blows add up per pair. compression_crush.md 4: the kill rate
+        // per attacker against a pressed body is unchanged, only its kill-back falls (crowd).
+        let once = self.tun.flank_once_k > 0.0;
+        if !fy.all_round && !once {
             m *= match asp_y {
                 Aspect::Front => 1.0,
                 Aspect::Flank => 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure,
@@ -1828,7 +1936,9 @@ impl World {
         }
         // surrounded men cannot defend themselves (Cannae)
         let sides = hit_y.count_ones() as f32;
-        m *= 1.0 + 0.5 * (sides - 1.0).max(0.0);
+        if !once {
+            m *= 1.0 + 0.5 * (sides - 1.0).max(0.0);
+        }
         if ey.form_left > 0.0 {
             m *= 1.4;
         }
@@ -1885,13 +1995,15 @@ impl World {
         }
     }
 
-    fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8) {
+    fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8, scale: f32) {
         let pe = &self.els[p];
         let pu = &self.reg.unit_types[pe.ut];
         let pf = &self.reg.formations[pe.form];
-        let files = (pe.width.min(self.els[r].width) / pf.file_w).max(1.0);
+        // (contact_face_k 3) the fugitives' frontage is shared among the bodies pursuing them (scale)
+        let files = (pe.width.min(self.els[r].width) * scale / pf.file_w).max(1.0);
         let engaged = (files * pf.melee_ranks.min(pe.ranks)).min(pe.men);
-        let surrounded = 1.0 + 0.7 * (hit_r.count_ones() as f32 - 1.0).max(0.0);
+        // (flank_once_k) no surrounded multiplier: each pursuer pair already adds its own kills
+        let surrounded = if self.tun.flank_once_k > 0.0 { 1.0 } else { 1.0 + 0.7 * (hit_r.count_ones() as f32 - 1.0).max(0.0) };
         let blown = 1.0 - 0.4 * pe.blown;
         let cas = engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * 10.0;
         let mut rng = self.rng(p as u64 * 31 + r as u64, 0x9A85);

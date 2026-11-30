@@ -185,6 +185,64 @@ impl Obb {
         let eb = o.proj_extent(axis);
         ((a0 + ea).min(b0 + eb) - (a0 - ea).max(b0 - eb)).max(0.0)
     }
+    /// (outward normal, tangent, distance of the face from the centre, half-length) of face `k`:
+    /// 0 front, 1 left, 2 right, 3 rear.
+    pub fn face(&self, k: u8) -> (V2, V2, f32, f32) {
+        match k {
+            0 => (self.fwd, self.right, self.hd, self.hw),
+            1 => (-self.right, self.fwd, self.hw, self.hd),
+            2 => (self.right, self.fwd, self.hw, self.hd),
+            _ => (-self.fwd, self.right, self.hd, self.hw),
+        }
+    }
+    /// Face of this box that body `o` touches, from the aspect label (0 front, 1 flank, 2 rear):
+    /// a flank contact is on the side where `o`'s centre lies.
+    pub fn face_of(&self, asp: u8, o: &Obb) -> u8 {
+        match asp {
+            1 => if self.local(o.c).0 < 0.0 { 1 } else { 2 },
+            2 => 3,
+            _ => 0,
+        }
+    }
+    /// Length of face `k` of this box along which box `o` lies within the contact band: the part of
+    /// `o` between `inner` m behind the face line and `tol` m in front of it, projected on the face
+    /// and clipped to the face's own length. This is the stretch of this body's face that has enemy
+    /// men in reach of it, not the projection of the whole enemy box on some axis.
+    pub fn face_contact(&self, k: u8, o: &Obb, tol: f32, inner: f32) -> f32 {
+        let (n, t, h, l) = self.face(k);
+        let base = self.c.dot(n);
+        let (lo_n, hi_n) = (base + h - inner, base + h + tol);
+        // clip o's polygon to the slab lo_n <= p.n <= hi_n (Sutherland-Hodgman, two half-planes)
+        let mut poly: Vec<V2> = o.corners().to_vec();
+        for (lim, keep_above) in [(lo_n, true), (hi_n, false)] {
+            let inside = |p: V2| if keep_above { p.dot(n) >= lim } else { p.dot(n) <= lim };
+            let mut out = Vec::with_capacity(poly.len() + 2);
+            for i in 0..poly.len() {
+                let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
+                let (ia, ib) = (inside(a), inside(b));
+                if ia {
+                    out.push(a);
+                }
+                if ia != ib {
+                    let (da, db) = (a.dot(n) - lim, b.dot(n) - lim);
+                    let s = da / (da - db);
+                    out.push(a + (b - a) * s);
+                }
+            }
+            poly = out;
+            if poly.is_empty() {
+                return 0.0;
+            }
+        }
+        let c0 = self.c.dot(t);
+        let (mut lo, mut hi) = (f32::MAX, f32::MIN);
+        for p in &poly {
+            let u = p.dot(t) - c0;
+            lo = lo.min(u);
+            hi = hi.max(u);
+        }
+        (hi.min(l) - lo.max(-l)).max(0.0)
+    }
     pub fn contains(&self, p: V2) -> bool {
         let (u, v) = self.local(p);
         u.abs() <= self.hw && v.abs() <= self.hd

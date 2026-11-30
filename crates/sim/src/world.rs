@@ -153,6 +153,8 @@ pub struct Element {
     /// Scratch: share of the front already engaged by melee contacts this tick (capped at 1).
     pub engaged_share: f32,
     pub x_eng: [f32; 3],
+    /// Scratch (instrumentation): melee contact widths used this tick, (enemy idx, aspect, width m).
+    pub contact_w: Vec<(u32, u8, f32)>,
     pub x_home: Option<V2>,
     /// Physiology: short-term reserve used (0..1), long-term endurance used (0..1),
     /// core temperature rise (C above 37), water deficit (fraction of body mass).
@@ -835,6 +837,7 @@ impl World {
                 seek_flanks: false,
                 engaged_share: 0.0,
                 x_eng: [0.0; 3],
+                contact_w: Vec::new(),
                 x_home: None,
                 fat_fast: 0.0,
                 fat_slow: g.fatigue.unwrap_or((1.0 - rest) * 0.35),
