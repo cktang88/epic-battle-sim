@@ -759,7 +759,18 @@ impl World {
         // the way -- unless an enemy is already upon them
         if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
             if let Some(oj) = self.ordered_target_el(i, 1500.0) {
-                let close = tgt.map(|(_, d)| d < 60.0).unwrap_or(false);
+                // ...or enemy horse is riding at them: a body charged in the flank on the way is
+                // ridden down (Leuthen: Driesen's reserve met Lucchesi's counter-attack first)
+                let close = tgt
+                    .map(|(j, d)| {
+                        let o = &self.els[j as usize];
+                        d < 60.0
+                            || (d < 250.0
+                                && matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant)
+                                && o.vel.len() > 1.0
+                                && o.vel.dot((self.els[i].pos - o.pos).norm()) > 0.5 * o.vel.len())
+                    })
+                    .unwrap_or(false);
                 if !close {
                     let d = self.obbs[i].gap(&self.obbs[oj]).max(0.0);
                     tgt = Some((oj as u32, d));

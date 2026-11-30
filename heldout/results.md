@@ -121,3 +121,21 @@ Fidelity (historical winner rate). Historical winners: Carrhae par, Adrianople g
 | sum Δ vs A | | −2.5 | −7.3 | −4.6 | −3.1 |
 
 At 16 runs D's Adrianople result reverses (8 runs: −1.9; 16 runs: −5.7, winner rate 5/16 -> 1/16): enveloped bodies shed their end segments and keep fighting, armies break later, so the envelopment no longer destroys the army. B: neutral except Leuthen (winner rate 14 -> 8/16; armies often never break, decided on tie-break). C: re-facing without cost blunts envelopment/rear attacks (Adrianople 5 -> 1, Rocroi 1 -> 0). Bands on (A) vs off (E): +3.1 summed, within seed noise per battle.
+
+## 2026-11-30 — run 6 (frozen build of origin/main cbff1f1 "Fixes from the Agincourt/Gaugamela root-cause analysis", temp worktree; 16 runs, seeds 1-16)
+A6 = defaults (bands neutral; C-in-C = shallowest leader; cavalry rides for its named target; charge nerve not re-tested in lulls, scaled by impetus). B6 = A6 + second_front_k 1.0 (new re-facing: cost when turning segments in melee or under fire; no turn when pressed on both sides or contacted on 3+ sides). Baseline = run-5 E (bands off, f4f3a1f). Fidelity (historical winner wins / 16).
+
+| battle | run-5 E | A6 | A6−E | B6 | B6−A6 |
+|---|---|---|---|---|---|
+| carrhae | 45.4 (1) | 43.1 (0) | −2.3 | 42.8 (0) | −0.3 |
+| adrianople | 60.4 (3) | 59.7 (4) | −0.7 | 55.0 (2) | −4.7 |
+| bannockburn | 46.7 (0) | 48.5 (0) | +1.8 | 48.5 (0) | 0 (bit-identical) |
+| rocroi | 55.7 (2) | 60.0 (2) | +4.3 | 55.8 (1) | −4.2 |
+| leuthen | 93.5 (15) | 89.2 (11) | −4.3 | 90.5 (13) | +1.3 |
+| sum | | | −1.2 | | −7.9 |
+
+Checkpoint pass rates behind the moves (16 runs, E -> A6 -> B6):
+- Rocroi: defender's right-wing horse broken (by the ride round into its rear) 25% -> 69% -> 25%; defender's left-wing horse broken 38% -> 62% -> 81%; rear-attacked second-line infantry routs 6% -> 6% -> 6%; tercios routing late 19% -> 6% -> 6%.
+- Leuthen: historical winner 94% -> 69% -> 81%; counter-attacking cavalry wing routed 75% -> 38% -> 75%; defender's army breaks 94% -> 69% -> 69%; flank wing routs 100% in all; village taken 75% -> 69% -> 38%.
+- Adrianople: defender of the laager wins 19% -> 25% -> 12%; Roman army breaks 19% -> 25% -> 12%; Roman losses in band 19% -> 19% -> 6%.
+None of my scenarios lacks a leader on the root command, so fix (1) should not apply here; the moves are from (2)/(3).
