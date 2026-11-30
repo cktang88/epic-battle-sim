@@ -22,6 +22,7 @@ impl World {
             e.press_recv_prev = e.press_recv;
             e.press_recv = 0.0;
             e.engaged_share = 0.0;
+            e.x_eng = [0.0; 3];
             e.seg_engaged = [0.0; NSEG];
             e.wrap_men = 0.0;
         }
@@ -88,6 +89,10 @@ impl World {
                 if m / total > 0.75 {
                     let old = self.zones[zi].owner;
                     if old != best as i8 {
+                        if std::env::var("BSIM_DEBUG_ZONE").is_ok() {
+                            let who: Vec<String> = self.els.iter().filter(|e| e.active() && self.zones[zi].shape.contains(e.pos)).map(|e| format!("{}[s{} {:?} {:?} men {:.0}]", e.name, e.side, e.state, e.act, e.men)).collect();
+                            eprintln!("zone t={:.0} {} -> side {}: {:?}", self.t, self.zones[zi].id, best, who);
+                        }
                         self.zones[zi].owner = best as i8;
                         if old >= 0 {
                             let (zid, sname) = (self.zones[zi].id.clone(), self.sides[best].name.clone());

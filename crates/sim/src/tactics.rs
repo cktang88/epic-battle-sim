@@ -418,12 +418,12 @@ impl World {
             // front_enemy keeps the true gap distance as its value
             let front = front.map(|(j, _)| (j, me_obb.gap(&self.obbs[j as usize]).max(0.0)));
             if let Some(nm) = crate::dbg_env("BSIM_DEBUG_EL") {
-                if self.els[i].name == nm && full {
+                if nm.split('|').any(|x| x == self.els[i].name) && full {
                     let cs: Vec<String> = contacts.iter().map(|&(j, a)| format!("{}:{}", self.els[j as usize].name, a)).collect();
                     let fe = front.map(|(j, d)| format!("{}@{:.0}", self.els[j as usize].name, d)).unwrap_or("-".into());
                     let ch = self.els[i].charge.map(|j| self.els[j as usize].name.clone()).unwrap_or("-".into());
                     let g = self.els[i].goal;
-                    eprintln!("dbg t={:.0} {} turned={:?}/{:.2} thw={:?} threat_flank={} contacts={:?} front={} charge={} goal=({:.0},{:.0}) act={:?} face={:.0}", self.t, nm, self.els[i].turned, self.els[i].turned_rear, self.els[i].threat_w, threat_flank, cs, fe, ch, g.x, g.y, self.els[i].act, self.els[i].facing.to_degrees());
+                    eprintln!("dbg t={:.0} {} turned={:?}/{:.2} thw={:?} threat_flank={} contacts={:?} front={} charge={} goal=({:.0},{:.0}) act={:?} face={:.0} pos=({:.0},{:.0}) w={:.0} d={:.0} men={:.0} mode={:?}", self.t, nm, self.els[i].turned, self.els[i].turned_rear, self.els[i].threat_w, threat_flank, cs, fe, ch, g.x, g.y, self.els[i].act, self.els[i].facing.to_degrees(), self.els[i].pos.x, self.els[i].pos.y, self.els[i].width, self.els[i].depth, self.els[i].men, self.els[i].mode);
                 }
             }
             let e = &mut self.els[i];
@@ -488,6 +488,11 @@ impl World {
                 e.mill_left = (e.mill_left - dt).max(0.0);
                 e.lull_left = (e.lull_left - dt).max(0.0);
                 e.evade_left = (e.evade_left - dt).max(0.0);
+                if e.evade_left <= 0.0 && e.mode == Mode::Hold {
+                    if let Some(h) = e.x_home.take() {
+                        e.goal = h;
+                    }
+                }
                 e.breach_left = (e.breach_left - dt).max(0.0);
                 e.flank_hit_left = (e.flank_hit_left - dt).max(0.0);
                 e.charge_bonus = (e.charge_bonus - dt / 60.0).max(0.0);
@@ -561,10 +566,16 @@ impl World {
                     let o = &self.els[j as usize];
                     let heavy = matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) || !self.reg.unit_types[o.ut].skirmisher;
                     let evade_d = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 200.0 } else { 70.0 };
-                    if heavy && d < evade_d && !o.state.fleeing() {
+                    let td = self.terrain.def_at(self.els[i].pos);
+                    let walled = self.tun.x_evade > 0.0 && (self.terrain.fortified_at(self.els[i].pos) > 0.05 || td.horse >= 4.0 && matches!(o.kind, Kind::Cavalry | Kind::Chariot));
+                    if heavy && d < evade_d && !o.state.fleeing() && !walled {
                         let away = (self.els[i].pos - o.pos).norm();
+                        let x2 = self.tun.x_evade >= 2.0;
                         let e = &mut self.els[i];
                         if e.evade_left <= 0.0 {
+                            if x2 && e.mode == Mode::Hold && e.x_home.is_none() {
+                                e.x_home = Some(e.goal);
+                            }
                             e.evade_left = 60.0;
                             e.goal = e.pos + away * 180.0;
                             e.act = Act::Evading;
@@ -715,7 +726,7 @@ impl World {
                             let o = self.els[j as usize].pos;
                             let e = &mut self.els[i];
                             let b = (o - e.pos).bearing();
-                            if wrap_angle(b - e.goal_facing).abs() < 1.6 {
+                            if self.tun.x_b <= 0.0 && wrap_angle(b - e.goal_facing).abs() < 1.6 {
                                 e.goal_facing = b;
                             }
                         }

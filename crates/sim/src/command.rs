@@ -617,10 +617,39 @@ impl World {
                         .map(|el| el.pos)
                 }),
             };
+            if let Ok(nm) = std::env::var("BSIM_DEBUG_LEADER") {
+                if self.cmds[c].leader.as_ref().map(|l| l.spec.name.contains(&nm)).unwrap_or(false) && self.tick % 30 == 0 {
+                    let near: Vec<String> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].active() && pos.map(|p| self.els[e].pos.dist(p) < self.els[e].obb().radius() + 25.0).unwrap_or(false)).map(|&e| format!("{}[{:?} men {:.0} d {:.0}]", self.els[e].name, self.els[e].state, self.els[e].men, self.els[e].nearest_enemy.map(|x| x.1).unwrap_or(-1.0))).collect();
+                    eprintln!("leader t={:.0} {} pos={:?} best={:?} with={:?}", self.t, self.cmds[c].leader.as_ref().unwrap().spec.name, pos, best.map(|b| b.1), near);
+                }
+            }
             if let Some(p) = pos {
                 let dt = self.dt;
                 let l = self.cmds[c].leader.as_mut().unwrap();
-                if l.pos == V2::ZERO || front {
+                if front && self.tun.x_c > 0.0 && l.pos != V2::ZERO {
+                    // experiment: a leader in the fight stays with the body he is fighting in (he
+                    // cannot ride out of a melee or an encirclement), else rides to the front at a canter
+                    let lp = l.pos;
+                    let mut stay: Option<V2> = None;
+                    for &e in &self.cmds[c].all_elements {
+                        let el = &self.els[e];
+                        if el.active() && el.melee_any && el.pos.dist(lp) < el.obb().radius() + 10.0 {
+                            stay = Some(el.pos);
+                            break;
+                        }
+                    }
+                    let l = self.cmds[c].leader.as_mut().unwrap();
+                    match stay {
+                        Some(q) => l.pos = q,
+                        None => {
+                            let d = p - l.pos;
+                            let step = (6.0 * dt).min(d.len());
+                            if d.len() > 1e-3 {
+                                l.pos = l.pos + d.norm() * step;
+                            }
+                        }
+                    }
+                } else if l.pos == V2::ZERO || front {
                     l.pos = p;
                 } else {
                     // he rides to his post (trot ~3 m/s), he does not teleport

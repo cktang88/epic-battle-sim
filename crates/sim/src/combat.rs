@@ -987,6 +987,24 @@ impl World {
         // share of each body's front this contact engages; overlapping contacts cannot engage
         // more than the whole front (a maniple pressed by several syntagmata is one front)
         let mut shares = [0.0f32; 2];
+        // experiment: a contact cannot be wider than the free front left on either body
+        let fi = |x: Aspect| match x { Aspect::Front => 0usize, Aspect::Flank => 1, Aspect::Rear => 2 };
+        let w = if self.tun.x_contact_cap > 0.0 {
+            let face_w = |e: &Element, x: Aspect| if x == Aspect::Flank { e.depth.max(2.0) * 2.0 } else { e.width };
+            let (ea_, eb_) = (&self.els[a], &self.els[b]);
+            let fa = if self.tun.x_contact_cap >= 2.0 { (1.0 - ea_.x_eng[fi(asp_a)]).max(0.0) * face_w(ea_, asp_a) } else { (1.0 - ea_.engaged_share).max(0.0) * ea_.width };
+            let fb = if self.tun.x_contact_cap >= 2.0 { (1.0 - eb_.x_eng[fi(asp_b)]).max(0.0) * face_w(eb_, asp_b) } else { (1.0 - eb_.engaged_share).max(0.0) * eb_.width };
+            let wc = w.min(fa).min(fb);
+            if self.tun.x_contact_cap >= 2.0 {
+                let (wa, wb) = (face_w(&self.els[a], asp_a), face_w(&self.els[b], asp_b));
+                self.els[a].x_eng[fi(asp_a)] += wc / wa.max(1.0);
+                self.els[b].x_eng[fi(asp_b)] += wc / wb.max(1.0);
+            }
+            wc
+        } else { w };
+        if self.tun.x_contact_cap > 0.0 && w < 1.0 {
+            return;
+        }
         for (k, &x) in [a, b].iter().enumerate() {
             let e = &mut self.els[x];
             let want = (w / e.width.max(1.0)).clamp(0.0, 1.0);
@@ -1093,7 +1111,7 @@ impl World {
                 // ground given stays given: a holding body driven back holds where it now stands, it
                 // does not walk forward again into the enemy -- that is how Hannibal's convex centre
                 // became concave under the legions' pressure (Polybius 3.115; Sabin p. 7)
-                if l.mode == Mode::Hold {
+                if l.mode == Mode::Hold && self.tun.x_hold_anchor <= 0.0 {
                     l.goal += d;
                     l.slot += d;
                 }
@@ -1130,12 +1148,13 @@ impl World {
                 let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);
                 if rng.chance(p) {
                     let back = (self.els[loser].pos - self.els[winner].pos).norm();
+                    let anchor = self.tun.x_hold_anchor > 0.0;
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
                         let e = &mut self.els[x];
                         e.lull_left = self.tun.bout_lull_s;
                         e.act = Act::Lull;
                         e.pos += back * d;
-                        if e.mode == Mode::Hold {
+                        if e.mode == Mode::Hold && !anchor {
                             e.goal += back * d;
                             e.slot += back * d;
                         }
@@ -1367,6 +1386,9 @@ impl World {
         let cas = engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * 10.0;
         let mut rng = self.rng(p as u64 * 31 + r as u64, 0x9A85);
         let c = rng.poisson(cas);
+        if c > 0.0 && std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
+            eprintln!("pursuit t={:.0} side={} {} -> {} [{:?} men {:.0}] cas={}", self.t, self.els[p].side, self.els[p].name, self.els[r].name, self.els[r].state, self.els[r].men, c);
+        }
         // (surrender is decided in morale::surrender_phase, from the fugitives' situation)
         self.casualties(r, c, Cause::Pursuit, 1.0);
     }

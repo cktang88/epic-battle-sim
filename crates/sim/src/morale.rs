@@ -58,6 +58,45 @@ impl World {
 
     /// The shallowest command under (and including) `root` that has a leader (breadth-first).
     pub fn chief_of(&self, root: usize) -> Option<usize> {
+        if self.tun.x_chief >= 2.0 {
+            // experiment: the leader the side is named after ("English (Harold)")
+            let sname = &self.sides[self.cmds[root].side as usize].name;
+            if let (Some(a), Some(b)) = (sname.find('('), sname.find(')')) {
+                let tok = sname[a + 1..b].split(|c: char| c == '&' || c == ',').next().unwrap_or("").trim().split_whitespace().next().unwrap_or("").to_lowercase();
+                if tok.len() >= 3 {
+                    let mut best: Option<(usize, usize)> = None;
+                    let mut q = std::collections::VecDeque::from([root]);
+                    while let Some(c) = q.pop_front() {
+                        if let Some(l) = &self.cmds[c].leader {
+                            let n = l.spec.name.to_lowercase();
+                            if n.contains(&tok) && !n.contains("'s ") && !n.contains("' ") && best.map(|b| n.len() < b.1).unwrap_or(true) {
+                                best = Some((c, n.len()));
+                            }
+                        }
+                        q.extend(self.cmds[c].children.iter().copied());
+                    }
+                    if let Some((c, _)) = best {
+                        return Some(c);
+                    }
+                }
+            }
+        }
+        if self.tun.x_chief > 0.0 {
+            // experiment: the shallowest level of the tree that has leaders; among them the most
+            // eminent (charisma, then skill), not the first listed
+            let mut level = vec![root];
+            while !level.is_empty() {
+                let best = level.iter().copied().filter(|&c| self.cmds[c].leader.is_some()).max_by(|&a, &b| {
+                    let (la, lb) = (&self.cmds[a].leader.as_ref().unwrap().spec, &self.cmds[b].leader.as_ref().unwrap().spec);
+                    (la.charisma + 0.01 * la.skill).total_cmp(&(lb.charisma + 0.01 * lb.skill))
+                });
+                if best.is_some() {
+                    return best;
+                }
+                level = level.iter().flat_map(|&c| self.cmds[c].children.iter().copied()).collect();
+            }
+            return None;
+        }
         let mut q = std::collections::VecDeque::from([root]);
         while let Some(c) = q.pop_front() {
             if self.cmds[c].leader.is_some() {

@@ -176,6 +176,13 @@ pub struct Tuning {
     pub misread: f32,
     pub succession_min: f32,
     pub leader_exposure: f32,
+    pub x_contact_cap: f32,
+    pub x_hold_anchor: f32,
+    pub x_a: f32,
+    pub x_b: f32,
+    pub x_c: f32,
+    pub x_chief: f32,
+    pub x_evade: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -285,6 +292,13 @@ impl Default for Tuning {
             misread: 1.0,
             succession_min: 1.0,
             leader_exposure: 1.0,
+            x_contact_cap: 0.0,
+            x_hold_anchor: 0.0,
+            x_a: 0.0,
+            x_b: 0.0,
+            x_c: 0.0,
+            x_chief: 0.0,
+            x_evade: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

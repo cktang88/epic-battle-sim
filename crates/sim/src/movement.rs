@@ -204,7 +204,10 @@ impl World {
             let Some(dest) = dest else {
                 // stationary: turn to goal facing / target
                 let face_to = match e.target {
-                    Some(t) if e.act == Act::Firing || e.mode == Mode::Hold || e.mode == Mode::Bombard => (self.els[t as usize].pos - e.pos).bearing(),
+                    Some(t) if e.act == Act::Firing || e.mode == Mode::Hold || e.mode == Mode::Bombard => {
+                        let b = (self.els[t as usize].pos - e.pos).bearing();
+                        if self.tun.x_a > 0.0 && e.mode == Mode::Hold && crate::geom::wrap_angle(b - e.goal_facing).abs() > self.tun.fire_arc_deg.to_radians() { e.goal_facing } else { b }
+                    }
                     _ => e.goal_facing,
                 };
                 let turn = self.turn_rate(i);
