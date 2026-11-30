@@ -295,3 +295,49 @@ Same engine, 6 runs vs 12 runs: Pharsalus -13.1, Hydaspes -10.9, Leuctra +6.3, o
 These battles are bimodal: the winner flips by seed, so a 6-run score mostly reflects which seeds
 flipped. Mechanism decisions are now judged at 24 runs on the pod, reporting real battles and micro
 tests separately. Earlier 6-run deltas (bands, re-facing) are re-measured at 24 runs.
+
+## Engine bug round 3 (fog, fugitives, frontage, support, flank threat)
+
+24-run pod suites, real battles only; deltas are against the run before each change.
+
+Adopted:
+- **Fog and darkness limit perception** (previously they only reduced fire): Austerlitz +8.3, Cynoscephalae +3.8.
+- **Named-target cavalry still meets enemy horse riding at it within 250 m.** Fixes the held-out Leuthen regression.
+- **Fugitives blocked by an enemy body look for a way round** (only friend-blocked ones did): −6 summed. Routers no
+  longer freeze in contact and die there; the lost kills point to the beaten side's abandoned wounded (open, below).
+- **Bug hunt 1 fixes:**
+  - a leader whose command is in flight goes with its largest body;
+  - initiative waits while the script still holds an order for the command;
+  - at time-out a key zone counts only for a side standing in it.
+
+  Net +0.6.
+- **`support_lateral`:** a supporting friend must stand behind our frontage. Before, any friend 30 m back counted,
+  so a ragged line abreast "supported" itself. About +14 summed; every ancient battle rose.
+- **`attacker_era_k`:** pre-gunpowder heavy foot without missiles rarely falters short of a charge (Hdt 6.112).
+  Before, faltered hoplites would "halt and open fire" with no missiles. +2.2.
+- **Checkpoint fixes** (each failed by construction):
+  - Cynoscephalae tribune target corrected;
+  - Philip/Flamininus checks test the leader's position (`leader: true`);
+  - Thermopylae sortie checked after the march;
+  - a routed command is located by its fugitives.
+- **`LeaderSpec.with`:** a front-leading general's planned post (Philip with the right wing, Polybius 18.24).
+  Cynoscephalae 79.9 → 83.0 at 8 runs.
+
+Measured, not adopted (switches default off):
+- **`x_contact_cap=2`** (per-face free-front cap): −15 summed. Pydna −20.1 and Cynoscephalae −5.5; Hydaspes,
+  Gaugamela and Hastings up. Needs a frontage model that keeps the maniples' exploitation of phalanx gaps.
+- **`flank_closing`:** Pharsalus +28.2 and Thermopylae +6.4, but Agincourt −16.1 and Cannae −8.2. Pharsalus routs come
+  from Pompeian cohorts standing in Caesar's 32 m cohort intervals. The rule needs to tell real threats from spurious ones.
+- **`x_c`** (leader stays with his fighting body): +14.9 summed, but Philip died in 94% of runs. Refined to leave a body
+  that breaks (Polybius 18.26); re-testing.
+- **`field_wounded_k`, `foot_pursuit_k`, `x_a`, `x_evade`:** within noise.
+
+Open, largest deviations:
+- **Marathon (39%).** The Persian wing blocks never break. Their push drain is cancelled by leader-aura recovery
+  (unsourced `m_leader`), and contacts are intermittent under the bout model. The Greek taxis rout from flank-threat
+  drain.
+- **Agincourt.** English losses run at a median of about 29% against about 2-6% historically.
+- **Leuctra.** Friendly stacking and frontage sharing.
+
+Tooling: `run|timeline --snap F.jsonl` and `scripts/analysis/snap_summary.py` give per-command and per-element battle
+records for analysis.
