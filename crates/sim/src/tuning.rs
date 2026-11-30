@@ -269,7 +269,7 @@ impl Default for Tuning {
             plan_waits: 1.0,
             leader_follows: 1.0,
             flank_closing: 0.0,
-            flank_interval: 0.0,
+            flank_interval: 1.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 0.0,
