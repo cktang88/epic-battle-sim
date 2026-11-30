@@ -463,6 +463,9 @@ pub struct World {
     /// Each element's oriented box as of the last grid rebuild (perceive and fire use it; sin/cos once per tick).
     pub obbs: Vec<crate::geom::Obb>,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
+    /// perception line-of-sight per (observer, observed) element pair: (time, visibility); interior
+    /// mutability so perceive can fill it while reading the world
+    pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32)>>,
     pub ended: bool,
     pub winner: Option<u8>,
     /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
@@ -568,6 +571,7 @@ impl World {
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
             los_cache: HashMap::new(),
+            seen_cache: std::sync::Mutex::new(HashMap::new()),
             ended: false,
             winner: None,
             cas_cause: vec![],

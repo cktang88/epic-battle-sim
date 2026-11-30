@@ -99,6 +99,8 @@ pub struct Tuning {
     /// k in 0..1: the unanswered-fire drain is m_unanswered * ((1-k) + k * min(1, loss_rate / m_loss_ref)),
     /// i.e. it grows with the harm the fire does; 0 = constant m_unanswered (old).
     pub unans_harm_k: f32,
+    /// 1 = an enemy beyond 60 m with no terrain line of sight (crest, wood, village) is not perceived.
+    pub los_perceive: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -318,6 +320,7 @@ impl Default for Tuning {
             ha_shot: 0.0,
             ha_flank: 0.0,
             unans_harm_k: 0.0,
+            los_perceive: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 1.0,

@@ -366,6 +366,8 @@ impl World {
             let fire_all_round = all_round || (self.tun.ha_shot > 0.0 && self.is_horse_archer(i));
             let mut friends_k: Option<Vec<(u32, f32)>> = None;
             let fog_low = self.env.w.fog_below.is_some();
+            let los_seen = self.tun.los_perceive > 0.0;
+            let eye_i = self.reg.unit_types[self.els[i].ut].eye;
             let vis_i = if full { self.env.vis_range(self.terrain.elev_at(pos)) } else { 1e9 };
             // strongest threat or contact off the front, per direction [left, right, rear]: its
             // frontage (what the cells must turn to meet) and weight
@@ -403,6 +405,25 @@ impl World {
                 // armies blundered into each other in the mist, Polybius 18.20); bodies in contact
                 // still feel each other
                 if gap > vis_i.min(if fog_low { self.env.vis_range(self.terrain.elev_at(o.pos)) } else { 1e9 }) {
+                    continue;
+                }
+                // ... nor one hidden by the ground: a crest, a wood or a village between us. Frederick's
+                // army marched round the Austrian left behind a line of low hills, unseen, while his
+                // horse demonstrated against their right (Duffy, Prussia's Glory; Leuthen 1757);
+                // Wellington's reverse slopes. Bodies close by are always seen.
+                if los_seen && gap > 60.0 && {
+                    // ground changes slowly: re-test a pair every 30 s
+                    let key = if i < j { (i as u32, j as u32) } else { (j as u32, i as u32) };
+                    let mut c = self.seen_cache.lock().unwrap();
+                    match c.get(&key) {
+                        Some(&(t, v)) if self.t - t < 30.0 => v,
+                        _ => {
+                            let v = self.terrain.los(pos, eye_i, o.pos, self.reg.unit_types[o.ut].eye);
+                            c.insert(key, (self.t, v));
+                            v
+                        }
+                    }
+                } < 0.15 {
                     continue;
                 }
                 if o.state.fleeing() && !o.feigning {
