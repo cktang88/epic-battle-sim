@@ -161,18 +161,20 @@ measure whether a mechanism generalises or was overfit. Results live in `heldout
 
 `eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of 2^-error,
 weighted by aspect (events, leaders, losses, objectives, positions). 100 means every run matches every
-checkpoint. Latest measured values at the current defaults (24 seeds; noise is about ±3 per battle):
+checkpoint. Latest measured values at the current defaults (8 seeds, measured after friendly
+interpenetration was removed and deploy-to-line adopted; noise is about ±5 per battle at 8 seeds). The
+previous 24-seed value is in brackets.
 
 | Battle | Fidelity | | Battle | Fidelity |
 |---|---|---|---|---|
-| Pharsalus | 92 | | Thermopylae | 77 |
-| Zama | 86 | | Pydna | 74 |
-| Austerlitz | 84 | | Hastings | 72 |
-| Hydaspes | 81 | | Marathon | 72 |
-| Gaugamela | 80 | | Waterloo | 71 |
-| Cynoscephalae | 80 | | Cannae | 69 |
-| Cowpens | 80 | | Leuctra | 54 |
-| Agincourt | 79 | | | |
+| Pharsalus | 95 (92) | | Cowpens | 78 (80) |
+| Pydna | 88 (74) | | Gaugamela | 75 (80) |
+| Austerlitz | 87 (84) | | Thermopylae | 74 (77) |
+| Agincourt | 84 (79) | | Hastings | 72 (72) |
+| Zama | 83 (86) | | Marathon | 71 (72) |
+| Hydaspes | 83 (81) | | Waterloo | 70 (71) |
+| Cannae | 79 (69) | | Leuctra | 54 (54) |
+| Cynoscephalae | 78 (80) | | **Mean** | **78.1 (76.7)** |
 
 Held-out mean is about 72 (Carrhae 85, Leuthen 88, Adrianople 75, Rocroi 59, Bannockburn 54).
 
