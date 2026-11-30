@@ -2,3 +2,4 @@ target/
 web/battlesim.wasm
 *.snap.json
 .claude/worktrees/
+__pycache__/
