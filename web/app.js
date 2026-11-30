@@ -206,7 +206,9 @@ function draw() {
       const x = R[o], y = R[o + 1], f = R[o + 2], w = R[o + 3], d = R[o + 4], side = R[o + 5];
       const sf = Math.sin(f), cf = Math.cos(f);
       const fx = sf, fy = -cf, rx = cf, ry = sf; // forward and right vectors
-      const hw = w / 2, hd = d / 2;
+      // a line a few metres deep is a sub-pixel sliver when zoomed out: keep at least ~2.5 px of depth so
+      // its side colour stays visible (drawing only; the sim's footprint is unchanged)
+      const hw = w / 2, hd = Math.max(d, 2.5 / s) / 2;
       const pts = [];
       // front edge with deformation (8 segments)
       pts.push(x + rx * -hw + fx * (hd - R[o + 17]), y + ry * -hw + fy * (hd - R[o + 17]));
@@ -220,13 +222,15 @@ function draw() {
       const col = sideColors[side] ?? 0x888888;
       const alpha = lodDots ? 0.12 : (st >= 3 && st !== 4 ? 0.35 : 0.85) * (0.4 + 0.6 * Math.min(1, R[o + 7] * 1.2));
       elG.poly(pts).fill({ color: col, alpha });
-      if (!lodCmd) elG.poly(pts).stroke({ width: Math.max(0.6, 1.2 / s), color: STATE_COLORS[st] ?? 0xffffff, alpha: lodDots ? 0.35 : 0.9 });
+      // outline: side colour for formed bodies (a white outline swamped thin lines when zoomed out); the state
+      // colour only when shaken, routing, rallying or broken, so trouble stands out
+      if (!lodCmd) elG.poly(pts).stroke({ width: Math.max(0.6, 1.2 / s), color: st === 0 ? mix(col, 0xffffff, 0.35) : (STATE_COLORS[st] ?? 0xffffff), alpha: lodDots ? 0.35 : 0.9 });
       // facing arrow
       if (!lodDots && !lodCmd && s > 0.05) {
         const L = Math.max(8, Math.min(30, d + 6)), aw = Math.max(3, Math.min(10, w * 0.12));
         const tx = x + fx * (hd + L), ty = y + fy * (hd + L);
         const bx = x + fx * hd, by = y + fy * hd;
-        elG.poly([tx, ty, bx + rx * aw, by + ry * aw, bx - rx * aw, by - ry * aw]).fill({ color: STATE_COLORS[st] ?? 0xffffff, alpha: 0.8 });
+        elG.poly([tx, ty, bx + rx * aw, by + ry * aw, bx - rx * aw, by - ry * aw]).fill({ color: st === 0 ? mix(col, 0xffffff, 0.35) : (STATE_COLORS[st] ?? 0xffffff), alpha: 0.8 });
       }
       // fire lines
       const tgt = R[o + 25];
