@@ -1,0 +1,165 @@
+{
+ "name": "Micro: archers on legionaries in testudo and in open manipular order (6 minutes)",
+ "description": "Same archers, same legionaries at ~130 m, halted. One body forms the testudo (files one scutum wide, ranks closer than a shield is tall, so the raised shields overlap 'like a roof': Plutarch, Antony 45; Dio 49.30), the other stands in manipular order (1 m files, 1.2 m ranks: the scuta of the rear ranks leave gaps). The testudo is denser, so more arrows reach a body, but its roof intercepts nearly all that fall past the front rank (fire_cover). The testudo formation is defined only in this test (missile_def 1: its protection is the cover formula).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 0.1,
+ "dt": 2,
+ "map": {
+  "width": 5000,
+  "height": 2000,
+  "cell": 10
+ },
+ "sides": [
+  {
+   "id": "e",
+   "name": "Archers",
+   "retreat_bearing": 180,
+   "doctrine": {
+    "fire_range": 200
+   }
+  },
+  {
+   "id": "f",
+   "name": "Targets",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "at",
+   "name": "Archers at",
+   "side": "e",
+   "units": [
+    {
+     "type": "immortal",
+     "count": 1,
+     "men": 2000,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "testudo",
+   "name": "Testudo",
+   "side": "f",
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 800,
+     "at": [
+      1000,
+      870
+     ],
+     "facing": 180,
+     "formation": "testudo",
+     "ranks": 8,
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "am",
+   "name": "Archers am",
+   "side": "e",
+   "units": [
+    {
+     "type": "immortal",
+     "count": 1,
+     "men": 2000,
+     "at": [
+      4000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "manip",
+   "name": "Manipular order",
+   "side": "f",
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 800,
+     "at": [
+      4000,
+      870
+     ],
+     "facing": 180,
+     "formation": "manipular",
+     "ranks": 8,
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "testudo_shelters",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "manip",
+   "b": "testudo",
+   "min": 1.25,
+   "desc": "The open manipular body loses at least a quarter more than the testudo"
+  }
+ ],
+ "library": {
+  "formations": [
+   {
+    "id": "testudo",
+    "file_w": 0.65,
+    "rank_d": 0.9,
+    "ranks": 8,
+    "fire_ranks": 0,
+    "melee_ranks": 1,
+    "melee_mult": 0.7,
+    "push_depth": true,
+    "cav_resist": 0.7,
+    "speed": 0.5,
+    "change_s": 120,
+    "rough_sens": 1.5,
+    "melee_def": 1.0,
+    "missile_def": 1.0,
+    "turn": 0.2,
+    "fatigue": 1.2,
+    "regen": 0.5,
+    "morale_bonus": 0.35,
+    "flank_exposure": 0.9,
+    "rear_exposure": 1.0,
+    "can_charge": false
+   }
+  ]
+ }
+}

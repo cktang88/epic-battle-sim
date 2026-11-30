@@ -198,7 +198,13 @@ impl World {
             let shot = (t.pos - e.pos).norm();
             let c = shot.dot(t_obb.fwd).abs();
             let s = shot.dot(t_obb.right).abs();
-            let body = crate::firegeo::body_of(t.kind, tf.mounted, prone && self.tun.prone_k > 0.0);
+            let mut body = crate::firegeo::body_of(t.kind, tf.mounted, prone && self.tun.prone_k > 0.0);
+            // (fire_sil) a horse fills less of its box than a man of his (firegeo::HORSE_FILL)
+            if self.tun.fire_sil > 0.0 && (t.kind == Kind::Cavalry || tf.mounted) && !matches!(t.kind, Kind::Elephant | Kind::Chariot) {
+                let k = crate::firegeo::HORSE_FILL / crate::firegeo::MAN_FILL;
+                body.a_front *= k;
+                body.a_side *= k;
+            }
             let bodies = match t.kind {
                 Kind::Elephant | Kind::Chariot => (t.men / self.reg.unit_types[t.ut].crew.max(1.0)).ceil(),
                 _ => t.men,
@@ -206,6 +212,31 @@ impl World {
             Some((crate::firegeo::TargetGeo::new(bodies, t.width, t.depth, c, s, body), body))
         } else {
             None
+        };
+        // (fire_cover / fire_canopy) what lies over the ranks behind the front: raised shields or pikes
+        let tut = &self.reg.unit_types[t.ut];
+        let t_pike = tut.tags.iter().any(|x| x == "pike");
+        let t_rd = (t.depth / t.ranks.max(1.0)).max(0.3);
+        let t_fw = tf.file_w.max(0.3);
+        let cover_on = geo && self.tun.fire_cover > 0.0 && tut.protection.shield_w > 0.0 && !t_pike && !tf.mounted && t.kind == Kind::Infantry;
+        let canopy_on = geo && self.tun.fire_canopy > 0.0 && t_pike && t.kind == Kind::Infantry && t.ranks > 1.0;
+        // Who holds his shield up: halted, the rear ranks raise them (Plutarch, Antony 45; Dio 49.30);
+        // walking, only drilled men keep the roof, and less so the faster they step (at the unit's run,
+        // ~3 m/s for foot, drill_paces.md 2, no man holds a shield overhead and keeps his feet);
+        // charging, pursuing, fleeing or fighting (rear ranks press shields into the backs in front),
+        // none. drill is the unit's drill multiplier (1 = average), capped at 1 as a share.
+        let raise = if !cover_on || t.melee_any || matches!(t.act, Act::Charging | Act::Pursuing | Act::Evading | Act::Fleeing | Act::Melee | Act::Rampage) || t.state.fleeing() {
+            0.0
+        } else {
+            let v = t.vel.len();
+            if v < 0.3 { 1.0 } else { t.drill.clamp(0.0, 1.0) * (1.0 - v / tut.run.max(1.0)).clamp(0.0, 1.0) }
+        };
+        let layer = match &tgeo {
+            Some(_) => {
+                let shot = (t.pos - e.pos).norm();
+                t_rd * shot.dot(t_obb.fwd).abs() + t_fw * shot.dot(t_obb.right).abs()
+            }
+            None => t_rd,
         };
         for (k, &(wi, per_man)) in weapons.iter().enumerate() {
             let w = &self.reg.weapons[wi];
@@ -343,6 +374,37 @@ impl World {
                     let p = w.p_at(r) * self.tun.fire_mult * tm * terr_cover_fire * vis * qual * first_mult * acc_ctl * eb / missile_def;
                     let p = if geo { p.min(0.95) } else { p };
                     cas = shots * p * w.lethality * defeat;
+                    // (fire_cover / fire_canopy) the hits falling into the ranks behind the front pass
+                    // the raised shields (cover) or the raised pikes (canopy) first
+                    if w.class == DamageClass::Missile && (cover_on || canopy_on) {
+                        if let Some((tg, _)) = &tgeo {
+                            let (g, gf, ts) = crate::firegeo::geo_split(w, r, dz_st, tg, aim_state, layer);
+                            if g > 1e-6 {
+                                let deep = ((g - gf) / g).clamp(0.0, 1.0);
+                                let cover = if cover_on {
+                                    let pr = &tut.protection;
+                                    raise * crate::firegeo::shield_cover(pr.shield_w, pr.shield_h, pr.shield_fill(), t_fw, t_rd, ts)
+                                } else {
+                                    0.0
+                                };
+                                let canopy = if canopy_on { crate::firegeo::pike_canopy(tut.reach, t.ranks, t_fw, t_rd, tg.chord, ts) } else { 0.0 };
+                                // a rear-rank man whose shield is raised is not also covered by it in front
+                                let defeat_deep = if cover_on {
+                                    let shield_f = match aspect { Aspect::Front => 1.0, Aspect::Flank => 0.35, Aspect::Rear => 0.0 };
+                                    let pr = &tut.protection;
+                                    defeat_prob(w.pen, (pr.missile + pr.shield * shield_f * (1.0 - raise)).min(0.97))
+                                } else {
+                                    defeat
+                                };
+                                let k = (1.0 - deep) * defeat + deep * (1.0 - cover) * (1.0 - canopy) * defeat_deep;
+                                if crate::dbg_env("BSIM_DEBUG_COVER").map(|n| n == t.name).unwrap_or(false) {
+                                    eprintln!("cover t={:.0} {} <- {} r={:.0} theta={:.0}deg deep={:.2} raise={:.2} cover={:.2} canopy={:.2} defeat {:.2}/{:.2} mult={:.2}",
+                                        self.t, t.name, e.name, r, ts.atan().to_degrees(), deep, raise, cover, canopy, defeat, defeat_deep, k / defeat.max(1e-6));
+                                }
+                                cas = shots * p * w.lethality * k;
+                            }
+                        }
+                    }
                     if prone && !geo {
                         // a prone man presents ~1/4 of a standing man's target (data.rs target_mult note)
                         cas /= 1.0 + 3.0 * self.tun.prone_k;

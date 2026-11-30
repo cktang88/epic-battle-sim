@@ -233,6 +233,100 @@ pub fn geo_ratio(w: &WeaponDef, r: f32, dz: f32, tg: &TargetGeo, state: f32) -> 
     g / g_ref
 }
 
+/// (fire_sil) Share of the bounding box a body's silhouette fills, seen from the front.
+/// Man: projected-area factor of a standing person ~0.3 of the DuBois body surface (Fanger 1970;
+/// Underwood & Ward 1966), 0.3 x 1.8 m2 = 0.54 m2 over the 0.45 x 1.7 = 0.77 m2 box -> 0.71.
+/// Horse and rider: horse frontal area ~1 m2 (the modelling value of arXiv 2310.01748, horse-race
+/// drag) plus a seated rider's upper body ~0.35 m2 (upright cyclist's 0.30-0.36 m2, sport-science
+/// drag reviews) = 1.35 m2 over the 1.0 x 2.5 m box -> 0.54. The legs under a horse's belly are
+/// thin; the box overstates the horse ~1.3x relative to the man. Applied to both aspects (the side
+/// silhouette was not measured; low confidence).
+pub const MAN_FILL: f32 = 0.71;
+pub const HORSE_FILL: f32 = 0.54;
+
+/// Sine of the descent angle from its slope t = tan(theta).
+#[inline]
+pub fn sin_of_slope(t: f32) -> f32 {
+    t / (1.0 + t * t).sqrt()
+}
+
+/// (fire_cover) Share of the arrows falling into the ranks behind the front that a raised shield
+/// intercepts, for shields of width `sw`, height `sh` and face fill `fill` (round pi/4) carried by
+/// files `fw` apart and ranks `rd` deep, against a missile descending with slope t.
+/// Geometry: the shields of the rear ranks form a roof tilted toward the shooter (Plutarch, Antony
+/// 45; Dio 49.30). Across the ray each file's cell is fw wide and the shield sw wide: lateral cover
+/// min(1, sw / fw). Along the ray, the tube of missiles falling into one rank's cell is rd sin(theta)
+/// across, and a shield turned to face them is sh long: min(1, sh / (rd sin theta)). Where shields
+/// overlap (sw > fw, sh > rd sin theta) the gaps of a round face are closed by the neighbour's
+/// shield, so the face fill rises from `fill` towards 1 in proportion to the overlap. A steep arrow
+/// (large theta) needs the shields held flat overhead and finds the gaps of open ranks; a shallow one
+/// meets shields held at the shoulder, edge to edge.
+pub fn shield_cover(sw: f32, sh: f32, fill: f32, fw: f32, rd: f32, t: f32) -> f32 {
+    if sw <= 0.0 || sh <= 0.0 {
+        return 0.0;
+    }
+    let tube = rd.max(0.1) * sin_of_slope(t).max(1e-3);
+    let lat = (sw / fw.max(0.1)).min(1.0);
+    let lon = (sh / tube).min(1.0);
+    let gap = (fw / sw).min(1.0) * (tube / sh).min(1.0);
+    let fill_eff = 1.0 - (1.0 - fill.clamp(0.0, 1.0)) * gap;
+    (lat * lon * fill_eff).clamp(0.0, 1.0)
+}
+
+/// Shaft diameter of a sarissa: Connolly's cherry-wood reconstruction, 5.8 m and 4.05 kg (Connolly
+/// 2000, pp. 109-112, via Wikipedia "Sarissa"); less ~1 kg of iron head, butt and sleeve, 3 kg of wood
+/// at ~700 kg/m3 over 5.8 m is 7.4 cm2 of section -> 3.1 cm. Derived (D).
+pub const PIKE_D: f32 = 0.031;
+/// Arrow shaft diameter ~1 cm (Mary Rose war arrows ~10-12 mm at the swell; archery_in_depth.md
+/// background; M). A missile touches a pike when its axis passes within (PIKE_D + ARROW_D) / 2.
+pub const ARROW_D: f32 = 0.01;
+
+/// (fire_canopy) Share of the missiles falling into the ranks behind the front that the raised pikes
+/// deflect (Polybius 18.30.3: the ranks behind the fifth hold their sarissas "slanting up in the air
+/// over the shoulders of those in front", and so ward off the missiles that pass over the first ranks).
+/// - Levelled ranks: a rank's point projects beyond the front while (k - 1) rd < reach (Polybius
+///   18.29.5-7: 10 cubits beyond the hands, ranks 2 cubits apart -> five ranks); the rest
+///   (ranks - levelled) hold theirs raised.
+/// - The raised shafts stand above the hands to the height of the pike's projection (`reach`); a
+///   missile descending with slope t crosses that layer over a ground distance reach / t, but never
+///   more than its mean path into the block (half its chord).
+/// - Beer-Lambert among upright posts of density raised / (ranks fw rd) per m2 with the touching width
+///   PIKE_D + ARROW_D: n = (PIKE_D + ARROW_D) x path x raised / (ranks fw rd); deflected 1 - exp(-n).
+///   A touched arrow tumbles and loses its point-first flight (taken as deflected).
+pub fn pike_canopy(reach: f32, ranks: f32, fw: f32, rd: f32, chord: f32, t: f32) -> f32 {
+    if reach <= 0.0 || ranks <= 1.0 {
+        return 0.0;
+    }
+    let rd = rd.max(0.1);
+    let levelled = (reach / rd).ceil().min(ranks);
+    let raised = (ranks - levelled).max(0.0);
+    if raised <= 0.0 {
+        return 0.0;
+    }
+    let path = (reach / t.max(1e-3)).min(0.5 * chord.max(0.0));
+    let n = (PIKE_D + ARROW_D) * path * raised / (ranks * fw.max(0.1) * rd);
+    1.0 - (-n).exp()
+}
+
+/// (fire_cover / fire_canopy) G(target) / G(reference) split into all hits and the hits on the front
+/// layer (`layer` m deep along the ray: one rank, or one file in enfilade), and the descent slope.
+/// The rest are the hits that fall into the ranks behind (the beaten zone).
+pub fn geo_split(w: &WeaponDef, r: f32, dz: f32, tg: &TargetGeo, state: f32, layer: f32) -> (f32, f32, f32) {
+    let (sv0, sh) = sigma_of(w, r);
+    let t_ref = descent_slope(w, r, 0.0);
+    let t = descent_slope(w, r, dz);
+    let g_ref = p_geo(&TargetGeo::reference(), sigma_v_total(w, r, t_ref, sv0), sh, t_ref);
+    if g_ref <= 1e-6 {
+        return (1.0, 1.0, t);
+    }
+    let sv = sigma_v_total(w, r, t, sv0) * state;
+    let g = p_geo(tg, sv, sh * state, t);
+    let mut front = *tg;
+    front.chord = tg.chord.min(layer.max(0.3));
+    let gf = p_geo(&front, sv, sh * state, t).min(g);
+    (g / g_ref, gf / g_ref, t)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,6 +374,50 @@ mod tests {
         let fr = TargetGeo::new(500.0, 150.0, 3.0, 1.0, 0.0, MAN);
         eprintln!("enfilade/frontal musket 60 m {:.2}", geo_ratio(&m, 60.0, 0.0, &fl, 1.0) / geo_ratio(&m, 60.0, 0.0, &fr, 1.0));
         eprintln!("enfilade/frontal bow 150 m {:.2}", geo_ratio(&bow, 150.0, 0.0, &fl, 1.0) / geo_ratio(&bow, 150.0, 0.0, &fr, 1.0));
+    }
+}
+
+#[cfg(test)]
+mod cover {
+    use super::*;
+
+    fn bow(range: f32) -> WeaponDef {
+        serde_json::from_value(serde_json::json!({"id": "composite_bow", "mode": "direct", "class": "missile", "range": range, "rof": 2.0, "p_hit": [[0, 0.1]]})).unwrap()
+    }
+
+    /// Prints deep share, cover and canopy: `cargo test -p battlesim firegeo::cover -- --nocapture`.
+    #[test]
+    fn print_cover() {
+        let b = bow(200.0);
+        let pi4 = std::f32::consts::FRAC_PI_4;
+        // (name, men, files, fw, rd, ranks, shield w, h, fill, pike reach)
+        let cases = [
+            ("hoplite 8r aspis", 800.0, 100.0, 0.9, 1.0, 8.0, 0.9, 0.9, pi4, 0.0),
+            ("manipular 8r scutum", 800.0, 100.0, 1.0, 1.2, 8.0, 0.64, 1.2, pi4, 0.0),
+            ("testudo scutum", 800.0, 100.0, 0.65, 0.9, 8.0, 0.64, 1.2, pi4, 0.0),
+            ("shield wall round", 800.0, 100.0, 0.75, 0.9, 8.0, 0.88, 0.88, pi4, 0.0),
+            ("sarissa 16r", 1600.0, 100.0, 1.0, 1.0, 16.0, 0.0, 0.0, pi4, 5.5),
+        ];
+        for (name, men, files, fw, rd, ranks, sw, sh, fill, reach) in cases {
+            let tg = TargetGeo::new(men, files * fw, ranks * rd, 1.0, 0.0, MAN);
+            for r in [50.0, 100.0, 150.0, 190.0] {
+                let (g, gf, t) = geo_split(&b, r, 0.0, &tg, 1.0, rd);
+                let deep = (g - gf) / g;
+                let cov = shield_cover(sw, sh, fill, fw, rd, t);
+                let can = pike_canopy(reach, ranks, fw, rd, tg.chord, t);
+                eprintln!("{name:<22} r={r:>3} theta={:>4.1} G={g:.2} deep={deep:.2} cover={cov:.2} canopy={can:.2} -> x{:.2}",
+                    t.atan().to_degrees(), 1.0 - deep * (1.0 - (1.0 - cov) * (1.0 - can)));
+                assert!((0.0..=1.0).contains(&cov) && (0.0..=1.0).contains(&can));
+            }
+        }
+        // horse and rider vs man line (fire_sil)
+        let k = HORSE_FILL / MAN_FILL;
+        let hs = BodyDims { a_front: HORSE.a_front * k, a_side: HORSE.a_side * k, h: HORSE.h };
+        for (c, s) in [(1.0, 0.0), (0.7, 0.7)] {
+            let cav = TargetGeo::new(300.0, 300.0, 6.0, c, s, HORSE);
+            let cav2 = TargetGeo::new(300.0, 300.0, 6.0, c, s, hs);
+            eprintln!("cav_line c={c} box {:.2} sil {:.2}", geo_ratio(&b, 150.0, 0.0, &cav, 1.0), geo_ratio(&b, 150.0, 0.0, &cav2, 1.0));
+        }
     }
 }
 

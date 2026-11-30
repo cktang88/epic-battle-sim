@@ -958,6 +958,26 @@ pub struct Tuning {
     /// the field (Clausewitz, On War IV.4: the battle is decided by one side's retreat; the victor
     /// remains master of the field). Its bodies may still rout one by one. 0 = old.
     pub victor_holds: f32,
+    /// (fire_cover; needs fire_geo) Overhead shield cover: the ranks behind the front raise their
+    /// shields against missiles plunging into the block (Plutarch, Antony 45: "the surest protection
+    /// against arrows"; Dio 49.30; Strategikon XII.B.16 phoulkon). The share of the beaten-zone (rear
+    /// rank) hits a shield intercepts is a formula of the shield's size and shape (unit data
+    /// `protection.shield_w/_h/_shape`), the file and rank interval, the descent angle, and the body's
+    /// motion (halted: shields up; walking: drill x (1 - v / run); running, charging, in melee or
+    /// fleeing: shields not raised). Rear-rank hits a raised shield misses strike from above and get
+    /// no frontal-shield credit (the shield is in one place at a time). sim::firegeo::shield_cover. 0 = old.
+    pub fire_cover: f32,
+    /// (fire_canopy; needs fire_geo) Pike canopy: the ranks behind those whose pikes project beyond the
+    /// front hold them raised and "ward off by their density" missiles passing over the front ranks
+    /// (Polybius 18.30.3). Deflected share of rear-rank hits = 1 - exp(-n), n = pikes crossed by the
+    /// missile (Beer-Lambert among the raised shafts: shaft + arrow diameter x path among the pikes /
+    /// area per file). sim::firegeo::pike_canopy. Missiles only. 0 = old.
+    pub fire_canopy: f32,
+    /// (fire_sil; needs fire_geo) Silhouette fill: a horse and rider fill ~0.54 of their 1 x 2.5 m
+    /// bounding box seen from the front, a standing man ~0.71 of his 0.45 x 1.7 m box; the horse's
+    /// width across the ray is scaled by 0.54 / 0.71 (the man's box is the p_hit reference).
+    /// sim::firegeo::HORSE_FILL. 0 = old.
+    pub fire_sil: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1200,6 +1220,9 @@ impl Default for Tuning {
             army_window_s: 3600.0,
             news_vis: 0.0,
             victor_holds: 0.0,
+            fire_cover: 0.0,
+            fire_canopy: 0.0,
+            fire_sil: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

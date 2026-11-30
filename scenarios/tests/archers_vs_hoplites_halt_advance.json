@@ -1,0 +1,182 @@
+{
+ "name": "Micro: Persian archers on hoplites halted (shields raised) at 100 m and advancing from 190 m to 100 m (~2 minutes)",
+ "description": "Same archers, same hoplites, two pairs 3 km apart. One phalanx stands at 100 m with the rear ranks' shields raised against the arrows falling into the block (fire_cover: Plutarch, Antony 45; Dio 49.30); the other walks in from ~190 m to 100 m (so it is shot at from further away on average: range alone favours it) and the faster it steps the less the rear ranks keep the roof (drill x (1 - v / run)). Per minute under fire the advancing body loses more (Marathon: Herodotus 6.112, the Athenians crossed the arrow zone at a run to shorten it). The hoplites carry the aspis (0.9 m) but no corslet (missile 0.3), so that enough arrows wound in two minutes for the ratio to be measured.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 0.03,
+ "dt": 2,
+ "map": {
+  "width": 5000,
+  "height": 2000,
+  "cell": 10
+ },
+ "sides": [
+  {
+   "id": "e",
+   "name": "Archers",
+   "retreat_bearing": 180,
+   "doctrine": {
+    "fire_range": 200
+   }
+  },
+  {
+   "id": "f",
+   "name": "Targets",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "ah",
+   "name": "Archers ah",
+   "side": "e",
+   "units": [
+    {
+     "type": "immortal",
+     "count": 1,
+     "men": 2000,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "halt",
+   "name": "Hoplites halted",
+   "side": "f",
+   "units": [
+    {
+     "type": "hoplite_light",
+     "count": 1,
+     "men": 800,
+     "at": [
+      1000,
+      893
+     ],
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "aa",
+   "name": "Archers aa",
+   "side": "e",
+   "units": [
+    {
+     "type": "immortal",
+     "count": 1,
+     "men": 2000,
+     "at": [
+      4000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "adv",
+   "name": "Hoplites advancing",
+   "side": "f",
+   "units": [
+    {
+     "type": "hoplite_light",
+     "count": 1,
+     "men": 800,
+     "at": [
+      4000,
+      804
+     ],
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     4000,
+     893
+    ],
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "advancing_suffers_more",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "adv",
+   "b": "halt",
+   "min": 1.2,
+   "desc": "The advancing phalanx (shields carried for the fight) loses at least a fifth more than the halted one (shields up), although it is further away on average"
+  }
+ ],
+ "library": {
+  "unit_types": [
+   {
+    "id": "hoplite_light",
+    "clo": 0.4,
+    "name": "Hoplites without body armour",
+    "kind": "infantry",
+    "melee": 0.013,
+    "melee_pen": 0.55,
+    "reach": 2.4,
+    "protection": {
+     "missile": 0.3,
+     "melee": 0.55,
+     "ballistic": 0,
+     "shield": 0.25,
+     "shield_w": 0.9,
+     "shield_h": 0.9,
+     "shield_shape": "round"
+    },
+    "load_kg": 28,
+    "walk": 1.1,
+    "run": 3.0,
+    "formations": [
+     "hoplite_phalanx",
+     "deep_mass"
+    ],
+    "default_formation": "hoplite_phalanx",
+    "shock": 0.8,
+    "quality": 0.65,
+    "discipline": 0.65,
+    "drill": 1.0,
+    "pursuit": 0.01,
+    "tags": [
+     "infantry",
+     "spear",
+     "heavy_inf"
+    ]
+   }
+  ]
+ }
+}

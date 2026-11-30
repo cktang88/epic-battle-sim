@@ -1,0 +1,177 @@
+{
+ "name": "Micro: archers on a sarissa phalanx and on the same men without the pike canopy (6 minutes)",
+ "description": "Same archers at ~140 m, two 16-rank sarissa phalanxes. The control unit is the phalangite without the 'pike' tag (and, like the phalangite, no shield it can raise), so the ranks behind the fifth hold no raised sarissas over the block. Polybius 18.30.3: the rear ranks hold their pikes slanting up over the shoulders of those in front and so ward off the missiles that pass over the front ranks (fire_canopy: Beer-Lambert among the raised shafts).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 0.1,
+ "dt": 2,
+ "map": {
+  "width": 5000,
+  "height": 2000,
+  "cell": 10
+ },
+ "sides": [
+  {
+   "id": "e",
+   "name": "Archers",
+   "retreat_bearing": 180,
+   "doctrine": {
+    "fire_range": 200
+   }
+  },
+  {
+   "id": "f",
+   "name": "Targets",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "ap",
+   "name": "Archers ap",
+   "side": "e",
+   "units": [
+    {
+     "type": "immortal",
+     "count": 1,
+     "men": 2000,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "pike",
+   "name": "Sarissa phalanx",
+   "side": "f",
+   "units": [
+    {
+     "type": "phalangite",
+     "count": 1,
+     "men": 1600,
+     "at": [
+      1000,
+      860
+     ],
+     "facing": 180,
+     "formation": "sarissa_phalanx",
+     "ranks": 16,
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "ac",
+   "name": "Archers ac",
+   "side": "e",
+   "units": [
+    {
+     "type": "immortal",
+     "count": 1,
+     "men": 2000,
+     "at": [
+      4000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "ctrl",
+   "name": "Control without raised pikes",
+   "side": "f",
+   "units": [
+    {
+     "type": "phalangite_nopike",
+     "count": 1,
+     "men": 1600,
+     "at": [
+      4000,
+      860
+     ],
+     "facing": 180,
+     "formation": "sarissa_phalanx",
+     "ranks": 16,
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "canopy_wards_off",
+   "grade": "A",
+   "kind": "loss_ratio",
+   "a": "ctrl",
+   "b": "pike",
+   "min": 1.1,
+   "desc": "Without the raised pikes the phalanx loses at least a tenth more (Polybius 18.30.3)"
+  }
+ ],
+ "library": {
+  "unit_types": [
+   {
+    "id": "phalangite_nopike",
+    "clo": 0.4,
+    "name": "Control: phalangites without the pike canopy",
+    "kind": "infantry",
+    "melee": 0.015,
+    "melee_pen": 0.55,
+    "reach": 5.5,
+    "protection": {
+     "missile": 0.55,
+     "melee": 0.5,
+     "shield": 0.08
+    },
+    "load_kg": 22,
+    "walk": 1.1,
+    "run": 2.5,
+    "formations": [
+     "sarissa_phalanx",
+     "deep_mass"
+    ],
+    "default_formation": "sarissa_phalanx",
+    "shock": 0.8,
+    "quality": 0.88,
+    "discipline": 0.88,
+    "drill": 1.3,
+    "pursuit": 0.008,
+    "tags": [
+     "infantry",
+     "heavy_inf"
+    ],
+    "bonus_vs": {
+     "cavalry": 1.5,
+     "chariot": 1.6
+    }
+   }
+  ]
+ }
+}

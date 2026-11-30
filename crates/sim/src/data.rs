@@ -265,6 +265,35 @@ pub struct Protection {
     /// Frontal-only extra protection from a large shield (aspis, scutum, pavise).
     #[serde(default)]
     pub shield: f32,
+    /// (fire_cover) Shield width and height (m) and shape ("round"/"oval": fill pi/4, "kite":
+    /// semicircle on a triangle, "rect": 1). 0 = no shield that can be raised overhead. Values in the
+    /// unit files: aspis 0.9 m round (0.8-1.0 m, melee_mechanics_ancient.md, Wikipedia "Hoplite");
+    /// scutum 0.64 x 1.2 m oval (Polybius 6.23.2: convex face 2.5 x 4 ft; Kasr el-Harit/Fayum find
+    /// 0.635 x 1.28 m), also for the Libyans re-armed with Roman arms (Polybius 3.87.3, 3.114.1);
+    /// parma 0.89 m (Polybius 6.22.2: 3 ft); phalangite 0.6 m (Asclepiodotus 5.1: 8 palms; hung
+    /// from the neck, both hands on the pike, so never raised); Saxon round shield 0.88 m (Gokstad
+    /// 0.90-0.94 m, Trelleborg ~0.85 m, Nationalmuseet DK); kite 0.55 x 1.09 m (Arnold of Brienz
+    /// c. 1200, 109 cm, Wikipedia "Kite shield"; width ~half the height as drawn on the Bayeux
+    /// Tapestry, D). Units left at 0 have no sourced size (Persian gerrha, Gallic and Iberian shields).
+    #[serde(default)]
+    pub shield_w: f32,
+    #[serde(default)]
+    pub shield_h: f32,
+    #[serde(default)]
+    pub shield_shape: String,
+}
+
+impl Protection {
+    /// Share of the shield's bounding box its face fills (plane geometry of the shape).
+    pub fn shield_fill(&self) -> f32 {
+        let (w, h) = (self.shield_w.max(1e-3), self.shield_h.max(1e-3));
+        match self.shield_shape.as_str() {
+            "rect" => 1.0,
+            // half disc of diameter w on top of a triangle of height h - w/2
+            "kite" => ((std::f32::consts::PI * w * w / 8.0 + 0.5 * w * (h - 0.5 * w).max(0.0)) / (w * h)).min(1.0),
+            _ => std::f32::consts::FRAC_PI_4,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
