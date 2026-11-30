@@ -146,6 +146,7 @@
    "rest": 0.8,
    "leader": {
     "name": "Epaminondas",
+    "with": "theban_column",
     "skill": 0.95,
     "aggression": 0.75,
     "initiative": 0.85,
@@ -326,6 +327,7 @@
    "rest": 0.8,
    "leader": {
     "name": "King Cleombrotus",
+    "with": "spartiates",
     "skill": 0.55,
     "aggression": 0.6,
     "initiative": 0.45,
