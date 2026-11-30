@@ -289,3 +289,9 @@ the rear ranks face about to meet one behind, up to four fronts at once.
 **Perf.** Waterloo 111 s -> 20 s, Cannae 9.5 -> 7.6 s, bit-identical results. Tools: `BSIM_PROF=1`
 phase table, pprof flamegraph (`--features prof`, `BSIM_PPROF=`). Heavy suites run on the RunPod pod
 (`scripts/runpod/`).
+
+## Seed noise: 6 runs are not enough for decisions (2026-11-30)
+Same engine, 6 runs vs 12 runs: Pharsalus -13.1, Hydaspes -10.9, Leuctra +6.3, others within ±3.
+These battles are bimodal: the winner flips by seed, so a 6-run score mostly reflects which seeds
+flipped. Mechanism decisions are now judged at 24 runs on the pod, reporting real battles and micro
+tests separately. Earlier 6-run deltas (bands, re-facing) are re-measured at 24 runs.

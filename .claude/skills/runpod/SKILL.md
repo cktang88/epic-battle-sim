@@ -24,7 +24,9 @@ Read `scripts/runpod/README.md` first. Summary:
    local work. Check with `scripts/runpod/podq.sh`.
 4. **Never wait on the pod** (no sleep-polling). Keep implementing or tracing locally, and read
    results with `scripts/runpod/podget.sh <base> <variant>` when you next need them. Judge by
-   paired per-battle deltas. Disk is cleaned automatically by the worker when the root disk is
+   paired per-battle deltas over the real battles (micro tests separately).
+   **Use 24 runs for decisions.** Several battles are bimodal: the outcome flips by seed. The same
+   engine at 6 vs 12 runs differed by -13 (Pharsalus), -11 (Hydaspes) and +6 (Leuctra). Disk is cleaned automatically by the worker when the root disk is
    over 80%.
 5. **Profiling:**
    - `BSIM_PROF=1` gives the phase table.
