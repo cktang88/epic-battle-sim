@@ -48,6 +48,15 @@ pub struct Tuning {
     pub bout_step_m: f32,
     /// Pause after a bout before contact can resume, s (Goldsworthy/Appian BC 3.68: draw breath). PROVISIONAL.
     pub bout_lull_s: f32,
+    /// How much each contact's pressure is discounted by the share of the body's front it engages
+    /// in the summed-per-front push contest: 1 = as since aa47ccb; 0 = not at all. `melee_power`
+    /// already scales pressure by the contact width, so 1 discounts frontage twice (Marathon
+    /// root-cause analysis: wide hoplite bodies lose the shove to narrow deep blocks).
+    pub push_share_k: f32,
+    /// Disorder from giving ground with room behind, as a fraction of the cramped rate (0 = none, as
+    /// since aa47ccb). Thucydides 4.96: ranks broken by an enemy who "continually won ground"; du
+    /// Picq: "if the withdrawal has a certain duration, terror comes". PROVISIONAL size.
+    pub give_ground_disorder: f32,
     /// Push velocity scale m/s
     pub push_speed: f32,
     /// Segment displacement (m) that constitutes a breach.
@@ -191,6 +200,8 @@ impl Default for Tuning {
             bout_end_k: 1.0,
             bout_step_m: 8.0,
             bout_lull_s: 90.0,
+            push_share_k: 1.0,
+            give_ground_disorder: 0.0,
             push_speed: 0.35,
             breach_m: 6.0,
 

@@ -107,3 +107,17 @@ Instrumentation, seeds 1-4 (median of side-run p50s; E -> A -> B / C / D):
 | leuthen | 9.4 -> 14.2 -> 16.9 / 13.8 / 12.9 | 48 -> 29 -> 46 / 36 / 26 | 9.4 -> 9.3 -> 6.5 / 11.7 / 8.2% | 360-500 |
 Army-break times: Adrianople later with C/D (D up to 17:54); Rocroi attacker breaks earlier with B/C (07:31-08:21 vs A 07:47-09:50); Leuthen B: one break in 4 seeds.
 Pursuit casualties still 3,100-28,700 per run in every variant.
+
+### run 5 re-check at 16 runs per variant (seeds 1-16; same frozen f4f3a1f build). Supersedes the 8-run figures above.
+Fidelity (historical winner rate). Historical winners: Carrhae par, Adrianople goth, Bannockburn sco, Rocroi fr, Leuthen pr.
+
+| battle | A | B | C | D | E (bands off) |
+|---|---|---|---|---|---|
+| carrhae | 43.9 (0/16) | 41.8 (0) | 42.9 (0) | 43.6 (0) | 45.4 (1) |
+| adrianople | 62.9 (5/16) | 65.2 (5) | 58.1 (1) | 57.2 (1) | 60.4 (3) |
+| bannockburn | 47.9 (0/16) | 47.9 (0) | 47.9 (0) | 49.4 (0) | 46.7 (0) |
+| rocroi | 57.5 (1/16) | 57.6 (2) | 54.4 (0) | 55.7 (0) | 55.7 (2) |
+| leuthen | 92.6 (14/16) | 85.8 (8) | 94.1 (16) | 94.3 (15) | 93.5 (15) |
+| sum Δ vs A | | −2.5 | −7.3 | −4.6 | −3.1 |
+
+At 16 runs D's Adrianople result reverses (8 runs: −1.9; 16 runs: −5.7, winner rate 5/16 -> 1/16): enveloped bodies shed their end segments and keep fighting, armies break later, so the envelopment no longer destroys the army. B: neutral except Leuthen (winner rate 14 -> 8/16; armies often never break, decided on tie-break). C: re-facing without cost blunts envelopment/rear attacks (Adrianople 5 -> 1, Rocroi 1 -> 0). Bands on (A) vs off (E): +3.1 summed, within seed noise per battle.

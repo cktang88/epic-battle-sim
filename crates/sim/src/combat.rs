@@ -1039,10 +1039,12 @@ impl World {
         // the shove is decided by the total weight on each front, not pair by pair: one body pressed
         // by three gives ground even if it matches each singly (last tick's totals; this pair's own
         // values as the floor on the first tick of contact)
-        self.els[b].press_recv += pa.1 * shares[0];
-        self.els[a].press_recv += pb.1 * shares[1];
-        let on_b = self.els[b].press_recv_prev.max(pa.1 * shares[0]);
-        let on_a = self.els[a].press_recv_prev.max(pb.1 * shares[1]);
+        let k = self.tun.push_share_k;
+        let (fa, fb) = (pa.1 * (1.0 - k + k * shares[0]), pb.1 * (1.0 - k + k * shares[1]));
+        self.els[b].press_recv += fa;
+        self.els[a].press_recv += fb;
+        let on_b = self.els[b].press_recv_prev.max(fa);
+        let on_a = self.els[a].press_recv_prev.max(fb);
         let s = (on_b - on_a) / (on_b + on_a).max(1e-3);
         if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {
@@ -1090,7 +1092,7 @@ impl World {
             // still facing the enemy" (Polybius 2.68-9 via Sabin p. 7); the Helvetii fell back a mile
             // and fought on (BG 1.25). Disorder from pressure needs bodies compressed into friends or
             // an obstacle behind them (compression_crush.md). `cramped` is that compression.
-            let cramped = l_cramped;
+            let cramped = l_cramped.max(self.tun.give_ground_disorder);
             l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
             l.push_tick = (l.push_tick + mag * share).min(1.0);
         }
