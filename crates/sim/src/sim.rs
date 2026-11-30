@@ -123,7 +123,21 @@ impl World {
             let (k, cp) = self.cmds[c].all_elements.iter().fold((0.0, 0.0), |a, &e| (a.0 + self.els[e].killed, a.1 + self.els[e].captured));
             self.hist.cmd_killed[c].push(k);
             self.hist.cmd_captured[c].push(cp);
+            // a command wholly in flight is still somewhere (the Phocians fled to the peak, Hdt 7.218):
+            // fall back to where its fugitives are
+            if sm <= 0.0 {
+                for &e in &self.cmds[c].all_elements {
+                    let el = &self.els[e];
+                    if el.active() && el.men > 0.0 {
+                        sx += el.pos.x * el.men;
+                        sy += el.pos.y * el.men;
+                        sm += el.men;
+                    }
+                }
+            }
             self.hist.cmd_pos[c].push(if sm > 0.0 { Some(V2::new(sx / sm, sy / sm)) } else { None });
+            let lp = self.cmds[c].leader.as_ref().filter(|l| l.alive && !l.fled && l.pos != V2::ZERO).map(|l| l.pos);
+            self.hist.leader_pos[c].push(lp);
             let (fled, rear0) = self.cmds[c].all_elements.iter().fold((0.0f32, 0.0f32), |a, &e| (a.0 + self.els[e].rear_fled, a.1 + self.els[e].rear0.max(self.els[e].rear_men + self.els[e].rear_fled)));
             self.hist.cmd_rear_shed[c].push(if rear0 > 0.0 { fled / rear0 } else { 0.0 });
             if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
@@ -320,10 +334,11 @@ impl World {
                         (kt.map(|t| t >= a && t <= b).unwrap_or(false), v)
                     }
                 }
-                CheckTest::Position { command, at, pos, tol } => {
+                CheckTest::Position { command, at, pos, tol, leader } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
                     let i = self.minute_index(self.parse_t(at));
-                    match self.hist.cmd_pos[ci].get(i).copied().flatten() {
+                    let h = if *leader { &self.hist.leader_pos[ci] } else { &self.hist.cmd_pos[ci] };
+                    match h.get(i).copied().flatten() {
                         Some(p) => {
                             let d = p.dist(V2::new(pos[0], pos[1]));
                             (d <= *tol, d)

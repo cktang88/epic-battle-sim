@@ -1339,16 +1339,17 @@
    "command": "tribune",
    "at": "09:10",
    "pos": [
-    3069,
+    3294,
     2890
    ],
    "tol": 200,
-   "desc": "Tribune's detachment still stands in its deployed line on the Roman right at 09:10, before its rear attack can trigger (the script's earliest trigger is 09:20, and both the Macedonian right and the Roman left must have engaged first). Polybius 26.1-3 [A]: the tribune takes not more than twenty maniples and quits 'those on the right, who were now clearly victorious' to wheel against the Macedonian right. Position is the centre of the first deployed line (x 2879-3259, y 2890); the tribune only moves once the right is winning, so an early move would contradict the source. [grading proposal: docs/research/grading/cynoscephalae.md]"
+   "desc": "Tribune's detachment still stands in its deployed line on the Roman right at 09:10, before its rear attack can trigger (the script's earliest trigger is 09:20, and both the Macedonian right and the Roman left must have engaged first). Polybius 26.1-3 [A]: the tribune takes not more than twenty maniples and quits 'those on the right, who were now clearly victorious' to wheel against the Macedonian right. Position is the men-weighted centre of the two bodies the tribune commands (Legio I principes x 2879-3259 and Ala dextra principes x 3329-3709, equal strength: x 3294, y 2890; corrected from the centre of the first body alone, which no run could meet); the tribune only moves once the right is winning, so an early move would contradict the source. [grading proposal: docs/research/grading/cynoscephalae.md]"
   },
   {
    "id": "cyn_philip_on_right_crest",
    "grade": "B",
    "kind": "position",
+   "leader": true,
    "command": "macedon",
    "at": "08:45",
    "pos": [
@@ -1362,6 +1363,7 @@
    "id": "cyn_flamininus_on_right",
    "grade": "C",
    "kind": "position",
+   "leader": true,
    "command": "rom_right",
    "at": "09:20",
    "pos": [

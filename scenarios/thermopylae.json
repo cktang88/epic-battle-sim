@@ -1428,13 +1428,13 @@
    "grade": "B",
    "kind": "position",
    "command": "spartans",
-   "at": "08:50",
+   "at": "09:00",
    "pos": [
     1320,
     355.75
    ],
    "tol": 120,
-   "desc": "Leonidas leads the Spartans out beyond the narrows into the wider part of the pass to sell their lives dear (Hdt 7.223 [H]; sim zone wide_part). The time is the market-hour attack in the conduct doc (Hdt 7.223 [H]), and the 08:50 start is a sim assumption. [grading proposal: docs/research/grading/thermopylae.md]"
+   "desc": "Leonidas leads the Spartans out beyond the narrows into the wider part of the pass to sell their lives dear (Hdt 7.223 [H]; sim zone wide_part). The time is the market-hour attack in the conduct doc (Hdt 7.223 [H]), and the 08:50 start is a sim assumption. Checked at 09:00, after the ~450 m march out (checked at the order minute it could not pass). [grading proposal: docs/research/grading/thermopylae.md]"
   },
   {
    "id": "phocians_peak",

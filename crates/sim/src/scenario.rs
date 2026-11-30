@@ -632,7 +632,8 @@ pub enum CheckTest {
     NoBreakInFormation { command: String, formation: String },
     /// Where a command stood: its men-weighted centre (fighting, unrouted bodies) at `at` lies
     /// within `tol` metres of `pos`. Error = metres beyond tol / tol.
-    Position { command: String, at: String, pos: [f32; 2], #[serde(default = "pos_tol")] tol: f32 },
+    /// `leader`: test the command's leader's position instead of its men's centroid (a general's post).
+    Position { command: String, at: String, pos: [f32; 2], #[serde(default = "pos_tol")] tol: f32, #[serde(default)] leader: bool },
     /// Rear-first dissolution: by the time the command first routs (>= `frac` of its men; or at the
     /// end if it never does) at least `min` of its rear-band men have slipped away.
     RearShed { command: String, min: f32, #[serde(default = "half")] frac: f32 },

@@ -394,6 +394,7 @@ pub struct History {
     pub cmd_contact_t: Vec<Option<f32>>,
     /// men-weighted centre of each command's fighting, unrouted bodies (None when none)
     pub cmd_pos: Vec<Vec<Option<V2>>>,
+    pub leader_pos: Vec<Vec<Option<V2>>>,
     pub cmd_killed: Vec<Vec<f32>>,
     pub cmd_captured: Vec<Vec<f32>>,
     pub zone_owner: Vec<Vec<i8>>,
@@ -606,6 +607,7 @@ impl World {
         w.hist.cmd_losses = vec![vec![]; ncmd];
         w.hist.cmd_routing = vec![vec![]; ncmd];
         w.hist.cmd_pos = vec![vec![]; ncmd];
+        w.hist.leader_pos = vec![vec![]; ncmd];
         w.hist.cmd_killed = vec![vec![]; ncmd];
         w.hist.cmd_captured = vec![vec![]; ncmd];
         w.hist.cmd_contact_t = vec![None; ncmd];
