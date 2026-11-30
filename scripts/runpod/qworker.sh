@@ -25,7 +25,9 @@ while true; do
   [ -n "$ENVF" ] && [ -s "$ENVF" ] && . "$ENVF"
   export CARGO_TARGET_DIR=/root/tgt/$L
   cargo build --release -q >> $Q/worker.log 2>&1
-  ls ${SCEN:-scenarios/*.json scenarios/tests/*.json} | xargs -P8 -I{} sh -c "\$CARGO_TARGET_DIR/release/battlesim eval {} --runs $R 2>/dev/null | grep -o 'closeness): [0-9.]*' | sed 's|^|{} |'" | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
+  # full eval output (checkpoint tables) per scenario in /workspace/res/<label>.full/ (podfull.sh)
+  rm -rf /workspace/res/$L.full; mkdir -p /workspace/res/$L.full; export FULLD=/workspace/res/$L.full
+  ls ${SCEN:-scenarios/*.json scenarios/tests/*.json} | xargs -P8 -I{} sh -c "o=\$FULLD/\$(echo {} | sed 's|scenarios/||; s|/|_|g'); \$CARGO_TARGET_DIR/release/battlesim eval {} --runs $R 2>/dev/null > \$o.txt; grep -o 'closeness): [0-9.]*' \$o.txt | sed 's|^|{} |'" | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
   mv /workspace/res/$L.tmp /workspace/res/$L.txt
   unset PATCH ENVF SCEN BSIM_TUNE
   cd /; rm -rf /root/w/$L /root/tgt/$L; ( cd /root/ebs && git worktree prune )

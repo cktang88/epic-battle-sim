@@ -83,3 +83,17 @@ scripts/runpod/podget.sh base tuned                       # paired per-battle de
 Use `target-cpu=native` only for local or pod-only binaries: it is not portable. It may also change
 floating-point results on other CPUs (FMA); results were identical here, but check before mixing
 machines in one comparison.
+
+## For agents: run evals on the pod, not locally
+
+The local container has 4 cores; the pod has 8 and a queue. Put the pod's web-terminal URL in
+`~/.config/runpod_term_url` (local, untracked; never commit it) and every script finds it.
+
+    scripts/runpod/podsuite.sh myexp 16 'BSIM_TUNE={"x":1}' 'scenarios/cannae.json scenarios/zama.json'
+    scripts/runpod/podsuite.sh mybase 16 '' 'scenarios/cannae.json scenarios/zama.json'
+    scripts/runpod/podwait.sh myexp           # blocks until done, prints  <scenario> <fidelity>
+    scripts/runpod/podget.sh mybase myexp     # paired deltas
+    scripts/runpod/podfull.sh myexp cannae 'close|\['   # checkpoint table of one scenario
+
+Labels must be unique. The job runs HEAD plus your uncommitted diff of crates/ and scenarios/, and
+HEAD must be pushed. Keep local runs to single-seed traces and debugging.

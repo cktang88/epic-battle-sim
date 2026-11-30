@@ -76,6 +76,13 @@ def put(local, remote, chunk=1500):
 
 url = os.environ.get("RUNPOD_TERM_URL")
 if not url:
+    # local, untracked (never commit it): ~/.config/runpod_term_url holds the web-terminal URL
+    f = os.path.expanduser("~/.config/runpod_term_url")
+    if os.path.exists(f):
+        url = open(f).read().strip()
+if not os.environ.get("SSL_CERT_FILE") and os.path.exists("/root/.ccr/ca-bundle.crt"):
+    os.environ["SSL_CERT_FILE"] = "/root/.ccr/ca-bundle.crt"
+if not url:
     sys.exit("set RUNPOD_TERM_URL to the pod's web-terminal URL (see scripts/runpod/README.md)")
 ws_url = re.sub(r"^http", "ws", url.rstrip("/")) + "/ws"
 ssl = {"ca_certs": os.environ["SSL_CERT_FILE"]} if os.environ.get("SSL_CERT_FILE") else {}
