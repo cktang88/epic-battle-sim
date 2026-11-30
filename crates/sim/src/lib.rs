@@ -24,3 +24,17 @@ pub mod world;
 
 pub use sim::{CheckResult, RunSummary, RENDER_STRIDE};
 pub use world::World;
+
+/// Debug switches read from the environment once (reading env vars in the inner loops cost ~7% of run time).
+pub fn dbg_env(name: &'static str) -> Option<&'static str> {
+    use std::collections::HashMap;
+    use std::sync::OnceLock;
+    static CACHE: OnceLock<HashMap<&'static str, Option<String>>> = OnceLock::new();
+    let m = CACHE.get_or_init(|| {
+        ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT"]
+            .iter()
+            .map(|k| (*k, std::env::var(k).ok()))
+            .collect()
+    });
+    m.get(name).and_then(|v| v.as_deref())
+}

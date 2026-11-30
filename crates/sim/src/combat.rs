@@ -232,7 +232,7 @@ impl World {
                 FireMode::Direct => {
                     let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * acc_ctl * elev_bonus / missile_def;
                     cas = shots * p * w.lethality * defeat;
-                    if std::env::var("BSIM_DEBUG_FIRE").map(|n| n == e.name).unwrap_or(false) {
+                    if crate::dbg_env("BSIM_DEBUG_FIRE").map(|n| n == e.name).unwrap_or(false) {
                         eprintln!("fire t={:.0} {} -> {} r={:.0} firing={:.0} shots={:.1} p_at={:.3} p={:.4} (tgt_mult {:.2} cover {:.2} vis {:.2} qual {:.2} mdef {:.2}) defeat={:.3} leth={:.2} cas={:.3}",
                             self.t, e.name, t.name, r, firing, shots, w.p_at(r), p, tf.target_mult, terr_cover_fire, vis, qual, missile_def, defeat, w.lethality, cas);
                     }
@@ -274,7 +274,7 @@ impl World {
             if !cas.is_finite() {
                 cas = 0.0;
             }
-            if std::env::var("BSIM_DEBUG_FIRE").is_ok() {
+            if crate::dbg_env("BSIM_DEBUG_FIRE").is_some() {
                 eprintln!("fire {} -> {} w={} r={:.0} count={:.1} firing={:.1} shots={:.3} cas={:.4}", e.name, t.name, w.id, r, count, firing, shots, cas);
             }
             out.hits.push(Hit { target: tj as u32, src: i as u32, cas, supp, fear: w.fear, cause: if is_gun { Cause::Artillery } else { Cause::Fire }, aspect });
@@ -672,7 +672,7 @@ impl World {
                     let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
                     let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
                     let roll = rng.f32();
-                    if std::env::var("BSIM_DEBUG_CHARGE").is_ok() {
+                    if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
                         eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",
                             self.t, self.els[i].name, self.els[ti].name, asp, sa, shock, terror, self.els[i].cohesion, a, s, fired, tdef, hedge, d, r, era_k, p_break, p_falter, roll);
                     }
@@ -947,7 +947,7 @@ impl World {
         let on_b = self.els[b].press_recv_prev.max(pa.1 * shares[0]);
         let on_a = self.els[a].press_recv_prev.max(pb.1 * shares[1]);
         let s = (on_b - on_a) / (on_b + on_a).max(1e-3);
-        if let Ok(n) = std::env::var("BSIM_DEBUG_MELEE") {
+        if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {
                 eprintln!("melee t={:.0} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
             }

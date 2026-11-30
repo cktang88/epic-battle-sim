@@ -206,7 +206,7 @@ impl World {
                                 }
                             });
                         if facing_me && !covered {
-                            if std::env::var("BSIM_DEBUG_EL").map(|n| n == self.els[i].name).unwrap_or(false) {
+                            if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == self.els[i].name).unwrap_or(false) {
                                 eprintln!("   flank threat from {} asp={:?} gap={:.0}", o.name, asp, gap);
                             }
                             threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
@@ -236,7 +236,7 @@ impl World {
             // LOS on chosen target (only on full ticks)
             // front_enemy keeps the true gap distance as its value
             let front = front.map(|(j, _)| (j, me_obb.gap(&self.els[j as usize].obb()).max(0.0)));
-            if let Ok(nm) = std::env::var("BSIM_DEBUG_EL") {
+            if let Some(nm) = crate::dbg_env("BSIM_DEBUG_EL") {
                 if self.els[i].name == nm && full {
                     let cs: Vec<String> = contacts.iter().map(|&(j, a)| format!("{}:{}", self.els[j as usize].name, a)).collect();
                     let fe = front.map(|(j, d)| format!("{}@{:.0}", self.els[j as usize].name, d)).unwrap_or("-".into());
