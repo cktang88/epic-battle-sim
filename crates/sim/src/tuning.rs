@@ -313,7 +313,7 @@ impl Default for Tuning {
             flank_closing: 0.0,
             flank_interval: 1.0,
             ha_standoff: 0.0,
-            flank_free: 0.0,
+            flank_free: 27.0,
             ha_evade: 0.0,
             ha_shot: 0.0,
             ha_flank: 0.0,
