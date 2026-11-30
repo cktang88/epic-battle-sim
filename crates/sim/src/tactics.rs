@@ -411,19 +411,24 @@ impl World {
                 // army marched round the Austrian left behind a line of low hills, unseen, while his
                 // horse demonstrated against their right (Duffy, Prussia's Glory; Leuthen 1757);
                 // Wellington's reverse slopes. Bodies close by are always seen.
-                if los_seen && gap > 60.0 && {
-                    // ground changes slowly: re-test a pair every 30 s
-                    let key = if i < j { (i as u32, j as u32) } else { (j as u32, i as u32) };
+                if los_seen && gap > 60.0 && !{
+                    // ground changes slowly: re-test a pair every 30 s. Out of sight is not out of
+                    // mind: an enemy seen within the last few minutes that has not moved far from
+                    // where it was seen is still known to be there (a line behind a crest, Wellington's
+                    // reverse slope); one that has marched off behind the hills is lost (Leuthen)
+                    let key = (i as u32, j as u32);
                     let mut c = self.seen_cache.lock().unwrap();
-                    match c.get(&key) {
-                        Some(&(t, v)) if self.t - t < 30.0 => v,
-                        _ => {
-                            let v = self.terrain.los(pos, eye_i, o.pos, self.reg.unit_types[o.ut].eye);
-                            c.insert(key, (self.t, v));
-                            v
-                        }
+                    let e = c.entry(key).or_insert((-1e9, 0.0, -1e9, o.pos));
+                    if self.t - e.0 >= 30.0 {
+                        e.0 = self.t;
+                        e.1 = self.terrain.los(pos, eye_i, o.pos, self.reg.unit_types[o.ut].eye);
                     }
-                } < 0.15 {
+                    if e.1 >= 0.15 {
+                        e.2 = self.t;
+                        e.3 = o.pos;
+                    }
+                    e.1 >= 0.15 || (self.t - e.2 < self.tun.los_memory_s && o.pos.dist(e.3) < 150.0)
+                } {
                     continue;
                 }
                 if o.state.fleeing() && !o.feigning {

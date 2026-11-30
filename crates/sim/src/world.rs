@@ -465,7 +465,7 @@ pub struct World {
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     /// perception line-of-sight per (observer, observed) element pair: (time, visibility); interior
     /// mutability so perceive can fill it while reading the world
-    pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32)>>,
+    pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32, f32, V2)>>,
     pub ended: bool,
     pub winner: Option<u8>,
     /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
