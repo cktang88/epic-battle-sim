@@ -52,6 +52,8 @@ pub struct Tuning {
     /// in the summed-per-front push contest: 1 = as since aa47ccb; 0 = not at all. `melee_power`
     /// already scales pressure by the contact width, so 1 discounts frontage twice (Marathon
     /// root-cause analysis: wide hoplite bodies lose the shove to narrow deep blocks).
+    /// 1 = pursuing foot runs at the fugitives' pace (0.85 run), 0 = full run (before).
+    pub foot_pursuit_k: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -219,6 +221,7 @@ impl Default for Tuning {
             bout_end_k: 1.0,
             bout_step_m: 8.0,
             bout_lull_s: 90.0,
+            foot_pursuit_k: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             give_ground_disorder: 0.0,

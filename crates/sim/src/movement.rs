@@ -185,6 +185,12 @@ impl World {
             let fleeing = e.state.fleeing() && !e.feigning;
             if fleeing {
                 speed = ut.run * if mounted { 0.6 } else { 0.85 };
+            } else if e.act == Act::Pursuing && !matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && self.tun.foot_pursuit_k > 0.0 {
+                // foot chasing foot runs no faster than the men it chases, who have thrown away
+                // shields and packs: it cuts down only those slowed, blocked or spent. The killing in
+                // a rout is the horsemen's (du Picq, Battle Studies; Austerlitz bug hunt: formed
+                // Allied foot outran French fugitives and did a third of the French losses)
+                speed = ut.run * 0.85;
             }
             if pace == 2 && !mounted {
                 // running draws on a reserve that fatigue depletes: spent men can only walk
