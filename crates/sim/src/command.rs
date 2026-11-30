@@ -719,7 +719,8 @@ impl World {
             self.els[e].cohesion -= shock * 0.4;
         }
         let side = self.cmds[c].side as usize;
-        if self.sides[side].root_cmd == Some(c) {
+        // the commander-in-chief's fall shakes the whole army (wherever the scenario puts him)
+        if self.sides[side].root_cmd.and_then(|r| self.chief_of(r)) == Some(c) {
             self.sides[side].demoralization += shock * 1.5;
         }
         let succ = match self.era {

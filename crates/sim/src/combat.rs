@@ -679,7 +679,9 @@ impl World {
                 // a body already locked in melee is not "receiving a charge": a fresh enemy adds weight
                 // and disorder to the fight it is in, but does not break a steady unit on its own
                 // before reaching it (Agincourt, Cannae; docs/research/params/charge_nerve.md R7)
-                let locked = self.els[ti].melee_any;
+                // ... nor is one standing a few yards off in a lull between bouts (the test would
+                // otherwise be re-run after every step-back)
+                let locked = self.els[ti].melee_any || self.els[ti].lull_left > 0.0;
                 if locked {
                 } else if mounted {
                     // cavalry that did not refuse: will the target break before the horses arrive?
@@ -704,7 +706,12 @@ impl World {
                         Aspect::Flank => 1.6,
                         Aspect::Rear => 2.2,
                     };
-                    let a = sa * (0.5 + 0.5 * shock) * terror * asp_m * self.els[i].cohesion.max(0.2);
+                    // the charge daunts by its impetus (du Picq: the effect of a charge is moral):
+                    // men wading in at a walk, spent, are no charge (Agincourt mud)
+                    let ut_a = &self.reg.unit_types[self.els[i].ut];
+                    let speed_f = (self.els[i].vel.len() / ut_a.run.max(0.5)).clamp(0.0, 1.0);
+                    let impetus = (0.4 + 0.6 * speed_f) * (1.0 - 0.5 * self.els[i].fatigue.min(1.0));
+                    let a = sa * (0.5 + 0.5 * shock) * terror * asp_m * self.els[i].cohesion.max(0.2) * impetus;
                     let fired = if self.els[ti].idle_fire_s < 30.0 { 1.0 } else { 0.0 };
                     let tdef = self.reg.formations[self.els[ti].form].melee_def.sqrt() * self.terrain.def_at(self.els[ti].pos).melee_def;
                     // a hedge of longer points faced frontally by a formed body daunts the attacker

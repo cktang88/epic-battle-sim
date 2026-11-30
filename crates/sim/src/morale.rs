@@ -56,6 +56,18 @@ impl World {
         0.85 + 0.3 * best
     }
 
+    /// The shallowest command under (and including) `root` that has a leader (breadth-first).
+    pub fn chief_of(&self, root: usize) -> Option<usize> {
+        let mut q = std::collections::VecDeque::from([root]);
+        while let Some(c) = q.pop_front() {
+            if self.cmds[c].leader.is_some() {
+                return Some(c);
+            }
+            q.extend(self.cmds[c].children.iter().copied());
+        }
+        None
+    }
+
     pub fn morale_phase(&mut self) {
         let dt = self.dt;
         let dtm = dt / 60.0;
@@ -514,7 +526,10 @@ impl World {
             }
             let frac = bad / men0;
             self.sides[s].bad_frac = frac;
-            let root = self.sides[s].root_cmd.and_then(|c| self.cmds[c].leader.as_ref());
+            // the commander-in-chief: the root command's leader, or, where the scenario puts the
+            // general with one of his divisions (Alexander with the Companions, Henry with the
+            // centre), the highest leader in the command tree
+            let root = self.sides[s].root_cmd.and_then(|c| self.chief_of(c)).and_then(|c| self.cmds[c].leader.as_ref());
             let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false);
             // a stubborn commander-in-chief keeps a battered army in the field longer
             let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);

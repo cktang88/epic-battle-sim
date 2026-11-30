@@ -727,6 +727,25 @@ impl World {
         }
     }
 
+    /// The nearest fighting element of the enemy command this element's command was ordered to
+    /// attack by name, within `range` m.
+    fn ordered_target_el(&self, i: usize, range: f32) -> Option<usize> {
+        let c = self.els[i].cmd;
+        let order = self.cmds[c].order.as_ref()?;
+        let crate::scenario::Target::Named(name) = order.spec.target.as_ref()? else { return None };
+        let tc = *self.cmd_ix.get(name)?;
+        let pos = self.els[i].pos;
+        self.cmds[tc]
+            .all_elements
+            .iter()
+            .copied()
+            .filter(|&k| self.els[k].fighting() && self.els[k].side != self.els[i].side)
+            .map(|k| (k, self.els[k].pos.dist(pos)))
+            .filter(|&(_, d)| d < range)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(k, _)| k)
+    }
+
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         let kind = self.els[i].kind;
         let st = self.els[i].state;
@@ -734,7 +753,19 @@ impl World {
         // choose enemy to close with
         // formed troops close with the enemy to their front; fall back to whoever is nearest
         let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() || (d < 80.0));
-        let tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
+        let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
+        // horsemen sent against a named enemy ride for it, not for whatever is nearest -- the
+        // Companions' charge was aimed at Darius (Arrian 3.14), not at the light horse skirmishing on
+        // the way -- unless an enemy is already upon them
+        if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
+            if let Some(oj) = self.ordered_target_el(i, 1500.0) {
+                let close = tgt.map(|(_, d)| d < 60.0).unwrap_or(false);
+                if !close {
+                    let d = self.obbs[i].gap(&self.obbs[oj]).max(0.0);
+                    tgt = Some((oj as u32, d));
+                }
+            }
+        }
         let Some((j, d)) = tgt else {
             // nobody within reach: resume the advance on the ordered objective (a firefight or
             // charge may have overwritten the goal with the spot where it was fought)
