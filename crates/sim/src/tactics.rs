@@ -50,6 +50,11 @@ impl World {
         })
     }
 
+    /// Does the ha_standoff rule set apply to body i? (ha_bow_only: horse archers only.)
+    pub fn ha_standoff_on(&self, i: usize) -> bool {
+        self.tun.ha_standoff > 0.0 && (self.tun.ha_bow_only <= 0.0 || self.horse_archer_kind(i, false))
+    }
+
     /// (ha_evade) Where a horse-archer body rides when formed foot is within its charge reach (or is
     /// charging it): the point some way off, among the directions from straight away to square across,
     /// that leaves it furthest from all the enemy foot, inside the field and on ground horses can ride.
@@ -74,14 +79,19 @@ impl World {
                 continue;
             }
             // (ha_evade_cav) close-order horse (not another swarm) is a threat too; it reaches farther
-            let horse = self.tun.ha_evade_cav > 0.0 && o.kind == Kind::Cavalry && self.reg.formations[o.form].file_w < 2.0;
+            let band = self.tun.ha_band > 0.0;
+            let horse = (self.tun.ha_evade_cav > 0.0 || band)
+                && ((o.kind == Kind::Cavalry && self.reg.formations[o.form].file_w < 2.0) || (band && o.kind == Kind::Chariot));
             if o.kind != Kind::Infantry && !horse {
                 continue;
             }
             foot.push(j);
             let g = me.gap(&self.obbs[j]);
             let charging_me = o.charge == Some(i as u32) || (o.act == Act::Charging && o.vel.dot(e.pos - o.pos) > 0.0);
-            let reach = if horse { 2.0 * keep } else { keep };
+            // (ha_band) horse that is not coming on is shot at, not fled from, until it is within
+            // the reach of a sudden dash; horse closing on us is fled from at twice our reach
+            let closing = o.vel.dot((e.pos - o.pos).norm()) > 1.0;
+            let reach = if horse && band && !closing && !charging_me { keep } else if horse { 2.0 * keep } else { keep };
             if g < reach || (charging_me && g < 2.0 * reach) {
                 threatened = true;
                 threat = threat + (e.pos - o.pos).norm() * (1.0 / (g.max(5.0)));
@@ -578,7 +588,7 @@ impl World {
                         // flank is lost to a body that closes on it (Pharsalus: Pompeian cohorts in
                         // the intervals of Caesar's line threw pila but did not take it in flank)
                         // horsemen free of contact are not outflanked by foot they can outride
-                        if self.tun.ha_standoff > 0.0 && matches!(self.els[i].kind, Kind::Cavalry) && self.reg.unit_types[self.els[i].ut].skirmisher && o.kind == Kind::Infantry && gap > 30.0 {
+                        if self.ha_standoff_on(i) && matches!(self.els[i].kind, Kind::Cavalry) && self.reg.unit_types[self.els[i].ut].skirmisher && o.kind == Kind::Infantry && gap > 30.0 {
                             facing_me = false;
                         }
                         if self.tun.flank_closing > 0.0 && facing_me && o.charge != Some(i as u32) && gap > 10.0 {
@@ -946,7 +956,9 @@ impl World {
             }
             // skirmisher evasion of close-order troops & cavalry
             if udef_skirm || self.els[i].style == AttackStyle::Skirmish {
-                if let Some((j, d)) = self.els[i].nearest_enemy {
+                // (ha_band) horse archers answer horse and chariots through ha_evade_goal above
+                let band_ha = self.tun.ha_band > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(i, false);
+                if let Some((j, d)) = self.els[i].nearest_enemy.filter(|&(j, _)| !(band_ha && matches!(self.els[j as usize].kind, Kind::Cavalry | Kind::Chariot))) {
                     let o = &self.els[j as usize];
                     let heavy = matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) || !self.reg.unit_types[o.ut].skirmisher;
                     let evade_d = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { 200.0 } else { 70.0 };
@@ -1325,8 +1337,13 @@ impl World {
         }
         let foot_quarry = !self.els[j].state.fleeing() && !matches!(self.els[j].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
         // horse archers against foot shoot from beyond its charge, inside their bowshot
-        let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && self.tun.ha_standoff > 0.0 && foot_quarry;
-        let ha_empty = self.tun.ha_evade > 0.0 && foot_quarry && !has_missiles && self.horse_archer_kind(i, false);
+        // (ha_bow_only) the stand-off is the horse archer's: javelin horse must close to throw
+        let standoff = self.ha_standoff_on(i);
+        // (ha_band) ... and against horse and chariots too: they shoot from the bowshot band
+        let band_quarry = self.tun.ha_band > 0.0 && !self.els[j].state.fleeing() && self.is_horse_archer(i);
+        let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && standoff && (foot_quarry || band_quarry);
+        let band_empty = self.tun.ha_band > 0.0 && !self.els[j].state.fleeing();
+        let ha_empty = self.tun.ha_evade > 0.0 && (foot_quarry || band_empty) && !has_missiles && self.horse_archer_kind(i, false);
         let ha_keep = (0.5 * fire_range).max(1.2 * self.tun.inf_charge_dist);
         let ha_fire = (0.8 * self.max_range(i)).max(ha_keep * 1.2);
         let fire_range = if ha { fire_range.max(ha_fire) } else { fire_range };
@@ -1348,7 +1365,7 @@ impl World {
                     e.goal = adv;
                 }
             }
-            AttackStyle::Skirmish if has_missiles && kind == Kind::Cavalry && self.tun.ha_standoff > 0.0 && d < ha_keep && foot_quarry => {
+            AttackStyle::Skirmish if has_missiles && kind == Kind::Cavalry && standoff && d < ha_keep && foot_quarry => {
                 // horse archers keep foot at bowshot: when it comes within half their range they ride
                 // back out and shoot again -- "the Parthians shot as they retired ... the Romans could
                 // neither close with them nor escape" (Plutarch, Crassus 24.5-25.1; Ammianus 25.1)

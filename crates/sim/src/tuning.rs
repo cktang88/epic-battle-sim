@@ -150,6 +150,39 @@ pub struct Tuning {
     /// Parthians never let Crassus' foot come to grips, Plutarch, Crassus 24.4-6, Dio 40.22). They take
     /// the blows of that moment and lose some order. 0 = once touched they fight it out (before).
     pub ha_disengage: f32,
+    /// 1 = ha_standoff (stand-off at bowshot, no gallop disorder for the loose swarm, foot it can
+    /// outride is no flank threat) applies to horse archers only -- a bow that outranges the foot's
+    /// charge -- as the other horse-archer switches already do. Javelin horse must ride inside the
+    /// foot's charge reach to throw at all (javelin 35 m against a 70 m charge): held off at 84-100 m
+    /// they never throw; the Numidians at Cannae closed with the allied horse, "attacking now on one
+    /// side, now on another" (Polybius 3.116.5-6), and fought hand to hand at need (Livy 22.48,
+    /// 22.47 on the horse fighting dismounted); Xenophon's javelin-man rides in to throw
+    /// (Hipparchicus 8.10). 0 = every loose mounted skirmisher with missiles takes the horse
+    /// archer's stand-off rules (before).
+    pub ha_bow_only: f32,
+    /// 1 = (with ha_evade) horse archers fight horse and chariots from bowshot as they fight foot:
+    /// they stand off inside their bowshot (not at the javelin horseman's or foot archer's 'effective
+    /// range') and shoot; they ride clear of close-order horse or chariots that come on at them
+    /// (charging, or closing on them) within twice their charge reach, and of standing horse only
+    /// inside the foot's charge reach. A horse archer outruns heavier horse that has to start from a
+    /// stand, so standing horse 100 m off is a target, not a threat: Dahae and Scythian horse
+    /// archers shot the Indian chariots and the Indian left wing (Arrian, Anabasis 5.14.3, 5.16.4),
+    /// the Parthians shot Publius' Gauls and fled from their charges shooting (Plutarch, Crassus 25),
+    /// and the Scythians yield to a charge and turn when it stops (Maurice, Strategikon 11.2).
+    /// Before (0), any horse or chariot within 200 m of a skirmisher put it to flight (and with
+    /// ha_evade_cav standing horse within 170 m), farther than the bow carries (150 m): the swarm
+    /// rode to and fro and never shot at horse.
+    pub ha_band: f32,
+    /// 1 = (with loose_turn_clear) a loose body's turn resolves instead of freezing: a turn of more
+    /// than a right angle is made as an about-face -- each rider or skirmisher turns where he stands,
+    /// so the body keeps the very ground it holds and nothing sweeps (the swarm has no pivot flank;
+    /// close-order foot already face about this way) -- and only the remainder is a rotation; if
+    /// that remainder would swing the footprint into an enemy it is clear of, the body wheels about
+    /// its end nearest that enemy (the near riders hold, the far end comes round) when that is
+    /// clear, and otherwise keeps its facing for the moment. 0 = a blocked turn leaves the body
+    /// facing the old way, and a swarm in flight or riding off with the enemy close behind it can
+    /// stay faced toward him the whole way (before).
+    pub ltc_pivot: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -561,6 +594,9 @@ impl Default for Tuning {
             swarm_front_m: 0.0,
             feint_shoot: 0.0,
             ha_disengage: 0.0,
+            ha_bow_only: 0.0,
+            ha_band: 0.0,
+            ltc_pivot: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 1.0,

@@ -230,11 +230,15 @@ impl World {
                 // locked in hand contact a close-order body cannot wheel (see below)
                 let locked = e.act == Act::Melee || e.melee_any || (!e.contacts.is_empty() && f.file_w < 2.0);
                 if !all_round && !locked {
-                    let f0 = e.facing;
-                    e.turn_toward(face_to, turn, dt);
-                    let f1 = e.facing;
-                    if f.file_w >= 2.0 && !self.turn_clear(i, f0, f1) {
-                        self.els[i].facing = f0;
+                    if f.file_w >= 2.0 && self.tun.loose_turn_clear > 0.0 && self.tun.ltc_pivot > 0.0 {
+                        self.loose_turn(i, face_to, turn, dt);
+                    } else {
+                        let f0 = e.facing;
+                        e.turn_toward(face_to, turn, dt);
+                        let f1 = e.facing;
+                        if f.file_w >= 2.0 && !self.turn_clear(i, f0, f1) {
+                            self.els[i].facing = f0;
+                        }
                     }
                 }
                 let e = &mut self.els[i];
@@ -349,7 +353,15 @@ impl World {
             let turn = self.turn_rate(i);
             let all_round = f.all_round;
             let loose = f.file_w >= 2.0 || f.mounted && f.file_w >= 2.0;
-            let loose_turn_ok = if fleeing || loose {
+            let pivot = loose && self.tun.loose_turn_clear > 0.0 && self.tun.ltc_pivot > 0.0;
+            if pivot {
+                self.loose_turn(i, want, 1.2, dt);
+            }
+            let (f, ut) = (&self.reg.formations[self.els[i].form], &self.reg.unit_types[self.els[i].ut]);
+            let e = &self.els[i];
+            let loose_turn_ok = if pivot {
+                false // turned above
+            } else if fleeing || loose {
                 let f0 = e.facing;
                 let f1 = wrap_angle(f0 + wrap_angle(want - f0).clamp(-1.2 * dt, 1.2 * dt));
                 self.turn_clear(i, f0, f1)
@@ -404,6 +416,7 @@ impl World {
                     }
                 }
             }
+            let so_on = self.ha_standoff_on(i);
             let e = &mut self.els[i];
             e.pos = old + step_dir * step;
             e.vel = step_dir * (step / dt);
@@ -451,7 +464,7 @@ impl World {
                 }
                 if pace == 2 && mounted {
                     // a loose swarm has no ranks to lose at the gallop (horse archers, Cossacks)
-                    let loose_k = if self.tun.ha_standoff > 0.0 && f.file_w >= 2.0 { 0.2 } else { 1.0 };
+                    let loose_k = if so_on && f.file_w >= 2.0 { 0.2 } else { 1.0 };
                     e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3)) * loose_k).max(0.0);
                     // a canter winds the horses at about a quarter of the gallop's rate (canter: 4.4-7.5
                     // m/s, below the gait transition to the gallop's metabolic cost, Hoyt & Taylor 1981)
@@ -528,22 +541,75 @@ impl World {
     /// or skirmishers of a loose body turn each on his own ground, they do not swing the body's far
     /// end round like the flank of a close-order line. Always true when the switch is off.
     fn turn_clear(&self, i: usize, f0: f32, f1: f32) -> bool {
-        if self.tun.loose_turn_clear <= 0.0 || f0 == f1 {
-            return true;
+        self.turn_clear_at(i, f0, self.els[i].pos, f1).is_none()
+    }
+
+    /// (ltc_pivot) Turn loose body i toward bearing `want` at `rate` rad/s: an about-face first when
+    /// the turn exceeds a right angle (the same footprint, nothing sweeps), then the remainder as a
+    /// rotation about the centre if clear, else about the end nearest the enemy that blocks it if
+    /// that is clear, else about the centre stepping back clear of that enemy (up to 20 m) if that is
+    /// clear, else no rotation this tick.
+    fn loose_turn(&mut self, i: usize, want: f32, rate: f32, dt: f32) {
+        let f0 = self.els[i].facing;
+        let mut f = f0;
+        if wrap_angle(want - f).abs() > std::f32::consts::FRAC_PI_2 + 0.05 {
+            f = wrap_angle(f + std::f32::consts::PI);
+        }
+        let step = wrap_angle(want - f).clamp(-rate * dt, rate * dt);
+        let f1 = wrap_angle(f + step);
+        let pos = self.els[i].pos;
+        let Some(block) = self.turn_clear_at(i, f0, pos, f1) else {
+            self.els[i].facing = f1;
+            return;
+        };
+        // wheel about the end of the body nearest the blocking enemy
+        let right = V2::from_bearing(f).perp();
+        let hw = self.els[i].width * 0.5;
+        let s = if (self.els[block].pos - pos).dot(right) >= 0.0 { 1.0 } else { -1.0 };
+        let piv = pos + right * (hw * s);
+        let off = pos - piv;
+        let p1 = piv + V2::from_bearing(off.bearing() + step) * off.len();
+        if self.terrain.in_bounds(p1) && self.turn_clear_at(i, f0, p1, f1).is_none() {
+            let e = &mut self.els[i];
+            e.pos = p1;
+            e.facing = f1;
+            return;
+        }
+        // ... else step clear of it as the men turn: the turned footprint backed off from the
+        // blocking enemy by as much as it would cut into him (at most 20 m, a few seconds' ride)
+        let ob = self.els[block].obb();
+        let new = crate::geom::Obb::new(pos, f1, self.els[i].width, self.els[i].depth);
+        let back = 0.5 - new.gap(&ob) + 0.5;
+        let away = (pos - self.els[block].pos).norm();
+        let p2 = pos + away * back;
+        if back <= 20.0 && self.terrain.in_bounds(p2) && self.turn_clear_at(i, f0, p2, f1).is_none() {
+            let e = &mut self.els[i];
+            e.pos = p2;
+            e.facing = f1;
+        } else {
+            self.els[i].facing = f;
+        }
+    }
+
+    /// As turn_clear, for the footprint moved to p1 as it turns: the first enemy body the new
+    /// footprint would overlap that the present one is clear of, or None.
+    fn turn_clear_at(&self, i: usize, f0: f32, p1: V2, f1: f32) -> Option<usize> {
+        if self.tun.loose_turn_clear <= 0.0 || (f0 == f1 && p1 == self.els[i].pos) {
+            return None;
         }
         let e = &self.els[i];
         let fm = &self.reg.formations[e.form];
         if fm.file_w < 2.0 {
-            return true;
+            return None;
         }
         // 2 = mounted loose bodies only (horse swarms); 1 = all loose bodies.
         if self.tun.loose_turn_clear >= 2.0 && !(fm.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot)) {
-            return true;
+            return None;
         }
         let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
-        let new = crate::geom::Obb::new(e.pos, f1, e.width, e.depth);
+        let new = crate::geom::Obb::new(p1, f1, e.width, e.depth);
         let mut nb: Vec<u32> = Vec::new();
-        self.grid.query(e.pos, cur.radius() + 5.0, |j| nb.push(j));
+        self.grid.query(p1, cur.radius() + 5.0, |j| nb.push(j));
         for &j in &nb {
             let j = j as usize;
             let o = &self.els[j];
@@ -551,11 +617,19 @@ impl World {
                 continue;
             }
             let ob = o.obb();
-            if new.gap(&ob) < 0.5 && cur.gap(&ob) >= 0.5 {
-                return false;
+            let (gn, gc) = (new.gap(&ob), cur.gap(&ob));
+            // (ltc_pivot) a body already brought up to touching distance (movement stops it 0.5 m
+            // short) is not frozen by the last half metre: only a turn that drives the footprint
+            // into the enemy (a metre or more deeper than it stands) is a sweep
+            let sweep = if self.tun.ltc_pivot > 0.0 { gn < 0.5 && gc >= -0.5 && gn < gc - 1.0 } else { gn < 0.5 && gc >= 0.5 };
+            if sweep {
+                if crate::dbg_env("BSIM_DEBUG_EL").map(|n| e.name.contains(n)).unwrap_or(false) {
+                    eprintln!("ltc-block t={:.0} {} act={:?} f0={:.0} f1={:.0} gap={:.1}->{:.1} vs {} w={:.0} d={:.0}", self.t, e.name, e.act, f0.to_degrees(), f1.to_degrees(), gc, gn, o.name, e.width, e.depth);
+                }
+                return Some(j);
             }
         }
-        true
+        None
     }
 
     fn turn_rate(&self, i: usize) -> f32 {
