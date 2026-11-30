@@ -344,6 +344,10 @@ impl World {
                         // missile threat (suppression / unanswered fire), not a flank attack; the
                         // flank is lost to a body that closes on it (Pharsalus: Pompeian cohorts in
                         // the intervals of Caesar's line threw pila but did not take it in flank)
+                        // horsemen free of contact are not outflanked by foot they can outride
+                        if self.tun.ha_standoff > 0.0 && matches!(self.els[i].kind, Kind::Cavalry) && o.kind == Kind::Infantry && gap > 30.0 {
+                            facing_me = false;
+                        }
                         if self.tun.flank_closing > 0.0 && facing_me && o.charge != Some(i as u32) && gap > 10.0 {
                             // (relative motion: a mass pressing on past a standing enemy that faces
                             // its flank is closing on it all the same -- Cannae, Polybius 3.115)
@@ -879,6 +883,12 @@ impl World {
                 self.els[i].goal_facing = face;
             }
         }
+        let foot_quarry = !self.els[j].state.fleeing() && !matches!(self.els[j].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+        // horse archers against foot shoot from beyond its charge, inside their bowshot
+        let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && self.tun.ha_standoff > 0.0 && foot_quarry;
+        let ha_keep = (0.5 * fire_range).max(1.2 * self.tun.inf_charge_dist);
+        let ha_fire = (0.8 * self.max_range(i)).max(ha_keep * 1.2);
+        let fire_range = if ha { fire_range.max(ha_fire) } else { fire_range };
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
@@ -896,6 +906,17 @@ impl World {
                     e.act = Act::Moving;
                     e.goal = adv;
                 }
+            }
+            AttackStyle::Skirmish if has_missiles && kind == Kind::Cavalry && self.tun.ha_standoff > 0.0 && d < ha_keep && foot_quarry => {
+                // horse archers keep foot at bowshot: when it comes within half their range they ride
+                // back out and shoot again -- "the Parthians shot as they retired ... the Romans could
+                // neither close with them nor escape" (Plutarch, Crassus 24.5-25.1; Ammianus 25.1)
+                let away = (e.pos - opos).norm();
+                e.act = Act::Evading;
+                e.evade_left = 20.0;
+                e.goal = opos + away * ha_fire;
+                e.goal_facing = (opos - e.pos).bearing();
+                e.charge = None;
             }
             AttackStyle::Fire | AttackStyle::Skirmish => {
                 if has_missiles && d <= fire_range {

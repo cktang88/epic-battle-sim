@@ -1,0 +1,22 @@
+{
+  "name": "Micro: horse archers keep their distance from attacking heavy infantry (Carrhae stand-off)",
+  "libraries": ["ancient"], "era": "ancient", "start": "09:00", "duration_h": 1.0, "dt": 2,
+  "map": {"width": 3000, "height": 3000, "cell": 20},
+  "sides": [
+    {"id": "rom", "name": "Romans", "retreat_bearing": 180},
+    {"id": "par", "name": "Parthians", "retreat_bearing": 0}
+  ],
+  "oob": [
+    {"id": "leg", "name": "Legion", "side": "rom", "leader": {"name": "Legate", "skill": 0.6, "aggression": 0.7},
+     "units": [{"type": "roman_legionary", "count": 4, "men": 480, "line": [[1300, 1800], [1700, 1800]], "facing": 0, "formation": "manipular"}],
+     "initial": {"kind": "attack", "target": [1500, 1300], "immediate": true}},
+    {"id": "ha", "name": "Horse archers", "side": "par", "leader": {"name": "Surena's officer", "skill": 0.7},
+     "units": [{"type": "horse_archer", "count": 2, "men": 500, "line": [[1350, 1450], [1650, 1450]], "facing": 180, "formation": "cav_loose", "ranks": 8}],
+     "initial": {"kind": "attack", "target": [1500, 1800], "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "ha_not_caught", "grade": "A", "kind": "routs", "command": "ha", "never": true, "desc": "Horse archers are not caught and broken by foot: they shoot and give ground, 'the Parthians shot as they retired' and the Romans could not close (Plutarch, Crassus 24.5-25.1)"},
+    {"id": "ha_losses", "grade": "B", "kind": "losses", "command": "ha", "max": 0.05, "desc": "Horse archer losses negligible while foot pursue them"},
+    {"id": "leg_shot", "grade": "B", "kind": "losses", "command": "leg", "min": 0.02, "desc": "The legion suffers from the arrows it cannot answer (Plutarch, Crassus 24-25)"}
+  ]
+}

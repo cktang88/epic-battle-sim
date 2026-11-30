@@ -427,7 +427,9 @@ impl World {
                     e.cohesion = (e.cohesion - (e.cohesion - cap) * (0.5 * dtm).min(1.0)).max(cap);
                 }
                 if pace == 2 && mounted {
-                    e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3))).max(0.0);
+                    // a loose swarm has no ranks to lose at the gallop (horse archers, Cossacks)
+                    let loose_k = if self.tun.ha_standoff > 0.0 && f.file_w >= 2.0 { 0.2 } else { 1.0 };
+                    e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3)) * loose_k).max(0.0);
                     e.blown = (e.blown + dt / self.tun.gallop_blow_s).min(1.0);
                 } else if pace == 2 && !fleeing {
                     e.cohesion = (e.cohesion - 0.02 * moved / 100.0).max(0.0);

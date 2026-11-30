@@ -71,6 +71,8 @@ pub struct Tuning {
     pub flank_closing: f32,
     /// 1 = a flank is covered by a friend on that side whose gap to us is under max(30 m, our width).
     pub flank_interval: f32,
+    /// 1 = mounted skirmishers with missiles ride back out when foot comes within half their range.
+    pub ha_standoff: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -284,6 +286,7 @@ impl Default for Tuning {
             leader_follows: 1.0,
             flank_closing: 0.0,
             flank_interval: 1.0,
+            ha_standoff: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 1.0,
