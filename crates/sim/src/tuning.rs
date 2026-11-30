@@ -529,6 +529,23 @@ pub struct Tuning {
     /// 1 = the side that steps back at the end of a bout is drawn by pressure (the side behind with
     /// probability (1 + s)/2), not always the side behind; 0 = off.
     pub bout_luck: f32,
+    /// > 0: doctrine-driven relief of lines (Doctrine::relief; docs/research/params/line_relief.md).
+    /// (a) Support: a formed body of a relief doctrine whose path to its enemy is covered by a
+    ///     formed body of its own command keeps station behind it instead of closing (Sabin JRS 2000
+    ///     p. 15: rear lines held "back outside javelin range at first", "insulated from the
+    ///     wearing-out process"; Livy 8.8.10 the triarii wait kneeling under the standards).
+    /// (b) Relief: a front body that cannot win (push share s_F <= 1/2: "si hastati profligare hostem
+    ///     non possent", Livy 8.8.9) is relieved by the body behind it when that body would fight
+    ///     the same enemy better (s_R > s_F), both shares from the engine's own melee pressure (fatigue, morale state,
+    ///     cohesion, men, depth). The order needs the command's latency (processing + signal); the
+    ///     passage is made in a lull (Sabin p. 14-16; Appian BC 3.68) and only if the relievers can
+    ///     come up and the front pass back through the intervals before the lull ends.
+    ///     Relievers are bodies of the same command drawn up in a line behind (hastati, principes,
+    ///     triarii); a relieved body follows as a support and is not sent in again (Livy 8.8.10).
+    /// (c) A `last_reserve` unit type (triarii) relieves only when no other line can (Livy 8.8.11).
+    /// Micro test: scenarios/tests/triplex_vs_deep_line.json. Debug: BSIM_DEBUG_RELIEF="<name prefix>".
+    /// 0 = off (old: no relief unless a scenario scripts OrderKind::RotateLines).
+    pub relief_k: f32,
 
     // ---- fatigue (per minute)
     pub f_walk: f32,
@@ -1141,6 +1158,7 @@ impl Default for Tuning {
             barrier_k: 1.0,
             crush_k: 0.0,
             bout_luck: 0.0,
+            relief_k: 0.0,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,

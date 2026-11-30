@@ -1,0 +1,30 @@
+{
+  "name": "Micro: manipular triplex acies (hastati, principes, triarii in quincunx) vs one deep line of the same men and numbers, frontal, open ground, long fight",
+  "description": "Line relief test (Tuning::relief_k; docs/research/params/line_relief.md). Both sides are the same legionaries in the same total numbers (3,000) on the same 400 m frontage. The Romans stand in three lines with intervals equal to a maniple's front (Polybius 15.9.7 'the usual Roman custom'; Livy 8.8.9-10; Taylor, Historia 63, 2014: intervals 10-20 m); the other side puts every man in one line, 15 deep. Relief should happen in lulls and the fresh lines should decide the long fight (Livy 8.8.9-13; Caesar BC 3.94; Sabin JRS 2000 p. 15-16).",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 4.0, "dt": 2,
+  "map": {"width": 2000, "height": 2000, "cell": 20},
+  "sides": [
+    {"id": "rom", "name": "Triplex acies", "retreat_bearing": 0, "doctrine": {"preset": "roman_manipular"}},
+    {"id": "opp", "name": "Single deep line", "retreat_bearing": 180, "doctrine": {"preset": "roman_manipular", "relief": false}}
+  ],
+  "oob": [
+    {"id": "leg", "name": "Legion in three lines", "side": "rom", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.2, "rest": 0.85,
+     "units": [
+       {"type": "roman_legionary", "count": 10, "men": 120, "name": "Hastati", "line": [[800, 1000], [1200, 1000]], "facing": 180, "formation": "manipular", "ranks": 6},
+       {"type": "roman_legionary", "count": 10, "men": 120, "name": "Principes", "line": [[820, 930], [1220, 930]], "facing": 180, "formation": "manipular", "ranks": 6},
+       {"type": "roman_triarius", "count": 10, "men": 60, "name": "Triarii", "line": [[800, 860], [1200, 860]], "facing": 180, "formation": "manipular", "ranks": 3}
+     ],
+     "initial": {"kind": "attack", "target": "line", "deploy": "keep", "pace": "walk", "immediate": true}},
+    {"id": "line", "name": "One deep line", "side": "opp", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.2, "rest": 0.85,
+     "units": [
+       {"type": "roman_legionary", "count": 10, "men": 300, "name": "Deep line", "line": [[800, 1300], [1200, 1300]], "facing": 0, "formation": "manipular", "ranks": 15}
+     ],
+     "initial": {"kind": "attack", "target": "leg", "deploy": "keep", "pace": "walk", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "line_routs", "grade": "B", "kind": "routs", "command": "line", "frac": 0.5, "desc": "The single line, never relieved, breaks first in a long fight (Livy 8.8.13: the fresh line rising 'formidolosissimum hosti')"},
+    {"id": "legion_holds", "grade": "B", "kind": "routs", "command": "leg", "never": true, "desc": "The legion in three lines is not broken"}
+  ]
+}

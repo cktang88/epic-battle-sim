@@ -854,6 +854,7 @@
   },
   {
    "id": "roman_triarius", "clo": 0.4,
+   "last_reserve": true,
    "name": "Triarii",
    "kind": "infantry",
    "melee": 0.015,
@@ -1508,6 +1509,12 @@
    "note": "Close-order spear block that fights by pushing and stabbing at contact; no missile phase (Hanson, The Western Way of War; van Wees, Greek Warfare). Pursuit is a commander's choice, set per command."
   },
   {
+   "id": "greek_contingents_in_turn",
+   "preset": "hoplite_phalanx",
+   "relief": true,
+   "note": "Relief by contingent in a confined front, documented only for the second day at Thermopylae: the Greeks 'stood ordered in ranks by nation, and each of them fought in turn, except the Phocians' (Herodotus 7.212.2, tr. Godley). Not a general hoplite doctrine (no rank or unit relief in the open-field phalanx: van Wees, Greek Warfare; Schwartz, Reinstating the Hoplite). Not applied to scenarios/thermopylae.json, which is the third day (Hdt 7.223: all went out together beyond the wall). docs/research/params/line_relief.md"
+  },
+  {
    "id": "spartan_phalanx",
    "preset": "hoplite_phalanx",
    "pursuit": "never",
@@ -1524,12 +1531,14 @@
    "attack_style": "fire_then_charge",
    "volleys_before_charge": 1,
    "pursuit": "never",
-   "note": "Hastati and principes throw the pilum once at close range, then close with the gladius (Polybius 6.23; Caesar, BG 1.25). Legions kept order rather than pursue; the cavalry pursued."
+   "relief": true,
+   "note": "Hastati and principes throw the pilum once at close range, then close with the gladius (Polybius 6.23; Caesar, BG 1.25). Legions kept order rather than pursue; the cavalry pursued. Relief (relief_k): the lines stand one behind another; a line that cannot beat the enemy retires through the intervals of the next, which takes over the fight (Livy 8.8.9-13; Polybius 14.8.5, 15.9.7; Sabin JRS 2000 p. 15-16; for the cohortal acies Caesar BG 1.25, BC 3.94). docs/research/params/line_relief.md"
   },
   {
    "id": "roman_triarii",
    "attack_style": "shock",
    "pursuit": "never",
+   "relief": true,
    "note": "Triarii carry the hasta, not the pilum, and fight as a spear line of last resort (Polybius 6.23; Livy 8.8)."
   },
   {

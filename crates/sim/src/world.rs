@@ -189,6 +189,20 @@ pub struct Element {
     pub charge_decided: bool,
     pub mill_left: f32,
     pub lull_left: f32,
+    /// (relief_k) Time from which this front body has been unable to win while a fresher line
+    /// behind it could (< 0 = not); the relief is ordered once the order latency has run.
+    pub relief_since: f32,
+    /// (relief_k) Relieved: falling back through the intervals to here, then rejoining its order.
+    pub relief_back: Option<V2>,
+    /// (relief_k) Clear gap (m) this supporting body keeps behind the friendly body ahead of it.
+    pub sup_gap: f32,
+    /// (relief_k) Where and facing which way this body was drawn up: which line of its command it
+    /// stood in (a line relieves only the lines drawn up ahead of it: Livy 8.8.9-11).
+    pub dpos: V2,
+    pub dface: f32,
+    /// (relief_k) Has been relieved: it follows behind as a support and is not sent in again by the
+    /// relief ("hastati sequebantur", Livy 8.8.10).
+    pub relieved: bool,
     /// Time this body last lost ground in melee (was the loser of a push or of a bout).
     pub beaten_t: f32,
     /// Ground given before the enemy in the current fight (m): push displacement plus bouts lost.
@@ -298,6 +312,10 @@ pub struct Element {
 }
 
 impl Element {
+    /// (relief_k) Body `o` was drawn up in a line ahead of this one (deployment geometry).
+    pub fn deployed_ahead(&self, o: &Element) -> bool {
+        (o.dpos - self.dpos).dot(V2::from_bearing(self.dface)) > 0.5 * (o.depth + self.depth)
+    }
     pub fn obb(&self) -> Obb {
         Obb::new(self.pos, self.facing, self.width, self.depth)
     }
@@ -917,6 +935,12 @@ impl World {
                 charge_decided: false,
                 mill_left: 0.0,
                 lull_left: 0.0,
+                relief_since: -1.0,
+                dpos: pos,
+                dface: facing,
+                relieved: false,
+                relief_back: None,
+                sup_gap: 0.0,
                 beaten_t: -1e9,
                 ground_given: 0.0,
                 gg_pos: V2::new(0.0, 0.0),

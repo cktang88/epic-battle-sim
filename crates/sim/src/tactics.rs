@@ -1287,6 +1287,78 @@ impl World {
             .map(|(k, _)| k)
     }
 
+    /// (relief_k) The nearest formed foot body of `i`'s own command standing between `i` and enemy
+    /// `j` across `i`'s frontage, when `i` is formed foot of a line-relief doctrine.
+    pub(crate) fn covering_friend(&self, i: usize, j: usize) -> Option<usize> {
+        let e = &self.els[i];
+        if e.kind != Kind::Infantry || self.cmds[e.cmd].doctrine.relief != Some(true) || self.reg.formations[e.form].file_w >= 2.0 {
+            return None;
+        }
+        let to = self.els[j].pos - e.pos;
+        let dist = to.len();
+        let ax = to.norm();
+        let mut best: Option<(usize, f32)> = None;
+        for &k in &self.cmds[e.cmd].elements {
+            if k == i {
+                continue;
+            }
+            let o = &self.els[k];
+            if !o.fighting() || o.kind != Kind::Infantry || o.mode == Mode::Withdraw || o.relief_back.is_some() || self.reg.formations[o.form].file_w >= 2.0 {
+                continue;
+            }
+            // a body of a line drawn up ahead of it (not a neighbour of its own line that has got
+            // ahead), or anyone ahead once it has been relieved
+            if !(e.relieved || e.deployed_ahead(o)) {
+                continue;
+            }
+            let rel = o.pos - e.pos;
+            let along = rel.dot(ax);
+            // a body standing behind an interval is covered too: each front body covers half an
+            // interval as wide as its own front on either side (the quincunx, intervals equal to the
+            // maniple's front, Polybius 15.9.7; "gaps covered by deterrence", Sabin p. 15; cf.
+            // flank_interval)
+            if along < 0.5 * (e.depth + o.depth) || along >= dist || rel.dot(ax.perp()).abs() >= 0.5 * e.width + o.width {
+                continue;
+            }
+            if best.map(|(_, a)| along < a).unwrap_or(true) {
+                best = Some((k, along));
+            }
+        }
+        // ... and only if that line has intervals to come up through: an interval at least half the
+        // supporting body's front, as the line was drawn up (files close from open order, 6 ft a man, to close order, 3 ft:
+        // Polybius 18.30.6-8). With the intervals closed up the lines are one deep mass and the rear
+        // ranks lean on the front instead ("placing the maniples closer together than was formerly the
+        // usage", Cannae, Polybius 3.113.3; the weight of the legions, 3.115)
+        let (k, _) = best?;
+        (self.interval_beside(k) >= 0.5 * e.width).then_some(k)
+    }
+
+    /// (relief_k) The interval at which body `k` was drawn up in its line: the narrower of the lateral
+    /// gaps to the nearest formed foot of its side drawn up in the same line (deployment positions,
+    /// along k's deployed front); infinite if it stood alone.
+    pub(crate) fn interval_beside(&self, k: usize) -> f32 {
+        let o = &self.els[k];
+        let ax = V2::from_bearing(o.dface);
+        let (mut left, mut right) = (f32::INFINITY, f32::INFINITY);
+        for (m, n) in self.els.iter().enumerate() {
+            if m == k || n.side != o.side || n.kind != Kind::Infantry || self.reg.formations[n.base_form].file_w >= 2.0 {
+                continue;
+            }
+            let rel = n.dpos - o.dpos;
+            if rel.dot(ax).abs() >= 0.5 * (n.depth + o.depth) {
+                continue;
+            }
+            let lat = rel.dot(ax.perp());
+            let gap = lat.abs() - 0.5 * (n.width + o.width);
+            if lat > 0.0 {
+                right = right.min(gap);
+            } else {
+                left = left.min(gap);
+            }
+        }
+        left.min(right)
+    }
+
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         let kind = self.els[i].kind;
         let st = self.els[i].state;
@@ -1398,6 +1470,27 @@ impl World {
             return;
         };
         let j = j as usize;
+        // (relief_k) a supporting line: while a formed body of its own command stands between it and
+        // the enemy it keeps station behind that body, at the gap it was drawn up at, instead of
+        // closing -- held "back outside javelin range at first" and "insulated from the wearing-out
+        // process" (Sabin JRS 2000 p. 15-16); the triarii wait kneeling under the standards (Livy
+        // 8.8.10). It comes into the fight by relieving the body in front (World::relieve_lines) or
+        // when that body is gone.
+        if self.tun.relief_k > 0.0 && d > self.tun.bout_step_m {
+            if let Some(k) = self.covering_friend(i, j) {
+                let ax = (self.els[j].pos - self.els[i].pos).norm();
+                let (ko, e) = (&self.els[k], &self.els[i]);
+                let clear = (ko.pos - e.pos).dot(ax) - 0.5 * (ko.depth + e.depth);
+                let gap = if e.sup_gap > 0.0 { e.sup_gap } else { clear.max(self.tun.bout_step_m) };
+                let e = &mut self.els[i];
+                e.sup_gap = gap;
+                e.goal = e.pos + ax * (clear - gap);
+                e.charge = None;
+                e.act = if (clear - gap).abs() > 3.0 { Act::Moving } else { Act::Idle };
+                return;
+            }
+        }
+        self.els[i].sup_gap = 0.0;
         let doctrine = self.cmds[self.els[i].cmd].doctrine.clone();
         let mut style = self.els[i].style;
         // Wavering troops won't close; Shaken ones may stall into a firefight

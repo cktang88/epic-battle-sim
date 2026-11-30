@@ -900,7 +900,9 @@ impl World {
         self.cmds[c].leaderless_until = self.t + succ * 60.0;
     }
 
-    /// Thermopylae / Roman line relief: swap exhausted front elements with fresh rear ones.
+    /// Scripted line relief (OrderKind::RotateLines): swap exhausted front elements with fresh rear
+    /// ones on fixed thresholds. No scenario uses it; the doctrine-driven mechanism is
+    /// `relieve_lines` (Tuning::relief_k).
     pub fn rotate_lines(&mut self) {
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
             return;
@@ -938,6 +940,226 @@ impl World {
             let n1 = self.els[front_line].name.clone();
             let n2 = self.els[fresh].name.clone();
             self.event("relief", self.cmds[c].side as i32, c as i32, front_line as i32, format!("{n2} relieves {n1} in the front line"));
+        }
+    }
+
+    /// (relief_k) Doctrine-driven relief of lines; see Tuning::relief_k and
+    /// docs/research/params/line_relief.md. Formulas, not thresholds:
+    /// - the front body F "cannot win" when its share of the push contest with the enemy it faces,
+    ///   s_F = P_F / (P_F + P_E), is at most one half (Livy 8.8.9: "si hastati profligare hostem non
+    ///   possent"); a body behind it, R, takes over when it would fight that enemy better,
+    ///   s_R = P_R / (P_R + P_E') > s_F.
+    ///   P is `melee_power`'s pressure: men in the front, fatigue of the front band, morale state,
+    ///   cohesion, depth, armour. So fatigue, losses, being driven back (cohesion, morale) and the
+    ///   freshness of the relievers all enter through the engine's own terms, each counted once.
+    /// - the order takes the command's latency: the leader's processing time for his echelon and the
+    ///   signal's travel (voice/trumpet within 250 m, else courier), as for any order (send_order).
+    /// - the passage is made in a lull (Sabin JRS 2000 p. 14-16; Appian BC 3.68) and only if the
+    ///   relievers can march up (quick step) and the front body pass back through the intervals
+    ///   before the lull ends; where the lines have no intervals (F's way back or R's way forward
+    ///   is covered by other formed friends) the files must open and re-form (the formation's change
+    ///   time) for the blocked share of the front.
+    /// - relievers are bodies of F's own command drawn up in a line behind F's (deployment geometry),
+    ///   standing as supports and not yet relieved themselves: hastati, then principes, then triarii;
+    ///   a relieved body follows behind and is not sent in again (Livy 8.8.9-10)
+    /// - a `last_reserve` body (triarii) is used only when no other line behind F would do better
+    ///   (Livy 8.8.11, "res ad triarios rediit").
+    pub fn relieve_lines(&mut self) {
+        // relieved bodies falling back: once at their place in the rear line, they take up their
+        // command's order again ("hastati sequebantur", Livy 8.8.10)
+        for i in 0..self.els.len() {
+            let Some(b) = self.els[i].relief_back else { continue };
+            let e = &self.els[i];
+            if !e.fighting() {
+                self.els[i].relief_back = None;
+                continue;
+            }
+            if e.mode != Mode::Withdraw || e.pos.dist(b) < 5.0 {
+                self.els[i].relief_back = None;
+                self.rejoin_order(i);
+            }
+        }
+        if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
+            return;
+        }
+        use crate::geom::Aspect;
+        // formed close-order foot of a relief doctrine (skirmishers in open order are not relieved
+        // as lines: they evade, Polybius 15.9.9)
+        let relief_on = |w: &World, i: usize| w.cmds[w.els[i].cmd].doctrine.relief == Some(true) && w.reg.formations[w.els[i].form].file_w < 2.0;
+        let mut used: Vec<usize> = Vec::new();
+        for f in 0..self.els.len() {
+            let ok = {
+                let e = &self.els[f];
+                e.fighting() && e.kind == Kind::Infantry && e.relief_back.is_none() && e.mode != Mode::Withdraw && relief_on(self, f) && (e.melee_any || e.lull_left > 0.0) && !used.contains(&f)
+            };
+            let enemy = if ok { self.els[f].front_enemy.map(|(j, _)| j as usize).filter(|&j| self.els[j].fighting()) } else { None };
+            let Some(j) = enemy else {
+                self.els[f].relief_since = -1.0;
+                continue;
+            };
+            let w = self.els[f].width.min(self.els[j].width).max(1.0);
+            let share = |w0: &World, a: usize| -> f32 {
+                let (_, pa) = w0.melee_power(a, j, w, Aspect::Front, Aspect::Front, 1);
+                let (_, pe) = w0.melee_power(j, a, w, Aspect::Front, Aspect::Front, 1);
+                if pa + pe > 0.0 { pa / (pa + pe) } else { 0.5 }
+            };
+            let s_f = share(self, f);
+            let dbg = std::env::var("BSIM_DEBUG_RELIEF").map(|n| self.els[f].name.starts_with(&n)).unwrap_or(false);
+            if dbg {
+                eprintln!("relief t={:.0} {} s_F={:.2} lull={:.0} melee={} fat={:.2} mor={:.2}", self.t, self.els[f].name, s_f, self.els[f].lull_left, self.els[f].melee_any, self.els[f].fatigue_front(), self.els[f].morale);
+            }
+            if s_f > 0.5 {
+                self.els[f].relief_since = -1.0;
+                continue;
+            }
+            let fwd = V2::from_bearing(self.els[f].facing);
+            let (fpos, fw, fd) = (self.els[f].pos, self.els[f].width, self.els[f].depth);
+            // the bodies of F's own command standing behind it and covering its front
+            let mut best: Option<(usize, f32, bool)> = None;
+            for &k in &self.cmds[self.els[f].cmd].elements {
+                if k == f || used.contains(&k) {
+                    continue;
+                }
+                let o = &self.els[k];
+                // a fresh line drawn up behind F's, not yet relieved itself (Livy 8.8.9-11: hastati, then
+                // principes, then triarii), standing as a support (not already gone forward)
+                if !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || o.mode == Mode::Withdraw || !relief_on(self, k) || o.relieved || !o.deployed_ahead(&self.els[f]) || o.sup_gap <= 0.0 {
+                    continue;
+                }
+                let rel = fpos - o.pos;
+                let along = rel.dot(fwd);
+                // behind F's front or behind half the interval beside it (covering_friend)
+                // wholly behind it: a body of another line, not a neighbour staggered in the same one
+                if along < 0.5 * (fd + o.depth) || rel.dot(fwd.perp()).abs() >= fw + 0.5 * o.width {
+                    continue;
+                }
+                // it would fight the same enemy better than the body it relieves
+                if share(self, k) <= s_f {
+                    continue;
+                }
+                let reserve = self.reg.unit_types[o.ut].last_reserve;
+                let better = match best {
+                    None => true,
+                    Some((_, a, r)) => (r && !reserve) || (r == reserve && along < a),
+                };
+                if better {
+                    best = Some((k, along, reserve));
+                }
+            }
+            let Some((r, along, _)) = best else {
+                if dbg {
+                    eprintln!("   no reliever behind");
+                }
+                self.els[f].relief_since = -1.0;
+                continue;
+            };
+            if self.els[f].relief_since < 0.0 {
+                self.els[f].relief_since = self.t;
+            }
+            // order latency: the command's leader sees it and signals (send_order's terms)
+            let c = self.els[f].cmd;
+            let (skill, lpos) = {
+                let mut cc = Some(c);
+                let mut found = (0.3, self.leader_pos(c));
+                while let Some(ci) = cc {
+                    if let Some(l) = self.cmds[ci].leader.as_ref().filter(|l| l.alive && !l.fled) {
+                        found = (l.spec.skill, self.leader_pos(ci));
+                        break;
+                    }
+                    cc = self.cmds[ci].parent;
+                }
+                found
+            };
+            let dist = lpos.dist(fpos);
+            let signal = if dist < 250.0 { dist / 30.0 } else { dist / self.era_courier(self.els[f].side) };
+            let latency = self.base_processing_min(self.cmds[c].depth) * (1.5 - skill) * 60.0 + signal;
+            if self.t - self.els[f].relief_since < latency {
+                continue;
+            }
+            // the passage, in this lull
+            let lull = self.els[f].lull_left;
+            if lull <= 0.0 {
+                continue;
+            }
+            let rd = self.els[r].depth;
+            let gap = (along - 0.5 * (fd + rd)).max(0.0);
+            let v = (self.reg.unit_types[self.els[r].ut].walk * 1.44).max(0.3); // quick step (movement.rs)
+            // intervals: the share of F's front with no friendly body in its way back to R's line
+            let mut overlap = 0.0;
+            for k in 0..self.els.len() {
+                if k == f {
+                    continue;
+                }
+                let o = &self.els[k];
+                if o.side != self.els[f].side || !o.fighting() || o.kind != Kind::Infantry || self.reg.formations[o.form].file_w >= 2.0 {
+                    continue;
+                }
+                let rel = fpos - o.pos;
+                let a2 = rel.dot(fwd);
+                if a2 <= 0.0 || a2 > along + 0.5 * rd {
+                    continue;
+                }
+                overlap += (0.5 * (fw + o.width) - rel.dot(fwd.perp()).abs()).clamp(0.0, fw.min(o.width));
+            }
+            // ... and the share of R's front with a friendly body (other than F) in its way forward to
+            // F's line: in a quincunx R comes up through the interval beside F; with the intervals
+            // closed (Cannae, Polybius 3.113.3) the front line's own bodies stand in its way
+            let (rpos, rw) = (self.els[r].pos, self.els[r].width);
+            let mut overlap_r = 0.0;
+            for k in 0..self.els.len() {
+                if k == f || k == r {
+                    continue;
+                }
+                let o = &self.els[k];
+                if o.side != self.els[f].side || !o.fighting() || o.kind != Kind::Infantry || self.reg.formations[o.form].file_w >= 2.0 {
+                    continue;
+                }
+                let rel = o.pos - rpos;
+                let a2 = rel.dot(fwd);
+                if a2 <= 0.0 || a2 > along + 0.5 * fd {
+                    continue;
+                }
+                overlap_r += (0.5 * (rw + o.width) - rel.dot(fwd.perp()).abs()).clamp(0.0, rw.min(o.width));
+            }
+            let blocked = (overlap / fw).max(overlap_r / rw).min(1.0);
+            let pass_s = gap / v + blocked * self.reg.formations[self.els[r].form].change_s;
+            if dbg {
+                eprintln!("   R={} s_R={:.2} latency={:.0} since={:.0} gap={:.0} blocked={:.2} pass={:.0}s lull={:.0}", self.els[r].name, share(self, r), latency, self.els[f].relief_since, gap, blocked, pass_s, lull);
+            }
+            if pass_s > lull {
+                continue;
+            }
+            used.push(f);
+            used.push(r);
+            let fgoal = fpos - fwd * along;
+            let rgoal = self.els[r].pos + fwd * along;
+            let facing = self.els[f].facing;
+            {
+                let e = &mut self.els[r];
+                e.goal = rgoal;
+                e.slot = rgoal;
+                e.mode = Mode::Attack;
+                e.via.clear();
+                e.charge = None;
+                e.sup_gap = 0.0;
+                e.relief_since = -1.0;
+                e.goal_facing = facing;
+            }
+            {
+                let e = &mut self.els[f];
+                e.goal = fgoal;
+                e.slot = fgoal;
+                e.mode = Mode::Withdraw;
+                e.via.clear();
+                e.charge = None;
+                e.relief_back = Some(fgoal);
+                e.relieved = true;
+                e.relief_since = -1.0;
+                e.goal_facing = facing;
+            }
+            let (n1, n2) = (self.els[f].name.clone(), self.els[r].name.clone());
+            let side = self.els[f].side as i32;
+            self.event("relief", side, c as i32, f as i32, format!("{n2} relieves {n1}, passing through the intervals in a lull"));
         }
     }
 }

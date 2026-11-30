@@ -365,6 +365,11 @@ pub struct UnitTypeDef {
     /// Can evade / skirmish (light troops fall back before heavy contact).
     #[serde(default)]
     pub skirmisher: bool,
+    /// (relief_k) The army's last reserve under a line-relief doctrine: it relieves a front body only
+    /// when no other line behind that body can take the fight over -- the triarii, "inde rem ad
+    /// triarios redisse, cum laboratur" (Livy 8.8.11). docs/research/params/line_relief.md.
+    #[serde(default)]
+    pub last_reserve: bool,
     /// Men per gun for artillery.
     #[serde(default)]
     pub crew_per_gun: f32,

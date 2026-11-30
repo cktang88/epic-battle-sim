@@ -2151,7 +2151,7 @@ impl World {
     }
 
     /// (casualty-producing power, push pressure) for attacker x vs defender y.
-    fn melee_power(&self, x: usize, y: usize, w: f32, asp_x: Aspect, asp_y: Aspect, hit_x: u8) -> (f32, f32) {
+    pub(crate) fn melee_power(&self, x: usize, y: usize, w: f32, asp_x: Aspect, asp_y: Aspect, hit_x: u8) -> (f32, f32) {
         let ex = &self.els[x];
         let ey = &self.els[y];
         let ux = &self.reg.unit_types[ex.ut];

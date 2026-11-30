@@ -38,6 +38,9 @@ impl World {
         crate::prof::time("process_inboxes", || self.process_inboxes());
         crate::prof::time("execute_orders", || self.execute_orders());
         crate::prof::time("rotate_lines", || self.rotate_lines());
+        if self.tun.relief_k > 0.0 {
+            crate::prof::time("relieve_lines", || self.relieve_lines());
+        }
         crate::prof::time("update_leaders", || self.update_leaders());
         crate::prof::time("leader_ai", || self.leader_ai());
         crate::prof::time("rebuild_grid", || self.rebuild_grid());

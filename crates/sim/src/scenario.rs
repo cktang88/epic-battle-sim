@@ -219,6 +219,14 @@ pub struct Doctrine {
     /// Pursuit policy ordered by this commander: never (keep ranks), limited (short, then re-form), free (ride them down).
     #[serde(default)]
     pub pursuit: Option<PursuitPolicy>,
+    /// Relief of lines (`Tuning::relief_k`): the bodies of a command fight in successive lines, the
+    /// rear lines held back as supports and a fresh line taking over the fight from a front line
+    /// that cannot win, passing through the intervals during a lull. Roman manipular and cohortal
+    /// order (Livy 8.8.9-13; Polybius 14.8.5, 15.9.7; Caesar BC 3.94; Sabin JRS 2000 p. 15-16);
+    /// Greek contingents fighting "in turn" in a confined front (Herodotus 7.212). Sources and the
+    /// form of the trigger: docs/research/params/line_relief.md.
+    #[serde(default)]
+    pub relief: Option<bool>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -678,5 +686,8 @@ pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     }
     if o.pursuit.is_some() {
         d.pursuit = o.pursuit;
+    }
+    if o.relief.is_some() {
+        d.relief = o.relief;
     }
 }
