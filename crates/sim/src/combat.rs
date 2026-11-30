@@ -133,9 +133,7 @@ impl World {
         // flat-trajectory fire only from the part of the front with a clear line (tactics::fire_clear)
         let flat = self.reg.unit_weapons[e.ut].iter().any(|&(w, _)| matches!(self.reg.weapons[w].class, DamageClass::Ballistic | DamageClass::Roundshot));
         let ov = if flat {
-            let mut nb: Vec<u32> = Vec::new();
-            self.grid.query(e.pos.lerp(t.pos, 0.5), e.pos.dist(t.pos) * 0.5 + e.width + 30.0, |k| nb.push(k));
-            ov * self.fire_clear(i, tj, &nb)
+            ov * self.target_clear_now(i, tj)
         } else {
             ov
         };

@@ -62,7 +62,6 @@ impl World {
         let n = self.els.len();
         let tun = self.tun.clone();
         // routing positions for contagion
-        let routers: Vec<(u8, V2, f32)> = self.els.iter().filter(|e| e.active() && e.state.fleeing() && !e.feigning).map(|e| (e.side, e.pos, e.men)).collect();
         // enemy elephants (horses fear them)
         let elephants: Vec<(u8, V2)> = self.els.iter().filter(|e| e.fighting() && e.kind == Kind::Elephant).map(|e| (e.side, e.pos)).collect();
         let mut new_routs: Vec<usize> = vec![];
@@ -84,27 +83,6 @@ impl World {
             // Panic spreads in proportion to how much of what a man can see is running: the
             // (distance-weighted) fleeing fraction of friendly men around him. This is independent
             // of how the army is divided into elements.
-            let _ = &routers;
-            {
-                let r = tun.m_contagion_r;
-                let (mut seen, mut fleeing) = (self.els[i].men.max(10.0), 0.0f32);
-                let els = &self.els;
-                self.grid.query(pos, r, |j| {
-                    let o = &els[j as usize];
-                    if j as usize != i && o.side == side && o.active() {
-                        let d = o.pos.dist(pos);
-                        if d < r {
-                            let w = o.men * (1.0 - d / r);
-                            seen += w;
-                            if o.state.fleeing() && !o.feigning {
-                                fleeing += w;
-                            }
-                        }
-                    }
-                });
-                contagion = 4.0 * fleeing / seen;
-                friend_seen[i] = seen;
-            }
             let mut horse_fear = 0.0;
             if self.els[i].kind == Kind::Cavalry {
                 for &(s, p) in &elephants {
@@ -113,18 +91,35 @@ impl World {
                     }
                 }
             }
+            // one neighbour survey for both: friends running within the contagion radius, and a
+            // fighting friend standing behind us (not in contact) within 350 m
             {
-                let mut cnt = 0;
-                self.grid.query(pos, 300.0, |j| {
+                let r = tun.m_contagion_r;
+                let (mut seen, mut fleeing) = (self.els[i].men.max(10.0), 0.0f32);
+                let els = &self.els;
+                self.grid.query(pos, r.max(300.0), |j| {
                     let j = j as usize;
-                    if j != i && cnt < 1 {
-                        let o = &self.els[j];
-                        if o.side == side && o.fighting() && !o.melee_any && (o.pos - pos).dot(back) > 30.0 && o.pos.dist(pos) < 350.0 {
-                            support = true;
-                            cnt += 1;
+                    if j == i {
+                        return;
+                    }
+                    let o = &els[j];
+                    if o.side != side {
+                        return;
+                    }
+                    let d = o.pos.dist(pos);
+                    if o.active() && d < r {
+                        let w = o.men * (1.0 - d / r);
+                        seen += w;
+                        if o.state.fleeing() && !o.feigning {
+                            fleeing += w;
                         }
                     }
+                    if !support && o.fighting() && !o.melee_any && (o.pos - pos).dot(back) > 30.0 && d < 350.0 {
+                        support = true;
+                    }
                 });
+                contagion = 4.0 * fleeing / seen;
+                friend_seen[i] = seen;
             }
             let fb = self.reg.formations[self.els[i].form].morale_bonus;
             // a fleeing mob brushing past the flank is no attack on it
@@ -245,7 +240,7 @@ impl World {
                     e.mdrain_acc[k] += e.mdbg[k] * dtm;
                 }
             }
-            if crate::dbg_env("BSIM_DEBUG_MOR").map(|n| n == e.name).unwrap_or(false) && (self.t as i64) % 120 == 0 {
+            if crate::dbg_env("BSIM_DEBUG_MOR").map(|n| n == e.name).unwrap_or(false) && (std::env::var("BSIM_MOR_ALL").is_ok() || (self.t as i64) % 120 == 0) {
                 eprintln!("mor t={:.0} m={:.2} coh={:.2} push={:.2} drain={:?}", self.t, e.morale, e.cohesion, e.push_tick, e.mdbg.map(|x| (x * 1000.0).round() / 1000.0));
             }
             let cap = (e.morale0 + 0.08 * aura + 0.05).min(1.0);

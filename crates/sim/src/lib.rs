@@ -4,6 +4,7 @@
 //! as rectangles). Above them is a command tree of named historical leaders.
 //! See docs/ARCHITECTURE.md.
 
+pub mod prof;
 pub mod combat;
 pub mod command;
 pub mod data;

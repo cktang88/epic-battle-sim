@@ -82,20 +82,30 @@ impl World {
             let b = oj.c + oj.right * (u * oj.hw * oj.right.dot(oi.right).signum());
             let len = a.dist(b);
             let n = (len / 6.0).ceil().max(1.0) as i32;
-            let blocked = (1..n).any(|s| {
-                let t = s as f32 / n as f32;
-                let p = a.lerp(b, t);
-                if oi.contains(p) {
+            // per friend, only the samples inside its bounding circle can be masked: walk those
+            // (chord of the circle on the ray) instead of testing every friend at every sample
+            let ab = b - a;
+            let len2 = (len * len).max(1e-6);
+            let blocked = friends.iter().any(|&k| {
+                let ob = &self.obbs[k];
+                let rad = ob.radius();
+                let t0 = (ob.c - a).dot(ab) / len2;
+                let perp2 = (ob.c - a.lerp(b, t0)).len2();
+                if perp2 > rad * rad {
                     return false;
                 }
-                let zline = za + (zb - za) * t;
-                friends.iter().any(|&k| {
-                    let f = &self.els[k];
-                    if p.dist(self.obbs[k].c) > self.obbs[k].radius() {
+                let h = ((rad * rad - perp2).sqrt()) / len.max(1e-3);
+                let s_lo = (((t0 - h) * n as f32).floor() as i32).max(1);
+                let s_hi = (((t0 + h) * n as f32).ceil() as i32).min(n - 1);
+                let eye = self.reg.unit_types[self.els[k].ut].eye + 0.5;
+                (s_lo..=s_hi).any(|s| {
+                    let t = s as f32 / n as f32;
+                    let p = a.lerp(b, t);
+                    if oi.contains(p) || p.dist(ob.c) > rad {
                         return false;
                     }
                     // the line passes over a friend whose heads are below it (0.5 m clearance)
-                    self.obbs[k].contains(p) && zline < self.terrain.elev_at(p) + self.reg.unit_types[f.ut].eye + 0.5
+                    ob.contains(p) && za + (zb - za) * t < self.terrain.elev_at(p) + eye
                 })
             });
             if !blocked {
@@ -105,11 +115,20 @@ impl World {
         clear as f32 / N as f32
     }
 
+    /// Line of fire from `i` to its target `j`, with the friends near the line queried afresh.
+    pub fn target_clear_now(&self, i: usize, j: usize) -> f32 {
+        let (e, t) = (&self.els[i], &self.els[j]);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(e.pos.lerp(t.pos, 0.5), e.pos.dist(t.pos) * 0.5 + e.width + 30.0, |k| nb.push(k));
+        self.fire_clear(i, j, &nb)
+    }
+
     pub fn perceive(&mut self) {
         let n = self.els.len();
         let every = self.tun.perceive_every.max(1) as u64;
         let full = self.tick % every == 0;
         let mut near_buf: Vec<u32> = Vec::with_capacity(64);
+        let mut cands: Vec<(f32, u32)> = Vec::with_capacity(16);
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
@@ -228,7 +247,7 @@ impl World {
                 if rng_max > 0.0 && d <= rng_max {
                     let dir = (o.pos - pos).norm();
                     let in_arc = all_round || dir.dot(face) >= arc_cos;
-                    if in_arc && !(flat && self.fire_clear(i, j, &near_buf) < 0.2) {
+                    if in_arc {
                         // prefer closest; threatening cavalry and close infantry get priority
                         let mut score = d + 1.5 * lat_excess;
                         if matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && d < 300.0 {
@@ -237,11 +256,23 @@ impl World {
                         if o.kind == Kind::Artillery && !is_art {
                             score *= 1.3;
                         }
-                        if best_target.map(|b| score < b.1).unwrap_or(true) {
+                        // the (costly) line-of-fire test only for a candidate that would be chosen:
+                        // same result as testing every candidate (the best clear one wins)
+                        if flat {
+                            cands.push((score, j as u32));
+                        } else if best_target.map(|b| score < b.1).unwrap_or(true) {
                             best_target = Some((j as u32, score));
                         }
                     }
                 }
+            }
+            // flat-trajectory fire: the best-scored candidate with a clear line, testing the (costly)
+            // line of fire in score order only until one passes -- same choice as testing them all
+            if !cands.is_empty() {
+                // stable: equal scores keep encounter order, as the one-pass search did
+                cands.sort_by(|a, b| a.0.total_cmp(&b.0));
+                best_target = cands.iter().find(|c| self.fire_clear(i, c.1 as usize, &near_buf) >= 0.2).map(|c| (c.1, c.0));
+                cands.clear();
             }
             // LOS on chosen target (only on full ticks)
             // front_enemy keeps the true gap distance as its value

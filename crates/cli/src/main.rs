@@ -27,6 +27,36 @@ const KEY_EVENTS: &[&str] = &[
 ];
 
 fn main() {
+    // sampling profile of the whole run (function level): build with `--features prof`, then
+    // BSIM_PPROF=flame.svg battlesim run ...  (no kernel perf access needed)
+    #[cfg(feature = "prof")]
+    let guard = std::env::var("BSIM_PPROF").ok().map(|p| (p, pprof::ProfilerGuardBuilder::default().frequency(999).blocklist(&["libc", "libgcc", "pthread", "vdso"]).build().unwrap()));
+    real_main();
+    battlesim::prof::report();
+    #[cfg(feature = "prof")]
+    if let Some((path, g)) = guard {
+        if let Ok(rep) = g.report().build() {
+            let f = std::fs::File::create(&path).unwrap();
+            rep.flamegraph(f).unwrap();
+            // top frames by self-sample count, for terminals
+            let mut leaf: std::collections::HashMap<String, usize> = Default::default();
+            for (frames, n) in rep.data.iter() {
+                if let Some(fr) = frames.frames.first().and_then(|v| v.first()) {
+                    *leaf.entry(fr.name()).or_default() += *n as usize;
+                }
+            }
+            let tot: usize = leaf.values().sum();
+            let mut v: Vec<_> = leaf.into_iter().collect();
+            v.sort_by(|a, b| b.1.cmp(&a.1));
+            eprintln!("pprof self time (top 25 of {tot} samples) -> {path}");
+            for (n, c) in v.into_iter().take(25) {
+                eprintln!("  {:5.1}%  {}", 100.0 * c as f64 / tot.max(1) as f64, n);
+            }
+        }
+    }
+}
+
+fn real_main() {
     let args: Vec<String> = std::env::args().collect();
     let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("help");
     match cmd {

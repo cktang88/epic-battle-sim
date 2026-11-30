@@ -24,27 +24,27 @@ impl World {
             e.engaged_share = 0.0;
             e.wrap_men = 0.0;
         }
-        self.env.update(self.t, self.dt, self.tun.smoke_half_life_s);
-        self.arrivals();
+        crate::prof::time("env.update", || self.env.update(self.t, self.dt, self.tun.smoke_half_life_s));
+        crate::prof::time("arrivals", || self.arrivals());
         if self.tick % 5 == 0 {
-            self.run_script();
+            crate::prof::time("run_script", || self.run_script());
         }
-        self.process_inboxes();
-        self.execute_orders();
-        self.rotate_lines();
-        self.update_leaders();
-        self.leader_ai();
-        self.rebuild_grid();
-        self.perceive();
-        self.decide();
-        self.fire_phase();
-        self.resolve_charges();
-        self.melee_phase();
-        self.rampage_phase();
-        self.morale_phase();
-        self.movement_phase();
-        self.physio_phase();
-        self.army_phase();
+        crate::prof::time("process_inboxes", || self.process_inboxes());
+        crate::prof::time("execute_orders", || self.execute_orders());
+        crate::prof::time("rotate_lines", || self.rotate_lines());
+        crate::prof::time("update_leaders", || self.update_leaders());
+        crate::prof::time("leader_ai", || self.leader_ai());
+        crate::prof::time("rebuild_grid", || self.rebuild_grid());
+        crate::prof::time("perceive", || self.perceive());
+        crate::prof::time("decide", || self.decide());
+        crate::prof::time("fire_phase", || self.fire_phase());
+        crate::prof::time("resolve_charges", || self.resolve_charges());
+        crate::prof::time("melee_phase", || self.melee_phase());
+        crate::prof::time("rampage_phase", || self.rampage_phase());
+        crate::prof::time("morale_phase", || self.morale_phase());
+        crate::prof::time("movement_phase", || self.movement_phase());
+        crate::prof::time("physio_phase", || self.physio_phase());
+        crate::prof::time("army_phase", || self.army_phase());
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
             self.update_zones();
         }
