@@ -30,8 +30,10 @@ Counts: A = 165, B = 130, C = 3 (total 298). Entries changed: B 53, C 2; no clas
 | marathon | 12 | 0 | not run (unchanged) | - |
 | pydna | 10 | 3 | 82.8% | 82.8% |
 | thermopylae | 14 | 0 | not run (unchanged) | - |
-| waterloo | 63 | 3 | pending | pending |
+| waterloo | 63 | 3 | not measured | not measured |
 | zama | 22 | 7 | 89.9% | 89.3% |
+
+Waterloo was not measured. Both `eval --runs 12` jobs were still running after 2 h (about 130 CPU-min each) and were stopped at the tool's time limit. Its edits only remove three `after` fallbacks (Union and Household brigades at 14:15, I Corps re-forming at 15:20). A single-seed order-timing comparison was also started, but it had not finished after 40 min and was stopped.
 
 Notes on the larger moves:
 - **Cannae**: the Libyan wheel no longer has the `engaged centre + after 07:15` branch. It now fires on `fatigue_above car_centre 0.5` (the salient is worn and giving ground, CN-4), at about 07:25 instead of 07:17. Thresholds of 0.3 and 0.4 gave the same result (56.5% and 57.0%), so the drop is the cost of removing the unsourced time, not a badly tuned trigger.
