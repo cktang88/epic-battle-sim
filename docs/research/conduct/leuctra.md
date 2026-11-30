@@ -6,6 +6,9 @@ Research status: partial. In this session I read the four ancient accounts in fu
 
 Tags: **[S]** in a fetched primary text; **[SEC]** in a fetched secondary summary; **[M]** modern reconstruction, not read directly; **[D]** design assumption for the sim; **[UV]** unverified.
 
+
+**Verification, 2026-11-30 (realism review).** Re-read for this review: Xenophon *Hell.* 6.4.8-15 (Brownson) and Diodorus 15.55-56 (Oldfather). The deployment and the 12 / 50 depths (Xen 6.4.10-12), the cavalry action in front and the beaten Spartan horse falling on its own hoplites (6.4.13), the push, the left giving way, and the trench and camp (6.4.14), and the casualties (6.4.15) all stand as recorded here. Diodorus' crescent and oblique order also stand. See `docs/research/grading/leuctra.md` ("Disposition keyframes") and `docs/research/review/leuctra_review.md`.
+
 ---
 
 ## 1. Sources and reliability

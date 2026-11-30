@@ -252,9 +252,10 @@
        "count": 5,
        "men": 500.0,
        "name": "Boeotian hoplites",
+       "note": "Five bodies of 500 at 8 deep are 63 files, ~56 m each, 281 m in all: the old line (1312-1537, 225 m) stacked them into one another. Now 1250-1537, 287 m, same right (east) end beside the column.",
        "line": [
         [
-         1312.3,
+         1250,
          1130
         ],
         [
@@ -471,13 +472,14 @@
      "count": 7,
      "men": 1000.0,
      "name": "Peloponnesian allied hoplites",
+     "note": "Seven bodies of 1,000 at 8 deep are 125 files, 113 m each, 791 m in all: the old line (793-1468, 675 m) stacked them 16 m into one another. The line now runs from 700 to the Lacedaemonian inner mora's left edge (~1,500), 800 m.",
      "line": [
       [
-       793.2,
+       700,
        1900
       ],
       [
-       1468.2,
+       1500,
        1900
       ]
      ],
@@ -734,15 +736,12 @@
    "from": "spartan_army",
    "order": {
     "kind": "attack",
-    "target": [
-     1130.8,
-     1250
-    ],
+    "target": "boeotian_right",
     "deploy": "keep",
     "pace": "walk",
     "pursue": false
    },
-   "note": "The allied left advances against the Boeotian line (Diod. 15.55.3: both wings in crescent)"
+   "note": "The allied left advances against the Boeotian wing opposite it (Diod. 15.55.3 [S]: both wings in crescent). Aimed at that wing (it falls back, Diod. 15.55.2), not at the ground it started on: the old point target (1130,1250) took the allies 650 m forward past the refused wing and onto the column's flank and rear, where no source puts them (Xen. Hell. 6.4.14-15 [V]: the left gave way when the right was pushed back; the allies were without heart)"
   },
   {
    "at": "13:05",
@@ -811,6 +810,38 @@
     "immediate": true
    },
    "note": "Pelopidas darts out with the 300 at the run before Cleombrotus has extended or closed his line (Plut. Pel. 23.2)"
+  },
+  {
+   "at": "13:05",
+   "when": {
+    "any": [
+     {
+      "routed": {
+       "command": "spartan_army",
+       "frac": 0.3
+      }
+     },
+     {
+      "leader_lost": {
+       "command": "spartan_army"
+      }
+     }
+    ]
+   },
+   "to": "spartan_allies",
+   "from": "spartan_allies",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1150,
+     2400
+    ],
+    "facing": 0,
+    "deploy": "line",
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Those on the left wing, when they saw the right being pushed back, gave way; the army crossed the trench in front of its camp and grounded arms at the spot from which it had set out (Xen. Hell. 6.4.14 [V]). Camp: the southern ridge behind the trench (map y 2230), centre of the allied start line x ~1130."
   }
  ],
  "zones": [
@@ -841,255 +872,41 @@
   }
  ],
  "checkpoints": [
-  {
-   "id": "boeotian_win",
-   "grade": "A",
-   "kind": "winner",
-   "side": "boeotian",
-   "desc": "Theban/Boeotian victory"
-  },
-  {
-   "id": "spartan_right_routs",
-   "grade": "A",
-   "kind": "routs",
-   "command": "spartan_army",
-   "from": "13:05",
-   "to": "14:30",
-   "frac": 0.5,
-   "desc": "The Spartan right (the king's wing) is broken by the Theban column (Xen. 6.4.14; Diod. 15.56.2)"
-  },
-  {
-   "id": "spartiates_break_window",
-   "grade": "B",
-   "kind": "routs",
-   "command": "spartiates",
-   "from": "13:10",
-   "to": "14:00",
-   "frac": 0.5,
-   "desc": "The Spartiates about the king give way within the hour of contact (short, decisive fight)"
-  },
-  {
-   "id": "spartan_losses",
-   "grade": "A",
-   "kind": "losses",
-   "side": "spartan",
-   "min": 0.07,
-   "max": 0.2,
-   "desc": "Spartan-side losses ~1,000 Lacedaemonian dead plus few allies, ~9-12% of ~11,000 (Xen. 6.4.15; Paus. 9.13.12); Diodorus' 4,000 rejected"
-  },
-  {
-   "id": "lacedaemonian_losses",
-   "grade": "B",
-   "kind": "losses",
-   "command": "spartan_army",
-   "min": 0.3,
-   "max": 0.6,
-   "desc": "Lacedaemonian wing: ~1,000 of ~2,300 fall (Xen. 6.4.15)"
-  },
-  {
-   "id": "spartiate_losses",
-   "grade": "B",
-   "kind": "losses",
-   "command": "spartiates",
-   "min": 0.4,
-   "max": 0.75,
-   "desc": "About 400 of the 700 Spartiates fall (~57%; Xen. 6.4.15)"
-  },
-  {
-   "id": "boeotian_losses",
-   "grade": "A",
-   "kind": "losses",
-   "side": "boeotian",
-   "max": 0.06,
-   "desc": "Boeotian losses light: 47 (Paus. 9.13.12) to ~300 (Diod. 15.56.4) of ~7,300"
-  },
-  {
-   "id": "boeotian_losses_floor",
-   "grade": "C",
-   "kind": "losses",
-   "side": "boeotian",
-   "min": 0.005,
-   "max": 0.06,
-   "desc": "Boeotian losses not negligible (tens to hundreds)"
-  },
-  {
-   "id": "ratio",
-   "grade": "B",
-   "kind": "loss_ratio",
-   "a": "spartan",
-   "b": "boeotian",
-   "min": 3,
-   "max": 25,
-   "desc": "Spartan:Boeotian dead ~3:1 (Diodorus 1,000+/300) to ~20:1 (Pausanias 1,000/47)"
-  },
-  {
-   "id": "cleombrotus_falls",
-   "grade": "A",
-   "kind": "leader_killed",
-   "command": "spartan_army",
-   "from": "13:05",
-   "to": "15:00",
-   "desc": "King Cleombrotus is mortally wounded in the fight at the front (Xen. 6.4.13; Diod. 15.55.5)"
-  },
-  {
-   "id": "epaminondas_lives",
-   "grade": "B",
-   "kind": "leader_killed",
-   "command": "boeotian_army",
-   "never": true,
-   "desc": "Epaminondas survives Leuctra"
-  },
-  {
-   "id": "allies_light",
-   "grade": "B",
-   "kind": "losses",
-   "command": "spartan_allies",
-   "max": 0.04,
-   "desc": "The allies on the left barely fight; some took up no dead at all (Paus. 9.13.11-12)"
-  },
-  {
-   "id": "boeotian_right_unbroken",
-   "grade": "B",
-   "kind": "routs",
-   "command": "boeotian_right",
-   "never": true,
-   "frac": 0.5,
-   "desc": "The refused Boeotian wing is never broken"
-  },
-  {
-   "id": "spartan_cav_first",
-   "grade": "B",
-   "kind": "routs",
-   "command": "spartan_cav",
-   "from": "13:00",
-   "to": "13:25",
-   "frac": 0.5,
-   "desc": "The Lacedaemonian horse is beaten before the phalanxes meet (Xen. 6.4.13)"
-  },
-  {
-   "id": "column_contact",
-   "grade": "B",
-   "kind": "contact",
-   "command": "theban_column",
-   "from": "13:05",
-   "to": "13:35",
-   "desc": "The Theban column meets the Spartan right soon after the cavalry action"
-  },
-  {
-   "id": "band_contact",
-   "grade": "C",
-   "kind": "contact",
-   "command": "sacred_band",
-   "from": "13:05",
-   "to": "13:35",
-   "desc": "Pelopidas' band is in contact with the Spartan right"
-  },
-  {
-   "id": "spartan_army_breaks",
-   "grade": "B",
-   "kind": "army_breaks",
-   "side": "spartan",
-   "from": "13:15",
-   "to": "15:00",
-   "desc": "The whole army retires once the right is pushed back (left gives way, Xen. 6.4.14)"
-  },
-  {
-   "id": "boeotian_army_holds",
-   "grade": "A",
-   "kind": "army_breaks",
-   "side": "boeotian",
-   "never": true,
-   "desc": "The Boeotian army does not break"
-  },
-  {
-   "id": "spartan_horse_falls_on_phalanx",
-   "grade": "B",
-   "kind": "position",
-   "command": "spartan_cav",
-   "at": "13:15",
-   "pos": [
-    1613.8,
-    1885
-   ],
-   "tol": 90,
-   "desc": "The beaten Lacedaemonian horse falls back into its own hoplites before the phalanxes meet. Xen. 6.4.13 ('they had fallen foul of their own hoplites'). Derivation: horse line at y 1810 and phalanx front at y 1906 (oob), 96 m apart; the retreat closes that gap, so the horse ends just in front of the phalanx at about 1885. x is the centre of the horse line (1543.8 to 1683.8). The source gives the direction, not the distance; tol 90 covers the horse's depth. Time sits inside spartan_cav_first (13:00-13:25). [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "allies_cross_trench",
-   "grade": "B",
-   "kind": "position",
-   "command": "spartan_allies",
-   "at": "14:00",
-   "pos": [
-    1300,
-    2300
-   ],
-   "tol": 250,
-   "desc": "The Spartan left (Peloponnesian allies) gives way and crosses the trench in front of the camp. Xen. 6.4.14 ('crossed the trench which chanced to be in front of their camp'); Paus. 9.13.9 (allies giving way). Derivation: trench at y 2230; camp zone y 2250-2650 and centred at x 1300 (`spartan_camp`). The point is just south of the trench at the camp's centre x. Time is inside spartan_army_breaks (13:15-15:00) and is [D]. [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "right_pushed_back",
-   "grade": "C",
-   "kind": "position",
-   "command": "lac_right",
-   "at": "13:45",
-   "pos": [
-    1670,
-    2000
-   ],
-   "tol": 150,
-   "desc": "The outer Lacedaemonian mora, beside the Spartiates, is pushed back south from its 1906 line toward the camp. Xen. 6.4.14 ('the right wing was being pushed back'); Diod. 15.56.2 (gave ground, not breaking formation). The direction is sourced; the distance is not, so the centre of 100 m back and tol 150 are [D]. x is its oob centre (1670). Time is inside spartan_right_routs (13:05-14:30). [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "spartan_side_dead",
-   "grade": "B",
-   "kind": "losses",
-   "side": "spartan",
-   "count": "killed",
-   "min": 0.08,
-   "max": 0.12,
-   "desc": "Spartan side dead about 1,000 Lacedaemonians (Xen. 6.4.15 'almost a thousand'; Paus. 9.13.12 'more than a thousand') plus few allies (Paus. 9.13.11). Arithmetic: 900 / 10,300 = 0.087; 1,200 / 10,300 = 0.117. Diodorus' 'more than four thousand' (15.56.4) would be 0.39 and is excluded (Loeb note, conduct doc section 1). [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "lacedaemonian_wing_dead",
-   "grade": "B",
-   "kind": "losses",
-   "command": "spartan_army",
-   "count": "killed",
-   "min": 0.36,
-   "max": 0.5,
-   "desc": "The Lacedaemonian wing (lac_left + spartiates + lac_right = 2,300). Xen. 6.4.15 'almost a thousand', all Lacedaemonian, so allies are excluded. Arithmetic: 900 / 2,300 = 0.39; 1,000 / 2,300 = 0.43; 1,150 / 2,300 = 0.50. Upper bound allows Paus. 9.13.12 'more than a thousand'. [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "spartiates_dead",
-   "grade": "B",
-   "kind": "losses",
-   "command": "spartiates",
-   "count": "killed",
-   "min": 0.5,
-   "max": 0.65,
-   "desc": "About 400 of some 700 Spartiates fall (Xen. 6.4.15). Arithmetic: 400 / 700 = 0.571; band 0.50-0.65 is 350-455 men, which allows Xenophon's 'about'. [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "boeotian_side_dead",
-   "grade": "B",
-   "kind": "losses",
-   "side": "boeotian",
-   "count": "killed",
-   "min": 0.005,
-   "max": 0.05,
-   "desc": "Boeotian dead 47 (Paus. 9.13.12) to about 300 (Diod. 15.56.4) of 7,300. Arithmetic: 47 / 7,300 = 0.006; 300 / 7,300 = 0.041. Xenophon gives no Boeotian figure. Covers the same range as the existing boeotian_losses (grade A, max 0.06). [grading proposal: docs/research/grading/leuctra.md]"
-  },
-  {
-   "id": "spartan_allies_dead",
-   "grade": "B",
-   "kind": "losses",
-   "command": "spartan_allies",
-   "count": "killed",
-   "min": 0.0,
-   "max": 0.04,
-   "desc": "Allies took up few dead, and some took up none (Paus. 9.13.11); Xen. 6.4.15 says they fought without heart. Arithmetic: 0.04 x 7,000 = 280 at most. Matches the existing allies_light (max 0.04). [grading proposal: docs/research/grading/leuctra.md]"
-  }
+  {"id": "boeotian_win", "grade": "A", "kind": "winner", "side": "boeotian", "desc": "Theban/Boeotian victory"},
+  {"id": "spartan_right_routs", "grade": "A", "kind": "routs", "command": "spartan_army", "from": "13:05", "to": "14:30", "frac": 0.5, "desc": "The Spartan right (the king's wing) is broken by the Theban column (Xen. 6.4.14; Diod. 15.56.2)"},
+  {"id": "spartiates_break_window", "grade": "B", "kind": "routs", "command": "spartiates", "from": "13:10", "to": "14:00", "frac": 0.5, "desc": "The Spartiates about the king give way within the hour of contact (short, decisive fight)"},
+  {"id": "spartan_losses", "grade": "A", "kind": "losses", "side": "spartan", "min": 0.07, "max": 0.2, "desc": "Spartan-side losses ~1,000 Lacedaemonian dead plus few allies, ~9-12% of ~11,000 (Xen. 6.4.15; Paus. 9.13.12); Diodorus' 4,000 rejected"},
+  {"id": "lacedaemonian_losses", "grade": "B", "kind": "losses", "command": "spartan_army", "min": 0.3, "max": 0.6, "desc": "Lacedaemonian wing: ~1,000 of ~2,300 fall (Xen. 6.4.15)"},
+  {"id": "spartiate_losses", "grade": "B", "kind": "losses", "command": "spartiates", "min": 0.4, "max": 0.75, "desc": "About 400 of the 700 Spartiates fall (~57%; Xen. 6.4.15)"},
+  {"id": "boeotian_losses", "grade": "A", "kind": "losses", "side": "boeotian", "max": 0.06, "desc": "Boeotian losses light: 47 (Paus. 9.13.12) to ~300 (Diod. 15.56.4) of ~7,300"},
+  {"id": "boeotian_losses_floor", "grade": "C", "kind": "losses", "side": "boeotian", "min": 0.005, "max": 0.06, "desc": "Boeotian losses not negligible (tens to hundreds)"},
+  {"id": "ratio", "grade": "B", "kind": "loss_ratio", "a": "spartan", "b": "boeotian", "min": 3, "max": 25, "desc": "Spartan:Boeotian dead ~3:1 (Diodorus 1,000+/300) to ~20:1 (Pausanias 1,000/47)"},
+  {"id": "cleombrotus_falls", "grade": "A", "kind": "leader_killed", "command": "spartan_army", "from": "13:05", "to": "15:00", "desc": "King Cleombrotus is mortally wounded in the fight at the front (Xen. 6.4.13; Diod. 15.55.5)"},
+  {"id": "epaminondas_lives", "grade": "B", "kind": "leader_killed", "command": "boeotian_army", "never": true, "desc": "Epaminondas survives Leuctra"},
+  {"id": "allies_light", "grade": "B", "kind": "losses", "command": "spartan_allies", "max": 0.04, "desc": "The allies on the left barely fight; some took up no dead at all (Paus. 9.13.11-12)"},
+  {"id": "boeotian_right_unbroken", "grade": "B", "kind": "routs", "command": "boeotian_right", "never": true, "frac": 0.5, "desc": "The refused Boeotian wing is never broken"},
+  {"id": "spartan_cav_first", "grade": "B", "kind": "routs", "command": "spartan_cav", "from": "13:00", "to": "13:25", "frac": 0.5, "desc": "The Lacedaemonian horse is beaten before the phalanxes meet (Xen. 6.4.13)"},
+  {"id": "column_contact", "grade": "B", "kind": "contact", "command": "theban_column", "from": "13:05", "to": "13:35", "desc": "The Theban column meets the Spartan right soon after the cavalry action"},
+  {"id": "band_contact", "grade": "C", "kind": "contact", "command": "sacred_band", "from": "13:05", "to": "13:35", "desc": "Pelopidas' band is in contact with the Spartan right"},
+  {"id": "spartan_army_breaks", "grade": "B", "kind": "army_breaks", "side": "spartan", "from": "13:15", "to": "15:00", "desc": "The whole army retires once the right is pushed back (left gives way, Xen. 6.4.14)"},
+  {"id": "boeotian_army_holds", "grade": "A", "kind": "army_breaks", "side": "boeotian", "never": true, "desc": "The Boeotian army does not break"},
+  {"id": "spartan_side_dead", "grade": "B", "kind": "losses", "side": "spartan", "count": "killed", "min": 0.08, "max": 0.12, "desc": "Spartan side dead about 1,000 Lacedaemonians (Xen. 6.4.15 'almost a thousand'; Paus. 9.13.12 'more than a thousand') plus few allies (Paus. 9.13.11). Arithmetic: 900 / 10,300 = 0.087; 1,200 / 10,300 = 0.117. Diodorus' 'more than four thousand' (15.56.4) would be 0.39 and is excluded (Loeb note, conduct doc section 1). [grading proposal: docs/research/grading/leuctra.md]"},
+  {"id": "lacedaemonian_wing_dead", "grade": "B", "kind": "losses", "command": "spartan_army", "count": "killed", "min": 0.36, "max": 0.5, "desc": "The Lacedaemonian wing (lac_left + spartiates + lac_right = 2,300). Xen. 6.4.15 'almost a thousand', all Lacedaemonian, so allies are excluded. Arithmetic: 900 / 2,300 = 0.39; 1,000 / 2,300 = 0.43; 1,150 / 2,300 = 0.50. Upper bound allows Paus. 9.13.12 'more than a thousand'. [grading proposal: docs/research/grading/leuctra.md]"},
+  {"id": "spartiates_dead", "grade": "B", "kind": "losses", "command": "spartiates", "count": "killed", "min": 0.5, "max": 0.65, "desc": "About 400 of some 700 Spartiates fall (Xen. 6.4.15). Arithmetic: 400 / 700 = 0.571; band 0.50-0.65 is 350-455 men, which allows Xenophon's 'about'. [grading proposal: docs/research/grading/leuctra.md]"},
+  {"id": "boeotian_side_dead", "grade": "B", "kind": "losses", "side": "boeotian", "count": "killed", "min": 0.005, "max": 0.05, "desc": "Boeotian dead 47 (Paus. 9.13.12) to about 300 (Diod. 15.56.4) of 7,300. Arithmetic: 47 / 7,300 = 0.006; 300 / 7,300 = 0.041. Xenophon gives no Boeotian figure. Covers the same range as the existing boeotian_losses (grade A, max 0.06). [grading proposal: docs/research/grading/leuctra.md]"},
+  {"id": "spartan_allies_dead", "grade": "B", "kind": "losses", "command": "spartan_allies", "count": "killed", "min": 0.0, "max": 0.04, "desc": "Allies took up few dead, and some took up none (Paus. 9.13.11); Xen. 6.4.15 says they fought without heart. Arithmetic: 0.04 x 7,000 = 280 at most. Matches the existing allies_light (max 0.04). [grading proposal: docs/research/grading/leuctra.md]"},
+  {"id": "lc_d0_column", "grade": "B", "kind": "disposition", "command": "theban_column", "at": "13:00", "facing": 180, "facing_sd": 10, "front": 67, "front_sd": 20, "depth": 50, "depth_sd": 10, "desc": "Deployment: the Thebans massed 'not less than fifty shields deep' on the left, against the king's part of the line (Xen. Hell. 6.4.12 [V]). Depth 50 ranks ~50 m (sd 10); frontage = men / 50 files at ~0.9 m: 3,700 men gives ~67 m, the Theban share of Diodorus' 'not more than 6,000' (15.52.2 [S]) is uncertain, so sd 20 m. Facing south (the Spartans). No centre position: the first record falls after a minute of movement."},
+  {"id": "lc_d0_spartans", "grade": "B", "kind": "disposition", "command": "spartan_army", "at": "13:00", "facing": 0, "facing_sd": 10, "front": 170, "front_sd": 40, "depth": 12, "depth_sd": 3, "desc": "Deployment: the Lacedaemonians led each enomotia three files abreast, so the phalanx was not more than twelve deep (Xen. Hell. 6.4.12 [V]): depth 12 m at ~1 m per rank (sd 3). Frontage: ~2,300 Lacedaemonians (700 Spartiates, Xen. 6.4.15 [V], plus the morai) / 12 = ~190 files, ~170 m (sd 40). Facing north."},
+  {"id": "lc_d1_column", "grade": "B", "kind": "disposition", "command": "theban_column", "at": "13:05", "pos": [1600, 1480], "pos_sd": 120, "facing": 180, "facing_sd": 15, "desc": "The oblique approach: Epaminondas drew his phalanx obliquely to the left, the massed wing leading against Cleombrotus (Plut. Pel. 23.1 [S]; Diod. 15.55.2 [S]: 'oblique formation'). The column is well out in front, still opposite the king (x ~1614)."},
+  {"id": "lc_d1_right", "grade": "B", "kind": "disposition", "command": "boeotian_right", "at": "13:05", "pos": [1393, 1280], "pos_sd": 150, "facing": 180, "facing_sd": 20, "desc": "The weaker wing follows refused, ordered to avoid battle and fall back gradually (Diod. 15.55.2 [S]): it lags well behind and to the right (west) of the column, the line slanting back from the column (Plut. Pel. 23.1 [S])."},
+  {"id": "lc_d2_column", "grade": "B", "kind": "disposition", "command": "theban_column", "at": "13:15", "pos": [1614, 1570], "pos_sd": 150, "facing": 180, "facing_sd": 15, "depth": 50, "depth_sd": 12, "desc": "Fronts locked at the king's wing: the cavalry fight in front is over (Xen. Hell. 6.4.13 [V]) and the Theban mass is on the Spartiates about the king, roughly midway between the start lines after both sides advanced (Cleombrotus led forward, Xen. 6.4.13 [V]). Still 50 deep."},
+  {"id": "lc_d2_spartiates", "grade": "B", "kind": "disposition", "command": "spartiates", "at": "13:15", "pos": [1614, 1600], "pos_sd": 150, "facing": 0, "facing_sd": 15, "desc": "The Spartiates about the king meet the column head-on, at first holding the advantage (Xen. Hell. 6.4.13 [V])."},
+  {"id": "lc_d2_band", "grade": "B", "kind": "disposition", "command": "sacred_band", "at": "13:15", "pos": [1690, 1600], "pos_sd": 120, "desc": "Pelopidas ran out with the 300 and struck the Spartan right on the column's shoulder before Cleombrotus could extend it or close his line (Plut. Pel. 23.2 [S]): east of the column (map x > 1650)."},
+  {"id": "lc_d2_lacright", "grade": "B", "kind": "disposition", "command": "lac_right", "at": "13:15", "pos": [1720, 1640], "pos_sd": 120, "desc": "The Spartan right was being extended and led round to envelop the column when Pelopidas struck (Plut. Pel. 23.2 [S]): east of the Spartiates, its line drawn out to the right (map x ~1720)."},
+  {"id": "lc_d3_spartans", "grade": "B", "kind": "disposition", "command": "spartan_army", "at": "13:40", "pos": [1614, 1780], "pos_sd": 200, "facing": 0, "facing_sd": 20, "desc": "The Lacedaemonian wing falls back under the pressure of the Theban mass after Deinon, Sphodrias and Cleonymus are killed and the king carried off (Xen. Hell. 6.4.13-14 [V]); it gave ground in order at first (Diod. 15.56.2 [S]). Pushed back south of the contact line (~1,600) toward its start line (1,906): ~(1614,1780), sd 200."},
+  {"id": "lc_d3_column", "grade": "B", "kind": "disposition", "command": "theban_column", "at": "13:40", "pos": [1614, 1740], "pos_sd": 200, "facing": 180, "facing_sd": 20, "desc": "The Theban mass presses the Spartan right back (Xen. Hell. 6.4.14 [V]), advancing south over the ground the Spartans gave."},
+  {"id": "lc_d4_allies", "grade": "B", "kind": "disposition", "command": "spartan_allies", "at": "14:30", "pos": [1150, 2400], "pos_sd": 200, "desc": "After the defeat the army crossed the trench in front of its camp and grounded arms at the spot from which it had set out, on the slope of a hill (Xen. Hell. 6.4.14 [V]). Map: trench y 2230, camp zone centred (1300,2450) on the southern ridge."},
+  {"id": "lc_d4_spartans", "grade": "B", "kind": "disposition", "command": "spartan_army", "at": "14:30", "pos": [1614, 2400], "pos_sd": 200, "desc": "The surviving Lacedaemonians stand behind the trench at their camp, where the polemarchs debated and sent for a truce (Xen. Hell. 6.4.14-15 [V])."}
  ],
  "grading": {
   "objective": 3,

@@ -124,3 +124,57 @@ Not graded: no source gives a dead count for `theban_column`, `sacred_band` or `
 ```json
 {"grading": {"objective": 3, "position": 2, "event": 1, "losses": 2, "leaders": 2, "note": "All four sources agree on a Boeotian victory and on the Spartan king's wing being broken, so objective carries the most weight. Relative positions are sourced (the left-wing column strikes the Spartan right, the Boeotian right is refused, the Spartan right is pushed back over the trench), but the metres and clock times are design, so position and event sit below objective. Losses are graded as bands, not point values: Xenophon's about 1,000 Lacedaemonian dead and about 400 of 700 Spartiates against Pausanias and Diodorus; Boeotians 47 to about 300. Cleombrotus's death is attested by two sources, though Xenophon says he was carried off alive."}}
 ```
+
+---
+
+## Disposition keyframes (realism review, 2026-11-30)
+
+Read for this review:
+- Xenophon *Hell.* 6.4.8-15, in Brownson's Loeb (Perseus TEI). Tagged **[V]**.
+- Diodorus 15.55-56, in Oldfather's Loeb (LacusCurtius). Tagged **[V]**.
+
+Plutarch *Pel.* 23 could only be fetched as a summary with one short quotation, so it stays **[S]**.
+
+### Verified points
+- **Xen. 6.4.10 [V]:** the space between the armies was a plain. The Lacedaemonians posted their horsemen in front of their phalanx, and the Thebans did the same opposite them. The Theban horse was well trained; the Spartan horse was "exceedingly poor".
+- **6.4.12 [V]:** the Lacedaemonians were "not more than twelve men deep". The Thebans were massed "not less than fifty shields deep", aimed at "that part of the army which was around the king".
+- **6.4.13 [V]:** before the troops even saw Cleombrotus advancing, the horse had met. The Spartan horse was quickly worsted, and in its flight it fell foul of its own hoplites while the Theban companies charged. Cleombrotus's men were at first winning.
+- **6.4.14 [V]:**
+  - after Deinon, Sphodrias and Cleonymus fell, the king's people gave way "under the pressure of the Theban mass";
+  - the left, seeing the right pushed back, gave way;
+  - they crossed "the trench which chanced to be in front of their camp" and grounded arms "at the spot from which they had set forth", on the slope of a hill.
+- **6.4.15 [V]:** almost 1,000 Lacedaemonians and about 400 of 700 Spartiates died. The allies were without heart.
+- **Diod. 15.55.2 [V]:** the bravest troops on one wing, the weakest on the other, ordered to avoid battle and fall back gradually; "oblique formation".
+- **15.55.3 [V]:** the Lacedaemonians attacked "in crescent formation"; Diodorus mentions no cavalry.
+- **15.56 [V]:** Cleombrotus died of many wounds, a heap of corpses round him; the line gave ground in order, then broke. Diodorus gives over 4,000 Lacedaemonian and about 300 Boeotian dead.
+- **Plut. *Pel.* 23.1-2 [S]:** the phalanx was drawn obliquely to the left. The Spartans began extending their right to envelop it, and Pelopidas ran out with the 300 before they could finish.
+
+### Map frame
+- Boeotians in the north, on a line about y 1130-1340, facing south. The Spartans' line is at y 1906, facing north.
+- Trench at y 2230. Spartan camp on the southern ridge, zone centred on (1300,2450).
+- The Theban column (x 1614) is opposite the Spartiates (x 1614).
+
+### Keyframes
+| id | command | at | components (value ± sd) | basis |
+|---|---|---|---|---|
+| lc_d0_column | theban_column | 13:00 | facing 180±10, front 67±20, depth 50±10 | Xen 6.4.12 [V]; 3,700 / 50 files |
+| lc_d0_spartans | spartan_army | 13:00 | facing 0±10, front 170±40, depth 12±3 | Xen 6.4.12 [V]; 2,300 / 12 files |
+| lc_d1_column | theban_column | 13:05 | pos (1600,1480)±120, facing 180±15 | Plut 23.1 [S], Diod 15.55.2 [V]: oblique, the left leading |
+| lc_d1_right | boeotian_right | 13:05 | pos (1393,1280)±150, facing 180±20 | Diod 15.55.2 [V]: weak wing held back |
+| lc_d2_column | theban_column | 13:15 | pos (1614,1570)±150, facing 180±15, depth 50±12 | Xen 6.4.13 [V] |
+| lc_d2_spartiates | spartiates | 13:15 | pos (1614,1600)±150, facing 0±15 | Xen 6.4.13 [V] |
+| lc_d2_band | sacred_band | 13:15 | pos (1690,1600)±120 | Plut 23.2 [S] |
+| lc_d2_lacright | lac_right | 13:15 | pos (1720,1640)±120 | Plut 23.2 [S] extending right |
+| lc_d3_spartans | spartan_army | 13:40 | pos (1614,1780)±200, facing 0±20 | Xen 6.4.14 [V] pushed back; Diod 15.56.2 [V] in order at first |
+| lc_d3_column | theban_column | 13:40 | pos (1614,1740)±200, facing 180±20 | Xen 6.4.14 [V] |
+| lc_d4_allies | spartan_allies | 14:30 | pos (1150,2400)±200 | Xen 6.4.14 [V] behind the trench, at the camp |
+| lc_d4_spartans | spartan_army | 14:30 | pos (1614,2400)±200 | same |
+
+Clock times are the sim's (start 13:00: "after the morning meal ... at the middle of the day", Xen 6.4.8 [V]). They follow the order timings, which are themselves [D].
+
+The position checks `spartan_horse_falls_on_phalanx`, `allies_cross_trench` and `right_pushed_back` were removed. The first measured the centroid of a routed command, which the engine excludes. The other two are now keyframes.
+
+### Scenario corrections
+- **Allied left target.** It now attacks the Boeotian wing opposite (named target `boeotian_right`), not the ground at (1130,1250). The old point took the allies 650 m forward, past the refused wing and onto the column's flank and rear. No source puts them there.
+- **Allied withdrawal.** The allies withdraw behind the trench to the camp, in line, once the Lacedaemonian wing is breaking or the king is down (Xen 6.4.14 [V]).
+- **Frontages.** The allied line is now 800 m for 7 × 113 m bodies (it was 675 m, with the bodies overlapping). The Boeotian right is now 287 m for 5 × 56 m (it was 225 m).
