@@ -333,7 +333,9 @@
       "name": "Local thegns",
       "skill": 0.35,
       "charisma": 0.35,
-      "aggression": 0.4
+      "aggression": 0.4,
+      "initiative": 0.15,
+      "obedience": 0.9
      },
      "units": [
       {
@@ -359,7 +361,8 @@
      "initial": {
       "kind": "hold",
       "immediate": true
-     }
+     },
+     "note": "Leader initiative 0.15 and obedience 0.9 as for the other English commands: the English held the hill 'without advancing' (sine procursu) and stood 'as though fixed to the earth' (William of Poitiers, Gesta Guillelmi, Davis & Chibnall 1998 [V]). With the defaults the levy attacked the Norman archers on its own initiative at 09:05 and jammed into the back of the housecarls all morning."
     }
    ]
   },
@@ -1281,69 +1284,495 @@
    "desc": "Norman infantry reach the wall in the first hours"
   },
   {
-   "id": "en_crest_gyrth_0930",
+   "id": "disp_en_0900",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "english",
+   "at": "09:00",
+   "pos": [
+    1000,
+    495
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 15,
+   "front": 650,
+   "front_sd": 150,
+   "spread_sd": 20,
+   "desc": "English army at 09:00, deployment. English shield wall on the crest of the hill by the forest, all dismounted, packed densely, facing the Normans coming up from the south: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; Carmen de Hastingae Proelio (Barlow 1999, ll.363-420, 557-562, extracts read) [V] ('stood firm on their ground in the closest order'). Front about 700 yd (~640 m; English Heritage battlefield report via summary [S]); sd 150 m because modern estimates run 600-800 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_en_1000",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "english",
+   "at": "10:00",
+   "pos": [
+    1000,
+    495
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 15,
+   "front": 650,
+   "front_sd": 150,
+   "spread_sd": 20,
+   "desc": "English army at 10:00, under the first assault: held without advancing, 'sine procursu'. English shield wall on the crest of the hill by the forest, all dismounted, packed densely, facing the Normans coming up from the south: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; Carmen de Hastingae Proelio (Barlow 1999, ll.363-420, 557-562, extracts read) [V] ('stood firm on their ground in the closest order'). Front about 700 yd (~640 m; English Heritage battlefield report via summary [S]); sd 150 m because modern estimates run 600-800 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_en_1200",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "english",
+   "at": "12:00",
+   "pos": [
+    1000,
+    495
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 15,
+   "front": 650,
+   "front_sd": 150,
+   "spread_sd": 20,
+   "desc": "English army at 12:00, after the Breton flight and the destruction of the pursuers: the army 'though it endured the greatest losses did not appear any smaller'. English shield wall on the crest of the hill by the forest, all dismounted, packed densely, facing the Normans coming up from the south: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; Carmen de Hastingae Proelio (Barlow 1999, ll.363-420, 557-562, extracts read) [V] ('stood firm on their ground in the closest order'). Front about 700 yd (~640 m; English Heritage battlefield report via summary [S]); sd 150 m because modern estimates run 600-800 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_en_1530",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "english",
+   "at": "15:30",
+   "pos": [
+    1000,
+    495
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 15,
+   "front": 650,
+   "front_sd": 150,
+   "spread_sd": 20,
+   "desc": "English army at 15:30, after the two feigned flights: 'a line still inspiring fear and very difficult to encircle'; the English endure 'as though fixed to the earth'. English shield wall on the crest of the hill by the forest, all dismounted, packed densely, facing the Normans coming up from the south: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; Carmen de Hastingae Proelio (Barlow 1999, ll.363-420, 557-562, extracts read) [V] ('stood firm on their ground in the closest order'). Front about 700 yd (~640 m; English Heritage battlefield report via summary [S]); sd 150 m because modern estimates run 600-800 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_gyrth_0900",
    "grade": "B",
-   "kind": "position",
+   "kind": "disposition",
    "command": "gyrth",
-   "at": "09:30",
+   "at": "09:00",
    "pos": [
     811,
     500
    ],
-   "tol": 80,
-   "desc": "West wing (Gyrth) on the Senlac crest at the start of the fight. Sources: WP Gesta II.16 and Carmen (English hold the hill in a wall); conduct §3.2 (frontage ~640 m). Derivation: centre of the gyrth sub-line (678-945) on the ridge line y=500. Position is a scenario-derived midpoint, not a source coordinate. [grading proposal: docs/research/grading/hastings.md]"
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "West wing (Gyrth) at 09:00: deployment. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
   },
   {
-   "id": "en_crest_royal_0930",
+   "id": "disp_royal_0900",
    "grade": "B",
-   "kind": "position",
+   "kind": "disposition",
    "command": "royal",
-   "at": "09:30",
+   "at": "09:00",
    "pos": [
     1001,
-    498
+    500
    ],
-   "tol": 60,
-   "desc": "Harold's housecarls on the crest by the royal standard at the start of the fight. Sources: conduct §4.7 and §5.3 (Harold on the crest; died at his position); ASC. Derivation: centre of the royal sub-line (945-1058) at the crest. The x-centre is a scenario-derived midpoint; the source places Harold near the standard on the crest, not at a given x. [grading proposal: docs/research/grading/hastings.md]"
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "Housecarls at the royal standard (Harold) at 09:00: deployment. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
   },
   {
-   "id": "en_crest_leofwine_0930",
+   "id": "disp_leofwine_0900",
    "grade": "B",
-   "kind": "position",
+   "kind": "disposition",
    "command": "leofwine",
-   "at": "09:30",
+   "at": "09:00",
    "pos": [
     1191,
     500
    ],
-   "tol": 80,
-   "desc": "East wing (Leofwine) on the Senlac crest at the start of the fight. Sources: as for gyrth (WP Gesta II.16; Carmen; conduct §3.2). Derivation: centre of the leofwine sub-line (1058-1325) on the ridge line. Scenario-derived midpoint. [grading proposal: docs/research/grading/hastings.md]"
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "East wing (Leofwine) at 09:00: deployment. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
   },
   {
-   "id": "nor_arch_open_0900",
-   "grade": "C",
-   "kind": "position",
-   "command": "nor_arch",
-   "at": "09:00",
-   "pos": [
-    1000,
-    880
-   ],
-   "tol": 120,
-   "desc": "Norman archers in front of the infantry, opening fire up the slope at the start of the archery phase. Sources: Carmen l.337-344 ('to open the battle with arrows'); Gesta II.16 (archers in front). Derivation: the order (archers ahead, infantry behind) is attested; the distance from the crest is not. y=880 is the scenario deployment line (about 380 m from the crest). Grade C because the distance is inference. [grading proposal: docs/research/grading/hastings.md]"
-  },
-  {
-   "id": "en_crest_royal_1530",
+   "id": "disp_gyrth_1000",
    "grade": "B",
-   "kind": "position",
+   "kind": "disposition",
+   "command": "gyrth",
+   "at": "10:00",
+   "pos": [
+    811,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "West wing (Gyrth) at 10:00: holding the crest under the first assault. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_royal_1000",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "royal",
+   "at": "10:00",
+   "pos": [
+    1001,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "Housecarls at the royal standard (Harold) at 10:00: holding the crest under the first assault. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_leofwine_1000",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leofwine",
+   "at": "10:00",
+   "pos": [
+    1191,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "East wing (Leofwine) at 10:00: holding the crest under the first assault. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_gyrth_1200",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "gyrth",
+   "at": "12:00",
+   "pos": [
+    811,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "West wing (Gyrth) at 12:00: still on the crest after the pursuers were cut off. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_royal_1200",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "royal",
+   "at": "12:00",
+   "pos": [
+    1001,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "Housecarls at the royal standard (Harold) at 12:00: still on the crest after the pursuers were cut off. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_leofwine_1200",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leofwine",
+   "at": "12:00",
+   "pos": [
+    1191,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "East wing (Leofwine) at 12:00: still on the crest after the pursuers were cut off. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_gyrth_1530",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "gyrth",
+   "at": "15:30",
+   "pos": [
+    811,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "West wing (Gyrth) at 15:30: still on the crest, fixed to the earth, before the brothers fall. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_royal_1530",
+   "grade": "B",
+   "kind": "disposition",
    "command": "royal",
    "at": "15:30",
    "pos": [
     1001,
-    498
+    500
    ],
-   "tol": 100,
-   "desc": "Harold still on the crest at the royal standard, before his death. Sources: conduct §4.7 (Harold died on the crest, 'about twilight', ASC MS D / Florence); Bayeux Tapestry death scene at the standard (conduct §1). The sources place him on the crest until his death. Derivation: same x-centre as the 09:30 checkpoint. The tolerance is wider because the source gives no exact position. [grading proposal: docs/research/grading/hastings.md]"
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "Housecarls at the royal standard (Harold) at 15:30: still on the crest, fixed to the earth, before the brothers fall. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_leofwine_1530",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leofwine",
+   "at": "15:30",
+   "pos": [
+    1191,
+    500
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "front": 267,
+   "front_sd": 100,
+   "desc": "East wing (Leofwine) at 15:30: still on the crest, fixed to the earth, before the brothers fall. Sources: William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]; the brothers Gyrth and Leofwine held sectors near the king (ASC MS D, Bayeux Tapestry label [S]); which wing each held is not stated [L], so x is the scenario's sector midpoint with sd 80 m. Front of a wing: one third of the ~650 m line, sd 100 m since the wings shrank toward the standard as men fell [X]. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_royal_1615",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "royal",
+   "at": "16:15",
+   "pos": [
+    1001,
+    500
+   ],
+   "pos_sd": 100,
+   "facing": 180,
+   "facing_sd": 20,
+   "spread_sd": 25,
+   "desc": "Harold and the housecarls still on the crest at the standard shortly before his death about twilight (Florence of Worcester 'circa crepusculum', ASC MS D [S]; Carmen ll.557-562 'It was evening' [V]; Bayeux Tapestry death scene at the standard [S]). William of Poitiers, Gesta Guillelmi, battle narrative (book II) (Davis & Chibnall 1998; Latin and translation read in CfA Bellaria 34) [V]: the army fled only after king and brothers were dead ('jam inclinato die'). Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_breton_0900",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "breton",
+   "at": "09:00",
+   "pos": [
+    700,
+    950
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 20,
+   "spread_sd": 25,
+   "desc": "Left division (Bretons, Angevins, Poitevins under Alan) formed at the foot of the hill at the third hour (William of Jumieges VII.15 [V, extract]), facing north up the slope, archers and crossbowmen in front, mailed infantry second, horse last (WP [V]). WP places the Bretons on the left [V]; the Carmen puts the French on the left and the Bretons on the right [V]: WP followed, conflict noted. Distance from the crest not in any source: y from the scenario's deployment line with sd 150 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_breton_1015",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "breton",
+   "at": "10:15",
+   "pos": [
+    700,
+    580
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "Left division (Bretons, Angevins, Poitevins under Alan) at the shield wall: the foot came close and shot, the English replied with javelins, axes and stones, and the horse came up and fought with swords 'for some time with the utmost violence' (WP [V]). No clock in any source: the moment lies between the opening at the third hour (09:00) and the Breton flight (~10:00-11:00 [L]), so 10:15 is taken as the midpoint. WP places the Bretons on the left [V]; the Carmen puts the French on the left and the Bretons on the right [V]: WP followed, conflict noted. Whole division (archers, foot and horse) at or just below the crest: centroid y 580 sd 120 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_breton_1200",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "breton",
+   "at": "12:00",
+   "pos": [
+    700,
+    580
+   ],
+   "pos_sd": 130,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "Left division (Bretons, Angevins, Poitevins under Alan) renewing the assault after the duke rallied the line: 'thus strengthened, they attacked the huge army more vehemently'; Bretons, Manceaux, French and Aquitainians named among the attackers (WP [V]). Clock [L]. WP places the Bretons on the left [V]; the Carmen puts the French on the left and the Bretons on the right [V]: WP followed, conflict noted. Centroid y 580 sd 130 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_breton_1530",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "breton",
+   "at": "15:30",
+   "pos": [
+    700,
+    600
+   ],
+   "pos_sd": 130,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "Left division (Bretons, Angevins, Poitevins under Alan) in the last phase, attacking the standing wall 'with sallies and different movements': they shoot, strike and pierce (WP [V]); every contingent named among the attackers after the rally (WP [V]). WP places the Bretons on the left [V]; the Carmen puts the French on the left and the Bretons on the right [V]: WP followed, conflict noted. On the slope below the crest: y 600 sd 130 m (bodies sally up to the wall and back). Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_centre_0900",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "centre",
+   "at": "09:00",
+   "pos": [
+    1000,
+    950
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 20,
+   "spread_sd": 25,
+   "desc": "Centre (Duke William's Normans) formed at the foot of the hill at the third hour (William of Jumieges VII.15 [V, extract]), facing north up the slope, archers and crossbowmen in front, mailed infantry second, horse last (WP [V]). WP: the duke in the middle with the strongest force [V]; Carmen: 'the duke with the Normans fought in the centre' [V]. Distance from the crest not in any source: y from the scenario's deployment line with sd 150 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_centre_1015",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "centre",
+   "at": "10:15",
+   "pos": [
+    1000,
+    580
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "Centre (Duke William's Normans) at the shield wall: the foot came close and shot, the English replied with javelins, axes and stones, and the horse came up and fought with swords 'for some time with the utmost violence' (WP [V]). No clock in any source: the moment lies between the opening at the third hour (09:00) and the Breton flight (~10:00-11:00 [L]), so 10:15 is taken as the midpoint. WP: the duke in the middle with the strongest force [V]; Carmen: 'the duke with the Normans fought in the centre' [V]. Whole division (archers, foot and horse) at or just below the crest: centroid y 580 sd 120 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_centre_1200",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "centre",
+   "at": "12:00",
+   "pos": [
+    1000,
+    580
+   ],
+   "pos_sd": 130,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "Centre (Duke William's Normans) renewing the assault after the duke rallied the line: 'thus strengthened, they attacked the huge army more vehemently'; Bretons, Manceaux, French and Aquitainians named among the attackers (WP [V]). Clock [L]. WP: the duke in the middle with the strongest force [V]; Carmen: 'the duke with the Normans fought in the centre' [V]. Centroid y 580 sd 130 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_centre_1530",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "centre",
+   "at": "15:30",
+   "pos": [
+    1000,
+    600
+   ],
+   "pos_sd": 130,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "Centre (Duke William's Normans) in the last phase, attacking the standing wall 'with sallies and different movements': they shoot, strike and pierce (WP [V]); every contingent named among the attackers after the rally (WP [V]). WP: the duke in the middle with the strongest force [V]; Carmen: 'the duke with the Normans fought in the centre' [V]. On the slope below the crest: y 600 sd 130 m (bodies sally up to the wall and back). Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_franco_0900",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "franco",
+   "at": "09:00",
+   "pos": [
+    1300,
+    950
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 20,
+   "spread_sd": 25,
+   "desc": "Right division (French and Flemish under fitzOsbern and Eustace) formed at the foot of the hill at the third hour (William of Jumieges VII.15 [V, extract]), facing north up the slope, archers and crossbowmen in front, mailed infantry second, horse last (WP [V]). WP note: Franks and Flemish on the right [V]; Carmen: French on the left [V]: WP followed. Distance from the crest not in any source: y from the scenario's deployment line with sd 150 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_franco_1015",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "franco",
+   "at": "10:15",
+   "pos": [
+    1300,
+    580
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "Right division (French and Flemish under fitzOsbern and Eustace) at the shield wall: the foot came close and shot, the English replied with javelins, axes and stones, and the horse came up and fought with swords 'for some time with the utmost violence' (WP [V]). No clock in any source: the moment lies between the opening at the third hour (09:00) and the Breton flight (~10:00-11:00 [L]), so 10:15 is taken as the midpoint. WP note: Franks and Flemish on the right [V]; Carmen: French on the left [V]: WP followed. Whole division (archers, foot and horse) at or just below the crest: centroid y 580 sd 120 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_franco_1200",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "franco",
+   "at": "12:00",
+   "pos": [
+    1300,
+    580
+   ],
+   "pos_sd": 130,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "Right division (French and Flemish under fitzOsbern and Eustace) renewing the assault after the duke rallied the line: 'thus strengthened, they attacked the huge army more vehemently'; Bretons, Manceaux, French and Aquitainians named among the attackers (WP [V]). Clock [L]. WP note: Franks and Flemish on the right [V]; Carmen: French on the left [V]: WP followed. Centroid y 580 sd 130 m. Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_franco_1530",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "franco",
+   "at": "15:30",
+   "pos": [
+    1300,
+    600
+   ],
+   "pos_sd": 130,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "Right division (French and Flemish under fitzOsbern and Eustace) in the last phase, attacking the standing wall 'with sallies and different movements': they shoot, strike and pierce (WP [V]); every contingent named among the attackers after the rally (WP [V]). WP note: Franks and Flemish on the right [V]; Carmen: French on the left [V]: WP followed. On the slope below the crest: y 600 sd 130 m (bodies sally up to the wall and back). Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "disp_norman_1000",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "norman",
+   "at": "10:00",
+   "front": 650,
+   "front_sd": 250,
+   "facing": 0,
+   "facing_sd": 20,
+   "desc": "Norman army front at the wall matches the English line it attacks: the English line was 'very difficult to encircle' (WP [V]) with wood and wet ground on its flanks (Bennett, via conduct section 3.1 [S]), so the attack did not overlap it much. Front 650 m sd 250 m (no source gives the Norman frontage). Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
   }
  ],
  "grading": {

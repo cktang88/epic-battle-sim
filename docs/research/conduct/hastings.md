@@ -347,3 +347,16 @@ Conditions used in `ScriptEntry.when`: `Routed` (Breton rout), `LeaderLost` (Har
 4. Confirm the English Heritage front-rank figures (700 yd; ~1,000 men) from the report, not the summary.
 5. Confirm the existence and timing of any Norman cavalry action in the marsh. Search returned nothing.
 6. Confirm the Breton rout time (10:00–11:00); the source support is secondary only.
+
+---
+
+## 12. Verification pass (realism review, rvM, 2026-11)
+
+William of Poitiers' battle narrative was read in Latin and English (*CfA Bellaria* 34) and the Carmen extracts at dot-domesday.me.uk. Corrections to this file:
+
+1. §4.2 says the Norman volleys "arc over their own infantry because the archers stand behind the front line". WP has the archers and crossbowmen **in front** (*pedites in fronte locavit, sagittis armatos et balistis*), the mailed foot second and the horse last [V]. High-angle shooting belongs to the last phase (WP: *sagittant, feriunt, perfodiunt*; Wace [S]).
+2. §4.3: WP says the Breton foot and horse and all the auxiliaries of the left wing gave way, and that "almost every line of the duke's" gave way on the rumour of his death [V]. The Normans in the centre wavered too.
+3. §4.3-4.5: the English who left the crest were **pursuers**, "a great part" of the army leaping forward to chase; they were surrounded and destroyed on the slope (WP [V]). No source has the English wall itself rout before the end. The army "did not appear any smaller" after those losses, and it fled only when the day had turned and the king and his brothers were dead (WP [V]).
+4. §4.5: WP says the feigned flight was used **twice** [V] ("bis eo dolo simili eventu usi").
+5. §4.7: "about twilight" is Florence of Worcester's phrase; the ASC MS D text names the dead without a time [S].
+6. §1: Carmen ll.413-420 read: "the French attacked the left, the Bretons the right, the duke with the Normans fought in the centre" [V].

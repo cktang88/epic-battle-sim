@@ -118,3 +118,57 @@ Norman archers are at y=880 (scenario deployment). No source gives a distance fr
 - Marren, *1066* (2003), Lawson (2002), Gravett (2000): secondary summaries only, as in conduct §10.
 - Licence, "Hastings Revisited", The Past (intro only).
 - Web search (2 of 5): results were mostly Wikipedia mirrors and encyclopaedias. They gave casualty ranges (about 2,000 Norman / 4,000 English; infobox 3,000 / 5,000) and did not confirm the Breton-twilight timing, the "unhorsed three times" claim, or Marren's exact table.
+
+---
+
+## 8. Disposition keyframes (realism review, rvM)
+
+These replace the five position checkpoints of section 3 (`en_crest_*`, `nor_arch_open_0900`, `en_crest_royal_1530`). Each keyframe is a `"kind": "disposition"` checkpoint in `scenarios/hastings.json`; the `desc` of each cites its source.
+
+Tags: [V] read in the source text in this pass; [S] secondary; [U] unverified.
+
+### 8.1 Sources read in this pass
+
+- **William of Poitiers, Gesta Guillelmi** (Davis & Chibnall 1998), battle narrative: Latin and English read in *CfA Bellaria* 34 (Classics for All). [V] for:
+  - the English took the hill "near the forest through which they had come", all dismounted, "huddled very densely together" (*cuncti pedites constitere densius conglobati*);
+  - Norman order: archers and crossbowmen in front, mailed foot second, cavalry last, the duke in the middle;
+  - the foot came close and shot; the English answered with javelins, axes and stones on sticks; the cavalry came up and fought with swords;
+  - the English held their higher ground "without advancing" (*sine procursu*), packed tightly;
+  - the Bretons (foot and horse) and all the auxiliaries of the **left** wing turned back, and "almost every line of the Duke's gave way" on a rumour of his death;
+  - "a great part of the opposing force had leapt forward" to chase them; William unhelmeted, rallied them, and the Normans surrounded and destroyed "several thousand" pursuers;
+  - the English army "though it endured the greatest losses did not appear any smaller";
+  - feigned flight used **twice**, each drawing several thousand, after which the English were still "a line of battle inspiring fear and very difficult to encircle";
+  - last phase: one side attacks "with sallies and different movements", the other endures "as though fixed to the earth"; the Normans "shoot, strike, pierce";
+  - the English flee "when the day had already turned" (*jam inclinato die*), after the king, his brothers and many nobles were dead.
+- **Carmen de Hastingae Proelio** (Barlow 1999), extracts at dot-domesday.me.uk. [V] for: all the English dismounted and left their horses in the rear (ll.373-384); the foot ran ahead to engage with arrows (ll.373-384); crossbowmen shattered the shields "as if by a hail-storm" (ll.411-412); "the French attacked the left, the Bretons the right, the duke with the Normans fought in the centre" (ll.413-420: **contradicts WP on the Bretons**); "It was evening ... turning day to twilight" when the duke won (ll.557-562).
+- **William of Jumieges** VII.15 (extract): engaged "at the third hour of day", carnage "until nightfall" [V, extract].
+- **ASC MS D / Florence of Worcester**: Harold, Gyrth and Leofwine slain; "about twilight" is Florence's phrase, not the Chronicle's [S].
+- **Wace, Roman de Rou**: the high-angle archery late in the day [S]. **Bayeux Tapestry**: archers, the brothers' death, Harold's death at the standard [S].
+
+### 8.2 Corrections to the notes above
+
+- Section 3 and conduct section 4.2 say the archers stood behind the Norman front line: WP has them **in front** [V]. Fixed in the keyframe derivation; conduct doc annotated.
+- The Breton side: WP left [V], Carmen right [V]. The scenario follows WP; both are now cited.
+- "Twilight" is Florence of Worcester, not the ASC text [S].
+- The English pursuits were deliberate pursuits, not routs: the sources never have the English wall break before the end (see 8.4).
+
+### 8.3 Map frame
+
+Senlac crest = scenario ridge axis y = 500 (x 450-1600). The English line 678-1325 on it (647 m) matches "about 700 yd" (English Heritage via summary [S]). y increases toward the Normans; English face 180, Normans 0. Norman divisions in WP order, left to right: Bretons x ~700, Normans x ~1000, French and Flemish x ~1300.
+
+### 8.4 Timeline and keyframes
+
+| Time | What the sources say | Keyframes (command: target, sd) |
+|---|---|---|
+| 09:00 | Normans formed below the hill in three divisions, archers in front (WP [V]; Jumieges "third hour" [V]). English wall on the crest by the forest, dismounted, dense (WP, Carmen [V]). | `english`: pos (1000,495) sd 60, facing 180 sd 15, front 650 sd 150, spread sd 20. `gyrth`/`royal`/`leofwine`: sector midpoints on y 500, sd 80, facing 180 sd 15, wing fronts 267 sd 100, spread sd 20. `breton`/`centre`/`franco`: (700/1000/1300, 950) sd 150, facing 0 sd 20, spread sd 25. |
+| 10:00-10:15 | Archery, then the foot at the wall, then the horse fighting with swords "for some time"; English hold "without advancing" (WP [V]). | `english` and wings as at 09:00 (10:00). Norman divisions at the wall: centroid y 580 sd 120, facing 0 sd 25 (10:15; no clock in any source, midpoint between 09:00 and the Breton flight). `norman` front 650 sd 250 (the English line was "difficult to encircle", WP [V]). |
+| 12:00 | After the Breton flight and the destruction of the pursuers, the Normans attack "more vehemently"; the English army "did not appear any smaller" (WP [V]). Clock [L]. | `english` and wings as before. Norman divisions y 580 sd 130. |
+| 15:30 | After two feigned flights the English line is still "inspiring fear and very difficult to encircle", enduring "as though fixed to the earth" (WP [V]). | `english` and wings as before; Norman divisions y 600 sd 130, facing sd 30. |
+| 16:15 | Harold still at the standard on the crest; he dies about twilight (Florence [S]; Carmen [V]; Tapestry [S]). | `royal`: (1001,500) sd 100, facing 180 sd 20, spread sd 25. |
+| dusk | English flight (WP [V]). | Not a keyframe: a fled army has no disposition. The existing `en_breaks` checkpoint covers it. |
+
+Why these sd values: the crest is a map feature, so the English y is tight (60 m for the army, 80 m per wing because which brother held which wing is unknown). The frontage estimates run 600-800 m, so 150 m. The facing of a line drawn along an E-W crest against an enemy coming from the south is precise (15 deg). No source gives where the Normans stood, so their positions carry 120-150 m.
+
+### 8.5 Measured at the current engine (8 seeds, local)
+
+Disposition closeness 66% (before the levy fix) and 69% (after). The English pass at 09:00 and fail from 10:00 on the facing and spread components: the wings measure facings of -125 to -165 and spreads of 35-55 deg against a target of 180 and 0, while their centres stay on the crest (z of position 0.0-0.3). This is the engine fragmentation and stale-facing issue, not a placement error. See docs/research/review/hastings_review.md.
