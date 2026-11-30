@@ -277,6 +277,11 @@ pub struct LeaderSpec {
     /// Successor name if killed (otherwise next senior subordinate, with delay).
     #[serde(default)]
     pub successor: Option<String>,
+    /// A front-leading general's post under the battle plan: the sub-command (id) he fights with
+    /// (Philip V led the right wing in person, Polybius 18.24). None = whichever of his own
+    /// command's bodies is nearest the enemy.
+    #[serde(default)]
+    pub with: Option<String>,
 }
 fn half() -> f32 {
     0.5

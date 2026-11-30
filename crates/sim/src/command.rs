@@ -586,8 +586,9 @@ impl World {
             let retreat = self.sides[side as usize].retreat;
             let mut best: Option<(V2, f32)> = None;
             if front {
-                // the element closest to the enemy
-                for &e in &self.cmds[c].all_elements {
+                // the element closest to the enemy (of the sub-command he was posted to, if any)
+                let post = l.spec.with.as_ref().and_then(|w| self.cmd_ix.get(w).copied()).unwrap_or(c);
+                for &e in &self.cmds[post].all_elements {
                     let el = &self.els[e];
                     // he leads his main body, not the skirmish screen, the chariots or the guns
                     let ut = &self.reg.unit_types[el.ut];

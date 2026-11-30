@@ -159,6 +159,7 @@
    "rest": 0.6,
    "leader": {
     "name": "Philip V",
+     "with": "mac_right",
     "skill": 0.6,
     "aggression": 0.8,
     "initiative": 0.6,
