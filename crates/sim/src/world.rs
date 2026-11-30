@@ -426,6 +426,8 @@ pub struct World {
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
+    /// Each element's oriented box as of the last grid rebuild (perceive and fire use it; sin/cos once per tick).
+    pub obbs: Vec<crate::geom::Obb>,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     pub ended: bool,
     pub winner: Option<u8>,
@@ -529,6 +531,7 @@ impl World {
             bouts: 0,
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
+            obbs: vec![],
             los_cache: HashMap::new(),
             ended: false,
             winner: None,

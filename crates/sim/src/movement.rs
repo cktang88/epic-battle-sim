@@ -279,7 +279,7 @@ impl World {
                 e.turn_toward(want, 1.2, dt);
             } else if diff > 1.9 && !all_round {
                 // formed body: about-face (each man turns in place) costs a moment, not a wheel
-                if std::env::var("BSIM_DEBUG_EL").map(|n| n == e.name).unwrap_or(false) {
+                if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == e.name).unwrap_or(false) {
                     eprintln!("about-face t={:.0} {} act={:?} mode={:?} dest=({:.0},{:.0}) contacts={}", self.t, e.name, e.act, e.mode, dest.x, dest.y, e.contacts.len());
                 }
                 e.facing = crate::geom::wrap_angle(e.facing + std::f32::consts::PI);

@@ -575,7 +575,7 @@ impl World {
             let hz = quarter * trapped * exhausted * resolve; // per minute
             let mut rng = self.rng(i as u64, 0x5A2E);
             if rng.chance(1.0 - (-hz * dtm).exp()) {
-                if std::env::var("BSIM_DEBUG_SURRENDER").is_ok() {
+                if crate::dbg_env("BSIM_DEBUG_SURRENDER").is_some() {
                     eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
                 }
                 give_up.push(i);
