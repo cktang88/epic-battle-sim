@@ -228,13 +228,15 @@ impl Default for Tuning {
             m_push: 0.12,
             rally_clear_m: 400.0,
 
-            // depth bands ON: first merged neutral (training 71.4 -> 68.7 with the then engine); the
-            // held-out set (run 4) improved with them (Rocroi +4.1, Leuthen +3.5, ancient neutral) and
-            // on the current engine the training suite gains too (+10.4 summed over 22, 6 runs).
-            // Neutral (pre-band) engine: BSIM_TUNE='{"band_fear_k":1.0,"band_step_s":0,"band_relief_s":0}'
-            band_fear_k: 2.0,
-            band_step_s: 4.0,
-            band_relief_s: 240.0,
+            // depth bands NEUTRAL. Briefly switched on (f4f3a1f) on a +10.4 suite sum that was carried
+            // by the bands' own micro test (rear_dissolves +29.3): over the 12 real training battles
+            // bands-on is about -20 (Gaugamela -12, Austerlitz -10, Agincourt -10, Thermopylae -7;
+            // Hydaspes and Pharsalus +12). Held-out run 4: small positive with gunpowder, neutral
+            // ancient. Kept off until the losses are understood.
+            // Bands on: BSIM_TUNE='{"band_fear_k":2.0,"band_step_s":4.0,"band_relief_s":240.0}'
+            band_fear_k: 1.0,
+            band_step_s: 0.0,
+            band_relief_s: 0.0,
             band_leave_k: 0.5,
 
             // lateral cells merged NEUTRAL (0 = identical to the single-morale body)

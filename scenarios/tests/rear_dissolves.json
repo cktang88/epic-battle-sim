@@ -2,6 +2,7 @@
   "name": "Micro: deep infantry block fought in front with horse standing on its rear (rear-first dissolution: du Picq; Caesar BG 2.25)",
   "libraries": ["ancient"], "era": "ancient", "start": "10:00", "duration_h": 1.0, "dt": 2,
   "map": {"width": 2000, "height": 2000, "cell": 20},
+  "tuning": {"band_fear_k": 2.0, "band_step_s": 4.0, "band_relief_s": 240.0},
   "sides": [
     {"id": "ga", "name": "Warband", "retreat_bearing": 180},
     {"id": "ro", "name": "Romans", "retreat_bearing": 0}

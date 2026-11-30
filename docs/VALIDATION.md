@@ -242,9 +242,12 @@ as "never at all". It now means "not within the window", with an error that grow
 the window the forbidden event falls. Affected checkpoints: Cannae `crescent_holds`, Gaugamela
 `wings_hold_first(_r)` and Austerlitz `przybyszewski_late`. Training suite +2.7 summed.
 
-**Depth bands switched ON** (2.0 / 4 s / 240 s).
-- Held-out run 4: Rocroi +4.1, Leuthen +3.5, ancient battles neutral.
-- Current training suite, 6 runs: +10.4 summed over 22 scenarios.
+**Depth bands: briefly ON, reverted to NEUTRAL.** The training suite showed +10.4 summed over 22
+scenarios, but the bands' own micro test (`rear_dissolves`, +29.3) carried that sum. Over the 12 real
+battles, bands on came to about -20: Gaugamela -12.1, Austerlitz -9.8, Agincourt -9.5, Thermopylae
+-7.1, against Hydaspes +12.6 and Pharsalus +12.4. Held-out run 4: Rocroi +4.1, Leuthen +3.5, ancient
+battles neutral. Lesson: report real battles and micro tests separately. `rear_dissolves` now turns
+bands on in its own tuning.
 
 **Re-facing cells (merged OFF, `second_front_k` = 0).** End segments wheel to meet a flank threat and
 the rear ranks face about to meet one behind, up to four fronts at once.
