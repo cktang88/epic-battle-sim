@@ -2,7 +2,7 @@
 //! State machine & coefficients from docs/research/morale_cohesion.md.
 
 use crate::data::Kind;
-use crate::geom::V2;
+use crate::geom::{smoothstep, V2};
 use crate::scenario::OrderKind;
 use crate::world::*;
 
@@ -114,9 +114,10 @@ impl World {
         let tun = self.tun.clone();
         // routing positions for contagion
         // enemy elephants (horses fear them)
-        let elephants: Vec<(u8, V2)> = self.els.iter().filter(|e| e.fighting() && e.kind == Kind::Elephant).map(|e| (e.side, e.pos)).collect();
+        let elephants: Vec<(u8, V2, V2, usize)> = self.els.iter().enumerate().filter(|(_, e)| e.fighting() && e.kind == Kind::Elephant).map(|(k, e)| (e.side, e.pos, e.vel, k)).collect();
         let mut new_routs: Vec<usize> = vec![];
         let mut rejoin: Vec<usize> = vec![];
+        let mut elite_back: Vec<(usize, f32)> = vec![];
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         for i in 0..n {
             if !self.els[i].active() {
@@ -136,9 +137,32 @@ impl World {
             // of how the army is divided into elements.
             let mut horse_fear = 0.0;
             if self.els[i].kind == Kind::Cavalry {
-                for &(s, p) in &elephants {
-                    if s != side && p.dist(pos) < 200.0 {
-                        horse_fear = 0.15;
+                if tun.horse_fear_k > 0.0 {
+                    // (horse_fear_k) only elephants coming at the horses, or in among them, frighten
+                    // them into flight; the fear falls off over the last 200 m of their approach
+                    let my_vel = self.els[i].vel;
+                    for &(s, p, v, k) in &elephants {
+                        if s == side {
+                            continue;
+                        }
+                        let d = p.dist(pos);
+                        let touching = self.els[i].contacts.iter().any(|c| c.0 as usize == k);
+                        let f = if touching {
+                            1.0
+                        } else if d < 200.0 {
+                            let dir = (pos - p) * (1.0 / d.max(1.0));
+                            let closing = (v - my_vel).dot(dir);
+                            smoothstep(0.2, 1.0, closing) * (1.0 - d / 200.0).max(0.0).sqrt()
+                        } else {
+                            0.0
+                        };
+                        horse_fear = f32::max(horse_fear, 0.15 * tun.horse_fear_k.min(1.0) * f);
+                    }
+                } else {
+                    for &(s, p, _, _) in &elephants {
+                        if s != side && p.dist(pos) < 200.0 {
+                            horse_fear = 0.15;
+                        }
                     }
                 }
             }
@@ -527,6 +551,11 @@ impl World {
                     let p = (tun.rally_base * mult * (0.3 + 0.7 * e.officers)).min(0.5) * dtm;
                     let mut rng = crate::rng::Rng::stream(self.seed, i as u64 ^ 0xA11, self.tick);
                     if rng.chance(p) {
+                        if tun.elite_rally_k > 0.0 && e.elite_given > 0.0 {
+                            let g = e.elite_given * tun.elite_rally_k.min(1.0);
+                            e.elite_given = 0.0;
+                            elite_back.push((e.side as usize, g));
+                        }
                         e.state = MState::Rallying;
                         e.rally_left = rng.range(120.0, 300.0);
                         e.morale = tun.th_waver + 0.05;
@@ -547,6 +576,9 @@ impl World {
                     rejoin.push(i);
                 }
             }
+        }
+        for (sd, g) in elite_back {
+            self.sides[sd].demoralization = (self.sides[sd].demoralization - g).max(0.0);
         }
         self.surrender_phase();
         // rallied bodies are led back by their officers under the command's standing order
@@ -589,8 +621,27 @@ impl World {
             if elite {
                 // "La Garde recule!" — the army's confidence rested on its elite
                 let frac = self.els[i].men0 / self.sides[side as usize].men0.max(1.0);
-                self.sides[side as usize].demoralization += (frac * 8.0).min(0.3);
+                let cap = self.tun.elite_demor_cap;
+                if cap > 0.0 && (self.tun.elite_cap_mode < 1.0 || matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot)) {
+                    // (elite_demor_cap) once per body, and a ceiling for the side's whole elite
+                    if !self.els[i].routed_once {
+                        let sd = &mut self.sides[side as usize];
+                        let add = (frac * 8.0).min(0.3).min((cap - sd.elite_demor).max(0.0));
+                        sd.elite_demor += add;
+                        sd.demoralization += add;
+                    }
+                } else if self.tun.elite_rally_k > 0.0 {
+                    // (elite_rally_k) counted while the body is out; withdrawn when it rallies
+                    if self.els[i].elite_given <= 0.0 {
+                        let add = (frac * 8.0).min(0.3);
+                        self.els[i].elite_given = add;
+                        self.sides[side as usize].demoralization += add;
+                    }
+                } else {
+                    self.sides[side as usize].demoralization += (frac * 8.0).min(0.3);
+                }
             }
+            self.els[i].routed_once = true;
         }
     }
 

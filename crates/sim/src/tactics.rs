@@ -857,7 +857,17 @@ impl World {
                 let e = &self.els[i];
                 let mad = (e.morale < 0.35) as i32 as f32 * 0.08 + e.loss_rate * 2.0 + e.fear_tick * 0.002;
                 if e.act != Act::Rampage && rng.chance(mad * dt / 60.0 * 6.0) {
-                    let ang = rng.range(-3.14, 3.14);
+                    let mut ang = rng.range(-3.14, 3.14);
+                    // (rampage_away) the beasts turn from what hurts them: away from the nearest
+                    // enemy, and so back through their own ranks (Arrian 5.17; Polybius 15.12)
+                    if self.tun.rampage_away > 0.0 {
+                        if let Some((j, _)) = self.els[i].nearest_enemy {
+                            let away = self.els[i].pos - self.els[j as usize].pos;
+                            if away.len() > 1.0 {
+                                ang = away.bearing() + rng.range(-1.05, 1.05);
+                            }
+                        }
+                    }
                     let ee = &mut self.els[i];
                     ee.act = Act::Rampage;
                     ee.rampage_dir = V2::from_bearing(ang);
@@ -1156,13 +1166,28 @@ impl World {
         let engage_r = if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { self.els[i].engage_r.max(600.0) } else { self.els[i].engage_r };
         // choose enemy to close with
         // formed troops close with the enemy to their front; fall back to whoever is nearest
-        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() || (d < 80.0));
+        // (cav_shun_eleph) horsemen do not choose a quarry among or beside the enemy's elephants:
+        // the horses will not go near them (Arrian 5.11.4; 5.16.2: Alexander would not attack the
+        // centre where the elephants stood but rode against the wing), so a rider picks what he can
+        // reach; whatever is already upon him (< 80 m) he fights regardless
+        let shun_r = self.tun.cav_shun_eleph;
+        let my_side = self.els[i].side;
+        let shunned = |j: usize| -> bool {
+            if shun_r <= 0.0 || kind != Kind::Cavalry {
+                return false;
+            }
+            if self.els[j].kind == Kind::Elephant {
+                return true;
+            }
+            self.els.iter().enumerate().any(|(k, o)| o.kind == Kind::Elephant && o.side != my_side && o.fighting() && self.obbs[k].gap(&self.obbs[j]) < shun_r)
+        };
+        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() && !shunned(j as usize) || (d < 80.0));
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
         // horsemen sent against a named enemy ride for it, not for whatever is nearest -- the
         // Companions' charge was aimed at Darius (Arrian 3.14), not at the light horse skirmishing on
         // the way -- unless an enemy is already upon them
         if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
-            if let Some(oj) = self.ordered_target_el(i, 1500.0) {
+            if let Some(oj) = self.ordered_target_el(i, 1500.0).filter(|&oj| !shunned(oj)) {
                 // ...or enemy horse is riding at them: a body charged in the flank on the way is
                 // ridden down (Leuthen: Driesen's reserve met Lucchesi's counter-attack first)
                 let close = tgt

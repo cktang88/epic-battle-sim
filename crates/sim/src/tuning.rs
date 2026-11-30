@@ -380,6 +380,51 @@ pub struct Tuning {
     pub x_c: f32,
     pub x_chief: f32,
     pub x_evade: f32,
+    /// Horses' fear of elephants (0 = old: a flat 0.15/min morale drain on any cavalry body within
+    /// 200 m of a fighting enemy elephant group, standing or not). 1 = the drain comes only from
+    /// elephants bearing down on the horses (closing on them) or in contact with them, falling off
+    /// with distance; horses kept at a distance from a standing elephant line shy and refuse to
+    /// close (the charge-refusal test) but the riders are not demoralised. Arrian 5.11.4: Alexander
+    /// feared to cross because the horses would not face the elephants -- he kept them away, and
+    /// his cavalry fought for hours beside Porus' elephants (5.16-17) without breaking; Heraclea
+    /// (Plutarch, Pyrrhus 17) and Zama (Polybius 15.12) show horses bolting when elephants charge them.
+    pub horse_fear_k: f32,
+    /// 1 = maddened elephants run away from the pain, i.e. from the nearest enemy (+-60 deg), and so
+    /// back through their own side; 0 = old (a random bearing). Arrian 5.17.5-7: wounded and
+    /// leaderless, the elephants turned on their own men and trampled them, then gave way backwards
+    /// "like ships backing water"; Polybius 15.12 (Zama): the elephants turned back on the
+    /// Carthaginian cavalry; Livy 27.14 (Metaurus) the mahouts' chisel.
+    pub rampage_away: f32,
+    /// "La Garde recule!": an elite body's rout adds min(0.3, 8 x its share of the army) to the side's
+    /// demoralization. 0 = old (every rout of every elite body, so the same corps split into eight
+    /// squadrons that break, rally and break again shakes the army eight-fold and more: at the
+    /// Hydaspes eight Companion ilai give the Macedonians > 1.0 demoralization from a few hundred
+    /// men recoiling). > 0: each elite body counts on its first rout only, and the total from elite
+    /// routs per side is capped at this value (0.3 = the old single-body cap), so the shock depends
+    /// on how much of the elite fled, not on how the scenario divides it into elements. Cavalry
+    /// combats were a sequence of charges, recoils and rallies (Xenophon, Hipparchicus 8;
+    /// Arrian 5.17.1-2: the Indian horse rallied and charged again); the army reads a corps'
+    /// defeat, not each squadron's recoil.
+    pub elite_demor_cap: f32,
+    /// 1 = elite_demor_cap applies to mounted elite bodies only (foot keep the old per-body rule):
+    /// a cavalry corps' squadrons recoil and rally as a matter of course, while the retreat of an
+    /// elite foot corps (the Guard, the Libyan lines at Zama) is the decisive sign. 0 = all bodies.
+    pub elite_cap_mode: f32,
+    /// > 0: a cavalry body does not pick as its quarry an elephant group or an enemy body within this
+    /// many metres of a fighting enemy elephant group (unless it is already within 80 m of it); 0 = old.
+    /// Horses would not face elephants (Arrian 5.10.2, 5.11.4); Alexander kept his horse clear of
+    /// Porus' elephant centre and struck the wing (5.16.2); at Zama the Roman and Numidian horse
+    /// rode at the Carthaginian cavalry, not at the elephants (Polybius 15.12).
+    pub cav_shun_eleph: f32,
+    /// 1 = the army takes back the "La Garde recule" shock of an elite body when that body rallies
+    /// and re-forms, and a body adds it only once while it is out (no re-counting a squadron that
+    /// breaks, rallies and breaks again); 0 = old (every rout adds, nothing is withdrawn). The army
+    /// reads whether its elite has been beaten, and a corps that is seen to re-form and come back
+    /// is not beaten: cavalry fights were a sequence of charges, recoils and rallies (Xenophon,
+    /// Hipparchicus 8.23-25; Arrian 5.17.1-2 the Indian horse rallied and charged again; Polybius
+    /// 3.115 / Livy 22.47 the Roman and Carthaginian horse at Cannae). Unlike elite_demor_cap, a body
+    /// that breaks for good (Zama's Carthaginian lines, the Guard at Waterloo) still counts in full.
+    pub elite_rally_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -540,6 +585,12 @@ impl Default for Tuning {
             x_c: 0.0,
             x_chief: 0.0,
             x_evade: 0.0,
+            horse_fear_k: 0.0,
+            rampage_away: 0.0,
+            elite_demor_cap: 0.0,
+            elite_cap_mode: 0.0,
+            cav_shun_eleph: 0.0,
+            elite_rally_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

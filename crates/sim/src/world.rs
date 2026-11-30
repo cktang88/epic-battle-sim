@@ -200,6 +200,10 @@ pub struct Element {
     pub breach_left: f32,
     pub flank_hit_left: f32,
     pub rampage_dir: V2,
+    /// has routed at least once (elite_demor_cap: the army takes the shock of an elite body's flight once)
+    pub routed_once: bool,
+    /// demoralization this body's rout added to its side, withdrawn when it rallies (elite_rally_k)
+    pub elite_given: f32,
     // per-tick scratch
     pub cas_tick: f32,
     pub incoming_tick: f32,
@@ -381,6 +385,8 @@ pub struct Side {
     pub broken: bool,
     pub broken_t: Option<f32>,
     pub demoralization: f32,
+    /// demoralization added so far by elite bodies routing (elite_demor_cap)
+    pub elite_demor: f32,
     pub men0: f32,
     pub break_pressure_s: f32,
     pub bad_frac: f32,
@@ -538,6 +544,7 @@ impl World {
                 broken: false,
                 broken_t: None,
                 demoralization: 0.0,
+                elite_demor: 0.0,
                 men0: 0.0,
                 break_pressure_s: 0.0,
                 bad_frac: 0.0,
@@ -858,6 +865,8 @@ impl World {
                 breach_left: 0.0,
                 flank_hit_left: 0.0,
                 rampage_dir: V2::ZERO,
+                routed_once: false,
+                elite_given: 0.0,
                 cas_tick: 0.0,
                 incoming_tick: 0.0,
                 fear_tick: 0.0,
