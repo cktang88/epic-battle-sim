@@ -479,3 +479,15 @@ Two source-attribution problems to fix before use: (1) the crowding figure of "a
 - Wikipedia, "Gesta Henrici Quinti" (the page does not give battle detail; used for the edition only): https://en.wikipedia.org/wiki/Gesta_Henrici_Quinti
 - Latin *Gesta Henrici Quinti* with *Chronique de Normandie*, Internet Archive scan `henriciquintian02willgoog` (the text was read through a summarising reader, chapters around XIII and the Chronique's 1415 entry; verify quotes): https://archive.org/stream/henriciquintian02willgoog/henriciquintian02willgoog_djvu.txt
 - Barker 2015, Curry 2000 and 2006, Sumption 2015, Rogers 2008, Wason 2004, Holmes 1996, Mortimer 2009, Keegan 1976: cited only as quoted by Wikipedia; not read directly.
+
+---
+
+## Verification pass (realism review, rvM, 2026-11)
+
+Monstrelet's chronicle (Johnes translation, 1840, vol. I) was read for the battle at deremilitari.org [V]:
+- The French "remained until between nine and ten o'clock in the morning" in battle order; the English, "seeing the enemy not inclined to advance, marched toward them in handsome array" [V].
+- The French van: "about eight thousand helmets, knights, esquires, four thousand archers, and fifteen hundred crossbows"; the main battle the same; "the rearguard consisted of the surplus of men-at-arms" under the counts of Marle (and others) [V]. Two mounted wings of 1,500 and 800 men-at-arms, of which only "seven score" actually charged; the horses wounded by the archers "galloped on the van division and threw it into the utmost confusion" [V].
+- Monstrelet has Henry place "the archers in front, and the men-at-arms behind them", each archer planting a stake [V]. This differs from the flank-and-wedge array the scenario uses (Burne, Curry [S]); the scenario is unchanged and the conflict is noted.
+- The press: "excepting the front line, the enemy could not raise their hands against them"; the French were "forced back on some lands that had been just sown with corn" [V].
+- **The rearguard:** "The whole rear division being on horseback, witnessing the defeat of the two others, began to fly"; Marle, Fauquembergues, Louvroy and du Chin "had with some difficulty retained about six hundred men-at-arms, with whom they made a gallant charge on the English; but it availed nothing, for they were all killed or made prisoners" [V]. The scenario had the whole rearguard foot attack as soon as the main battle was engaged; it is now split (see grading/agincourt.md section 7).
+- Field width: Monstrelet gives none. Wikipedia (citing no source for the figure) gives 750 yd (690 m) for the part of the defile the English held [S]; Burne's 940 yd (about 860 m) is repeated in popular accounts [S]. The scenario keeps 690 m; the keyframe sd spans both.

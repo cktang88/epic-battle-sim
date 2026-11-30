@@ -164,3 +164,31 @@ Open items to verify:
 3. Curry 2000 pp.38, 121, 127 for the 6,000 French dead.
 4. Whether d'Albret's death is attested in a primary chronicle (leaders weight depends on it).
 5. Vanguard contact time (11:10 assumed from conduct §4.5).
+
+---
+
+## 7. Disposition keyframes (realism review, rvM)
+
+These replace the five position checkpoints of section 3 (`pos_eng_*`, `pos_van_*`). Tags: [V] read in the source; [S] secondary; [U] unverified. Monstrelet was read in Johnes's translation (deremilitari.org) [V]; the Gesta, Le Fevre and Waurin were not read in this pass and are cited through Curry, Barker and Wikipedia [S].
+
+### 7.1 Map frame
+
+Woods at x = 655 and 1345: an open gap of 690 m (750 yd, Wikipedia [S]). Burne's 940 yd (~860 m) is the other common figure [S], and the user's brief also quotes 900-1,000 yd, so frontage keyframes use 680 m with sd 110 m to cover 690-860 m. Field centre x = 1000. French face 180 (south), English 0 (north). French vanguard deployed at y = 900 (front edge 906); bowshot about 300 yd = 275 m (Mortimer pp.436-439 via Wikipedia [S]), so after the advance the English front edge is at about y 1180 and their centroid about 1190.
+
+### 7.2 Timeline and keyframes
+
+| Time | What the sources say | Keyframes (target, sd) |
+|---|---|---|
+| 10:30 | Both armies drawn up; the French stood in battle order "until between nine and ten o'clock" (Monstrelet [V]). English in one line between the woods, men-at-arms four deep in three battles, archers on the flanks with stakes (Gesta, Sumption via Wikipedia [S]; Monstrelet: archers in front [V]). French van of ~4,800 men-at-arms ~16 deep (Rogers p.63 [S]); main battle a bowshot behind (Rogers [S]); rearguard behind (Monstrelet [V]); mounted wings on the flanks, slightly forward "like horns" (Curry, Rogers, Barker [S]). | `english` (1000,1560) sd 60, facing 0 sd 10, front 680 sd 110, spread sd 10. `vanguard` (1000,900) sd 100, facing 180 sd 10, spread sd 10. `main` (1000,690) sd 100. `rear` (1000,470) sd 120. `cav_w`/`cav_e` (720/1280, 880) sd 80. |
+| 10:50 | The English "marched toward them in handsome array" (Monstrelet [V]) to about 300 yd and replanted the stakes; the mounted wings charged and failed (Monstrelet [V]). | `english` (1000,1190) sd 50, front 680 sd 110, facing 0 sd 10, spread sd 15. `eng_arch_w`/`eng_arch_e` on their flank sectors (728/1266, 1195) sd 60. |
+| 11:15 | The van at the English line, crowded so that only its front rank could fight (Monstrelet [V]), drawn toward the English men-at-arms in the centre (Keegan, Curry [S]). Contact window 10:50-11:50 (`van_contact`). | `english` (1000,1200) sd 40, front 680 sd 110, facing 0, spread sd 20. `eng_ma_c` (1000,1203) sd 50, facing 0 sd 15, spread sd 20. `vanguard` (1000,1180) sd 55, facing 180 sd 15, front 420 sd 150. |
+| 11:45 | The main battle comes up behind the van and into the press (Rogers pp.95-98 [S]; Gesta via Curry p.37 [S]). The rearguard still at its station, watching (Monstrelet [V]). | `main` (1000,1140) sd 80, facing 180 sd 20. `rear` (1000,470) sd 150. |
+| 12:30 | The English hold the field and take prisoners; the French rear flees, and ~600 under Marle and Fauquembergues charge and are killed or taken (Monstrelet [V]). | `english` (1000,1180) sd 100, facing 0 sd 30. |
+
+### 7.3 Scenario data fixed
+
+- The rearguard attacked as soon as the main battle was engaged (about 11:19), with all 1,400 foot. Monstrelet [V]: the whole rear division fled on seeing the defeat of the other two, except about 600 men-at-arms that Marle and Fauquembergues held back for a last charge. Now: `rear_foot` (2 bodies, 700 men) charges when the main battle is half routed; `rear_rest` (2 bodies, 700) and `rear_cav` (200) leave the field at the same moment. Monstrelet also says the rear was mounted; the unit types are unchanged (a type change would alter the whole fight), and this is noted.
+
+### 7.4 Measured at the current engine (8 seeds, local)
+
+Disposition closeness 90% before the rearguard fix, 96% after (`disp_rear_1145` 0.06 to 1.00). The one keyframe that fails in most runs is `disp_eng_ma_c_1115`: the King's battle stands where it should but its two bodies face -47 and +35 deg while in melee, so the facing spread fails. That is the engine's per-body facing toward its own opponent (reported for central handling). See docs/research/review/agincourt_review.md.
