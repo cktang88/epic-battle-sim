@@ -532,7 +532,12 @@ impl World {
             return true;
         }
         let e = &self.els[i];
-        if self.reg.formations[e.form].file_w < 2.0 {
+        let fm = &self.reg.formations[e.form];
+        if fm.file_w < 2.0 {
+            return true;
+        }
+        // 2 = mounted loose bodies only (horse swarms); 1 = all loose bodies.
+        if self.tun.loose_turn_clear >= 2.0 && !(fm.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot)) {
             return true;
         }
         let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
