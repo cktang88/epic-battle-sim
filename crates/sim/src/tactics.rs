@@ -11,6 +11,7 @@ use crate::world::*;
 impl World {
     pub fn rebuild_grid(&mut self) {
         self.grid.clear();
+        self.obbs = self.els.iter().map(|e| e.obb()).collect();
         for (i, e) in self.els.iter().enumerate() {
             if e.active() {
                 let r = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
@@ -55,7 +56,7 @@ impl World {
     /// points of j; each ray is blocked where it passes inside a friendly body below head height.
     pub fn fire_clear(&self, i: usize, j: usize, near: &[u32]) -> f32 {
         let (ei, ej) = (&self.els[i], &self.els[j]);
-        let (oi, oj) = (ei.obb(), ej.obb());
+        let (oi, oj) = (self.obbs[i], self.obbs[j]);
         let side = ei.side;
         let za = self.terrain.elev_at(ei.pos) + self.reg.unit_types[ei.ut].eye;
         let zb = self.terrain.elev_at(ej.pos) + 0.6 * self.reg.unit_types[ej.ut].eye;
@@ -85,7 +86,7 @@ impl World {
                 friends.iter().any(|&k| {
                     let f = &self.els[k];
                     // the line passes over a friend whose heads are below it (0.5 m clearance)
-                    f.obb().contains(p) && zline < self.terrain.elev_at(p) + self.reg.unit_types[f.ut].eye + 0.5
+                    self.obbs[k].contains(p) && zline < self.terrain.elev_at(p) + self.reg.unit_types[f.ut].eye + 0.5
                 })
             });
             if !blocked {
@@ -105,7 +106,7 @@ impl World {
                 continue;
             }
             // contacts every tick (cheap)
-            let me_obb = self.els[i].obb();
+            let me_obb = self.obbs[i];
             let side = self.els[i].side;
             let my_r = me_obb.radius();
             near_buf.clear();
@@ -139,7 +140,7 @@ impl World {
                 if o.side == side || !o.active() {
                     continue;
                 }
-                let oobb = o.obb();
+                let oobb = self.obbs[j];
                 let gap = me_obb.gap(&oobb);
                 if gap < 2.5 {
                     // an enemy body striking the junction between us and an adjacent friendly body
@@ -200,9 +201,9 @@ impl World {
                                 }
                                 if asp == Aspect::Flank {
                                     // anchored on an adjacent friend, or a friend stands between us and the threat on that side
-                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (f.obb().gap(&me_obb) < 30.0 || f.obb().gap(&oobb) < gap * 0.9)
+                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (self.obbs[k as usize].gap(&me_obb) < 30.0 || f.obb().gap(&oobb) < gap * 0.9)
                                 } else {
-                                    f.obb().gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
+                                    self.obbs[k as usize].gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
                                 }
                             });
                         if facing_me && !covered {
@@ -235,7 +236,7 @@ impl World {
             }
             // LOS on chosen target (only on full ticks)
             // front_enemy keeps the true gap distance as its value
-            let front = front.map(|(j, _)| (j, me_obb.gap(&self.els[j as usize].obb()).max(0.0)));
+            let front = front.map(|(j, _)| (j, me_obb.gap(&self.obbs[j as usize]).max(0.0)));
             if let Some(nm) = crate::dbg_env("BSIM_DEBUG_EL") {
                 if self.els[i].name == nm && full {
                     let cs: Vec<String> = contacts.iter().map(|&(j, a)| format!("{}:{}", self.els[j as usize].name, a)).collect();
