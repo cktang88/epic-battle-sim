@@ -6,6 +6,7 @@
 # (measured from null switches), i.e. threshold 24, 17, 12, 10 at 4, 8, 16, 24 seeds. Stops early
 # when the variant is clearly better or worse. Run it from your own worktree (the diff is shipped).
 here=$(cd "$(dirname "$0")" && pwd)
+export POD_ALLOW_RUNS=1
 L=$1; VT=$2; SCEN=${3:-}; BT=${4:-'{}'}
 stages="4:0 4:4 8:8 8:16"; acc=$(mktemp); : > "$acc"
 for st in $stages; do

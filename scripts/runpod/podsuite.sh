@@ -9,6 +9,8 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.."
 L=$1; R=${2:-4}; ENVX=${3:-}; SCEN=${4:-}; S0=${5:-0}   # 5th arg: seed offset (seeds S0+1..S0+R)
+# 4 seeds per job by default policy; more seeds only through podab.sh's staged extension
+if [ "$R" -gt 4 ] && [ -z "$POD_ALLOW_RUNS" ]; then echo "note: runs capped at 4 (use podab.sh to extend unclear results)" >&2; R=4; fi
 H=$(git rev-parse HEAD)
 P="$here/pod.py"
 git add -N crates scenarios scripts 2>/dev/null || true  # include new files in the diff
