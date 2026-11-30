@@ -6,7 +6,8 @@ Flags things that cannot happen on a real field, independent of the score:
   xcross    subset of overlap where the two bodies' facings differ by >30 deg (an "X" of crossing lines)
   enemy_in  enemy formed bodies interpenetrating while neither is in melee
   face      formed, non-fleeing bodies within 400 m of an enemy that face >60 deg away from the nearest enemy
-  shape     column/march bodies that are wider than deep (a column is deep, not wide)
+  shape     march/route columns that are wider than deep (a closed column of divisions IS wider than deep:
+            1791 Reglement art. 80-83, ~38 x 9 m, so 'column'/'mass_column' are not flagged)
   melee_far bodies in Melee whose nearest enemy rectangle (incl. fugitives being cut down) is >25 m away
   rout_thru fleeing bodies inside a formed enemy body (running through the enemy)
   drift     bodies Idle in consecutive snaps that moved >0.2 m/s on average (idle bodies sliding)
@@ -103,7 +104,7 @@ def main():
                 tot['melee_far'] += 1; ex['melee_far'].append((s['clock'], e['n'], e['fm']))
             if (e['fm'] not in COLUMN and e['fm'] != 'square' and e['d'] > 2 * e['w']):
                 tot['blob'] += 1; ex['blob'].append((s['clock'], e['n'], e['fm'], round(e['w']), round(e['d'])))
-            if e['fm'] in COLUMN and e['w'] > e['d'] * 1.2:
+            if e['fm'] in ('march', 'cav_column') and e['w'] > e['d'] * 1.2:
                 tot['shape'] += 1; ex['shape'].append((s['clock'], e['n'], e['fm'], round(e['w']), round(e['d'])))
         for e in s['els']:
             if e['st'] in FLEE and e['m'] > 0 and e['st'] != 'Gone':
