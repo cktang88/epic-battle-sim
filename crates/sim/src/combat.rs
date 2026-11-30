@@ -729,7 +729,7 @@ impl World {
                     let impetus = (0.4 + 0.6 * speed_f) * (1.0 - 0.5 * self.els[i].fatigue.min(1.0));
                     let a = sa * (0.5 + 0.5 * shock) * terror * asp_m * self.els[i].cohesion.max(0.2) * impetus;
                     let fired = if self.els[ti].idle_fire_s < 30.0 { 1.0 } else { 0.0 };
-                    let tdef = self.reg.formations[self.els[ti].form].melee_def.sqrt() * self.terrain.def_at(self.els[ti].pos).melee_def;
+                    let tdef = self.reg.formations[self.els[ti].form].melee_def.sqrt() * self.ground_melee_def(self.els[ti].pos) * self.behind_barrier(ti, i).1;
                     // a hedge of longer points faced frontally by a formed body daunts the attacker
                     // (Paullus at Pydna; Polybius 18.29-30: five sarissa points per legionary)
                     let reach_gap = self.reg.unit_types[self.els[ti].ut].reach - self.reg.unit_types[self.els[i].ut].reach;
@@ -977,6 +977,66 @@ impl World {
         })
     }
 
+    /// Melee defence of the ground a body stands on. A barrier cell (planted stakes) protects the
+    /// body standing behind it (`behind_barrier`), not the man who has walked in among the stakes.
+    fn ground_melee_def(&self, p: V2) -> f32 {
+        let d = self.terrain.def_at(p);
+        if d.barrier && self.tun.barrier_k > 0.0 { 1.0 } else { d.melee_def }
+    }
+
+    /// (share of the enemy's shove taken off, blow divisor) for body `x` holding just behind a
+    /// barrier on its front toward `y`: stakes planted a few paces before the line (Gesta c.11).
+    /// A body attacking forward has left its stakes (the archers going in with mallets).
+    fn behind_barrier(&self, x: usize, y: usize) -> (f32, f32) {
+        let k = self.tun.barrier_k;
+        if k <= 0.0 {
+            return (0.0, 1.0);
+        }
+        let (ex, ey) = (&self.els[x], &self.els[y]);
+        if ex.mode == Mode::Attack || self.terrain.def_at(ex.pos).barrier {
+            return (0.0, 1.0);
+        }
+        let ob = ex.obb();
+        let to = (ey.pos - ex.pos).norm();
+        if to.dot(ob.fwd) < 0.0 {
+            return (0.0, 1.0);
+        }
+        // probe the band just before our front (where the stakes were driven), across our width,
+        // and straight toward the enemy
+        for d in [-2.0f32, 1.0, 4.0, 8.0] {
+            for p in [
+                ex.pos + to * (ob.hd + d),
+                ex.pos + ob.fwd * (ob.hd + d),
+                ex.pos + ob.fwd * (ob.hd + d) + ob.right * (0.5 * ob.hw),
+                ex.pos + ob.fwd * (ob.hd + d) - ob.right * (0.5 * ob.hw),
+            ] {
+                if self.terrain.in_bounds(p) {
+                    let td = self.terrain.def_at(p);
+                    if td.barrier {
+                        return (k, td.melee_def.max(1.0));
+                    }
+                }
+            }
+        }
+        (0.0, 1.0)
+    }
+
+    /// A formed friend attacking forward stands close at `l`'s back (the press of following ranks).
+    fn pressed_from_behind(&self, l: usize, w: usize) -> bool {
+        let (le, we) = (&self.els[l], &self.els[w]);
+        let back = (le.pos - we.pos).norm();
+        let step = self.tun.bout_step_m;
+        let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + step), le.facing, le.width * 0.8, step * 2.0);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
+        nb.iter().any(|&j| {
+            let o = &self.els[j as usize];
+            // attacking toward the enemy: moving that way, or halted against our back while facing it
+            let pressing = o.mode == Mode::Attack && (o.vel.dot(-back) > 0.1 || o.obb().fwd.dot(-back) > 0.5);
+            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && o.obb().gap(&probe) < 1.0
+        })
+    }
+
     fn engaged_men(&self, ei: usize, w: f32, asp: Aspect) -> f32 {
         let e = &self.els[ei];
         let f = &self.reg.formations[e.form];
@@ -1047,11 +1107,27 @@ impl World {
                 self.mark_engaged(x, self.els[y].pos, w);
             }
         }
+        // The crush: a body whose own following ranks press up close behind it (room_behind false
+        // because a friend attacking forward stands at its back) is squeezed between that friend
+        // and the enemy -- pressed front and rear. The French at Agincourt were so packed "they
+        // could barely lift their arms" (Wavrin), "pressed forward by eager soldiers behind them";
+        // compression_crush.md section 4: pressed front and rear, fewer men can strike or ward.
+        // Counted as a pressed side in the crowding terms of melee_power and casualty_mult.
+        let (hit_a, hit_b) = if self.tun.crush_k > 0.0 {
+            let rear = 1u8 << (Aspect::Rear as u8);
+            let ca = if self.pressed_from_behind(a, b) { rear } else { 0 };
+            let cb = if self.pressed_from_behind(b, a) { rear } else { 0 };
+            (hit_a | ca, hit_b | cb)
+        } else {
+            (hit_a, hit_b)
+        };
         let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
         let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b);
         // casualties
-        let cas_b = pa.0 * self.casualty_mult(b, asp_b, hit_b) * dt / 60.0;
-        let cas_a = pb.0 * self.casualty_mult(a, asp_a, hit_a) * dt / 60.0;
+        let (bar_a, bdef_a) = self.behind_barrier(a, b);
+        let (bar_b, bdef_b) = self.behind_barrier(b, a);
+        let cas_b = pa.0 * self.casualty_mult(b, asp_b, hit_b) * dt / 60.0 / bdef_b;
+        let cas_a = pb.0 * self.casualty_mult(a, asp_a, hit_a) * dt / 60.0 / bdef_a;
         let mut rng = self.rng(a as u64 * 131 + b as u64, 0x4E1EE);
         let ca = rng.poisson(cas_a);
         let cb = rng.poisson(cas_b);
@@ -1129,10 +1205,14 @@ impl World {
         };
         if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {
-                eprintln!("melee t={:.0} on_a {:.0} on_b {:.0} s {:.2} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, on_a, on_b, s, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
+                eprintln!("melee t={:.0} bar {:.2}/{:.2} on_a {:.0} on_b {:.0} s {:.2} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, bar_a, bar_b, on_a, on_b, s, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
             }
         }
         let (loser, winner, mag) = if s < 0.0 { (a, b, -s) } else { (b, a, s) };
+        // stakes between the two fronts take the shove: neither side can be pushed through them
+        // (the holder is not driven back, nor does he drive the enemy back across his own stakes)
+        let bar = bar_a.max(bar_b);
+        let mag = mag * (1.0 - bar);
         let push = mag * self.tun.push_speed * dt;
         let wpos = self.els[winner].pos;
         self.deform(loser, wpos, w, push * 0.6);
@@ -1191,6 +1271,15 @@ impl World {
         // and fatigue (ibid. p. 15) -- not from one bout. A body taken in flank or rear, or breached,
         // cannot step back (Cannae: "killed where they stood", Polybius 3.116).
         {
+            // Who gets the worse of a flurry is chance weighted by the pressure, not settled by it:
+            // with `bout_luck` the side ahead on pressure by share s loses the bout with probability
+            // (1 - s)/2 (near-even contests trade ground both ways; Sabin p. 14: flurries "local",
+            // ending when "one side got the worst of the exchange"). 0 = always the side behind.
+            let (loser, winner) = if self.tun.bout_luck > 0.0 && rng.chance((1.0 - mag) * 0.5 * self.tun.bout_luck) {
+                (winner, loser)
+            } else {
+                (loser, winner)
+            };
             let (le, we) = (&self.els[loser], &self.els[winner]);
             let asp_l = if loser == a { asp_a } else { asp_b };
             let foot = le.kind == Kind::Infantry && we.kind == Kind::Infantry;
@@ -1199,7 +1288,9 @@ impl World {
             // cannot step back -- the Agincourt crush, the French "so tightly packed ... they could not
             // lift their arms" (compression_crush.md); Hdt 7.223 the Persians driven on from behind
             let room = self.room_behind(loser, winner);
-            if foot && free && room && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
+            // a body holding behind its stakes keeps its place: the stakes are its safety distance
+            let staked = self.behind_barrier(loser, winner).0 > 0.0;
+            if foot && free && room && !staked && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
                 // the worse the exchange goes, the sooner it ends: mean bout ~1/(k*mag) min
                 let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);
                 if rng.chance(p) {
@@ -1409,7 +1500,7 @@ impl World {
         // reaches the front (Polybius 18.31: a broken-up phalanx loses its whole effect)
         // (rear ranks faced about to meet a threat behind no longer lean on the front: Polybius 18.30)
         let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
-        let terr = self.terrain.def_at(ex.pos).melee_def;
+        let terr = self.ground_melee_def(ex.pos);
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
         let armour = 0.6 + ux.protection.melee + 0.5 * ux.protection.shield;
@@ -1420,7 +1511,7 @@ impl World {
     fn casualty_mult(&self, y: usize, asp_y: Aspect, hit_y: u8) -> f32 {
         let ey = &self.els[y];
         let fy = &self.reg.formations[ey.form];
-        let terr = self.terrain.def_at(ey.pos).melee_def;
+        let terr = self.ground_melee_def(ey.pos);
         let mut m = 1.0 / (fy.melee_def.max(0.2) * terr);
         if !fy.all_round {
             m *= match asp_y {

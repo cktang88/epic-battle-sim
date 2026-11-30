@@ -501,6 +501,12 @@ impl World {
                     !v.is_empty() && v.iter().cloned().fold(0.0, f32::max) > *value
                 })
                 .unwrap_or(false),
+            Condition::AmmoBelow { command, frac } => ci(command)
+                .map(|c| {
+                    let v: Vec<f32> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting() && !self.els[e].ammo.is_empty()).map(|&e| self.els[e].ammo.iter().cloned().fold(0.0, f32::max)).collect();
+                    !v.is_empty() && v.iter().sum::<f32>() / (v.len() as f32) < *frac
+                })
+                .unwrap_or(false),
             Condition::All(v) => v.iter().all(|c| self.eval_cond(c)),
             Condition::Any(v) => v.iter().any(|c| self.eval_cond(c)),
         }

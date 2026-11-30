@@ -807,11 +807,11 @@
        "line": [
         [
          700,
-         930
+         820
         ],
         [
          810,
-         930
+         820
         ]
        ],
        "facing": 180,
@@ -828,7 +828,8 @@
      },
      "doctrine": {
       "preset": "crossbow_line"
-     }
+     },
+     "note": "Deployed behind and to the sides of the men-at-arms, the missile troops being 'regarded as unnecessary and placed behind them' (Wikipedia, French deployment, citing Barker 2015 pp.275, 278-279; Rogers 2008 pp.64-69; Mortimer 2009 pp.429-430); they 'seem to have played almost no part'. Was y=930, in front of the vanguard."
     },
     {
      "id": "xb_e",
@@ -847,11 +848,11 @@
        "line": [
         [
          1190,
-         930
+         820
         ],
         [
          1300,
-         930
+         820
         ]
        ],
        "facing": 180,
@@ -868,7 +869,8 @@
      },
      "doctrine": {
       "preset": "crossbow_line"
-     }
+     },
+     "note": "Deployed behind and to the sides of the men-at-arms, the missile troops being 'regarded as unnecessary and placed behind them' (Wikipedia, French deployment, citing Barker 2015 pp.275, 278-279; Rogers 2008 pp.64-69; Mortimer 2009 pp.429-430); they 'seem to have played almost no part'. Was y=930, in front of the vanguard."
     }
    ]
   }
@@ -1028,40 +1030,6 @@
    }
   },
   {
-   "at": "10:30",
-   "to": "xb_w",
-   "from": "vanguard",
-   "order": {
-    "kind": "attack",
-    "target": "eng_arch_w",
-    "style": "fire"
-   },
-   "note": "French crossbowmen answer the English archers",
-   "when": {
-    "enemy_near": {
-     "command": "xb_w",
-     "dist": 330
-    }
-   }
-  },
-  {
-   "at": "10:30",
-   "to": "xb_e",
-   "from": "vanguard",
-   "order": {
-    "kind": "attack",
-    "target": "eng_arch_e",
-    "style": "fire"
-   },
-   "note": "French crossbowmen answer the English archers",
-   "when": {
-    "enemy_near": {
-     "command": "xb_e",
-     "dist": 330
-    }
-   }
-  },
-  {
    "at": "10:36",
    "to": "vanguard",
    "from": "french",
@@ -1133,11 +1101,21 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords (when their arrows were spent: Curry p.159 via conduct 4.7; the trigger was first contact of the King's battle before)",
    "when": {
-    "engaged": {
-     "command": "eng_ma_c"
-    }
+    "all": [
+     {
+      "engaged": {
+       "command": "eng_ma_c"
+      }
+     },
+     {
+      "ammo_below": {
+       "command": "eng_arch_w",
+       "frac": 0.05
+      }
+     }
+    ]
    }
   },
   {
@@ -1150,11 +1128,21 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords (when their arrows were spent: Curry p.159 via conduct 4.7; the trigger was first contact of the King's battle before)",
    "when": {
-    "engaged": {
-     "command": "eng_ma_c"
-    }
+    "all": [
+     {
+      "engaged": {
+       "command": "eng_ma_c"
+      }
+     },
+     {
+      "ammo_below": {
+       "command": "eng_wedge_w",
+       "frac": 0.05
+      }
+     }
+    ]
    }
   },
   {
@@ -1167,11 +1155,21 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords (when their arrows were spent: Curry p.159 via conduct 4.7; the trigger was first contact of the King's battle before)",
    "when": {
-    "engaged": {
-     "command": "eng_ma_c"
-    }
+    "all": [
+     {
+      "engaged": {
+       "command": "eng_ma_c"
+      }
+     },
+     {
+      "ammo_below": {
+       "command": "eng_wedge_e",
+       "frac": 0.05
+      }
+     }
+    ]
    }
   },
   {
@@ -1184,11 +1182,21 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Archers out of arrows fall on the French flanks with hatchets and swords",
+   "note": "Archers out of arrows fall on the French flanks with hatchets and swords (when their arrows were spent: Curry p.159 via conduct 4.7; the trigger was first contact of the King's battle before)",
    "when": {
-    "engaged": {
-     "command": "eng_ma_c"
-    }
+    "all": [
+     {
+      "engaged": {
+       "command": "eng_ma_c"
+      }
+     },
+     {
+      "ammo_below": {
+       "command": "eng_arch_e",
+       "frac": 0.05
+      }
+     }
+    ]
    }
   }
  ],

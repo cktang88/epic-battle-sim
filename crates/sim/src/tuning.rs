@@ -203,6 +203,20 @@ pub struct Tuning {
     /// stakes were replanted after Henry's advance before the French moved (Keegan pp. 90-91); no
     /// time is given.
     pub stake_plant_s: f32,
+    /// Share of the enemy's shove that a `barrier` (planted stakes) takes off a holding body standing
+    /// just behind it; the barrier's `melee_def` also divides the blows it receives across it. The
+    /// stakes were planted "before the archers" so that the enemy could not close with them
+    /// (Gesta Henrici Quinti c.11); a man cannot push another back through a hedge of sharpened
+    /// stakes, he must first work between them in single file. 0 = off (the stake cell's melee_def
+    /// helped only a body standing on it, i.e. the attacker who had walked into it).
+    pub barrier_k: f32,
+    /// 1 = a body with its own following ranks pressing close behind it counts as pressed on a
+    /// second side in the crowding terms (fewer men strike, more are struck): the Agincourt crush
+    /// (compression_crush.md section 4). 0 = off.
+    pub crush_k: f32,
+    /// 1 = the side that steps back at the end of a bout is drawn by pressure (the side behind with
+    /// probability (1 + s)/2), not always the side behind; 0 = off.
+    pub bout_luck: f32,
 
     // ---- fatigue (per minute)
     pub f_walk: f32,
@@ -335,6 +349,9 @@ impl Default for Tuning {
             second_front_cost: 0.1,
             embark_s: 600.0,
             stake_plant_s: 180.0,
+            barrier_k: 1.0,
+            crush_k: 0.0,
+            bout_luck: 0.0,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,

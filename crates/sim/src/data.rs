@@ -389,6 +389,10 @@ pub struct TerrainDef {
     /// Extra cost per metre on yielding ground (J/kg/m; loose sand 1.30, Zamparo 1992).
     #[serde(default)]
     pub sink: f32,
+    /// A linear obstacle planted before a line (stakes, palisade): with `barrier_k` on, a holding
+    /// body standing just behind it cannot be shoved back through it and is harder to strike.
+    #[serde(default)]
+    pub barrier: bool,
     /// Render colour (hex string) for viewers.
     #[serde(default)]
     pub color: String,

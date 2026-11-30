@@ -520,6 +520,9 @@ pub enum Condition {
     Engaged { command: String },
     /// Fatigue of command's front elements above value.
     FatigueAbove { command: String, value: f32 },
+    /// Missile troops of the command are (nearly) shot out: the mean remaining ammunition of its
+    /// fighting elements that carry missiles is below `frac` of a full load.
+    AmmoBelow { command: String, frac: f32 },
     /// Clock time reached.
     After { time: String },
     All(Vec<Condition>),

@@ -869,6 +869,7 @@
    "disorder": 0.02,
    "melee_def": 1.4,
    "blocks_cav": true,
+   "barrier": true,
    "mud_sens": 0.8,
    "color": "#8a6f4a"
   },
