@@ -604,7 +604,18 @@ impl World {
             // detached column far away does not drag him (Hydarnes' column at Thermopylae)
             let pos = match best {
                 Some((p, _)) => Some(p),
-                None => self.cmd_median(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }),
+                None => self.cmd_median(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }).or_else(|| {
+                    // his whole command is in flight: he goes with its largest body and shares its
+                    // danger, he does not stand alone on the field (Leonidas fell among his men,
+                    // Hdt 7.224)
+                    self.cmds[c]
+                        .all_elements
+                        .iter()
+                        .map(|&e| &self.els[e])
+                        .filter(|el| el.active() && el.men > 0.0)
+                        .max_by(|a, b| a.men.total_cmp(&b.men))
+                        .map(|el| el.pos)
+                }),
             };
             if let Some(p) = pos {
                 let dt = self.dt;
@@ -668,7 +679,19 @@ impl World {
                     _ => false,
                 },
             };
-            if idle && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
+            // a leader with orders still to come under the plan waits for them: the Persian
+            // divisions at Thermopylae attacked at the hour Xerxes set (Hdt 7.223), the tribune at
+            // Cynoscephalae acted when he saw the chance he was sent for (Polybius 18.26)
+            let planned = {
+                let mut chain = vec![];
+                let mut k = Some(c);
+                while let Some(x) = k {
+                    chain.push(self.cmds[x].id.as_str());
+                    k = self.cmds[x].parent;
+                }
+                self.script.iter().any(|sc| !sc.fired && chain.contains(&sc.entry.to.as_str()))
+            };
+            if idle && !planned && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let enemy = &self.els[near.1];
                 let enemy_vulnerable = matches!(enemy.state, MState::Shaken | MState::Wavering) || enemy.cohesion < 0.6 || enemy.act == Act::Pursuing;
                 let my_cav = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).any(|&e| self.els[e].kind == Kind::Cavalry);

@@ -1058,7 +1058,7 @@ impl World {
         let s = (on_b - on_a) / (on_b + on_a).max(1e-3);
         if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {
-                eprintln!("melee t={:.0} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
+                eprintln!("melee t={:.0} on_a {:.0} on_b {:.0} s {:.2} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, on_a, on_b, s, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
             }
         }
         let (loser, winner, mag) = if s < 0.0 { (a, b, -s) } else { (b, a, s) };

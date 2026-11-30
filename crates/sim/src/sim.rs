@@ -151,8 +151,10 @@ impl World {
         } else {
             // neither (or both) broken: compare key zones held, then relative losses
             let mut score = vec![0.0f32; self.sides.len()];
+            // a key zone counts for the side still standing on it, not for one that marched off it
+            // (Leuctra: the Spartan deployment ground, left at the advance)
             for z in &self.zones {
-                if z.key && z.owner >= 0 {
+                if z.key && z.owner >= 0 && self.els.iter().any(|e| e.side as i8 == z.owner && e.fighting() && z.shape.contains(e.pos)) {
                     score[z.owner as usize] += 1.0;
                 }
             }

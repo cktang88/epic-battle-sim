@@ -357,9 +357,12 @@ impl World {
             let mut step_dir = step_dir;
             let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
             let mut step = blk_step;
-            // a fugitive held up by a formed body of its own side looks for a way round it
-            if blocked_by_friend && step < 0.3 * speed * dt {
-                for ang in [0.7f32, -0.7, 1.4, -1.4] {
+            // a fugitive held up by a formed body -- its own side's, or an enemy across its line of
+            // flight -- looks for a way round it; only one hemmed in on every side is caught where
+            // it stands (Cannae, Polybius 3.116)
+            if fleeing && step < 0.3 * speed * dt {
+                let _ = blocked_by_friend;
+                for ang in [0.7f32, -0.7, 1.4, -1.4, 2.1, -2.1] {
                     let d2 = V2::from_bearing(step_dir.bearing() + ang);
                     let (s2, _) = self.clear_step(i, old, d2, speed * dt * 0.7, fleeing, loose);
                     if s2 > step + 0.5 {
