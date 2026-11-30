@@ -146,7 +146,24 @@ impl World {
             let k = if geo == Aspect::Front { 3 } else { self.threat_dir(i, j as usize, geo) };
             sides_in_contact[k] = true;
         }
-        let crushed = sides_in_contact.iter().filter(|&&b| b).count() >= 3;
+        let mut crushed = sides_in_contact.iter().filter(|&&b| b).count() >= 3;
+        // packed in: engaged in front with friendly bodies pressed against both sides -- the army at
+        // Adrianople was too crowded to turn: "so crowded together that hardly anyone could pull out his sword" (Ammianus 31.13; compression_crush.md)
+        if sides_in_contact[3] && !crushed {
+            let (me, right, side) = (self.obbs[i], self.obbs[i].right, e.side);
+            let (mut l, mut r) = (false, false);
+            self.grid.query(e.pos, me.radius() + 20.0, |k| {
+                let k = k as usize;
+                if k == i {
+                    return;
+                }
+                let f = &self.els[k];
+                if f.side == side && f.active() && !f.state.fleeing() && self.obbs[k].gap(&me) < 3.0 {
+                    if (f.pos - me.c).dot(right) < 0.0 { l = true } else { r = true }
+                }
+            });
+            crushed = l && r;
+        }
         let able = sf > 0.0 && !f.all_round && !e.state.fleeing() && e.cohesion > 0.4 && e.form_left <= 0.0 && !crushed;
         let mut g = [0.0f32; 3];
         if able {
@@ -179,6 +196,9 @@ impl World {
         // PROVISIONAL magnitude (second_front_cost per engaged segment turned), less for better troops.
         let q = e.quality;
         let eng = e.seg_engaged;
+        // ... and turning under fire costs order too: at Leuthen the Austrian lines turned 90 degrees
+        // under fire and the flank collapsed (flanking_dynamics.md 2)
+        let under_fire = e.incoming_tick > 0.0;
         let e = &mut self.els[i];
         let mut cost = 0.0;
         for k in 0..2 {
@@ -192,7 +212,7 @@ impl World {
                     let ov = ((s as f32 + 1.0).min(b) - (s as f32).max(a)).max(0.0);
                     if ov > 0.0 {
                         let idx = if k == 0 { s } else { NSEG - 1 - s };
-                        cost += ov * eng[idx];
+                        cost += ov * if under_fire { 1.0 } else { eng[idx] };
                     }
                 }
             }
