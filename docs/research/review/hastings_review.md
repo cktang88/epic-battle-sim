@@ -97,4 +97,4 @@ Overlap and xcross improve. face_pct and drift are within noise: identical in 2 
 
 The README's 72 for Hastings did not include dispositions. Weighted at 3, the new dispositions pull Hastings down by about 5 points, because the wall really is fragmented.
 
-**Pod:** see the A/B line in the final report (`rvM_base` / `rvM_fix`, hastings and agincourt, seeds 1-8).
+**Pod A/B**, seeds 1-8. Base is the keyframes only; the variant adds the levy fix. Hastings 67.5 → 65.8 (seeds 1-4: 65.1 → 65.7; seeds 5-8: 69.9 → 65.9). The two-battle sum is -3.9, inside the ±17 noise band at 8 seeds: neutral.

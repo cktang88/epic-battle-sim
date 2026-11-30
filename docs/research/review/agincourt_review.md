@@ -108,4 +108,4 @@ Close-up at 11:15, after the fix: the English line spans the gap, and the van an
 - Disposition: 90.2% → 95.9%.
 - Battle fidelity: 89.8% → 87.7%, because `fr_breaks` falls from 1.00 to 0.72, for the reason in section 3.
 
-**Pod:** see the final report (`rvM_base` / `rvM_fix`).
+**Pod A/B**, seeds 1-8. Base is the keyframes only; the variant adds the rearguard fix. Agincourt 89.8 → 87.7 (seeds 1-4: 90.1 → 89.1; seeds 5-8: 89.5 → 86.2). The two-battle sum is -3.9, inside the ±17 noise band at 8 seeds. The drop is `fr_breaks`, explained in section 3.
