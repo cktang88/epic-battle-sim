@@ -53,6 +53,21 @@ pub enum Mode {
     Rally,
 }
 
+/// How a command stands at one moment, for disposition checkpoints: where it faces, how wide a
+/// front and how deep a formation it makes, and how far its bodies agree on their front. Measured
+/// over its fighting, unrouted bodies, men-weighted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
+pub struct Disposition {
+    /// men-weighted circular mean of the bodies' facings (radians, bearing convention: 0 = -y)
+    pub facing: f32,
+    /// circular standard deviation of those facings (radians): 0 = every body faces one way
+    pub spread: f32,
+    /// extent of the command across its mean facing (metres, outer edges of the end bodies)
+    pub front: f32,
+    /// extent of the command along its mean facing (metres, front edge to rear edge)
+    pub depth: f32,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum Act {
     Idle,
@@ -464,6 +479,8 @@ pub struct History {
     pub cmd_contact_t: Vec<Option<f32>>,
     /// men-weighted centre of each command's fighting, unrouted bodies (None when none)
     pub cmd_pos: Vec<Vec<Option<V2>>>,
+    /// [cmd][minute] = shape of the command's fighting, unrouted bodies: see `Disposition`
+    pub cmd_disp: Vec<Vec<Option<Disposition>>>,
     pub leader_pos: Vec<Vec<Option<V2>>>,
     pub cmd_killed: Vec<Vec<f32>>,
     pub cmd_captured: Vec<Vec<f32>>,
@@ -705,6 +722,7 @@ impl World {
         w.hist.cmd_losses = vec![vec![]; ncmd];
         w.hist.cmd_routing = vec![vec![]; ncmd];
         w.hist.cmd_pos = vec![vec![]; ncmd];
+        w.hist.cmd_disp = vec![vec![]; ncmd];
         w.hist.leader_pos = vec![vec![]; ncmd];
         w.hist.cmd_killed = vec![vec![]; ncmd];
         w.hist.cmd_captured = vec![vec![]; ncmd];

@@ -175,6 +175,8 @@ impl World {
                 }
             }
             self.hist.cmd_pos[c].push(if sm > 0.0 { Some(V2::new(sx / sm, sy / sm)) } else { None });
+            let disp = self.cmd_disposition(c);
+            self.hist.cmd_disp[c].push(disp);
             let lp = self.cmds[c].leader.as_ref().filter(|l| l.alive && !l.fled && l.pos != V2::ZERO).map(|l| l.pos);
             self.hist.leader_pos[c].push(lp);
             let (fled, rear0) = self.cmds[c].all_elements.iter().fold((0.0f32, 0.0f32), |a, &e| (a.0 + self.els[e].rear_fled, a.1 + self.els[e].rear0.max(self.els[e].rear_men + self.els[e].rear_fled)));
@@ -240,6 +242,44 @@ impl World {
         }
         let w = self.winner.map(|w| self.sides[w as usize].name.clone()).unwrap_or_default();
         self.event("end", -1, -1, -1, format!("Battle ends. Victory: {w}"));
+    }
+
+    /// How command `c` stands now over its fighting, unrouted bodies (men-weighted): mean facing,
+    /// circular spread of facings, frontage across that facing and depth along it. None when none.
+    pub fn cmd_disposition(&self, c: usize) -> Option<crate::world::Disposition> {
+        let (mut sx, mut sy, mut sm) = (0.0f32, 0.0f32, 0.0f32);
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if el.fighting() && !el.state.fleeing() && el.men > 0.0 {
+                sx += el.facing.sin() * el.men;
+                sy += el.facing.cos() * el.men;
+                sm += el.men;
+            }
+        }
+        if sm <= 0.0 {
+            return None;
+        }
+        let f = sx.atan2(sy);
+        let r = ((sx * sx + sy * sy).sqrt() / sm).clamp(1e-6, 1.0);
+        let spread = (-2.0 * r.ln()).max(0.0).sqrt();
+        let fwd = V2::from_bearing(f);
+        let right = V2::new(fwd.y * -1.0, fwd.x);
+        let (mut u0, mut u1, mut v0, mut v1) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if el.fighting() && !el.state.fleeing() && el.men > 0.0 {
+                let df = el.facing - f;
+                let (hw, hd) = (0.5 * el.width, 0.5 * el.depth);
+                let eu = df.cos().abs() * hw + df.sin().abs() * hd;
+                let ev = df.sin().abs() * hw + df.cos().abs() * hd;
+                let (cu, cv) = (el.pos.dot(right), el.pos.dot(fwd));
+                u0 = u0.min(cu - eu);
+                u1 = u1.max(cu + eu);
+                v0 = v0.min(cv - ev);
+                v1 = v1.max(cv + ev);
+            }
+        }
+        Some(crate::world::Disposition { facing: f, spread, front: u1 - u0, depth: v1 - v0 })
     }
 
     fn minute_index(&self, t: f32) -> usize {
@@ -391,6 +431,43 @@ impl World {
                         None => (false, -1.0),
                     }
                 }
+                CheckTest::Disposition { command, at, pos, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let i = self.minute_index(self.parse_t(at));
+                    let p = self.hist.cmd_pos[ci].get(i).copied().flatten();
+                    let d = self.hist.cmd_disp[ci].get(i).copied().flatten();
+                    match (p, d) {
+                        (Some(p), Some(d)) => {
+                            let mut zz: Vec<f32> = Vec::new();
+                            if let Some(q) = pos {
+                                zz.push(p.dist(V2::new(q[0], q[1])) / pos_sd.max(1.0));
+                            }
+                            if let Some(f) = facing {
+                                let mut a = (d.facing.to_degrees() - f).rem_euclid(360.0);
+                                if a > 180.0 {
+                                    a = 360.0 - a;
+                                }
+                                zz.push(a / facing_sd.max(1.0));
+                            }
+                            if let Some(w) = front {
+                                zz.push((d.front - w).abs() / front_sd.unwrap_or((0.25 * w).max(30.0)).max(1.0));
+                            }
+                            if let Some(w) = depth {
+                                zz.push((d.depth - w).abs() / depth_sd.unwrap_or((0.5 * w).max(20.0)).max(1.0));
+                            }
+                            if let Some(s) = spread_sd {
+                                zz.push(d.spread.to_degrees() / s.max(1.0));
+                            }
+                            if std::env::var("BSIM_DEBUG_DISP").is_ok() {
+                                eprintln!("disp {} {} at {}: pos {:?} facing {:.0} spread {:.0} front {:.0} depth {:.0} z {:?}", command, ci, at, p, d.facing.to_degrees(), d.spread.to_degrees(), d.front, d.depth, zz);
+                            }
+                            let rms = if zz.is_empty() { 0.0 } else { (zz.iter().map(|z| z * z).sum::<f32>() / zz.len() as f32).sqrt() };
+                            (rms <= 1.0, rms)
+                        }
+                        // nothing of the command standing to be placed: as far off as a check counts
+                        _ => (false, -1.0),
+                    }
+                }
                 CheckTest::RearShed { command, min, frac } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
                     let h = &self.hist.cmd_routing[ci];
@@ -459,6 +536,8 @@ impl World {
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
             CheckTest::Position { tol, .. } => if value < 0.0 { 2.0 } else { ((value - tol) / tol.max(1.0)).clamp(0.0, 4.0) },
             CheckTest::RearShed { min, .. } => band(value, &Some(*min), &None),
+            // closeness 2^-err = exp(-z_rms^2 / 2)
+            CheckTest::Disposition { .. } => if value < 0.0 { 4.0 } else { (0.5 * value * value / std::f32::consts::LN_2).min(4.0) },
             CheckTest::FriendlyOverlap { max, .. } => (value - max).clamp(0.0, 4.0),
             _ => 1.0,
         }

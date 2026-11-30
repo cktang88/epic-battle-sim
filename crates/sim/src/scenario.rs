@@ -592,6 +592,7 @@ impl Checkpoint {
         match self.test {
             CheckTest::Winner { .. } | CheckTest::ZoneHeld { .. } | CheckTest::ArmyBreaks { .. } => "objective",
             CheckTest::Position { .. } => "position",
+            CheckTest::Disposition { .. } => "disposition",
             CheckTest::Losses { .. } | CheckTest::LossRatio { .. } => "losses",
             CheckTest::LeaderKilled { .. } => "leaders",
             _ => "event",
@@ -613,6 +614,11 @@ pub struct Grading {
     pub losses: f32,
     #[serde(default = "one")]
     pub leaders: f32,
+    /// where each command stood, faced, and how wide and deep it was at the documented moments
+    /// (disposition keyframes): by default three times any other aspect -- a battle whose armies are
+    /// in the wrong places is not that battle, whatever its casualty figures
+    #[serde(default = "three")]
+    pub disposition: f32,
     /// why these weights (the sides' aims, what the sources are confident about)
     #[serde(default)]
     pub note: String,
@@ -620,9 +626,12 @@ pub struct Grading {
 fn one() -> f32 {
     1.0
 }
+fn three() -> f32 {
+    3.0
+}
 impl Default for Grading {
     fn default() -> Self {
-        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, note: String::new() }
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, note: String::new() }
     }
 }
 impl Grading {
@@ -633,6 +642,7 @@ impl Grading {
             "event" => self.event,
             "losses" => self.losses,
             "leaders" => self.leaders,
+            "disposition" => self.disposition,
             _ => 1.0,
         }
     }
@@ -678,6 +688,44 @@ pub enum CheckTest {
     /// scripts/analysis/realism_audit.py, intersect, over the per-minute samples of the run, is at
     /// most `max` (default 0). Optionally only `side`. Error = the excess pairs.
     FriendlyOverlap { #[serde(default)] side: Option<String>, #[serde(default)] max: f32 },
+    /// Disposition keyframe: how a command stood at `at` according to the sources -- where
+    /// (`pos`), facing which way (`facing`, degrees, 0 = -y/north, 90 = east, as in snapshots),
+    /// over what frontage and depth (`front`, `depth`, metres, outer edges), and how far its
+    /// bodies agreed on one front (circular spread of facings, compared with 0 at `spread_sd`).
+    /// Each given component has a one-sigma source uncertainty (`*_sd`; defaults: pos 150 m,
+    /// facing 20 deg, front max(25%, 30 m), depth max(50%, 20 m)). Depth runs from the front edge
+    /// of the foremost body to the rear edge of the rearmost, supports included. The check is the
+    /// root-mean-square of the normalised differences z = diff / sd over the given components;
+    /// its closeness is exp(-z_rms^2 / 2) (1 sigma off = 0.61, 2 sigma = 0.14). Passes when
+    /// z_rms <= 1. Measured over the command's fighting, unrouted bodies (see `Disposition`).
+    Disposition {
+        command: String,
+        at: String,
+        #[serde(default)]
+        pos: Option<[f32; 2]>,
+        #[serde(default = "pos_sd")]
+        pos_sd: f32,
+        #[serde(default)]
+        facing: Option<f32>,
+        #[serde(default = "facing_sd")]
+        facing_sd: f32,
+        #[serde(default)]
+        front: Option<f32>,
+        #[serde(default)]
+        front_sd: Option<f32>,
+        #[serde(default)]
+        depth: Option<f32>,
+        #[serde(default)]
+        depth_sd: Option<f32>,
+        #[serde(default)]
+        spread_sd: Option<f32>,
+    },
+}
+fn pos_sd() -> f32 {
+    150.0
+}
+fn facing_sd() -> f32 {
+    20.0
 }
 
 /// Overlay `o` onto `d`: every field `o` sets wins (including explicit `false`).

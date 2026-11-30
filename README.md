@@ -160,7 +160,13 @@ measure whether a mechanism generalises or was overfit. Results live in `heldout
 ### Fidelity
 
 `eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of 2^-error,
-weighted by aspect (events, leaders, losses, objectives, positions). 100 means every run matches every
+weighted by aspect (events, leaders, losses, objectives, positions, dispositions).
+
+**Dispositions** carry the most weight (3, against 1 for each other aspect). A disposition keyframe says, from the
+sources, where a command stood at a documented moment: its centre, facing, frontage, depth, and how far its bodies
+agreed on one front. Each component has a one-sigma source uncertainty. The keyframe scores the root mean square of
+the normalised differences z = diff/σ as exp(−z²/2), so 1σ off scores 0.61 and 2σ scores 0.14. A battle whose
+armies stand in the wrong places, or face the wrong way, is not that battle, whatever its casualty figures. 100 means every run matches every
 checkpoint. Latest measured values at the current defaults (8 seeds, measured after friendly
 interpenetration was removed and deploy-to-line adopted; noise is about ±5 per battle at 8 seeds). The
 previous 24-seed value is in brackets.
@@ -324,6 +330,7 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 | `BSIM_DEBUG_COVER` | Shield cover |
 | `BSIM_DEBUG_EL` | Per-unit perception |
 | `BSIM_DEBUG_PURSUIT` | Pursuit |
+| `BSIM_DEBUG_DISP` | Each disposition keyframe: measured centre, facing, spread, frontage, depth and the z per component |
 
 **Profiling:** `cargo build --release -p battlesim-cli --features prof`, then
 `BSIM_PPROF=out.svg battlesim run ...` writes a flamegraph.
