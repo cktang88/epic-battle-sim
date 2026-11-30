@@ -576,8 +576,9 @@ impl World {
 
     /// Coordinate-wise median of a command's fighting elements (robust to detachments).
     pub fn cmd_median(&self, c: usize) -> Option<V2> {
-        let mut xs: Vec<f32> = vec![];
-        let mut ys: Vec<f32> = vec![];
+        let ne = self.cmds[c].all_elements.len();
+        let mut xs: Vec<f32> = Vec::with_capacity(ne);
+        let mut ys: Vec<f32> = Vec::with_capacity(ne);
         for &e in &self.cmds[c].all_elements {
             let el = &self.els[e];
             if el.fighting() {
@@ -588,9 +589,18 @@ impl World {
         if xs.is_empty() {
             return self.cmd_centroid(c);
         }
-        xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        Some(V2::new(xs[xs.len() / 2], ys[ys.len() / 2]))
+        // the middle value by selection, not a full sort: equal floats are the same value, except
+        // -0 and +0, which the stable sort leaves in input order -- with a zero present, sort as before
+        let mid = |v: &mut Vec<f32>| -> f32 {
+            let k = v.len() / 2;
+            if v.iter().any(|&x| x == 0.0) {
+                v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                return v[k];
+            }
+            *v.select_nth_unstable_by(k, |a, b| a.partial_cmp(b).unwrap()).1
+        };
+        let (mx, my) = (mid(&mut xs), mid(&mut ys));
+        Some(V2::new(mx, my))
     }
 
     pub fn update_leaders(&mut self) {

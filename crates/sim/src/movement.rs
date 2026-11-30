@@ -579,7 +579,7 @@ impl World {
         }
         let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
         let new = crate::geom::Obb::new(e.pos, f1, e.width, e.depth);
-        let mut nb: Vec<u32> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(e.pos, cur.radius() + 5.0, |j| nb.push(j));
         !nb.iter().any(|&j| {
             let j = j as usize;
@@ -615,7 +615,7 @@ impl World {
         let cur_obb = crate::geom::Obb::new(old, e.facing, e.width, e.depth);
         let mut step = step;
         let mut by_friend = false;
-        let mut nb: Vec<u32> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
         for &j in &nb {
             let j = j as usize;
@@ -647,22 +647,30 @@ impl World {
                 if !solid || (o.pos - old).dot(dir) <= 0.0 {
                     continue;
                 }
+                // (nothing below acts on a body the moved footprint stays 0.5 m or more clear of)
+                if me_obb.surely_clear_of(o.pos, o.width, o.depth, 0.5) {
+                    continue;
+                }
                 if room {
                     // only a step that closes on it: a neighbour abreast (moving with us) or one we
                     // already overlap does not stop us
-                    let cur = cur_obb.gap(&o.obb());
-                    let g = me_obb.gap(&o.obb());
+                    let ob = self.obb_of(j);
+                    let cur = cur_obb.gap(&ob);
+                    let g = me_obb.gap(&ob);
                     if g >= 0.5 || g >= cur - 0.1 {
                         continue;
                     }
                 }
             } else if o.state.fleeing() && !fleeing {
                 continue; // pursue through routers
+            } else if me_obb.surely_clear_of(o.pos, o.width, o.depth, 0.5) {
+                continue;
             }
-            let g = me_obb.gap(&o.obb());
+            let ob = self.obb_of(j);
+            let g = me_obb.gap(&ob);
             if g < 0.5 {
                 // shrink step until just touching
-                let cur = cur_obb.gap(&o.obb());
+                let cur = cur_obb.gap(&ob);
                 let s2 = (cur - 0.5).max(0.0).min(step);
                 if s2 < step {
                     step = s2;
@@ -697,7 +705,7 @@ impl World {
             return false;
         }
         let ob = e.obb();
-        let mut nb: Vec<u32> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(e.pos, ob.radius() + 10.0, |j| nb.push(j));
         // widths of the line neighbours abutting the left and right flanks
         let (mut wl, mut wr) = (0.0f32, 0.0f32);
@@ -712,7 +720,7 @@ impl World {
                 continue;
             }
             let lat = (o.pos - e.pos).dot(ob.right);
-            if lat.abs() <= 0.5 * e.width || ob.gap(&o.obb()) >= 5.0 {
+            if lat.abs() <= 0.5 * e.width || ob.gap(&self.obb_of(j)) >= 5.0 {
                 continue;
             }
             if lat > 0.0 {
@@ -805,7 +813,7 @@ impl World {
         }
         let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
         let new = crate::geom::Obb::new(p1, f1, e.width, e.depth);
-        let mut nb: Vec<u32> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(p1, cur.radius() + 5.0, |j| nb.push(j));
         for &j in &nb {
             let j = j as usize;
@@ -813,7 +821,11 @@ impl World {
             if j == i || o.side == e.side || !o.active() || o.state.fleeing() {
                 continue;
             }
-            let ob = o.obb();
+            // (no sweep unless the new footprint comes within 0.5 m of it)
+            if new.surely_clear_of(o.pos, o.width, o.depth, 0.5) {
+                continue;
+            }
+            let ob = self.obb_of(j);
             let (gn, gc) = (new.gap(&ob), cur.gap(&ob));
             // (ltc_pivot) a body already brought up to touching distance (movement stops it 0.5 m
             // short) is not frozen by the last half metre: only a turn that drives the footprint
@@ -855,7 +867,7 @@ impl World {
         let pos = self.els[i].pos;
         let obb = self.els[i].obb();
         let side = self.els[i].side;
-        let mut nb: Vec<u32> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(pos, obb.radius() + 5.0, |j| nb.push(j));
         for j in nb {
             let j = j as usize;
@@ -866,26 +878,34 @@ impl World {
             if o.side != side || !o.active() {
                 continue;
             }
-            let g = obb.gap(&o.obb());
+            // (the overlap test last: first whether an overlap would do anything)
+            if fleeing {
+                if o.state.fleeing() {
+                    continue;
+                }
+            } else {
+                // (line_room_k) a friend in the press is no passage: formed bodies still keep apart
+                let press_ok = self.tun.line_room_k > 0.0 && self.reg.formations[o.form].file_w < 2.0 && self.reg.formations[self.els[i].form].file_w < 2.0;
+                if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || (o.melee_any && !press_ok) {
+                    continue; // passage of lines
+                }
+            }
+            if obb.surely_clear_of(o.pos, o.width, o.depth, -0.5) {
+                continue;
+            }
+            let g = obb.gap(&self.obb_of(j));
             if g >= -0.5 {
                 continue;
             }
             if fleeing {
-                if !o.state.fleeing() {
-                    // routers pass through, carrying panic and disorder (Agincourt, Waterloo)
-                    let dtm = self.dt / 60.0;
-                    let o = &mut self.els[j];
-                    o.cohesion = (o.cohesion - 0.15 * dtm * 2.0).max(0.0);
-                    // (router_mor_k) the fear is the contagion term's (morale.rs): an overlapping
-                    // router is the nearest fleeing friend it counts; only the disorder is extra
-                    o.morale -= 0.03 * dtm * 2.0 * self.tun.router_mor_k;
-                }
+                // routers pass through, carrying panic and disorder (Agincourt, Waterloo)
+                let dtm = self.dt / 60.0;
+                let o = &mut self.els[j];
+                o.cohesion = (o.cohesion - 0.15 * dtm * 2.0).max(0.0);
+                // (router_mor_k) the fear is the contagion term's (morale.rs): an overlapping
+                // router is the nearest fleeing friend it counts; only the disorder is extra
+                o.morale -= 0.03 * dtm * 2.0 * self.tun.router_mor_k;
                 continue;
-            }
-            // (line_room_k) a friend in the press is no passage: formed bodies still keep apart
-            let press_ok = self.tun.line_room_k > 0.0 && self.reg.formations[o.form].file_w < 2.0 && self.reg.formations[self.els[i].form].file_w < 2.0;
-            if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || (o.melee_any && !press_ok) {
-                continue; // passage of lines
             }
             // push i out along centre difference, gently
             let d = (pos - o.pos).norm();

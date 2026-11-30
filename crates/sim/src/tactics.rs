@@ -12,11 +12,23 @@ impl World {
     pub fn rebuild_grid(&mut self) {
         self.grid.clear();
         self.obbs = self.els.iter().map(|e| e.obb()).collect();
+        self.obb_keys = self.els.iter().map(obb_key).collect();
         for (i, e) in self.els.iter().enumerate() {
             if e.active() {
                 let r = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
                 self.grid.insert(i as u32, e.pos, r);
             }
+        }
+    }
+
+    /// `self.els[j].obb()`, without the trigonometry when the body has neither moved, turned nor
+    /// changed shape since the last grid rebuild (the box is then the one built there, bit for bit).
+    #[inline]
+    pub fn obb_of(&self, j: usize) -> crate::geom::Obb {
+        let e = &self.els[j];
+        match self.obb_keys.get(j) {
+            Some(k) if *k == obb_key(e) => self.obbs[j],
+            _ => e.obb(),
         }
     }
 
@@ -106,7 +118,7 @@ impl World {
         let mut threatened = false;
         let els = &self.els;
         let side = e.side;
-        let mut near: Vec<u32> = Vec::new();
+        let mut near: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(e.pos, 500.0 + me.radius(), |id| near.push(id));
         for &j in &near {
             let j = j as usize;
@@ -192,7 +204,7 @@ impl World {
         }
         let e = &self.els[i];
         let me = self.obbs[i];
-        let mut near: Vec<u32> = Vec::new();
+        let mut near: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(e.pos, 300.0 + me.radius(), |id| near.push(id));
         near.iter().any(|&j| {
             let o = &self.els[j as usize];
@@ -376,7 +388,7 @@ impl World {
 
     pub fn target_clear_rays(&self, i: usize, j: usize, arc: f32, facing: bool) -> f32 {
         let (e, t) = (&self.els[i], &self.els[j]);
-        let mut nb: Vec<u32> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(e.pos.lerp(t.pos, 0.5), e.pos.dist(t.pos) * 0.5 + e.width + 30.0, |k| nb.push(k));
         self.fire_clear_rays(i, j, &nb, arc, facing)
     }
@@ -488,6 +500,9 @@ impl World {
         let full = self.tick % every == 0;
         let mut near_buf: Vec<u32> = Vec::with_capacity(64);
         let mut cands: Vec<(f32, u32)> = Vec::with_capacity(16);
+        // what the neighbour loop reads first of every body in reach, packed (none of it changes
+        // during perception), so that bodies passed over cost no walk through their records
+        let snap: Vec<PerceiveSnap> = self.els.iter().map(|e| PerceiveSnap { pos: e.pos, width: e.width, depth: e.depth, side: e.side, active: e.active(), fleeing: e.state.fleeing(), routing: e.state.fleeing() && !e.feigning, kind: e.kind }).collect();
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
@@ -510,6 +525,7 @@ impl World {
             let mut front: Option<(u32, f32)> = None;
             let axis_r = V2::from_bearing(self.els[i].axis).perp();
             let my_half_w = self.els[i].width * 0.5;
+            let my_depth = self.els[i].depth;
             let rng_max = self.max_range(i);
             let face = V2::from_bearing(self.els[i].facing);
             let all_round = self.reg.formations[self.els[i].form].all_round;
@@ -530,7 +546,7 @@ impl World {
             // (ha_shot) a horse archer turns in the saddle and shoots to either side and over the
             // croup as he rides away: "the Parthians shot as they fled" (Plutarch, Crassus 24.6)
             let fire_all_round = all_round || (self.tun.ha_shot > 0.0 && self.is_horse_archer(i));
-            let mut friends_k: Option<Vec<(u32, f32)>> = None;
+            let mut friends_k: Option<Vec<u32>> = None;
             let fog_low = self.env.w.fog_below.is_some();
             let los_seen = self.tun.los_perceive > 0.0;
             let eye_i = self.reg.unit_types[self.els[i].ut].eye;
@@ -543,11 +559,40 @@ impl World {
                 if j == i {
                     continue;
                 }
-                let o = &self.els[j];
-                if o.side == side || !o.active() {
+                let os = &snap[j];
+                if os.side == side || !os.active {
                     continue;
                 }
                 let oobb = self.obbs[j];
+                // (between full surveys only contact matters)
+                if !full && me_obb.surely_apart_obb(&oobb, 2.5) {
+                    continue;
+                }
+                // A full survey of a body known to be too far off to change anything already found
+                // (not in contact, no flank threat, out of range, no nearer than the nearest and the
+                // best front score so far, no closer horse threat) skips the exact gap: `lb` is a
+                // lower bound on it. Not with los_perceive, whose cache each pair visit updates.
+                if full && !los_seen {
+                    let dc = oobb.c - me_obb.c;
+                    let lb = (dc.dot(me_obb.fwd).abs() - me_obb.hd).max(dc.dot(me_obb.right).abs() - me_obb.hw) - oobb.radius() - 0.1;
+                    let skip = if os.routing {
+                        lb >= 60.0
+                    } else {
+                        lb >= 150.0
+                            && lb > rng_max
+                            && nearest.map(|x| lb >= x.1).unwrap_or(false)
+                            && (!matches!(os.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) || lb >= 600.0 || lb >= threat_cav)
+                            && front.map(|x| {
+                                let lat_excess = ((os.pos - pos).dot(axis_r).abs() - my_half_w - os.width * 0.5).max(0.0);
+                                let behind = (-(os.pos - pos).dot(face) - my_depth * 0.5).max(0.0);
+                                lb + 2.5 * (lat_excess + behind) >= x.1
+                            }).unwrap_or(false)
+                    };
+                    if skip {
+                        continue;
+                    }
+                }
+                let o = &self.els[j];
                 let gap = me_obb.gap(&oobb);
                 if gap < 2.5 {
                     // an enemy body striking the junction between us and an adjacent friendly body
@@ -612,7 +657,7 @@ impl World {
                 let lat_excess = ((o.pos - pos).dot(axis_r).abs() - my_half_w - o.width * 0.5).max(0.0);
                 // ... and what is before them, not behind (an enemy past the front rank is no target
                 // for the advance; it is a flank or rear threat, handled below)
-                let behind = (-(o.pos - pos).dot(V2::from_bearing(self.els[i].facing)) - self.els[i].depth * 0.5).max(0.0);
+                let behind = (-(o.pos - pos).dot(face) - self.els[i].depth * 0.5).max(0.0);
                 let fscore = d + 2.5 * (lat_excess + behind);
                 if front.map(|x| fscore < x.1).unwrap_or(true) {
                     front = Some((j as u32, fscore));
@@ -629,19 +674,23 @@ impl World {
                 // (Polybius 6.21-22 on the velites; charge_nerve.md) -- so a screen that has drifted
                 // behind or beside a formed body harasses it with missiles (counted as unanswered
                 // fire) but does not take it in flank or rear
-                let skirm_vs_formed = o.kind == Kind::Infantry && self.reg.unit_types[o.ut].skirmisher && self.els[i].cohesion > 0.5 && self.reg.formations[self.els[i].form].file_w < 2.0;
-                // (ha_flank) the same holds for horse archers riding round formed foot: they shoot
-                // into its flanks (unanswered fire) but do not charge home on it -- at Carrhae the
-                // square was shot at from all sides for hours and broke only when the mailed lancers
-                // charged (Plutarch, Crassus 25.4-27; Dio 40.22.2-3) -- unless they are charging it
-                let skirm_vs_formed = skirm_vs_formed
-                    || (self.tun.ha_flank > 0.0
-                        && self.els[i].kind == Kind::Infantry
-                        && o.charge != Some(i as u32)
-                        && self.els[i].cohesion > 0.5
-                        && self.reg.formations[self.els[i].form].file_w < 2.0
-                        && self.horse_archer_kind(j, false));
-                if d < 150.0 && !all_round && !skirm_vs_formed {
+                // (only asked of a body close enough to threaten a flank)
+                let skirm_vs_formed = || -> bool {
+                    let skirm_vs_formed = o.kind == Kind::Infantry && self.reg.unit_types[o.ut].skirmisher && self.els[i].cohesion > 0.5 && self.reg.formations[self.els[i].form].file_w < 2.0;
+                    // (ha_flank) the same holds for horse archers riding round formed foot: they shoot
+                    // into its flanks (unanswered fire) but do not charge home on it -- at Carrhae the
+                    // square was shot at from all sides for hours and broke only when the mailed lancers
+                    // charged (Plutarch, Crassus 25.4-27; Dio 40.22.2-3) -- unless they are charging it
+                    let skirm_vs_formed = skirm_vs_formed
+                        || (self.tun.ha_flank > 0.0
+                            && self.els[i].kind == Kind::Infantry
+                            && o.charge != Some(i as u32)
+                            && self.els[i].cohesion > 0.5
+                            && self.reg.formations[self.els[i].form].file_w < 2.0
+                            && self.horse_archer_kind(j, false));
+                    skirm_vs_formed
+                };
+                if d < 150.0 && !all_round && !skirm_vs_formed() {
                     let asp = aspect_obb(&me_obb, &oobb);
                     if asp != Aspect::Front {
                         // a flank is only threatened if the enemy is oriented on it and no friendly
@@ -676,26 +725,24 @@ impl World {
                         // triplex acies were not gaps in the line)
                         let ff = self.tun.flank_free as u32;
                         if facing_me && o.charge != Some(i as u32) && ff != 0 {
-                            let fixed = ff & 1 != 0
-                                && o.contacts.iter().any(|&(k, _)| {
-                                    let f = &self.els[k as usize];
-                                    k as usize != i && f.side == side && !f.state.fleeing()
-                                });
+                            // (each test only as far as needed: they are pure, and any one suffices)
+                            let fixed = || {
+                                ff & 1 != 0
+                                    && o.contacts.iter().any(|&(k, _)| {
+                                        let f = &self.els[k as usize];
+                                        k as usize != i && f.side == side && !f.state.fleeing()
+                                    })
+                            };
                             // (geometry, not the enemy's own perception: two bodies each reading the
                             // other as exposed would cancel and re-arm tick by tick)
-                            let exposed = ff & 2 != 0 && !self.reg.formations[o.form].all_round && {
-                                let mut ex = false;
-                                self.grid.query(o.pos, o.width.max(o.depth) * 0.5 + 60.0, |k| {
-                                    let k = k as usize;
-                                    if ex || k == i {
-                                        return;
-                                    }
-                                    let f = &self.els[k];
-                                    if f.side == side && f.active() && !f.state.fleeing() && f.kind != Kind::Artillery && self.obbs[k].gap(&oobb) < 30.0 && aspect_obb(&oobb, &self.obbs[k]) != Aspect::Front {
-                                        ex = true;
-                                    }
-                                });
-                                ex
+                            let exposed = || {
+                                ff & 2 != 0
+                                    && !self.reg.formations[o.form].all_round
+                                    && self.grid.query_any(o.pos, o.width.max(o.depth) * 0.5 + 60.0, |k| {
+                                        let k = k as usize;
+                                        let f = &snap[k];
+                                        k != i && f.side == side && f.active && !f.fleeing && f.kind != Kind::Artillery && !self.obbs[k].surely_apart_obb(&oobb, 30.0) && self.obbs[k].gap(&oobb) < 30.0 && aspect_obb(&oobb, &self.obbs[k]) != Aspect::Front
+                                    })
                             };
                             // flag 8: a body facing us head-on (within 45 deg of opposite to our own
                             // front) is a frontal foe standing off our corner -- a reserve behind its
@@ -710,26 +757,32 @@ impl World {
                             // (a reserve waits: a body shooting or fighting is part of the fighting
                             // line, whatever stands before it -- Agincourt's archers behind their
                             // own wedges)
-                            let screened = ff & 16 != 0
-                                && o.contacts.is_empty()
-                                && !matches!(o.act, Act::Firing | Act::Melee | Act::Lull)
-                                && near_buf.iter().any(|&k| {
-                                    let k = k as usize;
-                                    let f = &self.els[k];
-                                    k != j && f.side == o.side && f.active() && !f.state.fleeing() && f.kind == o.kind
-                                        && self.obbs[k].gap(&me_obb) < gap * 0.7
-                                        && crate::geom::dist_point_segment(f.pos, pos, o.pos) < 0.5 * (f.width + o.width)
-                                        // (in front of it, overlapping its frontage: a line before a
-                                        // reserve, not the next body along the same line)
-                                        && {
-                                            let (of, d) = (V2::from_bearing(o.facing), f.pos - o.pos);
-                                            d.dot(of) > 0.5 * (o.depth + f.depth) + 5.0 && d.dot(of.perp()).abs() < 0.5 * (o.width + f.width)
-                                        }
-                                });
-                            if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n.split('|').any(|x| x == self.els[i].name)).unwrap_or(false) && (fixed || exposed || head_on || screened) {
-                                eprintln!("   flank threat dropped on {} from {} fixed={} exposed={} head_on={} screened={} gap={:.0} t={:.0}", self.els[i].name, o.name, fixed, exposed, head_on, screened, gap, self.t);
-                            }
-                            if fixed || exposed || head_on || screened {
+                            let screened = || {
+                                ff & 16 != 0
+                                    && o.contacts.is_empty()
+                                    && !matches!(o.act, Act::Firing | Act::Melee | Act::Lull)
+                                    && near_buf.iter().any(|&k| {
+                                        let k = k as usize;
+                                        let f = &snap[k];
+                                        k != j && f.side == o.side && f.active && !f.fleeing && f.kind == o.kind
+                                            && !self.obbs[k].surely_apart_obb(&me_obb, gap * 0.7)
+                                            && self.obbs[k].gap(&me_obb) < gap * 0.7
+                                            && crate::geom::dist_point_segment(f.pos, pos, o.pos) < 0.5 * (f.width + o.width)
+                                            // (in front of it, overlapping its frontage: a line before a
+                                            // reserve, not the next body along the same line)
+                                            && {
+                                                let (of, d) = (V2::from_bearing(o.facing), f.pos - o.pos);
+                                                d.dot(of) > 0.5 * (o.depth + f.depth) + 5.0 && d.dot(of.perp()).abs() < 0.5 * (o.width + f.width)
+                                            }
+                                    })
+                            };
+                            if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n.split('|').any(|x| x == self.els[i].name)).unwrap_or(false) {
+                                let (fixed, exposed, screened) = (fixed(), exposed(), screened());
+                                if fixed || exposed || head_on || screened {
+                                    eprintln!("   flank threat dropped on {} from {} fixed={} exposed={} head_on={} screened={} gap={:.0} t={:.0}", self.els[i].name, o.name, fixed, exposed, head_on, screened, gap, self.t);
+                                    facing_me = false;
+                                }
+                            } else if head_on || fixed() || exposed() || screened() {
                                 facing_me = false;
                             }
                         }
@@ -737,30 +790,33 @@ impl World {
                         // the air; for the rear, a friendly body between us and the threat covers it
                         let side_sign = (o.pos - pos).dot(me_obb.right).signum();
                         if facing_me && friends_k.is_none() {
-                            // friends around, with their gap to us: built once per body, not per threat
+                            // friends around: built once per body, not per threat (their gap to us is
+                            // worked out where it is asked for)
                             friends_k = Some(
                                 near_buf
                                     .iter()
                                     .filter(|&&k| {
-                                        let f = &self.els[k as usize];
-                                        k as usize != i && f.side == side && f.active() && !f.state.fleeing()
+                                        let f = &snap[k as usize];
+                                        k as usize != i && f.side == side && f.active && !f.fleeing
                                     })
-                                    .map(|&k| (k, self.obbs[k as usize].gap(&me_obb)))
-                                    .collect(),
+                                    .copied()
+                                    .collect::<Vec<u32>>(),
                             );
                         }
                         let cover_gap = if self.tun.flank_interval > 0.0 { 30f32.max(self.els[i].width) } else { 30.0 };
                         let covered = facing_me
-                            && friends_k.as_ref().unwrap().iter().any(|&(k, gap_me)| {
+                            && friends_k.as_ref().unwrap().iter().any(|&k| {
                                 let f = &self.els[k as usize];
                                 if asp == Aspect::Flank {
                                     // anchored on an adjacent friend, or a friend stands between us and the threat on that side
                                     // (an interval no wider than our own front is part of the line: an
                                     // enemy that enters it is itself between two fronts -- the
                                     // cohort intervals of the triplex acies)
-                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (gap_me < cover_gap || self.obbs[k as usize].gap(&oobb) < gap * 0.9)
+                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign
+                                        && ((!self.obbs[k as usize].surely_apart_obb(&me_obb, cover_gap) && self.obbs[k as usize].gap(&me_obb) < cover_gap)
+                                            || (!self.obbs[k as usize].surely_apart_obb(&oobb, gap * 0.9) && self.obbs[k as usize].gap(&oobb) < gap * 0.9))
                                 } else {
-                                    self.obbs[k as usize].gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
+                                    !self.obbs[k as usize].surely_apart_obb(&oobb, gap * 0.7) && self.obbs[k as usize].gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
                                 }
                             });
                         if facing_me && !covered {
@@ -1838,7 +1894,7 @@ impl World {
             // free: no other body of j's side overlapping the space my body would fill there
             let probe = crate::geom::Obb::new(p, o.facing, me.width, o.depth.max(me.depth));
             let blocked = self.els.iter().enumerate().any(|(k, f)| {
-                k != j && f.side == o.side && f.active() && !f.state.fleeing() && f.obb().gap(&probe) < 3.0
+                k != j && f.side == o.side && f.active() && !f.state.fleeing() && !probe.surely_clear_of(f.pos, f.width, f.depth, 3.0) && self.obb_of(k).gap(&probe) < 3.0
             });
             if blocked {
                 continue;
@@ -1864,4 +1920,22 @@ pub struct Dress {
     pub free_r: bool,
     /// metres this body stands ahead of its abreast neighbours along its facing (negative: behind)
     pub lead: f32,
+}
+
+#[inline]
+fn obb_key(e: &Element) -> [u32; 5] {
+    [e.pos.x.to_bits(), e.pos.y.to_bits(), e.facing.to_bits(), e.width.to_bits(), e.depth.to_bits()]
+}
+
+/// What `perceive`'s neighbour loop reads first of a body.
+struct PerceiveSnap {
+    pos: V2,
+    width: f32,
+    depth: f32,
+    side: u8,
+    active: bool,
+    fleeing: bool,
+    /// fleeing and not feigning
+    routing: bool,
+    kind: Kind,
 }

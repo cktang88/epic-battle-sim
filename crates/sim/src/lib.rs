@@ -31,12 +31,15 @@ pub use world::World;
 pub fn dbg_env(name: &'static str) -> Option<&'static str> {
     use std::collections::HashMap;
     use std::sync::OnceLock;
-    static CACHE: OnceLock<HashMap<&'static str, Option<String>>> = OnceLock::new();
+    // (None when no debug switch is set at all: the usual case, and then no hashing per call --
+    // several of these sit in per-neighbour loops)
+    static CACHE: OnceLock<Option<HashMap<&'static str, Option<String>>>> = OnceLock::new();
     let m = CACHE.get_or_init(|| {
-        ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_COLLAPSE", "BSIM_DEBUG_LETH", "BSIM_DEBUG_LEADER", "BSIM_DEBUG_ARMY", "BSIM_DEBUG_RESERVE", "BSIM_DEBUG_COVER", "BSIM_DEBUG_PRESS"]
+        let m: HashMap<&'static str, Option<String>> = ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_COLLAPSE", "BSIM_DEBUG_LETH", "BSIM_DEBUG_LEADER", "BSIM_DEBUG_ARMY", "BSIM_DEBUG_RESERVE", "BSIM_DEBUG_COVER", "BSIM_DEBUG_PRESS"]
             .iter()
             .map(|k| (*k, std::env::var(k).ok()))
-            .collect()
+            .collect();
+        if m.values().any(|v| v.is_some()) { Some(m) } else { None }
     });
-    m.get(name).and_then(|v| v.as_deref())
+    m.as_ref()?.get(name).and_then(|v| v.as_deref())
 }

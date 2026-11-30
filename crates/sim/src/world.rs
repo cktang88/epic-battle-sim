@@ -521,6 +521,8 @@ pub struct World {
     pub grid: crate::spatial::Grid,
     /// Each element's oriented box as of the last grid rebuild (perceive and fire use it; sin/cos once per tick).
     pub obbs: Vec<crate::geom::Obb>,
+    /// The (pos, facing, width, depth) bits each of `obbs` was built from (`obb_of`).
+    pub obb_keys: Vec<[u32; 5]>,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     /// (news_vis) news on its way by word: (due time, element, morale hit, cohesion hit).
     pub news_q: Vec<(f32, u32, f32, f32)>,
@@ -638,6 +640,7 @@ impl World {
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
+            obb_keys: vec![],
             los_cache: HashMap::new(),
             news_q: Vec::new(),
             seen_cache: std::sync::Mutex::new(HashMap::new()),

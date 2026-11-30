@@ -562,7 +562,13 @@ impl World {
             {
                 use rayon::prelude::*;
                 let me = &*self;
-                (0..n).into_par_iter().map(|i| me.compute_fire(i)).collect()
+                // (one thread: in order on this thread, as the pool would run it, without handing
+                // every tick's job to the pool's worker and waiting on it)
+                if rayon::current_num_threads() <= 1 {
+                    (0..n).map(|i| me.compute_fire(i)).collect()
+                } else {
+                    (0..n).into_par_iter().map(|i| me.compute_fire(i)).collect()
+                }
             }
             #[cfg(not(feature = "parallel"))]
             {
@@ -759,9 +765,13 @@ impl World {
         while let Some(ci) = c {
             if let Some(l) = &self.cmds[ci].leader {
                 let new_model = self.tun.leader_risk_k > 0.0;
-                let near = if new_model {
-                    // he shares the danger of the one body he stands with, if any
-                    self.leader_with(l.pos, self.els[ti].side) == Some(ti)
+                // (only asked of a leader still on the field)
+                let near = if !(l.alive && !l.fled) {
+                    false
+                } else if new_model {
+                    // he shares the danger of the one body he stands with, if any (none he is
+                    // surely more than 10 m from)
+                    !self.obb_of(ti).surely_clear_of(l.pos, 0.5, 0.5, 10.0) && self.leader_with(l.pos, self.els[ti].side) == Some(ti)
                 } else {
                     l.pos.dist(pos) < rad && (self.tun.leader_one_el <= 0.0 || self.leader_body(l.pos, self.els[ti].side) == Some(ti))
                 };
@@ -876,7 +886,7 @@ impl World {
             if o.side != side || !o.active() {
                 return;
             }
-            let g = me.gap(&o.obb());
+            let g = me.gap(&self.obb_of(j));
             if best.map(|b| g < b.0).unwrap_or(true) {
                 best = Some((g, j));
             }
@@ -896,7 +906,10 @@ impl World {
             if o.side != side || !o.active() {
                 return;
             }
-            let g = me.gap(&o.obb());
+            if me.surely_clear_of(o.pos, o.width, o.depth, 10.0) {
+                return;
+            }
+            let g = me.gap(&self.obb_of(j));
             if g <= 10.0 && best.map(|b| g < b.0).unwrap_or(true) {
                 best = Some((g, j));
             }
@@ -955,8 +968,8 @@ impl World {
 
     pub fn line_aspect(&self, t: usize, a: usize) -> Aspect {
         let tf = &self.reg.formations[self.els[t].form];
-        let t_obb = self.els[t].obb();
-        let a_obb = self.els[a].obb();
+        let t_obb = self.obb_of(t);
+        let a_obb = self.obb_of(a);
         let asp = if tf.all_round { Aspect::Front } else { aspect_obb(&t_obb, &a_obb) };
         if asp != Aspect::Front && self.turned_covers(t, a, asp) {
             return Aspect::Front;
@@ -967,15 +980,17 @@ impl World {
         let gap_ta = t_obb.gap(&a_obb);
         let side_sign = (self.els[a].pos - self.els[t].pos).dot(t_obb.right).signum();
         let (side, pos) = (self.els[t].side, self.els[t].pos);
-        let mut covered = false;
-        self.grid.query(pos, 120.0, |k| {
+        let covered = self.grid.query_any(pos, 120.0, |k| {
             let k = k as usize;
-            if covered || k == t {
-                return;
+            if k == t {
+                return false;
             }
             let f = &self.els[k];
-            if f.side == side && f.active() && !f.state.fleeing() && f.obb().gap(&t_obb) < 30.0 && (f.pos - pos).dot(t_obb.right).signum() == side_sign && f.obb().gap(&a_obb) < gap_ta + 5.0 {
-                covered = true;
+            if f.side == side && f.active() && !f.state.fleeing() && !t_obb.surely_clear_of(f.pos, f.width, f.depth, 30.0) {
+                let fo = self.obb_of(k);
+                fo.gap(&t_obb) < 30.0 && (f.pos - pos).dot(t_obb.right).signum() == side_sign && fo.gap(&a_obb) < gap_ta + 5.0
+            } else {
+                false
             }
         });
         if covered { Aspect::Front } else { Aspect::Flank }
@@ -1577,10 +1592,11 @@ impl World {
         if !self.terrain.in_bounds(probe.c) || self.terrain.def_at(probe.c).foot <= 0.05 {
             return false;
         }
-        let mut nb: Vec<u32> = Vec::new();
-        self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
-        !nb.iter().any(|&j| {
+        !self.grid.query_any(probe.c, le.width + 40.0, |j| {
             let o = &self.els[j as usize];
+            if j as usize == l || o.side != le.side || !o.active() || o.state.fleeing() || o.mode != Mode::Attack || probe.surely_clear_of(o.pos, o.width, o.depth, 1.0) {
+                return false;
+            }
             // a friend behind pins you only if it is pressing forward (attacking toward the enemy:
             // the following French battles at Agincourt); a body standing behind gives ground with you
             let pressing = o.mode == Mode::Attack && o.vel.dot(-back) > 0.1;
@@ -1595,7 +1611,7 @@ impl World {
                         Act::Moving => (o.goal - o.pos).dot(-back) > 0.0,
                         _ => false,
                     });
-            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && o.obb().gap(&probe) < 1.0
+            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && self.obb_of(j as usize).gap(&probe) < 1.0
         })
     }
 
@@ -1649,13 +1665,14 @@ impl World {
         let back = (le.pos - we.pos).norm();
         let step = self.tun.bout_step_m;
         let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + step), le.facing, le.width * 0.8, step * 2.0);
-        let mut nb: Vec<u32> = Vec::new();
-        self.grid.query(probe.c, le.width + 40.0, |j| nb.push(j));
-        nb.iter().any(|&j| {
+        self.grid.query_any(probe.c, le.width + 40.0, |j| {
             let o = &self.els[j as usize];
+            if j as usize == l || o.side != le.side || !o.active() || o.state.fleeing() || o.mode != Mode::Attack || probe.surely_clear_of(o.pos, o.width, o.depth, 1.0) {
+                return false;
+            }
             // attacking toward the enemy: moving that way, or halted against our back while facing it
-            let pressing = o.mode == Mode::Attack && (o.vel.dot(-back) > 0.1 || o.obb().fwd.dot(-back) > 0.5);
-            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && o.obb().gap(&probe) < 1.0
+            let pressing = o.mode == Mode::Attack && (o.vel.dot(-back) > 0.1 || self.obb_of(j as usize).fwd.dot(-back) > 0.5);
+            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && self.obb_of(j as usize).gap(&probe) < 1.0
         })
     }
 
@@ -2156,10 +2173,9 @@ impl World {
             // ... and only with room behind: a body with its own formed ranks pressing up close behind
             // cannot step back -- the Agincourt crush, the French "so tightly packed ... they could not
             // lift their arms" (compression_crush.md); Hdt 7.223 the Persians driven on from behind
-            let room = self.room_behind(loser, winner);
             // a body holding behind its stakes keeps its place: the stakes are its safety distance
-            let staked = self.behind_barrier(loser, winner).0 > 0.0;
-            if foot && free && room && !staked && le.lull_left <= 0.0 && we.lull_left <= 0.0 {
+            // (both probes only when the rest allows a step back)
+            if foot && free && le.lull_left <= 0.0 && we.lull_left <= 0.0 && self.room_behind(loser, winner) && !(self.behind_barrier(loser, winner).0 > 0.0) {
                 // the worse the exchange goes, the sooner it ends: mean bout ~1/(k*mag) min
                 let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);
                 if rng.chance(p) {
@@ -2314,11 +2330,22 @@ impl World {
                 right = 0.0;
             }
         }
+        // (the survey below can only zero `left`/`right`, and the wrap needs an overhang of 8 m and
+        // some drill and order: settle those first, from what is already known)
+        if left + right < 8.0 || ex.width - w < 8.0 {
+            return;
+        }
+        if ((ex.melee_s / 180.0).min(1.0) * ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0) <= 0.05 {
+            return;
+        }
         // nor can they wheel round a flank that rests on an adjacent friendly body of y
         {
             let yo = ey.obb();
             for (k, f) in self.els.iter().enumerate() {
-                if k == y || f.side != ey.side || !f.active() || f.state.fleeing() || f.obb().gap(&yo) > 30.0 {
+                if left == 0.0 && right == 0.0 {
+                    break;
+                }
+                if k == y || f.side != ey.side || !f.active() || f.state.fleeing() || yo.surely_clear_of(f.pos, f.width, f.depth, 30.0) || self.obb_of(k).gap(&yo) > 30.0 {
                     continue;
                 }
                 let (uf, _) = xo.local(f.pos);
@@ -2573,7 +2600,7 @@ impl World {
             if o.side == side || !o.fighting() || o.kind == Kind::Artillery {
                 continue;
             }
-            let ob = o.obb();
+            let ob = self.obb_of(j);
             if me.gap(&ob) > 5.0 {
                 continue;
             }
@@ -2723,7 +2750,7 @@ let cas = if self.tun.pursuit_enc_k > 0.0 {
                 if j == i || !self.els[j].active() {
                     continue;
                 }
-                if obb.gap(&self.els[j].obb()) < 1.0 {
+                if obb.gap(&self.obb_of(j)) < 1.0 {
                     let cas = beasts * 1.5 * self.dt / 60.0;
                     let mut rng = self.rng(i as u64, j as u64 + 0xE1E);
                     let c = rng.poisson(cas);

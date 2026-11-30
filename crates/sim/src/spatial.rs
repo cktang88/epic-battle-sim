@@ -51,6 +51,24 @@ impl Grid {
         }
     }
 
+    /// As `query`, in the same order, stopping at the first id for which `f` is true; returns
+    /// whether there was one (`any` over the ids `query` would give).
+    pub fn query_any<F: FnMut(u32) -> bool>(&self, p: V2, r: f32, mut f: F) -> bool {
+        let rr = r + self.max_r;
+        let (x0, y0) = self.ix(p - V2::new(rr, rr));
+        let (x1, y1) = self.ix(p + V2::new(rr, rr));
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                for &id in &self.cells[y * self.w + x] {
+                    if f(id) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     pub fn query<F: FnMut(u32)>(&self, p: V2, r: f32, mut f: F) {
         let rr = r + self.max_r;
         let (x0, y0) = self.ix(p - V2::new(rr, rr));

@@ -21,6 +21,8 @@ pub struct Env {
     pub sw: usize,
     pub sh: usize,
     pub sc: f32,
+    /// false only when every smoke cell is known to be zero (then the advection is a no-op)
+    smoke_any: bool,
 }
 
 impl Env {
@@ -42,6 +44,7 @@ impl Env {
             sw,
             sh,
             sc,
+            smoke_any: true,
         };
         e.update(0.0, 0.0, 0.0);
         Ok(e)
@@ -57,11 +60,12 @@ impl Env {
         // light: 0 night, 1 day; ~40 min civil twilight ramps
         let tw = 2400.0;
         self.light = ((clock - (self.sunrise - tw)) / (2.0 * tw)).clamp(0.0, 1.0).min(((self.sunset + tw) - clock) / (2.0 * tw)).clamp(0.0, 1.0);
-        if dt > 0.0 {
+        if dt > 0.0 && self.smoke_any {
             let decay = 0.5f32.powf(dt / smoke_half_life.max(1.0)) * (1.0 - self.rain * 0.01);
             // advect by wind (semi-Lagrangian, nearest cell)
             let shift = self.wind * (dt / self.sc);
             let mut next = vec![0.0; self.smoke.len()];
+            let mut any = false;
             for y in 0..self.sh {
                 for x in 0..self.sw {
                     let v = self.smoke[y * self.sw + x];
@@ -79,6 +83,7 @@ impl Env {
                     } else {
                         None
                     };
+                    any = true;
                     next[y * self.sw + x] += v * decay * stay;
                     if let Some(i) = tgt {
                         next[i] += v * decay * (1.0 - stay);
@@ -86,6 +91,7 @@ impl Env {
                 }
             }
             self.smoke = next;
+            self.smoke_any = any;
         }
     }
 
@@ -99,6 +105,9 @@ impl Env {
         let i = self.sidx(p);
         // smoke units: 1 musket shot ≈ 1/400 of a "dense" cell
         self.smoke[i] += amount * 0.0025;
+        if amount != 0.0 {
+            self.smoke_any = true;
+        }
     }
     pub fn smoke_at(&self, p: V2) -> f32 {
         self.smoke[self.sidx(p)]

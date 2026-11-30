@@ -165,7 +165,28 @@ impl Obb {
     fn proj_extent(&self, axis: V2) -> f32 {
         self.hw * self.right.dot(axis).abs() + self.hd * self.fwd.dot(axis).abs()
     }
+    /// Cheap early-out for `gap` (no trig for the other box): true only when
+    /// `self.gap(&Obb::new(c, f, w, d)) > t` is certain, whatever the facing f. `gap` is the largest
+    /// separation over four axes, two of them this box's own; along those, the other box reaches
+    /// no further than its half-diagonal. The 0.1 m margin covers rounding. False when unsure (or
+    /// for NaN), so callers fall back to `gap`.
+    #[inline]
+    pub fn surely_clear_of(&self, c: V2, w: f32, d: f32, t: f32) -> bool {
+        let dc = c - self.c;
+        let r = 0.5 * (w * w + d * d).sqrt();
+        let lb = (dc.dot(self.fwd).abs() - self.hd).max(dc.dot(self.right).abs() - self.hw) - r;
+        lb > t + 0.1
+    }
+    /// `surely_clear_of` for a built box: true only when `self.gap(o) > t` (or `o.gap(self)`,
+    /// the same up to rounding) is certain.
+    #[inline]
+    pub fn surely_apart_obb(&self, o: &Obb, t: f32) -> bool {
+        let dc = o.c - self.c;
+        let lb = (dc.dot(self.fwd).abs() - self.hd).max(dc.dot(self.right).abs() - self.hw) - o.radius();
+        lb > t + 0.1
+    }
     /// Separating-axis gap between two OBBs (negative = overlap depth).
+    #[inline]
     pub fn gap(&self, o: &Obb) -> f32 {
         let d = o.c - self.c;
         let mut g = f32::MIN;

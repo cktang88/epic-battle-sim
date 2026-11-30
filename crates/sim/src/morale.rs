@@ -120,7 +120,14 @@ impl World {
         let mut elite_back: Vec<(usize, f32)> = vec![];
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         self.deliver_news();
+        // the neighbour survey below reads a few fields of many bodies: a compact copy of them, so
+        // that it does not walk the large element records. Iteration i changes only body i, so
+        // its entry is refreshed before the next survey (the survey sees what it saw before).
+        let mut nbs: Vec<NbSnap> = self.els.iter().map(NbSnap::of).collect();
         for i in 0..n {
+            if i > 0 {
+                nbs[i - 1] = NbSnap::of(&self.els[i - 1]);
+            }
             if !self.els[i].active() {
                 continue;
             }
@@ -173,7 +180,7 @@ impl World {
             {
                 let r = tun.m_contagion_r;
                 let (mut seen, mut fleeing) = (self.els[i].men.max(10.0), 0.0f32);
-                let els = &self.els;
+                let nbs = &nbs;
                 let (sup_lat, my_w) = (tun.support_lateral > 0.0, self.els[i].width);
                 // centre distances only (d < r, d < 350): no padding for body size needed
                 self.grid.query_centers(pos, r.max(350.0).min(r.max(300.0) + self.grid.max_r), |j| {
@@ -181,22 +188,25 @@ impl World {
                     if j == i {
                         return;
                     }
-                    let o = &els[j];
+                    let o = &nbs[j];
                     if o.side != side {
                         return;
                     }
                     let d = o.pos.dist(pos);
-                    if o.active() && d < r {
+                    if o.active && d < r {
                         let w = o.men * (1.0 - d / r);
                         seen += w;
-                        if o.state.fleeing() && !o.feigning {
+                        if o.fleeing && !o.feigning {
                             fleeing += w;
                         }
                     }
                     // ... and actually behind us, a second line covering our frontage, not a
                     // neighbour in the same line that happens to stand a few paces back
+                    if support || !o.fighting || o.melee_any {
+                        return;
+                    }
                     let behind_us = !sup_lat || ((o.pos - pos).dot(back.perp())).abs() < 0.5 * (my_w + o.width);
-                    if !support && o.fighting() && !o.melee_any && (o.pos - pos).dot(back) > 30.0 && d < 350.0 && behind_us {
+                    if (o.pos - pos).dot(back) > 30.0 && d < 350.0 && behind_us {
                         support = true;
                     }
                 });
@@ -1091,8 +1101,8 @@ impl World {
             // hemmed in = attacked on genuinely different sides, not two neighbours along a line
             let sides_mask = e.contacts.iter().fold(0u8, |m, c| m | (1 << c.1));
             // a garrison is not "hemmed in" while its walls hold and it has ammunition
-            let garrisoned = self.terrain.fortified_at(e.pos) > 0.5 && e.ammo.iter().any(|&a| a > 0.05);
-            let hemmed = e.state == MState::Wavering && sides_mask.count_ones() >= 2 && !garrisoned;
+            // (the terrain lookup only for a body that would otherwise be hemmed in)
+            let hemmed = e.state == MState::Wavering && sides_mask.count_ones() >= 2 && !(self.terrain.fortified_at(e.pos) > 0.5 && e.ammo.iter().any(|&a| a > 0.05));
             let mounted_self = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             if !fleeing && !hemmed {
                 continue;
@@ -1179,5 +1189,26 @@ impl World {
             let name = e.name.clone();
             self.event("surrender", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name}, cut off and spent, lays down its arms"));
         }
+    }
+}
+
+/// What morale_phase's neighbour survey reads of a body.
+#[derive(Clone, Copy)]
+struct NbSnap {
+    pos: V2,
+    men: f32,
+    width: f32,
+    side: u8,
+    active: bool,
+    fleeing: bool,
+    feigning: bool,
+    fighting: bool,
+    melee_any: bool,
+}
+
+impl NbSnap {
+    #[inline]
+    fn of(e: &Element) -> NbSnap {
+        NbSnap { pos: e.pos, men: e.men, width: e.width, side: e.side, active: e.active(), fleeing: e.state.fleeing(), feigning: e.feigning, fighting: e.fighting(), melee_any: e.melee_any }
     }
 }
