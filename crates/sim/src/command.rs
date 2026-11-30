@@ -630,11 +630,14 @@ impl World {
                 if front && self.tun.x_c > 0.0 && l.pos != V2::ZERO {
                     // experiment: a leader in the fight stays with the body he is fighting in (he
                     // cannot ride out of a melee or an encirclement), else rides to the front at a canter
+                    // (a body that breaks no longer holds him: Philip, seeing his right broken,
+                    // got away with a few horse and foot, Polybius 18.26)
                     let lp = l.pos;
+                    let post = l.spec.with.as_ref().and_then(|w| self.cmd_ix.get(w).copied()).unwrap_or(c);
                     let mut stay: Option<V2> = None;
-                    for &e in &self.cmds[c].all_elements {
+                    for &e in &self.cmds[post].all_elements {
                         let el = &self.els[e];
-                        if el.active() && el.melee_any && el.pos.dist(lp) < el.obb().radius() + 10.0 {
+                        if el.fighting() && el.melee_any && el.pos.dist(lp) < el.obb().radius() + 10.0 {
                             stay = Some(el.pos);
                             break;
                         }
