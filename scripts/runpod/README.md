@@ -38,19 +38,25 @@ Do not paste them into scripts, docs, commits or PRs.
 `/workspace` (geesefs FUSE) cannot execute binaries, so the toolchain and `target/` live on the root
 disk. Results go to `/workspace/res/`.
 
-## Daily use
+## Daily use: the job queue
+The pod runs a worker, `qworker.sh` (`/workspace/qworker.sh`, started automatically). It takes
+queued jobs one after another, each at full 8-way parallelism. **Keep the queue stocked**: queue
+the baseline and every variant you can think of up front, then go on working locally. An idle pod
+is wasted time.
 ```
-scripts/runpod/pod.py 'nproc; uptime'                 # any command; exits with its exit code
-git push                                              # the pod checks out your pushed HEAD ...
-scripts/runpod/podsuite.sh base 4                     # ... plus your uncommitted diff: whole suite, 4 runs, in background
-# edit something, then:
-scripts/runpod/podsuite.sh myvariant 4                # each label gets its own worktree and target dir
-scripts/runpod/podsuite.sh tuned 4 'BSIM_TUNE={"m_push":0.2}'
-scripts/runpod/podget.sh base myvariant               # paired per-battle deltas plus the summed delta
+scripts/runpod/pod.py 'nproc; uptime'                     # any command; exits with its exit code
+git push                                                  # jobs check out your pushed HEAD ...
+scripts/runpod/podsuite.sh base 6                         # ... plus your uncommitted diff (returns at once)
+scripts/runpod/podsuite.sh tuned 6 'BSIM_TUNE={"m_push":0.2}'
+scripts/runpod/podsuite.sh ancient 6 '' 'scenarios/cannae.json scenarios/zama.json'   # subset
+scripts/runpod/podq.sh                                    # pending / running / worker log / load
+scripts/runpod/podget.sh base tuned                       # paired per-battle deltas + summed delta
 ```
-Several labels can run at once; each uses `xargs -P8` over scenarios. A suite takes about 2 min on
-8 vCPU (the host is shared, so expect about 2x a laptop, not 8x). The gain is that it runs in the
-background while you keep working.
+- Each job gets a fresh worktree and target dir, deleted when the job ends.
+- Before each job, if the root disk is over 80%, the worker clears stale build dirs and cargo caches.
+- Results persist in `/workspace/res/`. The queue lives in `/workspace/q/{pending,running,done}`,
+  and the log is `/workspace/q/worker.log`.
+- A suite takes about 2 min on 8 vCPU (the host is shared: about 2x a laptop).
 
 ## Profiling
 - `BSIM_PROF=1 battlesim run <scenario>` prints wall time per tick phase.
