@@ -73,6 +73,16 @@ pub struct Tuning {
     pub flank_interval: f32,
     /// 1 = mounted skirmishers with missiles ride back out when foot comes within half their range.
     pub ha_standoff: f32,
+    /// Bit flags: a flank threat needs an enemy FREE to attack the flank (du Picq: the flank attack is
+    /// made by a body not itself engaged; Sabin, The Face of Roman Battle: lines locked in combat
+    /// cannot manoeuvre). 1 = an enemy in contact with another of our bodies is fixed, no threat;
+    /// 2 = an enemy with one of our formed bodies within 30 m off its own flank or rear (standing in
+    /// an interval of our line, between two fronts) is no threat; 4 = a threat not closing on us
+    /// weighs less the farther off it stands (1 at 20 m, 0.2 at 150 m); 8 = an enemy facing us
+    /// head-on (within 45 deg of opposite to our front) is a frontal foe, not a flank threat;
+    /// 16 = a waiting enemy (no contact, not shooting) with its own line before it, between it and
+    /// us, is a reserve, no threat. Recommended 27 (1+2+8+16); 0 = off (before).
+    pub flank_free: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -287,6 +297,7 @@ impl Default for Tuning {
             flank_closing: 0.0,
             flank_interval: 1.0,
             ha_standoff: 0.0,
+            flank_free: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 1.0,

@@ -353,6 +353,73 @@ impl World {
                             // its flank is closing on it all the same -- Cannae, Polybius 3.115)
                             facing_me = (o.vel - self.els[i].vel).dot((pos - o.pos).norm()) > 0.3;
                         }
+                        // ... and free to make it: a body locked in combat with another of ours cannot
+                        // wheel off its own foe onto our flank (Sabin, The Face of Roman Battle: once
+                        // lines were locked, manoeuvre was over; du Picq: the decisive flank attack is
+                        // made by troops not themselves engaged), and a body standing in an interval
+                        // of our line, itself taken in flank or rear by our bodies, is between two
+                        // fronts -- it threatens us no more than we threaten it (Pharsalus: Pompey's
+                        // cohorts stood to receive the charge, BC 3.92, and the intervals of the
+                        // triplex acies were not gaps in the line)
+                        let ff = self.tun.flank_free as u32;
+                        if facing_me && o.charge != Some(i as u32) && ff != 0 {
+                            let fixed = ff & 1 != 0
+                                && o.contacts.iter().any(|&(k, _)| {
+                                    let f = &self.els[k as usize];
+                                    k as usize != i && f.side == side && !f.state.fleeing()
+                                });
+                            // (geometry, not the enemy's own perception: two bodies each reading the
+                            // other as exposed would cancel and re-arm tick by tick)
+                            let exposed = ff & 2 != 0 && !self.reg.formations[o.form].all_round && {
+                                let mut ex = false;
+                                self.grid.query(o.pos, o.width.max(o.depth) * 0.5 + 60.0, |k| {
+                                    let k = k as usize;
+                                    if ex || k == i {
+                                        return;
+                                    }
+                                    let f = &self.els[k];
+                                    if f.side == side && f.active() && !f.state.fleeing() && f.kind != Kind::Artillery && self.obbs[k].gap(&oobb) < 30.0 && aspect_obb(&oobb, &self.obbs[k]) != Aspect::Front {
+                                        ex = true;
+                                    }
+                                });
+                                ex
+                            };
+                            // flag 8: a body facing us head-on (within 45 deg of opposite to our own
+                            // front) is a frontal foe standing off our corner -- a reserve behind its
+                            // own line, the next cohort of the line we fight -- and its advance would
+                            // meet our front, not our side; to take us in flank it must first wheel
+                            // (aspect_of already calls a diagonal-front body frontal on contact)
+                            let head_on = ff & 8 != 0 && V2::from_bearing(o.facing).dot(face) < -0.7;
+                            // flag 16: a body with its own formed line between it and us is a reserve
+                            // standing behind that line; it cannot reach our flank without passing
+                            // through or round its own men (the mirror of our own covered rear; the
+                            // Roman second and third lines, Polybius 6.21-23)
+                            // (a reserve waits: a body shooting or fighting is part of the fighting
+                            // line, whatever stands before it -- Agincourt's archers behind their
+                            // own wedges)
+                            let screened = ff & 16 != 0
+                                && o.contacts.is_empty()
+                                && !matches!(o.act, Act::Firing | Act::Melee | Act::Lull)
+                                && near_buf.iter().any(|&k| {
+                                    let k = k as usize;
+                                    let f = &self.els[k];
+                                    k != j && f.side == o.side && f.active() && !f.state.fleeing() && f.kind == o.kind
+                                        && self.obbs[k].gap(&me_obb) < gap * 0.7
+                                        && crate::geom::dist_point_segment(f.pos, pos, o.pos) < 0.5 * (f.width + o.width)
+                                        // (in front of it, overlapping its frontage: a line before a
+                                        // reserve, not the next body along the same line)
+                                        && {
+                                            let (of, d) = (V2::from_bearing(o.facing), f.pos - o.pos);
+                                            d.dot(of) > 0.5 * (o.depth + f.depth) + 5.0 && d.dot(of.perp()).abs() < 0.5 * (o.width + f.width)
+                                        }
+                                });
+                            if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n.split('|').any(|x| x == self.els[i].name)).unwrap_or(false) && (fixed || exposed || head_on || screened) {
+                                eprintln!("   flank threat dropped on {} from {} fixed={} exposed={} head_on={} screened={} gap={:.0} t={:.0}", self.els[i].name, o.name, fixed, exposed, head_on, screened, gap, self.t);
+                            }
+                            if fixed || exposed || head_on || screened {
+                                facing_me = false;
+                            }
+                        }
                         // a flank resting on an adjacent friendly body (a continuous line) is not in
                         // the air; for the rear, a friendly body between us and the threat covers it
                         let side_sign = (o.pos - pos).dot(me_obb.right).signum();
@@ -384,8 +451,8 @@ impl World {
                                 }
                             });
                         if facing_me && !covered {
-                            if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == self.els[i].name).unwrap_or(false) {
-                                eprintln!("   flank threat from {} asp={:?} gap={:.0}", o.name, asp, gap);
+                            if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n.split('|').any(|x| x == self.els[i].name)).unwrap_or(false) {
+                                eprintln!("   flank threat on {} from {} asp={:?} gap={:.0} t={:.0} oface={:.0} opos=({:.0},{:.0}) omode={:?} oact={:?}", self.els[i].name, o.name, asp, gap, self.t, o.facing.to_degrees(), o.pos.x, o.pos.y, o.mode, o.act);
                             }
                             let k = self.threat_dir(i, j, asp);
                             if o.men > th_men[k] {
@@ -395,7 +462,16 @@ impl World {
                             if !self.turned_covers(i, j, asp) {
                                 // (met face on by cells turned to it: no threat)
                                 threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
-                                threat_men += o.men * crate::combat::fighting_order(o.cohesion);
+                                // (flag 4: the weight of a threat that is not coming on fades with its
+                                // distance -- a body standing 100 m off the flank is a danger to watch,
+                                // one closing or at push of pike a danger now; du Picq, Battle Studies
+                                // I.2: it is the threat of the blow, the enemy coming on, that unnerves)
+                                let imm = if self.tun.flank_free as u32 & 4 != 0 && o.charge != Some(i as u32) && gap > 20.0 && (o.vel - self.els[i].vel).dot((pos - o.pos).norm()) <= 0.3 {
+                                    (1.0 - 0.8 * (gap - 20.0) / 130.0).max(0.2)
+                                } else {
+                                    1.0
+                                };
+                                threat_men += imm * o.men * crate::combat::fighting_order(o.cohesion);
                             }
                         }
                     }
