@@ -97,7 +97,8 @@ impl World {
                 let r = tun.m_contagion_r;
                 let (mut seen, mut fleeing) = (self.els[i].men.max(10.0), 0.0f32);
                 let els = &self.els;
-                self.grid.query(pos, r.max(300.0), |j| {
+                // centre distances only (d < r, d < 350): no padding for body size needed
+                self.grid.query_centers(pos, r.max(350.0).min(r.max(300.0) + self.grid.max_r), |j| {
                     let j = j as usize;
                     if j == i {
                         return;

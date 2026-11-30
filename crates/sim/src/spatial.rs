@@ -37,6 +37,20 @@ impl Grid {
         }
     }
     /// Calls f for every id whose centre lies within r (+ max element radius slack) of p.
+    /// Items whose *centre* may lie within `r` of `p` (no padding for body size): for tests on
+    /// centre distance only.
+    pub fn query_centers<F: FnMut(u32)>(&self, p: V2, r: f32, mut f: F) {
+        let (x0, y0) = self.ix(p - V2::new(r, r));
+        let (x1, y1) = self.ix(p + V2::new(r, r));
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                for &id in &self.cells[y * self.w + x] {
+                    f(id);
+                }
+            }
+        }
+    }
+
     pub fn query<F: FnMut(u32)>(&self, p: V2, r: f32, mut f: F) {
         let rr = r + self.max_r;
         let (x0, y0) = self.ix(p - V2::new(rr, rr));

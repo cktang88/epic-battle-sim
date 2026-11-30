@@ -66,3 +66,14 @@ background while you keep working.
 - RunPod's REST host `rest.runpod.io` may not resolve from some sandboxes. The hosted MCP server
   `https://mcp.runpod.io/` (Bearer API key) works for listing pods. Running commands through it
   (`exec-pod`) needs an API key with pod-exec permission.
+
+## Build flags (measured on Cannae, seed 1)
+| Build | Time |
+|---|---|
+| Release profile (`opt-level=3`, thin LTO, `codegen-units=1`) | 8.8 s |
+| `+ RUSTFLAGS="-C target-cpu=native"` | 8.5 s (-3.5%) |
+| Fat LTO + `panic=abort` | no gain |
+
+Use `target-cpu=native` only for local or pod-only binaries: it is not portable. It may also change
+floating-point results on other CPUs (FMA); results were identical here, but check before mixing
+machines in one comparison.

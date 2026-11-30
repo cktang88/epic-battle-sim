@@ -159,6 +159,7 @@ impl World {
                 matches!(self.reg.weapons[w].class, crate::data::DamageClass::Ballistic | crate::data::DamageClass::Roundshot)
             });
             let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
+            let mut friends_k: Option<Vec<(u32, f32)>> = None;
             for &j in near_buf.iter() {
                 let j = j as usize;
                 if j == i {
@@ -221,15 +222,25 @@ impl World {
                         // a flank resting on an adjacent friendly body (a continuous line) is not in
                         // the air; for the rear, a friendly body between us and the threat covers it
                         let side_sign = (o.pos - pos).dot(me_obb.right).signum();
+                        if facing_me && friends_k.is_none() {
+                            // friends around, with their gap to us: built once per body, not per threat
+                            friends_k = Some(
+                                near_buf
+                                    .iter()
+                                    .filter(|&&k| {
+                                        let f = &self.els[k as usize];
+                                        k as usize != i && f.side == side && f.active() && !f.state.fleeing()
+                                    })
+                                    .map(|&k| (k, self.obbs[k as usize].gap(&me_obb)))
+                                    .collect(),
+                            );
+                        }
                         let covered = facing_me
-                            && near_buf.iter().any(|&k| {
+                            && friends_k.as_ref().unwrap().iter().any(|&(k, gap_me)| {
                                 let f = &self.els[k as usize];
-                                if k as usize == i || f.side != side || !f.active() || f.state.fleeing() {
-                                    return false;
-                                }
                                 if asp == Aspect::Flank {
                                     // anchored on an adjacent friend, or a friend stands between us and the threat on that side
-                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (self.obbs[k as usize].gap(&me_obb) < 30.0 || f.obb().gap(&oobb) < gap * 0.9)
+                                    (f.pos - pos).dot(me_obb.right).signum() == side_sign && (gap_me < 30.0 || self.obbs[k as usize].gap(&oobb) < gap * 0.9)
                                 } else {
                                     self.obbs[k as usize].gap(&oobb) < gap * 0.7 && (f.pos - pos).dot(o.pos - pos) > 0.0
                                 }

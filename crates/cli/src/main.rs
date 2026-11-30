@@ -49,8 +49,25 @@ fn main() {
             let mut v: Vec<_> = leaf.into_iter().collect();
             v.sort_by(|a, b| b.1.cmp(&a.1));
             eprintln!("pprof self time (top 25 of {tot} samples) -> {path}");
-            for (n, c) in v.into_iter().take(25) {
-                eprintln!("  {:5.1}%  {}", 100.0 * c as f64 / tot.max(1) as f64, n);
+            for (n, c) in v.iter().take(25) {
+                eprintln!("  {:5.1}%  {}", 100.0 * *c as f64 / tot.max(1) as f64, n);
+            }
+            // who calls the top leaves (first non-inlined caller frame)
+            for (leafname, _) in v.iter().take(4) {
+                let mut callers: std::collections::HashMap<String, usize> = Default::default();
+                for (frames, n) in rep.data.iter() {
+                    let fl: Vec<String> = frames.frames.iter().flat_map(|v| v.iter().map(|s| s.name())).collect();
+                    if fl.first() == Some(leafname) {
+                        let caller = fl.iter().skip(1).find(|f| f != &leafname).cloned().unwrap_or_default();
+                        *callers.entry(caller).or_default() += *n as usize;
+                    }
+                }
+                let mut cv: Vec<_> = callers.into_iter().collect();
+                cv.sort_by(|a, b| b.1.cmp(&a.1));
+                eprintln!("  callers of {}:", leafname);
+                for (c, k) in cv.into_iter().take(4) {
+                    eprintln!("      {:5.1}%  {}", 100.0 * k as f64 / tot.max(1) as f64, c);
+                }
             }
         }
     }
