@@ -1609,14 +1609,14 @@
    "order": {
     "kind": "move",
     "target": [
-     4650,
-     2350
+     5340,
+     2400
     ],
     "facing": 0,
     "pace": "walk",
     "immediate": true
    },
-   "note": "Alexander advances the right wing obliquely, edging beyond the cleared ground"
+   "note": "Alexander advances the right wing obliquely, edging beyond the cleared ground: 'Alexander led his own army more towards the right ... almost entirely got beyond the ground which had been cleared and levelled' (Arrian 3.13.1-2 [V]); 'agmen obliquum incedere iubet' (Curtius 4.15.1 [V]); 'advancing obliquely' (Diodorus 17.57.6 [V]). Target is the wing's centroid moved 400 m east (the right edge of the levelled zone is x 4900; the Companions start at x 4400-4850) and 520 m forward; it used to be 290 m WEST of the start, an advance to the left"
   },
   {
    "at": "06:30",
@@ -1624,14 +1624,14 @@
    "order": {
     "kind": "move",
     "target": [
-     3600,
-     2380
+     4190,
+     2400
     ],
     "facing": 0,
     "pace": "walk",
     "immediate": true
    },
-   "note": "Phalanx and hypaspists follow in echelon at the measured pace"
+   "note": "Phalanx and hypaspists follow in echelon at the measured pace, moving right with the whole line (Arrian 3.13.1 [V]); target is the centroid (x 3786) moved 400 m east, it used to be 190 m west"
   },
   {
    "at": "06:30",
@@ -1639,23 +1639,44 @@
    "order": {
     "kind": "move",
     "target": [
-     3350,
+     3910,
      2640
     ],
     "facing": 0,
     "pace": "walk",
     "immediate": true
    },
-   "note": "Second line follows the first, ready to wheel about if surrounded"
+   "note": "Second line follows the first, ready to wheel about if surrounded (Arrian 3.12.1 [V]); 400 m east of its start, like the first line"
   },
   {
    "at": "06:30",
    "to": "mac_left",
    "order": {
-    "kind": "hold",
+    "kind": "move",
+    "target": [
+     3050,
+     2650
+    ],
+    "facing": 0,
+    "pace": "walk",
     "immediate": true
    },
-   "note": "Parmenion holds the left and refuses the flank"
+   "note": "Parmenion's left advances with the line, held back in echelon: 'on both flanks he kept his wings back so that the enemy with their superior numbers could not envelop the shorter line' (Diodorus 17.57.5 [V]); the whole army moved to the right (Arrian 3.13.1 [V]). Centroid (x 2651) moved 400 m east and 360 m forward, 250 m behind the phalanx [C]. It used to hold at its start line while the phalanx marched 620 m ahead, leaving a 600 m step between the left and the centre that no source has"
+  },
+  {
+   "at": "06:30",
+   "to": "per_army",
+   "order": {
+    "kind": "move",
+    "target": [
+     3775,
+     1563
+    ],
+    "facing": 180,
+    "pace": "walk",
+    "immediate": true
+   },
+   "note": "The Persian line keeps pace with Alexander's move to the right: 'the Persians marched along parallel with him, far outflanking him upon their left' (Arrian 3.13.1 [V]); 'Dareus quoque eodem suum obvertit' (Curtius 4.15.2 [V]); Darius had posted himself opposite Alexander (Diodorus 17.58.1 [V]). The army's centroid (3375, 1563) moved 400 m east, as far as the Macedonian line; the chariots keep to the levelled ground (their own hold)"
   },
   {
    "at": "06:30",
@@ -1673,19 +1694,19 @@
    "order": {
     "kind": "attack",
     "target": [
-     5000,
+     5400,
      3050
     ],
     "via": [
      [
-      5900,
+      6300,
       2300
      ]
     ],
     "pace": "quick",
     "pursue": true
    },
-   "note": "Darius: the left wing rides round the Macedonian right (the oblique takes Alexander onto ground unfit for chariots)",
+   "note": "Darius: the left wing rides round the Macedonian right (the oblique takes Alexander onto ground unfit for chariots) (point moved 400 m east with both lines' parallel shift, Arrian 3.13.1)",
    "when": {
     "enemy_near": {
      "command": "per_scyth",
@@ -1700,18 +1721,18 @@
    "order": {
     "kind": "attack",
     "target": [
-     4800,
+     5200,
      2950
     ],
     "via": [
      [
-      5650,
+      6050,
       2300
      ]
     ],
     "pace": "quick"
    },
-   "note": "Bessus follows with the Bactrians to outflank the Macedonian right",
+   "note": "Bessus follows with the Bactrians to outflank the Macedonian right (point moved 400 m east with both lines' parallel shift, Arrian 3.13.1)",
    "when": {
     "enemy_near": {
      "command": "per_bact",
@@ -1789,18 +1810,18 @@
    "order": {
     "kind": "attack",
     "target": [
-     2000,
-     3120
+     2400,
+     2770
     ],
     "via": [
      [
-      1000,
-      2750
+      1400,
+      2400
      ]
     ],
     "pace": "quick"
    },
-   "note": "Darius orders Mazaeus to envelop the Macedonian left (the line is stretched; Persian right outflanks) [no source gives a time: issued once the left-wing cavalry battle is joined or the Macedonian left comes near]",
+   "note": "Darius orders Mazaeus to envelop the Macedonian left (the line is stretched; Persian right outflanks) [no source gives a time: issued once the left-wing cavalry battle is joined or the Macedonian left comes near] Target and waypoint follow the Macedonian left to where it now stands after its advance (west of and behind its centroid, as before)",
    "when": {
     "any": [
      {
@@ -1881,13 +1902,13 @@
    "order": {
     "kind": "attack",
     "target": [
-     5000,
+     5400,
      2000
     ],
     "pursue": false,
     "pace": "walk"
    },
-   "note": "Alexander engages the Persian left wing as it rides round",
+   "note": "Alexander engages the Persian left wing as it rides round (point moved 400 m east with both lines' parallel shift, Arrian 3.13.1)",
    "when": {
     "enemy_near": {
      "command": "mac_light",
@@ -1950,7 +1971,7 @@
    "order": {
     "kind": "attack",
     "target": [
-     3500,
+     3900,
      1800
     ],
     "pace": "quick"
@@ -1969,7 +1990,7 @@
    "order": {
     "kind": "attack",
     "target": [
-     3640,
+     4040,
      1800
     ],
     "pace": "quick"
@@ -1988,7 +2009,7 @@
    "order": {
     "kind": "attack",
     "target": [
-     3780,
+     4180,
      1800
     ],
     "pace": "quick"
@@ -2007,12 +2028,12 @@
    "order": {
     "kind": "attack",
     "target": [
-     3920,
+     4320,
      1800
     ],
     "pace": "quick"
    },
-   "note": "Phalanx right and hypaspists follow the wedge",
+   "note": "Phalanx right and hypaspists follow the wedge (point moved 400 m east with both lines' parallel shift, Arrian 3.13.1)",
    "when": {
     "engaged": {
      "command": "mac_left"
@@ -2026,7 +2047,7 @@
    "order": {
     "kind": "attack",
     "target": [
-     4175,
+     4575,
      1800
     ],
     "pace": "quick"
@@ -2341,45 +2362,6 @@
    "desc": "Persian:Macedonian loss ratio, Wikipedia-derived range ~27:1 to 82:1, widened for casualty-definition mismatch (G12)"
   },
   {
-   "id": "gau_simmias_halt",
-   "grade": "B",
-   "kind": "position",
-   "command": "tx_simmias",
-   "at": "08:00",
-   "pos": [
-    3350,
-    3000
-   ],
-   "tol": 150,
-   "desc": "Simmias' taxis holds its deployed position in the phalanx centre and does not follow Alexander's wheel. Arrian 3.14 [D]: Simmias 'halted the phalanx and joined the fight because the Macedonian left was reported to be hard pressed'. Derivation: deployment x 3350 on the phalanx line y 3000 (`tx_simmias`). Position is the hold itself, so it tests the Hold order under pressure, not a move. Time: between the script's Parmenion call (07:20) and the Companion charge (07:40); the timing is a design window (Arrian gives no clock times). [grading proposal: docs/research/grading/gaugamela.md]"
-  },
-  {
-   "id": "gau_comp_contact",
-   "grade": "B",
-   "kind": "position",
-   "command": "mac_comp",
-   "at": "07:40",
-   "pos": [
-    3475,
-    1850
-   ],
-   "tol": 250,
-   "desc": "Companion cavalry reach the Persian line in the centre, in contact with the royal squadron and Greek mercenaries. Arrian 3.14 [D]: Alexander led the Companions 'straight towards Darius himself'. Curtius 4.15.30-33 [F]: Darius's chariot turned to flee as the charge arrived. Derivation: the Kinsmen (`per_royal`) sit at x 3300-3650, y 1670, and the Greek mercenaries at x 2850-3150, y 1760. The contact front is about 130-180 m south of those lines, which the chariot line (y 1920-1940) also crosses. Note the sim frame is centre-to-centre; 1850 is the contact band, not the Persian line itself. The script's attack order on per_royal is a move target, so the checkpoint tests where the wedge is, not the order. [grading proposal: docs/research/grading/gaugamela.md]"
-  },
-  {
-   "id": "gau_centre_flight",
-   "grade": "C",
-   "kind": "position",
-   "command": "per_centre",
-   "at": "08:45",
-   "pos": [
-    3300,
-    1000
-   ],
-   "tol": 500,
-   "desc": "Persian centre has fallen back north of its line in the flight. Arrian 3.14 [D]: Darius 'was the first to turn and flee', and Curtius 4.16.9 [F] has him fleeing without rest toward Arbela. Derivation: the centre's deployed centroid is about y 1700. Retreat bearing 10 (north), so a flight puts the centroid north of the line; y 1000 is 700 m north, tolerance 500 keeps the test on the flight side (y 500-1500). The sources give no distance and the map does not reach Arbela (about 111 km by Arrian 3.15 [D]), so only the existence and direction of the flight are sourced. Grade C for that reason. [grading proposal: docs/research/grading/gaugamela.md]"
-  },
-  {
    "id": "gau_per_killed",
    "grade": "C",
    "kind": "losses",
@@ -2398,6 +2380,210 @@
    "min": 0.002,
    "max": 0.01,
    "desc": "Macedonian dead 0.2-1.0% of the sim's 40,500 (about 81-405 men). Arrian 3.15 [D] 'about 100' = 0.0025 and Curtius 4.16.26 [F] 'fewer than 300' = 0.0074 are both inside. Diodorus 500 [S] = 0.0123 is excluded; it is a secondary attribution. Horses are not counted here. [grading proposal: docs/research/grading/gaugamela.md]"
+  },
+  {
+   "id": "gau_d0630_mac_phalanx",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "mac_phalanx",
+   "at": "06:30",
+   "pos": [
+    3790,
+    3000
+   ],
+   "pos_sd": 300,
+   "facing": 0,
+   "facing_sd": 10,
+   "front": 850,
+   "front_sd": 300,
+   "spread_sd": 10,
+   "desc": "Deployment. The pezhetairoi and hypaspists in one line in the centre, hypaspists on the right next to the Companions, then Coenus, Perdiccas, Meleager, Polyperchon, Amyntas' (Simmias) taxis (Arrian 3.11.9-10 [V]; Diodorus 17.57.2-3 [V]), facing the Persians to the north. Front: 10,500 men at the standard 16 deep (Asclepiodotus 2.7 [S]) and 3-6 ft a file (Polybius 18.29.2 [S]) = 590-1,180 m, so 850 +-300. Position is the scenario's reconstruction (no source gives coordinates): sd 300."
+  },
+  {
+   "id": "gau_d0630_per_centre",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "per_centre",
+   "at": "06:30",
+   "pos": [
+    3375,
+    1500
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Deployment. Darius in the centre with the Kinsmen, the Apple-bearers, Indians, Carians and Mardian archers, the Greek mercenaries beside him opposite the phalanx, the subject infantry in deep column behind, elephants and 50 chariots in front (Arrian 3.11.5-7 [V]); facing south at the Macedonians across the levelled plain (3.8.7 [V]). Centre of the map's levelled zone (x 1700-4900); sd 300."
+  },
+  {
+   "id": "gau_d0630_per_left",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "per_left",
+   "at": "06:30",
+   "pos": [
+    4970,
+    1700
+   ],
+   "pos_sd": 350,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Deployment. Bessus' Bactrians, Dahae and Arachosians hold the Persian left, with the Scythian horse, about 1,000 Bactrians and 100 chariots in front, opposite Alexander's right (Arrian 3.11.3, 3.11.6 [V]; Curtius 4.12.6 [V]); the Persian line overlaps the Macedonian right (Arrian 3.13.1 'far outflanking him upon their left' [V]). East end of the levelled zone; sd 350."
+  },
+  {
+   "id": "gau_d0630_per_right",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "per_right",
+   "at": "06:30",
+   "pos": [
+    1750,
+    1730
+   ],
+   "pos_sd": 350,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Deployment. Mazaeus with the Coele-Syrian, Mesopotamian, Median, Parthian and Sacian horse and the Armenians and Cappadocians with 50 chariots in front holds the Persian right (Arrian 3.11.4, 3.11.6 [V]; Diodorus 17.59.5 [V]), overlapping the Macedonian left. West part of the line; sd 350."
+  },
+  {
+   "id": "gau_d0700_mac_right",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "mac_right",
+   "at": "07:00",
+   "pos": [
+    5340,
+    2400
+   ],
+   "pos_sd": 300,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "The oblique march: 'Alexander led his own army more towards the right ... and almost entirely got beyond the ground which had been cleared and levelled by the Persians' (Arrian 3.13.1-2 [V]); 'agmen obliquum incedere iubet' (Curtius 4.15.1 [V]); 'advancing obliquely' (Diodorus 17.57.6 [V]). The right wing has moved east to the edge of the levelled zone (map x 4900) and forward; the Scythian horse is already skirmishing with its front (3.13.2). sd 300 for distance and time [C]."
+  },
+  {
+   "id": "gau_d0700_mac_phalanx",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "mac_phalanx",
+   "at": "07:00",
+   "pos": [
+    4190,
+    2400
+   ],
+   "pos_sd": 300,
+   "facing": 0,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "The phalanx has followed the right in the oblique, still one line facing the Persians (Arrian 3.13.1 [V]; Diodorus 17.57.6 [V]): moved east with the right wing and forward to within a few hundred metres of the chariots. It moved east, not west: the scenario's old target took it 190 m to the left."
+  },
+  {
+   "id": "gau_d0700_mac_left",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_left",
+   "at": "07:00",
+   "pos": [
+    3050,
+    2650
+   ],
+   "pos_sd": 300,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "Parmenion's left has moved with the line but held back: 'on both flanks he kept his wings back so that the enemy with their superior numbers could not envelop the shorter line' (Diodorus 17.57.5 [V]); 'cornua quoque subsidiis firmavit ... a latere positis' (Curtius 4.13.30 [V]). Shifted east with the army and behind the phalanx; the step is not sourced, sd 300."
+  },
+  {
+   "id": "gau_d0700_per_centre",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "per_centre",
+   "at": "07:00",
+   "pos": [
+    3775,
+    1500
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 15,
+   "desc": "The Persian centre keeps opposite Alexander: 'the Persians marched along parallel with him' (Arrian 3.13.1 [V]); 'Dareus quoque eodem suum obvertit' (Curtius 4.15.2 [V]); Darius stood opposite Alexander (Diodorus 17.58.1 [V]). Shifted east as far as the Macedonians, still facing south."
+  },
+  {
+   "id": "gau_d0715_per_left",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "per_left",
+   "at": "07:15",
+   "pos": [
+    5800,
+    2300
+   ],
+   "pos_sd": 400,
+   "desc": "Darius orders the front of his left to ride round Alexander's right; the Scythians and Bactrians fight Menidas, Aristo's Paeonians and the mercenaries on the Macedonian right flank (Arrian 3.13.2-4 [V]; Curtius 4.15.2 'Massagetas equites in laevum Alexandri cornu' [V]). Beyond the Macedonian right (x > 5400), level with or behind its front; sd 400."
+  },
+  {
+   "id": "gau_d0745_mac_comp",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "mac_comp",
+   "at": "07:45",
+   "pos": [
+    3950,
+    1800
+   ],
+   "pos_sd": 350,
+   "desc": "The decisive charge: the Persian horse sallying to help the encirclers opened a gap in their front; Alexander wheeled into it and led the Companions in a wedge 'straight towards Darius himself' (Arrian 3.14.1-2 [V]; Curtius 4.15.20 'rarior acies erat in dextro [sic: Persian left] cornu ... laxatos ordines invadit' [V]; Diodorus 17.60.1 'rode hard against Dareius' [V]). At Darius' post in the Persian line after the parallel shift (Kinsmen deploy at x 3300-3650, +400 m); time [C]."
+  },
+  {
+   "id": "gau_d0745_tx_simmias",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "tx_simmias",
+   "at": "07:45",
+   "pos": [
+    3750,
+    2400
+   ],
+   "pos_sd": 250,
+   "desc": "Simmias halts his taxis where it stood because the left is reported hard pressed, and fights there; the line parts between him and the right (Arrian 3.14.4 [V]). On the phalanx line at its left end after the oblique advance; this is the Macedonian gap the Indian and Persian horse rode through."
+  },
+  {
+   "id": "gau_d0745_mac_left",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_left",
+   "at": "07:45",
+   "pos": [
+    3050,
+    2650
+   ],
+   "pos_sd": 350,
+   "desc": "Parmenion's wing stands and is pressed by Mazaeus, who rides round its left and attacks it in flank (Arrian 3.14.6 [V]; Diodorus 17.60.5-6 'Parmenion ... put up a stout resistance' [V]; Curtius 4.15.6 [V]). Where it stood after the advance."
+  },
+  {
+   "id": "gau_d0745_per_right",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "per_right",
+   "at": "07:45",
+   "pos": [
+    2300,
+    2800
+   ],
+   "pos_sd": 450,
+   "desc": "Mazaeus' horse round the Macedonian left, on its flank and towards its rear (Arrian 3.14.6 'rode round Alexander's left wing and attacked Parmenio in flank' [V]; Diodorus 17.59.5 [V])."
+  },
+  {
+   "id": "gau_d0830_mac_phalanx",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_phalanx",
+   "at": "08:30",
+   "pos": [
+    4100,
+    1750
+   ],
+   "pos_sd": 350,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "The right of the phalanx has followed the wedge into the Persian centre, 'in dense array and bristling with long pikes' (Arrian 3.14.3 [V]); after Darius' flight it stands on the ground the Persian centre held, facing north. Time [C] (the sources give none)."
   }
  ],
  "grading": {
