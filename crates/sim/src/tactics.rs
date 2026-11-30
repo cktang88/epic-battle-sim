@@ -60,10 +60,16 @@ impl World {
         let side = ei.side;
         let za = self.terrain.elev_at(ei.pos) + self.reg.unit_types[ei.ut].eye;
         let zb = self.terrain.elev_at(ej.pos) + 0.6 * self.reg.unit_types[ej.ut].eye;
+        // only friends whose box comes near the line between the two bodies can mask it (prefilter:
+        // at gun ranges hundreds of friends are in the query radius, a handful lie across the line)
+        let (ca, cb) = (oi.c, oj.c);
+        let reach = oi.hw.max(oj.hw);
         let friends: Vec<usize> = near
             .iter()
             .map(|&k| k as usize)
-            .filter(|&k| k != i && k != j && self.els[k].side == side && self.els[k].active())
+            .filter(|&k| {
+                k != i && k != j && self.els[k].side == side && self.els[k].active() && crate::geom::dist_point_segment(self.obbs[k].c, ca, cb) < self.obbs[k].radius() + reach
+            })
             .collect();
         if friends.is_empty() {
             return 1.0;
@@ -85,6 +91,9 @@ impl World {
                 let zline = za + (zb - za) * t;
                 friends.iter().any(|&k| {
                     let f = &self.els[k];
+                    if p.dist(self.obbs[k].c) > self.obbs[k].radius() {
+                        return false;
+                    }
                     // the line passes over a friend whose heads are below it (0.5 m clearance)
                     self.obbs[k].contains(p) && zline < self.terrain.elev_at(p) + self.reg.unit_types[f.ut].eye + 0.5
                 })
