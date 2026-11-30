@@ -18,6 +18,9 @@ thousands of men with real weapons, armour, formations, fatigue and fear collide
 Taken in the web viewer at the current engine defaults, seed 1. The right-hand panel shows live losses
 per side and the historical checkpoints for that battle (pass/fail is final only at battle end). Unit
 colour shows state: white formed, amber shaken, red routing, green rallying.
+Overview shots show every unit at its true footprint (a battalion is a few tens of metres wide, a 5-squadron
+cavalry regiment in two-rank line about 350 m). The viewer can instead draw a bounding box per command when
+zoomed out (Settings, "Command boxes"); those boxes enclose a whole column or corps on the march and are not units.
 
 ### Cannae, 216 BC
 
