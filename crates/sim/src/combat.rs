@@ -797,7 +797,9 @@ impl World {
                         p_ref = p_ref.max(0.75);
                     }
                     // a volley at close range staggers the charge
-                    if self.els[ti].first_left > 0.0 || self.els[ti].incoming_tick > 0.0 {
+                    // (refuse_fire_fix) the horses being shot at are the attacker's, not the defender
+                    let shot_at = if self.tun.refuse_fire_fix > 0.0 { self.els[i].incoming_tick } else { self.els[ti].incoming_tick };
+                    if self.els[ti].first_left > 0.0 || shot_at > 0.0 {
                         p_ref += 0.05;
                     }
                     if rng.chance(p_ref.min(0.97)) {

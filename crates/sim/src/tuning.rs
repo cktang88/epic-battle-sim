@@ -573,6 +573,10 @@ pub struct Tuning {
     /// 3.115 / Livy 22.47 the Roman and Carthaginian horse at Cannae). Unlike elite_demor_cap, a body
     /// that breaks for good (Zama's Carthaginian lines, the Guard at Waterloo) still counts in full.
     pub elite_rally_k: f32,
+    /// (refuse_fire_fix) 1 = the +0.05 refusal chance for "a volley at close range staggers the
+    /// charge" is triggered by fire the CHARGING horse is receiving (its own incoming_tick), as the
+    /// comment intends; 0 = old: triggered by fire the defender is receiving (wrong body).
+    pub refuse_fire_fix: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -761,6 +765,7 @@ impl Default for Tuning {
             elite_cap_mode: 1.0,
             cav_shun_eleph: 100.0,
             elite_rally_k: 0.0,
+            refuse_fire_fix: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,
