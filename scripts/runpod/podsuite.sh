@@ -13,6 +13,8 @@ L=$1; R=${2:-4}; ENVX=${3:-}; SCEN=${4:-}; S0=${5:-0}   # 5th arg: seed offset (
 if [ "$R" -gt 4 ] && [ -z "$POD_ALLOW_RUNS" ]; then echo "note: runs capped at 4 (use podab.sh to extend unclear results)" >&2; R=4; fi
 H=$(git rev-parse HEAD)
 P="$here/pod.py"
+# uploads fail now and then under load: retry with backoff
+put() { for i in 1 2 3 4 5; do python3 "$P" --put "$@" >/dev/null 2>&1 && return 0; sleep $((i*4)); done; echo "upload failed: $2" >&2; return 1; }
 git add -N crates scenarios scripts 2>/dev/null || true  # include new files in the diff
 TMPD=$(mktemp -d); trap 'rm -rf "$TMPD"' EXIT
 git diff HEAD -- crates scenarios > "$TMPD/d.patch"
@@ -21,11 +23,11 @@ if [ -n "$ENVX" ]; then printf 'export %s=%q\n' "${ENVX%%=*}" "${ENVX#*=}" > "$T
 { echo "L=$L"; echo "H=$H"; echo "R=$R"; echo "PATCH=/workspace/q/$L.patch"; echo "ENVF=/workspace/q/$L.env"; [ -n "$SCEN" ] && echo "SCEN='$SCEN'"; echo "S0=$S0"; } > "$TMPD/job"
 # re-queuing a label replaces its outdated pending job(s)
 python3 "$P" "mkdir -p /workspace/q/pending; rm -f /workspace/res/$L.txt /workspace/q/pending/*_$L.job" 30 >/dev/null
-[ -s "$TMPD/d.patch" ] && python3 "$P" --put "$TMPD/d.patch" /workspace/q/$L.patch >/dev/null || python3 "$P" "rm -f /workspace/q/$L.patch" 20 >/dev/null
-python3 "$P" --put "$TMPD/env.sh" /workspace/q/$L.env >/dev/null
+[ -s "$TMPD/d.patch" ] && put "$TMPD/d.patch" /workspace/q/$L.patch || python3 "$P" "rm -f /workspace/q/$L.patch" 20 >/dev/null
+put "$TMPD/env.sh" /workspace/q/$L.env
 # upload beside it and rename: a running bash keeps reading its old copy (rewriting in place corrupts it)
-python3 "$P" --put "$here/qworker.sh" /workspace/q/qworker.sh.new >/dev/null
+put "$here/qworker.sh" /workspace/q/qworker.sh.new
 python3 "$P" "cmp -s /workspace/q/qworker.sh.new /workspace/qworker.sh || mv /workspace/q/qworker.sh.new /workspace/qworker.sh" 20 >/dev/null
-python3 "$P" --put "$TMPD/job" "/workspace/q/pending/$(date +%s%N)_$L.job" >/dev/null
+put "$TMPD/job" "/workspace/q/pending/$(date +%s%N)_$L.job"
 python3 "$P" "pgrep -f qworker.sh >/dev/null || (nohup bash /workspace/qworker.sh > /dev/null 2>&1 &); echo queued" 30 | grep -o queued | head -1
 echo "queued $L"
