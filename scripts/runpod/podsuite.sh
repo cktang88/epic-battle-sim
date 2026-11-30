@@ -8,7 +8,7 @@
 # the pod never idles. Results: podget.sh. Queue state: podq.sh. HEAD must be pushed.
 set -e
 here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.."
-L=$1; R=${2:-4}; ENVX=${3:-}; SCEN=${4:-}
+L=$1; R=${2:-4}; ENVX=${3:-}; SCEN=${4:-}; S0=${5:-0}   # 5th arg: seed offset (seeds S0+1..S0+R)
 H=$(git rev-parse HEAD)
 P="$here/pod.py"
 git add -N crates scenarios scripts 2>/dev/null || true  # include new files in the diff
@@ -16,7 +16,7 @@ TMPD=$(mktemp -d); trap 'rm -rf "$TMPD"' EXIT
 git diff HEAD -- crates scenarios > "$TMPD/d.patch"
 : > "$TMPD/env.sh"
 if [ -n "$ENVX" ]; then printf 'export %s=%q\n' "${ENVX%%=*}" "${ENVX#*=}" > "$TMPD/env.sh"; fi
-{ echo "L=$L"; echo "H=$H"; echo "R=$R"; echo "PATCH=/workspace/q/$L.patch"; echo "ENVF=/workspace/q/$L.env"; [ -n "$SCEN" ] && echo "SCEN='$SCEN'"; } > "$TMPD/job"
+{ echo "L=$L"; echo "H=$H"; echo "R=$R"; echo "PATCH=/workspace/q/$L.patch"; echo "ENVF=/workspace/q/$L.env"; [ -n "$SCEN" ] && echo "SCEN='$SCEN'"; echo "S0=$S0"; } > "$TMPD/job"
 # re-queuing a label replaces its outdated pending job(s)
 python3 "$P" "mkdir -p /workspace/q/pending; rm -f /workspace/res/$L.txt /workspace/q/pending/*_$L.job" 30 >/dev/null
 [ -s "$TMPD/d.patch" ] && python3 "$P" --put "$TMPD/d.patch" /workspace/q/$L.patch >/dev/null || python3 "$P" "rm -f /workspace/q/$L.patch" 20 >/dev/null

@@ -97,3 +97,13 @@ The local container has 4 cores; the pod has 8 and a queue. Put the pod's web-te
 
 Labels must be unique. The job runs HEAD plus your uncommitted diff of crates/ and scenarios/, and
 HEAD must be pushed. Keep local runs to single-seed traces and debugging.
+
+## Deciding a switch: sequential A/B (start at 4 seeds)
+
+    scripts/runpod/podab.sh flankX '{"flank_free":27}'            # whole suite
+    scripts/runpod/podab.sh pushY '{"push_depth_k":1}' 'scenarios/leuctra.json scenarios/pydna.json'
+
+Runs base and variant on seeds 1-4, then adds seeds 5-8, 9-16 and 17-24 only while the summed
+real-battle delta is inside 2 sigma of seed noise (thresholds 24/17/12/10 points at 4/8/16/24 seeds;
+sigma ~5 at 24 seeds, measured from switches that should do nothing). Clear wins and losses are
+decided at 4 seeds; only close calls pay for 24. `podsuite.sh` takes a 5th argument, the seed offset.

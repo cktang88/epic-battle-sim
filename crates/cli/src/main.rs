@@ -205,11 +205,13 @@ fn real_main() {
         "eval" => {
             let path = args.get(2).expect("scenario path");
             let runs: u64 = arg(&args, "--runs").map(|s| s.parse().unwrap()).unwrap_or(16);
+            // --seed0 N: first seed is N+1 (extend an earlier N-run eval with new seeds)
+            let seed0: u64 = arg(&args, "--seed0").map(|s| s.parse().unwrap()).unwrap_or(0);
             let t0 = Instant::now();
             let results: Vec<(Vec<battlesim::CheckResult>, battlesim::RunSummary)> = (0..runs)
                 .into_par_iter()
                 .map(|seed| {
-                    let mut w = load(path, Some(seed + 1));
+                    let mut w = load(path, Some(seed0 + seed + 1));
                     w.run_to_end();
                     (w.evaluate(), w.summary())
                 })

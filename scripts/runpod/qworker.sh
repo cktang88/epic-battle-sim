@@ -37,9 +37,9 @@ while true; do
   rm -rf /workspace/res/$L.full; mkdir -p /workspace/res/$L.full; export FULLD=/workspace/res/$L.full
   # 8 evals at a time, one thread each (8 x rayon-8 = 64 threads thrashed 8 cores)
   export RAYON_NUM_THREADS=1
-  ls ${SCEN:-scenarios/*.json scenarios/tests/*.json} | xargs -P8 -I{} sh -c "o=\$FULLD/\$(echo {} | sed 's|scenarios/||; s|/|_|g'); \$CARGO_TARGET_DIR/release/battlesim eval {} --runs $R 2>/dev/null > \$o.txt; grep -o 'closeness): [0-9.]*' \$o.txt | sed 's|^|{} |'" | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
+  ls ${SCEN:-scenarios/*.json scenarios/tests/*.json} | xargs -P8 -I{} sh -c "o=\$FULLD/\$(echo {} | sed 's|scenarios/||; s|/|_|g'); \$CARGO_TARGET_DIR/release/battlesim eval {} --runs $R --seed0 ${S0:-0} 2>/dev/null > \$o.txt; grep -o 'closeness): [0-9.]*' \$o.txt | sed 's|^|{} |'" | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
   mv /workspace/res/$L.tmp /workspace/res/$L.txt
-  unset PATCH ENVF SCEN BSIM_TUNE
+  unset PATCH ENVF SCEN BSIM_TUNE S0
   cd /; rm -rf /root/w/$L /root/tgt/$L; ( cd /root/ebs && git worktree prune )
   mv $Q/running/$name.job $Q/done/
   echo "$(date +%T) done $L" >> $Q/worker.log
