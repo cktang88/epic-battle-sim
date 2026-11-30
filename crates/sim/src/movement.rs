@@ -192,7 +192,11 @@ impl World {
                 // Allied foot outran French fugitives and did a third of the French losses)
                 speed = ut.run * 0.85;
             }
-            if pace == 2 && !mounted {
+            // (flight_physio_k) foot fugitives: the effort model below sets the speed
+            let flight_phys = fleeing && !mounted && e.kind == Kind::Infantry && self.tun.flight_physio_k > 0.0;
+            if flight_phys {
+                speed = ut.run;
+            } else if pace == 2 && !mounted {
                 // running draws on a reserve that fatigue depletes: spent men can only walk
                 let run = speed;
                 let walk = ut.walk * if fleeing { 1.1 } else { 1.0 };
@@ -331,15 +335,20 @@ impl World {
             // speed: on soft ground, uphill and under heavy armour they slow down until the energy
             // cost falls back to it (self_paced_effort.md). A charge is near-maximal effort: the ground
             // decides how fast that gets them, and above critical power it spends the W' reserve.
-            if !mounted && !fleeing && e.kind == Kind::Infantry {
+            let flight_phys = fleeing && e.kind == Kind::Infantry && self.tun.flight_physio_k > 0.0;
+            if !mounted && (!fleeing || flight_phys) && e.kind == Kind::Infantry {
                 let (eta, sink) = ground_energetics(&self.terrain, e.pos, wet, self.env.w.snow_cm);
                 let effort = match pace {
+                    _ if flight_phys => 0.75 + (crate::physio::EFFORT_CHARGE - 0.75) * (1.0 - e.fat_fast).clamp(0.0, 1.0),
                     0 => crate::physio::EFFORT_MARCH,
                     1 => crate::physio::EFFORT_QUICK,
                     _ => crate::physio::EFFORT_CHARGE,
                 };
+                // fugitives run for their lives (charge effort, then critical power once W' is
+                // spent) with the shield and pack thrown away (flight_shed)
+                let (load, limb) = if flight_phys { (ut.load_kg * (1.0 - self.tun.flight_shed), 0.0) } else { (ut.load_kg, ut.limb_load_kg) };
                 let target = effort * crate::physio::man_p_max(e.quality) * crate::physio::capacity(e.core, e.dehyd);
-                let ve = crate::physio::effort_speed(crate::physio::MAN_KG, ut.load_kg, ut.limb_load_kg, slope, eta, sink, target, speed.max(0.05));
+                let ve = crate::physio::effort_speed(crate::physio::MAN_KG, load, limb, slope, eta, sink, target, speed.max(0.05));
                 speed = speed.min(ve);
             }
             // dressing ranks: a formed body that has got ahead of its neighbours in the line checks

@@ -733,6 +733,100 @@ pub struct Tuning {
     /// (wrap_men) and its flank contact, instead of the sum of the three, which counts an enemy in
     /// contact on the flank and overlapping the end two or three times (morale audit #5). 0 = old.
     pub flank_union: f32,
+    /// (melee_kill, audit F10) Share of melee casualties killed outright. Old 0.11 came from Ilerda
+    /// (Caesar BC 1.46: ~70 killed, ~600 wounded), but that fight was five hours under missiles from
+    /// higher ground ("no weapon was thrown at them without effect", BC 1.45; swords only at the end,
+    /// 1.46): it is a missile ratio for armoured, shielded men, not a hand-to-hand one.
+    pub melee_kill: f32,
+    /// (steel_k, F1) Infantry with firearms against infantry: share of the time in contact in which
+    /// steel actually crosses (the rest is a close-range firefight and one side giving way, already in
+    /// the fire model). du Picq and Muir: bayonet fights rarely came to steel; in the US Civil War
+    /// sabre and bayonet wounds were ~0.4% of wounds treated (922 of ~246,000, Medical and Surgical
+    /// History of the War of the Rebellion). 1 = old (no reduction).
+    pub steel_k: f32,
+    /// (melee_kill_k, F1/F10) 1 = the share of melee casualties killed is a formula of the victim's
+    /// armour instead of the constant melee_kill: kill = melee_kill_bare * (1 - melee_kill_arm *
+    /// protection.melee), clamped to [0.03, melee_kill_bare]. Armour guards the vitals, so the blows
+    /// that still disable an armoured man are more often to the limbs (Vegetius 1.12: an edge "seldom
+    /// kills, as the vital parts are defended both by the bones and armour"). Two sourced anchors fix
+    /// the line: unarmoured men, killed:wounded ~1:2.5-3 (Napoleonic aggregate, Clodfelter/Bodart via
+    /// loser_wounded.md 2) -> 0.27; armoured, shielded legionaries (protection.melee 0.55), Ilerda,
+    /// ~70 killed of ~670 hit (Caesar BC 1.46) -> 0.104, so melee_kill_arm = (1 - 0.104/0.27)/0.55 = 1.12.
+    pub melee_kill_k: f32,
+    pub melee_kill_bare: f32,
+    pub melee_kill_arm: f32,
+    /// (standoff_k, F1) 1 = a body held at the points of an intact longer-weapon hedge stands at
+    /// spear's length: the pikes reach it as little as its swords reach them, so the hedge's own
+    /// blows are scaled by the same reach factor as the shorter weapon's (reach_penalty x intact).
+    /// Pydna: the Romans could not get in and fell back in order (Plut. Aem. 20; Polyb. 18.29-30);
+    /// "of the victors not more than 100 fell" (Livy 44.42.8) while the hedge held. 0 = old: the
+    /// short side is kept off but the pikes strike it at full rate.
+    pub standoff_k: f32,
+    /// (push_coh_k, F7) 1 = cohesion lost by a cramped loser of the shove is the ground it is driven
+    /// back divided by how far its ranks can close up: (ranks - 1) x (rank_d - push_rank_min), the
+    /// slack between its ranks (compression_crush.md 4: men pressed into their own ranks "could not
+    /// lift their arms"). 0 = old constant push_coh per minute at full imbalance.
+    pub push_coh_k: f32,
+    /// Closest a rank can be pressed onto the one in front, m (a man's chest-to-back depth ~0.45 m).
+    pub push_rank_min: f32,
+    /// (cav_cav_k, F1) Horse against horse: share of the time in contact in which blows are actually
+    /// exchanged (cavalry melees swirl, riders pass and wheel off; they do not stand locked like a
+    /// foot front). Unit conversion from the one cavalry anchor: Arrian 3.15.6, "about sixty" of the
+    /// Companions fell in the hardest horse fight at Gaugamela (~800 engaged, ~15 min), i.e. ~0.04
+    /// casualties per engaged rider-minute at kill 0.13, against the engine's 0.097 at melee_mult 6 ->
+    /// 0.4. 1 = old (no reduction).
+    pub cav_cav_k: f32,
+    /// (melee_class_k, constants audit D-1) 1 = a unit's blow rate is that of its weapon class (the
+    /// mean `melee` of all types in the class: spear, pike, sword, missile-armed foot's sidearm,
+    /// musket and bayonet; lance, heavy, medium, light horse), so quality enters melee once, through
+    /// q in melee_power. Within a class the data's `melee` tracks quality (corr 0.5-0.7, constants
+    /// audit), which q then counted again. 0 = old (per-type value).
+    pub melee_class_k: f32,
+    /// (flight_physio_k, constants audit P-12) 1 = foot fugitives run at the speed the physiology
+    /// gives at flight effort (critical power plus what is left of W': 0.90 of VO2max fresh, falling
+    /// to 0.75 as W' is spent; physio.rs) with the load lightened by what they throw away
+    /// (flight_shed), so they tire; formed pursuers on foot move by the same model under their full
+    /// load. 0 = old: run x 0.85 with a (1 - fatigue)^1.5 slope and a formation floor.
+    pub flight_physio_k: f32,
+    /// Share of the load a fugitive throws away (shield, pack; body armour kept): aspis 6.5-8 of
+    /// 26-33 kg (~25%), scutum 10 of ~22 kg (~45%), Napoleonic pack 10-15 of ~25 kg (~50%)
+    /// (armour_masses.md 1a, 3, 6b); Archilochus fr. 5, du Picq (fugitives throw away their arms).
+    pub flight_shed: f32,
+    /// (pursuit_enc_k, constants audit X-4/D-4) 1 = pursuit kills are an encounter rate: fugitives
+    /// reached per minute = density of the fugitive body (men/m2) x shared frontage x (pursuer's top
+    /// speed - fugitives' speed), at most `pursuit_blows` per engaged pursuer, times body armour
+    /// without shield (defeat_prob, as pursuit_armour_k) and the light (pursuit ends at dark: Thuc.
+    /// 4.96.8; Xenophon). Replaces the per-unit `pursuit` value, bonus_vs, pursuit_rate and
+    /// pursuit_catch_k. 0 = old.
+    pub pursuit_enc_k: f32,
+    /// Blows that land per engaged pursuer per minute (the cap of the encounter rate). Unit
+    /// conversion, not fitted: the old horse rate (`pursuit` 0.08 x 10), one landed blow per ~75 s.
+    pub pursuit_blows: f32,
+    /// (pursuit_rate, audit F1/F7) Blows per engaged pursuer per minute that reach a fugitive, times the
+    /// unit's `pursuit` skill: the old hidden x10 in pursuit_hit (default 10 = old).
+    pub pursuit_rate: f32,
+    /// (pursuit_armour_k, F1) 1 = a fugitive's body armour still turns blows (defeat_prob with the
+    /// shield thrown away, as for a blow from behind): fugitives shed shields (Archilochus fr. 5;
+    /// rout_pursuit.md 2) but kept helmet and corslet; the Lancastrians at Towton "threw off helmets
+    /// and armour" to run (wounds_lethality.md 2). 0 = old (every blow wounds or kills).
+    pub pursuit_armour_k: f32,
+    /// (pursuit_catch_k, F1) 1 = a pursuer cuts down only the fugitives it can overtake: the share
+    /// 1 - v_fugitive / v_pursuer (actual fugitive speed against the pursuer's top speed). Horse
+    /// catches foot (7 vs ~2.5 m/s); foot chasing foot at the same pace kills only the blocked and
+    /// spent (du Picq; Thuc. 5.73.4: the Spartans pursued "not far"; Thuc. 4.96.8: Delium's killing
+    /// was done by the horse); fugitives pinned against a sea, river or enemy (Marathon, Hdt 6.113-115;
+    /// Cannae, Polyb. 3.116.5) cannot get away and are all caught. 0 = old.
+    pub pursuit_catch_k: f32,
+    /// (impact_once_k, audit F5) 1 = the shock of a charge is resolved once, by the impact (its
+    /// casualties and displacement); the decaying charge_bonus no longer also multiplies melee power
+    /// and pressure for the following minute. 0 = old (both).
+    pub impact_once_k: f32,
+    /// (push_coh, audit F7) Cohesion lost per minute by the loser of the shove at full imbalance and
+    /// full share (old literal 0.03 x 10 = 0.3/min; unchanged, now named). PROVISIONAL, unsourced.
+    pub push_coh: f32,
+    /// (push_once_k, audit F7) 1 = one push displacement: the segments of the loser's line bend by the
+    /// same 0.5 x push as its body moves (old: 0.6 for the segments, 0.5 x share for the body).
+    pub push_once_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -939,6 +1033,26 @@ impl Default for Tuning {
             demor_decay_s: 900.0,
             router_mor_k: 0.0,
             flank_union: 0.0,
+            melee_kill: 0.11,
+            steel_k: 1.0,
+            melee_kill_k: 0.0,
+            melee_kill_bare: 0.27,
+            melee_kill_arm: 1.12,
+            standoff_k: 0.0,
+            push_coh_k: 0.0,
+            push_rank_min: 0.45,
+            cav_cav_k: 1.0,
+            melee_class_k: 0.0,
+            flight_physio_k: 0.0,
+            flight_shed: 0.4,
+            pursuit_enc_k: 0.0,
+            pursuit_blows: 0.8,
+            pursuit_rate: 10.0,
+            pursuit_armour_k: 0.0,
+            pursuit_catch_k: 0.0,
+            impact_once_k: 0.0,
+            push_coh: 0.3,
+            push_once_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

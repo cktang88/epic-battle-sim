@@ -548,7 +548,8 @@ impl World {
             // stand-up fight between formed bodies: Ilerda, five hours, ~70 killed and ~600 wounded on
             // the side that held (Caesar BC 1.46, verified; classical_melee_passages.md) = 0.11. Most hits
             // were cuts on limbs and shield side (Vegetius 1.12); the killing came in the rout (Pursuit).
-            Cause::Melee => (0.11, 0.0),
+            // (melee_kill: Ilerda was a missile fight; see Tuning::melee_kill)
+            Cause::Melee => (self.tun.melee_kill, 0.0),
             Cause::Impact => (0.3, 0.0),
             Cause::Pursuit => (0.45, self.tun.capture_frac * match self.era {
                 crate::scenario::Era::Ancient => 0.4,
@@ -556,6 +557,13 @@ impl World {
                 _ => 1.0,
             }),
             Cause::Trample => (0.5, 0.0),
+        };
+        // (melee_kill_k) armour guards the vitals: the kill share falls with the victim's armour
+        let kill_frac = if cause == Cause::Melee && self.tun.melee_kill_k > 0.0 {
+            let pm = self.reg.unit_types[self.els[ti].ut].protection.melee;
+            (self.tun.melee_kill_bare * (1.0 - self.tun.melee_kill_arm * pm)).clamp(0.03, self.tun.melee_kill_bare)
+        } else {
+            kill_frac
         };
         let kill_frac = if self.kill_over >= 0.0 { self.kill_over } else { kill_frac };
         let cas_band = self.cas_band;
@@ -1609,7 +1617,8 @@ impl World {
         let mag = mag * (1.0 - bar);
         let push = mag * self.tun.push_speed * dt;
         let wpos = self.els[winner].pos;
-        self.deform(loser, wpos, w, push * 0.6);
+        // (push_once_k) one displacement: the line bends where it is pushed by what the body gives
+        self.deform(loser, wpos, w, push * if self.tun.push_once_k > 0.0 { 0.5 } else { 0.6 });
         {
             // each contact acts on the share of the body's front it engages: four narrow enemy
             // blocks against one wide line are one push spread along it, not four whole-body pushes
@@ -1639,7 +1648,15 @@ impl World {
             // and fought on (BG 1.25). Disorder from pressure needs bodies compressed into friends or
             // an obstacle behind them (compression_crush.md). `cramped` is that compression.
             let cramped = l_cramped.max(self.tun.give_ground_disorder);
-            l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
+            if self.tun.push_coh_k > 0.0 {
+                // (push_coh_k) disorder = ground given while cramped / the slack between its ranks
+                let rd = self.reg.formations[l.form].rank_d;
+                let slack = ((l.ranks - 1.0).max(1.0) * (rd - self.tun.push_rank_min).max(0.1)).max(0.5);
+                let given = push * 0.5 * share;
+                l.cohesion = (l.cohesion - given / slack * (1.0 - 0.8 * held) * cramped).max(0.0);
+            } else {
+                l.cohesion = (l.cohesion - mag * self.tun.push_coh * dt / 60.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
+            }
             l.push_tick = (l.push_tick + mag * share).min(1.0);
             if mag > 0.1 {
                 l.beaten_t = self.t;
@@ -1928,6 +1945,12 @@ impl World {
             let intact = files_intact(ey.cohesion);
             reach = 1.0 - (1.0 - self.tun.reach_penalty) * intact;
         }
+        // (standoff_k) the shorter weapon held at the points stands at spear's length: the hedge
+        // reaches it as little as it reaches the hedge (Livy 44.42.8; Plut. Aem. 20)
+        if self.tun.standoff_k > 0.0 && ux.reach - uy.reach > self.tun.reach_gap_m && asp_x == Aspect::Front && asp_y == Aspect::Front && ex.breach_left <= 0.0 {
+            let intact = files_intact(ex.cohesion);
+            reach *= 1.0 - (1.0 - self.tun.reach_penalty) * intact;
+        }
         if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
             reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
         }
@@ -1936,8 +1959,15 @@ impl World {
         let dist = ex.pos.dist(ey.pos).max(5.0);
         let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
         let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
-        let charge = 1.0 + ex.charge_bonus;
-        let power = engaged * ux.melee * q * coh * fatigue * morale * fx.melee_mult * bonus * charge * reach * slope * crowd * self.tun.melee_mult;
+        // (impact_once_k) the charge's shock is resolved by the impact itself (casualties + deform)
+        let charge = if self.tun.impact_once_k > 0.0 { 1.0 } else { 1.0 + ex.charge_bonus };
+        // (steel_k) foot with firearms against foot: steel seldom crosses (du Picq; Muir)
+        let steel = if self.tun.steel_k < 1.0 && ex.kind == Kind::Infantry && ey.kind == Kind::Infantry && self.has_firearm(x) { self.tun.steel_k } else { 1.0 };
+        let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
+        // (cav_cav_k) horse against horse swirls rather than standing locked
+        let steel = if mounted(ex.kind) && mounted(ey.kind) { steel * self.tun.cav_cav_k } else { steel };
+        let blow = if self.tun.melee_class_k > 0.0 { self.melee_class.get(ex.ut).copied().unwrap_or(ux.melee) } else { ux.melee };
+        let power = steel * engaged * blow * q * coh * fatigue * morale * fx.melee_mult * bonus * charge * reach * slope * crowd * self.tun.melee_mult;
         let pen = defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp_y, true));
         // pressure: depth matters for push formations; mass for horses/elephants
         let mass = match ex.kind {
@@ -2119,7 +2149,27 @@ impl World {
         // (flank_once_k) no surrounded multiplier: each pursuer pair already adds its own kills
         let surrounded = if self.tun.flank_once_k > 0.0 { 1.0 } else { 1.0 + 0.7 * (hit_r.count_ones() as f32 - 1.0).max(0.0) };
         let blown = 1.0 - 0.4 * pe.blown;
-        let cas = engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * 10.0;
+        // (pursuit_armour_k) body armour still turns blows; the shield is gone (as from behind)
+        let armour = if self.tun.pursuit_armour_k > 0.0 {
+            defeat_prob(pu.melee_pen, self.protection(r, DamageClass::Missile, Aspect::Rear, true))
+        } else {
+            1.0
+        };
+        // (pursuit_catch_k) only the fugitives the pursuer can overtake are cut down
+        let catch = if self.tun.pursuit_catch_k > 0.0 { self.pursuit_catch(p, r) } else { 1.0 };
+let cas = if self.tun.pursuit_enc_k > 0.0 {
+            // (pursuit_enc_k) fugitives reached per minute: density x shared front x closing speed
+            let re = &self.els[r];
+            let rho = re.men / (re.width * re.depth).max(1.0);
+            let w_sh = pe.width.min(re.width) * scale;
+            let dv = (self.pursuer_speed(p) - re.vel.len()).max(0.0);
+            let enc = rho * w_sh * dv * 60.0;
+            let cap = engaged * self.tun.pursuit_blows;
+            let armour = defeat_prob(pu.melee_pen, self.protection(r, DamageClass::Missile, Aspect::Rear, true));
+            enc.min(cap) * armour * self.env.light * self.tun.pursuit_mult * self.dt / 60.0
+        } else {
+            engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * armour * catch * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * self.tun.pursuit_rate
+        };
         let mut rng = self.rng(p as u64 * 31 + r as u64, 0x9A85);
         let c = rng.poisson(cas);
         if c > 0.0 && std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
@@ -2127,6 +2177,44 @@ impl World {
         }
         // (surrender is decided in morale::surrender_phase, from the fugitives' situation)
         self.casualties(r, c, Cause::Pursuit, 1.0);
+    }
+
+    /// (pursuit_catch_k) Share of the fugitives in contact that pursuer `p` can overtake:
+    /// 1 - (fugitives' actual speed) / (pursuer's top speed). Top speed as in movement.rs: run, a
+    /// mounted body at a walk once blown, foot pursuing at the fugitives' pace (foot_pursuit_k, 0.85
+    /// run), slowed by fatigue. Fugitives pinned against an obstacle or enemy have speed ~0: all caught.
+    fn pursuit_catch(&self, p: usize, r: usize) -> f32 {
+        let pe = &self.els[p];
+        let ut = &self.reg.unit_types[pe.ut];
+        let mounted = matches!(pe.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+        let mut vmax = ut.run * (1.0 - 0.5 * pe.fatigue);
+        if !mounted && self.tun.foot_pursuit_k > 0.0 {
+            vmax = ut.run * 0.85 * (1.0 - 0.5 * pe.fatigue);
+        }
+        if mounted && pe.blown > 0.8 {
+            vmax = vmax.min(ut.walk * 1.6);
+        }
+        let vr = self.els[r].vel.len();
+        (1.0 - vr / vmax.max(0.3)).clamp(0.0, 1.0)
+    }
+
+    /// (pursuit_enc_k) Top speed of pursuer `p`: a horse at the run (a walk once blown); foot at the
+    /// speed its physiology gives at charge effort under its full load (physio::effort_speed).
+    pub fn pursuer_speed(&self, p: usize) -> f32 {
+        let pe = &self.els[p];
+        let ut = &self.reg.unit_types[pe.ut];
+        if matches!(pe.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
+            return if pe.blown > 0.8 { ut.walk * 1.6 } else { ut.run };
+        }
+        // charge effort while W' lasts, critical power (0.75 VO2max) once it is spent (physio.rs)
+        let effort = 0.75 + (crate::physio::EFFORT_CHARGE - 0.75) * (1.0 - pe.fat_fast).clamp(0.0, 1.0);
+        let target = effort * crate::physio::man_p_max(pe.quality) * crate::physio::capacity(pe.core, pe.dehyd);
+        crate::physio::effort_speed(crate::physio::MAN_KG, ut.load_kg, ut.limb_load_kg, 0.0, 1.0, 0.0, target, ut.run)
+    }
+
+    /// Whether body `i`'s men carry a firearm (steel_k).
+    fn has_firearm(&self, i: usize) -> bool {
+        self.reg.unit_weapons[self.els[i].ut].iter().any(|&(wi, _)| self.reg.weapons[wi].class == DamageClass::Ballistic)
     }
 
     /// Rampaging elephants trample whatever they touch, friend or foe.

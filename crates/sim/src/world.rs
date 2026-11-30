@@ -479,6 +479,8 @@ pub struct World {
     /// melee lethality instrumentation per side: [engaged man-minutes, melee casualties, of which
     /// while that side was formed (cohesion > 0.5)]
     pub melee_stat: [[f64; 4]; 4],
+    /// (melee_class_k) per unit type: the mean `melee` of its weapon class
+    pub melee_class: Vec<f32>,
     /// Per rout of a body that had fought hand to hand: (side, melee minutes, loss fraction).
     pub rout_melee: Vec<(u8, f32, f32)>,
     /// Infantry bouts ended by the loser stepping back (instrumentation).
@@ -595,6 +597,7 @@ impl World {
             events: vec![],
             hist: History::default(),
             melee_stat: [[0.0; 4]; 4],
+            melee_class: vec![],
             rout_melee: vec![],
             bouts: 0,
             rout_drain: [[0.0; 9]; 4],
@@ -667,6 +670,30 @@ impl World {
         }
         w.update_leaders();
         w.update_zones();
+        // (melee_class_k) weapon class of each unit type and the class mean blow rate
+        {
+            let class = |k: usize| -> (u8, u8) {
+                let u = &w.reg.unit_types[k];
+                let tag = |t: &str| u.tags.iter().any(|x| x == t);
+                let fire = w.reg.unit_weapons[k].iter().any(|&(wi, _)| w.reg.weapons[wi].class == crate::data::DamageClass::Ballistic);
+                match u.kind {
+                    Kind::Infantry => (0, if tag("pike") && !fire { 1 } else if fire { 2 } else if tag("spear") { 3 } else if tag("archer") || tag("light_inf") || tag("levy") || tag("shot") { 4 } else { 5 }),
+                    Kind::Cavalry => (1, if tag("lancer") { 1 } else if tag("heavy_cav") { 2 } else if tag("light_cav") || tag("horse_archer") { 3 } else { 4 }),
+                    _ => (2, k as u8),
+                }
+            };
+            let n = w.reg.unit_types.len();
+            let keys: Vec<(u8, u8)> = (0..n).map(class).collect();
+            w.melee_class = (0..n)
+                .map(|k| {
+                    if keys[k].0 == 2 {
+                        return w.reg.unit_types[k].melee;
+                    }
+                    let v: Vec<f32> = (0..n).filter(|&j| keys[j] == keys[k]).map(|j| w.reg.unit_types[j].melee).collect();
+                    v.iter().sum::<f32>() / v.len() as f32
+                })
+                .collect();
+        }
         Ok(w)
     }
 
