@@ -53,3 +53,29 @@ Micro repro order_rejoin: cavalry re-contacts in window 56% of runs (was 0%).
 | rocroi | 49.5% | −2.4 | sp 16 | French army now breaks 05:30-05:55 (seeds 1-3) instead of ~08:00; French fire+artillery on the Spanish ~2-5x lower (seed 1: 272 vs 2,015 at baseline); Spanish guns, sited in front of their line, unaffected |
 | leuthen | 89.1% | −0.3 | pr 13 / au 3 | within noise |
 | **mean** | **58.7%** | −0.5 | | |
+
+## 2026-11-30 — run 4 (engine HEAD bdb55ea, built in a clean worktree; paired compare.sh style, 4 runs, 6 if |Δ| < 3)
+
+Changes since run 3: per-ray fire masking with height clearance; ground given stays given; summed frontal pressure; pursuit temptation by experience/obedience; depth bands merged neutral.
+(A) default; (B) bands on: BSIM_TUNE='{"band_fear_k":2.0,"band_step_s":4.0,"band_relief_s":240.0}'.
+Note: a first pass using the repo's target/release binary gave different A numbers for two battles because that binary was rebuilt mid-run from a working tree; the table uses frozen builds of d98e9b8 and bdb55ea.
+
+| battle | run3 (paired) | A | A−run3 | B | B−A | runs | winners (6 runs) run3 / A / B |
+|---|---|---|---|---|---|---|---|
+| carrhae | 46.0 | 46.1 | +0.1 | 45.0 | −1.1 | 6/6 | unchanged (rom) |
+| adrianople | 67.3 | 63.6 | −3.7 | 65.3 | +1.7 | 6/6 | rom 4 goth 2 in all three |
+| bannockburn | 46.3 | 47.5 | +1.2 | 46.0 | −1.5 | 6/6 | eng 6 in all three |
+| rocroi | 48.5 | 57.6 | +9.1 | 61.7 | +4.1 | 4/4 | sp 6 / sp 5 fr 1 / sp 5 fr 1 |
+| leuthen | 84.0 | 89.3 | +5.3 | 92.8 | +3.5 | 4/4 | pr 4 / pr 5 / pr 5 |
+
+Rocroi A: attacker's army break moves from 05:30-05:55 to 06:30-07:50 (seeds 1-3); its fire+artillery on the defender back to ~1,100-2,000 per run (run 3: ~270).
+
+Instrumentation, seeds 1-4, per battle (median over side-runs of the per-side p50; A -> B):
+| battle | melee min before rout p50 | p90 | losses at rout p50 | melee cas/run | pursuit cas/run |
+|---|---|---|---|---|---|
+| carrhae | 3.3 -> 4.2 | 11 -> 8 | 2.4% -> 3.3% | 57 -> 69 | 5,700 -> 6,900 |
+| adrianople | 9.4 -> 13.6 | 25 -> 34 | 3.4% -> 2.4% | 58 -> 94 | 7,600 -> 7,400 |
+| bannockburn | 10.0 -> 9.9 | 18 -> 13 | 9.2% -> 10.6% | 56 -> 46 | 4,200 -> 3,400 |
+| rocroi | 19 -> 29 | 95 -> 91 | 11.7% -> 16.7% | 780 -> 930 | 6,200 -> 7,300 |
+| leuthen | 9.4 -> 14.2 | 48 -> 29 | 9.4% -> 9.3% | 500 -> 490 | 28,600 -> 28,700 |
+Drain before routs (mean share): "army" 9-37% (A) vs 2-30% (B); "flank" 22-48% (A) vs 31-47% (B); "loss" 6-18% (A) vs 4-22% (B).

@@ -245,6 +245,9 @@ impl World {
                     e.mdrain_acc[k] += e.mdbg[k] * dtm;
                 }
             }
+            if crate::dbg_env("BSIM_DEBUG_MOR").map(|n| n == e.name).unwrap_or(false) && (self.t as i64) % 120 == 0 {
+                eprintln!("mor t={:.0} m={:.2} coh={:.2} push={:.2} drain={:?}", self.t, e.morale, e.cohesion, e.push_tick, e.mdbg.map(|x| (x * 1000.0).round() / 1000.0));
+            }
             let cap = (e.morale0 + 0.08 * aura + 0.05).min(1.0);
             let m_old = [e.morale_front(), e.morale_rear()];
             let mut m_b = [0.0f32; 2];

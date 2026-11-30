@@ -1007,7 +1007,7 @@ impl World {
                     0.0
                 }
             };
-            let l_cramped = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
+            let l_cramped: f32 = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {
                 let d = back * push * 0.5 * share;
