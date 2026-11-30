@@ -15,7 +15,8 @@ thousands of men with real weapons, armour, formations, fatigue and fear collide
 
 ## Screenshots
 
-Taken in the web viewer at the current engine defaults, seed 1. The right-hand panel shows live losses
+Taken in the web viewer at the current engine defaults (retaken after formed bodies stopped passing through
+each other and Napoleonic infantry started deploying from column to line). The right-hand panel shows live losses
 per side and the historical checkpoints for that battle (pass/fail is final only at battle end). Unit
 fill is the side colour; the outline shows state only when a body is in trouble (amber shaken, orange/red routing, green rallying).
 Overview shots show every unit at its true footprint (a battalion is a few tens of metres wide, a 5-squadron
@@ -31,6 +32,9 @@ The viewer draws each formation differently:
 - **Skirmish or loose order:** dashed.
 
 The two shots below are Austerlitz at 09:30, with French columns (chevrons) climbing toward the Allied lines, and Waterloo at 15:30.
+In the Waterloo shot the French battalions on the ridge each face the Allied body they are attacking. That is why the
+division reads as a jumble of diagonal lines. Historically the columns came up the slope on one axis of advance, and
+command-level change of front is being built to restore that (see Status).
 
 | Austerlitz 09:30 | Waterloo 15:30 |
 |---|---|
@@ -55,8 +59,10 @@ Close-up at 08:00: the maniples pressed into the Gallic crescent, individual sol
 |---|---|---|
 | ![Waterloo 11:00](docs/img/waterloo_000min.png) | ![Waterloo 15:00](docs/img/waterloo_240min.png) | ![Waterloo 18:00](docs/img/waterloo_420min.png) |
 
-Close-up at 17:00 around Hougoumont: French cuirassiers, carabiniers and line infantry around the walled farm
-(the grey enclosure) and the wood, with batteries in action.
+Close-up at 17:00 in the centre: French cuirassiers, carabiniers and line battalions after the charges on
+the Allied centre. Bodies outlined red are routing. The long thin body is the 19e & 51e Ligne, now deployed
+from column into a three-rank line. It stands idle facing west, a stale facing that the facing work in
+Status addresses.
 
 ![Waterloo close-up](docs/img/waterloo_closeup.png)
 
@@ -287,6 +293,18 @@ See `docs/design/modeling_principles.md`. In short:
 When a run diverges from history, the workflow is: trace, find the mechanism, compare it with how real
 troops behaved, and fix the model.
 
+**Physical-realism audit:** `scripts/analysis/realism_audit.py F.jsonl --every=SECONDS [--detail]` checks a
+battle record for things that cannot happen on a real field, whatever the score. It runs over all 15 battles in
+about 7 s, and no change is adopted if it makes these numbers worse. It reports, per snapshot:
+- friendly formed bodies overlapping, and the subset crossing in an X;
+- enemy bodies interpenetrating outside melee;
+- fugitives running through a formed enemy body;
+- bodies near the enemy facing more than 60° away from it;
+- bodies in melee with no enemy within 25 m;
+- idle bodies sliding;
+- route columns wider than deep;
+- teleports.
+
 **Battle record:**
 - `--snap F.jsonl` writes every body's position, facing, men, state and contact widths at a fixed interval, plus all events.
 - `scripts/analysis/snap_summary.py F.jsonl --every 10 [--cmd ID] [--els]` summarises a record.
@@ -347,6 +365,47 @@ heldout/           held-out validation battles and results
 
 ## Status
 
+**Recently adopted** (all now defaults):
+- **Formed bodies no longer pass through each other** (`line_room_k` 2, `press_k` 1).
+  - Bodies at rest or on the move give way.
+  - A body held up by a friend takes the drill oblique step through an interval, or round the end of the line,
+    or halts. Intervals come from each era's doctrine (quincunx, 1791 *8 toises*, Steuben's 20 paces).
+  - A pivot or wrap cannot turn into a friend's ground, and only a relief passes through it.
+  - Crowding becomes press and crush, not overlap.
+  - Audit over the 15 battles at seed 1: overlapping friendly pairs 627 → 22 per snapshot, X-crossings 222 → 6.
+- **Napoleonic deployment** (`deploy_k`, `arrive_inside_k`).
+  - Infantry marches in column and deploys to line to fire or receive at a distance it works out:
+    fire range + closing speed × change time. It forms attack column to assault.
+  - Arriving corps no longer spawn off the map. That bug had left four Austerlitz battalions standing all day
+    3 km behind the line.
+  - Paces and intervals are checked against the 1791 Règlement and Dundas (1788, 1792):
+    `docs/research/params/drill_manuals_1791_1792.md`.
+- **Performance: 1.5–2.4× faster**, with byte-identical output. Element boxes are cached, distance checks skip
+  bodies that are certainly far apart, and the fire phase runs serially on one thread.
+
+**Being built now:**
+- **Mechanisms that overlapping bodies used to fake:**
+  - Agincourt: the French press into their own van in the defile.
+  - Hydaspes: maddened elephants bursting back through their own foot.
+  - Pharsalus: crowding costs for packed cavalry.
+  - Zama: line extension.
+  - Thermopylae: missiles on the surrounded block.
+  - Command-level wheel and change of front, so a hemmed-in line turns together and does not leave blocks facing
+    the wrong way.
+- **Scripted scenario compensations replaced by mechanisms:**
+  - Pharsalus: scripted rotation.
+  - Leuctra: the refused wing read as a flank threat.
+  - Zama: the returning cavalry.
+  - The old army-break rule.
+  - Breaking by wing.
+  - Archer placement.
+  - The Cannae set-up.
+- **Next:**
+  - Per-army paces and the French *pas de charge*.
+  - March columns that follow roads.
+  - Sourced re-spacing of Waterloo and Zama.
+
+
 The engine is in the middle of a correctness pass: removing compensations, where one wrong mechanism had
 been balanced by another wrong constant. These fixes are built and measured, and land behind switches, then
 get adopted together as one bundle:
@@ -359,7 +418,5 @@ get adopted together as one bundle:
 - fire geometry with overhead shield cover and the pike canopy;
 - lines that meet square.
 
-In progress:
-- Roman triplex acies line relief and other documented relief doctrines;
-- compression crush of encircled bodies, as at Cannae and Agincourt;
-- a performance fix.
+Line relief doctrines (Roman triplex acies, with analogues for other eras) and the compression crush are now
+part of the defaults.
