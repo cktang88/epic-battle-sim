@@ -476,7 +476,7 @@ impl Default for Tuning {
             ha_flank: 0.0,
             unans_harm_k: 0.0,
             los_perceive: 0.0,
-            loose_max_w: 0.0,
+            loose_max_w: 250.0,
             los_memory_s: 600.0,
             loose_turn_clear: 0.0,
             ha_evade_cav: 0.0,
