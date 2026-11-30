@@ -180,3 +180,16 @@ Leuthen A7 checkpoint shifts vs A6: flanked wing routs in window 100% -> 44% (me
 Ablations at A8 (16 seeds): flank_free 0 = 64.2 / 57.1 / 42.7 / 86.2 / 56.0 (adr/ban/carr/leu/roc; reproduces A7, so A8−A7 is flank_free + stakes off the unit type); Marathon set 0 = 56.8 / 52.9 / 42.6 / 89.6 / 53.7; support_lateral 0 = 66.0 / 51.7 / 43.1 / 86.7 / 56.5.
 los_perceive 1 (4 seeds) vs A8 at seeds 1-4 (local): carrhae 44.6 vs 44.6, adrianople 53.3 vs 53.2, bannockburn 53.1 vs 53.1, rocroi 60.1 (1/4) vs 57.5 (0/4), leuthen 88.1 (3/4) vs 87.4 (3/4).
 Trace notes: with the HA set, Carrhae horse archers (500-man elements in cav_loose, 2 ranks x 2.5 m = ~625 m frontage) still come into hand contact: when an element turns to evade, its rigid 600 m front sweeps into the square's faces. Same scenario with the HA elements at 4 ranks (local, 8 seeds): A 43.5 (1/8) -> HA 50.3 (3/8). ha_standoff's flank exemption applies to all cavalry vs infantry, which is what moves Bannockburn (no horse archers there).
+
+## 2026-11-30 — run 9 (RunPod; worktree at origin/main 2ea2b68, HA5 + its paired A at e404402 — A identical at both commits). 4 seeds per label, every label extended with seeds 5-8; values below are 8-seed means of the two 4-seed fidelities (historical winner wins / 8).
+
+| battle | A9 | L250 | L250HA | L400HA | HA5 |
+|---|---|---|---|---|---|
+| carrhae | 45.3 (0) | 50.3 (0) | 65.9 (0) | 56.4 (0) | 77.7 (4) |
+| adrianople | 58.2 (1) | 73.1 (4) | 69.8 (3) | 74.8 (4) | 68.1 (2) |
+| bannockburn | 54.2 (0) | 54.2 (0) | 54.2 (0) | 54.2 (0) | 54.2 (0) |
+| rocroi | 58.3 (0) | 63.4 (1) | 63.4 (1) | 58.3 (0) | 55.9 (1) |
+| leuthen | 86.5 (6) | 86.5 (6) | 86.5 (6) | 86.5 (6) | 87.5 (7) |
+Per 4-seed half (seeds 1-4 / 5-8): A9 carr 44.6/45.9, adr 53.2/63.1, ban 53.1/55.2, roc 57.5/59.1, leu 87.4/85.6; L250 48.0/52.5, 72.6/73.6, =, 70.8/55.9, =; L250HA 68.8/63.0, 72.0/67.6, =, 70.8/55.9, =; L400HA 58.9/53.9, 74.9/74.7, =, 57.5/59.1, =; HA5 74.5/80.8, 58.2/77.9, 53.1/55.2, 59.7/52.0, 88.6/86.3.
+HA5 seeds 5-8 Carrhae: Roman losses p50 19% (source band 15-45%), Parthian p50 21% (band <=5%; A9 ~55%).
+Bannockburn and Leuthen are bit-identical under loose_max_w (no open-order bodies wider than 250 m). Rocroi moves only when the cap is below the commanded-musketeer body's skirmish frontage (~375 m): L250 changes it, L400 does not. Local trace (L250HA, seed 2): horse archers still caught by Roman horse sallying from the square and then by cohorts; fire on the Romans 670-1,370 per run (A: 50-210).
