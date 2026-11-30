@@ -227,6 +227,17 @@ pub struct Doctrine {
     /// form of the trigger: docs/research/params/line_relief.md.
     #[serde(default)]
     pub relief: Option<bool>,
+    /// (Tuning::deploy_k) Formation the foot of this doctrine deploys into to give fire: the
+    /// battalion line (French Reglement 1791, Russian and Austrian drill: 3 ranks; British 1815: 2).
+    /// Columns were for moving and for the assault; a body that meant to win a firefight deployed
+    /// (Sigler 2011 on Austerlitz: the 10e Legere "deployed in line"; Thiebault's battalions traded
+    /// volleys with the Austrians; Nosworthy 1995, Muir 1998 on the column halting to fire).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fire_formation: Option<String>,
+    /// (Tuning::deploy_k) Formation of the bayonet assault (the French colonne d'attaque, the
+    /// Russian attack column). Unset: the ordered formation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assault_formation: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -689,5 +700,11 @@ pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     }
     if o.relief.is_some() {
         d.relief = o.relief;
+    }
+    if o.fire_formation.is_some() {
+        d.fire_formation = o.fire_formation.clone();
+    }
+    if o.assault_formation.is_some() {
+        d.assault_formation = o.assault_formation.clone();
     }
 }

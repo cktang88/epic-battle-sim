@@ -949,6 +949,56 @@ pub struct Tuning {
     /// (the Athenian line, lengthened to equal the Median front, charged it front to front).
     /// 0 = old (pivot toward the centre of the target).
     pub line_face_k: f32,
+    /// (deploy_k) 1 = musket-era foot takes the formation its doctrine prescribes for what it is
+    /// doing, instead of keeping the ordered one all day: it deploys into its doctrine's
+    /// `fire_formation` (the battalion line) to give fire or to receive an attack, forms its
+    /// `assault_formation` (the attack column) to go in with the bayonet, and resumes the ordered
+    /// (march/manoeuvre) formation once the enemy is out of reach. Squares stay the auto_square
+    /// reaction's. The deployment begins when the enemy can come within its fire range in the time
+    /// the change takes: d <= max(own fire range, enemy's) + v_close * t_change -- the drill
+    /// deployed out of musket range, under the guns, and halted columns that did not deploy lost
+    /// the firefight (Nosworthy, With Musket, Cannon and Sword 1995 ch. 4-5; Muir, Tactics and the
+    /// Experience of Battle 1998 pp. 68-76; Sigler, Napoleonic Scholarship 4, 2011, on Austerlitz:
+    /// the 10e Legere deployed in line, Thiebault's brigade in battalion columns behind; the
+    /// Austrians "engaged the 36e in a firefight, halting an enemy advance with volley fire").
+    /// 0 = old (formation changes only by order and by the auto-square reaction).
+    pub deploy_k: f32,
+    /// (face_k) 1 = a formed body that is idle, or marching, changes front to face an enemy body
+    /// that threatens it -- one within its reach (charge distance or effective fire range) or that
+    /// can come within it in the time the turn takes (d < reach + v_close * t_turn, t_turn = angle /
+    /// wheeling rate) -- instead of keeping the facing of its last order. The change of front is a
+    /// drilled evolution: French Reglement 1791, Titre IV 5e partie art. 11 "Changement de front"
+    /// and Titre V 5e partie art. 10 "Changemens de front" (perpendicular and oblique, on a wing or
+    /// the centre; napoleon-series.org TOC); Dundas 1788 on refusing a wing (second_front.md);
+    /// Xenophon Lak. Pol. 11: a column with the enemy on its flank wheels by companies to front him;
+    /// Caesar BG 1.25: the legions faced about to meet the Boii on their flank; Austerlitz: Kamenski
+    /// wheeled back the left battalion of the Ryazan regiment against the French dragoons on his
+    /// flank, Thiebault "turned his exhausted men to face them" (warhistory.org 2019, "We are heroes
+    /// after all", after Thiebault's memoirs and the Austrian official account).
+    /// The wheel runs at the existing wheeling rate (outer flank at the quick step, turn_rate).
+    /// It does not turn (a) toward an enemy already across its own frontage --
+    /// that is the line's to fight, squared by line_face_k -- nor (b) toward a threat on a side
+    /// covered by a neighbour in line no farther than its own width away (the interval is covered,
+    /// flank_interval), so a continuous line keeps its facing and only its open ends refuse.
+    /// A marching body halts to form front only against an enemy closing on it or within charge
+    /// distance; one merely within fire range it marches past under fire. 0 = old.
+    pub face_k: f32,
+    /// (arrive_inside_k) 1 = a command arriving at its entry point is shifted so that every body
+    /// stands on the map: the march-column layout placed about its entry point can put the rear
+    /// bodies off the map edge, where a body cannot step (move_cost is infinite off the map) and
+    /// stands all day (Austerlitz: the 4th battalions of Kister's and Lochet's brigades at
+    /// y = 11555 on an 11500 m map, "Moving" at 09:30). 0 = old.
+    pub arrive_inside_k: f32,
+    /// (spawn_fit_k) 1 = at set-up, formed bodies placed abreast closer than their frontages need
+    /// (Waterloo: Guard lines 255 m wide 170 m apart; cav_line 170 m wide 167 m apart) each take
+    /// their share of the spacing and stand deeper by the same factor, so no two bodies start
+    /// inside each other (World::fit_spawn_frontage). 0 = old.
+    pub spawn_fit_k: f32,
+    /// (slot_width_k) 1 = an order that draws bodies up in line spaces them by the frontage they will
+    /// have in the formation the order gives them, not the one they are in when it arrives
+    /// (Austerlitz: Kister's and Lochet's battalions, arriving in march column 4 m wide, were given
+    /// slots 34 m apart for a line of 36 m battalion columns). 0 = old.
+    pub slot_width_k: f32,
     /// (line_charge_k) 1 = a formed body charging (or closing within charge distance of) an enemy
     /// whose face lies across its own frontage runs straight at that face, square to it, inclining
     /// laterally only as far as needed to cover the face (at most 1:3, an oblique step) and not at
@@ -1288,6 +1338,11 @@ impl Default for Tuning {
             fire_sigma: 0.0,
             fire_mdef: 0.0,
             line_face_k: 0.0,
+            deploy_k: 0.0,
+            face_k: 0.0,
+            arrive_inside_k: 0.0,
+            spawn_fit_k: 0.0,
+            slot_width_k: 0.0,
             line_charge_k: 0.0,
             line_room_k: 0.0,
             reserve_shock: 0.0,

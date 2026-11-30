@@ -76,10 +76,7 @@ impl World {
             // ---- formation change
             if self.els[i].form_left < 0.0 {
                 let tgt = self.els[i].form_target;
-                let f = &self.reg.formations[tgt];
-                let e = &self.els[i];
-                let t = f.change_s / e.drill.max(0.3) * (1.4 - 0.8 * e.quality) * (1.0 + 0.5 * e.fatigue) * (2.0 - e.cohesion);
-                self.els[i].form_left = t.max(5.0);
+                self.els[i].form_left = self.form_change_s(i, tgt);
             }
             if self.els[i].form_left > 0.0 {
                 let e = &mut self.els[i];
@@ -187,6 +184,8 @@ impl World {
                     }
                     None => (None, 0),
                 },
+                // (face_k) halted to form front against a threat on its march
+                (_, Act::Idle) if e.front_hold => (None, 0),
                 (_, Act::Milling) => (Some(e.goal), 0),
                 (_, Act::Evading) => (Some(e.goal), 2),
                 _ => {
@@ -841,7 +840,15 @@ impl World {
         None
     }
 
-    fn turn_rate(&self, i: usize) -> f32 {
+    /// Seconds element i takes to change into formation `tgt` (drill, quality, fatigue, order).
+    pub(crate) fn form_change_s(&self, i: usize, tgt: usize) -> f32 {
+        let f = &self.reg.formations[tgt];
+        let e = &self.els[i];
+        let t = f.change_s / e.drill.max(0.3) * (1.4 - 0.8 * e.quality) * (1.0 + 0.5 * e.fatigue) * (2.0 - e.cohesion);
+        t.max(5.0)
+    }
+
+    pub(crate) fn turn_rate(&self, i: usize) -> f32 {
         let e = &self.els[i];
         let f = &self.reg.formations[e.form];
         let ut = &self.reg.unit_types[e.ut];

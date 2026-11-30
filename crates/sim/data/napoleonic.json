@@ -1395,7 +1395,17 @@
    "id": "french_column_assault",
    "attack_style": "shock",
    "pursuit": "never",
+   "fire_formation": "line3",
+   "assault_formation": "column",
+   "formation_note": "deploy_k only. Reglement 1791 Titre IV 5e partie art. 5 (deploiement des colonnes serrees) and art. 13 (colonne d'attaque): the battalion manoeuvres and assaults in closed column of divisions and deploys into the three-rank line to fire (Sigler, Napoleonic Scholarship 4, 2011, on Austerlitz: 10e Legere deployed in line, Thiebault's battalions in attack columns behind; Nosworthy 1995).",
    "note": "French attack columns covered by skirmishers advance to carry the position with the bayonet rather than win a firefight (Chandler, Campaigns of Napoleon; Nosworthy, With Musket, Cannon and Sword). Ranks keep order; cavalry pursues."
+  },
+  {
+   "id": "french_1805",
+   "preset": "french_column_assault",
+   "attack_style": "fire_then_charge",
+   "volleys_before_charge": 2,
+   "note": "The French line of 1805 attacked in battalion columns and deployed to fight by fire, going in with the bayonet when the enemy was shaken (Sigler, Napoleonic Scholarship 4, 2011, on Austerlitz: the 10e Legere deployed in line, Thiebault's brigade in a line of battalion attack columns; St-Hilaire 'ordered the French line forward, in what turned out to be the decisive charge' after the firefight, warhistory.org 2019 after Thiebault; general practice: columns 'sometimes advanced to actual contact ... but it was more common to halt, deploy into line and decide the contest with firepower', march_and_deployment.md S9). Volleys before the charge: [U] (the existing fire_then_charge default)."
   },
   {
    "id": "british_line_1815",
@@ -1404,6 +1414,8 @@
    "auto_square": true,
    "reverse_slope": true,
    "pursuit": "never",
+   "fire_formation": "line2",
+   "formation_note": "deploy_k only. Two-deep line to fire, column to manoeuvre (Oman, Wellington's Army; Haythornthwaite, Wellington's Infantry); British lines charged as lines, so no assault formation.",
    "note": "Wellington's system: two-deep line sheltered behind the crest, a close volley then the bayonet, squares against cavalry (Oman, Wellington's Army; Haythornthwaite, Wellington's Infantry). Effective volley range ~100 m."
   },
   {
@@ -1411,6 +1423,9 @@
    "attack_style": "shock",
    "auto_square": true,
    "pursuit": "never",
+   "fire_formation": "line3",
+   "assault_formation": "column",
+   "formation_note": "deploy_k only. Russian 1796 regulations: line of three ranks to fire, battalion column for the bayonet attack (Duffy, Austerlitz 1805 [U, not read]); at Austerlitz the Austrian battalions reformed and fought the 36e by volley fire, Kamenski's brigade stood in line on the Pratzeberg (warhistory.org 2019, after the Austrian official account).",
    "note": "Suvorov's bayonet tradition ('the bullet is a fool, the bayonet a fine fellow', Science of Victory); Russian and Austrian infantry form square against cavalry (Duffy, Austerlitz 1805)."
   },
  {

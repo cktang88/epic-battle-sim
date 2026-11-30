@@ -282,6 +282,10 @@ pub struct Element {
     /// Time at which a recoiled body has re-formed and resumes its order.
     pub recoil_t: f32,
     pub stalled: bool,
+    /// (face_k) halted this tick to form front against a threat on its march
+    pub front_hold: bool,
+    /// (face_k) the ordered facing, kept while the body has changed front to a threat
+    pub face_saved: Option<f32>,
     /// Carries stakes to plant when halted (UnitGroupSpec.stakes or the unit type).
     pub stakes: bool,
     pub first_left: f32,
@@ -688,6 +692,9 @@ impl World {
             }
             w.script.push(ScriptState { entry: s.clone(), at_s, fired: false });
         }
+        if w.tun.spawn_fit_k > 0.0 {
+            w.fit_spawn_frontage();
+        }
         w.grid = crate::spatial::Grid::new(w.terrain.width, w.terrain.height, w.tun.cell_m);
         let ncmd = w.cmds.len();
         w.hist.cmd_losses = vec![vec![]; ncmd];
@@ -989,6 +996,8 @@ impl World {
                 pursue_origin: pos,
                 feigning: false,
                 stalled: false,
+                front_hold: false,
+                face_saved: None,
                 stakes: g.stakes || udef.stakes,
                 first_left: 0.0,
                 melee_s: 0.0,
@@ -1027,6 +1036,55 @@ impl World {
     }
 
     /// Frontage/depth from men, formation and ranks.
+    /// (spawn_fit_k) Fit each formed body's frontage to the ground the scenario gives it: where
+    /// bodies drawn up abreast (facing within 30 deg, ranks overlapping in depth) are placed closer
+    /// than their frontages need, each takes its share of the spacing in proportion to its frontage
+    /// and stands deeper by the same factor (more ranks, same men). A body cannot stand inside its
+    /// neighbour; a commander given too little ground for his line formed it deeper or put
+    /// battalions in a second line (Dundas 1788 on the close column formed "deeper" where ground is
+    /// wanting [U]: the doubling factor follows from the geometry, not from a source).
+    pub fn fit_spawn_frontage(&mut self) {
+        let n = self.els.len();
+        let mut fit = vec![1.0f32; n];
+        for i in 0..n {
+            let e = &self.els[i];
+            let f = &self.reg.formations[e.form];
+            if f.file_w >= 2.0 || f.all_round || matches!(e.kind, Kind::Artillery | Kind::Engine | Kind::Elephant | Kind::Chariot) || e.men <= 0.0 {
+                continue;
+            }
+            let fwd = V2::from_bearing(e.facing);
+            for (j, o) in self.els.iter().enumerate() {
+                if j == i || o.side != e.side || o.men <= 0.0 || o.present != e.present || self.cmds[o.cmd].arrive_t != self.cmds[e.cmd].arrive_t {
+                    continue;
+                }
+                let fo = &self.reg.formations[o.form];
+                if fo.file_w >= 2.0 || fo.all_round || matches!(o.kind, Kind::Artillery | Kind::Engine) || V2::from_bearing(o.facing).dot(fwd) < 0.866 {
+                    continue;
+                }
+                let rel = o.pos - e.pos;
+                let lat = rel.dot(fwd.perp()).abs();
+                if rel.dot(fwd).abs() >= 0.5 * (e.depth + o.depth) || lat < 1.0 {
+                    continue;
+                }
+                let need = 0.5 * (e.width + o.width);
+                if lat < need {
+                    fit[i] = fit[i].max(need / lat);
+                }
+            }
+        }
+        for i in 0..n {
+            if fit[i] > 1.0 {
+                let mut e = self.els[i].clone();
+                e.ranks *= fit[i];
+                self.recompute_dims(&mut e);
+                let x = &mut self.els[i];
+                x.ranks = e.ranks;
+                x.width = e.width;
+                x.depth = e.depth;
+            }
+        }
+    }
+
     pub fn recompute_dims(&self, e: &mut Element) {
         let f = &self.reg.formations[e.form];
         let men = e.men.max(1.0);

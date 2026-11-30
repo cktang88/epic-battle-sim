@@ -1321,6 +1321,256 @@ impl World {
                 }
                 Mode::Feint => {}
             }
+            if self.tun.deploy_k > 0.0 {
+                self.deploy_choice(i);
+            }
+            if self.tun.face_k > 0.0 {
+                self.change_front(i);
+            }
+        }
+    }
+
+    /// (deploy_k) The formation the doctrine prescribes for what body i is doing now: the
+    /// `fire_formation` (battalion line) to give fire or to receive an attack, the
+    /// `assault_formation` to go in with the bayonet, and the ordered formation (column of
+    /// manoeuvre) once the enemy is beyond reach. The change starts when the enemy can come within
+    /// fire range in the time the change takes (see Tuning::deploy_k).
+    fn deploy_choice(&mut self, i: usize) {
+        let e = &self.els[i];
+        if e.kind != Kind::Infantry || e.state.fleeing() || e.melee_any || e.lull_left > 0.0 || e.style == AttackStyle::Skirmish {
+            return;
+        }
+        if matches!(e.mode, Mode::Skirmish | Mode::Feint | Mode::Leave | Mode::Withdraw) || e.form_left > 0.0 || e.form_target != e.form {
+            return;
+        }
+        let (fc, fb) = (&self.reg.formations[e.form], &self.reg.formations[e.base_form]);
+        // squares are the auto_square reaction's; loose bodies skirmish
+        if fc.all_round || fb.all_round || fb.file_w >= 2.0 || fc.file_w >= 2.0 {
+            return;
+        }
+        let doc = &self.cmds[e.cmd].doctrine;
+        let ok = |n: &Option<String>| n.as_deref().and_then(|n| self.reg.formation(n)).filter(|f| self.reg.unit_formations[e.ut].contains(f));
+        let (fire_f, mut ass_f) = (ok(&doc.fire_formation), ok(&doc.assault_formation));
+        // a body ordered into a column of attack of its own (d'Erlon's columns by battalion at
+        // Waterloo) assaults in that column, not in the doctrine's default one
+        if fb.push_depth && !fb.all_round {
+            ass_f = Some(e.base_form);
+        }
+        if fire_f.is_none() && ass_f.is_none() {
+            return;
+        }
+        // horse about: no deploying into a line (the square reaction, or the column, meets it)
+        if e.threat_cav < 400.0 {
+            return;
+        }
+        let Some((j, _)) = e.nearest_enemy.filter(|&(j, _)| !self.els[j as usize].state.fleeing()) else {
+            return;
+        };
+        let j = j as usize;
+        let o = &self.els[j];
+        let d = self.obbs[i].gap(&self.obbs[j]).max(0.0);
+        // reach of the firefight: our fire range or the enemy foot's, whichever is longer; plus the
+        // ground the enemy closes while the change is made
+        let fr_self = doc.fire_range.unwrap_or_else(|| self.effective_range(i));
+        let fr_en = if o.kind == Kind::Infantry { self.effective_range(j) } else { 0.0 };
+        let u = (e.pos - o.pos).norm();
+        let v_close = o.vel.dot(u).max(0.0);
+        let t_chg = self.form_change_s(i, fire_f.or(ass_f).unwrap());
+        let reach = fr_self.max(fr_en) + v_close * t_chg;
+        let near = d <= reach;
+        // back into the column of manoeuvre only when the march still to make is long enough for
+        // the column's faster step to repay re-forming twice (into column now, into line again on
+        // arrival): (d - reach) * (1/v_cur - 1/v_col) > 2 * t_change
+        let far = {
+            let walk = self.reg.unit_types[e.ut].walk.max(0.1);
+            let (v_cur, v_col) = (walk * fc.speed.max(0.05), walk * fb.speed.max(0.05));
+            let t_back = self.form_change_s(i, e.base_form);
+            v_col > v_cur && (d - reach) * (1.0 / v_cur - 1.0 / v_col) > 2.0 * t_back
+        };
+        let enemy_horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+        let want = match (e.act, e.mode) {
+            // a column halted inside charge distance fires as it stands: deploying there opens it
+            // to the bayonet for the minutes the change takes: "if once the operation is begun, the
+            // line must be completely formed before any other movement can commence" (Dundas 1788,
+            // drill_manuals_1791_1792.md D4); columns caught close stood and fired from column
+            // (march_and_deployment.md S9: it was "more common to halt, deploy ... and decide the
+            // contest with firepower", deploying being done short of the enemy)
+            (Act::Firing, _) if d < self.tun.inf_charge_dist => None,
+            (Act::Firing, _) => fire_f,
+            (Act::Charging, _) => None,
+            (Act::Moving | Act::Idle, Mode::Attack) if near && !enemy_horse => {
+                if e.style == AttackStyle::Shock { ass_f } else { fire_f }
+            }
+            (Act::Idle, Mode::Hold | Mode::Bombard | Mode::Rally) if near && !enemy_horse => fire_f,
+            (Act::Moving | Act::Idle, _) if far => Some(e.base_form),
+            _ => None,
+        };
+        // room to deploy: a body widening into a line needs the ground beside it clear of the
+        // friends abreast of it -- the Reglement's columns stood at deploying distance for this
+        // (8 toises between battalions in line, 1791 Titre I; drill_manuals_1791_1792.md). Where a
+        // neighbour stands too close, the column stays a column beside the deployed line: the
+        // ordre mixte arises from the ground, not from a script
+        let want = want.filter(|&f| {
+            let w_new = self.width_in_k(i, Some(f), true);
+            if w_new <= e.width + 0.5 {
+                return true;
+            }
+            let fwd = V2::from_bearing(e.facing);
+            let mut room = true;
+            self.grid.query(e.pos, w_new + 60.0, |k| {
+                let k = k as usize;
+                let n = &self.els[k];
+                if k == i || n.side != e.side || !n.active() || n.state.fleeing() || self.reg.formations[n.form].file_w >= 2.0 {
+                    return;
+                }
+                let r = n.pos - e.pos;
+                if r.dot(fwd).abs() < 0.5 * (e.depth + n.depth) + 5.0 && r.dot(fwd.perp()).abs() < 0.5 * (w_new + n.width) {
+                    room = false;
+                }
+            });
+            room
+        });
+        if let Some(f) = want {
+            if f != e.form {
+                if crate::dbg_env("BSIM_DEBUG_EL").map(|n| e.name.contains(n)).unwrap_or(false) {
+                    eprintln!("deploy t={:.0} {} act={:?} mode={:?} d={:.0} reach={:.0} {} -> {}", self.t, e.name, e.act, e.mode, d, reach, self.reg.formations[e.form].id, self.reg.formations[f].id);
+                }
+                let e = &mut self.els[i];
+                e.form_target = f;
+                e.form_left = -1.0;
+            }
+        }
+    }
+
+    /// (face_k) Change of front: a formed body, idle or marching, wheels to face an enemy body that
+    /// threatens it -- within its reach (charge distance, or effective fire range) or able to come
+    /// within it while the wheel is made -- unless that enemy is already across its own frontage
+    /// or on a side a neighbour in line covers (see Tuning::face_k).
+    fn change_front(&mut self, i: usize) {
+        self.els[i].front_hold = false;
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let formed = f.file_w < 2.0 && !f.all_round && matches!(e.kind, Kind::Infantry | Kind::Cavalry);
+        let eligible = formed
+            && !e.state.fleeing()
+            && !e.melee_any
+            && e.lull_left <= 0.0
+            && e.form_left <= 0.0
+            && e.charge.is_none()
+            && matches!(e.act, Act::Idle | Act::Moving)
+            && !matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint | Mode::Skirmish)
+            && e.style != AttackStyle::Skirmish;
+        if !eligible {
+            return;
+        }
+        let (pos, side, facing) = (e.pos, e.side, e.facing);
+        let turn = self.turn_rate(i).max(1e-3);
+        // fire is a threat to face only for a body that can answer it: men who cannot shoot back
+        // gain nothing by turning to the guns or the skirmishers (they stand, or go in)
+        let can_reply = self.max_range(i) > 0.0;
+        let fwd = V2::from_bearing(facing);
+        let (my_w, my_mode) = (e.width, e.mode);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(pos, 700.0, |j| nb.push(j));
+        let mut best: Option<(f32, usize, f32, f32, f32)> = None; // (score, j, bearing, gap, v_close)
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side == side || !o.active() || o.state.fleeing() || matches!(o.kind, Kind::Artillery | Kind::Engine) {
+                continue;
+            }
+            let gap = self.obbs[i].gap(&self.obbs[j]).max(0.0);
+            let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+            let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
+            let reach = charge_r.max(if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 });
+            let v_close = o.vel.dot((pos - o.pos).norm()).max(0.0);
+            // an enemy threatening across its own frontage pins it to that front: it meets him there
+            // and does not wheel away to another (Polybius 18.26.4; second fronts are
+            // update_second_front's, by formation)
+            let rel = o.pos - pos;
+            if gap < reach + v_close * (std::f32::consts::FRAC_PI_2 / turn) && rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() <= 0.5 * (my_w + o.width) {
+                return;
+            }
+            let b = match self.square_to(i, j) {
+                Some((sb, _, _)) if self.tun.line_face_k > 0.0 => sb,
+                _ => (o.pos - pos).bearing(),
+            };
+            let t_turn = wrap_angle(b - facing).abs() / turn;
+            // a body standing off is a threat only by its fire, and only to men who can answer it;
+            // its charge threatens once it comes on (observable closing, not guessed intent)
+            let closing = v_close > 0.3;
+            let reach = if closing { reach } else if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
+            let score = gap - reach - v_close * t_turn;
+            if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
+                best = Some((score, j, b, gap, v_close));
+            }
+        }
+        let Some((_, j, b, gap, v_close)) = best else {
+            // threat gone: back to the ordered facing
+            let e = &mut self.els[i];
+            if let Some(g) = e.face_saved.take() {
+                if e.mode != Mode::Attack {
+                    e.goal_facing = g;
+                }
+            }
+            return;
+        };
+        if wrap_angle(b - facing).abs() < 30f32.to_radians() {
+            return;
+        }
+        let e = &self.els[i];
+        let o = &self.els[j];
+        let rel = o.pos - pos;
+        let lat = rel.dot(fwd.perp());
+        // (a) already before its own frontage: the line's to fight, to its front
+        if rel.dot(fwd) > 0.0 && lat.abs() <= 0.5 * (e.width + o.width) {
+            return;
+        }
+        // (b) on a side covered by a neighbour in line (interval no wider than own width)
+        let mut covered = false;
+        if lat.abs() > 0.5 * e.width {
+            let (w, dep, kind) = (e.width, e.depth, e.kind);
+            self.grid.query(pos, w * 2.0 + 60.0, |k| {
+                let k = k as usize;
+                let n = &self.els[k];
+                if k == i || n.side != side || n.kind != kind || !n.fighting() || n.state.fleeing() {
+                    return;
+                }
+                let fnb = &self.reg.formations[n.form];
+                if fnb.file_w >= 2.0 || fnb.all_round || V2::from_bearing(n.facing).dot(fwd) < 0.866 {
+                    return;
+                }
+                let r = n.pos - pos;
+                let nl = r.dot(fwd.perp());
+                let interval = nl.abs() - 0.5 * (w + n.width);
+                if nl * lat > 0.0 && r.dot(fwd).abs() < 0.5 * (dep + n.depth) + 10.0 && interval <= w {
+                    covered = true;
+                }
+            });
+        }
+        if covered {
+            return;
+        }
+        // a marching body forms front only against an enemy closing on it or within charge distance
+        let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+        let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
+        let moving = e.act == Act::Moving;
+        // a marching body (Move order) forms front only against an enemy closing on it or within
+        // charge distance; a body attacking presses on (its quarry is chosen in decide_attack)
+        if moving && (my_mode != Mode::Move || !(v_close > 0.3 || gap < charge_r)) {
+            return;
+        }
+        if crate::dbg_env("BSIM_DEBUG_EL").map(|n| e.name.contains(n)).unwrap_or(false) {
+            eprintln!("front t={:.0} {} act={:?} faces {} gap={:.0} vclose={:.1} {:.0}->{:.0}", self.t, e.name, e.act, o.name, gap, v_close, facing.to_degrees(), b.to_degrees());
+        }
+        let e = &mut self.els[i];
+        if e.face_saved.is_none() {
+            e.face_saved = Some(e.goal_facing);
+        }
+        e.goal_facing = b;
+        if moving {
+            e.front_hold = true;
+            e.act = Act::Idle;
         }
     }
 

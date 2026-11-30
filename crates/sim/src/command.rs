@@ -204,15 +204,34 @@ impl World {
         }
     }
 
-    fn natural_width(&self, c: usize) -> f32 {
+    /// (slot_width_k) Frontage element e will have in formation `fid` (the formation the order puts
+    /// it in), when its unit type may take it; else its present frontage.
+    pub(crate) fn width_in_k(&self, e: usize, fid: Option<usize>, on: bool) -> f32 {
+        match fid {
+            Some(f) if on && f != self.els[e].form && self.reg.unit_formations[self.els[e].ut].contains(&f) => {
+                let mut c = self.els[e].clone();
+                c.form = f;
+                c.ranks = self.reg.formations[f].ranks.max(1.0);
+                self.recompute_dims(&mut c);
+                c.width
+            }
+            _ => self.els[e].width,
+        }
+    }
+
+    fn width_in(&self, e: usize, fid: Option<usize>) -> f32 {
+        self.width_in_k(e, fid, self.tun.slot_width_k > 0.0)
+    }
+
+    fn natural_width_in(&self, c: usize, fid: Option<usize>) -> f32 {
         let mut w = 0.0;
         for &e in &self.cmds[c].elements {
             if self.els[e].active() {
-                w += self.els[e].width + 8.0;
+                w += self.width_in(e, fid) + 8.0;
             }
         }
         for &ch in &self.cmds[c].children {
-            w += self.natural_width(ch) + 20.0;
+            w += self.natural_width_in(ch, fid) + 20.0;
         }
         w
     }
@@ -286,10 +305,14 @@ impl World {
                 Child::Cmd(ch) => w.cmd_centroid(*ch).unwrap_or_else(|| w.cmds[*ch].entry.unwrap_or(centroid)),
             }
         };
+        // (slot_width_k) frontage in the formation the order puts the bodies in, not the one they
+        // are in now: a brigade in march column (4 m wide) ordered to form a line of battalion
+        // columns (36 m) otherwise gets slots 34 m apart and its columns stand inside each other
+        let spec_form = spec.formation.as_deref().and_then(|f| self.reg.formation(f));
         let kid_w = |w: &World, k: &Child| -> f32 {
             match k {
-                Child::El(e) => w.els[*e].width,
-                Child::Cmd(ch) => w.natural_width(*ch),
+                Child::El(e) => w.width_in(*e, spec_form),
+                Child::Cmd(ch) => w.natural_width_in(*ch, spec_form),
             }
         };
         let mut slots: Vec<V2> = Vec::with_capacity(kids.len());
@@ -372,7 +395,7 @@ impl World {
                     match deploy {
                         DeployKind::Line | DeployKind::Lines | DeployKind::Echelon => {
                             sub.deploy = Some(DeployKind::Line);
-                            sub.frontage = Some(self.natural_width(*ch));
+                            sub.frontage = Some(self.natural_width_in(*ch, spec_form));
                         }
                         DeployKind::Column => {
                             sub.deploy = Some(DeployKind::Column);
@@ -538,7 +561,23 @@ impl World {
                         let els = self.cmds[c].all_elements.clone();
                         let n = els.len().max(1) as f32;
                         let cen = els.iter().fold(V2::ZERO, |a, &e| a + self.els[e].pos) * (1.0 / n);
-                        let shift = entry - cen;
+                        let mut shift = entry - cen;
+                        // (arrive_inside_k) keep the whole arriving layout on the map: a body
+                        // placed off the edge can never step (move_cost is infinite there)
+                        if self.tun.arrive_inside_k > 0.0 {
+                            let (w, h) = (self.terrain.width, self.terrain.height);
+                            let (mut lo, mut hi) = (V2::new(f32::MAX, f32::MAX), V2::new(f32::MIN, f32::MIN));
+                            for &e in &els {
+                                if !self.els[e].present {
+                                    let r = 0.5 * self.els[e].width.max(self.els[e].depth) + 1.0;
+                                    let p = self.els[e].pos + shift;
+                                    lo = V2::new(lo.x.min(p.x - r), lo.y.min(p.y - r));
+                                    hi = V2::new(hi.x.max(p.x + r), hi.y.max(p.y + r));
+                                }
+                            }
+                            if lo.x < 0.0 { shift.x -= lo.x } else if hi.x > w { shift.x -= hi.x - w }
+                            if lo.y < 0.0 { shift.y -= lo.y } else if hi.y > h { shift.y -= hi.y - h }
+                        }
                         for &e in &els {
                             if !self.els[e].present {
                                 self.els[e].pos += shift;
