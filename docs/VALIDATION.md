@@ -224,3 +224,13 @@ Pompey wins 8/8 -- the battle turns on it, as Caesar says (BC 3.94). Open, mecha
 - veterans gain no real edge over a 2:1 enemy (experience/quality weighting);
 - missing: concealment of formed infantry, army commander leaving the field with morale effect,
   camp assault / next-day surrender (captures), Gallic/German and mixed eastern horse unit types.
+
+### Cells phase 1: depth bands (merged NEUTRAL)
+Front band fights, tires and takes frontal melee casualties (rear men step up); rear band takes
+the fear terms (flank/rear threat, unanswered fire, contagion) and dissolves first, shedding men
+to absent; the front feels its rear leaving (du Picq l. 2948-50). Test: scenarios/tests/rear_dissolves.json.
+With provisional constants (band_fear_k 2.0, step 4 s, relief 240 s/drill) training fidelity
+(compare.sh, paired 4-6 runs) fell 71.4 -> 68.7 (Pharsalus +7.8, Hydaspes +6.1; Agincourt -16,
+Thermopylae -9.5, Gaugamela -9.1, Austerlitz -8.1). Merged with neutral defaults (bit-identical to
+before); bands-on to be judged on the held-out set and the source yardsticks, not tuned to training.
+Open: Marathon is 41.7 on main (was ~73 before the bout/ground/script changes) -- regression to trace.

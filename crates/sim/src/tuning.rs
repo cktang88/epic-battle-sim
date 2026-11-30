@@ -206,9 +206,13 @@ impl Default for Tuning {
             m_push: 0.12,
             rally_clear_m: 400.0,
 
-            band_fear_k: 2.0,
-            band_step_s: 4.0,
-            band_relief_s: 240.0,
+            // depth bands merged NEUTRAL (identical to the pre-band engine): with the provisional
+            // values (2.0 / 4 s / 240 s) training fidelity fell 71.4 -> 68.7; to be judged on the
+            // held-out set and the source yardsticks, not tuned to the training battles.
+            // Bands on: BSIM_TUNE='{"band_fear_k":2.0,"band_step_s":4.0,"band_relief_s":240.0}'
+            band_fear_k: 1.0,
+            band_step_s: 0.0,
+            band_relief_s: 0.0,
             band_leave_k: 0.5,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
