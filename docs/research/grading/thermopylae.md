@@ -84,3 +84,39 @@ Arithmetic uses the JSON starting strengths: Spartiates 300 (one unit, 300 men);
 - Herodotus 7.224-225 (Leonidas's death, the body fight, the hillock) and 7.233 (Thebans) are cited from memory. Re-check against a fetched translation before these checks are graded A or B.
 - The existing JSON `thebans_yield` (min 0.9 captured) is stronger than the source. Consider lowering to the 0.5-1.0 band above.
 - The existing JSON `persian_total` and `greek_total` are absolute counts with weak sourcing. They are not used in this grading.
+
+---
+
+## 7. Disposition keyframes (realism review, 2026-11-30)
+
+Herodotus 7.175-7.233 was read this time in Godley's Loeb text (vol. III) **[V]**. Diodorus 11.4-10 was read in Oldfather's Loeb (LacusCurtius) **[V]**. Most of the [H-mem] items above are now verified: 7.223 (the sortie "much farther than before into the wider part of the strait"; on the former days they had guarded the wall and fought in the narrow way), 7.224-225 (Leonidas falls; four times they drove the enemy off his body; Hydarnes' men come up; the survivors withdraw into the narrow part, pass within the wall and take post on the hillock at the mouth of the pass, all save the Thebans; "some attacking them in front and throwing down the wall, and others standing around") and 7.233 (the Thebans separate from the Greeks as these hurry to the hillock, and go over with hands held out).
+
+Diodorus differs on the third day. He has a night attack on Xerxes' pavilion (11.9.4-10.3) and the Greeks shot down at dawn from flank and rear (11.10.4). His flank column is 20,000 men led by a Trachinian (11.8.5). The scenario follows Herodotus, the earlier and fuller source; the Loeb editor also notes that Herodotus knows nothing of the night attack.
+
+### Map frame
+- The road runs west-east (x). The sea is north (low y). The cliff band (y ~400-520) and the forested mountain lie to the south.
+- West Gate narrows at x ~800 (65 m between sea and cliff); the wide part runs from x 800 to x 1600 (up to 210 m wide). The Phocian wall (Middle Gate) is at x 1700, where the pass is 120 m wide. The hillock (Kolonos) is at x 1950. The East Gate is about x 2600-2900, where the Anopaia path comes down (mountain road (2650,1050) → (2860,420)).
+- Pass width at the wall: map 120 m. That matches the ~100 m from coring (Wikipedia [S]). Herodotus 7.176 [V] gives half a plethron (~15 m) for the way through Trachis, and a single cart-way at the West and East Gates.
+
+### Keyframes
+| id | command | at | components (value ± sd) | basis |
+|---|---|---|---|---|
+| th_d0_spartans / _thespians | spartans / thespians | 06:00 | pos (1762,356)±60, facing 270±15 | 7.223 [V]: until now they guarded the wall |
+| th_d0_hydarnes | hydarnes | 06:00 | pos (1100,1500)±300 | 7.217 [V]: at the summit at dawn |
+| th_d1_phocians | phocians | 07:00 | pos (1500,1640)±150 | 7.218 [V]: fled to the topmost peak and prepared to die there |
+| th_d2_spartans / _thespians / _thebans | (three) | 09:20 | pos (1200,356)±250, facing 270±20 (Thebans ±25) | 7.223 [V] wider part; 7.233 [V] Thebans "constrained to fight" |
+| th_d2_persians | wave2 | 09:20 | pos (1050,350)±250, facing 90±20 | 7.223 [V] driven on with whips |
+| th_d3_hydarnes | hydarnes | 10:15 | pos (2300,380)±350, facing 270±30 | 7.225 [V] come up behind; 7.216 [V] path ends at Alpenus (east) |
+| th_d4_spartans / _thespians | (two) | 10:30 | pos (1950,356)±100 / ±80 | 7.225 [V] hillock within the wall; Kolonos (Marinatos [S]) |
+| th_d4_hydarnes | hydarnes | 11:00 | pos (2100,360)±200 | 7.225 [V] "others standing around" |
+| th_d4_archers | archers | 11:00 | pos (1650,356)±250, facing 90±30 | 7.225 [V] attack in front, wall thrown down, missiles |
+
+Clock times are not in the sources. The scenario's 09:00 attack stands for "about the hour of the filling of the market" (7.223 [V]). The other times follow from the march and fight durations in the sim's own orders.
+
+Removed position checks: `spartans_sortie_wide_part` and `phocians_peak` are now keyframes. `wave1_middle_gate` (Medes at the wall at 09:00) contradicts 7.223, where the Greeks went out to meet the attack in the wide part, so it was dropped. `hydarnes_greek_rear` and `spartans_hillock` are now keyframes.
+
+### Scenario corrections
+- Hydarnes' attack now comes along the coast road from the East Gate (`via` 2600,385). Before, it cut across the cliff and forest above the pass and came down at x ~1500, west of the wall. Its target is Leonidas' men, not the Thebans.
+- The Thebans surrender when Hydarnes appears (7.233 [V]). Before, they withdrew with the others, which contradicts "all save the Thebans" (7.225 [V]).
+- The withdrawal to the hillock goes to the Spartans, Thespians and helots by name. An order to the parent command overrode the Thebans' surrender.
+- The Phocian line now spans 150 m for 2 × 75 m bodies. It was 50 m, with the bodies stacked.

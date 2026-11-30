@@ -4,6 +4,18 @@ Purpose: per-contingent conduct data and checkpoints for the epic battle simulat
 
 Research status: partial. Herodotus 7.201-239 was read through secondary summaries that quote or paraphrase it (Fordham sourcebook summary, Livius summary, Perseids-derived excerpts); the Greek text was not read directly. Cartledge (2006), Lazenby (1993), Hignett (1963), Pritchett and Matthew (*A Storm of Spears*, 2012) were **not** retrieved in this session; their points below are from memory or from secondary citations and are tagged. Cole and Livingston (*The Killing Ground*, 2023) appear only through a review summary. Tags: **[S]** sourced in a fetched text or summary, **[SEC]** sourced only via a secondary summary, **[M]** modern scholarly reconstruction, **[D]** design assumption for the sim, **[UV]** unverified.
 
+
+**Verification, 2026-11-30 (realism review).** Herodotus 7.175-7.233 has now been read in Godley's Loeb text and Diodorus 11.4-10 in Oldfather's Loeb. Verified **[V]**:
+- the pass: half a plethron through Trachis, a cart-way at Alpeni and at the Phoenix; the Phocian wall across the entry (7.176);
+- the Anopaia path ends at Alpenus, east of the pass (7.216), and the Immortals were at the summit at dawn (7.217);
+- the Phocians fled to the peak (7.218);
+- the dismissal, with the Thespians staying willingly and the Thebans as hostages (7.219-222);
+- the market-hour attack and the sortie "much farther than before into the wider part of the strait" (7.223);
+- Leonidas' death and the fight over his body (7.224-225), and the withdrawal within the wall to the hillock, all save the Thebans (7.225);
+- the Thebans going over (7.233).
+
+Diodorus' third day is a night attack on Xerxes' camp (11.9-10), which the scenario does not follow. See `docs/research/grading/thermopylae.md` section 7 and `docs/research/review/thermopylae_review.md`.
+
 ---
 
 ## 1. Sources and reliability

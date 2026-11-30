@@ -743,14 +743,15 @@
        "count": 2,
        "men": 500,
        "name": "Phocian hoplites",
+       "note": "1,000 Phocians (Hdt 7.217 [V]) in two bodies of 500 at 6 deep, 83 files and ~75 m each: the old 50 m line stacked them into each other; now 150 m (1390-1540) across the path.",
        "line": [
         [
          1420,
-         1440
+         1390
         ],
         [
          1420,
-         1490
+         1540
         ]
        ],
        "facing": 270,
@@ -1089,12 +1090,13 @@
    "from": "persians",
    "order": {
     "kind": "attack",
-    "target": "thebans",
+    "target": "spartans",
+    "via": [[2600, 385]],
     "pace": "quick",
     "style": "shock",
     "immediate": true
    },
-   "note": "The Immortals come down onto the road behind the Greeks and attack (Hdt 7.225)"
+   "note": "The Immortals come down onto the road behind the Greeks and attack (Hdt 7.225 [V]). The Anopaia path ends at Alpenus, east of the pass (Hdt 7.216 [V]), so the column comes down the mountain road to the coast road at the East Gate and turns west along it at (2600,385), where the cliff above the pass begins, instead of cutting across the cliffs above the pass; it attacks Leonidas' men, not the Thebans in particular"
   },
   {
    "at": "09:00",
@@ -1243,7 +1245,7 @@
      "side": "persian"
     }
    },
-   "to": "league",
+   "to": "spartans",
    "from": "league",
    "order": {
     "kind": "withdraw",
@@ -1254,7 +1256,65 @@
     "facing": 270,
     "immediate": true
    },
-   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225)"
+   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V])."
+  },
+  {
+   "at": "06:00",
+   "when": {
+    "zone_held": {
+     "zone": "greek_rear",
+     "side": "persian"
+    }
+   },
+   "to": "thespians",
+   "from": "league",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1950,
+     355.75
+    ],
+    "facing": 270,
+    "immediate": true
+   },
+   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V])."
+  },
+  {
+   "at": "06:00",
+   "when": {
+    "zone_held": {
+     "zone": "greek_rear",
+     "side": "persian"
+    }
+   },
+   "to": "helots",
+   "from": "league",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1950,
+     355.75
+    ],
+    "facing": 270,
+    "immediate": true
+   },
+   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V])."
+  },
+  {
+   "at": "06:00",
+   "when": {
+    "zone_held": {
+     "zone": "greek_rear",
+     "side": "persian"
+    }
+   },
+   "to": "thebans",
+   "from": "thebans",
+   "order": {
+    "kind": "surrender",
+    "immediate": true
+   },
+   "note": "As the Greeks with Leonidas pressed toward the hillock, the Thebans under Leontiades separated from them and went over to the Persians holding out their hands (Hdt 7.233 [V]; 7.225 [V]: all save the Thebans took post on the hillock)"
   }
  ],
  "zones": [
@@ -1316,208 +1376,34 @@
   }
  ],
  "checkpoints": [
-  {
-   "id": "persian_win",
-   "grade": "A",
-   "kind": "winner",
-   "side": "persian",
-   "desc": "The pass is forced; the Greek rearguard is destroyed"
-  },
-  {
-   "id": "leonidas_killed",
-   "grade": "A",
-   "kind": "leader_killed",
-   "command": "spartans",
-   "from": "09:15",
-   "to": "12:00",
-   "desc": "Leonidas falls in or after the sortie, fighting at the front (Hdt 7.224)"
-  },
-  {
-   "id": "spartans_contact",
-   "grade": "A",
-   "kind": "contact",
-   "command": "spartans",
-   "from": "08:50",
-   "to": "09:40",
-   "desc": "Spartans engage in the wider part around the agora hour"
-  },
-  {
-   "id": "allies_dismissed",
-   "grade": "A",
-   "kind": "contact",
-   "command": "peloponnesians",
-   "never": true,
-   "desc": "Dismissed allies leave before the fighting and never engage (Hdt 7.220-222)"
-  },
-  {
-   "id": "persian_army_holds",
-   "grade": "A",
-   "kind": "army_breaks",
-   "side": "persian",
-   "never": true,
-   "desc": "The Persian host is not broken by 300 Spartans"
-  },
-  {
-   "id": "hydarnes_rear",
-   "grade": "B",
-   "kind": "zone_held",
-   "zone": "greek_rear",
-   "side": "persian",
-   "at": "10:30",
-   "desc": "Hydarnes' column has come down onto the road behind the Greeks"
-  },
-  {
-   "id": "phocians_routed",
-   "grade": "B",
-   "kind": "routs",
-   "command": "phocians",
-   "from": "06:00",
-   "to": "07:00",
-   "desc": "Phocian guard abandons the path at dawn (Hdt 7.217-218)"
-  },
-  {
-   "id": "greek_total",
-   "grade": "B",
-   "kind": "losses",
-   "side": "greek",
-   "min": 1700,
-   "max": 3300,
-   "absolute": true,
-   "desc": "About 2,000 Greeks die in the final day (Spartans, Thespians, helots, Phocians; modern estimate +/-300)"
-  },
-  {
-   "id": "persian_total",
-   "grade": "B",
-   "kind": "losses",
-   "side": "persian",
-   "min": 800,
-   "max": 3500,
-   "absolute": true,
-   "desc": "Persian dead 1,000-2,500 on the final day (sortie 500-1,500 + hillock 500-1,000)"
-  },
-  {
-   "id": "ratio",
-   "grade": "B",
-   "kind": "loss_ratio",
-   "a": "persian",
-   "b": "greek",
-   "min": 0.3,
-   "max": 5.0,
-   "desc": "Persian:Greek dead. Herodotus' 20,000:4,000 is judged inflated (Wikipedia); moderns (Cole, Livingston) give ~1,000:2,000 for the whole battle, so low ratios are allowed; crosscheck/thermopylae.md"
-  },
-  {
-   "id": "kolonos_stand",
-   "grade": "B",
-   "kind": "zone_held",
-   "zone": "kolonos",
-   "side": "greek",
-   "at": "10:30",
-   "desc": "Survivors make their last stand on the hillock behind the wall (Hdt 7.225)"
-  },
-  {
-   "id": "wall_falls",
-   "grade": "C",
-   "kind": "zone_held",
-   "zone": "middle_gate",
-   "side": "persian",
-   "at": "12:00",
-   "desc": "Persians hold the Middle Gate by midday"
-  },
-  {
-   "id": "spartans_sortie_wide_part",
-   "grade": "B",
-   "kind": "position",
-   "command": "spartans",
-   "at": "09:00",
-   "pos": [
-    1320,
-    355.75
-   ],
-   "tol": 120,
-   "desc": "Leonidas leads the Spartans out beyond the narrows into the wider part of the pass to sell their lives dear (Hdt 7.223 [H]; sim zone wide_part). The time is the market-hour attack in the conduct doc (Hdt 7.223 [H]), and the 08:50 start is a sim assumption. Checked at 09:00, after the ~450 m march out (checked at the order minute it could not pass). [grading proposal: docs/research/grading/thermopylae.md]"
-  },
-  {
-   "id": "phocians_peak",
-   "grade": "B",
-   "kind": "position",
-   "command": "phocians",
-   "at": "06:30",
-   "pos": [
-    1500,
-    1640
-   ],
-   "tol": 100,
-   "desc": "Phocians, shot at by the Immortals, flee to the topmost peak of the mountain (Hdt 7.218 [H]). Peak position matches the sim's withdraw target; the 06:30 time is a sim assumption after the 06:00 dawn alarm (Hdt 7.217-218). [grading proposal: docs/research/grading/thermopylae.md]"
-  },
-  {
-   "id": "wave1_middle_gate",
-   "grade": "B",
-   "kind": "position",
-   "command": "wave1",
-   "at": "09:00",
-   "pos": [
-    1700,
-    355.75
-   ],
-   "tol": 80,
-   "desc": "Median division attacks the Middle Gate at market hour and falls in heaps at the gate (Hdt 7.223 [H-mem]; conduct doc section 4 phase 4C). Position is the gate zone itself. [grading proposal: docs/research/grading/thermopylae.md]"
-  },
-  {
-   "id": "hydarnes_greek_rear",
-   "grade": "C",
-   "kind": "position",
-   "command": "hydarnes",
-   "at": "10:30",
-   "pos": [
-    2650,
-    355.75
-   ],
-   "tol": 200,
-   "desc": "Immortals appear in the Greek rear, after the sortie and the fight over Leonidas' body (Hdt 7.225 [H-mem]). Location is sourced; the 10:30 time is only the sim's hydarnes_rear checkpoint and is weakly sourced, so the grade is C. [grading proposal: docs/research/grading/thermopylae.md]"
-  },
-  {
-   "id": "spartans_hillock",
-   "grade": "B",
-   "kind": "position",
-   "command": "spartans",
-   "at": "11:00",
-   "pos": [
-    1950,
-    355.75
-   ],
-   "tol": 60,
-   "desc": "Survivors retreat to a hillock within the wall and are shot down with missiles (Hdt 7.225 [H-mem]); Kolonos hill location supported by Marinatos 1939 arrowheads [SEC]. Time is an assumption after Leonidas falls around midday (conduct doc phase 4D). [grading proposal: docs/research/grading/thermopylae.md]"
-  },
-  {
-   "id": "spartans_killed",
-   "grade": "A",
-   "kind": "losses",
-   "count": "killed",
-   "min": 0.9,
-   "max": 1.0,
-   "desc": "Spartiates all dead. Min 0.9 x 300 = 270; max 1.0 x 300 = 300. Herodotus gives no survivor among the 300 at the pass (7.224-225 [H-mem]); Eurytus and Aristodemus were at Alpeni, not at the pass (7.229-231 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]",
-   "command": "spartans"
-  },
-  {
-   "id": "thespians_killed",
-   "grade": "A",
-   "kind": "losses",
-   "count": "killed",
-   "min": 0.85,
-   "max": 1.0,
-   "desc": "Thespians die with Leonidas. Min 0.85 x 700 = 595; max 1.0 x 700 = 700. Herodotus names 700 Thespian dead (7.222, 7.227 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]",
-   "command": "thespians"
-  },
-  {
-   "id": "thebans_captured",
-   "grade": "B",
-   "kind": "losses",
-   "count": "captured",
-   "min": 0.5,
-   "max": 1.0,
-   "desc": "Thebans surrender to the Persians rather than fight (Hdt 7.233 [H-mem], Lexundria/Macaulay summary). Min 0.5 x 400 = 200; max 1.0 x 400 = 400. Herodotus does not split the surrendered from the killed, so the band is wide. Note: the JSON's current thebans_yield uses min 0.9; that is tighter than the source supports. [grading proposal: docs/research/grading/thermopylae.md]",
-   "command": "thebans"
-  }
+  {"id": "persian_win", "grade": "A", "kind": "winner", "side": "persian", "desc": "The pass is forced; the Greek rearguard is destroyed"},
+  {"id": "leonidas_killed", "grade": "A", "kind": "leader_killed", "command": "spartans", "from": "09:15", "to": "12:00", "desc": "Leonidas falls in or after the sortie, fighting at the front (Hdt 7.224)"},
+  {"id": "spartans_contact", "grade": "A", "kind": "contact", "command": "spartans", "from": "08:50", "to": "09:40", "desc": "Spartans engage in the wider part around the agora hour"},
+  {"id": "allies_dismissed", "grade": "A", "kind": "contact", "command": "peloponnesians", "never": true, "desc": "Dismissed allies leave before the fighting and never engage (Hdt 7.220-222)"},
+  {"id": "persian_army_holds", "grade": "A", "kind": "army_breaks", "side": "persian", "never": true, "desc": "The Persian host is not broken by 300 Spartans"},
+  {"id": "hydarnes_rear", "grade": "B", "kind": "zone_held", "zone": "greek_rear", "side": "persian", "at": "10:30", "desc": "Hydarnes' column has come down onto the road behind the Greeks"},
+  {"id": "phocians_routed", "grade": "B", "kind": "routs", "command": "phocians", "from": "06:00", "to": "07:00", "desc": "Phocian guard abandons the path at dawn (Hdt 7.217-218)"},
+  {"id": "greek_total", "grade": "B", "kind": "losses", "side": "greek", "min": 1700, "max": 3300, "absolute": true, "desc": "About 2,000 Greeks die in the final day (Spartans, Thespians, helots, Phocians; modern estimate +/-300)"},
+  {"id": "persian_total", "grade": "B", "kind": "losses", "side": "persian", "min": 800, "max": 3500, "absolute": true, "desc": "Persian dead 1,000-2,500 on the final day (sortie 500-1,500 + hillock 500-1,000)"},
+  {"id": "ratio", "grade": "B", "kind": "loss_ratio", "a": "persian", "b": "greek", "min": 0.3, "max": 5.0, "desc": "Persian:Greek dead. Herodotus' 20,000:4,000 is judged inflated (Wikipedia); moderns (Cole, Livingston) give ~1,000:2,000 for the whole battle, so low ratios are allowed; crosscheck/thermopylae.md"},
+  {"id": "kolonos_stand", "grade": "B", "kind": "zone_held", "zone": "kolonos", "side": "greek", "at": "10:30", "desc": "Survivors make their last stand on the hillock behind the wall (Hdt 7.225)"},
+  {"id": "wall_falls", "grade": "C", "kind": "zone_held", "zone": "middle_gate", "side": "persian", "at": "12:00", "desc": "Persians hold the Middle Gate by midday"},
+  {"id": "spartans_killed", "grade": "A", "kind": "losses", "count": "killed", "min": 0.9, "max": 1.0, "desc": "Spartiates all dead. Min 0.9 x 300 = 270; max 1.0 x 300 = 300. Herodotus gives no survivor among the 300 at the pass (7.224-225 [H-mem]); Eurytus and Aristodemus were at Alpeni, not at the pass (7.229-231 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]", "command": "spartans"},
+  {"id": "thespians_killed", "grade": "A", "kind": "losses", "count": "killed", "min": 0.85, "max": 1.0, "desc": "Thespians die with Leonidas. Min 0.85 x 700 = 595; max 1.0 x 700 = 700. Herodotus names 700 Thespian dead (7.222, 7.227 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]", "command": "thespians"},
+  {"id": "thebans_captured", "grade": "B", "kind": "losses", "count": "captured", "min": 0.5, "max": 1.0, "desc": "Thebans surrender to the Persians rather than fight (Hdt 7.233 [H-mem], Lexundria/Macaulay summary). Min 0.5 x 400 = 200; max 1.0 x 400 = 400. Herodotus does not split the surrendered from the killed, so the band is wide. Note: the JSON's current thebans_yield uses min 0.9; that is tighter than the source supports. [grading proposal: docs/research/grading/thermopylae.md]", "command": "thebans"},
+  {"id": "th_d0_spartans", "grade": "B", "kind": "disposition", "command": "spartans", "at": "06:00", "pos": [1762, 356], "pos_sd": 60, "facing": 270, "facing_sd": 15, "desc": "Dawn of day 3: the Greeks still hold the Phocian wall at the Middle Gate (map wall x 1700), as on the former days: 'ere now it was the wall of defence that they guarded' (Hdt 7.223 [V]; wall: Hdt 7.176 [V]). Just east of the wall, facing west down the pass."},
+  {"id": "th_d0_thespians", "grade": "B", "kind": "disposition", "command": "thespians", "at": "06:00", "pos": [1762, 356], "pos_sd": 60, "facing": 270, "facing_sd": 15, "desc": "Dawn of day 3: the Thespians, who stayed by choice (Hdt 7.222 [V]), stand with the Spartans at the wall (Hdt 7.223 [V]), facing west."},
+  {"id": "th_d0_hydarnes", "grade": "B", "kind": "disposition", "command": "hydarnes", "at": "06:00", "pos": [1100, 1500], "pos_sd": 300, "desc": "At dawn Hydarnes' column reached the summit of the Anopaia path after marching all night (Hdt 7.217 [V]); on the map the ridge crest at y ~1500 west of the Phocian post. The exact spot is not given: sd 300 m."},
+  {"id": "th_d1_phocians", "grade": "B", "kind": "disposition", "command": "phocians", "at": "07:00", "pos": [1500, 1640], "pos_sd": 150, "desc": "The Phocians, shot at by the Immortals, fled to the topmost peak of the mountain and prepared there to die; the Persians paid no heed to them (Hdt 7.218 [V]). Map peak: hill at (1500,1640). Formed on the peak an hour after the alarm."},
+  {"id": "th_d2_spartans", "grade": "B", "kind": "disposition", "command": "spartans", "at": "09:20", "pos": [1200, 356], "pos_sd": 250, "facing": 270, "facing_sd": 20, "desc": "The sortie: knowing they must die, Leonidas' men 'advanced now much farther than before into the wider part of the strait' and met the enemy outside the narrows (Hdt 7.223 [V]). Map: the wide part runs from the West Gate narrows (x ~800, 65 m) to the Middle Gate (x ~1600); centre x ~1200, sd 250 m. Facing west."},
+  {"id": "th_d2_thespians", "grade": "B", "kind": "disposition", "command": "thespians", "at": "09:20", "pos": [1200, 356], "pos_sd": 250, "facing": 270, "facing_sd": 20, "desc": "The Thespians fight beside the Spartans in the wider part of the strait (Hdt 7.222-223 [V]), facing west."},
+  {"id": "th_d2_thebans", "grade": "B", "kind": "disposition", "command": "thebans", "at": "09:20", "pos": [1200, 356], "pos_sd": 250, "facing": 270, "facing_sd": 25, "desc": "The Thebans were for a while with the Greeks and 'constrained by necessity to fight against the king's army' (Hdt 7.233 [V]): in the sortie with the others."},
+  {"id": "th_d2_persians", "grade": "B", "kind": "disposition", "command": "wave2", "at": "09:20", "pos": [1050, 350], "pos_sd": 250, "facing": 90, "facing_sd": 20, "desc": "The Persian divisions are driven on into the Greeks in the wider part by officers with whips; many are thrust into the sea or trampled (Hdt 7.223 [V]): the division in contact faces east, its front in the wide part west of the Greeks."},
+  {"id": "th_d3_hydarnes", "grade": "B", "kind": "disposition", "command": "hydarnes", "at": "10:15", "pos": [2300, 380], "pos_sd": 350, "facing": 270, "facing_sd": 30, "desc": "The men with Ephialtes come up behind the Greeks (Hdt 7.225 [V]). The path ends at Alpenus, east of the pass (Hdt 7.216 [V]), so they come west along the coast road from the East Gate (map x 2600-2900) toward the Middle Gate: centre ~(2300,380), sd 350 m, facing west (sd 30)."},
+  {"id": "th_d4_spartans", "grade": "B", "kind": "disposition", "command": "spartans", "at": "10:30", "pos": [1950, 356], "pos_sd": 100, "desc": "The last stand: on Hydarnes' arrival they withdrew to the narrow part of the way, passed within the wall and took post, all save the Thebans, on the hillock at the mouth of the pass (Hdt 7.225 [V]); the Kolonos hill east of the wall (Marinatos 1939 arrowheads [S]; map hill at 1950,356). sd 100 m: the hillock is small, but its distance behind the wall on the map (250 m) is itself a reconstruction (Marinatos [S])."},
+  {"id": "th_d4_thespians", "grade": "B", "kind": "disposition", "command": "thespians", "at": "10:30", "pos": [1950, 356], "pos_sd": 100, "desc": "The Thespians die on the hillock with the Spartans (Hdt 7.225-226 [V])."},
+  {"id": "th_d4_hydarnes", "grade": "B", "kind": "disposition", "command": "hydarnes", "at": "11:00", "pos": [2100, 360], "pos_sd": 200, "desc": "The hillock surrounded: 'others standing around' it (Hdt 7.225 [V]); Hydarnes' column, from the east, closes on the hillock from the rear. Centre within ~200 m of it on the east side."},
+  {"id": "th_d4_archers", "grade": "B", "kind": "disposition", "command": "archers", "at": "11:00", "pos": [1650, 356], "pos_sd": 250, "facing": 90, "facing_sd": 30, "desc": "The frontal Persians come up from the west: 'some attacking them in front and throwing down the wall of defence', and the defenders are overwhelmed with missiles (Hdt 7.225 [V]). The archers stand within bowshot west of the wall (map wall x 1700, hillock 1950): centre ~(1650,356), sd 250 m, facing east."}
  ],
  "grading": {
   "objective": 3,
