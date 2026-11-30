@@ -79,3 +79,31 @@ Instrumentation, seeds 1-4, per battle (median over side-runs of the per-side p5
 | rocroi | 19 -> 29 | 95 -> 91 | 11.7% -> 16.7% | 780 -> 930 | 6,200 -> 7,300 |
 | leuthen | 9.4 -> 14.2 | 48 -> 29 | 9.4% -> 9.3% | 500 -> 490 | 28,600 -> 28,700 |
 Drain before routs (mean share): "army" 9-37% (A) vs 2-30% (B); "flank" 22-48% (A) vs 31-47% (B); "loss" 6-18% (A) vs 4-22% (B).
+
+## 2026-11-30 — run 5 (frozen build of f4f3a1f in a temporary worktree; bands ON by default in this build)
+
+Variants via BSIM_TUNE: A defaults; B second_front_k 1.0 (re-facing with turning cost); C as B with second_front_cost 0; D seg_fear_k 1.0, seg_diffuse 0.5, seg_breach_shock 0.15 (lateral cell morale); E bands off (band_fear_k 1.0, band_step_s 0, band_relief_s 0).
+compare.sh protocol (4 runs, 6 if |Δ|<3); because 4-run deltas swung by up to ±5 on a single winner flip, every battle with |Δ|≥3 was re-checked at 8 runs (fixed seeds 1-8). Values: compare.sh Δ / 8-run fidelity.
+
+A vs run-4 B: identical in all five (65.3 / 46.0 / 45.0 / 94.4 / 60.8 at 6 runs). E reproduces run-4 A exactly. The "never within a window" scoring fix does not touch these battles.
+
+| battle | A (8 runs) | B Δ (cmp / 8-run) | C Δ | D Δ | E Δ |
+|---|---|---|---|---|---|
+| carrhae | 45.0 (6) | −1.3 | −1.6 | −0.3 | +1.1 |
+| adrianople | 62.1 | +3.6 / 60.3 (−1.8) | −5.3 / 57.4 (−4.7) | +4.5 / 60.2 (−1.9) | −1.7 / 62.6 (+0.5) |
+| bannockburn | 47.1 | 0 / 47.1 (0) | 0 / 47.1 (0) | +8.4 / 50.2 (+3.1) | +1.5 / 48.6 (+1.5) |
+| rocroi | 58.5 | −9.4 / 51.0 (−7.5) | −9.7 / 51.8 (−6.7) | −5.3 / 55.7 (−2.8) | −4.1 / 55.0 (−3.5) |
+| leuthen | 92.6 | −9.4 / 85.1 (−7.5) | 0 / 92.8 (+0.2) | +2.1 / 95.9 (+3.3) | −3.5 / 92.7 (+0.1) |
+
+Winners at 8 runs: Leuthen pr 6 au 2 (A), pr 3 au 5 (B: in 3 of 4 traced seeds no army breaks at all, the result falls to the tie-break), pr 8 (C, D). Rocroi sp 7-8 in all. Adrianople rom 6-8 in all (C rom 8). Bannockburn eng 8 in all.
+
+Instrumentation, seeds 1-4 (median of side-run p50s; E -> A -> B / C / D):
+| battle | melee min before rout p50 | p90 | losses at rout | melee cas/run |
+|---|---|---|---|---|
+| carrhae | 3.3 -> 4.2 -> 5.5 / 5.3 / 5.0 | 11 -> 8 -> 12 / 15 / 12 | 2.4 -> 3.3 -> 1.7 / 2.2 / 4.2% | 57-69 |
+| adrianople | 9.4 -> 13.6 -> 14.9 / 16.2 / 17.9 | 25 -> 34 -> 38 / 39 / 45 | 3.4 -> 2.4 -> 2.8 / 1.8 / 3.0% | 58 -> 94 -> 128 / 120 / 136 |
+| bannockburn | 10.0 -> 9.9 -> = / = / 9.4 | 18 -> 13 -> = / = / 42 | 9.2 -> 10.6 -> = / = / 22.8% | 56 -> 46 -> = / = / 145 |
+| rocroi | 19 -> 29 -> 18 / 19 / 23 | 95 -> 91 -> 67 / 102 / 94 | 11.7 -> 16.7 -> 21.4 / 18.6 / 16.2% | 780-930 |
+| leuthen | 9.4 -> 14.2 -> 16.9 / 13.8 / 12.9 | 48 -> 29 -> 46 / 36 / 26 | 9.4 -> 9.3 -> 6.5 / 11.7 / 8.2% | 360-500 |
+Army-break times: Adrianople later with C/D (D up to 17:54); Rocroi attacker breaks earlier with B/C (07:31-08:21 vs A 07:47-09:50); Leuthen B: one break in 4 seeds.
+Pursuit casualties still 3,100-28,700 per run in every variant.
