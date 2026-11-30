@@ -1158,7 +1158,7 @@ impl Default for Tuning {
             barrier_k: 1.0,
             crush_k: 0.0,
             bout_luck: 0.0,
-            relief_k: 0.0,
+            relief_k: 1.0,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,
