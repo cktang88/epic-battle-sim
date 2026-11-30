@@ -193,3 +193,16 @@ Trace notes: with the HA set, Carrhae horse archers (500-man elements in cav_loo
 Per 4-seed half (seeds 1-4 / 5-8): A9 carr 44.6/45.9, adr 53.2/63.1, ban 53.1/55.2, roc 57.5/59.1, leu 87.4/85.6; L250 48.0/52.5, 72.6/73.6, =, 70.8/55.9, =; L250HA 68.8/63.0, 72.0/67.6, =, 70.8/55.9, =; L400HA 58.9/53.9, 74.9/74.7, =, 57.5/59.1, =; HA5 74.5/80.8, 58.2/77.9, 53.1/55.2, 59.7/52.0, 88.6/86.3.
 HA5 seeds 5-8 Carrhae: Roman losses p50 19% (source band 15-45%), Parthian p50 21% (band <=5%; A9 ~55%).
 Bannockburn and Leuthen are bit-identical under loose_max_w (no open-order bodies wider than 250 m). Rocroi moves only when the cap is below the commanded-musketeer body's skirmish frontage (~375 m): L250 changes it, L400 does not. Local trace (L250HA, seed 2): horse archers still caught by Roman horse sallying from the square and then by cohorts; fire on the Romans 670-1,370 per run (A: 50-210).
+
+## 2026-11-30 — run 10 (RunPod; worktree at origin/main e156e6e; defaults now include loose_max_w 250, mask_exact/traj_k, Hydaspes elephant switches, chief_leaves). 8 seeds = two 4-seed labels (1-4, 5-8), mean shown; historical winner wins / 8.
+C = HA set + ha_bow_only + swarm_front_m 200 + ha_evade_cav + ha_disengage + feint_shoot + ha_band + loose_turn_clear 2 + ltc_pivot; B = C without loose_turn_clear/ltc_pivot.
+
+| battle | A10 | C | C−A10 | B | B−A10 |
+|---|---|---|---|---|---|
+| carrhae | 50.3 (0) | 85.1 (7) | +34.8 | 78.9 (4) | +28.6 |
+| adrianople | 73.1 (4) | 75.3 (5) | +2.2 | 60.5 (1) | −12.6 |
+| bannockburn | 54.2 (0) | 54.2 (0) | 0 | 54.2 (0) | 0 |
+| rocroi | 61.2 (2) | 59.2 (1) | −2.0 | 61.2 (2) | 0 |
+| leuthen | 87.0 (8) | 88.2 (7) | +1.2 | 87.0 (8) | 0 |
+Halves (1-4 / 5-8): A10 48.0/52.5, 72.6/73.6, 53.1/55.2, 67.9/54.5, 88.3/85.7; C 84.2/86.0, 82.4/68.1, =, 59.8/58.5, 86.5/89.8; B 78.0/79.7, 57.8/63.2, =, 67.9/54.5, 88.3/85.7 (B bit-identical to A10 on Rocroi, Leuthen, Bannockburn).
+Carrhae loss medians (halves): A10 Romans 2.0/5.9%, Parthians 60/56%; C Romans 26.8/34.3%, Parthians 14.8/11.9%; B Romans 16.2/21.6%, Parthians 31.6/38.7%. Source bands: Romans 15-45%, Parthians <=5%.
