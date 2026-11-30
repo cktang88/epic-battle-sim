@@ -101,6 +101,9 @@ pub struct Tuning {
     pub unans_harm_k: f32,
     /// 1 = an enemy beyond 60 m with no terrain line of sight (crest, wood, village) is not perceived.
     pub los_perceive: f32,
+    /// Max frontage (m) of an open-order body (file_w >= 2); beyond it the body deepens. 0 = off.
+    /// PROVISIONAL 250 m.
+    pub loose_max_w: f32,
     /// With los_perceive: an enemy last seen within this many seconds and since moved < 150 m is
     /// still perceived (PROVISIONAL 600 s).
     pub los_memory_s: f32,
@@ -324,6 +327,7 @@ impl Default for Tuning {
             ha_flank: 0.0,
             unans_harm_k: 0.0,
             los_perceive: 0.0,
+            loose_max_w: 0.0,
             los_memory_s: 600.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,

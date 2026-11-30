@@ -165,3 +165,18 @@ Ablations at A7 (16 runs, one switch group turned off; fidelity):
 | plan_waits + leader_follows 0 | 50.8 | 86.1 | 57.6 | 61.9 |
 Carrhae with close_fire_m 0: 42.7 (identical; horse-archer fire happens at 50-150 m).
 Leuthen A7 checkpoint shifts vs A6: flanked wing routs in window 100% -> 44% (median rout ~2 h after the attack opens), defender's army breaks 69% -> 19%, counter-attacking cavalry routed 38% -> 19%.
+
+## 2026-11-30 — run 8 (RunPod pod; worktree at origin/main 22f0633, clean; ho8_los at 477564e with LOS memory). Held-out files uploaded to the pod's /workspace/heldout/ (outside the repo).
+16 seeds except ho8_los (4 seeds, after the 4-seed policy change). Fidelity (historical winner wins / runs). Pod and local builds agree exactly (ho8_ff0 = local A7 except Bannockburn, whose longbowmen no longer carry stakes).
+
+| battle | A7 | A8 | A8−A7 | HA | HA−A8 | standoff only | +evade | shot only | flank only |
+|---|---|---|---|---|---|---|---|---|---|
+| carrhae | 42.7 (0/16) | 45.2 (0) | +2.5 | 42.5 (0) | −2.7 | 44.1 (0) | 42.7 (0) | 42.2 (0) | 44.2 (0) |
+| adrianople | 64.2 (4) | 63.2 (4) | −1.0 | 69.6 (8) | +6.4 | 60.8 (3) | 60.1 (3) | 64.9 (4) | 65.1 (5) |
+| bannockburn | 56.8 (1) | 56.4 (1) | −0.4 | 47.5 (0) | −8.9 | 47.5 (0) | 47.5 (0) | 56.4 (1) | 56.4 (1) |
+| rocroi | 56.0 (1) | 58.0 (0) | +2.0 | 56.4 (1) | −1.6 | 56.4 (1) | 56.4 (1) | 58.0 (0) | 58.0 (0) |
+| leuthen | 86.2 (13) | 87.6 (14) | +1.4 | 87.6 (14) | 0 | 87.6 (14) | 87.6 (14) | 87.6 (14) | 87.6 (14) |
+
+Ablations at A8 (16 seeds): flank_free 0 = 64.2 / 57.1 / 42.7 / 86.2 / 56.0 (adr/ban/carr/leu/roc; reproduces A7, so A8−A7 is flank_free + stakes off the unit type); Marathon set 0 = 56.8 / 52.9 / 42.6 / 89.6 / 53.7; support_lateral 0 = 66.0 / 51.7 / 43.1 / 86.7 / 56.5.
+los_perceive 1 (4 seeds) vs A8 at seeds 1-4 (local): carrhae 44.6 vs 44.6, adrianople 53.3 vs 53.2, bannockburn 53.1 vs 53.1, rocroi 60.1 (1/4) vs 57.5 (0/4), leuthen 88.1 (3/4) vs 87.4 (3/4).
+Trace notes: with the HA set, Carrhae horse archers (500-man elements in cav_loose, 2 ranks x 2.5 m = ~625 m frontage) still come into hand contact: when an element turns to evade, its rigid 600 m front sweeps into the square's faces. Same scenario with the HA elements at 4 ranks (local, 8 seeds): A 43.5 (1/8) -> HA 50.3 (3/8). ha_standoff's flank exemption applies to all cavalry vs infantry, which is what moves Bannockburn (no horse archers there).

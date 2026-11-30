@@ -940,7 +940,16 @@ impl World {
             e.depth = (men / f.files).max(1.0) * f.rank_d;
             return;
         }
-        let ranks = e.ranks.max(1.0);
+        let mut ranks = e.ranks.max(1.0);
+        // a loose swarm is not a rigid bar a kilometre long: skirmishers and horse archers worked in
+        // small groups, so past a few hundred metres of front an open-order body deepens instead
+        // of stretching (held-out run 8: a 500-man horse-archer element 2 deep was a 625 m solid
+        // front that swept into the enemy as it wheeled)
+        let mw = self.tun.loose_max_w;
+        if mw > 0.0 && f.file_w >= 2.0 && men / ranks * f.file_w > mw {
+            ranks = (men * f.file_w / mw).ceil();
+            e.ranks = ranks;
+        }
         let files = (men / ranks).max(1.0);
         e.width = files * f.file_w;
         e.depth = ranks * f.rank_d;

@@ -486,7 +486,7 @@ impl World {
                         // flank is lost to a body that closes on it (Pharsalus: Pompeian cohorts in
                         // the intervals of Caesar's line threw pila but did not take it in flank)
                         // horsemen free of contact are not outflanked by foot they can outride
-                        if self.tun.ha_standoff > 0.0 && matches!(self.els[i].kind, Kind::Cavalry) && o.kind == Kind::Infantry && gap > 30.0 {
+                        if self.tun.ha_standoff > 0.0 && matches!(self.els[i].kind, Kind::Cavalry) && self.reg.unit_types[self.els[i].ut].skirmisher && o.kind == Kind::Infantry && gap > 30.0 {
                             facing_me = false;
                         }
                         if self.tun.flank_closing > 0.0 && facing_me && o.charge != Some(i as u32) && gap > 10.0 {
