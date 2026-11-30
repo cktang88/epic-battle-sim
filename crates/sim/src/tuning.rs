@@ -107,6 +107,43 @@ pub struct Tuning {
     /// With los_perceive: an enemy last seen within this many seconds and since moved < 150 m is
     /// still perceived (PROVISIONAL 600 s).
     pub los_memory_s: f32,
+    /// 1 = a loose-order body (file_w >= 2: skirmishers, loose horse) does not swing its footprint
+    /// into an enemy body it is clear of when it turns: the men face about individually inside the
+    /// ground they hold (a swarm has no pivot flank), so a 500-horse swarm 600 m across that turns to
+    /// ride off does not sweep its far end through the enemy line. 0 = the footprint rotates as a
+    /// rigid bar about its centre and can create contact by turning alone (before).
+    pub loose_turn_clear: f32,
+    /// 1 = (with ha_evade) horse archers also ride clear of close-order enemy horse that is charging
+    /// them or within its charge reach, at the gallop (not the canter they use against foot): the
+    /// Parthians "turned and fled" before Publius' horse and shot as they went (Plutarch, Crassus
+    /// 25.3-4; Dio 40.21-22), steppe horse archers gave way before heavier horse rather than stand
+    /// (Maurice, Strategikon 11.2 on the Scythians). 0 = they evade foot only (before).
+    pub ha_evade_cav: f32,
+    /// Metres: a commander who does not lead from the front keeps his post at least this far from
+    /// any enemy body, stepping back along his line of retreat from the median of his command until
+    /// it is clear. The median of an army that surrounds its enemy lies on the enemy (Carrhae-type
+    /// envelopments, a ring round a square or laager); the general watched from outside the ring
+    /// (Onasander 33: the general should not fight hand to hand; Plutarch, Crassus 26-27 has Surena
+    /// directing, never in bowshot). 0 = post at the median + fixed offset (before).
+    pub leader_post_clear: f32,
+    /// Metres: the greatest frontage of a loose-order mounted skirmisher body (horse archers,
+    /// javelin horse); a wider body keeps its ground area (file_w x rank_d per rider) but is drawn
+    /// deeper. A swarm shooting on the move rides in a circulating ring or files, not a two-deep line
+    /// (Arrian, Tactica 40, the 'Cantabrian' ride; Plutarch, Crassus 24: the Parthians rode round the
+    /// square in bands), so 500 riders do not form a rigid bar 600 m long whose ends brush the enemy
+    /// whenever its centre keeps its distance. 0 = frontage from the formation's ranks (before).
+    pub swarm_front_m: f32,
+    /// 1 = horse archers (with arrows left) who end a feigned flight turn on their pursuers with the
+    /// bow, not the sword: they wheel and shoot them down while the heavy horse charges (Plutarch,
+    /// Crassus 25.4-5: the Parthians before Publius turned, rode round his men and shot them in the
+    /// dust while the mailed horse came on; Herodotus 4.128 and Maurice, Strategikon 11.2 on the
+    /// steppe tactic). 0 = every feint ends in a shock charge (before).
+    pub feint_shoot: f32,
+    /// 1 = (with ha_evade) horse archers in hand contact with foot alone ride off out of it: foot
+    /// cannot hold horse that will not stay (Xenophon, Hipparchicus 8.5-7 and Cyropaedia 1.4; the
+    /// Parthians never let Crassus' foot come to grips, Plutarch, Crassus 24.4-6, Dio 40.22). They take
+    /// the blows of that moment and lose some order. 0 = once touched they fight it out (before).
+    pub ha_disengage: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -367,6 +404,12 @@ impl Default for Tuning {
             los_perceive: 0.0,
             loose_max_w: 0.0,
             los_memory_s: 600.0,
+            loose_turn_clear: 0.0,
+            ha_evade_cav: 0.0,
+            leader_post_clear: 0.0,
+            swarm_front_m: 0.0,
+            feint_shoot: 0.0,
+            ha_disengage: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             push_bal_k: 1.0,

@@ -205,7 +205,7 @@ impl World {
             // 4.4-7.5: horses.md), twice a running legionary's pace and a gait a horse keeps up for
             // many minutes; galloping away each time foot comes on would blow the horses within
             // three minutes (gallop_blow_s) and leave them to be caught at a walk
-            let canter = self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false);
+            let canter = self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false) && !self.ha_cav_near(i);
             if canter {
                 speed = speed.min(6.0f32.max(ut.walk * 1.44));
             }
@@ -230,8 +230,14 @@ impl World {
                 // locked in hand contact a close-order body cannot wheel (see below)
                 let locked = e.act == Act::Melee || e.melee_any || (!e.contacts.is_empty() && f.file_w < 2.0);
                 if !all_round && !locked {
+                    let f0 = e.facing;
                     e.turn_toward(face_to, turn, dt);
+                    let f1 = e.facing;
+                    if f.file_w >= 2.0 && !self.turn_clear(i, f0, f1) {
+                        self.els[i].facing = f0;
+                    }
                 }
+                let e = &mut self.els[i];
                 e.vel = V2::ZERO;
                 self.relax_segments(i);
                 continue;
@@ -343,10 +349,19 @@ impl World {
             let turn = self.turn_rate(i);
             let all_round = f.all_round;
             let loose = f.file_w >= 2.0 || f.mounted && f.file_w >= 2.0;
+            let loose_turn_ok = if fleeing || loose {
+                let f0 = e.facing;
+                let f1 = wrap_angle(f0 + wrap_angle(want - f0).clamp(-1.2 * dt, 1.2 * dt));
+                self.turn_clear(i, f0, f1)
+            } else {
+                true
+            };
             let e = &mut self.els[i];
             if fleeing || loose {
                 // individuals simply turn and go
-                e.turn_toward(want, 1.2, dt);
+                if loose_turn_ok {
+                    e.turn_toward(want, 1.2, dt);
+                }
             } else if diff > 1.9 && !all_round {
                 // formed body: about-face (each man turns in place) costs a moment, not a wheel
                 if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == e.name).unwrap_or(false) {
@@ -506,6 +521,36 @@ impl World {
             }
         }
         (step, by_friend)
+    }
+
+    /// (loose_turn_clear) May element i's footprint turn from facing f0 to f1? Not if the turned
+    /// footprint would overlap a standing enemy body that the present one is clear of: the riders
+    /// or skirmishers of a loose body turn each on his own ground, they do not swing the body's far
+    /// end round like the flank of a close-order line. Always true when the switch is off.
+    fn turn_clear(&self, i: usize, f0: f32, f1: f32) -> bool {
+        if self.tun.loose_turn_clear <= 0.0 || f0 == f1 {
+            return true;
+        }
+        let e = &self.els[i];
+        if self.reg.formations[e.form].file_w < 2.0 {
+            return true;
+        }
+        let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
+        let new = crate::geom::Obb::new(e.pos, f1, e.width, e.depth);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, cur.radius() + 5.0, |j| nb.push(j));
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if j == i || o.side == e.side || !o.active() || o.state.fleeing() {
+                continue;
+            }
+            let ob = o.obb();
+            if new.gap(&ob) < 0.5 && cur.gap(&ob) >= 0.5 {
+                return false;
+            }
+        }
+        true
     }
 
     fn turn_rate(&self, i: usize) -> f32 {

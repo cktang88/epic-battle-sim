@@ -953,6 +953,12 @@ impl World {
         let files = (men / ranks).max(1.0);
         e.width = files * f.file_w;
         e.depth = ranks * f.rank_d;
+        // (swarm_front_m) a loose mounted skirmisher swarm is drawn deeper, not wider, past a frontage
+        let cap = self.tun.swarm_front_m;
+        if cap > 0.0 && e.kind == Kind::Cavalry && f.mounted && f.file_w >= 2.0 && ut.skirmisher && e.width > cap {
+            e.depth *= e.width / cap;
+            e.width = cap;
+        }
     }
 
     /// Whether a body is made of depth bands: close-order foot or horse (not skirmishers, guns,

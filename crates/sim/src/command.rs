@@ -624,6 +624,38 @@ impl World {
                         .map(|el| el.pos)
                 }),
             };
+            // (leader_post_clear) a post behind the median of an enveloping army can lie on the enemy.
+            // He takes the first post clear of every enemy body: behind the median, the median itself,
+            // then the place of one of his own bodies; if none is clear, the one farthest from the enemy
+            let pos = match pos {
+                Some(p0) if !front && self.tun.leader_post_clear > 0.0 => {
+                    let clear = self.tun.leader_post_clear;
+                    let gap_at = |p: V2| -> f32 {
+                        let pt = crate::geom::Obb::new(p, 0.0, 1.0, 1.0);
+                        self.els.iter().filter(|o| o.side != side && o.active() && !o.state.fleeing()).map(|o| o.obb().gap(&pt)).fold(f32::MAX, f32::min)
+                    };
+                    let mut cands = vec![p0];
+                    if let Some(m) = self.cmd_median(c) {
+                        cands.push(m);
+                    }
+                    cands.extend(self.cmds[c].all_elements.iter().map(|&e| &self.els[e]).filter(|el| el.fighting()).map(|el| el.pos));
+                    let mut best_p = p0;
+                    let mut best_g = f32::MIN;
+                    for q in cands {
+                        let g = gap_at(q);
+                        if g >= clear {
+                            best_p = q;
+                            break;
+                        }
+                        if g > best_g {
+                            best_g = g;
+                            best_p = q;
+                        }
+                    }
+                    Some(best_p)
+                }
+                other => other,
+            };
             if let Ok(nm) = std::env::var("BSIM_DEBUG_LEADER") {
                 if self.cmds[c].leader.as_ref().map(|l| l.spec.name.contains(&nm)).unwrap_or(false) && self.tick % 30 == 0 {
                     let near: Vec<String> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].active() && pos.map(|p| self.els[e].pos.dist(p) < self.els[e].obb().radius() + 25.0).unwrap_or(false)).map(|&e| format!("{}[{:?} men {:.0} d {:.0}]", self.els[e].name, self.els[e].state, self.els[e].men, self.els[e].nearest_enemy.map(|x| x.1).unwrap_or(-1.0))).collect();

@@ -70,13 +70,19 @@ impl World {
         for &j in &near {
             let j = j as usize;
             let o = &els[j];
-            if o.side == side || !o.active() || o.state.fleeing() || o.kind != Kind::Infantry {
+            if o.side == side || !o.active() || o.state.fleeing() {
+                continue;
+            }
+            // (ha_evade_cav) close-order horse (not another swarm) is a threat too; it reaches farther
+            let horse = self.tun.ha_evade_cav > 0.0 && o.kind == Kind::Cavalry && self.reg.formations[o.form].file_w < 2.0;
+            if o.kind != Kind::Infantry && !horse {
                 continue;
             }
             foot.push(j);
             let g = me.gap(&self.obbs[j]);
             let charging_me = o.charge == Some(i as u32) || (o.act == Act::Charging && o.vel.dot(e.pos - o.pos) > 0.0);
-            if g < keep || (charging_me && g < 2.0 * keep) {
+            let reach = if horse { 2.0 * keep } else { keep };
+            if g < reach || (charging_me && g < 2.0 * reach) {
                 threatened = true;
                 threat = threat + (e.pos - o.pos).norm() * (1.0 / (g.max(5.0)));
             }
@@ -130,6 +136,23 @@ impl World {
             }
         }
         best
+    }
+
+    /// (ha_evade_cav) Is close-order enemy horse within 300 m of horse-archer body i? Then it
+    /// evades at the gallop: a canter does not outrun charging horse.
+    pub fn ha_cav_near(&self, i: usize) -> bool {
+        if self.tun.ha_evade_cav <= 0.0 {
+            return false;
+        }
+        let e = &self.els[i];
+        let me = self.obbs[i];
+        let mut near: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, 300.0 + me.radius(), |id| near.push(id));
+        near.iter().any(|&j| {
+            let o = &self.els[j as usize];
+            o.side != e.side && o.active() && !o.state.fleeing() && o.kind == Kind::Cavalry
+                && self.reg.formations[o.form].file_w < 2.0 && me.gap(&self.obbs[j as usize]) < 300.0
+        })
     }
 
     /// Cached LOS factor between two elements (refreshed every 20 s).
@@ -845,6 +868,23 @@ impl World {
                     continue;
                 }
             }
+            // (ha_disengage) horse archers touched by foot only ride out of reach
+            if self.els[i].melee_any && self.tun.ha_disengage > 0.0 && self.tun.ha_evade > 0.0 && !self.els[i].state.fleeing() && self.horse_archer_kind(i, false) {
+                let foot_only = self.els[i].contacts.iter().all(|c| self.els[c.0 as usize].kind == Kind::Infantry);
+                if foot_only {
+                    if let Some(goal) = self.ha_evade_goal(i) {
+                        let e = &mut self.els[i];
+                        if e.act != Act::Evading {
+                            e.cohesion = (e.cohesion - 0.05).max(0.0);
+                        }
+                        e.evade_left = e.evade_left.max(2.0 * self.dt);
+                        e.goal = goal;
+                        e.act = Act::Evading;
+                        e.charge = None;
+                        continue;
+                    }
+                }
+            }
             if self.els[i].melee_any {
                 // in contact: fight (melee.rs). Charging continues into melee.
                 let e = &mut self.els[i];
@@ -1018,16 +1058,18 @@ impl World {
             }
             // feint: after running the distance, turn on pursuers
             if self.els[i].mode == Mode::Feint {
+                let shoot = self.tun.feint_shoot > 0.0 && self.horse_archer_kind(i, true);
                 let e = &mut self.els[i];
                 e.feigning = true;
                 if e.pos.dist(e.goal) < 20.0 {
                     e.feigning = false;
                     e.mode = Mode::Attack;
-                    e.style = AttackStyle::Shock;
+                    e.style = if shoot { AttackStyle::Skirmish } else { AttackStyle::Shock };
                     e.engage_r = 500.0;
                     e.goal = e.pos;
                     let name = e.name.clone();
-                    self.event("feint_turn", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} turns about and charges its pursuers"));
+                    let how = if shoot { "shoots down" } else { "charges" };
+                    self.event("feint_turn", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} turns about and {how} its pursuers"));
                 }
                 self.els[i].act = Act::Moving;
                 continue;

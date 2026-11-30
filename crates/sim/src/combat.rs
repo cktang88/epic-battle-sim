@@ -834,7 +834,11 @@ impl World {
                     let heavy = tu.protection.melee >= 0.4 || tu.protection.shield >= 0.15;
                     let _ = tf;
                     let era_k = if pre_gunpowder && heavy { 0.35 } else { 1.0 };
-                    let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
+                    let mut p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
+                    // (ha_disengage) horse archers charged by foot ride off, they are not routed by it
+                    if self.tun.ha_disengage > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(ti, false) {
+                        p_break = 0.0;
+                    }
                     // ... and the same holds for the attacker: armoured spearmen charging at the run
                     // came to grips (Hdt 6.112: the Athenians "charged the barbarians at a run" and
                     // fought hand to hand, 6.113). Faltering short to trade fire is the musket age's
