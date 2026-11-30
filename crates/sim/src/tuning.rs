@@ -573,10 +573,20 @@ pub struct Tuning {
     /// 3.115 / Livy 22.47 the Roman and Carthaginian horse at Cannae). Unlike elite_demor_cap, a body
     /// that breaks for good (Zama's Carthaginian lines, the Guard at Waterloo) still counts in full.
     pub elite_rally_k: f32,
+<<<<<<< ours
     /// (refuse_fire_fix) 1 = the +0.05 refusal chance for "a volley at close range staggers the
     /// charge" is triggered by fire the CHARGING horse is receiving (its own incoming_tick), as the
     /// comment intends; 0 = old: triggered by fire the defender is receiving (wrong body).
     pub refuse_fire_fix: f32,
+=======
+    /// (mor_cap_fix) 1 = the morale cap (morale0 + 0.08 aura + 0.05) only stops recovery from
+    /// lifting a band above it; drains still act on a band that is already above it. 0 = old: the
+    /// clamp `m.max(cap.min(m_new)).min(m.max(cap))` returns the OLD morale whenever both old and new
+    /// are above the cap, so every drain smaller than (m - cap) is discarded each tick and a band
+    /// left above its cap (leader rode off or fell, band offsets re-centred) is frozen there until
+    /// a one-off shock knocks it below (morale audit 2026-11-30).
+    pub mor_cap_fix: f32,
+>>>>>>> theirs
 
     // ---- misc
     pub perceive_every: u32,
@@ -765,7 +775,11 @@ impl Default for Tuning {
             elite_cap_mode: 1.0,
             cav_shun_eleph: 100.0,
             elite_rally_k: 0.0,
+<<<<<<< ours
             refuse_fire_fix: 0.0,
+=======
+            mor_cap_fix: 0.0,
+>>>>>>> theirs
 
             perceive_every: 3,
             cell_m: 120.0,

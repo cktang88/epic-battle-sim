@@ -388,7 +388,13 @@ impl World {
                     m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock
                 };
                 // leaders/supports can lift men a little above their baseline, never far
-                m_b[b] = if m_new > cap { m.max(cap.min(m_new)).min(m.max(cap)) } else { m_new }.clamp(0.0, 1.0);
+                // (mor_cap_fix) recovery may not lift a band above the cap, but drains always act
+                m_b[b] = if m_new > cap {
+                    if tun.mor_cap_fix > 0.0 { m_new.min(m.max(cap)) } else { m.max(cap.min(m_new)).min(m.max(cap)) }
+                } else {
+                    m_new
+                }
+                .clamp(0.0, 1.0);
             }
             let (nf, nr) = (e.front_men, e.rear_men);
             if !e.band || nr <= 0.0 || nf <= 0.0 || m_b[0] == m_b[1] {
