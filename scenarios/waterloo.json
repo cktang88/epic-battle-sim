@@ -4579,6 +4579,7 @@
      "echelon": "division",
      "leader": {
       "name": "Lt-Gen Sir Thomas Picton",
+      "with": "kempt",
       "skill": 0.8,
       "aggression": 0.58,
       "initiative": 0.7,

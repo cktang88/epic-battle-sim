@@ -742,6 +742,7 @@
      "echelon": "wing",
      "leader": {
       "name": "T. Quinctius Flamininus",
+      "with": "leg1",
       "skill": 0.8,
       "aggression": 0.6,
       "initiative": 0.7,

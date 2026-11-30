@@ -504,6 +504,7 @@
      "echelon": "wing",
      "leader": {
       "name": "Alexander III",
+      "with": "mac_comp",
       "skill": 0.93,
       "aggression": 0.9,
       "initiative": 0.92,

@@ -370,6 +370,7 @@
    "echelon": "army",
    "leader": {
     "name": "Duke William of Normandy",
+    "with": "centre",
     "skill": 0.9,
     "aggression": 0.6,
     "initiative": 0.6,
