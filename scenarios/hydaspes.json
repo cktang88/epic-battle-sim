@@ -750,14 +750,15 @@
          "line": [
           [
            2150,
-           2810
+           2690
           ],
           [
            4500,
-           2810
+           2690
           ]
          ],
-         "ranks": 10
+         "ranks": 10,
+         "note": "Close behind the elephant line (y 2650), 40 m back instead of 160: Porus posted the infantry 'not occupying a line on a level with the beasts, but in a second line behind them, only so far distant that the companies of foot might be pushed forward a short distance into the spaces between them' (Arrian 5.15.6 [V]); the wing infantry 'beyond the elephants on the wings' (5.15.7 [V]) on the same line"
         },
         {
          "type": "indian_infantry",
@@ -768,11 +769,11 @@
          "line": [
           [
            1650,
-           2770
+           2690
           ],
           [
            1850,
-           2770
+           2690
           ]
          ],
          "ranks": 10
@@ -786,11 +787,11 @@
          "line": [
           [
            4750,
-           2770
+           2690
           ],
           [
            4950,
-           2770
+           2690
           ]
          ],
          "ranks": 10
@@ -1420,19 +1421,6 @@
    "desc": "Alexander survives"
   },
   {
-   "id": "hyd_coenus_rear",
-   "grade": "B",
-   "kind": "position",
-   "command": "mac_coenus",
-   "at": "09:00",
-   "pos": [
-    5375,
-    3050
-   ],
-   "tol": 300,
-   "desc": "Coenus' hipparchies arrive in the rear of the Indian right-wing cavalry (ind_cavr, x 5050-5700, y 2760). Arrian V.17 [D]: 'Coenus also appeared with his men in their rear, according to his instructions.' The point sits 290 m behind that line, inside the flank, not at the script's route end (5400,3400). Note: the JSON and Arrian put Coenus on the Indian right, not the left as the grading brief suggested; this checkpoint follows the JSON and Arrian. Timing 09:00 is a design window after the 08:10 trigger. [grading proposal: docs/research/grading/hydaspes.md]"
-  },
-  {
    "id": "hyd_cavl_at_elephants",
    "grade": "B",
    "kind": "position",
@@ -1487,6 +1475,122 @@
    "min": 0.01,
    "max": 0.07,
    "desc": "Macedonian dead 0.020 (Arrian, about 300) to 0.066 (Diodorus, about 980) of the sim's 14,800. Band 0.01-0.07 is 148-1,036 men. Arrian's figure is partial, so the lower edge is a floor. Existing mac_losses max 0.09 is consistent with the band. [grading proposal: docs/research/grading/hydaspes.md]"
+  },
+  {
+   "id": "hyd_d0700_ind_eleph",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "ind_eleph",
+   "at": "07:00",
+   "pos": [
+    3325,
+    2650
+   ],
+   "pos_sd": 300,
+   "facing": 0,
+   "facing_sd": 10,
+   "front": 2600,
+   "front_sd": 1000,
+   "desc": "Porus' elephants in one line before the whole infantry front, 'each animal being not less than a plethrum apart' (Arrian 5.15.5 [V]), facing north toward Alexander's landing. Front: 85 elephants (Curtius 8.13.6 [S]) at a plethron (30.8 m) = 2.6 km; Diodorus' 130 (17.87.2 [S]) gives 4.0 km and Arrian's 200 (5.15.4 [V]) 6.1 km, so 2,600 +-1,000 around the scenario's Curtius figure. Centre of the plain the map marks as firm ground; sd 300."
+  },
+  {
+   "id": "hyd_d0700_ind_centre",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "ind_centre",
+   "at": "07:00",
+   "pos": [
+    3320,
+    2690
+   ],
+   "pos_sd": 300,
+   "facing": 0,
+   "facing_sd": 10,
+   "depth": 70,
+   "depth_sd": 35,
+   "desc": "Elephants and infantry as one array: the infantry 'in a second line behind them, only so far distant that the companies of foot might be pushed forward a short distance into the spaces between them' (Arrian 5.15.6 [V]). Depth from the elephants' front to the infantry's rear: a few tens of metres of interval plus the infantry files (depth not given; 10-20 ranks), so 70 +-35 m; the scenario had the infantry 160 m back (depth ~190)."
+  },
+  {
+   "id": "hyd_d0700_mac_alex",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_alex",
+   "at": "07:00",
+   "pos": [
+    2100,
+    1450
+   ],
+   "pos_sd": 400,
+   "desc": "Alexander's cavalry, 5,000 horse, leads the advance downstream from the crossing toward Porus, the foot following slowly (Arrian 5.14.1 [V]); the Indian army is to the south. Reconstruction of the frame: the river (x ~400) on the Macedonian right; sd 400. No facing: the cavalry wheels toward Porus' son at once (immediate order)."
+  },
+  {
+   "id": "hyd_d0800_mac_phalanx",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_phalanx",
+   "at": "08:00",
+   "pos": [
+    3300,
+    1950
+   ],
+   "pos_sd": 350,
+   "facing": 180,
+   "facing_sd": 15,
+   "desc": "Alexander halts his cavalry, takes up the infantry as it arrives and rests it, out of reach of the elephants, while he studies Porus' array (Arrian 5.16.1-2 [V]); the phalanx is told not to engage until the Indian horse is disordered (5.16.3 [V]). Opposite the elephant centre, several hundred metres short of it (distance [C], hydaspes.md 3.2: 400-600 m)."
+  },
+  {
+   "id": "hyd_d0845_mac_alex",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "mac_alex",
+   "at": "08:45",
+   "pos": [
+    1400,
+    2350
+   ],
+   "pos_sd": 400,
+   "desc": "Alexander, superior in cavalry, leads the Companions and the Bactrian horse against the Indian left, after the horse archers have thrown it into disorder (Arrian 5.16.2-4 [V]). In front of the Indian left-wing cavalry and chariots (deployed x 900-1550, y 2520-2760); time [C]."
+  },
+  {
+   "id": "hyd_d0915_mac_coenus",
+   "grade": "C",
+   "kind": "disposition",
+   "command": "mac_coenus",
+   "at": "09:15",
+   "pos": [
+    2300,
+    3100
+   ],
+   "pos_sd": 700,
+   "desc": "Coenus, sent with his own and Demetrius' hipparchies to keep close behind the Indian horse when it rode out against Alexander, appears in its rear (Arrian 5.16.3, 5.17.1 [V]); by now the Indian cavalry 'collected from all parts' faces Alexander at the Indian left, so Coenus is behind it, south of the line on the left half. Whether he rode round the Indian right or left is disputed (hydaspes.md), hence sd 700; replaces a position check that put him behind the right-wing horse's deployed ground."
+  },
+  {
+   "id": "hyd_d0900_ind_inf",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "ind_inf",
+   "at": "09:00",
+   "pos": [
+    3100,
+    2750
+   ],
+   "pos_sd": 400,
+   "desc": "The crowding of the Indian army: the cavalry driven back on the elephants 'as to a friendly wall', the beasts 'cooped up into a narrow space', and Alexander's horse surrounding the whole line while the phalanx locked shields and pressed (Arrian 5.17.2-7 [V]). The infantry is pressed together where it stood, not advancing: sd 400 around its line. Time [C]: after the Indian horse is beaten and the phalanx engaged, before the flight (the sim's cav_defeated and phalanx_contact medians are 08:19 and 08:44)."
+  },
+  {
+   "id": "hyd_d1000_mac_phalanx",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_phalanx",
+   "at": "10:00",
+   "pos": [
+    3250,
+    2550
+   ],
+   "pos_sd": 350,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "The phalanx has gone forward against the elephants and stands locked shield to shield pressing the Indian line (Arrian 5.17.3, 5.17.7 [V]): just in front of the elephant line (y 2650), facing south; time [C]."
   }
  ],
  "grading": {
