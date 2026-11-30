@@ -1,0 +1,385 @@
+diff --git a/crates/sim/src/combat.rs b/crates/sim/src/combat.rs
+index d2cfab0..53188c5 100644
+--- a/crates/sim/src/combat.rs
++++ b/crates/sim/src/combat.rs
+@@ -913,7 +913,125 @@ impl World {
+             sides_hit[i] |= 1 << (ai as u8);
+             sides_hit[j] |= 1 << (aj as u8);
+         }
+-        for (i, j, asp_i, asp_j) in pairs {
++        // Frontage sharing (front_share): the contacts on one face of a body together engage at
++        // most that face's length. Each fighting pair's raw overlap is its demand on the face of
++        // each body; where the demands on a face exceed it (enemy bodies overlapping one another on
++        // the same ground), every contact on that face is scaled down in proportion, so the
++        // allocation does not depend on the order pairs are processed (x_contact_cap is
++        // first-come and starves later pairs entirely).
++        // fsh[k] = (scale on the raw contact width, stacking layers of side i, of side j)
++        let mut fsh: Vec<(f32, [f32; 2])> = vec![(1.0, [1.0, 1.0]); pairs.len()];
++        if self.tun.front_share > 0.0 && self.tun.front_share < 3.0 {
++            let mut demand: Vec<[f32; 3]> = vec![[0.0; 3]; n];
++            let mut raw: Vec<(f32, usize, usize)> = Vec::with_capacity(pairs.len());
++            for &(i, j, ai, aj) in &pairs {
++                let (ei, ej) = (&self.els[i], &self.els[j]);
++                let fighting = ei.active() && ej.active() && !(ei.state.fleeing() && !ei.feigning) && !(ej.state.fleeing() && !ej.feigning);
++                let ai = if ei.flank_hit_left > 0.0 && ai == Aspect::Front { Aspect::Flank } else { ai };
++                let aj = if ej.flank_hit_left > 0.0 && aj == Aspect::Front { Aspect::Flank } else { aj };
++                let (fa, fb) = (face_idx(ai), face_idx(aj));
++                let w = if fighting { self.raw_contact_w(i, j) } else { 0.0 };
++                demand[i][fa] += w;
++                demand[j][fb] += w;
++                raw.push((w, fa, fb));
++            }
++            for (k, &(i, j, _, _)) in pairs.iter().enumerate() {
++                let (w, fa, fb) = raw[k];
++                if w <= 0.0 {
++                    continue;
++                }
++                let sa = (face_len(&self.els[i], fa) / demand[i][fa].max(1e-3)).min(1.0);
++                let sb = (face_len(&self.els[j], fb) / demand[j][fb].max(1e-3)).min(1.0);
++                // front_share 2: bodies of one side stacked on the same enemy face fight over the
++                // shared frontage only, but their ranks add depth to the shove
++                let layers = if self.tun.front_share >= 2.0 { [(1.0 / sb).min(4.0), (1.0 / sa).min(4.0)] } else { [1.0, 1.0] };
++                fsh[k] = (sa.min(sb), layers);
++            }
++        } else if self.tun.front_share >= 3.0 {
++            // front_share 3: each face is shared out point by point. Every enemy contact on a face
++            // covers an interval of it (its footprint projected on the face, clipped to the face);
++            // where k such intervals overlap, the enemy bodies stand on the same ground, one behind
++            // another, and each gets 1/k of that stretch. A body's allocated width is the sum of
++            // its shares; the ratio of its interval to its share is how many bodies deep its side
++            // is stacked there, which adds to the depth of its shove (rear ranks press on the
++            // backs of those in front, Polybius 18.30) but not to the men who can strike.
++            // Bodies side by side on a face do not overlap and keep their whole width.
++            // face key: element * 4 + {0 front, 1 left, 2 right, 3 rear}
++            let mut ivs: std::collections::HashMap<usize, Vec<(usize, f32, f32)>> = std::collections::HashMap::new();
++            let mut fkey: Vec<(usize, usize, f32)> = Vec::with_capacity(pairs.len());
++            for (k, &(i, j, ai, aj)) in pairs.iter().enumerate() {
++                let (ei, ej) = (&self.els[i], &self.els[j]);
++                let fighting = ei.active() && ej.active() && !(ei.state.fleeing() && !ei.feigning) && !(ej.state.fleeing() && !ej.feigning);
++                let raw = self.raw_contact_w(i, j);
++                fkey.push((usize::MAX, usize::MAX, raw));
++                if !fighting {
++                    continue;
++                }
++                let mut keys = [0usize; 2];
++                for (s, (x, y, ax)) in [(i, j, ai), (j, i, aj)].into_iter().enumerate() {
++                    let (ex, ey) = (&self.els[x], &self.els[y]);
++                    let ax = if ex.flank_hit_left > 0.0 && ax == Aspect::Front { Aspect::Flank } else { ax };
++                    let ob = ex.obb();
++                    let d = ey.pos - ob.c;
++                    let (face, axis, ext) = match ax {
++                        Aspect::Front => (0, ob.right, ob.hw),
++                        Aspect::Rear => (3, ob.right, ob.hw),
++                        Aspect::Flank => (if d.dot(ob.right) < 0.0 { 1 } else { 2 }, ob.fwd, ob.hd.max(1.0)),
++                    };
++                    let ext = ext.max(1.0);
++                    let c = d.dot(axis);
++                    let e = ey.obb().proj_extent(axis);
++                    let (mut lo, mut hi) = ((c - e).max(-ext), (c + e).min(ext));
++                    if hi - lo < 2.0 {
++                        let m = ((lo + hi) * 0.5).clamp(-ext + 1.0, ext - 1.0);
++                        lo = m - 1.0;
++                        hi = m + 1.0;
++                    }
++                    let key = x * 4 + face;
++                    ivs.entry(key).or_default().push((k, lo, hi));
++                    keys[s] = key;
++                }
++                fkey[k] = (keys[0], keys[1], raw);
++            }
++            // per (face, pair): (allocated width, interval length)
++            let mut alloc: std::collections::HashMap<(usize, usize), (f32, f32)> = std::collections::HashMap::new();
++            for (&key, list) in &ivs {
++                let mut pts: Vec<f32> = list.iter().flat_map(|&(_, lo, hi)| [lo, hi]).collect();
++                pts.sort_by(|a, b| a.partial_cmp(b).unwrap());
++                let mut got: Vec<f32> = vec![0.0; list.len()];
++                for w2 in pts.windows(2) {
++                    let (x0, x1) = (w2[0], w2[1]);
++                    if x1 - x0 < 1e-4 {
++                        continue;
++                    }
++                    let mid = 0.5 * (x0 + x1);
++                    let cov: Vec<usize> = (0..list.len()).filter(|&q| list[q].1 <= mid && mid < list[q].2).collect();
++                    if cov.is_empty() {
++                        continue;
++                    }
++                    let share = (x1 - x0) / cov.len() as f32;
++                    for q in cov {
++                        got[q] += share;
++                    }
++                }
++                for (q, &(k, lo, hi)) in list.iter().enumerate() {
++                    alloc.insert((key, k), (got[q], hi - lo));
++                }
++            }
++            for k in 0..pairs.len() {
++                let (ka, kb, raw) = fkey[k];
++                if ka == usize::MAX {
++                    continue;
++                }
++                let (ga, la) = alloc.get(&(ka, k)).copied().unwrap_or((raw, raw));
++                let (gb, lb) = alloc.get(&(kb, k)).copied().unwrap_or((raw, raw));
++                let w = ga.min(gb).min(raw);
++                // side i's bodies stacked on j's face: lb / gb; side j's on i's face: la / ga
++                fsh[k] = ((w / raw.max(1e-3)).min(1.0), [(lb / gb.max(0.5)).clamp(1.0, 4.0), (la / ga.max(0.5)).clamp(1.0, 4.0)]);
++            }
++        }
++        for (k, (i, j, asp_i, asp_j)) in pairs.into_iter().enumerate() {
++            let wsc = fsh[k];
+             if !self.els[i].active() || !self.els[j].active() {
+                 continue;
+             }
+@@ -930,7 +1048,7 @@ impl World {
+             if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
+                 continue;
+             }
+-            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j]);
++            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], wsc);
+         }
+         // record melee time
+         for e in self.els.iter_mut() {
+@@ -987,13 +1105,21 @@ impl World {
+         v.min(men)
+     }
+ 
+-    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8) {
+-        let dt = self.dt;
++    /// Raw contact width of a pair: overlap of the two footprints across the line joining them.
++    fn raw_contact_w(&self, a: usize, b: usize) -> f32 {
+         let ea = self.els[a].obb();
+         let eb = self.els[b].obb();
+         let axis = (self.els[b].pos - self.els[a].pos).norm();
+-        let perp = axis.perp();
+-        let w = ea.overlap_on(&eb, perp).min(self.els[a].width).min(self.els[b].width).max(2.0);
++        ea.overlap_on(&eb, axis.perp()).min(self.els[a].width).min(self.els[b].width).max(2.0)
++    }
++
++    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8, wsc: (f32, [f32; 2])) {
++        let dt = self.dt;
++        let wscale = wsc.0;
++        // stacking layers of each side for the depth of the shove (front_share >= 2)
++        self.layers = wsc.1;
++        let axis = (self.els[b].pos - self.els[a].pos).norm();
++        let w = (self.raw_contact_w(a, b) * wscale).max(if wscale < 1.0 { 1.0 } else { 2.0 });
+         // breach makes the broken side fight as if flanked
+         let asp_a = if self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
+         let asp_b = if self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
+@@ -1031,8 +1157,8 @@ impl World {
+                 self.mark_engaged(x, self.els[y].pos, w);
+             }
+         }
+-        let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
+-        let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b);
++        let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a, self.layers[0]);
++        let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b, self.layers[1]);
+         // casualties
+         let cas_b = pa.0 * self.casualty_mult(b, asp_b, hit_b) * dt / 60.0;
+         let cas_a = pb.0 * self.casualty_mult(a, asp_a, hit_a) * dt / 60.0;
+@@ -1077,11 +1203,17 @@ impl World {
+         // the shove is decided by the total weight on each front, not pair by pair: one body pressed
+         // by three gives ground even if it matches each singly (last tick's totals; this pair's own
+         // values as the floor on the first tick of contact)
+-        let k = self.tun.push_share_k;
++        let k = if self.tun.front_share > 0.0 { 0.0 } else { self.tun.push_share_k };
+         let (fa, fb) = (pa.1 * (1.0 - k + k * shares[0]), pb.1 * (1.0 - k + k * shares[1]));
+         self.els[b].press_recv += fa;
+         self.els[a].press_recv += fb;
+-        let (on_b, on_a) = if self.tun.push_sum_k > 0.0 {
++        // front_share: both pressures are already over the same shared frontage w, so the pair's
++        // contest is pressure per file (with depth); a body pressed by several enemies is driven
++        // back by each over the part of its front that one engages (the displacement below is
++        // weighted by that share), so the pushes add up without counting any front twice.
++        let (on_b, on_a) = if self.tun.front_share > 0.0 {
++            (fa, fb)
++        } else if self.tun.push_sum_k > 0.0 {
+             (self.els[b].press_recv_prev.max(fa), self.els[a].press_recv_prev.max(fb))
+         } else {
+             (fa, fb)
+@@ -1309,7 +1441,7 @@ impl World {
+     }
+ 
+     /// (casualty-producing power, push pressure) for attacker x vs defender y.
+-    fn melee_power(&self, x: usize, y: usize, w: f32, asp_x: Aspect, asp_y: Aspect, hit_x: u8) -> (f32, f32) {
++    fn melee_power(&self, x: usize, y: usize, w: f32, asp_x: Aspect, asp_y: Aspect, hit_x: u8, layers: f32) -> (f32, f32) {
+         let ex = &self.els[x];
+         let ey = &self.els[y];
+         let ux = &self.reg.unit_types[ex.ut];
+@@ -1354,12 +1486,17 @@ impl World {
+         // only through closed files: once the order breaks up the rear ranks' weight no longer
+         // reaches the front (Polybius 18.31: a broken-up phalanx loses its whole effect)
+         // (rear ranks faced about to meet a threat behind no longer lean on the front: Polybius 18.30)
+-        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
++        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + (ex.ranks * layers).min(50.0) / 4.0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
+         let terr = self.terrain.def_at(ex.pos).melee_def;
+         // big shields and body armour are what let a front rank lean into the enemy and hold
+         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
+         let armour = 0.6 + ux.protection.melee + 0.5 * ux.protection.shield;
+         let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd * slope * terr * fx.melee_mult.sqrt();
++        if let Some(n) = crate::dbg_env("BSIM_DEBUG_PRESS") {
++            if ex.name == n && self.tick % 30 == 0 {
++                eprintln!("press t={:.0} {} vs {} w {:.0} eng {:.0} q {:.2} coh {:.2} fat {:.2} mor {:.2} depth {:.2} arm {:.2} chg {:.2} crowd {:.2} slope {:.2} terr {:.2} lay {:.2} -> {:.0} per-m {:.1}", self.t, ex.name, ey.name, w, engaged, q, coh, fatigue, morale, depth_f, armour, charge, crowd, slope, terr, layers, pressure, pressure / w.max(1.0));
++            }
++        }
+         (power * pen, pressure)
+     }
+ 
+@@ -1443,6 +1580,20 @@ impl World {
+     }
+ }
+ 
++fn face_idx(x: Aspect) -> usize {
++    match x {
++        Aspect::Front => 0,
++        Aspect::Flank => 1,
++        Aspect::Rear => 2,
++    }
++}
++
++/// Length of a body's face: the front and rear are its width; the two flanks together are twice
++/// its depth.
++fn face_len(e: &Element, face: usize) -> f32 {
++    if face == 1 { e.depth.max(2.0) * 2.0 } else { e.width }
++}
++
+ fn aspect_from(x: u8) -> Aspect {
+     match x {
+         1 => Aspect::Flank,
+diff --git a/crates/sim/src/geom.rs b/crates/sim/src/geom.rs
+index 2ce7469..d232af7 100644
+--- a/crates/sim/src/geom.rs
++++ b/crates/sim/src/geom.rs
+@@ -162,7 +162,7 @@ impl Obb {
+         [self.c + f - r, self.c + f + r, self.c - f + r, self.c - f - r]
+     }
+     #[inline]
+-    fn proj_extent(&self, axis: V2) -> f32 {
++    pub fn proj_extent(&self, axis: V2) -> f32 {
+         self.hw * self.right.dot(axis).abs() + self.hd * self.fwd.dot(axis).abs()
+     }
+     /// Separating-axis gap between two OBBs (negative = overlap depth).
+diff --git a/crates/sim/src/lib.rs b/crates/sim/src/lib.rs
+index 3281fa8..aaaf479 100644
+--- a/crates/sim/src/lib.rs
++++ b/crates/sim/src/lib.rs
+@@ -32,7 +32,7 @@ pub fn dbg_env(name: &'static str) -> Option<&'static str> {
+     use std::sync::OnceLock;
+     static CACHE: OnceLock<HashMap<&'static str, Option<String>>> = OnceLock::new();
+     let m = CACHE.get_or_init(|| {
+-        ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR"]
++        ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_PRESS"]
+             .iter()
+             .map(|k| (*k, std::env::var(k).ok()))
+             .collect()
+diff --git a/crates/sim/src/movement.rs b/crates/sim/src/movement.rs
+index efa8253..33a41d8 100644
+--- a/crates/sim/src/movement.rs
++++ b/crates/sim/src/movement.rs
+@@ -150,7 +150,20 @@ impl World {
+                 (_, Act::Melee | Act::Lull | Act::Firing) => (None, 0),
+                 (_, Act::Charging) | (_, Act::Pursuing) => match e.charge {
+                     Some(t) => {
+-                        let tp = self.els[t as usize].pos;
++                        let mut tp = self.els[t as usize].pos;
++                        if self.tun.charge_lane > 0.0 && e.act == Act::Charging {
++                            // aim at the point of the face we are approaching that lies across our
++                            // own path (charge_lane)
++                            let ob = self.els[t as usize].obb();
++                            let to_me = e.pos - ob.c;
++                            let (lat, ext) = if to_me.dot(ob.fwd).abs() / ob.hd.max(1.0) >= to_me.dot(ob.right).abs() / ob.hw.max(1.0) {
++                                (ob.right, ob.hw)
++                            } else {
++                                (ob.fwd, ob.hd)
++                            };
++                            let off = to_me.dot(lat).clamp(-ext, ext);
++                            tp = ob.c + lat * off;
++                        }
+                         let d = e.obb().gap(&self.els[t as usize].obb());
+                         let pace = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
+                             if d < 150.0 && e.blown < 0.9 { 2 } else { 1 }
+@@ -473,7 +486,10 @@ impl World {
+                 continue;
+             }
+             if o.side == side {
+-                let solid = fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0;
++                let close = self.reg.formations[o.form].file_w < 2.0;
++                let solid = fleeing && !loose && !o.state.fleeing() && o.fighting() && close;
++                // no_stack: a formed body does not march into a friend locked in melee
++                let solid = solid || (self.tun.no_stack > 0.0 && !fleeing && !loose && close && o.fighting() && o.melee_any && !e.melee_any && e.mode != Mode::Withdraw && o.mode != Mode::Withdraw);
+                 // only when running into it (bodies already overlapping may separate)
+                 if !solid || (o.pos - old).dot(dir) <= 0.0 {
+                     continue;
+@@ -546,7 +562,9 @@ impl World {
+                 }
+                 continue;
+             }
+-            if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || o.melee_any {
++            // no_stack: a free body overlapping an engaged friend edges out of its ground
++            let engaged_ok = self.tun.no_stack > 0.0 && !self.els[i].melee_any;
++            if o.state.fleeing() || matches!(o.mode, Mode::Withdraw) || matches!(self.els[i].mode, Mode::Withdraw) || (o.melee_any && !engaged_ok) {
+                 continue; // passage of lines
+             }
+             // push i out along centre difference, gently
+diff --git a/crates/sim/src/tuning.rs b/crates/sim/src/tuning.rs
+index a2b90c8..ac26909 100644
+--- a/crates/sim/src/tuning.rs
++++ b/crates/sim/src/tuning.rs
+@@ -196,6 +196,28 @@ pub struct Tuning {
+     pub succession_min: f32,
+     pub leader_exposure: f32,
+     pub x_contact_cap: f32,
++    /// 1 = frontage is shared: the contacts on one face of a body together engage at most that
++    /// face's length (each scaled down in proportion when the enemy bodies pressing it overlap one
++    /// another), and the shove is decided pair by pair on equal frontage (pressure per file, with
++    /// depth), not by summing every enemy's pressure on the body (push_sum_k/push_share_k are then
++    /// ignored). A 66 m front can only be fought over 66 m: Leuctra, the 50-deep Theban column
++    /// against three morai (Xen. Hell. 6.4.12-14) -- bodies stacked on the same ground are a
++    /// footprint artefact, not three fronts. 0 = off (before).
++    pub front_share: f32,
++    /// 1 = a formed close-order body does not march into the ground of a friendly body that is
++    /// locked in hand-to-hand fighting (it halts behind or beside it), and a free body already
++    /// overlapping an engaged friend edges out of it. Men cannot stand where other men stand: a
++    /// supporting line closes up behind the fighting one (Polybius 18.30, the rear ranks press on
++    /// the backs of those in front), it does not merge into it. Before, friends were ignored when
++    /// moving and separation was skipped against an engaged friend, so the three Lacedaemonian
++    /// morai at Leuctra all closed on the Theban column at the same spot. 0 = off (before).
++    pub no_stack: f32,
++    /// 1 = a charging body runs at the part of the enemy's face that lies across its own path, not
++    /// at the enemy's centre: men charge straight to their front and strike what is in front of
++    /// them; a line does not converge on one point. Before, every body charging the same enemy
++    /// steered on its centre, so the three Lacedaemonian morai at Leuctra (a ~170 m line) all
++    /// closed on one 66 m column front. 0 = off (before).
++    pub charge_lane: f32,
+     pub x_hold_anchor: f32,
+     pub x_a: f32,
+     pub x_b: f32,
+@@ -320,6 +342,9 @@ impl Default for Tuning {
+             succession_min: 1.0,
+             leader_exposure: 1.0,
+             x_contact_cap: 0.0,
++            front_share: 0.0,
++            no_stack: 0.0,
++            charge_lane: 0.0,
+             x_hold_anchor: 0.0,
+             x_a: 0.0,
+             x_b: 0.0,
+diff --git a/crates/sim/src/world.rs b/crates/sim/src/world.rs
+index 1ad787b..529cf95 100644
+--- a/crates/sim/src/world.rs
++++ b/crates/sim/src/world.rs
+@@ -464,6 +464,8 @@ pub struct World {
+     /// Scratch: which depth band the casualties being applied fall on (0 by cause, 1 front,
+     /// 2 rear, 3 spread over both).
+     pub cas_band: u8,
++    /// stacking layers of the two sides of the current melee pair (front_share >= 2)
++    pub layers: [f32; 2],
+ }
+ 
+ pub fn parse_clock(s: &str) -> Result<f32, String> {
+@@ -565,6 +567,7 @@ impl World {
+             cas_cause: vec![],
+             officer_bias: 1.0,
+             cas_band: 0,
++            layers: [1.0, 1.0],
+         };
+ 
+         for c in &sc.oob {
