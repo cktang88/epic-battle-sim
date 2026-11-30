@@ -21,7 +21,7 @@ Read `scripts/runpod/README.md` first. Summary:
    ```
    The pod's worker runs them back to back at full parallelism. **Never leave the pod idle**: queue
    the baseline and all the variants you will want, plus seed or held-out sweeps, before you start
-   local work. Check with `scripts/runpod/podq.sh`.
+   local work. Check with `scripts/runpod/podq.sh  (cancel outdated pending jobs: scripts/runpod/podcancel.sh <label>...)`.
 4. **Never wait on the pod** (no sleep-polling). Keep implementing or tracing locally, and read
    results with `scripts/runpod/podget.sh <base> <variant>` when you next need them. Judge by
    paired per-battle deltas over the real battles (micro tests separately).

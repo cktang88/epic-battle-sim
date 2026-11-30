@@ -49,7 +49,7 @@ git push                                                  # jobs check out your 
 scripts/runpod/podsuite.sh base 6                         # ... plus your uncommitted diff (returns at once)
 scripts/runpod/podsuite.sh tuned 6 'BSIM_TUNE={"m_push":0.2}'
 scripts/runpod/podsuite.sh ancient 6 '' 'scenarios/cannae.json scenarios/zama.json'   # subset
-scripts/runpod/podq.sh                                    # pending / running / worker log / load
+scripts/runpod/podq.sh  (cancel outdated pending jobs: scripts/runpod/podcancel.sh <label>...)                                    # pending / running / worker log / load
 scripts/runpod/podget.sh base tuned                       # paired per-battle deltas + summed delta
 ```
 - Each job gets a fresh worktree and target dir, deleted when the job ends.
