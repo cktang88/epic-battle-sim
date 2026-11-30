@@ -60,6 +60,12 @@ pub struct Tuning {
     /// 1 = pre-gunpowder heavy foot without missiles falters short of a charge at the same reduced
     /// rate (0.35) that a heavy defender breaks before contact; 0 = off.
     pub attacker_era_k: f32,
+    /// (chief_leaves) 1 = a `leave_field` order marked `with_chief` takes the side's commander-in-chief
+    /// off the field with that command: he counts as fled (the army's resolve to stand is no longer
+    /// his, and his flight shakes it as a coward general's does). Pompey, seeing his horse routed,
+    /// rode to his camp and left the battle to itself (Caesar BC 3.94; Plut. Caes. 45.7, Pomp. 72.1;
+    /// Appian BC 2.81). The engine cannot otherwise order the army commander's own token. 0 = off.
+    pub chief_leaves: f32,
     /// 1 = a supporting friend must stand behind our frontage (second line), 0 = anywhere 30 m back.
     pub support_lateral: f32,
     /// 1 = leader initiative waits while the script holds an order for the command (bug hunt 1 #5).
@@ -494,6 +500,7 @@ impl Default for Tuning {
             foot_pursuit_k: 0.0,
             field_wounded_k: 0.0,
             attacker_era_k: 1.0,
+            chief_leaves: 0.0,
             support_lateral: 1.0,
             plan_waits: 1.0,
             leader_follows: 1.0,

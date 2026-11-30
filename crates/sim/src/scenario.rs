@@ -487,6 +487,11 @@ pub struct OrderSpec {
     /// Force the order to arrive instantly (pre-battle standing orders).
     #[serde(default)]
     pub immediate: bool,
+    /// leave_field only: the army's commander-in-chief rides off with this command (his escort):
+    /// he is gone from the field for the army (Pompey at Pharsalus, Caesar BC 3.94). Needs Tuning
+    /// chief_leaves > 0.
+    #[serde(default)]
+    pub with_chief: Option<bool>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

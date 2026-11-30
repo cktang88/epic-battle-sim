@@ -218,6 +218,18 @@ impl World {
     }
 
     fn distribute(&mut self, c: usize, spec: OrderSpec, retarget: bool) {
+        // (chief_leaves) the commander-in-chief rides off the field with this command
+        if self.tun.chief_leaves > 0.0 && spec.kind == OrderKind::LeaveField && spec.with_chief == Some(true) {
+            let side = self.cmds[c].side as usize;
+            if let Some(cc) = self.sides[side].root_cmd.and_then(|r| self.chief_of(r)) {
+                if let Some(l) = self.cmds[cc].leader.as_mut().filter(|l| l.alive && !l.fled) {
+                    l.fled = true;
+                    let name = l.spec.name.clone();
+                    self.event("leader_fled", side as i32, cc as i32, -1, format!("{name} leaves the field!"));
+                    self.leader_lost_shock(cc, 0.25);
+                }
+            }
+        }
         let centroid = self.cmd_centroid(c).unwrap_or_else(|| self.cmds[c].entry.unwrap_or(V2::ZERO));
         let tgt = self.resolve_target(c, &spec.target);
         let target = tgt.unwrap_or(centroid);

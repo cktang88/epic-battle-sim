@@ -1932,7 +1932,8 @@
   {
    "to": "pom_hq",
    "order": {
-    "kind": "leave_field"
+    "kind": "leave_field",
+    "with_chief": true
    },
    "note": "Seeing his cavalry routed, Pompey despairs and rides off to his camp (BC 3.94; Plut. Caes. 45.7)",
    "when": {
