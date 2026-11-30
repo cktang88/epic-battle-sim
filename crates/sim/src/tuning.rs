@@ -53,6 +53,9 @@ pub struct Tuning {
     /// already scales pressure by the contact width, so 1 discounts frontage twice (Marathon
     /// root-cause analysis: wide hoplite bodies lose the shove to narrow deep blocks).
     pub push_share_k: f32,
+    /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
+    /// by pair, as before aa47ccb.
+    pub push_sum_k: f32,
     /// Disorder from giving ground with room behind, as a fraction of the cramped rate (0 = none, as
     /// since aa47ccb). Thucydides 4.96: ranks broken by an enemy who "continually won ground"; du
     /// Picq: "if the withdrawal has a certain duration, terror comes". PROVISIONAL size.
@@ -149,6 +152,11 @@ pub struct Tuning {
     /// (Polybius 3.116: "no longer in line, yet singly, or in maniples"). PROVISIONAL.
     pub second_front_cost: f32,
 
+    /// Seconds for a routed body that reaches an embarkation refuge to get aboard and away, during
+    /// which it stands on the shore and can be caught. PROVISIONAL 600 s: Hdt 6.115 has the
+    /// Athenians fighting at the ships and taking seven, most getting away; no time given.
+    pub embark_s: f32,
+
     // ---- fatigue (per minute)
     pub f_walk: f32,
     pub f_quick: f32,
@@ -201,6 +209,7 @@ impl Default for Tuning {
             bout_step_m: 8.0,
             bout_lull_s: 90.0,
             push_share_k: 1.0,
+            push_sum_k: 1.0,
             give_ground_disorder: 0.0,
             push_speed: 0.35,
             breach_m: 6.0,
@@ -256,6 +265,7 @@ impl Default for Tuning {
             seg_breach_shock: 0.0,
             second_front_k: 0.0,
             second_front_cost: 0.1,
+            embark_s: 600.0,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,

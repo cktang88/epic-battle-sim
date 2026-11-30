@@ -375,7 +375,22 @@ impl World {
                     e.state = MState::Broken;
                 }
                 let enemy_near = e.nearest_enemy.map(|x| x.1 < tun.rally_clear_m).unwrap_or(false) || e.melee_any;
-                if !enemy_near && e.act != Act::Rampage && self.t - e.rout_t > tun.rally_min_s {
+                // with a refuge, fugitives rally only once there (Pharsalus: to the camp, BC 3.95;
+                // Marathon: to the ships, Hdt 6.113); at an embarkation refuge they board and go
+                let refuge = self.sides[e.side as usize].refuge;
+                let away_from_refuge = refuge.map(|(p, r, _)| e.pos.dist(p) > r).unwrap_or(false);
+                if let Some((p, r, true)) = refuge {
+                    if e.pos.dist(p) <= r && !e.melee_any {
+                        e.embark_s += dt;
+                        if e.embark_s >= tun.embark_s {
+                            e.left = true;
+                            e.state = MState::Gone;
+                            e.present = false;
+                            continue;
+                        }
+                    }
+                }
+                if !enemy_near && !away_from_refuge && e.act != Act::Rampage && self.t - e.rout_t > tun.rally_min_s {
                     let mut mult = 1.0;
                     if aura > 0.0 {
                         mult *= 1.0 + 1.5 * aura;

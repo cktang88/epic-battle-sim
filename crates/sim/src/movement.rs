@@ -71,7 +71,13 @@ impl World {
             let e = &self.els[i];
             let ut = &self.reg.unit_types[e.ut];
             let f = &self.reg.formations[e.form];
-            let retreat = self.sides[e.side as usize].retreat;
+            let refuge = self.sides[e.side as usize].refuge;
+            // fugitives make for their refuge if the side has one
+            let retreat = match refuge {
+                Some((p, r, _)) if e.pos.dist(p) > r * 0.5 => (p - e.pos).norm(),
+                _ => self.sides[e.side as usize].retreat,
+            };
+            let to_refuge = refuge.map(|(p, r, _)| e.pos.dist(p) > r).unwrap_or(false);
             // ---- choose destination and pace
             let (dest, pace): (Option<V2>, u8) = match (e.state, e.act) {
                 (_, Act::Rampage) => (Some(e.pos + e.rampage_dir * 100.0), 2),
@@ -85,7 +91,10 @@ impl World {
                         }
                     }
                     let since = self.t - e.rout_t;
-                    if near_d > 900.0 && since > 180.0 {
+                    if to_refuge {
+                        // still short of the camp / ships: keep going, at a walk once out of reach
+                        (Some(e.pos + away * 200.0), if near_d > 450.0 && since > 120.0 { 0 } else { 2 })
+                    } else if near_d > 900.0 && since > 180.0 {
                         (None, 0)
                     } else if near_d > 450.0 && since > 120.0 {
                         (Some(e.pos + away * 200.0), 0)

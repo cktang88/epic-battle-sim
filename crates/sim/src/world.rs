@@ -108,6 +108,8 @@ pub struct Element {
     /// Fraction of each lateral segment in frontal contact with an enemy this tick (per-cell
     /// contacts: only the cells touching an enemy fight).
     pub seg_engaged: [f32; NSEG],
+    /// Seconds spent boarding at an embarkation refuge.
+    pub embark_s: f32,
     /// Frontage (m) of the strongest threat or contact this tick on the [left, right] flank and on
     /// the rear (0 = none): what the cells must turn to meet.
     pub threat_w: [f32; 3],
@@ -353,6 +355,8 @@ pub struct Side {
     pub name: String,
     pub color: String,
     pub retreat: V2,
+    /// Fugitives' refuge (position, radius, embark), from the scenario.
+    pub refuge: Option<(V2, f32, bool)>,
     pub army_break: f32,
     pub doctrine: Doctrine,
     pub courier: f32,
@@ -505,6 +509,7 @@ impl World {
                 name: s.name.clone(),
                 color: s.color.clone(),
                 retreat: V2::from_bearing(s.retreat_bearing.to_radians()),
+                refuge: s.refuge.as_ref().map(|r| (V2::new(r.at[0], r.at[1]), r.radius, r.embark)),
                 army_break: s.army_break,
                 doctrine: reg.expand_doctrine(&s.doctrine).map_err(|e| format!("side {}: {e}", s.id))?,
                 courier: s.courier_speed.unwrap_or(0.0),
@@ -762,6 +767,7 @@ impl World {
                 seg_mor: [0.0; NSEG],
                 seg_gone: [0.0; NSEG],
                 seg_engaged: [0.0; NSEG],
+                embark_s: 0.0,
                 threat_w: [0.0; 3],
                 vel: V2::ZERO,
                 morale: morale0,

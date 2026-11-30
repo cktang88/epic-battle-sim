@@ -186,14 +186,14 @@
    "army_break": 0.6,
    "doctrine": {
     "preset": "hoplite_phalanx",
-    "pursuit": "limited"
+    "pursuit": "free"
    }
   },
   {
    "id": "persian",
    "name": "Persians (Datis & Artaphernes)",
    "color": "#d1443b",
-   "retreat_bearing": 60,
+   "retreat_bearing": 60, "refuge": {"at": [2680, 950], "radius": 250, "embark": true, "note": "The fleet drawn up on the beach: the routed Persians made for the ships; the Athenians pursued them to the sea, fought at the ships and took seven, the rest got away (Hdt 6.113-115)"},
    "army_break": 0.65,
    "doctrine": {
     "preset": "persian_archer_line",

@@ -1043,8 +1043,11 @@ impl World {
         let (fa, fb) = (pa.1 * (1.0 - k + k * shares[0]), pb.1 * (1.0 - k + k * shares[1]));
         self.els[b].press_recv += fa;
         self.els[a].press_recv += fb;
-        let on_b = self.els[b].press_recv_prev.max(fa);
-        let on_a = self.els[a].press_recv_prev.max(fb);
+        let (on_b, on_a) = if self.tun.push_sum_k > 0.0 {
+            (self.els[b].press_recv_prev.max(fa), self.els[a].press_recv_prev.max(fb))
+        } else {
+            (fa, fb)
+        };
         let s = (on_b - on_a) / (on_b + on_a).max(1e-3);
         if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {

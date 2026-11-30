@@ -154,6 +154,12 @@ pub struct SideSpec {
     pub color: String,
     /// Bearing (degrees) toward this side's rear / line of retreat.
     pub retreat_bearing: f32,
+    /// A place this side's fugitives make for (camp, town, ships). With one, routed men run to it
+    /// instead of along the retreat bearing, and do not rally on open ground before they reach it;
+    /// with `embark`, men who reach it get away by sea after boarding (Hdt 6.113-115: the Persians
+    /// fled to the ships, the Athenians fought at the ships and took seven).
+    #[serde(default)]
+    pub refuge: Option<RefugeSpec>,
     /// Army breaks when this fraction of its men are routed/broken/lost (plus events).
     #[serde(default = "default_army_break")]
     pub army_break: f32,
@@ -213,6 +219,20 @@ pub struct Doctrine {
     /// Pursuit policy ordered by this commander: never (keep ranks), limited (short, then re-form), free (ride them down).
     #[serde(default)]
     pub pursuit: Option<PursuitPolicy>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct RefugeSpec {
+    pub at: [f32; 2],
+    #[serde(default = "refuge_radius")]
+    pub radius: f32,
+    #[serde(default)]
+    pub embark: bool,
+    #[serde(default)]
+    pub note: String,
+}
+fn refuge_radius() -> f32 {
+    250.0
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
