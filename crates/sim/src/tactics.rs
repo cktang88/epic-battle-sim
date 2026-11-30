@@ -261,6 +261,8 @@ impl World {
             });
             let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
             let mut friends_k: Option<Vec<(u32, f32)>> = None;
+            let fog_low = self.env.w.fog_below.is_some();
+            let vis_i = if full { self.env.vis_range(self.terrain.elev_at(pos)) } else { 1e9 };
             // strongest threat or contact off the front, per direction [left, right, rear]: its
             // frontage (what the cells must turn to meet) and weight
             let (mut th_w, mut th_men) = ([0.0f32; 3], [0.0f32; 3]);
@@ -290,6 +292,13 @@ impl World {
                     }
                 }
                 if !full {
+                    continue;
+                }
+                // an enemy hidden by fog or darkness is not seen until it is upon us (Austerlitz:
+                // Soult's columns climbed the Pratzen unseen in the valley fog; Cynoscephalae: the
+                // armies blundered into each other in the mist, Polybius 18.20); bodies in contact
+                // still feel each other
+                if gap > vis_i.min(if fog_low { self.env.vis_range(self.terrain.elev_at(o.pos)) } else { 1e9 }) {
                     continue;
                 }
                 if o.state.fleeing() && !o.feigning {
