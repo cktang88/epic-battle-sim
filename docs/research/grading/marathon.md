@@ -150,3 +150,51 @@ No command-level killed check is given: none of the sources gives per-tribe or p
 - Livius, "Herodotus, bk 6, logos 19" (https://www.livius.org/sources/about/herodotus/herodotos-bk-6-logos-19/): 6.94 aims, 6.117 casualties, run distance, Persian-centre and wing detail [L].
 - Search snippets for 6.117 (Godley via Perseus, and secondary reference pages): 6,400 / 192 [S].
 - Conduct doc: `docs/research/conduct/marathon.md` (sections 1, 4, 5, 8 and 10), for the modern bands and M6-M11 targets [D].
+
+---
+
+## 8. Disposition keyframes (realism review, 2026-11-30)
+
+Herodotus 6.111-117 was read this time in Godley's Loeb text (Greek and English, vol. III), so the facts below are **[V]** (verified in the source text) unless tagged **[S]** (secondary) or **[D]** (design). This section supersedes the position checkpoints of section 3: `mar_centre_pushed`, `mar_right_closes`, `mar_left_closes`, `mar_persian_centre_flees` and the zone check `centre_pushed` were removed (see "Corrections" below for why).
+
+### Map frame (from the scenario's own features)
+- The map is the plain rotated so that the Greek advance runs north (−y). The sea and the beach where the fleet lay are east (x > 2500; refuge 2680,950), the Great Marsh north-east (x 1950-2600, y 150-1000), Agrieliki and the Greek camp south-west (ridge and hill at x < 450). "Inland" (Hdt 6.113: *es tēn mesogaian*) is therefore south / south-west, back toward the Greek start line.
+- Greek line y 2250, Persian line y 770: 1,480 m, Herodotus' "not less than 8 stades" (6.112 [V]).
+
+### Timeline
+| Moment | Sources | Sim time |
+|---|---|---|
+| Deployment | Callimachus on the right, tribes in order, Plataeans on the left (6.111 [V]); line equal in length to the Median line, centre "a few ranks deep", wings strong (6.111 [V]); 4 / 8 ranks (Hammond, Lazenby [S]) | 07:00 |
+| The run | Let go, the Athenians charged at a run (*dromōi*) across ≥ 8 stades (6.112 [V]); the Persians prepared to receive them where they stood (6.112 [V]) | 07:00-07:15 |
+| Contact | whole line; 8 stades at 1.6-2.5 m/s = 10-15 min | 07:15-07:20 |
+| Long fight; wings win | "For a long time they fought" (6.113 [V]); on each wing Athenians and Plataeans won and *let the routed flee* (6.113 [V]) | ~07:45-08:00 |
+| Centre broken | the Persians and Sacae beat the centre, *broke* it (*rhēxantes*) and pursued inland (6.113 [V]) | ~07:50-08:05 |
+| Wings converge | they drew both wings together and fought those who had broken the centre, and won (6.113 [V]) | ~08:05-08:30 |
+| Pursuit to the sea | followed the fugitives, cutting them down, to the sea; called for fire and seized ships; took seven (6.113-115 [V]); Callimachus and Stesilaus fell there (6.114 [V]) | ~08:30-09:30 |
+| Dead | 6,400 Persians, 192 Athenians (6.117 [V]) | end |
+
+### Keyframes and their sigmas
+| id | command | at | components (value ± sd) | basis |
+|---|---|---|---|---|
+| mar_d0_greek | greek_army | 07:00 | facing 0±10, front 1400±150, spread 0±10 | 6.111 [V]; 10,000 men, wings 8 / centre 4 deep [S] = 1,475 files × 0.9-1.0 m |
+| mar_d0_persian | persian_army | 07:00 | pos (1392,770)±100, facing 180±10, front 1400±200, spread ±10 | 6.111-112 [V]; depth not given |
+| mar_d0_centre | athens_centre | 07:00 | facing 0±10, front 410±100, depth 4±2 | 6.111 "few ranks" [V], 4 [S] |
+| mar_d1_greek | greek_army | 07:20 | pos (1395,790)±120, facing 0±15, front 1400±150, spread ±15 | 6.112 [V] run + contact |
+| mar_d1_persian | persian_army | 07:20 | pos (1392,770)±100, facing 180±15, front 1400±200, spread ±15 | 6.112 [V] received standing |
+| mar_d1_plataeans | plataeans | 07:20 | pos (756,785)±100, facing 0±10 | 6.111 [V] far left |
+| mar_d1_right | athens_right | 07:20 | pos (1857,790)±100, facing 0±10 | 6.111 [V] polemarch right |
+| mar_d2_left / _right | athens_left / athens_right | 07:50 | pos on the Persian wings' ground ±150 | 6.113 [V] let the routed flee |
+| mar_d3_pcentre | persian_centre | 08:05 | pos (1365,1070)±250, facing 180±30 | 6.113 [V] broke through, pursued inland; distance not given |
+| mar_d3_left | athens_left | 08:05 | pos (1130,1000)±250, facing 110±45 | 6.113 [V] wings drawn together on the centre |
+| mar_d3_right | athens_right | 08:05 | pos (1600,1000)±250, facing 250±45 | same |
+| mar_d4_sea | greek_army | 09:30 | pos (2550,950)±300 | 6.113-115 [V] to the sea and the ships |
+
+No 07:00 centre position is given for the moving Greek commands: the first record is taken after the first minute (engine), by when they have moved ~70 m. The order of battle is checked at contact instead.
+
+### Corrections to earlier research
+- **The Greek centre was broken, not merely pushed back.** 6.113 [V]: *kata touto men dē enikōn hoi barbaroi kai rhēxantes ediōkon es tēn mesogaian*, "here the foreigners prevailed and broke the Greeks, pursuing them inland". The checkpoint `centre_not_broken` (routs never) contradicted the text and is replaced by `centre_broken` (athens_centre routs ≥ 50% between 07:20 and 08:30).
+- **The wings did not pursue.** 6.113 [V]: "they suffered the routed of their enemies to fly". The scenario gave the wings `pursue: true`, which sent Callimachus' wing off into the marsh after the Persian east wing; now `false`.
+- **The wings converge inland of the Persian line, not behind it.** The old `mar_right_closes` / `mar_left_closes` put the wings 180 m *behind* (north of) the Persian line. Since the Persian centre had gone forward inland, the wings closed on it south of that line.
+- **The run.** 6.112 [V] says they charged at a run over the 8 stades; it does not say they walked first. The scenario's walk-then-run is now a sustained jog (engine `quick` pace, 1.58 m/s) with the all-out `run` kept for the last bowshot; a full-effort run over 1,480 m (tested) exhausted the hoplites and lost the battle in 1 of 3 seeds, which is not what any source says happened. Whether *dromōi* means the whole 8 stades (Krentz 2010 [S]) or only the last ~200 m (Hammond, Lazenby [S]) is unresolved.
+- **The pursuit to the ships** is now an order (6.113-115 [V]); the four commands make for their own stretch of the beach.
+- The conduct doc's "Plataeans not named in the 6.111 excerpt" and "4 / 8 ranks is a reading" stand: Herodotus gives "few ranks", not a number.

@@ -4,6 +4,9 @@ Purpose: per-contingent conduct data and checkpoints for the epic battle simulat
 
 Research status: partial. Herodotus 6.102-117 was read only through secondary excerpts (Wikipedia, Livius and Perseus-derived summaries); the Greek text of 6.111-117 was **not** retrieved verbatim in this session. Krentz (2010), Lazenby (1993) and Hignett (1963) were **not** retrieved; their claims below come from secondary summaries or memory and are tagged. Tags: **[S]** sourced in a fetched text or summary, **[M]** modern scholarly reconstruction, **[D]** design assumption for the sim (no source gives this), **[UV]** unverified.
 
+
+**Verification, 2026-11-30 (realism review).** Herodotus 6.109-117 has now been read in Godley's Loeb text. Verified **[V]**: the order of battle (6.111), the equal line lengths and the centre "a few ranks deep" (6.111, no number), the 8 stades and the run (6.112), the Persians receiving the charge in place (6.112), the long fight (6.113), the centre *broken* and pursued inland by the Persians and Sacae (6.113; section 4, phase 3 below understated this as a push), the wings letting the routed flee and drawing together on the centre (6.113), the pursuit to the sea and the ships (6.113-115), Callimachus and Stesilaus killed (6.114), seven ships taken (6.115), 6,400 / 192 dead (6.117). See `docs/research/grading/marathon.md` section 8 and `docs/research/review/marathon_review.md`.
+
 ---
 
 ## 1. Sources and reliability
@@ -102,7 +105,7 @@ Herodotus gives no clock times. All times are sim assumptions unless marked [S].
 
 ### Phase 3: Contact and centre collapse (T+20 to ~T+35 min)
 - Contact in the centre first. The thin Athenian/Plataean-centre (4 ranks) is pushed back by the Persian centre and Sakae (6.113 [S]).
-- Centre pushes inland. Herodotus says the Persians pursued the centre inland [S per fetched Spoken Past summary].
+- Centre broken and pursued inland: "the foreigners prevailed and broke the Greeks, pursuing them inland" (6.113 [V], Godley). It was a rout of the centre, not a fighting withdrawal.
 - **Checkpoint:** centre loses ground ~200-400 m before the wing turn (sim design target; no source gives the figure) [D].
 
 ### Phase 4: Wing envelopment (T+35 to ~T+90 min)

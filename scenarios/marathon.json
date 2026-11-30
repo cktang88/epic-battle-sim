@@ -1,7 +1,7 @@
 {
  "name": "Marathon, 490 BC",
  "date": "-0490-09-12",
- "description": "Athenians and Plataeans (c. 10,000 hoplites under Miltiades and Callimachus) advance ~1.5 km and run the last stretch into a Persian host of ~25,000 infantry on the plain; the Greek centre is thinned to four ranks, the wings eight. Wings win, centre is pushed back, the wings close in. Sources: Herodotus 6.102-117; Krentz 2010; Lazenby 1993; docs/research/conduct/marathon.md.",
+ "description": "Athenians and Plataeans (c. 10,000 hoplites under Miltiades and Callimachus) cross the 8 stades (~1.5 km) to a Persian host of ~25,000 infantry at a run (Hdt 6.112); the Greek centre is thinned to a few ranks (four), the wings eight. The wings win and let the routed flee, the Persians and Sacae break the Greek centre and pursue it inland, the wings close on them, and the Athenians pursue to the ships (Hdt 6.113-115). Sources: Herodotus 6.102-117; Krentz 2010; Lazenby 1993; docs/research/conduct/marathon.md.",
  "libraries": [
   "ancient"
  ],
@@ -530,11 +530,11 @@
      780
     ],
     "deploy": "keep",
-    "pace": "walk",
-    "pursue": true,
+    "pace": "quick",
+    "pursue": false,
     "immediate": true
    },
-   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+   "note": "Let go, the Athenians went at the Persians at a run (dromoi) across a gap of not less than 8 stades, ~1,480 m (Hdt 6.112 [V]); the engine's sustained jog is the quick pace (its 'run' is an all-out charge effort, kept for the last bowshot). The wings do not pursue: they let the routed flee and drew together against the Persian centre (Hdt 6.113 [V])."
   },
   {
    "at": "07:00",
@@ -554,7 +554,7 @@
     ],
     "deploy": "keep",
     "pace": "run",
-    "pursue": true,
+    "pursue": false,
     "immediate": true
    },
    "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
@@ -570,11 +570,11 @@
      780
     ],
     "deploy": "keep",
-    "pace": "walk",
-    "pursue": true,
+    "pace": "quick",
+    "pursue": false,
     "immediate": true
    },
-   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+   "note": "Let go, the Athenians went at the Persians at a run (dromoi) across a gap of not less than 8 stades, ~1,480 m (Hdt 6.112 [V]); the engine's sustained jog is the quick pace (its 'run' is an all-out charge effort, kept for the last bowshot). The wings do not pursue: they let the routed flee and drew together against the Persian centre (Hdt 6.113 [V])."
   },
   {
    "at": "07:00",
@@ -594,7 +594,7 @@
     ],
     "deploy": "keep",
     "pace": "run",
-    "pursue": true,
+    "pursue": false,
     "immediate": true
    },
    "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
@@ -610,11 +610,11 @@
      780
     ],
     "deploy": "keep",
-    "pace": "walk",
+    "pace": "quick",
     "pursue": false,
     "immediate": true
    },
-   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+   "note": "Let go, the Athenians went at the Persians at a run (dromoi) across a gap of not less than 8 stades, ~1,480 m (Hdt 6.112 [V]); the engine's sustained jog is the quick pace (its 'run' is an all-out charge effort, kept for the last bowshot). The wings do not pursue: they let the routed flee and drew together against the Persian centre (Hdt 6.113 [V])."
   },
   {
    "at": "07:00",
@@ -650,11 +650,11 @@
      780
     ],
     "deploy": "keep",
-    "pace": "walk",
-    "pursue": true,
+    "pace": "quick",
+    "pursue": false,
     "immediate": true
    },
-   "note": "Miltiades' line advances at the walk across ~1,200 m of plain (Hdt 6.112: 'not less than 8 stadia')"
+   "note": "Let go, the Athenians went at the Persians at a run (dromoi) across a gap of not less than 8 stades, ~1,480 m (Hdt 6.112 [V]); the engine's sustained jog is the quick pace (its 'run' is an all-out charge effort, kept for the last bowshot). The wings do not pursue: they let the routed flee and drew together against the Persian centre (Hdt 6.113 [V])."
   },
   {
    "at": "07:00",
@@ -674,7 +674,7 @@
     ],
     "deploy": "keep",
     "pace": "run",
-    "pursue": true,
+    "pursue": false,
     "immediate": true
    },
    "note": "Within bowshot (~250 m) the whole line breaks into the run - the first Greek charge at the double (dromos)"
@@ -753,6 +753,94 @@
     "immediate": true
    },
    "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_centre",
+     "frac": 0.5
+    }
+   },
+   "to": "plataeans",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2580,
+     650
+    ],
+    "pursue": true,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Having beaten the Persian centre the Athenians followed the fugitives, cutting them down, until they came to the sea, called for fire and laid hold of the ships; they took seven (Hdt 6.113-115 [V]). Target: the beach where the fleet lay (refuge 2680,950), each command to its own stretch of the shore (y 650-1250) so the line arrives as a line, not a pile."
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_centre",
+     "frac": 0.5
+    }
+   },
+   "to": "athens_left",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2580,
+     850
+    ],
+    "pursue": true,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Having beaten the Persian centre the Athenians followed the fugitives, cutting them down, until they came to the sea, called for fire and laid hold of the ships; they took seven (Hdt 6.113-115 [V]). Target: the beach where the fleet lay (refuge 2680,950), each command to its own stretch of the shore (y 650-1250) so the line arrives as a line, not a pile."
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_centre",
+     "frac": 0.5
+    }
+   },
+   "to": "athens_centre",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2580,
+     1050
+    ],
+    "pursue": true,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Having beaten the Persian centre the Athenians followed the fugitives, cutting them down, until they came to the sea, called for fire and laid hold of the ships; they took seven (Hdt 6.113-115 [V]). Target: the beach where the fleet lay (refuge 2680,950), each command to its own stretch of the shore (y 650-1250) so the line arrives as a line, not a pile."
+  },
+  {
+   "at": "07:00",
+   "when": {
+    "routed": {
+     "command": "persian_centre",
+     "frac": 0.5
+    }
+   },
+   "to": "athens_right",
+   "from": "greek_army",
+   "order": {
+    "kind": "attack",
+    "target": [
+     2580,
+     1250
+    ],
+    "pursue": true,
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "Having beaten the Persian centre the Athenians followed the fugitives, cutting them down, until they came to the sea, called for fire and laid hold of the ships; they took seven (Hdt 6.113-115 [V]). Target: the beach where the fleet lay (refuge 2680,950), each command to its own stretch of the shore (y 650-1250) so the line arrives as a line, not a pile."
   }
  ],
  "zones": [
@@ -795,201 +883,34 @@
   }
  ],
  "checkpoints": [
-  {
-   "id": "greek_win",
-   "grade": "A",
-   "kind": "winner",
-   "side": "greek",
-   "desc": "Athenian victory"
-  },
-  {
-   "id": "persian_breaks",
-   "grade": "A",
-   "kind": "army_breaks",
-   "side": "persian",
-   "from": "08:00",
-   "to": "09:30",
-   "desc": "Persian army collapses 45-150 min after contact (wings first, then centre enveloped)"
-  },
-  {
-   "id": "persian_losses",
-   "grade": "A",
-   "kind": "losses",
-   "side": "persian",
-   "min": 0.22,
-   "max": 0.6,
-   "desc": "Persian losses: 6,400 counted dead (~26%) plus marsh/ship dead and wounded"
-  },
-  {
-   "id": "greek_losses",
-   "grade": "A",
-   "kind": "losses",
-   "side": "greek",
-   "max": 0.05,
-   "desc": "Greek losses light: 192 Athenian dead (~2%)"
-  },
-  {
-   "id": "greek_losses_floor",
-   "grade": "B",
-   "kind": "losses",
-   "side": "greek",
-   "min": 0.006,
-   "max": 0.05,
-   "desc": "Greek dead ~190-250 (~2%), not negligible"
-  },
-  {
-   "id": "ratio",
-   "grade": "B",
-   "kind": "loss_ratio",
-   "a": "persian",
-   "b": "greek",
-   "min": 12,
-   "max": 60,
-   "desc": "Persian:Greek dead about 33:1 (6,400:192)"
-  },
-  {
-   "id": "centre_contact",
-   "grade": "B",
-   "kind": "contact",
-   "command": "athens_centre",
-   "from": "07:20",
-   "to": "07:40",
-   "desc": "Greek centre closes within ~10 min of the run starting"
-  },
-  {
-   "id": "persian_w_routs",
-   "grade": "B",
-   "kind": "routs",
-   "command": "persian_w",
-   "from": "07:20",
-   "to": "08:30",
-   "desc": "Persian wing is defeated first (Hdt 6.113)"
-  },
-  {
-   "id": "persian_e_routs",
-   "grade": "B",
-   "kind": "routs",
-   "command": "persian_e",
-   "from": "07:20",
-   "to": "08:30",
-   "desc": "Persian wing is defeated first (Hdt 6.113)"
-  },
-  {
-   "id": "persian_centre_routs",
-   "grade": "B",
-   "kind": "routs",
-   "command": "persian_centre",
-   "from": "07:45",
-   "to": "09:30",
-   "desc": "Persian centre breaks only after the wings turn in on it"
-  },
-  {
-   "id": "centre_not_broken",
-   "grade": "B",
-   "kind": "routs",
-   "command": "athens_centre",
-   "never": true,
-   "frac": 0.5,
-   "desc": "Thin Greek centre gives ground but does not dissolve"
-  },
-  {
-   "id": "centre_pushed",
-   "grade": "B",
-   "kind": "zone_held",
-   "zone": "centre_inland",
-   "side": "persian",
-   "at": "07:55",
-   "desc": "Persian centre drives the Greek centre 200-400 m inland before the wings turn"
-  },
-  {
-   "id": "callimachus",
-   "grade": "C",
-   "kind": "leader_killed",
-   "command": "athens_right",
-   "from": "07:25",
-   "to": "09:30",
-   "desc": "Callimachus the polemarch falls (Hdt 6.114)"
-  },
-  {
-   "id": "shore_taken",
-   "grade": "C",
-   "kind": "zone_held",
-   "zone": "marsh_shore",
-   "side": "greek",
-   "desc": "Greeks drive the Persians to the marsh and ships"
-  },
-  {
-   "id": "mar_centre_pushed",
-   "grade": "B",
-   "kind": "position",
-   "command": "athens_centre",
-   "at": "07:55",
-   "pos": [
-    1440,
-    1250
-   ],
-   "tol": 250,
-   "desc": "Athenian centre has been driven back inland from its advance, at about the point where it contacts the Persian centre. Herodotus 6.113 [M]: the Persian centre pushed the Greek centre inland, and the Greeks were pursued back in that direction. Derivation: the centre closes to the Persian line at a run from y 2250 at about 07:20-07:40 (centre_contact check), then gives 200-400 m of ground. Point 250 m short of the Persian line in the centre column of its frontage (x 1440, which is the centre of the 1234-1647 span). Tests the push-back direction, not the exact distance. Grade B: the direction is sourced, the distance is the conduct doc's M6 design window. [grading proposal: docs/research/grading/marathon.md]"
-  },
-  {
-   "id": "mar_right_closes",
-   "grade": "B",
-   "kind": "position",
-   "command": "athens_right",
-   "at": "08:20",
-   "pos": [
-    1550,
-    950
-   ],
-   "tol": 250,
-   "desc": "Athenian right wing has turned inward on the Persian centre's eastern flank and is closing in. Herodotus 6.113 [M]: on each wing the Greeks prevailed, and the wings then turned on the Persian centre from the flanks. Livius 6.113 [L]: the wings attack the Persian centre from the rear. Derivation: the right wing's frontage (x 1647-2068) turned to face the centre's east flank (x 1450-1581), at about y 950, which is 180 m behind the Persian line. This is a wheel-in position, not a script target. Time: about 45 min after the centre push, within the M7 window (wing envelopment 60-90 min after contact, conduct doc). [grading proposal: docs/research/grading/marathon.md]"
-  },
-  {
-   "id": "mar_left_closes",
-   "grade": "B",
-   "kind": "position",
-   "command": "athens_left",
-   "at": "08:20",
-   "pos": [
-    1300,
-    950
-   ],
-   "tol": 250,
-   "desc": "Athenian left wing has turned inward on the Persian centre's western flank and is closing in. Herodotus 6.113 [M]: the wings on each side prevailed, then turned on the centre. Derivation: left wing frontage (x 812-1234) turned in to x 1300, at y 950, which faces the Persian centre's west flank (x 1149-1450). Same timing window as mar_right_closes, so the two wings should be symmetrically placed. A wing check, not a script target. [grading proposal: docs/research/grading/marathon.md]"
-  },
-  {
-   "id": "mar_persian_centre_flees",
-   "grade": "C",
-   "kind": "position",
-   "command": "persian_centre",
-   "at": "09:15",
-   "pos": [
-    2100,
-    450
-   ],
-   "tol": 350,
-   "desc": "Persian centre has broken and retreated east toward the marsh and the shore. Herodotus 6.114-116 [M]: the Persians fled to the ships and the Athenians pursued them to the shore; Pausanias (1.32 [M]) records men drowning in the marsh. Derivation: marsh polygon centre (x 2250, y 575) and the marsh edge at the shore (x 2050-2550, y 150-1000). Retreat bearing 60 (toward -y, +x). The sources give direction only, so grade C. Tolerance wide because the marsh is a large zone. [grading proposal: docs/research/grading/marathon.md]"
-  },
-  {
-   "id": "mar_pers_killed",
-   "grade": "A",
-   "kind": "losses",
-   "side": "persian",
-   "count": "killed",
-   "min": 0.22,
-   "max": 0.3,
-   "desc": "Persian dead 5,500-7,500 of 25,000 (0.22-0.30). Herodotus 6.117 [L/S]: 6,400 = 0.256. Band is symmetric around the source figure, with a small margin for marsh dead being counted separately. The existing persian_losses check (min 0.22, max 0.6) is consistent; this tightens it to the source count. [grading proposal: docs/research/grading/marathon.md]"
-  },
-  {
-   "id": "mar_greek_killed",
-   "grade": "B",
-   "kind": "losses",
-   "side": "greek",
-   "count": "killed",
-   "min": 0.012,
-   "max": 0.03,
-   "desc": "Greek dead 120-300 of 10,000 (0.012-0.03). Herodotus 6.117 [L/S]: 192 Athenians = 0.0192; with 11 Plataeans (unverified [M]) 203 = 0.0203. Band covers both with margin. The existing greek_losses (max 0.05) and greek_losses_floor (min 0.006, max 0.05) are consistent; the tighter band is a grade-B refinement. Grade B because the Plataean figure is unverified. [grading proposal: docs/research/grading/marathon.md]"
-  }
+  {"id": "greek_win", "grade": "A", "kind": "winner", "side": "greek", "desc": "Athenian victory"},
+  {"id": "persian_breaks", "grade": "A", "kind": "army_breaks", "side": "persian", "from": "08:00", "to": "09:30", "desc": "Persian army collapses 45-150 min after contact (wings first, then centre enveloped)"},
+  {"id": "persian_losses", "grade": "A", "kind": "losses", "side": "persian", "min": 0.22, "max": 0.6, "desc": "Persian losses: 6,400 counted dead (~26%) plus marsh/ship dead and wounded"},
+  {"id": "greek_losses", "grade": "A", "kind": "losses", "side": "greek", "max": 0.05, "desc": "Greek losses light: 192 Athenian dead (~2%)"},
+  {"id": "greek_losses_floor", "grade": "B", "kind": "losses", "side": "greek", "min": 0.006, "max": 0.05, "desc": "Greek dead ~190-250 (~2%), not negligible"},
+  {"id": "ratio", "grade": "B", "kind": "loss_ratio", "a": "persian", "b": "greek", "min": 12, "max": 60, "desc": "Persian:Greek dead about 33:1 (6,400:192)"},
+  {"id": "centre_contact", "grade": "B", "kind": "contact", "command": "athens_centre", "from": "07:08", "to": "07:25", "desc": "Greek centre reaches the Persian line: 8 stades (~1,480 m) at a run (Hdt 6.112 [V]) at 1.6-2.5 m/s is 10-15 min after the advance starts at 07:00 (window 8-25 min). Was 07:20-07:40, set for a walk with a run only in the last bowshot."},
+  {"id": "persian_w_routs", "grade": "B", "kind": "routs", "command": "persian_w", "from": "07:20", "to": "08:30", "desc": "Persian wing is defeated first (Hdt 6.113)"},
+  {"id": "persian_e_routs", "grade": "B", "kind": "routs", "command": "persian_e", "from": "07:20", "to": "08:30", "desc": "Persian wing is defeated first (Hdt 6.113)"},
+  {"id": "persian_centre_routs", "grade": "B", "kind": "routs", "command": "persian_centre", "from": "07:45", "to": "09:30", "desc": "Persian centre breaks only after the wings turn in on it"},
+  {"id": "centre_broken", "grade": "B", "kind": "routs", "command": "athens_centre", "frac": 0.5, "from": "07:20", "to": "08:30", "desc": "The Persians and Sakae prevailed in the centre, broke the Greeks there and pursued them inland (Hdt 6.113 [V]: rhexantes edioukon es ten mesogaian). Was 'centre_not_broken', which contradicted the text."},
+  {"id": "callimachus", "grade": "C", "kind": "leader_killed", "command": "athens_right", "from": "07:25", "to": "09:30", "desc": "Callimachus the polemarch falls (Hdt 6.114)"},
+  {"id": "shore_taken", "grade": "C", "kind": "zone_held", "zone": "marsh_shore", "side": "greek", "desc": "Greeks drive the Persians to the marsh and ships"},
+  {"id": "mar_pers_killed", "grade": "A", "kind": "losses", "side": "persian", "count": "killed", "min": 0.22, "max": 0.3, "desc": "Persian dead 5,500-7,500 of 25,000 (0.22-0.30). Herodotus 6.117 [L/S]: 6,400 = 0.256. Band is symmetric around the source figure, with a small margin for marsh dead being counted separately. The existing persian_losses check (min 0.22, max 0.6) is consistent; this tightens it to the source count. [grading proposal: docs/research/grading/marathon.md]"},
+  {"id": "mar_greek_killed", "grade": "B", "kind": "losses", "side": "greek", "count": "killed", "min": 0.012, "max": 0.03, "desc": "Greek dead 120-300 of 10,000 (0.012-0.03). Herodotus 6.117 [L/S]: 192 Athenians = 0.0192; with 11 Plataeans (unverified [M]) 203 = 0.0203. Band covers both with margin. The existing greek_losses (max 0.05) and greek_losses_floor (min 0.006, max 0.05) are consistent; the tighter band is a grade-B refinement. Grade B because the Plataean figure is unverified. [grading proposal: docs/research/grading/marathon.md]"},
+  {"id": "mar_d0_greek", "grade": "B", "kind": "disposition", "command": "greek_army", "at": "07:00", "facing": 0, "facing_sd": 10, "front": 1400, "front_sd": 150, "spread_sd": 10, "desc": "Deployment: Athenians and Plataeans in one line facing the Persians, its length equal to the Median line (Hdt 6.111 [V]). Front: ~9,000 Athenians + 1,000 Plataeans (Paus. 10.20.2, Nepos Milt. 5 [S]) with wings 8 deep and the centre 4 deep (Hammond, Lazenby [S]) is ~1,475 files at 0.9-1.0 m = 1.33-1.48 km, so 1,400 +/- 150 m. Centre on the scenario's start line, 8 stades (1,480 m) from the Persians (Hdt 6.112 [V]). See docs/research/grading/marathon.md section 8. (No centre position at 07:00: the first record is taken after the first minute, when the Greeks are already moving; the order of battle is checked at contact, 07:20.)"},
+  {"id": "mar_d0_persian", "grade": "B", "kind": "disposition", "command": "persian_army", "at": "07:00", "pos": [1392, 770], "pos_sd": 100, "facing": 180, "facing_sd": 10, "front": 1400, "front_sd": 200, "spread_sd": 10, "desc": "Deployment: Persian line on the plain 8 stades (~1,480 m) from the Greeks (Hdt 6.112 [V]), as long as the Greek line (Hdt 6.111 [V]); depth not given by any source. Facing the Greeks (south on the map)."},
+  {"id": "mar_d1_plataeans", "grade": "B", "kind": "disposition", "command": "plataeans", "at": "07:20", "pos": [756, 785], "pos_sd": 100, "facing": 0, "facing_sd": 10, "desc": "Order of battle at contact: the Plataeans last in line, on the far left wing (Hdt 6.111 [V]), against the Persian west wing on its line (y ~785)."},
+  {"id": "mar_d1_right", "grade": "B", "kind": "disposition", "command": "athens_right", "at": "07:20", "pos": [1857, 790], "pos_sd": 100, "facing": 0, "facing_sd": 10, "desc": "Order of battle at contact: Callimachus the polemarch on the right wing (Hdt 6.111 [V]: then the Athenian custom), against the Persian east wing on its line."},
+  {"id": "mar_d0_centre", "grade": "B", "kind": "disposition", "command": "athens_centre", "at": "07:00", "facing": 0, "facing_sd": 10, "front": 410, "front_sd": 100, "depth": 4, "depth_sd": 2, "desc": "Order of battle: the centre (Leontis and Antiochis, Plut. Arist. 5 [S]) only a few ranks deep, the weakest part of the line (Hdt 6.111 [V]: epi taxias oligas); 4 ranks (Hammond, Lazenby [S]), so 4 m deep, sd 2 m. (No centre position at 07:00: the first record is taken after the first minute, when the Greeks are already moving; the order of battle is checked at contact, 07:20.)"},
+  {"id": "mar_d1_greek", "grade": "B", "kind": "disposition", "command": "greek_army", "at": "07:20", "pos": [1395, 790], "pos_sd": 120, "facing": 0, "facing_sd": 15, "front": 1400, "front_sd": 150, "spread_sd": 15, "desc": "Contact: the Athenians crossed the 8 stades at a run (Hdt 6.112 [V]); at 1.6-2.5 m/s that is 10-15 min, so by 07:20 the whole line is on the Persian line (y ~790), still one front facing north. The Persians stood to receive them (Hdt 6.112 [V])."},
+  {"id": "mar_d1_persian", "grade": "B", "kind": "disposition", "command": "persian_army", "at": "07:20", "pos": [1392, 770], "pos_sd": 100, "facing": 180, "facing_sd": 15, "front": 1400, "front_sd": 200, "spread_sd": 15, "desc": "Contact: the Persians prepared to receive the Greek run where they stood (Hdt 6.112 [V]): line still on its ground, facing south, as long as the Greek line."},
+  {"id": "mar_d2_left", "grade": "B", "kind": "disposition", "command": "athens_left", "at": "07:50", "pos": [1023, 780], "pos_sd": 150, "desc": "The wings win after a long fight and let the routed flee (Hdt 6.113 [V]: 'suffered the routed to fly'): the Athenian left stays on the ground where the Persian wing stood instead of chasing it to the marsh. Time: 'for a long time they fought' (Hdt 6.113 [V]), ~30 min after contact; sd 150 m."},
+  {"id": "mar_d2_right", "grade": "B", "kind": "disposition", "command": "athens_right", "at": "07:50", "pos": [1857, 780], "pos_sd": 150, "desc": "The wings win and let the routed flee (Hdt 6.113 [V]): Callimachus' right wing stays on the ground where the Persian east wing stood, not off toward the shore."},
+  {"id": "mar_d3_pcentre", "grade": "B", "kind": "disposition", "command": "persian_centre", "at": "08:05", "pos": [1365, 1070], "pos_sd": 250, "facing": 180, "facing_sd": 30, "desc": "The Persians and Sakae won the centre, broke the Greek line and pursued inland (Hdt 6.113 [V]): the Persian centre has gone forward (south, toward the Greek start line and Agrieliki) from its line at y 770. Distance not given: ~300 m +/- 250 m; facing the way it pursued (south, sd 30)."},
+  {"id": "mar_d3_left", "grade": "B", "kind": "disposition", "command": "athens_left", "at": "08:05", "pos": [1130, 1000], "pos_sd": 250, "facing": 110, "facing_sd": 45, "desc": "The wings drew together to fight those who had broken the centre (Hdt 6.113 [V]: synagagontes ta keréa amphotera): the left wing has turned in on the west flank and rear of the Persian centre, which has gone inland of its line. Centre of a 420 m wing turned east beside x ~1150, between the Persian line and ~400 m inland; facing east to south-east (110 +/- 45)."},
+  {"id": "mar_d3_right", "grade": "B", "kind": "disposition", "command": "athens_right", "at": "08:05", "pos": [1600, 1000], "pos_sd": 250, "facing": 250, "facing_sd": 45, "desc": "The wings drew together against the Persian centre (Hdt 6.113 [V]): Callimachus' right wing has turned in on its east flank and rear, west of x ~1600, facing west to south-west (250 +/- 45)."},
+  {"id": "mar_d4_sea", "grade": "B", "kind": "disposition", "command": "greek_army", "at": "09:30", "pos": [2550, 950], "pos_sd": 300, "desc": "The Athenians followed the fleeing Persians, hewing them down, till they came to the sea, and laid hands on the ships; they took seven (Hdt 6.113-115 [V]). The fleet lay on the beach east of the plain (map: beach x>2500, refuge 2680,950). Army centre within ~300 m of the ships."}
  ],
  "grading": {
   "objective": 3,
