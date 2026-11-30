@@ -242,7 +242,7 @@ impl World {
             if e.ammo[k] <= 0.0 || r > w.range {
                 continue;
             }
-            if w.mode == FireMode::Shell || w.indirect {
+            if w.mode == FireMode::Shell || w.indirect || (w.lob && self.tun.mask_missile > 0.0) {
                 return None;
             }
             if w.mode == FireMode::Canister && r <= w.range * 0.9 {
@@ -269,6 +269,14 @@ impl World {
 
     /// fire_clear for a shot whose path rises `arc` m above the chord at mid-range (traj_k).
     pub fn fire_clear_arc(&self, i: usize, j: usize, near: &[u32], arc: f32) -> f32 {
+        self.fire_clear_rays(i, j, near, arc, false)
+    }
+
+    /// fire_clear_arc; `facing` (mask_missile): each of i's files shoots at the part of j
+    /// straight before it (its point of j's front nearest along j's line), not at the matching
+    /// fraction of j's whole width -- against a wide enemy the matched rays slant across the
+    /// neighbouring friendly bodies (maniples beside a maniple, Pydna) that do not mask it.
+    pub fn fire_clear_rays(&self, i: usize, j: usize, near: &[u32], arc: f32, facing: bool) -> f32 {
         let (ei, ej) = (&self.els[i], &self.els[j]);
         let (oi, oj) = (self.obbs[i], self.obbs[j]);
         let side = ei.side;
@@ -287,6 +295,9 @@ impl World {
             .map(|&k| k as usize)
             .filter(|&k| {
                 k != i && k != j && self.els[k].side == side && self.els[k].active() && crate::geom::dist_point_segment(self.obbs[k].c, ca, cb) < self.obbs[k].radius() + reach
+                    // (facing) only a friend standing between, i.e. nearer the enemy than the
+                    // shooter, masks him: not the next body in the same line, crowded beside him
+                    && (!facing || self.obbs[k].gap(&oj) + 2.0 < oi.gap(&oj))
             })
             .collect();
         if friends.is_empty() {
@@ -297,7 +308,11 @@ impl World {
         for r in 0..N {
             let u = (r as f32 + 0.5) / N as f32 * 2.0 - 1.0;
             let a = oi.c + oi.right * (u * oi.hw);
-            let b = oj.c + oj.right * (u * oj.hw * oj.right.dot(oi.right).signum());
+            let b = if facing {
+                oj.c + oj.right * (a - oj.c).dot(oj.right).clamp(-oj.hw, oj.hw)
+            } else {
+                oj.c + oj.right * (u * oj.hw * oj.right.dot(oi.right).signum())
+            };
             let len = a.dist(b);
             let n = (len / 6.0).ceil().max(1.0) as i32;
             // per friend, only the samples inside its bounding circle can be masked: walk those
@@ -356,10 +371,14 @@ impl World {
 
     /// target_clear_now for a shot rising `arc` m above the chord (traj_k).
     pub fn target_clear_arc(&self, i: usize, j: usize, arc: f32) -> f32 {
+        self.target_clear_rays(i, j, arc, false)
+    }
+
+    pub fn target_clear_rays(&self, i: usize, j: usize, arc: f32, facing: bool) -> f32 {
         let (e, t) = (&self.els[i], &self.els[j]);
         let mut nb: Vec<u32> = Vec::new();
         self.grid.query(e.pos.lerp(t.pos, 0.5), e.pos.dist(t.pos) * 0.5 + e.width + 30.0, |k| nb.push(k));
-        self.fire_clear_arc(i, j, &nb, arc)
+        self.fire_clear_rays(i, j, &nb, arc, facing)
     }
 
     /// Re-facing cells (subunits.md phase 2): end segments wheel back to meet a threat on that
@@ -495,8 +514,16 @@ impl World {
             let all_round = self.reg.formations[self.els[i].form].all_round;
             let is_art = matches!(self.els[i].kind, Kind::Artillery | Kind::Engine);
             // flat-trajectory weapons (musket balls, roundshot, canister) cannot fire through their own men
-            let flat = self.reg.unit_weapons[self.els[i].ut].iter().any(|&(w, _)| {
+            // (mask_missile) ... nor can crossbows, javelins and bolts; bows and slings can (lobbed,
+            // see fire_arc), so a body armed with them still chooses as before
+            let mask_mis = self.tun.mask_missile > 0.0 && self.tun.traj_k > 0.0;
+            // ... a body whose only flat missiles are bows, javelins and the like (no firearms)
+            let mask_mis_only = mask_mis && !self.reg.unit_weapons[self.els[i].ut].iter().any(|&(w, _)| {
                 matches!(self.reg.weapons[w].class, crate::data::DamageClass::Ballistic | crate::data::DamageClass::Roundshot)
+            });
+            let flat = self.reg.unit_weapons[self.els[i].ut].iter().any(|&(w, _)| {
+                let wd = &self.reg.weapons[w];
+                matches!(wd.class, crate::data::DamageClass::Ballistic | crate::data::DamageClass::Roundshot) || (mask_mis && wd.class == crate::data::DamageClass::Missile)
             });
             let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
             // (ha_shot) a horse archer turns in the saddle and shoots to either side and over the
@@ -797,7 +824,7 @@ impl World {
                             let r = self.obbs[i].gap(&self.obbs[c.1 as usize]).max(1.0);
                             match self.fire_arc(i, r) {
                                 None => true,
-                                Some(h) => self.fire_clear_arc(i, c.1 as usize, &near_buf, h) >= 0.2,
+                                Some(h) => self.fire_clear_rays(i, c.1 as usize, &near_buf, h, mask_mis_only) >= 0.2,
                             }
                         })
                         .map(|c| (c.1, c.0))
@@ -1436,6 +1463,25 @@ impl World {
         // (jav_horse) javelin horse with its javelins thrown hovers near a formed body, a threat it
         // must watch, without riding in on it (Polybius 3.116.5: "attacking from all sides")
         let jav_hover = self.tun.jav_horse > 0.0 && !has_missiles && self.jav_horse_kind(i) && self.jav_formed(j);
+        // (refuse_max) horse thrown back again and again by a hedge that still stands is not
+        // thrown at it once more: it waits beyond its reach for the hedge to be shaken
+        if self.hedge_holds(i, j) {
+            let reach = self.max_range(j).max(0.0);
+            let off = (charge_d * 1.5).max(reach + 40.0);
+            let away = (self.els[i].pos - opos).norm();
+            let half_d = self.els[j].depth * 0.5;
+            let e = &mut self.els[i];
+            e.charge = None;
+            if d < off - 20.0 {
+                e.act = Act::Moving;
+                e.goal = opos + away * (off + half_d);
+            } else {
+                e.act = Act::Idle;
+                e.goal = e.pos;
+            }
+            e.goal_facing = (opos - e.pos).bearing();
+            return;
+        }
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {

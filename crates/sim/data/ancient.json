@@ -2,6 +2,7 @@
  "weapons": [
   {
    "id": "composite_bow",
+   "lob": true,
    "mode": "direct",
    "class": "missile",
    "range": 220,
@@ -35,6 +36,7 @@
   },
   {
    "id": "cretan_bow",
+   "lob": true,
    "mode": "direct",
    "class": "missile",
    "range": 200,
@@ -67,6 +69,7 @@
   },
   {
    "id": "horse_bow",
+   "lob": true,
    "mode": "direct",
    "class": "missile",
    "range": 150,
@@ -147,6 +150,7 @@
   },
   {
    "id": "sling",
+   "lob": true,
    "mode": "direct",
    "class": "missile",
    "range": 140,
@@ -203,6 +207,7 @@
   },
   {
    "id": "indian_longbow",
+   "lob": true,
    "mode": "direct",
    "class": "missile",
    "range": 220,

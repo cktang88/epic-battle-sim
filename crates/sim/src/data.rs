@@ -112,6 +112,11 @@ pub struct WeaponDef {
     /// Muzzle velocity (m/s), for the arc of the shot over friends (Tuning traj_k). 0 = flat.
     #[serde(default)]
     pub mv: f32,
+    /// Can be shot at a high arc over friendly bodies in front (bows, slings): with Tuning
+    /// mask_missile such fire still goes, at reduced effect; a flat-trajectory missile (crossbow,
+    /// javelin, pilum, thrown axe, bolt engine) is blocked by friends on its line instead.
+    #[serde(default)]
+    pub lob: bool,
     /// Range (m) at which troops so armed open aimed fire (Tuning eff_range_k); 0 = derive (half max).
     #[serde(default)]
     pub eff_range: f32,

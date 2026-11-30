@@ -227,6 +227,23 @@ pub struct Tuning {
     /// is missed by most rays and guns and muskets fire through their own line (found with
     /// scenarios/tests/guns_over_crest.json: a battery fired through a line 100 m before it).
     pub mask_exact: f32,
+    /// > 0 (with traj_k): missiles (bows, crossbows, slings, javelins) are masked by friendly
+    /// bodies on their line of fire too, as bullets and roundshot are. Flat-trajectory missiles
+    /// (crossbow, javelin, pilum, axe, bolt engine) are blocked where a friend stands in the way;
+    /// bows and slings (weapon `lob`) shoot the masked share at a high arc over the friends at
+    /// mask_missile times the aimed effect. Maurice, Strategikon II.6 (Dennis p. 27): archers
+    /// behind four ranks "are forced to shoot up high because of all the men in front of them,
+    /// and the result is that their arrows are ineffectual"; Arrian, Ektaxis 13-18: foot archers
+    /// in the ninth rank shoot over eight ranks of legionaries; the English archers at
+    /// Bannockburn, behind their own horse, were stopped from shooting for fear of hitting
+    /// them (Black 2005 via fire_masking.md). The size of the loss is not in the sources
+    /// (fire_masking.md "overhead vs flat: not found"): 0.3 [E] for "ineffectual" fire --
+    /// unsighted, range-estimated, plunging on a block rather than aimed at a man.
+    /// Rays run from each of the shooter's files to the part of the target straight before it,
+    /// and only a friend nearer the target than the shooter masks (tactics::fire_clear_rays).
+    /// Debug: BSIM_DEBUG_FIRE=MASK prints every masked missile shot.
+    /// 0 = old: missiles shoot through their own lines.
+    pub mask_missile: f32,
     /// 1 = a weapon's own `eff_range` (rifles: 230-250 m) sets where its bearers open fire, and a
     /// commander's volley range (doctrine fire_range, meant for the musket line) does not hold
     /// riflemen's fire inside it. Riflemen engaged at 200-300 yd where musketry was useless (Baker
@@ -377,6 +394,32 @@ pub struct Tuning {
     /// Segment displacement (m) that constitutes a breach.
     pub breach_m: f32,
 
+    // ---- repeated charges on a hedge that holds (default 0 = off: a refusal or a recoil from
+    // formed foot costs only cohesion; the horse rallies in ~5 min and charges again for ever, and
+    // each fresh charge rolls break-before-contact anew, so in time a steady hedge breaks with
+    // no loss: tests/knights_vs_schiltron.json broke 2 of 17 seeds at 0% loss)
+    /// > 0: horses that have been turned away from a hedge of points refuse it more readily the
+    /// next time: P(refuse) = 1 - (1 - p) * (1 - refuse_mem)^n after n failed charges at the same
+    /// body. "Recoil after 1-3 failed contacts" and 2-4 charges a day at the gallop before a
+    /// unit is spent (docs/research/cavalry_charges.md 5-6); at Bannockburn Clifford's horse,
+    /// having failed against Moray's schiltron, "could not break in" and drew off (Barbour,
+    /// The Bruce XI; Vita Edwardi Secundi).
+    pub refuse_mem: f32,
+    /// > 0: a refused charge costs the horse: men and horses lost on the points while swirling at
+    /// the hedge (refuse_cost * 0.02 per front file, times the hedge's resistance and steadiness;
+    /// Barbour: the horses "stickit" on the spears, Sir William Deyncourt killed), a blown and
+    /// tired horse (blown += 0.25, fatigue += 0.1 per failure, times refuse_cost: each gallop
+    /// charge costs 10-20% of remaining stamina, cavalry_charges.md 6) and a morale loss that
+    /// grows with each failure (0.03 per prior failure).
+    pub refuse_cost: f32,
+    /// > 0: initiative. After refuse_max * (0.5 + leader aggression) failed charges at the same
+    /// body, while that body still stands as steady as when it last threw them back, the horse
+    /// is not thrown at it again: it waits beyond the body's reach (out of its missile range)
+    /// until the hedge is shaken, engaged by other troops, or ~30 min have passed (one failure
+    /// forgiven per 30 min: horse recovery 30-60 min at the walk, cavalry_charges.md table).
+    /// Falkirk 1298: the schiltrons were broken by the archers, not by the horse, which then
+    /// rode in (Guisborough); Waterloo: 6-15 charges in about 2 h (melee_dynamics.md 7).
+    pub refuse_max: f32,
     // ---- charges
     pub refuse_k: f32,
     pub break_before_k: f32,
@@ -703,6 +746,7 @@ impl Default for Tuning {
             close_fire_m: 15.0,
             traj_k: 1.0,
             mask_exact: 1.0,
+            mask_missile: 0.0,
             eff_range_k: 0.0,
             rev_slope_k: 0.0,
             prone_k: 0.0,
@@ -737,6 +781,9 @@ impl Default for Tuning {
             breach_m: 6.0,
 
             refuse_k: 1.0,
+            refuse_mem: 0.0,
+            refuse_cost: 0.0,
+            refuse_max: 0.0,
             break_before_k: 1.0,
             impact_k: 1.0,
             gallop_cohesion_per_100m: 0.04,

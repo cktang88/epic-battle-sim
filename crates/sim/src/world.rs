@@ -235,6 +235,12 @@ pub struct Element {
     /// fall-back point it re-forms and returns to its command's order (cavalry charged formed
     /// foot again and again: Waterloo, Ney's 6-15 charges, melee_dynamics.md).
     pub recoil: bool,
+    /// Failed charges (refusals, recoils from formed foot) at `fail_tgt` (refuse_mem/cost/max),
+    /// the target's steadiness when it last threw the charge back, and when.
+    pub fails: f32,
+    pub fail_tgt: u32,
+    pub fail_s: f32,
+    pub fail_t: f32,
     /// Total pressure all enemies in contact put on this body (this tick / last tick): the weight of
     /// several bodies pressing one front adds up (Polybius 3.113-115, the deepened legions at Cannae).
     pub press_recv: f32,
@@ -905,6 +911,10 @@ impl World {
                 mdbg: [0.0; 9],
                 mdrain_acc: [0.0; 9],
                 recoil: false,
+                fails: 0.0,
+                fail_tgt: u32::MAX,
+                fail_s: 0.0,
+                fail_t: 0.0,
                 press_recv: 0.0,
                 press_recv_prev: 0.0,
                 press_out: 0.0,

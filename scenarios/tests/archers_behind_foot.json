@@ -1,0 +1,210 @@
+{
+ "name": "Micro: archers and crossbowmen shooting from behind their own foot vs from a wing",
+ "description": "Bows could be shot high over friends in front, but such fire was weak: archers behind four ranks 'are forced to shoot up high because of all the men in front of them, and the result is that their arrows are ineffectual' (Maurice, Strategikon II.6, Dennis p. 27); Arrian (Ektaxis 13-18) puts his foot archers in the ninth rank to shoot over the legion. Flat-trajectory crossbows cannot shoot through their own line. Three identical targets (select fyrd in shield wall, holding 150 m off): one faced by longbowmen on a clear wing, one by longbowmen standing behind a line of dismounted men-at-arms, one by crossbowmen behind such a line.",
+ "libraries": [
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "10:00",
+ "duration_h": 0.25,
+ "dt": 2,
+ "map": {
+  "width": 3000,
+  "height": 1600,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Shooters",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "t",
+   "name": "Targets",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "wing",
+   "name": "Archers on the wing",
+   "side": "a",
+   "units": [
+    {
+     "type": "english_longbowman",
+     "count": 1,
+     "men": 600,
+     "at": [
+      600,
+      900
+     ],
+     "facing": 0,
+     "formation": "archer_block"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "behind",
+   "name": "Archers behind the foot",
+   "side": "a",
+   "units": [
+    {
+     "type": "english_man_at_arms",
+     "count": 1,
+     "men": 1600,
+     "at": [
+      1500,
+      880
+     ],
+     "facing": 0,
+     "formation": "shield_wall"
+    },
+    {
+     "type": "english_longbowman",
+     "count": 1,
+     "men": 600,
+     "at": [
+      1500,
+      910
+     ],
+     "facing": 0,
+     "formation": "archer_block"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "xbow",
+   "name": "Crossbowmen behind the foot",
+   "side": "a",
+   "units": [
+    {
+     "type": "english_man_at_arms",
+     "count": 1,
+     "men": 1600,
+     "at": [
+      2400,
+      880
+     ],
+     "facing": 0,
+     "formation": "shield_wall"
+    },
+    {
+     "type": "french_crossbow",
+     "count": 1,
+     "men": 600,
+     "at": [
+      2400,
+      910
+     ],
+     "facing": 0,
+     "formation": "archer_block"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "t_wing",
+   "name": "Target of the wing archers",
+   "side": "t",
+   "units": [
+    {
+     "type": "fyrd",
+     "count": 1,
+     "men": 800,
+     "at": [
+      600,
+      780
+     ],
+     "facing": 180,
+     "formation": "shield_wall"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "t_behind",
+   "name": "Target of the masked archers",
+   "side": "t",
+   "units": [
+    {
+     "type": "fyrd",
+     "count": 1,
+     "men": 800,
+     "at": [
+      1500,
+      780
+     ],
+     "facing": 180,
+     "formation": "shield_wall"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "t_xbow",
+   "name": "Target of the masked crossbowmen",
+   "side": "t",
+   "units": [
+    {
+     "type": "fyrd",
+     "count": 1,
+     "men": 800,
+     "at": [
+      2400,
+      780
+     ],
+     "facing": 180,
+     "formation": "shield_wall"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "wing_hits",
+   "grade": "B",
+   "kind": "losses",
+   "command": "t_wing",
+   "min": 0.08,
+   "desc": "Longbowmen with a clear field of fire at ~100 m hurt the target (Agincourt wings)"
+  },
+  {
+   "id": "masked_bow",
+   "grade": "A",
+   "kind": "losses",
+   "command": "t_behind",
+   "max": 0.14,
+   "desc": "Archers shooting high over their own foot are much less effective (Strategikon II.6: 'their arrows are ineffectual'); below ~2/3 of the clear wing's effect"
+  },
+  {
+   "id": "masked_xbow",
+   "grade": "A",
+   "kind": "losses",
+   "command": "t_xbow",
+   "max": 0.02,
+   "desc": "Crossbows (flat trajectory) cannot shoot through their own line"
+  }
+ ]
+}

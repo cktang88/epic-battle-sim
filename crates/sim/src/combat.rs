@@ -8,6 +8,12 @@ use crate::data::{DamageClass, FireMode, Kind};
 use crate::geom::{aspect_obb, aspect_of, sigmoid, smoothstep, Aspect, V2};
 use crate::world::*;
 
+/// (refuse_mem / refuse_max) A "hedge" horses learn to shun: a formation whose cav_resist is at
+/// least this -- pike blocks, squares, schiltrons, phalanxes, shield walls (common.json:
+/// square 0.95, sarissa 0.9, shield wall 0.85, hoplite 0.8, battalia 0.8), not a line or manipular
+/// order (0.4-0.6), against which horse came on again and again with some success.
+pub const HEDGE_RESIST: f32 = 0.75;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cause {
     Fire,
@@ -133,6 +139,9 @@ impl World {
         // flat-trajectory fire only from the part of the front with a clear line (tactics::fire_clear)
         let flat = self.reg.unit_weapons[e.ut].iter().any(|&(w, _)| matches!(self.reg.weapons[w].class, DamageClass::Ballistic | DamageClass::Roundshot));
         let traj = self.tun.traj_k > 0.0;
+        // (mask_missile) share of the front with a clear flat line for missiles too (lazy: once)
+        let mask_mis = traj && self.tun.mask_missile > 0.0;
+        let mut mis_clear: Option<f32> = None;
         let ov_geo = ov;
         let ov = if flat && !traj {
             ov * self.target_clear_now(i, tj)
@@ -231,6 +240,15 @@ impl World {
                 } else {
                     1.0
                 }
+            } else if mask_mis && w.class == DamageClass::Missile && !matches!(e.kind, Kind::Elephant | Kind::Chariot) {
+                // (mask_missile) arrows, bolts, stones and javelins do not pass through friends:
+                // the masked share of the front is blocked, or (bows, slings) shoots high over
+                // them at mask_missile of the aimed effect (Strategikon II.6: "ineffectual")
+                let c = *mis_clear.get_or_insert_with(|| self.target_clear_rays(i, tj, 0.0, true));
+                if crate::dbg_env("BSIM_DEBUG_FIRE") == Some("MASK") && c < 1.0 {
+                    eprintln!("MASK {} | {} | {} | r={:.0} c={:.1}", e.name, w.id, t.name, r, c);
+                }
+                if w.lob { c + (1.0 - c) * self.tun.mask_missile.min(1.0) } else { c }
             } else {
                 1.0
             };
@@ -742,6 +760,70 @@ impl World {
         if covered { Aspect::Front } else { Aspect::Flank }
     }
 
+    /// Failed charges by horse `i` at body `ti` still remembered: one is forgiven per 30 min
+    /// (horse recovery at the walk 30-60 min, docs/research/cavalry_charges.md table).
+    pub fn charge_fails(&self, i: usize, ti: usize) -> f32 {
+        let e = &self.els[i];
+        if e.fail_tgt != ti as u32 {
+            return 0.0;
+        }
+        (e.fails - (self.t - e.fail_t) / 1800.0).max(0.0)
+    }
+
+    /// A charge by `i` refused at, or thrown back by, body `ti` (hedge resistance `resist`,
+    /// steadiness `s`): remember it (refuse_mem / refuse_max) and pay for it (refuse_cost).
+    pub fn note_failed_charge(&mut self, i: usize, ti: usize, resist: f32, s: f32) {
+        let tn = &self.tun;
+        if tn.refuse_mem <= 0.0 && tn.refuse_cost <= 0.0 && tn.refuse_max <= 0.0 {
+            return;
+        }
+        // only a hedge of points (HEDGE_RESIST: pikes, spears, bayonets in square, stakes) costs
+        // and is remembered; horses turned from a looser body or from elephants (riders not
+        // demoralised: cav_shun_eleph note) are not
+        if resist < HEDGE_RESIST || self.els[ti].kind == Kind::Elephant {
+            return;
+        }
+        let prior = self.charge_fails(i, ti);
+        let k = tn.refuse_cost;
+        if k > 0.0 {
+            // men and horses lost on the points while the squadron swirls at the hedge
+            let af = &self.reg.formations[self.els[i].form];
+            let files = (self.els[i].width.min(self.els[ti].width) / af.file_w).max(1.0);
+            let mut rng = self.rng(i as u64, 0x5EF05E + (self.t as u64));
+            let cas = rng.poisson(k * 0.02 * files * resist.clamp(0.0, 1.0) * s);
+            let e = &mut self.els[i];
+            e.blown = (e.blown + 0.25 * k).min(1.0);
+            e.fatigue = (e.fatigue + 0.1 * k).min(1.0);
+            e.morale -= 0.03 * k * prior;
+            self.casualties(i, cas, Cause::Impact, 1.0);
+        }
+        let t = self.t;
+        let e = &mut self.els[i];
+        e.fails = prior + 1.0;
+        e.fail_tgt = ti as u32;
+        e.fail_s = s;
+        e.fail_t = t;
+    }
+
+    /// (refuse_max) Whether horse `i` should not be thrown at body `j` again: it has failed
+    /// against it often enough and the hedge stands as it did (not shaken, not engaged).
+    pub fn hedge_holds(&self, i: usize, j: usize) -> bool {
+        if self.tun.refuse_max <= 0.0 || !matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot) {
+            return false;
+        }
+        let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
+        let n_max = (self.tun.refuse_max * (0.5 + aggr)).round().max(1.0);
+        if self.charge_fails(i, j) < n_max {
+            return false;
+        }
+        let o = &self.els[j];
+        if self.reg.formations[o.form].cav_resist < HEDGE_RESIST {
+            return false;
+        }
+        // the hedge is shaken, or other troops are at it: the horse comes on again (Falkirk)
+        !(o.state != MState::Steady || o.melee_any || o.form_left > 0.0 || self.steadiness(j) < self.els[i].fail_s - 0.15)
+    }
+
     /// Charge resolution: the moment of truth ~25 m out, then impact.
     pub fn resolve_charges(&mut self) {
         let n = self.els.len();
@@ -802,6 +884,11 @@ impl World {
                     if self.els[ti].first_left > 0.0 || shot_at > 0.0 {
                         p_ref += 0.05;
                     }
+                    // (refuse_mem) horses already turned from this hedge refuse it more readily
+                    if self.tun.refuse_mem > 0.0 && resist >= HEDGE_RESIST {
+                        let n = self.charge_fails(i, ti);
+                        p_ref = 1.0 - (1.0 - p_ref.min(1.0)) * (1.0 - self.tun.refuse_mem.min(1.0)).powf(n);
+                    }
                     if rng.chance(p_ref.min(0.97)) {
                         let retreat = self.sides[self.els[i].side as usize].retreat;
                         let e = &mut self.els[i];
@@ -815,6 +902,7 @@ impl World {
                         e.recoil = true;
                         let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
                         let fname = self.reg.formations[self.els[ti].form].id.clone();
+                        self.note_failed_charge(i, ti, resist, s);
                         self.event("charge_refused", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s horses refuse to close with {tn} ({fname}); they swirl around and fall back"));
                         continue;
                     }
@@ -864,6 +952,10 @@ impl World {
                         t.act = Act::Evading;
                         t.charge = None;
                     } else if rng.chance(p_break.clamp(0.0, 0.95)) {
+                        eprintln!("cav charge t={:.0} {} -> {} asp={:?} s={:.2} resist={:.2} form_left={:.0} coh={:.2} p_break={:.3}",
+                            self.t, self.els[i].name, self.els[ti].name, asp, s, resist, self.els[ti].form_left, self.els[i].cohesion, p_break);
+                    }
+                    if rng.chance(p_break.clamp(0.0, 0.95)) {
                         self.break_before(i, ti, true);
                     }
                 } else {
@@ -1703,6 +1795,11 @@ impl World {
                         e.goal = e.pos + retreat * 300.0;
                         e.cohesion = (e.cohesion - 0.1).max(0.0);
                         e.pos += retreat * 10.0;
+                        // (refuse_*) a charge that came to grips and was thrown back by formed foot
+                        // is a failed charge as much as a refusal (Courtrai, Waterloo)
+                        let resist = self.reg.formations[self.els[o].form].cav_resist;
+                        let so = self.steadiness(o);
+                        self.note_failed_charge(c, o, resist, so);
                     }
                 }
             }

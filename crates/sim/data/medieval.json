@@ -1,7 +1,7 @@
 {
   "weapons": [
-    {"id":"longbow","mode":"direct","class":"missile","range":280,"rof":6,"p_hit":[[0,0.14],[50,0.11],[100,0.08],[150,0.05],[200,0.03],[250,0.015],[280,0.006]],"lethality":0.55,"pen":0.5,"ammo":72,"fear":1.4},
-    {"id":"shortbow","mode":"direct","class":"missile","range":180,"rof":6,"p_hit":[[0,0.11],[50,0.08],[100,0.05],[180,0.015]],"lethality":0.5,"pen":0.38,"ammo":40},
+    {"id":"longbow","lob": true,"mode":"direct","class":"missile","range":280,"rof":6,"p_hit":[[0,0.14],[50,0.11],[100,0.08],[150,0.05],[200,0.03],[250,0.015],[280,0.006]],"lethality":0.55,"pen":0.5,"ammo":72,"fear":1.4},
+    {"id":"shortbow","lob": true,"mode":"direct","class":"missile","range":180,"rof":6,"p_hit":[[0,0.11],[50,0.08],[100,0.05],[180,0.015]],"lethality":0.5,"pen":0.38,"ammo":40},
     {"id":"crossbow","mode":"direct","class":"missile","range":250,"rof":2,"p_hit":[[0,0.2],[50,0.15],[100,0.1],[200,0.04],[250,0.012]],"lethality":0.6,"pen":0.65,"ammo":30},
     {"id":"thrown_axe","mode":"direct","class":"missile","range":20,"rof":2,"p_hit":[[0,0.25],[20,0.08]],"lethality":0.6,"pen":0.55,"ammo":2}
   ],
