@@ -694,7 +694,7 @@ impl Default for Tuning {
             feint_shoot: 1.0,
             ha_disengage: 1.0,
             ha_bow_only: 1.0,
-            jav_horse: 0.0,
+            jav_horse: 1.0,
             ha_band: 1.0,
             ltc_pivot: 1.0,
             push_share_k: 1.0,
