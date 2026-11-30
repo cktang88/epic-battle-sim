@@ -139,3 +139,29 @@ Checkpoint pass rates behind the moves (16 runs, E -> A6 -> B6):
 - Leuthen: historical winner 94% -> 69% -> 81%; counter-attacking cavalry wing routed 75% -> 38% -> 75%; defender's army breaks 94% -> 69% -> 69%; flank wing routs 100% in all; village taken 75% -> 69% -> 38%.
 - Adrianople: defender of the laager wins 19% -> 25% -> 12%; Roman army breaks 19% -> 25% -> 12%; Roman losses in band 19% -> 19% -> 6%.
 None of my scenarios lacks a leader on the root command, so fix (1) should not apply here; the moves are from (2)/(3).
+
+## 2026-11-30 — run 7 (frozen build of origin/main a0d54c1 in a temp worktree, removed after; 16 runs, seeds 1-16)
+A7 = defaults (adds since run 6: fog/darkness perception, fugitives route round enemies, leader goes with routed command, initiative waits for pending orders, key zone counts only if occupied, support_lateral, attacker_era_k, flank_interval, barrier_k + carried stakes, Marathon set close_fire_m/push_bal_k/contact_rec_k/close_dress_k/hold_wheel_k, named-target cavalry turns to meet horse within 250 m). B7 = A7 + x_chief 2.
+
+| battle | A6 | A7 | A7−A6 | B7 |
+|---|---|---|---|---|
+| carrhae | 43.1 (0/16) | 42.7 (0) | −0.4 | 43.3 (0) |
+| adrianople | 59.7 (4) | 64.2 (4) | +4.5 | = A7 |
+| bannockburn | 48.5 (0) | 56.8 (1) | +8.3 | = A7 |
+| rocroi | 60.0 (2) | 56.0 (1) | −4.0 | = A7 |
+| leuthen | 89.2 (11) | 86.2 (13) | −3.0 | = A7 |
+B7 is bit-identical to A7 except Carrhae: every held-out side already has its named commander on the root command.
+
+Ablations at A7 (16 runs, one switch group turned off; fidelity):
+| switch off | bannockburn | leuthen | rocroi | adrianople |
+|---|---|---|---|---|
+| (A7) | 56.8 | 86.2 | 56.0 | 64.2 |
+| stake planting (stake_plant_s 1e9) | 57.1 | 86.2 | 56.0 | 64.2 |
+| barrier_k 0 | 53.9 | 86.2 | 56.0 | 64.2 |
+| flank_interval 0 | 58.0 | 86.3 | 58.2 | 64.6 |
+| support_lateral 0 | 51.9 | 89.3 (15/16) | 57.4 | 62.5 |
+| attacker_era_k 0 | 57.2 | 86.2 | 56.0 | 64.2 |
+| Marathon set 0 | 51.0 | 91.1 (15/16) | 53.4 | 62.3 |
+| plan_waits + leader_follows 0 | 50.8 | 86.1 | 57.6 | 61.9 |
+Carrhae with close_fire_m 0: 42.7 (identical; horse-archer fire happens at 50-150 m).
+Leuthen A7 checkpoint shifts vs A6: flanked wing routs in window 100% -> 44% (median rout ~2 h after the attack opens), defender's army breaks 69% -> 19%, counter-attacking cavalry routed 38% -> 19%.
