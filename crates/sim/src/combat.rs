@@ -1690,6 +1690,56 @@ impl World {
         m
     }
 
+    /// (collapse_k) The blow that falls on a body at the moment it breaks with an unbroken enemy
+    /// at push of spear: see Tuning::collapse_k.
+    pub fn collapse_hit(&mut self, i: usize) {
+        if self.tun.collapse_k <= 0.0 || !self.els[i].active() {
+            return;
+        }
+        let me = self.els[i].obb();
+        let (side, width, men) = (self.els[i].side, self.els[i].width.max(1.0), self.els[i].men);
+        let mut close: Vec<usize> = Vec::new();
+        self.grid.query(self.els[i].pos, me.radius() + 60.0, |j| close.push(j as usize));
+        let (mut cover, mut faces, mut main) = (0.0f32, 0u8, None::<(usize, f32)>);
+        for j in close {
+            let o = &self.els[j];
+            if o.side == side || !o.fighting() || o.kind == Kind::Artillery {
+                continue;
+            }
+            let ob = o.obb();
+            if me.gap(&ob) > 5.0 {
+                continue;
+            }
+            let asp = crate::geom::aspect_obb(&me, &ob);
+            faces |= 1 << (asp as u8);
+            cover += o.width;
+            if main.map(|m| o.men > m.1).unwrap_or(true) {
+                main = Some((j, o.men));
+            }
+        }
+        let Some((w, _)) = main else { return };
+        let mut trap = 1.0;
+        if faces.count_ones() >= 2 {
+            trap += 1.0;
+        }
+        if !self.room_behind(i, w) {
+            trap += 1.0;
+        }
+        if matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
+            trap *= 0.3;
+        }
+        let share = (cover / width).min(1.0);
+        let cas = (self.tun.collapse_k * trap * share * men).min(0.6 * men);
+        let mut rng = self.rng(i as u64, 0xC011A);
+        let c = rng.poisson(cas);
+        if crate::dbg_env("BSIM_DEBUG_COLLAPSE").is_some() {
+            eprintln!("collapse t={:.0} {} men={:.0} share={:.2} faces={} trap={:.1} cas={}", self.t, self.els[i].name, men, share, faces.count_ones(), trap, c);
+        }
+        if c > 0.0 {
+            self.casualties(i, c, Cause::Pursuit, 1.0);
+        }
+    }
+
     fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8) {
         let pe = &self.els[p];
         let pu = &self.reg.unit_types[pe.ut];

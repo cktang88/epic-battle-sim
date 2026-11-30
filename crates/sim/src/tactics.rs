@@ -1206,6 +1206,59 @@ impl World {
                 }
             }
         }
+        // (order_stick) keep to the ordered objective (see Tuning::order_stick / order_stick_mode):
+        // bit 1 -- foot sent at a point or a named enemy are not drawn off by enemy horse that is
+        //          not upon them, nor by a fleeing body not in contact: they march on the objective,
+        //          and fight the horse only if it stands and the fronts meet;
+        // bit 2 -- (points) any enemy neither in the path to the point nor upon us is ignored;
+        // bit 4 -- foot ordered against a named enemy seek it out, as horse already do.
+        let mut stick_pt: Option<V2> = None;
+        let mut stick_nocharge = false;
+        let sm = self.tun.order_stick_mode as u32;
+        let foot = !matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+        if self.tun.order_stick > 0.0 && foot && self.els[i].mode == Mode::Attack && self.els[i].style != AttackStyle::Skirmish {
+            let close_r = self.tun.order_stick;
+            let upon = |c: Option<(u32, f32)>| c.map(|(j, d)| d < close_r && !self.els[j as usize].state.fleeing() || d < 2.0).unwrap_or(false);
+            // a body foot cannot make stand: horse riding about, or men already running
+            let elusive = |c: Option<(u32, f32)>| {
+                c.map(|(j, d)| {
+                    let o = &self.els[j as usize];
+                    (o.state.fleeing() && d >= 2.0) || (matches!(o.kind, Kind::Cavalry | Kind::Chariot) && d >= close_r)
+                })
+                .unwrap_or(false)
+            };
+            let tspec = self.cmds[self.els[i].cmd].order.as_ref().and_then(|o| o.spec.target.as_ref());
+            let named = tspec.map(|t| matches!(t, crate::scenario::Target::Named(_))).unwrap_or(false);
+            let point = tspec.map(|t| matches!(t, crate::scenario::Target::Pos(_))).unwrap_or(false);
+            if named {
+                if let Some(oj) = self.ordered_target_el(i, 1500.0) {
+                    let other = tgt.map(|(j, _)| j as usize != oj).unwrap_or(true);
+                    if other && ((sm & 4 != 0 && !upon(tgt)) || (sm & 1 != 0 && (tgt.is_none() || elusive(tgt)))) {
+                        let d = self.obbs[i].gap(&self.obbs[oj]).max(0.0);
+                        tgt = Some((oj as u32, d));
+                    }
+                }
+            } else if point && self.els[i].pos.dist(self.els[i].slot) > 100.0 {
+                let (pos, slot, w) = (self.els[i].pos, self.els[i].slot, self.els[i].width);
+                if let Some((j, _)) = tgt {
+                    let o = &self.els[j as usize];
+                    let ax = (slot - pos).norm();
+                    let rel = o.pos - pos;
+                    let in_path = !o.state.fleeing() && rel.dot(ax) > 0.0 && rel.dot(ax) < pos.dist(slot) && rel.dot(ax.perp()).abs() < 0.5 * w;
+                    if sm & 2 != 0 && !in_path && !upon(tgt) {
+                        tgt = None;
+                    } else if sm & 1 != 0 && elusive(tgt) {
+                        if o.state.fleeing() {
+                            tgt = None;
+                        } else {
+                            // march on; the horse is fought only if it stands in the way
+                            stick_pt = Some(slot);
+                            stick_nocharge = true;
+                        }
+                    }
+                }
+            }
+        }
         let Some((j, d)) = tgt else {
             // nobody within reach: resume the advance on the ordered objective (a firefight or
             // charge may have overwritten the goal with the spot where it was fought)
@@ -1254,13 +1307,16 @@ impl World {
                 _ => self.tun.inf_charge_dist,
             }
         };
+        let charge_d = if stick_nocharge { -1.0 } else { charge_d };
         let fire_range = doctrine.fire_range.unwrap_or_else(|| self.effective_range(i));
         let opos = self.els[j].pos;
         let tgt_state = self.els[j].state;
         let tgt_cohesion = self.els[j].cohesion;
         let tgt_steady = self.steadiness(j);
         let my_steady = self.steadiness(i);
-        let mut adv = self.advance_goal(i, opos);
+        // (order_stick) an enemy met in the path is closed with on the way to the ordered point:
+        // the body keeps its axis on the point instead of wheeling onto the enemy's centre
+        let mut adv = self.advance_goal(i, stick_pt.filter(|_| d >= charge_d.max(self.tun.order_stick)).unwrap_or(opos));
         if self.els[i].seek_flanks {
             if let Some((p, face)) = self.flank_approach(i, j) {
                 adv = p;

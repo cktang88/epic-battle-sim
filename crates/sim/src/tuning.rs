@@ -237,6 +237,36 @@ pub struct Tuning {
     /// (Thuc. 4.96 'step by step'; Diod. 15.56.2: the Spartans gave ground in order at first,
     /// then broke). 0 = off.
     pub push_ground_coh: f32,
+    /// (order_stick) Foot attacking an ordered objective -- a named enemy command or a point --
+    /// keeps to it instead of being drawn off by enemy horse riding across its front or by a
+    /// fleeing body: such a body diverts it only when within this distance (m) (horse) or in contact
+    /// (fugitives); otherwise the foot march on the objective (point) or seek out the ordered
+    /// command (named), and fight the horse only if it stands and the fronts meet. Foot cannot make
+    /// horse stand, and a phalanx does not wheel after it. Epaminondas aimed the column at the
+    /// king's station (Xen. Hell. 6.4.12; Plut. Pel. 23.1); the beaten Lacedaemonian horse fell back
+    /// on its own hoplites (Xen. 6.4.13) and did not turn it; Pelopidas' band struck the extending
+    /// Spartan right on the column's shoulder (Plut. Pel. 23.2). Horse sent against a named enemy
+    /// already ride for it (Arrian 3.14). Ends when the ordered command is routed or gone, or within
+    /// 100 m of the ordered point. Wider variants via order_stick_mode. 0 = off (old behaviour).
+    pub order_stick: f32,
+    /// Which parts of order_stick apply (bits): 1 = the horse/fugitive rule above; 2 = (points)
+    /// also ignore any enemy neither in the path nor within order_stick m; 4 = foot attacking a
+    /// named command always seek it out unless an enemy is within order_stick m. Default 1 (2 and 4
+    /// were measured worse on the suite).
+    pub order_stick_mode: f32,
+    /// (collapse_k) Killing at the collapse. When a body breaks while an unbroken enemy is at
+    /// push of spear against it, the men who turn are struck in the back before they can get clear;
+    /// those who cannot get away -- encircled, or jammed against their own ranks or impassable
+    /// ground behind -- are cut down where they stand. Casualties (as pursuit: killed 45%) =
+    /// collapse_k * trap * men * share of its front in contact, trap = 1 + 1 if hit on two or more
+    /// faces + 1 if no room behind; horse x0.3 (it rides clear). Stable melee kills little
+    /// (Sabin JRS 2000: <=5% before one side broke); the loser's dead come at and after the break
+    /// (Krentz GRBS 1985: victors ~5%, vanquished ~14% dead; du Picq: "the conquered alone loses
+    /// men"); Leuctra: the Spartiates fought over the king and lost ~400 of 700 as the hippeis gave
+    /// way "under the pressure of the mass" (Xen. Hell. 6.4.13-15; Diod. 15.55.5-56.2); Cannae: the
+    /// encircled legions "killed where they stood" (Polyb. 3.116.5). docs/research/params/
+    /// melee_dynamics.md puts collapse lethality ~10x stable melee. 0 = off.
+    pub collapse_k: f32,
     /// 1 = ground given and then regained (the body comes on again along its facing) is taken off
     /// G: a line that steps back after a bout and closes again has given nothing (Sabin p. 14).
     pub push_ground_regain: f32,
@@ -504,6 +534,9 @@ impl Default for Tuning {
             push_ground_k: 0.0,
             push_ground_m: 50.0,
             push_ground_coh: 0.0,
+            order_stick: 0.0,
+            order_stick_mode: 1.0,
+            collapse_k: 0.0,
             push_ground_regain: 0.0,
             push_ground_room: 0.0,
             breach_m: 6.0,

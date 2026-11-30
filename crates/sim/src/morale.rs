@@ -586,6 +586,7 @@ impl World {
             self.rejoin_order(i);
         }
         for i in new_routs {
+            self.collapse_hit(i);
             let side = self.els[i].side;
             let pos = self.els[i].pos;
             let name = self.els[i].name.clone();
