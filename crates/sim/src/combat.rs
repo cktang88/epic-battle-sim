@@ -469,6 +469,18 @@ impl World {
                 self.els[i].fatigue += self.tun.f_fire * self.dt / 60.0;
             } else {
                 e.idle_fire_s += self.dt;
+                // (bow_empty_k >= 2) bowmen out of arrows and out of action draw a fresh load
+                if self.tun.bow_empty_k >= 2.0 && e.idle_fire_s > self.tun.bow_empty_k * 60.0 && e.ammo.iter().all(|&a| a <= 0.0) && !e.state.fleeing() {
+                    let far = e.nearest_enemy.map(|(_, d)| d > 100.0).unwrap_or(true);
+                    if far && self.foot_bowman(i) {
+                        let e = &mut self.els[i];
+                        for a in e.ammo.iter_mut() {
+                            *a = 1.0;
+                        }
+                        e.idle_fire_s = 0.0;
+                    }
+                }
+                let e = &mut self.els[i];
                 if e.idle_fire_s > 90.0 {
                     e.first_left = 0.0;
                     e.fire_seq = 0;
@@ -584,7 +596,7 @@ impl World {
         let frac = cas / before;
         while let Some(ci) = c {
             if let Some(l) = &self.cmds[ci].leader {
-                if l.alive && !l.fled && l.pos.dist(pos) < rad {
+                if l.alive && !l.fled && l.pos.dist(pos) < rad && (self.tun.leader_one_el <= 0.0 || self.leader_body(l.pos, self.els[ti].side) == Some(ti)) {
                     // leaders lead the charge and fight in the front rank (melee exposure), but against
                     // missiles they are one target among many, usually the best-armoured man present
                     let by_cause: f32 = match cause {
@@ -597,6 +609,9 @@ impl World {
                     let exposure = if l.spec.leads_from_front { by_cause } else { 0.4 * by_cause.min(1.5) } * self.tun.leader_exposure;
                     let p = (frac * exposure).min(0.5);
                     let mut rng = self.rng(0x1EAD0 ^ ci as u64, ti as u64);
+                    if crate::dbg_env("BSIM_DEBUG_LEADER").map(|n| n == l.spec.name).unwrap_or(false) {
+                        eprintln!("leader_risk t={:.0} {} with {} cause={:?} cas={:.2} frac={:.4} p={:.4}", self.t, l.spec.name, self.els[ti].name, cause, cas, frac, p);
+                    }
                     if rng.chance(p) {
                         let killed = rng.chance(0.55);
                         let name = l.spec.name.clone();
@@ -629,6 +644,25 @@ impl World {
             let (s, cm) = (t.side as i32, t.cmd as i32);
             self.event("destroyed", s, cm, ti as i32, format!("{name} destroyed"));
         }
+    }
+
+    /// (leader_one_el) The friendly body a leader at `p` stands with: the active body of `side`
+    /// whose footprint is nearest him.
+    pub fn leader_body(&self, p: V2, side: u8) -> Option<usize> {
+        let me = crate::geom::Obb::new(p, 0.0, 0.5, 0.5);
+        let mut best: Option<(f32, usize)> = None;
+        self.grid.query(p, 120.0, |j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side != side || !o.active() {
+                return;
+            }
+            let g = me.gap(&o.obb());
+            if best.map(|b| g < b.0).unwrap_or(true) {
+                best = Some((g, j));
+            }
+        });
+        best.map(|b| b.1)
     }
 
     /// Steadiness of a target facing a charge, 0..1.
@@ -799,8 +833,20 @@ impl World {
                     };
                     let resist_eff = resist * smoothstep(0.2, 0.8, s);
                     let mut p_break = self.tun.break_before_k * shock * terror * asp_m * (1.15 - s).max(0.0).powi(2) * (1.0 - 0.9 * resist_eff).powf(1.5) * self.els[i].cohesion.max(0.2);
+                    if self.tun.cav_era_k != 1.0 && asp == Aspect::Front && self.els[ti].kind == Kind::Infantry && matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval) {
+                        // (cav_era_k) heavy foot before firearms charged in front, as in the infantry
+                        // test below; taken in flank or rear it is as helpless as any foot
+                        let tu = &self.reg.unit_types[self.els[ti].ut];
+                        if tu.protection.melee >= 0.4 || tu.protection.shield >= 0.15 {
+                            p_break *= self.tun.cav_era_k;
+                        }
+                    }
                     if self.els[ti].kind == Kind::Cavalry && a_kind == Kind::Elephant {
                         p_break += 0.3;
+                    }
+                    if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
+                        eprintln!("mcharge t={:.0} {} -> {} asp={:?} s={:.2} resist={:.2} coh={:.2} p_break={:.3}",
+                            self.t, self.els[i].name, self.els[ti].name, asp, s, resist, self.els[i].cohesion, p_break);
                     }
                     if rng.chance(p_break.clamp(0.0, 0.95)) {
                         self.break_before(i, ti, true);

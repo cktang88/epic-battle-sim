@@ -31,6 +31,17 @@ impl World {
         r
     }
 
+    /// (bow_empty_k) A foot body whose arm is a missile weapon reaching well beyond a charge (bow,
+    /// crossbow, sling), whatever its ammunition.
+    pub fn foot_bowman(&self, ei: usize) -> bool {
+        let e = &self.els[ei];
+        e.kind == Kind::Infantry
+            && self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| {
+                let w = &self.reg.weapons[wi];
+                w.class == crate::data::DamageClass::Missile && w.range > 1.5 * self.tun.inf_charge_dist
+            })
+    }
+
     /// A horse-archer body: mounted, in loose order, with a bow loosed on the move and arrows left.
     pub fn is_horse_archer(&self, ei: usize) -> bool {
         self.horse_archer_kind(ei, true)
@@ -1115,6 +1126,10 @@ impl World {
             match mode {
                 Mode::Attack => self.decide_attack(i, &mut rng),
                 Mode::Hold | Mode::Bombard | Mode::Rally => {
+                    let line_bound = match self.els[i].nearest_enemy {
+                        Some((j, _)) if self.tun.hold_line_k > 0.0 => self.line_holds(i, self.els[j as usize].pos),
+                        _ => false,
+                    };
                     let e = &mut self.els[i];
                     e.charge = None;
                     e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
@@ -1132,6 +1147,8 @@ impl World {
                             let within = (o - e.pos).dot(V2::from_bearing(e.facing).perp()).abs() <= e.width * 0.5
                                 && (o - e.pos).dot(V2::from_bearing(e.facing)) > 0.0;
                             let pinned = self.tun.hold_wheel_k > 0.0 && (e.melee_any || e.lull_left > 0.0 || within);
+                            // (hold_line_k) nor a block standing in a continuous line of foot
+                            let pinned = pinned || (self.tun.hold_line_k > 0.0 && line_bound);
                             if self.tun.x_b <= 0.0 && !pinned && wrap_angle(b - e.goal_facing).abs() < 1.6 {
                                 e.goal_facing = b;
                             }
@@ -1344,6 +1361,9 @@ impl World {
         let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && standoff && (foot_quarry || band_quarry);
         let band_empty = self.tun.ha_band > 0.0 && !self.els[j].state.fleeing();
         let ha_empty = self.tun.ha_evade > 0.0 && (foot_quarry || band_empty) && !has_missiles && self.horse_archer_kind(i, false);
+        let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && self.tun.ha_standoff > 0.0 && foot_quarry;
+        let ha_empty = self.tun.ha_evade > 0.0 && foot_quarry && !has_missiles && self.horse_archer_kind(i, false);
+        let bow_empty = self.tun.bow_empty_k > 0.0 && !has_missiles && self.foot_bowman(i);
         let ha_keep = (0.5 * fire_range).max(1.2 * self.tun.inf_charge_dist);
         let ha_fire = (0.8 * self.max_range(i)).max(ha_keep * 1.2);
         let fire_range = if ha { fire_range.max(ha_fire) } else { fire_range };
@@ -1381,6 +1401,13 @@ impl World {
                     e.act = Act::Firing;
                     e.goal = e.pos;
                     e.goal_facing = (opos - e.pos).bearing();
+                    e.charge = None;
+                } else if !has_missiles && bow_empty {
+                    // (bow_empty_k) bowmen with empty quivers stand off out of the enemy's reach
+                    let back = (e.pos - opos).norm();
+                    let keep = 120.0;
+                    e.act = if d < keep - 10.0 { Act::Moving } else { Act::Idle };
+                    e.goal = if d < keep - 10.0 { e.pos + back * (keep - d) } else { e.pos };
                     e.charge = None;
                 } else if !has_missiles && ha_empty {
                     // (ha_evade) horse archers who have shot their quivers empty do not ride in on the

@@ -489,6 +489,45 @@ pub struct Tuning {
     pub x_c: f32,
     pub x_chief: f32,
     pub x_evade: f32,
+    /// (hold_line_k) 1 = a close-order body holding in line, with a formed friendly close-order
+    /// body abutting its flank (gap < 5 m), keeps its ordered facing instead of pivoting toward
+    /// its target. A block in a continuous line cannot wheel about its centre without its ends
+    /// running into its neighbours; the men face the front of the line and a threat off it is met
+    /// by the end files wheeling (the `turned` segments), not by the whole block turning. Without
+    /// it, shield-wall blocks at Hastings pivot 30-70 deg toward a Norman body engaging their
+    /// neighbour and so present flank and rear to the enemy in front of the line (flank drain,
+    /// flank charges, arrows past the shields). 0 = old (pivot toward the target).
+    pub hold_line_k: f32,
+    /// (cav_era_k) Multiplier on the chance that armoured, shielded foot of the ages before firearms
+    /// break before a cavalry charge reaches them in front (1 = old, no era factor; flank and rear
+    /// charges are unchanged: Cannae, where the Roman rear was ridden into). The infantry charge test
+    /// already has this factor (0.35, `era_k` in resolve_charges): heavy foot in close order was
+    /// built to receive a charge. Against horses that mostly refuse a steady wall the case is the
+    /// stronger: the English shield wall at Hastings stood against the Norman horse all day "as if
+    /// rooted to the ground" (William of Poitiers, Gesta Guillelmi II.17-18; Carmen 400-430) and
+    /// gave way only when worn down; the Scots schiltrons at Falkirk (1298) stood until shot
+    /// apart; the Flemish foot at Courtrai (1302). 0.35 mirrors the infantry factor.
+    pub cav_era_k: f32,
+    /// (bow_empty_k) Foot bowmen (a missile weapon reaching beyond 1.5 x the infantry charge
+    /// distance: bow, crossbow, sling) who have shot their quivers empty under an attack order to
+    /// shoot do not walk on into the formed enemy with their knives: they stand off out of his
+    /// reach. 0 = old (they advance into contact). >= 1: stand off. Value v >= 2 also replenishes
+    /// them: after (v) minutes without shooting, out of the enemy's reach (> 100 m), the body has
+    /// one fresh load from the baggage. Armies carried reserve arrows in carts: the Bayeux
+    /// Tapestry shows the arms cart hauled to the field and, in its lower border during the last
+    /// phase of Hastings, Norman archers with full quivers shooting high (archers' high shooting
+    /// late in the day: Henry of Huntingdon; Wace); the Parthian camel train (Plutarch, Crassus
+    /// 25.1). Without it the Norman bowmen shoot three loads in 50 min and then join the infantry
+    /// in melee on the shield wall, and the late archery has no arrows.
+    pub bow_empty_k: f32,
+    /// (leader_one_el) 1 = a leader shares the risk of the one body he stands with (the friendly
+    /// body nearest him), not of every body whose footprint he is within 25 m of. A general riding
+    /// along a line of eight packed blocks is not struck by the casualties of all eight at once:
+    /// a man's danger is the blows and missiles falling where he stands. Without it William's
+    /// day-long risk at Hastings is summed over a dozen infantry and knight bodies (cumulative
+    /// p 0.16-0.37), and his death -- he was unhorsed three times but lived (William of Poitiers,
+    /// Gesta II.18-22) -- breaks the Norman army in every run the Normans lose. 0 = old.
+    pub leader_one_el: f32,
     /// Horses' fear of elephants (0 = old: a flat 0.15/min morale drain on any cavalry body within
     /// 200 m of a fighting enemy elephant group, standing or not). 1 = the drain comes only from
     /// elephants bearing down on the horses (closing on them) or in contact with them, falling off
@@ -712,6 +751,10 @@ impl Default for Tuning {
             x_c: 0.0,
             x_chief: 0.0,
             x_evade: 0.0,
+            hold_line_k: 0.0,
+            cav_era_k: 1.0,
+            bow_empty_k: 0.0,
+            leader_one_el: 0.0,
             horse_fear_k: 1.0,
             rampage_away: 1.0,
             elite_demor_cap: 0.3,

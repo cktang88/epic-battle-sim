@@ -224,6 +224,11 @@ impl World {
                     }
                     _ => e.goal_facing,
                 };
+                // (hold_line_k) a block standing in a continuous line keeps the line's facing
+                let face_to = match e.target {
+                    Some(t) if self.tun.hold_line_k > 0.0 && self.line_holds(i, self.els[t as usize].pos) => e.goal_facing,
+                    _ => face_to,
+                };
                 let turn = self.turn_rate(i);
                 let all_round = f.all_round;
                 let e = &mut self.els[i];
@@ -534,6 +539,66 @@ impl World {
             }
         }
         (step, by_friend)
+    }
+
+    /// (hold_line_k) Whether close-order foot body `i`, holding in a line, keeps the line's facing
+    /// rather than turning toward an enemy at `p`. Its line neighbours are the formed close-order
+    /// foot bodies abutting its flanks (lateral to it, within 5 m). hold_line_k 1: any body with a
+    /// neighbour keeps its facing; >= 2: only toward an enemy standing before the front of the line
+    /// it makes with its neighbours (that enemy is the line's to fight, in front; a threat round an
+    /// open flank of the line is still faced).
+    pub(crate) fn line_holds(&self, i: usize, p: V2) -> bool {
+        let k = self.tun.hold_line_k;
+        if k <= 0.0 {
+            return false;
+        }
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        if e.mode != Mode::Hold || f.all_round || f.file_w >= 2.0 || f.mounted || e.kind != Kind::Infantry {
+            return false;
+        }
+        // foot that fights by shooting (bow, sling, firearm reaching beyond a charge) turns to aim:
+        // archers on a flank shot obliquely across the front (Agincourt); the rule is for bodies
+        // that fight hand to hand, whose men need not face the body round to strike
+        let reach = 1.5 * self.tun.inf_charge_dist;
+        if self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].range > reach) {
+            return false;
+        }
+        let ob = e.obb();
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, ob.radius() + 10.0, |j| nb.push(j));
+        // widths of the line neighbours abutting the left and right flanks
+        let (mut wl, mut wr) = (0.0f32, 0.0f32);
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if j == i || o.side != e.side || !o.active() || o.state.fleeing() || o.kind != Kind::Infantry {
+                continue;
+            }
+            let fo = &self.reg.formations[o.form];
+            if fo.file_w >= 2.0 || fo.all_round {
+                continue;
+            }
+            let lat = (o.pos - e.pos).dot(ob.right);
+            if lat.abs() <= 0.5 * e.width || ob.gap(&o.obb()) >= 5.0 {
+                continue;
+            }
+            if lat > 0.0 {
+                wr = wr.max(o.width);
+            } else {
+                wl = wl.max(o.width);
+            }
+        }
+        if wl <= 0.0 && wr <= 0.0 {
+            return false;
+        }
+        if k < 2.0 {
+            return true;
+        }
+        // >= 2: the enemy stands before the front of the line this body makes with its neighbours
+        let q = p - e.pos;
+        let lat = q.dot(ob.right);
+        q.dot(ob.fwd) > 0.0 && lat >= -(0.5 * e.width + wl) && lat <= 0.5 * e.width + wr
     }
 
     /// (loose_turn_clear) May element i's footprint turn from facing f0 to f1? Not if the turned
