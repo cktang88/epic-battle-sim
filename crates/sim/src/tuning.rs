@@ -120,6 +120,44 @@ pub struct Tuning {
     /// their hands for shield and spear (Hdt 9.62: at Plataea the Persians "dropped their bows" once
     /// the Spartans closed). 0 = off (they shoot at any range, as before).
     pub close_fire_m: f32,
+    /// 1 = trajectory-true line of fire past friends (docs/research/params/gunpowder_eras.md 3):
+    /// each weapon is masked by friendly bodies on its own path, not the unit's flattest one.
+    /// Howitzer shell (and any `indirect` weapon) is fired at 5-15 deg elevation and drops over
+    /// friends: never masked (Hughes, Open Fire 1983, ch. 1; Duffy, Army of Frederick 1974, on the
+    /// Prussian howitzer's high-angle fire). Roundshot follows its arc: height above the
+    /// muzzle-target chord 4 H t (1-t), H = g R^2 / (8 v^2) (v = weapon `mv`), so at long range a
+    /// gun fires over a body close before it, at short range (flat, point-blank) it cannot; the
+    /// shot must clear heads by 1 m + 2 mrad of the distance (vertical dispersion; Mueller 1811 /
+    /// v. Decker 1823 graze scatter, artillery.md). Canister is a flat cone: chord only. Guns'
+    /// muzzle height 1.1 m (trunnion height of a field carriage). 0 = old: one unit-wide straight
+    /// line from eye height for every weapon.
+    pub traj_k: f32,
+    /// 1 = a friend masks a line of fire wherever the ray crosses its box (exact segment-box
+    /// clipping). 0 = old: the ray is sampled every 6 m, so a two- or three-deep line (2-3 m deep)
+    /// is missed by most rays and guns and muskets fire through their own line (found with
+    /// scenarios/tests/guns_over_crest.json: a battery fired through a line 100 m before it).
+    pub mask_exact: f32,
+    /// 1 = a weapon's own `eff_range` (rifles: 230-250 m) sets where its bearers open fire, and a
+    /// commander's volley range (doctrine fire_range, meant for the musket line) does not hold
+    /// riflemen's fire inside it. Riflemen engaged at 200-300 yd where musketry was useless (Baker
+    /// rifle: Haythornthwaite, Weapons & Equipment of the Napoleonic Wars 1979; Hughes, Firepower
+    /// p. 31 [M]; jaeger: Duffy, Army of Frederick). 0 = old: half the max range (150 m) / doctrine.
+    pub eff_range_k: f32,
+    /// > 0: roundshot's bounding (ricochet) path through a body is lost where the ground falls away
+    /// behind the crest faster than the ball descends: files struck = 1 + (files - 1) f,
+    /// f = 1 / (1 + k * reverse slope / descent angle); and a plunging ball (gun far above the
+    /// target) only kills along the length where it is below head height (2 m / descent angle).
+    /// Wellington's reverse slopes (Hughes, Open Fire, on Waterloo; Muir 1998 pp. 30-32); the
+    /// artillery maxims that a gun on a height loses its grazing effect (Scharnhorst, Handbuch der
+    /// Artillerie 1804-14, via Hughes Firepower 1974 p. 30). 0 = off (old).
+    pub rev_slope_k: f32,
+    /// > 0: foot under a `reverse_slope` doctrine lie down while only enemy guns (no foot or horse
+    /// within 250 m) bear on them and they are not moving: incoming roundshot and musketry hit
+    /// 1/(1+3k) as often (a prone man is ~1/4 of a standing target; the ball passes over him except
+    /// where it grazes), canister (low, ricocheting balls) 1/(1+k). Wellington's battalions lay down behind the crest at Waterloo
+    /// ("Up Guards...", Siborne 1844; Muir 1998 p. 31; Haythornthwaite, Wellington's Infantry).
+    /// The doctrine flag existed but nothing used it. 0 = off (old).
+    pub prone_k: f32,
     /// Share of morale recovery (officers, leader aura, support, formation) withheld while a body is
     /// face to face with a formed enemy (contact, bout lull, or within 2 x bout_step_m). 0 = off;
     /// 0..1 = that share withheld; 2 = all withheld, but only from a body driven back in the last
@@ -333,6 +371,11 @@ impl Default for Tuning {
             push_sum_k: 1.0,
             push_bal_k: 1.0,
             close_fire_m: 15.0,
+            traj_k: 0.0,
+            mask_exact: 0.0,
+            eff_range_k: 0.0,
+            rev_slope_k: 0.0,
+            prone_k: 0.0,
             contact_rec_k: 3.0,
             bout_shock_k: 0.0,
             close_dress_k: 1.0,

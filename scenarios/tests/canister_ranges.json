@@ -1,0 +1,137 @@
+{
+ "name": "Micro: a 6-pdr battery's canister on a column at 150 m and at 350 m (5 minutes)",
+ "description": "Canister is murderous close and weak near its limit (6-pdr effective ~360 m: artillery.md table [V]; Hughes, Firepower: hits fall steeply with range). Two identical pairs 3 km apart.",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "10:00",
+ "duration_h": 0.09,
+ "dt": 2,
+ "map": {
+  "width": 5000,
+  "height": 2000,
+  "cell": 10
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Guns",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "b",
+   "name": "Columns",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "gn",
+   "name": "Battery near",
+   "side": "a",
+   "units": [
+    {
+     "type": "foot_art_6",
+     "count": 1,
+     "men": 64,
+     "at": [
+      1000,
+      1100
+     ],
+     "facing": 0
+    }
+   ],
+   "initial": {
+    "kind": "bombard",
+    "immediate": true
+   }
+  },
+  {
+   "id": "cn",
+   "name": "Column at 150 m",
+   "side": "b",
+   "units": [
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 600,
+     "at": [
+      1000,
+      920
+     ],
+     "facing": 180,
+     "formation": "column",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "gfar",
+   "name": "Battery far",
+   "side": "a",
+   "units": [
+    {
+     "type": "foot_art_6",
+     "count": 1,
+     "men": 64,
+     "at": [
+      4000,
+      1100
+     ],
+     "facing": 0
+    }
+   ],
+   "initial": {
+    "kind": "bombard",
+    "immediate": true
+   }
+  },
+  {
+   "id": "cfar",
+   "name": "Column at 350 m",
+   "side": "b",
+   "units": [
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 600,
+     "at": [
+      4000,
+      720
+     ],
+     "facing": 180,
+     "formation": "column",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "near_heavy",
+   "grade": "A",
+   "kind": "losses",
+   "command": "cn",
+   "min": 0.12,
+   "desc": "8 guns' canister at 150 m for 5 min: >= 12% of the column (placeholder 10-40 per round at 200 m, artillery.md)"
+  },
+  {
+   "id": "far_light",
+   "grade": "B",
+   "kind": "losses",
+   "command": "cfar",
+   "min": 0.01,
+   "max": 0.08,
+   "desc": "At 350 m, near canister's limit, a few %"
+  }
+ ]
+}

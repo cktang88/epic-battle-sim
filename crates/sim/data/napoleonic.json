@@ -43,7 +43,7 @@
    "suppression": 0.6
   },
   {
-   "id": "baker_rifle",
+   "id": "baker_rifle", "eff_range": 250, "eff_range_note": "riflemen opened aimed fire at 200-300 yd (Haythornthwaite 1979; Hughes, Firepower p. 31 [M])",
    "name": "Baker rifle",
    "mode": "direct",
    "class": "ballistic",
@@ -77,7 +77,7 @@
    "suppression": 0.6
   },
   {
-   "id": "long_rifle",
+   "id": "long_rifle", "eff_range": 250, "eff_range_note": "riflemen opened aimed fire at 200-300 yd (Haythornthwaite 1979; Hughes, Firepower p. 31 [M])",
    "name": "Pennsylvania long rifle",
    "mode": "direct",
    "class": "ballistic",
@@ -140,7 +140,7 @@
    "fire_on_move": false
   },
   {
-   "id": "roundshot_6",
+   "id": "roundshot_6", "mv": 440, "mv_note": "muzzle velocity ~1,400-1,500 ft/s at a service charge of 1/3 shot weight (Hughes, Firepower 1974, pp. 14-16 [M]); Napoleon 12-pdr 1,440 ft/s (US Ordnance Manual 1861 [M])",
    "name": "6-pdr roundshot",
    "mode": "roundshot",
    "class": "roundshot",
@@ -177,7 +177,7 @@
    "suppression": 2
   },
   {
-   "id": "roundshot_9",
+   "id": "roundshot_9", "mv": 450, "mv_note": "muzzle velocity ~1,400-1,500 ft/s at a service charge of 1/3 shot weight (Hughes, Firepower 1974, pp. 14-16 [M]); Napoleon 12-pdr 1,440 ft/s (US Ordnance Manual 1861 [M])",
    "name": "9-pdr roundshot",
    "mode": "roundshot",
    "class": "roundshot",
@@ -214,7 +214,7 @@
    "suppression": 2.2
   },
   {
-   "id": "roundshot_12",
+   "id": "roundshot_12", "mv": 450, "mv_note": "muzzle velocity ~1,400-1,500 ft/s at a service charge of 1/3 shot weight (Hughes, Firepower 1974, pp. 14-16 [M]); Napoleon 12-pdr 1,440 ft/s (US Ordnance Manual 1861 [M])",
    "name": "12-pdr roundshot",
    "mode": "roundshot",
    "class": "roundshot",
@@ -359,7 +359,7 @@
    "suppression": 3
   },
   {
-   "id": "roundshot_3",
+   "id": "roundshot_3", "mv": 420, "mv_note": "muzzle velocity ~1,400-1,500 ft/s at a service charge of 1/3 shot weight (Hughes, Firepower 1974, pp. 14-16 [M]); Napoleon 12-pdr 1,440 ft/s (US Ordnance Manual 1861 [M])",
    "name": "3-pdr roundshot",
    "mode": "roundshot",
    "class": "roundshot",

@@ -81,7 +81,7 @@
    "suppression": 0.8
   },
   {
-   "id": "napoleon_round",
+   "id": "napoleon_round", "mv": 439, "mv_note": "muzzle velocity ~1,400-1,500 ft/s at a service charge of 1/3 shot weight (Hughes, Firepower 1974, pp. 14-16 [M]); Napoleon 12-pdr 1,440 ft/s (US Ordnance Manual 1861 [M])",
    "name": "12-pdr Napoleon solid shot/shell",
    "mode": "roundshot",
    "class": "roundshot",

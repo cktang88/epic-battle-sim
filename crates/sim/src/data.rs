@@ -109,6 +109,12 @@ pub struct WeaponDef {
     /// Multiplier on first shot after a pause (loaded, aimed, clear air). Muskets ~2.
     #[serde(default = "one")]
     pub first_volley: f32,
+    /// Muzzle velocity (m/s), for the arc of the shot over friends (Tuning traj_k). 0 = flat.
+    #[serde(default)]
+    pub mv: f32,
+    /// Range (m) at which troops so armed open aimed fire (Tuning eff_range_k); 0 = derive (half max).
+    #[serde(default)]
+    pub eff_range: f32,
 }
 
 impl WeaponDef {
@@ -450,6 +456,9 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("medieval", include_str!("../data/medieval.json")),
     ("napoleonic", include_str!("../data/napoleonic.json")),
     ("acw", include_str!("../data/acw.json")),
+    // pike and shot c. 1600-1660 and linear warfare c. 1700-1790 (docs/research/params/gunpowder_eras.md)
+    ("early_modern", include_str!("../data/early_modern.json")),
+    ("linear", include_str!("../data/linear.json")),
 ];
 
 impl Registry {

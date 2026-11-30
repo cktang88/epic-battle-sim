@@ -189,6 +189,31 @@ impl Obb {
         let (u, v) = self.local(p);
         u.abs() <= self.hw && v.abs() <= self.hd
     }
+    /// Parameter interval [t0, t1] (0..1 along a->b) where the segment a-b lies inside the box
+    /// (slab method), or None.
+    pub fn clip_segment(&self, a: V2, b: V2) -> Option<(f32, f32)> {
+        let (ua, va) = self.local(a);
+        let (ub, vb) = self.local(b);
+        let (mut t0, mut t1) = (0.0f32, 1.0f32);
+        for (p0, d, h) in [(ua, ub - ua, self.hw), (va, vb - va, self.hd)] {
+            if d.abs() < 1e-9 {
+                if p0.abs() > h {
+                    return None;
+                }
+            } else {
+                let (mut s0, mut s1) = ((-h - p0) / d, (h - p0) / d);
+                if s0 > s1 {
+                    std::mem::swap(&mut s0, &mut s1);
+                }
+                t0 = t0.max(s0);
+                t1 = t1.min(s1);
+                if t0 > t1 {
+                    return None;
+                }
+            }
+        }
+        Some((t0, t1))
+    }
 }
 
 /// Aspect from which a threat at `p` engages box `b`.

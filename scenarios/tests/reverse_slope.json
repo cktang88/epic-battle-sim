@@ -1,0 +1,117 @@
+{
+ "name": "Micro: a British line behind a crest (reverse slope) under a 12-pdr battery at 700 m for 30 minutes",
+ "description": "Wellington's battalions stood or lay just behind the crest, where roundshot grazing the crest bounded over them (Hughes, Open Fire 1983; Muir 1998 pp. 30-32; Siborne 1844). The line is 25 m behind a 12 m crest (only its heads show to the guns); the battery 700 m before the crest on the level. Bodies further back are out of sight and not fired at (terrain LOS).",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "10:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2500,
+  "cell": 10,
+  "heights": [
+   {
+    "type": "ridge",
+    "pts": [
+     [
+      0,
+      1000
+     ],
+     [
+      2000,
+      1000
+     ]
+    ],
+    "width": 100,
+    "h": 12
+   }
+  ]
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "French",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "b",
+   "name": "Allied",
+   "retreat_bearing": 0,
+   "doctrine": {
+    "reverse_slope": true
+   }
+  }
+ ],
+ "oob": [
+  {
+   "id": "g",
+   "name": "Grand battery",
+   "side": "a",
+   "units": [
+    {
+     "type": "foot_art_12",
+     "count": 2,
+     "men": 104,
+     "line": [
+      [
+       800,
+       1700
+      ],
+      [
+       1200,
+       1700
+      ]
+     ],
+     "facing": 0
+    }
+   ],
+   "initial": {
+    "kind": "bombard",
+    "immediate": true
+   }
+  },
+  {
+   "id": "l",
+   "name": "British line",
+   "side": "b",
+   "units": [
+    {
+     "type": "br_line",
+     "count": 1,
+     "men": 600,
+     "at": [
+      1000,
+      975
+     ],
+     "facing": 180,
+     "formation": "line2"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "line_loss",
+   "grade": "B",
+   "kind": "losses",
+   "command": "l",
+   "max": 0.05,
+   "desc": "Behind the crest, 30 min of a 16-gun battery costs a battalion a few % (Waterloo battalions on the reverse slope lost ~5-15% to artillery over 4-6 hours: Adkin, The Waterloo Companion [M])"
+  },
+  {
+   "id": "line_holds",
+   "grade": "B",
+   "kind": "routs",
+   "command": "l",
+   "never": true,
+   "desc": "A battalion behind the crest endures 30 min of bombardment (Waterloo: hours)"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{"name":"Micro: a Prussian and an Austrian battalion exchange fire at 80 m (c. 1741-57)",
+ "description":"Iron ramrods and drill gave the Prussian foot ~2.5-3 rounds a minute in action against ~2 for the Austrians; at Mollwitz 1741 the Prussian infantry outshot the Austrian (Duffy, Army of Frederick 1974 pp. 89-90 [M]; Showalter 1996). Uses the linear library.",
+ "libraries":["linear"],"era":"early_modern","start":"10:00","duration_h":0.25,"dt":2,
+ "map":{"width":2000,"height":2000,"cell":20},
+ "sides":[{"id":"p","name":"Prussians","retreat_bearing":180},{"id":"a","name":"Austrians","retreat_bearing":0}],
+ "oob":[{"id":"pr","name":"Prussian battalion","side":"p","units":[{"type":"prussian_musketeer_1757","count":1,"men":600,"at":[1000,1050],"facing":0,"formation":"line3"}],"initial":{"kind":"hold","immediate":true}},
+        {"id":"au","name":"Austrian battalion","side":"a","units":[{"type":"austrian_fusilier_1757","count":1,"men":600,"at":[1000,960],"facing":180,"formation":"line3"}],"initial":{"kind":"hold","immediate":true}}],
+ "checkpoints":[{"id":"prussians_outshoot","grade":"A","kind":"loss_ratio","a":"a","b":"p","min":1.2,"desc":"The Austrians lose more than the Prussians in the firefight"}]}

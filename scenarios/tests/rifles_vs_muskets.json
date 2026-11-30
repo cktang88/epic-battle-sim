@@ -1,0 +1,9 @@
+{"name":"Micro: rifle-armed skirmishers vs a musket-armed line at 200 m for 20 minutes",
+ "description":"At 200 m smoothbore musketry is all but harmless while the rifle still hits (Hughes, Firepower 1974, p. 31; Baker rifle 'effective to 200-300 yd', Haythornthwaite, Weapons and Equipment of the Napoleonic Wars). Neither side advances.",
+ "libraries":["napoleonic"],"era":"napoleonic","start":"10:00","duration_h":0.34,"dt":2,
+ "map":{"width":2000,"height":2000,"cell":10},
+ "sides":[{"id":"a","name":"Rifles","retreat_bearing":180},{"id":"b","name":"Line","retreat_bearing":0}],
+ "oob":[{"id":"r","name":"Rifles","side":"a","units":[{"type":"br_rifles","count":1,"men":150,"at":[1000,1100],"facing":0,"formation":"skirmish"}],"initial":{"kind":"hold","immediate":true}},
+        {"id":"m","name":"Line","side":"b","units":[{"type":"fr_line","count":1,"men":500,"at":[1000,880],"facing":180,"formation":"line3","morale":1.0}],"initial":{"kind":"hold","immediate":true}}],
+ "checkpoints":[{"id":"rifles_hurt","grade":"A","kind":"losses","command":"m","min":0.02,"max":0.2,"desc":"Aimed rifle fire at 200 m costs the line a few % in 20 min"},
+               {"id":"muskets_harmless","grade":"A","kind":"losses","command":"r","max":0.04,"desc":"Musketry at 200 m against dispersed riflemen does almost nothing"}]}

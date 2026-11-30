@@ -156,10 +156,58 @@ impl World {
     /// actually stands in front of it. Rays from five points across i's front to the matching
     /// points of j; each ray is blocked where it passes inside a friendly body below head height.
     pub fn fire_clear(&self, i: usize, j: usize, near: &[u32]) -> f32 {
+        self.fire_clear_arc(i, j, near, 0.0)
+    }
+
+    /// (traj_k) Height H (m) of the shot's arc above the muzzle-target chord at mid-range for the
+    /// weapon body i would fire at range r, or None when that fire is not masked by friends
+    /// (howitzer shell or an indirect weapon in range: lobbed at high elevation). Canister in range
+    /// is what a gun fires (as compute_fire): a flat cone, H = 0.
+    pub fn fire_arc(&self, i: usize, r: f32) -> Option<f32> {
+        let e = &self.els[i];
+        let ws = &self.reg.unit_weapons[e.ut];
+        let mut h = 0.0f32;
+        let mut canister = false;
+        for (k, &(wi, _)) in ws.iter().enumerate() {
+            let w = &self.reg.weapons[wi];
+            if e.ammo[k] <= 0.0 || r > w.range {
+                continue;
+            }
+            if w.mode == FireMode::Shell || w.indirect {
+                return None;
+            }
+            if w.mode == FireMode::Canister && r <= w.range * 0.9 {
+                canister = true;
+            }
+        }
+        if canister {
+            return Some(0.0);
+        }
+        for (k, &(wi, _)) in ws.iter().enumerate() {
+            let w = &self.reg.weapons[wi];
+            if e.ammo[k] > 0.0 && r <= w.range && w.mv > 0.0 {
+                h = h.max(Self::arc_height(w.mv, r));
+            }
+        }
+        Some(h)
+    }
+
+    /// Maximum ordinate (m) of a flat trajectory of range r at muzzle velocity v, above the chord
+    /// (vacuum parabola, g R^2 / 8 v^2; air drag raises it at long range -- conservative).
+    pub fn arc_height(v: f32, r: f32) -> f32 {
+        9.81 * r * r / (8.0 * v * v).max(1.0)
+    }
+
+    /// fire_clear for a shot whose path rises `arc` m above the chord at mid-range (traj_k).
+    pub fn fire_clear_arc(&self, i: usize, j: usize, near: &[u32], arc: f32) -> f32 {
         let (ei, ej) = (&self.els[i], &self.els[j]);
         let (oi, oj) = (self.obbs[i], self.obbs[j]);
         let side = ei.side;
-        let za = self.terrain.elev_at(ei.pos) + self.reg.unit_types[ei.ut].eye;
+        let traj = self.tun.traj_k > 0.0;
+        let exact = self.tun.mask_exact > 0.0;
+        // (traj_k) a gun's muzzle is at trunnion height (~1.1 m), not a standing man's eye
+        let muzzle = if traj && matches!(ei.kind, Kind::Artillery | Kind::Engine) { 1.1 } else { self.reg.unit_types[ei.ut].eye };
+        let za = self.terrain.elev_at(ei.pos) + muzzle;
         let zb = self.terrain.elev_at(ej.pos) + 0.6 * self.reg.unit_types[ej.ut].eye;
         // only friends whose box comes near the line between the two bodies can mask it (prefilter:
         // at gun ranges hundreds of friends are in the query radius, a handful lie across the line)
@@ -189,6 +237,20 @@ impl World {
             let len2 = (len * len).max(1e-6);
             let blocked = friends.iter().any(|&k| {
                 let ob = &self.obbs[k];
+                if exact {
+                    // (mask_exact) where the ray actually crosses the friend's box: entry, middle and
+                    // exit (the shot's height, chord plus a concave arc, is lowest at an end of the crossing)
+                    let Some((t0, t1)) = ob.clip_segment(a, b) else { return false };
+                    let eye = self.reg.unit_types[self.els[k].ut].eye + 0.5;
+                    return [t0, 0.5 * (t0 + t1), t1].iter().any(|&t| {
+                        let p = a.lerp(b, t);
+                        if oi.contains(p) || oj.contains(p) {
+                            return false;
+                        }
+                        let (lift, disp) = if traj { (4.0 * arc * t * (1.0 - t), 0.5 + 0.002 * t * len) } else { (0.0, 0.0) };
+                        za + (zb - za) * t + lift < self.terrain.elev_at(p) + eye + disp
+                    });
+                }
                 let rad = ob.radius();
                 let t0 = (ob.c - a).dot(ab) / len2;
                 let perp2 = (ob.c - a.lerp(b, t0)).len2();
@@ -206,7 +268,9 @@ impl World {
                         return false;
                     }
                     // the line passes over a friend whose heads are below it (0.5 m clearance)
-                    ob.contains(p) && za + (zb - za) * t < self.terrain.elev_at(p) + eye
+                    // (traj_k: along the shot's arc, clearing heads by 1 m + 2 mrad of vertical dispersion)
+                    let (lift, disp) = if traj { (4.0 * arc * t * (1.0 - t), 0.5 + 0.002 * t * len) } else { (0.0, 0.0) };
+                    ob.contains(p) && za + (zb - za) * t + lift < self.terrain.elev_at(p) + eye + disp
                 })
             });
             if !blocked {
@@ -218,10 +282,15 @@ impl World {
 
     /// Line of fire from `i` to its target `j`, with the friends near the line queried afresh.
     pub fn target_clear_now(&self, i: usize, j: usize) -> f32 {
+        self.target_clear_arc(i, j, 0.0)
+    }
+
+    /// target_clear_now for a shot rising `arc` m above the chord (traj_k).
+    pub fn target_clear_arc(&self, i: usize, j: usize, arc: f32) -> f32 {
         let (e, t) = (&self.els[i], &self.els[j]);
         let mut nb: Vec<u32> = Vec::new();
         self.grid.query(e.pos.lerp(t.pos, 0.5), e.pos.dist(t.pos) * 0.5 + e.width + 30.0, |k| nb.push(k));
-        self.fire_clear(i, j, &nb)
+        self.fire_clear_arc(i, j, &nb, arc)
     }
 
     /// Re-facing cells (subunits.md phase 2): end segments wheel back to meet a threat on that
@@ -645,7 +714,21 @@ impl World {
             if !cands.is_empty() {
                 // stable: equal scores keep encounter order, as the one-pass search did
                 cands.sort_by(|a, b| a.0.total_cmp(&b.0));
-                best_target = cands.iter().find(|c| self.fire_clear(i, c.1 as usize, &near_buf) >= 0.2).map(|c| (c.1, c.0));
+                best_target = if self.tun.traj_k > 0.0 {
+                    // (traj_k) the line of fire of the weapon that would be used at that range
+                    cands
+                        .iter()
+                        .find(|c| {
+                            let r = self.obbs[i].gap(&self.obbs[c.1 as usize]).max(1.0);
+                            match self.fire_arc(i, r) {
+                                None => true,
+                                Some(h) => self.fire_clear_arc(i, c.1 as usize, &near_buf, h) >= 0.2,
+                            }
+                        })
+                        .map(|c| (c.1, c.0))
+                } else {
+                    cands.iter().find(|c| self.fire_clear(i, c.1 as usize, &near_buf) >= 0.2).map(|c| (c.1, c.0))
+                };
                 cands.clear();
             }
             // LOS on chosen target (only on full ticks)
@@ -1290,6 +1373,7 @@ impl World {
             }
             let w = &self.reg.weapons[wi];
             let eff = match w.mode {
+                FireMode::Direct if self.tun.eff_range_k > 0.0 && w.eff_range > 0.0 => w.eff_range,
                 FireMode::Direct => w.range * 0.5,
                 _ => w.range * 0.8,
             };

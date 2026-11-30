@@ -132,11 +132,15 @@ impl World {
         let ov = if f.all_round { 1.0 } else { ((hi - lo) / (2.0 * e_obb.hw).max(1.0)).clamp(0.0, 1.0) };
         // flat-trajectory fire only from the part of the front with a clear line (tactics::fire_clear)
         let flat = self.reg.unit_weapons[e.ut].iter().any(|&(w, _)| matches!(self.reg.weapons[w].class, DamageClass::Ballistic | DamageClass::Roundshot));
-        let ov = if flat {
+        let traj = self.tun.traj_k > 0.0;
+        let ov_geo = ov;
+        let ov = if flat && !traj {
             ov * self.target_clear_now(i, tj)
         } else {
             ov
         };
+        // (prone_k) foot ordered to keep under cover lie down while only guns play on them
+        let prone = if self.tun.prone_k > 0.0 { self.lying_down(tj) } else { false };
         let is_gun = matches!(e.kind, Kind::Artillery | Kind::Engine);
         let ha_swarm = self.tun.ha_shot > 0.0 && self.is_horse_archer(i);
         // fire discipline: hold fire until the ordered / effective range (green troops open fire too early)
@@ -145,6 +149,12 @@ impl World {
             let fr = match doc {
                 Some(fr) => fr * (1.0 + (0.5 - e.discipline).max(0.0)),
                 None => self.effective_range(i),
+            };
+            // (eff_range_k) riflemen open at their own aimed range, not the line's volley range
+            let fr = if self.tun.eff_range_k > 0.0 && self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].eff_range > 0.0) {
+                fr.max(self.effective_range(i))
+            } else {
+                fr
             };
             let threatened = matches!(t.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && r < 150.0;
             // the hold-fire order is for an approaching enemy: once he halts and his fire is
@@ -201,12 +211,33 @@ impl World {
             if w.mode == FireMode::AntiTank {
                 continue;
             }
+            // (traj_k) a battery's howitzers fire canister too once the enemy is that close: their
+            // shell is not fired on top of the battery's full canister (which counts every piece)
+            if traj && is_gun && w.mode == FireMode::Shell && canister_in_range {
+                continue;
+            }
             let count = self.weapon_count(i, per_man);
             if count <= 0.0 {
                 continue;
             }
+            // (traj_k) this weapon's own line of fire past friends: shell lobbed over them, roundshot
+            // along its arc, canister and musketry along the chord (tactics::fire_arc)
+            let clear_w = if traj && flat {
+                if w.mode == FireMode::Shell || w.indirect {
+                    1.0
+                } else if matches!(w.class, DamageClass::Ballistic | DamageClass::Roundshot) {
+                    let arc = if w.mode == FireMode::Roundshot && w.mv > 0.0 { Self::arc_height(w.mv, r) } else { 0.0 };
+                    self.target_clear_arc(i, tj, arc)
+                } else {
+                    1.0
+                }
+            } else {
+                1.0
+            };
+            let ov = if traj { ov_geo * clear_w } else { ov };
             let firing = if is_gun || matches!(e.kind, Kind::Elephant | Kind::Chariot) {
-                count
+                // (traj_k) only the guns with a clear line of fire shoot
+                if traj { count * clear_w } else { count }
             } else if f.all_round {
                 // one face (two if attacked at a corner) of a square
                 count * (f.fire_ranks / e.ranks.max(1.0)).min(1.0) * 0.3
@@ -256,6 +287,10 @@ impl World {
                 FireMode::Direct => {
                     let p = w.p_at(r) * self.tun.fire_mult * tf.target_mult * terr_cover_fire * vis * qual * first_mult * acc_ctl * elev_bonus / missile_def;
                     cas = shots * p * w.lethality * defeat;
+                    if prone {
+                        // a prone man presents ~1/4 of a standing man's target (data.rs target_mult note)
+                        cas /= 1.0 + 3.0 * self.tun.prone_k;
+                    }
                     if crate::dbg_env("BSIM_DEBUG_FIRE").map(|n| n == e.name).unwrap_or(false) {
                         eprintln!("fire t={:.0} {} -> {} r={:.0} firing={:.0} shots={:.1} p_at={:.3} p={:.4} (tgt_mult {:.2} cover {:.2} vis {:.2} qual {:.2} mdef {:.2}) defeat={:.3} leth={:.2} cas={:.3}",
                             self.t, e.name, t.name, r, firing, shots, w.p_at(r), p, tf.target_mult, terr_cover_fire, vis, qual, missile_def, defeat, w.lethality, cas);
@@ -264,6 +299,9 @@ impl World {
                 FireMode::Canister => {
                     let p = w.p_at(r) * self.tun.art_mult * tf.target_mult.sqrt() * terr_cover_fire * vis * qual * first_mult;
                     cas = shots * w.pellets * p * w.lethality * defeat;
+                    if prone {
+                        cas /= 1.0 + self.tun.prone_k;
+                    }
                 }
                 FireMode::Roundshot => {
                     let p = (w.p_at(r) * self.tun.art_mult * vis * qual * elev_bonus).min(0.95);
@@ -279,6 +317,23 @@ impl World {
                     let ricochet = (1.0 - mud).clamp(0.3, 1.0);
                     let mounted = if tf.mounted { 1.4 } else { 1.0 };
                     let cover = terr_cover_art;
+                    // (rev_slope_k) the ball's lethal path through the body: ground falling away
+                    // behind the crest lets the bounding ball pass over the files beyond the first,
+                    // and a ball plunging from far above is under head height only so long
+                    let files_in_path = if self.tun.rev_slope_k > 0.0 {
+                        let dz = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
+                        let h = if w.mv > 0.0 { Self::arc_height(w.mv, r) } else { 0.0 };
+                        let desc = (4.0 * h / r + dz / r).max(0.004);
+                        let slope = (self.terrain.elev_at(t.pos + shot * 15.0) - self.terrain.elev_at(t.pos - shot * 15.0)) / 30.0;
+                        let f = 1.0 / (1.0 + self.tun.rev_slope_k * (-slope).max(0.0) / desc);
+                        let plunge_len = 2.0 / desc;
+                        let len_files = (plunge_len * density * lane).max(1.0);
+                        if files_in_path <= 1.0 { files_in_path } else { (1.0 + (files_in_path - 1.0) * f).min(len_files) }
+                    } else {
+                        files_in_path
+                    };
+                    // (prone_k) men lying down: the ball strikes only where it grazes among them
+                    let files_in_path = if prone { files_in_path / (1.0 + 3.0 * self.tun.prone_k) } else { files_in_path };
                     cas = shots * p * w.lethality * files_in_path.powf(0.85) * ricochet * mounted * cover * tf.target_mult.sqrt();
                     supp *= 2.0;
                 }
@@ -311,6 +366,30 @@ impl World {
         }
         let _ = (cas_dummy(), wet);
         out
+    }
+
+    /// (prone_k) Foot under a `reverse_slope` doctrine lying down: standing still (holding), not in
+    /// contact, steady or shaken, and no enemy foot or horse within 250 m -- only guns playing on
+    /// them (Wellington's battalions at Waterloo stood up to meet the attack: Siborne 1844).
+    pub fn lying_down(&self, j: usize) -> bool {
+        let t = &self.els[j];
+        if t.kind != Kind::Infantry || t.melee_any || !matches!(t.state, MState::Steady | MState::Shaken) {
+            return false;
+        }
+        if !matches!(t.act, crate::world::Act::Idle | crate::world::Act::Firing) || t.vel.len() > 0.3 {
+            return false;
+        }
+        if self.cmds[t.cmd].doctrine.reverse_slope != Some(true) {
+            return false;
+        }
+        match t.nearest_enemy {
+            Some((k, d)) => {
+                let o = &self.els[k as usize];
+                // nearest_enemy is the nearest of any kind; a gun at 400 m does not make them stand
+                o.kind == Kind::Artillery || d > 250.0
+            }
+            None => true,
+        }
     }
 
     /// Multiplier from the attacker type's `bonus_vs` table against the defender's tags.
