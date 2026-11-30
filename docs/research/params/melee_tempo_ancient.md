@@ -87,3 +87,43 @@ Values are provisional. Confidence reflects how well the number is sourced, not 
 - The othismos exchange itself: only summaries.
 
 Next steps for a verified pass: read Sabin via JSTOR or a library copy; read Caesar BG 1.25-26 and BC 1.45-47 from Perseus when it is back up; get Goldsworthy ch. 5; obtain Koon in full.
+
+## Addendum: Sabin, "The Face of Roman Battle", JRS 90 (2000) -- verified [V] (OCR of the JSTOR scan)
+
+Read in full by OCR (scan saved by an earlier fetch). Key passages, quoted:
+
+- Duration: "Livy explicitly describes particular Roman battles as lasting several hours (e.g. 22.6, 23.40, 24.15,
+  25.19, 27.2, 27.12), Plutarch (Aem. 22) says that Pydna was decided unusually speedily in just one hour, and
+  Vegetius (3.9) claims that battles were usually resolved in two or three hours." Ilerda (BC 1.45-7): "an isolated
+  contest between several cohorts of legionaries could indeed last as long as five hours." (p. 4)
+- Against continuous contact: "stretch out his frozen split second into an hour or more of continuous fighting
+  literally cheek by jowl with the enemy ... would surely produce grossly ahistorical mutual casualties". (p. 6-7)
+- Goldsworthy's lulls (via Sabin): "drawn-out infantry melees would be punctuated by lulls, during which the two
+  sides would draw back a little from one another in order to catch their breath and replace wounded front-rankers"
+  (Appian BC 3.68, Forum Gallorum: a mutual pause "as in gymnastic games").
+- Sabin's model: "in most Roman battles the lines did sporadically come into contact, as one side or the other
+  surged forward for a brief and localized flurry of hand-to-hand combat. The flurry of combat would end when one
+  side got the worst of the exchange, and its troops would step back to re-impose the 'safety distance' while
+  brandishing their weapons to deter immediate enemy pursuit." (p. 14) "This kind of dynamic stand-off punctuated
+  by episodes of hand-to-hand fighting could continue for some time until one side finally lost its ability to
+  resist" -- triggers: breach of the line, death of the general, "the sheer accumulation of casualties and
+  fatigue". (p. 15)
+- Scale: "the back and forth movement of individual sub-units ... just the crucial few yards to engage in or
+  disengage from hand-to-hand combat would not prejudice the maintenance of the overall line." Flurries end by
+  "physical and nervous exhaustion, coupled with the killing or wounding of the key junior leaders". (p. 15)
+- Crowding: "when this flexibility was removed and troops became too closely packed together ... they risked
+  exposing themselves to one-sided slaughter. Something like this clearly happened at Cannae" -- flank and rear
+  attacks were devastating partly because they "crowded the victims in on one another, removing their ability to
+  re-establish the 'safety distance'". (p. 15)
+- Multiple lines: supporting lines held "back outside javelin range at first"; forward sub-units fight with gaps
+  covered by deterrence; the second line moves "up smoothly into the intervals in due course, either to fight
+  alongside the first line or to take over the burden of the combat"; the rear lines are "insulated from the
+  wearing-out process" of the front-line stand-off. (p. 15-16)
+- Casualty yardstick (n. 45): a hypothetical "5 per cent fatalities every ten minutes" in continuous melee, used to
+  show continuous contact is implausible.
+
+Implications (upgraded from [S] to [V]): default state of engaged lines = stand-off at a few yards (missiles,
+threats); contact = brief, localized sub-unit surges; a surge ends when one side gets the worst of it or exhaustion /
+junior-leader loss; break when accumulated losses and fatigue, a breach, or the general's death end mutual
+deterrence; crowding (no room to step back) turns stand-off into slaughter; rear lines stay outside javelin range
+and enter through the intervals. No number for bout or lull length is given.
