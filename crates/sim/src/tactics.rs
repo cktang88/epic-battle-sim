@@ -1361,8 +1361,6 @@ impl World {
         let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && standoff && (foot_quarry || band_quarry);
         let band_empty = self.tun.ha_band > 0.0 && !self.els[j].state.fleeing();
         let ha_empty = self.tun.ha_evade > 0.0 && (foot_quarry || band_empty) && !has_missiles && self.horse_archer_kind(i, false);
-        let ha = kind == Kind::Cavalry && style == AttackStyle::Skirmish && has_missiles && self.tun.ha_standoff > 0.0 && foot_quarry;
-        let ha_empty = self.tun.ha_evade > 0.0 && foot_quarry && !has_missiles && self.horse_archer_kind(i, false);
         let bow_empty = self.tun.bow_empty_k > 0.0 && !has_missiles && self.foot_bowman(i);
         let ha_keep = (0.5 * fire_range).max(1.2 * self.tun.inf_charge_dist);
         let ha_fire = (0.8 * self.max_range(i)).max(ha_keep * 1.2);
