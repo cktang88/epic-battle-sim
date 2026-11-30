@@ -40,6 +40,10 @@
   "name": "Marathon, 490 BC"
  },
  {
+  "path": "../scenarios/pharsalus.json",
+  "name": "Pharsalus, 9 August 48 BC"
+ },
+ {
   "path": "../scenarios/pydna.json",
   "name": "Pydna, 22 June 168 BC"
  },
@@ -74,5 +78,21 @@
  {
   "path": "../scenarios/tests/line_vs_column.json",
   "name": "Micro: British two-rank line vs French battalion column (Peninsula/Waterloo firefight)"
+ },
+ {
+  "path": "../scenarios/tests/order_rejoin.json",
+  "name": "Micro: cavalry repulsed by formed foot should resume its order (order rejoin after fall-back)"
+ },
+ {
+  "path": "../scenarios/tests/rear_dissolves.json",
+  "name": "Micro: deep infantry block fought in front with horse standing on its rear (rear-first dissolution: du Picq; Caesar BG 2.25)"
+ },
+ {
+  "path": "../scenarios/tests/second_front_legion.json",
+  "name": "Micro: legion pinned in front and taken in flank faces about (second front: Caesar BG 1.25-26)"
+ },
+ {
+  "path": "../scenarios/tests/second_front_phalanx.json",
+  "name": "Micro: sarissa phalanx pinned in front and taken in flank cannot face about and breaks (Polybius 18.26)"
  }
 ]
