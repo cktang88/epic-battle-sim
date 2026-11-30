@@ -118,6 +118,28 @@ pub struct Tuning {
     /// 1984); no rate given.
     pub band_leave_k: f32,
 
+    // ---- lateral cells (docs/design/subunits.md phase 2): morale per segment along the line
+    /// How unevenly fear from a flank threat lands along the line: the segments at the threatened
+    /// end take (1 + k x their nearness) of it, the far end (1 - k x ...), the mean unchanged. 0 = no
+    /// split. PROVISIONAL: du Picq (the exposed flank "falls back ... the lines in the rear give way";
+    /// flanking_dynamics.md) gives the direction, no source a number.
+    pub seg_fear_k: f32,
+    /// Morale exchanged between neighbouring segments per minute (panic and steadiness spread along
+    /// the line, faster in a cohesive drilled body: du Picq's "contagion of fear"). 0 = none.
+    /// PROVISIONAL.
+    pub seg_diffuse: f32,
+    /// Local morale shock to the segments where the line is broken through (in place of part of the
+    /// body-wide breach shock). 0 = off. PROVISIONAL.
+    pub seg_breach_shock: f32,
+    /// Global switch/scale on formations' `second_front` (cells re-facing to meet flank and rear
+    /// threats). 0 = off. Merged OFF: on the training set it helps Cynoscephalae, Hydaspes and the
+    /// legion test, but without a cost of turning in contact it hands Cannae to the Romans, and with
+    /// the provisional cost (`second_front_cost`) Pharsalus and Leuctra fail (VALIDATION.md).
+    pub second_front_k: f32,
+    /// Cohesion lost per segment turned while the front is in melee, x (1.3 - 0.6 quality)
+    /// (Polybius 3.116: "no longer in line, yet singly, or in maniples"). PROVISIONAL.
+    pub second_front_cost: f32,
+
     // ---- fatigue (per minute)
     pub f_walk: f32,
     pub f_quick: f32,
@@ -206,14 +228,21 @@ impl Default for Tuning {
             m_push: 0.12,
             rally_clear_m: 400.0,
 
-            // depth bands merged NEUTRAL (identical to the pre-band engine): with the provisional
-            // values (2.0 / 4 s / 240 s) training fidelity fell 71.4 -> 68.7; to be judged on the
-            // held-out set and the source yardsticks, not tuned to the training battles.
-            // Bands on: BSIM_TUNE='{"band_fear_k":2.0,"band_step_s":4.0,"band_relief_s":240.0}'
-            band_fear_k: 1.0,
-            band_step_s: 0.0,
-            band_relief_s: 0.0,
+            // depth bands ON: first merged neutral (training 71.4 -> 68.7 with the then engine); the
+            // held-out set (run 4) improved with them (Rocroi +4.1, Leuthen +3.5, ancient neutral) and
+            // on the current engine the training suite gains too (+10.4 summed over 22, 6 runs).
+            // Neutral (pre-band) engine: BSIM_TUNE='{"band_fear_k":1.0,"band_step_s":0,"band_relief_s":0}'
+            band_fear_k: 2.0,
+            band_step_s: 4.0,
+            band_relief_s: 240.0,
             band_leave_k: 0.5,
+
+            // lateral cells merged NEUTRAL (0 = identical to the single-morale body)
+            seg_fear_k: 0.0,
+            seg_diffuse: 0.0,
+            seg_breach_shock: 0.0,
+            second_front_k: 0.0,
+            second_front_cost: 0.1,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
             f_walk: 0.0007,

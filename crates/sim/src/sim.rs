@@ -244,7 +244,10 @@ impl World {
                     let first = h.iter().position(|&r| r >= *frac).map(|i| self.hist.t[i]);
                     let v = first.unwrap_or(-1.0);
                     if *never {
-                        (first.is_none(), v)
+                        // "never" with a window = not within that window (e.g. "does not rout before 09:30")
+                        let windowed = from.is_some() || to.is_some();
+                        let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                        (first.map(|t| windowed && (t < a || t > b)).unwrap_or(true), v)
                     } else {
                         let a = tparse(from, 0.0);
                         let b = tparse(to, self.duration);
@@ -256,7 +259,10 @@ impl World {
                     let first = self.hist.cmd_contact_t[ci];
                     let v = first.unwrap_or(-1.0);
                     if *never {
-                        (first.is_none(), v)
+                        // "never" with a window = not within that window (e.g. "does not rout before 09:30")
+                        let windowed = from.is_some() || to.is_some();
+                        let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                        (first.map(|t| windowed && (t < a || t > b)).unwrap_or(true), v)
                     } else {
                         let a = tparse(from, 0.0);
                         let b = tparse(to, self.duration);
@@ -268,7 +274,9 @@ impl World {
                     let bt = self.sides[si].broken_t;
                     let v = bt.unwrap_or(-1.0);
                     if *never {
-                        (bt.is_none(), v)
+                        let windowed = from.is_some() || to.is_some();
+                        let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                        (bt.map(|t| windowed && (t < a || t > b)).unwrap_or(true), v)
                     } else {
                         let a = tparse(from, 0.0);
                         let b = tparse(to, self.duration);
@@ -280,7 +288,9 @@ impl World {
                     let kt = self.cmds[ci].leader.as_ref().and_then(|l| l.killed_t);
                     let v = kt.unwrap_or(-1.0);
                     if *never {
-                        (kt.is_none(), v)
+                        let windowed = from.is_some() || to.is_some();
+                        let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                        (kt.map(|t| windowed && (t < a || t > b)).unwrap_or(true), v)
                     } else {
                         let a = tparse(from, 0.0);
                         let b = tparse(to, self.duration);
@@ -336,7 +346,16 @@ impl World {
         };
         let window = |t: f32, from: &Option<String>, to: &Option<String>, never: bool| -> f32 {
             if never {
-                return 1.0;
+                // a forbidden event that happened: inside the forbidden window, the deeper the worse
+                // (half an hour inside = 1); without a window, a flat 1
+                if from.is_none() && to.is_none() {
+                    return 1.0;
+                }
+                let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                if t < a || t > b {
+                    return 0.0;
+                }
+                return ((t - a).min(b - t) / 1800.0).clamp(0.1, 4.0);
             }
             if t < 0.0 {
                 return 2.0;

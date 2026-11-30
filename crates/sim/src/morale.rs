@@ -263,6 +263,31 @@ impl World {
                 e.mor_df = m_b[0] - e.morale;
                 e.mor_dr = m_b[1] - e.morale;
             }
+            // lateral cells: fear from a flank lands on the segments at that end, and morale spreads
+            // between neighbouring segments (subunits.md phase 2; neutral unless seg_* tuned)
+            if tun.seg_fear_k > 0.0 || tun.seg_diffuse > 0.0 || e.seg_mor != [0.0; NSEG] {
+                let ns = NSEG as f32;
+                if flank_term > 0.0 && tun.seg_fear_k > 0.0 {
+                    let (l, r) = (e.threat_w[0] > 0.0, e.threat_w[1] > 0.0);
+                    for k in 0..NSEG {
+                        let lin = 1.0 - 2.0 * k as f32 / (ns - 1.0); // +1 at the left end, -1 at the right
+                        let dir = if l { lin } else { 0.0 } + if r { -lin } else { 0.0 };
+                        e.seg_mor[k] -= tun.seg_fear_k * flank_term * sens * dtm * dir;
+                    }
+                }
+                if tun.seg_diffuse > 0.0 {
+                    let kd = (tun.seg_diffuse * (0.3 + 0.7 * e.cohesion) * e.drill.min(1.5) * dtm).min(0.45);
+                    let old = e.seg_mor;
+                    for k in 0..NSEG {
+                        let (a, b) = (if k > 0 { old[k - 1] } else { old[k] }, if k + 1 < NSEG { old[k + 1] } else { old[k] });
+                        e.seg_mor[k] = old[k] + kd * (0.5 * (a + b) - old[k]);
+                    }
+                }
+                let mean = e.seg_mor.iter().sum::<f32>() / ns;
+                for v in e.seg_mor.iter_mut() {
+                    *v = (*v - mean).clamp(-1.0, 1.0);
+                }
+            }
             // cohesion
             e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
             if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
@@ -308,6 +333,32 @@ impl World {
                         if files > 0.0 {
                             e.ranks = (e.ranks - leave / files).max(melee_r.min(e.ranks));
                             e.depth = e.ranks * rank_d;
+                        }
+                    }
+                    // a segment whose own morale is below the rout threshold sheds its files: the
+                    // line comes apart from where the fear is, not all at once
+                    if e.seg_mor != [0.0; NSEG] {
+                        let per = e.men / NSEG as f32;
+                        let mut left = 0.0;
+                        for k in 0..NSEG {
+                            let ms = (e.morale + e.seg_mor[k]).clamp(0.0, 1.0);
+                            if ms < th_rout {
+                                let frac = (tun.band_leave_k * (th_rout - ms) / th_rout.max(0.05) * dtm).min(1.0);
+                                let leave = (per * frac).min(e.men - left);
+                                e.seg_gone[k] += leave;
+                                left += leave;
+                            }
+                        }
+                        if left > 0.0 {
+                            let f0 = (e.men - left) / e.men.max(1.0);
+                            e.men -= left;
+                            e.absent += left;
+                            if e.band {
+                                e.front_men *= f0;
+                                e.rear_men *= f0;
+                            }
+                            // the files that went leave the line shorter
+                            e.width = (e.width * f0).max(e.width.min(5.0));
                         }
                     }
                     let h = 0.03;

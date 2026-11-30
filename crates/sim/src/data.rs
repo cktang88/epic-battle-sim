@@ -159,6 +159,12 @@ pub struct FormationDef {
     /// Square/orb/hedgehog: no flank or rear; fires from all faces.
     #[serde(default)]
     pub all_round: bool,
+    /// 0..1: how far a body in this formation can turn PART of itself to meet a flank threat while
+    /// the rest keeps its front (a "second front"): the legion faced about in two divisions (Caesar
+    /// BG 1.25); the phalanx could not face about (Polybius 18.26.4, 18.30.4). 0 = cannot (default).
+    /// Scales the rate at which end segments turn (docs/research/params/second_front.md).
+    #[serde(default)]
+    pub second_front: f32,
     /// 0..1: how strongly a STEADY unit in this formation makes horses refuse.
     pub cav_resist: f32,
     /// Movement speed multiplier.

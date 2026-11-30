@@ -94,6 +94,20 @@ pub struct Element {
     pub form_target: usize,
     pub form_left: f32,
     pub seg: [f32; NSEG],
+    /// Cells re-faced to meet threats off the front (docs/design/subunits.md phase 2): lateral
+    /// segments counted from the [left, right] ends wheeled back to face that flank (0..NSEG,
+    /// fractional while turning; left + right <= NSEG), and the fraction 0..1 of the rear ranks
+    /// faced about. Up to four fronts at once: front, both flanks, rear (the orbis, BG 4.37, 5.33).
+    pub turned: [f32; 2],
+    pub turned_rear: f32,
+    /// Morale of each lateral segment relative to the body's (mean ~0): fear arrives where it comes
+    /// from and spreads to the neighbours (subunits.md phase 2).
+    pub seg_mor: [f32; NSEG],
+    /// Men who have slipped away from each segment (its files thin, then go).
+    pub seg_gone: [f32; NSEG],
+    /// Frontage (m) of the strongest threat or contact this tick on the [left, right] flank and on
+    /// the rear (0 = none): what the cells must turn to meet.
+    pub threat_w: [f32; 3],
     pub vel: V2,
     // condition
     pub morale: f32,
@@ -740,6 +754,11 @@ impl World {
                 form_target: form,
                 form_left: 0.0,
                 seg: [0.0; NSEG],
+                turned: [0.0; 2],
+                turned_rear: 0.0,
+                seg_mor: [0.0; NSEG],
+                seg_gone: [0.0; NSEG],
+                threat_w: [0.0; 3],
                 vel: V2::ZERO,
                 morale: morale0,
                 morale0,

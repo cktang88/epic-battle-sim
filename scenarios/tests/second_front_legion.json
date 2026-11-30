@@ -1,0 +1,148 @@
+{
+ "name": "Micro: legion pinned in front and taken in flank faces about (second front: Caesar BG 1.25-26)",
+ "description": "BG 1.25: the Boii and Tulingi 'assailed our men on the exposed flank'; the Romans 'having faced about' fought in two divisions and the contest 'was long and vigorously carried on with doubtful success' (1.26). Expect: the left-end cells wheel to meet the flankers, the body holds for a long time.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 1.0,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "d",
+   "name": "Defenders",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "a",
+   "name": "Attackers",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "body",
+   "name": "Pinned body",
+   "side": "d",
+   "leader": {
+    "name": "Tribune",
+    "skill": 0.5
+   },
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 1800,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "manipular",
+     "ranks": 6
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "front",
+   "name": "Frontal attackers",
+   "side": "a",
+   "leader": {
+    "name": "Chief",
+    "skill": 0.4
+   },
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 1800,
+     "quality": 0.6,
+     "at": [
+      1000,
+      975
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 12
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "body",
+    "immediate": true
+   }
+  },
+  {
+   "id": "flank",
+   "name": "Flanking warband",
+   "side": "a",
+   "leader": {
+    "name": "Chief 2",
+    "skill": 0.4
+   },
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 900,
+     "quality": 0.6,
+     "at": [
+      450,
+      1090
+     ],
+     "facing": 90,
+     "formation": "deep_mass",
+     "ranks": 8
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "script": [
+  {
+   "at": "10:08",
+   "to": "flank",
+   "order": {
+    "kind": "attack",
+    "target": "body",
+    "pace": "quick"
+   },
+   "note": "pre-arranged: the second warband falls on the left flank of the body already pinned in front"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "legion_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "body",
+   "from": "10:00",
+   "to": "10:23",
+   "never": true,
+   "desc": "Taken in flank (contact ~10:14) while pinned, the legion re-faces cells and does not break within 8 min (BG 1.25-26: 'long ... with doubtful success'); the phalanx in the twin test does (with re-facing off the same legion breaks ~4 min after contact)"
+  },
+  {
+   "id": "flank_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "flank",
+   "desc": "The flankers do close"
+  }
+ ],
+ "tuning": {
+  "second_front_k": 1.0
+ }
+}

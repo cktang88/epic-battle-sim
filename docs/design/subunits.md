@@ -37,3 +37,13 @@ use a grid; well within budget for the CLI and still viable for the WASM viewer.
 Each phase: micro tests in scenarios/tests, then the 15 training battles and the held-out set.
 Depends on: the morale-rate rework (rates_audit.md, morale_dynamics.md, flanking_dynamics.md,
 reinforcement_morale.md), so the per-cell morale uses the reworked, sourced terms.
+
+## Status (2026-11-30)
+- Phase 1 (depth bands): ON by default.
+- Phase 2a (re-facing cells, lateral cell morale): implemented, merged OFF (`second_front_k`,
+  `seg_*` = 0). See VALIDATION.md. Next:
+  - per-cell contacts (only the cells touching an enemy fight);
+  - per-cell flank threat;
+  - cell-to-cell panic and breakthrough spread judged on the held-out set.
+- Phase 3 (detachment of broken cells): segments already shed files; next, a broken segment
+  becomes its own routing body.

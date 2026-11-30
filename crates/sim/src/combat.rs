@@ -543,11 +543,44 @@ impl World {
     /// Aspect from which body `a` strikes body `t`, allowing for the line: a "flank" that rests on an
     /// adjacent friendly body (within 30 m, on that side) which is at least as close to the attacker
     /// is the junction of two fronts, not a naked flank. Used by contact and charge resolution alike.
+    /// Which way attacker `a` comes at body `t` off its front: 0 left flank, 1 right flank, 2 rear.
+    pub fn threat_dir(&self, t: usize, a: usize, asp: Aspect) -> usize {
+        if asp == Aspect::Rear {
+            2
+        } else if (self.els[a].pos - self.els[t].pos).dot(self.obbs[t].right) < 0.0 {
+            0
+        } else {
+            1
+        }
+    }
+
+    /// Whether body `t` has re-faced enough cells to meet attacker `a` (coming at aspect `asp`)
+    /// face on: the end segments wheeled to that flank cover its frontage, or the rear ranks have
+    /// faced about (second front; subunits.md phase 2).
+    pub fn turned_covers(&self, t: usize, a: usize, asp: Aspect) -> bool {
+        let e = &self.els[t];
+        if e.turned == [0.0; 2] && e.turned_rear == 0.0 {
+            return false;
+        }
+        match self.threat_dir(t, a, asp) {
+            2 => e.turned_rear >= 0.99,
+            k => e.turned[k] >= Self::segs_to_face(e.width, self.els[a].width) - 0.01,
+        }
+    }
+
+    pub fn segs_to_face(width: f32, enemy_w: f32) -> f32 {
+        let segw = (width / NSEG as f32).max(1.0);
+        (enemy_w / segw).ceil().clamp(1.0, NSEG as f32)
+    }
+
     pub fn line_aspect(&self, t: usize, a: usize) -> Aspect {
         let tf = &self.reg.formations[self.els[t].form];
         let t_obb = self.els[t].obb();
         let a_obb = self.els[a].obb();
         let asp = if tf.all_round { Aspect::Front } else { aspect_obb(&t_obb, &a_obb) };
+        if asp != Aspect::Front && self.turned_covers(t, a, asp) {
+            return Aspect::Front;
+        }
         if asp != Aspect::Flank {
             return asp;
         }
@@ -771,6 +804,7 @@ impl World {
         let depth = self.els[ti].depth;
         let breach_at = self.tun.breach_m.min((depth * 0.8).max(2.0));
         let mut breach = false;
+        let mut hit = [false; NSEG];
         {
             let t = &mut self.els[ti];
             for s in 0..NSEG {
@@ -778,6 +812,7 @@ impl World {
                 let s1 = s0 + segw;
                 if s1 >= lo && s0 <= hi {
                     t.seg[s] = (t.seg[s] + amount).min(depth + 10.0);
+                    hit[s] = true;
                 }
             }
             // A line pushed back evenly along its whole front is giving ground, not broken:
@@ -804,6 +839,17 @@ impl World {
             t.flank_hit_left = 60.0;
             t.cohesion = (t.cohesion - 0.2).max(0.0);
             t.morale -= 0.12 * (1.3 - 0.6 * t.quality);
+            // ... and the men where the enemy came through feel it most (lateral cells)
+            let k = self.tun.seg_breach_shock;
+            if k > 0.0 {
+                let nh = hit.iter().filter(|&&h| h).count() as f32;
+                if nh > 0.0 && nh < NSEG as f32 {
+                    let mean = k * nh / NSEG as f32;
+                    for s in 0..NSEG {
+                        t.seg_mor[s] += mean - if hit[s] { k } else { 0.0 };
+                    }
+                }
+            }
             let name = t.name.clone();
             self.event("breach", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{name}'s line is broken through"));
         }
@@ -898,7 +944,8 @@ impl World {
         let v = match (asp, f.all_round) {
             (_, true) => (w / f.file_w) * fr.min(2.0),
             // gaps in the front band not yet filled from the rear do not strike
-            (Aspect::Front, _) => (w / f.file_w) * fr * self.front_fill(ei),
+            // the segments wheeled back to a flank no longer fight to the front (second front)
+            (Aspect::Front, _) => (w / f.file_w) * fr * self.front_fill(ei) * (1.0 - (e.turned[0] + e.turned[1]) / NSEG as f32).max(0.0),
             (Aspect::Flank, _) => (w / f.rank_d.max(0.5)).min(ranks) * 1.5,
             (Aspect::Rear, _) => (w / f.file_w) * 0.5,
         };

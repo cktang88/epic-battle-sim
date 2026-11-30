@@ -234,3 +234,55 @@ With provisional constants (band_fear_k 2.0, step 4 s, relief 240 s/drill) train
 Thermopylae -9.5, Gaugamela -9.1, Austerlitz -8.1). Merged with neutral defaults (bit-identical to
 before); bands-on to be judged on the held-out set and the source yardsticks, not tuned to training.
 Open: Marathon is 41.7 on main (was ~73 before the bout/ground/script changes) -- regression to trace.
+
+## Cells phase 2a: re-facing cells (second front), lateral morale; scoring fix; bands on (2026-11-30)
+
+**Scoring fix.** A `never` checkpoint with a time window (`"never": true, "to": "09:30"`) was scored
+as "never at all". It now means "not within the window", with an error that grows the deeper inside
+the window the forbidden event falls. Affected checkpoints: Cannae `crescent_holds`, Gaugamela
+`wings_hold_first(_r)` and Austerlitz `przybyszewski_late`. Training suite +2.7 summed.
+
+**Depth bands switched ON** (2.0 / 4 s / 240 s).
+- Held-out run 4: Rocroi +4.1, Leuthen +3.5, ancient battles neutral.
+- Current training suite, 6 runs: +10.4 summed over 22 scenarios.
+
+**Re-facing cells (merged OFF, `second_front_k` = 0).** End segments wheel to meet a flank threat and
+the rear ranks face about to meet one behind, up to four fronts at once.
+- Capacity per formation, from `docs/research/params/second_front.md`:
+  - manipular 1.0: BG 1.25 "faced about ... in two divisions", BG 2.26 "double front" [V];
+  - sarissa phalanx 0: Polybius 18.30 [V];
+  - hoplite 0.15: Xenophon Lak. Pol. 11 drill before contact; Mantinea shift failed (Thuc. 5.71-73);
+  - linear infantry 0.6: Dundas 1788 "refusing a wing".
+- Wheel rate: Dundas's wheeling pace of 120 paces of 30 in. a minute gives about 1 s per metre of
+  segment width.
+- A body in contact on three sides cannot re-face (Polybius 3.116).
+- Micro tests `second_front_legion` and `second_front_phalanx`: the legion lasts 10-19 min after
+  flank contact (4 min with re-facing off); the phalanx breaks in about 6 min.
+- On the training suite (6 runs, vs off):
+
+  | Battle | Re-facing free | With turning cost 0.1 |
+  |---|---|---|
+  | Cynoscephalae | +12.1 | +10.6 |
+  | Hydaspes | +8.7 | +3.5 |
+  | Cannae | -14.9 (Romans win) | +11.0 |
+  | Pharsalus | +9.1 | -24.7 |
+  | Leuctra | +2.2 | -12.0 |
+  | Sum | +16.4 | -25.1 |
+
+  The "turning cost" is cohesion lost by cells that turn while the front is in melee (Polybius
+  3.116: "no longer in line, yet singly, or in maniples").
+- Open question: whether a body pinned in front can re-face at all, and at what cost. The sources
+  draw the distinction. At Bibracte it was the uncommitted third line that faced about (separate
+  elements in the engine). At Pharsalus and Cynoscephalae, pinned bodies taken in the rear broke.
+  At the Sabis, pinned legions did form a double front. Not tuned to the training set; to be judged
+  on the held-out set.
+
+**Lateral cell morale (merged OFF).** `seg_fear_k`, `seg_diffuse` and `seg_breach_shock` (all 0):
+- flank fear lands on the segments at that end;
+- morale spreads between neighbouring segments;
+- a breakthrough shocks the segments it went through;
+- a segment below the rout threshold sheds its files, so the line shortens.
+
+**Perf.** Waterloo 111 s -> 20 s, Cannae 9.5 -> 7.6 s, bit-identical results. Tools: `BSIM_PROF=1`
+phase table, pprof flamegraph (`--features prof`, `BSIM_PPROF=`). Heavy suites run on the RunPod pod
+(`scripts/runpod/`).

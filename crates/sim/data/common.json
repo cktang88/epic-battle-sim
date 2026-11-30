@@ -19,7 +19,9 @@
    "regen": 0.75,
    "morale_bonus": 0.3,
    "flank_exposure": 1.2,
-   "rear_exposure": 1.2
+   "rear_exposure": 1.2,
+   "second_front": 0.6,
+   "second_front_note": "second_front 0.6 PROVISIONAL: as line2 (Dundas 1788 [V-OCR])"
   },
   {
    "id": "line2",
@@ -40,7 +42,9 @@
    "regen": 0.8,
    "morale_bonus": 0.3,
    "flank_exposure": 1.2,
-   "rear_exposure": 1.2
+   "rear_exposure": 1.2,
+   "second_front": 0.6,
+   "second_front_note": "second_front 0.6 PROVISIONAL: 'refusing a wing' is a drilled evolution (Dundas 1788 [V-OCR]); no time given"
   },
   {
    "id": "column",
@@ -173,7 +177,9 @@
    "regen": 0.5,
    "morale_bonus": 0.3,
    "flank_exposure": 1.3,
-   "rear_exposure": 1.3
+   "rear_exposure": 1.3,
+   "second_front": 0.15,
+   "second_front_note": "second_front 0.15 PROVISIONAL: Spartan evolutions (countermarch, wheel) were drilled before contact (Xen. Lak. Pol. 11 [V]); the one shift of part of a line ordered in contact, Mantinea, failed (Thuc. 5.71-73 [V]); unit drill scales it"
   },
   {
    "id": "sarissa_phalanx",
@@ -197,7 +203,9 @@
    "morale_bonus": 0.25,
    "flank_exposure": 1.5,
    "rear_exposure": 1.5,
-   "can_charge": false
+   "can_charge": false,
+   "second_front": 0.0,
+   "second_front_note": "second_front 0: rear ranks 'render it impossible for the front ranks to face about' (Polybius 18.30 [V])"
   },
   {
    "id": "shield_wall",
@@ -244,7 +252,9 @@
    "regen": 0.9,
    "morale_bonus": 0.3,
    "flank_exposure": 0.9,
-   "rear_exposure": 1.0
+   "rear_exposure": 1.0,
+   "second_front": 1.0,
+   "second_front_note": "second_front 1.0: legions faced about in two divisions (Caesar BG 1.25 [V]) and fought 'with a double front' (BG 2.26 [V]); second_front.md"
   },
   {
    "id": "deep_mass",
@@ -468,12 +478,15 @@
    "regen": 0.8,
    "morale_bonus": 0.2,
    "flank_exposure": 1.2,
-   "rear_exposure": 1.2
+   "rear_exposure": 1.2,
+   "second_front": 0.6,
+   "second_front_note": "second_front 0.6 PROVISIONAL: as line2 (Dundas 1788 [V-OCR])"
   }
  ],
  "terrain": [
   {
-   "id": "open", "eta": 1.1,
+   "id": "open",
+   "eta": 1.1,
    "foot": 1.0,
    "horse": 1.0,
    "wheeled": 1.0,
@@ -487,7 +500,8 @@
    "color": "#8fa86a"
   },
   {
-   "id": "grass", "eta": 1.2,
+   "id": "grass",
+   "eta": 1.2,
    "foot": 1.0,
    "horse": 1.0,
    "wheeled": 1.05,
@@ -501,7 +515,8 @@
    "color": "#93ae6c"
   },
   {
-   "id": "plough", "eta": 1.5,
+   "id": "plough",
+   "eta": 1.5,
    "foot": 1.25,
    "horse": 1.35,
    "wheeled": 1.6,
@@ -515,7 +530,8 @@
    "color": "#9b8a62"
   },
   {
-   "id": "crops", "eta": 1.2,
+   "id": "crops",
+   "eta": 1.2,
    "foot": 1.2,
    "horse": 1.15,
    "wheeled": 1.4,
@@ -529,7 +545,8 @@
    "color": "#b9b06a"
   },
   {
-   "id": "road", "eta": 1.0,
+   "id": "road",
+   "eta": 1.0,
    "foot": 0.8,
    "horse": 0.8,
    "wheeled": 0.5,
@@ -543,7 +560,8 @@
    "color": "#c8b98e"
   },
   {
-   "id": "sunken_road", "eta": 1.1,
+   "id": "sunken_road",
+   "eta": 1.1,
    "foot": 1.3,
    "horse": 2.0,
    "wheeled": 1.0,
@@ -558,7 +576,8 @@
    "color": "#a89770"
   },
   {
-   "id": "forest", "eta": 1.5,
+   "id": "forest",
+   "eta": 1.5,
    "foot": 2.0,
    "horse": 3.5,
    "wheeled": 6.0,
@@ -573,7 +592,8 @@
    "color": "#3f6b38"
   },
   {
-   "id": "light_woods", "eta": 1.2,
+   "id": "light_woods",
+   "eta": 1.2,
    "foot": 1.4,
    "horse": 2.0,
    "wheeled": 3.0,
@@ -588,7 +608,8 @@
    "color": "#5b8148"
   },
   {
-   "id": "orchard", "eta": 1.2,
+   "id": "orchard",
+   "eta": 1.2,
    "foot": 1.15,
    "horse": 1.4,
    "wheeled": 1.5,
@@ -602,7 +623,8 @@
    "color": "#6f9450"
   },
   {
-   "id": "town", "eta": 1.0,
+   "id": "town",
+   "eta": 1.0,
    "foot": 1.5,
    "horse": 3.0,
    "wheeled": 1.5,
@@ -617,7 +639,8 @@
    "color": "#8b7b6b"
   },
   {
-   "id": "building", "eta": 1.0,
+   "id": "building",
+   "eta": 1.0,
    "foot": 2.5,
    "horse": 99,
    "wheeled": 99,
@@ -633,7 +656,8 @@
    "color": "#7a5f4e"
   },
   {
-   "id": "wall", "eta": 1.5,
+   "id": "wall",
+   "eta": 1.5,
    "foot": 1.6,
    "horse": 4.0,
    "wheeled": 99,
@@ -648,7 +672,8 @@
    "color": "#8a8a86"
   },
   {
-   "id": "fence", "eta": 1.2,
+   "id": "fence",
+   "eta": 1.2,
    "foot": 1.4,
    "horse": 2.5,
    "wheeled": 4.0,
@@ -663,7 +688,8 @@
    "color": "#a58e6a"
   },
   {
-   "id": "hedge", "eta": 1.5,
+   "id": "hedge",
+   "eta": 1.5,
    "foot": 1.8,
    "horse": 3.0,
    "wheeled": 5.0,
@@ -678,7 +704,8 @@
    "color": "#4d7a3d"
   },
   {
-   "id": "marsh", "eta": 1.8,
+   "id": "marsh",
+   "eta": 1.8,
    "foot": 2.5,
    "horse": 4.0,
    "wheeled": 99,
@@ -692,7 +719,8 @@
    "color": "#6e8a77"
   },
   {
-   "id": "stream", "eta": 1.8,
+   "id": "stream",
+   "eta": 1.8,
    "foot": 1.8,
    "horse": 1.8,
    "wheeled": 4.0,
@@ -736,7 +764,8 @@
    "color": "#2f5d8a"
   },
   {
-   "id": "shallows", "eta": 1.8,
+   "id": "shallows",
+   "eta": 1.8,
    "foot": 2.5,
    "horse": 2.0,
    "wheeled": 99,
@@ -764,7 +793,8 @@
    "color": "#6c6156"
   },
   {
-   "id": "scree", "eta": 2.1,
+   "id": "scree",
+   "eta": 2.1,
    "foot": 2.2,
    "horse": 6.0,
    "wheeled": 99,
@@ -778,7 +808,9 @@
    "color": "#9c8f7c"
   },
   {
-   "id": "beach", "eta": 1.44, "sink": 1.3,
+   "id": "beach",
+   "eta": 1.44,
+   "sink": 1.3,
    "foot": 1.25,
    "horse": 1.5,
    "wheeled": 1.8,
@@ -792,7 +824,8 @@
    "color": "#d8c79a"
   },
   {
-   "id": "shingle", "eta": 2.1,
+   "id": "shingle",
+   "eta": 2.1,
    "foot": 1.8,
    "horse": 3.0,
    "wheeled": 99,
@@ -807,7 +840,8 @@
    "color": "#a7a296"
   },
   {
-   "id": "beach_obstacles", "eta": 2.1,
+   "id": "beach_obstacles",
+   "eta": 2.1,
    "foot": 1.4,
    "horse": 99,
    "wheeled": 99,
@@ -822,7 +856,8 @@
    "color": "#b59f72"
   },
   {
-   "id": "stakes", "eta": 1.2,
+   "id": "stakes",
+   "eta": 1.2,
    "foot": 1.3,
    "horse": 99,
    "wheeled": 99,
@@ -838,7 +873,8 @@
    "color": "#8a6f4a"
   },
   {
-   "id": "rocky", "eta": 1.5,
+   "id": "rocky",
+   "eta": 1.5,
    "foot": 1.6,
    "horse": 2.5,
    "wheeled": 4.0,
@@ -853,7 +889,8 @@
    "color": "#8d8676"
   },
   {
-   "id": "earthworks", "eta": 1.2,
+   "id": "earthworks",
+   "eta": 1.2,
    "foot": 1.5,
    "horse": 2.5,
    "wheeled": 3.0,
@@ -868,7 +905,8 @@
    "color": "#8c7a58"
   },
   {
-   "id": "bunker", "eta": 1.5,
+   "id": "bunker",
+   "eta": 1.5,
    "foot": 2.5,
    "horse": 99,
    "wheeled": 99,
@@ -884,7 +922,8 @@
    "color": "#6b6b6b"
   },
   {
-   "id": "trench", "eta": 1.2,
+   "id": "trench",
+   "eta": 1.2,
    "foot": 1.4,
    "horse": 3.0,
    "wheeled": 99,
@@ -899,7 +938,8 @@
    "color": "#7c6a4e"
   },
   {
-   "id": "at_ditch", "eta": 1.5,
+   "id": "at_ditch",
+   "eta": 1.5,
    "foot": 2.0,
    "horse": 99,
    "wheeled": 99,

@@ -1,0 +1,146 @@
+{
+ "name": "Micro: sarissa phalanx pinned in front and taken in flank cannot face about and breaks (Polybius 18.26)",
+ "description": "Polybius 18.26.4: 'it is impossible for the phalanx to turn right about face'; taken in the rear by twenty maniples while pinned in front, the Macedonians were 'compelled to throw away their shields and take to flight'. Expect: no re-facing, the body breaks.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 1.0,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "d",
+   "name": "Defenders",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "a",
+   "name": "Attackers",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "body",
+   "name": "Pinned body",
+   "side": "d",
+   "leader": {
+    "name": "Tribune",
+    "skill": 0.5
+   },
+   "units": [
+    {
+     "type": "phalangite",
+     "count": 1,
+     "men": 1800,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "sarissa_phalanx",
+     "ranks": 16
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "front",
+   "name": "Frontal attackers",
+   "side": "a",
+   "leader": {
+    "name": "Chief",
+    "skill": 0.4
+   },
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 1800,
+     "quality": 0.6,
+     "at": [
+      1000,
+      975
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 12
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "body",
+    "immediate": true
+   }
+  },
+  {
+   "id": "flank",
+   "name": "Flanking warband",
+   "side": "a",
+   "leader": {
+    "name": "Chief 2",
+    "skill": 0.4
+   },
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 900,
+     "quality": 0.6,
+     "at": [
+      450,
+      1090
+     ],
+     "facing": 90,
+     "formation": "deep_mass",
+     "ranks": 8
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "script": [
+  {
+   "at": "10:08",
+   "to": "flank",
+   "order": {
+    "kind": "attack",
+    "target": "body",
+    "pace": "quick"
+   },
+   "note": "pre-arranged: the second warband falls on the left flank of the body already pinned in front"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "phalanx_breaks",
+   "grade": "A",
+   "kind": "routs",
+   "command": "body",
+   "to": "10:23",
+   "desc": "Pinned in front and taken in flank, the phalanx cannot face about and breaks within 8 min of the flank contact (Polybius 18.26.4)"
+  },
+  {
+   "id": "flank_contact",
+   "grade": "B",
+   "kind": "contact",
+   "command": "flank",
+   "desc": "The flankers do close"
+  }
+ ],
+ "tuning": {
+  "second_front_k": 1.0
+ }
+}

@@ -123,6 +123,76 @@ impl World {
         self.fire_clear(i, j, &nb)
     }
 
+    /// Re-facing cells (subunits.md phase 2): end segments wheel back to meet a threat on that
+    /// flank and the rear ranks face about to meet one behind, while the rest keeps the front -- up
+    /// to four fronts at once. The legion "faced about" in two divisions (Caesar BG 1.25) and formed
+    /// the orbis (BG 4.37, 5.33); a phalanx cannot (Polybius 18.26.4), formation `second_front` = 0.
+    /// A cell wheels at the drill-book wheeling pace (below), scaled by second_front x drill.
+    /// A disordered or fleeing body cannot, and its turned cells fall back into line.
+    fn update_second_front(&mut self, i: usize, dt: f32) {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let sf = f.second_front * self.tun.second_front_k;
+        if sf <= 0.0 && e.turned == [0.0; 2] && e.turned_rear == 0.0 {
+            return;
+        }
+        // ... and a body pressed on three sides or more is being crushed into a contracting mass, not
+        // re-forming: at Cannae "the circle became more and more contracted" and the enclosed men
+        // were killed where they stood (Polybius 3.116; flank_attack_break.md, conduct/cannae.md)
+        let mut sides_in_contact = [false; 4];
+        for &(j, _) in &e.contacts {
+            // by where the enemy is, not by which way our cells now face it
+            let geo = aspect_obb(&self.obbs[i], &self.obbs[j as usize]);
+            let k = if geo == Aspect::Front { 3 } else { self.threat_dir(i, j as usize, geo) };
+            sides_in_contact[k] = true;
+        }
+        let crushed = sides_in_contact.iter().filter(|&&b| b).count() >= 3;
+        let able = sf > 0.0 && !f.all_round && !e.state.fleeing() && e.cohesion > 0.4 && e.form_left <= 0.0 && !crushed;
+        let mut g = [0.0f32; 3];
+        if able {
+            for k in 0..2 {
+                if e.threat_w[k] > 0.0 {
+                    g[k] = crate::world::World::segs_to_face(e.width, e.threat_w[k]);
+                }
+            }
+            // both flanks cannot take more than the whole line; the front keeps what is left
+            let tot = g[0] + g[1];
+            if tot > NSEG as f32 {
+                g[0] *= NSEG as f32 / tot;
+                g[1] *= NSEG as f32 / tot;
+            }
+            if e.threat_w[2] > 0.0 {
+                g[2] = 1.0;
+            }
+        }
+        // a segment wheels a quarter-turn on its inner end: the outer file walks pi/2 x its width at
+        // the wheeling pace, 120 paces of 30 in a minute (Dundas 1788 [V-OCR]: "the pace in all
+        // wheelings") = 1.52 m/s; the rear ranks face about in about the same time. Scaled by the
+        // formation's capacity and the unit's drill (no ancient source gives a cadence).
+        let segw = (e.width / NSEG as f32).max(2.0);
+        let wheel_s = std::f32::consts::FRAC_PI_2 * segw / 1.52;
+        let rate = sf.min(1.0) * e.drill.max(0.3) / wheel_s * dt;
+        // turning cells while the front is locked in melee breaks the line up: as the ring closed at
+        // Cannae the Romans fought "no longer in line, yet singly, or in maniples" (Polybius 3.116,
+        // compression_crush.md [V]). PROVISIONAL magnitude: 0.1 cohesion per segment turned under
+        // contact, less for better troops; no source gives a number.
+        let front_engaged = e.contacts.iter().any(|&(j, _)| aspect_obb(&self.obbs[i], &self.obbs[j as usize]) == Aspect::Front);
+        let q = e.quality;
+        let e = &mut self.els[i];
+        let mut turned_now = 0.0;
+        for k in 0..2 {
+            let d = (g[k] - e.turned[k]).clamp(-rate, rate);
+            e.turned[k] += d;
+            turned_now += d.max(0.0);
+        }
+        let d = (g[2] - e.turned_rear).clamp(-rate / 2.0, rate / 2.0);
+        e.turned_rear += d;
+        turned_now += d.max(0.0) * (NSEG as f32 / 4.0);
+        if front_engaged && turned_now > 0.0 {
+            e.cohesion = (e.cohesion - self.tun.second_front_cost * turned_now * (1.3 - 0.6 * q)).max(0.0);
+        }
+    }
+
     pub fn perceive(&mut self) {
         let n = self.els.len();
         let every = self.tun.perceive_every.max(1) as u64;
@@ -160,6 +230,9 @@ impl World {
             });
             let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
             let mut friends_k: Option<Vec<(u32, f32)>> = None;
+            // strongest threat or contact off the front, per direction [left, right, rear]: its
+            // frontage (what the cells must turn to meet) and weight
+            let (mut th_w, mut th_men) = ([0.0f32; 3], [0.0f32; 3]);
             for &j in near_buf.iter() {
                 let j = j as usize;
                 if j == i {
@@ -176,6 +249,14 @@ impl World {
                     // meets two fronts, not a naked flank
                     let asp = self.line_aspect(i, j);
                     contacts.push((j as u32, asp as u8));
+                    let geo = if all_round { Aspect::Front } else { aspect_obb(&me_obb, &oobb) };
+                    if geo != Aspect::Front && !o.state.fleeing() {
+                        let k = self.threat_dir(i, j, geo);
+                        if o.men > th_men[k] {
+                            th_w[k] = o.width;
+                            th_men[k] = o.men;
+                        }
+                    }
                 }
                 if !full {
                     continue;
@@ -249,8 +330,16 @@ impl World {
                             if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == self.els[i].name).unwrap_or(false) {
                                 eprintln!("   flank threat from {} asp={:?} gap={:.0}", o.name, asp, gap);
                             }
-                            threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
-                            threat_men += o.men * crate::combat::fighting_order(o.cohesion);
+                            let k = self.threat_dir(i, j, asp);
+                            if o.men > th_men[k] {
+                                th_w[k] = o.width;
+                                th_men[k] = o.men;
+                            }
+                            if !self.turned_covers(i, j, asp) {
+                                // (met face on by cells turned to it: no threat)
+                                threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
+                                threat_men += o.men * crate::combat::fighting_order(o.cohesion);
+                            }
                         }
                     }
                 }
@@ -294,11 +383,19 @@ impl World {
                     let fe = front.map(|(j, d)| format!("{}@{:.0}", self.els[j as usize].name, d)).unwrap_or("-".into());
                     let ch = self.els[i].charge.map(|j| self.els[j as usize].name.clone()).unwrap_or("-".into());
                     let g = self.els[i].goal;
-                    eprintln!("dbg t={:.0} {} threat_flank={} contacts={:?} front={} charge={} goal=({:.0},{:.0}) act={:?} face={:.0}", self.t, nm, threat_flank, cs, fe, ch, g.x, g.y, self.els[i].act, self.els[i].facing.to_degrees());
+                    eprintln!("dbg t={:.0} {} turned={:?}/{:.2} thw={:?} threat_flank={} contacts={:?} front={} charge={} goal=({:.0},{:.0}) act={:?} face={:.0}", self.t, nm, self.els[i].turned, self.els[i].turned_rear, self.els[i].threat_w, threat_flank, cs, fe, ch, g.x, g.y, self.els[i].act, self.els[i].facing.to_degrees());
                 }
             }
             let e = &mut self.els[i];
             e.contacts = contacts;
+            // a threat seen on one side stays something to face for a while (60 s half-life), so a
+            // body taken at a corner does not unwind the cells turned to one face because the
+            // enemy now reads as being on the other
+            let keep = if full { (-(self.dt * every as f32) / 87.0).exp() } else { 1.0 };
+            for k in 0..3 {
+                let v = (e.threat_w[k] * keep).max(th_w[k]);
+                e.threat_w[k] = if v < 1.0 { 0.0 } else { v };
+            }
             if full {
                 e.nearest_enemy = nearest;
                 e.front_enemy = front;
@@ -355,6 +452,7 @@ impl World {
                 e.flank_hit_left = (e.flank_hit_left - dt).max(0.0);
                 e.charge_bonus = (e.charge_bonus - dt / 60.0).max(0.0);
             }
+            self.update_second_front(i, dt);
             if st.fleeing() {
                 let e = &mut self.els[i];
                 e.charge = None;
