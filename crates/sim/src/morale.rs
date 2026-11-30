@@ -148,6 +148,7 @@ impl World {
                 let r = tun.m_contagion_r;
                 let (mut seen, mut fleeing) = (self.els[i].men.max(10.0), 0.0f32);
                 let els = &self.els;
+                let (sup_lat, my_w) = (tun.support_lateral > 0.0, self.els[i].width);
                 // centre distances only (d < r, d < 350): no padding for body size needed
                 self.grid.query_centers(pos, r.max(350.0).min(r.max(300.0) + self.grid.max_r), |j| {
                     let j = j as usize;
@@ -166,7 +167,10 @@ impl World {
                             fleeing += w;
                         }
                     }
-                    if !support && o.fighting() && !o.melee_any && (o.pos - pos).dot(back) > 30.0 && d < 350.0 {
+                    // ... and actually behind us, a second line covering our frontage, not a
+                    // neighbour in the same line that happens to stand a few paces back
+                    let behind_us = !sup_lat || ((o.pos - pos).dot(back.perp())).abs() < 0.5 * (my_w + o.width);
+                    if !support && o.fighting() && !o.melee_any && (o.pos - pos).dot(back) > 30.0 && d < 350.0 && behind_us {
                         support = true;
                     }
                 });

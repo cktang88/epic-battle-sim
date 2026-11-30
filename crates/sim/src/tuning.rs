@@ -57,6 +57,11 @@ pub struct Tuning {
     /// Share of the beaten side's wounded (routed/broken bodies) counted dead at the end: left on a
     /// field the enemy holds (Livy 22.51). 0 = off. No sourced fraction yet (docs/research/params/loser_wounded.md).
     pub field_wounded_k: f32,
+    /// 1 = pre-gunpowder heavy foot without missiles falters short of a charge at the same reduced
+    /// rate (0.35) that a heavy defender breaks before contact; 0 = off.
+    pub attacker_era_k: f32,
+    /// 1 = a supporting friend must stand behind our frontage (second line), 0 = anywhere 30 m back.
+    pub support_lateral: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -226,6 +231,8 @@ impl Default for Tuning {
             bout_lull_s: 90.0,
             foot_pursuit_k: 0.0,
             field_wounded_k: 0.0,
+            attacker_era_k: 0.0,
+            support_lateral: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             give_ground_disorder: 0.0,

@@ -730,7 +730,20 @@ impl World {
                     let _ = tf;
                     let era_k = if pre_gunpowder && heavy { 0.35 } else { 1.0 };
                     let p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
-                    let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
+                    // ... and the same holds for the attacker: armoured spearmen charging at the run
+                    // came to grips (Hdt 6.112: the Athenians "charged the barbarians at a run" and
+                    // fought hand to hand, 6.113). Faltering short to trade fire is the musket age's
+                    // (du Picq); a body with no missiles has no fire to halt and open.
+                    let au = &self.reg.unit_types[self.els[i].ut];
+                    let a_heavy = au.protection.melee >= 0.4 || au.protection.shield >= 0.15;
+                    let falter_k = if !pre_gunpowder || self.tun.attacker_era_k <= 0.0 {
+                        1.0
+                    } else if self.max_range(i) <= 0.0 && a_heavy {
+                        0.35 * self.tun.attacker_era_k + (1.0 - self.tun.attacker_era_k)
+                    } else {
+                        1.0
+                    };
+                    let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9) * falter_k;
                     let roll = rng.f32();
                     if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
                         eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",
