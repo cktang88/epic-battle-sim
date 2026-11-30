@@ -189,6 +189,11 @@ pub struct Element {
     pub lull_left: f32,
     /// Time this body last lost ground in melee (was the loser of a push or of a bout).
     pub beaten_t: f32,
+    /// Ground given before the enemy in the current fight (m): push displacement plus bouts lost.
+    /// Decays in a respite (push_ground_k).
+    pub ground_given: f32,
+    /// Position at the last morale tick (to credit ground regained by coming on again).
+    pub gg_pos: V2,
     pub evade_left: f32,
     pub rout_t: f32,
     pub rally_left: f32,
@@ -845,6 +850,8 @@ impl World {
                 mill_left: 0.0,
                 lull_left: 0.0,
                 beaten_t: -1e9,
+                ground_given: 0.0,
+                gg_pos: V2::new(0.0, 0.0),
                 evade_left: 0.0,
                 rout_t: 0.0,
                 rally_left: 0.0,

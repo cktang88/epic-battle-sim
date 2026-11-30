@@ -938,6 +938,53 @@ impl World {
         }
     }
 
+    /// Ground `d` (m) given before the enemy face to face. The first paces back are the ordinary
+    /// sway of bouts -- lines stepped back to a safety distance and came on again (Sabin, JRS 90,
+    /// 2000, p. 14) -- but ground given step after step breaks a line that is never breached: the
+    /// Athenians at Delium pushed back "step by step at first" and then fled (Thuc. 4.96.3-6); the
+    /// Spartan right at Leuctra "pushed back by the mass" and then the whole army gave way (Xen.
+    /// Hell. 6.4.14); du Picq: "if the withdrawal has a certain duration, terror comes". Each metre
+    /// costs morale and order in proportion to the ground already given in this fight (G), so the
+    /// cost of a retreat grows with its square: 50 m of sway is cheap, 150 m of steady retreat is
+    /// ruinous. G decays in a respite (morale.rs). push_ground_k / push_ground_coh; 0 = off.
+    ///
+    /// `held` (0..1): the winner is an intact pike hedge holding the loser at arm's length. Men
+    /// stepping back from points they cannot reach are not being beaten man to man: the Romans at
+    /// Pydna fell back on the hill in order and came on again when the phalanx broke up (Plut. Aem.
+    /// 20; Livy 44.41), as Polybius (18.31-32) says Roman lines would give way before the phalanx and
+    /// return. Their ground counts at 0.2.
+    pub fn give_ground(&mut self, x: usize, d: f32, held: f32) {
+        let d = d * (1.0 - 0.8 * held);
+        if d <= 0.0 {
+            return;
+        }
+        let (km, kc, g0) = (self.tun.push_ground_k, self.tun.push_ground_coh, self.tun.push_ground_m.max(1.0));
+        let e = &mut self.els[x];
+        e.ground_given += d;
+        let esc = (e.ground_given / g0).min(3.0);
+        if km > 0.0 {
+            let sens = (1.3 - 0.6 * e.quality - 0.25 * e.experience).max(0.3);
+            let hit = km * sens * d * esc;
+            e.morale = (e.morale - hit).max(0.0);
+            e.mdrain_acc[7] += hit;
+        }
+        if kc > 0.0 {
+            e.cohesion = (e.cohesion - kc * d * esc).max(0.0);
+        }
+    }
+
+    /// How far winner `w` (facing loser `l` on aspect `asp_w`) holds it off at pike length: an
+    /// intact longer-reach front (0..1, files_intact of its cohesion), else 0.
+    fn held_off(&self, w: usize, l: usize, asp_w: Aspect) -> f32 {
+        let (ew, el) = (&self.els[w], &self.els[l]);
+        let (uw, ul) = (&self.reg.unit_types[ew.ut], &self.reg.unit_types[el.ut]);
+        if uw.reach - ul.reach > self.tun.reach_gap_m && asp_w == Aspect::Front && ew.breach_left <= 0.0 {
+            files_intact(ew.cohesion)
+        } else {
+            0.0
+        }
+    }
+
     pub fn deform(&mut self, ti: usize, p: V2, w: f32, amount: f32) {
         let obb = self.els[ti].obb();
         let (u, _) = obb.local(p);
@@ -1319,16 +1366,7 @@ impl World {
             // loser's front rank at arm's length, so it gives ground step by step instead of being
             // compressed into its own rear ranks (the Romans at Pydna fell back on the hill in
             // order, Plutarch 20; Livy 44.41). Disorder from pressure needs bodies pressing together.
-            let held = {
-                let (ew, el) = (&self.els[winner], &self.els[loser]);
-                let (uw, ul) = (&self.reg.unit_types[ew.ut], &self.reg.unit_types[el.ut]);
-                let asp_w = if winner == a { asp_a } else { asp_b };
-                if uw.reach - ul.reach > self.tun.reach_gap_m && asp_w == Aspect::Front && ew.breach_left <= 0.0 {
-                    files_intact(ew.cohesion)
-                } else {
-                    0.0
-                }
-            };
+            let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
             let l_cramped: f32 = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
             let l = &mut self.els[loser];
             if !self.reg.formations[l.form].all_round || mag > 0.5 {
@@ -1351,6 +1389,16 @@ impl World {
             l.push_tick = (l.push_tick + mag * share).min(1.0);
             if mag > 0.1 {
                 l.beaten_t = self.t;
+            }
+        }
+        if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
+            // the ground this body has just given (its whole body moved back by push*0.5*share)
+            let share = shares[if loser == a { 0 } else { 1 }] * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
+            let all_round = self.reg.formations[self.els[loser].form].all_round;
+            let pinned = self.tun.push_ground_room > 0.0 && !self.room_behind(loser, winner);
+            if (!all_round || mag > 0.5) && !pinned {
+                let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
+                self.give_ground(loser, push * 0.5 * share, held);
             }
         }
         // fatigue from fighting is the energy budget in physio.rs (engaged_share)
@@ -1399,6 +1447,10 @@ impl World {
                         let hit = self.tun.bout_shock_k * mag * sens;
                         l.morale -= hit;
                         l.mdrain_acc[7] += hit;
+                    }
+                    if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
+                        let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
+                        self.give_ground(loser, self.tun.bout_step_m, held);
                     }
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
                         let e = &mut self.els[x];
@@ -1592,7 +1644,19 @@ impl World {
         // only through closed files: once the order breaks up the rear ranks' weight no longer
         // reaches the front (Polybius 18.31: a broken-up phalanx loses its whole effect)
         // (rear ranks faced about to meet a threat behind no longer lean on the front: Polybius 18.30)
-        let depth_f = if fx.push_depth { 1.0 + 0.5 * (1.0 + ex.ranks.min(50.0) / 4.0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
+        // Depth law (depth_k, depth_n0): the ranks that cannot strike "by the sheer pressure of their
+        // bodily weight add to the force" (Polybius 18.30.4), with diminishing returns as the shove
+        // is absorbed along the file (Ringelmann's group-pulling losses; Krentz and van Wees on how
+        // little a single file can transmit). But the returns cannot saturate by 12 ranks: generals
+        // who wanted to break a wing went to 25 (Delium, Thuc. 4.93.4), "very deep" (Nemea, Xen.
+        // Hell. 4.2.18) and 50 (Leuctra, Xen. Hell. 6.4.12), against 8-12 opposite, and won their
+        // sector each time -- at Leuctra against the best troops in Greece, "pushed back by the
+        // mass" (6.4.14; Diod. 15.55.4). Whether the weight was a literal shove (Hanson, Luginbill)
+        // or the staying power that kept the front from giving way (Krentz, van Wees, Goldsworthy;
+        // Matthew, A Storm of Spears ch. 10, a compacted shove at the climax) the effect on who gives
+        // ground is the same, so the saturation depth is set at the 16-rank standard of the tacticians
+        // (Asclepiodotus 2; Polybius 18.30) instead of 4.
+        let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + ex.ranks.min(50.0) / self.tun.depth_n0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
         let terr = self.ground_melee_def(ex.pos);
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match

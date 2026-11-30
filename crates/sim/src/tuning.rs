@@ -216,6 +216,35 @@ pub struct Tuning {
     pub give_ground_disorder: f32,
     /// Push velocity scale m/s
     pub push_speed: f32,
+    /// Depth law of the shove (combat.rs melee_power): depth_f = 1 + depth_k ln(1 + ranks/depth_n0).
+    /// Defaults 0.5 / 4 are the old law (saturates by ~12 ranks: 50 vs 12 deep only x1.36).
+    /// 1.5 / 16 keeps shallow lines as they were (6 ranks 1.48 vs 1.46, 8 ranks 1.61 vs 1.55) but lets
+    /// weight keep growing to 25-50 ranks (25: 2.42, 50: 3.11; 50 vs 12 x1.69). See combat.rs.
+    pub depth_k: f32,
+    pub depth_n0: f32,
+    /// Morale lost per metre of ground given face to face, escalating with the ground already given
+    /// in this fight: blow = push_ground_k * sens * d * min(G / push_ground_m, 3). The first paces
+    /// back are the ordinary sway of bouts (Sabin JRS 2000 p.14); ground given step after step is
+    /// what breaks a line never breached (Thuc. 4.96.4 Delium; Xen. Hell. 6.4.14 Leuctra; du Picq:
+    /// "if the withdrawal has a certain duration, terror comes"). 0 = off (old behaviour).
+    pub push_ground_k: f32,
+    /// Ground (m) at which the per-metre blow reaches push_ground_k; also the scale of the
+    /// cohesion term. G decays with a 10-minute time constant once the body is no longer being
+    /// driven back (a respite restores order and heart).
+    pub push_ground_m: f32,
+    /// Cohesion lost per metre of ground given with room behind, times min(G/push_ground_m, 3): a
+    /// body driven back step after step loses its dress even when nothing presses on its rear
+    /// (Thuc. 4.96 'step by step'; Diod. 15.56.2: the Spartans gave ground in order at first,
+    /// then broke). 0 = off.
+    pub push_ground_coh: f32,
+    /// 1 = ground given and then regained (the body comes on again along its facing) is taken off
+    /// G: a line that steps back after a bout and closes again has given nothing (Sabin p. 14).
+    pub push_ground_regain: f32,
+    /// 1 = a body whose own ranks press up close behind it (no room behind) takes no morale or order
+    /// loss from ground given: it is not stepping back, it is held in place and crushed (the
+    /// `cramped` cohesion term), and the press from behind keeps the front from turning (Polybius
+    /// 18.30.4; Hdt. 7.223, the Persian files driven on from behind at Thermopylae).
+    pub push_ground_room: f32,
     /// Segment displacement (m) that constitutes a breach.
     pub breach_m: f32,
 
@@ -425,6 +454,13 @@ impl Default for Tuning {
             hold_wheel_k: 1.0,
             give_ground_disorder: 0.0,
             push_speed: 0.35,
+            depth_k: 0.5,
+            depth_n0: 4.0,
+            push_ground_k: 0.0,
+            push_ground_m: 50.0,
+            push_ground_coh: 0.0,
+            push_ground_regain: 0.0,
+            push_ground_room: 0.0,
             breach_m: 6.0,
 
             refuse_k: 1.0,

@@ -274,6 +274,19 @@ impl World {
                 let extra = (contagion + own).min(1.0) - contagion.min(1.0);
                 drain_b[0] += tun.m_contagion * extra * (1.0 - 0.7 * fort) * steady;
             }
+            // ground given and then regained is not lost: a line that steps back after a bout and comes
+            // on again to the fighting distance (Sabin p. 14) has given nothing (push_ground_k)
+            if tun.push_ground_regain > 0.0 && e.ground_given > 0.0 && !e.state.fleeing() {
+                let adv = (e.pos - e.gg_pos).dot(V2::from_bearing(e.facing));
+                if adv > 0.0 {
+                    e.ground_given = (e.ground_given - adv).max(0.0);
+                }
+            }
+            e.gg_pos = e.pos;
+            // a respite restores the order and heart lost by giving ground (push_ground_k)
+            if e.ground_given > 0.0 && self.t - e.beaten_t > 3.0 * tun.bout_lull_s {
+                e.ground_given *= (1.0 - dt / 600.0).max(0.0);
+            }
             let mut rec = 0.0;
             let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
             // men who went back with wounded drift back to the colours once things are quiet
