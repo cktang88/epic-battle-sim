@@ -326,6 +326,8 @@ pub struct Leader {
     pub fled: bool,
     pub pos: V2,
     pub killed_t: Option<f32>,
+    /// (leth_lead_k) when he was last wounded
+    pub wounded_t: Option<f32>,
 }
 
 #[derive(Clone, Debug)]
@@ -486,6 +488,8 @@ pub struct World {
     /// Scratch: which depth band the casualties being applied fall on (0 by cause, 1 front,
     /// 2 rear, 3 spread over both).
     pub cas_band: u8,
+    /// (leth_kill) kill fraction override for the casualties being applied (<0 = cause default)
+    pub kill_over: f32,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -589,6 +593,7 @@ impl World {
             cas_cause: vec![],
             officer_bias: 1.0,
             cas_band: 0,
+            kill_over: -1.0,
         };
 
         for c in &sc.oob {
@@ -677,7 +682,7 @@ impl World {
             children: vec![],
             elements: vec![],
             all_elements: vec![],
-            leader: c.leader.clone().map(|spec| Leader { spec, alive: true, wounded: false, fled: false, pos: V2::ZERO, killed_t: None }),
+            leader: c.leader.clone().map(|spec| Leader { spec, alive: true, wounded: false, fled: false, pos: V2::ZERO, killed_t: None, wounded_t: None }),
             leaderless_until: 0.0,
             doctrine,
             order: None,

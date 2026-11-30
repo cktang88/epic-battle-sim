@@ -273,6 +273,46 @@ pub struct Tuning {
     /// encircled legions "killed where they stood" (Polyb. 3.116.5). docs/research/params/
     /// melee_dynamics.md puts collapse lethality ~10x stable melee. 0 = off.
     pub collapse_k: f32,
+    /// (leth_k) Killing concentrates where a front is being driven. Stable melee between formed
+    /// fronts kills little (Sabin JRS 2000: <=5% before one side broke; Ilerda, five hours, ~70
+    /// dead, Caesar BC 1.46): men step back to a safety distance and the wounded are passed to the
+    /// rear. Where one side is being driven -- losing the shove, giving ground step by step, its
+    /// front ranks disordered, or pressed on two faces -- its men are cut down in the press and its
+    /// fallen are left under the enemy's feet: the Thespians at Delium "hewed down in the very
+    /// fight" as the Athenians "continually won ground" (Thuc. 4.96.3, 4.96.7); the Spartiates at
+    /// Leuctra "taking all the blows in front" with a mound of corpses about the king before the
+    /// wing broke (Diod. 15.55.4-5; Xen. Hell. 6.4.13-15, ~400 of 700); the legions at Cannae
+    /// "killed where they stood" (Polyb. 3.116.5). Krentz (GRBS 1985): victors ~5%, vanquished
+    /// ~14% dead. The casualties the driven body suffers in a pair are multiplied by
+    /// min(1 + leth_k * drive, leth_cap), drive = s * (1 + leth_ground * min(G/100 m, 3))
+    /// + leth_dis * (1 - cohesion) [while losing or trapped] + leth_trap * (faces hit - 1), s = the
+    /// pair's push imbalance against it (0..1), G = ground it has given recently (decays, tau
+    /// 10 min). The winner's rate is unchanged (du Picq: "the conquered alone loses men"). 0 = off.
+    pub leth_k: f32,
+    pub leth_ground: f32,
+    pub leth_dis: f32,
+    /// 0 = disorder is 1 - cohesion; 1 = 1 - files_intact(cohesion) (only order broken up counts)
+    pub leth_dis_mode: f32,
+    pub leth_trap: f32,
+    pub leth_cap: f32,
+    /// Scale of the shove term for a driven body with room behind it (1 = no distinction): a line
+    /// that can step back gives ground in order and is not cut down in a press (see leth_mult).
+    pub leth_free: f32,
+    /// Fraction killed among the extra casualties of a driven front: the fallen are left to the
+    /// advancing enemy, not carried to the rear (the Lacedaemonians recovered their dead only by
+    /// truce, Xen. Hell. 6.4.15; Paus. 9.13.11). Stable melee keeps 0.11 (Ilerda).
+    pub leth_kill: f32,
+    /// (leth_lead_k) The fight about a commander: where a leader of the body's command chain has
+    /// been wounded or killed with it in the last leth_lead_s seconds (leth_lead_mode 1, default;
+    /// mode 0 also counts any leader who fights in the front rank and is present), both sides'
+    /// casualties in that body's contacts are multiplied by 1 + leth_lead_k -- the enemy presses to
+    /// reach him and his men stand over him (Leuctra: Epaminondas aimed at the king, "a great
+    /// mound of corpses" round Cleombrotus and the fight for his body, Diod. 15.55.5-56.1, Paus.
+    /// 9.13.10, Plut. Ages. 28.5 "around him the mightiest of the Spartans"; Hastings, the
+    /// housecarls dying round Harold). 0 = off.
+    pub leth_lead_k: f32,
+    pub leth_lead_s: f32,
+    pub leth_lead_mode: f32,
     /// 1 = ground given and then regained (the body comes on again along its facing) is taken off
     /// G: a line that steps back after a bout and closes again has given nothing (Sabin p. 14).
     pub push_ground_regain: f32,
@@ -544,6 +584,17 @@ impl Default for Tuning {
             order_stick: 0.0,
             order_stick_mode: 1.0,
             collapse_k: 0.0,
+            leth_k: 0.0,
+            leth_ground: 1.0,
+            leth_dis: 1.0,
+            leth_dis_mode: 0.0,
+            leth_trap: 1.0,
+            leth_cap: 20.0,
+            leth_free: 1.0,
+            leth_kill: 0.5,
+            leth_lead_k: 0.0,
+            leth_lead_s: 600.0,
+            leth_lead_mode: 1.0,
             push_ground_regain: 0.0,
             push_ground_room: 0.0,
             breach_m: 6.0,

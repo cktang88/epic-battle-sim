@@ -527,6 +527,7 @@ impl World {
             }),
             Cause::Trample => (0.5, 0.0),
         };
+        let kill_frac = if self.kill_over >= 0.0 { self.kill_over } else { kill_frac };
         let cas_band = self.cas_band;
         {
             let t = &mut self.els[ti];
@@ -609,6 +610,7 @@ impl World {
                             self.leader_lost_shock(ci, shock);
                         } else if !self.cmds[ci].leader.as_ref().unwrap().wounded {
                             self.cmds[ci].leader.as_mut().unwrap().wounded = true;
+                            self.cmds[ci].leader.as_mut().unwrap().wounded_t = Some(self.t);
                             self.event("leader_wounded", side, ci as i32, ti as i32, format!("{name} is wounded"));
                             self.leader_lost_shock(ci, 0.05);
                             self.cmds[ci].leaderless_until = self.t;
@@ -1391,7 +1393,7 @@ impl World {
                 l.beaten_t = self.t;
             }
         }
-        if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
+        if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 || self.tun.leth_k > 0.0 {
             // the ground this body has just given (its whole body moved back by push*0.5*share)
             let share = shares[if loser == a { 0 } else { 1 }] * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
             let all_round = self.reg.formations[self.els[loser].form].all_round;
@@ -1448,7 +1450,7 @@ impl World {
                         l.morale -= hit;
                         l.mdrain_acc[7] += hit;
                     }
-                    if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
+                    if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 || self.tun.leth_k > 0.0 {
                         let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
                         self.give_ground(loser, self.tun.bout_step_m, held);
                     }
@@ -1479,6 +1481,48 @@ impl World {
             if self.tick % 20 == 0 {
                 let (an, bn) = (self.els[a].name.clone(), self.els[b].name.clone());
                 self.event("lull", -1, -1, a as i32, format!("{an} and {bn} draw apart, exhausted"));
+            }
+        }
+        // (leth_k, leth_lead_k) killing concentrates on the driven front and about a commander
+        if (self.tun.leth_k > 0.0 || self.tun.leth_lead_k > 0.0) && self.els[a].active() && self.els[b].active() {
+            // driven back by an intact pike hedge is not being cut down in the press: the points hold
+            // the loser at arm's length and it falls back in order (Pydna: "not more than 100" Romans
+            // fell, Livy 44.42.8; Plut. Aem. 20) -- as for disorder from pressure above
+            let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
+            let sl = mag * (1.0 - 0.8 * held);
+            let s_ab = [if loser == a { sl } else { 0.0 }, if loser == b { sl } else { 0.0 }];
+            let base = [cas_a, cas_b];
+            let hits = [hit_a, hit_b];
+            let lead = self.tun.leth_lead_k > 0.0 && (self.lead_fight(a) || self.lead_fight(b));
+            for (k, (y, o)) in [(a, b), (b, a)].into_iter().enumerate() {
+                let room = self.tun.leth_free < 1.0 && self.room_behind(y, o);
+                let m = self.leth_mult(y, s_ab[k], hits[k], room) * if lead { 1.0 + self.tun.leth_lead_k } else { 1.0 };
+                if m <= 1.0 || !self.els[y].active() {
+                    continue;
+                }
+                let mut rng = self.rng(y as u64 * 977 + o as u64, 0x1E7A1);
+                let c = rng.poisson(base[k] * (m - 1.0));
+                if c > 0.0 {
+                    let side = (self.els[y].side as usize).min(3);
+                    self.melee_stat[side][1] += c as f64;
+                    if self.els[y].cohesion > 0.5 {
+                        self.melee_stat[side][3] += c as f64;
+                    }
+                    if let Some(n) = crate::dbg_env("BSIM_DEBUG_LETH") {
+                        if self.els[y].name == n || n == "*" {
+                            eprintln!("leth t={:.0} {} m={:.2} s={:.2} G={:.0} coh={:.2} faces={} lead={} base={:.3} extra={}", self.t, self.els[y].name, m, s_ab[k], self.els[y].ground_given, self.els[y].cohesion, hits[k].count_ones(), lead, base[k], c);
+                        }
+                    }
+                    let fear = self.reg.unit_types[self.els[o].ut].terror;
+                    self.kill_over = self.tun.leth_kill;
+                    self.cas_band = 1;
+                    self.casualties(y, c, Cause::Melee, fear);
+                    self.cas_band = 0;
+                    self.kill_over = -1.0;
+                }
+            }
+            if !self.els[a].active() || !self.els[b].active() {
+                return;
             }
         }
         // cavalry does not stay in a static melee against formed infantry: recoil
@@ -1663,6 +1707,59 @@ impl World {
         let armour = 0.6 + ux.protection.melee + 0.5 * ux.protection.shield;
         let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd * slope * terr * fx.melee_mult.sqrt();
         (power * pen, pressure)
+    }
+
+    /// (leth_k) Lethality multiplier on the casualties body `y` suffers in a pair where the push
+    /// imbalance against it is `s` and it is struck on the faces in `hit_y`: see Tuning::leth_k.
+    /// Foot only: beaten horse rides out of the press (the recoil rule) instead of being held in it.
+    /// `room`: it has room behind to give ground in order (the shove term is scaled by leth_free).
+    fn leth_mult(&self, y: usize, s: f32, hit_y: u8, room: bool) -> f32 {
+        let t = &self.tun;
+        let e = &self.els[y];
+        if t.leth_k <= 0.0 || e.kind != Kind::Infantry {
+            return 1.0;
+        }
+        let faces = hit_y.count_ones().max(1) as f32;
+        let trapped = faces >= 2.0;
+        let g = (e.ground_given / 100.0).min(3.0);
+        // disorder of the losing front: 1 - cohesion, or (leth_dis_mode 1) only order actually broken
+        // up, 1 - files_intact (a line still closed above cohesion 0.8 counts as in order)
+        let order = if t.leth_dis_mode >= 0.5 { files_intact(e.cohesion) } else { e.cohesion.clamp(0.0, 1.0) };
+        let dis = if s > 0.05 || trapped { 1.0 - order } else { 0.0 };
+        // ground given with room behind is given in order, men stepping back still facing the enemy
+        // (Polybius 2.68-9 via Sabin p. 7; the Helvetii fell back a mile and fought on, BG 1.25;
+        // Hannibal's centre bent back at Cannae, Polyb. 3.115): the press that cuts men down is the
+        // loser jammed against its own ranks or an obstacle (compression_crush.md)
+        let s = if room { s * t.leth_free } else { s };
+        let drive = s * (1.0 + t.leth_ground * g) + t.leth_dis * dis + t.leth_trap * (faces - 1.0);
+        (1.0 + t.leth_k * drive).min(t.leth_cap.max(1.0))
+    }
+
+    /// (leth_lead_k) Whether body `i` is the scene of a fight about a commander: a leader of its
+    /// command chain who fights in the front rank stands with it, or one fell with it within
+    /// leth_lead_s seconds.
+    fn lead_fight(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        let rad = self.obbs.get(i).map(|o| o.radius()).unwrap_or(e.width * 0.5) + 10.0;
+        let mut c = Some(e.cmd);
+        while let Some(ci) = c {
+            if let Some(l) = &self.cmds[ci].leader {
+                if l.pos.dist(e.pos) < rad {
+                    // mode 0: any leader fighting in the front rank draws the fight on himself
+                    if self.tun.leth_lead_mode < 0.5 && l.alive && !l.fled && l.spec.leads_from_front {
+                        return true;
+                    }
+                    // stricken: wounded or killed here within leth_lead_s (Xen. Hell. 6.4.13, the king
+                    // carried off wounded; Diod. 15.55.5-56.1, the fight for his body)
+                    let recent = |t: Option<f32>| t.map(|k| self.t - k < self.tun.leth_lead_s).unwrap_or(false);
+                    if recent(l.killed_t) || (!l.fled && recent(l.wounded_t)) {
+                        return true;
+                    }
+                }
+            }
+            c = self.cmds[ci].parent;
+        }
+        false
     }
 
     fn casualty_mult(&self, y: usize, asp_y: Aspect, hit_y: u8) -> f32 {
