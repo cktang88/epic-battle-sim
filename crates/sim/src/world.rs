@@ -204,6 +204,14 @@ pub struct Element {
     pub rampage_dir: V2,
     /// has routed at least once (elite_demor_cap: the army takes the shock of an elite body's flight once)
     pub routed_once: bool,
+    /// Last time this body was in melee, took casualties or was shot at (army_rule: committed).
+    pub engaged_t: f32,
+    /// (reserve_shock) fresh enemy men this body has seen thrown in (distance-weighted), decaying
+    /// with demor_decay_s, and when it was last updated.
+    pub fresh_seen: f32,
+    pub fresh_t: f32,
+    /// Time of this body's first melee contact (-1 = never).
+    pub first_melee_t: f32,
     /// demoralization this body's rout added to its side, withdrawn when it rallies (elite_rally_k)
     pub elite_given: f32,
     // per-tick scratch
@@ -491,6 +499,8 @@ pub struct World {
     /// Each element's oriented box as of the last grid rebuild (perceive and fire use it; sin/cos once per tick).
     pub obbs: Vec<crate::geom::Obb>,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
+    /// (news_vis) news on its way by word: (due time, element, morale hit, cohesion hit).
+    pub news_q: Vec<(f32, u32, f32, f32)>,
     /// perception line-of-sight per (observer, observed) element pair: (time, visibility); interior
     /// mutability so perceive can fill it while reading the world
     pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32, f32, V2)>>,
@@ -606,6 +616,7 @@ impl World {
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
             los_cache: HashMap::new(),
+            news_q: Vec::new(),
             seen_cache: std::sync::Mutex::new(HashMap::new()),
             ended: false,
             winner: None,
@@ -916,6 +927,10 @@ impl World {
                 flank_hit_left: 0.0,
                 rampage_dir: V2::ZERO,
                 routed_once: false,
+                engaged_t: -1e9,
+                fresh_seen: 0.0,
+                fresh_t: 0.0,
+                first_melee_t: -1.0,
                 elite_given: 0.0,
                 cas_tick: 0.0,
                 incoming_tick: 0.0,

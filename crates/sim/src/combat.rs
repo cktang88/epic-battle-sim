@@ -1386,9 +1386,19 @@ impl World {
             self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], pair_w[k]);
         }
         // record melee time
-        for e in self.els.iter_mut() {
+        let mut first: Vec<usize> = vec![];
+        for (k, e) in self.els.iter_mut().enumerate() {
             if e.melee_any {
+                if e.melee_s <= 0.0 {
+                    first.push(k);
+                    e.first_melee_t = self.t;
+                }
                 e.melee_s += self.dt;
+            }
+        }
+        if self.tun.reserve_shock > 0.0 {
+            for i in first {
+                self.reserve_shock(i);
             }
         }
     }

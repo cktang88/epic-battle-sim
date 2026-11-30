@@ -119,6 +119,7 @@ impl World {
         let mut rejoin: Vec<usize> = vec![];
         let mut elite_back: Vec<(usize, f32)> = vec![];
         let mut friend_seen: Vec<f32> = vec![1.0; n];
+        self.deliver_news();
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
@@ -230,6 +231,9 @@ impl World {
             let alpha = (dt / 300.0).min(1.0);
             e.loss_rate = e.loss_rate * (1.0 - alpha) + inst * alpha;
             let lr = e.loss_rate;
+            if e.melee_any || e.cas_tick > 0.0 || e.incoming_tick > 0.0 {
+                e.engaged_t = self.t;
+            }
             let amp = if lr > 0.03 { 1.0 + (lr - 0.03) / 0.03 } else { 1.0 };
             let sens = (1.3 - 0.6 * e.quality - 0.25 * e.experience).max(0.3);
             // Per band (front, rear), terms in the same order as the single-body sum so that with no
@@ -240,8 +244,15 @@ impl World {
             let wf = [wf_f, wf_r];
             let wb = [wb_f, wb_r];
             let mut drain_b = [0.0f32; 2];
+            // (fire_harm) under fire that cannot be answered, the harm received weighs more: the
+            // loss, suppression and fear-shock terms x (1 + m_unanswered / m_loss_k), see Tuning
+            let unanswered = e.incoming_tick > 0.0 && !e.can_reply;
+            let harm_x = if tun.fire_harm > 0.0 && unanswered { 1.0 + tun.m_unanswered / tun.m_loss_k.max(1e-6) } else { 1.0 };
+            // (fat_target) fatigue lowers the recovery target instead of draining (mor_relax only)
+            let fat_in_target = tun.fat_target > 0.0 && tun.mor_relax > 0.0;
+            let m_fat = if fat_in_target { 0.0 } else { tun.m_fatigue };
             for b in 0..2 {
-                drain_b[b] = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * fat_b[b] + horse_fear;
+                drain_b[b] = harm_x * (wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5)) + m_fat * fat_b[b] + horse_fear;
             }
             let mut drain = tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * e.fatigue + horse_fear;
             // threatened / attacked from flank or rear
@@ -292,7 +303,7 @@ impl World {
             } else {
                 tun.m_unanswered
             };
-            if e.incoming_tick > 0.0 && !e.can_reply {
+            if e.incoming_tick > 0.0 && !e.can_reply && tun.fire_harm <= 0.0 {
                 drain += m_unans;
                 for b in 0..2 {
                     drain_b[b] += wf[b] * m_unans;
@@ -394,17 +405,17 @@ impl World {
                 drain_b[b] += wb[b] * (tun.m_push * e.push_tick);
             }
             let _ = drain;
-            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens;
+            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens * harm_x;
             {
                 let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * weight;
                 e.mdbg = [
                     tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
                     tun.m_supp_k * e.suppression.min(1.5) * sens,
                     fl * sens,
-                    if e.incoming_tick > 0.0 && !e.can_reply { m_unans * sens } else { 0.0 },
+                    if e.incoming_tick > 0.0 && !e.can_reply && tun.fire_harm <= 0.0 { m_unans * sens } else { 0.0 },
                     tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * (1.0 - 0.5 * aura.min(1.0)) * sens,
                     army_term * sens,
-                    (tun.m_fatigue * e.fatigue + horse_fear) * sens,
+                    (m_fat * e.fatigue + horse_fear) * sens,
                     shock / dtm + tun.m_push * e.push_tick * sens,
                     rec,
                 ];
@@ -421,7 +432,9 @@ impl World {
             for b in 0..2 {
                 let m = m_old[b];
                 let m_new = if relax {
-                    m + (rk * (rtarget - m) - drain_b[b] * sens) * dtm - wb[b] * shock
+                    // (fat_target) the band's own fatigue lowers where it settles (see Tuning)
+                    let tg = if fat_in_target { rtarget - tun.m_fatigue / tun.rec_k0.max(1e-6) * sens * fat_b[b] } else { rtarget };
+                    m + (rk * (tg - m) - drain_b[b] * sens) * dtm - wb[b] * shock
                 } else if blow_only {
                     let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick);
                     let other = (drain_b[b] - blow).max(0.0);
@@ -736,15 +749,169 @@ impl World {
                 &all
             }
         };
+        let vis = self.tun.news_vis > 0.0;
+        let courier = self.era_courier(side as u8).max(0.5);
         for &j in list {
-            let e = &mut self.els[j];
-            if !e.fighting() {
+            if !self.els[j].fighting() {
                 continue;
             }
-            let d = e.pos.dist(at);
+            let d = self.els[j].pos.dist(at);
+            if vis {
+                // (news_vis) seen: full within the sight radius cut by fog or darkness, r/d beyond;
+                // not seen (a crest, a wood, fog between): it comes by word, d / courier s later
+                let (w, seen) = self.sight_weight(j, at, r);
+                let q = self.els[j].quality;
+                let (hm, hc) = (mor * w * (1.3 - 0.6 * q), coh * w);
+                if seen {
+                    let e = &mut self.els[j];
+                    e.morale -= hm;
+                    e.cohesion = (e.cohesion - hc).max(0.0);
+                } else {
+                    self.news_q.push((self.t + d / courier, j as u32, hm, hc));
+                }
+                continue;
+            }
+            let e = &mut self.els[j];
             let w = if d <= r { 1.0 } else { r / d };
             e.morale -= mor * w * (1.3 - 0.6 * e.quality);
             e.cohesion = (e.cohesion - coh * w).max(0.0);
+        }
+    }
+
+    /// (news_vis / reserve_shock) How much of an event at `at` body j takes in, and whether it sees
+    /// it: the weight is 1 within r_eff = min(r, visibility range at j) -- the distance at which men
+    /// make out what happens (the leader-aura radius), shortened by fog and darkness (env.vis_range,
+    /// as perception) -- and r_eff/d beyond. Seen = within the visibility range with a terrain line
+    /// of sight (terrain.los >= 0.15 from the eye height of j's men, the perception test), or
+    /// within 60 m (perception: bodies close by are always seen).
+    pub fn sight_weight(&self, j: usize, at: V2, r: f32) -> (f32, bool) {
+        let e = &self.els[j];
+        let d = e.pos.dist(at);
+        let vr = self.env.vis_range(self.terrain.elev_at(e.pos));
+        let r_eff = r.min(vr).max(1.0);
+        let w = if d <= r_eff { 1.0 } else { r_eff / d };
+        let eye = self.reg.unit_types[e.ut].eye;
+        let seen = d < 60.0 || (d <= vr && self.terrain.los(e.pos, eye, at, eye) >= 0.15);
+        (w, seen)
+    }
+
+    /// (reserve_shock) Body `i` has just come to blows for the first time. If its command first
+    /// came to blows more than a bout (bout_lull_s) after a body it strikes had begun fighting --
+    /// the opening clash of two lines is one event, whose elements meet within seconds of each
+    /// other, and a late element of a line already fighting is that line -- `i` is a fresh force
+    /// thrown in against an engaged line (Caesar BC 3.94, the third line; collapse_triggers.md implication 6): a
+    /// one-time shock to the enemy bodies it strikes and to those that see it. Form and unit of
+    /// the contagion shock (morale_cohesion.md 5): m_contagion_shock x min(4 S, 2), S = the fresh
+    /// men a witness has seen thrown in over the men of its own side around it (the contagion
+    /// survey's measure: own side within m_contagion_r, distance-weighted). Each witness keeps its
+    /// S and takes only the increment, so a reserve counts the same however it is divided into
+    /// elements; S fades with demor_decay_s (the new force becomes the line it fights). Fresh men
+    /// are weighted by the witness's sight (sight_weight: full within the sight radius cut by
+    /// fog, r/d beyond, unseen = nothing); a body struck takes x flank_mult on its flank,
+    /// x rear_mult in its rear (the weight a blow from there carries in melee). x (1.3 - 0.6 q).
+    pub fn reserve_shock(&mut self, i: usize) {
+        let (side, p, men) = (self.els[i].side, self.els[i].pos, self.els[i].men);
+        if self.els[i].state.fleeing() || men <= 0.0 {
+            return;
+        }
+        // when this body's command first came to blows: a late element of a line that is already
+        // fighting is part of that line, not a fresh force
+        let cmd = self.els[i].cmd;
+        let t_cmd = self.cmds[cmd].all_elements.iter().map(|&k| self.els[k].first_melee_t).filter(|&t| t >= 0.0).fold(self.t, f32::min);
+        let fought = self.tun.bout_lull_s;
+        let struck: Vec<(usize, u8)> = self.els[i]
+            .contacts
+            .iter()
+            .map(|c| c.0 as usize)
+            .filter(|&j| {
+                let o = &self.els[j];
+                o.side != side && o.fighting() && o.first_melee_t >= 0.0 && t_cmd - o.first_melee_t > fought
+            })
+            .map(|j| (j, self.els[j].contacts.iter().find(|c| c.0 as usize == i).map(|c| c.1).unwrap_or(0)))
+            .collect();
+        if struck.is_empty() {
+            return;
+        }
+        let enemy_side = self.els[struck[0].0].side;
+        let r = self.tun.m_contagion_r;
+        let sight = self.era_sight_r();
+        let tau = self.tun.demor_decay_s.max(1.0);
+        let f = |x: f32| (4.0 * x).min(2.0);
+        let n = self.els.len();
+        let mut hits: Vec<(usize, f32, f32)> = vec![];
+        for j in 0..n {
+            let o = &self.els[j];
+            if o.side != enemy_side || !o.fighting() {
+                continue;
+            }
+            let (w, a) = if let Some(&(_, a)) = struck.iter().find(|s| s.0 == j) {
+                (1.0, a)
+            } else {
+                let (w, seen) = self.sight_weight(j, p, sight);
+                if !seen {
+                    continue;
+                }
+                // a witness sees it strike someone else: no flank of its own is turned
+                (w, 0)
+            };
+            let asp = match a {
+                1 => self.tun.flank_mult,
+                2 => self.tun.rear_mult,
+                _ => 1.0,
+            };
+            // own men around the witness (itself included), as the contagion survey
+            let mut own = o.men.max(10.0);
+            for (k, q) in self.els.iter().enumerate() {
+                if k == j || q.side != enemy_side || !q.active() {
+                    continue;
+                }
+                let d = q.pos.dist(o.pos);
+                if d < r {
+                    own += q.men * (1.0 - d / r);
+                }
+            }
+            let s0 = o.fresh_seen * (-(self.t - o.fresh_t).max(0.0) / tau).exp();
+            let s1 = s0 + men * w;
+            let hit = self.tun.m_contagion_shock * (f(s1 / own) - f(s0 / own)) * asp * (1.3 - 0.6 * o.quality);
+            hits.push((j, s1, hit));
+        }
+        if crate::dbg_env("BSIM_DEBUG_RESERVE").is_some() {
+            let tot: f32 = hits.iter().map(|h| h.2).sum();
+            let mx = hits.iter().map(|h| h.2).fold(0.0, f32::max);
+            eprintln!("reserve t={:.0} {} men={:.0} struck={} witnesses={} max_hit={:.3} sum_hit={:.2}", self.t, self.els[i].name, men, struck.len(), hits.len(), mx, tot);
+        }
+        let t = self.t;
+        for (j, s1, hit) in hits {
+            let e = &mut self.els[j];
+            e.fresh_seen = s1;
+            e.fresh_t = t;
+            e.morale -= hit;
+            let (wf, wr, _, _) = self.band_weights(&self.els[j]);
+            if wf != 1.0 || wr != 1.0 {
+                self.els[j].mor_df -= hit * (wf - 1.0);
+                self.els[j].mor_dr -= hit * (wr - 1.0);
+            }
+        }
+    }
+
+    /// (news_vis) deliver news that has reached the bodies it was carried to.
+    fn deliver_news(&mut self) {
+        if self.news_q.is_empty() {
+            return;
+        }
+        let t = self.t;
+        let mut k = 0;
+        while k < self.news_q.len() {
+            if self.news_q[k].0 <= t {
+                let (_, j, hm, hc) = self.news_q.swap_remove(k);
+                let e = &mut self.els[j as usize];
+                if e.fighting() {
+                    e.morale -= hm;
+                    e.cohesion = (e.cohesion - hc).max(0.0);
+                }
+            } else {
+                k += 1;
+            }
         }
     }
 
@@ -763,6 +930,11 @@ impl World {
         }
         for s in 0..self.sides.len() {
             if self.sides[s].broken {
+                continue;
+            }
+            // (victor_holds) an army breaks in the face of an enemy that still stands; once every
+            // enemy army has broken and is in retreat, the field is held and no general retreat follows
+            if self.tun.victor_holds > 0.0 && (0..self.sides.len()).all(|o| o == s || self.sides[o].broken) {
                 continue;
             }
             // Weight each body by its military value: an army is beaten when its fighting core is,
@@ -787,8 +959,58 @@ impl World {
             if men0 <= 0.0 {
                 continue;
             }
-            let frac = bad / men0;
+            let mut frac = bad / men0;
             self.sides[s].bad_frac = frac;
+            // (army_rule) the committed line: bodies engaged (melee, shot at, hit) within the window,
+            // or already lost or fleeing; the rest that stand formed and unshaken are the intact
+            // reserve. Same value weighting and lost-or-fleeing count as above.
+            let mut rule_theta = 0.0f32;
+            if self.tun.army_rule > 0.0 {
+                let (mut c0, mut cb, mut cfat, mut res) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
+                for e in &self.els {
+                    if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
+                        continue;
+                    }
+                    let value = e.quality.clamp(0.05, 1.0).powf(1.5);
+                    let out = e.state.fleeing() || e.state.out() || e.men <= 0.0;
+                    let committed = out || self.t - e.engaged_t < self.tun.army_window_s;
+                    if committed {
+                        let b = if self.tun.army_rule >= 2.0 {
+                            // (army_rule 2) units broken, as morale_cohesion.md 8 counts them: a body
+                            // routing, broken or gone counts whole (its starting strength); one still
+                            // standing counts only the men who slipped away from its ranks
+                            if out && !e.feigning { e.men0 } else { e.rear_fled.min(e.absent) }
+                        } else {
+                            let mut b = e.losses() + e.rear_fled.min(e.absent);
+                            if e.state == MState::Broken {
+                                b += e.men;
+                            } else if e.state == MState::Routing && !e.feigning {
+                                b += e.men * 0.5;
+                            }
+                            b
+                        };
+                        c0 += e.men0 * value;
+                        cb += b.min(e.men0) * value;
+                        cfat += e.men0 * value * e.fatigue.clamp(0.0, 1.0);
+                    } else if e.fighting() && matches!(e.state, MState::Steady | MState::Shaken) && e.threat_flank == 0 && e.contacts.is_empty() {
+                        // a reserve is one free to march where the general sends it: not a body
+                        // already threatened in flank or rear or touching the enemy (the packed
+                        // inner maniples at Cannae, Polybius 3.116, were no reserve)
+                        res += e.men * value;
+                    }
+                }
+                if c0 <= 0.0 {
+                    // nothing committed yet: no line to break
+                    frac = 0.0;
+                    rule_theta = 1.0;
+                } else {
+                    frac = cb / c0;
+                    let fat = cfat / c0;
+                    // morale_cohesion.md 8: 25-40% of the front line, lower when exhausted
+                    let theta = 0.40 - 0.15 * fat;
+                    rule_theta = theta * (1.0 + res / c0);
+                }
+            }
             // the commander-in-chief: the root command's leader, or, where the scenario puts the
             // general with one of his divisions (Alexander with the Companions, Henry with the
             // centre), the highest leader in the command tree
@@ -796,7 +1018,12 @@ impl World {
             let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false);
             // a stubborn commander-in-chief keeps a battered army in the field longer
             let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);
-            let thr = if self.tun.army_news > 0.0 {
+            let thr = if self.tun.army_rule > 0.0 {
+                if self.tun.army_news > 0.0 {
+                    self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).exp();
+                }
+                rule_theta * resolve
+            } else if self.tun.army_news > 0.0 {
                 // (army_news) the kept level only decays; the break is the lost-or-fleeing share
                 // against the chief's resolve (morale_cohesion.md 8)
                 self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).exp();

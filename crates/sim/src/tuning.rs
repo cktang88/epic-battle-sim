@@ -902,6 +902,62 @@ pub struct Tuning {
     /// body-minutes overlap an engaged friend). The relief of lines is by withdrawal through the
     /// intervals (Polybius 15.13-14, Livy 8.8.9-13), which stays allowed. 0 = old.
     pub line_room_k: f32,
+    /// (reserve_shock) 1 = a fresh body thrown in where the enemy line is already engaged delivers
+    /// a one-time morale shock to the enemy bodies it strikes and to those that see it strike
+    /// (collapse_triggers.md implication 6; Caesar BC 3.94: the third line, "fresh and unhurt",
+    /// relieved the tired and "all turned their backs"; Clausewitz, On War IV.4: the moral weight
+    /// of fresh reserves). Fires once per body, at its first melee contact, only when a body it
+    /// strikes has already been fighting (a line meeting a line at the opening clash is no
+    /// surprise). Size in the contagion shock's form and unit: m_contagion_shock x min(4 share, 2)
+    /// (morale_cohesion.md 5), share = the fresh body's men over the threatened side's men engaged
+    /// within m_contagion_r of the impact (distance-weighted); x flank_mult on a flank, x rear_mult
+    /// in the rear (the same weight a blow from there carries in melee); witnesses by visibility and
+    /// distance as news_shock under news_vis (seen: full within the sight radius, r/d beyond).
+    /// x (1.3 - 0.6 q) as every shock. 0 = off.
+    pub reserve_shock: f32,
+    /// (fire_harm) 1 = fire one cannot answer amplifies the morale effect of the harm it does
+    /// instead of a flat m_unanswered per minute (morale audit #6; du Picq: the fire one cannot
+    /// reply to; Carrhae, Plutarch Crassus 24-27, and Arsuf 1191, Baha ad-Din: harmless arrows
+    /// were borne for hours). The loss, suppression and fear-shock terms are multiplied by
+    /// 1 + m_unanswered / m_loss_k while under fire with no weapon able to reply. The factor is a
+    /// unit conversion of the old constant: at the reference loss rate m_loss_ref the extra drain
+    /// equals the old m_unanswered (morale_cohesion.md 9.1: a6 = 0.05 against a1 = 0.10 per 1%/min
+    /// is the same order). 0 = old.
+    pub fire_harm: f32,
+    /// (fat_target, with mor_relax) 1 = fatigue lowers the recovery target instead of draining
+    /// morale every minute (a rate applied to a state, morale audit #6/#1): target -= (m_fatigue /
+    /// rec_k0) x sens x fatigue, the equilibrium the old drain reached against the base recovery
+    /// rate (morale_cohesion.md 9.1: a7 = 0.02/min at full fatigue against b1 = 0.02/min gives the
+    /// same ratio, 1). Tired men's spirit settles lower; it does not leak away at rest. 0 = old.
+    pub fat_target: f32,
+    /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
+    /// committed (engaged in melee or under fire within army_window_s, or already out), against
+    /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
+    /// 0.25 for an exhausted one (morale_cohesion.md 8: "collapse thresholds around 25-40% of
+    /// frontline units broken within an hour, lower when the army is already exhausted"), by the
+    /// committed bodies' mean fatigue; the intact reserve (formed, steady or shaken bodies not
+    /// committed) raises it (Clausewitz, On War IV.4/IV.9: the commander judges the battle lost
+    /// by the ratio of fresh reserves left). The scenario-level army_break is ignored. A reserve
+    /// must be free to move: not threatened in flank or rear and not touching the enemy.
+    /// 1 = lost-or-fleeing men (casualties + fugitives, as bad_frac); 2 = units broken, as the doc
+    /// counts them (a routing/broken/gone body by its starting strength, a standing one by the men
+    /// who slipped from its ranks; casualties of a body still standing do not count). 0 = old.
+    pub army_rule: f32,
+    /// (army_rule) window, s, within which a body counts as committed: morale_cohesion.md 8 "within
+    /// an hour".
+    pub army_window_s: f32,
+    /// (news_vis) 1 = the news of a disaster (news_shock) reaches a body by what it can see: full
+    /// within min(sight radius, fog/light visibility range) of where it happened, r/d beyond, when
+    /// the place is in its line of sight (terrain.los, env.vis_range: the same tests perception
+    /// uses); a body that cannot see it hears it by word, at the era's courier speed (d / courier
+    /// s later; morale_cohesion.md 8: 5-10 min for information to propagate). 0 = fixed radius,
+    /// instantaneous (old).
+    pub news_vis: f32,
+    /// (victor_holds) 1 = no army break is tested for a side once every enemy army has broken: an
+    /// army breaks before an enemy that still stands, and the side whose enemy is in flight holds
+    /// the field (Clausewitz, On War IV.4: the battle is decided by one side's retreat; the victor
+    /// remains master of the field). Its bodies may still rout one by one. 0 = old.
+    pub victor_holds: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1137,6 +1193,13 @@ impl Default for Tuning {
             line_face_k: 0.0,
             line_charge_k: 0.0,
             line_room_k: 0.0,
+            reserve_shock: 0.0,
+            fire_harm: 0.0,
+            fat_target: 0.0,
+            army_rule: 0.0,
+            army_window_s: 3600.0,
+            news_vis: 0.0,
+            victor_holds: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,
