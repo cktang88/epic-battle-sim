@@ -174,6 +174,22 @@ impl World {
             if moving && !w.fire_on_move {
                 continue;
             }
+            // Within a lunge of a formed enemy facing them, foot cannot draw a bow or whirl a sling:
+            // the men need shield and spear, and a man who lowers his shield to shoot at a few paces
+            // is speared before he looses (Hdt 9.62: at Plataea the Persians "dropped their bows"
+            // and met the Spartans hand to hand once they closed). Thrown weapons (javelin, pilum,
+            // axe: short range) are exactly what is used at this distance and are not affected.
+            if self.tun.close_fire_m > 0.0
+                && e.kind == Kind::Infantry
+                && w.class == DamageClass::Missile
+                && w.range > 60.0
+                && r < self.tun.close_fire_m
+                && !t.state.fleeing()
+                && t.kind != Kind::Artillery
+                && (e.pos - t.pos).dot(V2::from_bearing(t.facing)) > 0.0
+            {
+                continue;
+            }
             if is_gun && (w.mode == FireMode::Roundshot || w.mode == FireMode::Shell) && canister_in_range && w.mode == FireMode::Roundshot {
                 continue;
             }
@@ -1077,16 +1093,40 @@ impl World {
         // the shove is decided by the total weight on each front, not pair by pair: one body pressed
         // by three gives ground even if it matches each singly (last tick's totals; this pair's own
         // values as the floor on the first tick of contact)
-        let k = self.tun.push_share_k;
+        let bal = self.tun.push_bal_k > 0.0;
+        // (the balance contest uses each pair's pressure as it stands: `melee_power` already scales
+        // it with the contact width, so a further discount by share would count frontage twice)
+        let k = if bal { 0.0 } else { self.tun.push_share_k };
         let (fa, fb) = (pa.1 * (1.0 - k + k * shares[0]), pb.1 * (1.0 - k + k * shares[1]));
         self.els[b].press_recv += fa;
         self.els[a].press_recv += fb;
+        self.els[a].press_out += fa;
+        self.els[b].press_out += fb;
         let (on_b, on_a) = if self.tun.push_sum_k > 0.0 {
             (self.els[b].press_recv_prev.max(fa), self.els[a].press_recv_prev.max(fb))
         } else {
             (fa, fb)
         };
-        let s = (on_b - on_a) / (on_b + on_a).max(1e-3);
+        let s = if bal {
+            // Balance of each body's whole front: what all its contacts push onto it against what
+            // it pushes onto all of them (last tick's totals; this pair as the floor). The `push_sum`
+            // contest compared the pressure received by a with that received by b; when one wide
+            // body faces two narrow ones, the wide one receives from both but each narrow one only
+            // from its part of the wide one, so the wide body lost the shove even at greater weight
+            // per metre (Marathon: 101 m taxeis against 54 m hazarabam blocks). Here a body pressed
+            // by three gives ground only if the three together outweigh what it pushes back on
+            // them (Polybius 3.113-115, the deepened legions at Cannae), and with a single pair
+            // this reduces exactly to the pair contest (on_b - on_a)/(on_b + on_a).
+            let bal_of = |e: &Element, pin: f32, pout: f32| {
+                let (i, o) = (e.press_recv_prev.max(pin), e.press_out_prev.max(pout));
+                (i - o) / (i + o).max(1e-3)
+            };
+            let ba = bal_of(&self.els[a], fb, fa);
+            let bb = bal_of(&self.els[b], fa, fb);
+            (0.5 * (bb - ba)).clamp(-1.0, 1.0)
+        } else {
+            (on_b - on_a) / (on_b + on_a).max(1e-3)
+        };
         if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
             if self.els[a].name == n || self.els[b].name == n {
                 eprintln!("melee t={:.0} on_a {:.0} on_b {:.0} s {:.2} {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) vs {} [{:?} coh {:.2} sh {:.2}] p=({:.1},{:.1}) w {:.0}", self.t, on_a, on_b, s, self.els[a].name, asp_a, self.els[a].cohesion, shares[0], pa.0, pa.1, self.els[b].name, asp_b, self.els[b].cohesion, shares[1], pb.0, pb.1, w);
@@ -1136,6 +1176,9 @@ impl World {
             let cramped = l_cramped.max(self.tun.give_ground_disorder);
             l.cohesion = (l.cohesion - mag * 0.03 * dt / 60.0 * 10.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
             l.push_tick = (l.push_tick + mag * share).min(1.0);
+            if mag > 0.1 {
+                l.beaten_t = self.t;
+            }
         }
         // fatigue from fighting is the energy budget in physio.rs (engaged_share)
         // A bout lost face to face ends in a step back, not a rout. Sabin (JRS 90, 2000, pp. 14-15):
@@ -1162,6 +1205,17 @@ impl World {
                 if rng.chance(p) {
                     let back = (self.els[loser].pos - self.els[winner].pos).norm();
                     let anchor = self.tun.x_hold_anchor > 0.0;
+                    // the bout lost is ground given before the enemy: a blow to the loser's nerve
+                    // (Thuc. 4.96, ranks broken by an enemy who "continually won ground"; du Picq: "if
+                    // the withdrawal has a certain duration, terror comes"). Accumulated over bouts it
+                    // is what breaks a line that is never breached (Sabin p. 15)
+                    if self.tun.bout_shock_k > 0.0 {
+                        let l = &mut self.els[loser];
+                        let sens = (1.3 - 0.6 * l.quality - 0.25 * l.experience).max(0.3);
+                        let hit = self.tun.bout_shock_k * mag * sens;
+                        l.morale -= hit;
+                        l.mdrain_acc[7] += hit;
+                    }
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
                         let e = &mut self.els[x];
                         e.lull_left = self.tun.bout_lull_s;

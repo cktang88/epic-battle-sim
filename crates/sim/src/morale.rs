@@ -184,6 +184,14 @@ impl World {
             let contact_flank_men: f32 = self.els[i].contacts.iter().filter(|c| c.1 > 0 && !self.els[c.0 as usize].state.fleeing()).map(|c| { let o = &self.els[c.0 as usize]; o.men * crate::combat::fighting_order(o.cohesion) }).sum();
             // depth bands: how each term is shared between the ranks that fight and those that wait
             let (wf_f, wf_r, wb_f, wb_r) = self.band_weights(&self.els[i]);
+            // face to face with a formed enemy: in contact, in the lull of a few paces between bouts,
+            // or with one standing within that distance (contact_rec_k)
+            let at_close = {
+                let e = &self.els[i];
+                e.melee_any
+                    || e.lull_left > 0.0
+                    || e.nearest_enemy.map(|(j, d)| d < 2.0 * tun.bout_step_m && !self.els[j as usize].state.fleeing()).unwrap_or(false)
+            };
             let melee_r = self.reg.formations[self.els[i].form].melee_ranks.max(1.0);
             let rank_d = self.reg.formations[self.els[i].form].rank_d;
             let e = &mut self.els[i];
@@ -271,6 +279,25 @@ impl World {
                 rec += tun.m_support;
             }
             rec += 0.01 * fb + 0.004 * e.motivation;
+            // Face to face with the enemy, men do not get back the nerve they have lost: the general's
+            // presence and a second line behind steady them (contagion is halved by the aura, the
+            // leader's skill lifts their fighting), but confidence is restored by a respite, not
+            // while the men who have just beaten them stand a few paces off. Sabin (JRS 90, 2000,
+            // p. 15): lines broke from accumulated loss and fatigue over hours; du Picq: the
+            // withdrawal that lasts brings terror. Without this a leader aura and a support (0.028/min
+            // together) cancel the drain of being driven back bout after bout (0.03/min at s 0.3),
+            // and a beaten wing stands at its morale cap for hours. 0 = off.
+            // contact_rec_k >= 2: only for a body that is getting the worse of it (driven back in the
+            // last few minutes); men who are winning the shove keep their heart
+            // contact_rec_k >= 3: recovery still steadies the men against fear (a flank threat,
+            // friends running, arrows they cannot answer -- what a leader's presence counters, du
+            // Picq), but cannot undo the blows themselves: men being cut down and driven back face
+            // to face (the loss and push terms) lose heart whatever their officers do
+            let blow_only = tun.contact_rec_k >= 3.0 && at_close;
+            let losing = tun.contact_rec_k < 2.0 || self.t - e.beaten_t < 3.0 * tun.bout_lull_s;
+            if at_close && losing && tun.contact_rec_k > 0.0 && !blow_only {
+                rec *= (1.0 - tun.contact_rec_k.min(1.0)).max(0.0);
+            }
             // instantaneous shock from frightening casualties (artillery, impact, trampling)
             // being driven back: the front rank gives ground, the press from behind falters
             drain += tun.m_push * e.push_tick;
@@ -304,7 +331,13 @@ impl World {
             let mut m_b = [0.0f32; 2];
             for b in 0..2 {
                 let m = m_old[b];
-                let m_new = m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock;
+                let m_new = if blow_only {
+                    let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick);
+                    let other = (drain_b[b] - blow).max(0.0);
+                    m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - wb[b] * shock
+                } else {
+                    m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock
+                };
                 // leaders/supports can lift men a little above their baseline, never far
                 m_b[b] = if m_new > cap { m.max(cap.min(m_new)).min(m.max(cap)) } else { m_new }.clamp(0.0, 1.0);
             }

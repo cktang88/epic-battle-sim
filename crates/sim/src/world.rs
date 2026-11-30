@@ -187,6 +187,8 @@ pub struct Element {
     pub charge_decided: bool,
     pub mill_left: f32,
     pub lull_left: f32,
+    /// Time this body last lost ground in melee (was the loser of a push or of a bout).
+    pub beaten_t: f32,
     pub evade_left: f32,
     pub rout_t: f32,
     pub rally_left: f32,
@@ -226,6 +228,10 @@ pub struct Element {
     /// several bodies pressing one front adds up (Polybius 3.113-115, the deepened legions at Cannae).
     pub press_recv: f32,
     pub press_recv_prev: f32,
+    /// Total pressure this body puts on all the enemies it is in contact with (this tick / last
+    /// tick): the other half of the balance of its front (`push_bal_k`).
+    pub press_out: f32,
+    pub press_out_prev: f32,
     /// Time at which a recoiled body has re-formed and resumes its order.
     pub recoil_t: f32,
     pub stalled: bool,
@@ -832,6 +838,7 @@ impl World {
                 charge_decided: false,
                 mill_left: 0.0,
                 lull_left: 0.0,
+                beaten_t: -1e9,
                 evade_left: 0.0,
                 rout_t: 0.0,
                 rally_left: 0.0,
@@ -869,6 +876,8 @@ impl World {
                 recoil: false,
                 press_recv: 0.0,
                 press_recv_prev: 0.0,
+                press_out: 0.0,
+                press_out_prev: 0.0,
                 recoil_t: 0.0,
                 band: false,
                 front_men: g.men,

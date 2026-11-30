@@ -739,7 +739,15 @@ impl World {
                             let o = self.els[j as usize].pos;
                             let e = &mut self.els[i];
                             let b = (o - e.pos).bearing();
-                            if self.tun.x_b <= 0.0 && wrap_angle(b - e.goal_facing).abs() < 1.6 {
+                            // (hold_wheel_k) not in the press or a bout's lull, nor toward an enemy
+                            // already before its own frontage: a deep block standing in a line wheels
+                            // only to meet a threat off its front ("a formed line wheels only at the
+                            // halt, not in the press"); turning on the centre of whatever enemy is
+                            // nearest swings it out of the line and into a neighbour's flank
+                            let within = (o - e.pos).dot(V2::from_bearing(e.facing).perp()).abs() <= e.width * 0.5
+                                && (o - e.pos).dot(V2::from_bearing(e.facing)) > 0.0;
+                            let pinned = self.tun.hold_wheel_k > 0.0 && (e.melee_any || e.lull_left > 0.0 || within);
+                            if self.tun.x_b <= 0.0 && !pinned && wrap_angle(b - e.goal_facing).abs() < 1.6 {
                                 e.goal_facing = b;
                             }
                         }
@@ -953,9 +961,13 @@ impl World {
             // wheeling after him (a formed line wheels only at the halt, not in the press)
             let face = V2::from_bearing(e.facing);
             let ahead = rel.dot(face);
-            if rel.dot(face.perp()).abs() <= e.width * 0.5 + 10.0 || ahead < 0.0 {
+            if ahead < 0.0 || (rel.dot(face.perp()).abs() <= e.width * 0.5 + 10.0 && self.tun.close_dress_k <= 0.0) {
                 return opos;
             }
+            // (close_dress_k) an enemy already before our frontage is closed with by advancing
+            // straight on: a line in the press does not side-step along the front to centre itself on
+            // one enemy body -- that opens intervals to the neighbours (line_dressing.md; Asclepiodotus
+            // xii.11) into which the enemy's next body walks and takes the flank
             return e.pos + face * ahead.max(3.0);
         }
         let mut lat = rel.dot(right).clamp(-along / 3.0, along / 3.0);

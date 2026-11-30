@@ -21,6 +21,8 @@ impl World {
             e.push_tick = 0.0;
             e.press_recv_prev = e.press_recv;
             e.press_recv = 0.0;
+            e.press_out_prev = e.press_out;
+            e.press_out = 0.0;
             e.engaged_share = 0.0;
             e.x_eng = [0.0; 3];
             e.seg_engaged = [0.0; NSEG];

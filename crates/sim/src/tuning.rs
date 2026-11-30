@@ -75,6 +75,30 @@ pub struct Tuning {
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
     pub push_sum_k: f32,
+    /// 1 = the push contest compares each body's total pressure received with its total pressure
+    /// given (balance of its whole front), without the share discount; 0 = as before (push_sum_k /
+    /// push_share_k decide). See combat.rs melee_pair.
+    pub push_bal_k: f32,
+    /// Gap (m) inside which foot with stand-off missiles (bows, slings, crossbows: range > 60 m)
+    /// cannot shoot at a formed enemy facing them: they are within a lunge of his spears and need
+    /// their hands for shield and spear (Hdt 9.62: at Plataea the Persians "dropped their bows" once
+    /// the Spartans closed). 0 = off (they shoot at any range, as before).
+    pub close_fire_m: f32,
+    /// Share of morale recovery (officers, leader aura, support, formation) withheld while a body is
+    /// face to face with a formed enemy (contact, bout lull, or within 2 x bout_step_m). 0 = off;
+    /// 0..1 = that share withheld; 2 = all withheld, but only from a body driven back in the last
+    /// 3 x bout_lull_s; 3 = recovery offsets only the fear terms (flank, contagion, unanswered
+    /// fire, army, fatigue), never the blow terms (losses, being pushed).
+    pub contact_rec_k: f32,
+    /// Morale blow to the loser of a bout when it steps back, x the margin of the push (mag) x
+    /// sensitivity. 0 = off. Each lost bout is ground given (Thuc. 4.96; du Picq).
+    pub bout_shock_k: f32,
+    /// 1 = at close quarters a formed foot body in a line closes straight ahead on what is before its
+    /// frontage instead of sliding sideways onto the enemy body's centre; 0 = as before.
+    pub close_dress_k: f32,
+    /// 1 = a holding body does not wheel toward an enemy already before its own frontage or while it
+    /// is in contact / a bout lull (it wheels to meet one off its frontage); 0 = as before.
+    pub hold_wheel_k: f32,
     /// Disorder from giving ground with room behind, as a fraction of the cramped rate (0 = none, as
     /// since aa47ccb). Thucydides 4.96: ranks broken by an enemy who "continually won ground"; du
     /// Picq: "if the withdrawal has a certain duration, terror comes". PROVISIONAL size.
@@ -248,6 +272,12 @@ impl Default for Tuning {
             flank_interval: 0.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
+            push_bal_k: 0.0,
+            close_fire_m: 0.0,
+            contact_rec_k: 0.0,
+            bout_shock_k: 0.0,
+            close_dress_k: 0.0,
+            hold_wheel_k: 0.0,
             give_ground_disorder: 0.0,
             push_speed: 0.35,
             breach_m: 6.0,
