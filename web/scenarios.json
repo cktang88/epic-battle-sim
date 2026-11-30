@@ -120,6 +120,22 @@
   "name": "Micro: horse archers ride round a Roman hollow square that stands its ground (Carrhae, before the lancers charge)"
  },
  {
+  "path": "../scenarios/tests/interp_cannae_crush.json",
+  "name": "Micro: Cannae-style envelopment crush (no interpenetration; crowding kills)"
+ },
+ {
+  "path": "../scenarios/tests/interp_lines_pass.json",
+  "name": "Micro: two friendly lines marching past each other (no interpenetration)"
+ },
+ {
+  "path": "../scenarios/tests/interp_reserve_behind.json",
+  "name": "Micro: a reserve moving up behind a fighting line (no interpenetration)"
+ },
+ {
+  "path": "../scenarios/tests/interp_three_block_pivot.json",
+  "name": "Micro: three-block line, the middle block's target off to one side (no pivot into neighbours)"
+ },
+ {
   "path": "../scenarios/tests/knights_vs_schiltron.json",
   "name": "Micro: mounted knights charge a schiltron of spearmen (Bannockburn day 1 / Falkirk, 1298-1314)"
  },
@@ -158,5 +174,9 @@
  {
   "path": "../scenarios/tests/second_front_phalanx.json",
   "name": "Micro: sarissa phalanx pinned in front and taken in flank cannot face about and breaks (Polybius 18.26)"
+ },
+ {
+  "path": "../scenarios/tests/triplex_vs_deep_line.json",
+  "name": "Micro: manipular triplex acies (hastati, principes, triarii in quincunx) vs one deep line of the same men and numbers, frontal, open ground, long fight"
  }
 ]
