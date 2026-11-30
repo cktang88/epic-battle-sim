@@ -90,6 +90,12 @@ fn real_main() {
             let until = arg(&args, "--until").map(|u| w.parse_t(&u));
             let mut printed = 0;
             let mut last_report = 0.0;
+            // --snap FILE: machine-readable JSONL battle record for later analysis (one line per
+            // snapshot every --snap-every s (default 60), events as they happen, then the summary)
+            let mut snap = arg(&args, "--snap").map(|f| std::io::BufWriter::new(std::fs::File::create(f).expect("snap file")));
+            let snap_every: f32 = arg(&args, "--snap-every").map(|s| s.parse().unwrap()).unwrap_or(60.0);
+            let mut snapped = 0usize;
+            let mut next_snap = 0.0f32;
             while !w.ended {
                 w.step();
                 for ev in &w.events[printed..] {
@@ -104,6 +110,9 @@ fn real_main() {
                     }
                 }
                 printed = w.events.len();
+                if let Some(f) = snap.as_mut() {
+                    write_snap(f, &w, &mut snapped, &mut next_snap, snap_every);
+                }
                 if let Some(tr) = arg(&args, "--trace") {
                     let every: f32 = arg(&args, "--every").map(|s| s.parse().unwrap()).unwrap_or(60.0);
                     if (w.t / w.dt) as u64 % ((every / w.dt) as u64).max(1) == 0 {
@@ -129,6 +138,16 @@ fn real_main() {
                         break;
                     }
                 }
+            }
+            if let Some(mut f) = snap.take() {
+                next_snap = 0.0;
+                write_snap(&mut f, &w, &mut snapped, &mut next_snap, snap_every);
+                let res = w.evaluate();
+                let s = w.summary();
+                let sides: Vec<_> = s.sides.iter().map(|x| serde_json::json!({"id": x.id, "men0": x.men0, "lost": x.losses, "killed": x.killed, "broke": x.broken_t})).collect();
+                let cps: Vec<_> = res.iter().map(|r| serde_json::json!({"id": r.id, "grade": r.grade, "pass": r.pass, "value": r.value, "desc": r.desc})).collect();
+                use std::io::Write;
+                writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "winner": s.winner, "sides": sides, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
             }
             let s = w.summary();
             println!("\n=== {} — simulated {:.1} h in {:.2} s ({} elements)", s.name, s.t / 3600.0, t0.elapsed().as_secs_f32(), w.els.len());
@@ -299,4 +318,38 @@ fn bench_scenario(n: usize) -> String {
         width * 0.5 + 400.0,
         units_b.join(",")
     )
+}
+
+/// One JSONL record: new events since the last call, and every `every` s a snapshot of all present
+/// elements (compact keys: n name, s side, c command id, x/y, f facing deg, w width, d depth, m men,
+/// M morale, C cohesion, F fatigue, st state, a act, fm formation, k contacts [enemy idx, aspect],
+/// fe front enemy idx@gap, ch charge target idx, ld leader alive).
+fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut usize, next: &mut f32, every: f32) {
+    for ev in &w.events[*snapped..] {
+        writeln!(f, "{}", serde_json::json!({"type": "event", "t": ev.t, "clock": w.clock_str(ev.t), "kind": ev.kind, "side": ev.side, "cmd": ev.cmd, "el": ev.el, "text": ev.text})).unwrap();
+    }
+    *snapped = w.events.len();
+    if w.t + 1e-3 < *next {
+        return;
+    }
+    *next = w.t + every;
+    let els: Vec<_> = w
+        .els
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.present)
+        .map(|(i, e)| {
+            serde_json::json!({
+                "i": i, "n": e.name, "s": w.sides[e.side as usize].id, "c": w.cmds[e.cmd].id,
+                "x": e.pos.x.round(), "y": e.pos.y.round(), "f": e.facing.to_degrees().round(),
+                "w": e.width.round(), "d": e.depth.round(), "m": e.men.round(),
+                "M": (e.morale * 100.0).round() / 100.0, "C": (e.cohesion * 100.0).round() / 100.0, "F": (e.fatigue * 100.0).round() / 100.0,
+                "st": format!("{:?}", e.state), "a": format!("{:?}", e.act), "fm": w.reg.formations[e.form].id,
+                "k": e.contacts.iter().map(|&(j, a)| [j as u32, a as u32]).collect::<Vec<_>>(),
+                "fe": e.front_enemy.map(|(j, d)| format!("{}@{:.0}", j, d)),
+                "ch": e.charge,
+            })
+        })
+        .collect();
+    writeln!(f, "{}", serde_json::json!({"type": "snap", "t": w.t, "clock": w.clock_str(w.t), "els": els})).unwrap();
 }
