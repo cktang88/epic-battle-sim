@@ -62,6 +62,10 @@ pub struct Tuning {
     pub attacker_era_k: f32,
     /// 1 = a supporting friend must stand behind our frontage (second line), 0 = anywhere 30 m back.
     pub support_lateral: f32,
+    /// 1 = leader initiative waits while the script holds an order for the command (bug hunt 1 #5).
+    pub plan_waits: f32,
+    /// 1 = a leader whose whole command is in flight goes with its largest body (bug hunt 1 #3).
+    pub leader_follows: f32,
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -233,6 +237,8 @@ impl Default for Tuning {
             field_wounded_k: 0.0,
             attacker_era_k: 0.0,
             support_lateral: 0.0,
+            plan_waits: 1.0,
+            leader_follows: 1.0,
             push_share_k: 1.0,
             push_sum_k: 1.0,
             give_ground_disorder: 0.0,

@@ -604,7 +604,7 @@ impl World {
             // detached column far away does not drag him (Hydarnes' column at Thermopylae)
             let pos = match best {
                 Some((p, _)) => Some(p),
-                None => self.cmd_median(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }).or_else(|| {
+                None => self.cmd_median(c).map(|p| p + retreat * if self.cmds[c].depth == 0 { 400.0 } else { 120.0 }).or_else(|| if self.tun.leader_follows <= 0.0 { None } else {
                     // his whole command is in flight: he goes with its largest body and shares its
                     // danger, he does not stand alone on the field (Leonidas fell among his men,
                     // Hdt 7.224)
@@ -720,7 +720,7 @@ impl World {
                 }
                 self.script.iter().any(|sc| !sc.fired && chain.contains(&sc.entry.to.as_str()))
             };
-            if idle && !planned && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
+            if idle && !(planned && self.tun.plan_waits > 0.0) && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let enemy = &self.els[near.1];
                 let enemy_vulnerable = matches!(enemy.state, MState::Shaken | MState::Wavering) || enemy.cohesion < 0.6 || enemy.act == Act::Pursuing;
                 let my_cav = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).any(|&e| self.els[e].kind == Kind::Cavalry);
