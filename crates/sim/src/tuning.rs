@@ -500,7 +500,7 @@ impl Default for Tuning {
             foot_pursuit_k: 0.0,
             field_wounded_k: 0.0,
             attacker_era_k: 1.0,
-            chief_leaves: 0.0,
+            chief_leaves: 1.0,
             support_lateral: 1.0,
             plan_waits: 1.0,
             leader_follows: 1.0,
