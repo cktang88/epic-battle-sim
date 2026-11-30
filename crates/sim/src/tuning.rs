@@ -591,6 +591,32 @@ pub struct Tuning {
     /// p 0.16-0.37), and his death -- he was unhorsed three times but lived (William of Poitiers,
     /// Gesta II.18-22) -- breaks the Norman army in every run the Normans lose. 0 = old.
     pub leader_one_el: f32,
+    /// (leader_risk_k) 0 = old leader-risk model (the leader shares the casualty fraction of every
+    /// body of his command within 25 m of its footprint, times the unsourced `leader_exposure`
+    /// factors). > 0 = the risk comes from where he physically is, counted once: the one friendly
+    /// body he stands with (gap <= 10 m; none when his post is behind the line), and within it the
+    /// hazard of his post -- the front (fighting) band when he leads from the front, the rear band
+    /// when he directs from behind it; missiles, pursuit and trampling fall across the depth. That
+    /// band hazard is scaled by his armour (defeat_prob of the hit's weapon against the best
+    /// protection in his command over that of the body) and, against missiles, his mount (a rider
+    /// among foot: cavalry target size over the body's). The value is the ratio of an officer's hazard to that of the men in the same place: line officers
+    /// 1.2-1.6 x their men (Fox 1889 ch. IV: Gettysburg 27% vs 21% k+w, Shiloh 21.3% vs 17.9%;
+    /// Dumas & Vedel-Petersen 1923: British Peninsula officers 0.96 hits per effective vs 0.59 for
+    /// the men = 1.6), French great lords at Agincourt about 1.4 x the French army's death rate
+    /// (13 of ~20 killed vs ~45%). Use 1.4. docs/research/params/leader_risk.md.
+    pub leader_risk_k: f32,
+    /// (leader_stay_k) > 0 = a leader in a body locked in melee (if he leads from the front) or in a
+    /// broken body with an enemy within min(this, 30) metres goes with that body. 0 = old (front
+    /// leaders jump each tick to the body nearest the enemy, so a leader leaves an encircled or
+    /// broken body the instant it stops fighting). Use 1 (30 m: a pursuer within a few horse
+    /// lengths of the fleeing mass). >= 2 also makes him ride to his post at a gallop (8 m/s)
+    /// instead of jumping to it (tried: Pydna -8, Thermopylae -6 at 4 seeds, through his morale
+    /// aura and command radius lagging the body he leads).
+    pub leader_stay_k: f32,
+    /// (leader_kill_k) 1 = a leader's hit kills him with the probability that the same cause kills
+    /// his men (kill_frac of the cause), and a second hit on a wounded leader puts him out of action
+    /// (counted as killed). 0 = old: every hit kills with a flat 0.55 and a second wound does nothing.
+    pub leader_kill_k: f32,
     /// Horses' fear of elephants (0 = old: a flat 0.15/min morale drain on any cavalry body within
     /// 200 m of a fighting enemy elephant group, standing or not). 1 = the drain comes only from
     /// elephants bearing down on the horses (closing on them) or in contact with them, falling off
@@ -1015,6 +1041,9 @@ impl Default for Tuning {
             cav_era_k: 1.0,
             bow_empty_k: 0.0,
             leader_one_el: 0.0,
+            leader_risk_k: 0.0,
+            leader_stay_k: 0.0,
+            leader_kill_k: 0.0,
             horse_fear_k: 1.0,
             rampage_away: 1.0,
             elite_demor_cap: 0.3,

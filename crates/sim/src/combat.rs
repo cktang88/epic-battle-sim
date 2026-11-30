@@ -528,8 +528,15 @@ impl World {
             let src = &self.els[h.src as usize];
             let marksmen = self.reg.unit_weapons[src.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].id.contains("rifle") && !self.reg.weapons[wi].id.contains("musket"));
             self.officer_bias = if marksmen && h.cause == Cause::Fire { 4.0 } else { 1.0 };
+            // (leader_risk_k) the weapon's penetration, for the leader's armour factor
+            self.hit_pen = match h.cause {
+                Cause::Melee | Cause::Impact => self.reg.unit_types[src.ut].melee_pen,
+                Cause::Fire => self.reg.unit_weapons[src.ut].iter().map(|&(wi, _)| self.reg.weapons[wi].pen).fold(-1.0, f32::max),
+                _ => -1.0,
+            };
             self.casualties(ti, cas, h.cause, h.fear);
             self.officer_bias = 1.0;
+            self.hit_pen = -1.0;
         }
     }
 
@@ -567,6 +574,9 @@ impl World {
         };
         let kill_frac = if self.kill_over >= 0.0 { self.kill_over } else { kill_frac };
         let cas_band = self.cas_band;
+        // (leader_risk_k) where the losses fell: men lost from the front (fighting) band and from
+        // the rear, against each band's strength before the hit (an unbanded body is one crowd)
+        let (mut lr_f, mut lr_r, mut lr_nf, mut lr_nr) = (cas, 0.0f32, before, 0.0f32);
         {
             let t = &mut self.els[ti];
             if t.band {
@@ -585,6 +595,7 @@ impl World {
                     let from_r = (cas * rear_share).min(t.rear_men);
                     let from_f = (cas - from_r).min(t.front_men);
                     let from_r = (cas - from_f).min(t.rear_men);
+                    (lr_f, lr_r, lr_nf, lr_nr) = (from_f, from_r, t.front_men, t.rear_men);
                     t.front_men -= from_f;
                     t.rear_men -= from_r;
                 }
@@ -622,7 +633,14 @@ impl World {
         let frac = cas / before;
         while let Some(ci) = c {
             if let Some(l) = &self.cmds[ci].leader {
-                if l.alive && !l.fled && l.pos.dist(pos) < rad && (self.tun.leader_one_el <= 0.0 || self.leader_body(l.pos, self.els[ti].side) == Some(ti)) {
+                let new_model = self.tun.leader_risk_k > 0.0;
+                let near = if new_model {
+                    // he shares the danger of the one body he stands with, if any
+                    self.leader_with(l.pos, self.els[ti].side) == Some(ti)
+                } else {
+                    l.pos.dist(pos) < rad && (self.tun.leader_one_el <= 0.0 || self.leader_body(l.pos, self.els[ti].side) == Some(ti))
+                };
+                if l.alive && !l.fled && near {
                     // leaders lead the charge and fight in the front rank (melee exposure), but against
                     // missiles they are one target among many, usually the best-armoured man present
                     let by_cause: f32 = match cause {
@@ -633,13 +651,63 @@ impl World {
                         _ => 1.0,
                     };
                     let exposure = if l.spec.leads_from_front { by_cause } else { 0.4 * by_cause.min(1.5) } * self.tun.leader_exposure;
-                    let p = (frac * exposure).min(0.5);
+                    let p = if new_model {
+                        // the hazard of his post in the body: blows in a face-to-face fight fall on the
+                        // fighting ranks, so a leader in the front rank takes the front band's loss rate
+                        // and one directing from behind it the rear band's; missiles, pursuit, trampling
+                        // and attacks from several sides fall across the depth (the band split above)
+                        let h = match cause {
+                            Cause::Melee | Cause::Impact if lr_nr > 0.0 => {
+                                if l.spec.leads_from_front { lr_f / lr_nf.max(1.0) } else { lr_r / lr_nr }
+                            }
+                            _ => frac,
+                        };
+                        // his armour: the blow or missile that would wound a man of this body is
+                        // defeated by the leader's own armour with the engine's own penetration law
+                        // (defeat_prob, the same that scales the body's losses). A commander wore the
+                        // best harness his army had (Plut. Alex. 32: Alexander's iron helmet and
+                        // double linen corselet; the men-at-arms' plate of Henry V and his lords at
+                        // Agincourt), so his protection is the best of the unit types he commands.
+                        // Factor = defeat_prob(pen, his) / defeat_prob(pen, theirs) <= 1.
+                        let armour = if self.hit_pen >= 0.0 && matches!(cause, Cause::Melee | Cause::Impact | Cause::Fire) {
+                            let melee = cause != Cause::Fire;
+                            let pr = |p: &crate::data::Protection| if melee { (p.melee + 0.5 * p.shield).min(0.97) } else { (p.missile + p.shield).min(0.97) };
+                            let mine = self.cmds[ci].all_elements.iter().map(|&e| pr(&self.reg.unit_types[self.els[e].ut].protection)).fold(0.0f32, f32::max);
+                            let theirs = pr(&self.reg.unit_types[self.els[ti].ut].protection);
+                            let dt = defeat_prob(self.hit_pen, theirs);
+                            if dt > 1e-4 && mine > theirs { (defeat_prob(self.hit_pen, mine) / dt).min(1.0) } else { 1.0 }
+                        } else {
+                            1.0
+                        };
+                        // his mount: a commander rides unless he fights on foot in the front rank of a
+                        // foot body; a rider among foot stands above their ranks and their shields and is
+                        // the target of a mounted man (the formation target size of a cavalry line, 1.0
+                        // in the formation data, against the foot body's), e.g. 1/0.85 against a shield
+                        // wall. Only for missiles: in a melee or a pursuit the blows reach him where his
+                        // men are.
+                        let foot_body = !self.reg.formations[self.els[ti].form].mounted;
+                        let riding = foot_body && !l.spec.leads_from_front;
+                        let mount = if riding && cause == Cause::Fire { 1.0 / self.reg.formations[self.els[ti].form].target_mult.max(0.25) } else { 1.0 };
+                        (h * armour * mount * self.tun.leader_risk_k).min(0.5)
+                    } else {
+                        (frac * exposure).min(0.5)
+                    };
                     let mut rng = self.rng(0x1EAD0 ^ ci as u64, ti as u64);
                     if crate::dbg_env("BSIM_DEBUG_LEADER").map(|n| n == l.spec.name).unwrap_or(false) {
                         eprintln!("leader_risk t={:.0} {} with {} cause={:?} cas={:.2} frac={:.4} p={:.4}", self.t, l.spec.name, self.els[ti].name, cause, cas, frac, p);
                     }
                     if rng.chance(p) {
-                        let killed = rng.chance(0.55);
+                        // (leader_kill_k) killed or wounded as his men are by the same cause: the
+                        // officers' split follows the men's (British Peninsula officers 15% of hits
+                        // killed outright vs 17% for the men, Dumas & Vedel-Petersen 1923). A second
+                        // wound puts him out of action (carried off, as Cleombrotus was, Xen. Hell.
+                        // 6.4.13; Paullus, wounded by a sling bullet, fell later, Livy 22.49).
+                        // 0 = old flat 0.55.
+                        let killed = if self.tun.leader_kill_k > 0.0 {
+                            l.wounded || rng.chance(kill_frac)
+                        } else {
+                            rng.chance(0.55)
+                        };
                         let name = l.spec.name.clone();
                         let side = self.cmds[ci].side as i32;
                         if killed {
@@ -685,6 +753,26 @@ impl World {
             }
             let g = me.gap(&o.obb());
             if best.map(|b| g < b.0).unwrap_or(true) {
+                best = Some((g, j));
+            }
+        });
+        best.map(|b| b.1)
+    }
+
+    /// (leader_risk_k) The friendly body a leader at `p` is physically with: the nearest active body
+    /// of `side` whose footprint he is within 10 m of (in its ranks, at its head or just behind
+    /// it). None when he is farther from every body: a post behind the line.
+    pub fn leader_with(&self, p: V2, side: u8) -> Option<usize> {
+        let me = crate::geom::Obb::new(p, 0.0, 0.5, 0.5);
+        let mut best: Option<(f32, usize)> = None;
+        self.grid.query(p, 120.0, |j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side != side || !o.active() {
+                return;
+            }
+            let g = me.gap(&o.obb());
+            if g <= 10.0 && best.map(|b| g < b.0).unwrap_or(true) {
                 best = Some((g, j));
             }
         });

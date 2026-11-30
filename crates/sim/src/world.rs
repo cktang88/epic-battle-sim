@@ -500,6 +500,8 @@ pub struct World {
     pub cas_cause: Vec<[f32; 6]>,
     /// Scratch: officer-targeting multiplier for the casualties being applied.
     pub officer_bias: f32,
+    /// (leader_risk_k) penetration of the weapon behind the hit being applied (-1 = none/unknown)
+    pub hit_pen: f32,
     /// Scratch: which depth band the casualties being applied fall on (0 by cause, 1 front,
     /// 2 rear, 3 spread over both).
     pub cas_band: u8,
@@ -609,6 +611,7 @@ impl World {
             winner: None,
             cas_cause: vec![],
             officer_bias: 1.0,
+            hit_pen: -1.0,
             cas_band: 0,
             kill_over: -1.0,
         };

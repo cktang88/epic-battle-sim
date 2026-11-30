@@ -674,6 +674,40 @@ impl World {
                     eprintln!("leader t={:.0} {} pos={:?} best={:?} with={:?}", self.t, self.cmds[c].leader.as_ref().unwrap().spec.name, pos, best.map(|b| b.1), near);
                 }
             }
+            // (leader_stay_k) a leader cannot ride out of the body he is in while it is locked in a
+            // melee (he leads it from the front) or while it is broken with the enemy on it: he is
+            // hemmed in by his own men and the enemy, and goes where it goes. Paullus, wounded early,
+            // fought on in the encircled mass and was killed there (Livy 22.49); Porus' son fell
+            // with some 400 of his horse when Alexander's cavalry broke them (Arrian 5.15.2); the
+            // French lords at Agincourt died in the press before the English line (Gesta Henrici
+            // ch. 13; Curry 2000).
+            if self.tun.leader_stay_k > 0.0 && self.cmds[c].leader.as_ref().map(|l| l.pos != V2::ZERO).unwrap_or(false) {
+                let lp = self.cmds[c].leader.as_ref().unwrap().pos;
+                if let Some(b) = self.leader_with(lp, side) {
+                    let eb = &self.els[b];
+                    let pressed = eb.nearest_enemy.map(|x| x.1 < 30.0).unwrap_or(false);
+                    let held = (front && eb.fighting() && eb.melee_any) || (eb.state.fleeing() && pressed);
+                    if held {
+                        let q = eb.pos;
+                        self.cmds[c].leader.as_mut().unwrap().pos = q;
+                        continue;
+                    }
+                }
+                // (leader_stay_k >= 2: elsewhere he rides to his post at a gallop, 8 m/s, rather
+                // than jumping to it)
+                if self.tun.leader_stay_k >= 2.0 {
+                    if let Some(p) = pos {
+                        let dt = self.dt;
+                        let l = self.cmds[c].leader.as_mut().unwrap();
+                        let d = p - l.pos;
+                        let step = (8.0 * dt).min(d.len());
+                        if d.len() > 1e-3 {
+                            l.pos = l.pos + d.norm() * step;
+                        }
+                    }
+                    continue;
+                }
+            }
             if let Some(p) = pos {
                 let dt = self.dt;
                 let l = self.cmds[c].leader.as_mut().unwrap();
