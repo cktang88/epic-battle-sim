@@ -1,8 +1,10 @@
-//! Physical invariants (phys.rs) over every battle and micro test, seeds 1 and 2: nothing moves
-//! faster than its pace allows (no teleports, leaders included), no two formed bodies stand inside
-//! each other, and no formed enemies interpenetrate outside melee.
+//! Physical invariants (phys.rs) over every battle and micro test, seeds 1-4, and the 15 battles
+//! again under the command-fix switch set (a change of trajectory exposed friend deadlocks): nothing
+//! moves faster than its pace allows (no teleports, leaders included), no two formed bodies stand
+//! inside each other (deeper than 0.25 m at any tick, or at all for longer than a minute: a
+//! deadlock), and no formed enemies interpenetrate outside melee.
 //!
-//! Slow (about 3 minutes in release on 4 cores), so ignored by default:
+//! Slow (about 5 minutes in release on 4 cores), so ignored by default:
 //!     cargo test --release -p battlesim --test physical_invariants -- --ignored --nocapture
 //!
 //! Documented exceptions are counted, not failed (phys.rs):
@@ -33,7 +35,14 @@ fn scenarios() -> Vec<PathBuf> {
 #[ignore]
 fn physical_invariants_all_battles() {
     let paths = scenarios();
-    let jobs: Vec<(PathBuf, u64)> = paths.iter().flat_map(|p| [1u64, 2].map(|s| (p.clone(), s))).collect();
+    // the command-fix set (command.rs, morale.rs switches): other trajectories, other jams
+    const CMD_SET: &str = r#"{"retreat_imm":2,"cascade_k":1,"succ_k":1,"plan_transit":1,"rally_k":1,"contag_gap":1,"chief_k":1}"#;
+    let mut jobs: Vec<(PathBuf, u64, Option<&str>)> = paths.iter().flat_map(|p| [1u64, 2, 3, 4].map(|s| (p.clone(), s, None))).collect();
+    for p in paths.iter().filter(|p| !p.parent().map(|d| d.ends_with("tests")).unwrap_or(false)) {
+        for s in [1u64, 2, 3, 4] {
+            jobs.push((p.clone(), s, Some(CMD_SET)));
+        }
+    }
     let results = std::sync::Mutex::new(Vec::new());
     let next = std::sync::atomic::AtomicUsize::new(0);
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
@@ -41,21 +50,30 @@ fn physical_invariants_all_battles() {
         for _ in 0..threads {
             s.spawn(|| loop {
                 let k = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some((p, seed)) = jobs.get(k) else { break };
+                let Some((p, seed, set)) = jobs.get(k) else { break };
                 let src = std::fs::read_to_string(p).unwrap();
-                let sc: battlesim::scenario::Scenario = serde_json::from_str(&src).unwrap();
+                let mut sc: battlesim::scenario::Scenario = serde_json::from_str(&src).unwrap();
+                if let Some(set) = set {
+                    let mut t = sc.tuning.clone().unwrap_or_else(|| serde_json::json!({}));
+                    let over: serde_json::Value = serde_json::from_str(set).unwrap();
+                    for (k, v) in over.as_object().unwrap() {
+                        t.as_object_mut().unwrap().insert(k.clone(), v.clone());
+                    }
+                    sc.tuning = Some(t);
+                }
                 let mut w = World::new(sc, Some(*seed)).unwrap();
                 w.inv = Some(Default::default());
                 w.run_to_end();
                 let log = w.inv.take().unwrap();
-                results.lock().unwrap().push((p.file_stem().unwrap().to_string_lossy().to_string(), *seed, log));
+                let name = format!("{}{}", p.file_stem().unwrap().to_string_lossy(), if set.is_some() { "+cmd" } else { "" });
+                results.lock().unwrap().push((name, *seed, log));
             });
         }
     });
     let mut res = results.into_inner().unwrap();
     res.sort_by(|a, b| (a.0.clone(), a.1).cmp(&(b.0.clone(), b.1)));
     let mut bad = Vec::new();
-    let (mut disp, mut cap, mut lead, mut fr, mut en) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut disp, mut cap, mut lead, mut fr, mut en, mut st) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     for (name, seed, log) in &res {
         let d: u64 = log.disp_viol.values().sum();
         disp += d;
@@ -63,11 +81,12 @@ fn physical_invariants_all_battles() {
         lead += log.leader_viol;
         fr += log.friend_ovl;
         en += log.enemy_in;
-        println!("{name:<32} s{seed} disp {d} cap {} leader {} friend {} enemy {} exempt {:?}", log.cap_viol, log.leader_viol, log.friend_ovl, log.enemy_in, log.exempt);
+        st += log.friend_stuck;
+        println!("{name:<36} s{seed} disp {d} cap {} leader {} friend {} stuck {} enemy {} exempt {:?}", log.cap_viol, log.leader_viol, log.friend_ovl, log.friend_stuck, log.enemy_in, log.exempt);
         if log.violations() > 0 {
             bad.push(format!("{name} s{seed}: {}", log.summary()));
         }
     }
-    println!("TOTAL runs {} disp {disp} cap {cap} leader {lead} friend_ovl {fr} enemy_in {en}", res.len());
+    println!("TOTAL runs {} disp {disp} cap {cap} leader {lead} friend_ovl {fr} friend_stuck {st} enemy_in {en}", res.len());
     assert!(bad.is_empty(), "physical invariant violations:\n{}", bad.join("\n"));
 }

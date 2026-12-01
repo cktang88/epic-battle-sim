@@ -2493,7 +2493,13 @@ impl World {
         let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() && !shunned(j as usize) || (d < 80.0 && !(chase_is_pursuit && self.els[j as usize].state.fleeing() && d > 2.0)));
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
         // (seize_k) on its objective with nobody in sight: the enemy still holding it, unseen
-        if tgt.is_none() && self.tun.seize_k > 0.0 && self.els[i].pos.dist(self.els[i].slot) < 15.0 && self.els[i].style != AttackStyle::Skirmish {
+        // (a body that went on from its place at an unseen enemy keeps going at it while its
+        // objective is the same, within its engagement reach of it: else, once 15 m on, it lost the enemy it could not see, marched
+        // back to its place, seized again, and so on, facing about every few seconds -- Austerlitz
+        // s1, Galicia Musketeers 2/2, 09:02-09:38, 'Moving' at 0.01 m/s)
+        let seizing = self.tun.unjam_k > 0.0 && self.els[i].seize_slot.map(|p| p.dist(self.els[i].slot) < 1.0).unwrap_or(false);
+        let mut seized: Option<Option<V2>> = None;
+        if tgt.is_none() && self.tun.seize_k > 0.0 && (self.els[i].pos.dist(self.els[i].slot) < 15.0 || seizing && self.els[i].pos.dist(self.els[i].slot) < engage_r) && self.els[i].style != AttackStyle::Skirmish {
             let mut nb: Vec<u32> = Vec::new();
             self.grid.query(self.els[i].pos, engage_r + 50.0, |j| nb.push(j));
             for &j in &nb {
@@ -2506,6 +2512,8 @@ impl World {
                     tgt = Some((j, d));
                 }
             }
+            let slot = self.els[i].slot;
+            seized = Some(tgt.map(|_| slot));
         }
         // horsemen sent against a named enemy ride for it, not for whatever is nearest -- the
         // Companions' charge was aimed at Darius (Arrian 3.14), not at the light horse skirmishing on
@@ -2582,6 +2590,9 @@ impl World {
                     }
                 }
             }
+        }
+        if let Some(ss) = seized {
+            self.els[i].seize_slot = ss;
         }
         let Some((j, d)) = tgt else {
             // nobody within reach: resume the advance on the ordered objective (a firefight or
@@ -2970,8 +2981,10 @@ impl World {
             let gap = lt.abs() - 0.5 * (e.width + f.width);
             if fl.abs() < 0.5 * (e.depth + f.depth) + 10.0 && gap < 40.0 {
                 if lt > 0.0 { d.free_r = false } else { d.free_l = false }
-                // only bodies facing the same way share a line to dress on
-                if V2::from_bearing(f.facing).dot(face) > 0.9 {
+                // only bodies facing the same way share a line to dress on; (dress_abreast_k) and only
+                // those abreast of it, not one of its own file or column, in its rear or ahead
+                let abreast = self.tun.dress_abreast_k <= 0.0 || gap > -0.25 * e.width.min(f.width);
+                if V2::from_bearing(f.facing).dot(face) > 0.9 && abreast {
                     sum += -rel.dot(face);
                     n += 1;
                 }

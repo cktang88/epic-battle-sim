@@ -1086,10 +1086,10 @@
      ]
     ],
     "pace": "walk",
-    "deploy": "keep",
+    "deploy": "column",
     "immediate": true
    },
-   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223). Herodotus 7.225 has his men appear in the Greek rear only after the sortie and the fight over Leonidas' body, so the descent starts with Xerxes' attack; the departure time is [D]"
+   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223). Herodotus 7.225 has his men appear in the Greek rear only after the sortie and the fight over Leonidas' body, so the descent starts with Xerxes' attack; the departure time is [D]. The men march by the path one body behind another (deploy column: the Anopaia is a mountain path, Hdt 7.216), not in the scattered order they stood in round the Phocian post"
   },
   {
    "at": "07:45",

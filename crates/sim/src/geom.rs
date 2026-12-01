@@ -163,7 +163,7 @@ impl Obb {
         [self.c + f - r, self.c + f + r, self.c - f + r, self.c - f - r]
     }
     #[inline]
-    fn proj_extent(&self, axis: V2) -> f32 {
+    pub fn proj_extent(&self, axis: V2) -> f32 {
         self.hw * self.right.dot(axis).abs() + self.hd * self.fwd.dot(axis).abs()
     }
     /// Cheap early-out for `gap` (no trig for the other box): true only when

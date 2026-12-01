@@ -59,6 +59,9 @@ impl World {
         let wet = self.env.wet;
         let heat = if self.env.w.temp_c > 26.0 { 1.0 + (self.env.w.temp_c - 26.0) * 0.05 } else { 1.0 };
         let mut recoiled: Vec<usize> = vec![];
+        // (phys.rs) friends standing inside each other draw apart before anyone marches: stepping
+        // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
+        self.resolve_friend_overlaps();
         for i in 0..n {
             // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
             // (phys.rs) ... when the ground where it rides back on is clear
@@ -156,6 +159,18 @@ impl World {
                 let fa = self.formed_body(i);
                 self.reshape_to(i, c.width, c.depth, fa);
             }
+            // (path_k) a formed body marching to a distant destination keeps a route over the ground
+            let e = &self.els[i];
+            let g0 = e.via.front().copied().unwrap_or(e.goal);
+            let routed = self.tun.path_k > 0.0
+                && !e.state.fleeing()
+                && matches!(e.act, Act::Moving)
+                && matches!(e.mode, Mode::Move | Mode::Attack | Mode::Withdraw | Mode::Leave | Mode::Rally)
+                && !e.closing
+                && e.pos.dist(g0) > 100.0;
+            if routed {
+                self.update_route(i, g0);
+            }
             let e = &self.els[i];
             let ut = &self.reg.unit_types[e.ut];
             let f = &self.reg.formations[e.form];
@@ -189,7 +204,7 @@ impl World {
                         (Some(e.pos + away * 200.0), if near_d > 450.0 && since > 120.0 { 0 } else { 2 })
                     } else if near_d > 900.0 && since > 180.0 {
                         // (phys.rs) ... but not on a formed body's ground: they walk out of it first
-                        match self.on_formed_ground(i) {
+                        match self.on_ground_of(i, true) {
                             Some(v) => (Some(e.pos + v.norm() * 50.0), 0),
                             None => (None, 0),
                         }
@@ -257,6 +272,11 @@ impl World {
                         }
                     }
                     let g = e.via.front().copied().unwrap_or(e.goal);
+                    let reach = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
+                    let g = match e.route.front() {
+                        Some(&p) if routed && e.route_for.dist(g) <= reach.max(20.0) => p,
+                        _ => g,
+                    };
                     let pace = match e.mode {
                         Mode::Feint => 2,
                         Mode::Withdraw | Mode::Leave => e.pace.max(1),
@@ -366,10 +386,29 @@ impl World {
                     continue;
                 }
             }
-            if dist < 3.0 {
+            // (phys.rs) its place within its own footprint's half-diagonal and the ground toward it
+            // held by a formed body it cannot enter (a friend standing on part of it): the body is
+            // at its place, as a waypoint is passed when so held (via_reach_k). It halts there and
+            // dresses to its front; it does not tread on the spot, facing about each time the place
+            // shifts behind it (Austerlitz s1, Galicia Musketeers 2/2, 09:02-09:38: Moving at
+            // 0.01 m/s, an about-face every ~40 s)
+            let held_at = self.tun.via_reach_k > 0.0
+                && self.tun.unjam_k > 0.0
+                && dist >= 3.0
+                && e.via.is_empty()
+                && e.route.is_empty()
+                && !e.state.fleeing()
+                && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt()
+                && self.formed_body(i)
+                && self.collide_len(i, to * (1.0 / dist), 0.5) < 0.05;
+            if dist < 3.0 || held_at {
                 let e = &mut self.els[i];
                 e.vel = V2::ZERO;
                 e.closing = false;
+                if e.route.front().map(|p| p.dist(dest) < 0.01).unwrap_or(false) {
+                    e.route.pop_front();
+                    continue;
+                }
                 if e.via.is_empty() {
                     e.pursue_spent = false; // back on its station
                 }
@@ -425,6 +464,7 @@ impl World {
             // flee_off_pursuit's)
             let exiting = (e.mode == Mode::Leave && !fleeing || fleeing && self.tun.flee_off_k > 0.0) && !self.terrain.in_bounds(probe);
             let cost = if exiting { 1.0 } else { self.terrain.move_cost(probe, e.kind, tracked, mounted, wet) };
+            let cost_at = |w: &World, p: V2| w.terrain.move_cost(p, e.kind, tracked, mounted, wet);
             let slope = self.terrain.slope_along(e.pos, dir);
             let sf = Terrain::slope_factor(slope, e.kind);
             let mut step_dir = dir;
@@ -441,6 +481,23 @@ impl World {
                         cost_used = c2;
                         found = true;
                         break;
+                    }
+                }
+                // (phys.rs) a body standing on ground it cannot be on (driven into the sea or onto a
+                // cliff before the ground stopped it) makes for the nearest ground it can stand on
+                if !found && cost_at(self, e.pos) >= 99.0 {
+                    'out: for r in [0.5f32, 1.0, 2.0, 4.0] {
+                        for k in 0..16 {
+                            let d2 = V2::from_bearing(k as f32 * std::f32::consts::PI / 8.0);
+                            let p2 = e.pos + d2 * (r * (e.depth * 0.5 + 3.0));
+                            let c2 = cost_at(self, p2);
+                            if c2 < 99.0 {
+                                step_dir = d2;
+                                cost_used = c2;
+                                found = true;
+                                break 'out;
+                            }
+                        }
                     }
                 }
                 if !found {
@@ -535,7 +592,9 @@ impl World {
                     speed *= (1.0 - d2 / 1.6).max(0.1);
                 }
             }
-            let step = (speed * dt).min(dist);
+            // (phys.rs) a body in the tail of a passage of lines first walks clear of the line it
+            // stands in (resolve_friend_overlaps), then marches on
+            let step = if self.els[i].phs.tail { 0.0 } else { (speed * dt).min(dist) };
             let e = &self.els[i];
             // don't walk into enemies: stop at contact
             let next = e.pos + step_dir * step;
@@ -559,7 +618,7 @@ impl World {
             let a_prev = if pv.len() > 0.05 { wrap_angle(pv.bearing() - step_dir.bearing()) } else { 0.0 };
             let going_round = a_prev.abs() > 0.2 && a_prev.abs() < 0.9;
             let search = self.tick % GW_STRIDE == i as u64 % GW_STRIDE;
-            if blocked_by_friend && !fleeing && !loose && self.tun.line_room_k >= 2.0 && step < 0.3 * speed * dt && (going_round || search) {
+            if blocked_by_friend && !fleeing && (!loose || matches!(self.els[i].kind, Kind::Chariot | Kind::Elephant)) && self.tun.line_room_k >= 2.0 && step < 0.3 * speed * dt && (going_round || search) {
                 let mut best = step;
                 let mut nb: Vec<u32> = Vec::new();
                 let r = crate::geom::Obb::new(old, self.els[i].facing, self.els[i].width, self.els[i].depth).radius() + 2.0 * speed * dt + 5.0;
@@ -574,6 +633,24 @@ impl World {
                         best = s2 * ang.dcos();
                         step = s2;
                         step_dir = d2;
+                    }
+                }
+            }
+            // (phys.rs) still held up by a formed friend with no way round ahead (two bodies marching
+            // head on, each standing in the other's way; or a line too long to oblique past): it
+            // side-steps to its right, at half its pace, without turning -- two bodies meeting head
+            // on each step to their own right and pass (the rule of the road); one held by a
+            // standing line edges along it until it clears its end or an interval. Else the two stood
+            // nose to nose 'Moving' at 0 m/s (Austerlitz s1, Galicia Musketeers 2/2 and Yaroslavl
+            // Musketeers 1/2, 09:35-10:20)
+            if self.tun.unjam_k > 0.0 && blocked_by_friend && !fleeing && (!loose || matches!(self.els[i].kind, Kind::Chariot | Kind::Elephant)) && self.tun.line_room_k >= 2.0 && step < 0.1 * speed * dt {
+                let right = step_dir.perp();
+                for d2 in [right, -right] {
+                    let (s2, _) = self.clear_step(i, old, d2, 0.5 * speed * dt, false, false);
+                    if s2 > step + 0.05 {
+                        step = s2;
+                        step_dir = d2;
+                        break;
                     }
                 }
             }
@@ -696,6 +773,8 @@ impl World {
                 self.separate(i, fleeing);
             }
         }
+        // (phys.rs) friends standing inside each other draw apart, always
+        self.resolve_friend_overlaps();
         // fallen back and re-formed: take up the command's order again
         for i in recoiled {
             self.rejoin_order(i);
@@ -947,7 +1026,7 @@ impl World {
     /// withdrawal (the relief through the intervals, Polybius 15.13-14, Livy 8.8.9).
     fn holds_ground(&self, i: usize) -> bool {
         let e = &self.els[i];
-        e.fighting() && matches!(e.kind, Kind::Infantry | Kind::Cavalry) && self.reg.formations[e.form].file_w < 2.0 && !self.passing_lines(i)
+        e.fighting() && matches!(e.kind, Kind::Infantry | Kind::Cavalry | Kind::Chariot | Kind::Elephant) && self.reg.formations[e.form].file_w < 2.0 && !self.passing_lines(i)
     }
 
     /// (line_room_k) Body i is passing another line and may go through its ground: at level 1 any
@@ -956,9 +1035,18 @@ impl World {
     /// behind (Livy 8.8.9 "in intervalla ordinum"; Polybius 18.30.6-8, three feet between men).
     /// Any other withdrawal or retreat in order goes round its friends like any other march.
     pub(crate) fn passing_lines(&self, i: usize) -> bool {
+        self.passing_base(i) || self.els[i].phs.tail
+    }
+
+    /// passing_lines without the tail of a passage (phys.rs: a body whose passage ended while it
+    /// still stood in the other line's ground goes on passing until it is clear of it)
+    pub(crate) fn passing_base(&self, i: usize) -> bool {
         let e = &self.els[i];
-        // (resupply) shooters going back to the carts pass through their own lines, as skirmishers do
-        if self.resupply_due(i) {
+        // (resupply) shooters going back to the carts pass through their own lines as skirmishers do,
+        // when they are in open order; a formed block of archers goes back like any formed body,
+        // through the intervals or round the end of the line (phys.rs; the passage of lines,
+        // line_relief.md)
+        if self.resupply_due(i) && !self.reg.formations[e.form].formed_order() {
             return true;
         }
         if self.tun.line_room_k >= 2.0 {
@@ -997,6 +1085,7 @@ impl World {
         if !self.holds_ground(i) {
             return;
         }
+
         let e = &self.els[i];
         let locked = |o: &Element| o.melee_any || !o.contacts.is_empty();
         let li = locked(e);
@@ -1029,12 +1118,15 @@ impl World {
         }
         let dir = mv * (1.0 / want);
         let d = want.min(self.reg.unit_types[e.ut].walk * self.dt * stride as f32);
-        let d = self.clear_step(i, e.pos, dir, d, false, false).0;
+        // (phys.rs) the way out is checked by displace: stopped only by ground it would enter or go
+        // deeper into. clear_step stopped any step within 0.5 m of an enemy, even straight along its
+        // front, so a body touching the enemy could never step out of a friend's ground (Hastings:
+        // the Breton archers and knights wedged into each other before the English line)
+        let d = self.displace(i, dir * d, crate::phys::Cause::GiveWay).len();
         if d <= 0.0 {
             return;
         }
         self.els[i].phs.gw_hot = true;
-        let d = self.displace(i, dir * d, crate::phys::Cause::GiveWay).len();
         let e = &mut self.els[i];
         if at_rest && e.mode == Mode::Hold {
             e.goal += dir * d;
@@ -1069,19 +1161,24 @@ impl World {
             if !o.active() {
                 continue;
             }
-            // (line_room_k) a formed body cannot march through a formed friend: its men stand on
-            // that ground. It halts behind it, in support, unless one of the two is passing the
+            // (line_room_k) a formed body cannot march through a formed friend: its men (horses,
+            // elephants, chariots) stand on that ground. It halts behind it, in support, unless one
+            // of the two is passing the
             // other's line (withdrawing, as the hastati through the intervals: Polybius 15.13-14,
             // Livy 8.8) -- the ground in the press is taken by whoever stands on it
+            // (elephants and chariots, though spaced wide, do not file through a friend's ranks nor
+            // let a friend through theirs: an animal or a car with its team is not a man stepping
+            // into a file interval; cav_eleph_report.md, Hydaspes, Cynoscephalae)
+            let big = |k: Kind| matches!(k, Kind::Chariot | Kind::Elephant);
             let room = self.tun.line_room_k > 0.0
                 && o.side == side
                 && !fleeing
-                && !loose
-                && matches!(e.kind, Kind::Infantry | Kind::Cavalry)
-                && matches!(o.kind, Kind::Infantry | Kind::Cavalry)
+                && (!loose || big(e.kind))
+                && matches!(e.kind, Kind::Infantry | Kind::Cavalry | Kind::Chariot | Kind::Elephant)
+                && matches!(o.kind, Kind::Infantry | Kind::Cavalry | Kind::Chariot | Kind::Elephant)
                 && !o.state.fleeing()
                 && o.fighting()
-                && self.reg.formations[o.form].file_w < 2.0
+                && (self.reg.formations[o.form].file_w < 2.0 || big(o.kind))
                 && !self.passing_lines(j)
                 && !self.passing_lines(i);
             if o.side == side {

@@ -68,6 +68,8 @@ pub struct PhysTick {
     pub w0: f32,
     pub d0: f32,
     pub f0: f32,
+    /// passing another line (relief, shooters going back through their lines) at the tick's start
+    pub passing0: bool,
 }
 
 /// Per-element state that lasts across ticks.
@@ -87,6 +89,14 @@ pub struct PhysState {
     pub pending_cause: u32,
     /// (give_way) the body stood on a friend's ground at its last check: checked every tick until clear
     pub gw_hot: bool,
+    /// the tail of a passage of lines: the relief ended with the body still inside a friend's
+    /// ground; it goes on passing (through the intervals) until it is clear
+    pub tail: bool,
+    /// the way it walks out (kept until clear: a way chosen afresh each tick swings between two
+    /// bodies on either side)
+    pub tail_dir: V2,
+    /// when the body last passed another line (relief or its tail), s; -1 never
+    pub passed_t: f32,
 }
 
 /// Counts kept by the invariant checker over a run.
@@ -105,10 +115,16 @@ pub struct InvLog {
     /// leader-ticks moved faster than a galloping horse, or snapped
     pub leader_viol: u64,
     pub leader_worst: String,
-    /// formed friendly pairs overlapping, pair-ticks (full footprints, deeper than 0.1 m)
+    /// formed friendly pairs overlapping, pair-ticks (full footprints, deeper than 0.25 m)
     pub friend_ovl: u64,
+    /// of those, pairs whose facings differ by more than 30 deg (crossing)
+    pub friend_xcross: u64,
     /// the same with footprints shrunk to 0.9 (the realism audit's measure)
     pub friend_ovl90: u64,
+    /// formed friendly pairs inside each other at all (gap < -2 cm) that drew less than STUCK_M apart
+    /// over STUCK_S, pair-ticks: a deadlock (neither can step out), however shallow
+    pub friend_stuck: u64,
+    stuck_since: std::collections::HashMap<(u32, u32), (f32, f32)>,
     /// new overlapping friendly pairs by cause
     pub friend_onset: BTreeMap<String, u64>,
     /// formed enemy pairs overlapping outside melee, pair-ticks (0.9 shrink, as the audit)
@@ -126,12 +142,12 @@ pub struct InvLog {
     /// what made each overlapping friendly pair overlap
     pair_cause: std::collections::HashMap<(u32, u32), String>,
     prev_enemy: HashSet<(u32, u32)>,
-    leader_prev: Vec<Option<V2>>,
+    leader_prev: Vec<Option<(String, V2)>>,
 }
 
 impl InvLog {
     pub fn violations(&self) -> u64 {
-        self.disp_viol.values().sum::<u64>() + self.cap_viol + self.leader_viol + self.friend_ovl + self.enemy_in
+        self.disp_viol.values().sum::<u64>() + self.cap_viol + self.leader_viol + self.friend_ovl + self.friend_stuck + self.enemy_in
     }
     fn note(&mut self, s: String) {
         if self.examples.len() < 40 {
@@ -142,13 +158,30 @@ impl InvLog {
         serde_json::json!({
             "ticks": self.ticks, "disp_n": self.disp_n, "disp_viol": self.disp_viol, "disp_worst": self.disp_worst,
             "disp_worst_at": self.disp_worst_at, "cap_viol": self.cap_viol, "leader_viol": self.leader_viol,
-            "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_ovl90": self.friend_ovl90,
+            "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_xcross": self.friend_xcross, "friend_ovl90": self.friend_ovl90, "friend_stuck": self.friend_stuck,
             "initial_ovl": self.initial_ovl, "friend_onset": self.friend_onset, "enemy_in": self.enemy_in,
             "enemy_onset": self.enemy_onset, "exempt": self.exempt,
         })
         .to_string()
     }
 }
+
+/// Two bodies' lines cross (an X) when their fronts differ by more than 30 deg as lines: a body
+/// faced about to march back through a relief is parallel to the line it passes, not across it.
+fn crossing(f1: f32, f2: f32) -> bool {
+    let d = crate::geom::wrap_angle(f1 - f2).abs();
+    d.min(std::f32::consts::PI - d) > 30f32.to_radians()
+}
+
+/// Two formed friends inside each other (at any depth) that have not drawn at least STUCK_M apart
+/// in STUCK_S are in a deadlock: a body steps out at a walk (over 1 m/s), so a minute allows for
+/// one held in a fight, and a deep overlap (a relief's tail walking out through a line) counts
+/// while it is being taken out.
+const STUCK_S: f32 = 60.0;
+const STUCK_M: f32 = 0.5;
+/// seconds after a body last passed another line within which a friend overlap that does not draw
+/// apart is counted as a relief knot (an exception) rather than a deadlock
+const RELIEF_KNOT_S: f32 = 300.0;
 
 /// Leaders ride at most at a gallop: 11-13 m/s (horses.md, "Canter and gallop" [S]); the upper end.
 pub const LEADER_GALLOP: f32 = 13.0;
@@ -224,8 +257,21 @@ impl World {
     pub(crate) fn phys_tick_begin(&mut self) {
         for i in 0..self.els.len() {
             let formed = self.formed_body(i);
+            // the tail of a passage: a body still in another's ground when its relief ends keeps
+            // passing until it is clear (else it is caught inside the line it was passing, unable
+            // to step out through the bodies on either side of the interval)
+            let was = self.els[i].ph.passing0 || self.els[i].phs.tail;
+            let tail = formed && !self.passing_base(i) && was && self.on_formed_ground(i).is_some();
+            self.els[i].phs.tail = tail;
+            if !tail {
+                self.els[i].phs.tail_dir = V2::ZERO;
+            }
+            let passing0 = formed && self.passing_lines(i);
+            if passing0 {
+                self.els[i].phs.passed_t = self.t;
+            }
             let e = &mut self.els[i];
-            e.ph = crate::phys::PhysTick { p0: e.pos, cap: -1.0, causes: 0, present0: e.present, formed0: formed, fleeing0: e.state.fleeing(), w0: e.width, d0: e.depth, f0: e.facing };
+            e.ph = crate::phys::PhysTick { p0: e.pos, cap: -1.0, causes: 0, present0: e.present, formed0: formed, fleeing0: e.state.fleeing(), w0: e.width, d0: e.depth, f0: e.facing, passing0 };
         }
     }
 
@@ -263,6 +309,7 @@ impl World {
         };
         let dir = delta * (1.0 / len);
         let l = self.collide_len(i, dir, len * s);
+        let l = self.ground_len(i, dir, l);
         if l <= 0.0 {
             return V2::ZERO;
         }
@@ -270,6 +317,31 @@ impl World {
         e.pos += dir * l;
         e.ph.causes |= cause as u32;
         dir * l
+    }
+
+    /// How far body i can move along `dir` (up to `len`) without its centre entering ground it cannot
+    /// stand on (sea, cliff, a river: movement cost >= 99), unless it already stands on such ground
+    /// (then any step is allowed: it is getting out). Off the map is the movement phase's affair.
+    pub(crate) fn ground_len(&self, i: usize, dir: V2, len: f32) -> f32 {
+        if len <= 0.0 {
+            return len;
+        }
+        let e = &self.els[i];
+        let mounted = self.reg.formations[e.form].mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+        let bad = |p: V2| self.terrain.in_bounds(p) && self.terrain.move_cost(p, e.kind, false, mounted, self.env.wet) >= 99.0;
+        if bad(e.pos) || !bad(e.pos + dir * len) {
+            return len;
+        }
+        let (mut lo, mut hi) = (0.0f32, len);
+        for _ in 0..10 {
+            let m = 0.5 * (lo + hi);
+            if bad(e.pos + dir * m) {
+                hi = m;
+            } else {
+                lo = m;
+            }
+        }
+        lo
     }
 
     /// How far body i can move along `dir` (up to `len`) without its footprint entering a formed
@@ -288,8 +360,11 @@ impl World {
         let mut nb: Vec<u32> = Vec::with_capacity(32);
         // (the grid was built before this tick's moves: allow for them)
         self.grid.query(e.pos, cur.radius() + len + 40.0, |j| nb.push(j));
+        // (bodies come onto the field this tick are not in the grid yet)
+        nb.extend(self.arrive_new.iter().map(|&j| j as u32));
         let mut l = len;
         let passing_i = self.passing_lines(i);
+        let at = |m: f32| Obb::new(e.pos + dir * m, e.facing, e.width, e.depth);
         for &j in &nb {
             let j = j as usize;
             if j == i || !self.formed_body(j) {
@@ -299,29 +374,40 @@ impl World {
             if o.side == e.side && (me_flee || passing_i || self.passing_lines(j)) {
                 continue;
             }
+            // (nothing to do if the whole swept path stays clear of it)
+            let reach = 0.5 * ((e.width * e.width + e.depth * e.depth).sqrt() + (o.width * o.width + o.depth * o.depth).sqrt()) + 0.2;
+            if crate::geom::dist_point_segment(o.pos, e.pos, e.pos + dir * l) > reach {
+                continue;
+            }
             let ob = Obb::new(o.pos, o.facing, o.width, o.depth);
-            let nw = Obb::new(e.pos + dir * l, e.facing, e.width, e.depth);
-            if nw.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
-                continue;
-            }
             let g0 = cur.gap(&ob);
-            let g1 = nw.gap(&ob);
             let floor = g0.min(0.0);
-            if g1 >= floor - 1e-4 {
-                continue;
-            }
-            // bisect for the longest step that keeps the gap at or above the floor
-            let (mut lo, mut hi) = (0.0f32, l);
-            for _ in 0..12 {
-                let m = 0.5 * (lo + hi);
-                let g = Obb::new(e.pos + dir * m, e.facing, e.width, e.depth).gap(&ob);
-                if g >= floor - 1e-4 {
-                    lo = m;
-                } else {
-                    hi = m;
+            // (no creeping deeper into a body already overlapped: the numerical slack only at
+            // contact)
+            let tol = if g0 < 0.0 { 1e-6 } else { 1e-4 };
+            // the first contact along the path, not only at its end: a long step (a gallop, 15 m in
+            // a tick) would otherwise pass clean through a line two ranks deep. Sampled at a quarter
+            // of the thinnest of the two footprints, then bisected
+            let h = (0.25 * e.width.min(e.depth).min(o.width).min(o.depth)).max(0.25);
+            let n = ((l / h).ceil() as usize).max(1);
+            let mut prev = 0.0f32;
+            for k in 1..=n {
+                let m = l * k as f32 / n as f32;
+                if at(m).gap(&ob) < floor - tol {
+                    let (mut lo, mut hi) = (prev, m);
+                    for _ in 0..10 {
+                        let c = 0.5 * (lo + hi);
+                        if at(c).gap(&ob) >= floor - tol {
+                            lo = c;
+                        } else {
+                            hi = c;
+                        }
+                    }
+                    l = lo;
+                    break;
                 }
+                prev = m;
             }
-            l = lo;
             if l <= 0.0 {
                 return 0.0;
             }
@@ -378,6 +464,7 @@ impl World {
         let new = Obb::new(e.pos, f1, e.width, e.depth);
         let mut nb: Vec<u32> = Vec::with_capacity(32);
         self.grid.query(e.pos, cur.radius() + 40.0, |j| nb.push(j));
+        nb.extend(self.arrive_new.iter().map(|&j| j as u32));
         let passing_i = self.passing_lines(i);
         !nb.iter().any(|&j| {
             let j = j as usize;
@@ -396,6 +483,204 @@ impl World {
         })
     }
 
+    /// Whether body i may take the footprint (pos, f, w, d): it enters no formed body it is clear of
+    /// and goes no deeper into one it overlaps (as `turn_room`), except `skip`.
+    fn footprint_room(&self, i: usize, pos: V2, f: f32, w: f32, d: f32, skip: usize) -> bool {
+        let e = &self.els[i];
+        let cur = Obb::new(e.pos, e.facing, e.width, e.depth);
+        let new = Obb::new(pos, f, w, d);
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        self.grid.query(e.pos, cur.radius().max(new.radius()) + 40.0, |j| nb.push(j));
+        let passing_i = self.passing_lines(i);
+        !nb.iter().any(|&j| {
+            let j = j as usize;
+            if j == i || j == skip || !self.formed_body(j) {
+                return false;
+            }
+            let o = &self.els[j];
+            if o.side == e.side && (passing_i || self.passing_lines(j)) {
+                return false;
+            }
+            if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
+                return false;
+            }
+            let ob = Obb::new(o.pos, o.facing, o.width, o.depth);
+            new.gap(&ob) < cur.gap(&ob).min(0.0) - 1e-4
+        })
+    }
+
+    /// Two formed friends standing inside each other, however shallowly, always draw apart (no
+    /// deadlock). Each tick, for every such pair (bodies passing lines in a relief excepted), the
+    /// overlap is taken out along the shortest way out (the minimum translation axis) at no more
+    /// than the bodies' pace this tick (displace): the body not in hand contact first (a body locked
+    /// with the enemy keeps its front, Polyb. 18.30.4), the two sharing it otherwise; what the one
+    /// cannot make, because a third body stands at its back, the other makes, the locked one too
+    /// (a side-step along its own front, which the enemy does not prevent). When both are wedged
+    /// (a closed line on both sides), the one the overlap runs along the front of closes its files
+    /// toward its far flank (men side-step into the file intervals, the body standing deeper on a
+    /// narrower front: it opens the interval), at the walk; a body overlapped through its depth
+    /// steps back or forward the same way, or failing that narrows too.
+    pub(crate) fn resolve_friend_overlaps(&mut self) {
+        let n = self.els.len();
+        let mut pairs: Vec<(usize, usize)> = Vec::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        for a in 0..n {
+            if !self.formed_body(a) || self.passing_base(a) {
+                continue;
+            }
+            let ea = &self.els[a];
+            let oa = Obb::new(ea.pos, ea.facing, ea.width, ea.depth);
+            nb.clear();
+            self.grid.query(ea.pos, oa.radius() + 40.0, |j| nb.push(j));
+            for &b in &nb {
+                let b = b as usize;
+                if b <= a || self.els[b].side != ea.side || !self.formed_body(b) || self.passing_base(b) {
+                    continue;
+                }
+                let eb = &self.els[b];
+                if oa.surely_clear_of(eb.pos, eb.width, eb.depth, 0.0) {
+                    continue;
+                }
+                if oa.gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth)) < 0.0 {
+                    pairs.push((a, b));
+                }
+            }
+        }
+        // (just clear: give_way, at the bodies' own pace, then keeps its contact clearance)
+        const CLEAR: f32 = 0.02;
+        // a body in the tail of a passage of lines walks on out of the line it stands in, by the
+        // shortest way clear of every friend round it (through the interval, forward or back; its
+        // own fronts and those of the bodies it stands in are the ways tried, each walked out in
+        // 1 m steps against every formed friend within reach, so a way that leads into the next
+        // body of the line is seen to be long)
+        for t in 0..n {
+            if !self.els[t].phs.tail || !self.formed_body(t) {
+                continue;
+            }
+            let e = &self.els[t];
+            let me = Obb::new(e.pos, e.facing, e.width, e.depth);
+            nb.clear();
+            self.grid.query(e.pos, me.radius() + 160.0, |j| nb.push(j));
+            let friends: Vec<Obb> = nb.iter().map(|&j| j as usize).filter(|&j| j != t && self.els[j].side == e.side && self.formed_body(j)).map(|j| {
+                let o = &self.els[j];
+                Obb::new(o.pos, o.facing, o.width, o.depth)
+            }).collect();
+            let over: Vec<&Obb> = friends.iter().filter(|ob| me.gap(ob) < 0.0).collect();
+            if over.is_empty() {
+                continue;
+            }
+            let mut dirs = vec![me.fwd, -me.fwd, me.right, -me.right];
+            for ob in &over {
+                dirs.extend([ob.fwd, -ob.fwd, ob.right, -ob.right]);
+            }
+            let need = |d: V2| -> f32 {
+                (1..=120).map(|k| k as f32).find(|&s| {
+                    let at = Obb::new(e.pos + d * s, e.facing, e.width, e.depth);
+                    friends.iter().all(|ob| at.surely_clear_of(ob.c, 2.0 * ob.hw, 2.0 * ob.hd, 0.0) || at.gap(ob) >= 0.0)
+                }).unwrap_or(f32::INFINITY)
+            };
+            let mut ways: Vec<(f32, V2)> = dirs.into_iter().map(|d| (need(d), d)).collect();
+            ways.sort_by(|x, y| x.0.total_cmp(&y.0));
+            // (the way it took is kept while it is not clearly longer: no swinging between two)
+            let kept = e.phs.tail_dir;
+            if kept.len2() > 0.5 {
+                let nk = need(kept);
+                if nk <= ways[0].0 + 2.0 {
+                    ways.insert(0, (nk, kept));
+                }
+            }
+            let walk = self.reg.unit_types[e.ut].walk;
+            // one way blocked (an enemy, impassable ground): the next
+            self.els[t].phs.tail_dir = V2::ZERO;
+            for (len, d) in ways {
+                if !len.is_finite() {
+                    break;
+                }
+                let got = self.displace(t, d * (len + CLEAR).min(walk * self.dt), Cause::GiveWay);
+                if got.len() > 1e-3 {
+                    self.els[t].phs.tail_dir = d;
+                    break;
+                }
+            }
+        }
+        for (a, b) in pairs {
+            if self.els[a].phs.tail || self.els[b].phs.tail {
+                continue;
+            }
+            let gap = |w: &World| {
+                let (ea, eb) = (&w.els[a], &w.els[b]);
+                Obb::new(ea.pos, ea.facing, ea.width, ea.depth).gap_axis(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth))
+            };
+            let (g, ax) = gap(self);
+            if g >= 0.0 {
+                continue;
+            }
+            let locked = |w: &World, k: usize| w.els[k].melee_any || !w.els[k].contacts.is_empty();
+            // ax is a's way out of b; b's is -ax
+            let (la, lb) = (locked(self, a), locked(self, b));
+            let order: [(usize, V2, f32); 3] = match (la, lb) {
+                (true, false) => [(b, -ax, 1.0), (a, ax, 1.0), (b, -ax, 1.0)],
+                (false, true) => [(a, ax, 1.0), (b, -ax, 1.0), (a, ax, 1.0)],
+                _ => [(a, ax, 0.5), (b, -ax, 1.0), (a, ax, 1.0)],
+            };
+            for (k, dir, share) in order {
+                let (g, _) = gap(self);
+                if g >= 0.0 {
+                    break;
+                }
+                let walk = self.reg.unit_types[self.els[k].ut].walk;
+                let want = ((CLEAR - g) * share).min(walk * self.dt);
+                self.displace(k, dir * want, Cause::GiveWay);
+            }
+            let (g, ax) = gap(self);
+            if g >= 0.0 {
+                continue;
+            }
+            // both wedged: one closes its files (or its ranks) away from the other
+            for (k, out) in [(a, ax), (b, -ax)] {
+                let e = &self.els[k];
+                let walk = self.reg.unit_types[e.ut].walk;
+                let step = ((CLEAR - g) * 1.0).min(walk * self.dt);
+                let fwd = V2::from_bearing(e.facing);
+                let along_front = out.dot(fwd).abs() < 0.7;
+                // narrower by `step`, the near flank drawn in and the men stepping in behind (the
+                // far flank and the front stay), or, overlapped through its depth, shallower by
+                // `step`, the near ranks closing up and the files spreading to both flanks
+                let (w1, d1, mv) = if along_front {
+                    let w1 = e.width - step;
+                    let d1 = e.depth * e.width / w1;
+                    (w1, d1, out * (0.5 * step) - fwd * (0.5 * (d1 - e.depth)))
+                } else {
+                    let d1 = e.depth - step;
+                    (e.width * e.depth / d1.max(1e-3), d1, out * (0.5 * step))
+                };
+                // (no narrower than deep -- a column is another formation -- nor under a rank)
+                if (along_front && w1 < d1) || (!along_front && d1 < 1.0) {
+                    continue;
+                }
+                {
+                    let p0 = e.ph.p0;
+                    if (e.pos + mv).dist(p0) > self.tick_cap(k) * self.dt {
+                        continue;
+                    }
+                    let e = &self.els[k];
+                    let p1 = e.pos + mv;
+                    let f = e.facing;
+                    let room = self.footprint_room(k, p1, f, w1, d1, usize::MAX);
+                    if room {
+                        // (the near flank's men walk `step`; the centre moves half that)
+                        let e = &mut self.els[k];
+                        e.pos = p1;
+                        e.width = w1;
+                        e.depth = d1;
+                        e.ph.causes |= Cause::Reshape as u32;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     /// Give body i the footprint w x d about its centre, if that does not enter a formed body it is
     /// clear of or go deeper into one it overlaps (`formed_as`: whether the body counts as formed
     /// in its new footprint). Where the new footprint is blocked, the body first edges away from
@@ -403,7 +688,10 @@ impl World {
     /// away from it). Returns whether the footprint was taken.
     pub(crate) fn reshape_to(&mut self, i: usize, w: f32, d: f32, formed_as: bool) -> bool {
         let e = &self.els[i];
-        if !formed_as || !e.present || (w <= e.width + 1e-4 && d <= e.depth + 1e-4) {
+        // (a loose body closing its files into close order takes up ground it did not hold: that
+        // is checked even when the new footprint is smaller)
+        let closing_up = formed_as && !self.formed_body(i);
+        if !formed_as || !e.present || (!closing_up && w <= e.width + 1e-4 && d <= e.depth + 1e-4) {
             let e = &mut self.els[i];
             e.width = w;
             e.depth = d;
@@ -432,7 +720,8 @@ impl World {
                 }
                 let ob = Obb::new(o.pos, o.facing, o.width, o.depth);
                 let (gn, ax) = new.gap_axis(&ob);
-                if gn < cur.gap(&ob).min(0.0) - 1e-4 {
+                let floor = if closing_up { 0.0 } else { cur.gap(&ob).min(0.0) };
+                if gn < floor - 1e-4 {
                     blocked = true;
                     out += ax * (0.5 - gn);
                 }
@@ -472,6 +761,12 @@ impl World {
     /// out of each), or None when it stands clear. A fugitive that comes to a stop there walks out of
     /// it, and it does not re-form there: men cannot form their ranks inside another body's ranks.
     pub fn on_formed_ground(&self, i: usize) -> Option<V2> {
+        self.on_ground_of(i, false)
+    }
+
+    /// As `on_formed_ground`, counting also other fugitive crowds (`with_fugitives`): men of two
+    /// crowds mixed on one piece of ground cannot form ranks there until they have drawn apart.
+    pub fn on_ground_of(&self, i: usize, with_fugitives: bool) -> Option<V2> {
         let e = &self.els[i];
         if !e.present || e.state.out() {
             return None;
@@ -483,10 +778,11 @@ impl World {
         let mut any = false;
         for &j in &nb {
             let j = j as usize;
-            if j == i || !self.formed_body(j) {
+            let o = &self.els[j];
+            let fug = with_fugitives && o.state.fleeing() && o.side == e.side && o.men > 0.0 && o.present;
+            if j == i || !(self.formed_body(j) || fug) {
                 continue;
             }
-            let o = &self.els[j];
             if me.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 continue;
             }
@@ -566,8 +862,10 @@ impl World {
                 log.leader_prev[c] = None;
                 continue;
             }
-            if let Some(p) = log.leader_prev[c] {
-                let d = l.pos.dist(p);
+            // (a successor taking over the command is another man, where he stood: no jump)
+            if let Some((name, p)) = log.leader_prev[c].as_ref().filter(|(n, _)| *n == l.spec.name) {
+                let _ = name;
+                let d = l.pos.dist(*p);
                 if d > LEADER_GALLOP * dt * 1.001 + 1e-3 {
                     log.leader_viol += 1;
                     if log.leader_worst.is_empty() || log.leader_viol % 1000 == 1 {
@@ -575,7 +873,7 @@ impl World {
                     }
                 }
             }
-            log.leader_prev[c] = Some(l.pos);
+            log.leader_prev[c] = Some((l.spec.name.clone(), l.pos));
         }
         // 2-3. overlap: sweep over formed bodies sorted by x
         let mut idx: Vec<(f32, f32, usize)> = (0..self.els.len()).filter(|&i| self.formed_body(i)).map(|i| {
@@ -587,6 +885,7 @@ impl World {
         let mut fr: HashSet<(u32, u32)> = HashSet::new();
         let mut en: HashSet<(u32, u32)> = HashSet::new();
         let mut rl: HashSet<(u32, u32)> = HashSet::new();
+        let mut st: std::collections::HashMap<(u32, u32), (f32, f32)> = std::collections::HashMap::new();
         for k in 0..idx.len() {
             let (_, x1, a) = idx[k];
             for &(x0b, _, b) in &idx[k + 1..] {
@@ -600,14 +899,43 @@ impl World {
                 let oa = Obb::new(ea.pos, ea.facing, ea.width, ea.depth);
                 let obb_b = Obb::new(eb.pos, eb.facing, eb.width, eb.depth);
                 let g = oa.gap(&obb_b);
-                if g >= -0.1 {
+                let key = (a.min(b) as u32, a.max(b) as u32);
+                // any overlap, however shallow, must be resolved: two friends at a slight negative
+                // gap that neither steps out of is a deadlock (STUCK_S)
+                if g < -0.02 && ea.side == eb.side && !(self.passing_base(a) || self.passing_base(b)) {
+                    let (mut t0, mut g0) = *log.stuck_since.get(&key).unwrap_or(&(self.t, g));
+                    if self.t - t0 > STUCK_S && g - g0 >= STUCK_M {
+                        // drawing apart: a new window
+                        (t0, g0) = (self.t, g);
+                    }
+                    st.insert(key, (t0, g0));
+                    // (a knot left by a passage of lines within the last RELIEF_KNOT_S, the bodies
+                    // locked in the fight that followed: counted apart, see the movement report)
+                    let relief_knot = [a, b].iter().any(|&k| self.els[k].phs.passed_t > 0.0 && self.t - self.els[k].phs.passed_t < RELIEF_KNOT_S);
+                    if self.t - t0 > STUCK_S && relief_knot {
+                        *log.exempt.entry("relief_knot".into()).or_default() += 1;
+                    } else if self.t - t0 > STUCK_S && !matches!(log.pair_cause.get(&key).map(|s| s.as_str()), Some("initial")) {
+                        log.friend_stuck += 1;
+                        if log.friend_stuck % 200 == 1 {
+                            let s = format!("stuck t={:.0} {} / {} gap {:.2} since {:.0} | {:?} {:?} | {:?} {:?}", self.t, ea.name, eb.name, g, t0, ea.mode, ea.act, eb.mode, eb.act);
+                            log.note(s);
+                        }
+                    }
+                }
+                // (deeper than 0.25 m, a quarter of a rank's depth: the footprints are ideal
+                // rectangles, and a body's men are not drawn to the centimetre)
+                if g >= -0.25 {
                     continue;
                 }
                 let g90 = Obb::new(ea.pos, ea.facing, 0.9 * ea.width, 0.9 * ea.depth.max(1.0)).gap(&Obb::new(eb.pos, eb.facing, 0.9 * eb.width, 0.9 * eb.depth.max(1.0)));
-                let key = (a.min(b) as u32, a.max(b) as u32);
                 if ea.side == eb.side {
-                    if self.passing_lines(a) || self.passing_lines(b) {
+                    // (passing at the tick's start or end: the moves that made the overlap were made
+                    // while one of them was passing)
+                    if self.passing_lines(a) || self.passing_lines(b) || ea.ph.passing0 || eb.ph.passing0 {
                         *log.exempt.entry("relief".into()).or_default() += 1;
+                        if crossing(ea.facing, eb.facing) {
+                            *log.exempt.entry("relief_xcross".into()).or_default() += 1;
+                        }
                         rl.insert(key);
                         continue;
                     }
@@ -635,6 +963,9 @@ impl World {
                         Some("relief_end") => *log.exempt.entry("relief_tail".into()).or_default() += 1,
                         _ => {
                             log.friend_ovl += 1;
+                            if crossing(ea.facing, eb.facing) {
+                                log.friend_xcross += 1;
+                            }
                             if g90 < 0.0 {
                                 log.friend_ovl90 += 1;
                             }
@@ -668,6 +999,7 @@ impl World {
         log.prev_friend = fr;
         log.prev_enemy = en;
         log.prev_relief = rl;
+        log.stuck_since = st;
         self.inv = Some(log);
     }
 

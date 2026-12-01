@@ -1155,6 +1155,27 @@ pub struct Tuning {
     /// does not send its first battalions half its depth beyond it while the rear marches into
     /// the back of the stalled head (Austerlitz: Dokhturov's 1st Column on Telnitz). 0 = old.
     pub aim_k: f32,
+    /// (dress_abreast_k) 1 = a body dresses its pace only on bodies abreast of it in the line, not on
+    /// bodies of its own file or column behind it: a column's head checked its pace for the bodies
+    /// marching in its rear, which the head itself was holding up, so a column on an attack order
+    /// crawled at the 15% floor (Thermopylae: Hydarnes' Immortals on the Anopaia path at 0.07 m/s).
+    /// Dressing is on the line's neighbours (line_dressing.md). 0 = old.
+    pub dress_abreast_k: f32,
+    /// (path_k) 1 = a formed body whose way to its destination crosses impassable ground (cliff,
+    /// sea, river) or is much slower straight than round, marches by a route over the ground found
+    /// by least-time search on the terrain grid (each cell's movement cost and slope, the same terms
+    /// the march applies), not straight at the obstacle (Thermopylae: Hydarnes' column slid along
+    /// the cliff above the pass; the Anopaia path is a road, Hdt 7.216). Not adopted: on main
+    /// b1f481e it raises the audit's xcross 1.12 -> 1.92 (routes funnel bodies and limbers across
+    /// lines) and Hydarnes now comes down without it (deploy column); pod +15.9 at 4 seeds, +9.2 at 8
+    /// on an older main. 0 = old.
+    pub path_k: f32,
+    /// (unjam_k) 1 = the 'Moving at 0 m/s' fixes (facing_report.md class B): a body that went on
+    /// from its place at an unseen enemy keeps at it while its objective is unchanged (seize_k
+    /// flip-flop); a formed body held up by a friend with no way round side-steps to its right
+    /// (two bodies head on pass each other); a body whose place is under its footprint's
+    /// half-diagonal and held by a friend counts as at its place. 0 = old.
+    pub unjam_k: f32,
     /// (seize_k) 1 = a body sent to attack that has reached its slot on the objective with no enemy
     /// in sight, while enemy bodies still stand within its engagement reach (300 m foot), goes on
     /// at the nearest of them instead of standing idle: an attack on a village is not over when
@@ -2007,6 +2028,9 @@ impl Default for Tuning {
             front_k: 1.0,
             hold_march_k: 1.0,
             aim_k: 1.0,
+            dress_abreast_k: 0.0,
+            path_k: 0.0,
+            unjam_k: 1.0,
             seize_k: 1.0,
             limber_k: 1.0,
             retire_k: 1.0,

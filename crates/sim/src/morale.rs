@@ -128,7 +128,7 @@ impl World {
         let mut elite_back: Vec<(usize, f32)> = vec![];
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         // (phys.rs) fugitives standing on a formed body's ground cannot re-form there
-        let no_room: Vec<bool> = (0..n).map(|i| self.els[i].state.fleeing() && self.on_formed_ground(i).is_some()).collect();
+        let no_room: Vec<bool> = (0..n).map(|i| self.els[i].state.fleeing() && self.on_ground_of(i, true).is_some()).collect();
         self.deliver_news();
         // the neighbour survey below reads a few fields of many bodies: a compact copy of them, so
         // that it does not walk the large element records. Iteration i changes only body i, so

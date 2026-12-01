@@ -16,6 +16,7 @@ pub mod fmath;
 pub mod geom;
 pub mod morale;
 pub mod movement;
+pub mod path;
 pub mod phys;
 pub mod physio;
 pub mod rng;

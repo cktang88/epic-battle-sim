@@ -364,6 +364,12 @@ pub struct Element {
     /// (phys.rs) where the body stood at the start of the tick, its speed cap, what moved it
     pub ph: crate::phys::PhysTick,
     pub phs: crate::phys::PhysState,
+    /// (seize_k) the objective (slot) for which the body went on at an unseen enemy
+    pub seize_slot: Option<V2>,
+    /// (path_k) route over the ground to `route_for`, and when it may next be replanned
+    pub route: VecDeque<V2>,
+    pub route_for: V2,
+    pub route_t: f32,
 }
 
 impl Element {
@@ -610,6 +616,8 @@ pub struct World {
     pub arrive_q: Vec<usize>,
     /// bodies that came onto the field this tick (not yet in the grid)
     pub arrive_new: Vec<usize>,
+    /// (path_k) coarse ground-cost fields for route search
+    pub path_cache: crate::path::PathCache,
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
@@ -766,6 +774,7 @@ impl World {
             inv: None,
             arrive_q: Vec::new(),
             arrive_new: Vec::new(),
+            path_cache: Default::default(),
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
@@ -1245,6 +1254,10 @@ impl World {
                 ff_r: 0.0,
                 ph: Default::default(),
                 phs: Default::default(),
+                seize_slot: None,
+                route: VecDeque::new(),
+                route_for: V2::new(-1e9, -1e9),
+                route_t: 0.0,
             };
             self.recompute_dims(&mut e);
             self.cmds[cmd].elements.push(self.els.len());
