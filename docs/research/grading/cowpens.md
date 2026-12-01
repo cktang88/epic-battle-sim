@@ -172,3 +172,39 @@ The existing checkpoints already cover all-cause losses: `br_losses` (0.55-0.97)
 - Mount Vernon, "Battle of Cowpens" (search summary for Tarleton's pursuit): https://www.mountvernon.org/library/digitalhistory/digital-encyclopedia/article/battle-of-cowpens [W]
 - Babits, *A Devil of a Whipping* (1998): not read [B]
 - Tarleton, *History of the Campaigns of 1780 and 1781* (1787): not read [D]
+
+---
+
+## 8. Disposition keyframes (realism review, 2026-12-01)
+
+The five position checkpoints of section 3 are replaced by disposition keyframes (`dp_*` in `scenarios/cowpens.json`). `cp_militia_through_intervals` was wrong on the facts: it put the retiring militia behind the American *right*, but Morgan's plan and the event send them "around the American left to the rear" (Wikipedia after Babits [S]), where the 17th Light Dragoons on the British right pursued them (NPS brochure, "Getting Around Cowpens Battlefield" [V]).
+
+Tags: [V] read in the source text this session; [S] secondary source read this session; [U] unverified.
+
+### Map frame
+Americans face south (180), British north (0). American left = east (+x), British right = east. Rifle screen y 1140, Pickens y 990, Howard y 850 on the forward crest (ridge y 840), second rise y 520. Green River road x ~1220.
+
+### Sourced spacing
+- Sharpshooters to Pickens: 90 yd (NPS brochure [V]); 150 yd (Walker, Armchair General [S]). Scenario 150 m.
+- Pickens to Howard: "About 150 yards behind Pickens, stretching along the forward crest" (NPS brochure [V]). Scenario 140 m.
+- British line "400 yds in Front of our advanced Corps" (Morgan to Greene [S]) = 366 m from the rifle line: y 1506. Scenario 1460 (inside the 70 m sd).
+- Howard's command "about 600 men" (NPS brochure [V]). Two ranks of open files (awi_line 0.9 m a file) = ~270 m of files + Steuben's 20-pace intervals = **300 m, sd 80 m** (no source gives the frontage; one popular summary says a 200-yd front [U]).
+- Washington "behind that crest" (NPS brochure [V]), behind a second rise (Walker [S]); distance unsourced, sd 150 m.
+
+### Keyframes
+| id | at | command | pos (sd) | facing (sd) | front (sd) | spread sd | source |
+|---|---|---|---|---|---|---|---|
+| dp_howard_deployed | 06:56 | howard | 1185,850 (60) | 180 (10) | 300 (80) | 10 | NPS brochure [V] |
+| dp_militia_deployed | 06:56 | militia | 1200,990 (60) | 180 (10) | | 10 | NPS brochure [V] |
+| dp_washington_reserve | 06:56 | washington | 1200,520 (150) | 180 (20) | | | NPS brochure [V], Walker [S] |
+| dp_brline_formed | 06:56 | brline | 1215,1506 (70) | 0 (10) | 400 (150) | 10 | Morgan's letter [S] |
+| dp_71st_reserve | 06:56 | 71st | 990,1660 (150) | 0 (15) | | | NPS brochure [V] |
+| dp_militia_retired_left | 07:22 | militia | 1420,760 (150) | | | | Wikipedia/Babits [S], NPS [V] |
+| dp_howard_holds_rise | 07:35 | howard | 1185,850 (60) | 180 (15) | 300 (90) | 15 | NPS brochure [V] |
+| dp_brline_on_howard | 07:35 | brline | 1200,925 (60) | 0 (15) | | 20 | NPS [V]; 30-yd volley, JAR [S] |
+| dp_71st_on_right | 07:45 | 71st | 960,900 (120) | 20 (30) | | | NPS [V], Wikipedia [S] |
+| dp_howard_charges | 07:55 | howard | 1185,880 (80) | 180 (20) | | | NPS [V], Morgan [S] |
+| dp_washington_br_right | 07:55 | washington | 1450,1000 (150) | | | | Wikipedia [S], NPS [V] |
+| dp_militia_br_left | 07:55 | militia | 900,920 (150) | | | | NPS [V], Wikipedia [S] |
+
+Timing: only 07:45 (Howard's misread order) and ~08:00 (end) are clock times in the sources (Wikipedia [S]); the fight had lasted "nearly an hour" by 07:45, so contact ~06:50-07:00. The 07:22 and 07:35 keyframes are placed by that sequence and carry wide position sds.

@@ -268,13 +268,14 @@
       "immediate": true,
       "volleys_then_retire": 2,
       "retire_to": [
-       760,
-       760
+       1460,
+       690
       ]
      },
      "doctrine": {
       "fire_range": 55
-     }
+     },
+     "note": "retire_to: Morgan's plan and the event both send the militia 'around the American left to the rear' and to re-form behind the third line (Wikipedia, Battle of Cowpens, after Babits 1998); the 17th LD on the British right pursued them there and was charged by Washington (NPS brochure, 'Getting Around Cowpens Battlefield'). The point is behind the left of Howard's line, in the swale before the second rise. Was (760, 760), behind the right: the wrong flank."
     },
     {
      "id": "howard",
@@ -299,7 +300,7 @@
        "men": 100,
        "name": "Virginia militia (ex-Continentals, left)",
        "at": [
-        1430,
+        1314,
         850
        ],
        "facing": 180,
@@ -315,11 +316,11 @@
        "name": "Maryland/Delaware Continentals",
        "line": [
         [
-         1050,
+         1140,
          850
         ],
         [
-         1340,
+         1276,
          850
         ]
        ],
@@ -333,11 +334,11 @@
        "name": "Virginia militia (ex-Continentals, right)",
        "line": [
         [
-         860,
+         1033,
          850
         ],
         [
-         960,
+         1124,
          850
         ]
        ],
@@ -351,7 +352,8 @@
      "initial": {
       "kind": "hold",
       "immediate": true
-     }
+     },
+     "note": "Frontage: ~600 men (NPS brochure: 'about 600 men') in two ranks, open files (awi_line 0.9 m a file), so about 270 m of files plus Steuben's 20-pace battalion intervals either side of the Continental battalion: about 300 m centred on the Green River road on the forward crest, 150 yd behind Pickens (NPS brochure). Was spread over 590 m with 50-120 m gaps that no source supports."
     },
     {
      "id": "washington",
@@ -933,71 +935,6 @@
    "desc": "Americans hold the rise at the end"
   },
   {
-   "id": "cp_rifles_fall_back",
-   "grade": "B",
-   "kind": "position",
-   "command": "rifles",
-   "at": "07:10",
-   "pos": [
-    1200,
-    1040
-   ],
-   "tol": 60,
-   "desc": "Skirmish screen has fired and withdrawn from its forward line toward the militia. NPS unit 6: the screen withdraws 100 yd (91 m) behind the militia's front; JAR gives 91-137 m. From the forward line at y 1140, 91-137 m back is y 1003-1049, so the centre is y 1040 with tolerance 60. The screen should be neither still forward nor well behind the militia line. Time is an ordered estimate (after first contact, about 07:00-07:10, conduct doc §9 T0 estimate). [grading proposal: docs/research/grading/cowpens.md]"
-  },
-  {
-   "id": "cp_militia_through_intervals",
-   "grade": "B",
-   "kind": "position",
-   "command": "militia",
-   "at": "07:18",
-   "pos": [
-    980,
-    900
-   ],
-   "tol": 80,
-   "desc": "Pickens's militia, after its volleys, are retiring back through the Continental line rather than routing. The point is midway between the militia line (y 990) and Howard's line (y 850), on the militia's own flank near the Virginia militia on the right (x 860-960). Sources: militia retire through the intervals of the line after two volleys (NPS, Wikipedia, Morgan's letter) and JAR says the orders were to fire one third at a time. Time is ordered; the scenario's militia retire is gated on frac 0.25 or 07:14, so 07:18 is a window, not a sourced clock. [grading proposal: docs/research/grading/cowpens.md]"
-  },
-  {
-   "id": "cp_washington_strikes_br_right",
-   "grade": "B",
-   "kind": "position",
-   "command": "washington",
-   "at": "07:32",
-   "pos": [
-    1480,
-    1420
-   ],
-   "tol": 160,
-   "desc": "Washington's dragoons have come round to the British right and rear, at the 17th LD's flank (x 1450-1600, just in front of y 1460). NPS and Wikipedia: Washington struck the British flank and rear after the militia's rally. British right is +x, since British face -y. Time is the scenario's 07:28 trigger plus travel; no source gives a minute for this charge. Tolerance is wide because the charge direction, not the exact spot, is sourced. [grading proposal: docs/research/grading/cowpens.md]"
-  },
-  {
-   "id": "cp_howard_on_rise",
-   "grade": "B",
-   "kind": "position",
-   "command": "howard",
-   "at": "07:55",
-   "pos": [
-    1200,
-    840
-   ],
-   "tol": 110,
-   "desc": "Howard's Continental line is back on the rise after the volley and bayonet charge, and has not been driven off it. The rise zone centre is (1200, 820). Sources: JAR and NPS have the line standing on the low hill and the bayonet charge carrying it forward; Wikipedia gives about 07:45 for the Virginia company's withdrawal, and Howard's line held (`howard_holds`). Time is 07:55 (after the 07:45 turning point, before the 08:00 end). [grading proposal: docs/research/grading/cowpens.md]"
-  },
-  {
-   "id": "cp_brline_driven_back",
-   "grade": "C",
-   "kind": "position",
-   "command": "brline",
-   "at": "07:50",
-   "pos": [
-    1200,
-    1560
-   ],
-   "tol": 170,
-   "desc": "British front line has been driven back from its deployment line (y 1460) toward its rear (+y, British retreat_bearing 180), after the volley-and-charge and the envelopment. Sources: Wikipedia and NPS give a surrender about 08:00 and a line that broke; neither gives a distance. The point is about 100 m behind deployment, with wide tolerance. Grade C because the displacement is design-derived, not sourced. [grading proposal: docs/research/grading/cowpens.md]"
-  },
-  {
    "id": "cp_br_killed",
    "grade": "B",
    "kind": "losses",
@@ -1026,6 +963,191 @@
    "min": 0.008,
    "max": 0.016,
    "desc": "American killed 15-31 of 1,932 (0.008-0.016). Sources: 25 (Babits infobox), 24 (Young), 12 (NPS preliminary). 25/1,932 = 0.013. The minimum is set to admit the NPS preliminary 12 at the lower edge (12/1,932 = 0.006, so 0.008 is slightly above it; the NPS figure is a preliminary count and is not used as a hard bound). [grading proposal: docs/research/grading/cowpens.md]"
+  },
+  {
+   "id": "dp_howard_deployed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "howard",
+   "at": "06:56",
+   "pos": [
+    1185,
+    850
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 10,
+   "front": 300,
+   "front_sd": 80,
+   "spread_sd": 10,
+   "desc": "Howard's line on the forward crest, about 150 yd (137 m) behind Pickens's militia, facing the British (south): NPS brochure 'Getting Around Cowpens Battlefield' [V]. About 600 men (NPS brochure [V]) in two ranks of open files plus battalion intervals: about 300 m, sd 80 m because no source gives the frontage (one popular summary has a 200-yd front [U]). [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_militia_deployed",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "militia",
+   "at": "06:56",
+   "pos": [
+    1200,
+    990
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 10,
+   "spread_sd": 10,
+   "desc": "Pickens's militia line 90 yd behind the sharpshooters and 150 yd in front of Howard (NPS brochure [V]; Armchair General, M. Walker [S]), facing south. Frontage unsourced, not tested. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_washington_reserve",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "washington",
+   "at": "06:56",
+   "pos": [
+    1200,
+    520
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "Washington's dragoons hidden 'behind that crest' (NPS brochure [V]), behind a second low rise (Walker [S]); Morgan: posted 'at such a Distance in their Rear as not to be subjected to the Line of Fire' (letter to Greene [S]). Distance unsourced: pos sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_brline_formed",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "brline",
+   "at": "06:56",
+   "pos": [
+    1215,
+    1506
+   ],
+   "pos_sd": 70,
+   "facing": 0,
+   "facing_sd": 10,
+   "front": 400,
+   "front_sd": 150,
+   "spread_sd": 10,
+   "desc": "Tarleton's infantry 'drew up in single Line of Battle 400 yds in Front of our advanced Corps' (Morgan to Greene, 19 Jan 1781 [S]): 366 m south of the rifle screen at y 1140, so y 1506, facing north. 7th Foot on the left, Legion infantry, light infantry on the right, guns between (Walker [S]). Frontage unsourced: 571 men in two open-file ranks (~260 m) plus intervals and guns, ~400 m, sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_71st_reserve",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "71st",
+   "at": "06:56",
+   "pos": [
+    990,
+    1660
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "71st in reserve behind the British line (NPS brochure [V]: 'in reserve, a brigade of Highlanders'); later sent round the British left, so placed behind the left. Distance behind the line unsourced: pos sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_militia_retired_left",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "militia",
+   "at": "07:22",
+   "pos": [
+    1420,
+    760
+   ],
+   "pos_sd": 150,
+   "desc": "After its volleys the militia went 'around the American left to the rear as planned' to re-form behind the third line (Wikipedia after Babits [S]); 'the dragoons on the British right pursued the militia but were driven back' by Washington (NPS brochure [V]). Centre between the left of Howard's line and the swale behind it. Time: the militia phase is the first ~20 min of a fight that had lasted 'nearly an hour' at 07:45 (Wikipedia [S]); sd 150 m covers being still on the move. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_howard_holds_rise",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "howard",
+   "at": "07:35",
+   "pos": [
+    1185,
+    850
+   ],
+   "pos_sd": 60,
+   "facing": 180,
+   "facing_sd": 15,
+   "front": 300,
+   "front_sd": 90,
+   "spread_sd": 15,
+   "desc": "'The British surged onto the third line, and the fighting became pitched' (NPS brochure [V]): Howard's line still on the crest, facing south, in one front, before the 07:45 misread order. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_brline_on_howard",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "brline",
+   "at": "07:35",
+   "pos": [
+    1200,
+    925
+   ],
+   "pos_sd": 60,
+   "facing": 0,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "The British line in a stand-up fire fight with Howard's line (NPS brochure [V]); the final American volley came at about 30 yd (JAR 2025 [S]), so the line stood within ~30-100 yd of Howard: y 850 + 75 m, sd 60 m. Facing north in one front. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_71st_on_right",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "71st",
+   "at": "07:45",
+   "pos": [
+    960,
+    900
+   ],
+   "pos_sd": 120,
+   "facing": 20,
+   "facing_sd": 30,
+   "desc": "'The Highlanders threatened to outflank the American right' (NPS brochure [V]); the 71st 'ordered to flank the American right' (Wikipedia [S]), opposite Howard's right (west) end, facing north-east into it. Wikipedia gives about 07:45 for Howard's misread order that this threat provoked. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_howard_charges",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "howard",
+   "at": "07:55",
+   "pos": [
+    1185,
+    880
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "After the volley at ~30 yd and the bayonet charge Howard's line is forward on and before the rise, facing south, the British giving way (NPS brochure [V]; Morgan: 'formed, advanced on the Enemy & gave them a fortunate Volley' [S]). The misread withdrawal went back 'about 50 paces'/'100 yards' (JAR [S]) and the charge forward again, so pos sd 80 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_washington_br_right",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "washington",
+   "at": "07:55",
+   "pos": [
+    1450,
+    1000
+   ],
+   "pos_sd": 150,
+   "desc": "'Washington's cavalry came around from behind the opposite American left and hit the British on their right flank and rear' (Wikipedia [S]; NPS brochure: 'Washington's cavalry rode again into the swirling fight' [V]). British right flank of a line engaged ~75 m before Howard: x ~1450, y ~1000; sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "dp_militia_br_left",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "militia",
+   "at": "07:55",
+   "pos": [
+    900,
+    920
+   ],
+   "pos_sd": 150,
+   "desc": "'On the British left, Pickens's militia opened a galling fire on the dragoons and Highlanders' (NPS brochure [V]); 'charged out from behind the hill ... to hit the 71st Highlanders on Tarleton's left flank and rear' (Wikipedia [S]). Round the American right, against the 71st at about x 900-1000; sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
   }
  ],
  "grading": {
