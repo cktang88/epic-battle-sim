@@ -1500,10 +1500,10 @@ impl Default for Tuning {
             fire_cover: 0.0,
             fire_canopy: 0.0,
             fire_sil: 0.0,
-            cav_strike: 0.0,
+            cav_strike: 1.0,
             resupply: 0.0,
-            rally_recharge: 0.0,
-            eleph_flank: 0.0,
+            rally_recharge: 1.0,
+            eleph_flank: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
