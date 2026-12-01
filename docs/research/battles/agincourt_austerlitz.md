@@ -163,9 +163,11 @@ Sources: https://en.wikipedia.org/wiki/Battle_of_Austerlitz ; https://www.britan
 
 ### B3. Terrain
 
-- **Pratzen Heights:** "Gently sloping hill" per Wikipedia. **No elevation or dimensions were found in fetched sources.** The brief's terrain description (elevation, size) should be checked against a survey or Duffy. **[unverified]**
-- **Goldbach:** Width and depth not in fetched sources. **[unverified]**
-- **Frozen ponds (Satschan / Menitz ponds):** Named in the brief; not confirmed in fetched text. Treat as **[unverified]**.
+- **Pratzen Heights:** "Gently sloping hill" per Wikipedia. Heights found in the re-map (2026-12-01, `docs/research/review/austerlitz_remap.md`): the Pratzeberg (Pracky kopec, Cairn of Peace) 324 m (OSM peak tag; austerlitz.org trail PS20 "324 above sea level") [S], SRTM 30 m 323 m [S]; the Stare Vinohrady 296 m (austerlitz.org PS7) or 290 m (komoot) [S], SRTM 292 m; the Goldbach at Kobelnitz 205-210 m, Sokolnitz 204-207 m, Telnitz 194-198 m (SRTM) [S]. So the Pratzeberg stands **115-125 m** above the Goldbach valley below it, and the northern plateau (Stare Vinohrady) about 75-80 m above the brook at Puntowitz. The brief's "about 100 m" holds for the southern summit. Pratze village lies in the brook ravine at ~248 m.
+- **Goldbach:** the Ricka of today (OSM relation 7052180, `alt_name` Zlaty potok), through Puntowitz, Kobelnitz, Sokolnitz and Telnitz to the Littawa below Menitz [S]. Width and depth not in fetched sources **[unverified]**.
+- **Frozen ponds (Satschan / Menitz ponds):** confirmed. The Satschan (Zatcany) pond lay between Telnitz, Augezd and Satschan on the Littawa, the Menitz pond south-west of it, with a dam between them (austerlitz.org trail PS13-14 [S]); drained 1834-36 and 1819-22 (Zatcany municipal trail text, via search [S]). Outlines read from the USMA Department of History maps of the battle (Wikimedia Commons) [S]. The same maps show a large pond west of Kobelnitz and a small one below Puntowitz (austerlitz.org PS22 "Ponetovice pond") [S].
+- **Santon:** a knoll on the Olmutz road west of Bosenitz (Tvarozna), OSM peak 296 m, SRTM 284 m, about 35-40 m above the Bosenitz brook [S]; 3.1 km east of Sokolnitz.
+- **Bosenitz** is Tvarozna (Wikipedia [S]); the Bosenitz brook is the Tvarozensky potok and Roketnice, joining the Goldbach at Puntowitz (OSM) [S].
 - **Morning fog / mist:** In the valleys; clears ~08:45 (Wikipedia). Concealment until about 09:00.
 - **Allied concentration:** Allied troops formed up in the valleys east of the Pratzen; French bivouac west of the Goldbach.
 
@@ -234,8 +236,8 @@ T = 0 at ~08:00 (first Allied attack on Telnitz). Assertions:
 
 1. Agincourt width: brief says 900–1,200 m; Sumption gives ~690–750 m (750 yd). Use ~750 m as the primary target with 690–1,200 m tolerance until primary survey data.
 2. Agincourt "English 3 battles" division breakdown: not confirmed in fetched text; verify with Curry / Barker.
-3. Austerlitz Pratzen elevation and size: not found. Verify with Duffy / Goetz or a survey.
-4. Austerlitz frozen ponds and Goldbach width: not found. Verify.
+3. Austerlitz Pratzen elevation and size: found in the 2026-12-01 re-map (B3): Pratzeberg 324 m, ~115-125 m above the Goldbach.
+4. Austerlitz frozen ponds: located (B3). Goldbach width: not found. Verify.
 5. Castle (in brief) not checked.
 6. Keegan's *Face of Battle* was not fetched directly; page references (pp.90–91, 112) come from a secondary fetched summary and should be verified against the book.
 7. Several Austerlitz clock times are inferred from the brief; the fetched Wikipedia text gave ~08:00, ~08:45, ~09:00 only.

@@ -24,8 +24,8 @@ Tags: [V] read in the source text; [S] secondary source read this session or car
 | 1st Column at Telnitz | Fought for the village from 08:00 | One battalion at a time attacks; the other 10 stand stacked 10 m apart within 250 m, "Moving", for 4 h | (b) engine: every body of a column given an attack-to-point converges on the one point | Reported |
 | Artillery | Guns limber to move | Batteries move unlimbered at ~3.5 m/min (IV Corps battery 2: 08:55 to 09:45 covered 180 m); the Allied column batteries never reach the front | (b) engine: no limber/unlimber on move orders | Reported |
 | Allied 2nd and 3rd Columns after taking Sokolnitz | Stalled, then were trapped | Idle in march column 4-5 km deep beyond Sokolnitz, 300 m from idle French | (c) (the left wing did stall) / (b) (column depth) | Reported (column depth) |
-| Murat's cavalry | Faced east between Lannes and Bernadotte, in lines | Rows facing north; rotating them in place stacks Nansouty's and d'Hautpoul's lines on each other (audit overlap 0.4 to 0.9), so left as it was | (a), needs a re-layout | Open item |
-| Map scale | Sokolnitz to the Pratzeberg ~2.9 km; Santon east of Sokolnitz | 2.05 km; Santon 0.55 km west of Sokolnitz; compressed ~0.6x north of Sokolnitz [U: from village coordinates, not checked here] | (a) map | Open item: needs a re-map; keyframes use the map's own features with wide sds |
+| Murat's cavalry | Faced east between Lannes and Bernadotte, in lines | Rows facing north; rotating them in place stacks Nansouty's and d'Hautpoul's lines on each other (audit overlap 0.4 to 0.9), so left as it was | (a), needs a re-layout | **Done 2026-12-01** (`austerlitz_remap.md`): four division lines 300 paces apart facing bearing 80 toward Bagration and Liechtenstein, in the Bosenitz brook valley north-west of Girzikowitz |
+| Map scale | Sokolnitz to the Pratzeberg ~2.9 km; Santon east of Sokolnitz | 2.05 km; Santon 0.55 km west of Sokolnitz; compressed ~0.6x north of Sokolnitz [U: from village coordinates, not checked here] | (a) map | **Done 2026-12-01** (`austerlitz_remap.md`): map rebuilt on Nominatim/OSM coordinates and SRTM relief. On the ground Sokolnitz to the Pratzeberg is 3.5 km and the Santon lies 3.1 km east of Sokolnitz |
 
 ## 3. Fixes (scenario)
 - 88 French bodies of IV and I Corps, Oudinot and the Guard face east at the start; the 09:15 Guard foot and Oudinot moves arrive facing east.
@@ -33,6 +33,7 @@ Tags: [V] read in the source text; [S] secondary source read this session or car
 - Kienmayer's order split: infantry on Telnitz, cavalry covering.
 - 11:00 Guard cavalry move to the Stare Vinohrady (hour [U]).
 - Four position checkpoints replaced by 17 disposition keyframes.
+- Follow-up 2026-12-01: the map was re-made on the real ground and every keyframe, zone and script target moved with it. Murat was re-laid. See `docs/research/review/austerlitz_remap.md` and grading section 9.
 
 ## 4. Evidence
 | | 08:30 | 09:45 |

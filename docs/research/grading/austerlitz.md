@@ -47,6 +47,8 @@ Ready-to-paste:
 
 ### Coordinate frame (derived from the JSON)
 
+**Superseded 2026-12-01:** the map was re-made on real coordinates; see section 9 for the new frame. The coordinates in this section and in section 8 are those of the old, compressed map.
+
 - Map 11000 x 11500 m. Pratzen zone centred (6100, 5900), r 900 (`pratzen`, key). Pratzen crest 324 m [S napoleon-empire], about 40 m above surroundings.
 - French units sit in the west (x 2400-4700). Allied units sit in the east (x 5500-8400). Allied retreat bearing 90 (east), French retreat bearing 270 (west).
 - Goldbach stream runs roughly from (4300,4500) south to (4800,9400) [JSON `stream` features]. Telnitz (4650,8800) and Sokolnitz (4450,7200) sit on its west bank, in the French right. The Allied columns cross the stream toward them.
@@ -183,13 +185,13 @@ Caveats:
 
 ---
 
-## 8. Disposition keyframes (realism review, 2026-12-01)
+## 8. Disposition keyframes (realism review, 2026-12-01; positions superseded by section 9)
 
 The four position checkpoints of section 3 (`legrand_tel_hold`, `legrand_sok_hold`, `liech_cover_centre`, `davout_goldbach_hold`) are replaced by 17 disposition keyframes (`dp_*`). Tags: [V] read in the source this session; [S] secondary source read this session or in the conduct doc; [U] unverified.
 
 ### Map frame and its limits
 Goldbach x ~4300-4800 (stream polyline); Telnitz (4650,8800); Sokolnitz (4450,7200) and castle (4330,6950); Kobelnitz (4350,5500); Pratzen plateau hill centre (6500,5700), zone (6100,5900); Stare Vinohrady zone (6900,4900); Santon hill (3900,2500); Olmutz road y ~3400-3500. The French are west and face east (90); the Allies east and face west (270).
-Against the ground (village coordinates, [U] from memory, not checked this session) the map is compressed about 0.6x north of Sokolnitz: Sokolnitz to the Pratzeberg is ~2.9 km east on the ground and 2.05 km on the map; the Santon lies ~2.6 km east of Sokolnitz on the ground but 0.55 km *west* of it on the map. The keyframes therefore use the map's own features, with position sds of 200-600 m. A re-map is an open item, not done here.
+Against the ground (village coordinates, [U] from memory, not checked this session) the map is compressed about 0.6x north of Sokolnitz: Sokolnitz to the Pratzeberg is ~2.9 km east on the ground and 2.05 km on the map; the Santon lies ~2.6 km east of Sokolnitz on the ground but 0.55 km *west* of it on the map. The keyframes therefore use the map's own features, with position sds of 200-600 m. A re-map is an open item, not done here. **Done 2026-12-01: section 9** (the ground figures above were close; on the real coordinates Sokolnitz to the Pratzeberg is 3.5 km and the Santon lies 3.1 km east of Sokolnitz).
 
 ### Sourced facts used
 - Battle opened ~08:00 at Telnitz, "which the 3rd Line Regiment defended"; Sokolnitz held by the 26e Legere and tirailleurs (Wikipedia [S]).
@@ -221,3 +223,102 @@ Against the ground (village coordinates, [U] from memory, not checked this sessi
 | dp_friant_goldbach (C) | 14:30 | friant | 4500,8100 (600) | 90 (30) | |
 
 No frontage or depth is tested: no source read gives one for a division or column at Austerlitz.
+
+---
+
+## 9. Re-map on the real ground (2026-12-01)
+
+Report: `docs/research/review/austerlitz_remap.md`. Tags: [V] read in the source this session; [S] secondary source or dataset read this session; [U] unverified or a placement choice.
+
+### Frame
+Local metric grid, north up: origin 49.202 N, 16.680 E (the north-west corner); x = (lon - 16.680) x 72,967 m, y = (49.202 - lat) x 111,212 m (WGS84 metres per degree at 49.14 N). Map 13,200 x 13,800 m, cell 10 m. It runs from Podoli and the Santon in the north to the Menitz pond in the south, and from Menitz to east of Krzenowitz. Austerlitz (Slavkov) lies 1.1 km beyond the east edge, at (14331,5383); the Allied retreat bearing stays 90.
+
+### Places (Nominatim / OpenStreetMap, 2026-12-01 [S]; village point = OSM admin-centre node)
+| Place | lat, lon | new x,y | old x,y | Source |
+|---|---|---|---|---|
+| Telnitz (Telnice) | 49.1019, 16.7178 | 2758,11132 | 4650,8800 | Nominatim [S] |
+| Sokolnitz (Sokolnice) | 49.1137, 16.7211 | 2999,9820 | 4450,7200 | Nominatim [S] |
+| Sokolnitz castle | 49.1192, 16.7266 | 3400,9208 | 4330,6950 | OSM 'zamek Sokolnice' [S] |
+| Pheasantry | ~49.123-49.128, 16.729-16.734 | 3560-3930, 8330-8960 | (light woods 4650-5250, 7500-8050) | OSM 'Bazantnice' road north of the castle park [S]; extent [U] |
+| Kobelnitz (Kobylnice) | 49.1380, 16.7318 | 3780,7118 | 4350,5500 | Nominatim [S] |
+| Puntowitz (Ponetovice) | 49.1522, 16.7423 | 4546,5538 | (unlabelled town 3300,5300?) | Nominatim [S] |
+| Girzikowitz (Jirikovice) | 49.1671, 16.7585 | 5728,3881 | none | Nominatim [S] |
+| Pratzeberg (Pracky kopec) 324 m | 49.1279, 16.7635 | 6093,8241 | hill 6500,5700 | OSM peak, ele 324 [S]; austerlitz.org PS20 324 m [S] |
+| Pratze (Prace) | 49.1413, 16.7652 | 6217,6751 | zone 6100,5900 | Nominatim [S] |
+| Stare Vinohrady 290-296 m | 49.1482, 16.7859 | 7727,5983 | zone 6900,4900 | komoot highlight 7937758 [S]; austerlitz.org PS7 296 m [S] |
+| Blasowitz (Blazovice) | 49.1657, 16.7858 | 7720,4037 | (town 5500,3700?) | Nominatim [S] |
+| Krug (Kruh, inn on the road) | 49.1846, 16.7995 | 8719,1935 | none | OSM bus stop 'Holubice, kruh' on road 430 [S] |
+| Holubice | 49.1775, 16.8121 | 9639,2725 | none | OSM village node [S] |
+| Santon 284-296 m | 49.1885, 16.7639 | 6122,1501 | hill 3900,2500 | OSM peak, ele 296 [S]; SRTM 284 [S] |
+| Bosenitz (Tvarozna) | 49.1918, 16.7715 | 6676,1134 | none | Nominatim [S]; German name: Wikipedia via search [S] |
+| Zuran 286 m | 49.1798, 16.7384 | 4261,2469 | none | OSM viewpoint [S] |
+| Augezd (Ujezd u Brna) | 49.1043, 16.7574 | 5648,10865 | town 5600,9400 | Nominatim [S] |
+| Satschan (Zatcany) | 49.0879, 16.7337 | 3918,12689 | none | Nominatim [S] |
+| Krzenowitz (Krenovice) | 49.1422, 16.8293 | 10894,6651 | none | Nominatim [S] |
+| Posoritz post-house | 49.1852, 16.8262 | 10668,1868 | none | OSM 'Stara Posta' [S] |
+| Austerlitz (Slavkov) | 49.1536, 16.8764 | 14331,5383 (off map) | none | Nominatim [S] |
+
+Lines: the Goldbach is the Ricka (OSM relation 7052180, `alt_name` Zlaty potok) [S], simplified to 40 m. The Bosenitz brook is the Tvarozensky potok and the Roketnice (OSM) [S], joining the Goldbach at Puntowitz. The Pratzen brook is the Pracky potok (OSM) [S]: the "Kobelnitz and Puntowitz ravines" run up it to Pratze. The Littawa is OSM relation 7033415 [S]. The Brno-Olomouc road is OSM route II/430, the old imperial road past Bellowitz, the Santon, Krug and the Posoritz post-house [S]. Village roads along the Goldbach and over the Pratzen are drawn village to village [U, modern line].
+
+Ponds: the Satschan and Menitz ponds (drained 1819-36) and the Kobelnitz and Puntowitz ponds are traced from the USMA Department of History maps "Situation, 1800 Hours, 1 December" and "Situation, 0900 Hours, 2 December" (Wikimedia Commons) [S]. The maps are drawn loosely: an affine fit on 11 villages leaves ~200 m rms, so the traces are rubber-sheeted (affine plus inverse-distance residuals on the villages). Their outlines are [U] to about 200 m.
+
+### Relief
+SRTM 30 m heights (OpenTopoData `srtm30m`) were sampled on a 200 m grid over the map (4,690 points) [S]. They were fitted with the map format's own primitives: a level `set`, a `tilt`, 70 gaussian `hill`s (radii 450-4,000 m, chosen greedily, weighted to the battle area) and four summit corrections (the Santon, the Pratzeberg, the Stare Vinohrady and the Zuran). The fit's rms error is 5.9 m in the battle area. Check of "about 100 m": Pratzeberg 321 m on the map (323 SRTM, 324 survey) against the Goldbach at Kobelnitz 211, Sokolnitz 207 and Telnitz 196 m. So the summit stands **110-125 m** above the valley below it [S], and the northern plateau (Stare Vinohrady 291 m) about 75 m above the brook at Puntowitz (218 m). The old map had a 122 m gaussian on a 200 m base.
+
+### Positions (06:30, 2 December), and how they were placed
+The 1 December 18:00 positions come from USMA map 22 (read through the affine fit, ~200 m) [S]: Lannes from the Santon to (6060,3420); Bessieres's Guard by the Zuran (3160,2490); Bernadotte on the road at Bellowitz (2160,2140); Murat north of Schlapanitz (2710,3450); Vandamme (4450,4520) and St-Hilaire (3830,5350) west of the Goldbach; Legrand behind the Goldbach, with outposts from Kobelnitz to Telnitz. On the Allied side: Dokhturov from (4950,10690) to (6980,8760); Langeron from (6220,8080) to (7370,6070); Przybyszewski about (7400-8080, 5130-6100); Kollowrath and Miloradovich about (9270,6230); Liechtenstein about (7800,6880); the Russian Guard by Krzenowitz (11380,6860); Bagration off the map north-east, by Raussnitz. The 09:00 positions come from USMA map 23 [S]: Lannes (7000,2000-2400); Murat (5900,3130), heading for (7180,3400); Bernadotte (6850-6900, 3870-4240); Vandamme (6440,5440); St-Hilaire (6150,6710); Bagration's head at Krug (8870-9080, 1960-2190); Liechtenstein (7710-8530, 3430-3640); the Russian Guard (7330-8480, 3920-4120); Kollowrath (8160,6540).
+
+| Command | 06:30 centre | facing | Basis |
+|---|---|---|---|
+| St-Hilaire | 4610,6370 | 108 | East of the Goldbach below Puntowitz-Kobelnitz (Sigler 2011 [S]). Vare on the left, Morand beside him, Thiebault 300 paces behind |
+| Vandamme | 5630,4710 | 112 | "Massed in front of" Girzikowitz (Sigler [S]) |
+| Legrand | Telnitz 2670,11130; Sokolnitz and castle 2860,9770; reserve 3250,8525 | 90 | Lower Goldbach from Kobelnitz to Telnitz (Sigler [S]); 3e Ligne in Telnitz, 26e Legere in Sokolnitz (Wikipedia [S]); reserve spot [U] |
+| Lannes | Suchet 6130,1610; Caffarelli 6040,2680 | 100 | Santon to Girzikowitz (USMA 22 [S]); Santon held by an infantry regiment with 18 guns (Wikipedia [S]); division order [U] |
+| Murat | 5285,3065, four lines | 80 | Between Lannes and Bernadotte (USMA 23 [S]), facing the Allied right; order of lines [U] |
+| Bernadotte | 5035,4170 | 90 | Behind Girzikowitz (USMA 23 [S]; dawn spot [U]) |
+| Guard | foot 4480,2880; horse 4300,3615 | 90 | Between the Zuran and Girzikowitz (austerlitz.org PS2, PS23 [S]) |
+| Oudinot | 3520,5420 | 90 | By the Puntowitz pond (austerlitz.org PS22 [S]; spot [U]) |
+| Davout (arrivals) | west edge, y 11560-11880 | 90 | From Raigern by the south-west (USMA 23 [S]) |
+| Kienmayer | 4710,10960 (cavalry 5150,11310) | 265/270 | Below Augezd on the road to Telnitz [U] |
+| 1st Column | 5810,9910 | 248 | Above Augezd (USMA 22 [S]) |
+| 2nd Column | 7000,7400 | 243 | On the Pratzeberg (USMA 22 [S]) |
+| 3rd Column | 7650,5580 | 230 | North of Pratze (USMA 22 [S]) |
+| 4th Column | 9160,6210 | 262 | East of Pratze (USMA 22 [S]) |
+| Liechtenstein | 7820,7000 | 270 | Bivouac behind Langeron (USMA 22 [S]) |
+| Bagration | 9360,1880 | 270 | Posoritz post-house to Krug and Holubice (austerlitz.org PS25-26; USMA 23 [S]) |
+| Russian Guard | 11450,6110 | 270 | By Krzenowitz (USMA 22 [S]) |
+
+Intervals: battalion columns at the 1791 deploying interval, line3 front + 8 toises (15.6 m) [V] (`docs/research/params/drill_manuals_1791_1792.md`). French battalions stand at 112-126 m centres; the 650-man Russian battalions at 146 m [U: Russian regulations not read]. Lines are 300 paces (228.6 m) apart (Dundas 1788 [V], same note). Cavalry regiments are 30 m apart in line [U: no cavalry interval sourced]. No two bodies overlap at 06:30.
+
+Script changes forced by the ground (all [S] unless marked):
+- 3rd Column ordered at 07:00, was 08:05: the columns marched from about 07:00 (conduct doc), Przybyszewski's men "engaged in battle from 7 a.m." (Wikipedia), and "by 0800 the last of the first three columns had cleared the Pratzeberg" (Sigler). On the real ground its march to the castle is ~5.5 km, against 2.7 km on the old map.
+- Liechtenstein's 07:15 move goes to (7550,3250), west of Blasowitz (USMA 23), by the gap between the 3rd and 4th Columns [U route].
+- The Russian Guard moves up behind Blasowitz at 07:00 (USMA 23 position [S], hour [U]).
+- Lannes advances to (7400,2050), east of the Santon on the road (USMA 23 [S]).
+- The 1st-3rd Column batteries and Miloradovich's start limbered: they march with their columns. Left unlimbered, they crawl at ~3.5 m/min under a move order (review engine item 2), and on the real ground the 4th Column's guns stood as a gun line 500 m from the Stare Vinohrady and broke Vandamme by roundshot (seed 3: 170 of 245 casualties in one battalion came from one light battery). Kollowrath's two batteries stay in battery at the rear of the bivouac [U]; limbered, they converge on one point and stand on each other (review engine item 1).
+- Every other script target is moved to the same feature on the real ground, for example Telnitz, Sokolnitz, the castle, the Stare Vinohrady and the Pratzeberg.
+
+Zones: `pratzen` is a circle through the Pratzeberg summit and Pratze village, (6150,7500) r 1000. `telnitz` and `sokolnitz` sit on the villages. `staro_vinohrady` is at (7727,5983) r 500. `ponds` covers the Satschan pond, (4170,12280) 3000 x 1340.
+
+### Keyframes (real ground)
+| id | at | command | pos (sd) | facing (sd) | basis |
+|---|---|---|---|---|---|
+| dp_sth_massed | 08:30 | st_hilaire | 4620,6330 (300) | 108 (20) | Sigler [S] |
+| dp_vandamme_massed | 08:30 | vandamme | 5630,4710 (300) | 112 (20) | Sigler [S] |
+| dp_telnitz_held | 08:30 | legrand_tel | 2700,11130 (200) | 90 (25) | Wikipedia, Sigler [S] |
+| dp_sokolnitz_held | 08:30 | legrand_sok | 2900,9700 (250) | 90 (25) | Wikipedia [S] |
+| dp_col1_telnitz | 08:30 | col1 | 3300,11050 (400) | 260 (25) | Wikipedia; USMA 23 [S] |
+| dp_col2_descending (C) | 08:30 | col2 | 4500,9200 (500) | 243 (25) | conduct doc; USMA 23 [S] |
+| dp_col4_plateau | 08:30 | col4 | 8700,6400 (500) | 262 (20) | historyofwar [S]; midway between USMA 22 and 23 [S, interpolated] |
+| dp_sth_pratzeberg | 09:45 | st_hilaire | 6200,7500 (350) | 90 (30) | Sigler's 'hook', frenchempire [S] |
+| dp_vandamme_climbing | 10:00 | vandamme | 7550,5900 (400) | 112 (30) | "less than twenty minutes" (Wikipedia [S]); was 600 m short of the hill |
+| dp_col4_counter | 09:45 | col4 | 7000,7000 (400) | 265 (35) | historyofwar, Sigler [S] |
+| dp_bagration_line (C) | 10:00 | bagration | 9200,1950 (450) | 270 (25) | Wikipedia, austerlitz.org, USMA 23 [S] |
+| dp_lannes_advance (C) | 10:00 | lannes | 7200,2200 (500) | 90 (20) | USMA 23 [S] |
+| dp_rguard_counter | 12:45 | rguard_inf | 8000,5500 (450) | 245 (30) | historyofwar; USMA 23 [S] |
+| dp_vandamme_vinohrady | 12:45 | vandamme | 7550,5900 (400) | 90 (35) | historyofwar [S] |
+| dp_guard_cav_rapp (C) | 13:15 | guard_cav | 7600,5600 (500) | | frenchempire [S]; hour [U] |
+| dp_sth_wheel_south (C) | 14:30 | st_hilaire | 4300,9000 (600) | 230 (40) | Sigler, Wikipedia [S] |
+| dp_friant_goldbach (C) | 14:30 | friant | 2750,10450 (600) | 90 (30) | historyofwar [S] |
+
+Sources added this section: Nominatim and the OpenStreetMap API (ODbL); OpenTopoData SRTM 30 m; USMA Department of History, "Austerlitz and Vicinity, 1805", maps 22 and 23 (Wikimedia Commons); J. Sigler, "The Battle of Austerlitz and the Principles of War", napoleon.org (Napoleonic Scholarship 4, 2011); austerlitz.org history trail (PS1-PS29); komoot highlight 7937758 (Stare Vinohrady).
