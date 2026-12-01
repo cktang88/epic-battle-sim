@@ -529,8 +529,11 @@ impl World {
             let mut threat_men = 0.0f32;
             let mut threat_by: Vec<(u32, f32)> = vec![];
             let mut best_target: Option<(u32, f32)> = None;
+            let mut nf_cands: Vec<(f32, u32)> = Vec::new();
             let mut front: Option<(u32, f32)> = None;
-            let axis_r = V2::from_bearing(self.els[i].axis).perp();
+            // (frame_k) the frontal corridor is measured across the body's own front, the frame
+            // `behind` and the fire arc already use; 0 = across its order's axis of advance
+            let axis_r = if self.tun.frame_k > 0.0 { V2::from_bearing(self.els[i].facing).perp() } else { V2::from_bearing(self.els[i].axis).perp() };
             let my_half_w = self.els[i].width * 0.5;
             let my_depth = self.els[i].depth;
             let rng_max = self.max_range(i);
@@ -870,11 +873,26 @@ impl World {
                         // same result as testing every candidate (the best clear one wins)
                         if flat {
                             cands.push((score, j as u32));
-                        } else if best_target.map(|b| score < b.1).unwrap_or(true) {
-                            best_target = Some((j as u32, score));
+                        } else {
+                            // (los_pick_k) kept, for the next-best choice when the best is out of sight
+                            if self.tun.los_pick_k > 0.0 && full {
+                                nf_cands.push((score, j as u32));
+                            }
+                            if best_target.map(|b| score < b.1).unwrap_or(true) {
+                                best_target = Some((j as u32, score));
+                            }
                         }
                     }
                 }
+            }
+            // (los_pick_k) every candidate in score order (flat fire: all are in `cands`; otherwise in
+            // `nf_cands`), for the line-of-sight test made below; `true` = flat (line of fire tested)
+            let mut los_cands: Vec<(f32, u32, bool)> = Vec::new();
+            if self.tun.los_pick_k > 0.0 && full {
+                los_cands.extend(cands.iter().map(|c| (c.0, c.1, true)));
+                los_cands.extend(nf_cands.iter().map(|c| (c.0, c.1, false)));
+                // stable: equal scores keep encounter order, as the choice above
+                los_cands.sort_by(|a, b| a.0.total_cmp(&b.0));
             }
             // flat-trajectory fire: the best-scored candidate with a clear line, testing the (costly)
             // line of fire in score order only until one passes -- same choice as testing them all
@@ -935,6 +953,34 @@ impl World {
                     let v = self.los_between(i, t as usize);
                     if v < 0.15 {
                         self.els[i].target = None;
+                        // (los_pick_k) the next best candidate it can see and (flat fire) has a clear
+                        // line of fire to. Those scored ahead of the dropped one failed the line of
+                        // fire (flat) or score worse (lobbed), so the search starts after it.
+                        if self.tun.los_pick_k > 0.0 {
+                            let mut pick = None;
+                            let from = los_cands.iter().position(|c| c.1 == t).map(|p| p + 1).unwrap_or(0);
+                            for &(_, c, fl) in &los_cands[from..] {
+                                if fl {
+                                    let r = self.obbs[i].gap(&self.obbs[c as usize]).max(1.0);
+                                    let ok = if self.tun.traj_k > 0.0 {
+                                        match self.fire_arc(i, r) {
+                                            None => true,
+                                            Some(h) => self.fire_clear_rays(i, c as usize, &near_buf, h, mask_mis_only) >= 0.2,
+                                        }
+                                    } else {
+                                        self.fire_clear(i, c as usize, &near_buf) >= 0.2
+                                    };
+                                    if !ok {
+                                        continue;
+                                    }
+                                }
+                                if self.los_between(i, c as usize) >= 0.15 {
+                                    pick = Some(c);
+                                    break;
+                                }
+                            }
+                            self.els[i].target = pick;
+                        }
                     }
                 }
             }
@@ -1170,7 +1216,8 @@ impl World {
                 let never = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Never));
                 let held = e.contacts.iter().any(|c| !self.els[c.0 as usize].state.fleeing());
                 let busy = e.charge.map(|c| !self.els[c as usize].state.fleeing()).unwrap_or(false);
-                if (matches!(kind, Kind::Cavalry | Kind::Chariot) || light_foot) && !never && !held && !busy && !e.state.fleeing() && e.state != MState::Wavering {
+                let gated = self.tun.pursuit_gate_k > 0.0 && self.pursuit_halted(i);
+                if (matches!(kind, Kind::Cavalry | Kind::Chariot) || light_foot) && !never && !held && !busy && !gated && !e.state.fleeing() && e.state != MState::Wavering {
                     // the nearest fugitive of a broken army within sight (fog and light)
                     let (pos, side) = (e.pos, e.side);
                     let vis = self.env.vis_range(self.terrain.elev_at(pos));
@@ -1204,7 +1251,11 @@ impl World {
                 let spent = self.tun.pursuit_anchor_k > 0.0 && self.els[i].pursue_spent;
                 // (retire_k) a body falling back as ordered does not turn to pursue
                 let spent = spent || (self.tun.retire_k > 0.0 && matches!(self.els[i].mode, Mode::Withdraw | Mode::Leave));
-                if o.state.fleeing() && d < 120.0 && !spent && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
+                // (pursuit_gate_k) nor when the pursuit would be called off at once, nor afresh from the end
+                // of one run out to its limit before the body is back on its station (`far` sets
+                // pursue_spent, arrival clears it): a new start would reset pursue_origin and lift the limit
+                let gated = self.tun.pursuit_gate_k > 0.0 && o.state.fleeing() && (self.els[i].pursue_spent || self.pursuit_halted(i));
+                if o.state.fleeing() && d < 120.0 && !spent && !gated && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
                     // obedience of the commander to the order he was given (scenario leader spec)
@@ -1273,6 +1324,19 @@ impl World {
                         }
                     });
                 }
+                // (pursuit_gate_k) its quarry gone (rallied, surrendered, off the field), a pursuer
+                // goes on after the next fugitive at hand as one pursuit, its distance counted from
+                // where the pursuit set out, instead of halting and setting out afresh
+                let mut keep = keep;
+                if !keep && self.tun.pursuit_gate_k > 0.0 {
+                    if let Some((j, d)) = e.nearest_enemy {
+                        let o = &self.els[j as usize];
+                        if d < 120.0 && o.active() && o.state.fleeing() && !o.feigning {
+                            keep = true;
+                        }
+                    }
+                }
+                let e = &self.els[i];
                 if !keep || far || fresh_ahead || e.fatigue > 0.85 || e.blown > 0.95 {
                     let e = &mut self.els[i];
                     e.army_pursuit = false;
@@ -1824,7 +1888,7 @@ impl World {
         if base == lim || !self.reg.unit_formations[e.ut].contains(&lim) {
             return;
         }
-        let moving = matches!(e.act, Act::Moving) && e.target.is_none();
+        let moving = matches!(e.act, Act::Moving) && (e.target.is_none() || self.tun.limber_fix_k > 0.0);
         let d = e.pos.dist(e.via.front().copied().unwrap_or(e.goal));
         let want = if e.form == base && moving {
             let vb = self.reg.formations[base].speed.max(0.05);
@@ -1841,6 +1905,27 @@ impl World {
             e.form_target = f;
             e.form_left = -1.0;
         }
+    }
+
+    /// (pursuit_gate_k) A pursuit begun now would be called off at once by the pursuit stop in
+    /// `decide`: a fresh, formed enemy within 60 m (horse) / 90 m (foot), exhausted men, blown
+    /// horses.
+    pub(crate) fn pursuit_halted(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        if e.fatigue > 0.85 || e.blown > 0.95 {
+            return true;
+        }
+        let (pos, side) = (e.pos, e.side);
+        let r = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { 60.0 } else { 90.0 };
+        let mut fresh = false;
+        let me = self.obbs[i];
+        self.grid.query(pos, r, |id| {
+            let o = &self.els[id as usize];
+            if o.side != side && o.active() && !o.state.fleeing() && o.cohesion > 0.55 && o.morale > 0.45 && self.obbs[id as usize].gap(&me) < r {
+                fresh = true;
+            }
+        });
+        fresh
     }
 
     /// How far body `p` pursues from where it set out: an ordered (limited) pursuit 500 m, a free
@@ -1946,6 +2031,12 @@ impl World {
             }
             let o = &self.els[k];
             if !o.fighting() || o.kind != Kind::Infantry || o.mode == Mode::Withdraw || o.relief_back.is_some() || self.reg.formations[o.form].file_w >= 2.0 {
+                continue;
+            }
+            // (relief_beaten_k) a front body that has failed -- wavering, or stalled short of the
+            // enemy -- out of hand contact and not in a lull covers nobody: the line behind comes up
+            // and takes over the fight
+            if self.tun.relief_beaten_k > 0.0 && !o.melee_any && o.lull_left <= 0.0 && (o.state == MState::Wavering || o.stalled) {
                 continue;
             }
             // a body of a line drawn up ahead of it (not a neighbour of its own line that has got
@@ -2281,11 +2372,18 @@ impl World {
             Some((b, _, _)) if self.tun.line_face_k > 0.0 && self.reg.formations[self.els[i].form].file_w < 2.0 => b,
             _ => (opos - self.els[i].pos).bearing(),
         };
+        let charge_clear = self.tun.charge_clear_k > 0.0;
+        let stall_hold = self.tun.stall_hold_k > 0.0 && self.els[i].stalled;
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
                 if e.charge == Some(j as u32) && d > charge_d * 2.0 {
                     e.charge = None; // target outran us: re-form the advance
+                }
+                // (charge_clear_k) a charge at another body is over once that body is no longer the
+                // one it closes with: it is advancing on this one now (charged again below if near)
+                if charge_clear && e.charge.is_some() && e.charge != Some(j as u32) {
+                    e.charge = None;
                 }
                 if d < charge_d {
                     if e.charge != Some(j as u32) {
@@ -2345,6 +2443,13 @@ impl World {
                         e.act = Act::Idle;
                         e.goal = e.pos;
                     }
+                } else if !has_missiles && stall_hold {
+                    // (stall_hold_k) shock troops that have stalled ("halt under fire and will not
+                    // close") and have nothing to shoot with stand where they are, facing the enemy
+                    e.act = Act::Idle;
+                    e.goal = e.pos;
+                    e.goal_facing = fire_face;
+                    e.charge = None;
                 } else if !has_missiles {
                     e.act = Act::Moving;
                     e.goal = adv;
@@ -2358,6 +2463,11 @@ impl World {
                 // charge only once the enemy wavers, we clearly have the upper hand, or the firefight drags on
                 // the commander's order fixes the volleys; whether the charge goes home is the contest of nerve
                 let _ = (tgt_state, tgt_cohesion, tgt_steady, my_steady);
+                // (charge_clear_k) as in Shock: a charge at a body no longer the one it closes with,
+                // or at one that has drawn off beyond twice the charge distance, is over
+                if charge_clear && e.charge.is_some() && (e.charge != Some(j as u32) || d > charge_d * 1.5 * 2.0) {
+                    e.charge = None;
+                }
                 let ready = e.volleys >= n;
                 if ready || e.charge == Some(j as u32) || !has_missiles {
                     if d < charge_d * 1.5 {

@@ -1410,6 +1410,91 @@ pub struct Tuning {
     /// (docs/research/conduct/<battle>.md) gives, where the scenario had stiffened or weakened them
     /// without a source (compensation_inventory.md). 0 = old (scenario values).
     pub sourced_k: f32,
+    /// (los_pick_k) 1 = a body whose best-scored fire target is out of its sight (terrain line of
+    /// sight < 0.15: behind a crest, in a wood or among buildings) takes the next-best candidate it
+    /// can see and (flat fire) has a clear line of fire to, instead of being left with no target
+    /// at all. A gun is laid over its sights at what the crew can see -- Napoleonic and earlier
+    /// ordnance had no indirect laying (artillery.md; fire_masking.md) -- and a battery that cannot
+    /// see its first choice fires at the enemy it can. Bug: the line-of-sight test came after the
+    /// choice and only cleared it (bug hunt, tactics.md #1: Waterloo seed 1, 35,776 drops, 15,747 with
+    /// 1-15 visible enemies in range and arc; Jerome's battery laid on the hidden Hougoumont
+    /// garrison had no target for ~7.8 h of 9 with Allied batteries in view). 0 = old. Default 1
+    /// (A/B -6.3 at 4 seeds, threshold 40; audit neutral: tactics_fix_report.md).
+    pub los_pick_k: f32,
+    /// (pursuit_gate_k) 1 = a pursuit is not begun when the pursuit stop would call it off on the
+    /// next tick (a fresh formed enemy within 60 m horse / 90 m foot, men exhausted, horses blown),
+    /// nor begun afresh by temptation before a body that ran out its pursuit limit is back on its
+    /// station; and a pursuer whose quarry is gone goes on after the next fugitive at hand within
+    /// the same pursuit (distance counted from where it set out). Pursuers "check before a fresh,
+    /// formed enemy" and blown horses cannot pursue at all (horses.md: Waterloo, the Union and
+    /// Household brigades "totally blown"); a pursuit is followed to a limit and then the body
+    /// rallies and re-forms (rout_pursuit.md 3: Hasdrubal at Cannae; Xenophon's "but a little
+    /// way"). Bug: the two start branches had no counterpart to the stop tests, so a pursuit
+    /// started and stopped every 2-10 s for hours, each restart resetting pursue_origin (the 500 m /
+    /// 1800 m limit never bound) and each disobedient stop costing 0.15 cohesion (bug hunt,
+    /// tactics.md #2: Gaugamela seed 1, 2,499 stops, 2,467 within 100 m of the start; a Companion
+    /// ile cycling for 2.4 h at blown 1.00 and cohesion 0). 0 = old. Default 1 (A/B +37.7 at 4
+    /// seeds, threshold 40; audit neutral: tactics_fix_report.md).
+    pub pursuit_gate_k: f32,
+    /// (limber_fix_k) 1 = a battery on the move stays limbered whether or not a fire target is in
+    /// its maximum range, and unlimbers when it halts (to fire, or on arrival). Guns were unlimbered
+    /// to come into action, not on the march: each change costs minutes (artillery.md: 1-3 min to
+    /// limber or unlimber, [M]) and the unlimbered piece moves at the handspike crawl (limber_k).
+    /// Bug: limber_choice read a battery with a target beyond its fire range as halted and
+    /// unlimbered it while it marched, then limbered it again (bug hunt, tactics.md #3: Waterloo
+    /// 19th Division foot battery, 55 formation changes, 51 within 60 s of the last, ~2 m/min over
+    /// 30 min). 0 = old. Default 1 (A/B +0.1 at 4 seeds; tests/limber_move -28.4, a timing
+    /// artefact: the battery now arrives 15 min sooner and turns to an enemy in range before the
+    /// 08:45 facing check: tactics_fix_report.md).
+    pub limber_fix_k: f32,
+    /// (charge_clear_k) 1 = the charge pointer is cleared when the body it closes with is no longer
+    /// the charge's target (Shock and FireThenCharge styles), and in FireThenCharge also once that
+    /// target has drawn off beyond twice its charge distance (as Shock already did). A charge is a
+    /// rush at one body over the last few tens of metres (charge_nerve.md; horses.md: the gallop
+    /// begun within ~50 yd); a body marching on another is not charging the first. Bug: the old
+    /// pointer survived with act Moving, and every reader of `charge == Some(i)` (flank threat
+    /// immediacy, cavalry threat closing, horse-archer and javelin `charging_me`, FireThenCharge
+    /// skipping its volleys) saw a charge that was not happening (bug hunt, tactics.md #4:
+    /// Waterloo seed 1, 1,614 snaps, 1,159 more than 150 m from the charge target). 0 = old.
+    /// Default 1 (A/B +0.9 at 4 seeds; audit neutral: tactics_fix_report.md).
+    pub charge_clear_k: f32,
+    /// (stall_hold_k) 1 = shock troops that have stalled ("halt under fire and will not close")
+    /// with no missiles to fight a firefight stand where they are, facing the enemy, until they
+    /// steady; 0 = old (the stalled body took the Fire style, whose no-missile case walked it on
+    /// into contact, arriving without the charge's impulse). The attacker that halts short rather
+    /// than close is the common outcome of a charge (charge_nerve.md R3; du Picq, Battle Studies
+    /// I.2, dupicq_battle_studies.md: a body that stands halts the attack). Bug hunt, tactics.md #5
+    /// (Pharsalus: Pompeian horse 1 stalled at 24 m, still Moving, in melee within 60 s). Default 1
+    /// (A/B +22.8 at 4 seeds; audit neutral: tactics_fix_report.md).
+    pub stall_hold_k: f32,
+    /// (frame_k) 1 = in perception, how far an enemy lies outside a body's frontal corridor (the
+    /// `lat_excess` of the front-enemy score and of the fire-target score `d + 1.5 lat_excess`) is
+    /// measured across the body's own front (its facing), the frame the `behind` term and the fire
+    /// arc already use; 0 = across its order's axis of advance (old: mixed frames). A body engages
+    /// what is before its own front (line_dressing.md; musket_fire.md: the line fires to its front
+    /// within a narrow cone), and a body that has wheeled (Hold wheel, front_threat, firing at an
+    /// oblique target) has a new front. Bug hunt, tactics.md #7, measured here (seed 1, perceive
+    /// cycles with an enemy within 300 m): the two frames choose a different front enemy in 12% of
+    /// cycles at Waterloo (35,686), 14% at Zama, 8% at Pharsalus, 5% at Austerlitz, and a different
+    /// best fire target in 3% at Waterloo (9,207). Not adopted: A/B +1.7 at 4 seeds, but the
+    /// realism audit is worse on the facing measures (spread 17.0 -> 18.1, face_pct 23.8 -> 24.3,
+    /// xcross 1.25 -> 1.50), likely because a body that picks its foe by its present front keeps
+    /// a stale front; the corridor may want the command's front instead (tactics_fix_report.md).
+    pub frame_k: f32,
+    /// (relief_beaten_k) 1 = a supporting line of a relief doctrine no longer keeps station behind
+    /// a front body of its command that has failed out of hand contact -- Wavering (it will not
+    /// close), or stalled short of the enemy -- and not in a bout lull: it comes up and takes over
+    /// the fight. The trigger of relief is the front line failing to beat the enemy, "si hastati
+    /// profligare hostem non possent" (Livy 8.8.9), not only a melee in progress; change-overs in
+    /// the missile phases (Zhmodikov, as summarised in line_relief.md). Relief by passage of lines
+    /// (World::relieve_lines) fires only for a body in melee or a lull, and covering_friend held
+    /// the support behind any formed friend, so a front body beaten in a firefight or wavering out
+    /// of contact was never relieved and the support waited until it routed. Measured here (seed
+    /// 1, decide ticks of a support holding behind such a body): Cannae 29,667 (102 episodes, 30
+    /// over 10 min, the longest 58 min: Principes L 12 behind its hastati), Cynoscephalae 13,813,
+    /// Pydna 7,104. 0 = old. Default 1 (A/B -2.3 at 4 seeds; audit holes 18.0 -> 16.7:
+    /// tactics_fix_report.md).
+    pub relief_beaten_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1706,6 +1791,13 @@ impl Default for Tuning {
             noret_all: 0.0,
             routed_k: 0.0,
             sourced_k: 0.0,
+            los_pick_k: 1.0,
+            pursuit_gate_k: 1.0,
+            limber_fix_k: 1.0,
+            charge_clear_k: 1.0,
+            stall_hold_k: 1.0,
+            frame_k: 0.0,
+            relief_beaten_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
