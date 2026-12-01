@@ -968,6 +968,7 @@
    "id": "dp_howard_deployed",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "howard",
    "at": "06:56",
    "pos": [
@@ -986,6 +987,7 @@
    "id": "dp_militia_deployed",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "militia",
    "at": "06:56",
    "pos": [
@@ -1002,6 +1004,7 @@
    "id": "dp_washington_reserve",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "washington",
    "at": "06:56",
    "pos": [
@@ -1035,6 +1038,7 @@
    "id": "dp_71st_reserve",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "71st",
    "at": "06:56",
    "pos": [
@@ -1264,7 +1268,6 @@
  ],
  "grading": {
   "objective": 3,
-  "position": 2,
   "event": 2,
   "losses": 2,
   "leaders": 2,

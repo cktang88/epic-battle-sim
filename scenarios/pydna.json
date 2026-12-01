@@ -1603,6 +1603,7 @@
    "id": "rom_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed",
    "side": "rom",
    "max": 0.05,
    "desc": "Roman dead 80-100 (wounded more numerous)"
@@ -1735,6 +1736,7 @@
    "id": "pd1430_mac_pr",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_pr",
    "at": "14:30",
    "pos": [
@@ -1750,6 +1752,7 @@
    "id": "pd1430_mac_pc",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_pc",
    "at": "14:30",
    "pos": [
@@ -1765,6 +1768,7 @@
    "id": "pd1430_mac_pl",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_pl",
    "at": "14:30",
    "pos": [
@@ -1780,6 +1784,7 @@
    "id": "pd1430_leg1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "leg1",
    "at": "14:30",
    "pos": [
@@ -1795,6 +1800,7 @@
    "id": "pd1430_leg2",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "leg2",
    "at": "14:30",
    "pos": [
@@ -1810,6 +1816,7 @@
    "id": "pd1430_alaS",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "alaS",
    "at": "14:30",
    "pos": [
@@ -1825,6 +1832,7 @@
    "id": "pd1430_alaD",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "alaD",
    "at": "14:30",
    "pos": [

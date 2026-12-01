@@ -235,3 +235,17 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_parmenion_pressed`: Parmenion's wing is hard pressed, 'put up a stout resistance', and sends to Alexander for help (Diodorus 17.60.5-7 [V]; Curtius 4.15.6 [V]; Arrian 3.15.1 [D]). Window: design.
 - `k_second_reserve`: The second line stands as a reserve, to face about only if the army is surrounded (Arrian 3.11.8-3.12.1 [V]; Diodorus 17.57.4 [V]): no contact before the breakthrough to the baggage.
 - `k_second_baggage`: The Indian and Persian horse ride through the gap to the baggage; the commanders of the second line face about and fall on their rear (Arrian 3.14.5-6 [V]). Time: after Simmias' halt (gau_d0745_tx_simmias), design.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `gau_d0630_mac_phalanx`: deployment (at the start)
+- `gau_d0630_per_centre`: deployment (at the start)
+- `gau_d0630_per_left`: deployment (at the start)
+- `gau_d0630_per_right`: deployment (at the start)
+- `gau_d0700_mac_phalanx`: scripted destination before contact (target 0 m, first contact 07:15, max z 0.00)
+- `gau_d0700_mac_left`: scripted destination before contact (target 0 m, first contact 07:35, max z 0.02)
+- `gau_d0700_per_centre`: scripted destination before contact (target 63 m, first contact 07:20, max z 0.06)

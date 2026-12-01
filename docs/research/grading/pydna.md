@@ -226,3 +226,19 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_leg2_leuk`: L. Albinus leads the second legion against the Leukaspides, 'the middle of the army' (Livy 44.41.1-2 [V], 44.40.5 [V]). Window: disposition pd1610_leg2, design.
 - `k_agema_last`: The 3,000 picked men 'remained in order and kept on fighting' and were cut to pieces (Plut. Aem. 21.6 [V]). Window: disposition pd1615_mac_agema, design.
 - `k_cav_never`: Perseus' cavalry never closes: the horse fled first and unhurt (Livy 44.42.2 [V]; grading PY-3), the king having ridden off to the city (Plut. Aem. 19 [V]).
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `pd1430_mac_pr`: deployment (at the start)
+- `pd1430_mac_pc`: deployment (at the start)
+- `pd1430_mac_pl`: deployment (at the start)
+- `pd1430_leg1`: deployment (at the start)
+- `pd1430_leg2`: deployment (at the start)
+- `pd1430_alaS`: deployment (at the start)
+- `pd1430_alaD`: deployment (at the start)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `rom_losses`.

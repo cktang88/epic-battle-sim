@@ -611,7 +611,7 @@ pub fn parse_clock(s: &str) -> Result<f32, String> {
 
 impl World {
     pub fn from_json(src: &str) -> Result<World, String> {
-        let sc: Scenario = serde_json::from_str(src).map_err(|e| format!("scenario parse: {e}"))?;
+        let sc = Scenario::parse(src)?;
         World::new(sc, None)
     }
 
@@ -763,6 +763,46 @@ impl World {
                 return Err(format!("script: unknown command '{}'", s.to));
             }
             w.script.push(ScriptState { entry: s.clone(), at_s, fired: false });
+        }
+        // checkpoints must name real commands, sides, zones and clock times: an unknown id used to
+        // fall back to command 0 / side 0 and a bad clock to t = 0, so a typo scored silently
+        for cp in &sc.checkpoints {
+            use crate::scenario::CheckTest as T;
+            let (mut cmds, mut sides, mut zones, mut times): (Vec<&String>, Vec<&String>, Vec<&String>, Vec<&String>) = (vec![], vec![], vec![], vec![]);
+            match &cp.test {
+                T::Winner { side } => sides.push(side),
+                T::ZoneHeld { zone, side, at, from, to, .. } => { zones.push(zone); sides.push(side); times.extend([at, from, to].into_iter().flatten()); }
+                T::Losses { side, command, at, count, .. } => {
+                    sides.extend(side.iter()); cmds.extend(command.iter()); times.extend(at.iter());
+                    if side.is_none() && command.is_none() { return Err(format!("checkpoint {}: losses needs side or command", cp.id)); }
+                    if let Some(c) = count { if !matches!(c.as_str(), "killed" | "captured" | "casualties") { return Err(format!("checkpoint {}: unknown count '{c}'", cp.id)); } }
+                }
+                T::LossRatio { a, b, at, count, .. } => {
+                    if let Some(c) = count { if !matches!(c.as_str(), "killed" | "captured" | "casualties") { return Err(format!("checkpoint {}: unknown count '{c}'", cp.id)); } }
+                    for k in [a, b] { if !w.sides.iter().any(|s| &s.id == k) && !w.cmd_ix.contains_key(k) { return Err(format!("checkpoint {}: unknown side/command '{k}'", cp.id)); } }
+                    times.extend(at.iter());
+                }
+                T::Routs { command, from, to, .. } | T::Contact { command, from, to, .. } | T::LeaderKilled { command, from, to, .. } => { cmds.push(command); times.extend([from, to].into_iter().flatten()); }
+                T::ArmyBreaks { side, from, to, .. } => { sides.push(side); times.extend([from, to].into_iter().flatten()); }
+                T::NoBreakInFormation { command, .. } | T::RearShed { command, .. } => cmds.push(command),
+                T::Position { command, at, .. } | T::Disposition { command, at, .. } => { cmds.push(command); times.push(at); }
+                T::OnField { command, at, .. } => { cmds.push(command); times.extend(at.iter()); }
+                T::FriendlyOverlap { side, .. } => sides.extend(side.iter()),
+                T::Engagement { a, b, from, to, at, mode, on, sd, state } => {
+                    for id in a.ids().into_iter().chain(b.ids()) {
+                        if !w.cmd_ix.contains_key(id) { return Err(format!("checkpoint {}: unknown command '{id}'", cp.id)); }
+                    }
+                    times.extend([from, to, at].into_iter().flatten());
+                    if *state == crate::scenario::EngState::FirstContact && at.is_none() { return Err(format!("checkpoint {}: first_contact needs 'at'", cp.id)); }
+                    if let Some(m) = mode { if !matches!(m.as_str(), "melee" | "missile" | "any") { return Err(format!("checkpoint {}: unknown mode '{m}'", cp.id)); } }
+                    if let Some(f) = on { if !matches!(f.as_str(), "flank" | "rear" | "flank_or_rear") { return Err(format!("checkpoint {}: unknown face '{f}'", cp.id)); } }
+                    if *sd <= 0.0 { return Err(format!("checkpoint {}: sd must be positive", cp.id)); }
+                }
+            }
+            for c in cmds { if !w.cmd_ix.contains_key(c) { return Err(format!("checkpoint {}: unknown command '{c}'", cp.id)); } }
+            for s in sides { if !w.sides.iter().any(|x| &x.id == s) { return Err(format!("checkpoint {}: unknown side '{s}'", cp.id)); } }
+            for z in zones { if !w.zones.iter().any(|x| &x.id == z) { return Err(format!("checkpoint {}: unknown zone '{z}'", cp.id)); } }
+            for t in times { parse_clock(t).map_err(|e| format!("checkpoint {}: {e}", cp.id))?; }
         }
         if w.tun.spawn_fit_k > 0.0 {
             w.fit_spawn_frontage();

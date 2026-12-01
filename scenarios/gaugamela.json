@@ -2385,6 +2385,7 @@
    "id": "gau_d0630_mac_phalanx",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_phalanx",
    "at": "06:30",
    "pos": [
@@ -2403,6 +2404,7 @@
    "id": "gau_d0630_per_centre",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "per_centre",
    "at": "06:30",
    "pos": [
@@ -2418,6 +2420,7 @@
    "id": "gau_d0630_per_left",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "per_left",
    "at": "06:30",
    "pos": [
@@ -2433,6 +2436,7 @@
    "id": "gau_d0630_per_right",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "per_right",
    "at": "06:30",
    "pos": [
@@ -2463,6 +2467,7 @@
    "id": "gau_d0700_mac_phalanx",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_phalanx",
    "at": "07:00",
    "pos": [
@@ -2479,6 +2484,7 @@
    "id": "gau_d0700_mac_left",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_left",
    "at": "07:00",
    "pos": [
@@ -2494,6 +2500,7 @@
    "id": "gau_d0700_per_centre",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "per_centre",
    "at": "07:00",
    "pos": [
@@ -2703,7 +2710,6 @@
  ],
  "grading": {
   "objective": 3,
-  "position": 2,
   "event": 2,
   "losses": 1,
   "leaders": 3,

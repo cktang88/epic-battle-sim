@@ -204,3 +204,16 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_refused_wing`: The weak Boeotian wing was ordered to avoid battle and fall back gradually (Diod. 15.55.2 [V]); the allies on the Spartan left gave way when they saw their right pushed back (Xen. 6.4.14 [V]). The two never meet.
 - `k_refused_column`: The refused wing never reaches the Lacedaemonian right either: the decision is the column's (Diod. 15.55.2 [V]; Xen. 6.4.12 [V]).
 - `k_no_camp_fight`: The Lacedaemonians cross the trench and ground arms at the spot they set out from; the fight is over (Xen. 6.4.14-15 [V]). No contact at the camp. Window: design, after the withdrawal (lc_d4 at 14:30).
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `lc_d0_column`: deployment (at the start)
+- `lc_d0_spartans`: deployment (at the start)
+- `lc_d1_column`: deployment (at the start)
+- `lc_d1_right`: deployment (at the start)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `spartan_losses`, `lacedaemonian_losses`, `spartiate_losses`, `boeotian_losses`, `boeotian_losses_floor`, `ratio`, `allies_light`.

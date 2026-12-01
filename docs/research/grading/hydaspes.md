@@ -213,3 +213,18 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_phalanx_waits`: The phalanx is rested out of reach and told not to engage until the Indian horse is disordered (Arrian 5.16.1-3 [V]).
 - `k_phalanx_elephants`: The phalanx, shields locked, presses the elephants and the infantry crowded among them (Arrian 5.17.3, 5.17.6-7 [V]). Window: disposition hyd_d0900 to hyd_d1000, design.
 - `k_craterus_late`: Craterus was to cross at the camp only once the Indians were 'already involved in battle' (Arrian 5.12.1 [F]); he came over at the end and took up the pursuit (Arrian 5.18.1 [S, conduct doc]).
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `hyd_d0700_ind_eleph`: deployment (at the start)
+- `hyd_d0700_ind_centre`: deployment (at the start)
+- `hyd_d0700_mac_alex`: deployment (at the start)
+- `hyd_d0800_mac_phalanx`: scripted destination before contact (target 0 m, first contact 08:40, max z 0.01)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `mac_losses`, `ratio`.
+
+- `hyd_d0700_ind_eleph` front is centred on the middle of the sources' range, 2.6-6.1 km (Curtius 85, Diodorus 130, Arrian 200 elephants at a plethron): 4,350 sd 1,750. It was 2,600 sd 1,000 around Curtius alone, which put Arrian 3.5 sd off.

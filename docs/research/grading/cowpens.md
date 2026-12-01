@@ -238,3 +238,14 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_71st_right`: The 71st Highlanders come up on Howard's right, which prompts his order to refuse the flank at ~07:45 (Wikipedia [S]; NPS [V]). Missile or melee.
 - `k_bayonet`: Howard's line turns, fires at ~30 yd and charges with the bayonet (Wikipedia [S]; JAR 2025 [S]; Morgan to Greene 'at the point of the bayonet' [S]). Hand to hand.
 - `k_legion_refused`: The British Legion cavalry in reserve refused Tarleton's order to charge (JAR; Tarleton's own account [D], see grading section 1).
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `dp_howard_deployed`: deployment (on its starting ground (3 m), before contact, max z 0.03)
+- `dp_militia_deployed`: deployment (on its starting ground (0 m), before contact, max z 0.00)
+- `dp_washington_reserve`: deployment (on its starting ground (51 m), before contact, max z 0.24)
+- `dp_71st_reserve`: deployment (on its starting ground (0 m), before contact, max z 0.00)

@@ -1326,6 +1326,7 @@
    "id": "mac_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed",
    "side": "mac",
    "max": 0.09,
    "desc": "Macedonian dead under 1,000 (~300 per Arrian) (H2)"
@@ -1334,6 +1335,7 @@
    "id": "ratio",
    "grade": "A",
    "kind": "loss_ratio",
+   "count": "killed",
    "a": "ind",
    "b": "mac",
    "min": 12.0,
@@ -1480,6 +1482,7 @@
    "id": "hyd_d0700_ind_eleph",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "ind_eleph",
    "at": "07:00",
    "pos": [
@@ -1489,14 +1492,15 @@
    "pos_sd": 300,
    "facing": 0,
    "facing_sd": 10,
-   "front": 2600,
-   "front_sd": 1000,
-   "desc": "Porus' elephants in one line before the whole infantry front, 'each animal being not less than a plethrum apart' (Arrian 5.15.5 [V]), facing north toward Alexander's landing. Front: 85 elephants (Curtius 8.13.6 [S]) at a plethron (30.8 m) = 2.6 km; Diodorus' 130 (17.87.2 [S]) gives 4.0 km and Arrian's 200 (5.15.4 [V]) 6.1 km, so 2,600 +-1,000 around the scenario's Curtius figure. Centre of the plain the map marks as firm ground; sd 300."
+   "front": 4350,
+   "front_sd": 1750,
+   "desc": "Porus' elephants in one line before the whole infantry front, 'each animal being not less than a plethrum apart' (Arrian 5.15.5 [V]), facing north toward Alexander's landing. Front: 85 elephants (Curtius 8.13.6 [S]) at a plethron (30.8 m) = 2.6 km; Diodorus' 130 (17.87.2 [S]) gives 4.0 km and Arrian's 200 (5.15.4 [V]) 6.1 km, so the front is centred on the middle of the sources' range, 2.6-6.1 km: 4,350 +-1,750 (scoring review 2026-12-01; it was 2,600 +-1,000 around Curtius alone, which put Arrian 3.5 sd off). Centre of the plain the map marks as firm ground; sd 300."
   },
   {
    "id": "hyd_d0700_ind_centre",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "ind_centre",
    "at": "07:00",
    "pos": [
@@ -1514,6 +1518,7 @@
    "id": "hyd_d0700_mac_alex",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_alex",
    "at": "07:00",
    "pos": [
@@ -1527,6 +1532,7 @@
    "id": "hyd_d0800_mac_phalanx",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_phalanx",
    "at": "08:00",
    "pos": [

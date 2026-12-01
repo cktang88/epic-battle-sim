@@ -34,8 +34,8 @@ pub extern "C" fn input_alloc(len: usize) -> *mut u8 {
 #[no_mangle]
 pub extern "C" fn sim_load(seed: u32, dot_budget: u32) -> i32 {
     let src = IN.with(|b| String::from_utf8_lossy(&b.borrow()).to_string());
-    let sc: Result<battlesim::scenario::Scenario, _> = serde_json::from_str(&src);
-    let res = sc.map_err(|e| e.to_string()).and_then(|sc| World::new(sc, if seed == 0 { None } else { Some(seed as u64) }));
+    let sc = battlesim::scenario::Scenario::parse(&src);
+    let res = sc.and_then(|sc| World::new(sc, if seed == 0 { None } else { Some(seed as u64) }));
     match res {
         Ok(w) => {
             let dots = if dot_budget > 0 { Some(Dots::new(&w, dot_budget as usize)) } else { None };

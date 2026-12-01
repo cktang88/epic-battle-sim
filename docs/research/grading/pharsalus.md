@@ -62,3 +62,19 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_fourth_left_rear`: The fourth line 'wheeled about upon Pompey's left wing ... and attacked them in the rear' (BC 3.93.8 [V]). First contact on a flank or rear face. Time: disposition ph0800_cae_fourth.
 - `k_third_held`: The third line 'had not been engaged' until Caesar committed it (BC 3.94.1 [V]).
 - `k_third_in`: Caesar orders the third line forward; fresh troops relieve the tired, and Pompey's men give way (BC 3.94.1-2 [V]). Time: disposition ph0805_cae_third.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `ph0700_pom_r1`: deployment (at the start)
+- `ph0700_pom_c1`: deployment (at the start)
+- `ph0700_pom_l1`: deployment (at the start)
+- `ph0700_cae_l1`: deployment (at the start)
+- `ph0700_cae_c1`: deployment (at the start)
+- `ph0700_cae_r1`: deployment (at the start)
+- `ph0700_pom_cav`: deployment (at the start)
+- `ph0700_cae_fourth`: deployment (at the start)
+- `ph0700_cae_third`: deployment (at the start)

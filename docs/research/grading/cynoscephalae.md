@@ -220,3 +220,17 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_rright_left`: The Roman right, elephants first, strikes the Macedonian left as it tops the ridge in column (Polybius 18.25.5-7 [V]; Livy 33.9.3-4 [V]). Time: disposition cyn_d0930.
 - `k_rright_pursuit`: The broken left is pursued up onto the ridge tops (Polybius 18.26.6 [V]). Contact with fugitives counts.
 - `k_tribune_rear`: A tribune with about twenty maniples leaves the victorious right and charges the rear of Philip's phalanx (Polybius 18.26.1-4 [V]; Livy 33.9.8 'parvo circuitu' [V]). First contact on a flank or rear face. Time: disposition cyn_d1015.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `cyn_d0830_mac_right`: deployment (at the start)
+- `cyn_d0830_mac_left`: deployment (at the start)
+- `cyn_d0830_rom_left`: deployment (at the start)
+- `cyn_d0830_rom_right`: deployment (at the start)
+- `cyn_d0900_rom_right`: deployment (on its starting ground (17 m), before contact, max z 0.08)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `rom_losses`, `ratio`.

@@ -1243,6 +1243,7 @@
    "id": "rom_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed",
    "side": "rom",
    "max": 0.08,
    "desc": "Roman dead ~700 of ~26,000"
@@ -1251,6 +1252,7 @@
    "id": "ratio",
    "grade": "B",
    "kind": "loss_ratio",
+   "count": "killed",
    "a": "mac",
    "b": "rom",
    "min": 6.0,
@@ -1412,6 +1414,7 @@
    "id": "cyn_d0830_mac_right",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_right",
    "at": "08:30",
    "pos": [
@@ -1432,6 +1435,7 @@
    "id": "cyn_d0830_mac_left",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "mac_left",
    "at": "08:30",
    "pos": [
@@ -1447,6 +1451,7 @@
    "id": "cyn_d0830_rom_left",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_left",
    "at": "08:30",
    "pos": [
@@ -1462,6 +1467,7 @@
    "id": "cyn_d0830_rom_right",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_right",
    "at": "08:30",
    "pos": [
@@ -1507,6 +1513,7 @@
    "id": "cyn_d0900_rom_right",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_right",
    "at": "09:00",
    "pos": [

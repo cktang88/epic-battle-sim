@@ -119,13 +119,15 @@ def battle_section(b, top):
     L = []
     L.append('### %s (%s): fidelity %.1f' % (b.get('name', b['scenario']), b['scenario'], b['fidelity']))
     L.append('')
-    L.append('Runs: %s. Score without the contact and physical aspects: %.1f.' % (b.get('runs'), old_score(b)))
+    cs = b.get('constant_share')
+    L.append('Runs: %s. Score without the contact and physical aspects: %.1f.%s' % (b.get('runs'), old_score(b), '' if cs is None else ' Share of the score from checks that never vary with the seed: %.0f%%.' % cs))
     L.append('')
-    L.append('| aspect | closeness | | weight | checks | points lost |')
+    L.append('| aspect | closeness | | weight (set) | checks | points lost |')
     L.append('|---|---|---|---|---|---|')
     asp = sorted(b['aspects'], key=lambda a: ASPECT_ORDER.index(a['aspect']) if a['aspect'] in ASPECT_ORDER else 99)
     for a in asp:
-        L.append('| %s | %.1f | `%s` | %g | %d | %.1f |' % (a['aspect'], a['closeness'], bar(a['closeness']), a['weight'], a.get('n', 0), a['points_lost']))
+        ws = a.get('weight_set', a['weight'])
+        L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (a['aspect'], a['closeness'], bar(a['closeness']), ('%g' % a['weight']) if abs(ws - a['weight']) < 1e-6 else '%.2g (%g)' % (a['weight'], ws), a.get('n', 0), a['points_lost']))
     L.append('')
     if b.get('hard_violations'):
         L.append('**Physical invariants violated** (mean per run): ' + ', '.join('%s %.1f' % kv for kv in sorted(b['hard_violations'].items())) + '.')
@@ -160,6 +162,10 @@ def suite_section(B, top):
     fid = [b['fidelity'] for b in B.values()]
     old = [old_score(b) for b in B.values()]
     L.append('Mean battle fidelity **%.1f** over %d battles (without the contact and physical aspects: %.1f).' % (sum(fid) / len(fid), len(fid), sum(old) / len(old)))
+    cs = [b['constant_share'] for b in B.values() if 'constant_share' in b]
+    if cs:
+        L.append('')
+        L.append('Share of the score carried by checks that never vary with the seed: mean %.0f%% (range %.0f-%.0f%%).' % (sum(cs) / len(cs), min(cs), max(cs)))
     L.append('')
     asp = collections.defaultdict(list)
     for b in B.values():
@@ -171,7 +177,7 @@ def suite_section(B, top):
         v = asp[k]
         m = sum(x[0] for x in v) / len(v)
         lo, hi = min(x[1] for x in v), max(x[1] for x in v)
-        L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (k, m, bar(m), ('%g' % lo) if lo == hi else '%g-%g' % (lo, hi), len(v), sum(x[2] for x in v) / len(v)))
+        L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (k, m, bar(m), ('%.2g' % lo) if lo == hi else '%.2g-%.2g' % (lo, hi), len(v), sum(x[2] for x in v) / len(v)))
     L.append('')
     L.append('| battle | fidelity | old score | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | hard violations / run |')
     L.append('|---|---|---|' + '---|' * len([k for k in ASPECT_ORDER if k in asp]) + '---|')

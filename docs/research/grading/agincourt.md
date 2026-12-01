@@ -222,3 +222,18 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_main_press`: The main battle comes up into the press, 'the living fell on top of the dead' (Gesta via Curry [S]; Rogers pp.95-98 [S]). Time: disposition 11:45.
 - `k_rear_fled`: The rear division 'witnessing the defeat of the two others, began to fly' without fighting (Monstrelet [V]).
 - `k_rear_charge`: About 600 men-at-arms kept back by Marle and Fauquembergues charge at the end and are 'all killed or made prisoners' (Monstrelet [V]). Time: after the main battle broke, design (disposition 12:30).
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `disp_en_1030`: deployment (at the start)
+- `disp_vanguard_1030`: deployment (at the start)
+- `disp_main_1030`: deployment (at the start)
+- `disp_rear_1030`: deployment (at the start)
+- `disp_cav_w_1030`: deployment (at the start)
+- `disp_cav_e_1030`: deployment (at the start)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `ratio`.

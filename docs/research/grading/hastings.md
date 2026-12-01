@@ -196,3 +196,21 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_breton_gyrth`: The Bretons on the Norman left fight the English wing opposite before they turn back (WP [V]; the Carmen puts the Bretons on the right [V]; the scenario follows WP). Window: from the assault to the Breton flight (existing routs window 10:00-11:15).
 - `k_long_assault`: After the Breton flight the Normans attack 'more vehemently'; one side attacks 'with sallies and different movements', the other endures 'as though fixed to the earth' (WP [V]); carnage 'until nightfall' (Jumieges [V]). Missile or melee: archery filled the pauses (Wace [S]).
 - `k_standard`: The duke's Normans at Harold's standard at the end, where he dies about twilight (Carmen [V]; Florence of Worcester, Tapestry [S]). Time: disposition 16:15, design.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `disp_en_0900`: deployment (on its starting ground (5 m), before contact, max z 0.05)
+- `disp_gyrth_0900`: deployment (on its starting ground (1 m), before contact, max z 0.00)
+- `disp_royal_0900`: deployment (on its starting ground (2 m), before contact, max z 0.01)
+- `disp_leofwine_0900`: deployment (on its starting ground (0 m), before contact, max z 0.00)
+- `disp_breton_0900`: deployment (on its starting ground (2 m), before contact, max z 0.01)
+- `disp_centre_0900`: deployment (on its starting ground (4 m), before contact, max z 0.01)
+- `disp_franco_0900`: deployment (on its starting ground (6 m), before contact, max z 0.02)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `nm_losses`, `en_losses`, `ratio`.
+
+- The `disp_royal_*` descs said "front of a wing: one third of the line, sd 100 m"; that sentence was copied from the wing keyframes and does not apply to the housecarls about the standard, whose frontage no source gives. The desc is corrected; no front component is added.

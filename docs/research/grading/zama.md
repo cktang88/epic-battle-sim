@@ -230,3 +230,25 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_vets_clash`: Scipio clears the field, re-forms with the principes and triarii on the wings of the hastati, and closes with the veterans (Polybius 15.14.1-6 [V]; Livy 30.34.11-13 [V]). Time: disposition zd0830/zd0900.
 - `k_vets_fight`: The veterans fight 'falling dead without giving way a step' (Polybius 15.14.6 [V]). Window: design, from the clash to the cavalry's return.
 - `k_cav_rear`: Laelius and Masinissa return and fall on the rear of Hannibal's line, which decides the battle (Polybius 15.14.7-8 [V]; Livy 30.35.1 [V]). First contact on a flank or rear face. Time: disposition zd0930_rom_cav_*.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `zd0630_rom_hast`: deployment (at the start)
+- `zd0630_rom_prin_w`: deployment (at the start)
+- `zd0630_rom_prin_e`: deployment (at the start)
+- `zd0630_rom_tri_w`: deployment (at the start)
+- `zd0630_rom_tri_e`: deployment (at the start)
+- `zd0630_rom_cav_l`: deployment (at the start)
+- `zd0630_rom_cav_r`: deployment (at the start)
+- `zd0630_car_mercs`: deployment (at the start)
+- `zd0630_car_second`: deployment (at the start)
+- `zd0630_car_vets`: deployment (at the start)
+- `zd0630_car_cav_l`: deployment (at the start)
+- `zd0630_car_cav_r`: deployment (at the start)
+- `zd0730_car_second`: deployment (on its starting ground (20 m), before contact, max z 0.14)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `car_dead`, `rom_losses`, `ratio`.

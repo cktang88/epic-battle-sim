@@ -17,7 +17,7 @@ fn flag(args: &[String], name: &str) -> bool {
 
 fn load(path: &str, seed: Option<u64>) -> World {
     let src = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
-    let sc: battlesim::scenario::Scenario = serde_json::from_str(&src).unwrap_or_else(|e| panic!("parse {path}: {e}"));
+    let sc = battlesim::scenario::Scenario::parse(&src).unwrap_or_else(|e| panic!("parse {path}: {e}"));
     World::new(sc, seed).unwrap_or_else(|e| panic!("build {path}: {e}"))
 }
 
@@ -383,6 +383,8 @@ fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_
         aspect: String,
         wt: f32,
         cl: f32,
+        /// sd of the closeness over the runs (0: the check never varies with the seed)
+        cl_sd: f32,
         pass: f32,
         median: f32,
         measured: String,
@@ -396,17 +398,14 @@ fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_
     let mut wsum = 0.0;
     for c in 0..ncp {
         let cp = &out[0].res[c];
-        let wt = match cp.grade.as_str() {
-            "A" => 3.0,
-            "B" => 2.0,
-            _ => 1.0,
-        };
+        let wt = battlesim::scenario::grade_weight(&cp.grade);
         let passes = out.iter().filter(|r| r.res[c].pass).count() as f32;
         let mut vals: Vec<f32> = out.iter().map(|r| r.res[c].value).collect();
         vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
         // closeness: mean over runs of 2^-err (1 = within the historical band every run)
         let cls: Vec<f32> = out.iter().map(|r| 2f32.powf(-r.res[c].err)).collect();
         let cl = mean(&cls);
+        let cl_sd = (cls.iter().map(|x| (x - cl) * (x - cl)).sum::<f32>() / cls.len() as f32).sqrt();
         // the run whose closeness is the median one stands for "what the sim does"
         let mut order: Vec<usize> = (0..out.len()).collect();
         order.sort_by(|&a, &b| cls[a].partial_cmp(&cls[b]).unwrap());
@@ -419,7 +418,7 @@ fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_
         }
         score += wt * passes / n;
         wsum += wt;
-        cps.push(Cp { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect.clone(), wt, cl, pass: passes / n, median: vals[vals.len() / 2], measured: rep.measured.clone(), z, cmds: cp.cmds.clone(), lost: 0.0 });
+        cps.push(Cp { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect.clone(), wt, cl, cl_sd, pass: passes / n, median: vals[vals.len() / 2], measured: rep.measured.clone(), z, cmds: cp.cmds.clone(), lost: 0.0 });
     }
     // aspects: grade-weighted mean closeness; the battle's fidelity weights the aspects by `grading`
     let mut asp: std::collections::BTreeMap<String, (f32, f32, u32)> = Default::default();
@@ -429,17 +428,22 @@ fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_
         a.1 += c.wt;
         a.2 += 1;
     }
-    let gsum: f32 = asp.keys().map(|k| grading.weight(k)).sum::<f32>().max(1e-6);
+    // an aspect's weight scales with its evidence (grading.effective_weight): a lone check does
+    // not carry the whole aspect weight
+    let gw = |k: &str| grading.effective_weight(k, asp.get(k).map(|a| a.1).unwrap_or(0.0));
+    let gsum: f32 = asp.keys().map(|k| gw(k)).sum::<f32>().max(1e-6);
     let mut num = 0.0;
     for (k, (sv, sw, _)) in &asp {
-        num += grading.weight(k) * sv / sw.max(1e-6);
+        num += gw(k) * sv / sw.max(1e-6);
     }
     let fidelity = 100.0 * num / gsum;
+    // the points of fidelity carried by checks whose closeness is the same in every run
+    let constant_share: f32 = 100.0 * cps.iter().filter(|c| c.cl_sd < 1e-6).map(|c| gw(&c.aspect) / gsum * c.wt / asp[&c.aspect].1.max(1e-6)).sum::<f32>();
     // points of fidelity each checkpoint costs: its aspect's share of the score times its share
     // of the aspect times what it misses
     for c in cps.iter_mut() {
         let a = asp[&c.aspect];
-        c.lost = 100.0 * grading.weight(&c.aspect) / gsum * c.wt / a.1.max(1e-6) * (1.0 - c.cl);
+        c.lost = 100.0 * gw(&c.aspect) / gsum * c.wt / a.1.max(1e-6) * (1.0 - c.cl);
     }
     if text {
         for c in &cps {
@@ -447,14 +451,15 @@ fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_
         }
         println!("  HISTORICAL CLOSENESS: {:.1}%  (mean 2^-error over checkpoints and runs)", 100.0 * cps.iter().map(|c| c.wt * c.cl).sum::<f32>() / wsum.max(1e-6));
         for (k, (sv, sw, nk)) in &asp {
-            let g = grading.weight(k);
+            let g = gw(k);
             let lost: f32 = cps.iter().filter(|c| &c.aspect == k).map(|c| c.lost).sum();
-            println!("    {:<11} closeness {:>5.1}%  (battle weight {:.1}, {:>2} checks, costs {:>4.1} pts)", k, 100.0 * sv / sw.max(1e-6), g, nk, lost);
+            println!("    {:<11} closeness {:>5.1}%  (battle weight {:.1} of {:.1} set, {:>2} checks, costs {:>4.1} pts)", k, 100.0 * sv / sw.max(1e-6), g, grading.weight(k), nk, lost);
         }
         if !grading.note.is_empty() {
             println!("    weights: {}", grading.note);
         }
         println!("  BATTLE FIDELITY (aspect-weighted closeness): {:.1}%", fidelity);
+        println!("  share of the score from checks that never vary with the seed: {:.0}%", constant_share);
         println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum.max(1e-6));
     }
     // physical: hard invariants and per-command attribution
@@ -549,12 +554,12 @@ fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_
         }
     }
     serde_json::json!({
-        "scenario": scen, "name": name, "runs": runs, "seed0": seed0, "fidelity": fidelity,
+        "scenario": scen, "name": name, "runs": runs, "seed0": seed0, "fidelity": fidelity, "constant_share": constant_share,
         "fidelity_score": 100.0 * score / wsum.max(1e-6),
         "sides": sides_j, "winners": wins,
-        "aspects": asp.iter().map(|(k, (sv, sw, nk))| serde_json::json!({"aspect": k, "closeness": 100.0 * sv / sw.max(1e-6), "weight": grading.weight(k), "n": nk,
+        "aspects": asp.iter().map(|(k, (sv, sw, nk))| serde_json::json!({"aspect": k, "closeness": 100.0 * sv / sw.max(1e-6), "weight": gw(k), "weight_set": grading.weight(k), "evidence": sw, "n": nk,
             "points_lost": cps.iter().filter(|c| &c.aspect == k).map(|c| c.lost).sum::<f32>()})).collect::<Vec<_>>(),
-        "checkpoints": ranked.iter().map(|c| serde_json::json!({"id": c.id, "desc": c.desc, "grade": c.grade, "aspect": c.aspect, "closeness": c.cl, "pass": c.pass,
+        "checkpoints": ranked.iter().map(|c| serde_json::json!({"id": c.id, "desc": c.desc, "grade": c.grade, "aspect": c.aspect, "closeness": c.cl, "closeness_sd": c.cl_sd, "weight": c.wt, "pass": c.pass,
             "median": c.median, "measured": c.measured, "z": c.z.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(), "commands": c.cmds, "points_lost": c.lost})).collect::<Vec<_>>(),
         "commands": rows.iter().map(|r| r.1.clone()).collect::<Vec<_>>(),
         "physical": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect::<std::collections::BTreeMap<_, _>>(),

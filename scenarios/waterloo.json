@@ -8343,11 +8343,13 @@
   {
    "id": "lhs_holds_midday",
    "grade": "A",
-   "desc": "La Haye Sainte still Allied at 17:15 (after d'Erlon's repulse and the cavalry attacks)",
-   "kind": "zone_held",
-   "zone": "la_haye_sainte",
-   "side": "al",
-   "at": "17:15"
+   "desc": "La Haye Sainte still held at 17:15 (after d'Erlon's repulse and the cavalry attacks): Baring's KGL garrison does not break before then; it fell ~18:00-18:30 when the ammunition ran out (Wikipedia [S]). Scored on the garrison, not the zone: the zone's 75% majority passes to Quiot's brigades as soon as they surround the farm, as they did at ~13:30, while the garrison still holds (scoring review 2026-12-01).",
+   "kind": "routs",
+   "command": "baring",
+   "from": "11:00",
+   "to": "17:15",
+   "frac": 0.5,
+   "never": true
   },
   {
    "id": "lhs_falls",
@@ -8579,6 +8581,7 @@
    "id": "dp_picton_deployed",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "picton",
    "at": "11:00",
    "pos": [
@@ -8595,6 +8598,7 @@
    "id": "dp_alten_deployed",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "alten",
    "at": "11:00",
    "pos": [
@@ -8611,6 +8615,7 @@
    "id": "dp_maitland_deployed",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "maitland",
    "at": "11:00",
    "pos": [
@@ -8627,6 +8632,7 @@
    "id": "dp_derlon_deployed",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "derlon",
    "at": "11:00",
    "pos": [
@@ -8643,6 +8649,7 @@
    "id": "dp_reille_deployed",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "reille",
    "at": "11:00",
    "pos": [
@@ -8737,7 +8744,7 @@
    "grade": "B",
    "kind": "disposition",
    "command": "household",
-   "at": "14:15",
+   "at": "14:30",
    "pos": [
     4100,
     2500
@@ -8745,7 +8752,7 @@
    "pos_sd": 300,
    "facing": 180,
    "facing_sd": 30,
-   "desc": "The Household Brigade charged down either side of La Haye Sainte and routed the cuirassiers on d'Erlon's left (Wikipedia [S]); facing south in the valley. [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "The Household Brigade charged down either side of La Haye Sainte and routed the cuirassiers on d'Erlon's left (Wikipedia [S]); facing south in the valley. Time: the sources give the charge only as 14:00-15:00 (waterloo.md, Brown [S]); 14:30 is the middle of that window (scoring review 2026-12-01; it was an unsourced 14:15). [derivation: docs/research/grading/waterloo.md, section 8]"
   },
   {
    "id": "dp_milhaud_squares",
@@ -8956,9 +8963,9 @@
     "quiot"
    ],
    "state": "first_contact",
-   "at": "14:05",
-   "sd": 15,
-   "desc": "The Household and Union Brigades charge downhill into d'Erlon's columns and take the 45e and 105e eagles (Wikipedia [S]). Time: disposition dp_*_charge (14:15)."
+   "at": "14:15",
+   "sd": 20,
+   "desc": "The Household and Union Brigades charge downhill into d'Erlon's columns and take the 45e and 105e eagles (Wikipedia [S]). Time: the sources give the charge as 14:00-15:00 (waterloo.md, Brown [S]); 14:15 with sd 20, before the counter-charge."
   },
   {
    "id": "k_counter_charge",
@@ -8970,9 +8977,9 @@
    ],
    "b": "union",
    "state": "first_contact",
-   "at": "14:20",
+   "at": "14:35",
    "sd": 20,
-   "desc": "The Union Brigade, out of hand, is counter-charged by Milhaud's cuirassiers and Jacquinot's lancers (Wikipedia [S]; existing routs window 14:00-15:30)."
+   "desc": "The Union Brigade, out of hand, is counter-charged by Milhaud's cuirassiers and Jacquinot's lancers (Wikipedia [S]; existing routs window 14:00-15:30). Time: after the charge, inside the 14:00-15:00 window."
   },
   {
    "id": "k_cav_squares",

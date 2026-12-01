@@ -8820,6 +8820,7 @@
    "id": "dp_sth_massed",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "st_hilaire",
    "at": "08:30",
    "pos": [
@@ -8836,6 +8837,7 @@
    "id": "dp_vandamme_massed",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "vandamme",
    "at": "08:30",
    "pos": [
@@ -9195,7 +9197,6 @@
  ],
  "grading": {
   "objective": 3,
-  "position": 2,
   "event": 2,
   "losses": 2,
   "leaders": 2,

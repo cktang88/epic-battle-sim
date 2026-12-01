@@ -160,8 +160,17 @@ measure whether a mechanism generalises or was overfit. Results live in `heldout
 ### Fidelity
 
 `eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of a closeness in
-[0, 1], averaged per aspect (checkpoints weighted by grade, A 3, B 2, C 1), then over the aspects with the battle's
-aspect weights. 100 means every run matches every checkpoint.
+[0, 1], averaged per aspect (checkpoints weighted by grade: A "must" 3, B "should" 2, C "nice" 1), then over the
+aspects with the battle's aspect weights. 100 means every run matches every checkpoint.
+
+**An aspect's weight scales with its evidence:** weight x min(1, E / 6), where E is the sum of the grade weights
+of its checks and 6 is two grade-A or three grade-B checks. A lone check is one observation of what its aspect
+grades, and usually a yes/no one: given the whole aspect weight, a single leader check was 23% of Thermopylae and
+25% of Gaugamela and dominated their seed noise, and a grade-C check alone in its aspect weighed as much as thirty
+grade-A keyframes in theirs. Scaling keeps the weights' meaning ("how much this aspect counts when it is
+evidenced") and needs no reclassification of checks. Folding leader fates into events was the alternative; it
+was not taken because it would let the event aspect's many timed checks swamp a leader's death that the sources
+treat as decisive.
 
 | Aspect | Default weight | What it grades |
 |---|---|---|
@@ -170,12 +179,25 @@ aspect weights. 100 means every run matches every checkpoint.
 | `physical` | 2 | Physical plausibility of the run itself: no bodies through each other, no teleports, bodies facing the enemy, melee only in contact |
 | `objective`, `event`, `losses`, `leaders`, `position` | 1 | Winner and ground held; timed events (routs, contact, army break); loss bands; leaders killed; old point positions |
 
-A scenario's `grading` block can change any weight for what that battle was fought over (Thermopylae: the pass,
-not Persian casualties).
+A scenario's `grading` block sets the minor aspects from 1 to 3 for what that battle was fought over and what its
+sources are sure of (the derivations are in `docs/research/grading/<battle>.md`, section 2). In all 15 battles the
+objective is 3, so the objective counts as much as the dispositions and the contacts; the losses, events and leaders
+range from 1 to 3. Positional uncertainty is carried by each disposition keyframe's sds, not by an aspect weight;
+the `position` weight applies only to the old point checks (four battles have them).
+
+A further aspect, `setup` (weight 0: reported, not scored), holds the disposition keyframes that test the scenario
+file or the script rather than the simulation: those at deployment (at the start, or before contact on the command's
+starting ground) and those taken before contact at a scripted destination, where in eight seeds the sim was never
+more than 0.25 sigma off. They were about 40% of every battle's score and never varied with the seed, so a
+physics change could only lose points on them. The rule is `scripts/analysis/setup_keyframes.py`; the list is in each
+`docs/research/grading/<battle>.md`. Keyframes at a scripted point that the sim could miss (a march that must
+arrive in time, a position held under attack) stay scored.
 
 - **Dispositions.** A keyframe says, from the sources, where a command stood at a documented moment. Each
   component has a one-sigma source uncertainty; the keyframe scores the root mean square of the normalised
-  differences z = diff/σ as exp(−z²/2) (1σ off scores 0.61, 2σ 0.14; a keyframe within 1σ passes and scores 1).
+  differences z = diff/σ as exp(−z²/2) at every z (1σ off scores 0.61, 2σ 0.14; within 1σ counts as a pass in
+  the pass rates). A command with only fugitives left is scored on where they are, if the keyframe gives a
+  position.
 - **Contact.** An engagement keyframe (`"kind": "engagement"`) names a command or list of commands on each side
   (`a`, `b`; subordinates included) and an expected state: `engaged` through a window [`from`, `to`],
   `not_engaged` through a window, or `first_contact` at `at`, each with a timing sd in minutes. The engine logs,
@@ -193,11 +215,18 @@ not Persian casualties).
   enemy within 400 m (tolerance 10% of body-minutes) and bodies in melee with no enemy within 25 m (5%). `eval`
   prints a `!!! PHYSICAL INVARIANTS VIOLATED` line for every battle with a hard violation.
 
+**Other checks.** Loss checks count killed + wounded + captured by default; `"count": "killed"` (or `"captured"`)
+on `losses` and `loss_ratio` scores the dead alone, and every check whose source figure is of the dead uses it.
+Times in windows count from the scenario's `start`; first contact is recorded on the tick it happens. A scenario whose checkpoints name an unknown command, side or
+zone, a malformed clock, or a field the format does not know fails to load (it used to score silently against
+command 0, side 0 or t = 0).
+
 **Breakdown.** `eval` prints, per battle, every checkpoint, then the aspects (closeness, weight, points of
 fidelity each costs), the worst checkpoints ranked by points lost (what the median run did against what was
 expected, and the z per component), and a per-command table (mean disposition z for position, facing, front and
 depth; mean contact z; physical violations by its bodies). Given several scenarios it ends with a suite summary:
-mean closeness per aspect and the worst checkpoints overall.
+mean closeness per aspect and the worst checkpoints overall. Each battle also reports the share of its score
+carried by checks that never vary with the seed.
 
 ```bash
 battlesim eval scenarios/cannae.json --runs 4                  # text breakdown

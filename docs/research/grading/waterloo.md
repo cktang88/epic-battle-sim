@@ -223,8 +223,8 @@ Pairings from Wikipedia's Battle of Waterloo (read in full; it follows Siborne, 
 | `k_hougoumont_day` | jerome, foy | hougoumont | engaged | 12:00-17:00 (30) | any | B |
 | `k_derlon_ridge` | donzelot, marcognet | picton, bylandt | first_contact | first contact 13:50 (20) | any | A |
 | `k_quiot_lhs` | quiot | baring | engaged | 13:45-14:15 (20) | any | B |
-| `k_heavies` | union, household | donzelot, marcognet, quiot | first_contact | first contact 14:05 (15) | melee | A |
-| `k_counter_charge` | milhaud, jacquinot | union | first_contact | first contact 14:20 (20) | melee | B |
+| `k_heavies` | union, household | donzelot, marcognet, quiot | first_contact | first contact 14:15 (20) | melee | A |
+| `k_counter_charge` | milhaud, jacquinot | union | first_contact | first contact 14:35 (20) | melee | B |
 | `k_cav_squares` | milhaud, guardcav_light, guardcav_heavy, kellermann | alten, cooke, brunswick, adam | first_contact | first contact 15:55 (20) | any | A |
 | `k_bulow_lobau` | bulow | lobau | first_contact | first contact 16:30 (30) | any | B |
 | `k_plancenoit` | youngguard | bulow | engaged | 18:00-19:30 (30) | any | B |
@@ -236,9 +236,24 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_hougoumont_day`: Reille's divisions fight for Hougoumont all afternoon (Wikipedia [S]; waterloo_review 11:30-13:00 onwards). Missile or melee.
 - `k_derlon_ridge`: d'Erlon's columns, advancing from ~13:30 over ~1,000 m, reach the ridge and Picton's and Bylandt's brigades (Wikipedia [S]). Missile or melee. Time: disposition dp_*_ridge (13:55).
 - `k_quiot_lhs`: Quiot's brigades attack La Haye Sainte on its south and west and east sides (Wikipedia [S]). Missile or melee.
-- `k_heavies`: The Household and Union Brigades charge downhill into d'Erlon's columns and take the 45e and 105e eagles (Wikipedia [S]). Time: disposition dp_*_charge (14:15).
-- `k_counter_charge`: The Union Brigade, out of hand, is counter-charged by Milhaud's cuirassiers and Jacquinot's lancers (Wikipedia [S]; existing routs window 14:00-15:30).
+- `k_heavies`: The Household and Union Brigades charge downhill into d'Erlon's columns and take the 45e and 105e eagles (Wikipedia [S]). Time: the sources give the charge as 14:00-15:00 (waterloo.md, Brown [S]); 14:15 with sd 20, before the counter-charge.
+- `k_counter_charge`: The Union Brigade, out of hand, is counter-charged by Milhaud's cuirassiers and Jacquinot's lancers (Wikipedia [S]; existing routs window 14:00-15:30). Time: after the charge, inside the 14:00-15:00 window.
 - `k_cav_squares`: Ney's cavalry, 'a little before 16:00', rides into the ~950 m between Hougoumont and La Haye Sainte against the squares (Wikipedia [S]). Time: disposition dp_milhaud_squares (16:15).
 - `k_bulow_lobau`: The way to Plancenoit open at 16:30; the 15th Brigade drives Lobau out of Frichermont (Wikipedia [S]). Missile or melee.
 - `k_plancenoit`: Eight Young Guard battalions go to Plancenoit, which changes hands five times (Wikipedia [S]). Missile or melee. Window: disposition dp_youngguard_plancenoit (18:15), design.
 - `k_guard_attack`: 'At around 19:30' five Middle Guard battalions are led obliquely onto Wellington's centre-right against Maitland, Halkett, Chasse and the 52nd (Wikipedia [S]); ~1 km at the pas ordinaire is 15-25 min. Missile or melee. Time: disposition dp_middleguard_attack (19:50).
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `dp_picton_deployed`: deployment (at the start)
+- `dp_alten_deployed`: deployment (at the start)
+- `dp_maitland_deployed`: deployment (at the start)
+- `dp_derlon_deployed`: deployment (at the start)
+- `dp_reille_deployed`: deployment (at the start)
+
+- `dp_household_charge` moved from 14:15 to 14:30: the sources give the charge only as 14:00-15:00 (`docs/research/battles/waterloo.md`, Brown [S]), so 14:15 was an unsourced point; the contact keyframes `k_heavies` (14:15, sd 20) and `k_counter_charge` (14:35) follow the same window.
+- `lhs_holds_midday` is scored on Baring's KGL garrison not breaking before 17:15 (`routs` never, 11:00-17:15) instead of the zone majority: the zone passes to Quiot's brigades as soon as they surround the farm, as they historically did at ~13:30, while the garrison held until ~18:00.

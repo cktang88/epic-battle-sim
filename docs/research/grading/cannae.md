@@ -226,3 +226,22 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_libyan_w_flank`: The Libyans on the left 'faced to the right and, dressing by the left, charged their right flank' (Polybius 3.115.10-11 [V]; Livy 22.47.8 [V]). Time: disposition d0815_car_lib_w.
 - `k_libyan_e_flank`: The Libyans on the right 'facing to the left, charged from the right upon the Roman flank' (Polybius 3.115.9 [V]). Time: disposition d0815_car_lib_e.
 - `k_hasdrubal_rear`: Hasdrubal's horse charges the legions in the rear 'in several places at once' (Polybius 3.116.7-8 [V]; Livy 22.47.10 [V] 'closed round them in the rear'). First contact on a rear face. Time: disposition d0830_car_cav_l.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `d0630_rom_cav_r`: deployment (at the start)
+- `d0630_rom_inf_r`: deployment (at the start)
+- `d0630_rom_inf_c`: deployment (at the start)
+- `d0630_rom_inf_l`: deployment (at the start)
+- `d0630_rom_cav_l`: deployment (at the start)
+- `d0630_car_cav_l`: deployment (at the start)
+- `d0630_car_lib_w`: deployment (at the start)
+- `d0630_car_centre`: deployment (at the start)
+- `d0630_car_lib_e`: deployment (at the start)
+- `d0630_car_cav_r`: deployment (at the start)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `car_losses`, `ratio`.

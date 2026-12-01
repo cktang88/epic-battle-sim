@@ -2153,6 +2153,7 @@
    "id": "ph0700_pom_r1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "pom_r1",
    "at": "07:00",
    "pos": [
@@ -2168,6 +2169,7 @@
    "id": "ph0700_pom_c1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "pom_c1",
    "at": "07:00",
    "pos": [
@@ -2183,6 +2185,7 @@
    "id": "ph0700_pom_l1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "pom_l1",
    "at": "07:00",
    "pos": [
@@ -2198,6 +2201,7 @@
    "id": "ph0700_cae_l1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cae_l1",
    "at": "07:00",
    "pos": [
@@ -2213,6 +2217,7 @@
    "id": "ph0700_cae_c1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cae_c1",
    "at": "07:00",
    "pos": [
@@ -2228,6 +2233,7 @@
    "id": "ph0700_cae_r1",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cae_r1",
    "at": "07:00",
    "pos": [
@@ -2243,6 +2249,7 @@
    "id": "ph0700_pom_cav",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "pom_cav",
    "at": "07:00",
    "pos": [
@@ -2258,6 +2265,7 @@
    "id": "ph0700_cae_fourth",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cae_fourth",
    "at": "07:00",
    "pos": [
@@ -2273,6 +2281,7 @@
    "id": "ph0700_cae_third",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cae_third",
    "at": "07:00",
    "pos": [
@@ -2567,7 +2576,6 @@
  ],
  "grading": {
   "objective": 3,
-  "position": 1,
   "event": 3,
   "losses": 1,
   "leaders": 1,

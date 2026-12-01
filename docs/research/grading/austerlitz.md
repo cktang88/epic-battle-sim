@@ -352,3 +352,12 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_rguard`: The Russian Guard moves ~11:30 and assaults the Stare Vinohrady ~13:00, breaking Vandamme's first line (historyofwar [S]; frenchempire [S]).
 - `k_rapp`: Napoleon sends Rapp with the Guard Chasseurs and Mamelukes, then the Grenadiers a Cheval; the Russian Guard cavalry breaks (warhistory.org 2019 [S]; frenchempire [S]). The hour is not sourced [U]; disposition dp_guard_cav_rapp (13:15).
 - `k_turn_south`: With the centre won, St-Hilaire and Vandamme turn south onto the rear of the Allied left (Wikipedia [S]; conduct doc CA-10 [S]). First contact after 13:30.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `dp_sth_massed`: deployment (on its starting ground (41 m), before contact, max z 0.08)
+- `dp_vandamme_massed`: deployment (on its starting ground (3 m), before contact, max z 0.01)

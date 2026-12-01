@@ -148,3 +148,15 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_hydarnes_rear`: Hydarnes' men come up behind the Greeks (Hdt 7.225 [V]); the path ends at Alpenus, east of the wall (7.216 [V]). Time: disposition th_d3/th_d4, design.
 - `k_hill_shot`: On the hillock they are attacked in front, the wall thrown down, and by 'others standing around', and shot down (Hdt 7.225 [V]). Missile. Window: disposition th_d4 (11:00).
 - `k_thebans_yield`: The Thebans separate from the Greeks as these hurry to the hillock and go over 'with hands held out' (Hdt 7.233 [V]): no fighting after that.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `th_d0_spartans`: deployment (at the start)
+- `th_d0_thespians`: deployment (at the start)
+- `th_d0_hydarnes`: deployment (at the start)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `greek_total`, `persian_total`, `ratio`.

@@ -68,6 +68,13 @@ impl World {
                 self.ovl_max[s] = self.ovl_max[s].max(n[s]);
             }
         }
+        // first melee contact is caught on the tick it happens, not only when it is still going on
+        // at a once-a-minute history sample (a cavalry brush or a bout between lulls can fall between)
+        for c in 0..self.cmds.len() {
+            if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
+                self.hist.cmd_contact_t[c] = Some(self.t);
+            }
+        }
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
             self.update_zones();
         }
@@ -360,13 +367,29 @@ impl World {
                     let v = if *absolute { l } else { l / base.max(1.0) };
                     (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
                 }
-                CheckTest::LossRatio { a, b, min, max, at } => {
+                CheckTest::LossRatio { a, b, min, max, at, count } => {
                     let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
                     // a side id, or else a command id (micro tests comparing two bodies of one side)
                     let loss = |k: &String| -> f32 {
                         match self.side_idx(k) {
-                            Some(s) => self.hist.side_losses[s].get(i).copied().unwrap_or(0.0),
-                            None => self.cmd_ix.get(k).map(|&c| self.hist.cmd_losses[c].get(i).copied().unwrap_or(0.0)).unwrap_or(0.0),
+                            Some(s) => match count.as_deref() {
+                                Some("killed") => &self.hist.side_killed[s],
+                                Some("captured") => &self.hist.side_captured[s],
+                                _ => &self.hist.side_losses[s],
+                            }
+                            .get(i)
+                            .copied()
+                            .unwrap_or(0.0),
+                            None => self
+                                .cmd_ix
+                                .get(k)
+                                .map(|&c| match count.as_deref() {
+                                    Some("killed") => &self.hist.cmd_killed[c],
+                                    Some("captured") => &self.hist.cmd_captured[c],
+                                    _ => &self.hist.cmd_losses[c],
+                                })
+                                .and_then(|h| h.get(i).copied())
+                                .unwrap_or(0.0),
                         }
                     };
                     let (la, lb) = (loss(a), loss(b));
@@ -489,6 +512,15 @@ impl World {
                             let rms = if zz.is_empty() { 0.0 } else { (zz.iter().map(|z| z * z).sum::<f32>() / zz.len() as f32).sqrt() };
                             (rms <= 1.0, rms)
                         }
+                        // only fugitives left: score where they are against `pos` (the measurable
+                        // remnant); the shape components cannot be measured
+                        (Some(p), None) if pos.is_some() => {
+                            let q = pos.unwrap();
+                            let z = p.dist(V2::new(q[0], q[1])) / pos_sd.max(1.0);
+                            comps.push(("pos".into(), z));
+                            measured = format!("only fugitives: pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]);
+                            (z <= 1.0, z)
+                        }
                         // nothing of the command standing to be placed: as far off as a check counts
                         _ => {
                             measured = "nothing of the command standing".into();
@@ -530,9 +562,9 @@ impl World {
                     (broken == 0, broken as f32)
                 }
             };
-            // an engagement keyframe is scored like a disposition: closeness exp(-z^2/2) also
-            // when it passes (z <= 1), so a run 50 minutes off a 60-minute sd does not score full
-            let err = if matches!(cp.test, CheckTest::Engagement { .. }) {
+            // disposition and engagement keyframes score exp(-z^2/2) at every z (1 sigma = 0.61), not 1
+            // up to z = 1 and then a drop to 0.61; pass stays z <= 1
+            let err = if matches!(cp.test, CheckTest::Engagement { .. } | CheckTest::Disposition { .. }) {
                 self.check_err(&cp.test, value)
             } else if pass {
                 0.0

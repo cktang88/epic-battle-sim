@@ -1216,6 +1216,7 @@
    "id": "car_dead",
    "grade": "A",
    "kind": "losses",
+   "count": "killed",
    "side": "car",
    "absolute": true,
    "min": 15000,
@@ -1226,6 +1227,7 @@
    "id": "rom_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed",
    "side": "rom",
    "absolute": true,
    "min": 500,
@@ -1236,6 +1238,7 @@
    "id": "ratio",
    "grade": "A",
    "kind": "loss_ratio",
+   "count": "killed",
    "a": "car",
    "b": "rom",
    "min": 8.0,
@@ -1352,6 +1355,7 @@
    "id": "zd0630_rom_hast",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_hast",
    "at": "06:30",
    "pos": [
@@ -1368,6 +1372,7 @@
    "id": "zd0630_rom_prin_w",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_prin_w",
    "at": "06:30",
    "pos": [
@@ -1383,6 +1388,7 @@
    "id": "zd0630_rom_prin_e",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_prin_e",
    "at": "06:30",
    "pos": [
@@ -1398,6 +1404,7 @@
    "id": "zd0630_rom_tri_w",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_tri_w",
    "at": "06:30",
    "pos": [
@@ -1413,6 +1420,7 @@
    "id": "zd0630_rom_tri_e",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_tri_e",
    "at": "06:30",
    "pos": [
@@ -1428,6 +1436,7 @@
    "id": "zd0630_rom_cav_l",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_cav_l",
    "at": "06:30",
    "pos": [
@@ -1443,6 +1452,7 @@
    "id": "zd0630_rom_cav_r",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rom_cav_r",
    "at": "06:30",
    "pos": [
@@ -1458,6 +1468,7 @@
    "id": "zd0630_car_mercs",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "car_mercs",
    "at": "06:30",
    "pos": [
@@ -1473,6 +1484,7 @@
    "id": "zd0630_car_second",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "car_second",
    "at": "06:30",
    "pos": [
@@ -1488,6 +1500,7 @@
    "id": "zd0630_car_vets",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "car_vets",
    "at": "06:30",
    "pos": [
@@ -1503,6 +1516,7 @@
    "id": "zd0630_car_cav_l",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "car_cav_l",
    "at": "06:30",
    "pos": [
@@ -1518,6 +1532,7 @@
    "id": "zd0630_car_cav_r",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "car_cav_r",
    "at": "06:30",
    "pos": [
@@ -1563,6 +1578,7 @@
    "id": "zd0730_car_second",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "car_second",
    "at": "07:30",
    "pos": [
@@ -1870,7 +1886,6 @@
  ],
  "grading": {
   "objective": 3,
-  "position": 2,
   "event": 1,
   "losses": 2,
   "leaders": 2,

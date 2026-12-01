@@ -47,6 +47,28 @@ pub struct Scenario {
     #[serde(default)]
     pub tuning: Option<serde_json::Value>,
 }
+impl Scenario {
+    /// Parse a scenario, refusing checkpoint fields the format does not know: serde drops unknown
+    /// fields of a flattened enum silently, so a typo ("fron" for "from") used to remove a window
+    /// from a check and score it without one.
+    pub fn parse(src: &str) -> Result<Scenario, String> {
+        let raw: serde_json::Value = serde_json::from_str(src).map_err(|e| format!("scenario parse: {e}"))?;
+        let sc: Scenario = serde_json::from_value(raw.clone()).map_err(|e| format!("scenario parse: {e}"))?;
+        if let Some(cps) = raw.get("checkpoints").and_then(|v| v.as_array()) {
+            for (rc, cp) in cps.iter().zip(&sc.checkpoints) {
+                let known = serde_json::to_value(cp).map_err(|e| e.to_string())?;
+                if let (Some(r), Some(k)) = (rc.as_object(), known.as_object()) {
+                    for key in r.keys() {
+                        if !k.contains_key(key) {
+                            return Err(format!("checkpoint {}: unknown field '{key}'", cp.id));
+                        }
+                    }
+                }
+            }
+        }
+        Ok(sc)
+    }
+}
 fn default_start() -> String {
     "06:00".into()
 }
@@ -668,6 +690,11 @@ pub struct Grading {
     /// the enemy, melee only in contact): computed from the run itself, see `World::physical_checks`
     #[serde(default = "two")]
     pub physical: f32,
+    /// keyframes that test only the scenario file or the script, not the simulation: deployment
+    /// keyframes (at the start) and pre-contact keyframes at a scripted destination. Reported, not
+    /// scored (weight 0 by default); see README, Fidelity
+    #[serde(default)]
+    pub setup: f32,
     /// why these weights (the sides' aims, what the sources are confident about)
     #[serde(default)]
     pub note: String,
@@ -683,10 +710,28 @@ fn two() -> f32 {
 }
 impl Default for Grading {
     fn default() -> Self {
-        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, note: String::new() }
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, setup: 0.0, note: String::new() }
+    }
+}
+/// Grade points of evidence at which an aspect earns its full weight: two grade-A checks, or three
+/// grade-B. An aspect resting on less is one or two observations of what it grades, and a single
+/// yes/no check (a leader's fate) would otherwise carry the whole aspect weight and dominate the
+/// battle's seed noise.
+pub const NOMINAL_EVIDENCE: f32 = 6.0;
+/// The weight of a checkpoint by grade: A (must) 3, B (should) 2, C (nice) 1.
+pub fn grade_weight(grade: &str) -> f32 {
+    match grade {
+        "A" => 3.0,
+        "B" => 2.0,
+        _ => 1.0,
     }
 }
 impl Grading {
+    /// The aspect's weight in the battle's fidelity, scaled by its evidence: weight x min(1, grade
+    /// points of its checks / NOMINAL_EVIDENCE).
+    pub fn effective_weight(&self, aspect: &str, evidence: f32) -> f32 {
+        self.weight(aspect) * (evidence / NOMINAL_EVIDENCE).min(1.0)
+    }
     pub fn weight(&self, aspect: &str) -> f32 {
         match aspect {
             "objective" => self.objective,
@@ -697,6 +742,7 @@ impl Grading {
             "disposition" => self.disposition,
             "contact" => self.contact,
             "physical" => self.physical,
+            "setup" => self.setup,
             _ => 1.0,
         }
     }
@@ -718,8 +764,9 @@ pub enum CheckTest {
     /// Losses (killed+wounded+captured+dispersed) of side or command within [min,max] fraction at time (default end).
     Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool, /// what to count: "casualties" (killed+wounded+captured, default), "killed", "captured" (side only)
         #[serde(default)] count: Option<String> },
-    /// Ratio losses(a)/losses(b) in [min,max] at time.
-    LossRatio { a: String, b: String, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String> },
+    /// Ratio losses(a)/losses(b) in [min,max] at time. `count` as for `losses`: "casualties"
+    /// (default), "killed" (a ratio of the dead, as ancient figures usually are) or "captured".
+    LossRatio { a: String, b: String, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] count: Option<String> },
     /// Command routs (>= frac of men routing/broken) within [from, to] (or never).
     Routs { command: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default = "half")] frac: f32, #[serde(default)] never: bool },
     /// Command makes melee contact within [from, to].

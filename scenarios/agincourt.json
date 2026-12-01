@@ -1376,6 +1376,7 @@
    "id": "ratio",
    "grade": "B",
    "kind": "loss_ratio",
+   "count": "killed",
    "a": "fr",
    "b": "en",
    "min": 6.0,
@@ -1440,6 +1441,7 @@
    "id": "disp_en_1030",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "english",
    "at": "10:30",
    "pos": [
@@ -1557,6 +1559,7 @@
    "id": "disp_vanguard_1030",
    "grade": "A",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "vanguard",
    "at": "10:30",
    "pos": [
@@ -1573,6 +1576,7 @@
    "id": "disp_main_1030",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "main",
    "at": "10:30",
    "pos": [
@@ -1589,6 +1593,7 @@
    "id": "disp_rear_1030",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "rear",
    "at": "10:30",
    "pos": [
@@ -1604,6 +1609,7 @@
    "id": "disp_cav_w_1030",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cav_w",
    "at": "10:30",
    "pos": [
@@ -1619,6 +1625,7 @@
    "id": "disp_cav_e_1030",
    "grade": "B",
    "kind": "disposition",
+   "aspect": "setup",
    "command": "cav_e",
    "at": "10:30",
    "pos": [
@@ -1822,7 +1829,6 @@
  ],
  "grading": {
   "objective": 3,
-  "position": 2,
   "event": 2,
   "losses": 2,
   "leaders": 1,

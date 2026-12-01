@@ -224,3 +224,15 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_wings_let_go`: The victorious wings 'suffered the routed of their enemies to fly' (Hdt 6.113 [V]) and turned on the centre instead of pursuing; no contact with the beaten wing in that phase. Window: design, between the wing victories and the pursuit to the sea.
 - `k_wings_on_centre`: The wings 'drew together and fought those who had broken the centre', and won (Hdt 6.113 [V]). Window: disposition mar_d3_* (08:05) onwards, design.
 - `k_pursuit_sea`: The Greeks follow the Persians to the sea 'hewing them down', call for fire and take seven ships (Hdt 6.113-115 [V]). Contact with fugitives counts. Window: design, after the centre's defeat.
+
+## Scoring review (2026-12-01)
+
+Changes from the scoring bug hunt (README, Fidelity; `docs/research/audit/scoring_report.md`).
+
+Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because they test the scenario file or the script, not the simulation:
+
+- `mar_d0_greek`: deployment (at the start)
+- `mar_d0_persian`: deployment (at the start)
+- `mar_d0_centre`: deployment (at the start)
+
+Loss checks whose source figure is of the dead now count the dead alone (`"count": "killed"`): `greek_losses`, `greek_losses_floor`, `ratio`.
