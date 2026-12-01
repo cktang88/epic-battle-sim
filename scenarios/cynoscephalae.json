@@ -1167,6 +1167,8 @@
     "discretionary": true
    },
    "note": "A tribune sees the Macedonian right committed and the left in rout: he takes twenty maniples by a small circuit (Livy 33.9.8 'parvo circuitu' [V]) onto the rear of the right, which had pressed far forward down the slope (Polybius 18.26.2-4 [V]); waypoint is just behind (upslope of) where the phalanx stands once it has driven the Roman left down, not the crest it started from",
+   "sourced_when": {"all": [{"engaged": {"command": "mac_right"}}, {"routed": {"command": "mac_left", "frac": 0.5}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Livy 33.9.7-8, Polybius 18.26: the Macedonian left was routed.",
    "at": "09:20",
    "when": {
     "all": [

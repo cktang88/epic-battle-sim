@@ -969,8 +969,20 @@ impl World {
             // not when expendable levies or skirmishers run (Morgan *planned* for his militia to go).
             let mut men0 = 0.0;
             let mut bad = 0.0;
+            let count_k = self.tun.army_count_k > 0.0;
+            let t_now = self.t;
+            // (army_count_k) who is in the count: horse that followed fugitives off the map is still
+            // the army's (back at off_until); fugitives who boarded at an embarkation refuge are lost
+            // to it (Marathon: Hdt 6.113-115); only bodies that left the field by order are not counted
+            let skip = |e: &Element| -> bool {
+                if count_k {
+                    (!e.present && !e.state.out() && !(e.off_until > t_now)) || (e.left && e.embark_s <= 0.0)
+                } else {
+                    (!e.present && !e.state.out()) || e.left
+                }
+            };
             for e in &self.els {
-                if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
+                if e.side as usize != s || skip(e) {
                     continue;
                 }
                 let value = e.quality.clamp(0.05, 1.0).dpowf(1.5);
@@ -981,6 +993,11 @@ impl World {
                     b += e.men;
                 } else if e.state == MState::Routing && !e.feigning {
                     b += e.men * 0.5;
+                }
+                // (army_count_k) a body gone from the field (fled off the map, embarked, surrendered)
+                // is lost to the army whole, its absent men included
+                if count_k && e.state.out() {
+                    b = e.men0;
                 }
                 bad += b * value;
             }
@@ -998,20 +1015,26 @@ impl World {
                 // (reserve_cmd_k) commands with a body already in the fight: their idle bodies are its
                 // second echelon, not a reserve held back
                 let mut cmd_in: Vec<bool> = vec![false; self.cmds.len()];
-                if self.tun.reserve_cmd_k > 0.0 {
+                if self.tun.reserve_cmd_k > 0.0 || self.tun.army_commit_k > 0.0 {
                     for e in &self.els {
                         if e.side as usize == s && (e.state.fleeing() || e.state.out() || self.t - e.engaged_t < self.tun.army_window_s) {
                             cmd_in[e.cmd] = true;
                         }
                     }
                 }
+                // BSIM_DEBUG_ARMY=cmd: the committed strength and lost-or-fleeing share per command
+                let mut dbg_cmd: Option<Vec<(f32, f32)>> =
+                    if crate::dbg_env("BSIM_DEBUG_ARMY") == Some("cmd") && (self.t as i64) % 600 == 0 { Some(vec![(0.0, 0.0); self.cmds.len()]) } else { None };
                 for e in &self.els {
-                    if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
+                    if e.side as usize != s || skip(e) {
                         continue;
                     }
                     let value = e.quality.clamp(0.05, 1.0).dpowf(1.5);
                     let out = e.state.fleeing() || e.state.out() || e.men <= 0.0;
-                    let committed = out || self.t - e.engaged_t < self.tun.army_window_s;
+                    // (army_commit_k) the bodies of a command already in the fight are part of its line
+                    // (its supports and second echelon, "troops already used", Clausewitz IV.4), counted
+                    // in the committed strength with their own losses, even before they touch the enemy
+                    let committed = out || self.t - e.engaged_t < self.tun.army_window_s || (self.tun.army_commit_k > 0.0 && cmd_in[e.cmd]);
                     if committed {
                         let b = if self.tun.army_rule >= 2.0 {
                             // (army_rule 2) units broken, as morale_cohesion.md 8 counts them: a body
@@ -1025,10 +1048,19 @@ impl World {
                             } else if e.state == MState::Routing && !e.feigning {
                                 b += e.men * 0.5;
                             }
+                            if count_k && e.state.out() {
+                                b = e.men0;
+                            }
                             b
                         };
                         c0 += e.men0 * value;
                         cb += b.min(e.men0) * value;
+                        if dbg_cmd.is_some() {
+                            let k = e.cmd;
+                            let r = dbg_cmd.as_mut().unwrap();
+                            r[k].0 += e.men0 * value;
+                            r[k].1 += b.min(e.men0) * value;
+                        }
                         cfat += e.men0 * value * e.fatigue.clamp(0.0, 1.0);
                     } else if e.fighting() && matches!(e.state, MState::Steady | MState::Shaken) && e.threat_flank == 0 && e.contacts.is_empty() && !cmd_in[e.cmd] {
                         // a reserve is one free to march where the general sends it: not a body
@@ -1036,6 +1068,15 @@ impl World {
                         // inner maniples at Cannae, Polybius 3.116, were no reserve)
                         res += e.men * value;
                     }
+                }
+                if let Some(r) = &dbg_cmd {
+                    let mut v: Vec<String> = vec![];
+                    for (k, &(a, b)) in r.iter().enumerate() {
+                        if a > 0.0 {
+                            v.push(format!("{}:{:.0}/{:.0}", self.cmds[k].id, b, a));
+                        }
+                    }
+                    eprintln!("army_cmd t={:.0} side={} {}", self.t, s, v.join(" "));
                 }
                 // the army's reserve standing off the map (scenario `reserve_men`), at average value
                 res += self.sides[s].reserve_men * if men0 > 0.0 { men0 / self.els.iter().filter(|e| e.side as usize == s).map(|e| e.men0).sum::<f32>().max(1.0) } else { 0.0 };
@@ -1076,7 +1117,8 @@ impl World {
                 eprintln!("army t={:.0} side={} bad_frac={:.3} thr={:.3} resolve={:.2} demor={:.3} chief_gone={}", self.t, s, frac, thr, resolve, self.sides[s].demoralization, root_gone);
             }
             // (army_rule) a force resolved not to retreat orders no general retreat (scenario no_retreat)
-            let thr = if self.tun.army_rule > 0.0 && self.sides[s].no_retreat { f32::MAX } else { thr };
+            // (noret_all) and under the old rule too: the scenario field is sourced, not a rule detail
+            let thr = if (self.tun.army_rule > 0.0 || self.tun.noret_all > 0.0) && self.sides[s].no_retreat { f32::MAX } else { thr };
             // the break must persist (~3 min) — momentary panics that rally do not end a battle
             if frac > thr {
                 self.sides[s].break_pressure_s += 30.0;

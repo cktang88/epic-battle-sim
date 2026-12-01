@@ -714,7 +714,9 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)",
+   "sourced_when": {"routed": {"command": "persian_w", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Hdt 6.113: the Persian wings were routed."
   },
   {
    "at": "07:00",
@@ -733,7 +735,9 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)",
+   "sourced_when": {"routed": {"command": "persian_w", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Hdt 6.113."
   },
   {
    "at": "07:00",
@@ -752,7 +756,9 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)"
+   "note": "Miltiades recalls the wings from the pursuit; they wheel inward on the Persian centre (Hdt 6.114)",
+   "sourced_when": {"routed": {"command": "persian_e", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Hdt 6.113."
   },
   {
    "at": "07:00",

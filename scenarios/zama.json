@@ -946,6 +946,8 @@
     "pace": "walk"
    },
    "note": "Hastati advance in columns on the mercenaries",
+   "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Polybius 15.12.2-4: the elephants stampeded back and aside.",
    "when": {
     "routed": {
      "command": "car_eleph",
@@ -966,6 +968,8 @@
     "pace": "walk"
    },
    "note": "Principes follow the hastati, still behind them",
+   "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
     "routed": {
      "command": "car_eleph",
@@ -986,6 +990,8 @@
     "pace": "walk"
    },
    "note": "Principes follow the hastati, still behind them",
+   "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
     "routed": {
      "command": "car_eleph",
@@ -1006,6 +1012,8 @@
     "pace": "walk"
    },
    "note": "Triarii follow",
+   "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
     "routed": {
      "command": "car_eleph",
@@ -1026,6 +1034,8 @@
     "pace": "walk"
    },
    "note": "Triarii follow",
+   "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
     "routed": {
      "command": "car_eleph",
@@ -1135,6 +1145,8 @@
     "pace": "walk"
    },
    "note": "Hastati recalled and re-formed, then advance on the second line",
+   "sourced_when": {"routed": {"command": "car_mercs", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Polybius 15.13.6-8: the mercenaries beaten and in flight.",
    "when": {
     "routed": {
      "command": "car_mercs",

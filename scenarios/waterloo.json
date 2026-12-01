@@ -7463,6 +7463,8 @@
     "pursue": true
    },
    "note": "Jacquinot's lancers and Milhaud's cuirassiers counter-charge the disordered Union Brigade",
+   "sourced_when": {"any": [{"routed": {"command": "donzelot", "frac": 0.5}}, {"routed": {"command": "marcognet", "frac": 0.5}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. the French columns broken by the Union Brigade (Siborne).",
    "from": "derlon",
    "when": {
     "any": [
@@ -7490,6 +7492,8 @@
     "pursue": true
    },
    "note": "Milhaud's second division counter-charges",
+   "sourced_when": {"any": [{"routed": {"command": "donzelot", "frac": 0.5}}, {"routed": {"command": "marcognet", "frac": 0.5}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21.",
    "from": "milhaud",
    "when": {
     "any": [
@@ -7529,7 +7533,9 @@
     "deploy": "column",
     "gap": 20
    },
-   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
    "at": "14:50",
@@ -7552,7 +7558,9 @@
     "deploy": "column",
     "gap": 20
    },
-   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
    "at": "14:50",
@@ -7575,7 +7583,9 @@
     "deploy": "column",
     "gap": 20
    },
-   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
    "at": "14:50",
@@ -7598,7 +7608,9 @@
     "deploy": "column",
     "gap": 20
    },
-   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
    "at": "15:40",
@@ -7806,6 +7818,8 @@
     "formation": "column"
    },
    "note": "Two Old Guard battalions retake Plancenoit with the bayonet",
+   "sourced_when": {"routed": {"command": "youngguard", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. the Young Guard driven out of Plancenoit.",
    "from": "guard",
    "when": {
     "routed": {
@@ -7957,6 +7971,8 @@
     "pace": "run"
    },
    "note": "Vivian and Vandeleur charge as the Guard falls back",
+   "sourced_when": {"routed": {"command": "middleguard", "frac": 0.2}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. 'La Garde recule': the Guard falling back.",
    "from": "uxbridge",
    "when": {
     "routed": {
@@ -7978,6 +7994,8 @@
     "pace": "run"
    },
    "note": "Vivian and Vandeleur charge as the Guard falls back",
+   "sourced_when": {"routed": {"command": "middleguard", "frac": 0.2}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 49.",
    "from": "uxbridge",
    "when": {
     "routed": {
@@ -7997,6 +8015,8 @@
     ]
    },
    "note": "Wellington signals the general advance",
+   "sourced_when": {"any": [{"routed": {"command": "middleguard", "frac": 0.5}}, {"after": {"time": "20:15"}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. the Guard repulsed and the French line dissolving.",
    "from": "wellington",
    "when": {
     "any": [
@@ -8025,6 +8045,8 @@
     ]
    },
    "note": "Wellington signals the general advance",
+   "sourced_when": {"any": [{"routed": {"command": "middleguard", "frac": 0.5}}, {"after": {"time": "20:15"}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 51.",
    "from": "wellington",
    "when": {
     "any": [
@@ -8053,6 +8075,8 @@
     ]
    },
    "note": "Wellington signals the general advance",
+   "sourced_when": {"any": [{"routed": {"command": "middleguard", "frac": 0.5}}, {"after": {"time": "20:15"}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 51.",
    "from": "wellington",
    "when": {
     "any": [

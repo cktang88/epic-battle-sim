@@ -1549,6 +1549,8 @@
     "pursue": true
    },
    "note": "Roman horse rides down the routed",
+   "sourced_when": {"routed": {"command": "mac_phalanx", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Plut. Aem. 21: the phalanx broke and was cut down.",
    "at": "16:00",
    "when": {
     "routed": {

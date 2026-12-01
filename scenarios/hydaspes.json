@@ -969,6 +969,8 @@
     "pace": "quick"
    },
    "note": "Horse archers (1,000) launched against the Indian left wing to disorder it by the storm of arrows",
+   "sourced_when": {"routed": {"command": "ind_son", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.15.2: Porus' son and his force were routed; the clock (07:40) keeps the order after entry 10.",
    "when": {
     "routed": {
      "command": "ind_son",
@@ -989,6 +991,8 @@
     "pursue": false
    },
    "note": "Alexander leads the Companions and Bactrian horse against the Indian left once the horse archers have thrown it into disorder",
+   "sourced_when": {"routed": {"command": "ind_son", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 12 (Arrian 5.16).",
    "when": {
     "routed": {
      "command": "ind_son",
@@ -1019,6 +1023,8 @@
     "pace": "quick"
    },
    "note": "Coenus with his own and Demetrius' hipparchies sent round to the Indian right, to fall on the rear when the Indian cavalry has committed Route round the Indian right.",
+   "sourced_when": {"routed": {"command": "ind_son", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 12 (Arrian 5.16.3).",
    "when": {
     "routed": {
      "command": "ind_son",
@@ -1063,6 +1069,8 @@
     "pace": "walk"
    },
    "note": "Phalanx advances only when the Indian cavalry is thrown into disorder",
+   "sourced_when": {"any": [{"routed": {"command": "ind_cavl", "frac": 0.2}}, {"routed": {"command": "ind_cavr", "frac": 0.2}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.17.1-2: the Indian horse thrown into disorder.",
    "when": {
     "any": [
      {
@@ -1090,6 +1098,8 @@
     "pace": "quick"
    },
    "note": "Agrianians and archers go forward against the elephants (mahouts and legs) ahead of the phalanx",
+   "sourced_when": {"any": [{"routed": {"command": "ind_cavl", "frac": 0.2}}, {"routed": {"command": "ind_cavr", "frac": 0.2}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 16.",
    "when": {
     "any": [
      {
@@ -1117,6 +1127,8 @@
     "pace": "quick"
    },
    "note": "Companions and Bactrian horse press the infantry and elephants from the flank",
+   "sourced_when": {"routed": {"command": "ind_cavl", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.17.2: the Indian horse driven back onto the elephants.",
    "when": {
     "any": [
      {
@@ -1176,6 +1188,8 @@
     "pursue": true
    },
    "note": "Craterus crosses at the camp and falls on the Indian rear",
+   "sourced_when": {"routed": {"command": "ind_cavl", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.18.1: Craterus crossed when he saw Alexander winning.",
    "when": {
     "routed": {
      "command": "ind_cavl",

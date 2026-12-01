@@ -1376,6 +1376,40 @@ pub struct Tuning {
     /// above 1, so the Allied army could not break at 85-90% of its committed line lost or fleeing.
     /// 0 = old.
     pub reserve_cmd_k: f32,
+    /// (army_break_k) diagnostic for the per-battle `army_break` fractions under the old rule (army_rule
+    /// 0): 1 = every side uses the schema default (0.45) instead of its scenario value, so an A/B
+    /// measures how much of a battle's score the hand-set fraction carries
+    /// (docs/research/audit/compensation_inventory.md). Not a model: 0.45 has no source either. 0 = old.
+    pub army_break_k: f32,
+    /// (army_commit_k, army_rule) 1 = every body of a command that already has a body in the fight
+    /// (engaged within army_window_s, fleeing or out) counts in the committed line C, with its own
+    /// losses: the supports, second and third lines of an engaged command are troops already used
+    /// (Clausewitz, On War IV.4: the reserve is the troops not yet used; everything else is the
+    /// line), so the share lost or fleeing is over the whole engaged formation, as morale_cohesion.md
+    /// 8 counts front-line units. Without it those bodies were neither committed nor (under
+    /// reserve_cmd_k) reserve: a command's first rank of bodies, or one levy that broke before any
+    /// contact (tests/close_interval: share 1.0, the army broke at once), stood for the army. 0 = old.
+    pub army_commit_k: f32,
+    /// (army_count_k) 1 = the army-break count keeps the bodies the old count dropped (bug hunt,
+    /// /tmp/claude-0/bughunt/morale.md 9): horse pursuing off the map (off_until) stays in the army;
+    /// fugitives who embarked at a refuge are lost to it, not removed from both sides of the fraction;
+    /// a body gone from the field counts as lost whole (its absent men included). Bodies that left
+    /// by order are still not counted. 0 = old.
+    pub army_count_k: f32,
+    /// (noret_all) 1 = a side's sourced `no_retreat` stops the general retreat under the old army rule
+    /// too (bug hunt morale.md 5; Thermopylae, Hdt 7.220-225); 0 = only under army_rule (old).
+    pub noret_all: f32,
+    /// (routed_k) 1 = the script condition `routed {frac}` counts the men in flight (routing or broken,
+    /// fled off the map, slipped from the rear ranks), as scenario.rs documents it; 0 = old (one minus
+    /// the fighting share: casualties, the wounded and stragglers counted as routed; bug hunt
+    /// morale.md 3). The scenario triggers written against the old count carry sourced
+    /// re-readings in `sourced_when`, read with sourced_k (compensation_inventory.md 5).
+    pub routed_k: f32,
+    /// (sourced_k) 1 = a unit group's `sourced` block replaces the group's hand-set quality,
+    /// discipline, experience, motivation, rest, ammo or fatigue with the values its research note
+    /// (docs/research/conduct/<battle>.md) gives, where the scenario had stiffened or weakened them
+    /// without a source (compensation_inventory.md). 0 = old (scenario values).
+    pub sourced_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1666,6 +1700,12 @@ impl Default for Tuning {
             support_push_k: 0.0,
             flank_harm: 0.0,
             reserve_cmd_k: 0.0,
+            army_break_k: 0.0,
+            army_commit_k: 0.0,
+            army_count_k: 0.0,
+            noret_all: 0.0,
+            routed_k: 0.0,
+            sourced_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

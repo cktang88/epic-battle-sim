@@ -600,7 +600,9 @@ impl World {
             if self.script[i].fired || self.t < self.script[i].at_s {
                 continue;
             }
-            let ok = match &self.script[i].entry.when {
+            // (sourced_k) the condition re-derived from the sources, where the scenario has one
+            let when = if self.tun.sourced_k > 0.0 && self.script[i].entry.sourced_when.is_some() { &self.script[i].entry.sourced_when } else { &self.script[i].entry.when };
+            let ok = match when {
                 None => true,
                 Some(c) => self.eval_cond(c),
             };
@@ -625,7 +627,7 @@ impl World {
                 self.zones.iter().any(|z| &z.id == zone && z.owner == si)
             }
             Condition::StrengthBelow { command, frac } => ci(command).map(|c| 1.0 - self.cmd_routing_frac(c) - self.cmd_losses(c) / self.cmds[c].men0.max(1.0) * 0.0 < *frac).unwrap_or(false),
-            Condition::Routed { command, frac } => ci(command).map(|c| self.cmd_routing_frac(c) >= *frac).unwrap_or(false),
+            Condition::Routed { command, frac } => ci(command).map(|c| if self.tun.routed_k > 0.0 { self.cmd_fled_frac(c) } else { self.cmd_routing_frac(c) } >= *frac).unwrap_or(false),
             Condition::EnemyNear { command, dist } => ci(command)
                 .and_then(|c| self.cmd_centroid(c).map(|p| (c, p)))
                 .map(|(c, p)| {

@@ -1088,6 +1088,8 @@
     "pace": "walk"
    },
    "note": "The dismounted vanguard advances across the ploughed field on the English line",
+   "sourced_when": {"any": [{"routed": {"command": "cav_w", "frac": 0.2}}, {"routed": {"command": "cav_e", "frac": 0.2}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. Monstrelet: the mounted wings were driven back by the archery onto the van.",
    "when": {
     "any": [
      {

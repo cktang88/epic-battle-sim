@@ -921,7 +921,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -939,7 +946,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -957,7 +971,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -975,7 +996,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -993,7 +1021,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1011,7 +1046,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1029,7 +1071,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1047,7 +1096,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1065,7 +1121,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1083,7 +1146,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1101,7 +1171,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1119,7 +1196,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1137,7 +1221,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1155,7 +1246,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1173,7 +1271,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1191,7 +1296,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1209,7 +1321,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1227,7 +1346,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         }
        ],
        "leader": {
@@ -1264,7 +1390,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1282,7 +1415,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1300,7 +1440,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1318,7 +1465,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1336,7 +1490,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1354,7 +1515,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1372,7 +1540,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1390,7 +1565,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1408,7 +1590,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1426,7 +1615,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1444,7 +1640,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1462,7 +1665,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1480,7 +1690,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1498,7 +1715,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1516,7 +1740,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1534,7 +1765,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1552,7 +1790,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         },
         {
          "type": "gallic_warrior",
@@ -1570,7 +1815,14 @@
          "discipline": 0.65,
          "experience": 0.7,
          "motivation": 0.3,
-         "rest": 0.7
+         "rest": 0.7,
+         "sourced": {
+          "quality": 0.6,
+          "discipline": 0.45,
+          "experience": 0.5,
+          "motivation": 0.05,
+          "note": "docs/research/conduct/cannae.md 2.3 and 6.3: the Gauls were the least reliable part of Hannibal's army (experience 0.5 [D], motivation -0.1 to 0.2 [D], here the midpoint); no source raises them above the Iberians beside them (Polybius 3.114.4, 3.115.7), so the library gallic_warrior quality and discipline stand. The scenario's 0.72/0.65/0.7/0.3 carry no citation."
+         }
         }
        ],
        "leader": {
@@ -2026,6 +2278,8 @@
     "pace": "quick"
    },
    "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
+   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_w", "dist": 250}}]},
+   "sourced_note": "Polybius 3.115.8-9: the Romans, following the yielding Celts into the centre, came so far that they had the Libyans on both flanks; then the Libyans faced inward and charged. Read as Roman bodies within 250 m of the Libyan block (its half-depth plus a charge run of ~200 m [D]). Replaces centre fatigue > 0.5, which the engine never reaches (bug hunt morale.md 4).",
    "when": {
     "any": [
      {
@@ -2054,6 +2308,8 @@
     "pace": "quick"
    },
    "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
+   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_e", "dist": 250}}]},
+   "sourced_note": "As entry 11, east wing (Polybius 3.115.8-9).",
    "when": {
     "any": [
      {

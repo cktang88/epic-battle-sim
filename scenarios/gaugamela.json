@@ -2138,6 +2138,8 @@
     "pursue": true
    },
    "note": "Parmenion unleashes the Thessalians on Mazaeus' broken wing and moves on the Persian camp",
+   "sourced_when": {"any": [{"routed": {"command": "per_centre", "frac": 0.5}}, {"routed": {"command": "per_right", "frac": 0.5}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 3.15.3: Mazaeus' wing broken.",
    "when": {
     "any": [
      {

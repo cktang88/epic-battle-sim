@@ -1071,6 +1071,8 @@
     "pursue": true
    },
    "note": "Duke William rides to rally the Bretons and counter-attacks the English who have broken ranks",
+   "sourced_when": {"routed": {"command": "bre_inf", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. William of Poitiers II.17: the Bretons turned in flight.",
    "when": {
     "routed": {
      "command": "bre_inf",
@@ -1089,6 +1091,8 @@
     "pursue": true
    },
    "note": "Second echelon counter-attacks",
+   "sourced_when": {"routed": {"command": "bre_inf", "frac": 0.5}},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 11.",
    "when": {
     "routed": {
      "command": "bre_inf",

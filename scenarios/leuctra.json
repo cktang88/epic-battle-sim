@@ -841,7 +841,9 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "Those on the left wing, when they saw the right being pushed back, gave way; the army crossed the trench in front of its camp and grounded arms at the spot from which it had set out (Xen. Hell. 6.4.14 [V]). Camp: the southern ridge behind the trench (map y 2230), centre of the allied start line x ~1130."
+   "note": "Those on the left wing, when they saw the right being pushed back, gave way; the army crossed the trench in front of its camp and grounded arms at the spot from which it had set out (Xen. Hell. 6.4.14 [V]). Camp: the southern ridge behind the trench (map y 2230), centre of the allied start line x ~1130.",
+   "sourced_when": {"any": [{"routed": {"command": "spartan_army", "frac": 0.2}}, {"leader_lost": {"command": "spartan_army"}}]},
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. Xen. Hell. 6.4.14: the left gave way when it saw the right pushed back."
   }
  ],
  "zones": [

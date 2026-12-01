@@ -206,7 +206,7 @@ pub struct SideSpec {
     #[serde(default)]
     pub reserve_men: f32,
 }
-fn default_army_break() -> f32 {
+pub fn default_army_break() -> f32 {
     0.45
 }
 
@@ -433,6 +433,47 @@ pub struct UnitGroupSpec {
     pub per_line: Option<u32>,
     #[serde(default)]
     pub line_gap: Option<f32>,
+    /// (Tuning::sourced_k) the values the group's research note gives, where the scenario's own
+    /// values are hand-set without a source (docs/research/audit/compensation_inventory.md). Read
+    /// only with sourced_k on; must carry its citation in `note`.
+    #[serde(default)]
+    pub sourced: Option<SourcedVals>,
+}
+/// (Tuning::sourced_k) sourced replacements for a unit group's hand-set values.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct SourcedVals {
+    #[serde(default)]
+    pub quality: Option<f32>,
+    #[serde(default)]
+    pub discipline: Option<f32>,
+    #[serde(default)]
+    pub experience: Option<f32>,
+    #[serde(default)]
+    pub motivation: Option<f32>,
+    #[serde(default)]
+    pub rest: Option<f32>,
+    #[serde(default)]
+    pub ammo: Option<f32>,
+    #[serde(default)]
+    pub fatigue: Option<f32>,
+    #[serde(default)]
+    pub note: String,
+}
+impl UnitGroupSpec {
+    /// The group with its `sourced` values in place of the hand-set ones (Tuning::sourced_k).
+    pub fn with_sourced(&self) -> UnitGroupSpec {
+        let mut g = self.clone();
+        if let Some(s) = &self.sourced {
+            g.quality = s.quality.or(g.quality);
+            g.discipline = s.discipline.or(g.discipline);
+            g.experience = s.experience.or(g.experience);
+            g.motivation = s.motivation.or(g.motivation);
+            g.rest = s.rest.or(g.rest);
+            g.ammo = s.ammo.or(g.ammo);
+            g.fatigue = s.fatigue.or(g.fatigue);
+        }
+        g
+    }
 }
 fn one_u() -> u32 {
     1
@@ -575,6 +616,13 @@ pub struct ScriptEntry {
     pub order: OrderSpec,
     #[serde(default)]
     pub note: String,
+    /// (Tuning::sourced_k) the condition re-derived from what the sources say caused the order,
+    /// replacing `when` where that was hand-tuned or cannot fire (compensation_inventory.md 5).
+    /// Written for `routed` as the men in flight (Tuning::routed_k).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sourced_when: Option<Condition>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sourced_note: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

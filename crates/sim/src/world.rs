@@ -673,7 +673,8 @@ impl World {
                 color: s.color.clone(),
                 retreat: V2::from_bearing(s.retreat_bearing.to_radians()),
                 refuge: s.refuge.as_ref().map(|r| (V2::new(r.at[0], r.at[1]), r.radius, r.embark)),
-                army_break: s.army_break,
+                // (army_break_k) diagnostic: the schema default for every side
+                army_break: if tun.army_break_k > 0.0 { crate::scenario::default_army_break() } else { s.army_break },
                 no_retreat: s.no_retreat,
                 reserve_men: s.reserve_men,
                 doctrine: reg.expand_doctrine(&s.doctrine).map_err(|e| format!("side {}: {e}", s.id))?,
@@ -945,6 +946,14 @@ impl World {
     }
 
     fn spawn_group(&mut self, cmd: usize, side: u8, g: &UnitGroupSpec, arrive_t: Option<f32>, inh: Inh) -> Result<(), String> {
+        // (sourced_k) the research note's values in place of hand-set ones
+        let gs;
+        let g = if self.tun.sourced_k > 0.0 && g.sourced.is_some() {
+            gs = g.with_sourced();
+            &gs
+        } else {
+            g
+        };
         let experience = g.experience.or(inh.0).unwrap_or(0.4);
         let motivation = g.motivation.or(inh.1).unwrap_or(0.0);
         let rest = g.rest.or(inh.2).unwrap_or(0.85);
@@ -1448,6 +1457,25 @@ impl World {
     }
 
     /// Fraction of command's initial men currently routing/broken/gone (i.e. not fighting).
+    /// (routed_k) share of a command's men (present or gone) in flight: routing or broken, fled off
+    /// the map, or slipped away from the rear ranks; casualties and the wounded do not count
+    /// (from the bug hunt, /tmp/claude-0/bughunt/morale_2.patch)
+    pub fn cmd_fled_frac(&self, c: usize) -> f32 {
+        let (mut p0, mut fl) = (0.0f32, 0.0f32);
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if !el.present && el.state != MState::Gone {
+                continue;
+            }
+            p0 += el.men0;
+            if el.state.fleeing() && !el.feigning {
+                fl += el.men;
+            }
+            fl += el.dispersed + el.rear_fled.min(el.absent);
+        }
+        if p0 > 0.0 { fl / p0 } else { 0.0 }
+    }
+
     pub fn cmd_routing_frac(&self, c: usize) -> f32 {
         let cm = &self.cmds[c];
         if cm.men0 <= 0.0 {
