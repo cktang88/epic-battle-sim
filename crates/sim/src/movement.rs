@@ -978,8 +978,9 @@ impl World {
             return true;
         }
         // (phys.rs) a formed body turns only where its wheeling flank has room; (fug_solid_k) a
-        // fugitive crowd's ground swings into no formed enemy body
-        if self.formed_body(i) || (self.tun.fug_solid_k > 0.0 && self.fugitive_crowd(i)) {
+        // fugitive crowd's ground swings into no formed enemy body; (occ_k) beasts wheel only where
+        // they keep off their friends' ground
+        if self.holder(i) || (self.tun.fug_solid_k > 0.0 && self.fugitive_crowd(i)) {
             return self.turn_room(i, f0, f1);
         }
         if !self.loose_room(i, f0, f1) {
@@ -1183,6 +1184,17 @@ impl World {
                 && (self.reg.formations[o.form].file_w < 2.0 || big(o.kind))
                 && !self.passing_lines(j)
                 && !self.passing_lines(i);
+            // (occ_k) between an elephant or chariot body and a friend, the gap is between the ground
+            // the beasts stand on: a friend goes through the intervals between beasts, and beasts
+            // through the intervals between friends (Polybius 15.12.4; Livy 30.33.1-3; Arrian 3.13.6)
+            let occ_pair = room && self.tun.occ_k > 0.0 && (big(e.kind) || big(o.kind)) && (self.beast_body(i) || self.beast_body(j));
+            let gj = |mine: &crate::geom::Obb| -> f32 {
+                if occ_pair {
+                    crate::geom::occ_sep(&self.occ_at(i, mine.c), &self.occ(j))
+                } else {
+                    mine.gap(&self.obb_of(j))
+                }
+            };
             if o.side == side {
                 let solid = (fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0) || room;
                 // only when running into it (bodies already overlapping may separate). (line_room_k
@@ -1197,8 +1209,7 @@ impl World {
                     // as the velites through the lanes and intervals, Polybius 15.9.9: the foot
                     // may clip past their corners)
                     if room && self.tun.line_room_k >= 2.0 && o.act != Act::Firing {
-                        let ob = self.obb_of(j);
-                        let (g, cur) = (me_obb.gap(&ob), cur_obb.gap(&ob));
+                        let (g, cur) = (gj(&me_obb), gj(&cur_obb));
                         if g < 0.0 && g < cur - 0.01 {
                             // stop at contact: the share of the step that keeps the gap >= 0
                             let s2 = (step * cur.max(0.0) / (cur - g)).min(step);
@@ -1217,9 +1228,8 @@ impl World {
                 if room {
                     // only a step that closes on it: a neighbour abreast (moving with us) or one we
                     // already overlap does not stop us
-                    let ob = self.obb_of(j);
-                    let cur = cur_obb.gap(&ob);
-                    let g = me_obb.gap(&ob);
+                    let cur = gj(&cur_obb);
+                    let g = gj(&me_obb);
                     if g >= 0.5 || g >= cur - 0.1 {
                         continue;
                     }
@@ -1229,11 +1239,10 @@ impl World {
             } else if me_obb.surely_clear_of(o.pos, o.width, o.depth, 0.5) {
                 continue;
             }
-            let ob = self.obb_of(j);
-            let g = me_obb.gap(&ob);
+            let g = gj(&me_obb);
             if g < 0.5 {
                 // shrink step until just touching
-                let cur = cur_obb.gap(&ob);
+                let cur = gj(&cur_obb);
                 let s2 = (cur - 0.5).max(0.0).min(step);
                 if s2 < step {
                     step = s2;
@@ -1399,6 +1408,9 @@ impl World {
         }
         let e = &self.els[i];
         let fm = &self.reg.formations[e.form];
+        if let Some(j) = self.beast_turn_block(i, f0, p1, f1) {
+            return Some(j);
+        }
         if fm.file_w < 2.0 {
             return None;
         }
@@ -1430,6 +1442,33 @@ impl World {
                 if crate::dbg_env("BSIM_DEBUG_EL").map(|n| e.name.contains(n)).unwrap_or(false) {
                     eprintln!("ltc-block t={:.0} {} act={:?} f0={:.0} f1={:.0} gap={:.1}->{:.1} vs {} w={:.0} d={:.0}", self.t, e.name, e.act, f0.to_degrees(), f1.to_degrees(), gc, gn, o.name, e.width, e.depth);
                 }
+                return Some(j);
+            }
+        }
+        None
+    }
+
+    /// (occ_k) An elephant or chariot body wheels its beasts only where they keep off its friends'
+    /// ground (phys.rs `occ`): the first friend the turned (and moved) beasts would stand deeper in.
+    fn beast_turn_block(&self, i: usize, f0: f32, p1: V2, f1: f32) -> Option<usize> {
+        if self.tun.occ_k <= 0.0 || !self.beast_body(i) {
+            return None;
+        }
+        let e = &self.els[i];
+        let cur = crate::geom::Obb::new(e.pos, f0, e.width, e.depth);
+        let new = crate::geom::Obb::new(p1, f1, e.width, e.depth);
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
+        self.grid.query(p1, cur.radius() + 5.0, |j| nb.push(j));
+        let (mut oc, mut on) = (self.occ(i), self.occ(i));
+        oc.b = cur;
+        on.b = new;
+        for &j in &nb {
+            let j = j as usize;
+            if j == i || self.els[j].side != e.side || !self.holder(j) || self.passing_lines(j) || new.surely_clear_of(self.els[j].pos, self.els[j].width, self.els[j].depth, 0.0) {
+                continue;
+            }
+            let oj = self.occ(j);
+            if crate::geom::occ_sep(&on, &oj) < crate::geom::occ_sep(&oc, &oj).min(0.0) - 1e-4 {
                 return Some(j);
             }
         }

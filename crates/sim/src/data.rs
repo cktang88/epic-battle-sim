@@ -199,6 +199,15 @@ pub struct FormationDef {
     /// (open_order 1.5 m). Loose order (skirmish, cav_loose) is file_w >= 2. Close order is neither.
     #[serde(default)]
     pub open: bool,
+    /// The ground one element of an open-order body stands on, m along the front by m in depth
+    /// (a beast and its crew, a chariot and its team, a man or a horse in loose order), one element
+    /// to each file_w x rank_d cell; the rest of the cell is interval that friends pass through
+    /// (phys.rs `occ`; docs/research/params/open_order_footprint.md). 0: the whole footprint is
+    /// occupied (close order).
+    #[serde(default)]
+    pub elem_w: f32,
+    #[serde(default)]
+    pub elem_d: f32,
     /// Artillery limbered (cannot fire).
     #[serde(default)]
     pub limbered: bool,

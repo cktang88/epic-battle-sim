@@ -383,7 +383,10 @@ troops behaved, and fix the model.
 **Physical-realism audit:** `scripts/analysis/realism_audit.py F.jsonl --every=SECONDS [--detail]` checks a
 battle record for things that cannot happen on a real field, whatever the score. It runs over all 15 battles in
 about 7 s, and no change is adopted if it makes these numbers worse. It reports, per snapshot:
-- friendly formed bodies overlapping, and the subset crossing in an X;
+- friends standing on each other's ground, and the subset crossing in an X, counted as `battlesim inv` counts
+  them (close-order footprints deeper than 0.25 m; elephants and chariots by their beasts, a loose body of men
+  when its close-order friends leave it too little ground: `ovl_beast`, `ovl_loose`; snapshots to 0.1 m and
+  0.1 degree, `docs/research/audit/open_order_report.md`);
 - enemy bodies interpenetrating outside melee;
 - fugitives running through a formed enemy body;
 - bodies near the enemy facing more than 60° away from it (`face_pct`, `face2_pct`; `face3_pct` is the physical aspect's measure);
@@ -397,10 +400,14 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 and stops it at contact with a formed body, and a formed body at contact with an enemy fugitive crowd or loose
 body (`fug_solid_k`); leaders ride at most at a gallop. `battlesim inv F.json --seed N
 [--examples]` runs one battle with the checker on and prints the counts by cause (displacements over the cap,
-leaders, formed friends overlapping, friends inside each other for over a minute, formed enemies inside each
+leaders, friends standing on each other's ground (`friend_cls`: close order, beasts, loose men), friends inside
+each other for over a minute, formed enemies inside each
 other outside melee, fugitives inside a formed enemy body: `fug_in`, the eval's `rout_thru` checked every tick,
 with `fug_onset` saying what put them there) and the documented exceptions (arrival and leaving the map, relief through the intervals,
-the scenario's own t = 0 layout). The whole suite, 15 battles and every micro test at seeds 1-4, and the 15
+a loose body passing through a friend's line, the scenario's own t = 0 layout). A body's ground is its occupied footprint
+(`World::occ`): its rectangle in close order; in an elephant or chariot line each beast or car on its own 3 x 6 m or
+3 x 5 m, the interval between them free ground that friends pass through (`occ_k`); a loose body of men on the ground
+its close-order friends leave it, at 0.9 x 1.0 m a man (`docs/research/params/open_order_footprint.md`). The whole suite, 15 battles and every micro test at seeds 1-4, and the 15
 battles again under the command-fix switch set (about 20 min on 4 cores):
 
 ```bash
@@ -426,6 +433,7 @@ cargo test --release -p battlesim --test physical_invariants -- --ignored --noca
 | `BSIM_DEBUG_PURSUIT` | Pursuit |
 | `BSIM_DEBUG_FACE` | Every facing-away sample of the physical aspect, with the fields to classify it, and each command-level change of front (`cof_k`) |
 | `BSIM_DEBUG_COF` (a command id) | That command's change-of-front threat survey |
+| `BSIM_DEBUG_OCC` | Beasts and friends standing on each other: the ways out tried, and each new overlap with both bodies' moves |
 | `BSIM_DEBUG_DISP` | Each disposition keyframe: measured centre, facing, spread, frontage, depth and the z per component |
 
 **Profiling:** `cargo build --release -p battlesim-cli --features prof`, then

@@ -2,9 +2,19 @@
 """Physical-realism audit over a snap file (battlesim run --snap F --snap-every S).
 
 Flags things that cannot happen on a real field, independent of the score:
-  overlap   formed friendly bodies whose rectangles intersect (they would be marching through each other)
+  overlap   friendly bodies standing on each other's ground, as `battlesim inv` counts them (phys.rs):
+            close-order bodies whose rectangles overlap by more than 0.25 m; an elephant or chariot body
+            by its beasts or cars (one elem_w x elem_d element per file_w x rank_d cell, the interval
+            between them free ground), against a close-order body or another such body; a loose body
+            of men (skirmish, cav_loose, open_order) against close-order friends when the ground they
+            leave it is too small for its men at elem_w x elem_d a man (by more than a 0.25 m strip
+            round its footprint), unless one of the two moved
+            this tick (snapshot key 'mv': a passage through the intervals). Batteries and limbered
+            guns are not counted. Snapshots carry x, y, w, d to 0.1 m and facing to 0.1 deg
+            (open_order_report.md: rounding to 1 m flagged touching bodies)
+  ovl_beast, ovl_loose  the overlap pairs with an elephant or chariot body / with a loose body
   xcross    subset of overlap where the two bodies' facings differ by >30 deg (an "X" of crossing lines)
-  enemy_in  enemy formed bodies interpenetrating while neither is in melee
+  enemy_in  enemy close-order bodies interpenetrating while neither is in melee (0.9 shrink, as inv)
   face      formed, non-fleeing bodies within 400 m of an enemy that face >60 deg away from the nearest enemy
   shape     march/route columns that are wider than deep (a closed column of divisions IS wider than deep:
             1791 Reglement art. 80-83, ~38 x 9 m, so 'column'/'mass_column' are not flagged)
@@ -30,7 +40,17 @@ Flags things that cannot happen on a real field, independent of the score:
   edge      fugitives standing (< 0.3 m/s) within 20 m of the map edge (needs --scen=SCENARIO.json)
 Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--scen=SCENARIO.json] [--detail]
 """
-import json, math, sys, itertools, collections
+import json, math, sys, itertools, collections, os
+
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'crates', 'sim', 'data')
+FORMS = {}
+for _fn in sorted(os.listdir(_DATA)) if os.path.isdir(_DATA) else []:
+    try:
+        for _f in json.load(open(os.path.join(_DATA, _fn))).get('formations', []):
+            FORMS[_f['id']] = _f
+    except Exception:
+        pass
+BEAST = {'elephant_line', 'chariot_line'}
 
 FLEE = {'Routing', 'Broken', 'Surrendered', 'Gone', 'Fleeing'}
 COLUMN = {'column', 'march', 'mass_column', 'cav_column', 'limbered'}
@@ -69,6 +89,103 @@ def gap(a, b):
             a0, a1 = pr(A); b0, b1 = pr(B)
             g = max(g, b0 - a1, a0 - b1)
     return g
+
+
+def box(x, y, f, w, d):
+    f = math.radians(f)
+    return (x, y, math.sin(f), -math.cos(f), math.cos(f), math.sin(f), w / 2, d / 2)
+
+
+def sgap(A, B):
+    """Signed separating-axis gap between two boxes (negative: overlap depth), as geom.rs Obb::gap."""
+    g = -1e18
+    for o in (A, B):
+        for ax, ay in ((o[4], o[5]), (o[2], o[3])):
+            def pr(q):
+                c = q[0] * ax + q[1] * ay
+                r = abs(q[4] * ax + q[5] * ay) * q[6] + abs(q[2] * ax + q[3] * ay) * q[7]
+                return c - r, c + r
+            a0, a1 = pr(A); b0, b1 = pr(B)
+            g = max(g, b0 - a1, a0 - b1)
+    return g
+
+
+def corners(o):
+    x, y, fx, fy, rx, ry, hw, hd = o
+    return [(x + fx * hd * a - rx * hw * b, y + fy * hd * a - ry * hw * b) for a, b in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+
+
+def area_common(A, B):
+    """Area common to two boxes (A clipped to B's sides)."""
+    poly = corners(A)
+    x, y, fx, fy, rx, ry, hw, hd = B
+    for nx, ny, h in ((fx, fy, hd), (-fx, -fy, hd), (rx, ry, hw), (-rx, -ry, hw)):
+        lim = x * nx + y * ny + h; out = []
+        for i in range(len(poly)):
+            a, b = poly[i], poly[(i + 1) % len(poly)]
+            da, db = a[0] * nx + a[1] * ny - lim, b[0] * nx + b[1] * ny - lim
+            if da <= 0:
+                out.append(a)
+            if da * db < 0:
+                t = da / (da - db); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        poly = out
+        if len(poly) < 3:
+            return 0.0
+    return abs(sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))) / 2
+
+
+def kind(e):
+    """'solid' (close order), 'beast' (elephants, chariots), 'loose' (loose men) or None (not counted)."""
+    if e['st'] in FLEE or e['m'] <= 0:
+        return None
+    f = FORMS.get(e['fm'], {})
+    if e['fm'] in BEAST:
+        return 'beast'
+    if f.get('elem_w', 0) > 0:
+        return 'loose'
+    if f.get('file_w', 1.0) < 2.0 and not f.get('open') and e['fm'] not in ('battery', 'limbered'):
+        return 'solid'
+    return None
+
+
+def elems(e):
+    """The ground an elephant or chariot body's beasts stand on (phys.rs occ)."""
+    f = FORMS[e['fm']]
+    # (rounded half away from zero, as the engine's f32::round; Python's round() rounds half to even)
+    nu = max(1, math.floor(e['w'] / f['file_w'] + 0.5)); nv = max(1, math.floor(e['d'] / f['rank_d'] + 0.5))
+    pu, pv = e['w'] / nu, e['d'] / nv
+    B = box(e['x'], e['y'], e['f'], e['w'], e['d'])
+    ew, ed = min(f['elem_w'], pu), min(f['elem_d'], pv)
+    out = []
+    for k in range(nu):
+        for l in range(nv):
+            u = -e['w'] / 2 + (k + 0.5) * pu; v = -e['d'] / 2 + (l + 0.5) * pv
+            out.append((B[0] + B[4] * u + B[2] * v, B[1] + B[5] * u + B[3] * v, B[2], B[3], B[4], B[5], ew / 2, ed / 2))
+    return out
+
+
+def ground_overlap(a, b, ka, kb, solids):
+    """Whether friends a and b stand on each other's ground, as `battlesim inv` counts it."""
+    if ka == 'loose' or kb == 'loose':
+        if ka != 'solid' and kb != 'solid':
+            return False
+        l, o = (a, b) if ka == 'loose' else (b, a)
+        L = box(l['x'], l['y'], l['f'], l['w'], l['d'])
+        if sgap(L, box(o['x'], o['y'], o['f'], o['w'], o['d'])) >= -0.25 or l.get('mv') or o.get('mv'):
+            return False
+        f = FORMS[l['fm']]
+        free = l['w'] * l['d'] - l['m'] * f['elem_w'] * f['elem_d']
+        for q in solids:
+            if q['s'] == l['s'] and abs(q['x'] - l['x']) + abs(q['y'] - l['y']) < (l['w'] + l['d'] + q['w'] + q['d']):
+                free -= area_common(L, box(q['x'], q['y'], q['f'], q['w'], q['d']))
+        return free < -0.5 * (l['w'] + l['d'])  # a 0.25 m strip round its footprint, as inv
+    A = elems(a) if ka == 'beast' else [box(a['x'], a['y'], a['f'], a['w'], a['d'])]
+    B = elems(b) if kb == 'beast' else [box(b['x'], b['y'], b['f'], b['w'], b['d'])]
+    for x in A:
+        for y in B:
+            if abs(x[0] - y[0]) + abs(x[1] - y[1]) < 2 * (x[6] + x[7] + y[6] + y[7]) and sgap(x, y) < -0.25:
+                return True
+    return False
 
 
 def angdiff(a, b):
@@ -121,17 +238,24 @@ def main():
     for k, s in enumerate(snaps):
         E = [e for e in s['els'] if formed(e)]
         nsnap += 1
-        for a, b in itertools.combinations(E, 2):
+        G = [(e, kind(e)) for e in s['els']]
+        G = [(e, k) for e, k in G if k]
+        solids = [e for e, k in G if k == 'solid']
+        for (a, ka), (b, kb) in itertools.combinations(G, 2):
             if math.hypot(a['x'] - b['x'], a['y'] - b['y']) > (a['w'] + b['w'] + a['d'] + b['d']) / 2:
                 continue
-            if not overlap(a, b):
-                continue
             if a['s'] == b['s']:
+                if not ground_overlap(a, b, ka, kb, solids):
+                    continue
                 tot['overlap'] += 1
+                if 'beast' in (ka, kb):
+                    tot['ovl_beast'] += 1
+                if 'loose' in (ka, kb):
+                    tot['ovl_loose'] += 1
                 if angdiff(a['f'], b['f']) > 30:
                     tot['xcross'] += 1; ex['xcross'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
                 ex['overlap'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
-            elif a['a'] != 'Melee' and b['a'] != 'Melee':
+            elif ka == kb == 'solid' and a['a'] != 'Melee' and b['a'] != 'Melee' and overlap(a, b):
                 tot['enemy_in'] += 1; ex['enemy_in'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
         alive = collections.defaultdict(list)
         for o in s['els']:

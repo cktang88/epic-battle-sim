@@ -296,11 +296,14 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
         .map(|(i, e)| {
             serde_json::json!({
                 "i": i, "n": e.name, "s": w.sides[e.side as usize].id, "c": w.cmds[e.cmd].id,
-                "x": e.pos.x.round(), "y": e.pos.y.round(), "f": e.facing.to_degrees().round(),
+                "x": (e.pos.x * 10.0).round() / 10.0, "y": (e.pos.y * 10.0).round() / 10.0, "f": (e.facing.to_degrees() * 10.0).round() / 10.0,
                 // the front of its command's order (degrees): the facing measure's reference for a
                 // body screened from the enemy by friends (realism_audit.py face3)
                 "cf": w.cmds[e.cmd].order.as_ref().map(|o| o.facing.to_degrees().round()),
-                "w": e.width.round(), "d": e.depth.round(), "m": e.men.round(),
+                "w": (e.width * 10.0).round() / 10.0, "d": (e.depth * 10.0).round() / 10.0, "m": e.men.round(),
+                // moved, turned or reshaped this tick, or marched the last (the invariants' passage of
+                // a loose body through a friend's line, phys.rs `transit`; realism_audit.py)
+                "mv": e.pos.dist(e.ph.p0) > 1e-3 || e.facing != e.ph.f0 || e.width > e.ph.w0 + 1e-3 || e.depth > e.ph.d0 + 1e-3 || e.phs.marched,
                 "M": (e.morale * 100.0).round() / 100.0, "C": (e.cohesion * 100.0).round() / 100.0, "F": (e.fatigue * 100.0).round() / 100.0,
                 "st": format!("{:?}", e.state), "a": format!("{:?}", e.act), "fm": w.reg.formations[e.form].id,
                 "k": e.contacts.iter().map(|&(j, a)| [j as u32, a as u32]).collect::<Vec<_>>(),

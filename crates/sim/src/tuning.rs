@@ -1313,6 +1313,21 @@ pub struct Tuning {
     /// movement.rs made elephants friend obstacles: local A/B +1.2 at 8 seeds, audit level,
     /// invariants 0 (adoption_sweep_report.md 5; earlier pod +9.2 at 4 seeds, cav_eleph_report.md 2).
     pub eleph_horse_k: f32,
+    /// (occ_k) 1 = an elephant or chariot body holds only the ground its beasts or cars stand on
+    /// (phys.rs `occ`: about 3 x 6 m a beast with its crew, 3 x 5 m a four-horse chariot, in the
+    /// file interval of its line, Arrian 5.15.5 a plethron apart), and that ground is held against
+    /// friends: a beast stops at contact with a formed friend or another beast instead of walking
+    /// onto it, friends standing on each other's ground draw apart (resolve_friend_overlaps), and the
+    /// interval between the beasts is open ground that friends pass through, as the beasts are driven
+    /// through the intervals of a line (Polybius 15.9.7-10, 15.12.4; Livy 30.33.1-3; Arrian
+    /// 5.15.5-7, 5.17.3; Arrian 3.13.6 for chariots). A loose body of men left too little ground for
+    /// its men by the close-order friends in its outline (phys.rs `loose_crowded`) steps to where it
+    /// has room. 0 = old: the beasts' whole spaced line was one solid box to a friend's march step and nothing
+    /// else, so beasts stood on their friends for hours after a fight (adoption_sweep_report.md 5;
+    /// open_order_report.md). Adopted (default 1): local A/B -10.3 at 8 seeds (neutral, thr 28),
+    /// audit overlap 1.17 -> 0.03 a snapshot (elephants and chariots 1.14 -> 0.02), drift_idle level,
+    /// inv 0 on 15 battles x seeds 1-4 under the occupied-ground count.
+    pub occ_k: f32,
     /// (push_files_k) 1 = the push (melee pressure) of a push-depth formation counts the files in
     /// contact x 2 fighting ranks (melee_dynamics.md 9), and the depth law carries every rank behind
     /// them; 0 = old (it counted the formation's striking ranks, 5 in a sarissa phalanx, then
@@ -2160,6 +2175,7 @@ impl Default for Tuning {
             cav_decide_k: 1.0,
             cav_melee_s: 60.0,
             eleph_horse_k: 1.0,
+            occ_k: 1.0,
             push_files_k: 1.0,
             ground_dress_k: 1.0,
             pursuit_anchor_k: 0.0,

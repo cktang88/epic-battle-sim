@@ -1,10 +1,14 @@
 //! Physical invariants (phys.rs) over every battle and micro test, seeds 1-4, and the 15 battles
 //! again under the command-fix switch set (a change of trajectory exposed friend deadlocks): nothing
-//! moves faster than its pace allows (no teleports, leaders included), no two formed bodies stand
-//! inside each other (deeper than 0.25 m at any tick, or at all for longer than a minute: a
-//! deadlock), no formed enemies interpenetrate outside melee, and no fugitives stand inside a
-//! formed enemy body (footprints shrunk to 0.7, the eval's `rout_thru`, checked every tick: a crowd
-//! of fugitives cannot run through men in their ranks; fug_solid_k, rout_thru_report.md).
+//! moves faster than its pace allows (no teleports, leaders included), no two friends stand on each
+//! other's ground (deeper than 0.25 m at any tick, or at all for longer than a minute: a deadlock),
+//! no formed enemies interpenetrate outside melee, and no fugitives stand inside a formed enemy body
+//! (footprints shrunk to 0.7, the eval's `rout_thru`, checked every tick: a crowd of fugitives
+//! cannot run through men in their ranks; fug_solid_k, rout_thru_report.md). A body's ground is its
+//! occupied footprint (phys.rs `occ`): the whole rectangle in close order; an elephant or chariot
+//! body's beasts or cars, each on its own elem_w x elem_d with the interval between them free; a
+//! loose body of men (skirmish, loose horse, open order) on the ground its close-order friends leave
+//! it, at elem_w x elem_d a man (`loose_crowded`; open_order_report.md).
 //!
 //! Slow (about 5 minutes in release on 4 cores), so ignored by default:
 //!     cargo test --release -p battlesim --test physical_invariants -- --ignored --nocapture
@@ -12,6 +16,8 @@
 //! Documented exceptions are counted, not failed (phys.rs):
 //! - bodies coming onto or leaving the map;
 //! - bodies passing through each other's intervals in a relief, and the tail of that passage;
+//! - a loose body of men marching through a close-order friend's line, or a close-order body moving
+//!   onto ground its loose friends stand on (`loose_transit`: the men pass through the intervals);
 //! - overlaps the scenario's own layout puts at t = 0 that the set-up fit (spawn_fit_k) does not
 //!   separate (bodies placed one behind another closer than their depth).
 
@@ -85,11 +91,37 @@ fn physical_invariants_all_battles() {
         en += log.enemy_in;
         st += log.friend_stuck;
         fg += log.fug_in;
-        println!("{name:<36} s{seed} disp {d} cap {} leader {} friend {} stuck {} enemy {} fug_in {} exempt {:?}", log.cap_viol, log.leader_viol, log.friend_ovl, log.friend_stuck, log.enemy_in, log.fug_in, log.exempt);
+        println!("{name:<36} s{seed} disp {d} cap {} leader {} friend {} {:?} stuck {} enemy {} fug_in {} exempt {:?}", log.cap_viol, log.leader_viol, log.friend_ovl, log.friend_cls, log.friend_stuck, log.enemy_in, log.fug_in, log.exempt);
         if log.violations() > 0 {
             bad.push(format!("{name} s{seed}: {}", log.summary()));
         }
     }
     println!("TOTAL runs {} disp {disp} cap {cap} leader {lead} friend_ovl {fr} friend_stuck {st} enemy_in {en} fug_in {fg}", res.len());
     assert!(bad.is_empty(), "physical invariant violations:\n{}", bad.join("\n"));
+}
+
+/// The occupied ground of an open-order line (geom.rs `Occ`): a friend's body fits in the interval
+/// between two beasts, and stands on a beast's ground when it covers one.
+#[test]
+fn occ_interval_is_free_ground() {
+    use battlesim::geom::{occ_gap_axis, occ_sep, Obb, Occ, OCC_NEAR, V2};
+    // three elephants a plethron apart (elephant_line: 30 m files, 8 m rank, 3 x 6 m a beast)
+    let line = Occ { b: Obb::new(V2::new(0.0, 0.0), 0.0, 90.0, 8.0), nu: 3, nv: 1, ew: 3.0, ed: 6.0 };
+    // a maniple 16 m wide standing in the interval between the first two beasts (centres at -30, 0)
+    let maniple = Occ::solid(Obb::new(V2::new(-15.0, 0.0), 0.0, 16.0, 12.0));
+    // (5.5 m clear of each beast: reported as at least OCC_NEAR)
+    let g = occ_gap_axis(&maniple, &line).0;
+    assert!(g >= OCC_NEAR, "the interval is free ground: gap {g}");
+    let near = Occ::solid(Obb::new(V2::new(-10.0, 0.0), 0.0, 16.0, 12.0));
+    assert!((occ_gap_axis(&near, &line).0 - 0.5).abs() < 1e-3);
+    // the same maniple on the middle beast
+    let on = Occ::solid(Obb::new(V2::new(0.0, 0.0), 0.0, 16.0, 12.0));
+    assert!(occ_gap_axis(&on, &line).0 < -2.0);
+    // over two beasts it stands deeper than over one
+    let two = Occ::solid(Obb::new(V2::new(-15.0, 0.0), 0.0, 40.0, 12.0));
+    assert!(occ_sep(&two, &line) < occ_sep(&on, &line) - 1.0);
+    // a close-order footprint is its rectangle
+    let a = Occ::solid(Obb::new(V2::new(0.0, 0.0), 0.0, 10.0, 4.0));
+    let b = Occ::solid(Obb::new(V2::new(9.0, 0.0), 0.0, 10.0, 4.0));
+    assert!((occ_gap_axis(&a, &b).0 + 1.0).abs() < 1e-4);
 }

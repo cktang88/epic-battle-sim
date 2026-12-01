@@ -135,6 +135,8 @@
   },
   {
    "id": "skirmish",
+   "elem_w": 0.9,
+   "elem_d": 1.0,
    "file_w": 3.0,
    "rank_d": 4.0,
    "ranks": 1,
@@ -365,6 +367,8 @@
   },
   {
    "id": "cav_loose",
+   "elem_w": 1.0,
+   "elem_d": 3.0,
    "file_w": 2.5,
    "rank_d": 4.0,
    "ranks": 2,
@@ -385,6 +389,8 @@
   },
   {
    "id": "chariot_line",
+   "elem_w": 3.0,
+   "elem_d": 5.0,
    "file_w": 6.0,
    "rank_d": 8.0,
    "ranks": 1,
@@ -452,6 +458,8 @@
   },
   {
    "id": "elephant_line",
+   "elem_w": 3.0,
+   "elem_d": 6.0,
    "file_w": 30.0,
    "rank_d": 8.0,
    "ranks": 1,
@@ -469,6 +477,8 @@
   },
   {
    "id": "open_order",
+   "elem_w": 0.9,
+   "elem_d": 1.0,
    "file_w": 1.5,
    "open": true,
    "rank_d": 1.2,

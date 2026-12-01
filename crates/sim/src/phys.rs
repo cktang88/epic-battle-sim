@@ -97,6 +97,10 @@ pub struct PhysState {
     pub tail_dir: V2,
     /// when the body last passed another line (relief or its tail), s; -1 never
     pub passed_t: f32,
+    /// its march step moved it last tick (`transit`)
+    pub marched: bool,
+    /// (occ_k) a loose body crowded onto its friends' ranks, stepping to room (`uncrowd`)
+    pub crowded: bool,
 }
 
 /// Counts kept by the invariant checker over a run.
@@ -119,6 +123,10 @@ pub struct InvLog {
     pub friend_ovl: u64,
     /// of those, pairs whose facings differ by more than 30 deg (crossing)
     pub friend_xcross: u64,
+    /// friend_ovl by the kind of ground the two stand on: "formed" (both close order), "beast"
+    /// (an elephant or chariot body with a formed one or another beast body), "loose" (a loose
+    /// body of men on a formed one)
+    pub friend_cls: BTreeMap<String, u64>,
     /// the same with footprints shrunk to 0.9 (the realism audit's measure)
     pub friend_ovl90: u64,
     /// formed friendly pairs inside each other at all (gap < -2 cm) that drew less than STUCK_M apart
@@ -167,7 +175,7 @@ impl InvLog {
         serde_json::json!({
             "ticks": self.ticks, "disp_n": self.disp_n, "disp_viol": self.disp_viol, "disp_worst": self.disp_worst,
             "disp_worst_at": self.disp_worst_at, "cap_viol": self.cap_viol, "leader_viol": self.leader_viol,
-            "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_xcross": self.friend_xcross, "friend_ovl90": self.friend_ovl90, "friend_stuck": self.friend_stuck,
+            "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_xcross": self.friend_xcross, "friend_cls": self.friend_cls, "friend_ovl90": self.friend_ovl90, "friend_stuck": self.friend_stuck,
             "initial_ovl": self.initial_ovl, "friend_onset": self.friend_onset, "enemy_in": self.enemy_in,
             "enemy_onset": self.enemy_onset, "fug_in": self.fug_in, "fug_onset": self.fug_onset, "fug_ticks": self.fug_ticks, "exempt": self.exempt,
         })
@@ -191,6 +199,11 @@ const STUCK_M: f32 = 0.5;
 /// seconds after a body last passed another line within which a friend overlap that does not draw
 /// apart is counted as a relief knot (an exception) rather than a deadlock
 const RELIEF_KNOT_S: f32 = 300.0;
+
+/// Whether the occupied grounds of a and b overlap by more than the invariants' 0.25 m.
+fn oa_gap_neg(w: &World, a: usize, b: usize) -> bool {
+    w.occ_gap_axis(a, b).0 < -0.25
+}
 
 /// Leaders ride at most at a gallop: 11-13 m/s (horses.md, "Canter and gallop" [S]); the upper end.
 pub const LEADER_GALLOP: f32 = 13.0;
@@ -221,6 +234,15 @@ impl World {
         }
         let (e, o) = (&self.els[i], &self.els[j]);
         let me_formed = self.formed_body(i);
+        // (occ_k) beasts hold their ground against friends: a beast body is stopped by a formed
+        // friend or another beast body, and a formed friend by the beasts, by the ground the beasts
+        // stand on (`occ`; collide_len, turn_room)
+        if self.tun.occ_k > 0.0 && o.side == e.side {
+            let (bi, bj) = (!me_formed && self.beast_body(i), !self.formed_body(j) && self.beast_body(j));
+            if bi || bj {
+                return (me_formed || bi) && (self.formed_body(j) || bj) && !(passing_i || self.passing_lines(j));
+            }
+        }
         if self.formed_body(j) {
             if o.side == e.side {
                 return me_formed && !(passing_i || self.passing_lines(j));
@@ -249,11 +271,179 @@ impl World {
         o.present && o.men > 0.0 && o.fighting() && !self.formed_body(j)
     }
 
+    /// The ground body i's men, horses, beasts or cars stand on (geom.rs `Occ`): its footprint in
+    /// close order; in open order (a formation with `elem_w`) one element per file and rank, the
+    /// beast with its crew in its interval (Arrian 5.15.5, a plethron apart), the man in his loose
+    /// file; the interval between is ground friends pass through (Polybius 15.9.7-10, 15.12.4;
+    /// Livy 30.33.1-3; docs/research/params/open_order_footprint.md).
+    pub fn occ(&self, i: usize) -> crate::geom::Occ {
+        let e = &self.els[i];
+        let b = e.obb();
+        let f = &self.reg.formations[e.form];
+        if f.elem_w <= 0.0 || f.elem_d <= 0.0 || f.all_round {
+            return crate::geom::Occ::solid(b);
+        }
+        let nu = (e.width / f.file_w.max(0.1)).round().max(1.0) as u32;
+        let nv = (e.depth / f.rank_d.max(0.1)).round().max(1.0) as u32;
+        crate::geom::Occ { b, nu, nv, ew: f.elem_w, ed: f.elem_d }
+    }
+
+    /// A body in open order whose elements are beasts or cars (elephants, chariots).
+    pub(crate) fn beast_body(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        matches!(e.kind, Kind::Elephant | Kind::Chariot) && e.fighting() && e.men > 0.0 && self.reg.formations[e.form].elem_w > 0.0
+    }
+
+    /// A body that stands on ground for the physical invariants and the realism audit: formed
+    /// (close order), or in the ranks in open order (its elements: `occ`).
+    pub(crate) fn occ_body(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        self.formed_body(i) || (e.fighting() && e.men > 0.0 && e.kind != Kind::Artillery && self.reg.formations[e.form].elem_w > 0.0)
+    }
+
+    /// Whether two ground-holding bodies' occupied grounds are held apart. Men in loose order stand
+    /// in files three or four times their own breadth (skirmish 3 m a man of 0.9 m), so they close
+    /// into their own intervals to let a man, a horse or a beast through, as the velites let the
+    /// elephants through at Zama (Polybius 15.12.4): a loose body of men does not hold its ground
+    /// against another open-order body, only against a close-order one.
+    pub(crate) fn occ_pair(&self, a: usize, b: usize) -> bool {
+        let men_lat = |k: usize| !self.formed_body(k) && !self.beast_body(k);
+        let lat = |k: usize| !self.formed_body(k);
+        !((men_lat(a) && lat(b)) || (lat(a) && men_lat(b)))
+    }
+
+    /// (occ_k) A body that holds its ground against friends' movement: formed, or an elephant or
+    /// chariot body (by the ground its beasts stand on).
+    pub(crate) fn holder(&self, i: usize) -> bool {
+        self.formed_body(i) || (self.tun.occ_k > 0.0 && self.beast_body(i))
+    }
+
+    /// Body i's occupied ground (`occ`) with its centre at p.
+    pub(crate) fn occ_at(&self, i: usize, p: V2) -> crate::geom::Occ {
+        let mut o = self.occ(i);
+        o.b.c = p;
+        o
+    }
+
+    /// A loose body of men (open order, not beasts or cars) in the ranks.
+    pub(crate) fn loose_men(&self, i: usize) -> bool {
+        !self.formed_body(i) && !self.beast_body(i) && self.occ_body(i)
+    }
+
+    /// Whether loose body of men i has too little ground for its men off its formed friends'
+    /// ranks. Men in loose order are not a rigid lattice: a skirmisher stands in a file of 3 m and
+    /// a rank of 4 m (12 m^2) on ground of his own of 0.9 x 1.0 m (the close-order file and rank,
+    /// Polybius 18.29.2), so a loose body round a formed friend, or with one in its outline (light
+    /// troops in the intervals of the line, Livy 30.33.3; Arrian 5.15.6), stands its men on the
+    /// ground left free. It stands on its friends only when that ground cannot hold its men at their
+    /// own breadth: the footprint less the friends' ground is under men x elem_w x elem_d.
+    pub(crate) fn loose_crowded(&self, i: usize) -> bool {
+        self.loose_room_at(i, self.els[i].pos, true) < 0.0
+    }
+
+    /// The ground loose body i would have free for its men with its centre at p, less what its men
+    /// need (m^2; negative: crowded). `stop`: return as soon as it is negative.
+    pub(crate) fn loose_room_at(&self, i: usize, p: V2, stop: bool) -> f32 {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let me = Obb::new(p, e.facing, e.width, e.depth);
+        let need = e.men * f.elem_w * f.elem_d;
+        let mut free = 4.0 * me.hw * me.hd - need;
+        if free < 0.0 && stop {
+            return free;
+        }
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        self.grid.query(e.pos, me.radius() + 40.0, |j| nb.push(j));
+        nb.extend(self.arrive_new.iter().map(|&j| j as u32));
+        nb.sort_unstable();
+        nb.dedup();
+        for &j in &nb {
+            let j = j as usize;
+            // (a friend passing a line in a relief stands on its ground all the same)
+            if j == i || self.els[j].side != e.side || !self.formed_body(j) {
+                continue;
+            }
+            let o = &self.els[j];
+            if me.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
+                continue;
+            }
+            free -= me.overlap_area(&o.obb());
+            if free < 0.0 && stop {
+                return free;
+            }
+        }
+        free
+    }
+
+    /// (occ_k) A crowded loose body of men steps to where its men have room off its formed
+    /// friends' ranks: of the ways along its own front and depth and the diagonals, the shortest
+    /// (0.5 m steps, up to 40 m) to ground with room enough, at the walk.
+    fn uncrowd(&mut self, i: usize) {
+        let e = &self.els[i];
+        let (fw, rt) = (V2::from_bearing(e.facing), V2::from_bearing(e.facing).perp());
+        let p0 = e.pos;
+        let dirs = [fw, -fw, rt, -rt, (fw + rt).norm(), (fw - rt).norm(), (rt - fw).norm(), (-fw - rt).norm()];
+        // (a way that crowds it more on the way, through another friend's ranks, is no way out; with
+        // none, the step that frees the most ground)
+        let r0 = self.loose_room_at(i, p0, false);
+        // (at the body's pace this tick: men stepping out of a friend's way go at the quick step)
+        let walk = self.budget_left(i) / self.dt;
+        // (ways to room first, shortest first; then steps that free ground, most first; a way the
+        // enemy or the ground blocks (displace) is passed over for the next)
+        let mut ways: Vec<(f32, f32, V2)> = Vec::new();
+        for d in dirs {
+            let mut g: Option<f32> = None;
+            for n in 1..=80 {
+                let s = n as f32 * 0.5;
+                let r = self.loose_room_at(i, p0 + d * s, false);
+                if r < r0 - 1e-3 {
+                    break;
+                }
+                if s <= walk * self.dt && r > r0 + 1e-3 {
+                    g = Some(g.map_or(r, |x: f32| x.max(r)));
+                }
+                if r >= 0.0 {
+                    ways.push((0.0, s, d));
+                    g = None;
+                    break;
+                }
+            }
+            if let Some(r) = g {
+                ways.push((1.0, -r, d));
+            }
+        }
+        ways.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.total_cmp(&y.1)));
+        if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+            eprintln!("uncrowd t={:.0} {} room {:.0} walk {:.2} ways {}", self.t, self.els[i].name, r0, walk, ways.len());
+        }
+        for (k, s, d) in ways {
+            let len = if k == 0.0 { (s + 0.02).min(walk * self.dt) } else { walk * self.dt };
+            if self.displace(i, d * len, Cause::GiveWay).len() > 1e-3 {
+                break;
+            }
+        }
+    }
+
+    /// Body i's march step moved it this tick or the last: a loose body of men marching through a
+    /// friend's line goes through its intervals as a stream of men (the velites through the lanes
+    /// and the intervals, Polybius 15.9.9, 15.13.1; the leves through the hastati's intervals,
+    /// Livy 8.8.5), which the engine does not draw man by man: while it marches, its footprint
+    /// crosses the line's; it may not stand there.
+    pub(crate) fn transit(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        e.phs.marched || (e.ph.causes & Cause::March as u32 != 0 && e.pos.dist(e.ph.p0) > 1e-3)
+    }
+
+    /// Gap between the occupied grounds of bodies a and b (`occ`), and a's way out of b.
+    pub fn occ_gap_axis(&self, a: usize, b: usize) -> (f32, V2) {
+        crate::geom::occ_gap_axis(&self.occ(a), &self.occ(b))
+    }
+
     /// Whether body i may use its fastest gait (the run; the gallop for horse) this tick: fleeing,
     /// charging, pursuing, evading, rampaging, feigning flight, recoiling, or ordered at the run.
     fn fast_gait(&self, i: usize) -> bool {
         let e = &self.els[i];
-        (e.state.fleeing() && !e.feigning) || matches!(e.act, Act::Charging | Act::Pursuing | Act::Evading | Act::Rampage) || e.mode == Mode::Feint || e.pace >= 2 || e.recoil
+        (e.state.fleeing() && !e.feigning) || matches!(e.act, Act::Charging | Act::Pursuing | Act::Evading | Act::Rampage) || e.mode == Mode::Feint || e.pace >= 2 || e.recoil || e.phs.crowded
     }
 
     /// The most body i can cover in a second this tick, before obstacles: its gait (the quick step,
@@ -325,8 +515,10 @@ impl World {
             if passing0 {
                 self.els[i].phs.passed_t = self.t;
             }
+            let occ0 = formed || self.occ_body(i);
             let e = &mut self.els[i];
-            e.ph = crate::phys::PhysTick { p0: e.pos, cap: -1.0, causes: 0, present0: e.present, formed0: formed, fleeing0: e.state.fleeing(), w0: e.width, d0: e.depth, f0: e.facing, passing0 };
+            e.phs.marched = e.ph.causes & Cause::March as u32 != 0 && e.pos.dist(e.ph.p0) > 1e-3;
+            e.ph = crate::phys::PhysTick { p0: e.pos, cap: -1.0, causes: 0, present0: e.present, formed0: occ0, fleeing0: e.state.fleeing(), w0: e.width, d0: e.depth, f0: e.facing, passing0 };
         }
     }
 
@@ -411,9 +603,12 @@ impl World {
         // (fug_solid_k >= 2) a loose body stops at a formed enemy body (solid_for), whose ranks its men
         // cannot filter through as they do through friends
         let loose_k = !me_formed && !me_flee && self.tun.fug_solid_k >= 2.0 && self.loose_enemy_body(i);
-        if !me_formed && !me_flee && !loose_k {
+        // (occ_k) an elephant or chariot body: its beasts stop at a friend's ground
+        let me_beast = !me_formed && self.tun.occ_k > 0.0 && self.beast_body(i);
+        if !me_formed && !me_flee && !loose_k && !me_beast {
             return len; // loose bodies, batteries: their men filter through
         }
+        let occ_i = if me_beast || self.tun.occ_k > 0.0 { Some(self.occ(i)) } else { None };
         let cur = Obb::new(e.pos, e.facing, e.width, e.depth);
         let mut nb: Vec<u32> = Vec::with_capacity(32);
         // (the grid was built before this tick's moves: allow for them)
@@ -429,30 +624,48 @@ impl World {
                 continue;
             }
             let o = &self.els[j];
+            let j_beast = self.tun.occ_k > 0.0 && !self.formed_body(j) && self.beast_body(j);
             // (nothing to do if the whole swept path stays clear of it)
             let reach = 0.5 * ((e.width * e.width + e.depth * e.depth).sqrt() + (o.width * o.width + o.depth * o.depth).sqrt()) + 0.2;
             if crate::geom::dist_point_segment(o.pos, e.pos, e.pos + dir * l) > reach {
                 continue;
             }
             let ob = Obb::new(o.pos, o.facing, o.width, o.depth);
-            let g0 = cur.gap(&ob);
+            // (occ_k) between a beast body and a friend, the ground the beasts stand on
+            let lat = (me_beast || j_beast) && o.side == e.side;
+            let occ_j = if lat { Some(self.occ(j)) } else { None };
+            let gap_at = |m: f32| -> f32 {
+                match (&occ_i, &occ_j) {
+                    (Some(oi), Some(oj)) => {
+                        let mut a = *oi;
+                        a.b.c = e.pos + dir * m;
+                        crate::geom::occ_sep(&a, oj)
+                    }
+                    _ => at(m).gap(&ob),
+                }
+            };
+            let g0 = gap_at(0.0);
             let floor = g0.min(0.0);
             // (no creeping deeper into a body already overlapped: the numerical slack only at
             // contact)
             let tol = if g0 < 0.0 { 1e-6 } else { 1e-4 };
             // the first contact along the path, not only at its end: a long step (a gallop, 15 m in
             // a tick) would otherwise pass clean through a line two ranks deep. Sampled at a quarter
-            // of the thinnest of the two footprints, then bisected
-            let h = (0.25 * e.width.min(e.depth).min(o.width).min(o.depth)).max(0.25);
+            // of the thinnest of the two footprints (of a beast's own ground), then bisected
+            let thin = |k: usize, w: f32, d: f32| {
+                let f = &self.reg.formations[self.els[k].form];
+                if lat && f.elem_w > 0.0 { w.min(d).min(f.elem_w).min(f.elem_d) } else { w.min(d) }
+            };
+            let h = (0.25 * thin(i, e.width, e.depth).min(thin(j, o.width, o.depth))).max(0.25);
             let n = ((l / h).ceil() as usize).max(1);
             let mut prev = 0.0f32;
             for k in 1..=n {
                 let m = l * k as f32 / n as f32;
-                if at(m).gap(&ob) < floor - tol {
+                if gap_at(m) < floor - tol {
                     let (mut lo, mut hi) = (prev, m);
                     for _ in 0..10 {
                         let c = 0.5 * (lo + hi);
-                        if at(c).gap(&ob) >= floor - tol {
+                        if gap_at(c) >= floor - tol {
                             lo = c;
                         } else {
                             hi = c;
@@ -521,14 +734,26 @@ impl World {
         self.grid.query(e.pos, cur.radius() + 40.0, |j| nb.push(j));
         nb.extend(self.arrive_new.iter().map(|&j| j as u32));
         let passing_i = self.passing_lines(i);
+        // (occ_k) an elephant or chariot body wheels its beasts only where they have room among
+        // friends, and a formed body wheels through a beast line's intervals
+        let occ = self.tun.occ_k > 0.0;
+        let me_beast = occ && !self.formed_body(i) && self.beast_body(i);
+        let (mut oc, mut on) = (self.occ(i), self.occ(i));
+        oc.b = cur;
+        on.b = new;
         !nb.iter().any(|&j| {
             let j = j as usize;
             if !self.solid_for(i, j, passing_i) {
                 return false;
             }
             let o = &self.els[j];
+            let j_beast = occ && !self.formed_body(j) && self.beast_body(j);
             if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 return false;
+            }
+            if (me_beast || j_beast) && o.side == e.side {
+                let oj = self.occ(j);
+                return crate::geom::occ_sep(&on, &oj) < crate::geom::occ_sep(&oc, &oj).min(0.0) - 1e-4;
             }
             let ob = Obb::new(o.pos, o.facing, o.width, o.depth);
             new.gap(&ob) < cur.gap(&ob).min(0.0) - 1e-4
@@ -573,8 +798,34 @@ impl World {
         let n = self.els.len();
         let mut pairs: Vec<(usize, usize)> = Vec::new();
         let mut nb: Vec<u32> = Vec::with_capacity(32);
+        // (occ_k) elephant and chariot bodies too, by the ground their beasts stand on
+        let lat = |w: &World, k: usize| !w.formed_body(k);
+        let held = |w: &World, k: usize| w.holder(k);
+        // (occ_k) a loose body of men crowded onto a formed friend's ranks, not marching through
+        // them (`transit`), steps to where its men have room
+        if self.tun.occ_k > 0.0 {
+            for k in 0..n {
+                // (men getting out of the way of their own ranks do so at the run)
+                let c = self.loose_men(k) && !self.transit(k) && self.loose_crowded(k);
+                if c && !self.els[k].phs.crowded {
+                    // (the tick's cap raised to the run; never lowered within a tick)
+                    let old = self.els[k].ph.cap;
+                    self.els[k].phs.crowded = true;
+                    self.els[k].ph.cap = -1.0;
+                    let now = self.tick_cap(k);
+                    self.els[k].ph.cap = now.max(old);
+                } else if !c && self.els[k].phs.crowded {
+                    let cap = self.tick_cap(k);
+                    self.els[k].phs.crowded = false;
+                    self.els[k].ph.cap = cap;
+                }
+                if c {
+                    self.uncrowd(k);
+                }
+            }
+        }
         for a in 0..n {
-            if !self.formed_body(a) || self.passing_base(a) {
+            if !held(self, a) || self.passing_base(a) {
                 continue;
             }
             let ea = &self.els[a];
@@ -583,14 +834,15 @@ impl World {
             self.grid.query(ea.pos, oa.radius() + 40.0, |j| nb.push(j));
             for &b in &nb {
                 let b = b as usize;
-                if b <= a || self.els[b].side != ea.side || !self.formed_body(b) || self.passing_base(b) {
+                if b <= a || self.els[b].side != ea.side || !held(self, b) || self.passing_base(b) {
                     continue;
                 }
                 let eb = &self.els[b];
                 if oa.surely_clear_of(eb.pos, eb.width, eb.depth, 0.0) {
                     continue;
                 }
-                if oa.gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth)) < 0.0 {
+                let g = if lat(self, a) || lat(self, b) { self.occ_gap_axis(a, b).0 } else { oa.gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth)) };
+                if g < 0.0 {
                     pairs.push((a, b));
                 }
             }
@@ -656,7 +908,11 @@ impl World {
             if self.els[a].phs.tail || self.els[b].phs.tail {
                 continue;
             }
+            let beasts = lat(self, a) || lat(self, b);
             let gap = |w: &World| {
+                if beasts {
+                    return w.occ_gap_axis(a, b);
+                }
                 let (ea, eb) = (&w.els[a], &w.els[b]);
                 Obb::new(ea.pos, ea.facing, ea.width, ea.depth).gap_axis(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth))
             };
@@ -685,8 +941,76 @@ impl World {
             if g >= 0.0 {
                 continue;
             }
+            if beasts {
+                // (occ_k) beasts among friends' elements (a beast in the interval between two cars, a
+                // body between two beasts): the shortest way out of one element can lead into the
+                // next, so the ways along the two bodies' fronts and depths are walked out in 0.5 m
+                // steps and the shortest clear one taken, at the walk, by the body not in hand contact
+                // first (as above)
+                let (ea, eb) = (&self.els[a], &self.els[b]);
+                let (fa, fb) = (V2::from_bearing(ea.facing), V2::from_bearing(eb.facing));
+                let dirs = [ax, fa, -fa, fa.perp(), -fa.perp(), fb, -fb, fb.perp(), -fb.perp()];
+                let movers: [(usize, f32); 2] = if la && !lb { [(b, -1.0), (a, 1.0)] } else { [(a, 1.0), (b, -1.0)] };
+                let other = |k: usize| if k == a { b } else { a };
+                'mv: for (k, _) in movers {
+                    let ok = self.occ(other(k));
+                    let p0 = self.els[k].pos;
+                    // (a way is clear when it leads out of the other body without going deeper into
+                    // any other friend that holds its ground)
+                    let ek = &self.els[k];
+                    let mut near: Vec<u32> = Vec::with_capacity(32);
+                    self.grid.query(p0, ek.obb().radius() + 60.0, |j| near.push(j));
+                    let others: Vec<(crate::geom::Occ, f32)> = near
+                        .iter()
+                        .map(|&j| j as usize)
+                        .filter(|&j| j != k && j != other(k) && self.els[j].side == ek.side && self.holder(j) && !self.passing_lines(j) && self.occ_pair(k, j))
+                        .map(|j| {
+                            let oj = self.occ(j);
+                            (oj, crate::geom::occ_sep(&self.occ(k), &oj).min(0.0))
+                        })
+                        .collect();
+                    // (the whole way, not only its end, keeps out of the others: the body walks it)
+                    let way = |d: V2| -> Option<f32> {
+                        for n in 1..=60 {
+                            let s = n as f32 * 0.5;
+                            let at = self.occ_at(k, p0 + d * s);
+                            if !others.iter().all(|(oj, g0)| at.b.surely_apart_obb(&oj.b, 0.0) || crate::geom::occ_sep(&at, oj) >= g0 - 1e-4) {
+                                return None;
+                            }
+                            if crate::geom::occ_gap_axis(&at, &ok).0 >= 0.0 {
+                                return Some(s);
+                            }
+                        }
+                        None
+                    };
+                    let mut ways: Vec<(f32, V2)> = dirs.iter().filter_map(|&d| way(d).map(|s| (s, d))).collect();
+                    ways.sort_by(|x, y| x.0.total_cmp(&y.0));
+                    let walk = self.reg.unit_types[self.els[k].ut].walk;
+                    if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+                        eprintln!("occ t={:.0} {} out of {} g {:.2} ways {:?}", self.t, self.els[k].name, self.els[other(k)].name, g, ways.iter().take(3).map(|w| (w.0, w.1.x, w.1.y)).collect::<Vec<_>>());
+                    }
+                    for (len, d) in ways {
+                        let got = self.displace(k, d * (len + CLEAR).min(walk * self.dt), Cause::GiveWay).len();
+                        if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+                            eprintln!("   moved {:.2}", got);
+                        }
+                        if got > 1e-3 {
+                            break 'mv;
+                        }
+                    }
+                }
+                // (wedged among friends: a formed partner closes its files away from the beast, below)
+                let (g, _) = gap(self);
+                if g >= 0.0 || !(self.formed_body(a) || self.formed_body(b)) {
+                    continue;
+                }
+            }
+            let (g, ax) = gap(self);
             // both wedged: one closes its files (or its ranks) away from the other
             for (k, out) in [(a, ax), (b, -ax)] {
+                if !self.formed_body(k) {
+                    continue;
+                }
                 let e = &self.els[k];
                 let walk = self.reg.unit_types[e.ut].walk;
                 let step = ((CLEAR - g) * 1.0).min(walk * self.dt);
@@ -736,6 +1060,28 @@ impl World {
     /// what blocks it, within its pace this tick (as a battalion deploying beside another dresses
     /// away from it). Returns whether the footprint was taken.
     pub(crate) fn reshape_to(&mut self, i: usize, w: f32, d: f32, formed_as: bool) -> bool {
+        // (occ_k) beasts re-dressing their line (closing on a fallen beast's interval, a change of
+        // formation) take their new places only where these keep off their friends' ground
+        if self.tun.occ_k > 0.0 && self.beast_body(i) && (w != self.els[i].width || d != self.els[i].depth) {
+            let e = &self.els[i];
+            let cur = self.occ(i);
+            let mut new = cur;
+            new.b = Obb::new(e.pos, e.facing, w, d);
+            let f = &self.reg.formations[e.form];
+            new.nu = (w / f.file_w.max(0.1)).round().max(1.0) as u32;
+            new.nv = (d / f.rank_d.max(0.1)).round().max(1.0) as u32;
+            let mut nb: Vec<u32> = Vec::with_capacity(32);
+            self.grid.query(e.pos, new.b.radius().max(cur.b.radius()) + 5.0, |j| nb.push(j));
+            let blocked = nb.iter().map(|&j| j as usize).any(|j| {
+                j != i && self.els[j].side == e.side && self.holder(j) && !self.passing_lines(j) && {
+                    let oj = self.occ(j);
+                    crate::geom::occ_sep(&new, &oj) < crate::geom::occ_sep(&cur, &oj).min(0.0) - 1e-4
+                }
+            });
+            if blocked {
+                return false;
+            }
+        }
         let e = &self.els[i];
         // (a loose body closing its files into close order takes up ground it did not hold: that
         // is checked even when the new footprint is smaller)
@@ -836,17 +1182,22 @@ impl World {
         self.grid.query(e.pos, me.radius() + 40.0, |j| nb.push(j));
         let mut out = V2::ZERO;
         let mut any = false;
+        let occ = self.tun.occ_k > 0.0;
         for &j in &nb {
             let j = j as usize;
             let o = &self.els[j];
             let fug = with_fugitives && o.state.fleeing() && o.side == e.side && o.men > 0.0 && o.present;
-            if j == i || !(self.formed_body(j) || fug) {
+            // (occ_k) a friend's beasts hold their ground too, and a body of beasts re-forms only
+            // where its beasts stand clear
+            let beast_j = occ && o.side == e.side && !self.formed_body(j) && self.beast_body(j);
+            if j == i || !(self.formed_body(j) || fug || beast_j) {
                 continue;
             }
             if me.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 continue;
             }
-            let (g, ax) = me.gap_axis(&Obb::new(o.pos, o.facing, o.width, o.depth));
+            let lat = occ && (beast_j || matches!(e.kind, Kind::Elephant | Kind::Chariot)) && !fug;
+            let (g, ax) = if lat { self.occ_gap_axis(i, j) } else { me.gap_axis(&Obb::new(o.pos, o.facing, o.width, o.depth)) };
             if g < 0.0 {
                 any = true;
                 out += ax * (0.5 - g);
@@ -935,8 +1286,9 @@ impl World {
             }
             log.leader_prev[c] = Some((l.spec.name.clone(), l.pos));
         }
-        // 2-3. overlap: sweep over formed bodies sorted by x
-        let mut idx: Vec<(f32, f32, usize)> = (0..self.els.len()).filter(|&i| self.formed_body(i)).map(|i| {
+        // 2-3. overlap: sweep over the bodies that stand on ground (formed, and open order by the
+        // ground its elements stand on: `occ`) sorted by x
+        let mut idx: Vec<(f32, f32, usize)> = (0..self.els.len()).filter(|&i| self.occ_body(i)).map(|i| {
             let e = &self.els[i];
             let r = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
             (e.pos.x - r, e.pos.x + r, i)
@@ -956,9 +1308,41 @@ impl World {
                 if (ea.pos.y - eb.pos.y).abs() > 0.5 * (ea.width + ea.depth + eb.width + eb.depth) {
                     continue;
                 }
+                let both_formed = self.formed_body(a) && self.formed_body(b);
+                // (open-order bodies: friends only, by the ground their elements stand on; formed
+                // enemies in each other are counted below between formed bodies, as before)
+                if !both_formed && (ea.side != eb.side || !self.occ_pair(a, b)) {
+                    continue;
+                }
+                // (a loose body of men marching through a formed friend's line, or a formed body
+                // moving onto ground its loose friends stand on, which they leave as it comes (the
+                // velites falling back before their own line, Polybius 15.9.9, 15.13.1): the
+                // men pass through the intervals, a passage of lines, counted apart as the relief)
+                let marching = |k: usize| {
+                    let e = &self.els[k];
+                    e.pos.dist(e.ph.p0) > 1e-3 || e.width > e.ph.w0 + 1e-3 || e.depth > e.ph.d0 + 1e-3 || e.facing != e.ph.f0
+                };
+                if self.loose_men(a) || self.loose_men(b) {
+                    let l = if self.loose_men(a) { a } else { b };
+                    if !oa_gap_neg(self, a, b) {
+                        continue;
+                    }
+                    // (its men stand on the ground its friends leave free: `loose_crowded`; short of
+                    // it by no more than a 0.25 m strip round its footprint, the same allowance as
+                    // for two close-order rectangles: the men are not drawn to the centimetre)
+                    let el = &self.els[l];
+                    if self.loose_room_at(l, el.pos, true) >= -0.5 * (el.width + el.depth) {
+                        *log.exempt.entry("loose_room".into()).or_default() += 1;
+                        continue;
+                    }
+                    if [a, b].iter().any(|&k| if k == l { self.transit(k) } else { marching(k) }) {
+                        *log.exempt.entry("loose_transit".into()).or_default() += 1;
+                        continue;
+                    }
+                }
                 let oa = Obb::new(ea.pos, ea.facing, ea.width, ea.depth);
                 let obb_b = Obb::new(eb.pos, eb.facing, eb.width, eb.depth);
-                let g = oa.gap(&obb_b);
+                let g = if both_formed { oa.gap(&obb_b) } else { self.occ_gap_axis(a, b).0 };
                 let key = (a.min(b) as u32, a.max(b) as u32);
                 // any overlap, however shallow, must be resolved: two friends at a slight negative
                 // gap that neither steps out of is a deadlock (STUCK_S)
@@ -987,7 +1371,7 @@ impl World {
                 if g >= -0.25 {
                     continue;
                 }
-                let g90 = Obb::new(ea.pos, ea.facing, 0.9 * ea.width, 0.9 * ea.depth.max(1.0)).gap(&Obb::new(eb.pos, eb.facing, 0.9 * eb.width, 0.9 * eb.depth.max(1.0)));
+                let g90 = if both_formed { Obb::new(ea.pos, ea.facing, 0.9 * ea.width, 0.9 * ea.depth.max(1.0)).gap(&Obb::new(eb.pos, eb.facing, 0.9 * eb.width, 0.9 * eb.depth.max(1.0))) } else { g };
                 if ea.side == eb.side {
                     // (passing at the tick's start or end: the moves that made the overlap were made
                     // while one of them was passing)
@@ -1007,6 +1391,12 @@ impl World {
                         } else {
                             self.onset_cause(a, b)
                         };
+                        if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+                            for k in [a, b] {
+                                let e = &self.els[k];
+                                eprintln!("onset t={:.0} {} p0 ({:.2},{:.2}) -> ({:.2},{:.2}) f {:.2}->{:.2} w {:.1}->{:.1} causes {} sep0 {:.2}", self.t, e.name, e.ph.p0.x, e.ph.p0.y, e.pos.x, e.pos.y, e.ph.f0.to_degrees(), e.facing.to_degrees(), e.ph.w0, e.width, cause_names(e.ph.causes), g);
+                            }
+                        }
                         let s = format!("friend t={:.0} {} / {} by {} gap {:.1}", self.t, ea.name, eb.name, why, g);
                         *log.friend_onset.entry(why.clone()).or_default() += 1;
                         log.note(s);
@@ -1023,6 +1413,14 @@ impl World {
                         Some("relief_end") => *log.exempt.entry("relief_tail".into()).or_default() += 1,
                         _ => {
                             log.friend_ovl += 1;
+                            let cls = if both_formed {
+                                "formed"
+                            } else if self.beast_body(a) || self.beast_body(b) {
+                                "beast"
+                            } else {
+                                "loose"
+                            };
+                            *log.friend_cls.entry(cls.into()).or_default() += 1;
                             if crossing(ea.facing, eb.facing) {
                                 log.friend_xcross += 1;
                             }
