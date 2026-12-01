@@ -1408,6 +1408,11 @@ pub struct Tuning {
     /// under fire or in contact, morale_cohesion.md 7), i.e. the m_fatigue term is scaled by the
     /// recovery's factor (morale.rs); at rest with the full cadre it is the old drain exactly.
     pub fat_target: f32,
+    /// (reshape_edge_k) 1 = a body edging away from what blocks its new footprint (`reshape_to`)
+    /// keeps the edge only when it leaves the new footprint less deep in what blocks it; otherwise
+    /// it stands where it was. A body wedged between two friends no longer steps off one and back
+    /// off the other every tick (Waterloo s1: a square 0.83 m to and fro for half an hour). 0 = old.
+    pub reshape_edge_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2240,6 +2245,7 @@ impl Default for Tuning {
             close_k: 1.0,
             fire_harm: 0.0,
             fat_target: 2.0,
+            reshape_edge_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

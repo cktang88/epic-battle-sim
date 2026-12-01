@@ -1233,6 +1233,11 @@ impl World {
             e.depth = d;
             return true;
         }
+        // (the edge is kept only where it leaves the new footprint less deep in what blocks it: a
+        // body wedged between two friends otherwise edges off one and back off the other tick
+        // after tick, never taking its footprint -- Waterloo s1, the 3/95th square 0.83 m to and
+        // fro every tick for half an hour)
+        let mut before: Option<(V2, u32, f32)> = None;
         for attempt in 0..2 {
             let e = &self.els[i];
             let cur = Obb::new(e.pos, e.facing, e.width, e.depth);
@@ -1242,6 +1247,7 @@ impl World {
             let passing_i = self.passing_lines(i);
             let mut out = V2::ZERO;
             let mut blocked = false;
+            let mut pen = 0.0f32;
             for &j in &nb {
                 let j = j as usize;
                 // (a body closing up into close order is judged as the formed body it becomes)
@@ -1267,6 +1273,7 @@ impl World {
                 if gn < floor - 1e-4 {
                     blocked = true;
                     out += ax * (0.5 - gn);
+                    pen += floor - gn;
                 }
             }
             if !blocked {
@@ -1275,9 +1282,20 @@ impl World {
                 e.depth = d;
                 return true;
             }
-            if attempt == 1 || out.len() < 1e-4 {
+            if attempt == 1 {
+                if let Some((p, c, pen0)) = before {
+                    if self.tun.reshape_edge_k > 0.0 && pen >= pen0 - 1e-3 {
+                        let e = &mut self.els[i];
+                        e.pos = p;
+                        e.ph.causes = c;
+                    }
+                }
                 return false;
             }
+            if out.len() < 1e-4 {
+                return false;
+            }
+            before = Some((self.els[i].pos, self.els[i].ph.causes, pen));
             self.displace(i, out, Cause::Reshape);
         }
         false
@@ -1288,7 +1306,13 @@ impl World {
     pub(crate) fn arrival_clear(&self, e: usize) -> bool {
         let el = &self.els[e];
         let f = &self.reg.formations[el.form];
-        if !(el.men > 0.0 && f.formed_order() && el.kind != Kind::Artillery) || el.state.out() || el.state.fleeing() {
+        // (occ_k) beasts and cars coming back onto the field stand on their own ground too, and
+        // keep off a friend's beasts (Hydaspes s4: chariots and horse riding back from a pursuit
+        // came on onto a chariot body of their own wing)
+        let occ = self.tun.occ_k > 0.0;
+        // (`beast_body` asks for a body on the field: this one is still off it)
+        let beast_e = occ && matches!(el.kind, Kind::Elephant | Kind::Chariot) && el.men > 0.0 && f.elem_w > 0.0;
+        if !(el.men > 0.0 && (f.formed_order() || beast_e) && el.kind != Kind::Artillery) || el.state.out() || el.state.fleeing() {
             return true;
         }
         let me = Obb::new(el.pos, el.facing, el.width, el.depth);
@@ -1296,8 +1320,17 @@ impl World {
         // tick are checked directly)
         let mut nb: Vec<u32> = Vec::with_capacity(32);
         self.grid.query(el.pos, me.radius() + 40.0, |j| nb.push(j));
-        let solid = |j: usize| self.formed_body(j) || self.tun.fug_solid_k > 0.0 && self.els[j].side != el.side && self.fugitive_crowd(j);
-        let blocks = |j: usize| j != e && solid(j) && me.gap(&Obb::new(self.els[j].pos, self.els[j].facing, self.els[j].width, self.els[j].depth)) < 0.0;
+        let beast_j = |j: usize| occ && self.els[j].side == el.side && !self.formed_body(j) && self.beast_body(j);
+        let solid = |j: usize| self.formed_body(j) || beast_j(j) || self.tun.fug_solid_k > 0.0 && self.els[j].side != el.side && self.fugitive_crowd(j);
+        let blocks = |j: usize| {
+            j != e
+                && solid(j)
+                && if (beast_e || beast_j(j)) && self.els[j].side == el.side {
+                    self.occ_gap_axis(e, j).0 < 0.0
+                } else {
+                    me.gap(&Obb::new(self.els[j].pos, self.els[j].facing, self.els[j].width, self.els[j].depth)) < 0.0
+                }
+        };
         !nb.iter().any(|&j| blocks(j as usize)) && !self.arrive_new.iter().any(|&j| blocks(j))
     }
 
