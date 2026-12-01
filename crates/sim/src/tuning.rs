@@ -1437,6 +1437,23 @@ pub struct Tuning {
     /// streams along an obstacle to its end. 0 = old (the sides tried afresh each tick, which can
     /// leave a body stepping left and right on the spot). Default 1 (pursuit_report.md).
     pub flee_round_k: f32,
+    /// (fug_solid_k) 1 = a crowd of fugitives is solid ground to a formed enemy body and a formed
+    /// enemy body is solid to the crowd, for every change of footprint and not only for the march
+    /// step: a formed body (march, push, turn, change of formation, arrival) stops at contact with
+    /// an enemy fugitive crowd and cuts it down there (pursuit_hit, within the 2.5 m contact) instead
+    /// of walking through it, and a fugitive crowd's men face about where they stand (an about-face
+    /// of more than a right angle sweeps no ground) and turn or spread their crowd further only where
+    /// it enters no formed enemy body. Men cannot pass through a body of men standing in its ranks:
+    /// the fugitives go round it (flee_round_k), are held against it and cut down, or surrender
+    /// (morale.rs: blocked, hemmed). Fugitives jammed against a formed line or an obstacle are
+    /// killed or taken where they stand, not run through it: Polyb. 3.116.9-11 (Cannae, the circle
+    /// closed and the Romans killed where they stood), Xenophon Hell. 4.4.11-12 (the Long Walls of
+    /// Corinth: the Argive fugitives jammed against the wall were cut down and fell in heaps). 0 = old (pursuers marched through routers; a fugitive's box
+    /// turned and grew into the enemy; rout_thru_report.md). 2 = also an enemy body not in close
+    /// order (skirmishers, open-order horse, elephants, a battery) is solid to a formed body and a
+    /// formed enemy body to it, so that no body routs where it stands inside a formed enemy's
+    /// ranks. Default 2 (rout_thru_report.md).
+    pub fug_solid_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2178,6 +2195,7 @@ impl Default for Tuning {
             sup_hold_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
+            fug_solid_k: 2.0,
 
             perceive_every: 3,
             cell_m: 120.0,

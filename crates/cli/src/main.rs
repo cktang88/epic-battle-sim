@@ -79,7 +79,7 @@ fn real_main() {
     match cmd {
         "inv" => {
             // physical-invariant check of one run (phys.rs): displacements within the speed cap,
-            // no formed bodies overlapping
+            // no formed bodies overlapping, no fugitives inside a formed enemy body (fug_in)
             let path = args.get(2).expect("scenario path");
             let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());
             let mut w = load(path, seed);

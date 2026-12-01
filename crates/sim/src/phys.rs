@@ -130,6 +130,15 @@ pub struct InvLog {
     /// formed enemy pairs overlapping outside melee, pair-ticks (0.9 shrink, as the audit)
     pub enemy_in: u64,
     pub enemy_onset: BTreeMap<String, u64>,
+    /// fugitives inside a formed enemy body (both footprints shrunk to 0.7, the eval's `rout_thru`
+    /// measure), fugitive-ticks
+    pub fug_in: u64,
+    /// new fugitive-in-enemy pairs by what made them: the fugitive's moves (`fug:`), the formed
+    /// body's (`frm:`), a rout inside contact (`routed`), or a body forming on fugitives (`formed`)
+    pub fug_onset: BTreeMap<String, u64>,
+    /// fugitive-in-body pair-ticks by the cause of the pair's onset
+    pub fug_ticks: BTreeMap<String, u64>,
+    prev_fug: std::collections::HashMap<(u32, u32), String>,
     /// documented exceptions, by kind (counted, not violations)
     pub exempt: BTreeMap<String, u64>,
     /// pair-ticks of overlap that existed at t = 0 (scenario layout) and never separated
@@ -147,7 +156,7 @@ pub struct InvLog {
 
 impl InvLog {
     pub fn violations(&self) -> u64 {
-        self.disp_viol.values().sum::<u64>() + self.cap_viol + self.leader_viol + self.friend_ovl + self.friend_stuck + self.enemy_in
+        self.disp_viol.values().sum::<u64>() + self.cap_viol + self.leader_viol + self.friend_ovl + self.friend_stuck + self.enemy_in + self.fug_in
     }
     fn note(&mut self, s: String) {
         if self.examples.len() < 40 {
@@ -160,7 +169,7 @@ impl InvLog {
             "disp_worst_at": self.disp_worst_at, "cap_viol": self.cap_viol, "leader_viol": self.leader_viol,
             "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_xcross": self.friend_xcross, "friend_ovl90": self.friend_ovl90, "friend_stuck": self.friend_stuck,
             "initial_ovl": self.initial_ovl, "friend_onset": self.friend_onset, "enemy_in": self.enemy_in,
-            "enemy_onset": self.enemy_onset, "exempt": self.exempt,
+            "enemy_onset": self.enemy_onset, "fug_in": self.fug_in, "fug_onset": self.fug_onset, "fug_ticks": self.fug_ticks, "exempt": self.exempt,
         })
         .to_string()
     }
@@ -192,6 +201,52 @@ impl World {
     pub(crate) fn formed_body(&self, i: usize) -> bool {
         let e = &self.els[i];
         e.fighting() && e.men > 0.0 && self.reg.formations[e.form].formed_order() && e.kind != Kind::Artillery
+    }
+
+    /// (fug_solid_k) Body j is a crowd of fugitives standing on its ground: present, with men, in
+    /// flight.
+    pub(crate) fn fugitive_crowd(&self, j: usize) -> bool {
+        let e = &self.els[j];
+        e.present && e.men > 0.0 && e.state.fleeing() && !e.state.out()
+    }
+
+    /// Whether body j is ground body i cannot enter. A formed body (in the ranks, close order) is
+    /// solid to a formed body of either side, except to a friend passing its line in a relief, and
+    /// to a fugitive of the other side (fugitives barge through their own: `separate`).
+    /// (fug_solid_k) An enemy fugitive crowd is solid to a formed body: the formed body comes up
+    /// against it and cuts it down there (pursuit_hit, at contact), it does not walk over it.
+    pub(crate) fn solid_for(&self, i: usize, j: usize, passing_i: bool) -> bool {
+        if j == i {
+            return false;
+        }
+        let (e, o) = (&self.els[i], &self.els[j]);
+        let me_formed = self.formed_body(i);
+        if self.formed_body(j) {
+            if o.side == e.side {
+                return me_formed && !(passing_i || self.passing_lines(j));
+            }
+            return true;
+        }
+        if self.tun.fug_solid_k <= 0.0 || o.side == e.side || !me_formed {
+            return false;
+        }
+        if self.fugitive_crowd(j) {
+            return true;
+        }
+        // (fug_solid_k >= 2) an enemy body in loose order (skirmishers, horse in open order,
+        // elephants) is solid to a formed body as well: its men stand on that ground. The march
+        // step already halts at contact with it (clear_step); the pushes and turns of a fight
+        // carried the formed body over it, and the loose body routed inside the formed one.
+        self.tun.fug_solid_k >= 2.0 && self.loose_enemy_body(j)
+    }
+
+    /// (fug_solid_k >= 2) Body j is a body not in close order standing on its ground: present, with
+    /// men, not in flight (skirmishers, horse in open order, elephants, a battery: a line storming
+    /// guns comes up to them and fights the gunners at the guns; it walks onto the ground once they
+    /// have fled or been taken).
+    pub(crate) fn loose_enemy_body(&self, j: usize) -> bool {
+        let o = &self.els[j];
+        o.present && o.men > 0.0 && o.fighting() && !self.formed_body(j)
     }
 
     /// Whether body i may use its fastest gait (the run; the gallop for horse) this tick: fleeing,
@@ -353,7 +408,10 @@ impl World {
         let e = &self.els[i];
         let me_formed = self.formed_body(i);
         let me_flee = e.state.fleeing();
-        if !me_formed && !me_flee {
+        // (fug_solid_k >= 2) a loose body stops at a formed enemy body (solid_for), whose ranks its men
+        // cannot filter through as they do through friends
+        let loose_k = !me_formed && !me_flee && self.tun.fug_solid_k >= 2.0 && self.loose_enemy_body(i);
+        if !me_formed && !me_flee && !loose_k {
             return len; // loose bodies, batteries: their men filter through
         }
         let cur = Obb::new(e.pos, e.facing, e.width, e.depth);
@@ -367,13 +425,10 @@ impl World {
         let at = |m: f32| Obb::new(e.pos + dir * m, e.facing, e.width, e.depth);
         for &j in &nb {
             let j = j as usize;
-            if j == i || !self.formed_body(j) {
+            if !self.solid_for(i, j, passing_i) {
                 continue;
             }
             let o = &self.els[j];
-            if o.side == e.side && (me_flee || passing_i || self.passing_lines(j)) {
-                continue;
-            }
             // (nothing to do if the whole swept path stays clear of it)
             let reach = 0.5 * ((e.width * e.width + e.depth * e.depth).sqrt() + (o.width * o.width + o.depth * o.depth).sqrt()) + 0.2;
             if crate::geom::dist_point_segment(o.pos, e.pos, e.pos + dir * l) > reach {
@@ -468,13 +523,10 @@ impl World {
         let passing_i = self.passing_lines(i);
         !nb.iter().any(|&j| {
             let j = j as usize;
-            if j == i || !self.formed_body(j) {
+            if !self.solid_for(i, j, passing_i) {
                 return false;
             }
             let o = &self.els[j];
-            if o.side == e.side && (passing_i || self.passing_lines(j)) {
-                return false;
-            }
             if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 return false;
             }
@@ -494,13 +546,10 @@ impl World {
         let passing_i = self.passing_lines(i);
         !nb.iter().any(|&j| {
             let j = j as usize;
-            if j == i || j == skip || !self.formed_body(j) {
+            if j == skip || !self.solid_for(i, j, passing_i) {
                 return false;
             }
             let o = &self.els[j];
-            if o.side == e.side && (passing_i || self.passing_lines(j)) {
-                return false;
-            }
             if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 return false;
             }
@@ -691,7 +740,10 @@ impl World {
         // (a loose body closing its files into close order takes up ground it did not hold: that
         // is checked even when the new footprint is smaller)
         let closing_up = formed_as && !self.formed_body(i);
-        if !formed_as || !e.present || (!closing_up && w <= e.width + 1e-4 && d <= e.depth + 1e-4) {
+        // (fug_solid_k) a fugitive crowd spreads only where it enters no formed enemy body; (>= 2)
+        // nor does a body not in close order (a battery limbering, skirmishers extending)
+        let fug = !formed_as && (self.tun.fug_solid_k > 0.0 && self.fugitive_crowd(i) || self.tun.fug_solid_k >= 2.0 && self.loose_enemy_body(i));
+        if !(formed_as || fug) || !e.present || (!closing_up && w <= e.width + 1e-4 && d <= e.depth + 1e-4) {
             let e = &mut self.els[i];
             e.width = w;
             e.depth = d;
@@ -708,13 +760,20 @@ impl World {
             let mut blocked = false;
             for &j in &nb {
                 let j = j as usize;
-                if j == i || !self.formed_body(j) {
+                // (a body closing up into close order is judged as the formed body it becomes)
+                let solid = if closing_up && !self.formed_body(i) {
+                    let enemy = self.els[j].side != e.side;
+                    j != i
+                        && (self.formed_body(j) && !(!enemy && (passing_i || self.passing_lines(j)))
+                            || self.tun.fug_solid_k > 0.0 && enemy && self.fugitive_crowd(j)
+                            || self.tun.fug_solid_k >= 2.0 && enemy && self.loose_enemy_body(j))
+                } else {
+                    self.solid_for(i, j, passing_i)
+                };
+                if !solid {
                     continue;
                 }
                 let o = &self.els[j];
-                if o.side == e.side && (passing_i || self.passing_lines(j)) {
-                    continue;
-                }
                 if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                     continue;
                 }
@@ -753,7 +812,8 @@ impl World {
         // tick are checked directly)
         let mut nb: Vec<u32> = Vec::with_capacity(32);
         self.grid.query(el.pos, me.radius() + 40.0, |j| nb.push(j));
-        let blocks = |j: usize| j != e && self.formed_body(j) && me.gap(&Obb::new(self.els[j].pos, self.els[j].facing, self.els[j].width, self.els[j].depth)) < 0.0;
+        let solid = |j: usize| self.formed_body(j) || self.tun.fug_solid_k > 0.0 && self.els[j].side != el.side && self.fugitive_crowd(j);
+        let blocks = |j: usize| j != e && solid(j) && me.gap(&Obb::new(self.els[j].pos, self.els[j].facing, self.els[j].width, self.els[j].depth)) < 0.0;
         !nb.iter().any(|&j| blocks(j as usize)) && !self.arrive_new.iter().any(|&j| blocks(j))
     }
 
@@ -995,12 +1055,100 @@ impl World {
                 }
             }
         }
+        // 4. fugitives inside a formed enemy body: the eval's rout_thru (fidelity.rs fid_sample),
+        // every tick. A crowd of fugitives cannot run through a body of men standing in their
+        // ranks: it goes round, is stopped against it and cut down, or surrenders.
+        let mut fg: std::collections::HashMap<(u32, u32), String> = std::collections::HashMap::new();
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        for i in 0..self.els.len() {
+            let e = &self.els[i];
+            if !e.present || e.men <= 0.0 || !e.state.fleeing() {
+                continue;
+            }
+            let me = Obb::new(e.pos, e.facing, 0.7 * e.width, 0.7 * e.depth.max(1.0));
+            let mut inside = false;
+            nb.clear();
+            self.grid.query(e.pos, me.radius() + 60.0, |j| nb.push(j));
+            for &j in &nb {
+                let j = j as usize;
+                let o = &self.els[j];
+                if o.side == e.side || !self.formed_body(j) {
+                    continue;
+                }
+                if me.gap(&Obb::new(o.pos, o.facing, 0.7 * o.width, 0.7 * o.depth.max(1.0))) >= 0.0 {
+                    continue;
+                }
+                let key = (i as u32, j as u32);
+                // (once per fugitive, however many bodies it stands in; the onset per pair)
+                if !inside {
+                    log.fug_in += 1;
+                    inside = true;
+                }
+                let why = match log.prev_fug.get(&key) {
+                    Some(w) => w.clone(),
+                    None => {
+                        let why = self.fug_onset_cause(i, j);
+                        let s = format!("fug t={:.0} {} [{:?} {:?}] in {} [{:?} {:?}] by {}", self.t, e.name, e.state, e.act, o.name, o.mode, o.act, why);
+                        *log.fug_onset.entry(why.clone()).or_default() += 1;
+                        log.note(s);
+                        why
+                    }
+                };
+                *log.fug_ticks.entry(why.clone()).or_default() += 1;
+                fg.insert(key, why);
+            }
+        }
+        log.prev_fug = fg;
         log.pair_cause.retain(|k, _| fr.contains(k));
         log.prev_friend = fr;
         log.prev_enemy = en;
         log.prev_relief = rl;
         log.stuck_since = st;
         self.inv = Some(log);
+    }
+
+    /// What put fugitive f inside formed enemy body b this tick.
+    fn fug_onset_cause(&self, f: usize, b: usize) -> String {
+        let (ef, eb) = (&self.els[f], &self.els[b]);
+        if !ef.ph.present0 || !eb.ph.present0 {
+            return "arrive".into();
+        }
+        if !ef.ph.fleeing0 && ef.state.fleeing() {
+            let g = Obb::new(ef.pos, ef.facing, ef.width, ef.depth).gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth));
+            let k = if g < -0.5 * ef.depth.min(eb.depth) { "deep" } else { "shallow" };
+            let pre = format!("routed_{}_{}", if ef.ph.formed0 { "formed" } else { "loose" }, k);
+            let g0 = Obb::new(ef.ph.p0, ef.ph.f0, ef.ph.w0, ef.ph.d0).gap(&Obb::new(eb.ph.p0, eb.ph.f0, eb.ph.w0, eb.ph.d0));
+            let mut v = vec![pre, format!("g0{}", if g0 < -0.5 { "in" } else { "out" })];
+            if ef.pos != ef.ph.p0 { v.push(format!("fug:{}", cause_names(ef.ph.causes))); }
+            if ef.facing != ef.ph.f0 { v.push("fug:turn".into()); }
+            if ef.width > ef.ph.w0 + 1e-3 || ef.depth > ef.ph.d0 + 1e-3 { v.push("fug:grow".into()); }
+            if eb.pos != eb.ph.p0 { v.push(format!("frm:{}", cause_names(eb.ph.causes))); }
+            if eb.facing != eb.ph.f0 { v.push("frm:turn".into()); }
+            return v.join(" ");
+        }
+        if !eb.ph.formed0 {
+            return "formed".into();
+        }
+        let mut v = Vec::new();
+        if ef.ph.causes != 0 || ef.pos != ef.ph.p0 {
+            v.push(format!("fug:{}", cause_names(ef.ph.causes)));
+        }
+        if ef.facing != ef.ph.f0 {
+            v.push("fug:turn".into());
+        }
+        if ef.width > ef.ph.w0 + 1e-3 || ef.depth > ef.ph.d0 + 1e-3 {
+            v.push("fug:grow".into());
+        }
+        if eb.ph.causes != 0 || eb.pos != eb.ph.p0 {
+            v.push(format!("frm:{}", cause_names(eb.ph.causes)));
+        }
+        if eb.facing != eb.ph.f0 {
+            v.push("frm:turn".into());
+        }
+        if eb.width > eb.ph.w0 + 1e-3 || eb.depth > eb.ph.d0 + 1e-3 {
+            v.push("frm:grow".into());
+        }
+        if v.is_empty() { "none".into() } else { v.join(" ") }
     }
 
     /// What made bodies a and b overlap this tick.

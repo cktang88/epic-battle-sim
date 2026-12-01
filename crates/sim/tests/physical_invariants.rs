@@ -2,7 +2,9 @@
 //! again under the command-fix switch set (a change of trajectory exposed friend deadlocks): nothing
 //! moves faster than its pace allows (no teleports, leaders included), no two formed bodies stand
 //! inside each other (deeper than 0.25 m at any tick, or at all for longer than a minute: a
-//! deadlock), and no formed enemies interpenetrate outside melee.
+//! deadlock), no formed enemies interpenetrate outside melee, and no fugitives stand inside a
+//! formed enemy body (footprints shrunk to 0.7, the eval's `rout_thru`, checked every tick: a crowd
+//! of fugitives cannot run through men in their ranks; fug_solid_k, rout_thru_report.md).
 //!
 //! Slow (about 5 minutes in release on 4 cores), so ignored by default:
 //!     cargo test --release -p battlesim --test physical_invariants -- --ignored --nocapture
@@ -73,7 +75,7 @@ fn physical_invariants_all_battles() {
     let mut res = results.into_inner().unwrap();
     res.sort_by(|a, b| (a.0.clone(), a.1).cmp(&(b.0.clone(), b.1)));
     let mut bad = Vec::new();
-    let (mut disp, mut cap, mut lead, mut fr, mut en, mut st) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut disp, mut cap, mut lead, mut fr, mut en, mut st, mut fg) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     for (name, seed, log) in &res {
         let d: u64 = log.disp_viol.values().sum();
         disp += d;
@@ -82,11 +84,12 @@ fn physical_invariants_all_battles() {
         fr += log.friend_ovl;
         en += log.enemy_in;
         st += log.friend_stuck;
-        println!("{name:<36} s{seed} disp {d} cap {} leader {} friend {} stuck {} enemy {} exempt {:?}", log.cap_viol, log.leader_viol, log.friend_ovl, log.friend_stuck, log.enemy_in, log.exempt);
+        fg += log.fug_in;
+        println!("{name:<36} s{seed} disp {d} cap {} leader {} friend {} stuck {} enemy {} fug_in {} exempt {:?}", log.cap_viol, log.leader_viol, log.friend_ovl, log.friend_stuck, log.enemy_in, log.fug_in, log.exempt);
         if log.violations() > 0 {
             bad.push(format!("{name} s{seed}: {}", log.summary()));
         }
     }
-    println!("TOTAL runs {} disp {disp} cap {cap} leader {lead} friend_ovl {fr} friend_stuck {st} enemy_in {en}", res.len());
+    println!("TOTAL runs {} disp {disp} cap {cap} leader {lead} friend_ovl {fr} friend_stuck {st} enemy_in {en} fug_in {fg}", res.len());
     assert!(bad.is_empty(), "physical invariant violations:\n{}", bad.join("\n"));
 }

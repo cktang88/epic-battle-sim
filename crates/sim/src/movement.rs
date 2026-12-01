@@ -548,18 +548,22 @@ impl World {
             let turn = self.turn_rate(i);
             let all_round = f.all_round;
             let loose = f.file_w >= 2.0 || f.mounted && f.file_w >= 2.0;
-            let pivot = loose && self.tun.loose_turn_clear > 0.0 && self.tun.ltc_pivot > 0.0;
+            // (fug_solid_k) a fugitive crowd turns its men, not its ground, into a formed enemy
+            let fug_turn = fleeing && self.tun.fug_solid_k > 0.0;
+            let pivot = loose && !fug_turn && self.tun.loose_turn_clear > 0.0 && self.tun.ltc_pivot > 0.0;
             if pivot {
                 self.loose_turn(i, want, 1.2, dt);
+            } else if fug_turn {
+                self.fugitive_turn(i, want, 1.2, dt);
             }
             let (f, ut) = (&self.reg.formations[self.els[i].form], &self.reg.unit_types[self.els[i].ut]);
             let e = &self.els[i];
-            let loose_turn_ok = if pivot {
+            let loose_turn_ok = if pivot || fug_turn {
                 false // turned above
             } else if fleeing || loose {
                 let f0 = e.facing;
                 let f1 = wrap_angle(f0 + wrap_angle(want - f0).clamp(-1.2 * dt, 1.2 * dt));
-                self.turn_clear(i, f0, f1)
+                self.turn_clear(i, f0, f1) && self.loose_room(i, f0, f1)
             } else {
                 true
             };
@@ -973,9 +977,13 @@ impl World {
         if f0 == f1 {
             return true;
         }
-        // (phys.rs) a formed body turns only where its wheeling flank has room
-        if self.formed_body(i) {
+        // (phys.rs) a formed body turns only where its wheeling flank has room; (fug_solid_k) a
+        // fugitive crowd's ground swings into no formed enemy body
+        if self.formed_body(i) || (self.tun.fug_solid_k > 0.0 && self.fugitive_crowd(i)) {
             return self.turn_room(i, f0, f1);
+        }
+        if !self.loose_room(i, f0, f1) {
+            return false;
         }
         if self.tun.line_room_k <= 0.0 {
             return true;
@@ -1310,6 +1318,10 @@ impl World {
     /// that is clear, else about the centre stepping back clear of that enemy (up to 20 m) if that is
     /// clear, else no rotation this tick.
     fn loose_turn(&mut self, i: usize, want: f32, rate: f32, dt: f32) {
+        if self.tun.fug_solid_k > 0.0 && self.els[i].state.fleeing() {
+            self.fugitive_turn(i, want, rate, dt);
+            return;
+        }
         let f0 = self.els[i].facing;
         let mut f = f0;
         if wrap_angle(want - f).abs() > std::f32::consts::FRAC_PI_2 + 0.05 {
@@ -1319,7 +1331,7 @@ impl World {
         let f1 = wrap_angle(f + step);
         let pos = self.els[i].pos;
         let Some(block) = self.turn_clear_at(i, f0, pos, f1) else {
-            self.els[i].facing = f1;
+            self.els[i].facing = if self.loose_room(i, f0, f1) { f1 } else { f };
             return;
         };
         // wheel about the end of the body nearest the blocking enemy
@@ -1336,7 +1348,7 @@ impl World {
         if self.terrain.in_bounds(p1) && self.turn_clear_at(i, f0, p1, f1).is_none() {
             let want = p1 - pos;
             let mv = self.displace(i, want, crate::phys::Cause::Pivot);
-            if (mv - want).len() < 1e-3 {
+            if (mv - want).len() < 1e-3 && self.loose_room(i, f0, f1) {
                 self.els[i].facing = f1;
             }
             return;
@@ -1351,10 +1363,32 @@ impl World {
         if back <= 20.0 && back <= bl && self.terrain.in_bounds(p2) && self.turn_clear_at(i, f0, p2, f1).is_none() {
             let want = p2 - pos;
             let mv = self.displace(i, want, crate::phys::Cause::Pivot);
-            self.els[i].facing = if (mv - want).len() < 1e-3 { f1 } else { f };
+            self.els[i].facing = if (mv - want).len() < 1e-3 && self.loose_room(i, f0, f1) { f1 } else { f };
         } else {
             self.els[i].facing = f;
         }
+    }
+
+    /// (fug_solid_k >= 2) May loose body i turn from f0 to f1 where it stands? Not if its turned
+    /// ground would enter a formed enemy body (`turn_room`): its men cannot stand among the enemy's
+    /// ranks. Always true for other bodies and below 2.
+    fn loose_room(&self, i: usize, f0: f32, f1: f32) -> bool {
+        f0 == f1 || self.tun.fug_solid_k < 2.0 || !self.loose_enemy_body(i) || self.turn_room(i, f0, f1)
+    }
+
+    /// (fug_solid_k) Turn fugitive body i toward bearing `want` at `rate` rad/s. The men of a
+    /// broken body turn and run each on his own ground: more than a right angle is an about-face
+    /// where they stand (the same ground, nothing sweeps), and the crowd's ground swings round
+    /// further only where it enters no formed enemy body (`turn_room`); where it would, the men run
+    /// on as they stand, the crowd's ground unturned (its flight is not tied to its facing).
+    pub(crate) fn fugitive_turn(&mut self, i: usize, want: f32, rate: f32, dt: f32) {
+        let f0 = self.els[i].facing;
+        let mut f = f0;
+        if wrap_angle(want - f).abs() > std::f32::consts::FRAC_PI_2 + 0.05 {
+            f = wrap_angle(f + std::f32::consts::PI);
+        }
+        let f1 = wrap_angle(f + wrap_angle(want - f).clamp(-rate * dt, rate * dt));
+        self.els[i].facing = if self.turn_room(i, f0, f1) { f1 } else { f };
     }
 
     /// As turn_clear, for the footprint moved to p1 as it turns: the first enemy body the new
