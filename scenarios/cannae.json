@@ -127,11 +127,11 @@
        "facing": 180,
        "line": [
         [
-         2080,
+         2000.0,
          1460
         ],
         [
-         3000.0,
+         3170.0,
          1460
         ]
        ],
@@ -185,11 +185,11 @@
          "facing": 180,
          "line": [
           [
-           1705,
+           1665,
            1390
           ],
           [
-           2050,
+           1980,
            1390
           ]
          ],
@@ -228,11 +228,11 @@
          "facing": 180,
          "line": [
           [
-           2120,
+           1985.0,
            1380
           ],
           [
-           2393.0,
+           2375.0,
            1380
           ]
          ],
@@ -250,11 +250,11 @@
          "facing": 180,
          "line": [
           [
-           2120,
+           1985.0,
            1335
           ],
           [
-           2393.0,
+           2375.0,
            1335
           ]
          ],
@@ -272,11 +272,11 @@
          "facing": 180,
          "line": [
           [
-           2330.0,
+           2285.0,
            1290
           ],
           [
-           2456.0,
+           2465.0,
            1290
           ]
          ],
@@ -298,7 +298,8 @@
        "initial": {
         "kind": "hold",
         "immediate": true
-       }
+       },
+       "note": "40 maniples per line at a 30 m pitch (20 m maniple, 10 m interval: 'closer together than usual', the usual interval being a maniple's front; Polybius 3.113.3): first line 1,200 m, inside Goldsworthy's 1,050-1,500 m."
       }
      ]
     },
@@ -326,11 +327,11 @@
          "facing": 180,
          "line": [
           [
-           2393.0,
+           2375.0,
            1380
           ],
           [
-           2687.0,
+           2795.0,
            1380
           ]
          ],
@@ -348,11 +349,11 @@
          "facing": 180,
          "line": [
           [
-           2393.0,
+           2375.0,
            1335
           ],
           [
-           2687.0,
+           2795.0,
            1335
           ]
          ],
@@ -370,11 +371,11 @@
          "facing": 180,
          "line": [
           [
-           2456.0,
+           2465.0,
            1290
           ],
           [
-           2624.0,
+           2705.0,
            1290
           ]
          ],
@@ -424,11 +425,11 @@
          "facing": 180,
          "line": [
           [
-           2687.0,
+           2795.0,
            1380
           ],
           [
-           2960.0,
+           3185.0,
            1380
           ]
          ],
@@ -446,11 +447,11 @@
          "facing": 180,
          "line": [
           [
-           2687.0,
+           2795.0,
            1335
           ],
           [
-           2960.0,
+           3185.0,
            1335
           ]
          ],
@@ -468,11 +469,11 @@
          "facing": 180,
          "line": [
           [
-           2624.0,
+           2705.0,
            1290
           ],
           [
-           2750.0,
+           2885.0,
            1290
           ]
          ],
@@ -509,11 +510,11 @@
          "facing": 180,
          "line": [
           [
-           3000.0,
+           3205,
            1390
           ],
           [
-           3245.0,
+           3745,
            1390
           ]
          ],
@@ -539,11 +540,13 @@
        "initial": {
         "kind": "hold",
         "immediate": true
-       }
+       },
+       "note": "3,710 allied horse on 540 m (Goldsworthy: 3,600 'needed 540m by 40m'), squadrons with intervals."
       }
      ]
     }
-   ]
+   ],
+   "note": "Deployment frame (review 2026-11, docs/research/review/cannae_review.md): Romans face south, Roman horse on the right along the Aufidus, legions, allied horse on the left (Polybius 3.113.2-5, Livy 22.45.6-7). Army front ~2.1 km (Goldsworthy, Cannae 2001: 'about 2km'); army axis x 2585."
   },
   {
    "id": "car_army",
@@ -577,12 +580,12 @@
        "facing": 0,
        "line": [
         [
-         2529.0,
-         1720
+         2119.4,
+         1880.0
         ],
         [
-         3191.0,
-         1720
+         3050.6,
+         1880.0
         ]
        ],
        "formation": "skirmish",
@@ -620,11 +623,11 @@
        "facing": 0,
        "line": [
         [
-         2139.0,
+         1660,
          2100
         ],
         [
-         2379.0,
+         1935,
          2100
         ]
        ],
@@ -653,7 +656,8 @@
      "initial": {
       "kind": "hold",
       "immediate": true
-     }
+     },
+     "note": "On the Carthaginian left 'close to the river', opposite the Roman horse (Polybius 3.113.6; Livy 22.46.2), massed in two lines (Goldsworthy: 'several lines of squadrons'). Was 500 m east of the river, in front of the Roman right legions."
     },
     {
      "id": "car_lib_w",
@@ -668,11 +672,11 @@
        "facing": 0,
        "line": [
         [
-         2409.0,
+         1939.4,
          2120
         ],
         [
-         2539.0,
+         2069.4,
          2120
         ]
        ],
@@ -698,7 +702,8 @@
      "initial": {
       "kind": "hold",
       "immediate": true
-     }
+     },
+     "note": "Libyans at the two ends of the crescent where the line was drawn back (Polybius 3.113.7; Livy 22.46.3, 22.47.7)."
     },
     {
      "id": "car_centre",
@@ -728,10 +733,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W front 1",
-         "facing": 298.5,
+         "facing": 358.5,
          "at": [
-          2581.0,
-          2097.4
+          2557.5,
+          2000.4
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -744,10 +749,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W front 2",
-         "facing": 300.7,
+         "facing": 355.5,
          "at": [
-          2605.0,
-          2055.0
+          2501.6,
+          2003.3
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -760,10 +765,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W front 3",
-         "facing": 303.2,
+         "facing": 352.6,
          "at": [
-          2629.0,
-          2016.4
+          2445.9,
+          2009.1
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -776,10 +781,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W front 4",
-         "facing": 306.1,
+         "facing": 349.7,
          "at": [
-          2653.0,
-          1981.7
+          2390.6,
+          2017.7
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -792,10 +797,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W front 5",
-         "facing": 309.6,
+         "facing": 346.8,
          "at": [
-          2677.0,
-          1950.7
+          2335.8,
+          2029.2
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -808,10 +813,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 1",
-         "facing": 298.5,
+         "facing": 345.0,
          "at": [
-          2629.4,
-          2123.6
+          2298.9,
+          2038.4
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -824,10 +829,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 2",
-         "facing": 300.7,
+         "facing": 342.3,
          "at": [
-          2652.3,
-          2083.1
+          2245.2,
+          2054.2
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -840,10 +845,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 3",
-         "facing": 303.2,
+         "facing": 339.8,
          "at": [
-          2675.0,
-          2046.6
+          2192.2,
+          2072.4
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -856,10 +861,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 4",
-         "facing": 306.1,
+         "facing": 337.3,
          "at": [
-          2697.4,
-          2014.1
+          2140.1,
+          2092.9
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -872,10 +877,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 5",
-         "facing": 309.6,
+         "facing": 335.0,
          "at": [
-          2719.4,
-          1985.8
+          2088.9,
+          2115.5
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -905,10 +910,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 1",
-         "facing": 313.1,
+         "facing": 359.5,
          "at": [
-          2698.5,
-          1926.2
+          2576.5,
+          2000.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -923,10 +928,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 2",
-         "facing": 316.7,
+         "facing": 357.5,
          "at": [
-          2717.5,
-          1907.1
+          2538.5,
+          2001.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -941,10 +946,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 3",
-         "facing": 320.8,
+         "facing": 356.5,
          "at": [
-          2736.5,
-          1890.4
+          2520.5,
+          2002.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -959,10 +964,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 4",
-         "facing": 325.4,
+         "facing": 354.5,
          "at": [
-          2755.5,
-          1876.1
+          2482.7,
+          2004.9
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -977,10 +982,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 5",
-         "facing": 330.5,
+         "facing": 353.6,
          "at": [
-          2774.5,
-          1864.2
+          2464.8,
+          2006.8
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -995,10 +1000,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 6",
-         "facing": 336.3,
+         "facing": 351.6,
          "at": [
-          2793.5,
-          1854.6
+          2427.1,
+          2011.7
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1013,10 +1018,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 7",
-         "facing": 342.6,
+         "facing": 350.6,
          "at": [
-          2812.5,
-          1847.5
+          2409.3,
+          2014.5
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1031,10 +1036,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 8",
-         "facing": 349.3,
+         "facing": 348.7,
          "at": [
-          2831.5,
-          1842.7
+          2371.9,
+          2021.3
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1049,10 +1054,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W front 9",
-         "facing": 356.4,
+         "facing": 347.8,
          "at": [
-          2850.5,
-          1840.3
+          2354.3,
+          2025.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1067,10 +1072,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 1",
-         "facing": 313.1,
+         "facing": 345.9,
          "at": [
-          2738.6,
-          1963.8
+          2317.3,
+          2033.6
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1085,10 +1090,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 2",
-         "facing": 316.7,
+         "facing": 344.1,
          "at": [
-          2755.2,
-          1947.2
+          2280.6,
+          2043.5
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1103,10 +1108,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 3",
-         "facing": 320.8,
+         "facing": 343.2,
          "at": [
-          2771.3,
-          1933.0
+          2263.3,
+          2048.6
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1121,10 +1126,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 4",
-         "facing": 325.4,
+         "facing": 341.4,
          "at": [
-          2786.8,
-          1921.4
+          2227.1,
+          2060.1
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1139,10 +1144,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 5",
-         "facing": 330.5,
+         "facing": 340.6,
          "at": [
-          2801.6,
-          1912.0
+          2210.1,
+          2066.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1157,10 +1162,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 6",
-         "facing": 336.3,
+         "facing": 338.9,
          "at": [
-          2815.6,
-          1905.0
+          2174.4,
+          2079.1
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1175,10 +1180,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 7",
-         "facing": 342.6,
+         "facing": 338.1,
          "at": [
-          2829.0,
-          1899.9
+          2157.7,
+          2085.7
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1193,10 +1198,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 8",
-         "facing": 349.3,
+         "facing": 336.5,
          "at": [
-          2841.7,
-          1896.7
+          2122.6,
+          2100.4
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1211,10 +1216,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 9",
-         "facing": 356.4,
+         "facing": 335.8,
          "at": [
-          2853.9,
-          1895.2
+          2106.2,
+          2107.6
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1248,10 +1253,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 1",
-         "facing": 3.6,
+         "facing": 0.5,
          "at": [
-          2869.5,
-          1840.3
+          2593.5,
+          2000.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1266,10 +1271,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 2",
-         "facing": 10.7,
+         "facing": 2.5,
          "at": [
-          2888.5,
-          1842.7
+          2631.5,
+          2001.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1284,10 +1289,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 3",
-         "facing": 17.4,
+         "facing": 3.5,
          "at": [
-          2907.5,
-          1847.5
+          2649.5,
+          2002.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1302,10 +1307,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 4",
-         "facing": 23.7,
+         "facing": 5.5,
          "at": [
-          2926.5,
-          1854.6
+          2687.3,
+          2004.9
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1320,10 +1325,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 5",
-         "facing": 29.5,
+         "facing": 6.4,
          "at": [
-          2945.5,
-          1864.2
+          2705.2,
+          2006.8
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1338,10 +1343,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 6",
-         "facing": 34.6,
+         "facing": 8.4,
          "at": [
-          2964.5,
-          1876.1
+          2742.9,
+          2011.7
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1356,10 +1361,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 7",
-         "facing": 39.2,
+         "facing": 9.4,
          "at": [
-          2983.5,
-          1890.4
+          2760.7,
+          2014.5
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1374,10 +1379,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 8",
-         "facing": 43.3,
+         "facing": 11.3,
          "at": [
-          3002.5,
-          1907.1
+          2798.1,
+          2021.3
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1392,10 +1397,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E front 9",
-         "facing": 46.9,
+         "facing": 12.2,
          "at": [
-          3021.5,
-          1926.2
+          2815.7,
+          2025.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1410,10 +1415,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 1",
-         "facing": 3.6,
+         "facing": 14.1,
          "at": [
-          2866.1,
-          1895.2
+          2852.7,
+          2033.6
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1428,10 +1433,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 2",
-         "facing": 10.7,
+         "facing": 15.9,
          "at": [
-          2878.3,
-          1896.7
+          2889.4,
+          2043.5
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1446,10 +1451,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 3",
-         "facing": 17.4,
+         "facing": 16.8,
          "at": [
-          2891.0,
-          1899.9
+          2906.7,
+          2048.6
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1464,10 +1469,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 4",
-         "facing": 23.7,
+         "facing": 18.6,
          "at": [
-          2904.4,
-          1905.0
+          2942.9,
+          2060.1
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1482,10 +1487,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 5",
-         "facing": 29.5,
+         "facing": 19.4,
          "at": [
-          2918.4,
-          1912.0
+          2959.9,
+          2066.0
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1500,10 +1505,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 6",
-         "facing": 34.6,
+         "facing": 21.1,
          "at": [
-          2933.2,
-          1921.4
+          2995.6,
+          2079.1
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1518,10 +1523,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 7",
-         "facing": 39.2,
+         "facing": 21.9,
          "at": [
-          2948.7,
-          1933.0
+          3012.3,
+          2085.7
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1536,10 +1541,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 8",
-         "facing": 43.3,
+         "facing": 23.5,
          "at": [
-          2964.8,
-          1947.2
+          3047.4,
+          2100.4
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1554,10 +1559,10 @@
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 9",
-         "facing": 46.9,
+         "facing": 24.2,
          "at": [
-          2981.4,
-          1963.8
+          3063.8,
+          2107.6
          ],
          "formation": "deep_mass",
          "ranks": 24,
@@ -1591,10 +1596,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E front 1",
-         "facing": 50.4,
+         "facing": 1.5,
          "at": [
-          3043.0,
-          1950.7
+          2612.5,
+          2000.4
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1607,10 +1612,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E front 2",
-         "facing": 53.9,
+         "facing": 4.5,
          "at": [
-          3067.0,
-          1981.7
+          2668.4,
+          2003.3
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1623,10 +1628,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E front 3",
-         "facing": 56.8,
+         "facing": 7.4,
          "at": [
-          3091.0,
-          2016.4
+          2724.1,
+          2009.1
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1639,10 +1644,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E front 4",
-         "facing": 59.3,
+         "facing": 10.3,
          "at": [
-          3115.0,
-          2055.0
+          2779.4,
+          2017.7
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1655,10 +1660,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E front 5",
-         "facing": 61.5,
+         "facing": 13.2,
          "at": [
-          3139.0,
-          2097.4
+          2834.2,
+          2029.2
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1671,10 +1676,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 1",
-         "facing": 50.4,
+         "facing": 15.0,
          "at": [
-          3000.6,
-          1985.8
+          2871.1,
+          2038.4
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1687,10 +1692,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 2",
-         "facing": 53.9,
+         "facing": 17.7,
          "at": [
-          3022.6,
-          2014.1
+          2924.8,
+          2054.2
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1703,10 +1708,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 3",
-         "facing": 56.8,
+         "facing": 20.2,
          "at": [
-          3045.0,
-          2046.6
+          2977.8,
+          2072.4
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1719,10 +1724,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 4",
-         "facing": 59.3,
+         "facing": 22.7,
          "at": [
-          3067.7,
-          2083.1
+          3029.9,
+          2092.9
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1735,10 +1740,10 @@
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 5",
-         "facing": 61.5,
+         "facing": 25.0,
          "at": [
-          3090.6,
-          2123.6
+          3081.1,
+          2115.5
          ],
          "formation": "manipular",
          "ranks": 24,
@@ -1758,7 +1763,8 @@
         "immediate": true
        }
       }
-     ]
+     ],
+     "note": "One crescent line of Celtic and Iberian companies alternating (Polybius 3.114.4), the central companies advanced so the line is convex toward the Romans (Polybius 3.113.8; Livy 22.47.7 'the centre projected a little': bulge 120 m, design), thin against the deep legions (Polybius 3.115.7, Livy 22.47.5): 24 ranks in one line, chord ~1 km. Was two lines (48 ranks), 280 m bulge, centred 285 m east of the Roman centre."
     },
     {
      "id": "car_lib_e",
@@ -1773,11 +1779,11 @@
        "facing": 0,
        "line": [
         [
-         3181.0,
+         3100.6,
          2120
         ],
         [
-         3311.0,
+         3230.6,
          2120
         ]
        ],
@@ -1818,11 +1824,11 @@
        "facing": 0,
        "line": [
         [
-         3351.0,
+         3205,
          2100
         ],
         [
-         3711.0,
+         3745,
          2100
         ]
        ],
@@ -1851,7 +1857,8 @@
      "initial": {
       "kind": "hold",
       "immediate": true
-     }
+     },
+     "note": "Numidians opposite the allied horse (Polybius 3.113.7, 3.116.5)."
     }
    ]
   }
@@ -1926,11 +1933,11 @@
    "from": "rom_army",
    "order": {
     "kind": "attack",
-    "target": "car_centre",
+    "target": "car_iber_w",
     "deploy": "keep",
     "pace": "walk"
    },
-   "note": "Legions advance in deep order on the Gallic centre"
+   "note": "Legions advance in deep order on the Iberians and Celts before them (each legion command on the enemy across its own front; Polybius 3.115.6-7: the wings came into action after the centre, the crescent being convex)"
   },
   {
    "at": "06:40",
@@ -1950,11 +1957,11 @@
    "from": "rom_army",
    "order": {
     "kind": "attack",
-    "target": "car_centre",
+    "target": "car_iber_e",
     "deploy": "keep",
     "pace": "walk"
    },
-   "note": "Legions advance in deep order on the Gallic centre"
+   "note": "Legions advance in deep order on the Iberians and Celts before them (each legion command on the enemy across its own front; Polybius 3.115.6-7: the wings came into action after the centre, the crescent being convex)"
   },
   {
    "at": "06:50",
@@ -1965,11 +1972,11 @@
     "target": "rom_cav_l",
     "via": [
      [
-      2160,
+      1900,
       980
      ],
      [
-      3560,
+      3450,
       980
      ]
     ],
@@ -1991,7 +1998,7 @@
    "order": {
     "kind": "attack",
     "target": [
-     2860,
+     2585.0,
      1180
     ],
     "pace": "quick"
@@ -2087,7 +2094,7 @@
    "id": "rom_rear",
    "shape": "rect",
    "c": [
-    2760,
+    2705,
     1030
    ],
    "size": [
@@ -2100,11 +2107,11 @@
    "id": "pocket",
    "shape": "rect",
    "c": [
-    2860,
+    2585.0,
     2180
    ],
    "size": [
-    682.0,
+    1011.0,
     280
    ],
    "key": false
@@ -2242,45 +2249,6 @@
    "desc": "Varro escapes"
   },
   {
-   "id": "car_cav_l_wheel_rear",
-   "grade": "B",
-   "kind": "position",
-   "command": "car_cav_l",
-   "at": "07:50",
-   "pos": [
-    2860,
-    1000
-   ],
-   "tol": 350,
-   "desc": "Hasdrubal's horse, having broken the Roman right horse by the Aufidus, wheel behind the legions toward the allied horse. Polybius 3.116 (rear manoeuvre, per conduct doc reading) [M]; Sabin JRS 90 (2000) p. 4, 'at least an hour' from contact at about 06:50. Coordinates: inside zones.rom_rear, its centre-south part, derived from the frame above. Timing is a design window, not a source time. [grading proposal: docs/research/grading/cannae.md]"
-  },
-  {
-   "id": "car_lib_w_flank",
-   "grade": "C",
-   "kind": "position",
-   "command": "car_lib_w",
-   "at": "08:00",
-   "pos": [
-    2330,
-    1500
-   ],
-   "tol": 250,
-   "desc": "Libyan left wing (west, Roman right side) has wheeled to strike the flank of the Roman right-centre legions. Polybius 3.115 as read in conduct doc ('faced to the right ... charged their right flank') [M]; Livy 22.47 [H, summary]. No source gives coordinates; position inferred as the contact point with rom_inf_r and the boundary with rom_inf_c (x 2393), just south of the Roman front (y 1380). Grade C: direction supported, point not. [grading proposal: docs/research/grading/cannae.md]"
-  },
-  {
-   "id": "car_cav_r_pursuit",
-   "grade": "C",
-   "kind": "position",
-   "command": "car_cav_r",
-   "at": "07:30",
-   "pos": [
-    3150,
-    1150
-   ],
-   "tol": 400,
-   "desc": "Numidian horse have broken the allied horse on the Roman left and are pursuing the fugitives north-east, behind the Roman left. Polybius 3.116-117 (pursuit of fugitives, per conduct doc) [M]. Position derived from the allied horse's line (x 3000-3245, y 1390) and the rom_rear zone. Only the direction is sourced. [grading proposal: docs/research/grading/cannae.md]"
-  },
-  {
    "id": "rom_killed_livy",
    "grade": "B",
    "kind": "losses",
@@ -2309,6 +2277,452 @@
    "min": 0.11,
    "max": 0.17,
    "desc": "Carthaginian killed 11.6% (Polybius 3.117.1: 5,700 of 49,300) to 16.2% (Livy 22.52: 8,000 of 49,300). Upper bound 0.17 covers Livy. The existing scenario checkpoint car_losses (0.08-0.16) excludes Livy's figure (0.162); see note below. [grading proposal: docs/research/grading/cannae.md]"
+  },
+  {
+   "id": "d0630_rom_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_r",
+   "at": "06:30",
+   "pos": [
+    1820,
+    1390
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "front": 360,
+   "front_sd": 90,
+   "desc": "Roman horse on the right along the river (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.45.6). Frontage 360 m for 2,400 horse (Goldsworthy, Cannae (2001), Initial deployment [S]). Map frame: Aufidus at x 1590-1640, Romans face south (+y), river on their right (Polybius 3.113.2, 3.114.8; Livy 22.46.8) [V]."
+  },
+  {
+   "id": "d0630_rom_inf_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_r",
+   "at": "06:30",
+   "pos": [
+    2215,
+    1345
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "front": 420,
+   "front_sd": 110,
+   "depth": 130,
+   "depth_sd": 50,
+   "spread_sd": 10,
+   "desc": "Legions in the centre, maniples closer together than usual and deeper than their front (Polybius 3.113.2-7 [V, Shuckburgh]). First line 1,050-1,500 m for the whole infantry (Goldsworthy, Cannae (2001), Initial deployment [S]), a third each: 350-500 m; total depth of the three lines ~120-150 m (74 ranks, Goldsworthy, Cannae (2001), Initial deployment [S]). Centre of the infantry on the army axis x 2585."
+  },
+  {
+   "id": "d0630_rom_inf_c",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_c",
+   "at": "06:30",
+   "pos": [
+    2585,
+    1345
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "front": 420,
+   "front_sd": 110,
+   "depth": 130,
+   "depth_sd": 50,
+   "spread_sd": 10,
+   "desc": "Legions in the centre, maniples closer together than usual and deeper than their front (Polybius 3.113.2-7 [V, Shuckburgh]). First line 1,050-1,500 m for the whole infantry (Goldsworthy, Cannae (2001), Initial deployment [S]), a third each: 350-500 m; total depth of the three lines ~120-150 m (74 ranks, Goldsworthy, Cannae (2001), Initial deployment [S]). Centre of the infantry on the army axis x 2585."
+  },
+  {
+   "id": "d0630_rom_inf_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_l",
+   "at": "06:30",
+   "pos": [
+    2955,
+    1345
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "front": 420,
+   "front_sd": 110,
+   "depth": 130,
+   "depth_sd": 50,
+   "spread_sd": 10,
+   "desc": "Legions in the centre, maniples closer together than usual and deeper than their front (Polybius 3.113.2-7 [V, Shuckburgh]). First line 1,050-1,500 m for the whole infantry (Goldsworthy, Cannae (2001), Initial deployment [S]), a third each: 350-500 m; total depth of the three lines ~120-150 m (74 ranks, Goldsworthy, Cannae (2001), Initial deployment [S]). Centre of the infantry on the army axis x 2585."
+  },
+  {
+   "id": "d0630_rom_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_l",
+   "at": "06:30",
+   "pos": [
+    3475,
+    1390
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "front": 540,
+   "front_sd": 135,
+   "desc": "Allied horse on the left (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.45.6-7): 3,600 horse 'needed 540m' (Goldsworthy, Cannae (2001), Initial deployment [S])."
+  },
+  {
+   "id": "d0630_car_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_l",
+   "at": "06:30",
+   "pos": [
+    1800,
+    2120
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Iberian and Celtic horse on the Carthaginian left 'close to the river ... opposite the Roman cavalry' (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.46.2), massed in several lines (Goldsworthy, Cannae (2001), Initial deployment [S])."
+  },
+  {
+   "id": "d0630_car_lib_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_lib_w",
+   "at": "06:30",
+   "pos": [
+    2005,
+    2140
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Half the Libyans next to the horse, at the end of the crescent, held back as a reserve (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.46.3, 22.47.7 'at the two extremities, where the line was depressed')."
+  },
+  {
+   "id": "d0630_car_centre",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_centre",
+   "at": "06:30",
+   "pos": [
+    2585,
+    2040
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "front": 1000,
+   "front_sd": 250,
+   "desc": "Iberians and Celts in the centre, companies alternating (Polybius 3.114.4 [V]), the central companies advanced into a crescent convex toward the Romans (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.47.7 'the centre projected a little'). Chord about the Roman infantry front less the Libyans (~1 km, Goldsworthy, Cannae (2001), Initial deployment [S]); bulge not in any source (design 120 m, Livy 'a little')."
+  },
+  {
+   "id": "d0630_car_lib_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_lib_e",
+   "at": "06:30",
+   "pos": [
+    3165,
+    2140
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "The other half of the Libyans at the right end of the crescent (Polybius 3.113.2-7 [V, Shuckburgh])."
+  },
+  {
+   "id": "d0630_car_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_r",
+   "at": "06:30",
+   "pos": [
+    3475,
+    2120
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Numidian horse on the right wing, opposite the allied horse (Polybius 3.113.2-7 [V, Shuckburgh]; Polybius 3.116.5)."
+  },
+  {
+   "id": "d0700_car_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_l",
+   "at": "07:00",
+   "pos": [
+    1810,
+    1750
+   ],
+   "pos_sd": 250,
+   "facing": 0,
+   "facing_sd": 25,
+   "desc": "The horse fight by the river front to front, hemmed in between the river and the infantry, men dismounting (Polybius 3.115.2-3 [V]; Livy 22.47.1-3 [V]). x is fixed by the river and the legions' flank; where between the two start lines they met is not in any source (wide sd). Clock design: after the light troops' skirmish."
+  },
+  {
+   "id": "d0700_rom_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_r",
+   "at": "07:00",
+   "pos": [
+    1810,
+    1750
+   ],
+   "pos_sd": 250,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "The horse fight by the river front to front, hemmed in between the river and the infantry, men dismounting (Polybius 3.115.2-3 [V]; Livy 22.47.1-3 [V]). x is fixed by the river and the legions' flank; where between the two start lines they met is not in any source (wide sd). Clock design: after the light troops' skirmish."
+  },
+  {
+   "id": "d0730_rom_inf_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_r",
+   "at": "07:30",
+   "pos": [
+    2215,
+    1990
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "The legions have closed with the Iberians and Celts, the centre first because the crescent was convex (Polybius 3.115.4-7 [V]; Livy 22.47.4 'about the conclusion of the contest between the cavalry'). Centre of each legion command = crescent front at its x less half the command's depth. Clock design."
+  },
+  {
+   "id": "d0730_rom_inf_c",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_c",
+   "at": "07:30",
+   "pos": [
+    2585,
+    1930
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "The legions have closed with the Iberians and Celts, the centre first because the crescent was convex (Polybius 3.115.4-7 [V]; Livy 22.47.4 'about the conclusion of the contest between the cavalry'). Centre of each legion command = crescent front at its x less half the command's depth. Clock design."
+  },
+  {
+   "id": "d0730_rom_inf_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_l",
+   "at": "07:30",
+   "pos": [
+    2955,
+    1990
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "The legions have closed with the Iberians and Celts, the centre first because the crescent was convex (Polybius 3.115.4-7 [V]; Livy 22.47.4 'about the conclusion of the contest between the cavalry'). Centre of each legion command = crescent front at its x less half the command's depth. Clock design."
+  },
+  {
+   "id": "d0730_car_centre",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_centre",
+   "at": "07:30",
+   "pos": [
+    2585,
+    2045
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 20,
+   "desc": "'For a short time the Iberian and Celtic lines stood their ground' (Polybius 3.115.5 [V]; Livy 22.47.4): the crescent still on its line."
+  },
+  {
+   "id": "d0745_car_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_l",
+   "at": "07:45",
+   "pos": [
+    2700,
+    1150
+   ],
+   "pos_sd": 400,
+   "facing": 90,
+   "facing_sd": 45,
+   "desc": "Hasdrubal, having all but destroyed the horse by the river, 'came from the left to the support of the Numidians' (Polybius 3.116.6 [V]): riding east across the field behind the Roman army (route: Goldsworthy, Lazenby [S]; Polybius gives none). Wide sd: direction sourced, point not. Clock design (Sabin JRS 2000 p.4: the whole cavalry sequence 'at least an hour')."
+  },
+  {
+   "id": "d0730_rom_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_l",
+   "at": "07:30",
+   "pos": [
+    3475,
+    1550
+   ],
+   "pos_sd": 250,
+   "desc": "The Numidians keep the allied horse occupied, charging from one side and another, neither side doing much harm (Polybius 3.116.5 [V]; Livy 22.48.1 'at first languid'): the allied horse still on its wing."
+  },
+  {
+   "id": "d0730_car_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_r",
+   "at": "07:30",
+   "pos": [
+    3475,
+    1750
+   ],
+   "pos_sd": 300,
+   "desc": "Numidians skirmishing with the allied horse on their wing (Polybius 3.116.5 [V])."
+  },
+  {
+   "id": "d0815_car_centre",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_centre",
+   "at": "08:15",
+   "pos": [
+    2585,
+    2170
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "The Iberians and Celts 'gave way and retired to the rear, thus breaking up the crescent' (Polybius 3.115.5 [V]); the wedge driven in made the line level, then concave (Livy 22.47.7 [V]): centre of the crescent back at or behind the Libyans' line (y 2120)."
+  },
+  {
+   "id": "d0815_rom_inf_c",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_c",
+   "at": "08:15",
+   "pos": [
+    2585,
+    2060
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "The Roman centre followed the yielding Celts so far that the Libyans got on its flanks (Polybius 3.115.8 [V]; Livy 22.47.6-8 'reached the African reserved troops')."
+  },
+  {
+   "id": "d0815_car_lib_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_lib_w",
+   "at": "08:15",
+   "pos": [
+    2100,
+    2030
+   ],
+   "pos_sd": 200,
+   "facing": 90,
+   "facing_sd": 30,
+   "desc": "Libyans of the left wing 'faced to the right, and, dressing by the left, charged their right flank' (Polybius 3.115.9 [V]); Livy 22.47.8 [V]. Facing east (90)."
+  },
+  {
+   "id": "d0815_car_lib_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_lib_e",
+   "at": "08:15",
+   "pos": [
+    3070,
+    2030
+   ],
+   "pos_sd": 200,
+   "facing": 270,
+   "facing_sd": 30,
+   "desc": "Libyans of the right wing 'facing to the left, charged from the right upon the Roman flank' (Polybius 3.115.9 [V]). Facing west (270)."
+  },
+  {
+   "id": "d0830_car_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_l",
+   "at": "08:30",
+   "pos": [
+    2585,
+    1750
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 40,
+   "desc": "Hasdrubal left the pursuit of the allied horse to the Numidians, came up to support the Libyans and charged the legions in the rear, squadron after squadron at many points (Polybius 3.116.7-8 [V]; Livy 22.48.5-6). Behind (north of) the Roman mass, facing south. Clock design: after the Libyans' wheel (Polybius's order), at least an hour of cavalry action (Sabin)."
+  },
+  {
+   "id": "d0930_rom_inf_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_r",
+   "at": "09:30",
+   "pos": [
+    2585,
+    2000
+   ],
+   "pos_sd": 250,
+   "desc": "Surrounded, the Romans fought 'no longer in line' but in maniples faced about; the outer files fell and the circle contracted (Polybius 3.115.12, 3.116.9-11 [V]; Livy 22.47.8-10): every legion command still standing inside the ring between the Libyan wings, on the crescent's ground. Clock design; wide sd."
+  },
+  {
+   "id": "d0930_rom_inf_c",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_c",
+   "at": "09:30",
+   "pos": [
+    2585,
+    2000
+   ],
+   "pos_sd": 250,
+   "desc": "Surrounded, the Romans fought 'no longer in line' but in maniples faced about; the outer files fell and the circle contracted (Polybius 3.115.12, 3.116.9-11 [V]; Livy 22.47.8-10): every legion command still standing inside the ring between the Libyan wings, on the crescent's ground. Clock design; wide sd."
+  },
+  {
+   "id": "d0930_rom_inf_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_inf_l",
+   "at": "09:30",
+   "pos": [
+    2585,
+    2000
+   ],
+   "pos_sd": 250,
+   "desc": "Surrounded, the Romans fought 'no longer in line' but in maniples faced about; the outer files fell and the circle contracted (Polybius 3.115.12, 3.116.9-11 [V]; Livy 22.47.8-10): every legion command still standing inside the ring between the Libyan wings, on the crescent's ground. Clock design; wide sd."
+  },
+  {
+   "id": "d0930_car_lib_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_lib_w",
+   "at": "09:30",
+   "pos": [
+    2250,
+    2000
+   ],
+   "pos_sd": 250,
+   "facing": 90,
+   "facing_sd": 40,
+   "desc": "Libyans pressing the Roman flanks from either side (Polybius 3.115.9-11, 3.116.8 [V])."
+  },
+  {
+   "id": "d0930_car_lib_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_lib_e",
+   "at": "09:30",
+   "pos": [
+    2920,
+    2000
+   ],
+   "pos_sd": 250,
+   "facing": 270,
+   "facing_sd": 40,
+   "desc": "Libyans pressing the Roman flanks from either side (Polybius 3.115.9-11, 3.116.8 [V])."
   }
  ],
  "grading": {

@@ -152,3 +152,45 @@ Ratio check (`ratio`, 5-15): Livy 48,200 / 8,000 = 6.0; Polybius 70,000 / 5,700 
 - Verify Polybius 3.114-116 (Libyan reserve, wheel, rear charge) against the Greek or a Loeb translation. Those passages are carried from the conduct doc and were not in the fetched summaries.
 - Verify Livy 22.49 prisoner figures against the Latin. The 4,500 battlefield figure comes from a summary read.
 - The Polybius Roman strength (about 86,000) and the sim's 64,110 disagree; decide whether the sim should match Polybius's army or Livy's.
+
+---
+
+## Disposition keyframes (realism review, 2026-11, group rvR)
+
+Source status for this section: Polybius 3.113-117 (Shuckburgh, Perseus TEI text, read in full) and Livy 22.45-49 (Spillan, Perseus TEI text, read in full) are **[V]**. Goldsworthy, *Cannae* (Cassell 2001), chapter "Initial deployment" (erenow.org transcript) is **[S]**. Clock times are design: no ancient source gives one.
+
+Corrections to the notes above from the full texts:
+- Polybius 3.115.9-11 [V] confirms the Libyan wheel ("those on the right, facing to the left, charged from the right upon the Roman flank; while those who were on the left wing faced to the right, and, dressing by the left, charged their right flank") and 3.116.6-8 [V] Hasdrubal's ride "from the left to the support of the Numidians" and then his charges on the legions' rear. The [M] tags on these can be dropped.
+- Polybius 3.114.4 [V]: the Celtic and Iberian companies stood **alternately**; the scenario had them in four blocks (Iberians at the ends).
+- Polybius 3.115.7 [V] and Livy 22.47.5 [V]: the Celtic line was **thin** ("drawn up in a thin line"; "too thin, and therefore deficient in strength"). The scenario had two lines of 24 ranks (48 deep) against Roman maniples of 26.
+- Livy 22.47.7 [V]: the centre "projected a little" (the crescent's bulge is modest).
+- Livy 22.49.15-18 in this translation gives 40,000 foot and 2,700 horse killed and 3,000 foot and 300 horse captured, not 45,500 / 1,500; the numbers differ between manuscripts and editions. The loss bands are unchanged.
+- Polybius 3.114.7 [V] puts Hanno on the Carthaginian right and Livy 22.46.7 [V] Maharbal; the scenario follows Livy.
+
+### Frame
+
+- The Aufidus is the river at x 1590-1640 (bank ~1650). Romans face south, so their right is west, on the river (Polybius 3.113.2-3, 3.114.8; Livy 22.45.6, 22.46.8 [V]).
+- Army axis x 2585 (centre of the Roman infantry and of the crescent).
+- Roman horse 1665-1980 (Goldsworthy: 2,400 horse on 360 m), legions 1985-3185 (40 maniples a line at 30 m pitch: 20 m maniple, 10 m interval; Goldsworthy's first line 1,050-1,500 m), allied horse 3205-3745 (Goldsworthy: 3,600 horse "needed 540m"). Army front 2.1 km (Goldsworthy "about 2km").
+- Carthaginians: Hasdrubal's horse 1660-1935 "close to the river ... opposite the Roman cavalry" (Polybius 3.113.6); Libyans 1940-2070 and 3100-3230 at the crescent's ends (Polybius 3.113.7; Livy 22.46.3, 22.47.7); one crescent line of alternating companies, chord ~1 km, bulge 120 m (design for Livy's "a little"); Numidians 3205-3745 opposite the allied horse.
+
+### Keyframes
+
+| id | command | at | components (sd) | basis |
+|---|---|---|---|---|
+| d0630_* (10) | every main command | 06:30 | pos (150), facing (10); legion fronts 420 (110), depth 130 (50), spread (10); crescent front 1,000 (250); horse fronts 360 (90) / 540 (135) | order of battle, Polybius 3.113 [V]; frontages Goldsworthy [S] |
+| d0700_car_cav_l, d0700_rom_cav_r | both horse on the river flank | 07:00 | pos [1810,1750] (250), facing (25) | Polybius 3.115.2-3, Livy 22.47.1-3 [V]: front to front between river and infantry; where between the two start lines is unsourced |
+| d0730_rom_inf_r/c/l | legions | 07:30 | pos at the crescent front less half the command depth (150), facing 180 (20) | Polybius 3.115.4-7, Livy 22.47.4 [V] |
+| d0730_car_centre | crescent | 07:30 | pos on its line (150), facing (20) | "for a short time ... stood their ground", Polybius 3.115.5 [V] |
+| d0745_car_cav_l | Hasdrubal | 07:45 | pos [2700,1150] (400), facing 90 (45) | Polybius 3.116.6 [V] "came from the left to the support of the Numidians"; the route behind the Roman army is Goldsworthy's/Lazenby's [S] |
+| d0730_rom_cav_l, d0730_car_cav_r | allied horse, Numidians | 07:30 | pos on their wing (250/300) | Polybius 3.116.5 [V], Livy 22.48.1 [V] |
+| d0815_car_centre | crescent | 08:15 | pos [2585,2170] (150), facing (30) | gave way, made the line level then concave, Polybius 3.115.5, Livy 22.47.7 [V] |
+| d0815_rom_inf_c | Roman centre | 08:15 | pos [2585,2060] (150), facing (25) | followed so far that the Libyans got on its flanks, Polybius 3.115.8 [V] |
+| d0815_car_lib_w / _e | Libyans | 08:15 | pos at the crescent ends (200), facing 90 / 270 (30) | Polybius 3.115.9 [V] |
+| d0830_car_cav_l | Hasdrubal | 08:30 | pos [2585,1750] (300), facing 180 (40) | charges on the legions' rear, Polybius 3.116.7-8 [V] |
+| d0930_rom_inf_* | legions | 09:30 | pos [2585,2000] (250) | the ring contracts, Polybius 3.116.9-11 [V] |
+| d0930_car_lib_w / _e | Libyans | 09:30 | pos (250), facing 90 / 270 (40) | Polybius 3.115.9-11 [V] |
+
+Timing: Livy 22.47.4 puts the start of the infantry fight "about the conclusion of the contest between the cavalry"; Sabin (JRS 2000 p. 4) gives "at least an hour" for the whole cavalry sequence. 07:30 (contact), 07:45 (the ride), 08:15 (the wheel) and 08:30 (the rear attack) follow that order; they are design times.
+
+Replaced: `car_cav_l_wheel_rear`, `car_lib_w_flank` and `car_cav_r_pursuit` (positions in the old, misaligned frame; the Numidian pursuit came after Hasdrubal's arrival, Polybius 3.116.6-7, not at 07:30).
