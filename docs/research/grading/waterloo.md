@@ -168,3 +168,45 @@ Ratio check: French casualties 32,000-35,000 against Allied 17,000 + Prussian 6,
 - Clock times for Uxbridge's wound and Ponsonby's death (Union Brigade timing, conduct doc section 5.1).
 - Whether the sim's `killed` count should include wounded in the Prussian and Wellington checks, or stay killed-only as written.
 - The French strength gap (66,176 in the sim against 72,000-74,500 historical) and the Wellington gap (54,904 against 68,000-74,326) should be decided before losses are read as pass or fail.
+
+---
+
+## 8. Disposition keyframes (realism review, 2026-12-01)
+
+The position checks `derlon_mid_slope`, `union_charge_valley` and `milhaud_front_squares` are replaced by 20 disposition keyframes (`dp_*`). `wellington_ridge_centre` is kept. Tags: [V] read in the source this session; [S] secondary source read this session (Wikipedia, *Battle of Waterloo*, sections Preparation to Pursuit, read in full this session) or carried from the conduct doc; [U] unverified. Siborne, Adkin, Hamilton-Williams, Barbero and Hofschroer were not reachable; the times below are Wikipedia's, which follow them.
+
+### Map frame (checked against the ground)
+Mont-St-Jean crest and Ohain road y 2000-2040; Brussels road x ~4000; La Haye Sainte (3965,2240), ~250 m in front of the crossroads (ground ~250-300 m); Hougoumont (2750,2650); Papelotte (5600,2340), ~1.6 km east of the road; La Belle Alliance ridge y ~3400, ~1.4 km from the Allied crest (ground ~1.3-1.4 km); Plancenoit (5450,4450); Bois de Paris (6300-6800,3650-4250). Wellington's front 2000-5890 = 3.9 km against the sourced "about 2.5 miles (4 km)" [S]. The map is a fair frame, so position sds are 80-150 m for the deployment and 120-450 m later.
+
+### Sourced facts used [S, Wikipedia]
+- Allied infantry "in a line just behind the crest" along the Ohain road (reverse slope); La Haye Sainte held by 400 KGL light infantry; Hougoumont the right, Papelotte the left.
+- "A little after 13:00, I Corps' attack began in large columns": Donzelot, Marcognet and Durutte each in one deep column of 8-9 battalions with a front of 160-200 files, echeloned from the left ~400 paces apart, "advancing at about 13:30 over a front of about 1,000 m"; Quiot's brigades against the south/west and east sides of La Haye Sainte. The Household and Union Brigades charged downhill, took the 45e and 105e eagles and were counter-attacked.
+- Ney's cavalry "a little before 16:00" (Milhaud and Lefebvre-Desnouettes, ~4,800 sabres), then Kellermann and Guyot (67 squadrons) into the ~950 m between Hougoumont and La Haye Sainte.
+- Bulow: the way to Plancenoit open at 16:30; 15th Brigade drove Lobau out of Frichermont; 8 Young Guard battalions to Plancenoit, which changed hands five times; Zieten on Wellington's left from ~18:00.
+- "At around 19:30" five Middle Guard battalions in battalion squares, led by Ney obliquely onto Wellington's centre-right, against Maitland, Halkett, Chasse and the 52nd. At the pas ordinaire (76 a minute, ~0.8 m/s, 1791 Reglement [V]) the ~1 km to the crest takes 15-25 min, so the keyframe is at 19:50.
+
+### Keyframes
+| id | at | command | pos (sd) | facing (sd) | spread sd |
+|---|---|---|---|---|---|
+| dp_picton_deployed (A) | 11:00 | picton | 5150,1930 (120) | 180 (15) | 15 |
+| dp_alten_deployed (A) | 11:00 | alten | 3900,1900 (120) | 180 (15) | 20 |
+| dp_maitland_deployed (A) | 11:00 | maitland | 3335,1935 (80) | 180 (15) | 10 |
+| dp_derlon_deployed (A) | 11:00 | derlon | 4750,3320 (150) | 0 (15) | 15 |
+| dp_reille_deployed (A) | 11:00 | reille | 2800,3380 (200) | 0 (15) | 15 |
+| dp_donzelot_ridge | 13:55 | donzelot | 4470,2120 (120) | 0 (20) | 15 |
+| dp_marcognet_ridge | 13:55 | marcognet | 4850,2120 (120) | 0 (20) | 15 |
+| dp_quiot_lhs | 13:55 | quiot | 3990,2300 (150) | 0 (30) | |
+| dp_kempt_hedge | 13:55 | kempt | 4600,1980 (80) | 180 (20) | |
+| dp_union_charge | 14:15 | union | 4800,2700 (300) | 180 (30) | |
+| dp_household_charge | 14:15 | household | 4100,2500 (300) | 180 (30) | |
+| dp_milhaud_squares | 16:15 | milhaud | 3450,2050 (200) | 0 (35) | |
+| dp_alten_squares | 16:15 | alten | 3850,1900 (120) | | |
+| dp_kellermann_squares (C) | 16:50 | kellermann | 3450,2100 (250) | 0 (35) | |
+| dp_lobau_faces_east | 17:00 | lobau | 5900,3850 (300) | 90 (25) | |
+| dp_bulow_plancenoit | 17:30 | bulow | 6300,4050 (400) | 270 (25) | |
+| dp_youngguard_plancenoit | 18:15 | youngguard | 5450,4400 (200) | 90 (40) | |
+| dp_middleguard_attack | 19:50 | middleguard | 3550,2100 (150) | 350 (25) | |
+| dp_maitland_guard | 19:50 | maitland | 3335,1950 (100) | 180 (25) | |
+| dp_zieten_left (C) | 19:45 | zieten | 5700,2500 (450) | 240 (45) | |
+
+The d'Erlon keyframes carry `spread_sd` 15 deg: the sources describe each division as one column on one axis of advance, so a division whose bodies face many ways fails them.

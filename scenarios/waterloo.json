@@ -7510,26 +7510,95 @@
   },
   {
    "at": "14:50",
-   "to": "derlon",
-   "order": {
-    "kind": "move",
-    "target": [
-     4700,
-     3150
-    ],
-    "facing": 0,
-    "formation": "column",
-    "deploy": "line",
-    "gap": 40
-   },
-   "note": "I Corps rallies on its starting ridge",
-   "from": "ney",
    "when": {
     "routed": {
      "command": "donzelot",
      "frac": 0.4
     }
-   }
+   },
+   "to": "quiot",
+   "from": "derlon",
+   "order": {
+    "kind": "move",
+    "target": [
+     4290,
+     3150
+    ],
+    "facing": 0,
+    "formation": "column",
+    "deploy": "column",
+    "gap": 20
+   },
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+  },
+  {
+   "at": "14:50",
+   "when": {
+    "routed": {
+     "command": "donzelot",
+     "frac": 0.4
+    }
+   },
+   "to": "donzelot",
+   "from": "derlon",
+   "order": {
+    "kind": "move",
+    "target": [
+     4620,
+     3150
+    ],
+    "facing": 0,
+    "formation": "column",
+    "deploy": "column",
+    "gap": 20
+   },
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+  },
+  {
+   "at": "14:50",
+   "when": {
+    "routed": {
+     "command": "donzelot",
+     "frac": 0.4
+    }
+   },
+   "to": "marcognet",
+   "from": "derlon",
+   "order": {
+    "kind": "move",
+    "target": [
+     4950,
+     3150
+    ],
+    "facing": 0,
+    "formation": "column",
+    "deploy": "column",
+    "gap": 20
+   },
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
+  },
+  {
+   "at": "14:50",
+   "when": {
+    "routed": {
+     "command": "donzelot",
+     "frac": 0.4
+    }
+   },
+   "to": "durutte",
+   "from": "derlon",
+   "order": {
+    "kind": "move",
+    "target": [
+     5450,
+     3150
+    ],
+    "facing": 0,
+    "formation": "column",
+    "deploy": "column",
+    "gap": 20
+   },
+   "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00."
   },
   {
    "at": "15:40",
@@ -8460,45 +8529,6 @@
    "desc": "Wellington on the ridge at the Brussels road junction through the day. Sources: Wellington's dispatch (Wikisource, search snippet) and the reverse-slope deployment in conduct doc section 7. Coordinates: where the Brussels road polyline meets the ridge (map.features road vertex at (4000, 2000)), not a script target. Tests that the allied command stays on the ridge, not that it moves to a specific point. [grading proposal: docs/research/grading/waterloo.md]"
   },
   {
-   "id": "union_charge_valley",
-   "grade": "C",
-   "kind": "position",
-   "command": "union",
-   "at": "14:15",
-   "pos": [
-    4300,
-    2350
-   ],
-   "tol": 300,
-   "desc": "Union Brigade has charged down the reverse slope into the valley south of the crest, near La Haye Sainte. Sources: conduct doc section 5.1 (Union Brigade charge 14:00-15:00, after d'Erlon's repulse; Ponsonby's counter-charge). Coordinates: an estimate of the charge's extent in the valley, derived from the brigade's start (4600, 1770) and the French column front. Only the direction is sourced; grade C. [grading proposal: docs/research/grading/waterloo.md]"
-  },
-  {
-   "id": "derlon_mid_slope",
-   "grade": "B",
-   "kind": "position",
-   "command": "derlon",
-   "at": "13:50",
-   "pos": [
-    4500,
-    2500
-   ],
-   "tol": 300,
-   "desc": "I Corps columns about halfway up the slope toward the allied crest at 13:50, having begun the attack at about 13:30. Sources: conduct doc section 6.2 and CW-2 (d'Erlon's attack begins no earlier than 13:00, reaches the allied line by 13:30, +/-15 min). Coordinates: the French start line at y about 3300 and the crest at y about 2000, halved and rounded. Overlap: the script's Donzelot target is at (4470, 2060), but the check is the midpoint of the approach, not the crest. [grading proposal: docs/research/grading/waterloo.md]"
-  },
-  {
-   "id": "milhaud_front_squares",
-   "grade": "C",
-   "kind": "position",
-   "command": "milhaud",
-   "at": "16:00",
-   "pos": [
-    3800,
-    2300
-   ],
-   "tol": 300,
-   "desc": "Milhaud's cuirassiers in the valley below the squares near La Haye Sainte at about 16:00, first wave. Sources: conduct doc section 5.2 and CW-7 (first Ney cavalry attack 15:30-16:00, about 4,800 sabres). Coordinates: the valley just south of the crest and west of La Haye Sainte, derived from Milhaud's start (4300-4450, 3720) and the squares' line. Only the timing and direction are sourced; grade C. [grading proposal: docs/research/grading/waterloo.md]"
-  },
-  {
    "id": "fr_casualties",
    "grade": "B",
    "kind": "losses",
@@ -8544,6 +8574,311 @@
    "min": 0.13,
    "max": 0.22,
    "desc": "Prussian casualties 13-22% of the sim's 35,118. Source: Wikipedia, 6,604-7,000 total. Against the sim's strength: 0.188-0.199. Against the historical 50,000 present: 0.132-0.140. The band covers both. [grading proposal: docs/research/grading/waterloo.md]"
+  },
+  {
+   "id": "dp_picton_deployed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "picton",
+   "at": "11:00",
+   "pos": [
+    5150,
+    1930
+   ],
+   "pos_sd": 120,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "Picton's 5th Division (Kempt, Pack, Best) east of the Brussels road, in line 'just behind the crest' along the Ohain road on the reverse slope, facing south (Wikipedia, Battle of Waterloo [S]; Siborne, Adkin [S]). Map frame: Mont-St-Jean crest and Ohain road y 2000-2040, Brussels road x ~4000, La Haye Sainte (3965,2240), Hougoumont (2750,2650), Papelotte (5600,2340), La Belle Alliance ridge y ~3400, Plancenoit (5450,4450), Bois de Paris (6300-6800,3650-4250). [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_alten_deployed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "alten",
+   "at": "11:00",
+   "pos": [
+    3900,
+    1900
+   ],
+   "pos_sd": 120,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "Alten's 3rd Division west of the Brussels road between the road and the Guards, behind the crest, La Haye Sainte held in front by Baring's 2nd Light KGL (Wikipedia [S]); facing south. Map frame: Mont-St-Jean crest and Ohain road y 2000-2040, Brussels road x ~4000, La Haye Sainte (3965,2240), Hougoumont (2750,2650), Papelotte (5600,2340), La Belle Alliance ridge y ~3400, Plancenoit (5450,4450), Bois de Paris (6300-6800,3650-4250). [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_maitland_deployed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "maitland",
+   "at": "11:00",
+   "pos": [
+    3335,
+    1935
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 10,
+   "desc": "Maitland's 1st Guards brigade on the right-centre behind the crest above Hougoumont (Wikipedia; Siborne [S]), facing south. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_derlon_deployed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "derlon",
+   "at": "11:00",
+   "pos": [
+    4750,
+    3320
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "D'Erlon's I Corps on the La Belle Alliance ridge east of the Charleroi road, ~1,300-1,400 m from the Allied crest, facing north (Wikipedia [S]); Durutte on the right toward Papelotte. Map frame: Mont-St-Jean crest and Ohain road y 2000-2040, Brussels road x ~4000, La Haye Sainte (3965,2240), Hougoumont (2750,2650), Papelotte (5600,2340), La Belle Alliance ridge y ~3400, Plancenoit (5450,4450), Bois de Paris (6300-6800,3650-4250). [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_reille_deployed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "reille",
+   "at": "11:00",
+   "pos": [
+    2800,
+    3380
+   ],
+   "pos_sd": 200,
+   "facing": 0,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "Reille's II Corps west of the Charleroi road facing Hougoumont and the Allied right (Wikipedia [S]), facing north. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_donzelot_ridge",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "donzelot",
+   "at": "13:55",
+   "pos": [
+    4470,
+    2120
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 20,
+   "spread_sd": 15,
+   "desc": "Donzelot's division, one deep column of 8-9 battalions with a front of 160-200 files, has come up the slope 'a little after 13:00 ... advancing at about 13:30' and meets Picton's line at the hedge east of La Haye Sainte (Wikipedia [S]): one axis of advance, facing north, bodies on one bearing. Map frame: Mont-St-Jean crest and Ohain road y 2000-2040, Brussels road x ~4000, La Haye Sainte (3965,2240), Hougoumont (2750,2650), Papelotte (5600,2340), La Belle Alliance ridge y ~3400, Plancenoit (5450,4450), Bois de Paris (6300-6800,3650-4250). [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_marcognet_ridge",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "marcognet",
+   "at": "13:55",
+   "pos": [
+    4850,
+    2120
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 20,
+   "spread_sd": 15,
+   "desc": "Marcognet's division in deep column on Donzelot's right, echeloned ~400 paces, at the hedge against Pack's brigade (Wikipedia [S]); facing north on one axis. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_quiot_lhs",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "quiot",
+   "at": "13:55",
+   "pos": [
+    3990,
+    2300
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "Quiot's division against La Haye Sainte, one brigade on its south and west sides and one on its east (Wikipedia [S]). [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_kempt_hedge",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "kempt",
+   "at": "13:55",
+   "pos": [
+    4600,
+    1980
+   ],
+   "pos_sd": 80,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "Kempt's brigade at the hedge of the Ohain road meeting Donzelot's column with a volley and the bayonet (Picton: 'Charge! Hurrah!'; Wikipedia [S]); facing south. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_union_charge",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "union",
+   "at": "14:15",
+   "pos": [
+    4800,
+    2700
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 30,
+   "desc": "The Union Brigade charged downhill through the broken columns (two eagles taken) and on into the valley toward the Grand Battery, where it was counter-attacked (Wikipedia [S]); facing south, deep in the valley; how far it got varies: sd 300 m. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_household_charge",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "household",
+   "at": "14:15",
+   "pos": [
+    4100,
+    2500
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 30,
+   "desc": "The Household Brigade charged down either side of La Haye Sainte and routed the cuirassiers on d'Erlon's left (Wikipedia [S]); facing south in the valley. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_milhaud_squares",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "milhaud",
+   "at": "16:15",
+   "pos": [
+    3450,
+    2050
+   ],
+   "pos_sd": 200,
+   "facing": 0,
+   "facing_sd": 35,
+   "desc": "Ney's first wave ('a little before 16:00'): Milhaud's cuirassiers among the Allied squares in the ~950 m between Hougoumont and La Haye Sainte, facing north (Wikipedia [S]). [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_alten_squares",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "alten",
+   "at": "16:15",
+   "pos": [
+    3850,
+    1900
+   ],
+   "pos_sd": 120,
+   "desc": "Alten's division in squares behind the crest west of the Brussels road under the cavalry charges (Wikipedia; Siborne [S]); still on its ground. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_kellermann_squares",
+   "grade": "C",
+   "kind": "disposition",
+   "command": "kellermann",
+   "at": "16:50",
+   "pos": [
+    3450,
+    2100
+   ],
+   "pos_sd": 250,
+   "facing": 0,
+   "facing_sd": 35,
+   "desc": "Kellermann's and Guyot's heavy cavalry join the charges (67 squadrons in all; Wikipedia [S]) in the same space between Hougoumont and La Haye Sainte; time of their entry ~16:30-17:00 [S]/[U]. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_lobau_faces_east",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "lobau",
+   "at": "17:00",
+   "pos": [
+    5900,
+    3850
+   ],
+   "pos_sd": 300,
+   "facing": 90,
+   "facing_sd": 25,
+   "desc": "Lobau's VI Corps turned to face Bulow east of the Charleroi road, driven out of Frichermont by the 15th Brigade (Wikipedia [S]); facing east between the Bois de Paris and Plancenoit. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_bulow_plancenoit",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "bulow",
+   "at": "17:30",
+   "pos": [
+    6300,
+    4050
+   ],
+   "pos_sd": 400,
+   "facing": 270,
+   "facing_sd": 25,
+   "desc": "Bulow's IV Corps out of the Bois de Paris attacking toward Plancenoit and Lobau ('the way to Plancenoit was open' at 16:30, Wikipedia [S]), facing west. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_youngguard_plancenoit",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "youngguard",
+   "at": "18:15",
+   "pos": [
+    5450,
+    4400
+   ],
+   "pos_sd": 200,
+   "facing": 90,
+   "facing_sd": 40,
+   "desc": "The eight Young Guard battalions sent to hold Plancenoit (Wikipedia [S]), in and around the village facing east against the Prussians; the village changed hands five times. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_middleguard_attack",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "middleguard",
+   "at": "19:50",
+   "pos": [
+    3550,
+    2100
+   ],
+   "pos_sd": 150,
+   "facing": 350,
+   "facing_sd": 25,
+   "desc": "Five Middle Guard battalions in battalion squares, led by Ney 'on an oblique toward Wellington's centre-right', reach the crest between La Haye Sainte and Hougoumont against Maitland, Halkett and Chasse (Wikipedia [S]): the attack was mounted 'at around 19:30' and, at the pas ordinaire (76 a minute, 0.8 m/s; 1791 Reglement), took ~15-25 min to cover the ~1 km to the crest, so 19:50; facing north to north-west. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_maitland_guard",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "maitland",
+   "at": "19:50",
+   "pos": [
+    3335,
+    1950
+   ],
+   "pos_sd": 100,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "Maitland's Foot Guards rise behind the crest and volley into the Middle Guard ('Now, Maitland, now's your time', Siborne [S]); still on their ground facing south. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "dp_zieten_left",
+   "grade": "C",
+   "kind": "disposition",
+   "command": "zieten",
+   "at": "19:45",
+   "pos": [
+    5700,
+    2500
+   ],
+   "pos_sd": 450,
+   "facing": 240,
+   "facing_sd": 45,
+   "desc": "Zieten's I Corps reached Wellington's left (Papelotte, Smohain) and attacked the French right from about 18:00-19:00 (Wikipedia [S]); position and facing wide. [derivation: docs/research/grading/waterloo.md, section 8]"
   }
  ],
  "grading": {
