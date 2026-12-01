@@ -69,6 +69,10 @@ pub struct Tuning {
     /// 1 = a supporting friend must stand behind our frontage (second line), 0 = anywhere 30 m back.
     pub support_lateral: f32,
     /// 1 = leader initiative waits while the script holds an order for the command (bug hunt 1 #5).
+    /// 2 = also while the script holds an order for any command under it: a wing commander whose
+    /// divisions still have their planned orders to come does not throw the wing in on his own
+    /// initiative (Waterloo: Ney's 12:04 attack on La Haye Sainte took the left wing in before
+    /// Napoleon's 13:00 attack; docs/research/review/waterloo_review.md).
     pub plan_waits: f32,
     /// 1 = a leader whose whole command is in flight goes with its largest body (bug hunt 1 #3).
     pub leader_follows: f32,
@@ -1046,6 +1050,70 @@ pub struct Tuning {
     /// distance as news_shock under news_vis (seen: full within the sight radius, r/d beyond).
     /// x (1.3 - 0.6 q) as every shock. 0 = off.
     pub reserve_shock: f32,
+    /// (front_k) 1 = a formed body that is not fighting stands on its standing order's front -- the
+    /// facing of the order it was last given (`axis`: its slot's front, or the home front it was
+    /// drawn up on) -- and turns off it only toward a real threat, as a layer on top: an enemy within
+    /// charge distance, one that can reach it while it turns (gap < reach + v_close x t_turn, t_turn =
+    /// angle / wheeling rate), or fire it can answer. Horse threatens only when it comes on at a trot
+    /// or faster: closing faster than its own walk (the walk-trot transition, Hoyt & Taylor 1981,
+    /// horses.md; a cavalry fight milling on the wing at a walk is not a charge on the foot -- the
+    /// face_k failure at Cannae, deployment_report.md 6). The threat is measured from the standing
+    /// front, not from the last facing, so the front no longer ratchets round with each enemy that
+    /// passes; once the threat or fight is over the body re-forms on its front (Asclepiodotus xii.8
+    /// "close up to the right, and then face to the front"; 1791 Reglement Titre IV, the battalion
+    /// re-aligned on its jalonneurs). A foot body more than a right angle off its front faces about
+    /// man by man (Asclepiodotus 10.1 metabole; Caesar BG 1.25 "conversa signa"), which needs no
+    /// room, as the marching about-face already does; a sarissa phalanx cannot (Polybius 18.26.4,
+    /// 18.30.4) and a hemmed-in block that cannot wheel keeps its wrong facing (line_room_k).
+    /// Under face_k the same horse-at-a-trot rule applies to change_front. 0 = old (the facing of the
+    /// last order, target or enemy is kept, and a Hold body's front follows the nearest enemy).
+    pub front_k: f32,
+    /// (pursuit_anchor_k) 1 = a body that has pursued to its limit (500 m ordered, 1800 m free) is
+    /// not tempted into a fresh chase from the end of the last one: it goes back to its station
+    /// and re-forms first (it may pursue again once it has reached it). And a fleeing body within
+    /// 80 m is no longer an enemy "upon" a body attacking (decide_attack): following it is a
+    /// pursuit, under the pursuit rules, unless it is in hand contact (Agincourt seed 1: archers
+    /// under an attack order with pursue false "charged" a routed French battle 1.2 km to the map
+    /// edge). An ordered (limited) pursuit is a follow-up
+    /// to secure one's own victory (conduct/agincourt.md; the pursuit limits in tactics.rs), not a
+    /// relay across the map (Agincourt seed 1: York's battle and the archers chased 1.2 km to the
+    /// map corners). 0 = old.
+    pub pursuit_anchor_k: f32,
+    /// (remnant_k) 1 = a body under a withdraw, move or leave order whose only hand contacts are
+    /// fugitives (routing or broken remnants pressed against it) is not held in the press: it obeys
+    /// the order and marches off. Men already running cannot hold a formed body that means to go;
+    /// the fight is over when the enemy has turned (Thermopylae seed 1: the Spartiates held in
+    /// "melee" for over an hour by 4-40 broken Persians, ignoring the 09:54 withdrawal to the
+    /// hillock, Hdt 7.225). 0 = old (any contact holds it). Default 1 (A/B within noise:
+    /// engine_realism_report.md).
+    pub remnant_k: f32,
+    /// (via_reach_k) 1 = a waypoint of a route (`via`) is passed once it lies under the body's
+    /// footprint, or once the body, held up by friends, stands within its own half-diagonal of it:
+    /// a waypoint is a route marker (a gate, a ford) for the whole body, not a 3 m spot each body's
+    /// centre must touch. Bodies converging on one waypoint otherwise block each other on it
+    /// (Thermopylae seed 2: five Immortal bodies frozen for an hour round (2840, 460)). 0 = old.
+    /// Default 1 (A/B within noise: engine_realism_report.md).
+    pub via_reach_k: f32,
+    /// (flee_off_k) 1 = fugitives who reach the map edge leave the field (dispersed, not casualties)
+    /// instead of standing pressed against it: the edge is not an obstacle to men running away.
+    /// Losses to the pursuit beyond the map come from the pursuit model, not from bodies parked at
+    /// the edge: each enemy body pursuing them when they go follows them off for the rest of its
+    /// pursuit (its pursuit limit less the ground already ridden, tactics.rs), cutting them down at
+    /// its present pursuit rate (combat.rs pursuit_hit) for the time that takes at the fugitives'
+    /// speed; it is then away from the field for the ride out and back at its own speed (the
+    /// pursuit returning: Zama, Polybius 15.14.7-9; Livy 30.35). 0 = old (fugitives slide along the
+    /// edge and stay on the map, standing in for the pursuit ground beyond it).
+    pub flee_off_k: f32,
+    /// (close_k) 1 = a line closes its intervals when a body leaves it: a formed body standing on
+    /// its order (Hold, or Attack at its slot, not fighting) whose neighbour on the side toward its
+    /// command's centre is gone sidesteps toward the centre, along its front and without turning,
+    /// until its interval to the next standing body is the one it was drawn up at (the interval of
+    /// its order's slots). The centre is the command's standard: its median body. Sources:
+    /// Asclepiodotus xii.5, xii.8 ("close up to the right, and then face to the front"); Hastings,
+    /// the English line contracting on the standard as it was thinned (William of Poitiers; Wace,
+    /// hastings_deepdive_report.md); 1791 Reglement (intervals of 8 toises restored, "serrez");
+    /// Steuben 1779 ch. on closing files. At the walk (the drill's flank march: ut.walk). 0 = old.
+    pub close_k: f32,
     /// (fire_harm) 1 = fire one cannot answer amplifies the morale effect of the harm it does
     /// instead of a flat m_unanswered per minute (morale audit #6; du Picq: the fire one cannot
     /// reply to; Carrhae, Plutarch Crassus 24-27, and Arsuf 1191, Baha ad-Din: harmless arrows
@@ -1361,6 +1429,12 @@ impl Default for Tuning {
             line_charge_k: 0.0,
             line_room_k: 2.0,
             reserve_shock: 0.0,
+            front_k: 0.0,
+            pursuit_anchor_k: 0.0,
+            remnant_k: 1.0,
+            via_reach_k: 1.0,
+            flee_off_k: 0.0,
+            close_k: 0.0,
             fire_harm: 0.0,
             fat_target: 0.0,
             army_rule: 0.0,

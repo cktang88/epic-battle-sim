@@ -1,0 +1,158 @@
+{
+ "name": "Micro: bodies converging on one route waypoint pass it (via_reach_k)",
+ "description": "Tuning::via_reach_k. Four hoplite blocks on an arc 200 m from one waypoint march by it at the same time (a gate at 1000,1000) to a point 600 m beyond it. A waypoint is a route marker for the whole body: it is passed once it lies under the body's footprint, or once the body, held up by friends, stands within its half-diagonal of it. Expected: the command reaches the far point (within 120 m) by 08:30. Old behaviour: each centre must come within 3 m of the waypoint, the blocks jam on it and stand (Thermopylae seed 2: five Immortal bodies frozen for an hour).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.6,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "line",
+   "name": "Hoplite line",
+   "side": "gr",
+   "leader": {
+    "name": "Hoplite line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 1",
+     "facing": 60,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      827,
+      1100
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 2",
+     "facing": 20,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      932,
+      1188
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 3",
+     "facing": 340,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1068,
+      1188
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 4",
+     "facing": 300,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1173,
+      1100
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     1000,
+     400
+    ],
+    "via": [
+     [
+      1000,
+      1000
+     ]
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  },
+  {
+   "id": "far",
+   "name": "Distant enemy",
+   "side": "opp",
+   "leader": {
+    "name": "Distant enemy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 300,
+     "name": "Far enemy",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1010,
+      1700
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "through",
+   "grade": "A",
+   "kind": "position",
+   "command": "line",
+   "at": "08:30",
+   "pos": [
+    1000,
+    400
+   ],
+   "tol": 120,
+   "desc": "Through the gate and on to the far point"
+  }
+ ]
+}

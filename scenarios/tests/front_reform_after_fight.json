@@ -1,0 +1,170 @@
+{
+ "name": "Micro: after beating off a flank attack, the end block re-forms on the line's front (front_k)",
+ "description": "Tuning::front_k. Four hoplite blocks stand in line, 10 m intervals, facing south (180), ordered to hold. A small enemy body comes in on the line's east flank and is met by the end block, which turns to meet it; at 08:12 the raiders draw off eastward. Once the fight is over a formed body re-forms on its standing order's front (Asclepiodotus xii.8: 'close up ... and then face to the front'). Expected: at 08:28 the line again faces south with one front (facing spread under 10 deg). Old behaviour: the end block keeps the facing it fought on.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 90
+  }
+ ],
+ "oob": [
+  {
+   "id": "line",
+   "name": "Hoplite line",
+   "side": "gr",
+   "leader": {
+    "name": "Hoplite line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 1",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      900,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 2",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      955,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 3",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1010,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 4",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1065,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "raid",
+   "name": "Flank raiders",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy horse leader",
+    "skill": 0.6
+   },
+   "experience": 0.2,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 120,
+     "name": "Raiders",
+     "facing": 270,
+     "formation": "hoplite_phalanx",
+     "ranks": 4,
+     "at": [
+      1250,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "line",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "raid_fought",
+   "grade": "A",
+   "kind": "contact",
+   "command": "raid",
+   "desc": "The raiders reach the line"
+  },
+  {
+   "id": "reformed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "line",
+   "at": "08:28",
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 10,
+   "desc": "The line faces south again with one front"
+  }
+ ],
+ "script": [
+  {
+   "at": "08:12",
+   "to": "raid",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1700,
+     1000
+    ],
+    "pace": "quick",
+    "immediate": true
+   },
+   "note": "the raiders draw off"
+  }
+ ]
+}

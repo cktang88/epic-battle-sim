@@ -12,6 +12,11 @@ impl World {
         if self.ended {
             return;
         }
+        // the history starts at t = 0, before anything has moved: start-time disposition keyframes
+        // and positions measure the armies as drawn up, not a minute into their first moves
+        if self.tick == 0 && self.hist.t.is_empty() {
+            self.record();
+        }
         self.t += self.dt;
         self.tick += 1;
         for e in self.els.iter_mut() {
@@ -181,6 +186,8 @@ impl World {
             self.hist.leader_pos[c].push(lp);
             let (fled, rear0) = self.cmds[c].all_elements.iter().fold((0.0f32, 0.0f32), |a, &e| (a.0 + self.els[e].rear_fled, a.1 + self.els[e].rear0.max(self.els[e].rear_men + self.els[e].rear_fled)));
             self.hist.cmd_rear_shed[c].push(if rear0 > 0.0 { fled / rear0 } else { 0.0 });
+            let on: f32 = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].active()).map(|&e| self.els[e].men).sum();
+            self.hist.cmd_on_field[c].push(on / self.cmds[c].men0.max(1.0));
             if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
                 self.hist.cmd_contact_t[c] = Some(self.t);
                 if crate::dbg_env("BSIM_DEBUG_CONTACT").is_some() { for &e in &self.cmds[c].all_elements { if self.els[e].melee_any { let o = self.els[e].contacts[0].0 as usize; eprintln!("contact t={:.0} {} <-> {} ({:?}/{:?})", self.t, self.els[e].name, self.els[o].name, self.els[o].state, self.els[o].act); } } }
@@ -475,6 +482,12 @@ impl World {
                     let i = h.iter().position(|&r| r >= *frac).map(|i| i.saturating_sub(1)).unwrap_or(end);
                     let v = self.hist.cmd_rear_shed[ci].get(i).copied().unwrap_or(0.0);
                     (v >= *min, v)
+                }
+                CheckTest::OnField { command, at, max } => {
+                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                    let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                    let v = self.hist.cmd_on_field[ci].get(i).copied().unwrap_or(0.0);
+                    (v <= *max, v)
                 }
                 CheckTest::FriendlyOverlap { side, max } => {
                     let v = match side.as_ref().and_then(|s| self.side_idx(s)) {

@@ -369,7 +369,34 @@ impl World {
                 }
             }
         }
-        for (k, slot) in kids.iter().zip(slots) {
+        // (close_k) the interval each body is drawn up at: to the nearest body abreast in these slots
+        let mut ivals: Vec<f32> = vec![-1.0; kids.len()];
+        if !retarget {
+            for a in 0..kids.len() {
+                let Child::El(ea) = kids[a] else { continue };
+                for b in 0..kids.len() {
+                    let Child::El(eb) = kids[b] else { continue };
+                    if a == b {
+                        continue;
+                    }
+                    let d = slots[b] - slots[a];
+                    if d.dot(fwd).abs() > 0.5 * (self.els[ea].depth + self.els[eb].depth) + 10.0 {
+                        continue;
+                    }
+                    let g = (d.dot(right).abs() - 0.5 * (kid_w(self, &kids[a]) + kid_w(self, &kids[b]))).max(0.0);
+                    if ivals[a] < 0.0 || g < ivals[a] {
+                        ivals[a] = g;
+                    }
+                }
+            }
+        }
+        for (ki, (k, slot)) in kids.iter().zip(slots).enumerate() {
+            if let Child::El(e) = k {
+                if !retarget {
+                    self.els[*e].interval = ivals[ki];
+                    self.els[*e].closing = false;
+                }
+            }
             if retarget {
                 // tracking a moving enemy only updates where our own bodies are heading; it does not
                 // re-issue the order (which would wipe waypoints and subordinates' own later orders)
@@ -855,7 +882,24 @@ impl World {
                     chain.push(self.cmds[x].id.as_str());
                     k = self.cmds[x].parent;
                 }
-                self.script.iter().any(|sc| !sc.fired && chain.contains(&sc.entry.to.as_str()))
+                // (plan_waits >= 2) a wing whose divisions still have orders to come waits too: Ney
+                // did not throw the left wing at La Haye Sainte before Napoleon's 13:00 attack
+                self.script.iter().any(|sc| {
+                    !sc.fired
+                        && (chain.contains(&sc.entry.to.as_str())
+                            || (self.tun.plan_waits >= 2.0 && {
+                                let mut k = self.cmd_ix.get(&sc.entry.to).copied();
+                                let mut hit = false;
+                                while let Some(x) = k {
+                                    if x == c {
+                                        hit = true;
+                                        break;
+                                    }
+                                    k = self.cmds[x].parent;
+                                }
+                                hit
+                            }))
+                })
             };
             if idle && !(planned && self.tun.plan_waits > 0.0) && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let enemy = &self.els[near.1];

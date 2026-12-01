@@ -1,0 +1,168 @@
+{
+ "name": "Micro: a body held only by fugitives obeys a withdrawal (remnant_k)",
+ "description": "Tuning::remnant_k. A hoplite block faces south; two more stand turned inward on either side, so a broken enemy remnant (morale 0.1) caught between them, its line of retreat running north into the block, is pressed against them and stays in hand contact. At 08:03 the block is ordered to withdraw 500 m north. Men already running cannot hold a formed body that means to go. Expected: the block is within 100 m of its new position at 08:20. Old behaviour: the contact with the fugitives counts as a melee and the block ignores the order (Thermopylae seed 1: the Spartiates held for an hour by 4-40 broken Persians).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.4,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "blk",
+   "name": "Hoplite line",
+   "side": "gr",
+   "leader": {
+    "name": "Hoplite line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1000,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "flanks",
+   "name": "Flank blocks",
+   "side": "gr",
+   "leader": {
+    "name": "Flank leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "West block",
+     "facing": 90,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      960,
+      1030
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "East block",
+     "facing": 270,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1040,
+      1030
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "rem",
+   "name": "Broken remnant",
+   "side": "opp",
+   "leader": {
+    "name": "Distant enemy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 150,
+     "name": "Remnant",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 4,
+     "morale": 0.1,
+     "at": [
+      1000,
+      1015
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "withdrew",
+   "grade": "A",
+   "kind": "position",
+   "command": "blk",
+   "at": "08:20",
+   "pos": [
+    1000,
+    500
+   ],
+   "tol": 100,
+   "desc": "The block has withdrawn as ordered"
+  }
+ ],
+ "script": [
+  {
+   "at": "08:03",
+   "to": "blk",
+   "order": {
+    "kind": "withdraw",
+    "target": [
+     1000,
+     500
+    ],
+    "facing": 180,
+    "immediate": true
+   },
+   "note": "withdraw"
+  }
+ ]
+}

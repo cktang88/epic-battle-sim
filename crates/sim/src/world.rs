@@ -276,6 +276,14 @@ pub struct Element {
     pub base_form: usize,
     pub cav_clear_s: f32,
     pub pursue_origin: V2,
+    /// (flee_off_k) Time a pursuer that followed fugitives off the map is back on the field (0 = not away).
+    pub off_until: f32,
+    /// (close_k) Interval (m) to the nearest body abreast in the slots of its last order (-1 unknown).
+    pub interval: f32,
+    /// (close_k) Closing its interval: sidestepping along its front without wheeling.
+    pub closing: bool,
+    /// (pursuit_anchor_k) Pursued to its limit and not yet back on its station.
+    pub pursue_spent: bool,
     pub feigning: bool,
     /// Fell back after a refused charge or a failed melee with formed foot: on reaching the
     /// fall-back point it re-forms and returns to its command's order (cavalry charged formed
@@ -491,6 +499,8 @@ pub struct History {
     pub side_present: Vec<Vec<f32>>,
     /// [cmd][minute] = share of the command's rear-band men who have slipped away
     pub cmd_rear_shed: Vec<Vec<f32>>,
+    /// Men of the command still on the field (any state, not gone off it), as a fraction of men0.
+    pub cmd_on_field: Vec<Vec<f32>>,
 }
 
 pub struct Zone {
@@ -728,6 +738,7 @@ impl World {
         w.hist.cmd_captured = vec![vec![]; ncmd];
         w.hist.cmd_contact_t = vec![None; ncmd];
         w.hist.cmd_rear_shed = vec![vec![]; ncmd];
+        w.hist.cmd_on_field = vec![vec![]; ncmd];
         w.hist.zone_owner = vec![vec![]; w.zones.len()];
         w.hist.side_losses = vec![vec![]; w.sides.len()];
         w.hist.side_killed = vec![vec![]; w.sides.len()];
@@ -1018,6 +1029,10 @@ impl World {
                 base_form: form,
                 cav_clear_s: 0.0,
                 pursue_origin: pos,
+                off_until: 0.0,
+                interval: -1.0,
+                closing: false,
+                pursue_spent: false,
                 feigning: false,
                 stalled: false,
                 front_hold: false,

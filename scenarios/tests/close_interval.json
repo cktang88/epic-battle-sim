@@ -1,0 +1,159 @@
+{
+ "name": "Micro: a line closes the interval a broken block leaves (close_k)",
+ "description": "Tuning::close_k. Five hoplite blocks (45 m front) stand in line at 10 m intervals facing south, ordered to hold. The second block from the west is a levy that breaks at once (morale 0.1) and runs to the rear. The line closes on its standard, the middle block: the west end block side-steps east, without wheeling, until it stands at its 10 m interval from the next block (Asclepiodotus xii.8, 'close up to the right, and then face to the front'). Expected at 08:20: the four standing blocks form one front 4x45 + 3x10 = 210 m wide, facing south. Old behaviour: a 55 m hole, front 265 m.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.4,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "line",
+   "name": "Hoplite line",
+   "side": "gr",
+   "leader": {
+    "name": "Hoplite line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 1",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      900,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Levy block",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      955,
+      1000
+     ],
+     "morale": 0.1
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 3",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1010,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 4",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1065,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Block 5",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1120,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "far",
+   "name": "Distant enemy",
+   "side": "opp",
+   "leader": {
+    "name": "Distant enemy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 300,
+     "name": "Far enemy",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1010,
+      1700
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "closed",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "line",
+   "at": "08:20",
+   "facing": 180,
+   "facing_sd": 15,
+   "front": 210,
+   "front_sd": 15,
+   "desc": "One closed front of four blocks"
+  }
+ ]
+}

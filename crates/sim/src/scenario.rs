@@ -688,6 +688,9 @@ pub enum CheckTest {
     /// scripts/analysis/realism_audit.py, intersect, over the per-minute samples of the run, is at
     /// most `max` (default 0). Optionally only `side`. Error = the excess pairs.
     FriendlyOverlap { #[serde(default)] side: Option<String>, #[serde(default)] max: f32 },
+    /// Fraction of the command's men still on the field (in any state; not gone off the map, embarked
+    /// or destroyed) at time (default end) at most `max`.
+    OnField { command: String, #[serde(default)] at: Option<String>, max: f32 },
     /// Disposition keyframe: how a command stood at `at` according to the sources -- where
     /// (`pos`), facing which way (`facing`, degrees, 0 = -y/north, 90 = east, as in snapshots),
     /// over what frontage and depth (`front`, `depth`, metres, outer edges), and how far its

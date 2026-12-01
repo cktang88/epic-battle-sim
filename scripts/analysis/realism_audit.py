@@ -13,7 +13,15 @@ Flags things that cannot happen on a real field, independent of the score:
   drift     bodies Idle in consecutive snaps that moved >0.2 m/s on average (idle bodies sliding)
   blob      formed non-column bodies deeper than 2x their width, or loose bodies deeper than wide
   teleport  displacement between consecutive snaps faster than 7 m/s (foot) / 12 m/s (horse)
-Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--detail]
+  face2     as face, against the nearest enemy that is not locked in melee (an enemy fighting a
+            neighbour is the neighbour's to face)
+  spread    per-command facing spread: circular standard deviation (deg) of the facings of a command's
+            formed, non-fleeing bodies (commands with >= 3), averaged over commands and snapshots
+  idle_off  formed Idle bodies facing > 90 deg from their command's mean facing (stale fronts, backs turned)
+  holes     intervals in a command's line of formed bodies (abreast: within 30 m along the mean facing)
+            wider than its own interval at the first snapshot plus a body's width (a gap a body could stand in)
+  edge      fugitives standing (< 0.3 m/s) within 20 m of the map edge (needs --scen=SCENARIO.json)
+Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--scen=SCENARIO.json] [--detail]
 """
 import json, math, sys, itertools, collections
 
@@ -69,6 +77,11 @@ def main():
     path = sys.argv[1]; detail = '--detail' in sys.argv
     every = float(next((a.split('=')[1] for a in sys.argv if a.startswith('--every=')), 300))
     snaps = [json.loads(l) for l in open(path) if '"els"' in l]
+    scen = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--scen=')), None)
+    mapwh = None
+    if scen:
+        m = json.load(open(scen))['map']; mapwh = (m['width'], m['height'])
+    gap0 = {}
     tot = collections.Counter(); ex = collections.defaultdict(list); nsnap = 0
     prev = None; prev_t = None
     for k, s in enumerate(snaps):
@@ -100,6 +113,16 @@ def main():
                     tot['face_n'] += 1
                     if angdiff(brg, e['f']) > 60:
                         tot['face'] += 1; ex['face'].append((s['clock'], e['n'], e['a'], round(angdiff(brg, e['f'])), round(dist)))
+                # the same against the nearest enemy that is free (not locked in melee with someone)
+                free = [o for o in foes if o['a'] != 'Melee']
+                if free:
+                    o = min(free, key=lambda o: (o['x'] - e['x']) ** 2 + (o['y'] - e['y']) ** 2)
+                    dist = math.hypot(o['x'] - e['x'], o['y'] - e['y'])
+                    if 1 < dist < 400:
+                        brg = math.degrees(math.atan2(o['x'] - e['x'], -(o['y'] - e['y'])))
+                        tot['face2_n'] += 1
+                        if angdiff(brg, e['f']) > 60:
+                            tot['face2'] += 1; ex['face2'].append((s['clock'], e['n'], e['a'], round(angdiff(brg, e['f'])), round(dist), o['n']))
             if e['a'] == 'Melee' and foes and min((gap(e, o) for o in s['els'] if o['s'] != e['s'] and o['m'] > 0 and o['st'] != 'Gone' and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 1500), default=1e9) > 25:
                 tot['melee_far'] += 1; ex['melee_far'].append((s['clock'], e['n'], e['fm']))
             if (e['fm'] not in COLUMN and e['fm'] != 'square' and e['d'] > 2 * e['w']):
@@ -113,6 +136,37 @@ def main():
                 for o in E:
                     if o['s'] != e['s'] and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 600 and overlap(e, o, 0.7):
                         tot['rout_thru'] += 1; ex['rout_thru'].append((s['clock'], e['n'], o['n'])); break
+        # per-command facing spread, stale fronts and holes in the line
+        bycmd = collections.defaultdict(list)
+        for e in E:
+            bycmd[e['c']].append(e)
+        for c, L in bycmd.items():
+            if len(L) < 3:
+                continue
+            sx = sum(math.sin(math.radians(e['f'])) for e in L); cx = sum(math.cos(math.radians(e['f'])) for e in L)
+            R = min(math.hypot(sx, cx) / len(L), 1.0)
+            tot['spread'] += math.degrees(math.sqrt(-2 * math.log(max(R, 1e-6)))); tot['spread_n'] += 1
+            mf = math.degrees(math.atan2(sx, cx))
+            for e in L:
+                if e['a'] == 'Idle' and angdiff(e['f'], mf) > 90:
+                    tot['idle_off'] += 1; ex['idle_off'].append((s['clock'], e['n'], round(e['f']), round(mf)))
+            fw = (math.sin(math.radians(mf)), -math.cos(math.radians(mf))); rt = (-fw[1], fw[0])
+            P = sorted(L, key=lambda e: e['x'] * rt[0] + e['y'] * rt[1])
+            gaps = []
+            for a, b in zip(P, P[1:]):
+                if abs((b['x'] - a['x']) * fw[0] + (b['y'] - a['y']) * fw[1]) > 30:
+                    continue
+                along = (b['x'] - a['x']) * rt[0] + (b['y'] - a['y']) * rt[1]
+                gaps.append((along - (a['w'] + b['w']) / 2, (a['w'] + b['w']) / 2, a, b))
+            if c not in gap0 and gaps:
+                gap0[c] = sorted(g[0] for g in gaps)[len(gaps) // 2]
+            for g, w, a, b in gaps:
+                if c in gap0 and g > max(gap0[c], 0) + w and g < 600:
+                    tot['holes'] += 1; ex['holes'].append((s['clock'], a['n'], b['n'], round(g)))
+        if mapwh:
+            for e in s['els']:
+                if e['st'] in ('Routing', 'Broken') and e['m'] > 0 and min(e['x'], e['y'], mapwh[0] - e['x'], mapwh[1] - e['y']) < 20:
+                    tot['edge'] += 1; ex['edge'].append((s['clock'], e['n'], round(e['m'])))
         if prev is not None:
             dt = k * every
             pm = {e['i']: e for e in prev}
@@ -130,6 +184,11 @@ def main():
     out = {k: round(v / max(nsnap, 1), 2) for k, v in tot.items()}
     if tot['face_n']:
         out['face_pct'] = round(100 * tot['face'] / tot['face_n'], 1)
+    if tot['face2_n']:
+        out['face2_pct'] = round(100 * tot['face2'] / tot['face2_n'], 1)
+    if tot['spread_n']:
+        out['spread'] = round(tot['spread'] / tot['spread_n'], 1)
+    out.pop('spread_n', None)
     print(json.dumps(out))
     if detail:
         for k, v in ex.items():

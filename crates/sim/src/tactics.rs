@@ -1057,7 +1057,12 @@ impl World {
                 e.charge = None;
                 continue;
             }
-            if self.els[i].melee_any {
+            // (remnant_k) held only by fugitives, a body ordered off goes
+            let remnant_free = self.tun.remnant_k > 0.0
+                && self.els[i].melee_any
+                && matches!(self.els[i].mode, Mode::Withdraw | Mode::Move | Mode::Leave)
+                && self.els[i].contacts.iter().all(|c| self.els[c.0 as usize].state.fleeing());
+            if self.els[i].melee_any && !remnant_free {
                 // in contact: fight (melee.rs). Charging continues into melee.
                 let e = &mut self.els[i];
                 if e.lull_left <= 0.0 {
@@ -1154,7 +1159,9 @@ impl World {
             // pursuit temptation (disobedience) when routers / feigners are near
             if let Some((j, d)) = self.els[i].nearest_enemy {
                 let o = &self.els[j as usize];
-                if o.state.fleeing() && d < 120.0 && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
+                // (pursuit_anchor_k) not again once beyond its pursuit limit from its station
+                let spent = self.tun.pursuit_anchor_k > 0.0 && self.els[i].pursue_spent;
+                if o.state.fleeing() && d < 120.0 && !spent && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
                     // obedience of the commander to the order he was given (scenario leader spec)
@@ -1207,7 +1214,7 @@ impl World {
                     o.active() && o.state.fleeing()
                 }).unwrap_or(false);
                 let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
-                let far = e.pos.dist(e.pursue_origin) > if e.pursue_ok && !free { 500.0 } else { 1800.0 };
+                let far = e.pos.dist(e.pursue_origin) > self.pursuit_limit(i);
                 // pursuers check before a fresh, formed enemy line (they will not run onto bayonets in disorder)
                 let mut fresh_ahead = false;
                 {
@@ -1225,6 +1232,10 @@ impl World {
                 }
                 if !keep || far || fresh_ahead || e.fatigue > 0.85 || e.blown > 0.95 {
                     let e = &mut self.els[i];
+                    // (pursuit_anchor_k) run out to its limit: it goes back and re-forms first
+                    if far {
+                        e.pursue_spent = true;
+                    }
                     e.act = Act::Idle;
                     e.charge = None;
                     // pursuers re-form (disobedient ones are scattered and take longer) and return to
@@ -1303,9 +1314,23 @@ impl World {
                             let pinned = self.tun.hold_wheel_k > 0.0 && (e.melee_any || e.lull_left > 0.0 || within);
                             // (hold_line_k) nor a block standing in a continuous line of foot
                             let pinned = pinned || (self.tun.hold_line_k > 0.0 && line_bound);
-                            if self.tun.x_b <= 0.0 && !pinned && wrap_angle(b - e.goal_facing).abs() < 1.6 {
+                            if self.tun.front_k <= 0.0 && self.tun.x_b <= 0.0 && !pinned && wrap_angle(b - e.goal_facing).abs() < 1.6 {
                                 e.goal_facing = b;
                             }
+                        }
+                    }
+                    // (close_k) close the interval a departed neighbour left
+                    if self.tun.close_k > 0.0 {
+                        self.close_interval(i);
+                    }
+                    // (front_k) stand on the standing order's front; turn off it only toward a real
+                    // threat, judged from that front (see Tuning::front_k)
+                    if self.tun.front_k > 0.0 {
+                        let e = &self.els[i];
+                        if !(e.melee_any || e.lull_left > 0.0) {
+                            let home = e.axis;
+                            let want = self.front_threat(i, home).unwrap_or(home);
+                            self.els[i].goal_facing = want;
                         }
                     }
                 }
@@ -1488,7 +1513,10 @@ impl World {
             // and does not wheel away to another (Polybius 18.26.4; second fronts are
             // update_second_front's, by formation)
             let rel = o.pos - pos;
-            if gap < reach + v_close * (std::f32::consts::FRAC_PI_2 / turn) && rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() <= 0.5 * (my_w + o.width) {
+            // (front_k) horse at a walk pins only by its fire
+            let walking_horse = self.tun.front_k > 0.0 && horse && v_close <= self.reg.unit_types[o.ut].walk;
+            let (reach_p, v_pin) = if walking_horse { (if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 }, 0.0) } else { (reach, v_close) };
+            if gap < reach_p + v_pin * (std::f32::consts::FRAC_PI_2 / turn) && rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() <= 0.5 * (my_w + o.width) {
                 return;
             }
             let b = match self.square_to(i, j) {
@@ -1498,7 +1526,8 @@ impl World {
             let t_turn = wrap_angle(b - facing).abs() / turn;
             // a body standing off is a threat only by its fire, and only to men who can answer it;
             // its charge threatens once it comes on (observable closing, not guessed intent)
-            let closing = v_close > 0.3;
+            // (front_k) horse threatens only when it comes on faster than its own walk (a trot)
+            let closing = if self.tun.front_k > 0.0 && horse { v_close > self.reg.unit_types[o.ut].walk } else { v_close > 0.3 };
             let reach = if closing { reach } else if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
             let score = gap - reach - v_close * t_turn;
             if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
@@ -1510,7 +1539,8 @@ impl World {
             let e = &mut self.els[i];
             if let Some(g) = e.face_saved.take() {
                 if e.mode != Mode::Attack {
-                    e.goal_facing = g;
+                    // (front_k) back to the standing order's front
+                    e.goal_facing = if self.tun.front_k > 0.0 { e.axis } else { g };
                 }
             }
             return;
@@ -1572,6 +1602,220 @@ impl World {
             e.front_hold = true;
             e.act = Act::Idle;
         }
+    }
+
+    /// (close_k) A formed body standing on its order whose neighbour toward its command's centre
+    /// (the standard: the middle body of the line) has gone sidesteps toward the centre, along its
+    /// front and without wheeling, until it stands at the interval it was drawn up at
+    /// (Asclepiodotus xii.8 "close up to the right, and then face to the front"). The 3 m
+    /// tolerance is the dressing tolerance of line_dressing.md.
+    fn close_interval(&mut self, i: usize) {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let ok = f.file_w < 2.0
+            && !f.all_round
+            && matches!(e.kind, Kind::Infantry | Kind::Cavalry)
+            && e.interval >= 0.0
+            && !e.state.fleeing()
+            && !e.melee_any
+            && e.contacts.is_empty()
+            && e.lull_left <= 0.0
+            && e.form_left <= 0.0
+            && !e.front_hold
+            && e.target.is_none()
+            && e.act == Act::Idle;
+        if !ok {
+            let e = &mut self.els[i];
+            if e.closing {
+                // called off: halt where it stands
+                e.closing = false;
+                e.goal = e.pos;
+            }
+            return;
+        }
+        if e.closing {
+            return; // under way (cleared on arrival)
+        }
+        let fwd = V2::from_bearing(e.axis);
+        let right = fwd.perp();
+        let (pos, depth, width, side, axis) = (e.pos, e.depth, e.width, e.side, e.axis);
+        let root = |mut c: usize| -> usize {
+            while let Some(p) = self.cmds[c].parent {
+                c = p;
+            }
+            c
+        };
+        let my_root = root(e.cmd);
+        // the standing line: formed bodies of its side abreast of it on the same front
+        let mut line: Vec<(f32, f32, bool)> = Vec::new(); // (lateral, width, same army)
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(pos, 600.0, |k| nb.push(k));
+        for &k in &nb {
+            let k = k as usize;
+            let o = &self.els[k];
+            if o.side != side || !o.fighting() {
+                continue;
+            }
+            let fo = &self.reg.formations[o.form];
+            if fo.file_w >= 2.0 || fo.all_round || V2::from_bearing(o.facing).dot(fwd) < 0.7 {
+                continue;
+            }
+            let d = o.pos - pos;
+            if d.dot(fwd).abs() > 0.5 * (depth + o.depth) + 10.0 {
+                continue;
+            }
+            line.push((d.dot(right), o.width, root(o.cmd) == my_root));
+        }
+        let mut us: Vec<f32> = line.iter().filter(|x| x.2).map(|x| x.0).collect();
+        if us.len() < 2 {
+            return;
+        }
+        us.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let uc = us[us.len() / 2];
+        if uc.abs() < 1.0 {
+            return; // it stands at the standard
+        }
+        let dir = uc.signum();
+        let Some(&(un, wn, _)) = line.iter().filter(|x| x.0 * dir > 0.5).min_by(|a, b| (a.0 * dir).partial_cmp(&(b.0 * dir)).unwrap()) else { return };
+        let gap = un.abs() - 0.5 * (width + wn);
+        let excess = gap - self.els[i].interval;
+        if excess <= 3.0 {
+            return;
+        }
+        // only a gap a body has left: one of its side was drawn up in it and has gone (routed,
+        // fallen, or gone off elsewhere) -- not an interval the order left open
+        let mut left = false;
+        for &k in &nb {
+            let k = k as usize;
+            let o = &self.els[k];
+            // (a body that has itself closed up stands off its slot by the ground it closed)
+            if k == i || o.side != side || (o.fighting() && o.pos.dist(o.slot) < 3.0) {
+                continue;
+            }
+            let d = o.slot - pos;
+            let u = d.dot(right) * dir;
+            if d.dot(fwd).abs() < 0.5 * (depth + o.depth) + 10.0 && u > 0.0 && u < un.abs() && wrap_angle(o.axis - axis).abs() < 0.8 {
+                left = true;
+                break;
+            }
+        }
+        if !left {
+            return;
+        }
+        let e = &mut self.els[i];
+        e.goal = pos + right * (dir * excess);
+        e.closing = true;
+        e.act = Act::Moving;
+    }
+
+    /// (front_k) Is enemy `j` screened from body `i` by a formed friend standing across the line
+    /// between them (the segment from i's centre to j's centre crosses the friend's footprint)?
+    fn screened(&self, i: usize, j: usize) -> bool {
+        let (a, b) = (self.els[i].pos, self.els[j].pos);
+        let side = self.els[i].side;
+        let mid = (a + b) * 0.5;
+        let r = a.dist(b) * 0.5 + 30.0;
+        let mut hit = false;
+        self.grid.query(mid, r, |k| {
+            let k = k as usize;
+            if hit || k == i || k == j {
+                return;
+            }
+            let o = &self.els[k];
+            if o.side != side || !o.fighting() || self.reg.formations[o.form].file_w >= 2.0 {
+                return;
+            }
+            // segment a-b against the friend's box (in its frame)
+            let (u0, v0) = self.obbs[k].local(a);
+            let (u1, v1) = self.obbs[k].local(b);
+            let (hw, hd) = (0.5 * o.width, 0.5 * o.depth.max(1.0));
+            let mut t0 = 0.0f32;
+            let mut t1 = 1.0f32;
+            for (p0, p1, h) in [(u0, u1, hw), (v0, v1, hd)] {
+                let d = p1 - p0;
+                if d.abs() < 1e-6 {
+                    if p0.abs() > h {
+                        return;
+                    }
+                } else {
+                    let (mut ta, mut tb) = ((-h - p0) / d, (h - p0) / d);
+                    if ta > tb {
+                        std::mem::swap(&mut ta, &mut tb);
+                    }
+                    t0 = t0.max(ta);
+                    t1 = t1.min(tb);
+                    if t0 > t1 {
+                        return;
+                    }
+                }
+            }
+            hit = true;
+        });
+        hit
+    }
+
+    /// How far body `p` pursues from where it set out: an ordered (limited) pursuit 500 m, a free
+    /// or disobedient one 1800 m (the pursuit limits of the pursuit code above).
+    pub(crate) fn pursuit_limit(&self, p: usize) -> f32 {
+        let e = &self.els[p];
+        let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
+        if e.pursue_ok && !free { 500.0 } else { 1800.0 }
+    }
+
+    /// (front_k) The bearing a formed body standing on front `home` turns to for a real threat, if
+    /// any: an enemy within charge distance of it, one that can reach it while it turns
+    /// (gap < reach + v_close x t_turn), or fire it can answer; horse only when it comes on faster
+    /// than its own walk. Only threats within the old Hold sector (1.6 rad of the front, 250 m) and
+    /// not already across its own frontage (that one it meets on its front). The most urgent wins.
+    fn front_threat(&self, i: usize, home: f32) -> Option<f32> {
+        let e = &self.els[i];
+        let (pos, side, width) = (e.pos, e.side, e.width);
+        let turn = self.turn_rate(i).max(1e-3);
+        let can_reply = self.max_range(i) > 0.0;
+        let hf = V2::from_bearing(home);
+        let mut best: Option<(f32, f32)> = None;
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(pos, 400.0, |j| nb.push(j));
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side == side || !o.active() || o.state.fleeing() || matches!(o.kind, Kind::Artillery | Kind::Engine) {
+                continue;
+            }
+            let gap = self.obbs[i].gap(&self.obbs[j]).max(0.0);
+            if gap > 250.0 {
+                continue;
+            }
+            let rel = o.pos - pos;
+            // across its own front: met on the standing front
+            if rel.dot(hf) > 0.0 && rel.dot(hf.perp()).abs() <= 0.5 * (width + o.width) {
+                continue;
+            }
+            let b = match self.square_to(i, j) {
+                Some((sb, _, _)) if self.tun.line_face_k > 0.0 => sb,
+                _ => rel.bearing(),
+            };
+            if wrap_angle(b - home).abs() >= 1.6 {
+                continue;
+            }
+            // screened: a formed friend stands across the way between them (the enemy must go
+            // through or round it first) -- the neighbour in line covers that side
+            if self.screened(i, j) {
+                continue;
+            }
+            let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+            let v_close = o.vel.dot((pos - o.pos).norm()).max(0.0);
+            let coming = if horse { v_close > self.reg.unit_types[o.ut].walk } else { v_close > 0.3 };
+            let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
+            let t_turn = wrap_angle(b - e.facing).abs() / turn;
+            let fire = if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
+            let reach = (if coming { charge_r + v_close * t_turn } else { 0.0 }).max(self.tun.inf_charge_dist).max(fire);
+            let score = gap - reach;
+            if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
+                best = Some((score, b));
+            }
+        }
+        best.map(|x| x.1)
     }
 
     /// The nearest fighting element of the enemy command this element's command was ordered to
@@ -1686,7 +1930,10 @@ impl World {
             }
             self.els.iter().enumerate().any(|(k, o)| o.kind == Kind::Elephant && o.side != my_side && o.fighting() && self.obbs[k].gap(&self.obbs[j]) < shun_r)
         };
-        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() && !shunned(j as usize) || (d < 80.0));
+        // (pursuit_anchor_k) a fleeing body near it is not an enemy upon it: following it is a
+        // pursuit, under the pursuit rules and their limit, unless it is in hand contact
+        let chase_is_pursuit = self.tun.pursuit_anchor_k > 0.0;
+        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() && !shunned(j as usize) || (d < 80.0 && !(chase_is_pursuit && self.els[j as usize].state.fleeing() && d > 2.0)));
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
         // horsemen sent against a named enemy ride for it, not for whatever is nearest -- the
         // Companions' charge was aimed at Darius (Arrian 3.14), not at the light horse skirmishing on
@@ -1773,6 +2020,10 @@ impl World {
             }
             e.act = if e.pos.dist(e.goal) > 15.0 { Act::Moving } else { Act::Idle };
             e.charge = None;
+            // (front_k) the fight over, it re-forms on its order's front
+            if self.tun.front_k > 0.0 && !e.melee_any {
+                e.goal_facing = e.axis;
+            }
             return;
         };
         let j = j as usize;

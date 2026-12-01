@@ -1,0 +1,160 @@
+{
+ "name": "Micro: a line of foot keeps its front while enemy horse walks past its flank (front_k)",
+ "description": "Tuning::front_k. Four hoplite blocks stand in line, 10 m intervals, facing south (180), ordered to hold. An enemy cavalry body marches at a walk across the line's open east flank, 110 m east of its end, from south to north, never coming on. Horse is a threat only at a trot or faster (closing faster than its walk; Hoyt & Taylor 1981, horses.md): a body that walks past is not charging. Expected: the line keeps one front facing south (command facing 180, facing spread under 10 deg) at 08:05 and 08:15. Old behaviour: the end block wheels toward the nearest enemy within 250 m and the front breaks up.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.3,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "line",
+   "name": "Hoplite line",
+   "side": "gr",
+   "leader": {
+    "name": "Hoplite line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 1",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      900,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 2",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      955,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 3",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1010,
+      1000
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Line 4",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1065,
+      1000
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "horse",
+   "name": "Enemy horse",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy horse leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "persian_heavy_cav",
+     "count": 1,
+     "men": 300,
+     "name": "Horse",
+     "facing": 0,
+     "formation": "cav_line",
+     "ranks": 2,
+     "at": [
+      1200,
+      1150
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     1200,
+     700
+    ],
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "front_0805",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "line",
+   "at": "08:05",
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 10,
+   "desc": "The line still faces south as the horse walks past"
+  },
+  {
+   "id": "front_0815",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "line",
+   "at": "08:15",
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 10,
+   "desc": "... and after it has gone by"
+  }
+ ]
+}

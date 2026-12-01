@@ -2673,6 +2673,12 @@ impl World {
     }
 
     fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8, scale: f32) {
+        let cas = self.pursuit_cas(p, r, hit_r, scale);
+        self.pursuit_kill(p, r, cas);
+    }
+
+    /// Expected fugitives of body `r` cut down by pursuer `p` in one tick (see pursuit_hit).
+    pub(crate) fn pursuit_cas(&self, p: usize, r: usize, hit_r: u8, scale: f32) -> f32 {
         let pe = &self.els[p];
         let pu = &self.reg.unit_types[pe.ut];
         let pf = &self.reg.formations[pe.form];
@@ -2690,7 +2696,7 @@ impl World {
         };
         // (pursuit_catch_k) only the fugitives the pursuer can overtake are cut down
         let catch = if self.tun.pursuit_catch_k > 0.0 { self.pursuit_catch(p, r) } else { 1.0 };
-let cas = if self.tun.pursuit_enc_k > 0.0 {
+        let cas = if self.tun.pursuit_enc_k > 0.0 {
             // (pursuit_enc_k) fugitives reached per minute: density x shared front x closing speed
             let re = &self.els[r];
             let rho = re.men / (re.width * re.depth).max(1.0);
@@ -2703,6 +2709,11 @@ let cas = if self.tun.pursuit_enc_k > 0.0 {
         } else {
             engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * armour * catch * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * self.tun.pursuit_rate
         };
+        cas
+    }
+
+    /// Cut down a Poisson draw of `cas` expected fugitives of body `r` by pursuer `p`.
+    pub(crate) fn pursuit_kill(&mut self, p: usize, r: usize, cas: f32) {
         let mut rng = self.rng(p as u64 * 31 + r as u64, 0x9A85);
         let c = rng.poisson(cas);
         if c > 0.0 && std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {

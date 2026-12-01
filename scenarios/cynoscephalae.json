@@ -187,14 +187,15 @@
          2050
         ],
         [
-         1902.0,
+         1808.0,
          2050
         ]
        ],
        "facing": 180,
        "formation": "hoplite_phalanx",
        "ranks": 16,
-       "experience": 0.65
+       "experience": 0.65,
+       "note": "Closed up to the right with depth doubled: 'ordered the peltasts and heavy armed to double their depth and close up to the right' (Polybius 18.24.9 [V]); 'lessened the extent of the front one half, and doubled the files ... close their files, so that man might join with man' (Livy 33.8.13-14 [V]). Bodies now stand shoulder to shoulder from the right end (x 1678); they were spread over 512 m with a 78 m hole between peltasts and phalanx, about 330 m of men."
       },
       {
        "type": "phalangite",
@@ -203,11 +204,11 @@
        "name": "Right phalanx (paired syntagmata, 32 deep)",
        "line": [
         [
-         1980.0,
+         1818.0,
          2050
         ],
         [
-         2190.0,
+         2046.0,
          2050
         ]
        ],
@@ -319,16 +320,19 @@
          "name": "Left phalanx (head)",
          "line": [
           [
-           4380,
-           2085
+           2800,
+           1450
           ],
           [
-           3100,
-           2085
+           3200,
+           1450
           ]
          ],
-         "facing": 270,
-         "formation": "march"
+         "per_line": 2,
+         "line_gap": 80,
+         "facing": 180,
+         "formation": "march",
+         "note": "Still in column of march, coming up over the ridge from the camp on its north side: 'the left wing, which had but just made the ascent, was only beginning to show on the ridge', 'part just in the act of mounting the ridge, and part halting on it and not yet beginning to descend' (Polybius 18.25.3, 18.25.6, Shuckburgh [V]); 'a column rather than a line of battle ... had scarcely mounted the top of the hill' (Livy 33.9.3 [V]); Philip's camp lay beyond the hills (Livy 33.7, Polybius 18.24.1-2 'commencing the ascent of the hills' [V]). Columns of syntagmata side by side, heads at the foot of the north slope (y 1450), some 600 m and a climb of 110 m below the crest (y 2050), where the line is to form east of Philip's right: layout [C], set so that the column is still coming up when the Roman right attacks, as both sources say. Was a 3 km column lying along the crest facing west."
         }
        ]
       },
@@ -344,16 +348,19 @@
          "name": "Left phalanx (tail)",
          "line": [
           [
-           6160,
-           2085
+           3200,
+           1450
           ],
           [
-           4400,
-           2085
+           3800,
+           1450
           ]
          ],
-         "facing": 270,
-         "formation": "march"
+         "per_line": 3,
+         "line_gap": 80,
+         "facing": 180,
+         "formation": "march",
+         "note": "Rear of Nicanor's column, further down the north slope: see the head's note (Polybius 18.24.8 'the greater part of his phalanx was still on the march and engaged in mounting the hills' [V])."
         }
        ]
       },

@@ -59,6 +59,15 @@ impl World {
         let heat = if self.env.w.temp_c > 26.0 { 1.0 + (self.env.w.temp_c - 26.0) * 0.05 } else { 1.0 };
         let mut recoiled: Vec<usize> = vec![];
         for i in 0..n {
+            // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
+            if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present {
+                let e = &mut self.els[i];
+                e.off_until = 0.0;
+                e.present = true;
+                e.act = Act::Idle;
+                e.charge = None;
+                recoiled.push(i);
+            }
             if !self.els[i].active() {
                 continue;
             }
@@ -189,6 +198,10 @@ impl World {
                 (_, Act::Milling) => (Some(e.goal), 0),
                 (_, Act::Evading) => (Some(e.goal), 2),
                 _ => {
+                    // (close_k) closing an interval: the men side-step along the front, no wheel
+                    if e.closing {
+                        sq_want = Some(e.goal_facing);
+                    }
                     // (line_charge_k) closing on the enemy front at a walk: the front turns square
                     // to the face before it as it comes within charge distance
                     if self.tun.line_charge_k > 0.0 && formed_line && e.mode == Mode::Attack && e.act == Act::Moving && e.via.is_empty() {
@@ -270,12 +283,17 @@ impl World {
                 };
                 let turn = self.turn_rate(i);
                 let all_round = f.all_round;
+                let about = self.about_face_ok(i, face_to);
                 let e = &mut self.els[i];
                 // locked in hand contact a close-order body cannot wheel (see below)
                 let locked = e.act == Act::Melee || e.melee_any || (!e.contacts.is_empty() && f.file_w < 2.0);
                 if !all_round && !locked {
                     if f.file_w >= 2.0 && self.tun.loose_turn_clear > 0.0 && self.tun.ltc_pivot > 0.0 {
                         self.loose_turn(i, face_to, turn, dt);
+                    } else if about {
+                        // (front_k) more than a right angle off: the men face about where they stand
+                        let e = &mut self.els[i];
+                        e.facing = wrap_angle(e.facing + std::f32::consts::PI);
                     } else {
                         let f0 = e.facing;
                         e.turn_toward(face_to, turn, dt);
@@ -293,9 +311,22 @@ impl World {
             };
             let to = dest - e.pos;
             let dist = to.len();
+            // (via_reach_k) a waypoint is passed once under the footprint, or, held up by friends,
+            // within the body's half-diagonal of it
+            if self.tun.via_reach_k > 0.0 && dist >= 3.0 && e.via.front().map(|v| v.dist(dest) < 0.01).unwrap_or(false) {
+                let held = e.vel.len() < 0.1 && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
+                if e.obb().contains(dest) || held {
+                    self.els[i].via.pop_front();
+                    continue;
+                }
+            }
             if dist < 3.0 {
                 let e = &mut self.els[i];
                 e.vel = V2::ZERO;
+                e.closing = false;
+                if e.via.is_empty() {
+                    e.pursue_spent = false; // back on its station
+                }
                 if e.via.pop_front().is_some() {
                     continue;
                 }
@@ -323,7 +354,10 @@ impl World {
                 let free = f.all_round || f.file_w >= 2.0 || !locked;
                 let turn = self.turn_rate(i);
                 // locked in hand contact a close-order body cannot wheel (see below)
-                if free {
+                if free && self.about_face_ok(i, gf) {
+                    let e = &mut self.els[i];
+                    e.facing = wrap_angle(e.facing + std::f32::consts::PI);
+                } else if free {
                     let f0 = self.els[i].facing;
                     self.els[i].turn_toward(gf, turn, dt);
                     if !self.friend_turn_clear(i, f0, self.els[i].facing) {
@@ -341,7 +375,9 @@ impl World {
             // dismissed allies). Fugitives stay on the map: the historical pursuit ran on for
             // kilometres beyond any battlefield map (Pydna, Zama), and the edge stands in for that
             // ground where pursuers keep catching them. An off-map pursuit model would replace this.
-            let exiting = e.mode == Mode::Leave && !fleeing && !self.terrain.in_bounds(probe);
+            // (flee_off_k) ... nor to fugitives: they run off the field (the pursuit beyond it is
+            // flee_off_pursuit's)
+            let exiting = (e.mode == Mode::Leave && !fleeing || fleeing && self.tun.flee_off_k > 0.0) && !self.terrain.in_bounds(probe);
             let cost = if exiting { 1.0 } else { self.terrain.move_cost(probe, e.kind, tracked, mounted, wet) };
             let slope = self.terrain.slope_along(e.pos, dir);
             let sf = Terrain::slope_factor(slope, e.kind);
@@ -527,6 +563,10 @@ impl World {
             if !self.terrain.in_bounds(e.pos) {
                 if fleeing || e.mode == Mode::Leave {
                     let left = e.mode == Mode::Leave && !fleeing;
+                    if fleeing && self.tun.flee_off_k > 0.0 {
+                        self.flee_off_pursuit(i);
+                    }
+                    let e = &mut self.els[i];
                     if !left {
                         e.dispersed += e.men;
                         e.men = 0.0;
@@ -603,6 +643,63 @@ impl World {
     ///   on from behind, trampled and pushed into the sea; Ammianus 31.13, packed so close "it
     ///   became impossible for us to escape by forcing a path through them"). Loose-order bodies on
     ///   either side filter through.
+    /// (flee_off_k) Fugitive body `r` leaves the map. Every enemy body pursuing it (or charging it)
+    /// follows it off for
+    /// the rest of its pursuit (its pursuit limit less the ground already covered from where it set
+    /// out), cutting the fugitives down at its present pursuit rate (pursuit_cas) for as long as that
+    /// takes at the fugitives' speed; it is then away from the field for that time and the ride back
+    /// at its walk (a sourced speed), and returns where it left the map to its command's order.
+    fn flee_off_pursuit(&mut self, r: usize) {
+        let v_r = self.els[r].vel.len().max(0.5);
+        let mut pursuers: Vec<usize> = Vec::new();
+        for (p, e) in self.els.iter().enumerate() {
+            if e.active() && e.side != self.els[r].side && matches!(e.act, Act::Pursuing | Act::Charging) && e.charge == Some(r as u32) {
+                pursuers.push(p);
+            }
+        }
+        for p in pursuers {
+            // one still riding at them sets out on the pursuit from here
+            let ran = if self.els[p].act == Act::Pursuing { self.els[p].pos.dist(self.els[p].pursue_origin) } else { 0.0 };
+            let rest = (self.pursuit_limit(p) - ran).max(0.0);
+            if rest <= 0.0 || self.els[r].men < 1.0 {
+                continue;
+            }
+            let t_off = rest / v_r;
+            let cas = (self.pursuit_cas(p, r, 1, 1.0) / self.dt * t_off).min(self.els[r].men);
+            if crate::dbg_env("BSIM_DEBUG_PURSUIT").is_some() {
+                eprintln!("off-map pursuit t={:.0} {} -> {} rest={:.0} t_off={:.0} exp_cas={:.1}", self.t, self.els[p].name, self.els[r].name, rest, t_off, cas);
+            }
+            self.pursuit_kill(p, r, cas);
+            let walk = self.reg.unit_types[self.els[p].ut].walk.max(0.5);
+            let e = &mut self.els[p];
+            e.off_until = self.t + t_off + rest / walk;
+            e.present = false;
+            e.act = Act::Idle;
+            e.charge = None;
+            e.vel = V2::ZERO;
+        }
+    }
+
+    /// (front_k) Does formed foot body i, standing more than a right angle (the marching
+    /// about-face's 1.9 rad) off the facing it wants, face about man by man (Asclepiodotus 10.1
+    /// metabole; Caesar BG 1.25)? The footprint does not move, so it needs no room. Not a sarissa
+    /// phalanx (Polybius 18.26.4, 18.30.4), not horse (which wheels), not a body in hand contact.
+    fn about_face_ok(&self, i: usize, want: f32) -> bool {
+        if self.tun.front_k <= 0.0 {
+            return false;
+        }
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        e.kind == Kind::Infantry
+            && !f.all_round
+            && f.file_w < 2.0
+            && f.id != "sarissa_phalanx"
+            && !e.melee_any
+            && e.contacts.is_empty()
+            && !e.state.fleeing()
+            && wrap_angle(want - e.facing).abs() > 1.9
+    }
+
     /// (line_room_k) May formed body i turn from facing f0 to f1? Not if the turned footprint would
     /// cut into a formed friend that the present one is clear of: a block standing in a line
     /// cannot pivot about its centre without its ends running into its neighbours (the men of the

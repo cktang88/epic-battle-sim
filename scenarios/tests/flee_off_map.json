@@ -1,0 +1,104 @@
+{
+ "name": "Micro: fugitives who reach the map edge leave the field (flee_off_k)",
+ "description": "Tuning::flee_off_k. A broken hoplite body (morale 0.1, 400 men) stands 150 m from the north map edge, its side's line of retreat north; an enemy body holds 600 m to the south. The fugitives run for the edge and leave the field (dispersed, not casualties): the edge is not a wall to men running away. Expected: at 08:15 none of them is on the map. Old behaviour: they slide along the edge and stand pressed against it for the rest of the battle (the edge stood in for the pursuit ground beyond it; the pursuit beyond the map is now the pursuers', movement.rs flee_off_pursuit).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.4,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 1200,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "fug",
+   "name": "Broken foot",
+   "side": "gr",
+   "leader": {
+    "name": "Hoplite line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Fugitives",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1000,
+      150
+     ],
+     "morale": 0.1
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "far",
+   "name": "Distant enemy",
+   "side": "opp",
+   "leader": {
+    "name": "Distant enemy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 300,
+     "name": "Far enemy",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1000,
+      750
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "fug_gone",
+   "grade": "A",
+   "kind": "on_field",
+   "command": "fug",
+   "at": "08:15",
+   "max": 0.05,
+   "desc": "The fugitives have left the field"
+  }
+ ]
+}
