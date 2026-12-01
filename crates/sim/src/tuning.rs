@@ -104,9 +104,17 @@ pub struct Tuning {
     /// command's bodies and the enemy's (rectangle to rectangle), as a man in the line would see
     /// it; 0 = old (command centroid to enemy body centres: `enemy_near 70` of a 1 km line could
     /// never fire).
-    /// Default 0: not adopted; the enemy_near thresholds in the scenarios were authored against
-    /// the centroid measure (command_fix_report.md).
+    /// Under near_gap a condition's own `gap` threshold (re-derived from the source distance for
+    /// the gap measure, triggers_report.md) is used where the scenario gives one, else `dist`.
+    /// Adopted (default 1) with every enemy_near threshold re-derived for the gap measure
+    /// (triggers_report.md item 2); the centroid `dist` is kept for near_gap 0.
     pub near_gap: f32,
+    /// (fat_front_k) 1 = the `fatigue_above` script condition reads the front band of each fighting
+    /// body (`Element::fatigue_front`, the ranks that exchange blows), which is what tires in melee;
+    /// 0 = old (the body mean, which the standing rear ranks hold below 0.5: Cannae car_centre and
+    /// the Pharsalus first lines never reached their thresholds; fatigue_report.md, "Scenario
+    /// triggers"). Scenario thresholds read on this scale: triggers_report.md item 1. Adopted (default 1).
+    pub fat_front_k: f32,
     /// (command fix) 1 = a body that rallies re-forms and holds: its rally fails back into flight
     /// if its morale falls below the rout threshold while it re-forms; once re-formed its state is
     /// read from its morale (not set to Shaken whatever it is); and foot do not go straight back
@@ -1500,6 +1508,12 @@ pub struct Tuning {
     /// the fighting share: casualties, the wounded and stragglers counted as routed; bug hunt
     /// morale.md 3). The scenario triggers written against the old count carry sourced
     /// re-readings in `sourced_when`, read with sourced_k (compensation_inventory.md 5).
+    /// 2 = also: a body that broke stays counted at its full strength while it flees, and when it
+    /// is cut down, captured or gone after breaking. At 1 a fugitive body cut down in the pursuit
+    /// dropped out of the count, so a beaten force could never reach "half in flight" (Hydaspes:
+    /// Porus' son's sortie, two of six bodies destroyed in flight, stayed below 0.5 and Alexander's
+    /// attack on the Indian left was never ordered; triggers_report.md item 5). Adopted (default 2)
+    /// together with sourced_k, army_count_k and noret_all.
     pub routed_k: f32,
     /// (sourced_k) 1 = a unit group's `sourced` block replaces the group's hand-set quality,
     /// discipline, experience, motivation, rest, ammo or fatigue with the values its research note
@@ -1670,7 +1684,8 @@ impl Default for Tuning {
             retreat_imm: 0.0,
             cascade_k: 0.0,
             succ_k: 0.0,
-            near_gap: 0.0,
+            near_gap: 1.0,
+            fat_front_k: 1.0,
             rally_k: 0.0,
             contag_gap: 0.0,
             chief_k: 0.0,
@@ -1930,10 +1945,10 @@ impl Default for Tuning {
             reserve_cmd_k: 1.0,
             army_break_k: 0.0,
             army_commit_k: 1.0,
-            army_count_k: 0.0,
-            noret_all: 0.0,
-            routed_k: 0.0,
-            sourced_k: 0.0,
+            army_count_k: 1.0,
+            noret_all: 1.0,
+            routed_k: 2.0,
+            sourced_k: 1.0,
             los_pick_k: 1.0,
             pursuit_gate_k: 1.0,
             limber_fix_k: 1.0,

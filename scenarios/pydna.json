@@ -132,7 +132,6 @@
    "chief": "macedon",
    "chief_note": "Perseus (Livy 44.40-42; Plutarch, Aemilius 18-19)",
    "retreat_bearing": 0,
-   "army_break": 0.5,
    "doctrine": {
     "preset": "macedonian_phalanx",
     "pursuit": "limited"
@@ -145,7 +144,6 @@
    "chief": "roman",
    "chief_note": "L. Aemilius Paullus (Livy 44.36-41; Plutarch, Aemilius 17-20)",
    "retreat_bearing": 180,
-   "army_break": 0.45,
    "doctrine": {
     "preset": "roman_manipular",
     "fire_range": 25,
@@ -1171,7 +1169,8 @@
    "when": {
     "enemy_near": {
      "command": "mac_thracians",
-     "dist": 350
+     "dist": 350,
+     "gap": 220
     }
    }
   },
@@ -1235,7 +1234,8 @@
    "when": {
     "enemy_near": {
      "command": "rom_pael",
-     "dist": 110
+     "dist": 110,
+     "gap": 45
     }
    }
   },

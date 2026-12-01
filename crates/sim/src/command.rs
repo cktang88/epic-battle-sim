@@ -614,8 +614,52 @@ impl World {
         }
     }
 
+    /// (BSIM_DEBUG_NEAR) both measures of an `enemy_near` command: centroid to the nearest fighting
+    /// enemy body centre, and the nearest rectangle gap between its fighting bodies and the enemy's.
+    pub fn near_measures(&self, c: usize) -> (f32, f32) {
+        let side = self.cmds[c].side;
+        let cen = self.cmd_centroid(c).map(|p| self.els.iter().filter(|e| e.side != side && e.fighting()).map(|e| e.pos.dist(p)).fold(f32::MAX, f32::min)).unwrap_or(f32::MAX);
+        let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
+        let mut g = f32::MAX;
+        for (j, e) in self.els.iter().enumerate() {
+            if e.side != side && e.fighting() {
+                let o = self.obb_of(j);
+                for m in &mine {
+                    g = g.min(m.gap(&o));
+                }
+            }
+        }
+        (cen, g)
+    }
+
+    fn dbg_near(&self, c: &Condition, out: &mut String) {
+        match c {
+            Condition::EnemyNear { command, dist, gap } => {
+                if let Some(&ci) = self.cmd_ix.get(command) {
+                    let (a, b) = self.near_measures(ci);
+                    out.push_str(&format!("{}:dist{:.0}:gap{:?}:cen{:.0}:rect{:.0};", command, dist, gap, a, b));
+                }
+            }
+            Condition::All(v) | Condition::Any(v) => v.iter().for_each(|x| self.dbg_near(x, out)),
+            _ => {}
+        }
+    }
+
     /// Scripted orders whose time/conditions are met get issued.
     pub fn run_script(&mut self) {
+        if crate::dbg_env("BSIM_DEBUG_NEAR").is_some() && (self.t / 30.0).floor() != ((self.t - self.dt) / 30.0).floor() {
+            for i in 0..self.script.len() {
+                if self.script[i].fired || self.t < self.script[i].at_s {
+                    continue;
+                }
+                let mut s = String::new();
+                if let Some(c) = &self.script[i].entry.when { self.dbg_near(c, &mut s); }
+                if let Some(c) = &self.script[i].entry.sourced_when { s.push('|'); self.dbg_near(c, &mut s); }
+                if s.contains("cen") {
+                    eprintln!("NEAR t={:.0} idx={} {}", self.t, i, s);
+                }
+            }
+        }
         for i in 0..self.script.len() {
             if self.script[i].fired || self.t < self.script[i].at_s {
                 continue;
@@ -633,7 +677,7 @@ impl World {
             let e = self.script[i].entry.clone();
             if std::env::var("BSIM_ORDLOG").is_ok() {
                 let mut rr = String::new();
-                if let Some(c) = &e.when { self.dbg_routed(c, &mut rr); }
+                if let Some(c) = &e.when { self.dbg_routed(c, &mut rr); self.dbg_near(c, &mut rr); }
                 eprintln!("ORD fire t={:.0} idx={} to={} kind={:?} at_s={:.0} routed=[{}]", self.t, i, e.to, e.order.kind, self.script[i].at_s, rr);
             }
             let to = self.cmd_ix[&e.to];
@@ -671,10 +715,23 @@ impl World {
                 self.zones.iter().any(|z| &z.id == zone && z.owner == si)
             }
             Condition::StrengthBelow { command, frac } => ci(command).map(|c| 1.0 - self.cmd_routing_frac(c) - self.cmd_losses(c) / self.cmds[c].men0.max(1.0) * 0.0 < *frac).unwrap_or(false),
-            Condition::Routed { command, frac } => ci(command).map(|c| if self.tun.routed_k > 0.0 { self.cmd_fled_frac(c) } else { self.cmd_routing_frac(c) } >= *frac).unwrap_or(false),
-            // (near_gap) the nearest gap between any of the command's bodies and an enemy body
-            Condition::EnemyNear { command, dist } if self.tun.near_gap > 0.0 => ci(command)
+            Condition::Routed { command, frac } => ci(command)
                 .map(|c| {
+                    let f = if self.tun.routed_k >= 2.0 {
+                        self.cmd_beaten_frac(c)
+                    } else if self.tun.routed_k > 0.0 {
+                        self.cmd_fled_frac(c)
+                    } else {
+                        self.cmd_routing_frac(c)
+                    };
+                    f >= *frac
+                })
+                .unwrap_or(false),
+            Condition::Withdrawing { command, frac } => ci(command).map(|c| self.cmd_withdrawing_frac(c) >= *frac).unwrap_or(false),
+            // (near_gap) the nearest gap between any of the command's bodies and an enemy body
+            Condition::EnemyNear { command, dist, gap } if self.tun.near_gap > 0.0 => ci(command)
+                .map(|c| {
+                    let dist = &gap.unwrap_or(*dist);
                     let side = self.cmds[c].side;
                     let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
                     self.els.iter().enumerate().any(|(j, e)| {
@@ -685,7 +742,7 @@ impl World {
                     })
                 })
                 .unwrap_or(false),
-            Condition::EnemyNear { command, dist } => ci(command)
+            Condition::EnemyNear { command, dist, .. } => ci(command)
                 .and_then(|c| self.cmd_centroid(c).map(|p| (c, p)))
                 .map(|(c, p)| {
                     let side = self.cmds[c].side;
@@ -696,7 +753,9 @@ impl World {
             Condition::Engaged { command } => ci(command).map(|c| self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any)).unwrap_or(false),
             Condition::FatigueAbove { command, value } => ci(command)
                 .map(|c| {
-                    let v: Vec<f32> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.els[e].fatigue).collect();
+                    // (fat_front_k) the fighting ranks' own fatigue, not the body mean
+                    let front = self.tun.fat_front_k > 0.0;
+                    let v: Vec<f32> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| if front { self.els[e].fatigue_front() } else { self.els[e].fatigue }).collect();
                     !v.is_empty() && v.iter().cloned().fold(0.0, f32::max) > *value
                 })
                 .unwrap_or(false),
