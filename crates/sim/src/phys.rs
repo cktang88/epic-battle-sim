@@ -465,9 +465,14 @@ impl World {
     /// The ground loose body i would have free for its men with its centre at p, less what its men
     /// need (m^2; negative: crowded). `stop`: return as soon as it is negative.
     pub(crate) fn loose_room_at(&self, i: usize, p: V2, stop: bool) -> f32 {
+        self.loose_room_fp(i, p, self.els[i].facing, stop)
+    }
+
+    /// As `loose_room_at`, with the body's facing `fa`.
+    pub(crate) fn loose_room_fp(&self, i: usize, p: V2, fa: f32, stop: bool) -> f32 {
         let e = &self.els[i];
         let f = &self.reg.formations[e.form];
-        let me = Obb::new(p, e.facing, e.width, e.depth);
+        let me = Obb::new(p, fa, e.width, e.depth);
         let need = e.men * f.elem_w * f.elem_d;
         let mut free = 4.0 * me.hw * me.hd - need;
         if free < 0.0 && stop {
@@ -915,7 +920,9 @@ impl World {
     /// toward its far flank (men side-step into the file intervals, the body standing deeper on a
     /// narrower front: it opens the interval), at the walk; a body overlapped through its depth
     /// steps back or forward the same way, or failing that narrows too.
-    pub(crate) fn resolve_friend_overlaps(&mut self) {
+    /// `after_march`: called after this tick's march steps, when a loose body that did not march
+    /// this tick has halted (see `uncrowd` below).
+    pub(crate) fn resolve_friend_overlaps(&mut self, after_march: bool) {
         let n = self.els.len();
         let mut pairs: Vec<(usize, usize)> = Vec::new();
         let mut nb: Vec<u32> = Vec::with_capacity(32);
@@ -923,11 +930,21 @@ impl World {
         let lat = |w: &World, k: usize| !w.formed_body(k);
         let held = |w: &World, k: usize| w.holder(k);
         // (occ_k) a loose body of men crowded onto a formed friend's ranks, not marching through
-        // them (`transit`), steps to where its men have room
+        // them (`transit`), steps to where its men have room. After the march steps, a body that
+        // did not march this tick has halted: it starts stepping out the same tick, not one tick
+        // later (its march last tick is no passage now; Cannae s3 under the sourced melee rate,
+        // the 145 m Velites 5 halting to shoot inside four hastati maniples could not walk out in
+        // the single tick left before it counted as standing there)
         if self.tun.occ_k > 0.0 {
             for k in 0..n {
+                let tr = if after_march {
+                    let e = &self.els[k];
+                    e.ph.causes & Cause::March as u32 != 0 && e.pos.dist(e.ph.p0) > 1e-3
+                } else {
+                    self.transit(k)
+                };
                 // (men getting out of the way of their own ranks do so at the run)
-                let c = self.loose_men(k) && !self.transit(k) && self.loose_crowded(k);
+                let c = self.loose_men(k) && !tr && self.loose_crowded(k);
                 if c && !self.els[k].phs.crowded {
                     // (the tick's cap raised to the run; never lowered within a tick)
                     let old = self.els[k].ph.cap;

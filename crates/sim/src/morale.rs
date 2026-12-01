@@ -278,7 +278,23 @@ impl World {
             let harm_x = if tun.fire_harm > 0.0 && unanswered { 1.0 + tun.m_unanswered / tun.m_loss_k.max(1e-6) } else { 1.0 };
             // (fat_target) fatigue lowers the recovery target instead of draining (mor_relax only)
             let fat_in_target = tun.fat_target > 0.0 && tun.mor_relax > 0.0;
-            let m_fat = if fat_in_target { 0.0 } else { tun.m_fatigue };
+            // (fat_target >= 2) under the additive recovery the same target form: the recovery
+            // closes the gap to morale0 at k = m_recover x (1 quiet, 0.25 under fire or in contact)
+            // x (0.4 + 0.6 officers) (below), and fatigue lowers where it closes to by
+            // (m_fatigue / m_recover) x sens x fatigue, the level the flat drain settled at against
+            // the quiet, full-cadre recovery: k (morale0 - off - M) = k (morale0 - M) - k off, a
+            // fatigue term of m_fatigue x fatigue scaled by the recovery's own factor. Under fire or
+            // face to face the recovery is quartered and so is the pull of fatigue: the flat drain
+            // there drove the level it settles at four times lower (an even fight broke a fresh
+            // line within half an hour on fatigue alone, melee_unblock_report.md)
+            let m_fat = if fat_in_target {
+                0.0
+            } else if tun.fat_target >= 2.0 {
+                let quiet = e.incoming_tick <= 0.0 && !e.melee_any;
+                tun.m_fatigue * if quiet { 1.0 } else { 0.25 } * (0.4 + 0.6 * e.officers)
+            } else {
+                tun.m_fatigue
+            };
             for b in 0..2 {
                 drain_b[b] = harm_x * (wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5)) + m_fat * fat_b[b] + horse_fear;
             }

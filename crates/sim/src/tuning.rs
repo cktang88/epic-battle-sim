@@ -27,6 +27,11 @@ pub struct Tuning {
     pub roundshot_max_files: f32,
 
     // ---- melee
+    /// Global melee casualty scale. 1.95 is a unit conversion, not a fit (melee_rate_report.md):
+    /// ~5% victor dead over ~150 min of fighting (Krentz GRBS 1985 p. 18; Sabin JRS 2000 p. 4) per
+    /// engaged man (2 of 8 ranks fight, x4) as casualties (kill share 0.11, Caesar BC 1.46) gives
+    /// 0.0121 casualties per engaged man-minute; the fresh hoplite-on-hoplite rate at 1 is ~0.0062.
+    /// The old 0.1 read that band per man of the army as casualties (both conversions left out).
     pub melee_mult: f32,
     /// Casualty multiplier taken when attacked in flank / rear.
     pub flank_mult: f32,
@@ -1398,6 +1403,10 @@ pub struct Tuning {
     /// rec_k0) x sens x fatigue, the equilibrium the old drain reached against the base recovery
     /// rate (morale_cohesion.md 9.1: a7 = 0.02/min at full fatigue against b1 = 0.02/min gives the
     /// same ratio, 1). Tired men's spirit settles lower; it does not leak away at rest. 0 = old.
+    /// 2 = also under the additive recovery (mor_relax 0): fatigue lowers the level the recovery
+    /// closes to by (m_fatigue / m_recover) x sens x fatigue, at the recovery's own rate (quartered
+    /// under fire or in contact, morale_cohesion.md 7), i.e. the m_fatigue term is scaled by the
+    /// recovery's factor (morale.rs); at rest with the full cadre it is the old drain exactly.
     pub fat_target: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
@@ -1971,7 +1980,7 @@ impl Default for Tuning {
             // per-matchup terms the single fitted constant had absorbed). Not yet the default: the
             // physical invariants rose (a loose-body give_way + turn overlap exposed at Cannae seed 3).
             // BSIM_TUNE='{"melee_mult":1.95,"steel_k":0.05,"standoff_k":1}'
-            melee_mult: 0.1,
+            melee_mult: 1.95,
             flank_mult: 2.0,
             rear_mult: 3.0,
             reach_gap_m: 2.0,
@@ -2172,11 +2181,11 @@ impl Default for Tuning {
             router_mor_k: 0.0,
             flank_union: 0.0,
             melee_kill: 0.11,
-            steel_k: 1.0,
+            steel_k: 0.05,
             melee_kill_k: 0.0,
             melee_kill_bare: 0.27,
             melee_kill_arm: 1.12,
-            standoff_k: 0.0,
+            standoff_k: 1.0,
             push_coh_k: 0.0,
             push_rank_min: 0.45,
             cav_cav_k: 1.0,
@@ -2230,7 +2239,7 @@ impl Default for Tuning {
             flee_off_k: 1.0,
             close_k: 1.0,
             fire_harm: 0.0,
-            fat_target: 0.0,
+            fat_target: 2.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

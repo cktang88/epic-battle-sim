@@ -60,7 +60,7 @@ impl World {
         let mut recoiled: Vec<usize> = vec![];
         // (phys.rs) friends standing inside each other draw apart before anyone marches: stepping
         // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
-        self.resolve_friend_overlaps();
+        self.resolve_friend_overlaps(false);
         for i in 0..n {
             // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
             // (phys.rs) ... when the ground where it rides back on is clear
@@ -774,7 +774,7 @@ impl World {
             }
         }
         // (phys.rs) friends standing inside each other draw apart, always
-        self.resolve_friend_overlaps();
+        self.resolve_friend_overlaps(true);
         // fallen back and re-formed: take up the command's order again
         for i in recoiled {
             self.rejoin_order(i);
@@ -1396,11 +1396,32 @@ impl World {
         }
     }
 
-    /// (fug_solid_k >= 2) May loose body i turn from f0 to f1 where it stands? Not if its turned
+    /// May loose body i turn from f0 to f1 where it stands? (fug_solid_k >= 2) Not if its turned
     /// ground would enter a formed enemy body (`turn_room`): its men cannot stand among the enemy's
-    /// ranks. Always true for other bodies and below 2.
+    /// ranks. (occ_k) Nor, for a loose body of men, if the turned ground would leave its men less
+    /// room off its formed friends' ranks than they need (`loose_crowded`), or less than they have
+    /// now where they are already crowded: the men of the far end cannot wheel onto ground where
+    /// the friend's files stand (as `friend_turn_clear` for a close-order body). Always true for
+    /// other bodies and with both switches off.
     fn loose_room(&self, i: usize, f0: f32, f1: f32) -> bool {
-        f0 == f1 || self.tun.fug_solid_k < 2.0 || !self.loose_enemy_body(i) || self.turn_room(i, f0, f1)
+        if f0 == f1 {
+            return true;
+        }
+        if self.tun.fug_solid_k >= 2.0 && self.loose_enemy_body(i) && !self.turn_room(i, f0, f1) {
+            return false;
+        }
+        if self.tun.occ_k > 0.0 && self.loose_men(i) && !self.state_fleeing(i) {
+            let p = self.els[i].pos;
+            let r1 = self.loose_room_fp(i, p, f1, false);
+            if r1 < 0.0 && r1 < self.loose_room_fp(i, p, f0, false) - 1e-3 {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn state_fleeing(&self, i: usize) -> bool {
+        self.els[i].state.fleeing()
     }
 
     /// (fug_solid_k) Turn fugitive body i toward bearing `want` at `rate` rad/s. The men of a
