@@ -140,19 +140,20 @@
          "facing": 0,
          "line": [
           [
-           529.7,
+           518.2,
            2300
           ],
           [
-           945.3,
+           984.1,
            2300
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.95,
          "motivation": 0.5,
-         "rest": 0.75
+         "rest": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 1: 8 cohorts, 466 m."
         }
        ],
        "initial": {
@@ -186,19 +187,20 @@
          "facing": 0,
          "line": [
           [
-           539.6,
+           576.5,
            2380
           ],
           [
-           935.4,
+           925.9,
            2380
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.95,
          "motivation": 0.5,
-         "rest": 0.75
+         "rest": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 2: 6 cohorts, 349 m."
         }
        ],
        "initial": {
@@ -249,19 +251,20 @@
          "facing": 0,
          "line": [
           [
-           1004.7,
+           984.1,
            2300
           ],
           [
-           1895.3,
+           1915.9,
            2300
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.9,
          "motivation": 0.5,
-         "rest": 0.8
+         "rest": 0.8,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 1: 16 cohorts, 932 m."
         }
        ],
        "initial": {
@@ -295,19 +298,20 @@
          "facing": 0,
          "line": [
           [
-           1014.6,
+           1100.6,
            2380
           ],
           [
-           1885.4,
+           1799.4,
            2380
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.9,
          "motivation": 0.5,
-         "rest": 0.8
+         "rest": 0.8,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 2: 12 cohorts, 699 m."
         }
        ],
        "initial": {
@@ -358,19 +362,20 @@
          "facing": 0,
          "line": [
           [
-           1954.7,
+           1915.9,
            2300
           ],
           [
-           2370.3,
+           2381.8,
            2300
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.95,
          "motivation": 0.5,
-         "rest": 0.8
+         "rest": 0.8,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 1: 8 cohorts, 466 m."
         }
        ],
        "initial": {
@@ -404,19 +409,20 @@
          "facing": 0,
          "line": [
           [
-           1964.6,
+           1974.1,
            2380
           ],
           [
-           2360.4,
+           2323.5,
            2380
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.95,
          "motivation": 0.5,
-         "rest": 0.8
+         "rest": 0.8,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 2: 6 cohorts, 349 m."
         }
        ],
        "initial": {
@@ -471,19 +477,20 @@
          "facing": 0,
          "line": [
           [
-           547.5,
+           634.7,
            2460
           ],
           [
-           927.5,
+           925.9,
            2460
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.95,
          "motivation": 0.5,
-         "rest": 0.75
+         "rest": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 3: 5 cohorts, 291 m."
         }
        ],
        "initial": {
@@ -517,19 +524,20 @@
          "facing": 0,
          "line": [
           [
-           1027.8,
+           1217.1,
            2460
           ],
           [
-           1872.2,
+           1741.2,
            2460
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.9,
          "motivation": 0.5,
-         "rest": 0.8
+         "rest": 0.8,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 3: 9 cohorts, 524 m."
         }
        ],
        "initial": {
@@ -563,19 +571,20 @@
          "facing": 0,
          "line": [
           [
-           1984.4,
+           2032.4,
            2460
           ],
           [
-           2340.6,
+           2265.3,
            2460
           ]
          ],
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 17,
          "experience": 0.95,
          "motivation": 0.5,
-         "rest": 0.8
+         "rest": 0.8,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Line 3: 4 cohorts, 233 m."
         }
        ],
        "initial": {
@@ -620,10 +629,11 @@
         ]
        ],
        "formation": "manipular",
-       "ranks": 6,
+       "ranks": 17,
        "experience": 0.95,
        "motivation": 0.5,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); Caesar's cohorts of about 275 (80 cohorts, 22,000 men, BC 3.88-89) 17 deep = 29.1 m front at a 58.2 m pitch, the 4-3-3 triplex acies with the second line in the first line's intervals and the third behind the first (BC 3.89, 3.94). 17 ranks fit the frame's river-to-horse front (x 520-2380); a cohort this deep is a little deeper than its front in men (16.2 files). Six cohorts at a 61 m pitch in their oblique line."
       }
      ],
      "initial": {
@@ -680,19 +690,20 @@
        "facing": 0,
        "line": [
         [
-         2585.0,
+         2510,
          2330
         ],
         [
-         2735.0,
+         2810,
          2330
         ]
        ],
        "formation": "skirmish",
-       "ranks": 14,
+       "ranks": 4,
        "experience": 0.85,
        "motivation": 0.5,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Antesignani mixed with the horse (BC 3.84.3): 200 men in open order (3 m a man, 4 m a rank) 4 deep are 150 m wide and 16 m deep, the two bodies covering the horse's 300 m front (14 deep they were 56 m deep in a 75 m slot)."
       }
      ],
      "initial": {
@@ -775,10 +786,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.55,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         }
        ]
       },
@@ -821,10 +833,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.55,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         },
         {
          "type": "roman_legionary",
@@ -843,10 +856,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.55,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         }
        ]
       },
@@ -940,10 +954,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.35,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         }
        ]
       },
@@ -986,10 +1001,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.35,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         },
         {
          "type": "roman_legionary",
@@ -1008,10 +1024,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.35,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         }
        ]
       }
@@ -1071,10 +1088,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.75,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         }
        ]
       },
@@ -1117,10 +1135,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.75,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         },
         {
          "type": "roman_legionary",
@@ -1139,10 +1158,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 10,
+         "ranks": 20,
          "experience": 0.75,
          "motivation": 0.2,
-         "rest": 0.9
+         "rest": 0.9,
+         "layout_note": "Pompey's cohorts of about 409 (110 cohorts, 45,000, BC 3.88) at the Polybian 1.8 m file (18.30.6-9) 20 deep = 36.8 m front, intervals closed to the 1-5 m the frame leaves (Pompey's men stood to receive the charge, BC 3.92). Frontinus 2.3.22 gives ten deep [S]: at 1.8 m a file the 44 first-line cohorts 10 deep would need 3.2 km of front without intervals, more than the frame's 1.9 km from the Enipeus to the horse. Open item: the frame or the depth."
         }
        ]
       }
@@ -1222,19 +1242,20 @@
        "facing": 180,
        "line": [
         [
-         2588.3,
+         2450,
          1740
         ],
         [
-         3071.7,
+         3362,
          1740
         ]
        ],
        "formation": "skirmish",
-       "ranks": 12,
+       "ranks": 10,
        "experience": 0.5,
        "motivation": 0.0,
-       "rest": 0.9
+       "rest": 0.9,
+       "layout_note": "Open order behind the horse (3 m a man, 4 m a rank): 500 men 10 deep are 150 m wide and 40 m deep; six bodies need 912 m, from the end of Pompey's left (x 2440) eastward (12 deep they were 125 m in an 81 m slot)."
       },
       {
        "type": "balearic_slinger",
@@ -1244,19 +1265,20 @@
        "facing": 180,
        "line": [
         [
-         2588.3,
+         2450,
          1700
         ],
         [
-         3071.7,
+         3362,
          1700
         ]
        ],
        "formation": "skirmish",
-       "ranks": 12,
+       "ranks": 8,
        "experience": 0.5,
        "motivation": 0.0,
-       "rest": 0.9
+       "rest": 0.9,
+       "layout_note": "Open order behind the horse (3 m a man, 4 m a rank): 400 men 8 deep are 150 m wide and 32 m deep; six bodies need 912 m, from the end of Pompey's left (x 2440) eastward (12 deep they were 100 m in an 81 m slot)."
       }
      ]
     },

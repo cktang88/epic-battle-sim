@@ -44,13 +44,33 @@ Read in this pass via Thayer's Lacus Curtius copy of the Paton translation (Book
 
 ### Roman manipular legion (Polybius 18.30; Vegetius)
 
-- Polybius 18.30.6 and 18.30.8 give three feet per soldier (space and minimum distance). Confidence: **High** for the translation; **Medium** for applying it to the manipular interval, since the text speaks of the individual soldier.
-- Vegetius (Epitoma 3.14-15): not read in this pass; all Wikisource, Tertullian, and Thayer URLs tried returned 404, and the Perseus link redirected to an invalid query page. The earlier "three feet" report stays unverified. Confidence: **Low**.
-- Recommended model value: 1.0 m frontage per man (about 3 ft plus space), rank spacing about 1.5 m. Confidence: **Medium** for frontage (Polybius), **Low** for rank spacing.
+Re-read 2026-12-01 (Thayer, Paton translation, sections 18.29-30) for the data-bug hunt:
 
-### Manipular intervals
+- 18.29.2 (phalanx): "each man, with his arms, occupies a space of three feet in breadth".
+- 18.30.6 (Roman): "Now in the case of the Romans also each soldier with his arms occupies a space of three feet in breadth".
+- 18.30.7: because the Roman must move separately, cover himself with his long shield and use his sword "both for cutting and thrusting", a looser order is needed.
+- 18.30.8: "each man must be at a distance of at least three feet from the man next him" in the rank, and the same from the men in front of and behind him.
+- 18.30.9: "one Roman must stand opposite two men in the first rank of the phalanx", so that he faces ten pikes.
 
-- Maniples were deployed in triplex acies with gaps between units roughly equal to a maniple's frontage (the checkerboard). Confidence: **Medium** (standard secondary treatments; no interval measurement located).
+The two three-foot spaces are different things: the space the man and his arms take (18.30.6), and the clear interval he needs to the next man (18.30.8). Together they make **6 ft (1.8 m) per file**, and 18.30.9 fixes the ratio independently: one Roman to two phalangites of 3 ft each. Confidence: **High** (the relational statement 18.30.9 leaves no other reading). The earlier recommendation of 0.9-1.0 m read only 18.30.6 and gave the legionary the phalangite's frontage, contradicting 18.30.9.
+
+Modern readings:
+- M. J. Taylor (Historia 63, 2014, "Roman infantry tactics in the mid-Republic: a reassessment"; and "Visual evidence for Roman infantry tactics", MAAR 2014): Polybius means two distinct three-foot spaces, the man and the interval (Taylor's own summary, secondary via romanarmytalk; the articles were not read). He puts the visible gap between men in Roman art at 65-75 cm and the gaps between maniples at 10-20 m (Wikipedia, Triplex acies, citing Taylor). Confidence: **Medium** (secondary).
+- The minority reading in which "three feet" is the gap alone (9 ft per man) is noted on Wikipedia (Triplex acies) without a source; 18.30.9 rules it out (it would put one Roman against three phalangites).
+- Sabin (JRS 90, 2000) and Goldsworthy (Cannae, 2001) use the open Polybian file for the legion in their battle models (from memory, not re-read). Confidence: **Low**.
+- Vegetius 3.14-15 (late Roman, 3 ft a man) is still unread.
+
+**Model:** `manipular` file_w **1.8 m** (6 ft). Rank spacing stays 1.2 m in the model (18.30.8 would give 1.8 m in depth too; not changed, open item). The open file applies to the Roman legionary in maniples and in cohorts (the cohort legion fought with the same pilum, scutum and gladius). Non-Roman close-order sword infantry (Iberian scutarii, Libyans, Gauls drawn in line) now use the formation `sword_order`, the old manipular geometry at 1.0 m: no source read gives their file. Polybius' reason in 18.30.7 (cut and thrust with a long shield) may apply to the Iberians (3.114.3) and to the Libyans in Roman arms (3.114.1): open item.
+
+### Manipular intervals and depth
+
+- **Intervals:** Livy 8.8.5 (Perseus, Roberts): the hastati "drawn up at a short distance from each other"; the hastati fall back through the gaps of the principes, and the triarii admit both "through the intervals separating their companies" (8.8.9-13) [V]. For one line to pass through the next, the interval is about a maniple front: the model sets **interval = maniple front** (quincunx), the principes covering the hastati's intervals, except at Zama, where they stood "immediately behind" the hastati to leave lanes (Polybius 15.9.7 [V]) and Scipio left "a considerable interval" (Livy 30.33.1). Taylor's 10-20 m gaps (secondary) are close to a maniple front at 1.8 m and 10-17 deep. Confidence: **Medium**.
+- **Depth:** no source gives the normal depth of a maniple. Polybius 3.113.3 says that at Cannae the maniples were placed closer together than usual and each made "many times deeper than its front", which marks a maniple deeper than its front as a departure from custom. The model therefore draws each maniple (or cohort) **no deeper than its front in men** (Pydna 150 men 12 deep, Cynoscephalae 120 men 10 deep, Zama 320 men 17 deep), and only Cannae deeper (520 men 32 deep: about 4 files by 32 ranks per maniple of 130, intervals all but closed, first line 1.2 km within Goldsworthy's 1,050-1,500 m). Pharsalus: Caesar's 275-man cohorts 17 deep fit the scenario's river-to-horse frame with interval = front; Pompey's 409-man cohorts are drawn 20 deep with the intervals closed, because Frontinus' ten deep (2.3.22 [S]) at 1.8 m a file needs 3.2 km for the 44 first-line cohorts and the frame gives 1.9 km (open item: the frame or the depth). Confidence: **Low** (design rule from one relational source).
+
+### Open order (skirmishers) and cavalry depth
+
+- The engine's skirmish formation is 3 m a man and 4 m a rank (cav_loose 2.5 m and 4 m). A skirmish body's ranks are set so the body fits the ground the scenario gives it (the front of the line it screens, or its slot in a line), and it is no deeper than it is wide (the realism audit's blob rule); where that is not enough the line is lengthened about its centre. Scenario ranks chosen as if ranks were 1 m apart (Cannae velites 40 ranks = 160 m deep) are corrected this way. Zama: the velites stand in the lanes (Polybius 15.9.9 "filled up the intervals ... with the velites"), so each is a column the width of a lane. Confidence: **Low** for the rule, **High** for the 1797 values above.
+- Cavalry depth: Asclepiodotus 7.4 (Thayer, Loeb): the Greeks drew up horse "with a front of sixteen and a depth of eight, but they doubled the interval between the riders"; some used a front three times the depth, which he prefers; for an awkward number "the depth will have to be fixed at three or four horsemen". Used for Macedonian and Roman horse at Pydna (4 deep). Confidence: **Medium-High** (translation read).
 
 ### Shield wall (Germanic/Anglo-Saxon/Viking)
 
@@ -188,7 +208,8 @@ Confidence on all: **Low**.
 | Syntagma size | 256 (16×16) | 256 | **Medium-High** (Asclepiodotus ch. 2) |
 | Hoplite frontage | 0.9-1.0 m per man | 0.8-1.1 m | Low-Medium |
 | Hoplite depth | 8 | 8-12 | Low-Medium (not re-verified) |
-| Legion frontage per man | 0.9-1.0 m (3 ft) | 0.9-1.2 m | **Medium** (Polybius 18.30.6, 18.30.8) |
+| Legion frontage per man | **1.8 m (6 ft)** | 1.6-1.8 m | **High** (Polybius 18.30.6-9: 3 ft for the man plus 3 ft to the next; one Roman opposite two phalangites) |
+| Maniple interval | = maniple front | 10-20 m (Taylor) | Medium (Livy 8.8.9-13; Polybius 15.9.7) |
 | Legion structure | 3 lines | 3 | Medium |
 | Maniple size | 120 (triarii half: 60) | 120 | Medium-High |
 | Cohort size | 480 | 480 | Medium |

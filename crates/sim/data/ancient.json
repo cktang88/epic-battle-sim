@@ -981,7 +981,7 @@
    "run": 3.5,
    "formations": [
     "deep_mass",
-    "manipular"
+    "sword_order"
    ],
    "default_formation": "deep_mass",
    "shock": 1.1,
@@ -1016,10 +1016,10 @@
    "walk": 1.25,
    "run": 3.5,
    "formations": [
-    "manipular",
+    "sword_order",
     "deep_mass"
    ],
-   "default_formation": "manipular",
+   "default_formation": "sword_order",
    "shock": 1.0,
    "quality": 0.7,
    "discipline": 0.6,
@@ -1047,7 +1047,7 @@
    "run": 3.0,
    "formations": [
     "hoplite_phalanx",
-    "manipular",
+    "sword_order",
     "deep_mass"
    ],
    "default_formation": "hoplite_phalanx",

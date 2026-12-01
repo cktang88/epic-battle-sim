@@ -159,7 +159,7 @@
    "rest": 0.6,
    "leader": {
     "name": "Philip V",
-     "with": "mac_right",
+    "with": "mac_right",
     "skill": 0.6,
     "aggression": 0.8,
     "initiative": 0.6,
@@ -234,17 +234,18 @@
        "name": "Thracian/Illyrian light infantry",
        "line": [
         [
-         796.0,
-         2150
+         641.8,
+         2150.0
         ],
         [
-         1204.0,
-         2150
+         1358.2,
+         2150.0
         ]
        ],
        "facing": 180,
        "formation": "skirmish",
-       "ranks": 5
+       "ranks": 13,
+       "layout_note": "Open order fitted to the ground the line gives each body (34 m): 250 men at 3.0 m a man, 4 m a rank (the skirmish and loose formations) stand 13 deep, 58 m wide and 52 m deep (was 5 deep: 150 m wide, overlapping its neighbours). A loose body is no deeper than it is wide, so the line is lengthened about its centre to 12 x 58 m plus 2 m between bodies."
       }
      ],
      "initial": {
@@ -329,10 +330,11 @@
           ]
          ],
          "per_line": 2,
-         "line_gap": 80,
+         "line_gap": 84,
          "facing": 180,
          "formation": "march",
-         "note": "Still in column of march, coming up over the ridge from the camp on its north side: 'the left wing, which had but just made the ascent, was only beginning to show on the ridge', 'part just in the act of mounting the ridge, and part halting on it and not yet beginning to descend' (Polybius 18.25.3, 18.25.6, Shuckburgh [V]); 'a column rather than a line of battle ... had scarcely mounted the top of the hill' (Livy 33.9.3 [V]); Philip's camp lay beyond the hills (Livy 33.7, Polybius 18.24.1-2 'commencing the ascent of the hills' [V]). Columns of syntagmata side by side, heads at the foot of the north slope (y 1450), some 600 m and a climb of 110 m below the crest (y 2050), where the line is to form east of Philip's right: layout [C], set so that the column is still coming up when the Roman right attacks, as both sources say. Was a 3 km column lying along the crest facing west."
+         "note": "Still in column of march, coming up over the ridge from the camp on its north side: 'the left wing, which had but just made the ascent, was only beginning to show on the ridge', 'part just in the act of mounting the ridge, and part halting on it and not yet beginning to descend' (Polybius 18.25.3, 18.25.6, Shuckburgh [V]); 'a column rather than a line of battle ... had scarcely mounted the top of the hill' (Livy 33.9.3 [V]); Philip's camp lay beyond the hills (Livy 33.7, Polybius 18.24.1-2 'commencing the ascent of the hills' [V]). Columns of syntagmata side by side, heads at the foot of the north slope (y 1450), some 600 m and a climb of 110 m below the crest (y 2050), where the line is to form east of Philip's right: layout [C], set so that the column is still coming up when the Roman right attacks, as both sources say. Was a 3 km column lying along the crest facing west.",
+         "layout_note": "Columns of route 256 men 4 abreast at 1.2 m a rank are 77 m deep: the files of the column stand 84 m apart (80 m left 3 m between the tail of one and the head of the next, and the arriving columns closed into each other)."
         }
        ]
       },
@@ -357,10 +359,11 @@
           ]
          ],
          "per_line": 3,
-         "line_gap": 80,
+         "line_gap": 84,
          "facing": 180,
          "formation": "march",
-         "note": "Rear of Nicanor's column, further down the north slope: see the head's note (Polybius 18.24.8 'the greater part of his phalanx was still on the march and engaged in mounting the hills' [V])."
+         "note": "Rear of Nicanor's column, further down the north slope: see the head's note (Polybius 18.24.8 'the greater part of his phalanx was still on the march and engaged in mounting the hills' [V]).",
+         "layout_note": "Columns of route 256 men 4 abreast at 1.2 m a rank are 77 m deep: the files of the column stand 84 m apart (80 m left 3 m between the tail of one and the head of the next, and the arriving columns closed into each other)."
         }
        ]
       },
@@ -377,16 +380,17 @@
          "name": "Mercenary hoplites",
          "line": [
           [
-           2722.0,
+           2715,
            2170
           ],
           [
-           2878.0,
+           2885,
            2170
           ]
          ],
          "facing": 180,
-         "formation": "hoplite_phalanx"
+         "formation": "hoplite_phalanx",
+         "layout_note": "Line long enough for six 250-man bodies 8 deep at 0.9 m (28 m each); centre unchanged."
         }
        ]
       }
@@ -409,17 +413,18 @@
        "name": "Light infantry (left)",
        "line": [
         [
-         5030.0,
-         2160
+         4901.5,
+         2160.0
         ],
         [
-         5370.0,
-         2160
+         5498.5,
+         2160.0
         ]
        ],
        "facing": 180,
        "formation": "skirmish",
-       "ranks": 5
+       "ranks": 13,
+       "layout_note": "Open order fitted to the ground the line gives each body (34 m): 250 men at 3.0 m a man, 4 m a rank (the skirmish and loose formations) stand 13 deep, 58 m wide and 52 m deep (was 5 deep: 150 m wide, overlapping its neighbours). A loose body is no deeper than it is wide, so the line is lengthened about its centre to 10 x 58 m plus 2 m between bodies."
       }
      ],
      "initial": {
@@ -439,15 +444,16 @@
        "name": "Horse (left)",
        "line": [
         [
-         5000.0,
+         5505,
          2160
         ],
         [
-         5200.0,
+         5705,
          2160
         ]
        ],
-       "facing": 180
+       "facing": 180,
+       "layout_note": "On the outer (east) flank of the left wing's light infantry, whose line it shared (both drawn on x 5000-5370)."
       }
      ],
      "initial": {
@@ -492,17 +498,18 @@
          "name": "Legio II velites",
          "line": [
           [
-           1500.0,
+           1473.0,
            3015
           ],
           [
-           1900.0,
+           1905.0,
            3015
           ]
          ],
          "facing": 0,
          "formation": "skirmish",
-         "ranks": 6
+         "ranks": 9,
+         "layout_note": "Velites in open order (skirmish: 3 m a man, 4 m a rank) on the ground of their legion (432 m): 240 men 9 deep = 80 m wide, 36 m deep."
         },
         {
          "type": "roman_legionary",
@@ -511,20 +518,21 @@
          "name": "Legio II hastati",
          "line": [
           [
-           1510.0,
+           1473.0,
            2800
           ],
           [
-           1890.0,
+           1905.0,
            2800
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 10,
          "quality": 0.7,
          "discipline": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         },
         {
          "type": "roman_legionary",
@@ -533,20 +541,21 @@
          "name": "Legio II principes",
          "line": [
           [
-           1529.0,
+           1494.6,
            2870
           ],
           [
-           1909.0,
+           1926.6,
            2870
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 10,
          "quality": 0.7,
          "discipline": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         },
         {
          "type": "roman_triarius",
@@ -555,19 +564,20 @@
          "name": "Legio II triarii",
          "line": [
           [
-           1510.0,
+           1473.0,
            2940
           ],
           [
-           1890.0,
+           1905.0,
            2940
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 5,
          "quality": 0.8,
-         "discipline": 0.85
+         "discipline": 0.85,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 60 men 5 deep = 21.6 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         }
        ],
        "experience": 0.65
@@ -584,17 +594,18 @@
          "name": "Ala sinistra velites",
          "line": [
           [
-           1910.0,
+           1905.0,
            3035
           ],
           [
-           2310.0,
+           2337.0,
            3035
           ]
          ],
          "facing": 0,
          "formation": "skirmish",
-         "ranks": 6
+         "ranks": 9,
+         "layout_note": "Velites in open order (skirmish: 3 m a man, 4 m a rank) on the ground of their legion (432 m): 240 men 9 deep = 80 m wide, 36 m deep."
         },
         {
          "type": "roman_legionary",
@@ -603,20 +614,21 @@
          "name": "Ala sinistra hastati",
          "line": [
           [
-           1920.0,
+           1905.0,
            2820
           ],
           [
-           2300.0,
+           2337.0,
            2820
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 10,
          "quality": 0.7,
          "discipline": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         },
         {
          "type": "roman_legionary",
@@ -625,20 +637,21 @@
          "name": "Ala sinistra principes",
          "line": [
           [
-           1939.0,
+           1926.6,
            2890
           ],
           [
-           2319.0,
+           2358.6,
            2890
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 10,
          "quality": 0.7,
          "discipline": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         },
         {
          "type": "roman_triarius",
@@ -647,19 +660,20 @@
          "name": "Ala sinistra triarii",
          "line": [
           [
-           1920.0,
+           1905.0,
            2960
           ],
           [
-           2300.0,
+           2337.0,
            2960
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 5,
          "quality": 0.8,
-         "discipline": 0.85
+         "discipline": 0.85,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 60 men 5 deep = 21.6 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         }
        ]
       },
@@ -675,18 +689,21 @@
          "name": "Aetolian foot",
          "line": [
           [
-           380.0,
+           650,
            2770
           ],
           [
-           1220.0,
+           1217,
            2770
           ]
          ],
          "facing": 0,
          "formation": "skirmish",
-         "ranks": 8,
-         "experience": 0.5
+         "ranks": 19,
+         "experience": 0.5,
+         "per_line": 7,
+         "line_gap": 85,
+         "layout_note": "Open order (skirmish: 3 m a man, 4 m a rank): 500 men 19 deep are 79 m wide and 76 m deep, no deeper than wide (was 8 deep: 188 m in a 60 m slot). Fourteen such bodies need 1.1 km, more than the ground between the Aetolian horse and the Athamanians, so they stand in two lines of seven, 85 m apart."
         },
         {
          "type": "greek_light",
@@ -695,17 +712,18 @@
          "name": "Athamanians",
          "line": [
           [
-           1320.0,
+           1222,
            2770
           ],
           [
-           1480.0,
+           1470,
            2770
           ]
          ],
          "facing": 0,
          "formation": "skirmish",
-         "ranks": 8
+         "ranks": 15,
+         "layout_note": "Open order: 300 men 15 deep are 60 m wide and 60 m deep (was 8 deep: 113 m in a 40 m slot); the line ends where the re-spaced Legio II begins (x 1473)."
         },
         {
          "type": "greek_cav",
@@ -772,17 +790,18 @@
          "name": "Legio I velites",
          "line": [
           [
-           2850.0,
+           2843.0,
            3035
           ],
           [
-           3250.0,
+           3275.0,
            3035
           ]
          ],
          "facing": 0,
          "formation": "skirmish",
-         "ranks": 6
+         "ranks": 9,
+         "layout_note": "Velites in open order (skirmish: 3 m a man, 4 m a rank) on the ground of their legion (432 m): 240 men 9 deep = 80 m wide, 36 m deep."
         },
         {
          "type": "roman_legionary",
@@ -791,20 +810,21 @@
          "name": "Legio I hastati",
          "line": [
           [
-           2860.0,
+           2843.0,
            2820
           ],
           [
-           3240.0,
+           3275.0,
            2820
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 10,
          "quality": 0.7,
          "discipline": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         },
         {
          "type": "roman_triarius",
@@ -813,19 +833,20 @@
          "name": "Legio I triarii",
          "line": [
           [
-           2860.0,
+           2843.0,
            2960
           ],
           [
-           3240.0,
+           3275.0,
            2960
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 5,
          "quality": 0.8,
-         "discipline": 0.85
+         "discipline": 0.85,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 60 men 5 deep = 21.6 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         }
        ],
        "experience": 0.65
@@ -842,17 +863,18 @@
          "name": "Ala dextra velites",
          "line": [
           [
-           3300.0,
+           3275.0,
            3035
           ],
           [
-           3700.0,
+           3707.0,
            3035
           ]
          ],
          "facing": 0,
          "formation": "skirmish",
-         "ranks": 6
+         "ranks": 9,
+         "layout_note": "Velites in open order (skirmish: 3 m a man, 4 m a rank) on the ground of their legion (432 m): 240 men 9 deep = 80 m wide, 36 m deep."
         },
         {
          "type": "roman_legionary",
@@ -861,20 +883,21 @@
          "name": "Ala dextra hastati",
          "line": [
           [
-           3310.0,
+           3275.0,
            2820
           ],
           [
-           3690.0,
+           3707.0,
            2820
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 10,
          "quality": 0.7,
          "discipline": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         },
         {
          "type": "roman_triarius",
@@ -883,19 +906,20 @@
          "name": "Ala dextra triarii",
          "line": [
           [
-           3310.0,
+           3275.0,
            2960
           ],
           [
-           3690.0,
+           3707.0,
            2960
           ]
          ],
          "facing": 0,
          "formation": "manipular",
-         "ranks": 6,
+         "ranks": 5,
          "quality": 0.8,
-         "discipline": 0.85
+         "discipline": 0.85,
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 60 men 5 deep = 21.6 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 43.2 m pitch: 10 maniples need 432 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
         }
        ]
       },
@@ -972,20 +996,21 @@
        "name": "Legio I principes",
        "line": [
         [
-         2879.0,
+         2864.6,
          2890
         ],
         [
-         3259.0,
+         3296.6,
          2890
         ]
        ],
        "facing": 0,
        "formation": "manipular",
-       "ranks": 6,
+       "ranks": 10,
        "quality": 0.7,
        "discipline": 0.8,
-       "experience": 0.75
+       "experience": 0.75,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
       },
       {
        "type": "roman_legionary",
@@ -994,20 +1019,21 @@
        "name": "Ala dextra principes",
        "line": [
         [
-         3329.0,
+         3296.6,
          2890
         ],
         [
-         3709.0,
+         3728.6,
          2890
         ]
        ],
        "facing": 0,
        "formation": "manipular",
-       "ranks": 6,
+       "ranks": 10,
        "quality": 0.7,
        "discipline": 0.8,
-       "experience": 0.75
+       "experience": 0.75,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 120 men 10 deep = 21.6 m front, at a 43.2 m pitch: 10 maniples need 432 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
       }
      ],
      "initial": {
@@ -1167,7 +1193,21 @@
     "discretionary": true
    },
    "note": "A tribune sees the Macedonian right committed and the left in rout: he takes twenty maniples by a small circuit (Livy 33.9.8 'parvo circuitu' [V]) onto the rear of the right, which had pressed far forward down the slope (Polybius 18.26.2-4 [V]); waypoint is just behind (upslope of) where the phalanx stands once it has driven the Roman left down, not the crest it started from",
-   "sourced_when": {"all": [{"engaged": {"command": "mac_right"}}, {"routed": {"command": "mac_left", "frac": 0.5}}]},
+   "sourced_when": {
+    "all": [
+     {
+      "engaged": {
+       "command": "mac_right"
+      }
+     },
+     {
+      "routed": {
+       "command": "mac_left",
+       "frac": 0.5
+      }
+     }
+    ]
+   },
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Livy 33.9.7-8, Polybius 18.26: the Macedonian left was routed.",
    "at": "09:20",
    "when": {

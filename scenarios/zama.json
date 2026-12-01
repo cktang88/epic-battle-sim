@@ -74,19 +74,20 @@
        "facing": 180,
        "line": [
         [
-         1810.0,
-         1470
+         1817.4,
+         1400
         ],
         [
-         3790.0,
-         1470
+         3850.4,
+         1400
         ]
        ],
        "formation": "skirmish",
-       "ranks": 14,
+       "ranks": 19,
        "experience": 0.6,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "In the lanes: Scipio 'filled up the intervals' between the maniples with the velites and ordered them to open the action (Polybius 15.9.9). One body per lane (the lane is a hastati front, 34 m, wide): 200 men in open order (3 m a man, 4 m a rank) 19 deep are 32 m wide and 76 m deep, a column down the lane with its head before the hastati (was 14 deep, 43 m wide, 70 m ahead of the line)."
       }
      ],
      "leader": {
@@ -118,7 +119,7 @@
        "facing": 180,
        "line": [
         [
-         1810.0,
+         1783.5,
          1400
         ],
         [
@@ -127,10 +128,11 @@
         ]
        ],
        "formation": "manipular",
-       "ranks": 8,
+       "ranks": 17,
        "experience": 0.75,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); at Zama the principes stood 'immediately behind' the hastati, not covering their intervals, leaving open lanes (Polybius 15.9.7), and Scipio left 'a considerable interval' between the maniples (Livy 30.33.1). 320 men 17 deep (no deeper than its front in men) = 33.9 m front at a 67.8 m pitch: fifteen need 1016 m a half-line (was 8 deep: 72 m in a 66 m slot)."
       },
       {
        "type": "roman_legionary",
@@ -140,19 +142,20 @@
        "facing": 180,
        "line": [
         [
-         2800.0,
+         2800,
          1400
         ],
         [
-         3790.0,
+         3816.5,
          1400
         ]
        ],
        "formation": "manipular",
-       "ranks": 8,
+       "ranks": 17,
        "experience": 0.75,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); at Zama the principes stood 'immediately behind' the hastati, not covering their intervals, leaving open lanes (Polybius 15.9.7), and Scipio left 'a considerable interval' between the maniples (Livy 30.33.1). 320 men 17 deep (no deeper than its front in men) = 33.9 m front at a 67.8 m pitch: fifteen need 1016 m a half-line (was 8 deep: 72 m in a 66 m slot)."
       }
      ],
      "leader": {
@@ -183,7 +186,7 @@
        "facing": 180,
        "line": [
         [
-         1810.0,
+         1783.5,
          1355
         ],
         [
@@ -192,10 +195,11 @@
         ]
        ],
        "formation": "manipular",
-       "ranks": 8,
+       "ranks": 17,
        "experience": 0.75,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); at Zama the principes stood 'immediately behind' the hastati, not covering their intervals, leaving open lanes (Polybius 15.9.7), and Scipio left 'a considerable interval' between the maniples (Livy 30.33.1). 320 men 17 deep (no deeper than its front in men) = 33.9 m front at a 67.8 m pitch: fifteen need 1016 m a half-line (was 8 deep: 72 m in a 66 m slot)."
       }
      ],
      "leader": {
@@ -226,19 +230,20 @@
        "facing": 180,
        "line": [
         [
-         2800.0,
+         2800,
          1355
         ],
         [
-         3790.0,
+         3816.5,
          1355
         ]
        ],
        "formation": "manipular",
-       "ranks": 8,
+       "ranks": 17,
        "experience": 0.75,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); at Zama the principes stood 'immediately behind' the hastati, not covering their intervals, leaving open lanes (Polybius 15.9.7), and Scipio left 'a considerable interval' between the maniples (Livy 30.33.1). 320 men 17 deep (no deeper than its front in men) = 33.9 m front at a 67.8 m pitch: fifteen need 1016 m a half-line (was 8 deep: 72 m in a 66 m slot)."
       }
      ],
      "leader": {
@@ -269,7 +274,7 @@
        "facing": 180,
        "line": [
         [
-         1810.0,
+         1783.5,
          1310
         ],
         [
@@ -278,10 +283,11 @@
         ]
        ],
        "formation": "manipular",
-       "ranks": 6,
+       "ranks": 9,
        "experience": 0.8,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); at Zama the principes stood 'immediately behind' the hastati, not covering their intervals, leaving open lanes (Polybius 15.9.7), and Scipio left 'a considerable interval' between the maniples (Livy 30.33.1). the hastati: 17 deep (no deeper than its front in men) = 33.9 m front at a 67.8 m pitch: fifteen need 1016 m a half-line (was 8 deep: 72 m in a 66 m slot). Triarii: 160 men 9 deep = 32.0 m, the hastati front, behind them in the same files."
       }
      ],
      "leader": {
@@ -312,19 +318,20 @@
        "facing": 180,
        "line": [
         [
-         2800.0,
+         2800,
          1310
         ],
         [
-         3790.0,
+         3816.5,
          1310
         ]
        ],
        "formation": "manipular",
-       "ranks": 6,
+       "ranks": 9,
        "experience": 0.8,
        "motivation": 0.2,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7); at Zama the principes stood 'immediately behind' the hastati, not covering their intervals, leaving open lanes (Polybius 15.9.7), and Scipio left 'a considerable interval' between the maniples (Livy 30.33.1). the hastati: 17 deep (no deeper than its front in men) = 33.9 m front at a 67.8 m pitch: fifteen need 1016 m a half-line (was 8 deep: 72 m in a 66 m slot). Triarii: 160 men 9 deep = 32.0 m, the hastati front, behind them in the same files."
       }
      ],
      "leader": {
@@ -355,11 +362,11 @@
        "facing": 180,
        "line": [
         [
-         3830.0,
+         3850,
          1400
         ],
         [
-         3980.0,
+         4110,
          1400
         ]
        ],
@@ -367,7 +374,8 @@
        "ranks": 6,
        "experience": 0.7,
        "motivation": 0.3,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Line long enough for five 300-horse bodies 6 deep (50 m each), beyond the re-spaced hastati (east end x 3816) and the velites in the last lane."
       }
      ],
      "leader": {
@@ -400,11 +408,11 @@
        "facing": 180,
        "line": [
         [
-         1290.0,
+         1140,
          1400
         ],
         [
-         1770.0,
+         1775,
          1400
         ]
        ],
@@ -414,7 +422,8 @@
        "motivation": 0.6,
        "rest": 0.8,
        "per_line": 6,
-       "line_gap": 45
+       "line_gap": 45,
+       "layout_note": "Line long enough for six loose 330-horse bodies 8 deep (103 m each), beyond the re-spaced hastati (west end x 1784)."
       }
      ],
      "leader": {
@@ -470,18 +479,19 @@
        "facing": 0,
        "line": [
         [
-         1950,
+         1600,
          1750
         ],
         [
-         3650,
+         4000,
          1750
         ]
        ],
        "formation": "elephant_line",
        "experience": 0.4,
        "motivation": 0.0,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Eighty elephants 'in front of the whole army' (Polybius 15.11.1): twenty bodies of four beasts at the elephant_line's 30 m a beast need 2.4 km (the 1.7 km line put each body inside its neighbour)."
       }
      ],
      "leader": {
@@ -520,10 +530,11 @@
         ]
        ],
        "formation": "skirmish",
-       "ranks": 24,
+       "ranks": 6,
        "experience": 0.5,
        "motivation": -0.1,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Open order before the elephants: 500 men 6 deep are 250 m wide and 24 m deep in their 283 m slot (24 deep they were 96 m deep, reaching back through the elephants 30 m behind them)."
       }
      ],
      "leader": {
@@ -578,13 +589,14 @@
          1810
         ]
        ],
-       "formation": "manipular",
-       "ranks": 5,
+       "formation": "sword_order",
+       "ranks": 6,
        "experience": 0.3,
        "motivation": -0.2,
        "rest": 0.7,
        "quality": 0.6,
-       "discipline": 0.5
+       "discipline": 0.5,
+       "layout_note": "6 deep so the twelve bodies of 360 fit the half-line the frame gives them (60 m in a 67 m slot; 5 deep they were 72 m). No source gives their depth; Polybius 15.11.1 gives 12,000 mercenaries in the first line."
       },
       {
        "type": "gallic_warrior",
@@ -602,13 +614,14 @@
          1810
         ]
        ],
-       "formation": "manipular",
-       "ranks": 5,
+       "formation": "sword_order",
+       "ranks": 6,
        "experience": 0.3,
        "motivation": -0.2,
        "rest": 0.7,
        "quality": 0.6,
-       "discipline": 0.5
+       "discipline": 0.5,
+       "layout_note": "6 deep so the twelve bodies of 360 fit the half-line the frame gives them (60 m in a 67 m slot; 5 deep they were 72 m). No source gives their depth; Polybius 15.11.1 gives 12,000 mercenaries in the first line."
       }
      ]
     },
@@ -633,7 +646,7 @@
          1960
         ]
        ],
-       "formation": "manipular",
+       "formation": "sword_order",
        "ranks": 10,
        "experience": 0.5,
        "motivation": 0.2,
@@ -657,7 +670,7 @@
          1960
         ]
        ],
-       "formation": "manipular",
+       "formation": "sword_order",
        "ranks": 10,
        "experience": 0.5,
        "motivation": 0.2,
@@ -702,7 +715,7 @@
          2200
         ]
        ],
-       "formation": "manipular",
+       "formation": "sword_order",
        "ranks": 12,
        "experience": 0.9,
        "motivation": 0.4,
@@ -724,7 +737,7 @@
          2200
         ]
        ],
-       "formation": "manipular",
+       "formation": "sword_order",
        "ranks": 12,
        "experience": 0.9,
        "motivation": 0.4,
@@ -760,11 +773,11 @@
        "facing": 0,
        "line": [
         [
-         1480.0,
+         1450,
          1810
         ],
         [
-         1840.0,
+         1870,
          1810
         ]
        ],
@@ -774,7 +787,8 @@
        "motivation": 0.0,
        "rest": 0.8,
        "per_line": 4,
-       "line_gap": 45
+       "line_gap": 45,
+       "layout_note": "Line long enough for four loose 330-horse bodies 8 deep (103 m each)."
       }
      ],
      "leader": {
@@ -806,11 +820,11 @@
        "facing": 0,
        "line": [
         [
-         3760.0,
+         3740,
          1810
         ],
         [
-         3940.0,
+         4080,
          1810
         ]
        ],
@@ -818,7 +832,8 @@
        "ranks": 6,
        "experience": 0.6,
        "motivation": 0.3,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "Line long enough for six 330-horse bodies 6 deep (55 m each; the 180 m line gave them 30 m)."
       }
      ],
      "leader": {

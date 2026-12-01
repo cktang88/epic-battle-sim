@@ -127,19 +127,20 @@
        "facing": 180,
        "line": [
         [
-         2000.0,
+         1985,
          1460
         ],
         [
-         3170.0,
+         3185,
          1460
         ]
        ],
        "formation": "skirmish",
-       "ranks": 40,
+       "ranks": 15,
        "experience": 0.3,
        "motivation": 0.0,
-       "rest": 0.7
+       "rest": 0.7,
+       "layout_note": "The screen covers the front of the legions it stands before (x 1985-3185), at the skirmish file (3 m a man, rank 4 m): 750 men 15 deep are 150 m wide and 60 m deep, clear of the hastati 60 m behind (was 40 deep: 160 m, reaching back through the hastati)."
       }
      ],
      "leader": {
@@ -237,10 +238,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.45,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         },
         {
          "type": "roman_legionary",
@@ -259,10 +261,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.45,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         },
         {
          "type": "roman_triarius",
@@ -281,10 +284,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.5,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         }
        ],
        "leader": {
@@ -336,10 +340,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.45,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         },
         {
          "type": "roman_legionary",
@@ -358,10 +363,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.45,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         },
         {
          "type": "roman_triarius",
@@ -380,10 +386,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.5,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         }
        ],
        "leader": {
@@ -434,10 +441,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.45,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         },
         {
          "type": "roman_legionary",
@@ -456,10 +464,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.45,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         },
         {
          "type": "roman_triarius",
@@ -478,10 +487,11 @@
           ]
          ],
          "formation": "manipular",
-         "ranks": 26,
+         "ranks": 32,
          "experience": 0.5,
          "motivation": 0.0,
-         "rest": 0.7
+         "rest": 0.7,
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
         }
        ],
        "leader": {
@@ -580,19 +590,20 @@
        "facing": 0,
        "line": [
         [
-         2119.4,
-         1880.0
+         2080,
+         1880
         ],
         [
-         3050.6,
-         1880.0
+         3090,
+         1880
         ]
        ],
        "formation": "skirmish",
-       "ranks": 20,
+       "ranks": 10,
        "experience": 0.6,
        "motivation": 0.1,
-       "rest": 0.8
+       "rest": 0.8,
+       "layout_note": "The screen covers the crescent's chord (~1 km) at the skirmish file (3 m a man, rank 4 m): 400 men 10 deep are 120 m wide and 40 m deep (was 20 deep: 80 m)."
       }
      ],
      "experience": 0.6,
@@ -637,7 +648,8 @@
        "motivation": 0.6,
        "rest": 0.8,
        "per_line": 6,
-       "line_gap": 45
+       "line_gap": 60,
+       "layout_note": "The second line stands its own depth (18 ranks of 3 m = 54 m) plus an interval behind the first (line_gap was 45 m, so the lines overlapped)."
       }
      ],
      "leader": {
@@ -680,7 +692,7 @@
          2120
         ]
        ],
-       "formation": "manipular",
+       "formation": "sword_order",
        "ranks": 30,
        "experience": 0.85,
        "motivation": 0.3,
@@ -738,7 +750,7 @@
           2557.5,
           2000.4
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -754,7 +766,7 @@
           2501.6,
           2003.3
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -770,7 +782,7 @@
           2445.9,
           2009.1
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -786,7 +798,7 @@
           2390.6,
           2017.7
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -802,7 +814,7 @@
           2335.8,
           2029.2
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -818,7 +830,7 @@
           2298.9,
           2038.4
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -834,7 +846,7 @@
           2245.2,
           2054.2
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -850,7 +862,7 @@
           2192.2,
           2072.4
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -866,7 +878,7 @@
           2140.1,
           2092.9
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -882,7 +894,7 @@
           2088.9,
           2115.5
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1853,7 +1865,7 @@
           2612.5,
           2000.4
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1869,7 +1881,7 @@
           2668.4,
           2003.3
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1885,7 +1897,7 @@
           2724.1,
           2009.1
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1901,7 +1913,7 @@
           2779.4,
           2017.7
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1917,7 +1929,7 @@
           2834.2,
           2029.2
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1933,7 +1945,7 @@
           2871.1,
           2038.4
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1949,7 +1961,7 @@
           2924.8,
           2054.2
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1965,7 +1977,7 @@
           2977.8,
           2072.4
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1981,7 +1993,7 @@
           3029.9,
           2092.9
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -1997,7 +2009,7 @@
           3081.1,
           2115.5
          ],
-         "formation": "manipular",
+         "formation": "sword_order",
          "ranks": 24,
          "experience": 0.8,
          "motivation": 0.2,
@@ -2039,7 +2051,7 @@
          2120
         ]
        ],
-       "formation": "manipular",
+       "formation": "sword_order",
        "ranks": 30,
        "experience": 0.85,
        "motivation": 0.3,
@@ -2090,7 +2102,8 @@
        "motivation": 0.5,
        "rest": 0.8,
        "per_line": 4,
-       "line_gap": 45
+       "line_gap": 80,
+       "layout_note": "The second line stands its own depth (18 ranks of 4 m = 72 m) plus an interval behind the first (line_gap was 45 m)."
       }
      ],
      "leader": {

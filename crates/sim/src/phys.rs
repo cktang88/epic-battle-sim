@@ -158,7 +158,7 @@ impl World {
     /// test as the `friendly_overlap` checkpoint and the realism audit.
     pub(crate) fn formed_body(&self, i: usize) -> bool {
         let e = &self.els[i];
-        e.fighting() && e.men > 0.0 && self.reg.formations[e.form].file_w < 1.5 && e.kind != Kind::Artillery
+        e.fighting() && e.men > 0.0 && self.reg.formations[e.form].formed_order() && e.kind != Kind::Artillery
     }
 
     /// Whether body i may use its fastest gait (the run; the gallop for horse) this tick: fleeing,
@@ -456,7 +456,7 @@ impl World {
     pub(crate) fn arrival_clear(&self, e: usize) -> bool {
         let el = &self.els[e];
         let f = &self.reg.formations[el.form];
-        if !(el.men > 0.0 && f.file_w < 1.5 && el.kind != Kind::Artillery) || el.state.out() || el.state.fleeing() {
+        if !(el.men > 0.0 && f.formed_order() && el.kind != Kind::Artillery) || el.state.out() || el.state.fleeing() {
             return true;
         }
         let me = Obb::new(el.pos, el.facing, el.width, el.depth);

@@ -195,6 +195,10 @@ pub struct FormationDef {
     /// Mounted formation.
     #[serde(default)]
     pub mounted: bool,
+    /// Open order: formed, but loosened files that fight as individuals, not as a close-order band
+    /// (open_order 1.5 m). Loose order (skirmish, cav_loose) is file_w >= 2. Close order is neither.
+    #[serde(default)]
+    pub open: bool,
     /// Artillery limbered (cannot fire).
     #[serde(default)]
     pub limbered: bool,
@@ -231,6 +235,15 @@ pub struct FormationDef {
     /// Morale bonus from shoulder-to-shoulder density (close order steadies men).
     #[serde(default)]
     pub morale_bonus: f32,
+}
+
+impl FormationDef {
+    /// A formed body in ordered ranks (close order, or the Roman open file of 1.8 m): not loose
+    /// order (skirmish, cav_loose: file_w >= 2) and not open order (`open`). The bodies the
+    /// displacement rules, the physical audit and the depth bands treat as formed.
+    pub fn formed_order(&self) -> bool {
+        self.file_w < 2.0 && !self.open
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

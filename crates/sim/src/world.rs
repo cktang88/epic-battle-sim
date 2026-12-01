@@ -1311,7 +1311,7 @@ impl World {
             return false;
         }
         let f = &self.reg.formations[e.form];
-        !f.all_round && f.files <= 0.0 && f.file_w <= 1.2 && f.ranks >= 1.0
+        !f.all_round && f.files <= 0.0 && f.formed_order() && f.ranks >= 1.0
     }
 
     /// Men the front band holds when full: files x the ranks that can strike (at least 1).

@@ -143,7 +143,7 @@ impl World {
     /// intersect, per side.
     pub fn friendly_overlaps(&self) -> [u32; 4] {
         let mut n = [0u32; 4];
-        let formed = |e: &Element| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].file_w < 1.5 && e.kind != crate::data::Kind::Artillery;
+        let formed = |e: &Element| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].formed_order() && e.kind != crate::data::Kind::Artillery;
         let ob = |e: &Element| crate::geom::Obb::new(e.pos, e.facing, 0.9 * e.width, 0.9 * e.depth.max(1.0));
         for i in 0..self.els.len() {
             let a = &self.els[i];

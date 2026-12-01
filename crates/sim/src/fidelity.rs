@@ -173,7 +173,7 @@ impl World {
         let formed: Vec<bool> = self
             .els
             .iter()
-            .map(|e| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].file_w < 1.5 && e.kind != Kind::Artillery)
+            .map(|e| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].formed_order() && e.kind != Kind::Artillery)
             .collect();
         let shrunk = |e: &crate::world::Element, k: f32| Obb::new(e.pos, e.facing, k * e.width, k * e.depth.max(1.0));
         let mut hits: Vec<(usize, usize, Option<usize>)> = Vec::new();

@@ -114,7 +114,7 @@ impl World {
                 let p = if e.phs.ft > 0.0 { 1.0 - left / e.phs.ft } else { 1.0 };
                 let (w, d) = (e.phs.fw0 + (e.phs.fwt - e.phs.fw0) * p, e.phs.fd0 + (e.phs.fdt - e.phs.fd0) * p);
                 let ft = &self.reg.formations[e.form_target];
-                let formed_as = e.fighting() && e.men > 0.0 && e.kind != Kind::Artillery && (ft.file_w < 1.5 || self.reg.formations[e.form].file_w < 1.5);
+                let formed_as = e.fighting() && e.men > 0.0 && e.kind != Kind::Artillery && (ft.formed_order() || self.reg.formations[e.form].formed_order());
                 let mut abandoned = false;
                 if self.reshape_to(i, w, d, formed_as) {
                     self.els[i].form_left -= dt;
