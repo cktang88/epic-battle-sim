@@ -116,16 +116,14 @@
    "name": "English (Henry V)",
    "color": "#c0392b",
    "chief": "eng_ma_c", "chief_note": "Henry V commanded the main battle in person, with York the van and Camoys the rear (Gesta Henrici Quinti ch. 12-13; Monstrelet I.147)",
-   "retreat_bearing": 180,
-   "army_break": 0.6
+   "retreat_bearing": 180
   },
   {
    "id": "fr",
    "name": "French (d'Albret)",
    "color": "#2c4a9a",
    "chief": "van_a", "chief_note": "Charles d'Albret, Constable of France, held the command of the army in the King's absence and led the vanguard (Monstrelet I.147; Curry 2005)",
-   "retreat_bearing": 0,
-   "army_break": 0.75
+   "retreat_bearing": 0
   }
  ],
  "oob": [
@@ -1058,7 +1056,8 @@
    "when": {
     "enemy_near": {
      "command": "cav_w",
-     "dist": 330
+     "dist": 330,
+     "gap": 330
     }
    }
   },
@@ -1075,7 +1074,8 @@
    "when": {
     "enemy_near": {
      "command": "cav_e",
-     "dist": 330
+     "dist": 330,
+     "gap": 330
     }
    }
   },
@@ -1178,6 +1178,8 @@
    "at": "11:15",
    "to": "eng_arch_w",
    "from": "eng_ma_c",
+   "sourced_when": {"all": [{"engaged": {"command": "eng_ma_c"}}, {"any": [{"ammo_below": {"command": "eng_arch_w", "frac": 0.05}}, {"routed": {"command": "vanguard", "frac": 0.2}}]}]},
+   "sourced_note": "Gesta Henrici Quinti ch. 13: when their arrows were spent the archers took up axes, stakes and swords (conduct 4.7, Curry p.159 [M]); Monstrelet I.147 (Johnes): the archers, seeing the vanguard thrown into disorder, left their stakes, threw down their bows and fell on with swords, hatchets and mallets [from memory; the disorder of the van by the wounded horses is verified, conduct 'Verification pass']. Either cause, once the King's battle is engaged. 'Disorder' is read by the compensation-inventory rule as the van's first bodies broken, a fifth of its men (routed_k 2). The ammo clause alone was dead: under fire_ranks_k 0 only 5 of the wedges' 12 ranks shoot while the whole body's arrows are pooled, and the French reach the wedges with 40-50% left (triggers_report.md item 3).",
    "order": {
     "kind": "attack",
     "target": "vanguard",
@@ -1205,6 +1207,8 @@
    "at": "11:15",
    "to": "eng_wedge_w",
    "from": "eng_ma_c",
+   "sourced_when": {"all": [{"engaged": {"command": "eng_ma_c"}}, {"any": [{"ammo_below": {"command": "eng_wedge_w", "frac": 0.05}}, {"routed": {"command": "vanguard", "frac": 0.2}}]}]},
+   "sourced_note": "Gesta Henrici Quinti ch. 13: when their arrows were spent the archers took up axes, stakes and swords (conduct 4.7, Curry p.159 [M]); Monstrelet I.147 (Johnes): the archers, seeing the vanguard thrown into disorder, left their stakes, threw down their bows and fell on with swords, hatchets and mallets [from memory; the disorder of the van by the wounded horses is verified, conduct 'Verification pass']. Either cause, once the King's battle is engaged. 'Disorder' is read by the compensation-inventory rule as the van's first bodies broken, a fifth of its men (routed_k 2). The ammo clause alone was dead: under fire_ranks_k 0 only 5 of the wedges' 12 ranks shoot while the whole body's arrows are pooled, and the French reach the wedges with 40-50% left (triggers_report.md item 3).",
    "order": {
     "kind": "attack",
     "target": "vanguard",
@@ -1232,6 +1236,8 @@
    "at": "11:15",
    "to": "eng_wedge_e",
    "from": "eng_ma_c",
+   "sourced_when": {"all": [{"engaged": {"command": "eng_ma_c"}}, {"any": [{"ammo_below": {"command": "eng_wedge_e", "frac": 0.05}}, {"routed": {"command": "vanguard", "frac": 0.2}}]}]},
+   "sourced_note": "Gesta Henrici Quinti ch. 13: when their arrows were spent the archers took up axes, stakes and swords (conduct 4.7, Curry p.159 [M]); Monstrelet I.147 (Johnes): the archers, seeing the vanguard thrown into disorder, left their stakes, threw down their bows and fell on with swords, hatchets and mallets [from memory; the disorder of the van by the wounded horses is verified, conduct 'Verification pass']. Either cause, once the King's battle is engaged. 'Disorder' is read by the compensation-inventory rule as the van's first bodies broken, a fifth of its men (routed_k 2). The ammo clause alone was dead: under fire_ranks_k 0 only 5 of the wedges' 12 ranks shoot while the whole body's arrows are pooled, and the French reach the wedges with 40-50% left (triggers_report.md item 3).",
    "order": {
     "kind": "attack",
     "target": "vanguard",
@@ -1259,6 +1265,8 @@
    "at": "11:15",
    "to": "eng_arch_e",
    "from": "eng_ma_c",
+   "sourced_when": {"all": [{"engaged": {"command": "eng_ma_c"}}, {"any": [{"ammo_below": {"command": "eng_arch_e", "frac": 0.05}}, {"routed": {"command": "vanguard", "frac": 0.2}}]}]},
+   "sourced_note": "Gesta Henrici Quinti ch. 13: when their arrows were spent the archers took up axes, stakes and swords (conduct 4.7, Curry p.159 [M]); Monstrelet I.147 (Johnes): the archers, seeing the vanguard thrown into disorder, left their stakes, threw down their bows and fell on with swords, hatchets and mallets [from memory; the disorder of the van by the wounded horses is verified, conduct 'Verification pass']. Either cause, once the King's battle is engaged. 'Disorder' is read by the compensation-inventory rule as the van's first bodies broken, a fifth of its men (routed_k 2). The ammo clause alone was dead: under fire_ranks_k 0 only 5 of the wedges' 12 ranks shoot while the whole body's arrows are pooled, and the French reach the wedges with 40-50% left (triggers_report.md item 3).",
    "order": {
     "kind": "attack",
     "target": "vanguard",

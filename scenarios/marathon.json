@@ -184,7 +184,6 @@
    "color": "#3b6fd1",
    "chief": "greek_army", "chief_note": "The strategoi gave their days of command to Miltiades, who fought on his own day; the polemarch Callimachus led the right (Hdt 6.110-111)",
    "retreat_bearing": 225,
-   "army_break": 0.6,
    "doctrine": {
     "preset": "hoplite_phalanx",
     "pursuit": "free"
@@ -196,7 +195,6 @@
    "color": "#d1443b",
    "chief": "persian_army", "chief_note": "Datis (Hdt 6.94, 6.118)",
    "retreat_bearing": 60, "refuge": {"at": [2680, 950], "radius": 250, "embark": true, "note": "The fleet drawn up on the beach: the routed Persians made for the ships; the Athenians pursued them to the sea, fought at the ships and took seven, the rest got away (Hdt 6.113-115)"},
-   "army_break": 0.65,
    "doctrine": {
     "preset": "persian_archer_line",
     "fire_range": 190
@@ -543,7 +541,8 @@
    "when": {
     "enemy_near": {
      "command": "greek_army",
-     "dist": 330
+     "dist": 330,
+     "gap": 250
     }
    },
    "to": "plataeans",
@@ -583,7 +582,8 @@
    "when": {
     "enemy_near": {
      "command": "greek_army",
-     "dist": 330
+     "dist": 330,
+     "gap": 250
     }
    },
    "to": "athens_left",
@@ -623,7 +623,8 @@
    "when": {
     "enemy_near": {
      "command": "greek_army",
-     "dist": 330
+     "dist": 330,
+     "gap": 250
     }
    },
    "to": "athens_centre",
@@ -663,7 +664,8 @@
    "when": {
     "enemy_near": {
      "command": "greek_army",
-     "dist": 330
+     "dist": 330,
+     "gap": 250
     }
    },
    "to": "athens_right",

@@ -84,16 +84,14 @@
    "name": "Romans and allies",
    "color": "#c0392b",
    "chief": "rom_army", "chief_note": "The consuls commanded on alternate days; on the day of battle the command was Varro's (Polybius 3.110.4, 3.113.1)",
-   "retreat_bearing": 0,
-   "army_break": 0.97
+   "retreat_bearing": 0
   },
   {
    "id": "car",
    "name": "Carthaginians",
    "color": "#2c3e8a",
    "chief": "car_army", "chief_note": "Hannibal (Polybius 3.114.7)",
-   "retreat_bearing": 180,
-   "army_break": 0.9
+   "retreat_bearing": 180
   }
  ],
  "oob": [
@@ -2293,7 +2291,7 @@
     "pace": "quick"
    },
    "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
-   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_w", "dist": 250}}]},
+   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_w", "dist": 250, "gap": 200}}]},
    "sourced_note": "Polybius 3.115.8-9: the Romans, following the yielding Celts into the centre, came so far that they had the Libyans on both flanks; then the Libyans faced inward and charged. Read as Roman bodies within 250 m of the Libyan block (its half-depth plus a charge run of ~200 m [D]). Replaces centre fatigue > 0.5, which the engine never reaches (bug hunt morale.md 4).",
    "when": {
     "any": [
@@ -2306,7 +2304,7 @@
      {
       "fatigue_above": {
        "command": "car_centre",
-       "value": 0.5
+       "value": 0.75
       }
      }
     ]
@@ -2323,7 +2321,7 @@
     "pace": "quick"
    },
    "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
-   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_e", "dist": 250}}]},
+   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_e", "dist": 250, "gap": 200}}]},
    "sourced_note": "As entry 11, east wing (Polybius 3.115.8-9).",
    "when": {
     "any": [
@@ -2336,7 +2334,7 @@
      {
       "fatigue_above": {
        "command": "car_centre",
-       "value": 0.5
+       "value": 0.75
       }
      }
     ]
