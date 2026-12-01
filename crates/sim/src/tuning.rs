@@ -38,8 +38,6 @@ pub struct Tuning {
     pub pursuit_mult: f32,
     /// Fraction of routers in contact with pursuers who are captured rather than cut down.
     pub capture_frac: f32,
-    /// Melee fatigue per minute of contact (scaled by load).
-    pub melee_fatigue: f32,
     /// Lull threshold: both sides above this fatigue break contact (Sabin pulse).
     pub lull_fatigue: f32,
     /// Bout-end rate per min per unit of push magnitude (Sabin: flurries 'brief'). PROVISIONAL.
@@ -48,10 +46,6 @@ pub struct Tuning {
     pub bout_step_m: f32,
     /// Pause after a bout before contact can resume, s (Goldsworthy/Appian BC 3.68: draw breath). PROVISIONAL.
     pub bout_lull_s: f32,
-    /// How much each contact's pressure is discounted by the share of the body's front it engages
-    /// in the summed-per-front push contest: 1 = as since aa47ccb; 0 = not at all. `melee_power`
-    /// already scales pressure by the contact width, so 1 discounts frontage twice (Marathon
-    /// root-cause analysis: wide hoplite bodies lose the shove to narrow deep blocks).
     /// 1 = pursuing foot runs at the fugitives' pace (0.85 run), 0 = full run (before).
     pub foot_pursuit_k: f32,
     /// Share of the beaten side's wounded (routed/broken bodies) counted dead at the end: left on a
@@ -269,6 +263,11 @@ pub struct Tuning {
     /// facing the old way, and a swarm in flight or riding off with the enemy close behind it can
     /// stay faced toward him the whole way (before).
     pub ltc_pivot: f32,
+    /// How much each contact's pressure is discounted by the share of the body's front it engages
+    /// in the summed-per-front push contest: 1 = as since aa47ccb; 0 = not at all. `melee_power`
+    /// already scales pressure by the contact width, so 1 discounts frontage twice (Marathon
+    /// root-cause analysis: wide hoplite bodies lose the shove to narrow deep blocks).
+    /// Only read when push_bal_k is 0 (push_bal_k = 1 by default supersedes it).
     pub push_share_k: f32,
     /// 1 = the push contest is decided by the total pressure on each body's front (aa47ccb); 0 = pair
     /// by pair, as before aa47ccb.
@@ -596,7 +595,8 @@ pub struct Tuning {
     pub barrier_k: f32,
     /// 1 = a body with its own following ranks pressing close behind it counts as pressed on a
     /// second side in the crowding terms (fewer men strike, more are struck): the Agincourt crush
-    /// (compression_crush.md section 4). 0 = off.
+    /// (compression_crush.md section 4). 0 = off. Superseded while press_k is on (the default):
+    /// combat.rs reads it only when press_k is 0.
     pub crush_k: f32,
     /// (press_k) Compression killing. 1 = a body crammed with no room to step back, held between
     /// enemies on two or more faces or between the enemy and its own pressing rear, is slaughtered
@@ -673,14 +673,12 @@ pub struct Tuning {
     pub f_quick: f32,
     pub f_run: f32,
     pub f_fire: f32,
-    pub f_recover: f32,
 
     // ---- command
     /// Staff processing minutes by era scale (multiplied by leader skill/caution).
     pub staff_min: f32,
     pub courier_mps: f32,
     pub order_loss: f32,
-    pub misread: f32,
     pub succession_min: f32,
     pub leader_exposure: f32,
     pub x_contact_cap: f32,
@@ -1698,7 +1696,6 @@ impl Default for Tuning {
             reach_penalty: 0.4,
             pursuit_mult: 1.0,
             capture_frac: 0.35,
-            melee_fatigue: 0.035,
             lull_fatigue: 0.75,
             bout_end_k: 1.0,
             bout_step_m: 8.0,
@@ -1856,12 +1853,10 @@ impl Default for Tuning {
             f_quick: 0.0017,
             f_run: 0.04,
             f_fire: 0.002,
-            f_recover: 0.02,
 
             staff_min: 1.0,
             courier_mps: 0.0,
             order_loss: 1.0,
-            misread: 1.0,
             succession_min: 1.0,
             leader_exposure: 1.0,
             x_contact_cap: 0.0,
