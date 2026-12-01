@@ -180,3 +180,44 @@ Caveats:
 - Scenario, `scenarios/austerlitz.json` (OOB, script, zones, existing checkpoints).
 - Web search this session (1 of 4 used): Battle of Austerlitz casualty figures. Results included [frenchempire.net](https://www.frenchempire.net/battles/austerlitz/), [napoleon-empire.net](https://napoleon-empire.net/en/battles/austerlitz.php), [Wikipedia (Pratzen plateau / Battle of Austerlitz)](https://www.wikipedia.org/wiki/Pratzen_plateau), [historycrunch.com](https://historycrunch.com/battle-of-austerlitz/). Duffy and Goetz were not reached.
 - Not accessed: Duffy (1977), Goetz (2005), Roberts (2014), Sokolov (2019), Mikhailovsky-Danilevsky, Novitsky. These remain the source needed to settle the Allied column strengths, the Allied killed figure, and the Russian Guard timing.
+
+---
+
+## 8. Disposition keyframes (realism review, 2026-12-01)
+
+The four position checkpoints of section 3 (`legrand_tel_hold`, `legrand_sok_hold`, `liech_cover_centre`, `davout_goldbach_hold`) are replaced by 17 disposition keyframes (`dp_*`). Tags: [V] read in the source this session; [S] secondary source read this session or in the conduct doc; [U] unverified.
+
+### Map frame and its limits
+Goldbach x ~4300-4800 (stream polyline); Telnitz (4650,8800); Sokolnitz (4450,7200) and castle (4330,6950); Kobelnitz (4350,5500); Pratzen plateau hill centre (6500,5700), zone (6100,5900); Stare Vinohrady zone (6900,4900); Santon hill (3900,2500); Olmutz road y ~3400-3500. The French are west and face east (90); the Allies east and face west (270).
+Against the ground (village coordinates, [U] from memory, not checked this session) the map is compressed about 0.6x north of Sokolnitz: Sokolnitz to the Pratzeberg is ~2.9 km east on the ground and 2.05 km on the map; the Santon lies ~2.6 km east of Sokolnitz on the ground but 0.55 km *west* of it on the map. The keyframes therefore use the map's own features, with position sds of 200-600 m. A re-map is an open item, not done here.
+
+### Sourced facts used
+- Battle opened ~08:00 at Telnitz, "which the 3rd Line Regiment defended"; Sokolnitz held by the 26e Legere and tirailleurs (Wikipedia [S]).
+- Mist clearing ~08:45; Napoleon ordered the attack ~15 min later (~09:00); "16,000 troops of Soult's IV Corps"; Vandamme toward the Stare Vinohrady (Wikipedia [S]); St-Hilaire on the Pratzeberg, attacked "on three sides" (frenchempire [S]); the divisions climbed from the Kobelnitz and Puntowitz ravines (napoleon-empire [S]).
+- St-Hilaire's order: the first regiment in line, the second in closed battalion column behind it (Sigler, *Napoleonic Scholarship* 4, 2011 [S]). Battalion interval 8 toises = 15.6 m (1791 Reglement [V], drill_manuals_1791_1792.md), so battalion columns at deploying interval stand ~120 m apart.
+- 4th Column held back on the plateau, then turned back to retake it (historyofwar [S]).
+- Russian Guard moving ~11:30, full assault on the Stare Vinohrady ~13:00 (historyofwar [S]); Rapp's charge ordered by Napoleon "who had now arrived on Stare Vinohrady" (warhistory.org 2019 [S]); hour not sourced [U].
+- Friant's counter-attacks from ~10:00 (historyofwar [S]); the Allied left "dangerously separated" by 14:00 (Wikipedia [S]).
+
+### Keyframes
+| id | at | command | pos (sd) | facing (sd) | spread sd |
+|---|---|---|---|---|---|
+| dp_sth_massed | 08:30 | st_hilaire | 3900,6300 (300) | 90 (20) | 15 |
+| dp_vandamme_massed | 08:30 | vandamme | 3900,5300 (300) | 90 (20) | 15 |
+| dp_telnitz_held | 08:30 | legrand_tel | 4600,8800 (200) | 90 (25) | |
+| dp_sokolnitz_held | 08:30 | legrand_sok | 4380,7250 (250) | 90 (25) | |
+| dp_col1_telnitz | 08:30 | col1 | 5100,8850 (400) | 270 (25) | |
+| dp_col2_descending (C) | 08:30 | col2 | 5100,7600 (500) | 270 (25) | |
+| dp_col4_plateau | 08:30 | col4 | 6700,6000 (350) | 270 (20) | |
+| dp_sth_pratzeberg | 09:45 | st_hilaire | 6000,6100 (350) | 90 (30) | 35 |
+| dp_vandamme_climbing | 10:00 | vandamme | 6300,5000 (400) | 90 (30) | 35 |
+| dp_col4_counter | 09:45 | col4 | 6400,5900 (400) | 270 (35) | |
+| dp_bagration_line (C) | 10:00 | bagration | 6200,3400 (400) | 270 (25) | |
+| dp_lannes_advance (C) | 10:00 | lannes | 4800,3650 (500) | 90 (20) | |
+| dp_rguard_counter | 12:45 | rguard_inf | 7100,4850 (400) | 270 (30) | |
+| dp_vandamme_vinohrady | 12:45 | vandamme | 6800,4950 (400) | 90 (35) | |
+| dp_guard_cav_rapp (C) | 13:15 | guard_cav | 6800,4900 (500) | | |
+| dp_sth_wheel_south (C) | 14:30 | st_hilaire | 5300,7000 (600) | 200 (40) | |
+| dp_friant_goldbach (C) | 14:30 | friant | 4500,8100 (600) | 90 (30) | |
+
+No frontage or depth is tested: no source read gives one for a division or column at Austerlitz.
