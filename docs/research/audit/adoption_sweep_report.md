@@ -167,3 +167,47 @@ were copied):
 - The Zama overlap rise from cav_eleph_report.md (elephants standing on their own foot) is gone now that
   elephants are friend obstacles.
 - **Adopted (default 1).**
+
+## 6. `fire_ranks_k` 2 + `evade_once_k` 1 + `first_volley_k` 1 (casualty_report.md)
+
+Tested on top of the command set and `eleph_horse_k`.
+
+- **A/B (8 seeds): -3.0**, neutral.
+  - The sd per seed is 23.5.
+  - By battle: Hydaspes -8.3, Gaugamela -2.7, Cannae +3.3, Pharsalus +2.5, Marathon +2.2.
+- **Audit (paired):**
+  - **overlap 2.90 -> 4.29 (+1.38 ± 0.39): worse beyond 2 se.**
+  - xcross 0.75 -> 1.88 (+1.12 ± 0.57, 2.0 se)
+  - idle_off 4.86 -> 5.62 (+0.76 ± 0.81)
+  - face3_pct 17.22 -> 17.93
+  - holes 17.70 -> 16.39
+- **Where the overlap rise is.** Hydaspes seed 1 (+3.13) and Hastings seeds 2-4 (+0.7 to +1.5).
+  - **Hydaspes s1.** Elephants (17) 2, in open-order `elephant_line`, stand Idle on four Indian infantry bodies
+    for 76-77 snapshots each. This is the open-order elephant class from item 5, which the invariant does not
+    count.
+  - **Hastings s2.** Franco-Flemish archers 1 stand Idle on Franco-Flemish infantry 2 for 83 snapshots. Duke's
+    knights (first echelon) 6 (`cav_line`) and Norman infantry 6 (`deep_mass`) are flagged for 69 snapshots.
+    These are close-order bodies, yet `battlesim inv` for the same run is 0. The pair at 11:10 overlaps at the
+    audit's 0.9 shrink but not at 0.8. So these are bodies standing touching, flagged within the snapshot
+    rounding (x and y to 1 m, facing to 1 degree across a 38 m front). It is not an invariant overlap.
+- **Invariants:** 0.
+- **Not adopted as a set** (the audit gate). Overlap is worse beyond 2 se. Its real part, and most of the xcross
+  rise (Hydaspes s1 +2.87), is the open-order elephant class, which belongs to the movement and data owners. The
+  next test runs the two small fixes without `fire_ranks_k`.
+
+**`evade_once_k` 1 + `first_volley_k` 1** (without `fire_ranks_k`), tested on the same base:
+- **A/B (8 seeds): +4.8**, neutral.
+  - The sd per seed is 34.8.
+  - By battle: Pharsalus +5.7, Austerlitz +2.0, Waterloo +1.9, Hydaspes -5.9.
+- **Audit (paired), level or better:**
+  - overlap 2.90 -> 2.71 (-0.19 ± 0.55)
+  - xcross 0.75 -> 0.91 (+0.15 ± 0.16)
+  - face3_pct 17.22 -> 16.70
+  - drift 2.66 -> 2.42 (-0.23 ± 0.12)
+  - idle_off 4.86 -> 4.52
+  - holes 17.70 -> 17.02
+- **Invariants:** 0.
+- **Adopted (default 1).**
+- **`fire_ranks_k` 2 is the part that fails the audit**, by the difference between the two runs. It stays at 0.
+  The thrown-weapon rule (two pila a man, Polybius 6.23) and the loose-order rule (`fire_ranks_k` 1) were not
+  split here.

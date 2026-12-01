@@ -1360,10 +1360,12 @@ pub struct Tuning {
     pub fire_ranks_k: f32,
     /// (evade_once_k, bug hunt #5) 1 = one break-before-contact roll for a horse charge on horse, and
     /// none when javelin horse has just ridden off (`outrun`); 0 = old (a leftover debug roll, then a
-    /// second roll that could rout a body that had evaded).
+    /// second roll that could rout a body that had evaded). Adopted (default 1, with first_volley_k):
+    /// adoption_sweep_report.md 6.
     pub evade_once_k: f32,
     /// (first_volley_k, bug hunt #7) 1 = the first volley after a pause of 90 s gets its first-volley
     /// effect on the tick it is fired (first_left was set only after compute_fire had read it). 0 = old.
+    /// Adopted (default 1): adoption_sweep_report.md 6.
     pub first_volley_k: f32,
     /// (offmap_pursuit_k, bug hunt #4) 1 = a fugitive body that leaves the map is followed off it not
     /// only by a pursuer locked on it but by every enemy body already pursuing fugitives of its side
@@ -2051,8 +2053,8 @@ impl Default for Tuning {
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,
-            evade_once_k: 0.0,
-            first_volley_k: 0.0,
+            evade_once_k: 1.0,
+            first_volley_k: 1.0,
             offmap_pursuit_k: 0.0,
             flee_round_k: 1.0,
             relief_pass_k: 0.0,
