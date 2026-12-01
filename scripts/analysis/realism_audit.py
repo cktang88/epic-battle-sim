@@ -13,7 +13,9 @@ Flags things that cannot happen on a real field, independent of the score:
             guns are not counted. Snapshots carry x, y, w, d to 0.1 m and facing to 0.1 deg
             (open_order_report.md: rounding to 1 m flagged touching bodies)
   ovl_beast, ovl_loose  the overlap pairs with an elephant or chariot body / with a loose body
-  xcross    subset of overlap where the two bodies' facings differ by >30 deg (an "X" of crossing lines)
+  relief    friend pairs on each other's ground while one passes the other's line in a relief (snapshot
+            key 'pl', phys.rs `relief_passing`): not in overlap, as in `inv` and the eval's physical aspect
+  xcross    subset of overlap where the two bodies' lines cross at >30 deg (an "X"; as inv `crossing`)
   enemy_in  enemy close-order bodies interpenetrating while neither is in melee (0.9 shrink, as inv)
   face      formed, non-fleeing bodies within 400 m of an enemy that face >60 deg away from the nearest enemy
   shape     march/route columns that are wider than deep (a closed column of divisions IS wider than deep:
@@ -247,12 +249,16 @@ def main():
             if a['s'] == b['s']:
                 if not ground_overlap(a, b, ka, kb, solids):
                     continue
+                # (a relief passing a line: the passage, counted apart as `inv` and the eval do)
+                if a.get('pl') or b.get('pl'):
+                    tot['relief'] += 1
+                    continue
                 tot['overlap'] += 1
                 if 'beast' in (ka, kb):
                     tot['ovl_beast'] += 1
                 if 'loose' in (ka, kb):
                     tot['ovl_loose'] += 1
-                if angdiff(a['f'], b['f']) > 30:
+                if min(angdiff(a['f'], b['f']), 180 - angdiff(a['f'], b['f'])) > 30:  # lines crossing, as inv
                     tot['xcross'] += 1; ex['xcross'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
                 ex['overlap'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
             elif ka == kb == 'solid' and a['a'] != 'Melee' and b['a'] != 'Melee' and overlap(a, b):

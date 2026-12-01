@@ -304,6 +304,9 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 // moved, turned or reshaped this tick, or marched the last (the invariants' passage of
                 // a loose body through a friend's line, phys.rs `transit`; realism_audit.py)
                 "mv": e.pos.dist(e.ph.p0) > 1e-3 || e.facing != e.ph.f0 || e.width > e.ph.w0 + 1e-3 || e.depth > e.ph.d0 + 1e-3 || e.phs.marched,
+                // passing a friend's line in a relief (phys.rs `relief_passing`): an overlap with a
+                // friend is the passage, not a violation (`inv`, the eval's physical aspect)
+                "pl": w.relief_passing(i),
                 "M": (e.morale * 100.0).round() / 100.0, "C": (e.cohesion * 100.0).round() / 100.0, "F": (e.fatigue * 100.0).round() / 100.0,
                 "st": format!("{:?}", e.state), "a": format!("{:?}", e.act), "fm": w.reg.formations[e.form].id,
                 "k": e.contacts.iter().map(|&(j, a)| [j as u32, a as u32]).collect::<Vec<_>>(),

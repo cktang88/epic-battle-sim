@@ -205,6 +205,37 @@ fn oa_gap_neg(w: &World, a: usize, b: usize) -> bool {
     w.occ_gap_axis(a, b).0 < -0.25
 }
 
+/// How two bodies' occupied grounds stand to each other (`World::ground_pair`): the one
+/// definition of "standing on each other's ground" used by the invariant checker (`inv`,
+/// physical_invariants.rs), the eval's physical aspect (fidelity.rs `fid_sample`) and, in Python,
+/// the realism audit (open_order_report.md, idle_label_report.md).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum GroundPair {
+    /// not both ground-holding, not held apart (a loose body against another open-order body), or
+    /// clear of each other
+    Clear,
+    /// a loose body of men on ground its friends leave free (`loose_room`), or passing through a
+    /// friend's line (`loose_transit`): not a violation
+    Exempt(&'static str),
+    /// the occupied grounds at gap `g` (m, negative inside each other; it may be shallower than
+    /// the 0.25 m allowance: `ground_viol` judges)
+    Ovl { g: f32, both_formed: bool },
+}
+
+/// What an overlap of two occupied grounds is (`World::ground_viol`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum GroundViol {
+    /// within the 0.25 m allowance, or enemies in melee
+    None,
+    /// friends, one of them passing the other's line in a relief (a documented exception)
+    Relief { xcross: bool },
+    /// friends standing on each other's ground: `cls` formed, beast or loose; `xcross` their lines
+    /// cross (an X); `ovl90` their boxes shrunk to 0.9 still intersect
+    Friend { cls: &'static str, xcross: bool, ovl90: bool },
+    /// formed enemies inside each other while neither is in melee
+    Enemy,
+}
+
 /// Leaders ride at most at a gallop: 11-13 m/s (horses.md, "Canter and gallop" [S]); the upper end.
 pub const LEADER_GALLOP: f32 = 13.0;
 impl World {
@@ -323,6 +354,96 @@ impl World {
         let mut o = self.occ(i);
         o.b.c = p;
         o
+    }
+
+    /// Whether bodies a and b stand on each other's ground, by the ground they occupy (`occ`):
+    /// close-order bodies by their rectangles; an elephant or chariot body by its beasts or cars;
+    /// a loose body of men against close-order friends only when the ground they leave it is too
+    /// small for its men (`loose_room_at`, with a 0.25 m strip round its footprint), and not while
+    /// it marches through their line or they move onto it (`transit`; a passage of lines, Polybius
+    /// 15.9.9, 15.13.1). Open-order enemies are not counted (see `check_invariants`).
+    pub(crate) fn ground_pair(&self, a: usize, b: usize) -> GroundPair {
+        if a == b || !self.occ_body(a) || !self.occ_body(b) {
+            return GroundPair::Clear;
+        }
+        let (ea, eb) = (&self.els[a], &self.els[b]);
+        if ea.pos.dist(eb.pos) > 0.5 * (ea.width + ea.depth + eb.width + eb.depth) {
+            return GroundPair::Clear;
+        }
+        let both_formed = self.formed_body(a) && self.formed_body(b);
+        // (open-order bodies: friends only, by the ground their elements stand on; formed enemies
+        // in each other are counted between formed bodies)
+        if !both_formed && (ea.side != eb.side || !self.occ_pair(a, b)) {
+            return GroundPair::Clear;
+        }
+        // (a loose body of men marching through a formed friend's line, or a formed body moving
+        // onto ground its loose friends stand on, which they leave as it comes (the velites falling
+        // back before their own line, Polybius 15.9.9, 15.13.1): the men pass through the
+        // intervals, a passage of lines, counted apart as the relief)
+        let marching = |k: usize| {
+            let e = &self.els[k];
+            e.pos.dist(e.ph.p0) > 1e-3 || e.width > e.ph.w0 + 1e-3 || e.depth > e.ph.d0 + 1e-3 || e.facing != e.ph.f0
+        };
+        if self.loose_men(a) || self.loose_men(b) {
+            let l = if self.loose_men(a) { a } else { b };
+            if !oa_gap_neg(self, a, b) {
+                return GroundPair::Clear;
+            }
+            // (its men stand on the ground its friends leave free: `loose_crowded`; short of it by
+            // no more than a 0.25 m strip round its footprint, the same allowance as for two
+            // close-order rectangles: the men are not drawn to the centimetre)
+            let el = &self.els[l];
+            if self.loose_room_at(l, el.pos, true) >= -0.5 * (el.width + el.depth) {
+                return GroundPair::Exempt("loose_room");
+            }
+            if [a, b].iter().any(|&k| if k == l { self.transit(k) } else { marching(k) }) {
+                return GroundPair::Exempt("loose_transit");
+            }
+        }
+        let g = if both_formed { ea.obb().gap(&eb.obb()) } else { self.occ_gap_axis(a, b).0 };
+        if g >= 0.0 {
+            return GroundPair::Clear;
+        }
+        GroundPair::Ovl { g, both_formed }
+    }
+
+    /// Body i is passing a friend's line in a relief at this tick's start or end (`ground_viol`;
+    /// the snapshot key `pl`, realism_audit.py).
+    pub fn relief_passing(&self, i: usize) -> bool {
+        self.passing_lines(i) || self.els[i].ph.passing0
+    }
+
+    /// What an overlap at gap `g` of bodies a and b (`ground_pair`) is. Deeper than 0.25 m, a
+    /// quarter of a rank's depth (the footprints are ideal rectangles, and a body's men are not
+    /// drawn to the centimetre): friends stand on each other's ground, unless one is passing the
+    /// other's line at the tick's start or end (a relief: the moves that made the overlap were made
+    /// while passing); formed enemies are inside each other unless one is in melee (and their boxes
+    /// shrunk to 0.9 intersect: men pressed face to face are not inside each other).
+    pub(crate) fn ground_viol(&self, a: usize, b: usize, g: f32, both_formed: bool) -> GroundViol {
+        if g >= -0.25 {
+            return GroundViol::None;
+        }
+        let (ea, eb) = (&self.els[a], &self.els[b]);
+        let g90 = if both_formed { Obb::new(ea.pos, ea.facing, 0.9 * ea.width, 0.9 * ea.depth.max(1.0)).gap(&Obb::new(eb.pos, eb.facing, 0.9 * eb.width, 0.9 * eb.depth.max(1.0))) } else { g };
+        let xcross = crossing(ea.facing, eb.facing);
+        if ea.side == eb.side {
+            if self.relief_passing(a) || self.relief_passing(b) {
+                return GroundViol::Relief { xcross };
+            }
+            let cls = if both_formed {
+                "formed"
+            } else if self.beast_body(a) || self.beast_body(b) {
+                "beast"
+            } else {
+                "loose"
+            };
+            return GroundViol::Friend { cls, xcross, ovl90: g90 < 0.0 };
+        }
+        if ea.act != Act::Melee && eb.act != Act::Melee && g90 < 0.0 {
+            GroundViol::Enemy
+        } else {
+            GroundViol::None
+        }
     }
 
     /// A loose body of men (open order, not beasts or cars) in the ranks.
@@ -1308,41 +1429,14 @@ impl World {
                 if (ea.pos.y - eb.pos.y).abs() > 0.5 * (ea.width + ea.depth + eb.width + eb.depth) {
                     continue;
                 }
-                let both_formed = self.formed_body(a) && self.formed_body(b);
-                // (open-order bodies: friends only, by the ground their elements stand on; formed
-                // enemies in each other are counted below between formed bodies, as before)
-                if !both_formed && (ea.side != eb.side || !self.occ_pair(a, b)) {
-                    continue;
-                }
-                // (a loose body of men marching through a formed friend's line, or a formed body
-                // moving onto ground its loose friends stand on, which they leave as it comes (the
-                // velites falling back before their own line, Polybius 15.9.9, 15.13.1): the
-                // men pass through the intervals, a passage of lines, counted apart as the relief)
-                let marching = |k: usize| {
-                    let e = &self.els[k];
-                    e.pos.dist(e.ph.p0) > 1e-3 || e.width > e.ph.w0 + 1e-3 || e.depth > e.ph.d0 + 1e-3 || e.facing != e.ph.f0
+                let (g, both_formed) = match self.ground_pair(a, b) {
+                    GroundPair::Clear => continue,
+                    GroundPair::Exempt(why) => {
+                        *log.exempt.entry(why.into()).or_default() += 1;
+                        continue;
+                    }
+                    GroundPair::Ovl { g, both_formed } => (g, both_formed),
                 };
-                if self.loose_men(a) || self.loose_men(b) {
-                    let l = if self.loose_men(a) { a } else { b };
-                    if !oa_gap_neg(self, a, b) {
-                        continue;
-                    }
-                    // (its men stand on the ground its friends leave free: `loose_crowded`; short of
-                    // it by no more than a 0.25 m strip round its footprint, the same allowance as
-                    // for two close-order rectangles: the men are not drawn to the centimetre)
-                    let el = &self.els[l];
-                    if self.loose_room_at(l, el.pos, true) >= -0.5 * (el.width + el.depth) {
-                        *log.exempt.entry("loose_room".into()).or_default() += 1;
-                        continue;
-                    }
-                    if [a, b].iter().any(|&k| if k == l { self.transit(k) } else { marching(k) }) {
-                        *log.exempt.entry("loose_transit".into()).or_default() += 1;
-                        continue;
-                    }
-                }
-                let oa = Obb::new(ea.pos, ea.facing, ea.width, ea.depth);
-                let obb_b = Obb::new(eb.pos, eb.facing, eb.width, eb.depth);
-                let g = if both_formed { oa.gap(&obb_b) } else { self.occ_gap_axis(a, b).0 };
                 let key = (a.min(b) as u32, a.max(b) as u32);
                 // any overlap, however shallow, must be resolved: two friends at a slight negative
                 // gap that neither steps out of is a deadlock (STUCK_S)
@@ -1366,23 +1460,16 @@ impl World {
                         }
                     }
                 }
-                // (deeper than 0.25 m, a quarter of a rank's depth: the footprints are ideal
-                // rectangles, and a body's men are not drawn to the centimetre)
-                if g >= -0.25 {
+                let viol = self.ground_viol(a, b, g, both_formed);
+                if let GroundViol::Relief { xcross } = viol {
+                    *log.exempt.entry("relief".into()).or_default() += 1;
+                    if xcross {
+                        *log.exempt.entry("relief_xcross".into()).or_default() += 1;
+                    }
+                    rl.insert(key);
                     continue;
                 }
-                let g90 = if both_formed { Obb::new(ea.pos, ea.facing, 0.9 * ea.width, 0.9 * ea.depth.max(1.0)).gap(&Obb::new(eb.pos, eb.facing, 0.9 * eb.width, 0.9 * eb.depth.max(1.0))) } else { g };
-                if ea.side == eb.side {
-                    // (passing at the tick's start or end: the moves that made the overlap were made
-                    // while one of them was passing)
-                    if self.passing_lines(a) || self.passing_lines(b) || ea.ph.passing0 || eb.ph.passing0 {
-                        *log.exempt.entry("relief".into()).or_default() += 1;
-                        if crossing(ea.facing, eb.facing) {
-                            *log.exempt.entry("relief_xcross".into()).or_default() += 1;
-                        }
-                        rl.insert(key);
-                        continue;
-                    }
+                if let GroundViol::Friend { cls, xcross, ovl90 } = viol {
                     if !log.prev_friend.contains(&key) {
                         let why = if self.tick <= 1 {
                             "initial".to_string()
@@ -1413,18 +1500,11 @@ impl World {
                         Some("relief_end") => *log.exempt.entry("relief_tail".into()).or_default() += 1,
                         _ => {
                             log.friend_ovl += 1;
-                            let cls = if both_formed {
-                                "formed"
-                            } else if self.beast_body(a) || self.beast_body(b) {
-                                "beast"
-                            } else {
-                                "loose"
-                            };
                             *log.friend_cls.entry(cls.into()).or_default() += 1;
-                            if crossing(ea.facing, eb.facing) {
+                            if xcross {
                                 log.friend_xcross += 1;
                             }
-                            if g90 < 0.0 {
+                            if ovl90 {
                                 log.friend_ovl90 += 1;
                             }
                         }
@@ -1441,7 +1521,7 @@ impl World {
                         );
                     }
                     fr.insert(key);
-                } else if ea.act != Act::Melee && eb.act != Act::Melee && g90 < 0.0 {
+                } else if viol == GroundViol::Enemy {
                     log.enemy_in += 1;
                     if !log.prev_enemy.contains(&key) {
                         let why = self.onset_cause(a, b);

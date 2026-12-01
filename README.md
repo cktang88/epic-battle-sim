@@ -212,8 +212,11 @@ arrive in time, a position held under attack) stay scored.
   `docs/research/grading/<battle>.md` (section "Contact keyframes").
 - **Physical.** Computed from the run (the in-engine version of `scripts/analysis/realism_audit.py`, sampled
   once a minute; teleports every tick). Hard invariants, with tolerance zero, each scored 1/(1 + violations):
-  formed friendly bodies overlapping, the X-crossings among them, formed enemy bodies interpenetrating outside
-  melee, fugitives running through a formed enemy body, and any step faster than a man (7 m/s) or a horse
+  friendly bodies standing on each other's ground (counted as `battlesim inv` counts them, by one shared
+  function, phys.rs `ground_pair`/`ground_viol`: close order by its rectangles deeper than 0.25 m, elephants and
+  chariots by their beasts and cars, loose men when crowded off their friends' ranks; a relief passing a line is
+  not counted; docs/research/audit/idle_label_report.md), the X-crossings among them, formed enemy bodies
+  interpenetrating outside melee, fugitives running through a formed enemy body, and any step faster than a man (7 m/s) or a horse
   (12 m/s). Soft measures, z = share / tolerance: formed bodies facing more than 60° away from the nearest free
   enemy within 400 m (tolerance 10% of body-minutes) and bodies in melee with no enemy within 25 m (5%). The
   facing measure leaves out bodies in hand contact (in melee, in a lull or touching an enemy: their facing is the

@@ -1453,8 +1453,9 @@ impl World {
                     e.charge = None;
                     e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
                     // (hold_march_k) a body on a hold order still short of its station (a rallied
-                    // body led back to its slot) is marching there, not standing idle
-                    if self.tun.hold_march_k > 0.0 && e.target.is_none() && !e.closing && e.pos.dist(e.goal) > 3.0 && !e.melee_any {
+                    // body led back to its slot) is marching there, not standing idle (by its
+                    // waypoints, as the attack march below)
+                    if self.tun.hold_march_k > 0.0 && e.target.is_none() && !e.closing && (!e.via.is_empty() || e.pos.dist(e.goal) > 3.0) && !e.melee_any {
                         e.act = Act::Moving;
                     }
                     // wheel to face a close threat in front sector or flank
@@ -2841,7 +2842,10 @@ impl World {
             // (sup_hold_k) Moving while it is still short of its goal by more than the march's own
             // arrival tolerance (3 m); not Idle while it walks the last 15 m
             let arrive = if self.tun.sup_hold_k > 0.0 { 3.0 } else { 15.0 };
-            e.act = if e.pos.dist(e.goal) > arrive { Act::Moving } else { Act::Idle };
+            // (the march goes by its waypoints, then to the goal: movement.rs steps the body to
+            // `via.front()`, and passes a waypoint only once it is there (via_reach_k). A body with a
+            // waypoint still ahead is marching however near the goal lies; idle_label_report.md)
+            e.act = if !e.via.is_empty() || e.pos.dist(e.goal) > arrive { Act::Moving } else { Act::Idle };
             e.charge = None;
             // (front_k) the fight over, it re-forms on its order's front
             if self.tun.front_k > 0.0 && !e.melee_any {
@@ -2866,7 +2870,11 @@ impl World {
                 e.sup_gap = gap;
                 e.goal = e.pos + ax * (clear - gap);
                 e.charge = None;
-                e.act = if (clear - gap).abs() > 3.0 { Act::Moving } else { Act::Idle };
+                // (a body with a waypoint ahead marches on to it: movement.rs steps it to
+                // `via.front()`, not to this station, so it is Moving, not Idle; Pompey's horse
+                // riding round to its waypoint at 2.4 m/s behind its own foot, Pharsalus s2
+                // 30:00-35:00, was labelled Idle here; idle_label_report.md)
+                e.act = if !e.via.is_empty() || (clear - gap).abs() > 3.0 { Act::Moving } else { Act::Idle };
                 return;
             }
         }
@@ -2876,7 +2884,11 @@ impl World {
         // Wavering troops won't close; Shaken ones may stall into a firefight
         if st == MState::Wavering {
             let e = &mut self.els[i];
-            e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
+            // (it does not close, but a body still short of a waypoint of its order marches on to
+            // it: movement.rs steps it to `via.front()`, so it is Moving, not Idle; Pompey's horse,
+            // Wavering, rode to its waypoint at 2.4 m/s labelled Idle, Pharsalus s2 30:00-35:00;
+            // idle_label_report.md)
+            e.act = if e.target.is_some() { Act::Firing } else if !e.via.is_empty() { Act::Moving } else { Act::Idle };
             e.goal = e.pos;
             e.charge = None;
             return;

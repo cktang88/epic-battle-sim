@@ -30,9 +30,9 @@ pub const NPHYS: usize = 7;
 pub const PHYS_NAMES: [&str; NPHYS] = ["overlap", "xcross", "enemy_in", "rout_thru", "teleport", "facing", "melee_gap"];
 pub const PHYS_HARD: usize = 5;
 const PHYS_DESC: [&str; NPHYS] = [
-    "formed friendly bodies standing on each other's ground (boxes shrunk to 0.9 intersect), pair-minutes",
-    "of those, pairs crossing at more than 30 deg (an X of lines marching through each other), pair-minutes",
-    "formed enemy bodies interpenetrating while neither is in melee, pair-minutes",
+    "friendly bodies standing on each other's ground as `battlesim inv` counts it (close order: rectangles deeper than 0.25 m; elephants and chariots by their beasts and cars; loose men when crowded off their friends' ranks; a relief passing a line not counted), pair-minutes",
+    "of those, pairs whose lines cross at more than 30 deg (an X of lines marching through each other), pair-minutes",
+    "formed enemy bodies interpenetrating while neither is in melee (deeper than 0.25 m, boxes shrunk to 0.9 intersect), pair-minutes",
     "fugitives inside a formed enemy body (running through it; boxes shrunk to 0.7), body-minutes",
     "a body moving faster than a man (7 m/s) or a horse (12 m/s) can in one tick, body-ticks",
     "formed bodies out of hand contact facing more than 60 deg away from the nearest free enemy within 400 m (a body screened from it by friends: from its command's front), share of body-minutes",
@@ -175,6 +175,7 @@ impl World {
             .iter()
             .map(|e| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].formed_order() && e.kind != Kind::Artillery)
             .collect();
+        let occ: Vec<bool> = (0..n).map(|i| self.occ_body(i)).collect();
         let shrunk = |e: &crate::world::Element, k: f32| Obb::new(e.pos, e.facing, k * e.width, k * e.depth.max(1.0));
         let mut hits: Vec<(usize, usize, Option<usize>)> = Vec::new();
         let mut den = [0.0f64; NPHYS];
@@ -189,26 +190,32 @@ impl World {
             nb.clear();
             // the grid was built at the start of the tick: 30 m of slack for the tick's movement
             self.grid.query(e.pos, r + 30.0, |j| nb.push(j));
-            if formed[i] {
-                let ob = shrunk(e, 0.9);
+            // overlap, xcross, enemy_in: bodies on each other's ground as `battlesim inv` counts
+            // them (phys.rs `ground_pair`, `ground_viol`): close order by the rectangles, elephants
+            // and chariots by their beasts and cars, loose men by crowding (open_order_report.md).
+            // A relief passing a line is not counted; the checker's onset bookkeeping (a pair the
+            // scenario's layout puts inside each other at t = 0, the tail of a relief) is not
+            // kept here.
+            if occ[i] {
                 for &j in &nb {
                     let j = j as usize;
-                    if j <= i || !formed[j] {
+                    if j <= i || !occ[j] {
                         continue;
                     }
-                    let o = &self.els[j];
-                    if e.pos.dist(o.pos) > 0.5 * (e.width + o.width + e.depth + o.depth) || ob.gap(&shrunk(o, 0.9)) >= 0.0 {
-                        continue;
-                    }
-                    if o.side == e.side {
-                        hits.push((0, i, Some(j)));
-                        if angdiff_deg(e.facing.to_degrees(), o.facing.to_degrees()) > 30.0 {
-                            hits.push((1, i, Some(j)));
+                    let crate::phys::GroundPair::Ovl { g, both_formed } = self.ground_pair(i, j) else { continue };
+                    match self.ground_viol(i, j, g, both_formed) {
+                        crate::phys::GroundViol::Friend { xcross, .. } => {
+                            hits.push((0, i, Some(j)));
+                            if xcross {
+                                hits.push((1, i, Some(j)));
+                            }
                         }
-                    } else if e.act != Act::Melee && o.act != Act::Melee {
-                        hits.push((2, i, Some(j)));
+                        crate::phys::GroundViol::Enemy => hits.push((2, i, Some(j))),
+                        _ => {}
                     }
                 }
+            }
+            if formed[i] {
                 // facing: against the nearest enemy that is free (standing, not locked in melee).
                 // Not for a body in hand contact (in melee, in a bout's lull, or touching an enemy):
                 // its facing is set by the fight it is in, which it cannot leave to wheel (a formed
