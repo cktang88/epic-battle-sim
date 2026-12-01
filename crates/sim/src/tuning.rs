@@ -1074,7 +1074,7 @@ pub struct Tuning {
     /// ground cap: 1 - disorder x rough_sens x 20 x (1.3 - 0.5 drill), at least 0.15). A sarissa
     /// phalanx cannot be formed on a rocky crest in a quarter of an hour (Polybius 18.25.7: Nicanor's
     /// column, on broken ground and still in march order, could not form; 18.31 the phalanx needs
-    /// level, open ground). 0 = old.
+    /// level, open ground). 0 = old. Default 1 (A/B +0.7 at 4 seeds, engine_realism_report.md).
     pub form_ground_k: f32,
     /// (pursuit_anchor_k) 1 = a body that has pursued to its limit (500 m ordered, 1800 m free) is
     /// not tempted into a fresh chase from the end of the last one: it goes back to its station
@@ -1438,7 +1438,7 @@ impl Default for Tuning {
             line_room_k: 2.0,
             reserve_shock: 0.0,
             front_k: 0.0,
-            form_ground_k: 0.0,
+            form_ground_k: 1.0,
             pursuit_anchor_k: 0.0,
             remnant_k: 1.0,
             via_reach_k: 1.0,

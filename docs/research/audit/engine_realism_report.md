@@ -1,7 +1,7 @@
 # Engine realism: stale facing, fugitives at the edge, gaps, command fronts, scattered charges
 
-New switches (crates/sim/src/tuning.rs): `front_k`, `flee_off_k`, `close_k`, `pursuit_anchor_k`, `form_ground_k`
-(default 0); `remnant_k`, `via_reach_k` (adopted, default 1); `plan_waits` 2 (adopted). One unconditional fix: the battle history is recorded at t = 0.
+New switches (crates/sim/src/tuning.rs): `front_k`, `flee_off_k`, `close_k`, `pursuit_anchor_k`, 
+(default 0); `remnant_k`, `via_reach_k` `form_ground_k` (adopted, default 1); `plan_waits` 2 (adopted). One unconditional fix: the battle history is recorded at t = 0.
 New checkpoint kind `on_field` (fraction of a command's men still on the map). Audit script
 `scripts/analysis/realism_audit.py` gains `spread` (per-command facing spread), `idle_off`, `holes`, `edge`
 and `face2`. With the four default-0 switches off, output is byte-identical to main apart from the t = 0
@@ -15,7 +15,7 @@ history record, which changes only checkpoint evaluation (checked: Hastings, Zam
 | `front_k` | idle formed bodies stand on their order's front; threat layer judged from that front; horse a threat only above its walk; foot faces about man by man | **-52.0** (old main; Gaugamela -11.4, Hydaspes -7.7, Cannae -6.9, Zama -5.7, Leuctra -5.1) | WORSE, keep off; re-test on the new keyframes (eng2_front_v4 queued) |
 | `close_k` | lines close intervals left by broken bodies, toward the standard | -15.4 | UNCLEAR, keep off |
 | `flee_off_k` | fugitives leave the map; off-map pursuit from the pursuit model | -14.6 at 4, **-14.5 at 8 seeds** (thr 17; Hastings -5.2, Thermopylae -3.9, Pharsalus -2.5, Agincourt -2.4); 16-seed stage running (eng_fleeab) | UNCLEAR, keep off until the army-level pursuit exists |
-| `form_ground_k` | formation change time divided by the target formation's ground cap | A/B running (eng_fg) | off |
+| `form_ground_k` | formation change time divided by the target formation's ground cap | **+0.7** | **adopted (default 1)** |
 | `line_face_k` | (existing) square to the face of the target | -19.4 | UNCLEAR |
 | `line_charge_k` | (existing) charge square at the face before it | **-37.7** (Hydaspes -11.9, Cynoscephalae -8.6, Thermopylae -7.4) | WORSE |
 | `line_face_k`+`line_charge_k` | | **-30.2** (Hydaspes -23.7) | WORSE |
@@ -174,9 +174,9 @@ bodies converging on single enemy bodies).
   leader counts as planned while any unfired script entry targets his command, a parent, or (new) a descendant.
   Seed 1: no 12:04 initiative; the Union Brigade's order comes at 14:17 after d'Erlon's attack. Caveat: an unfired
   conditional (`when`) entry for a subordinate also holds the parent's initiative for as long as it stays unfired.
-- **Cynoscephalae b1 (`form_ground_k`, default 0).** Change time / ground cap of the target formation (the cap the
+- **Cynoscephalae b1 (`form_ground_k`, adopted).** Change time / ground cap of the target formation (the cap the
   march already uses; Polybius 18.25.7, 18.31). Seed 1: at 08:45 33 of Nicanor's 38 bodies are still in march order
-  (old: all 38 formed). The halt while changing formation is the existing rule. A/B running.
+  (old: all 38 formed). The halt while changing formation is the existing rule. A/B +0.7 at 4 seeds.
 - Not done: Cynoscephalae b3 (closed-up bodies sliding while idle; drift at `--every=60` is 0.2-0.6 m/s on several
   kinds, not traced), Gaugamela taxeis facing spread on the oblique march (command-front item, not built), a
   shadow/follow order kind (Hydaspes, Coenus), Austerlitz column convergence on an attack point, guns that never
