@@ -2148,6 +2148,307 @@
    "kind": "leader_killed",
    "command": "pom_left",
    "desc": "L. Domitius Ahenobarbus killed by the horse while fleeing from the camp to the hills (BC 3.99; Appian BC 2.82). Happened after the field battle, so grade C"
+  },
+  {
+   "id": "ph0700_pom_r1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_r1",
+   "at": "07:00",
+   "pos": [
+    819,
+    1900
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Cilician legion and Spanish cohorts on Pompey's right, by the river (BC 3.88.3 [V]). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_pom_c1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_c1",
+   "at": "07:00",
+   "pos": [
+    1510,
+    1900
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Scipio with the Syrian legions in the centre (BC 3.88.2 [V]). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_pom_l1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_l1",
+   "at": "07:00",
+   "pos": [
+    2201,
+    1900
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Legions I and III on Pompey's left, Pompey with them (BC 3.88.1-2 [V]). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_cae_l1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_l1",
+   "at": "07:00",
+   "pos": [
+    738,
+    2300
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "IX and VIII on Caesar's left, against the river, under Antony (BC 3.89.1-2 [V]). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_cae_c1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_c1",
+   "at": "07:00",
+   "pos": [
+    1450,
+    2300
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Centre under Cn. Domitius (BC 3.89.2 [V]). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_cae_r1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_r1",
+   "at": "07:00",
+   "pos": [
+    2162,
+    2300
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "X on the right under P. Sulla, Caesar opposite Pompey (BC 3.89.1-2 [V]). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_pom_cav",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_cav",
+   "at": "07:00",
+   "pos": [
+    2830,
+    1860
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Because the river covered his right, Pompey 'placed all his cavalry, archers, and slingers, on his left wing' (BC 3.88.6 [V]); 7,000 horse (BC 3.84.4). Frame: the Enipeus with its steep banks on Pompey's right (BC 3.88.6 [V]) is the river at x ~430; Pompey faces south, Caesar north. Positions are the scenario deployment (no source gives distances), sd 150 m."
+  },
+  {
+   "id": "ph0700_cae_fourth",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_fourth",
+   "at": "07:00",
+   "pos": [
+    2570,
+    2550
+   ],
+   "pos_sd": 150,
+   "facing": 45,
+   "facing_sd": 30,
+   "desc": "Six cohorts drawn from the third line formed a fourth line 'opposed to Pompey's cavalry' behind Caesar's right (BC 3.89.3-4 [V]; Plutarch Pomp. 69.3 hidden behind the horse). Facing out toward the cavalry's approach; exact place not given."
+  },
+  {
+   "id": "ph0700_cae_third",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_third",
+   "at": "07:00",
+   "pos": [
+    1460,
+    2460
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Third line held back, ordered not to charge without Caesar's command (BC 3.89.4 [V])."
+  },
+  {
+   "id": "ph0720_pom_r1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_r1",
+   "at": "07:20",
+   "pos": [
+    819,
+    1900
+   ],
+   "pos_sd": 100,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "Pompey ordered his men 'to await Caesar's attack, and not to advance from their position' (BC 3.92.1 [V]); they 'received our javelins, stood our charge, and maintained their ranks' (BC 3.93.2 [V]): the first line on its ground, in order. Clock: Caesar's men ran half the interval, halted, then charged (BC 3.93.1); design."
+  },
+  {
+   "id": "ph0720_pom_c1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_c1",
+   "at": "07:20",
+   "pos": [
+    1510,
+    1900
+   ],
+   "pos_sd": 100,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "Pompey ordered his men 'to await Caesar's attack, and not to advance from their position' (BC 3.92.1 [V]); they 'received our javelins, stood our charge, and maintained their ranks' (BC 3.93.2 [V]): the first line on its ground, in order. Clock: Caesar's men ran half the interval, halted, then charged (BC 3.93.1); design."
+  },
+  {
+   "id": "ph0720_pom_l1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_l1",
+   "at": "07:20",
+   "pos": [
+    2201,
+    1900
+   ],
+   "pos_sd": 100,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 15,
+   "desc": "Pompey ordered his men 'to await Caesar's attack, and not to advance from their position' (BC 3.92.1 [V]); they 'received our javelins, stood our charge, and maintained their ranks' (BC 3.93.2 [V]): the first line on its ground, in order. Clock: Caesar's men ran half the interval, halted, then charged (BC 3.93.1); design."
+  },
+  {
+   "id": "ph0720_cae_l1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_l1",
+   "at": "07:20",
+   "pos": [
+    738,
+    1930
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "Caesar's first line in contact with Pompey's standing front (BC 3.93.1-2 [V]): at the Pompeian line, facing north."
+  },
+  {
+   "id": "ph0720_cae_c1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_c1",
+   "at": "07:20",
+   "pos": [
+    1450,
+    1930
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "Caesar's first line in contact with Pompey's standing front (BC 3.93.1-2 [V]): at the Pompeian line, facing north."
+  },
+  {
+   "id": "ph0720_cae_r1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_r1",
+   "at": "07:20",
+   "pos": [
+    2162,
+    1930
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "Caesar's first line in contact with Pompey's standing front (BC 3.93.1-2 [V]): at the Pompeian line, facing north."
+  },
+  {
+   "id": "ph0730_pom_cav",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_cav",
+   "at": "07:30",
+   "pos": [
+    2650,
+    2250
+   ],
+   "pos_sd": 250,
+   "desc": "Pompey's horse charged from his left; Caesar's cavalry gave ground; the horse 'began to file off in troops, and flank our army' (BC 3.93.3 [V]): round Caesar's right flank, beyond the end of his line. Clock design."
+  },
+  {
+   "id": "ph0730_cae_third",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_third",
+   "at": "07:30",
+   "pos": [
+    1460,
+    2460
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "The third line still held back in its place (BC 3.89.4, 3.94.1 'which till then had not been engaged, but had kept their post' [V])."
+  },
+  {
+   "id": "ph0800_cae_fourth",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_fourth",
+   "at": "08:00",
+   "pos": [
+    2350,
+    1700
+   ],
+   "pos_sd": 250,
+   "facing": 210,
+   "facing_sd": 50,
+   "desc": "Having routed the horse, the six cohorts 'wheeled about upon Pompey's left wing, while his infantry still continued to make battle, and attacked them in the rear' (BC 3.93.6 [V]; 3.94.3): behind (north of) Pompey's left-wing lines (y 1760-1900), facing roughly south-west. Clock design."
+  },
+  {
+   "id": "ph0805_cae_third",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "cae_third",
+   "at": "08:05",
+   "pos": [
+    1460,
+    1990
+   ],
+   "pos_sd": 200,
+   "facing": 0,
+   "facing_sd": 20,
+   "desc": "Caesar then ordered the third line to advance (BC 3.94.1 [V]): up with the fighting line."
+  },
+  {
+   "id": "ph0930_pom_c2",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "pom_c2",
+   "at": "09:30",
+   "pos": [
+    1510,
+    1800
+   ],
+   "pos_sd": 200,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "The Pompeian centre's rear lines still in order: the battle 'had continued till mid-day' before the flight to the camp (BC 3.95.1 [V]), and Pompey's left was the first to flee (BC 3.94.3). Inferred, wide sd; clock design."
   }
  ],
  "grading": {
@@ -2156,6 +2457,6 @@
   "event": 3,
   "losses": 1,
   "leaders": 1,
-  "note": "The battle was fought over Pompey's plan to win with his cavalry on Caesar's right and Caesar's counter to it: all three narratives agree on the victory, the rout of the horse by the fourth line, the turning of Pompey's left and Pompey's departure, so objective and event weigh most. Losses weigh least: Caesar's own figures are partisan and the sources differ by a factor of 2.5 (Pompeian dead) to 5 (Caesarian dead), and the prisoner total includes the next day's surrender. No source gives positions or clock times beyond 'till mid-day', so there are no position checks."
+  "note": "The battle was fought over Pompey's plan to win with his cavalry on Caesar's right and Caesar's counter to it: all three narratives agree on the victory, the rout of the horse by the fourth line, the turning of Pompey's left and Pompey's departure, so objective and event weigh most. Losses weigh least: Caesar's own figures are partisan and the sources differ by a factor of 2.5 (Pompeian dead) to 5 (Caesarian dead), and the prisoner total includes the next day's surrender. No source gives coordinates or clock times beyond 'till mid-day'; the disposition keyframes (review 2026-11) encode the order of battle and the relative movements Caesar describes, with wide sds where only a direction is given."
  }
 }
