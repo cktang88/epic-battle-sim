@@ -388,6 +388,19 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 - route columns wider than deep;
 - teleports.
 
+**Physical invariants** (`crates/sim/src/phys.rs`): every change of a body's position goes through
+`World::displace`, which caps it at the body's pace for the tick (gait for its state, formation, fatigue, ground)
+and stops it at contact with a formed body; leaders ride at most at a gallop. `battlesim inv F.json --seed N
+[--examples]` runs one battle with the checker on and prints the counts by cause (displacements over the cap,
+leaders, formed friends overlapping, friends inside each other for over a minute, formed enemies inside each
+other outside melee) and the documented exceptions (arrival and leaving the map, relief through the intervals,
+the scenario's own t = 0 layout). The whole suite, 15 battles and every micro test at seeds 1-4, and the 15
+battles again under the command-fix switch set (about 20 min on 4 cores):
+
+```bash
+cargo test --release -p battlesim --test physical_invariants -- --ignored --nocapture
+```
+
 **Battle record:**
 - `--snap F.jsonl` writes every body's position, facing, men, state and contact widths at a fixed interval, plus all events.
 - `scripts/analysis/snap_summary.py F.jsonl --every 10 [--cmd ID] [--els]` summarises a record.
