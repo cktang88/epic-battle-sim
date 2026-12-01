@@ -2160,14 +2160,20 @@ impl World {
     /// (front_k) Is enemy `j` screened from body `i` by a formed friend standing across the line
     /// between them (the segment from i's centre to j's centre crosses the friend's footprint)?
     pub(crate) fn screened(&self, i: usize, j: usize) -> bool {
+        self.screening_friend(i, j).is_some()
+    }
+
+    /// (front_k, charge_screen_k) The formed friend standing across the line from body `i`'s centre
+    /// to enemy `j`'s centre nearest to `i`, if any.
+    pub(crate) fn screening_friend(&self, i: usize, j: usize) -> Option<usize> {
         let (a, b) = (self.els[i].pos, self.els[j].pos);
         let side = self.els[i].side;
         let mid = (a + b) * 0.5;
         let r = a.dist(b) * 0.5 + 30.0;
-        let mut hit = false;
+        let mut hit: Option<(usize, f32)> = None;
         self.grid.query(mid, r, |k| {
             let k = k as usize;
-            if hit || k == i || k == j {
+            if k == i || k == j {
                 return;
             }
             let o = &self.els[k];
@@ -2198,9 +2204,11 @@ impl World {
                     }
                 }
             }
-            hit = true;
+            if hit.map(|h| t0 < h.1).unwrap_or(true) {
+                hit = Some((k, t0));
+            }
         });
-        hit
+        hit.map(|h| h.0)
     }
 
     /// (limber_k) Guns limber to move and unlimber to fire: a battery with ground to cover limbers
@@ -2705,18 +2713,42 @@ impl World {
         let charge_clear = self.tun.charge_clear_k > 0.0;
         let stall_hold = self.tun.stall_hold_k > 0.0 && self.els[i].stalled;
         // (charge_screen_k) a formed friend stands across the way to the body it would charge
-        let screened_tgt = self.tun.charge_screen_k > 0.0 && d < charge_d * 1.5 && self.screened(i, j);
+        // (not for the lines of a relief doctrine: their supports keep station and pass through the
+        // intervals by covering_friend and relieve_lines)
+        let relief_line = self.cmds[self.els[i].cmd].doctrine.relief == Some(true);
+        let screen = if self.tun.charge_screen_k > 0.0 && !relief_line && d < charge_d * 1.5 && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) {
+            self.screening_friend(i, j).map(|k| {
+                // ground it can close up through: only to a friend standing before its own front
+                let fwd = V2::from_bearing(self.els[i].axis);
+                let rel = self.els[k].pos - self.els[i].pos;
+                let ahead = rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() < 0.5 * (self.els[i].width + self.els[k].width);
+                if ahead { self.obbs[i].gap(&self.obbs[k]) } else { 0.0 }
+            })
+        } else {
+            None
+        };
         let e = &mut self.els[i];
-        if screened_tgt && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) {
+        if let Some(room) = screen {
             // ... it cannot charge through its own men: it waits in order behind them, facing the
             // enemy, until they clear the way (or it is moved round through an interval by its
             // advance once the friend has gone); a charge is a run at an enemy in the open, and a
             // body halted in a charge it cannot make stood frozen in it (Leuctra s1: the Theban
             // column 11 min Charging behind its own horse)
+            // It keeps its own front, closes up behind them along it at its advance (Moving) while
+            // there is ground between, and stands (Idle) once it is up to them, within the 3 m
+            // dressing tolerance (line_dressing.md, as close_interval)
             e.charge = None;
-            e.act = Act::Idle;
-            e.goal = e.pos;
-            e.goal_facing = (opos - e.pos).bearing();
+            // (a supporting line keeps its own distance behind the line ahead, sup_gap: the
+            // relief passes through it, line_relief.md)
+            e.goal_facing = e.axis;
+            let keep = e.sup_gap.max(0.0) + 2.0;
+            if room > keep + 1.0 {
+                e.act = Act::Moving;
+                e.goal = e.pos + V2::from_bearing(e.axis) * (room - keep);
+            } else {
+                e.act = Act::Idle;
+                e.goal = e.pos;
+            }
             return;
         }
         match style {

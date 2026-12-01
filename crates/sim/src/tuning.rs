@@ -1616,7 +1616,11 @@ pub struct Tuning {
     /// clear. 0 = old: it set Charging and ran into its own men, where displace() stops it, and
     /// stood frozen in a charge (Leuctra s1, 13:04-13:15: the Theban column Charging at velocity 0,
     /// 45 m behind its own horse in melee). A charge is made at an enemy in the open before the
-    /// body's front; troops do not charge through their own ranks (charge_nerve.md).
+    /// body's front; troops do not charge through their own ranks (charge_nerve.md). While waiting
+    /// it keeps its own front and closes up behind the friend (Moving) to its support gap + 3 m,
+    /// Idle only once up to it. Not for relief-doctrine lines (covering_friend, relieve_lines).
+    /// Not adopted: audit xcross/drift/idle_off/face3 worse and invariants exposed the movement
+    /// stall (Cannae s2) (facing_report.md 5b).
     pub charge_screen_k: f32,
     /// (relief_beaten_k) 1 = a supporting line of a relief doctrine no longer keeps station behind
     /// a front body of its command that has failed out of hand contact -- Wavering (it will not

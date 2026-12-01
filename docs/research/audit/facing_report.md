@@ -205,6 +205,63 @@ the column is Idle behind the horse from 13:04, edges forward as the horse fight
   - Recommended flip once drift is handled: keep the waiting body `Moving` at the walk while its goal is ahead.
   - Or flip now on the overlap and invariant gains, if the coordinator reads drift as cosmetic.
 
+### 5b. Revision (coordinator's request): Moving while closing up, Idle only when standing
+
+The revision is on main 5874eac.
+
+**What changed.** A body that is waiting behind a friend now:
+- keeps its own front (`axis`);
+- closes up along that front, Moving, while the friend stands before its frontage and there is more than its
+  support gap (`sup_gap`) + 3 m of ground between them;
+- is Idle only when it is up to the friend (within the 3 m dressing tolerance), or when the friend is not
+  before its front.
+
+`World::screening_friend` returns the nearest screening friend. `screened` is now `screening_friend(..).is_some()`,
+with the same result as before.
+
+**First variant (cs2): facing the enemy while waiting.**
+- Leuctra s1: the column closes up Moving from 13:03, stands Idle from 13:05, and engages at 13:08.
+- Pod (4 seeds): +23.9; at 8 seeds +9.6. Both UNCLEAR.
+- Audit, seeds 1-2:
+
+  | metric | base | cs2 |
+  |---|---|---|
+  | overlap | 4.69 | 4.12 |
+  | xcross | 0.84 | 1.27 |
+  | drift | 0.78 | 1.22 |
+  | idle_off | 5.66 | **9.21** |
+  | face3 | 16.34 | 16.77 |
+
+  The idle_off rise comes from waiting maniples facing a target 90° off their line (Pydna s2, hastati 10 at 15:55).
+
+**Second variant (cs3): keeping its own front.**
+- Pod (4 seeds): **+28.7**, UNCLEAR. Only the 4-seed stage was run. The 8-seed stage was cancelled once the
+  invariants failed.
+- Audit, seeds 1-2:
+
+  | metric | base | cs3 |
+  |---|---|---|
+  | overlap | 4.69 | **3.80** |
+  | xcross | 0.84 | **1.73** |
+  | drift | 0.78 | **1.26** |
+  | idle_off | 5.66 | 6.60 |
+  | face3 | 16.34 | 17.35 |
+
+- drift is still up. A body that closes up and then stands is Idle at both snapshots, with ground covered in
+  between. The xcross rise is in Waterloo s1 (batteries against moving bodies), a diverged trajectory.
+- Invariants (friend-overlap pair-ticks, 15 battles × seeds 1-2): base 8, cs3 **39**. Of these, 38 are in
+  Cynoscephalae s1, all `relief_end`: supports closed up into the maniples they were to relieve.
+
+**Third variant (cs4): sup_gap kept, relief-doctrine lines left to covering_friend and relieve_lines.** This
+removes the Cynoscephalae overlaps. Invariants: **8,278**. All but one are Cannae s2: "Libyans E 1 / Libyans E 6
+by march, gap -0.1", the known movement stall that any change of trajectory can expose.
+
+**Decision: not adopted (default 0).** By the coordinator's criteria:
+- the audit is worse on xcross, drift, idle_off and face3;
+- the invariants rise.
+
+Pod was never WORSE (+28.7 at 4 seeds). Re-test once the movement stall is fixed. The cs4 code is what is landed.
+
 ## 6. Decisions
 
 | item | A/B (4 seeds) | audit | invariants | adopted |
@@ -212,7 +269,7 @@ the column is Idle behind the horse from 13:04, edges forward as the horse fight
 | facing metric fix (measurement) | n/a (both arms) | face3 mirrors it | unchanged | **yes** |
 | cof_k | +1.4 UNCLEAR | slightly worse (spread, overlap) | 20 → 4 | no |
 | frame_k 2 | -6.7 UNCLEAR | spread +1.0 | 20 → 26 | no |
-| charge_screen_k | -2.9 UNCLEAR, tests +29.8 | mixed (overlap -1.9; drift +0.8, idle_off +1.7) | 20 → 9 | no (see 5) |
+| charge_screen_k | -2.9 UNCLEAR, tests +29.8; revised +28.7 UNCLEAR | mixed; revised: overlap better, xcross, drift, idle_off, face3 worse | 20 → 9; revised 8 → 39 (relief), then 8,278 (movement stall) | no (see 5, 5b) |
 
 ## 7. What remains
 
