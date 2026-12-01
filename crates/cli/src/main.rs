@@ -212,6 +212,11 @@ fn real_main() {
                 lf.sort_by(|a, b| a.partial_cmp(b).unwrap());
                 println!("  {} melee before rout ({} bodies): minutes p10 {:.1} p50 {:.1} p90 {:.1}; losses at rout p50 {:.1}%",
                     w.sides[si].id, v.len(), q(0.1).0, q(0.5).0, q(0.9).0, lf[lf.len() / 2] * 100.0);
+                let mut pre: Vec<f32> = w.rout_melee.iter().filter(|r| r.0 as usize == si && r.3).map(|r| r.2).collect();
+                if !pre.is_empty() {
+                    pre.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                    println!("  {} losses at rout before the army break ({} bodies): p50 {:.1}%", w.sides[si].id, pre.len(), pre[pre.len() / 2] * 100.0);
+                }
             }
             println!("  infantry bouts ended by a step back: {}", w.bouts);
             println!("  winner: {}", s.winner.unwrap_or("-".into()));

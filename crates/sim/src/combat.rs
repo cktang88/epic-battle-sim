@@ -2928,7 +2928,16 @@ impl World {
         } else {
             engaged
         };
-        let pressure = push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt();
+        // (press_once_k) the body's order counts once on each part of the weight it puts on the
+        // front: the front band's own shove by its fighting order (fighting_order, as its blows),
+        // the rear ranks' weight by how far the files are still closed to carry it (files_intact,
+        // already in depth_f; Polybius 18.30.4, 18.31). The old product took the rear ranks'
+        // weight through both, so the push fell with the square of a cramped body's disorder.
+        let pressure = if self.tun.press_once_k > 0.0 {
+            push_men * q * (coh + (depth_f - 1.0)) * fatigue * morale * mass * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()
+        } else {
+            push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()
+        };
         (power * pen, pressure)
     }
 

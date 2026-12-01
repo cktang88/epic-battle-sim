@@ -257,6 +257,9 @@ pub struct Element {
     /// (reserve_shock) fresh enemy men this body has seen thrown in (distance-weighted), decaying
     /// with demor_decay_s, and when it was last updated.
     pub fresh_seen: f32,
+    /// (rout_shock_k) share of what this body sees of its own side that it has seen break, and when
+    pub rout_seen: f32,
+    pub rout_seen_t: f32,
     pub fresh_t: f32,
     /// Time of this body's first melee contact (-1 = never).
     pub first_melee_t: f32,
@@ -609,7 +612,9 @@ pub struct World {
     /// (melee_class_k) per unit type: the mean `melee` of its weapon class
     pub melee_class: Vec<f32>,
     /// Per rout of a body that had fought hand to hand: (side, melee minutes, loss fraction).
-    pub rout_melee: Vec<(u8, f32, f32)>,
+    /// (side, minutes in melee, loss fraction, side's army not yet broken) of each body routing
+    /// after melee (diagnostic: the losses at rout before and after the army break)
+    pub rout_melee: Vec<(u8, f32, f32, bool)>,
     /// Infantry bouts ended by the loser stepping back (instrumentation).
     pub bouts: u32,
     /// (friendly_overlap checkpoint) most pairs of formed friends overlapping, per side, in any
@@ -1196,6 +1201,8 @@ impl World {
                 routed_once: false,
                 engaged_t: -1e9,
                 fresh_seen: 0.0,
+                rout_seen: 0.0,
+                rout_seen_t: 0.0,
                 fresh_t: 0.0,
                 first_melee_t: -1.0,
                 elite_given: 0.0,

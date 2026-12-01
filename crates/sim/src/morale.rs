@@ -740,7 +740,8 @@ impl World {
             }
             if self.els[i].melee_s > 0.0 {
                 let lf = self.els[i].losses() / self.els[i].men0.max(1.0);
-                self.rout_melee.push((side, self.els[i].melee_s / 60.0, lf));
+                let pre = self.sides.get(side as usize).map(|sd| sd.broken_t.is_none()).unwrap_or(true);
+                self.rout_melee.push((side, self.els[i].melee_s / 60.0, lf, pre));
             }
             // contagion shock to visible friends
             let r = self.tun.m_contagion_r;
@@ -759,9 +760,26 @@ impl World {
                 if j != i && self.els[j].side == side && self.els[j].fighting() && d < r {
                     let q = self.els[j].quality;
                     // the shock is the share of what this witness can see that has just broken
-                    let scale = (4.0 * rmen * (1.0 - d / r) / friend_seen[j].max(10.0)).min(2.0);
-                    let hit = shock * scale * (1.3 - 0.6 * q);
+                    let hit = if self.tun.rout_shock_k > 0.0 {
+                        // (rout_shock_k) the increment in the share seen broken, S fading over
+                        // demor_decay_s: f(S) = min(4 S, 2) saturates once a quarter of what is
+                        // seen has run, however many bodies it ran in (as reserve_shock)
+                        let f = |x: f32| (4.0 * x).min(2.0);
+                        let tau = self.tun.demor_decay_s.max(1.0);
+                        let ej = &self.els[j];
+                        let s0 = ej.rout_seen * (-(self.t - ej.rout_seen_t).max(0.0) / tau).dexp();
+                        let s1 = s0 + rmen * (1.0 - d / r) / friend_seen[j].max(10.0);
+                        let ej = &mut self.els[j];
+                        ej.rout_seen = s1;
+                        ej.rout_seen_t = self.t;
+                        shock * (f(s1) - f(s0)) * (1.3 - 0.6 * q)
+                    } else {
+                        let scale = (4.0 * rmen * (1.0 - d / r) / friend_seen[j].max(10.0)).min(2.0);
+                        shock * scale * (1.3 - 0.6 * q)
+                    };
                     self.els[j].morale -= hit;
+                    // logged with the contagion drain (column 4) so the drain tables show it
+                    self.els[j].mdrain_acc[4] += hit;
                     // what the rear ranks see running hits them harder than the front, busy fighting
                     let (wf, wr, _, _) = self.band_weights(&self.els[j]);
                     if wf != 1.0 || wr != 1.0 {

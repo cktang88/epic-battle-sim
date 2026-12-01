@@ -2347,6 +2347,35 @@ impl World {
     /// (gap < reach + v_close x t_turn), or fire it can answer; horse only when it comes on faster
     /// than its own walk. Only threats within the old Hold sector (1.6 rad of the front, 250 m) and
     /// not already across its own frontage (that one it meets on its front). The most urgent wins.
+    /// (line_keep_k) Enemy `j` stands across the front of a formed friend `k` of the same line:
+    /// `k`'s flank abuts body `i` (gap < 5 m, a man's interval plus the slack of the dressing) and
+    /// it faces as `i`'s standing front does (within 0.8 rad). The neighbour meets that enemy on its
+    /// own front; `i` keeps its front. In a held line each file faces its own front and relies on
+    /// its neighbour's shield to cover its open side (Thuc. 5.71.1); facing movements are drill
+    /// commands executed by the whole unit on the word of command, not by one part of a line on
+    /// its own (Asclepiodotus 10.1-4; Arrian, Tactica 21), and the line's order is to keep its
+    /// place and not leave the ranks ("ordinem servate", Maurice, Strategikon 12.B.16). The
+    /// English at Hastings stood so close that the dead could hardly fall (William of Poitiers
+    /// 2.21-22): a block does not turn its back on the Normans in front to face the men fighting
+    /// the block beside it.
+    fn neighbour_fronts(&self, i: usize, j: usize, home: f32, nb: &[u32]) -> bool {
+        let e = &self.els[i];
+        let o = &self.els[j];
+        nb.iter().any(|&k| {
+            let k = k as usize;
+            if k == i || self.els[k].side != e.side || !self.formed_body(k) || self.els[k].state.fleeing() {
+                return false;
+            }
+            let f = &self.els[k];
+            if wrap_angle(f.facing - home).abs() > 0.8 || self.obbs[i].gap(&self.obbs[k]) > 5.0 {
+                return false;
+            }
+            let fw = V2::from_bearing(f.facing);
+            let rel = o.pos - f.pos;
+            rel.dot(fw) > 0.0 && rel.dot(fw.perp()).abs() <= 0.5 * (f.width + o.width)
+        })
+    }
+
     fn front_threat(&self, i: usize, home: f32) -> Option<f32> {
         let e = &self.els[i];
         let (pos, side, width) = (e.pos, e.side, e.width);
@@ -2381,6 +2410,9 @@ impl World {
             // screened: a formed friend stands across the way between them (the enemy must go
             // through or round it first) -- the neighbour in line covers that side
             if self.screened(i, j) {
+                continue;
+            }
+            if self.tun.line_keep_k > 0.0 && self.neighbour_fronts(i, j, home, &nb) {
                 continue;
             }
             let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);

@@ -530,6 +530,9 @@ pub struct Tuning {
     /// Instant morale shock per (fear-weighted casualty / men).
     pub m_shock: f32,
     /// Morale drain per minute when being driven back along the whole front at full disadvantage.
+    /// Default 0 (rout_attrition_report.md): a flat rate on the instantaneous shove with no source
+    /// (rates_audit M25, morale_audit [8]); its sourced form is the cost of the ground actually
+    /// given (push_ground_k, adopted with it). 0.12 = old.
     pub m_push: f32,
     pub rally_clear_m: f32,
 
@@ -1862,6 +1865,27 @@ pub struct Tuning {
     /// on a hold order (hold_march_k). 0 = old ('Moving' at 0 m/s behind the friend for hours:
     /// Zama s1, Principes E 3-12, 16% of fighting body-minutes; Idle while still marching 15 m).
     pub sup_hold_k: f32,
+    /// (line_keep_k) 1 = front_threat ignores an enemy that stands across the front of a formed
+    /// friend abutting this body (gap < 5 m) and facing as its standing front: the neighbour in
+    /// line meets it (Thuc. 5.71.1; Asclepiodotus 10; Strategikon 12.B.16). 0 = old (a block in a
+    /// held line turned 50-70 deg toward the enemy fighting its neighbour and was struck in the
+    /// rear by the enemy in front of it: Hastings s1, Fyrd W5, morale 0.90 -> 0.24 in 6 min with
+    /// no man lost; early_break_report.md 1a).
+    pub line_keep_k: f32,
+    /// (press_once_k) 1 = in the push, the body's cohesion counts once on each part of the weight:
+    /// the front band's own shove by its fighting order (fighting_order), the rear ranks' weight by
+    /// how far the files are still closed (files_intact, in the depth law), added, instead of the
+    /// rear ranks' weight being multiplied by both. 0 = old (pressure x fighting_order x
+    /// (1 + depth x files_intact): a cramped maniple's pressure fell with the square of its order,
+    /// the push magnitude rose and its cohesion ran 1 -> 0 in 6 min, Cannae s1 Hastati L 10).
+    pub press_once_k: f32,
+    /// (rout_shock_k) 1 = the one-time shock of seeing friends rout is the increment in the share
+    /// of what the witness sees that has broken, f(S) = min(4 S, 2) with S fading over
+    /// demor_decay_s (the form of reserve_shock and army_news), so a line breaking piece by piece
+    /// costs a witness what it would cost broken at once (morale_cohesion.md 5: a one-time hit of
+    /// 0.05-0.10, saturating), and it is logged with the contagion drain. 0 = old (each rout a full
+    /// fresh shock, summed over neighbours without sharing, and not in the drain tables).
+    pub rout_shock_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1952,8 +1976,8 @@ impl Default for Tuning {
             push_speed: 0.35,
             depth_k: 0.5,
             depth_n0: 4.0,
-            push_ground_k: 0.0,
-            push_ground_m: 50.0,
+            push_ground_k: 0.005,
+            push_ground_m: 100.0,
             push_ground_coh: 0.0,
             order_stick: 0.0,
             order_stick_mode: 1.0,
@@ -1970,8 +1994,8 @@ impl Default for Tuning {
             leth_lead_k: 0.0,
             leth_lead_s: 600.0,
             leth_lead_mode: 1.0,
-            push_ground_regain: 0.0,
-            push_ground_room: 0.0,
+            push_ground_regain: 1.0,
+            push_ground_room: 1.0,
             breach_m: 6.0,
 
             refuse_k: 1.0,
@@ -2008,7 +2032,7 @@ impl Default for Tuning {
             broken_strength: 0.25,
             rally_min_s: 300.0,
             m_shock: 0.35,
-            m_push: 0.12,
+            m_push: 0.0, // (rout_attrition_report.md) unsourced rate replaced by push_ground_k
             rally_clear_m: 400.0,
 
             // depth bands NEUTRAL. Briefly switched on (f4f3a1f) on a +10.4 suite sum that was carried
@@ -2163,13 +2187,13 @@ impl Default for Tuning {
             fire_canopy: 0.0,
             fire_sil: 0.0,
             cav_strike: 1.0,
-            resupply: 0.0,
+            resupply: 1.0,
             rally_recharge: 1.0,
             eleph_flank: 1.0,
             relief_line_k: 1.0,
             falter_once_k: 1.0,
             support_push_k: 0.0,
-            flank_harm: 0.0,
+            flank_harm: 1.0,
             reserve_cmd_k: 1.0,
             army_break_k: 0.0,
             army_commit_k: 1.0,
@@ -2193,6 +2217,9 @@ impl Default for Tuning {
             cutoff_k: 1.0,
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
+            line_keep_k: 1.0,
+            press_once_k: 1.0,
+            rout_shock_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
