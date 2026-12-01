@@ -164,6 +164,22 @@ which belong to the morale and combat calibration.
     sources require. The Cynoscephalae overlap rise (march-order bodies forming on the crest) should be checked by
     the movement owner.
 
+## Landing note and re-A/B on main 01953f7
+
+The first landing commit (90043c1) was diffed against an origin/main that had moved to 01953f7, so it also
+reverted the scenario-trigger commit. b1f481e restored it. The tree is now 01953f7 plus the phalanx changes only.
+
+Re-A/B of the landed bundle against 01953f7 (4 seeds): **-22.1** over the real battles, inside the +-40 band.
+- Cynoscephalae -3.2, Hydaspes -5.1, Pharsalus -5.0, Zama -5.2, Pydna -2.8, Cannae -0.6.
+- On 58766c1 the same bundle was -1.2 (Cynoscephalae +3.8). The difference is likely Nicanor's form-up trigger:
+  `enemy_near 500` was written for the old centroid measure, and 01953f7 adopted `near_gap` (the gap measure), so
+  under near_gap the left forms earlier or later than intended. The trigger distance should be re-derived for
+  near_gap.
+
+Not done (added scope from the coordinator): elephant-against-cavalry at Hydaspes (horse fear, engaged width,
+crews). Hydaspes -10.8 under near_gap is that masked mechanism. The Cynoscephalae one-body-per-beast change is
+the same engaged-width fix applied as data; Hydaspes' elephants are still multi-beast bodies.
+
 ## Open items
 
 - Pydna: Roman losses, and front maniples routing under an intact hedge instead of falling back (give_ground
