@@ -2376,6 +2376,7 @@
    "color": "#3b6fd1",
    "chief": "napoleon", "chief_note": "Napoleon commanded the Grande Armee in person (30th Bulletin; Duffy, Austerlitz 1805)",
    "retreat_bearing": 270,
+   "army_break": 0.5,
    "doctrine": {
     "preset": "french_column_assault"
    }
@@ -2386,6 +2387,7 @@
    "color": "#d1443b",
    "chief": "kutuzov", "chief_note": "Kutuzov was the Allied commander-in-chief, overruled on the plan by Alexander I but in command on the field (Duffy, Austerlitz 1805; Goetz 2005)",
    "retreat_bearing": 90,
+   "army_break": 0.65,
    "doctrine": {
     "preset": "russian_1805"
    }
@@ -8313,8 +8315,7 @@
    "when": {
     "enemy_near": {
      "command": "col4",
-     "dist": 700,
-     "gap": 390
+     "dist": 700
     }
    }
   },
@@ -8334,8 +8335,7 @@
    "when": {
     "enemy_near": {
      "command": "col4",
-     "dist": 700,
-     "gap": 390
+     "dist": 700
     }
    }
   },
@@ -8493,8 +8493,7 @@
    "when": {
     "enemy_near": {
      "command": "nansouty",
-     "dist": 600,
-     "gap": 300
+     "dist": 600
     }
    }
   },
@@ -8512,8 +8511,7 @@
    "when": {
     "enemy_near": {
      "command": "hautpoul",
-     "dist": 600,
-     "gap": 300
+     "dist": 600
     }
    }
   },
@@ -8531,8 +8529,7 @@
    "when": {
     "enemy_near": {
      "command": "kellermann",
-     "dist": 600,
-     "gap": 300
+     "dist": 600
     }
    }
   },
@@ -8549,8 +8546,7 @@
    "when": {
     "enemy_near": {
      "command": "liechtenstein",
-     "dist": 500,
-     "gap": 300
+     "dist": 500
     }
    }
   }

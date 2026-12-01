@@ -640,29 +640,14 @@ pub enum Condition {
     StrengthBelow { command: String, frac: f32 },
     /// Command has (mostly) routed/broken: fraction of its men routing >= frac.
     Routed { command: String, #[serde(default = "half")] frac: f32 },
-    /// Any enemy within distance of command centroid (old measure), or, with Tuning::near_gap, any
-    /// fighting enemy body within `gap` (else `dist`) of one of the command's fighting bodies,
-    /// rectangle to rectangle. `gap` is the threshold re-derived for that measure from the source
-    /// distance (triggers_report.md); the centroid `dist` keeps the old behaviour at near_gap 0.
-    EnemyNear {
-        command: String,
-        dist: f32,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        gap: Option<f32>,
-    },
+    /// Any enemy within distance of command centroid.
+    EnemyNear { command: String, dist: f32 },
     /// Command's leader killed.
     LeaderLost { command: String },
     /// Command's elements are engaged in melee (any).
     Engaged { command: String },
-    /// Fatigue of command's front elements above value: the highest body-mean fatigue of its fighting
-    /// bodies, or with Tuning::fat_front_k the highest front-band fatigue (`fatigue_front`, the
-    /// ranks that fight; fatigue_report.md).
+    /// Fatigue of command's front elements above value.
     FatigueAbove { command: String, value: f32 },
-    /// (Tuning::routed_k scale) share of the command's men giving ground: in flight (feigned
-    /// included) or retiring under an order to withdraw or feint (`withdraw`, `volleys_then_retire`).
-    /// For a body that retires by plan, which `routed` does not count (Cowpens militia, Morgan's
-    /// order to fire and fall back; triggers_report.md).
-    Withdrawing { command: String, #[serde(default = "half")] frac: f32 },
     /// Missile troops of the command are (nearly) shot out: the mean remaining ammunition of its
     /// fighting elements that carry missiles is below `frac` of a full load.
     AmmoBelow { command: String, frac: f32 },

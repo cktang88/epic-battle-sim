@@ -89,7 +89,8 @@
       1500,
       3200
      ]
-    ]
+    ],
+    "note": "The uneven ground of the foothills of Olocrus, where the camp stood, just behind the Roman front. The phalanx met the Romans on the level, compact ('as long as it was compact ... its strength was irresistible', Livy 44.41.6; 'a dense barricade of long spears', Plut. Aem. 20.6), drove the first line back toward the mountain (Livy 44.40.8; Plut. 20.3) and only then, pressing on over uneven ground, got its 'clefts and intervals' (Plut. 20.4). The circles of rocky ground that stood in the plain in front of the Roman line (a design guess, grading/pydna.md) are removed: they broke the phalanx up before contact."
    },
    {
     "terrain": "light_woods",
@@ -112,276 +113,6 @@
       900
      ]
     ]
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1502,
-     2301
-    ],
-    "r": 57
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1455,
-     2413
-    ],
-    "r": 69
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1481,
-     2588
-    ],
-    "r": 63
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1700,
-     2312
-    ],
-    "r": 51
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1699,
-     2429
-    ],
-    "r": 56
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1649,
-     2601
-    ],
-    "r": 57
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1893,
-     2335
-    ],
-    "r": 54
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1808,
-     2415
-    ],
-    "r": 64
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1819,
-     2564
-    ],
-    "r": 67
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     1992,
-     2295
-    ],
-    "r": 55
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2004,
-     2428
-    ],
-    "r": 58
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2038,
-     2574
-    ],
-    "r": 64
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2253,
-     2282
-    ],
-    "r": 58
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2216,
-     2406
-    ],
-    "r": 71
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2207,
-     2580
-    ],
-    "r": 51
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2372,
-     2321
-    ],
-    "r": 72
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2433,
-     2463
-    ],
-    "r": 49
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2372,
-     2535
-    ],
-    "r": 53
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2564,
-     2300
-    ],
-    "r": 61
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2615,
-     2457
-    ],
-    "r": 50
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2549,
-     2598
-    ],
-    "r": 60
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2806,
-     2303
-    ],
-    "r": 57
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2744,
-     2409
-    ],
-    "r": 49
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2756,
-     2583
-    ],
-    "r": 69
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2951,
-     2319
-    ],
-    "r": 49
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2997,
-     2403
-    ],
-    "r": 54
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     2984,
-     2541
-    ],
-    "r": 64
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     3161,
-     2331
-    ],
-    "r": 67
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     3142,
-     2433
-    ],
-    "r": 72
-   },
-   {
-    "terrain": "rocky",
-    "shape": "circle",
-    "c": [
-     3124,
-     2581
-    ],
-    "r": 48
    }
   ]
  },
@@ -398,8 +129,10 @@
    "id": "mac",
    "name": "Macedonians (Perseus)",
    "color": "#c89b3a",
-   "chief": "macedon", "chief_note": "Perseus (Livy 44.40-42; Plutarch, Aemilius 18-19)",
+   "chief": "macedon",
+   "chief_note": "Perseus (Livy 44.40-42; Plutarch, Aemilius 18-19)",
    "retreat_bearing": 0,
+   "army_break": 0.5,
    "doctrine": {
     "preset": "macedonian_phalanx",
     "pursuit": "limited"
@@ -409,8 +142,10 @@
    "id": "rom",
    "name": "Romans and allies (Paullus)",
    "color": "#b3322f",
-   "chief": "roman", "chief_note": "L. Aemilius Paullus (Livy 44.36-41; Plutarch, Aemilius 17-20)",
+   "chief": "roman",
+   "chief_note": "L. Aemilius Paullus (Livy 44.36-41; Plutarch, Aemilius 17-20)",
    "retreat_bearing": 180,
+   "army_break": 0.45,
    "doctrine": {
     "preset": "roman_manipular",
     "fire_range": 25,
@@ -754,10 +489,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_legionary",
@@ -777,10 +512,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_triarius",
@@ -800,9 +535,9 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 6,
-         "quality": 0.8,
          "discipline": 0.85,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "velites",
@@ -860,10 +595,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_legionary",
@@ -883,10 +618,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_triarius",
@@ -906,9 +641,9 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 6,
-         "quality": 0.8,
          "discipline": 0.85,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "velites",
@@ -966,10 +701,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_legionary",
@@ -989,10 +724,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_triarius",
@@ -1012,9 +747,9 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 6,
-         "quality": 0.8,
          "discipline": 0.85,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "velites",
@@ -1072,10 +807,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_legionary",
@@ -1095,10 +830,10 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 12,
-         "quality": 0.7,
          "discipline": 0.8,
          "experience": 0.7,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 150 men 12 deep = 22.5 m front, at a 45.0 m pitch: 10 maniples need 450 m. Offset half a pitch to cover the hastati intervals. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "roman_triarius",
@@ -1118,9 +853,9 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 6,
-         "quality": 0.8,
          "discipline": 0.85,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom)."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 75 men 6 deep = 22.5 m front (the hastati maniple front: a half-strength triarii maniple stands half as deep), at a 45.0 m pitch: 10 maniples need 450 m. Depth: a maniple no deeper than its front in men (Polybius 3.113.3 calls a maniple deeper than its front a departure from custom).",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         },
         {
          "type": "velites",
@@ -1178,11 +913,11 @@
          "facing": 0,
          "formation": "manipular",
          "ranks": 14,
-         "quality": 0.65,
          "discipline": 0.6,
          "experience": 0.5,
          "motivation": 0.4,
-         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 200 men 14 deep (no deeper than its front in men) = 25.7 m front at a 51.4 m pitch: 5 abreast need 257 m."
+         "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 200 men 14 deep (no deeper than its front in men) = 25.7 m front at a 51.4 m pitch: 5 abreast need 257 m.",
+         "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
         }
        ],
        "leader": {
@@ -1350,12 +1085,12 @@
        "facing": 0,
        "formation": "manipular",
        "ranks": 14,
-       "quality": 0.7,
        "discipline": 0.8,
        "experience": 0.7,
        "per_line": 10,
        "line_gap": 45,
-       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 200 men 14 deep (no deeper than its front in men) = 25.7 m front at a 51.4 m pitch: 10 abreast need 514 m. The reserve stands in two lines of ten, 45 m apart, behind the left."
+       "layout_note": "Polybian order: 1.8 m a file (Polybius 18.30.6-9), each maniple's interval equal to its front so a line can retire through the next (Livy 8.8.9-13; the principes cover the hastati's intervals, Polybius 15.9.7). 200 men 14 deep (no deeper than its front in men) = 25.7 m front at a 51.4 m pitch: 10 abreast need 514 m. The reserve stands in two lines of ten, 45 m apart, behind the left.",
+       "quality_note": "Type quality (training and arms, the same in every battle); the legions' service is carried by `experience`, sourced per battle, as at Zama and Pharsalus. The old override (0.65-0.8) counted the veterans twice."
       },
       {
        "type": "roman_cav",
@@ -1436,8 +1171,7 @@
    "when": {
     "enemy_near": {
      "command": "mac_thracians",
-     "dist": 350,
-     "gap": 220
+     "dist": 350
     }
    }
   },
@@ -1501,8 +1235,7 @@
    "when": {
     "enemy_near": {
      "command": "rom_pael",
-     "dist": 110,
-     "gap": 45
+     "dist": 110
     }
    }
   },
@@ -1581,7 +1314,12 @@
     "pursue": true
    },
    "note": "Roman horse rides down the routed",
-   "sourced_when": {"routed": {"command": "mac_phalanx", "frac": 0.5}},
+   "sourced_when": {
+    "routed": {
+     "command": "mac_phalanx",
+     "frac": 0.5
+    }
+   },
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Plut. Aem. 21: the phalanx broke and was cut down.",
    "at": "16:00",
    "when": {

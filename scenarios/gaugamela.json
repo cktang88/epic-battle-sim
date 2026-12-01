@@ -87,6 +87,7 @@
    "color": "#3b6fd1",
    "chief": "mac_right", "chief_note": "Alexander commanded the army and led the right with the Companions (Arrian, Anabasis 3.13-14)",
    "retreat_bearing": 180,
+   "army_break": 0.4,
    "doctrine": {
     "attack_style": "shock"
    }
@@ -97,6 +98,7 @@
    "color": "#d19a3b",
    "chief": "per_army", "chief_note": "Darius III commanded in the centre (Arrian, Anabasis 3.11.5, 3.14.3)",
    "retreat_bearing": 10,
+   "army_break": 0.7,
    "doctrine": {
     "attack_style": "shock"
    }
@@ -1724,8 +1726,7 @@
    "when": {
     "enemy_near": {
      "command": "per_scyth",
-     "dist": 1100,
-     "gap": 460
+     "dist": 1100
     }
    }
   },
@@ -1751,8 +1752,7 @@
    "when": {
     "enemy_near": {
      "command": "per_bact",
-     "dist": 900,
-     "gap": 520
+     "dist": 900
     }
    }
   },
@@ -1771,8 +1771,7 @@
      {
       "enemy_near": {
        "command": "per_chariots_l",
-       "dist": 480,
-       "gap": 220
+       "dist": 480
       }
      }
     ]
@@ -1793,8 +1792,7 @@
      {
       "enemy_near": {
        "command": "per_chariots_c",
-       "dist": 480,
-       "gap": 420
+       "dist": 480
       }
      }
     ]
@@ -1815,8 +1813,7 @@
      {
       "enemy_near": {
        "command": "per_chariots_r",
-       "dist": 480,
-       "gap": 420
+       "dist": 480
       }
      }
     ]
@@ -1856,8 +1853,7 @@
      {
       "enemy_near": {
        "command": "per_right",
-       "dist": 900,
-       "gap": 670
+       "dist": 900
       }
      }
     ]
@@ -1895,8 +1891,7 @@
    "when": {
     "enemy_near": {
      "command": "per_royal",
-     "dist": 380,
-     "gap": 300
+     "dist": 380
     }
    }
   },
@@ -1913,8 +1908,7 @@
    "when": {
     "enemy_near": {
      "command": "per_greeks",
-     "dist": 300,
-     "gap": 200
+     "dist": 300
     }
    }
   },
@@ -1934,8 +1928,7 @@
    "when": {
     "enemy_near": {
      "command": "mac_light",
-     "dist": 350,
-     "gap": 220
+     "dist": 350
     }
    }
   },
@@ -1950,8 +1943,7 @@
    "when": {
     "enemy_near": {
      "command": "mac_left",
-     "dist": 350,
-     "gap": 150
+     "dist": 350
     }
    }
   },
@@ -2112,8 +2104,7 @@
    "when": {
     "enemy_near": {
      "command": "mac_camp",
-     "dist": 300,
-     "gap": 300
+     "dist": 300
     }
    }
   },

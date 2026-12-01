@@ -159,7 +159,8 @@
    "name": "Americans (Morgan)",
    "color": "#3b6fd1",
    "chief": "morgan", "chief_note": "Morgan (Morgan to Greene, 19 Jan 1781; Babits, A Devil of a Whipping)",
-   "retreat_bearing": 0
+   "retreat_bearing": 0,
+   "army_break": 0.5
   },
   {
    "id": "br",
@@ -167,6 +168,7 @@
    "color": "#d1443b",
    "chief": "tarleton", "chief_note": "Tarleton (Tarleton, History of the Campaigns of 1780 and 1781)",
    "retreat_bearing": 180,
+   "army_break": 0.45,
    "doctrine": {
     "preset": "british_awi_rush"
    }
@@ -695,8 +697,6 @@
      "frac": 0.25
     }
    },
-   "sourced_when": {"withdrawing": {"command": "militia", "frac": 0.2}},
-   "sourced_note": "The 17th Light Dragoons charged the militia as it retired round the American left after its volleys (NPS; JAR: Tarleton's right-flank cavalry charged and was driven back by Washington; conduct 4.5). Morgan's plan had the militia fire and fall back (conduct 4.3), so it gave ground by order, not in flight, and 'routed' (men in flight, routed_k) need never reach 0.25. Read as the first of its bodies giving ground, a fifth of its men, by the compensation-inventory rule for 'gave ground'.",
    "to": "drag_r",
    "from": "tarleton",
    "order": {
@@ -738,8 +738,7 @@
      {
       "enemy_near": {
        "command": "militia",
-       "dist": 120,
-       "gap": 50
+       "dist": 120
       }
      }
     ]
@@ -759,8 +758,7 @@
    "when": {
     "enemy_near": {
      "command": "howard",
-     "dist": 90,
-     "gap": 50
+     "dist": 90
     }
    },
    "to": "howard",
@@ -779,7 +777,12 @@
   },
   {
    "at": "07:23",
-   "when": {"all": [{"withdrawing": {"command": "howard", "frac": 0.5}}, {"enemy_near": {"command": "howard", "dist": 70, "gap": 27}}]},
+   "when": {
+    "enemy_near": {
+     "command": "howard",
+     "dist": 70
+    }
+   },
    "to": "howard",
    "from": "morgan",
    "order": {

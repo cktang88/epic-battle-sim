@@ -1518,45 +1518,6 @@ impl World {
         if p0 > 0.0 { fl / p0 } else { 0.0 }
     }
 
-    /// (routed_k 2) share of a command's men in bodies that broke: a fleeing body counts at its
-    /// starting strength, and so does one cut down, captured or gone from the field after breaking
-    /// (or destroyed outright); bodies still in the fight add their men fled from the rear ranks
-    /// and dispersed. Rallied bodies are back in the fight and do not count.
-    pub fn cmd_beaten_frac(&self, c: usize) -> f32 {
-        let (mut p0, mut fl) = (0.0f32, 0.0f32);
-        for &e in &self.cmds[c].all_elements {
-            let el = &self.els[e];
-            if !el.present && el.state != MState::Gone {
-                continue;
-            }
-            p0 += el.men0;
-            let broke = (el.state.fleeing() && !el.feigning) || el.state == MState::Surrendered || (el.state == MState::Gone && el.routed_once) || el.men < 0.5;
-            if broke {
-                fl += el.men0;
-            } else {
-                fl += (el.dispersed + el.rear_fled.min(el.absent)).min(el.men0);
-            }
-        }
-        if p0 > 0.0 { (fl / p0).min(1.0) } else { 0.0 }
-    }
-
-    /// Share of a command's men giving ground: in flight (feigned flight included) or retiring
-    /// under an order to withdraw or feint (Condition::Withdrawing).
-    pub fn cmd_withdrawing_frac(&self, c: usize) -> f32 {
-        let (mut p0, mut w) = (0.0f32, 0.0f32);
-        for &e in &self.cmds[c].all_elements {
-            let el = &self.els[e];
-            if !el.present && el.state != MState::Gone {
-                continue;
-            }
-            p0 += el.men0;
-            if el.active() && (el.state.fleeing() || matches!(el.mode, Mode::Withdraw | Mode::Feint)) {
-                w += el.men;
-            }
-        }
-        if p0 > 0.0 { w / p0 } else { 0.0 }
-    }
-
     pub fn cmd_routing_frac(&self, c: usize) -> f32 {
         let cm = &self.cmds[c];
         if cm.men0 <= 0.0 {

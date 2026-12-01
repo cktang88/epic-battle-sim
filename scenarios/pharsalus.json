@@ -69,6 +69,7 @@
    "color": "#c0392b",
    "chief": "cae_army", "chief_note": "Caesar (Caesar, BC 3.89)",
    "retreat_bearing": 180,
+   "army_break": 0.65,
    "reputation": 0.1
   },
   {
@@ -76,7 +77,8 @@
    "name": "Pompeians (Pompey)",
    "color": "#2c3e8a",
    "chief": "pom_army", "chief_note": "Pompey (Caesar, BC 3.88; Plutarch, Pompey 69)",
-   "retreat_bearing": 0
+   "retreat_bearing": 0,
+   "army_break": 0.5
   }
  ],
  "oob": [
@@ -1349,8 +1351,7 @@
    "when": {
     "enemy_near": {
      "command": "cae_l1",
-     "dist": 210,
-     "gap": 175
+     "dist": 210
     }
    }
   },
@@ -1397,14 +1398,14 @@
     "pace": "quick"
    },
    "note": "Second line goes in to support the tiring first line (triplex acies)",
-   "sourced_when": {"routed": {"command": "cae_l1", "frac": 0.2}},
-   "sourced_note": "Caesar BC 3.89 holds back only the third line; the second line is the support of the first in the Roman relief, and goes in when the first cannot win and gives ground (Livy 8.8.9-12: 'si hastati profligare hostem non possent'; BC 1.45 'the unexhausted always taking the place of the exhausted'), read as its first bodies broken, a fifth of its men (compensation-inventory rule for 'gave ground'; routed_k 2). Not fatigue: every front band is spent about 10 min into contact (fatigue_report.md), and ordering the second line in then lost Caesar the battle (Pharsalus 77.4 -> 63.6 at 6 seeds); the relief within a line is relief_k's. Was: the first line engaged, which commits both lines at once (about -11 at 6 seeds; triggers_report.md item 5).",
+   "sourced_when": {"engaged": {"command": "cae_l1"}},
+   "sourced_note": "Caesar BC 3.89 holds back only the third line ('not to engage without his order'); the first two lines are the acies that fights (BC 3.93 gives no separate signal to the second). The second line goes in when the first is engaged. Replaces fatigue > 0.5, never reached (bug hunt morale.md 4), or 20% 'routed', which fired on casualties.",
    "when": {
     "any": [
      {
       "fatigue_above": {
        "command": "cae_l1",
-       "value": 0.75
+       "value": 0.5
       }
      },
      {
@@ -1443,8 +1444,7 @@
    "when": {
     "enemy_near": {
      "command": "cae_c1",
-     "dist": 210,
-     "gap": 175
+     "dist": 210
     }
    }
   },
@@ -1491,14 +1491,14 @@
     "pace": "quick"
    },
    "note": "Second line goes in to support the tiring first line (triplex acies)",
-   "sourced_when": {"routed": {"command": "cae_c1", "frac": 0.2}},
+   "sourced_when": {"engaged": {"command": "cae_c1"}},
    "sourced_note": "As entry 4 (BC 3.89, 3.93).",
    "when": {
     "any": [
      {
       "fatigue_above": {
        "command": "cae_c1",
-       "value": 0.75
+       "value": 0.5
       }
      },
      {
@@ -1537,8 +1537,7 @@
    "when": {
     "enemy_near": {
      "command": "cae_r1",
-     "dist": 210,
-     "gap": 175
+     "dist": 210
     }
    }
   },
@@ -1585,14 +1584,14 @@
     "pace": "quick"
    },
    "note": "Second line goes in to support the tiring first line (triplex acies)",
-   "sourced_when": {"routed": {"command": "cae_r1", "frac": 0.2}},
+   "sourced_when": {"engaged": {"command": "cae_r1"}},
    "sourced_note": "As entry 4 (BC 3.89, 3.93).",
    "when": {
     "any": [
      {
       "fatigue_above": {
        "command": "cae_r1",
-       "value": 0.75
+       "value": 0.5
       }
      },
      {
@@ -1643,6 +1642,24 @@
          "command": "pom_cav",
          "frac": 0.5
         }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_l1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_c1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_r1",
+         "value": 0.6
+        }
        }
       ]
      }
@@ -1688,6 +1705,24 @@
         "routed": {
          "command": "pom_cav",
          "frac": 0.5
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_l1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_c1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_r1",
+         "value": 0.6
         }
        }
       ]
@@ -1735,6 +1770,24 @@
          "command": "pom_cav",
          "frac": 0.5
         }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_l1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_c1",
+         "value": 0.6
+        }
+       },
+       {
+        "fatigue_above": {
+         "command": "cae_r1",
+         "value": 0.6
+        }
        }
       ]
      }
@@ -1753,8 +1806,7 @@
    "when": {
     "enemy_near": {
      "command": "cae_cav",
-     "dist": 400,
-     "gap": 300
+     "dist": 400
     }
    }
   },
@@ -1767,7 +1819,7 @@
     "pursue": false
    },
    "note": "Caesar's pre-arranged signal: the six cohorts run out at the horse once Caesar's cavalry gives ground or the squadrons come round the flank (BC 3.93; Plut. Pomp. 71.4)",
-   "sourced_when": {"any": [{"routed": {"command": "cae_cav", "frac": 0.2}}, {"enemy_near": {"command": "cae_fourth", "dist": 250, "gap": 180}}]},
+   "sourced_when": {"any": [{"routed": {"command": "cae_cav", "frac": 0.2}}, {"enemy_near": {"command": "cae_fourth", "dist": 250}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. BC 3.93: Caesar's horse gave ground.",
    "when": {
     "any": [
@@ -1780,8 +1832,7 @@
      {
       "enemy_near": {
        "command": "cae_fourth",
-       "dist": 250,
-       "gap": 180
+       "dist": 250
       }
      }
     ]
@@ -1837,8 +1888,7 @@
      {
       "enemy_near": {
        "command": "pom_cav",
-       "dist": 500,
-       "gap": 300
+       "dist": 500
       }
      }
     ]
@@ -1899,8 +1949,7 @@
      {
       "enemy_near": {
        "command": "pom_cav",
-       "dist": 500,
-       "gap": 300
+       "dist": 500
       }
      }
     ]

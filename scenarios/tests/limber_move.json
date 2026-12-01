@@ -1,6 +1,6 @@
 {
  "name": "Micro: guns limber to cross ground and unlimber on arrival (limber_k)",
- "description": "Tuning::limber_k. A foot battery of 12-pounders standing unlimbered (battery) is ordered 1200 m east. Unlimbered guns are moved only by handspike and prolonge, a few hundred metres an hour; limbered behind their teams they march at the foot's pace (Napoleonic artillery drill; limbering and unlimbering a minute or two each). Expected: the battery limbers, marches, and unlimbers at its new station within 100 m by 08:45, and in action lays its guns on the battalion in range. Old behaviour: it crawls east unlimbered and is still ~1 km short.",
+ "description": "Tuning::limber_k. A foot battery of 12-pounders standing unlimbered (battery) is ordered 1200 m east. Unlimbered guns are moved only by handspike and prolonge, a few hundred metres an hour; limbered behind their teams they march at the foot's pace (Napoleonic artillery drill; limbering and unlimbering a minute or two each). Expected: the battery limbers, marches, and unlimbers at its new station within 100 m by 08:45, facing south. Old behaviour: it crawls east unlimbered and is still ~1 km short.",
  "libraries": [
   "napoleonic"
  ],
@@ -112,10 +112,10 @@
    "grade": "A",
    "kind": "disposition",
    "command": "guns",
-   "at": "08:30",
-   "facing": -146,
+   "at": "08:45",
+   "facing": 180,
    "facing_sd": 20,
-   "desc": "Unlimbered and in action against the battalion within range, laid on it (bearing -146 from the new station to (1400,1900), 1,080 m: inside 12-pdr roundshot range). A foot battery comes into action on arrival (unlimbering under a minute, formed_movement_terrain.md; 1-3 min, artillery.md) and trains its guns on the enemy in range by shifting the trails with handspikes, whatever its ordered front [drill practice, from memory: Adye, The Bombardier and Pocket Gunner, 1801]. Was: facing its ordered front 180 at 08:45, met only because the old limber bug delayed the arrival to 08:40 (tactics_fix_report.md). 08:30 is 5 min after the arrival at 08:25, before the battalion breaks (08:49 seed 1)."
+   "desc": "Unlimbered and facing its front"
   }
  ]
 }

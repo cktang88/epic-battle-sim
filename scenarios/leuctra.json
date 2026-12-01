@@ -117,6 +117,7 @@
    "color": "#3b6fd1",
    "chief": "boeotian_army", "chief_note": "Epaminondas commanded the Boeotian army (Diodorus 15.52-55; Plutarch, Pelopidas 23)",
    "retreat_bearing": 10,
+   "army_break": 0.5,
    "reputation": 0.0,
    "doctrine": {
     "preset": "hoplite_phalanx",
@@ -129,6 +130,7 @@
    "color": "#c0392b",
    "chief": "spartan_army", "chief_note": "King Cleombrotus commanded the Lacedaemonian army (Xenophon, Hellenica 6.4.13)",
    "retreat_bearing": 180,
+   "army_break": 0.45,
    "reputation": 0.3,
    "doctrine": {
     "preset": "spartan_phalanx"
@@ -613,8 +615,7 @@
    "when": {
     "enemy_near": {
      "command": "theban_column",
-     "dist": 150,
-     "gap": 90
+     "dist": 150
     }
    },
    "to": "theban_column",
@@ -667,8 +668,7 @@
    "when": {
     "enemy_near": {
      "command": "boeotian_right",
-     "dist": 200,
-     "gap": 160
+     "dist": 200
     }
    },
    "to": "boeotian_right",
@@ -753,8 +753,7 @@
    "when": {
     "enemy_near": {
      "command": "lac_right",
-     "dist": 300,
-     "gap": 140
+     "dist": 300
     }
    },
    "to": "lac_right",
@@ -803,8 +802,7 @@
    "when": {
     "enemy_near": {
      "command": "lac_right",
-     "dist": 300,
-     "gap": 140
+     "dist": 300
     }
    },
    "to": "sacred_band",

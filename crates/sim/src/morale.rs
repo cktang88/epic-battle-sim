@@ -531,7 +531,22 @@ impl World {
             e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
             if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
                 let regen = self.reg.formations[e.form].regen;
-                e.cohesion = (e.cohesion + 0.06 * regen * (0.5 + e.drill * 0.5) * dtm).min(1.0);
+                // (ground_dress_k) files are re-dressed only as well as the ground under them lets:
+                // standing on broken ground the order recovers to the ground's cap, not above it --
+                // the same cap the march applies (movement.rs: 1 - disorder x rough_sens x 20 x
+                // (1.3 - 0.5 drill)); a phalanx halted on a rocky crest is still not a phalanx
+                // (Polybius 18.31.5-7: the phalanx needs level, open ground; 18.25.7 Nicanor's column
+                // on the broken crest could not form)
+                let top = if tun.ground_dress_k > 0.0 {
+                    let f = &self.reg.formations[e.form];
+                    let td = self.terrain.def_at(e.pos);
+                    (1.0 - td.disorder * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0)
+                } else {
+                    1.0
+                };
+                if e.cohesion < top {
+                    e.cohesion = (e.cohesion + 0.06 * regen * (0.5 + e.drill * 0.5) * dtm).min(top);
+                }
             }
             e.suppression *= (-dt / 30.0).dexp();
             // fatigue recovery

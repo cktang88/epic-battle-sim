@@ -1508,6 +1508,15 @@ impl World {
             }
         }
         if breach && self.els[ti].breach_left <= 0.0 {
+            self.open_breach(ti, Some(hit), "line is broken through");
+        }
+    }
+
+    /// The enemy is in through body `ti`'s line: for 60 s it fights as if flanked, its hedge (if
+    /// any) no longer holds, and the shock costs order and nerve. `hit`: the lateral cells the
+    /// enemy came through (for seg_breach_shock), or None for openings along the whole contact.
+    fn open_breach(&mut self, ti: usize, hit: Option<[bool; NSEG]>, what: &str) {
+        {
             let t = &mut self.els[ti];
             t.breach_left = 60.0;
             t.flank_hit_left = 60.0;
@@ -1515,7 +1524,7 @@ impl World {
             t.morale -= 0.12 * (1.3 - 0.6 * t.quality);
             // ... and the men where the enemy came through feel it most (lateral cells)
             let k = self.tun.seg_breach_shock;
-            if k > 0.0 {
+            if let (true, Some(hit)) = (k > 0.0, hit) {
                 let nh = hit.iter().filter(|&&h| h).count() as f32;
                 if nh > 0.0 && nh < NSEG as f32 {
                     let mean = k * nh / NSEG as f32;
@@ -1524,8 +1533,46 @@ impl World {
                     }
                 }
             }
-            let name = t.name.clone();
-            self.event("breach", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{name}'s line is broken through"));
+        }
+        let name = self.els[ti].name.clone();
+        self.event("breach", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{name}'s {what}"));
+    }
+
+    /// (pike_gap_k) Openings in a pike hedge. A long-weapon front keeps shorter weapons off only
+    /// while its files are closed; where they have come apart -- over broken ground, or where some
+    /// stretches press on and others are held (Plut. Aem. 20.4: "the ground was uneven and the line
+    /// so long that shields could not be kept continuously locked together", so the phalanx got
+    /// "many clefts and intervals"; Polybius 18.31.5-7: ditches, clefts, ridges and water courses
+    /// suffice to break the formation up) -- the enemy can step in among the pikes, and a phalanx
+    /// entered anywhere loses its effect: the man inside is struck "in the flank where the armour
+    /// did not shield", or from behind, and the phalangites fight with "small daggers" (Plut. 20.5-6;
+    /// Polybius 18.32.2-11, Livy 44.41.6-9). The opening is the broken share of the files on the
+    /// contact (1 - files_intact, the same share by which the hedge already weakens) times the
+    /// contact width; the enemy gets in when it is as wide as one of his men needs to fight (his
+    /// formation's file width: three feet of room for a Roman, Polybius 18.30.6-8). Then the hedge is
+    /// breached (the breach state), whatever drove it in. The swordsman must be formed foot able to
+    /// go in; not a fugitive. 0 = off.
+    fn pike_gap(&mut self, x: usize, y: usize, asp_x: Aspect, w: f32) {
+        if self.tun.pike_gap_k <= 0.0 || asp_x != Aspect::Front {
+            return;
+        }
+        let (ex, ey) = (&self.els[x], &self.els[y]);
+        if ex.breach_left > 0.0 || ex.kind != Kind::Infantry || ey.kind != Kind::Infantry || ey.state.fleeing() || ex.state.fleeing() {
+            return;
+        }
+        let (ux, uy) = (&self.reg.unit_types[ex.ut], &self.reg.unit_types[ey.ut]);
+        if ux.reach - uy.reach <= self.tun.reach_gap_m {
+            return;
+        }
+        let opening = (1.0 - files_intact(ex.cohesion)) * w;
+        let room = self.reg.formations[ey.form].file_w * self.tun.pike_gap_k;
+        if opening >= room {
+            if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
+                if ex.name == n || ey.name == n {
+                    eprintln!("pike_gap t={:.0} {} coh {:.2} opening {:.1} m >= {:.1} m: {} gets in", self.t, ex.name, ex.cohesion, opening, room, ey.name);
+                }
+            }
+            self.open_breach(x, None, "pike front is entered through its gaps");
         }
     }
 
@@ -2029,6 +2076,8 @@ impl World {
         } else {
             (hit_a, hit_b)
         };
+        self.pike_gap(a, b, asp_a, w);
+        self.pike_gap(b, a, asp_b, w);
         let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
         let pb = self.melee_power(b, a, w, asp_b, asp_a, hit_b);
         // casualties

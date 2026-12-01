@@ -118,14 +118,16 @@
    "name": "Macedonians (Alexander)",
    "color": "#3b6fd1",
    "chief": "mac_alex", "chief_note": "Alexander led the crossing force in person (Arrian, Anabasis 5.12-16)",
-   "retreat_bearing": 0
+   "retreat_bearing": 0,
+   "army_break": 0.55
   },
   {
    "id": "ind",
    "name": "Indians (Porus)",
    "color": "#2fa36b",
    "chief": "ind_centre", "chief_note": "Porus commanded the Indian army from his elephant in the centre; his son led only the force sent to the crossing (Arrian, Anabasis 5.14.3-5.15.4, 5.18.4)",
-   "retreat_bearing": 180
+   "retreat_bearing": 180,
+   "army_break": 0.55
   }
  ],
  "oob": [
@@ -1053,8 +1055,7 @@
      {
       "enemy_near": {
        "command": "ind_cavl",
-       "dist": 450,
-       "gap": 130
+       "dist": 450
       }
      }
     ]
@@ -1157,8 +1158,7 @@
    "when": {
     "enemy_near": {
      "command": "ind_eleph",
-     "dist": 420,
-     "gap": 220
+     "dist": 420
     }
    }
   },
@@ -1175,8 +1175,7 @@
    "when": {
     "enemy_near": {
      "command": "ind_inf",
-     "dist": 330,
-     "gap": 10
+     "dist": 330
     }
    }
   },
@@ -1292,8 +1291,7 @@
    "when": {
     "enemy_near": {
      "command": "mac_coenus",
-     "dist": 900,
-     "gap": 690
+     "dist": 900
     }
    }
   }

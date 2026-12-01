@@ -482,6 +482,7 @@
    "color": "#3b6fd1",
    "chief": "napoleon", "chief_note": "Napoleon (Bulletin of 20 June 1815; Siborne 1848)",
    "retreat_bearing": 180,
+   "army_break": 0.5,
    "doctrine": {
     "preset": "french_column_assault"
    }
@@ -492,6 +493,7 @@
    "color": "#d1443b",
    "chief": "wellington", "chief_note": "Wellington commanded the Anglo-Allied army (Waterloo Despatch, 19 June 1815)",
    "retreat_bearing": 0,
+   "army_break": 0.6,
    "doctrine": {
     "preset": "british_line_1815"
    }
@@ -7428,15 +7430,13 @@
      {
       "enemy_near": {
        "command": "kempt",
-       "dist": 110,
-       "gap": 40
+       "dist": 110
       }
      },
      {
       "enemy_near": {
        "command": "pack",
-       "dist": 110,
-       "gap": 40
+       "dist": 110
       }
      }
     ]
@@ -7458,15 +7458,13 @@
      {
       "enemy_near": {
        "command": "kempt",
-       "dist": 110,
-       "gap": 40
+       "dist": 110
       }
      },
      {
       "enemy_near": {
        "command": "pack",
-       "dist": 110,
-       "gap": 40
+       "dist": 110
       }
      }
     ]
@@ -7972,8 +7970,7 @@
    "when": {
     "enemy_near": {
      "command": "maitland",
-     "dist": 100,
-     "gap": 50
+     "dist": 100
     }
    }
   },
@@ -7991,8 +7988,7 @@
    "when": {
     "enemy_near": {
      "command": "maitland",
-     "dist": 120,
-     "gap": 70
+     "dist": 120
     }
    }
   },
@@ -8009,8 +8005,7 @@
    "when": {
     "enemy_near": {
      "command": "maitland",
-     "dist": 150,
-     "gap": 100
+     "dist": 150
     }
    }
   },
@@ -8027,8 +8022,7 @@
    "when": {
     "enemy_near": {
      "command": "maitland",
-     "dist": 150,
-     "gap": 100
+     "dist": 150
     }
    }
   },

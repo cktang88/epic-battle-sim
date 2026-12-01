@@ -435,6 +435,7 @@
    "color": "#3b6fd1",
    "chief": "spartans", "chief_note": "Leonidas commanded the whole Greek force: 'the one most admired, who led the whole army, was the Lacedaemonian Leonidas' (Hdt 7.204)",
    "retreat_bearing": 90,
+   "army_break": 0.9,
    "no_retreat": true,
    "no_retreat_note": "Leonidas sent the allies away and stayed: 'Sparta or its king must fall' (Hdt 7.220-222); his men knew 'death was coming upon them' (Hdt 7.223) and fell back only to the hillock (7.225). No general retreat; bodies still rout under their own morale.",
    "reputation": 0.2,
@@ -448,6 +449,7 @@
    "color": "#d1443b",
    "chief": "persians", "chief_note": "Xerxes watched from his throne; the waves were sent in by his commanders (Hdt 7.210-212, 7.223)",
    "retreat_bearing": 270,
+   "army_break": 0.7,
    "reserve_men": 74000,
    "reserve_note": "Xerxes' field army at the pass 100,000-150,000 (docs/research/conduct/thermopylae.md: modern 120,000-300,000 against Herodotus 7.60/7.186; sim design 100,000-150,000), of whom ~26,000 are on the map: the lower bound less those, the rest of the host standing behind the waves that were driven in (Hdt 7.223).",
    "doctrine": {
@@ -1044,8 +1046,7 @@
    "when": {
     "enemy_near": {
      "command": "phocians",
-     "dist": 200,
-     "gap": 150
+     "dist": 200
     }
    },
    "to": "phocians",
