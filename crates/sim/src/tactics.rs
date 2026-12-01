@@ -533,7 +533,16 @@ impl World {
             let mut front: Option<(u32, f32)> = None;
             // (frame_k) the frontal corridor is measured across the body's own front, the frame
             // `behind` and the fire arc already use; 0 = across its order's axis of advance
-            let axis_r = if self.tun.frame_k > 0.0 { V2::from_bearing(self.els[i].facing).perp() } else { V2::from_bearing(self.els[i].axis).perp() };
+            // (frame_k 2) ... across its command's front, the front of the order it stands in (which
+            // the command's change of front, cof_k, turns): a line engages what is before the line
+            let axis_r = if self.tun.frame_k >= 2.0 {
+                let ax = self.cmds[self.els[i].cmd].order.as_ref().map(|o| o.facing).unwrap_or(self.els[i].axis);
+                V2::from_bearing(ax).perp()
+            } else if self.tun.frame_k > 0.0 {
+                V2::from_bearing(self.els[i].facing).perp()
+            } else {
+                V2::from_bearing(self.els[i].axis).perp()
+            };
             let my_half_w = self.els[i].width * 0.5;
             let my_depth = self.els[i].depth;
             let rng_max = self.max_range(i);
@@ -1003,6 +1012,9 @@ impl World {
     /// Element decisions for this tick.
     pub fn decide(&mut self) {
         let n = self.els.len();
+        if self.tun.cof_k > 0.0 && self.tick % self.tun.perceive_every.max(1) as u64 == 0 {
+            self.command_fronts();
+        }
         for i in 0..n {
             if !self.els[i].active() {
                 continue;
@@ -1471,6 +1483,324 @@ impl World {
         }
     }
 
+    /// (cof_k) The formed bodies of command `c` that stand in its line on its Hold order: free to
+    /// take part in a change of front (close order, not all-round, not marching by waypoints, not
+    /// passing back through the lines).
+    fn cof_bodies(&self, c: usize) -> Vec<usize> {
+        self.cmds[c]
+            .all_elements
+            .iter()
+            .copied()
+            .filter(|&k| {
+                let e = &self.els[k];
+                let f = &self.reg.formations[e.form];
+                e.fighting() && e.men > 0.0 && e.mode == Mode::Hold && matches!(e.kind, Kind::Infantry | Kind::Cavalry) && f.file_w < 2.0 && !f.all_round && e.via.is_empty() && e.relief_back.is_none()
+            })
+            .collect()
+    }
+
+    /// (cof_k) Command-level change of front (see Tuning::cof_k). For each command holding its own
+    /// Hold order: find the most urgent threat off its line's front; the leader orders the change,
+    /// which reaches the line after his order time; then the part of the line free to turn takes
+    /// its place on the new front.
+    fn command_fronts(&mut self) {
+        for c in 0..self.cmds.len() {
+            let Some(o) = self.cmds[c].order.as_ref() else { continue };
+            if !o.distributed || o.spec.kind != crate::scenario::OrderKind::Hold || o.spec.from_parent || !self.cmds[c].arrived {
+                self.cmds[c].cof_at = -1.0;
+                continue;
+            }
+            if self.sides[self.cmds[c].side as usize].broken || self.t < self.cmds[c].cof_busy {
+                continue;
+            }
+            let front = o.facing;
+            let origin = o.origin;
+            if self.cmds[c].cof_home.map(|h| h.0 != origin).unwrap_or(false) {
+                self.cmds[c].cof_home = None;
+            }
+            let bodies = self.cof_bodies(c);
+            let mut plan = if bodies.is_empty() { None } else { self.cof_threat(c, &bodies, front).and_then(|b| self.cof_wing(c, &bodies, front, b).map(|w| (b, w))) };
+            // the threat gone, the line goes back to its standing order's front ("close up ... and
+            // then face to the front", Asclepiodotus xii.8) -- the whole line, if no enemy before
+            // its present front holds it and none threatens the old front's flanks
+            if plan.is_none() && !bodies.is_empty() {
+                if let Some((_, home)) = self.cmds[c].cof_home {
+                    if wrap_angle(home - front).abs() > 1e-3 && self.cof_threat(c, &bodies, home).is_none() {
+                        if let Some(w) = self.cof_wing(c, &bodies, front, home).filter(|w| w.1) {
+                            plan = Some((home, w));
+                        }
+                    }
+                }
+            }
+            let Some((new_front, (wing, whole))) = plan else {
+                self.cmds[c].cof_at = -1.0;
+                continue;
+            };
+            if self.cmds[c].cof_at < 0.0 {
+                // the leader sees it and gives the word: his order time, as set_order
+                let base = self.base_processing_min(self.cmds[c].depth);
+                let (skill, caution) = self.lead(c).filter(|l| l.alive).map(|l| (l.spec.skill, l.spec.caution)).unwrap_or((0.3, 0.5));
+                let mut delay = base * (1.5 - skill) * (0.7 + 0.6 * caution) * 60.0;
+                if self.cmds[c].leaderless_until > self.t {
+                    delay += self.cmds[c].leaderless_until - self.t;
+                }
+                self.cmds[c].cof_at = self.t + delay;
+                continue;
+            }
+            if self.t < self.cmds[c].cof_at {
+                continue;
+            }
+            self.cmds[c].cof_at = -1.0;
+            let mut back = false;
+            if whole {
+                match self.cmds[c].cof_home {
+                    Some((_, h)) if wrap_angle(h - new_front).abs() < 1e-3 => {
+                        self.cmds[c].cof_home = None;
+                        back = true;
+                    }
+                    None => self.cmds[c].cof_home = Some((origin, front)),
+                    _ => {}
+                }
+            }
+            self.cof_execute(c, &wing, whole, back, front, new_front);
+        }
+    }
+
+    /// (cof_k) The line's frame: centroid, front direction, right, lateral extent (lo, hi) and the
+    /// line's front face along its front.
+    fn cof_frame(&self, bodies: &[usize], front: f32) -> (V2, V2, V2, f32, f32, f32) {
+        let fwd = V2::from_bearing(front);
+        let right = fwd.perp();
+        let (mut cs, mut mm) = (V2::ZERO, 0.0f32);
+        for &k in bodies {
+            cs += self.els[k].pos * self.els[k].men;
+            mm += self.els[k].men;
+        }
+        let cen = cs * (1.0 / mm.max(1e-3));
+        let (mut lo, mut hi, mut face) = (f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
+        for &k in bodies {
+            let e = &self.els[k];
+            let x = (e.pos - cen).dot(right);
+            lo = lo.min(x - 0.5 * e.width);
+            hi = hi.max(x + 0.5 * e.width);
+            face = face.max((e.pos - cen).dot(fwd) + 0.5 * e.depth);
+        }
+        (cen, fwd, right, lo, hi, face)
+    }
+
+    /// (cof_k) The wheeling pace of a set of bodies: the quick step (pace 1 in movement, ordinary x
+    /// 1.44), the slowest body's.
+    fn cof_pace(&self, bodies: &[usize]) -> f32 {
+        bodies.iter().map(|&k| self.reg.unit_types[self.els[k].ut].walk * 1.44).fold(f32::INFINITY, f32::min).max(0.1)
+    }
+
+    /// (cof_k) The bearing of the most urgent threat off command c's front, if any. A threat is an
+    /// enemy body, not fleeing, seen, within 400 m of the line and not screened from it by friends,
+    /// level with the line or behind it and outside the 60 deg front sector (one before the line's
+    /// front face is met on the front, or refused by the end bodies one by one: front_threat),
+    /// free (not in melee), coming on toward the line, standing within its charge distance or
+    /// shooting into it from within its effective range when the line can reply, fronting the line
+    /// (facing it within 60 deg), and
+    /// that could close on the line at its own run sooner than the line could wheel onto it (the
+    /// outer end marches |angle| x the line's length at the quick step): one further off can be met
+    /// when it comes. Urgency is that time to close.
+    fn cof_threat(&self, c: usize, bodies: &[usize], front: f32) -> Option<f32> {
+        let side = self.cmds[c].side;
+        let (cen, fwd, _right, lo, hi, face_x) = self.cof_frame(bodies, front);
+        let len = (hi - lo).max(1.0);
+        let v_wheel = self.cof_pace(bodies);
+        let vis = self.env.vis_range(self.terrain.elev_at(cen));
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(cen, 0.5 * len + 450.0, |j| nb.push(j));
+        let mut best: Option<(f32, f32)> = None;
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side == side || !o.fighting() || o.men <= 0.0 || matches!(o.kind, Kind::Artillery | Kind::Engine) {
+                continue;
+            }
+            let rel = o.pos - cen;
+            let b = rel.bearing();
+            if rel.dot(fwd) - 0.5 * o.depth > face_x || wrap_angle(b - front).abs() <= 60f32.to_radians() {
+                continue;
+            }
+            let mut near: Option<(usize, f32)> = None;
+            for &k in bodies {
+                let g = self.obbs[k].gap(&self.obbs[j]).max(0.0);
+                if near.map(|x| g < x.1).unwrap_or(true) {
+                    near = Some((k, g));
+                }
+            }
+            let Some((k, gap)) = near else { continue };
+            if gap > 400.0 || gap > vis || self.screened(k, j) {
+                continue;
+            }
+            // a threat by what it does, not guessed intent (as change_front and front_threat): it
+            // comes on toward the line (horse faster than its walk), or stands within its charge
+            // distance; one locked in a fight with someone else is not free to come
+            if o.melee_any || o.act == Act::Melee {
+                continue;
+            }
+            let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+            let v_close = o.vel.dot((self.els[k].pos - o.pos).norm()).max(0.0);
+            let coming = if horse { v_close > self.reg.unit_types[o.ut].walk } else { v_close > 0.3 };
+            let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
+            // ... or shoots into the line from where it stands, and the line can answer it (fire is a
+            // threat to face only for men who can reply: change_front, front_threat)
+            let fire = self.max_range(k) > 0.0 && self.max_range(j) > 0.0 && gap < self.effective_range(j);
+            if !coming && !fire && gap > charge_r {
+                continue;
+            }
+            // ... and it fronts the line: troops come on at what is before their own front; a body
+            // marching across the line's flank toward something else is not attacking it
+            if wrap_angle((self.els[k].pos - o.pos).bearing() - o.facing).abs() > 60f32.to_radians() {
+                continue;
+            }
+            let t_close = gap / self.reg.unit_types[o.ut].run.max(0.5);
+            let turn = wrap_angle(b - front).abs();
+            let turn = if turn > 110f32.to_radians() { std::f32::consts::PI - turn } else { turn };
+            if t_close > turn * len / v_wheel {
+                continue;
+            }
+            if best.map(|x| t_close < x.0).unwrap_or(true) {
+                best = Some((t_close, b));
+            }
+        }
+        if crate::dbg_env("BSIM_DEBUG_COF").map(|n| n == self.cmds[c].id).unwrap_or(false) {
+            eprintln!("cof t={:.0} {} front={:.0} len={:.0} threat={:?}", self.t, self.cmds[c].id, front.to_degrees(), len, best.map(|x| (x.0 as i32, x.1.to_degrees() as i32)));
+        }
+        best.map(|x| x.1)
+    }
+
+    /// (cof_k) The part of command c's line that turns onto the new front `nf`: the bodies from the
+    /// threatened end of the line inward that are not pinned to their own front -- an enemy before
+    /// a body's frontage that could close on it while it turned (within charge distance plus its
+    /// run over the body's own turn, as change_front) holds it there (Polybius 18.26.4). The whole
+    /// line if none is pinned (true); otherwise the free wing, which is refused: thrown back on its
+    /// inner end (Dundas 1788's refused flank; second_front.md). None if the threatened end itself
+    /// is pinned.
+    fn cof_wing(&self, c: usize, bodies: &[usize], front: f32, nf: f32) -> Option<(Vec<usize>, bool)> {
+        let side = self.cmds[c].side;
+        let (cen, fwd, right, _lo, _hi, _face) = self.cof_frame(bodies, front);
+        let threat_right = (V2::from_bearing(nf)).dot(right) >= 0.0;
+        let mut order: Vec<(f32, usize)> = bodies.iter().map(|&k| ((self.els[k].pos - cen).dot(right), k)).collect();
+        order.sort_by(|a, b| a.0.total_cmp(&b.0));
+        if threat_right {
+            order.reverse();
+        }
+        let v_wheel = self.cof_pace(bodies);
+        let turn = wrap_angle(nf - front).abs();
+        let turn = if turn > 110f32.to_radians() { std::f32::consts::PI - turn } else { turn };
+        let mut wing = Vec::new();
+        let mut done = 0;
+        for &(_, k) in &order {
+            let e = &self.els[k];
+            // already standing on the new front (a wing refused before)
+            if wrap_angle(e.axis - nf).abs() < 30f32.to_radians() {
+                done += 1;
+                continue;
+            }
+            let t_turn = turn * e.width / v_wheel;
+            let mut pinned = false;
+            self.grid.query(e.pos, 0.5 * e.width + 450.0, |j| {
+                let j = j as usize;
+                if pinned {
+                    return;
+                }
+                let o = &self.els[j];
+                if o.side == side || !o.fighting() || o.men <= 0.0 || matches!(o.kind, Kind::Artillery | Kind::Engine) {
+                    return;
+                }
+                let rel = o.pos - e.pos;
+                if rel.dot(fwd) <= 0.0 || rel.dot(right).abs() > 0.5 * (e.width + o.width) {
+                    return;
+                }
+                let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+                let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
+                let gap = self.obbs[k].gap(&self.obbs[j]).max(0.0);
+                if gap < charge_r + self.reg.unit_types[o.ut].run * t_turn {
+                    pinned = true;
+                }
+            });
+            if pinned {
+                break;
+            }
+            wing.push(k);
+        }
+        if wing.is_empty() {
+            return None;
+        }
+        let whole = wing.len() + done == bodies.len() && done == 0;
+        Some((wing, whole))
+    }
+
+    /// (cof_k) Put the turning part of command c's line on the new front: each body's place is its
+    /// present one wheeled about the pivot -- the threatened end for the whole line (1791 art.
+    /// 619-620, the base subdivision), the wing's inner end for a refused wing -- after facing about
+    /// for a threat in the rear; the bodies march there by movement at the quick step.
+    fn cof_execute(&mut self, c: usize, wing: &[usize], whole: bool, back: bool, front: f32, new_front: f32) {
+        let mut turn = wrap_angle(new_front - front);
+        let about = turn.abs() > 110f32.to_radians();
+        let base_front = if about { wrap_angle(front + std::f32::consts::PI) } else { front };
+        if about {
+            turn = wrap_angle(new_front - base_front);
+        }
+        let (cen, _fwd, right, _lo, _hi, _face) = self.cof_frame(wing, base_front);
+        // the end of the wing on the side it turns toward (the threatened flank) for the whole
+        // line; the other end for a refused wing
+        // (back to the standing front: about the same end it wheeled on, so the line returns to its
+        // ground)
+        let toward = if ((turn >= 0.0) == whole) != back { 1.0 } else { -1.0 };
+        let mut pivot_x = if toward > 0.0 { f32::NEG_INFINITY } else { f32::INFINITY };
+        for &k in wing {
+            let e = &self.els[k];
+            let x = (e.pos - cen).dot(right) + toward * 0.5 * e.width;
+            pivot_x = if toward > 0.0 { pivot_x.max(x) } else { pivot_x.min(x) };
+        }
+        let pivot = cen + right * pivot_x;
+        let (s, co) = turn.dsin_cos();
+        let rot = |d: V2| V2::new(d.x * co - d.y * s, d.x * s + d.y * co);
+        if crate::dbg_env("BSIM_DEBUG_FACE").is_some() {
+            eprintln!("COF t={:.0} cmd={} front {:.0} -> {:.0} about={} whole={} bodies={} pivot=({:.0},{:.0})", self.t, self.cmds[c].id, front.to_degrees(), new_front.to_degrees(), about, whole, wing.len(), pivot.x, pivot.y);
+        }
+        let mut far = 0.0f32;
+        for &k in wing {
+            let slot = pivot + rot(self.els[k].pos - pivot);
+            let dpos = pivot + rot(self.els[k].dpos - pivot);
+            far = far.max(slot.dist(self.els[k].pos));
+            let e = &mut self.els[k];
+            e.goal = slot;
+            e.slot = slot;
+            e.goal_facing = new_front;
+            e.axis = new_front;
+            e.face_saved = None;
+            e.pace = 1;
+            e.dpos = dpos;
+            e.dface = wrap_angle(e.dface + new_front - front);
+        }
+        // the whole line: the order's front and station follow, down to the sub-commands holding
+        // under it. A refused wing leaves the command's front where it was.
+        if whole {
+            let mut stack = vec![c];
+            while let Some(k) = stack.pop() {
+                if let Some(o) = self.cmds[k].order.as_mut() {
+                    if k == c || o.spec.from_parent {
+                        o.facing = new_front;
+                        o.spec.facing = Some(new_front.to_degrees());
+                        if k == c {
+                            o.target_pos = pivot + rot(o.target_pos - pivot);
+                        }
+                    }
+                }
+                stack.extend(self.cmds[k].children.iter().copied());
+            }
+        }
+        self.cmds[c].cof_busy = self.t + far / self.cof_pace(wing) + 30.0;
+        let side = self.cmds[c].side as i32;
+        let what = if whole { "changes front" } else { "refuses its flank" };
+        self.event("change_front", side, c as i32, -1, format!("{} {} to {:.0}", self.cmds[c].name, what, new_front.to_degrees().rem_euclid(360.0)));
+    }
+
     /// (deploy_k) The formation the doctrine prescribes for what body i is doing now: the
     /// `fire_formation` (battalion line) to give fire or to receive an attack, the
     /// `assault_formation` to go in with the bayonet, and the ordered formation (column of
@@ -1829,7 +2159,7 @@ impl World {
 
     /// (front_k) Is enemy `j` screened from body `i` by a formed friend standing across the line
     /// between them (the segment from i's centre to j's centre crosses the friend's footprint)?
-    fn screened(&self, i: usize, j: usize) -> bool {
+    pub(crate) fn screened(&self, i: usize, j: usize) -> bool {
         let (a, b) = (self.els[i].pos, self.els[j].pos);
         let side = self.els[i].side;
         let mid = (a + b) * 0.5;
@@ -2374,7 +2704,21 @@ impl World {
         };
         let charge_clear = self.tun.charge_clear_k > 0.0;
         let stall_hold = self.tun.stall_hold_k > 0.0 && self.els[i].stalled;
+        // (charge_screen_k) a formed friend stands across the way to the body it would charge
+        let screened_tgt = self.tun.charge_screen_k > 0.0 && d < charge_d * 1.5 && self.screened(i, j);
         let e = &mut self.els[i];
+        if screened_tgt && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) {
+            // ... it cannot charge through its own men: it waits in order behind them, facing the
+            // enemy, until they clear the way (or it is moved round through an interval by its
+            // advance once the friend has gone); a charge is a run at an enemy in the open, and a
+            // body halted in a charge it cannot make stood frozen in it (Leuctra s1: the Theban
+            // column 11 min Charging behind its own horse)
+            e.charge = None;
+            e.act = Act::Idle;
+            e.goal = e.pos;
+            e.goal_facing = (opos - e.pos).bearing();
+            return;
+        }
         match style {
             AttackStyle::Shock => {
                 if e.charge == Some(j as u32) && d > charge_d * 2.0 {

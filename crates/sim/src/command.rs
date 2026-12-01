@@ -26,7 +26,7 @@ impl World {
     }
 
     /// Base minutes for a leader at tree depth to turn an order into action.
-    fn base_processing_min(&self, depth: u32) -> f32 {
+    pub(crate) fn base_processing_min(&self, depth: u32) -> f32 {
         let (top, mid, low) = match self.era {
             Era::Ancient => (2.0, 1.5, 0.7),
             Era::Medieval => (3.0, 2.0, 1.0),

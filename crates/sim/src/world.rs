@@ -471,6 +471,13 @@ pub struct Command {
     pub men0: f32,
     pub depth: u32,
     pub last_initiative_t: f32,
+    /// (cof_k) a change of front the leader has decided on: the time its order reaches the line
+    /// (< 0 = none), and the time before which the line is still executing the last one
+    pub cof_at: f32,
+    pub cof_busy: f32,
+    /// (cof_k) the front of the standing order (its issue number, bearing) before the line changed
+    /// front: it goes back to it once the threat has gone
+    pub cof_home: Option<(u64, f32)>,
 }
 
 #[derive(Clone, Debug)]
@@ -947,6 +954,9 @@ impl World {
             men0: 0.0,
             depth,
             last_initiative_t: 0.0,
+            cof_at: -1.0,
+            cof_busy: 0.0,
+            cof_home: None,
         });
         self.cmd_ix.insert(c.id.clone(), idx);
         if let Some(p) = parent {

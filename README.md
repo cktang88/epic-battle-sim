@@ -212,7 +212,10 @@ arrive in time, a position held under attack) stay scored.
   formed friendly bodies overlapping, the X-crossings among them, formed enemy bodies interpenetrating outside
   melee, fugitives running through a formed enemy body, and any step faster than a man (7 m/s) or a horse
   (12 m/s). Soft measures, z = share / tolerance: formed bodies facing more than 60° away from the nearest free
-  enemy within 400 m (tolerance 10% of body-minutes) and bodies in melee with no enemy within 25 m (5%). `eval`
+  enemy within 400 m (tolerance 10% of body-minutes) and bodies in melee with no enemy within 25 m (5%). The
+  facing measure leaves out bodies in hand contact (in melee, in a lull or touching an enemy: their facing is the
+  fight's) and passes a body screened from that enemy by a formed friend if it faces its command's front (a support
+  or second line): `docs/research/audit/facing_report.md`. `eval`
   prints a `!!! PHYSICAL INVARIANTS VIOLATED` line for every battle with a hard violation.
 
 **Other checks.** Loss checks count killed + wounded + captured by default; `"count": "killed"` (or `"captured"`)
@@ -379,7 +382,7 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 - friendly formed bodies overlapping, and the subset crossing in an X;
 - enemy bodies interpenetrating outside melee;
 - fugitives running through a formed enemy body;
-- bodies near the enemy facing more than 60° away from it;
+- bodies near the enemy facing more than 60° away from it (`face_pct`, `face2_pct`; `face3_pct` is the physical aspect's measure);
 - bodies in melee with no enemy within 25 m;
 - idle bodies sliding;
 - route columns wider than deep;
@@ -402,6 +405,8 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 | `BSIM_DEBUG_COVER` | Shield cover |
 | `BSIM_DEBUG_EL` | Per-unit perception |
 | `BSIM_DEBUG_PURSUIT` | Pursuit |
+| `BSIM_DEBUG_FACE` | Every facing-away sample of the physical aspect, with the fields to classify it, and each command-level change of front (`cof_k`) |
+| `BSIM_DEBUG_COF` (a command id) | That command's change-of-front threat survey |
 | `BSIM_DEBUG_DISP` | Each disposition keyframe: measured centre, facing, spread, frontage, depth and the z per component |
 
 **Profiling:** `cargo build --release -p battlesim-cli --features prof`, then

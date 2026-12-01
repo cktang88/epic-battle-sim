@@ -1,0 +1,227 @@
+# Facing: what the facing-away samples are, the metric fix, command-level change of front, frame_k
+
+Base: origin/main 1f21228 for the classification, rebased to 01953f7, 90043c1 and 5874eac during the work.
+Code: `fidelity.rs` (metric, `BSIM_DEBUG_FACE`), `scripts/analysis/realism_audit.py` (`face3`), `cli/main.rs`
+(snapshot field `cf`), `tactics.rs` (`cof_k`, `frame_k` 2, `charge_screen_k`), `tuning.rs`, `world.rs`
+(three `Command` fields), `command.rs` (`base_processing_min` made `pub(crate)`). `movement.rs` is untouched.
+New: `scripts/analysis/facing_classify.py`.
+
+At the defaults, every run is bit-identical to main (15 battles and all micro tests, seed 1, run output
+compared line by line). The only difference is the `phys_facing` value, because the metric changed.
+
+## 1. What the facing-away samples are
+
+`BSIM_DEBUG_FACE=1` prints one line per facing-away sample of the physical aspect, with the fields needed to
+classify it. `scripts/analysis/facing_classify.py DIR` assigns each sample to the first class that fits, in the
+order below. The data is 15 battles × seeds 1-2 on 1f21228: 74,569 facing-away samples out of 286,467
+eligible body-minutes, a 26.0% share against the 10% tolerance.
+
+| class | share of eligible | what it is | verdict |
+|---|---|---|---|
+| A in hand contact (Melee, Lull, or touching an enemy) | 5.3% | 61% face the enemy they are touching; the rest are taken in flank or rear by it. The nearest *free* enemy is a different body. | **metric artefact** (fixed) |
+| B "Moving" at < 0.2 m/s | 6.4% | Bodies held up by friends. 10k of them face 150-180° off their goal facing: the movement oscillation, with about-faces every ~40 s (Austerlitz s1, Galicia Musketeers 2/2, 09:02-09:38, stuck at (3468,9433)). | **movement** (movement agent) |
+| C screened by a formed friend, facing its command's front | 4.7% | Supports, second lines, reserves behind their own line | **metric artefact** (fixed) |
+| D screened, off its command's front | 1.1% | Mostly Moving | real |
+| E march column on the move | 1.7% | Austerlitz is 12% of its own samples: columns marching past enemy bodies | real, inside the tolerance's "marches across its front" |
+| F turning toward the enemy (goal facing within 60° of it) | 1.8% | A wheel in progress | legitimate, inside the tolerance |
+| G turning toward something else | 1.1% | | real |
+| H facing its own target, a different enemy | 0.2% | | legitimate |
+| I moving on the command front / another heading | 0.7% | | mostly legitimate |
+| **J holding the command front, enemy on its flank / rear** | **2.0% / 0.8%** | Hold-order bodies. The enemy mostly stands (Firing or Idle) 100-400 m off. Hastings levy against archers at 200-250 m that it cannot answer; Zama car_second; Waterloo jeannin and bylandt. | **missing command-level change of front** (section 2) |
+| K Idle, off its command front (stale) | 0.3% | | real, small |
+
+The stale idle facing is small (0.3%). A fight going on behind the line is class A or D.
+
+## 2. Metric fix (fidelity.rs `fid_sample` and realism_audit.py `face3`, changed together)
+
+- **Bodies in hand contact are not eligible:** act Melee or Lull, or a body touching an enemy (`contacts`).
+  - A formed line does not wheel in the press (Polybius 18.26.4, 18.30.4; line_dressing.md).
+  - A body's facing in a fight is set by the fight, which it cannot leave. The free enemy elsewhere is a
+    neighbour's to face, the same rule as the existing face2.
+  - A body taken in flank in melee is an outcome, not a facing error. The cells of `update_second_front`
+    model its defence.
+- **A screened body passes if it faces its command's front.** "Screened" means the segment from the body to
+  its nearest free enemy crosses a formed friend's footprint. "Faces its command's front" means within 60° of
+  the facing of its command's order.
+  - A support or second line meets the enemy only through the line ahead.
+  - Polybius 15.9.7-10 and Livy 8.8.9-11 on the Roman lines; the 1791 second line (drill_manuals_1791_1792.md).
+- **The mirror in the audit.** The snapshot carries `cf`, the command's order facing. realism_audit.py has
+  `screened()` and `face3_pct`. face and face2 are kept for comparison with earlier reports.
+- **Agreement:**
+
+  | | Rust | Python |
+  |---|---|---|
+  | Zama s1 | 14.6% | 13.9% |
+  | Waterloo s1 | 17.1% | 17.3% |
+
+- **Effect: 26-27% → 15.8%** (15 battles × seeds 1-2, mean of run shares). The facing aspect stays failing in
+  Austerlitz (36%), Gaugamela (32%), Hydaspes (26%) and Cynoscephalae (26%). Those battles are dominated by
+  B (stuck movers) and E (march columns).
+
+| battle | old metric | new metric |
+|---|---|---|
+| Agincourt | 26.3 | 6.2 |
+| Austerlitz | 37.9 | 36.0 |
+| Cannae | 13.8 | 5.9 |
+| Cowpens | 22.6 | 12.4 |
+| Cynoscephalae | 40.3 | 25.8 |
+| Gaugamela | 36.8 | 31.6 |
+| Hastings | 19.4 | 14.2 |
+| Hydaspes | 29.9 | 26.2 |
+| Leuctra | 17.9 | 11.4 |
+| Marathon | 56.8 | 10.7 |
+| Pharsalus | 23.5 | 6.2 |
+| Pydna | 29.5 | 19.1 |
+| Thermopylae | 8.5 | 5.9 |
+| Waterloo | 23.3 | 14.6 |
+| Zama | 24.0 | 10.8 |
+
+Marathon's 57% was almost all class A: the Greek wings were locked in melee while the nearest *free* Persian
+stood elsewhere.
+
+## 3. Command-level change of front (`cof_k`, default 0)
+
+The mechanism, in tactics.rs (`command_fronts`, `cof_threat`, `cof_wing`, `cof_execute`), runs on every full
+perception tick.
+
+**Which commands.** A command that holds its own Hold order (not one cascaded from its parent), with at least
+one formed close-order body standing in its line.
+
+**What counts as a threat.** The most urgent enemy body that meets all of these:
+- not fleeing and not in melee;
+- seen (fog and darkness);
+- within 400 m and not screened by friends;
+- level with the line or behind it, and outside the 60° front sector. An enemy before the line's front face is
+  met on the front, or refused body by body by `front_threat`;
+- doing something, not guessed at:
+  - coming on (horse faster than its walk),
+  - or within its charge distance,
+  - or shooting into the line from within its effective range while the line can reply;
+- fronting the line (facing it within 60°);
+- able to close at its own run sooner than the line could wheel onto it. The outer end marches |angle| × the
+  line's length at the quick step.
+
+**Who turns.** The bodies from the threatened end inward, as far as the first one *pinned* by an enemy before
+its own frontage. An enemy pins a body if it is within charge distance plus its run over the body's own turn,
+the same rule as `change_front` (Polybius 18.26.4).
+- If no body is pinned, **the whole line changes front**, wheeled about the threatened end. This is the 1791
+  Règlement's changement de front on a base subdivision (art. 619-620). Steuben: the pivot "gains no ground,
+  but turns on his heel".
+- Otherwise **the free wing is refused**, thrown back on its inner end (Dundas 1788's refused flank;
+  second_front.md).
+- A rear threat is met by facing about and wheeling the rest (Dundas 1792 no. 16, the countermarch;
+  Asclepiodotus 10, metabole and epistrophe).
+- Ancient examples:
+  - the Libyans at Cannae, who "faced to the right" (Polybius 3.115.9);
+  - Caesar's cohorts that "wheeled about" (BC 3.93-94);
+  - a Spartan company that wheels "so as to front the enemy" (Xen. Lak. Pol. 11).
+
+**Timing.**
+- The leader's order time, as `set_order`, comes first. The threat is checked again when the order arrives.
+- Each body then gets a new slot (its present position rotated about the pivot), the new goal facing and axis,
+  pace 1 (the quick step, the pace of all wheelings: Dundas 1792, 120 a minute), and rotated `dpos`/`dface`.
+- Movement and `displace()` do every move. There are no teleports: 0 in the invariant runs.
+
+**Afterwards.**
+- After a whole-line change, the order's front (and the fronts of its cascaded sub-orders) follow.
+- Once the threat has gone, and no enemy before the line holds it, the line wheels back to its standing front
+  about the same pivot, onto its old ground (Asclepiodotus xii.8).
+
+**Revisions made during development, each measured on 15 battles × 2 seeds:**
+- **v1** used a whole line about its centroid. It thrashed at Cannae: the Libyans changed front 6 times in
+  45 min.
+- **"Pinned by the front"** fixed the thrash but froze long lines at Zama. car_second is 1,780 m long and
+  engaged in front.
+- **The refused wing** came next.
+- **"Free and coming on, or in reach"** removed the reactions to cavalry milling past.
+- **"Fronting the line"** removed the last thrash: c6 has idle_off back near base.
+- **The return to the standing front** followed the pod A/B, where tests/front_reform_after_fight scored -39.3.
+  That test now passes on 2 of 4 seeds. On the other two, the return wheel stalls in the friend-on-friend
+  movement deadlock (Line 1 and Line 2 Moving at 0 m/s from 08:18), which is the movement agent's.
+
+**Results:**
+
+| | facing (new metric) | events | audit (seeds 1-2) |
+|---|---|---|---|
+| base (m0, 1f21228) | 16.49 | | overlap 4.58, xcross 1.26, idle_off 6.39, spread 16.4, holes 16.1, face3 16.67 |
+| cof_k 1 (c6, before the return-to-front) | 16.81 | 57 in 30 runs | overlap 5.03, xcross 1.44, idle_off 6.72, spread 17.2, holes 13.8, face3 17.0 |
+
+- **Class J falls from 7.8k to 6.5k samples.** Most of what is left is enemies standing off, not a threat by
+  this definition. The largest group is Hastings levy against archers it cannot answer.
+- **Pod A/B (fa_base4 vs fa_cof4, 4 seeds, 90043c1):** real battles **+1.4**, UNCLEAR (threshold 40).
+  - Hydaspes +4.1, Pharsalus -4.3.
+  - Tests: front_reform_after_fight -39.3 (addressed above); second_front_legion +3.3.
+- **Physical invariants** (`battlesim inv`, 15 battles × seeds 1-2, friend-overlap pair-ticks): base 20 (all
+  Waterloo, as on main), cof_k **4**.
+- **Not adopted (default 0).**
+  - The facing share does not fall: change of front is not where the remaining samples are.
+  - The audit is slightly worse on the means: spread +0.8, xcross +0.2, overlap +0.45.
+  - Spread rises by design when a wing is refused, but it is counted by the adoption rule.
+  - The re-A/B after the return-to-front revision was not run.
+
+## 4. frame_k retried with the command's front (`frame_k` 2)
+
+The frontal corridor is measured across the facing of the command's order. Under `cof_k` that facing turns with
+the line.
+- **Facing:** 16.3 vs 16.49.
+- **Audit** (f2, seeds 1-2): spread 17.5 (+1.0), holes 14.8, idle_off 6.86 (+0.5), xcross 1.25.
+- **Pod:** real battles **-6.7**, UNCLEAR.
+- **Physical invariants:** friend-overlap **26** vs 20 (Waterloo +6).
+- With cof_k 1 (cf2): pod -7.1, invariants 4, audit spread 18.8.
+- **Not adopted:** the invariants rise alone and spread rises with cof_k. The command's front is the right frame
+  only once lines change front reliably. Today most of the facing failure is stuck movers and march columns,
+  which no corridor frame touches.
+
+## 5. Leuctra: the Theban column frozen in Charging (`charge_screen_k`, default 0)
+
+**Root cause.** In decide_attack, Shock (and FireThenCharge) set `Charging` at any target within charge
+distance, whatever lay between. Leuctra s1: the Theban column charged "Lacedaemonian horse 2", which was in melee
+with the Boeotian horse 45 m ahead. `displace()` stopped it at its own horse, and it stood at (1610,1510),
+Charging at velocity 0, from 13:04 to 13:15.
+
+**Fix.** With a formed friend across the way to the target (`World::screened`), the body does not charge. It
+waits in order, Idle, facing the enemy, `goal = pos`. As the horse clears, its advance takes it on. Leuctra s1:
+the column is Idle behind the horse from 13:04, edges forward as the horse fight moves, and engages the mora at
+13:17.
+
+**Results:**
+- **Pod (fa_cs4, 4 seeds):** real battles **-2.9**, UNCLEAR.
+  - Pharsalus +10.3, Pydna +5.9, Cannae +6.1; Leuctra -6.3, Hydaspes -4.6, Agincourt -4.4.
+  - Tests +29.8: triplex_vs_deep_line +16.6, knights_vs_shield_wall +5.4, pike_vs_horse +3.9.
+- **Invariants:** friend-overlap **9** vs 20.
+- **Audit (seeds 1-2, 90043c1):**
+
+  | metric | base | charge_screen_k |
+  |---|---|---|
+  | overlap | 4.96 | **3.07** |
+  | rout_thru | 3.02 | 2.67 |
+  | xcross | 0.82 | 1.12 |
+  | idle_off | 4.83 | 6.50 |
+  | drift | 0.77 | 1.57 |
+  | face3 | 15.8 | 16.4 |
+
+  drift is the waiting body itself: it is Idle while it edges forward between re-checks.
+- **Left at default 0:** the audit is mixed (overlap much better; drift and idle_off worse beyond noise).
+  - Recommended flip once drift is handled: keep the waiting body `Moving` at the walk while its goal is ahead.
+  - Or flip now on the overlap and invariant gains, if the coordinator reads drift as cosmetic.
+
+## 6. Decisions
+
+| item | A/B (4 seeds) | audit | invariants | adopted |
+|---|---|---|---|---|
+| facing metric fix (measurement) | n/a (both arms) | face3 mirrors it | unchanged | **yes** |
+| cof_k | +1.4 UNCLEAR | slightly worse (spread, overlap) | 20 → 4 | no |
+| frame_k 2 | -6.7 UNCLEAR | spread +1.0 | 20 → 26 | no |
+| charge_screen_k | -2.9 UNCLEAR, tests +29.8 | mixed (overlap -1.9; drift +0.8, idle_off +1.7) | 20 → 9 | no (see 5) |
+
+## 7. What remains
+
+1. **Class B, Moving at 0 m/s (6-7% of eligible, the largest class):** the movement deadlock and goal
+   oscillation, with about-faces every ~40 s. Repro: Austerlitz s1, Galicia Musketeers 2/2, 09:02-09:38. It also
+   stalls the change of front's return wheel in front_reform_after_fight seeds 1 and 4. → movement agent.
+2. **Class E:** march columns passing the enemy within 400 m (Austerlitz). They need columns that form front or
+   deploy when passing an enemy that is not threatening them.
+3. **Class J residue:**
+   - bodies with an enemy standing off on their flank that they cannot answer (Hastings levy against archers);
+   - non-leaf commands whose Hold is cascaded from an Attack parent.
+4. **cof_k:** re-A/B with the return-to-front revision once the movement stall is fixed.

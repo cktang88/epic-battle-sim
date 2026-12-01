@@ -292,6 +292,9 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
             serde_json::json!({
                 "i": i, "n": e.name, "s": w.sides[e.side as usize].id, "c": w.cmds[e.cmd].id,
                 "x": e.pos.x.round(), "y": e.pos.y.round(), "f": e.facing.to_degrees().round(),
+                // the front of its command's order (degrees): the facing measure's reference for a
+                // body screened from the enemy by friends (realism_audit.py face3)
+                "cf": w.cmds[e.cmd].order.as_ref().map(|o| o.facing.to_degrees().round()),
                 "w": e.width.round(), "d": e.depth.round(), "m": e.men.round(),
                 "M": (e.morale * 100.0).round() / 100.0, "C": (e.cohesion * 100.0).round() / 100.0, "F": (e.fatigue * 100.0).round() / 100.0,
                 "st": format!("{:?}", e.state), "a": format!("{:?}", e.act), "fm": w.reg.formations[e.form].id,

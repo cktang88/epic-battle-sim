@@ -35,7 +35,7 @@ const PHYS_DESC: [&str; NPHYS] = [
     "formed enemy bodies interpenetrating while neither is in melee, pair-minutes",
     "fugitives inside a formed enemy body (running through it; boxes shrunk to 0.7), body-minutes",
     "a body moving faster than a man (7 m/s) or a horse (12 m/s) can in one tick, body-ticks",
-    "formed bodies facing more than 60 deg away from the nearest free enemy within 400 m, share of body-minutes",
+    "formed bodies out of hand contact facing more than 60 deg away from the nearest free enemy within 400 m (a body screened from it by friends: from its command's front), share of body-minutes",
     "bodies in melee with no enemy within 25 m, share of melee body-minutes",
 ];
 
@@ -209,8 +209,15 @@ impl World {
                         hits.push((2, i, Some(j)));
                     }
                 }
-                // facing: against the nearest enemy that is free (standing, not locked in melee)
-                if !self.reg.formations[e.form].all_round {
+                // facing: against the nearest enemy that is free (standing, not locked in melee).
+                // Not for a body in hand contact (in melee, in a bout's lull, or touching an enemy):
+                // its facing is set by the fight it is in, which it cannot leave to wheel (a formed
+                // line wheels only at the halt, not in the press: Polybius 18.26.4, 18.30.4;
+                // line_dressing.md), and a free enemy elsewhere is not its to face. Measured at the
+                // defaults (15 battles, seeds 1-2), 61% of such samples faced the enemy they were
+                // touching and the rest were taken in flank or rear by it (facing_report.md).
+                let in_contact = matches!(e.act, Act::Melee | Act::Lull) || !e.contacts.is_empty();
+                if !self.reg.formations[e.form].all_round && !in_contact {
                     let mut best: Option<(f32, usize)> = None;
                     self.grid.query_centers(e.pos, 430.0, |j| {
                         let o = &self.els[j as usize];
@@ -226,8 +233,19 @@ impl World {
                         den_el.push((i, 0));
                         let dv = self.els[j].pos - e.pos;
                         let brg = dv.x.datan2(-dv.y).to_degrees();
-                        if angdiff_deg(brg, e.facing.to_degrees()) > 60.0 {
+                        // ... and a body whose nearest free enemy is screened by a formed friend
+                        // standing across the way between them (a support line, a second line, a
+                        // reserve) faces its command's front, not that enemy: the line ahead meets
+                        // it, and the support stands ready to relieve or follow it (Polybius
+                        // 15.9.7-10 and Livy 8.8.9-11 on the Roman lines; the 1791 Règlement's
+                        // second line at 150 toises behind the first, drill_manuals_1791_1792.md)
+                        let cmd_front = self.cmds[e.cmd].order.as_ref().map(|o| o.facing.to_degrees());
+                        let support_ok = || cmd_front.map(|cf| angdiff_deg(cf, e.facing.to_degrees()) <= 60.0).unwrap_or(false) && self.fid_screened(i, j, &formed);
+                        if angdiff_deg(brg, e.facing.to_degrees()) > 60.0 && !support_ok() {
                             hits.push((5, i, Some(j)));
+                            if crate::dbg_env("BSIM_DEBUG_FACE").is_some() {
+                                self.face_dbg(i, j, brg);
+                            }
                         }
                     }
                 }
@@ -416,7 +434,10 @@ impl World {
     ///     body near the enemy is turned away from it only while it wheels or marches across its
     ///     front: a 90-degree wheel of a 200 m line at the drill pace of about 75 m/min takes about
     ///     4 minutes (outer arc 314 m; Dundas 1792, Regolamento 1791 wheeling paces), roughly once an
-    ///     hour near the enemy (7%), plus bodies facing a different enemy than the nearest one;
+    ///     hour near the enemy (7%), plus bodies facing a different enemy than the nearest one.
+    ///     Not counted: bodies in hand contact (their facing is the fight's), and bodies screened
+    ///     from that enemy by a formed friend that face their command's front (supports and second
+    ///     lines); see fid_sample and facing_report.md;
     ///   - melee with no enemy within 25 m: tolerance 5% of melee body-minutes. A body is in melee
     ///     only when touching; it may stand in its melee state for the half minute after its
     ///     opponent breaks or steps back for a lull (8 m, bout_step_m), out of a fight of ~10 min.
@@ -462,5 +483,103 @@ impl World {
             });
         }
         out
+    }
+
+    /// Is enemy `j` screened from body `i` by a formed friend (`formed`) other than `i` standing
+    /// across the segment between their centres? (the physical-sample mirror of
+    /// scripts/analysis/realism_audit.py `screened`)
+    fn fid_screened(&self, i: usize, j: usize, formed: &[bool]) -> bool {
+        let (a, b) = (self.els[i].pos, self.els[j].pos);
+        let side = self.els[i].side;
+        let mut hit = false;
+        self.grid.query_centers((a + b) * 0.5, a.dist(b) * 0.5 + 250.0, |k| {
+            let k = k as usize;
+            if hit || k == i || k == j || !formed[k] || self.els[k].side != side {
+                return;
+            }
+            let o = &self.els[k];
+            let ob = Obb::new(o.pos, o.facing, o.width, o.depth.max(1.0));
+            let (u0, v0) = ob.local(a);
+            let (u1, v1) = ob.local(b);
+            let (mut t0, mut t1) = (0.0f32, 1.0f32);
+            for (p0, p1, h) in [(u0, u1, 0.5 * o.width), (v0, v1, 0.5 * o.depth.max(1.0))] {
+                let d = p1 - p0;
+                if d.abs() < 1e-6 {
+                    if p0.abs() > h {
+                        return;
+                    }
+                } else {
+                    let (mut ta, mut tb) = ((-h - p0) / d, (h - p0) / d);
+                    if ta > tb {
+                        std::mem::swap(&mut ta, &mut tb);
+                    }
+                    t0 = t0.max(ta);
+                    t1 = t1.min(tb);
+                    if t0 > t1 {
+                        return;
+                    }
+                }
+            }
+            hit = true;
+        });
+        hit
+    }
+
+    /// (BSIM_DEBUG_FACE) one line per facing-away sample, with what the classification needs.
+    fn face_dbg(&self, i: usize, j: usize, brg: f32) {
+        let e = &self.els[i];
+        let o = &self.els[j];
+        let f = e.facing.to_degrees();
+        let rel = crate::geom::wrap_angle((brg - f).to_radians()).to_degrees();
+        let cmd = &self.cmds[e.cmd];
+        let cf = cmd.order.as_ref().map(|x| x.facing.to_degrees()).unwrap_or(f32::NAN);
+        // the command's mean facing over its formed bodies
+        let mut v = V2::ZERO;
+        let mut nform = 0;
+        for &k in &cmd.all_elements {
+            let x = &self.els[k];
+            if x.fighting() && !x.state.fleeing() && x.men > 0.0 {
+                v += V2::from_bearing(x.facing);
+                nform += 1;
+            }
+        }
+        let mf = if v.len2() > 1e-6 { v.bearing().to_degrees() } else { f32::NAN };
+        let (tb, tsame, td) = match e.target {
+            Some(t) if (t as usize) < self.els.len() => {
+                let tp = self.els[t as usize].pos - e.pos;
+                (angdiff_deg(tp.bearing().to_degrees(), f), t as usize == j, tp.len())
+            }
+            _ => (f32::NAN, false, f32::NAN),
+        };
+        // friends in melee within 150 m (a fight going on nearby) and the nearest enemy in melee
+        let mut fr_melee = 0;
+        let mut en_melee = f32::INFINITY;
+        self.grid.query_centers(e.pos, 400.0, |k| {
+            let x = &self.els[k as usize];
+            if x.act == Act::Melee && x.men > 0.0 {
+                if x.side == e.side && x.pos.dist(e.pos) < 150.0 {
+                    fr_melee += 1;
+                } else if x.side != e.side {
+                    en_melee = en_melee.min(x.pos.dist(e.pos));
+                }
+            }
+        });
+        // the enemy in contact with the widest touching front: how far off its bearing the body faces
+        let cb = e
+            .contact_w
+            .iter()
+            .filter(|x| (x.0 as usize) < self.els.len())
+            .max_by(|a, b| a.2.total_cmp(&b.2))
+            .map(|x| angdiff_deg((self.els[x.0 as usize].pos - e.pos).bearing().to_degrees(), f))
+            .unwrap_or(f32::NAN);
+        eprintln!(
+            "FACE\t{:.0}\t{}\t{}\t{}\t{:?}\t{}\t{:?}\t{:?}\t{:?}\t{:?}\t{}\t{}\t{:.0}\t{:.0}\t{:.0}\t{:.0}\t{:.0}\t{:.0}\t{:.0}\t{}\t{:?}\t{:?}\t{:.1}\t{}\t{:.0}\t{}\t{:.0}\t{:.1}\t{}\t{}\t{:.0}\t{}\t{}\t{:?}\t{:.0}",
+            self.t, i, e.name, cmd.id, e.kind, self.reg.formations[e.form].id, e.state, e.act, e.mode, e.style,
+            e.front_hold as u8, e.face_saved.is_some() as u8,
+            f, e.goal_facing.to_degrees(), e.axis.to_degrees(), cf, mf, rel, e.pos.dist(o.pos),
+            o.name, o.kind, o.act, o.vel.len(), self.screened(i, j) as u8,
+            tb, tsame as u8, td, e.vel.len(), e.melee_any as u8, e.contacts.len(), en_melee.min(9999.0), fr_melee, nform,
+            cmd.order.as_ref().map(|x| x.spec.kind), cb
+        );
     }
 }

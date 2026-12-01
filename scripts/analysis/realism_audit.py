@@ -15,6 +15,10 @@ Flags things that cannot happen on a real field, independent of the score:
   teleport  displacement between consecutive snaps faster than 7 m/s (foot) / 12 m/s (horse)
   face2     as face, against the nearest enemy that is not locked in melee (an enemy fighting a
             neighbour is the neighbour's to face)
+  face3     as face2, the measure of the eval's physical aspect (fidelity.rs fid_sample): not for a body
+            in hand contact (in Melee or a Lull, or touching an enemy: its facing is the fight's), and a
+            body whose nearest free enemy is screened by a formed friend across the line between them
+            passes if it faces within 60 deg of its command's front ('cf', a support line)
   spread    per-command facing spread: circular standard deviation (deg) of the facings of a command's
             formed, non-fleeing bodies (commands with >= 3), averaged over commands and snapshots
   idle_off  formed Idle bodies facing > 90 deg from their command's mean facing (stale fronts, backs turned)
@@ -73,6 +77,33 @@ def formed(e):
     return e['st'] not in FLEE and e['fm'] not in LOOSE and e['fm'] != 'battery' and e['m'] > 0
 
 
+def screened(e, o, E):
+    """Is o screened from e by a formed friend of e (other than e) across the segment between their centres?"""
+    ax, ay, bx, by = e['x'], e['y'], o['x'], o['y']
+    mx, my, r = (ax + bx) / 2, (ay + by) / 2, math.hypot(bx - ax, by - ay) / 2 + 250
+    for k in E:
+        if k is e or k is o or k['s'] != e['s'] or abs(k['x'] - mx) > r or abs(k['y'] - my) > r:
+            continue
+        f = math.radians(k['f']); rx, ry, fx, fy = math.cos(f), math.sin(f), math.sin(f), -math.cos(f)
+        hw, hd = k['w'] / 2, max(k['d'], 1.0) / 2
+        u0, v0 = (ax - k['x']) * rx + (ay - k['y']) * ry, (ax - k['x']) * fx + (ay - k['y']) * fy
+        u1, v1 = (bx - k['x']) * rx + (by - k['y']) * ry, (bx - k['x']) * fx + (by - k['y']) * fy
+        t0, t1, ok = 0.0, 1.0, True
+        for p0, p1, h in ((u0, u1, hw), (v0, v1, hd)):
+            d = p1 - p0
+            if abs(d) < 1e-6:
+                if abs(p0) > h:
+                    ok = False; break
+            else:
+                ta, tb = sorted(((-h - p0) / d, (h - p0) / d))
+                t0, t1 = max(t0, ta), min(t1, tb)
+                if t0 > t1:
+                    ok = False; break
+        if ok:
+            return True
+    return False
+
+
 def main():
     path = sys.argv[1]; detail = '--detail' in sys.argv
     every = float(next((a.split('=')[1] for a in sys.argv if a.startswith('--every=')), 300))
@@ -123,6 +154,11 @@ def main():
                         tot['face2_n'] += 1
                         if angdiff(brg, e['f']) > 60:
                             tot['face2'] += 1; ex['face2'].append((s['clock'], e['n'], e['a'], round(angdiff(brg, e['f'])), round(dist), o['n']))
+                        if e['a'] not in ('Melee', 'Lull') and not e.get('k'):
+                            tot['face3_n'] += 1
+                            cf = e.get('cf')
+                            if angdiff(brg, e['f']) > 60 and not (cf is not None and angdiff(cf, e['f']) <= 60 and screened(e, o, E)):
+                                tot['face3'] += 1; ex['face3'].append((s['clock'], e['n'], e['a'], round(angdiff(brg, e['f'])), round(dist), o['n']))
             if e['a'] == 'Melee' and foes and min((gap(e, o) for o in s['els'] if o['s'] != e['s'] and o['m'] > 0 and o['st'] != 'Gone' and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 1500), default=1e9) > 25:
                 tot['melee_far'] += 1; ex['melee_far'].append((s['clock'], e['n'], e['fm']))
             if (e['fm'] not in COLUMN and e['fm'] != 'square' and e['d'] > 2 * e['w']):
@@ -186,6 +222,8 @@ def main():
         out['face_pct'] = round(100 * tot['face'] / tot['face_n'], 1)
     if tot['face2_n']:
         out['face2_pct'] = round(100 * tot['face2'] / tot['face2_n'], 1)
+    if tot['face3_n']:
+        out['face3_pct'] = round(100 * tot['face3'] / tot['face3_n'], 1)
     if tot['spread_n']:
         out['spread'] = round(tot['spread'] / tot['spread_n'], 1)
     out.pop('spread_n', None)

@@ -1590,7 +1590,36 @@ pub struct Tuning {
     /// realism audit is worse on the facing measures (spread 17.0 -> 18.1, face_pct 23.8 -> 24.3,
     /// xcross 1.25 -> 1.50), likely because a body that picks its foe by its present front keeps
     /// a stale front; the corridor may want the command's front instead (tactics_fix_report.md).
+    /// 2 = across the command's front: the facing of the order its command stands in, which the
+    /// command-level change of front (cof_k) turns with the line (facing_report.md).
     pub frame_k: f32,
+    /// (cof_k) 1 = command-level change of front. A command standing on a Hold order whose line is
+    /// threatened off its front (an enemy body, seen and not screened by friends, outside the 60 deg
+    /// front sector, and the most urgent threat to the line: it could close on it, at its own run,
+    /// sooner than any other enemy and sooner than the line can wheel) changes front as one line:
+    /// after the leader's order time (the set_order processing delay) every formed body of the
+    /// command takes its place on the new line, wheeled about the end of the line nearest the threat
+    /// (the 1791 Règlement's changement de front on a base subdivision, art. 619-620: markers on the
+    /// new direction, the subdivisions wheel and march to it; Steuben 1779: the pivot "gains no
+    /// ground, but turns on his heel"), at the quick step, the pace of all wheelings (Dundas 1792:
+    /// 120 a minute). A rear threat is met by facing about and wheeling the rest (Dundas 1792 no. 16,
+    /// change front by the countermarch; Asclepiodotus 10: metabole, epistrophe). The ancients did
+    /// the same before contact: the Libyans at Cannae "faced to the right" and to the left onto the
+    /// legions' flanks (Polybius 3.115.9); Caesar's fourth line and the cohorts that "wheeled about"
+    /// onto Pompey's flank (BC 3.93-94); a Spartan company wheels "so as to front the enemy" (Xen.
+    /// Lak. Pol. 11). Not while any of its bodies is in hand contact: a line in the press does not
+    /// wheel (Polybius 18.26.4, 18.30.4; line_dressing.md). Every move goes through movement and
+    /// World::displace. 0 = old (each
+    /// body turns alone: front_threat, change_front).
+    pub cof_k: f32,
+    /// (charge_screen_k) 1 = a Shock or FireThenCharge body within charge distance of the body it
+    /// attacks, with a formed friend standing across the way between them (World::screened), does
+    /// not charge: it waits in order behind the friend, Idle and facing the enemy, until the way is
+    /// clear. 0 = old: it set Charging and ran into its own men, where displace() stops it, and
+    /// stood frozen in a charge (Leuctra s1, 13:04-13:15: the Theban column Charging at velocity 0,
+    /// 45 m behind its own horse in melee). A charge is made at an enemy in the open before the
+    /// body's front; troops do not charge through their own ranks (charge_nerve.md).
+    pub charge_screen_k: f32,
     /// (relief_beaten_k) 1 = a supporting line of a relief doctrine no longer keeps station behind
     /// a front body of its command that has failed out of hand contact -- Wavering (it will not
     /// close), or stalled short of the enemy -- and not in a bout lull: it comes up and takes over
@@ -1955,6 +1984,8 @@ impl Default for Tuning {
             charge_clear_k: 1.0,
             stall_hold_k: 1.0,
             frame_k: 0.0,
+            cof_k: 0.0,
+            charge_screen_k: 0.0,
             relief_beaten_k: 1.0,
             melee_burst_k: 1.0,
 
