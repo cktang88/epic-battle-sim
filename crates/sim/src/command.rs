@@ -233,7 +233,7 @@ impl World {
             Some(f) if on && f != self.els[e].form && self.reg.unit_formations[self.els[e].ut].contains(&f) => {
                 let mut c = self.els[e].clone();
                 c.form = f;
-                c.ranks = self.reg.formations[f].ranks.max(1.0);
+                c.ranks = match c.spawn_ranks { Some((sf, r)) if sf == f => r.max(1.0), _ => self.reg.formations[f].ranks.max(1.0) };
                 self.recompute_dims(&mut c);
                 c.width
             }

@@ -281,6 +281,10 @@ pub struct Element {
     pub routs: u32,
     pub left: bool,
     pub base_form: usize,
+    /// The formation and ranks the scenario drew the body up in (`ranks` given): restored when it
+    /// returns to that formation, so a round trip through line, square or column does not reset a
+    /// deepened column to the drill default (Waterloo: d'Erlon's columns 12 deep went to 24).
+    pub spawn_ranks: Option<(usize, f32)>,
     pub cav_clear_s: f32,
     pub pursue_origin: V2,
     /// (flee_off_k) Time a pursuer that followed fugitives off the map is back on the field (0 = not away).
@@ -1140,6 +1144,7 @@ impl World {
                 routs: 0,
                 left: false,
                 base_form: form,
+                spawn_ranks: g.ranks.map(|r| (form, r)),
                 cav_clear_s: 0.0,
                 pursue_origin: pos,
                 off_until: 0.0,

@@ -93,7 +93,7 @@ impl World {
                 let t = self.form_change_s(i, tgt);
                 let mut c = self.els[i].clone();
                 c.form = tgt;
-                c.ranks = self.reg.formations[tgt].ranks.max(1.0);
+                c.ranks = match c.spawn_ranks { Some((f, r)) if f == tgt => r.max(1.0), _ => self.reg.formations[tgt].ranks.max(1.0) };
                 self.recompute_dims(&mut c);
                 let e = &mut self.els[i];
                 e.form_left = t;
@@ -131,7 +131,7 @@ impl World {
                 if e.form_left <= 0.0 && !abandoned {
                     e.form_left = 0.0;
                     e.form = e.form_target;
-                    e.ranks = self.reg.formations[e.form].ranks.max(1.0);
+                    e.ranks = match e.spawn_ranks { Some((f, r)) if f == e.form => r.max(1.0), _ => self.reg.formations[e.form].ranks.max(1.0) };
                     let mut c = e.clone();
                     self.recompute_dims(&mut c);
                     let fa = self.formed_body(i);
