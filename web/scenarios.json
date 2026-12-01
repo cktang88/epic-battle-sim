@@ -60,6 +60,10 @@
   "name": "Zama, October 202 BC"
  },
  {
+  "path": "../scenarios/tests/archer_resupply.json",
+  "name": "Micro: archers go back to the carts for arrows and shoot again"
+ },
+ {
   "path": "../scenarios/tests/archers_behind_foot.json",
   "name": "Micro: archers and crossbowmen shooting from behind their own foot vs from a wing"
  },
@@ -92,8 +96,24 @@
   "name": "Micro: cuirassiers charge a British battalion that forms square"
  },
  {
+  "path": "../scenarios/tests/close_interval.json",
+  "name": "Micro: a line closes the interval a broken block leaves (close_k)"
+ },
+ {
   "path": "../scenarios/tests/enfilade_vs_frontal.json",
   "name": "Micro: 200 muskets at 70 m into a three-rank line from its front and from its flank (5 minutes)"
+ },
+ {
+  "path": "../scenarios/tests/flee_off_map.json",
+  "name": "Micro: fugitives who reach the map edge leave the field (flee_off_k)"
+ },
+ {
+  "path": "../scenarios/tests/front_horse_walks_past.json",
+  "name": "Micro: a line of foot keeps its front while enemy horse walks past its flank (front_k)"
+ },
+ {
+  "path": "../scenarios/tests/front_reform_after_fight.json",
+  "name": "Micro: after beating off a flank attack, the end block re-forms on the line's front (front_k)"
  },
  {
   "path": "../scenarios/tests/gun_vs_line.json",
@@ -140,6 +160,10 @@
   "name": "Micro: mounted knights charge a schiltron of spearmen (Bannockburn day 1 / Falkirk, 1298-1314)"
  },
  {
+  "path": "../scenarios/tests/knights_vs_shield_wall.json",
+  "name": "Micro: knights attack a steady shield wall (Hastings, the mounted assaults)"
+ },
+ {
   "path": "../scenarios/tests/line_vs_column.json",
   "name": "Micro: British two-rank line vs French battalion column (Peninsula/Waterloo firefight)"
  },
@@ -160,6 +184,10 @@
   "name": "Micro: deep infantry block fought in front with horse standing on its rear (rear-first dissolution: du Picq; Caesar BG 2.25)"
  },
  {
+  "path": "../scenarios/tests/remnant_withdraw.json",
+  "name": "Micro: a body held only by fugitives obeys a withdrawal (remnant_k)"
+ },
+ {
   "path": "../scenarios/tests/reverse_slope.json",
   "name": "Micro: a British line behind a crest (reverse slope) under a 12-pdr battery at 700 m for 30 minutes"
  },
@@ -176,7 +204,19 @@
   "name": "Micro: sarissa phalanx pinned in front and taken in flank cannot face about and breaks (Polybius 18.26)"
  },
  {
+  "path": "../scenarios/tests/shield_wall_vs_archery.json",
+  "name": "Micro: a shield wall under archery it cannot answer (Hastings, the opening)"
+ },
+ {
+  "path": "../scenarios/tests/thin_vs_deep_centre.json",
+  "name": "Micro: a thin hoplite line against a deep Persian block (Marathon, the centre)"
+ },
+ {
   "path": "../scenarios/tests/triplex_vs_deep_line.json",
   "name": "Micro: manipular triplex acies (hastati, principes, triarii in quincunx) vs one deep line of the same men and numbers, frontal, open ground, long fight"
+ },
+ {
+  "path": "../scenarios/tests/via_shared_waypoint.json",
+  "name": "Micro: bodies converging on one route waypoint pass it (via_reach_k)"
  }
 ]
