@@ -37,7 +37,7 @@ pub fn dbg_env(name: &'static str) -> Option<&'static str> {
     // several of these sit in per-neighbour loops)
     static CACHE: OnceLock<Option<HashMap<&'static str, Option<String>>>> = OnceLock::new();
     let m = CACHE.get_or_init(|| {
-        let m: HashMap<&'static str, Option<String>> = ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_COLLAPSE", "BSIM_DEBUG_LETH", "BSIM_DEBUG_LEADER", "BSIM_DEBUG_ARMY", "BSIM_DEBUG_RESERVE", "BSIM_DEBUG_COVER", "BSIM_DEBUG_PRESS"]
+        let m: HashMap<&'static str, Option<String>> = ["BSIM_DEBUG_FIRE", "BSIM_DEBUG_CHARGE", "BSIM_DEBUG_MELEE", "BSIM_DEBUG_SURRENDER", "BSIM_DEBUG_EL", "BSIM_DEBUG_CONTACT", "BSIM_DEBUG_MOR", "BSIM_DEBUG_COLLAPSE", "BSIM_DEBUG_LETH", "BSIM_DEBUG_LEADER", "BSIM_DEBUG_ARMY", "BSIM_DEBUG_RESERVE", "BSIM_DEBUG_COVER", "BSIM_DEBUG_PRESS", "BSIM_DEBUG_CAS"]
             .iter()
             .map(|k| (*k, std::env::var(k).ok()))
             .collect();

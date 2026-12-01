@@ -656,15 +656,36 @@ impl World {
     /// out), cutting the fugitives down at its present pursuit rate (pursuit_cas) for as long as that
     /// takes at the fugitives' speed; it is then away from the field for that time and the ride back
     /// at its walk (a sourced speed), and returns where it left the map to its command's order.
+    /// Sustained paces of pursuer `p` and fugitive `r` over a long pursuit (flee_off_pursuit): foot
+    /// at the walk once its wind is gone, horse at the trot it can hold (1.6 walks).
+    fn sustained_paces(&self, p: usize, r: usize) -> (f32, f32) {
+        let pace = |i: usize| {
+            let u = &self.reg.unit_types[self.els[i].ut];
+            if matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { u.walk * 1.6 } else { u.walk }
+        };
+        (pace(p), pace(r))
+    }
+
     fn flee_off_pursuit(&mut self, r: usize) {
         let v_r = self.els[r].vel.len().max(0.5);
         let mut pursuers: Vec<usize> = Vec::new();
+        // (offmap_pursuit_k) also every enemy body already pursuing fugitives of r's side, if it can
+        // run r's stream down before dark: the time to close the gap at the sustained paces below
+        // is taken off its time in pursuit (`lead`)
+        let mut lead: Vec<f32> = Vec::new();
         for (p, e) in self.els.iter().enumerate() {
             if e.active() && e.side != self.els[r].side && matches!(e.act, Act::Pursuing | Act::Charging) && e.charge == Some(r as u32) {
                 pursuers.push(p);
+                lead.push(0.0);
+            } else if self.tun.offmap_pursuit_k > 0.0 && e.active() && e.side != self.els[r].side && e.act == Act::Pursuing && !e.state.fleeing() && e.present {
+                let (v_p, v_f) = self.sustained_paces(p, r);
+                if v_p > v_f {
+                    pursuers.push(p);
+                    lead.push(e.pos.dist(self.els[r].pos) / (v_p - v_f));
+                }
             }
         }
-        for p in pursuers {
+        for (p, lead) in pursuers.into_iter().zip(lead) {
             // one still riding at them sets out on the pursuit from here
             let ran = if self.els[p].act == Act::Pursuing { self.els[p].pos.dist(self.els[p].pursue_origin) } else { 0.0 };
             let rest = (self.pursuit_limit(p) - ran).max(0.0);
@@ -673,6 +694,8 @@ impl World {
             }
             // (army_pursuit_k) the pursuit of a beaten army runs on until dark
             let t_off = if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
+            // (offmap_pursuit_k) less the time it takes to come up with them
+            let t_off = if lead > 0.0 { t_off - lead } else { t_off };
             if t_off <= 0.0 {
                 continue;
             }
@@ -683,12 +706,7 @@ impl World {
             // the trot it can hold (the blown-horse pace of pursuit_catch, 1.6 walks), so the catch
             // is taken at those sustained paces, not at the instant's sprint and blown state.
             let catch = if self.tun.army_pursuit_k > 0.0 && !rest.is_finite() {
-                let pu = &self.reg.unit_types[self.els[p].ut];
-                let mounted = matches!(self.els[p].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
-                let v_p = if mounted { pu.walk * 1.6 } else { pu.walk };
-                let fu = &self.reg.unit_types[self.els[r].ut];
-                let f_mounted = matches!(self.els[r].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
-                let v_f = if f_mounted { fu.walk * 1.6 } else { fu.walk };
+                let (v_p, v_f) = self.sustained_paces(p, r);
                 (1.0 - v_f / v_p.max(0.3)).clamp(0.0, 1.0)
             } else if self.tun.army_pursuit_k > 0.0 {
                 self.pursuit_catch(p, r)

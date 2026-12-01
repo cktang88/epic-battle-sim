@@ -1197,6 +1197,50 @@ pub struct Tuning {
     /// counts them (a routing/broken/gone body by its starting strength, a standing one by the men
     /// who slipped from its ranks; casualties of a body still standing do not count). 0 = old.
     pub army_rule: f32,
+    /// (safety_k) 1 = foot that keeps the "safety distance" is struck only in the flurries. Sabin
+    /// (JRS 90, 2000, pp. 6-7, 14-15 [V]): formed lines stood a few yards apart and "sporadically
+    /// came into contact ... for a brief and localized flurry of hand-to-hand combat", which ended
+    /// when one side stepped back "to re-impose the 'safety distance'"; an hour of continuous
+    /// contact "would surely produce grossly ahistorical mutual casualties". What removed that
+    /// distance turned the stand-off into slaughter: troops "too closely packed together", flank
+    /// and rear attacks that "crowded the victims in on one another, removing their ability to
+    /// re-establish the 'safety distance'" (p. 15). So the melee rate (melee_mult, the hand-to-hand
+    /// rate) acts on a body in full while it cannot step back (fleeing, packed, files broken up,
+    /// struck on flank, rear or two faces, breached, no room behind) and for the share
+    /// `safety_duty` of the contact time while it can. 0 = old (struck the whole time).
+    pub safety_k: f32,
+    /// (fire_ranks_k, bug hunt #1-2) 1 = foot in loose order (file_w >= 2) and lobbed missiles
+    /// (bows, slings) shoot from every rank, not only the formation's fire_ranks, while the body's
+    /// ammunition was always pooled over all its men (so the firing ranks spent everyone's arrows,
+    /// at a 5-20x slower rate for 5-20x as long). In loose order each man has his own line; bowmen
+    /// in a shield-and-bow block shoot over the front (Hdt 7.61, 9.61-62; Strategikon II.6).
+    /// 2 = also: a thrown weapon (non-lobbed missile of <= 60 m) is the thrower's own -- the firing
+    /// ranks spend their own javelins, not the rear ranks' too (two pila a man, Polybius 6.23.8-11);
+    /// before, the front rank of an 8-deep maniple threw 16 pila each in a duel at ~6 m. 0 = old.
+    pub fire_ranks_k: f32,
+    /// (evade_once_k, bug hunt #5) 1 = one break-before-contact roll for a horse charge on horse, and
+    /// none when javelin horse has just ridden off (`outrun`); 0 = old (a leftover debug roll, then a
+    /// second roll that could rout a body that had evaded).
+    pub evade_once_k: f32,
+    /// (first_volley_k, bug hunt #7) 1 = the first volley after a pause of 90 s gets its first-volley
+    /// effect on the tick it is fired (first_left was set only after compute_fire had read it). 0 = old.
+    pub first_volley_k: f32,
+    /// (offmap_pursuit_k, bug hunt #4) 1 = a fugitive body that leaves the map is followed off it not
+    /// only by a pursuer locked on it but by every enemy body already pursuing fugitives of its side
+    /// that can come up with it before dark: the gap closed at the sustained paces (horse 1.6 walks,
+    /// foot a walk) is taken off its time in pursuit, and it then kills at its own pursuit rate as in
+    /// flee_off_pursuit. A beaten army's dead fell in the flight (Krentz, GRBS 26, 1985, p. 18-20:
+    /// light losses where pursuit was prevented; Polyb. 3.116-117; Caesar BC 3.95-98, the pursuit to
+    /// the camp and hills), and leaving the map is not leaving the pursuit. 0 = old (escaped).
+    pub offmap_pursuit_k: f32,
+    /// Share of the contact time spent in flurries by two formed foot bodies at the safety
+    /// distance: victor dead over the battle / the engine's continuous hand-to-hand dead over the
+    /// same time. Krentz (GRBS 26, 1985, p. 18 [V]) victors average ~5% dead; Sabin p. 4 [V],
+    /// Vegetius 3.9: battles of 2-3 hours; the engine's legion-on-legion rate at melee_mult 6 is
+    /// 0.0041 dead per engaged man-minute (melee_pursuit_f1_report.md), two fighting ranks of a
+    /// 6-8 deep body, i.e. 0.0010-0.0014 of the body per minute, 12-16% over 120 min ->
+    /// 5 / 14 = 0.35.
+    pub safety_duty: f32,
     /// (army_rule) window, s, within which a body counts as committed: morale_cohesion.md 8 "within
     /// an hour".
     pub army_window_s: f32,
@@ -1600,6 +1644,12 @@ impl Default for Tuning {
             fire_harm: 0.0,
             fat_target: 0.0,
             army_rule: 0.0,
+            safety_k: 0.0,
+            fire_ranks_k: 0.0,
+            evade_once_k: 0.0,
+            first_volley_k: 0.0,
+            offmap_pursuit_k: 0.0,
+            safety_duty: 0.35,
             army_window_s: 3600.0,
             news_vis: 0.0,
             victor_holds: 0.0,

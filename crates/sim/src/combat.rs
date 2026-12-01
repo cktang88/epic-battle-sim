@@ -193,7 +193,9 @@ impl World {
             let w = &self.reg.weapons[wi];
             w.mode == FireMode::Canister && r <= w.range * 0.9 && e.ammo[k] > 0.0
         });
-        let first = if e.first_left > 0.0 { 1.0 } else { 0.0 };
+        // (first_volley_k) the first volley after a pause is the one this tick fires: first_left is
+        // set only after compute_fire has run, so the pause itself marks it
+        let first = if e.first_left > 0.0 || (self.tun.first_volley_k > 0.0 && e.idle_fire_s > 90.0) { 1.0 } else { 0.0 };
         let terr_cover_fire = tterr.cover_fire;
         let terr_cover_art = tterr.cover_art;
         let dz_st = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
@@ -314,7 +316,11 @@ impl World {
                 count * (f.fire_ranks / e.ranks.max(1.0)).min(1.0) * 0.3
             } else {
                 let files = (e.width / f.file_w).max(1.0);
-                let front = count.min(files * f.fire_ranks * per_man.min(1.0));
+                // (fire_ranks_k) men in loose order each have their own line of shot, and bows and
+                // slings are loosed over the heads of the ranks in front (the Persian shield-and-bow
+                // block: Hdt 7.61, 9.61-62; the Strategikon's mixed files, II.6): every rank shoots
+                let all_ranks = self.tun.fire_ranks_k > 0.0 && (f.file_w >= 2.0 || w.lob);
+                let front = if all_ranks { count } else { count.min(files * f.fire_ranks * per_man.min(1.0)) };
                 // (ha_shot) a horse-archer swarm is not a box with a firing front: the riders come up
                 // in turn, loose, and wheel away (Arrian, Tactica 40; the Parthian circling of Carrhae,
                 // Plutarch, Crassus 24.4-25.1), so about half of them are loosing at any moment
@@ -488,7 +494,11 @@ impl World {
             }
             out.hits.push(Hit { target: tj as u32, src: i as u32, cas, supp, fear: w.fear, cause: if is_gun { Cause::Artillery } else { Cause::Fire }, aspect });
             if w.ammo > 0.0 {
-                out.ammo_use.push((k, shots / (count * w.ammo).max(1e-3)));
+                // (fire_ranks_k >= 2) a thrown weapon is the thrower's own: the firing ranks throw
+                // their own javelins (two pila a man, Polybius 6.23.8-11), not the rear ranks' as well
+                let thrown = w.class == DamageClass::Missile && !w.lob && w.range <= 60.0;
+                let pool = if self.tun.fire_ranks_k >= 2.0 && thrown { firing.max(1.0) } else { count };
+                out.ammo_use.push((k, shots / (pool * w.ammo).max(1e-3)));
             }
             out.reload_add.push((k, rof * self.dt / 60.0));
             out.smoke += shots * w.smoke;
@@ -730,6 +740,10 @@ impl World {
         };
         let kill_frac = if self.kill_over >= 0.0 { self.kill_over } else { kill_frac };
         let cas_band = self.cas_band;
+        if crate::dbg_env("BSIM_DEBUG_CAS").is_some() && cas > 0.0 {
+            let e = &self.els[ti];
+            eprintln!("cas\t{:.0}\t{}\t{}\t{:?}\t{:?}\t{:.2}\t{:.2}\t{}\t{:.2}\t{:.3}\t{:?}", self.t, e.side, e.name, cause, e.state, e.cohesion, e.packed, cas_band, cas, kill_frac, e.kind);
+        }
         // (leader_risk_k) where the losses fell: men lost from the front (fighting) band and from
         // the rear, against each band's strength before the hit (an unbanded body is one crowd)
         let (mut lr_f, mut lr_r, mut lr_nf, mut lr_nr) = (cas, 0.0f32, before, 0.0f32);
@@ -1250,11 +1264,17 @@ impl World {
                         t.goal = goal;
                         t.act = Act::Evading;
                         t.charge = None;
-                    } else if rng.chance(p_break.clamp(0.0, 0.95)) {
-                        eprintln!("cav charge t={:.0} {} -> {} asp={:?} s={:.2} resist={:.2} form_left={:.0} coh={:.2} p_break={:.3}",
-                            self.t, self.els[i].name, self.els[ti].name, asp, s, resist, self.els[ti].form_left, self.els[i].cohesion, p_break);
+                    } else if self.tun.evade_once_k > 0.0 {
+                        // (evade_once_k) one roll, and none for javelin horse that has ridden off
+                        if rng.chance(p_break.clamp(0.0, 0.95)) {
+                            self.break_before(i, ti, true);
+                        }
+                    } else {
+                        // old: a leftover debug roll (its print removed; the roll is kept so the
+                        // default stays bit-identical), then a second roll made even after `outrun`
+                        let _ = rng.chance(p_break.clamp(0.0, 0.95));
                     }
-                    if rng.chance(p_break.clamp(0.0, 0.95)) {
+                    if self.tun.evade_once_k <= 0.0 && rng.chance(p_break.clamp(0.0, 0.95)) {
                         self.break_before(i, ti, true);
                     }
                 } else {
@@ -2016,6 +2036,12 @@ impl World {
         let (bar_b, bdef_b) = self.behind_barrier(b, a);
         let cas_b = pa.0 * self.casualty_mult(b, asp_b, hit_b) * dt / 60.0 / bdef_b;
         let cas_a = pb.0 * self.casualty_mult(a, asp_a, hit_a) * dt / 60.0 / bdef_a;
+        // (safety_k) blows reach men who keep the safety distance only in the flurries
+        let (cas_a, cas_b) = if self.tun.safety_k > 0.0 {
+            (cas_a * self.standoff_duty(a, b, asp_a, hit_a), cas_b * self.standoff_duty(b, a, asp_b, hit_b))
+        } else {
+            (cas_a, cas_b)
+        };
         let mut rng = self.rng(a as u64 * 131 + b as u64, 0x4E1EE);
         let ca = rng.poisson(cas_a);
         let cb = rng.poisson(cas_b);
@@ -2609,6 +2635,27 @@ impl World {
         let crowd_p = if self.tun.support_push_k > 0.0 { 1.0 } else { crowd };
         let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt();
         (power * pen, pressure)
+    }
+
+    /// (safety_k) Share of the contact time in which blows reach body `y` (foot against foot), struck
+    /// by `o` on face `asp_y`: see Tuning::safety_k. A body that can keep the safety distance --
+    /// struck on its front only, files closed, ranks not packed, not breached and with room to step
+    /// back -- is reached only in the flurries (share `safety_duty`); the share of it that cannot
+    /// (files broken up, packed, held on two faces, flank or rear, breached, no room behind) is
+    /// struck the whole time.
+    pub(crate) fn standoff_duty(&self, y: usize, o: usize, asp_y: Aspect, hit_y: u8) -> f32 {
+        let (ey, eo) = (&self.els[y], &self.els[o]);
+        if ey.kind != Kind::Infantry || eo.kind != Kind::Infantry || ey.state.fleeing() {
+            return 1.0;
+        }
+        let f = self.tun.safety_duty.clamp(0.0, 1.0);
+        let face = asp_y == Aspect::Front && hit_y.count_ones() <= 1 && ey.breach_left <= 0.0 && ey.flank_hit_left <= 0.0;
+        let room = face && self.room_behind(y, o);
+        let safe = if room { files_intact(ey.cohesion) * (1.0 - ey.packed.clamp(0.0, 1.0)) } else { 0.0 };
+        if !room {
+            return 1.0;
+        }
+        f + (1.0 - f) * (1.0 - safe)
     }
 
     /// (leth_k) Lethality multiplier on the casualties body `y` suffers in a pair where the push
