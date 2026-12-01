@@ -468,6 +468,8 @@ pub struct ActiveOrder {
 
 #[derive(Clone, Debug)]
 pub struct Command {
+    /// (routed_k >= 3) the largest beaten share the script has seen (`cmd_beaten_frac`)
+    pub beaten_peak: f32,
     pub id: String,
     pub name: String,
     pub echelon: String,
@@ -965,6 +967,7 @@ impl World {
             None => None,
         };
         self.cmds.push(Command {
+            beaten_peak: 0.0,
             id: c.id.clone(),
             name: c.name.clone(),
             echelon: c.echelon.clone(),

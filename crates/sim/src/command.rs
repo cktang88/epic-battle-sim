@@ -646,6 +646,18 @@ impl World {
 
     /// Scripted orders whose time/conditions are met get issued.
     pub fn run_script(&mut self) {
+        // (routed_k >= 3) "the source says the body broke, fled or was beaten" is an event: once a
+        // command has been beaten that far, a later rally does not undo it (Hydaspes s2: Porus'
+        // son's sortie broke at 07:03 and rallied by 07:37, and Alexander's attack, written
+        // against the sortie's rout at 07:40, never came)
+        if self.tun.routed_k >= 3.0 {
+            for c in 0..self.cmds.len() {
+                let f = self.cmd_beaten_frac(c);
+                if f > self.cmds[c].beaten_peak {
+                    self.cmds[c].beaten_peak = f;
+                }
+            }
+        }
         if crate::dbg_env("BSIM_DEBUG_NEAR").is_some() && (self.t / 30.0).floor() != ((self.t - self.dt) / 30.0).floor() {
             for i in 0..self.script.len() {
                 if self.script[i].fired || self.t < self.script[i].at_s {
@@ -716,7 +728,9 @@ impl World {
             Condition::StrengthBelow { command, frac } => ci(command).map(|c| 1.0 - self.cmd_routing_frac(c) - self.cmd_losses(c) / self.cmds[c].men0.max(1.0) * 0.0 < *frac).unwrap_or(false),
             Condition::Routed { command, frac } => ci(command)
                 .map(|c| {
-                    let f = if self.tun.routed_k >= 2.0 {
+                    let f = if self.tun.routed_k >= 3.0 {
+                        self.cmds[c].beaten_peak.max(self.cmd_beaten_frac(c))
+                    } else if self.tun.routed_k >= 2.0 {
                         self.cmd_beaten_frac(c)
                     } else if self.tun.routed_k > 0.0 {
                         self.cmd_fled_frac(c)

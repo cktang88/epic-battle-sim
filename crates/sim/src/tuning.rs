@@ -1683,6 +1683,10 @@ pub struct Tuning {
     /// Porus' son's sortie, two of six bodies destroyed in flight, stayed below 0.5 and Alexander's
     /// attack on the Indian left was never ordered; triggers_report.md item 5). Adopted (default 2)
     /// together with sourced_k, army_count_k and noret_all.
+    /// 3 = also: the condition is an event, met once the command has been beaten that far (its
+    /// peak beaten share since the start), not a state re-read when the entry's time comes: a
+    /// sortie that broke and then rallied has still been routed (Arrian 5.15.2), and the orders
+    /// written against its rout are not withheld for the rest of the day (Hydaspes s2).
     pub routed_k: f32,
     /// (sourced_k) 1 = a unit group's `sourced` block replaces the group's hand-set quality,
     /// discipline, experience, motivation, rest, ammo or fatigue with the values its research note
@@ -2276,7 +2280,7 @@ impl Default for Tuning {
             army_commit_k: 1.0,
             army_count_k: 1.0,
             noret_all: 1.0,
-            routed_k: 2.0,
+            routed_k: 3.0,
             sourced_k: 1.0,
             los_pick_k: 1.0,
             pursuit_gate_k: 1.0,
