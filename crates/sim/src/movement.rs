@@ -581,7 +581,14 @@ impl World {
             // flight -- looks for a way round it; only one hemmed in on every side is caught where
             // it stands (Cannae, Polybius 3.116)
             if fleeing && step < 0.3 * speed * dt {
-                for ang in [0.7f32, -0.7, 1.4, -1.4, 2.1, -2.1] {
+                // (flee_round_k) a crowd going round an obstacle keeps to the side it took: the men
+                // stream along it to its end (last tick's heading off the direct line, a_prev). Trying
+                // the two sides afresh each tick sent the body left one tick and right the next, and
+                // it stood "fleeing" where it was (Hastings s4: 49 min against its own knights)
+                let s = if a_prev > 0.0 { 1.0f32 } else { -1.0 };
+                let keep = self.tun.flee_round_k > 0.0 && a_prev.abs() > 0.2;
+                let tries = if keep { [0.7 * s, 1.4 * s, 2.1 * s, -0.7 * s, -1.4 * s, -2.1 * s] } else { [0.7f32, -0.7, 1.4, -1.4, 2.1, -2.1] };
+                for ang in tries {
                     let d2 = V2::from_bearing(step_dir.bearing() + ang);
                     let (s2, _) = self.clear_step(i, old, d2, speed * dt * 0.7, fleeing, loose);
                     if s2 > step + 0.5 {
@@ -719,7 +726,77 @@ impl World {
         (pace(p), pace(r))
     }
 
+    /// (offmap_pool_k) Sustained pace of body `i` over the ground at `at` (the ground the stream
+    /// left the map by, which goes on beyond it): sustained_paces' foot walk or horse trot, divided
+    /// by the ground's movement cost for that kind of troops (terrain.rs).
+    pub(crate) fn offmap_pace(&self, i: usize, at: V2) -> f32 {
+        let e = &self.els[i];
+        let u = &self.reg.unit_types[e.ut];
+        let mounted = matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+        let pace = if mounted { u.walk * 1.6 } else { u.walk };
+        let at = V2::new(at.x.clamp(1.0, self.terrain.width - 1.0), at.y.clamp(1.0, self.terrain.height - 1.0));
+        let cost = self.terrain.move_cost(at, e.kind, false, mounted, self.env.wet).clamp(1.0, 10.0);
+        pace / cost
+    }
+
+    /// (offmap_pool_k) The pursuit of the fugitives who have left the map, over `secs`: every body
+    /// riding down a side's stream cuts down its fugitives at its own pursuit rate, spread over the
+    /// stream's bodies by their numbers, each body's share at the catch of the pair (1 - v_fugitive /
+    /// v_pursuer at the sustained paces over the ground they left by: horse chasing foot catches
+    /// most, foot chasing foot at the same walk catches none). The losses are booked to each
+    /// fugitive body, and so to its command, as pursuit losses (killed, wounded, captured as in
+    /// combat::casualties). The pursuit ends at its time (its limit, or dark) or when the stream is gone.
+    pub fn offmap_pursuit(&mut self, secs: f32) {
+        if self.off_pur.is_empty() || self.off_pool.is_empty() {
+            return;
+        }
+        let (t0, t1) = (self.t - secs, self.t);
+        let mut cut: Vec<f32> = vec![0.0; self.off_pool.len()];
+        for &(_, side, rate, v_p, from, until) in &self.off_pur {
+            let span = (t1.min(until) - t0.max(from)).max(0.0);
+            if span <= 0.0 {
+                continue;
+            }
+            let men: f32 = self.off_pool.iter().filter(|f| f.1 == side).map(|f| f.2).sum();
+            if men < 1.0 {
+                continue;
+            }
+            for (k, f) in self.off_pool.iter().enumerate() {
+                if f.1 != side || f.2 <= 0.0 {
+                    continue;
+                }
+                let catch = (1.0 - f.3 / v_p.max(0.3)).clamp(0.0, 1.0);
+                cut[k] += rate * span * catch * f.2 / men;
+            }
+        }
+        let capture = self.tun.capture_frac * match self.era {
+            crate::scenario::Era::Ancient => 0.4,
+            crate::scenario::Era::Medieval => 0.6,
+            _ => 1.0,
+        };
+        for (k, c) in cut.into_iter().enumerate() {
+            let (r, side, men, _) = self.off_pool[k];
+            let c = c.min(men);
+            if c <= 0.0 {
+                continue;
+            }
+            self.off_pool[k].2 -= c;
+            self.cas_cause[side as usize][crate::combat::Cause::Pursuit as usize] += c;
+            let e = &mut self.els[r as usize];
+            let cap = c * capture;
+            e.captured += cap;
+            e.killed += (c - cap) * 0.45;
+            e.wounded += (c - cap) * 0.55;
+            e.dispersed = (e.dispersed - c).max(0.0);
+        }
+        self.off_pool.retain(|f| f.2 >= 0.5);
+    }
+
     fn flee_off_pursuit(&mut self, r: usize) {
+        if self.tun.offmap_pool_k > 0.0 && self.els[r].men > 0.0 {
+            let v_f = self.offmap_pace(r, self.els[r].pos);
+            self.off_pool.push((r as u32, self.els[r].side, self.els[r].men, v_f));
+        }
         let v_r = self.els[r].vel.len().max(0.5);
         let mut pursuers: Vec<usize> = Vec::new();
         // (offmap_pursuit_k) also every enemy body already pursuing fugitives of r's side, if it can
@@ -766,11 +843,24 @@ impl World {
             } else {
                 1.0
             };
-            let cas = (self.pursuit_cas(p, r, 1, 1.0) / self.dt * t_off * catch).min(self.els[r].men);
-            if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
-                eprintln!("off-map pursuit t={:.0} {} -> {} rest={:.0} t_off={:.0} exp_cas={:.1}", self.t, self.els[p].name, self.els[r].name, rest, t_off, cas);
+            if self.tun.offmap_pool_k > 0.0 {
+                // (offmap_pool_k) it rides down the whole stream of r's side that is off the map, not
+                // r alone, from when it has come up with them until its pursuit ends
+                let rate = self.pursuit_cas(p, r, 1, 1.0) / self.dt;
+                let v_p = self.offmap_pace(p, self.els[r].pos);
+                let t0 = self.t + lead.max(0.0);
+                let side = self.els[r].side;
+                if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
+                    eprintln!("off-map pursuer t={:.0} {} -> side {} stream (via {}) rate={:.2}/s v={:.2} for {:.0}s", self.t, self.els[p].name, side, self.els[r].name, rate, v_p, t_off);
+                }
+                self.off_pur.push((p as u32, side, rate, v_p, t0, self.t + t_off));
+            } else {
+                let cas = (self.pursuit_cas(p, r, 1, 1.0) / self.dt * t_off * catch).min(self.els[r].men);
+                if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
+                    eprintln!("off-map pursuit t={:.0} {} -> {} rest={:.0} t_off={:.0} exp_cas={:.1}", self.t, self.els[p].name, self.els[r].name, rest, t_off, cas);
+                }
+                self.pursuit_kill(p, r, cas);
             }
-            self.pursuit_kill(p, r, cas);
             let walk = self.reg.unit_types[self.els[p].ut].walk.max(0.5);
             let e = &mut self.els[p];
             e.off_until = self.t + t_off + (v_r * t_off) / walk;

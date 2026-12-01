@@ -1464,7 +1464,13 @@ impl World {
             // intervals: the share of F's front with no friendly body in its way back to R's line
             let mut overlap = 0.0;
             for k in 0..self.els.len() {
-                if k == f {
+                // (relief_pass_k) R itself is not in F's way back: the two bodies are the passage, as F
+                // is not counted in R's way forward below (Livy 8.8.9-10, the hastati withdraw through
+                // the principes; Polybius 18.30.6-8, a legionary's 3 ft of room on each side lets the
+                // files pass). Counting R made every relief by a body standing at F's back -- as the
+                // commander's relief requires -- a re-forming of files longer than the lull
+                // (Pharsalus s1: blocked 0.6-1.0, 74-119 s against a 90 s lull)
+                if k == f || (k == r && self.tun.relief_pass_k > 0.0) {
                     continue;
                 }
                 let o = &self.els[k];

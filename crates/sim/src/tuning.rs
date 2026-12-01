@@ -1297,6 +1297,28 @@ pub struct Tuning {
     /// light losses where pursuit was prevented; Polyb. 3.116-117; Caesar BC 3.95-98, the pursuit to
     /// the camp and hills), and leaving the map is not leaving the pursuit. 0 = old (escaped).
     pub offmap_pursuit_k: f32,
+    /// (flee_round_k) 1 = a fugitive body held up by a formed body and going round it keeps to the
+    /// side it took (last tick's heading off its line of flight) until that side is shut: a crowd
+    /// streams along an obstacle to its end. 0 = old (the sides tried afresh each tick, which can
+    /// leave a body stepping left and right on the spot). Default 1 (pursuit_report.md).
+    pub flee_round_k: f32,
+    /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
+    /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
+    /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
+    /// standing at F's back, as the commander's relief requires, blocked the relief it was sent to make).
+    pub relief_pass_k: f32,
+    /// (offmap_pool_k) 1 = fugitives who run off the map join their side's off-map stream, and a body
+    /// that follows fugitives off the map (flee_off_pursuit) rides down that whole stream -- the
+    /// bodies of the side that went before and those that come after -- at its own pursuit rate
+    /// until its pursuit ends (its limit, or dark for the pursuit of a beaten army), each fugitive
+    /// body's share caught at the sustained paces over the ground (movement.rs offmap_pursuit).
+    /// The beaten army's dead fell in the flight (Krentz, GRBS 26, 1985, p. 18-20: losers 10-20%,
+    /// light where pursuit was prevented; Polybius 3.116.5, the Numidians riding down the fugitives;
+    /// Caesar BC 3.95-98, the pursuit to the camp and the hills; Arrian 3.15, Alexander's pursuit
+    /// to the Lycus till dark; Thucydides 4.96.8, night ends the killing). 0 = old (each pursuer
+    /// kills only the body it followed, at the moment it leaves, and the rest of the stream escapes).
+    /// Default 1 (pursuit_report.md).
+    pub offmap_pool_k: f32,
     /// Share of the contact time spent in flurries by two formed foot bodies at the safety
     /// distance: victor dead over the battle / the engine's continuous hand-to-hand dead over the
     /// same time. Krentz (GRBS 26, 1985, p. 18 [V]) victors average ~5% dead; Sabin p. 4 [V],
@@ -1874,6 +1896,9 @@ impl Default for Tuning {
             evade_once_k: 0.0,
             first_volley_k: 0.0,
             offmap_pursuit_k: 0.0,
+            flee_round_k: 1.0,
+            relief_pass_k: 0.0,
+            offmap_pool_k: 1.0,
             safety_duty: 0.35,
             army_window_s: 3600.0,
             news_vis: 0.0,

@@ -61,6 +61,10 @@ impl World {
         crate::prof::time("movement_phase", || self.movement_phase());
         crate::prof::time("physio_phase", || self.physio_phase());
         crate::prof::time("army_phase", || self.army_phase());
+        if self.tun.offmap_pool_k > 0.0 {
+            let dt = self.dt;
+            self.offmap_pursuit(dt);
+        }
         if self.inv.is_some() {
             self.check_invariants();
         }
@@ -224,6 +228,18 @@ impl World {
     }
 
     fn finish(&mut self) {
+        // (offmap_pool_k) the pursuit beyond the map runs on after the battle on the map is over,
+        // until each pursuer's time is out
+        if self.tun.offmap_pool_k > 0.0 {
+            let t_end = self.off_pur.iter().map(|p| p.5).fold(self.t, f32::max);
+            let t_now = self.t;
+            while self.t < t_end && !self.off_pool.is_empty() {
+                let s = (t_end - self.t).min(60.0);
+                self.t += s;
+                self.offmap_pursuit(s);
+            }
+            self.t = t_now;
+        }
         self.record();
         self.ended = true;
         let broken: Vec<bool> = self.sides.iter().map(|s| s.broken).collect();

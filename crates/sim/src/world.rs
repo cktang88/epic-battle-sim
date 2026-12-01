@@ -627,6 +627,12 @@ pub struct World {
     pub cas_band: u8,
     /// (leth_kill) kill fraction override for the casualties being applied (<0 = cause default)
     pub kill_over: f32,
+    /// (offmap_pool_k) fugitives who have run off the map, still in flight: (body, side, men, their
+    /// sustained pace over the ground they left by, m/s)
+    pub off_pool: Vec<(u32, u8, f32, f32)>,
+    /// (offmap_pool_k) bodies riding down the off-map stream of a side: (body, side hunted,
+    /// fugitives it cuts down per second when among them, its sustained pace, from, until)
+    pub off_pur: Vec<(u32, u8, f32, f32, f32, f32)>,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -761,6 +767,8 @@ impl World {
             hit_pen: -1.0,
             cas_band: 0,
             kill_over: -1.0,
+            off_pool: Vec::new(),
+            off_pur: Vec::new(),
         };
 
         for c in &sc.oob {
