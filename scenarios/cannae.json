@@ -83,6 +83,7 @@
    "id": "rom",
    "name": "Romans and allies",
    "color": "#c0392b",
+   "chief": "rom_army", "chief_note": "The consuls commanded on alternate days; on the day of battle the command was Varro's (Polybius 3.110.4, 3.113.1)",
    "retreat_bearing": 0,
    "army_break": 0.97
   },
@@ -90,6 +91,7 @@
    "id": "car",
    "name": "Carthaginians",
    "color": "#2c3e8a",
+   "chief": "car_army", "chief_note": "Hannibal (Polybius 3.114.7)",
    "retreat_bearing": 180,
    "army_break": 0.9
   }

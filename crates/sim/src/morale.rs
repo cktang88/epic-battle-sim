@@ -14,7 +14,7 @@ impl World {
         let mut c = Some(e.cmd);
         let mut hops = 0;
         while let Some(ci) = c {
-            if let Some(l) = &self.cmds[ci].leader {
+            if let Some(l) = self.lead(ci) {
                 if l.alive && !l.fled {
                     let r = l.spec.radius.unwrap_or(match self.era {
                         crate::scenario::Era::Ancient | crate::scenario::Era::Medieval => 300.0,
@@ -43,7 +43,7 @@ impl World {
             if hops > 2 {
                 break;
             }
-            if let Some(l) = &self.cmds[ci].leader {
+            if let Some(l) = self.lead(ci) {
                 if l.alive && !l.fled {
                     let r = l.spec.radius.unwrap_or(400.0) * (0.7 + 0.6 * l.spec.skill);
                     if l.pos.dist(e.pos) < r || hops == 0 && self.cmds[ci].leaderless_until <= self.t {
@@ -59,6 +59,12 @@ impl World {
 
     /// The shallowest command under (and including) `root` that has a leader (breadth-first).
     pub fn chief_of(&self, root: usize) -> Option<usize> {
+        // (chief_k) the commander-in-chief named by the scenario, from the sources
+        if self.tun.chief_k > 0.0 {
+            if let Some(c) = self.sides[self.cmds[root].side as usize].chief {
+                return Some(c);
+            }
+        }
         if self.tun.x_chief >= 2.0 {
             // experiment: the leader the side is named after ("English (Harold)")
             let sname = &self.sides[self.cmds[root].side as usize].name;
@@ -118,6 +124,7 @@ impl World {
         let elephants: Vec<(u8, V2, V2, usize)> = self.els.iter().enumerate().filter(|(_, e)| e.fighting() && e.kind == Kind::Elephant).map(|(k, e)| (e.side, e.pos, e.vel, k)).collect();
         let mut new_routs: Vec<usize> = vec![];
         let mut rejoin: Vec<usize> = vec![];
+        let mut release: Vec<usize> = vec![];
         let mut elite_back: Vec<(usize, f32)> = vec![];
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         // (phys.rs) fugitives standing on a formed body's ground cannot re-form there
@@ -186,7 +193,12 @@ impl World {
                 let nbs = &nbs;
                 let (sup_lat, my_w) = (tun.support_lateral > 0.0, self.els[i].width);
                 // centre distances only (d < r, d < 350): no padding for body size needed
-                self.grid.query_centers(pos, r.max(350.0).min(r.max(300.0) + self.grid.max_r), |j| {
+                // (contag_gap) the contagion distance is body to body: pad the query by both bodies' size
+                let cgap = tun.contag_gap > 0.0;
+                let my_box = self.obb_of(i);
+                let qr = if cgap { r.max(350.0) + my_box.radius() + self.grid.max_r } else { r.max(350.0).min(r.max(300.0) + self.grid.max_r) };
+                let this = &*self;
+                this.grid.query_centers(pos, qr, |j| {
                     let j = j as usize;
                     if j == i {
                         return;
@@ -196,8 +208,9 @@ impl World {
                         return;
                     }
                     let d = o.pos.dist(pos);
-                    if o.active && d < r {
-                        let w = o.men * (1.0 - d / r);
+                    let dc = if cgap && o.active { my_box.gap(&this.obb_of(j)).max(0.0) } else { d };
+                    if o.active && dc < r {
+                        let w = o.men * (1.0 - dc / r);
                         seen += w;
                         if o.fleeing && !o.feigning {
                             fleeing += w;
@@ -595,6 +608,11 @@ impl World {
                     } else {
                         MState::Steady
                     };
+                    // (rally_k) rallied foot holding since they re-formed (no order since their
+                    // rout) go back under the standing order once steady again
+                    if tun.rally_k > 0.0 && e.state == MState::Steady && e.mode == Mode::Hold && e.routs > 0 && e.order_t < e.rout_t && !matches!(e.kind, Kind::Cavalry | Kind::Chariot) {
+                        release.push(i);
+                    }
                 }
             } else if st == MState::Routing || st == MState::Broken {
                 if e.men < tun.broken_strength * e.men0 || self.t - e.rout_t > tun.broken_after_min * 60.0 {
@@ -664,8 +682,21 @@ impl World {
                 }
             } else if st == MState::Rallying {
                 e.rally_left -= dt;
-                if e.rally_left <= 0.0 {
-                    e.state = MState::Shaken;
+                if tun.rally_k > 0.0 && e.morale_front() < th_rout {
+                    // (rally_k) a rally that fails is flight again: back to the run it was in (the
+                    // rout clock is not restarted; no fresh rout, the men were never re-formed)
+                    e.state = if self.t - e.rout_t > tun.broken_after_min * 60.0 { MState::Broken } else { MState::Routing };
+                } else if e.rally_left <= 0.0 {
+                    // (rally_k) re-formed: its state is what its morale is
+                    e.state = if tun.rally_k <= 0.0 {
+                        MState::Shaken
+                    } else if e.morale < tun.th_waver {
+                        MState::Wavering
+                    } else if e.morale < tun.th_shaken {
+                        MState::Shaken
+                    } else {
+                        MState::Steady
+                    };
                     e.mode = Mode::Hold;
                     rejoin.push(i);
                 }
@@ -678,6 +709,9 @@ impl World {
         // rallied bodies are led back by their officers under the command's standing order
         for i in rejoin {
             self.rejoin_order(i);
+        }
+        for i in release {
+            self.release_rallied(i);
         }
         for i in new_routs {
             self.collapse_hit(i);
@@ -698,8 +732,15 @@ impl World {
             // (army_news) the elite's flight is news to the whole army (below), not a double local shock
             let shock = self.tun.m_contagion_shock * if elite && self.tun.army_news <= 0.0 { 2.0 } else { 1.0 };
             let rmen = self.els[i].men;
+            let rbox = self.obb_of(i);
             for j in 0..n {
-                let d = self.els[j].pos.dist(pos);
+                let d = if self.tun.contag_gap > 0.0 {
+                    // (contag_gap) from the witness's body to the nearest part of the router's
+                    let ej = &self.els[j];
+                    if rbox.surely_clear_of(ej.pos, ej.width, ej.depth, r) { f32::MAX } else { rbox.gap(&self.obb_of(j)).max(0.0) }
+                } else {
+                    self.els[j].pos.dist(pos)
+                };
                 if j != i && self.els[j].side == side && self.els[j].fighting() && d < r {
                     let q = self.els[j].quality;
                     // the shock is the share of what this witness can see that has just broken
@@ -1006,6 +1047,19 @@ impl World {
             }
             let mut frac = bad / men0;
             self.sides[s].bad_frac = frac;
+            if std::env::var("BSIM_ARMYLOG").is_ok() {
+                // bodies left out of the count: off the map but not out (pursuers chasing off-map), left the field by order
+                let (mut off0, mut offb, mut left0, mut gone_abs) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
+                for e in &self.els {
+                    if e.side as usize != s { continue; }
+                    let value = e.quality.clamp(0.05, 1.0).dpowf(1.5);
+                    if !e.present && !e.state.out() && e.off_until > 0.0 { off0 += e.men0 * value; offb += e.losses() * value; }
+                    if e.left { left0 += e.men0 * value; }
+                    if e.state.out() && !e.left { gone_abs += (e.absent - e.rear_fled.min(e.absent)).max(0.0) * value; }
+                }
+                let alt = (bad + offb + gone_abs) / (men0 + off0);
+                eprintln!("ARMY t={:.0} side={} frac={:.4} alt={:.4} men0v={:.0} off_map_v={:.0} left_v={:.0} gone_absent_uncounted_v={:.0} demor={:.3} press={:.0}", self.t, s, frac, alt, men0, off0, left0, gone_abs, self.sides[s].demoralization, self.sides[s].break_pressure_s);
+            }
             // (army_rule) the committed line: bodies engaged (melee, shot at, hit) within the window,
             // or already lost or fleeing; the rest that stand formed and unshaken are the intact
             // reserve. Same value weighting and lost-or-fleeing count as above.
@@ -1095,7 +1149,7 @@ impl World {
             // the commander-in-chief: the root command's leader, or, where the scenario puts the
             // general with one of his divisions (Alexander with the Companions, Henry with the
             // centre), the highest leader in the command tree
-            let root = self.sides[s].root_cmd.and_then(|c| self.chief_of(c)).and_then(|c| self.cmds[c].leader.as_ref());
+            let root = self.sides[s].root_cmd.and_then(|c| self.chief_of(c)).and_then(|c| self.lead(c));
             let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false);
             // a stubborn commander-in-chief keeps a battered army in the field longer
             let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);

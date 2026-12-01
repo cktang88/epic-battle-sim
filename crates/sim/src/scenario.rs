@@ -205,6 +205,12 @@ pub struct SideSpec {
     /// source in the scenario.
     #[serde(default)]
     pub reserve_men: f32,
+    /// The command whose leader is this army's commander-in-chief (whose fall reaches the whole
+    /// army and sets its resolve; Tuning::chief_k). Must name a command of this side with a leader
+    /// (a misspelt id is a load error) and cite its source in `chief_note`. None = the shallowest
+    /// command with a leader, which depends on the order commands are listed in.
+    #[serde(default)]
+    pub chief: Option<String>,
 }
 pub fn default_army_break() -> f32 {
     0.45

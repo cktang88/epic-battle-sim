@@ -169,6 +169,7 @@
    "id": "en",
    "name": "English (Harold)",
    "color": "#c0392b",
+   "chief": "royal", "chief_note": "King Harold commanded the English army in person under his standards on the ridge (Gesta Guillelmi II.15-25; ASC D 1066); his brothers Gyrth and Leofwine served under him",
    "retreat_bearing": 0,
    "army_break": 0.85
   },
@@ -176,6 +177,7 @@
    "id": "nm",
    "name": "Normans & allies (William)",
    "color": "#2c4a9a",
+   "chief": "norman", "chief_note": "Duke William (Gesta Guillelmi II.15-25)",
    "retreat_bearing": 180,
    "army_break": 0.7,
    "doctrine": {

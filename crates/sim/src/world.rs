@@ -417,6 +417,9 @@ pub struct Leader {
     pub killed_t: Option<f32>,
     /// (leth_lead_k) when he was last wounded
     pub wounded_t: Option<f32>,
+    /// (succ_k) he moved up to succeed a fallen superior (his own command passed to his next):
+    /// he is off this command's post (`fled` is set) but was not lost
+    pub promoted: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -439,6 +442,8 @@ pub struct ActiveOrder {
     /// (aim_k) where on the enemy command's front this order strikes, as an offset from its
     /// centroid fixed when the order is first given (kept on retargets)
     pub aim_off: Option<V2>,
+    /// (cascade_k) issue number of the order this one comes from (a parent's, for a cascaded one)
+    pub origin: u64,
 }
 
 #[derive(Clone, Debug)]
@@ -451,7 +456,11 @@ pub struct Command {
     pub children: Vec<usize>,
     pub elements: Vec<usize>,
     pub all_elements: Vec<usize>,
+    /// the leader the scenario appointed: his fate is the battle's record (checkpoints, events)
     pub leader: Option<Leader>,
+    /// (succ_k) the man in command after the appointed leader fell: `World::lead` is whoever
+    /// commands now
+    pub acting: Option<Leader>,
     pub leaderless_until: f32,
     pub doctrine: Doctrine,
     pub order: Option<ActiveOrder>,
@@ -475,6 +484,8 @@ pub struct Side {
     pub army_break: f32,
     /// (army_rule) from the scenario: no general retreat; off-map intact reserve (men).
     pub no_retreat: bool,
+    /// (chief_k) the commander-in-chief's command, from the scenario
+    pub chief: Option<usize>,
     pub reserve_men: f32,
     pub doctrine: Doctrine,
     pub courier: f32,
@@ -597,6 +608,9 @@ pub struct World {
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
     /// (news_vis) news on its way by word: (due time, element, morale hit, cohesion hit).
     pub news_q: Vec<(f32, u32, f32, f32)>,
+    /// (cascade_k) issue counter of orders; and the origin a cascaded order inherits
+    pub order_seq: u64,
+    pub cascade_origin: Option<u64>,
     /// perception line-of-sight per (observer, observed) element pair: (time, visibility); interior
     /// mutability so perceive can fill it while reading the world
     pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32, f32, V2)>>,
@@ -680,6 +694,7 @@ impl World {
                 // (army_break_k) diagnostic: the schema default for every side
                 army_break: if tun.army_break_k > 0.0 { crate::scenario::default_army_break() } else { s.army_break },
                 no_retreat: s.no_retreat,
+                chief: None,
                 reserve_men: s.reserve_men,
                 doctrine: reg.expand_doctrine(&s.doctrine).map_err(|e| format!("side {}: {e}", s.id))?,
                 courier: s.courier_speed.unwrap_or(0.0),
@@ -736,6 +751,8 @@ impl World {
             obb_keys: vec![],
             los_cache: HashMap::new(),
             news_q: Vec::new(),
+            order_seq: 0,
+            cascade_origin: None,
             seen_cache: std::sync::Mutex::new(HashMap::new()),
             ended: false,
             winner: None,
@@ -768,6 +785,15 @@ impl World {
         }
         w.cas_cause = vec![[0.0; 7]; sides.len()];
         w.sides = sides;
+        for (si, s) in sc.sides.iter().enumerate() {
+            if let Some(ch) = &s.chief {
+                match w.cmd_ix.get(ch) {
+                    Some(&c) if w.cmds[c].side as usize == si && w.cmds[c].leader.is_some() => w.sides[si].chief = Some(c),
+                    Some(_) => return Err(format!("side {}: chief '{ch}' is not a command of this side with a leader", s.id)),
+                    None => return Err(format!("side {}: unknown chief command '{ch}'", s.id)),
+                }
+            }
+        }
         for z in &sc.zones {
             w.zones.push(Zone { id: z.id.clone(), shape: z.shape.clone(), owner: -1, key: z.key });
         }
@@ -901,7 +927,8 @@ impl World {
             children: vec![],
             elements: vec![],
             all_elements: vec![],
-            leader: c.leader.clone().map(|spec| Leader { spec, alive: true, wounded: false, fled: false, pos: V2::ZERO, killed_t: None, wounded_t: None }),
+            leader: c.leader.clone().map(|spec| Leader { spec, alive: true, wounded: false, fled: false, pos: V2::ZERO, killed_t: None, wounded_t: None, promoted: false }),
+            acting: None,
             leaderless_until: 0.0,
             doctrine,
             order: None,

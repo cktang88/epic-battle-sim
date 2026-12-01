@@ -480,6 +480,7 @@
    "id": "fr",
    "name": "French (Napoleon)",
    "color": "#3b6fd1",
+   "chief": "napoleon", "chief_note": "Napoleon (Bulletin of 20 June 1815; Siborne 1848)",
    "retreat_bearing": 180,
    "army_break": 0.5,
    "doctrine": {
@@ -490,6 +491,7 @@
    "id": "al",
    "name": "Allies (Wellington & Blucher)",
    "color": "#d1443b",
+   "chief": "wellington", "chief_note": "Wellington commanded the Anglo-Allied army (Waterloo Despatch, 19 June 1815)",
    "retreat_bearing": 0,
    "army_break": 0.6,
    "doctrine": {

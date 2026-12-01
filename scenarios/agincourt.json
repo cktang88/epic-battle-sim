@@ -115,6 +115,7 @@
    "id": "en",
    "name": "English (Henry V)",
    "color": "#c0392b",
+   "chief": "eng_ma_c", "chief_note": "Henry V commanded the main battle in person, with York the van and Camoys the rear (Gesta Henrici Quinti ch. 12-13; Monstrelet I.147)",
    "retreat_bearing": 180,
    "army_break": 0.6
   },
@@ -122,6 +123,7 @@
    "id": "fr",
    "name": "French (d'Albret)",
    "color": "#2c4a9a",
+   "chief": "van_a", "chief_note": "Charles d'Albret, Constable of France, held the command of the army in the King's absence and led the vanguard (Monstrelet I.147; Curry 2005)",
    "retreat_bearing": 0,
    "army_break": 0.75
   }

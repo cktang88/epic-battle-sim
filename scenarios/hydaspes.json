@@ -117,6 +117,7 @@
    "id": "mac",
    "name": "Macedonians (Alexander)",
    "color": "#3b6fd1",
+   "chief": "mac_alex", "chief_note": "Alexander led the crossing force in person (Arrian, Anabasis 5.12-16)",
    "retreat_bearing": 0,
    "army_break": 0.55
   },
@@ -124,6 +125,7 @@
    "id": "ind",
    "name": "Indians (Porus)",
    "color": "#2fa36b",
+   "chief": "ind_centre", "chief_note": "Porus commanded the Indian army from his elephant in the centre; his son led only the force sent to the crossing (Arrian, Anabasis 5.14.3-5.15.4, 5.18.4)",
    "retreat_bearing": 180,
    "army_break": 0.55
   }
@@ -686,8 +688,7 @@
       "charisma": 0.8,
       "obedience": 0.8,
       "courage": 0.85,
-      "radius": 350,
-      "successor": "Taxiles"
+      "radius": 350
      },
      "children": [
       {

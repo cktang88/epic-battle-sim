@@ -85,6 +85,7 @@
    "id": "mac",
    "name": "Macedonians & Greek allies (Alexander)",
    "color": "#3b6fd1",
+   "chief": "mac_right", "chief_note": "Alexander commanded the army and led the right with the Companions (Arrian, Anabasis 3.13-14)",
    "retreat_bearing": 180,
    "army_break": 0.4,
    "doctrine": {
@@ -95,6 +96,7 @@
    "id": "per",
    "name": "Persian Empire (Darius III)",
    "color": "#d19a3b",
+   "chief": "per_army", "chief_note": "Darius III commanded in the centre (Arrian, Anabasis 3.11.5, 3.14.3)",
    "retreat_bearing": 10,
    "army_break": 0.7,
    "doctrine": {

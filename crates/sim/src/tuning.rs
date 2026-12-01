@@ -75,6 +75,65 @@ pub struct Tuning {
     /// Napoleon's 13:00 attack; docs/research/review/waterloo_review.md). Default 2 (A/B +3.1 at 4
     /// seeds, engine_realism_report.md).
     pub plan_waits: f32,
+    /// (bug hunt morale) 1 = plan_waits also counts a scripted order already sent and still with
+    /// the courier (fired, not yet received); 0 = old (only orders not yet fired).
+    /// Default 0 until the movement stall is fixed; proposed 1 (docs/research/audit/command_fix_report.md).
+    pub plan_transit: f32,
+    /// (bug hunt morale) 1 = an immediate order (spec.immediate: the general retreat, a scripted
+    /// voice order) reaches sub-commands at once when the parent distributes it, instead of being
+    /// re-issued to them with the processing delay and the leaderless succession delay. 0 = old.
+    /// 2 = only for a broken army (the general retreat), not for scripted immediate orders.
+    /// Default 0 until the movement stall is fixed; proposed 2 (docs/research/audit/command_fix_report.md).
+    pub retreat_imm: f32,
+    /// (bug hunt morale) 1 = a parent's distributed order does not overwrite a sub-command's own
+    /// order that was issued after it (the newer, more specific order stands). 0 = old.
+    /// Default 0 until the movement stall is fixed; proposed 1 (docs/research/audit/command_fix_report.md).
+    pub cascade_k: f32,
+    /// (command fix) 1 = a leader killed, or fled, is succeeded: after the succession delay the
+    /// next in the chain takes the command with his own quality (aura, leadership, initiative and,
+    /// for the chief, the army's resolve). The scripted `successor` if he is on the field (delay
+    /// 0-5 min, taken as 5), else the senior subordinate (the leader of the largest sub-command at
+    /// the shallowest level), else the command's own senior officer with the engine's leaderless
+    /// skill (0.3) and the scenario format's default qualities; a subordinate who moves up hands his
+    /// own command to his next in turn at once. command_control.md 3 (scripted successor 0-5 min,
+    /// unscripted 30-120 min) and 5 ("the successor is the scripted name or the senior surviving
+    /// subordinate, activated after the succession delay"). 0 = old (the command stays leaderless).
+    /// Default 0 until the movement stall is fixed; proposed 1 (docs/research/audit/command_fix_report.md).
+    pub succ_k: f32,
+    /// (command fix) 1 = the `enemy_near` script condition measures the nearest gap between the
+    /// command's bodies and the enemy's (rectangle to rectangle), as a man in the line would see
+    /// it; 0 = old (command centroid to enemy body centres: `enemy_near 70` of a 1 km line could
+    /// never fire).
+    /// Default 0: not adopted; the enemy_near thresholds in the scenarios were authored against
+    /// the centroid measure (command_fix_report.md).
+    pub near_gap: f32,
+    /// (command fix) 1 = a body that rallies re-forms and holds: its rally fails back into flight
+    /// if its morale falls below the rout threshold while it re-forms; once re-formed its state is
+    /// read from its morale (not set to Shaken whatever it is); and foot do not go straight back
+    /// in on the attack order they broke under: they hold where they re-formed until steady again
+    /// (or a fresh order comes), then go back under the standing order, as William rallied his
+    /// men and led them back (horse keep rally_recharge: a fresh order only). Holding until a
+    /// fresh order alone left rallied foot standing idle for the rest of the day (Hastings: the
+    /// Norman foot from 10:45 to dark) and stacked on the spot where they rallied (audit overlap
+    /// +3.2 and holes +2.7 per snapshot over the suite). Du Picq: the fugitives flee "until
+    /// sufficient distance ... or supporting troops, permits of a rally" (dupicq_battle_studies.md,
+    /// lines 5991-5993); Monstrelet I.147 (the French wings did not come back of themselves; the
+    /// rearguard's last charge was a new order); Waterloo, d'Erlon's rallied corps re-formed and was
+    /// sent in again by a new order (script_audit.md, waterloo 23). 0 = old.
+    /// Default 0 until the movement stall is fixed; proposed 1 (docs/research/audit/command_fix_report.md).
+    pub rally_k: f32,
+    /// (command fix) 1 = panic contagion (the survey of fleeing friends and the shock of a new
+    /// rout) measures the gap from the witness to the nearest part of the other body, as
+    /// perception does, not centre to centre: a 400 m cavalry line routing beside a battalion is
+    /// seen by it. 0 = old.
+    /// Default 0 until the movement stall is fixed; proposed 1 (docs/research/audit/command_fix_report.md).
+    pub contag_gap: f32,
+    /// (command fix) 1 = the commander-in-chief is the leader of the command the scenario names in
+    /// its side's `chief` (sourced per battle), where it does; 0 = old (the first command with a
+    /// leader breadth-first, which depends on the order the commands are listed in: at Hastings it
+    /// made Earl Gyrth the English chief, and his death broke the army at 10:51).
+    /// Default 0 until the movement stall is fixed; proposed 1 (docs/research/audit/command_fix_report.md).
+    pub chief_k: f32,
     /// 1 = a leader whose whole command is in flight goes with its largest body (bug hunt 1 #3).
     pub leader_follows: f32,
     /// 1 = a flank threat needs an enemy closing on the flank (moving toward us, charging, or within
@@ -1575,6 +1634,14 @@ impl Default for Tuning {
             chief_leaves: 1.0,
             support_lateral: 1.0,
             plan_waits: 2.0,
+            plan_transit: 0.0,
+            retreat_imm: 0.0,
+            cascade_k: 0.0,
+            succ_k: 0.0,
+            near_gap: 0.0,
+            rally_k: 0.0,
+            contag_gap: 0.0,
+            chief_k: 0.0,
             leader_follows: 1.0,
             flank_closing: 0.0,
             flank_interval: 1.0,

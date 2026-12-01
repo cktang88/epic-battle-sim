@@ -42,7 +42,7 @@ impl World {
     }
 
     fn leader_pos(&self, c: usize) -> V2 {
-        if let Some(l) = &self.cmds[c].leader {
+        if let Some(l) = self.lead(c) {
             if l.alive && !l.fled && l.pos != V2::ZERO {
                 return l.pos;
             }
@@ -69,7 +69,7 @@ impl World {
         let dst = self.leader_pos(to);
         let dist = src.dist(dst);
         let courier = self.era_courier(side);
-        let issuer_skill = from.and_then(|f| self.cmds[f].leader.as_ref().map(|l| l.spec.skill)).unwrap_or(0.5);
+        let issuer_skill = from.and_then(|f| self.lead(f).map(|l| l.spec.skill)).unwrap_or(0.5);
         let staff = match from {
             Some(f) => self.base_processing_min(self.cmds[f].depth) * 0.5 * (1.5 - issuer_skill),
             None => 0.0,
@@ -105,6 +105,7 @@ impl World {
             let (ready, rest): (Vec<Message>, Vec<Message>) = std::mem::take(&mut self.cmds[c].inbox).into_iter().partition(|m| m.eta <= t);
             self.cmds[c].inbox = rest;
             for m in ready {
+                if std::env::var("BSIM_ORDLOG").is_ok() { eprintln!("ORD recv t={:.0} cmd={} kind={:?} eta={:.0} lost={} note={}", t, self.cmds[c].id, m.order.kind, m.eta, m.lost, m.note); }
                 if m.lost {
                     continue;
                 }
@@ -137,7 +138,7 @@ impl World {
     }
 
     pub fn leader_name(&self, c: usize) -> String {
-        self.cmds[c].leader.as_ref().map(|l| l.spec.name.clone()).unwrap_or_else(|| self.cmds[c].name.clone())
+        self.lead(c).map(|l| l.spec.name.clone()).unwrap_or_else(|| self.cmds[c].name.clone())
     }
 
     /// Accept an order: schedule it after the leader's processing time.
@@ -145,13 +146,19 @@ impl World {
         let mut delay = 0.0;
         if !immediate {
             let base = self.base_processing_min(self.cmds[c].depth);
-            let (skill, caution) = self.cmds[c].leader.as_ref().filter(|l| l.alive).map(|l| (l.spec.skill, l.spec.caution)).unwrap_or((0.3, 0.5));
+            let (skill, caution) = self.lead(c).filter(|l| l.alive).map(|l| (l.spec.skill, l.spec.caution)).unwrap_or((0.3, 0.5));
             delay = base * (1.5 - skill) * (0.7 + 0.6 * caution) * 60.0;
             if self.cmds[c].leaderless_until > self.t {
                 delay += self.cmds[c].leaderless_until - self.t;
             }
         }
-        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None });
+        if std::env::var("BSIM_ORDLOG").is_ok() {
+            let prev = self.cmds[c].order.as_ref().map(|o| format!("{:?}/dist={}/ready={:.0}/tgt={:?}", o.spec.kind, o.distributed, o.ready_t, o.spec.target)).unwrap_or("-".into());
+            eprintln!("ORD set t={:.0} cmd={} kind={:?} tgt={:?} imm={} from_parent={} ready={:.0} prev={}", self.t, self.cmds[c].id, spec.kind, spec.target, immediate, spec.from_parent, self.t + delay, prev);
+        }
+        self.order_seq += 1;
+        let origin = self.cascade_origin.unwrap_or(self.order_seq);
+        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, origin });
     }
 
     pub fn resolve_target(&self, c: usize, t: &Option<Target>) -> Option<V2> {
@@ -259,6 +266,7 @@ impl World {
     }
 
     fn distribute(&mut self, c: usize, spec: OrderSpec, retarget: bool) {
+        if !retarget && std::env::var("BSIM_ORDLOG").is_ok() { eprintln!("ORD dist t={:.0} cmd={} kind={:?} tgt={:?}", self.t, self.cmds[c].id, spec.kind, spec.target); }
         // (chief_leaves) the commander-in-chief rides off the field with this command
         if self.tun.chief_leaves > 0.0 && spec.kind == OrderKind::LeaveField && spec.with_chief == Some(true) {
             let side = self.cmds[c].side as usize;
@@ -490,6 +498,12 @@ impl World {
             match k {
                 Child::El(e) => self.apply_to_element(*e, &spec, slot, facing),
                 Child::Cmd(ch) => {
+                    // (cascade_k) a sub-command's own order issued after this one stands
+                    let my_origin = self.cmds[c].order.as_ref().map(|o| o.origin).unwrap_or(0);
+                    if self.tun.cascade_k > 0.0 && self.cmds[*ch].order.as_ref().map(|o| !o.spec.from_parent && o.origin > my_origin).unwrap_or(false) {
+                        if std::env::var("BSIM_ORDLOG").is_ok() { eprintln!("ORD keep t={:.0} cmd={} keeps its own newer order", self.t, self.cmds[*ch].id); }
+                        continue;
+                    }
                     let mut sub = spec.clone();
                     sub.target = Some(Target::Pos([slot.x, slot.y]));
                     sub.from_parent = true;
@@ -511,13 +525,19 @@ impl World {
                             sub.frontage = None;
                         }
                     }
+                    self.cascade_origin = Some(my_origin);
                     if retarget {
+                        sub.immediate = true;
+                        self.set_order(*ch, sub, true);
+                    } else if self.tun.retreat_imm > 0.0 && spec.immediate && (self.tun.retreat_imm < 2.0 || self.sides[self.cmds[c].side as usize].broken) {
+                        // (retreat_imm) an immediate order stays immediate down the tree
                         sub.immediate = true;
                         self.set_order(*ch, sub, true);
                     } else {
                         // subordinate processes it after a short delay (voice/ADC)
                         self.set_order(*ch, sub, false);
                     }
+                    self.cascade_origin = None;
                 }
             }
         }
@@ -611,10 +631,34 @@ impl World {
             }
             self.script[i].fired = true;
             let e = self.script[i].entry.clone();
+            if std::env::var("BSIM_ORDLOG").is_ok() {
+                let mut rr = String::new();
+                if let Some(c) = &e.when { self.dbg_routed(c, &mut rr); }
+                eprintln!("ORD fire t={:.0} idx={} to={} kind={:?} at_s={:.0} routed=[{}]", self.t, i, e.to, e.order.kind, self.script[i].at_s, rr);
+            }
             let to = self.cmd_ix[&e.to];
             let from = e.from.as_ref().and_then(|f| self.cmd_ix.get(f).copied());
             let note = if e.note.is_empty() { format!("{:?}", e.order.kind) } else { e.note.clone() };
             self.send_order(from, to, e.order, note);
+        }
+    }
+
+    fn dbg_routed(&self, c: &Condition, out: &mut String) {
+        match c {
+            Condition::Routed { command, frac } | Condition::StrengthBelow { command, frac } => {
+                if let Some(&ci) = self.cmd_ix.get(command) {
+                    let (mut p0, mut fl) = (0.0f32, 0.0f32);
+                    for &e in &self.cmds[ci].all_elements {
+                        let el = &self.els[e];
+                        if !el.present && el.state != MState::Gone { continue; }
+                        p0 += el.men0;
+                        if el.state.fleeing() && !el.feigning { fl += el.men; }
+                    }
+                    out.push_str(&format!("{}:thr{:.2}:engine{:.3}:fleeing{:.3};", command, frac, self.cmd_routing_frac(ci), fl / p0.max(1.0)));
+                }
+            }
+            Condition::All(v) | Condition::Any(v) => for x in v { self.dbg_routed(x, out) },
+            _ => {}
         }
     }
 
@@ -628,6 +672,19 @@ impl World {
             }
             Condition::StrengthBelow { command, frac } => ci(command).map(|c| 1.0 - self.cmd_routing_frac(c) - self.cmd_losses(c) / self.cmds[c].men0.max(1.0) * 0.0 < *frac).unwrap_or(false),
             Condition::Routed { command, frac } => ci(command).map(|c| if self.tun.routed_k > 0.0 { self.cmd_fled_frac(c) } else { self.cmd_routing_frac(c) } >= *frac).unwrap_or(false),
+            // (near_gap) the nearest gap between any of the command's bodies and an enemy body
+            Condition::EnemyNear { command, dist } if self.tun.near_gap > 0.0 => ci(command)
+                .map(|c| {
+                    let side = self.cmds[c].side;
+                    let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
+                    self.els.iter().enumerate().any(|(j, e)| {
+                        e.side != side && e.fighting() && {
+                            let (w, d) = (e.width, e.depth);
+                            mine.iter().any(|m| !m.surely_clear_of(e.pos, w, d, *dist) && m.gap(&self.obb_of(j)) < *dist)
+                        }
+                    })
+                })
+                .unwrap_or(false),
             Condition::EnemyNear { command, dist } => ci(command)
                 .and_then(|c| self.cmd_centroid(c).map(|p| (c, p)))
                 .map(|(c, p)| {
@@ -635,7 +692,7 @@ impl World {
                     self.els.iter().any(|e| e.side != side && e.fighting() && e.pos.dist(p) < *dist)
                 })
                 .unwrap_or(false),
-            Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || l.fled).unwrap_or(false),
+            Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || (l.fled && !l.promoted)).unwrap_or(false),
             Condition::Engaged { command } => ci(command).map(|c| self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any)).unwrap_or(false),
             Condition::FatigueAbove { command, value } => ci(command)
                 .map(|c| {
@@ -729,6 +786,16 @@ impl World {
     /// Leader positions; personality-driven behaviour (initiative, flight, hesitation).
     /// Put an element back under its command's standing order (after rallying or a pursuit).
     pub fn rejoin_order(&mut self, i: usize) {
+        self.rejoin_order_k(i, false)
+    }
+
+    /// (rally_k) `rejoin_order` for rallied foot, held since they re-formed, now steady again: they
+    /// go back under the standing order
+    pub fn release_rallied(&mut self, i: usize) {
+        self.rejoin_order_k(i, true)
+    }
+
+    fn rejoin_order_k(&mut self, i: usize, release: bool) {
         let c = self.els[i].cmd;
         if let Some(o) = &self.cmds[c].order {
             // (rally_recharge) horse rallied after its charge was broken does not ride at the enemy
@@ -736,7 +803,10 @@ impl World {
             // reaches its command (Tuning::rally_recharge)
             let e = &self.els[i];
             let mounted = matches!(e.kind, crate::data::Kind::Cavalry | crate::data::Kind::Chariot);
-            if self.tun.rally_recharge > 0.0 && mounted && o.spec.kind == crate::scenario::OrderKind::Attack && o.ready_t <= e.rout_t {
+            // (rally_k) rallied foot re-form and hold where they stand until they are steady again,
+            // or a fresh order comes (Tuning::rally_k)
+            let foot_hold = self.tun.rally_k > 0.0 && !mounted && !release;
+            if (foot_hold || self.tun.rally_recharge > 0.0 && mounted) && o.spec.kind == crate::scenario::OrderKind::Attack && o.ready_t <= e.rout_t {
                 let e = &mut self.els[i];
                 e.mode = Mode::Hold;
                 e.goal = e.pos;
@@ -751,6 +821,9 @@ impl World {
         }
         self.els[i].mode = Mode::Hold;
         self.els[i].goal = self.els[i].pos;
+        if release {
+            self.els[i].order_t = self.t;
+        }
     }
 
     /// Coordinate-wise median of a command's fighting elements (robust to detachments).
@@ -783,8 +856,11 @@ impl World {
     }
 
     pub fn update_leaders(&mut self) {
+        if self.tun.succ_k > 0.0 {
+            self.succession();
+        }
         for c in 0..self.cmds.len() {
-            let Some(l) = &self.cmds[c].leader else { continue };
+            let Some(l) = self.lead(c) else { continue };
             if !l.alive || l.fled {
                 continue;
             }
@@ -870,8 +946,8 @@ impl World {
             // with some 400 of his horse when Alexander's cavalry broke them (Arrian 5.15.2); the
             // French lords at Agincourt died in the press before the English line (Gesta Henrici
             // ch. 13; Curry 2000).
-            if self.tun.leader_stay_k > 0.0 && self.cmds[c].leader.as_ref().map(|l| l.pos != V2::ZERO).unwrap_or(false) {
-                let lp = self.cmds[c].leader.as_ref().unwrap().pos;
+            if self.tun.leader_stay_k > 0.0 && self.lead(c).map(|l| l.pos != V2::ZERO).unwrap_or(false) {
+                let lp = self.lead(c).unwrap().pos;
                 if let Some(b) = self.leader_with(lp, side) {
                     let eb = &self.els[b];
                     let pressed = eb.nearest_enemy.map(|x| x.1 < 30.0).unwrap_or(false);
@@ -888,7 +964,7 @@ impl World {
                 if self.tun.leader_stay_k >= 2.0 {
                     if let Some(p) = pos {
                         let dt = self.dt;
-                        let l = self.cmds[c].leader.as_mut().unwrap();
+                        let l = lead_of(&mut self.cmds[c]).unwrap();
                         let d = p - l.pos;
                         let step = (8.0 * dt).min(d.len());
                         if d.len() > 1e-3 {
@@ -900,7 +976,7 @@ impl World {
             }
             if let Some(p) = pos {
                 let dt = self.dt;
-                let l = self.cmds[c].leader.as_mut().unwrap();
+                let l = lead_of(&mut self.cmds[c]).unwrap();
                 if front && self.tun.x_c > 0.0 && l.pos != V2::ZERO {
                     // experiment: a leader in the fight stays with the body he is fighting in (he
                     // cannot ride out of a melee or an encirclement), else rides to the front at a canter
@@ -919,7 +995,7 @@ impl World {
                     match stay {
                         Some(q) => self.leader_toward(c, q, crate::phys::LEADER_GALLOP),
                         None => {
-                            let l = self.cmds[c].leader.as_mut().unwrap();
+                            let l = lead_of(&mut self.cmds[c]).unwrap();
                             let d = p - l.pos;
                             let step = (6.0 * dt).min(d.len());
                             if d.len() > 1e-3 {
@@ -952,7 +1028,7 @@ impl World {
             if !self.cmds[c].arrived {
                 continue;
             }
-            let Some(l) = self.cmds[c].leader.clone() else { continue };
+            let Some(l) = self.lead(c).cloned() else { continue };
             if !l.alive || l.fled {
                 continue;
             }
@@ -972,7 +1048,7 @@ impl World {
             if l.spec.courage < 0.45 && near.0 < 250.0 {
                 let p = (0.45 - l.spec.courage) * 0.9 * (1.0 + self.cmd_routing_frac(c));
                 if rng.chance(p) {
-                    self.cmds[c].leader.as_mut().unwrap().fled = true;
+                    lead_of(&mut self.cmds[c]).unwrap().fled = true;
                     self.event("leader_fled", side as i32, c as i32, -1, format!("{} flees the field!", l.spec.name));
                     self.leader_lost_shock(c, 0.25);
                     continue;
@@ -1000,7 +1076,8 @@ impl World {
                 }
                 // (plan_waits >= 2) a wing whose divisions still have orders to come waits too: Ney
                 // did not throw the left wing at La Haye Sainte before Napoleon's 13:00 attack
-                self.script.iter().any(|sc| {
+                let in_bag = self.tun.plan_transit > 0.0 && chain_has_mail(self, c);
+                in_bag || self.script.iter().any(|sc| {
                     !sc.fired
                         && (chain.contains(&sc.entry.to.as_str())
                             || (self.tun.plan_waits >= 2.0 && {
@@ -1072,7 +1149,7 @@ impl World {
             // killed : fled : wounded proportion (shock / 0.3). Fall-off: full within his aura
             // radius (men who saw him fall), r/d beyond (the news, diluted).
             let side = self.cmds[c].side as usize;
-            let (at, r, standing) = match self.cmds[c].leader.as_ref() {
+            let (at, r, standing) = match self.lead(c) {
                 Some(l) => (l.pos, l.spec.radius.unwrap_or(self.era_sight_r()), l.spec.charisma * if l.spec.leads_from_front { 1.5 } else { 1.0 }),
                 None => (self.cmd_centroid(c).unwrap_or(V2::ZERO), self.era_sight_r(), 1.0),
             };
@@ -1088,6 +1165,7 @@ impl World {
                 Era::Ancient | Era::Medieval => 40.0,
                 _ => 25.0,
             } * self.tun.succession_min;
+            let succ = self.succession_delay(c, succ);
             self.cmds[c].leaderless_until = self.t + succ * 60.0;
             return;
         }
@@ -1106,6 +1184,7 @@ impl World {
             Era::Ancient | Era::Medieval => 40.0,
             _ => 25.0,
         } * self.tun.succession_min;
+        let succ = self.succession_delay(c, succ);
         self.cmds[c].leaderless_until = self.t + succ * 60.0;
     }
 
@@ -1330,7 +1409,7 @@ impl World {
                 let mut cc = Some(c);
                 let mut found = (0.3, self.leader_pos(c));
                 while let Some(ci) = cc {
-                    if let Some(l) = self.cmds[ci].leader.as_ref().filter(|l| l.alive && !l.fled) {
+                    if let Some(l) = self.lead(ci).filter(|l| l.alive && !l.fled) {
                         found = (l.spec.skill, self.leader_pos(ci));
                         break;
                     }
@@ -1461,4 +1540,134 @@ impl World {
             self.event("relief", side, c as i32, f as i32, format!("{n2} relieves {n1}, passing through the intervals in a lull"));
         }
     }
+}
+
+/// (plan_transit) a scripted order for c, or (plan_waits 2) for a command under it, is with the courier
+fn chain_has_mail(w: &World, c: usize) -> bool {
+    let mut st = vec![c];
+    while let Some(x) = st.pop() {
+        if w.cmds[x].inbox.iter().any(|m| !m.lost) {
+            return true;
+        }
+        if w.tun.plan_waits >= 2.0 {
+            st.extend(w.cmds[x].children.iter().copied());
+        }
+    }
+    false
+}
+
+
+impl World {
+    /// Whoever commands `c` now: the appointed leader, or (succ_k) the man who succeeded him.
+    #[inline]
+    pub fn lead(&self, c: usize) -> Option<&Leader> {
+        let cm = &self.cmds[c];
+        cm.acting.as_ref().or(cm.leader.as_ref())
+    }
+
+    pub fn lead_mut(&mut self, c: usize) -> Option<&mut Leader> {
+        lead_of(&mut self.cmds[c])
+    }
+
+    /// (succ_k) the succession delay for a leader of `c` just killed: 5 min when his scripted
+    /// successor is on the field to take over (command_control.md 3: scripted successor 0-5 min
+    /// [E], the upper end), else the unscripted delay `succ` (min) as before.
+    fn succession_delay(&self, c: usize, succ: f32) -> f32 {
+        let killed = self.lead(c).map(|l| !l.alive).unwrap_or(false);
+        if self.tun.succ_k > 0.0 && killed && self.scripted_successor(c).is_some() {
+            5.0 * self.tun.succession_min
+        } else {
+            succ
+        }
+    }
+
+    /// (succ_k) the command whose leader is the fallen leader's scripted successor, if he is on the
+    /// field (alive, at his post) on the same side and is not set over this command.
+    fn scripted_successor(&self, c: usize) -> Option<usize> {
+        let name = self.lead(c)?.spec.successor.clone()?;
+        let side = self.cmds[c].side;
+        let mut anc = vec![];
+        let mut k = Some(c);
+        while let Some(x) = k {
+            anc.push(x);
+            k = self.cmds[x].parent;
+        }
+        (0..self.cmds.len()).find(|&x| {
+            self.cmds[x].side == side && !anc.contains(&x) && self.cmds[x].arrived && self.lead(x).map(|l| l.alive && !l.fled && l.spec.name.contains(name.as_str())).unwrap_or(false)
+        })
+    }
+
+    /// (succ_k) the senior subordinate: the leader of the largest sub-command at the shallowest
+    /// level under `c` that has one at his post.
+    fn senior_subordinate(&self, c: usize) -> Option<usize> {
+        let mut level: Vec<usize> = self.cmds[c].children.clone();
+        while !level.is_empty() {
+            let best = level
+                .iter()
+                .copied()
+                .filter(|&x| self.cmds[x].arrived && self.lead(x).map(|l| l.alive && !l.fled).unwrap_or(false))
+                .fold(None::<usize>, |b, x| match b {
+                    Some(y) if self.cmds[y].men0 >= self.cmds[x].men0 => Some(y),
+                    _ => Some(x),
+                });
+            if best.is_some() {
+                return best;
+            }
+            level = level.iter().flat_map(|&x| self.cmds[x].children.iter().copied()).collect();
+        }
+        None
+    }
+
+    /// (succ_k) A command whose leader was killed (or moved up to succeed a fallen superior) is
+    /// taken over once the succession delay has run: by the scripted successor, else the senior
+    /// subordinate, else the command's own senior officer. A subordinate who moves up leaves his
+    /// own command to its next in turn at once (the standing chain of command), so the chain
+    /// refills from the top down. command_control.md 3 and 5.
+    pub fn succession(&mut self) {
+        for c in 0..self.cmds.len() {
+            let gone = match self.lead(c) {
+                Some(l) => !l.alive || l.promoted,
+                None => false,
+            };
+            if !gone || self.t < self.cmds[c].leaderless_until || !self.cmds[c].arrived {
+                continue;
+            }
+            if !self.cmds[c].all_elements.iter().any(|&e| self.els[e].active()) {
+                continue;
+            }
+            // a command left by a man who moved up passes down its own standing chain; the
+            // scripted successor is the one named for the leader's fall
+            let promoted = self.lead(c).map(|l| l.promoted).unwrap_or(false);
+            let from = if promoted { None } else { self.scripted_successor(c) }.or_else(|| self.senior_subordinate(c));
+            let fallen_name = self.lead(c).map(|l| l.spec.name.clone()).unwrap_or_default();
+            let new = match from {
+                Some(x) => {
+                    let l = self.lead_mut(x).unwrap();
+                    let mut moved = l.clone();
+                    l.fled = true;
+                    l.promoted = true;
+                    self.cmds[x].leaderless_until = self.t;
+                    moved.spec.with = None;
+                    moved.spec.successor = None;
+                    moved
+                }
+                None => {
+                    // no leader under him: the command's own senior officer, unnamed in the sources,
+                    // with the engine's leaderless skill (set_order's 0.3) and the scenario format's
+                    // default qualities
+                    let spec: crate::scenario::LeaderSpec = serde_json::from_value(serde_json::json!({ "name": format!("{} (senior officer)", self.cmds[c].name), "skill": 0.3 })).expect("leader spec");
+                    let pos = self.lead(c).map(|l| l.pos).unwrap_or(V2::ZERO);
+                    Leader { spec, alive: true, wounded: false, fled: false, pos, killed_t: None, wounded_t: None, promoted: false }
+                }
+            };
+            let side = self.cmds[c].side as i32;
+            self.event("leader_succeeds", side, c as i32, -1, format!("{} takes command of {} in place of {}", new.spec.name, self.cmds[c].name, fallen_name));
+            self.cmds[c].acting = Some(new);
+        }
+    }
+}
+
+/// `World::lead_mut` on a command alone (so the rest of the world stays borrowable)
+pub fn lead_of(cm: &mut Command) -> Option<&mut Leader> {
+    if cm.acting.is_some() { cm.acting.as_mut() } else { cm.leader.as_mut() }
 }

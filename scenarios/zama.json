@@ -30,6 +30,7 @@
    "id": "rom",
    "name": "Romans and allies (Scipio)",
    "color": "#c0392b",
+   "chief": "rom_army", "chief_note": "Scipio (Polybius 15.9-14)",
    "retreat_bearing": 0,
    "army_break": 0.7
   },
@@ -37,6 +38,7 @@
    "id": "car",
    "name": "Carthaginians (Hannibal)",
    "color": "#2c3e8a",
+   "chief": "car_army", "chief_note": "Hannibal (Polybius 15.11-16)",
    "retreat_bearing": 180,
    "army_break": 0.75
   }

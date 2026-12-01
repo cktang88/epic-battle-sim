@@ -158,6 +158,7 @@
    "id": "us",
    "name": "Americans (Morgan)",
    "color": "#3b6fd1",
+   "chief": "morgan", "chief_note": "Morgan (Morgan to Greene, 19 Jan 1781; Babits, A Devil of a Whipping)",
    "retreat_bearing": 0,
    "army_break": 0.5
   },
@@ -165,6 +166,7 @@
    "id": "br",
    "name": "British (Tarleton)",
    "color": "#d1443b",
+   "chief": "tarleton", "chief_note": "Tarleton (Tarleton, History of the Campaigns of 1780 and 1781)",
    "retreat_bearing": 180,
    "army_break": 0.45,
    "doctrine": {

@@ -398,6 +398,7 @@
    "id": "mac",
    "name": "Macedonians (Perseus)",
    "color": "#c89b3a",
+   "chief": "macedon", "chief_note": "Perseus (Livy 44.40-42; Plutarch, Aemilius 18-19)",
    "retreat_bearing": 0,
    "army_break": 0.5,
    "doctrine": {
@@ -409,6 +410,7 @@
    "id": "rom",
    "name": "Romans and allies (Paullus)",
    "color": "#b3322f",
+   "chief": "roman", "chief_note": "L. Aemilius Paullus (Livy 44.36-41; Plutarch, Aemilius 17-20)",
    "retreat_bearing": 180,
    "army_break": 0.45,
    "doctrine": {

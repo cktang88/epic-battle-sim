@@ -67,6 +67,7 @@
    "id": "cae",
    "name": "Caesarians (Caesar)",
    "color": "#c0392b",
+   "chief": "cae_army", "chief_note": "Caesar (Caesar, BC 3.89)",
    "retreat_bearing": 180,
    "army_break": 0.65,
    "reputation": 0.1
@@ -75,6 +76,7 @@
    "id": "pom",
    "name": "Pompeians (Pompey)",
    "color": "#2c3e8a",
+   "chief": "pom_army", "chief_note": "Pompey (Caesar, BC 3.88; Plutarch, Pompey 69)",
    "retreat_bearing": 0,
    "army_break": 0.5
   }

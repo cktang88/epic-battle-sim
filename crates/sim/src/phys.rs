@@ -506,7 +506,7 @@ impl World {
     /// Move leader of command c toward `p` at no more than a gallop: a leader never jumps.
     pub(crate) fn leader_toward(&mut self, c: usize, p: V2, speed: f32) {
         let dt = self.dt;
-        let Some(l) = self.cmds[c].leader.as_mut() else { return };
+        let Some(l) = crate::command::lead_of(&mut self.cmds[c]) else { return };
         if l.pos == V2::ZERO {
             l.pos = p; // first placement on the field
             return;
@@ -561,7 +561,7 @@ impl World {
             log.leader_prev = vec![None; self.cmds.len()];
         }
         for c in 0..self.cmds.len() {
-            let Some(l) = self.cmds[c].leader.as_ref() else { continue };
+            let Some(l) = self.lead(c) else { continue };
             if !l.alive || l.pos == V2::ZERO {
                 log.leader_prev[c] = None;
                 continue;
