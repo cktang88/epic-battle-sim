@@ -1249,10 +1249,9 @@ pub struct Tuning {
     /// 1.80: horses cannot bear the sight or smell of the camel); Alexander's cavalry fought for
     /// hours beside Porus' elephants without being broken by them (Arrian 5.16-17), and the beasts,
     /// slower than horses, were dealt with by the foot (5.17.3-7). Horses that cannot get away still
-    /// break (Heraclea, Plut. Pyrrhus 17; Zama, Polybius 15.12). 0 = old. Not adopted (default 0):
-    /// pod +9.2 at 4 seeds (Hydaspes +4.6, Zama +4.4), but Zama's audit overlap rises through
-    /// elephants standing on their own foot, which movement.rs does not keep apart (Kind::Elephant
-    /// is not in the friend-obstacle test); level once it is (cav_eleph_report.md item 2).
+    /// break (Heraclea, Plut. Pyrrhus 17; Zama, Polybius 15.12). 0 = old. Adopted (default 1) once
+    /// movement.rs made elephants friend obstacles: local A/B +1.2 at 8 seeds, audit level,
+    /// invariants 0 (adoption_sweep_report.md 5; earlier pod +9.2 at 4 seeds, cav_eleph_report.md 2).
     pub eleph_horse_k: f32,
     /// (push_files_k) 1 = the push (melee pressure) of a push-depth formation counts the files in
     /// contact x 2 fighting ranks (melee_dynamics.md 9), and the depth law carries every rank behind
@@ -2039,7 +2038,7 @@ impl Default for Tuning {
             pike_gap_k: 1.0,
             cav_decide_k: 0.0,
             cav_melee_s: 60.0,
-            eleph_horse_k: 0.0,
+            eleph_horse_k: 1.0,
             push_files_k: 1.0,
             ground_dress_k: 0.0,
             pursuit_anchor_k: 0.0,
