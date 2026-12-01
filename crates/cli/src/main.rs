@@ -273,7 +273,7 @@ fn bench_scenario(n: usize) -> String {
 /// One JSONL record: new events since the last call, and every `every` s a snapshot of all present
 /// elements (compact keys: n name, s side, c command id, x/y, f facing deg, w width, d depth, m men,
 /// M morale, C cohesion, F fatigue, st state, a act, fm formation, k contacts [enemy idx, aspect],
-/// fe front enemy idx@gap, ch charge target idx, ld leader alive).
+/// fe front enemy idx@gap, ch charge target idx, ld leader alive, im metres moved while Idle so far).
 fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut usize, next: &mut f32, every: f32) {
     for ev in &w.events[*snapped..] {
         writeln!(f, "{}", serde_json::json!({"type": "event", "t": ev.t, "clock": w.clock_str(ev.t), "kind": ev.kind, "side": ev.side, "cmd": ev.cmd, "el": ev.el, "text": ev.text})).unwrap();
@@ -304,6 +304,7 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 "tg": e.target,
                 "kw": e.contact_w.iter().map(|&(j, a, w)| serde_json::json!([j, a, (w * 10.0).round() / 10.0])).collect::<Vec<_>>(),
                 "am": (e.ammo.iter().sum::<f32>() * 10.0).round() / 10.0,
+                "im": (e.idle_m * 10.0).round() / 10.0,
             })
         })
         .collect();

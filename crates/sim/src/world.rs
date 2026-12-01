@@ -327,6 +327,11 @@ pub struct Element {
     pub stalled: bool,
     /// (face_k) halted this tick to form front against a threat on its march
     pub front_hold: bool,
+    /// (sup_hold_k) halted this tick at its station behind a formed friend standing across its way
+    pub sup_hold: bool,
+    /// Metres the body has moved in ticks it ended Idle (cumulative; the snapshot's `im`, the
+    /// realism audit's drift_idle: idle bodies sliding, apart from marches between two idle spells)
+    pub idle_m: f32,
     /// (face_k) the ordered facing, kept while the body has changed front to a threat
     pub face_saved: Option<f32>,
     /// Carries stakes to plant when halted (UnitGroupSpec.stakes or the unit type).
@@ -1220,6 +1225,8 @@ impl World {
                 feigning: false,
                 stalled: false,
                 front_hold: false,
+                sup_hold: false,
+                idle_m: 0.0,
                 face_saved: None,
                 stakes: g.stakes || udef.stakes,
                 first_left: 0.0,

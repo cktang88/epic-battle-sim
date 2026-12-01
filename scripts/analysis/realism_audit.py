@@ -10,7 +10,10 @@ Flags things that cannot happen on a real field, independent of the score:
             1791 Reglement art. 80-83, ~38 x 9 m, so 'column'/'mass_column' are not flagged)
   melee_far bodies in Melee whose nearest enemy rectangle (incl. fugitives being cut down) is >25 m away
   rout_thru fleeing bodies inside a formed enemy body (running through the enemy)
-  drift     bodies Idle in consecutive snaps that moved >0.2 m/s on average (idle bodies sliding)
+  drift     bodies Idle in consecutive snaps that moved >0.2 m/s on average (idle bodies sliding).
+            At 300 s snapshots most of these are bodies that marched (Moving) between two idle spells
+  drift_idle bodies that moved >0.2 m/s on average in the ticks they stood Idle between two snaps
+            (the engine's per-body idle metres, snapshot key 'im'; only with snap files that have it)
   blob      formed non-column bodies deeper than 2x their width, or loose bodies deeper than wide
   teleport  displacement between consecutive snaps faster than 7 m/s (foot) / 12 m/s (horse)
   face2     as face, against the nearest enemy that is not locked in melee (an enemy fighting a
@@ -214,6 +217,10 @@ def main():
                 lim = 12 if any(h in (e['fm'] + e['n']).lower() for h in HORSE) else 7
                 if e['a'] == 'Idle' and p['a'] == 'Idle' and v > 0.2:
                     tot['drift'] += 1; ex['drift'].append((s['clock'], e['n'], e['fm'], round(v, 2)))
+                if 'im' in e and 'im' in p:
+                    vi = (e['im'] - p['im']) / max(dt - prev_t, 1e-6)
+                    if vi > 0.2:
+                        tot['drift_idle'] += 1; ex['drift_idle'].append((s['clock'], e['n'], e['fm'], round(vi, 2)))
                 if v > lim and e['st'] not in FLEE:
                     tot['teleport'] += 1; ex['teleport'].append((s['clock'], e['n'], round(v, 1)))
         prev = s['els']; prev_t = k * every

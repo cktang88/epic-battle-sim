@@ -669,9 +669,6 @@ pub struct Tuning {
     pub relief_k: f32,
 
     // ---- fatigue (per minute)
-    pub f_walk: f32,
-    pub f_quick: f32,
-    pub f_run: f32,
     pub f_fire: f32,
 
     // ---- command
@@ -1767,6 +1764,24 @@ pub struct Tuning {
     /// 3.97-98; Polybius 3.117.8-11; Herodotus 7.233). Broken foot only. 0 = old (only the body's own line
     /// of flight). Default 1 (command2_report.md).
     pub cutoff_k: f32,
+    /// (close_fix_k) bits, two faults of close_k. 1 = a gap whose body has left the field
+    /// altogether (routed off the map, destroyed, surrendered, marched off) is closed too: the test
+    /// for "a body drawn up in the gap has gone" looked only at bodies still on the field (the
+    /// grid), so such a gap stayed open for the rest of the day (Hastings s1-4, Fyrd (western
+    /// shires) 4/6). 2 = a body closing its interval keeps closing until it is up (Moving): the
+    /// next tick's check called the closing off because the body was not yet at its goal, so it
+    /// closed in one-tick hops, Idle every other tick (not adopted: audit holes and overlap no
+    /// better at 8 seeds). Sources as close_k. Default 1 (holes_drift_report.md). 0 = old.
+    pub close_fix_k: f32,
+    /// (sup_hold_k) 1 = a body advancing on its objective with no enemy within reach, held up by a
+    /// formed friend of its side standing across its way (a support behind its front line: the
+    /// principes behind the hastati, Livy 8.8.9-10; at Zama the principes "brought up their ranks
+    /// to assist", Polybius 15.13.7; line_relief.md), halts at its station behind it -- its support
+    /// gap, else touching -- and stands (Idle, not marching) until the friend goes on or the way is
+    /// clear; it is Moving only while it actually closes up or follows. Its act is Moving only beyond the march's own arrival tolerance (3 m), as a body
+    /// on a hold order (hold_march_k). 0 = old ('Moving' at 0 m/s behind the friend for hours:
+    /// Zama s1, Principes E 3-12, 16% of fighting body-minutes; Idle while still marching 15 m).
+    pub sup_hold_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1951,9 +1966,6 @@ impl Default for Tuning {
             relief_k: 1.0,
 
             // terrain_movement.md 7.2: ~0.04/h normal march, ~0.10/h forced/quick march
-            f_walk: 0.0007,
-            f_quick: 0.0017,
-            f_run: 0.04,
             f_fire: 0.002,
 
             staff_min: 1.0,
@@ -2096,6 +2108,8 @@ impl Default for Tuning {
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,
+            close_fix_k: 1.0,
+            sup_hold_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,

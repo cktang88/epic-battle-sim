@@ -2072,7 +2072,9 @@ impl World {
             && !e.front_hold
             && e.target.is_none()
             && e.act == Act::Idle
-            && e.pos.dist(e.goal) < 3.0;
+            // (close_fix_k b) a body under way to close its interval is not at its goal: that is
+            // what it is closing
+            && (e.pos.dist(e.goal) < 3.0 || ((self.tun.close_fix_k as u32 & 2) != 0 && e.closing));
         if !ok {
             let e = &mut self.els[i];
             if e.closing {
@@ -2083,7 +2085,11 @@ impl World {
             return;
         }
         if e.closing {
-            return; // under way (cleared on arrival)
+            // under way (cleared on arrival)
+            if (self.tun.close_fix_k as u32 & 2) != 0 {
+                self.els[i].act = Act::Moving;
+            }
+            return;
         }
         let fwd = V2::from_bearing(e.axis);
         let right = fwd.perp();
@@ -2133,6 +2139,16 @@ impl World {
         }
         // only a gap a body has left: one of its side was drawn up in it and has gone (routed,
         // fallen, or gone off elsewhere) -- not an interval the order left open
+        // (close_fix_k a) ... the bodies that have left the field altogether too (routed off the map,
+        // destroyed, surrendered, marched off): the grid holds only bodies on the field, so a gap
+        // whose body ran off the map was never closed (Hastings s1-4: Fyrd (western shires) 5
+        // routed off at 10:05-10:10 and Fyrd 4 stood 48 m off Fyrd 6 for the rest of the day)
+        if (self.tun.close_fix_k as u32 & 1) != 0 {
+            nb.extend((0..self.els.len() as u32).filter(|&k| {
+                let o = &self.els[k as usize];
+                o.side == side && (o.state.out() || o.left)
+            }));
+        }
         let mut left = false;
         for &k in &nb {
             let k = k as usize;
@@ -2163,6 +2179,42 @@ impl World {
     /// between them (the segment from i's centre to j's centre crosses the friend's footprint)?
     pub(crate) fn screened(&self, i: usize, j: usize) -> bool {
         self.screening_friend(i, j).is_some()
+    }
+
+    /// (sup_hold_k) The nearest formed friend standing across body `i`'s way to `to`, and the gap
+    /// to it: a friend ahead along the way whose footprint overlaps `i`'s on the axis across the way
+    /// (the footprint swept toward `to` would meet it; bodies passing each other's lines in a
+    /// relief go through the intervals and do not count).
+    pub(crate) fn friend_across_way(&self, i: usize, to: V2) -> Option<(usize, f32)> {
+        let e = &self.els[i];
+        let d = to - e.pos;
+        let len = d.len();
+        if len < 1e-3 {
+            return None;
+        }
+        let dir = d * (1.0 / len);
+        let n = dir.perp();
+        let ext = |o: &crate::geom::Obb| o.right.dot(n).abs() * o.hw + o.fwd.dot(n).abs() * o.hd;
+        let oa = &self.obbs[i];
+        let ra = ext(oa);
+        let side = e.side;
+        let mut best: Option<(usize, f32)> = None;
+        self.grid.query(e.pos, oa.radius() + len + 60.0, |k| {
+            let k = k as usize;
+            if k == i || self.els[k].side != side || !self.formed_body(k) || self.passing_lines(k) {
+                return;
+            }
+            let ob = &self.obbs[k];
+            let rel = ob.c - e.pos;
+            if rel.dot(dir) <= 0.0 || rel.dot(n).abs() >= ra + ext(ob) {
+                return;
+            }
+            let gap = oa.gap(ob).max(0.0);
+            if gap <= len && best.map(|b| gap < b.1).unwrap_or(true) {
+                best = Some((k, gap));
+            }
+        });
+        best
     }
 
     /// (front_k, charge_screen_k) The formed friend standing across the line from body `i`'s centre
@@ -2594,6 +2646,7 @@ impl World {
         if let Some(ss) = seized {
             self.els[i].seize_slot = ss;
         }
+        self.els[i].sup_hold = false;
         let Some((j, d)) = tgt else {
             // nobody within reach: resume the advance on the ordered objective (a firefight or
             // charge may have overwritten the goal with the spot where it was fought)
@@ -2601,7 +2654,37 @@ impl World {
             if e.via.is_empty() {
                 e.goal = e.slot;
             }
-            e.act = if e.pos.dist(e.goal) > 15.0 { Act::Moving } else { Act::Idle };
+            // (sup_hold_k) a formed friend standing across its way: it closes up behind it to its
+            // station (its support gap, else touching, within the 3 m dressing tolerance of
+            // line_dressing.md) and stands there, Idle, until the friend goes on or the way is clear
+            if self.tun.sup_hold_k > 0.0 && self.formed_body(i) && !self.passing_lines(i) {
+                let e = &self.els[i];
+                let to = e.via.front().copied().unwrap_or(e.goal);
+                if e.pos.dist(to) >= 3.0 {
+                    if let Some((k, gap)) = self.friend_across_way(i, to) {
+                        // (a friend marching on ahead is followed at its pace, Moving: the support
+                        // stands only behind a friend that stands, 0.1 m/s being under a tenth of a
+                        // walk, drill_paces.md)
+                        let ahead = (to - self.els[i].pos).norm();
+                        let standing = self.els[k].vel.dot(ahead) < 0.1;
+                        let e = &mut self.els[i];
+                        if standing && gap <= e.sup_gap.max(0.0) + 3.0 {
+                            e.act = Act::Idle;
+                            e.sup_hold = true;
+                            e.charge = None;
+                            if self.tun.front_k > 0.0 && !e.melee_any {
+                                e.goal_facing = e.axis;
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+            let e = &mut self.els[i];
+            // (sup_hold_k) Moving while it is still short of its goal by more than the march's own
+            // arrival tolerance (3 m); not Idle while it walks the last 15 m
+            let arrive = if self.tun.sup_hold_k > 0.0 { 3.0 } else { 15.0 };
+            e.act = if e.pos.dist(e.goal) > arrive { Act::Moving } else { Act::Idle };
             e.charge = None;
             // (front_k) the fight over, it re-forms on its order's front
             if self.tun.front_k > 0.0 && !e.melee_any {

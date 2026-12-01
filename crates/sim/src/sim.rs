@@ -66,6 +66,11 @@ impl World {
             let dt = self.dt;
             self.offmap_pursuit(dt);
         }
+        for e in self.els.iter_mut() {
+            if e.present && e.act == Act::Idle {
+                e.idle_m += e.pos.dist(e.ph.p0);
+            }
+        }
         if self.inv.is_some() {
             self.check_invariants();
         }

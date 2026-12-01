@@ -57,7 +57,6 @@ impl World {
         let dtm = dt / 60.0;
         let n = self.els.len();
         let wet = self.env.wet;
-        let heat = if self.env.w.temp_c > 26.0 { 1.0 + (self.env.w.temp_c - 26.0) * 0.05 } else { 1.0 };
         let mut recoiled: Vec<usize> = vec![];
         // (phys.rs) friends standing inside each other draw apart before anyone marches: stepping
         // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
@@ -255,6 +254,8 @@ impl World {
                 },
                 // (face_k) halted to form front against a threat on its march
                 (_, Act::Idle) if e.front_hold => (None, 0),
+                // (sup_hold_k) halted at its station behind a friend across its way
+                (_, Act::Idle) if e.sup_hold && e.mode == Mode::Attack => (None, 0),
                 (_, Act::Milling) => (Some(e.goal), 0),
                 (_, Act::Evading) => (Some(e.goal), 2),
                 _ => {
@@ -699,7 +700,7 @@ impl World {
             // (phys.rs) the step is a displacement like any other: within the tick's pace, and
             // stopped at contact with a formed body
             let step = self.displace(i, step_dir * step, crate::phys::Cause::March).len();
-            let (f, ut) = (&self.reg.formations[self.els[i].form], &self.reg.unit_types[self.els[i].ut]);
+            let f = &self.reg.formations[self.els[i].form];
             let e = &mut self.els[i];
             e.vel = step_dir * (step / dt);
             if !self.terrain.in_bounds(e.pos) {
@@ -726,14 +727,7 @@ impl World {
 
             // ---- fatigue, cohesion, wind
             let moved = step;
-            let load = ut.load_kg;
             let td = self.terrain.def_at(e.pos);
-            let rate = match pace {
-                0 => self.tun.f_walk,
-                1 => self.tun.f_quick,
-                _ => self.tun.f_run,
-            };
-            let _ = (rate, load, heat, td);
             // energy budget inputs (physio.rs)
             let (eta, sink) = ground_energetics(&self.terrain, e.pos, wet, self.env.w.snow_cm);
             e.mv_speed = moved / dt;
