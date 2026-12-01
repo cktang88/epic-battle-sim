@@ -629,11 +629,24 @@ impl World {
         reg.resolve()?;
         // experiments: BSIM_TUNE='{"melee_mult":0.1}' overrides tuning fields without editing files
         let mut tv = sc.tuning.clone().unwrap_or_else(|| serde_json::json!({}));
-        if let Ok(over) = std::env::var("BSIM_TUNE") {
-            if let (Some(t), Ok(serde_json::Value::Object(o))) = (tv.as_object_mut(), serde_json::from_str::<serde_json::Value>(&over)) {
-                for (k, v) in o {
-                    t.insert(k, v);
+        if let Some(over) = std::env::var("BSIM_TUNE").ok().filter(|v| !v.trim().is_empty()) {
+            // a malformed BSIM_TUNE must not silently run the defaults (it would void an A/B)
+            match serde_json::from_str::<serde_json::Value>(&over) {
+                Ok(serde_json::Value::Object(o)) => {
+                    let t = tv.as_object_mut().ok_or("scenario tuning is not an object")?;
+                    for (k, v) in o {
+                        t.insert(k, v);
+                    }
                 }
+                Ok(_) => return Err(format!("BSIM_TUNE is not a JSON object: {over}")),
+                Err(e) => return Err(format!("BSIM_TUNE is not valid JSON ({e}): {over}")),
+            }
+        }
+        // a misspelt switch name must not be ignored either: every key must be a Tuning field
+        if let (Some(t), Ok(serde_json::Value::Object(known))) = (tv.as_object(), serde_json::to_value(Tuning::default())) {
+            let bad: Vec<&String> = t.keys().filter(|k| !known.contains_key(*k)).collect();
+            if !bad.is_empty() {
+                return Err(format!("tuning: unknown switch(es) {bad:?} (scenario \"tuning\" block or BSIM_TUNE)"));
             }
         }
         let tun: Tuning = serde_json::from_value(tv).map_err(|e| format!("tuning: {e}"))?;
