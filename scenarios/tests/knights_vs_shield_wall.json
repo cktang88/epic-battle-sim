@@ -1,0 +1,132 @@
+{
+ "name": "Micro: knights attack a steady shield wall (Hastings, the mounted assaults)",
+ "description": "Mounted knights sent against a steady shield wall on its ground. The horses will not crash into an unshaken hedge, but the riders came up and fought there: the horse 'came up and fought with swords ... for some time with the utmost violence' (William of Poitiers, Gesta Guillelmi II.17-22 [V]); the Bayeux Tapestry shows knights at the wall with couched and thrown spears and swords. The wall held all day.",
+ "libraries": [
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "10:00",
+ "duration_h": 1.0,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Attackers",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "d",
+   "name": "Defenders",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "kn",
+   "name": "Knights",
+   "side": "a",
+   "leader": {
+    "name": "Count",
+    "skill": 0.6,
+    "aggression": 0.8
+   },
+   "units": [
+    {
+     "type": "norman_knight",
+     "count": 3,
+     "men": 100,
+     "line": [
+      [
+       880,
+       1300
+      ],
+      [
+       1120,
+       1300
+      ]
+     ],
+     "facing": 0,
+     "formation": "cav_line"
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "wall",
+    "immediate": true
+   }
+  },
+  {
+   "id": "wall",
+   "name": "Shield wall",
+   "side": "d",
+   "leader": {
+    "name": "Earl (as Leofwine at Hastings)",
+    "skill": 0.5,
+    "aggression": 0.35,
+    "initiative": 0.15,
+    "caution": 0.5,
+    "charisma": 0.55,
+    "obedience": 0.9,
+    "courage": 0.9,
+    "leads_from_front": true
+   },
+   "units": [
+    {
+     "type": "fyrd",
+     "count": 2,
+     "men": 475,
+     "line": [
+      [
+       950,
+       1000
+      ],
+      [
+       1050,
+       1000
+      ]
+     ],
+     "facing": 180,
+     "formation": "shield_wall"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "echelon": "wing"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "wall_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "wall",
+   "never": true,
+   "desc": "The wall is not broken by the horse alone (WP [V]: it stood until dusk)"
+  },
+  {
+   "id": "kn_bled",
+   "grade": "B",
+   "kind": "losses",
+   "command": "kn",
+   "min": 3,
+   "absolute": true,
+   "desc": "The knights lose men at the wall: they fought there (WP II.17 [V]); Norman losses for the day ~25% (crosscheck/hastings.md)"
+  },
+  {
+   "id": "wall_bled",
+   "grade": "B",
+   "kind": "losses",
+   "command": "wall",
+   "min": 3,
+   "absolute": true,
+   "desc": "The riders strike men down in the wall (WP II.17, 'they shoot, strike, pierce', II.21-22 [V])"
+  }
+ ]
+}

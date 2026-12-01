@@ -147,6 +147,12 @@ pub struct Element {
     pub ammo: Vec<f32>,
     pub reload: Vec<f32>,
     pub idle_fire_s: f32,
+    /// (resupply) supply point, loads left there, seconds spent taking up a load, handling time
+    pub supply_at: Option<V2>,
+    pub supply_left: f32,
+    pub refill_s: f32,
+    pub supply_handle_s: f32,
+    pub supply_quiver: f32,
     pub volleys: u32,
     pub setup_left: f32,
     // orders
@@ -890,6 +896,13 @@ impl World {
                     *x = a;
                 }
             }
+            // (resupply) what the man carries is one quiver; the rest is in the carts
+            let quiver = g.supply.as_ref().and_then(|s| s.quiver).unwrap_or(1.0);
+            if self.tun.resupply > 0.0 && g.supply.is_some() {
+                for x in ammo.iter_mut() {
+                    *x = quiver;
+                }
+            }
             let name = match &g.name {
                 Some(nm) if n > 1 => format!("{} {}", nm, i + 1),
                 Some(nm) => nm.clone(),
@@ -943,6 +956,11 @@ impl World {
                 ammo,
                 reload: vec![0.0; nw],
                 idle_fire_s: 999.0,
+                supply_at: g.supply.as_ref().map(|s| V2::new(s.at[0], s.at[1])),
+                supply_left: g.supply.as_ref().map(|s| s.loads).unwrap_or(0.0),
+                refill_s: 0.0,
+                supply_quiver: quiver,
+                supply_handle_s: g.supply.as_ref().and_then(|s| s.handle_s).unwrap_or(60.0),
                 volleys: 0,
                 setup_left: 0.0,
                 mode: Mode::Hold,

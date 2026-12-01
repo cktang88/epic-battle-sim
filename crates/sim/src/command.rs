@@ -401,8 +401,10 @@ impl World {
                 // tracking a moving enemy only updates where our own bodies are heading; it does not
                 // re-issue the order (which would wipe waypoints and subordinates' own later orders)
                 if let Child::El(e) = k {
+                    // (resupply) not the bodies gone back to the carts for arrows
+                    let supplying = self.resupply_due(*e);
                     let el = &mut self.els[*e];
-                    if el.mode == Mode::Attack && el.via.is_empty() {
+                    if el.mode == Mode::Attack && el.via.is_empty() && !supplying {
                         el.goal = slot;
                         el.slot = slot;
                         el.axis = facing;
@@ -629,6 +631,17 @@ impl World {
     pub fn rejoin_order(&mut self, i: usize) {
         let c = self.els[i].cmd;
         if let Some(o) = &self.cmds[c].order {
+            // (rally_recharge) horse rallied after its charge was broken does not ride at the enemy
+            // again on the order it broke under: it re-forms where it stands until a fresh order
+            // reaches its command (Tuning::rally_recharge)
+            let e = &self.els[i];
+            let mounted = matches!(e.kind, crate::data::Kind::Cavalry | crate::data::Kind::Chariot);
+            if self.tun.rally_recharge > 0.0 && mounted && o.spec.kind == crate::scenario::OrderKind::Attack && o.ready_t <= e.rout_t {
+                let e = &mut self.els[i];
+                e.mode = Mode::Hold;
+                e.goal = e.pos;
+                return;
+            }
             if o.distributed {
                 let (spec, facing) = (o.spec.clone(), o.facing);
                 let slot = self.els[i].slot;

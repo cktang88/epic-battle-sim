@@ -438,7 +438,16 @@
          "formation": "archer_block",
          "ranks": 2,
          "ammo": 3.0,
-         "discipline": 0.5
+         "discipline": 0.5,
+         "supply": {
+          "at": [
+           700.0,
+           1090.0
+          ],
+          "loads": 9.0,
+          "quiver": 0.6,
+          "note": "(resupply switch only) A man carries one quiver: 24 arrows = 0.6 of the 40-arrow load (the war sheaf of 24, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows wait at the division's baggage behind the horse (the arms cart hauled to the field, Bayeux Tapestry [S]; archers with full quivers in the lower border in the last phase [S]; WP Gesta II.21-22 'they shoot, strike, pierce' at the end [V]; Wace, arrows shot high late [S]). No source gives the cart's contents: 9 more quivers a man [D], enough to shoot again in the last phase."
+         }
         }
        ],
        "doctrine": {
@@ -569,7 +578,16 @@
          "facing": 0,
          "formation": "archer_block",
          "ranks": 2,
-         "ammo": 3.0
+         "ammo": 3.0,
+         "supply": {
+          "at": [
+           1000.0,
+           1090.0
+          ],
+          "loads": 9.0,
+          "quiver": 0.6,
+          "note": "(resupply switch only) A man carries one quiver: 24 arrows = 0.6 of the 40-arrow load (the war sheaf of 24, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows wait at the division's baggage behind the horse (the arms cart hauled to the field, Bayeux Tapestry [S]; archers with full quivers in the lower border in the last phase [S]; WP Gesta II.21-22 'they shoot, strike, pierce' at the end [V]; Wace, arrows shot high late [S]). No source gives the cart's contents: 9 more quivers a man [D], enough to shoot again in the last phase."
+         }
         }
        ],
        "doctrine": {
@@ -785,7 +803,16 @@
          "facing": 0,
          "formation": "archer_block",
          "ranks": 2,
-         "ammo": 3.0
+         "ammo": 3.0,
+         "supply": {
+          "at": [
+           1300.0,
+           1090.0
+          ],
+          "loads": 9.0,
+          "quiver": 0.6,
+          "note": "(resupply switch only) A man carries one quiver: 24 arrows = 0.6 of the 40-arrow load (the war sheaf of 24, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows wait at the division's baggage behind the horse (the arms cart hauled to the field, Bayeux Tapestry [S]; archers with full quivers in the lower border in the last phase [S]; WP Gesta II.21-22 'they shoot, strike, pierce' at the end [V]; Wace, arrows shot high late [S]). No source gives the cart's contents: 9 more quivers a man [D], enough to shoot again in the last phase."
+         }
         }
        ],
        "doctrine": {

@@ -382,6 +382,10 @@ pub struct UnitGroupSpec {
     /// Ammo multiplier (KGL at La Haye Sainte had limited rifle ammunition).
     #[serde(default)]
     pub ammo: Option<f32>,
+    /// (resupply) Where this group's missile men draw fresh loads when their quivers are empty
+    /// (the baggage, the arms cart, the camel train) and how many loads per body it holds.
+    #[serde(default)]
+    pub supply: Option<SupplySpec>,
     /// Combat experience 0..1 (raw recruits 0, veterans of many campaigns 1). Separate from drill.
     #[serde(default)]
     pub experience: Option<f32>,
@@ -763,4 +767,20 @@ pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     if o.assault_formation.is_some() {
         d.assault_formation = o.assault_formation.clone();
     }
+}
+
+/// (resupply) A missile body's supply point: `at` map position, `loads` further loads per body
+/// (1 load = the unit's quiver as `ammo` counts it), `handle_s` seconds to take one up.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SupplySpec {
+    pub at: [f32; 2],
+    pub loads: f32,
+    /// One load (quiver) as a share of the weapon's `ammo`; with resupply on it also replaces the
+    /// group's starting `ammo` (what a man carries on him). Default 1.
+    #[serde(default)]
+    pub quiver: Option<f32>,
+    #[serde(default)]
+    pub handle_s: Option<f32>,
+    #[serde(default)]
+    pub note: Option<String>,
 }

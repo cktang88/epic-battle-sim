@@ -1,0 +1,136 @@
+{
+ "name": "Micro: a shield wall under archery it cannot answer (Hastings, the opening)",
+ "description": "Fyrd in shield wall on its ground, shot at by archers from about 160 m whom it cannot answer. The English held 'without advancing' (sine procursu) and 'as though fixed to the earth' through the archery of the opening and the last phase (William of Poitiers, Gesta Guillelmi II.17-22 [V]); most arrows struck shields or flew over (conduct/hastings.md 4). Archers carry one quiver (24 arrows, conduct/agincourt.md 5.2 [L]) and go back to the carts behind for more (resupply switch; without it the scenario's two quivers are shot off in one go).",
+ "libraries": [
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "10:00",
+ "duration_h": 1.0,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Attackers",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "d",
+   "name": "Defenders",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "arch",
+   "name": "Archers",
+   "side": "a",
+   "leader": {
+    "name": "Archer captain",
+    "skill": 0.5
+   },
+   "units": [
+    {
+     "type": "norman_archer",
+     "count": 2,
+     "men": 160,
+     "line": [
+      [
+       960,
+       1180
+      ],
+      [
+       1040,
+       1180
+      ]
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "ammo": 2.0,
+     "supply": {
+      "at": [
+       1000,
+       1500
+      ],
+      "loads": 6,
+      "quiver": 0.6,
+      "note": "one quiver of 24 arrows on the man [L]; the rest in the carts 300 m behind [D]"
+     }
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "wall",
+    "style": "fire",
+    "immediate": true
+   }
+  },
+  {
+   "id": "wall",
+   "name": "Shield wall",
+   "side": "d",
+   "leader": {
+    "name": "Earl (as Leofwine at Hastings)",
+    "skill": 0.5,
+    "aggression": 0.35,
+    "initiative": 0.15,
+    "caution": 0.5,
+    "charisma": 0.55,
+    "obedience": 0.9,
+    "courage": 0.9,
+    "leads_from_front": true
+   },
+   "units": [
+    {
+     "type": "fyrd",
+     "count": 1,
+     "men": 475,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 180,
+     "formation": "shield_wall"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   },
+   "echelon": "wing"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "wall_holds",
+   "grade": "A",
+   "kind": "routs",
+   "command": "wall",
+   "never": true,
+   "desc": "The wall is not broken by archery it cannot answer (William of Poitiers, Gesta Guillelmi II.17-22 [V]: sine procursu, 'as though fixed to the earth')"
+  },
+  {
+   "id": "wall_loss_30",
+   "grade": "B",
+   "kind": "losses",
+   "command": "wall",
+   "at": "10:30",
+   "max": 0.06,
+   "desc": "Not shattered in half an hour: under 6% lost by 10:30 (most arrows struck shields or flew over, conduct/hastings.md 4 [M]; the wall stood the morning's archery, WP [V])"
+  },
+  {
+   "id": "wall_hit",
+   "grade": "B",
+   "kind": "losses",
+   "command": "wall",
+   "min": 5,
+   "absolute": true,
+   "desc": "The archery does some harm (the Normans 'shoot, strike, pierce', WP II.21-22 [V])"
+  }
+ ]
+}

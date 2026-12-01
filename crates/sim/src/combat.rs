@@ -604,6 +604,27 @@ impl World {
                 self.els[i].fatigue += self.tun.f_fire * self.dt / 60.0;
             } else {
                 e.idle_fire_s += self.dt;
+                // (resupply) at the carts: take up one fresh load (Tuning::resupply)
+                if self.tun.resupply > 0.0 && e.supply_left > 0.0 && !e.state.fleeing() && !e.melee_any && e.ammo.iter().all(|&a| a <= 0.0) {
+                    if let Some(sp) = e.supply_at {
+                        if e.pos.dist(sp) <= 25.0 {
+                            e.refill_s += self.dt;
+                            if e.refill_s >= e.supply_handle_s {
+                                let take = e.supply_left.min(1.0);
+                                for a in e.ammo.iter_mut() {
+                                    *a = take * e.supply_quiver;
+                                }
+                                e.supply_left -= take;
+                                e.refill_s = 0.0;
+                                // re-form the order they shoot in before going forward again
+                                if e.form != e.base_form && e.form_left <= 0.0 {
+                                    e.form_target = e.base_form;
+                                    e.form_left = -1.0;
+                                }
+                            }
+                        }
+                    }
+                }
                 // (bow_empty_k >= 2) bowmen out of arrows and out of action draw a fresh load
                 if self.tun.bow_empty_k >= 2.0 && e.idle_fire_s > self.tun.bow_empty_k * 60.0 && e.ammo.iter().all(|&a| a <= 0.0) && !e.state.fleeing() {
                     let far = e.nearest_enemy.map(|(_, d)| d > 100.0).unwrap_or(true);
@@ -1021,12 +1042,14 @@ impl World {
         }
         let prior = self.charge_fails(i, ti);
         let k = tn.refuse_cost;
+        // (cav_strike) the men lost at the hedge are the strike bout's casualties, not counted again
+        let strike = tn.cav_strike > 0.0;
         if k > 0.0 {
             // men and horses lost on the points while the squadron swirls at the hedge
             let af = &self.reg.formations[self.els[i].form];
             let files = (self.els[i].width.min(self.els[ti].width) / af.file_w).max(1.0);
             let mut rng = self.rng(i as u64, 0x5EF05E + (self.t as u64));
-            let cas = rng.poisson(k * 0.02 * files * resist.clamp(0.0, 1.0) * s);
+            let cas = if strike { 0.0 } else { rng.poisson(k * 0.02 * files * resist.clamp(0.0, 1.0) * s) };
             let e = &mut self.els[i];
             e.blown = (e.blown + 0.25 * k).min(1.0);
             e.fatigue = (e.fatigue + 0.1 * k).min(1.0);
@@ -1039,6 +1062,33 @@ impl World {
         e.fail_tgt = ti as u32;
         e.fail_s = s;
         e.fail_t = t;
+    }
+
+    /// (cav_strike) Riders whose horses would not crash into foot body `t` (struck on its face
+    /// `asp`) come up to it and fight from the saddle for `secs` seconds: the ordinary melee rate
+    /// both ways over the overlap of the two fronts (melee_power x casualty_mult, as melee_pair),
+    /// with no impact, no shove and no break-before-contact.
+    fn strike_bout(&mut self, c: usize, t: usize, asp: Aspect, secs: f32, rng: &mut crate::rng::Rng) {
+        if secs <= 0.0 {
+            return;
+        }
+        let w = self.els[c].width.min(self.els[t].width).max(2.0);
+        let hit_t = 1u8 << (asp as u8);
+        let hit_c = 1u8 << (Aspect::Front as u8);
+        let pc = self.melee_power(c, t, w, Aspect::Front, asp, hit_c);
+        let pt = self.melee_power(t, c, w, asp, Aspect::Front, hit_t);
+        let cas_t = pc.0 * self.casualty_mult(t, asp, hit_t) * secs / 60.0;
+        let cas_c = pt.0 * self.casualty_mult(c, Aspect::Front, hit_c) * secs / 60.0;
+        let (kt, kc) = (rng.poisson(cas_t), rng.poisson(cas_c));
+        let fear_t = self.reg.unit_types[self.els[c].ut].terror;
+        let fear_c = self.reg.unit_types[self.els[t].ut].terror;
+        if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
+            eprintln!("strike t={:.0} {} <-> {} w={:.0} secs={:.0} cas {:.2}/{:.2} -> {}/{}", self.t, self.els[c].name, self.els[t].name, w, secs, cas_t, cas_c, kt, kc);
+        }
+        self.casualties(t, kt, Cause::Melee, fear_t);
+        self.casualties(c, kc, Cause::Melee, fear_c);
+        self.els[c].engaged_t = self.t;
+        self.els[t].engaged_t = self.t;
     }
 
     /// (refuse_max) Whether horse `i` should not be thrown at body `j` again: it has failed
@@ -1127,10 +1177,19 @@ impl World {
                     }
                     if rng.chance(p_ref.min(0.97)) {
                         let retreat = self.sides[self.els[i].side as usize].retreat;
+                        let mill = rng.range(30.0, 90.0);
+                        // (cav_strike) the riders come up to the hedge and exchange blows while the
+                        // horses swirl at it, then wheel off (see Tuning::cav_strike)
+                        if self.tun.cav_strike > 0.0 && a_kind == Kind::Cavalry && self.els[ti].kind == Kind::Infantry && !horse_vs_elephant {
+                            self.strike_bout(i, ti, asp, mill * self.tun.cav_strike.min(1.0), &mut rng);
+                            if !self.els[i].active() {
+                                continue;
+                            }
+                        }
                         let e = &mut self.els[i];
                         e.charge = None;
                         e.act = Act::Milling;
-                        e.mill_left = rng.range(30.0, 90.0);
+                        e.mill_left = mill;
                         e.cohesion = (e.cohesion - 0.12).max(0.0);
                         e.morale -= 0.04;
                         e.goal = e.pos + retreat * 300.0;

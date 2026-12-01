@@ -59,6 +59,12 @@ impl World {
         self.horse_archer_kind(ei, true)
     }
 
+    /// (resupply) Body `i` has shot its quivers empty and has a supply point with loads left.
+    pub fn resupply_due(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        self.tun.resupply > 0.0 && e.supply_at.is_some() && e.supply_left > 0.0 && !e.ammo.is_empty() && e.ammo.iter().all(|&a| a <= 0.0)
+    }
+
     /// As is_horse_archer; `need_ammo` false also counts a body that has shot its quivers empty.
     pub fn horse_archer_kind(&self, ei: usize, need_ammo: bool) -> bool {
         let e = &self.els[ei];
@@ -1912,6 +1918,39 @@ impl World {
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         let kind = self.els[i].kind;
         let st = self.els[i].state;
+        // (resupply) missile men sent to shoot who have emptied their quivers go back to the carts
+        // (camels) for a fresh load, then come on again (Tuning::resupply). Only those ordered to
+        // shoot: men sent in to fight hand to hand when their arrows are spent (Agincourt) do not.
+        if self.resupply_due(i) && matches!(self.els[i].style, AttackStyle::Fire | AttackStyle::Skirmish) && matches!(st, MState::Steady | MState::Shaken) && !self.els[i].melee_any {
+            let sp = self.els[i].supply_at.unwrap();
+            let near = self.els[i].nearest_enemy;
+            // they go back in loose order, through the intervals of their own lines, as skirmishers
+            // fall back through the line (Polybius 15.9.9: the velites through the lanes)
+            let loose = self.reg.unit_formations[self.els[i].ut].iter().copied().find(|&f| self.reg.formations[f].file_w >= 2.0);
+            if let Some(lf) = loose {
+                let e = &mut self.els[i];
+                if e.form != lf && e.form_target != lf && e.form_left <= 0.0 {
+                    e.form_target = lf;
+                    e.form_left = -1.0;
+                }
+            }
+            let e = &mut self.els[i];
+            e.charge = None;
+            e.via.clear();
+            if e.pos.dist(sp) > 20.0 {
+                e.act = Act::Moving;
+                e.goal = sp;
+            } else {
+                e.act = Act::Idle;
+                e.goal = e.pos;
+                if let Some((j, _)) = near {
+                    let jp = self.els[j as usize].pos;
+                    let e = &mut self.els[i];
+                    e.goal_facing = (jp - e.pos).bearing();
+                }
+            }
+            return;
+        }
         let engage_r = if matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { self.els[i].engage_r.max(600.0) } else { self.els[i].engage_r };
         // choose enemy to close with
         // formed troops close with the enemy to their front; fall back to whoever is nearest

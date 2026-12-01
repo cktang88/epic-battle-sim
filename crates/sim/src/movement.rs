@@ -430,7 +430,7 @@ impl World {
             }
             // dressing ranks: a formed body that has got ahead of its neighbours in the line checks
             // its pace until they come up, so a line advances as a line (line_dressing.md)
-            if !fleeing && f.file_w < 2.0 && !f.all_round && e.mode == Mode::Attack && e.act == Act::Moving && e.contacts.is_empty() && !e.melee_any {
+            if !fleeing && f.file_w < 2.0 && !f.all_round && e.mode == Mode::Attack && e.act == Act::Moving && e.contacts.is_empty() && !e.melee_any && !self.resupply_due(i) {
                 let fwd = V2::from_bearing(e.axis);
                 let dr = self.dressing(i, fwd, fwd.perp());
                 if dr.lead > 3.0 {
@@ -758,6 +758,10 @@ impl World {
     /// Any other withdrawal or retreat in order goes round its friends like any other march.
     fn passing_lines(&self, i: usize) -> bool {
         let e = &self.els[i];
+        // (resupply) shooters going back to the carts pass through their own lines, as skirmishers do
+        if self.resupply_due(i) {
+            return true;
+        }
         if self.tun.line_room_k >= 2.0 {
             e.relief_back.is_some() || e.mode == Mode::Leave
         } else {

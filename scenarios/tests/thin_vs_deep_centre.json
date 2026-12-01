@@ -1,0 +1,118 @@
+{
+ "name": "Micro: a thin hoplite line against a deep Persian block (Marathon, the centre)",
+ "description": "Athenian centre 4 deep against the Persians and Sakae 15 deep on the same frontage. Herodotus 6.111: the Greek centre was 'a few ranks deep', the wings strong; 6.113: in the centre the Persians and Sakae prevailed, broke the Greeks and pursued them inland. The thin line is pushed back and breaks; it is not cut down where it stands (Athenian dead for the whole battle 192, Hdt 6.117).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 1.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Attackers",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "d",
+   "name": "Defenders",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "per",
+   "name": "Persians and Sakae",
+   "side": "a",
+   "leader": {
+    "name": "Datis",
+    "skill": 0.6,
+    "aggression": 0.7
+   },
+   "units": [
+    {
+     "type": "persian_sparabara",
+     "count": 2,
+     "men": 1000,
+     "line": [
+      [
+       940,
+       1300
+      ],
+      [
+       1060,
+       1300
+      ]
+     ],
+     "facing": 0,
+     "formation": "deep_mass",
+     "ranks": 15
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "gr",
+    "style": "shock",
+    "immediate": true
+   }
+  },
+  {
+   "id": "gr",
+   "name": "Athenian centre (4 deep)",
+   "side": "d",
+   "leader": {
+    "name": "Aristides",
+    "skill": 0.6
+   },
+   "units": [
+    {
+     "type": "athenian_hoplite",
+     "count": 2,
+     "men": 270,
+     "line": [
+      [
+       940,
+       1000
+      ],
+      [
+       1060,
+       1000
+      ]
+     ],
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 4
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "thin_breaks",
+   "grade": "A",
+   "kind": "routs",
+   "command": "gr",
+   "from": "10:00",
+   "to": "11:30",
+   "desc": "The thin centre is broken by the deep block (Hdt 6.113 [V])"
+  },
+  {
+   "id": "thin_not_massacred",
+   "grade": "B",
+   "kind": "losses",
+   "command": "gr",
+   "max": 0.35,
+   "desc": "Broken and pursued, not annihilated in place (192 dead of ~10,000 for the whole battle, Hdt 6.117 [V])"
+  }
+ ]
+}

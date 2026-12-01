@@ -1186,6 +1186,53 @@ pub struct Tuning {
     /// sim::firegeo::HORSE_FILL. 0 = old.
     pub fire_sil: f32,
 
+    // ---- combat realism (cmb_*): all default 0 = old behaviour
+    /// (cav_strike) 1 = horses that refuse to crash into a steady hedge still carry their riders
+    /// up to it: the riders strike over the shields with lance, sword and thrown spear and are
+    /// struck back for the 30-90 s the squadron swirls at the hedge (cavalry_charges.md 6: a
+    /// melee phase of 30-90 s [E], the range `mill_left` is drawn from), then wheel off. The
+    /// exchange is the ordinary melee rate (melee_power x casualty_mult, both ways, over the
+    /// overlap of the two fronts) for that time; no impact, no push, no break-before. Hastings:
+    /// the horse "came up and fought with swords ... for some time with the utmost violence"
+    /// (William of Poitiers, Gesta Guillelmi II.17 [V]); "they shoot, strike, pierce" (II.21-22
+    /// [V]); the Bayeux Tapestry shows mounted knights at the shield wall with couched and thrown
+    /// spears and swords. Replaces the casualty part of refuse_cost (the same men lost on the
+    /// points, counted once). 0 = old: a refusal costs no blows on either side.
+    pub cav_strike: f32,
+    /// (resupply) 1 = missile men with a supply point (scenario unit field `supply`: the baggage,
+    /// the arms cart, the camel train) who have shot their quivers empty under an order to shoot
+    /// walk (ride) back to it, take up one fresh load (handle_s, default 60 s [D]) and come on
+    /// again, while it holds loads. The quiver is what a man carries (a sheaf of 24 arrows: the
+    /// English war sheaf, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows were in the
+    /// carts. Sources: the Bayeux Tapestry shows the arms cart hauled to the field, and archers
+    /// with full quivers in its lower border in the last phase of Hastings; William of Poitiers
+    /// has the Normans shoot in the opening and again at the end ("they shoot, strike, pierce",
+    /// Gesta II.21-22 [V]); Wace, Roman de Rou, has the arrows shot high late in the day [S]; the
+    /// Parthian camels "laden with arrows" from which the horse archers "took a fresh supply"
+    /// (Plutarch, Crassus 25.1). The fire rate over the day becomes the quiver over the cycle
+    /// (shooting + the walk back and forth + handling), not a magazine shot off at 6/min.
+    /// 0 = old (a body with empty quivers never refills; bow_empty_k aside).
+    pub resupply: f32,
+    /// (rally_recharge) 1 = horse that rallies after routing does not take up again, on its own, the
+    /// attack order it broke under: it re-forms and holds where it rallied until a fresh order is
+    /// given to its command (one issued after its rout). A broken charge is renewed only by a new
+    /// order to re-formed squadrons (a unit is disordered 5-20 min even when not broken, its blown
+    /// horses need 30-60 min at the walk before they can charge again: cavalry_charges.md 5-6 [E/K]).
+    /// Agincourt: the mounted wings, their horses wounded by the arrows, "galloped on the van
+    /// division and threw it into the utmost confusion" and did not come back (Monstrelet I.147
+    /// [V]); the rearguard's last charge was a new order by Marle and Fauquembergues (ibid.).
+    /// 0 = old (a rallied body rejoins its command's standing order, a charge included).
+    pub rally_recharge: f32,
+    /// (eleph_flank) 1 = elephants take no flank/rear-threat drain. The term is the dread of a file
+    /// of men whose unshielded side or back is turned (flank_attack_break.md); an elephant line is
+    /// a few beasts that turn where they stand, and the body's `men` are its crews (3 a beast), so
+    /// any enemy company beside a 240 m line of 8 beasts weighs as 40x its strength and drains
+    /// m_rear at full weight. What broke elephants in the sources is wounds, missiles and noise:
+    /// the trumpets and horns at Zama (Polybius 15.12.2), the wounded beasts at the Hydaspes
+    /// (Arrian 5.17.3-6) -- the loss, fire and shock terms, kept. At Cynoscephalae their charge
+    /// alone broke the Macedonian left (Polybius 18.25.7; Livy 33.9.3-5). 0 = old.
+    pub eleph_flank: f32,
+
     // ---- misc
     pub perceive_every: u32,
     pub cell_m: f32,
@@ -1453,6 +1500,10 @@ impl Default for Tuning {
             fire_cover: 0.0,
             fire_canopy: 0.0,
             fire_sil: 0.0,
+            cav_strike: 0.0,
+            resupply: 0.0,
+            rally_recharge: 0.0,
+            eleph_flank: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

@@ -1,0 +1,116 @@
+{
+ "name": "Micro: archers go back to the carts for arrows and shoot again",
+ "description": "Archers carry one quiver (a sheaf of 24 arrows, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows are in the carts behind. Sent to shoot, they shoot off the quiver, go back for another and come on again (Bayeux Tapestry: the arms cart, and archers with full quivers in the last phase; WP II.21-22 [V]: the Normans shoot again at the end; Plutarch, Crassus 25.1: the camels laden with arrows). Target: a formed block that stands and cannot reply.",
+ "libraries": [
+  "medieval"
+ ],
+ "era": "medieval",
+ "start": "10:00",
+ "duration_h": 3.0,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Attackers",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "d",
+   "name": "Defenders",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "arch",
+   "name": "Archers",
+   "side": "a",
+   "leader": {
+    "name": "Archer captain",
+    "skill": 0.5
+   },
+   "units": [
+    {
+     "type": "norman_archer",
+     "count": 1,
+     "men": 200,
+     "at": [
+      1000,
+      1200
+     ],
+     "facing": 0,
+     "formation": "archer_block",
+     "supply": {
+      "at": [
+       1000,
+       1500
+      ],
+      "loads": 8,
+      "quiver": 0.6,
+      "note": "one quiver on the man, eight in the carts 300 m behind [D]"
+     }
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "tgt",
+    "style": "fire",
+    "immediate": true
+   }
+  },
+  {
+   "id": "tgt",
+   "name": "Target block",
+   "side": "d",
+   "leader": {
+    "name": "Captain",
+    "skill": 0.5,
+    "initiative": 0.0,
+    "obedience": 1.0
+   },
+   "units": [
+    {
+     "type": "fyrd",
+     "count": 1,
+     "men": 600,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 180,
+     "formation": "shield_wall",
+     "morale": 1.0
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "more_than_a_quiver",
+   "grade": "A",
+   "kind": "losses",
+   "command": "tgt",
+   "min": 30,
+   "absolute": true,
+   "desc": "Over 3 h the archers shoot several quivers, not one: more casualties than a single quiver of 24 arrows a man can cause at this range (~10)"
+  },
+  {
+   "id": "not_a_magazine",
+   "grade": "B",
+   "kind": "losses",
+   "command": "tgt",
+   "at": "10:30",
+   "max": 0.06,
+   "desc": "Not a magazine shot off at 6/min: the walk back to the carts spaces the quivers out"
+  }
+ ]
+}

@@ -288,6 +288,8 @@ impl World {
                 e.threat_men + e.wrap_men + contact_flank_men
             };
             let weight = (flank_men / e.men.max(1.0)).min(1.0);
+            // (eleph_flank) an elephant has no flank to be turned (Tuning::eleph_flank)
+            let weight = if tun.eleph_flank > 0.0 && e.kind == crate::data::Kind::Elephant { 0.0 } else { weight };
             let flank_term = match flank {
                 1 => tun.m_flank,
                 2 => tun.m_rear,
