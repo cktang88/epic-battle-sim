@@ -1,0 +1,29 @@
+{
+  "name": "Micro: two equal lines of legionaries in a long frontal melee, no relief (fatigue and lulls)",
+  "description": "Fighting-men physiology test (Tuning::melee_burst_k; physio.rs; docs/research/params/combat_exertion.md). The same legionaries, the same numbers (4 x 240, six deep) on the same 400 m frontage (Roman file 1.8 m, Polybius 18.30.6-9), meet head on and are never relieved. The men in the front ranks fight in bursts above critical power (work:pause 2:1, Compendium 2024 bout averages, Mohammadalizadeh et al. 2024) and should be spent within minutes, not hours (Poole et al. 2016: exhaustion above CP in 2-15 min); spent lines then draw apart to catch their breath and close again (Sabin, JRS 90, 2000, pp. 12-15; Appian BC 3.68). Neither line should break in the first half hour of an even fight between equals (Sabin p. 15: a line breaks from breach, flank, the general's death, or accumulated loss and fatigue over hours; Vegetius 3.9: two or three hours).",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 0.75, "dt": 2,
+  "map": {"width": 1200, "height": 1200, "cell": 20},
+  "sides": [
+    {"id": "a", "name": "North line", "retreat_bearing": 0, "doctrine": {"preset": "roman_manipular", "relief": false}},
+    {"id": "b", "name": "South line", "retreat_bearing": 180, "doctrine": {"preset": "roman_manipular", "relief": false}}
+  ],
+  "oob": [
+    {"id": "na", "name": "North line", "side": "a", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.2, "rest": 0.85,
+     "units": [
+       {"type": "roman_legionary", "count": 4, "men": 240, "name": "North", "line": [[400, 570], [800, 570]], "facing": 180, "formation": "manipular", "ranks": 6}
+     ],
+     "initial": {"kind": "attack", "target": "sb", "deploy": "keep", "pace": "walk", "immediate": true}},
+    {"id": "sb", "name": "South line", "side": "b", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.2, "rest": 0.85,
+     "units": [
+       {"type": "roman_legionary", "count": 4, "men": 240, "name": "South", "line": [[400, 630], [800, 630]], "facing": 0, "formation": "manipular", "ranks": 6}
+     ],
+     "initial": {"kind": "attack", "target": "na", "deploy": "keep", "pace": "walk", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "meet", "grade": "B", "kind": "contact", "command": "na", "from": "08:00", "to": "08:05", "desc": "The lines meet at once"},
+    {"id": "north_holds", "grade": "B", "kind": "routs", "command": "na", "to": "08:30", "never": true, "desc": "An even fight between equals does not break a line in half an hour (Sabin JRS 2000 p. 15; Vegetius 3.9)"},
+    {"id": "south_holds", "grade": "B", "kind": "routs", "command": "sb", "to": "08:30", "never": true, "desc": "As above, for the other line"}
+  ]
+}

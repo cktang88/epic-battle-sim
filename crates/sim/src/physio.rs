@@ -53,6 +53,51 @@ pub const EFFORT_CHARGE: f32 = 0.90;
 /// uses the sand value scaled by wetness x softness (PROVISIONAL analogy).
 pub const SINK_SAND: f32 = 1.30;
 
+/// (melee_burst_k) Share of a fighting man's time in contact spent in an exchange of blows: work to
+/// pause 2:1 (judo effort:pause 2:1-3:1, effort 20-30 s, pause ~10 s; HEMA duel in armour 90 s
+/// work : 45 s rest, Mohammadalizadeh et al., Sensors 24:3443, 2024; combat_exertion.md 2a).
+pub const FIGHT_WORK_SHARE: f32 = 2.0 / 3.0;
+/// Bout-averaged metabolic power of hand-to-hand fighting, W per kg of body + half the kit, pauses
+/// included (Compendium of Physical Activities 2024: sparring 9.1, simulated round 10.8, martial
+/// arts 12.0, judo 13.1 W/kg; combat_exertion.md section 5: 10 unarmoured, ~12 in 35 kg of armour).
+pub const FIGHT_BOUT_W_KG: f32 = 10.0;
+/// Standing quietly, ~1.3 MET = 1.5 W/kg (combat_exertion.md 3a): the pauses of a bout.
+pub const STAND_W_KG: f32 = 1.5;
+
+/// (melee_burst_k) Extra metabolic power (W) of a man of mass w with `load` kg during the
+/// exchanges themselves, above standing under arms: the bout average less the pauses, over the work
+/// share, (10 - 1.5) / (2/3) = 12.75 W/kg. A 65 kg man in 25 kg of kit spends ~1.1 kW in an
+/// exchange, above his critical power (~0.8 kW at VO2max 50): the bursts empty W', as the lactate
+/// of combat sports (judo 8-14 mmol/L; armoured bout 8.2 after three 90 s rounds) says they do.
+pub fn exchange_power(w: f32, load: f32) -> f32 {
+    (FIGHT_BOUT_W_KG - STAND_W_KG) / FIGHT_WORK_SHARE * (w + 0.5 * load)
+}
+
+/// Short-term reserve W' as metabolic energy (J): ~18 kJ of work (Black et al. 2016) at ~23%
+/// efficiency.
+pub const WP_J: f32 = 80_000.0;
+
+/// W' used (0..1) after `h` s at metabolic power m against critical power cp: spent above CP at
+/// (m - cp) / W', refilled below it after Skiba et al. (2012).
+pub fn wp_after(ff: f32, m: f32, cp: f32, h: f32) -> f32 {
+    if h <= 0.0 {
+        return ff;
+    }
+    if m > cp {
+        (ff + (m - cp) * h / WP_J).min(1.0)
+    } else {
+        let d_mech = 0.25 * (cp - m);
+        let tau = 546.0 * (-0.01 * d_mech).dexp() + 316.0;
+        ff * (-h / tau).dexp()
+    }
+}
+
+/// Slow-store draw per minute at intensity r (fraction of working capacity): ~30-35% of VO2max is
+/// the most a man sustains for 8 hours, drawn ~ intensity^2 so that 8 h at 0.33 nearly exhausts it.
+pub fn slow_draw(r: f32) -> f32 {
+    if r > 0.2 { 0.015 * r * r } else { 0.0 }
+}
+
 /// A soldier's working capacity: VO2max power (W). Modern trained soldiers ~49-50 ml/kg/min
 /// (endurance_recovery.md); levies lower (slope with quality PROVISIONAL).
 pub fn man_p_max(quality: f32) -> f32 {
@@ -181,6 +226,11 @@ impl World {
             // hoplites 2-3); deeper ranks stand in support (pushing cost: open research item)
             let fighting_ranks = (fm.melee_ranks.min(e.ranks).max(1.0) / e.ranks.max(1.0)).min(1.0);
             let fight = e.engaged_share.min(1.0) * fighting_ranks * fm.fatigue;
+            // (melee_burst_k) the fighting men's own work: in contact over `in_contact` of their
+            // frontage, exchanging blows FIGHT_WORK_SHARE of that time (bursts, not a mean)
+            let burst = self.tun.melee_burst_k > 0.0 && !mounted;
+            let in_contact = e.engaged_share.clamp(0.0, 1.0);
+            let duty_f = FIGHT_WORK_SHARE * in_contact;
             // rain soaks wool and linen: heavier kit, and wet clothing insulates poorly
             let clo0 = ut.clo.unwrap_or(0.5 + 0.03 * ut.load_kg);
             let soak = raining.max(0.0).min(1.0);
@@ -199,7 +249,13 @@ impl World {
                 // sweat ceiling 0.65 L/h unacclimatised to 1.0 acclimatised (ISO 7933): midpoint
                 let b = Body { mass, area: 1.75, p_max: man_p_max(e.quality), sweat_max: 0.8 * 2.42e6 / 3600.0 };
                 let load = ut.load_kg + 2.5 * soak * (clo0 - 0.4).max(0.0);
-                let m = foot_power(mass, load, ut.limb_load_kg, v, e.mv_grade, e.mv_eta * fm.fatigue.max(0.5), e.mv_sink, fight);
+                let m = if burst {
+                    // body mean (for heat): the fighting ranks' share of the men at their duty
+                    let base = foot_power(mass, load, ut.limb_load_kg, v, e.mv_grade, e.mv_eta * fm.fatigue.max(0.5), e.mv_sink, 0.0);
+                    base + fighting_ranks * duty_f * exchange_power(mass, load)
+                } else {
+                    foot_power(mass, load, ut.limb_load_kg, v, e.mv_grade, e.mv_eta * fm.fatigue.max(0.5), e.mv_sink, fight)
+                };
                 let r = m / b.p_max;
                 (b, m, r)
             };
@@ -212,8 +268,16 @@ impl World {
             // Depth bands with relief by ranks that is not instantaneous: the front band does the
             // fighting (all of `fight`, concentrated on its men), the rear band only stands; each has
             // its own short-term reserve and relief exchanges men (and so fatigue) between them.
-            let banded = !mounted && e.band && e.rear_men > 0.0 && e.front_men > 0.0 && self.tun.band_relief_s > 0.0;
-            let band_m = if banded {
+            let banded = !mounted && e.band && e.rear_men > 0.0 && e.front_men > 0.0 && (self.tun.band_relief_s > 0.0 || burst);
+            // (melee_burst_k) standing/moving power and exchange power of one foot soldier
+            let (m_base, m_ex) = if burst {
+                let load = ut.load_kg + 2.5 * soak * (clo0 - 0.4).max(0.0);
+                let base = foot_power(MAN_KG, load, ut.limb_load_kg, v, e.mv_grade, e.mv_eta * fm.fatigue.max(0.5), e.mv_sink, 0.0);
+                (base, base + exchange_power(MAN_KG, load))
+            } else {
+                (0.0, 0.0)
+            };
+            let band_m = if banded && !burst {
                 let n = e.front_men + e.rear_men;
                 let load = ut.load_kg + 2.5 * soak * (clo0 - 0.4).max(0.0);
                 let eta = e.mv_eta * fm.fatigue.max(0.5);
@@ -225,6 +289,7 @@ impl World {
                 None
             };
             let relief_tau = self.tun.band_relief_s / e.drill.max(0.3);
+            let in_melee = e.melee_any || in_contact > 0.0;
             let e = &mut self.els[i];
             // short-term reserve W' ~18 kJ of work (Black et al. 2016) = ~80 kJ metabolic at ~23%
             // efficiency; recovery after Skiba (2012). Horses' wind is `blown`.
@@ -238,7 +303,28 @@ impl World {
                     ff * (-dt / tau).dexp()
                 }
             };
-            if let Some((mf, mr)) = band_m {
+            if burst {
+                // a fighter's tick: duty x dt exchanging blows, the rest in the pauses
+                let fighter = |ff: f32, duty: f32| -> f32 { wp_after(wp_after(ff, m_ex, cp, duty * dt), m_base, cp, (1.0 - duty) * dt) };
+                if banded {
+                    let (nf, nr) = (e.front_men, e.rear_men);
+                    let mut ff = fighter(e.ff_f, duty_f);
+                    let mut fr = wp_after(e.ff_r, m_base, cp, dt);
+                    // relief by ranks only where a doctrine of it is on (band_relief_s)
+                    if self.tun.band_relief_s > 0.0 {
+                        let x = (dt / relief_tau).min(1.0);
+                        let d = fr - ff;
+                        ff += d * x;
+                        fr -= d * x * (nf / nr).min(1.0 / x.max(1e-6));
+                    }
+                    e.ff_f = ff.clamp(0.0, 1.0);
+                    e.ff_r = fr.clamp(0.0, 1.0);
+                    e.fat_fast = (nf * e.ff_f + nr * e.ff_r) / (nf + nr);
+                } else {
+                    // one store: the men of a loose or all-round body take their turns
+                    e.fat_fast = fighter(e.fat_fast, duty_f * fighting_ranks);
+                }
+            } else if let Some((mf, mr)) = band_m {
                 let (nf, nr) = (e.front_men, e.rear_men);
                 let mut ff = wp_step(e.ff_f, mf);
                 let mut fr = wp_step(e.ff_r, mr);
@@ -263,7 +349,19 @@ impl World {
             // slow endurance store: ~30-35% of VO2max is the most a man sustains for 8 hours
             // (occupational physiology); drawn ~ intensity^2 so that 8 h at 0.33 nearly exhausts it
             let rr = r / cap;
-            if rr > 0.2 {
+            if burst {
+                // per man: the fighters at their duty, the others standing or moving
+                let pc = body.p_max * cap;
+                let x_f = if banded { e.front_men / (e.front_men + e.rear_men) } else { fighting_ranks };
+                let r_f = (m_base + duty_f * (m_ex - m_base)) / pc;
+                let draw = x_f * slow_draw(r_f) + (1.0 - x_f) * slow_draw(m_base / pc);
+                if draw > 0.0 {
+                    e.fat_slow = (e.fat_slow + draw * dt / 60.0).min(1.0);
+                } else if !in_melee {
+                    // a halt out of contact restores some strength: PROVISIONAL ~5%/h
+                    e.fat_slow = (e.fat_slow - 0.05 * dt / 3600.0).max(0.0);
+                }
+            } else if rr > 0.2 {
                 e.fat_slow = (e.fat_slow + 0.015 * rr * rr * dt / 60.0).min(1.0);
             } else {
                 // a halt restores some strength (food, water, sitting down): PROVISIONAL ~5%/h
@@ -295,7 +393,7 @@ impl World {
             let heat = 0.6 * smoothstep(1.5, 3.0, e.core);
             let fast = if mounted { 0.0 } else { 0.85 * e.fat_fast };
             e.fatigue = (1.0 - (1.0 - fast) * (1.0 - e.fat_slow) + heat).clamp(0.0, 1.0);
-            if band_m.is_some() {
+            if band_m.is_some() || (burst && banded) {
                 let (nf, nr) = (e.front_men, e.rear_men);
                 let ff = (1.0 - (1.0 - 0.85 * e.ff_f) * (1.0 - e.fat_slow) + heat).clamp(0.0, 1.0);
                 let fr = (1.0 - (1.0 - 0.85 * e.ff_r) * (1.0 - e.fat_slow) + heat).clamp(0.0, 1.0);
@@ -359,5 +457,26 @@ mod tests {
         let mud = effort_speed(MAN_KG, 25.0, 0.0, 0.0, 1.8, SINK_SAND, pt, 1.6);
         let plate_mud = effort_speed(MAN_KG, 32.0, 10.0, 0.0, 1.8, SINK_SAND, pt, 1.6);
         assert!(firm > 1.2 && mud < firm && plate_mud < mud, "{firm} {mud} {plate_mud}");
+    }
+
+    #[test]
+    fn fighter_spent_within_minutes_and_recovers_in_a_lull() {
+        // 65 kg man, 25 kg kit, quality 0.6: exchanges above CP, mean of old model below it
+        let cp = 0.75 * man_p_max(0.6);
+        let base = foot_power(MAN_KG, 25.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0);
+        let ex = base + exchange_power(MAN_KG, 25.0);
+        assert!(ex > cp * 1.2, "{ex} {cp}");
+        assert!(foot_power(MAN_KG, 25.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0) < cp);
+        // fighting without relief (work:pause 2:1, dt 2 s): spent (W' 90% used) in 4-12 min
+        let (mut ff, mut t) = (0.0f32, 0.0f32);
+        while ff < 0.9 && t < 3600.0 {
+            let d = FIGHT_WORK_SHARE;
+            ff = wp_after(wp_after(ff, ex, cp, d * 2.0), base, cp, (1.0 - d) * 2.0);
+            t += 2.0;
+        }
+        assert!((240.0..720.0).contains(&t), "{t}");
+        // a 90 s lull standing gives back about a fifth (Skiba tau ~7 min)
+        let after = wp_after(ff, base, cp, 90.0);
+        assert!((0.65..0.8).contains(&after), "{after}");
     }
 }

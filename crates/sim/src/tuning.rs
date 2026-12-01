@@ -1500,6 +1500,39 @@ pub struct Tuning {
     /// Pydna 7,104. 0 = old. Default 1 (A/B -2.3 at 4 seeds; audit holes 18.0 -> 16.7:
     /// tactics_fix_report.md).
     pub relief_beaten_k: f32,
+    /// (melee_burst_k, physio.rs) 1 = the men who fight carry their own physiology. Old (0): the
+    /// fighting effort was a mean, "10 W/kg for two-thirds of the time", averaged again over every
+    /// rank of the body, so a man fighting without pause stood at 695 W against a critical power
+    /// of 813 W (65 kg, 25 kg kit, quality 0.6): W' never drained, the slow store counted melee as
+    /// rest, and the lull threshold (lull_fatigue 0.75) was unreachable (Cannae seed 1: median
+    /// fatigue of bodies in contact 0.05; no lulls at Cannae or Hastings). With 1:
+    /// - Exchanges come in bursts: 2:1 work:pause (judo effort:pause 2:1-3:1, effort 20-30 s, pause
+    ///   ~10 s; HEMA duel in armour 90 s : 45 s, Mohammadalizadeh et al., Sensors 24:3443, 2024).
+    ///   The Compendium's 10 W/kg (2024 Adult: sparring 9.1, simulated round 10.8, judo 13.1,
+    ///   martial arts 12.0 W/kg; combat_exertion.md section 5) is the bout average with the pauses
+    ///   in it, so the exchange itself costs (10 - 1.5 standing) / (2/3) = 12.75 W/kg above standing
+    ///   per kg of body + half the kit (12-13 W/kg bout average in 35 kg of armour, as before).
+    ///   That is above critical power (CP 70-80% of VO2max, Poole et al. 2016, MSSE 48:2320), as
+    ///   judo lactate of 8-14 mmol/L and the armoured bout's 4.7 -> 8.2 mmol/L over three 90 s
+    ///   rounds (HR to 193, past the predicted max) say it is. W' is drained during the exchanges
+    ///   at (P - CP) and refilled only in the pauses (Skiba et al. 2012, MSSE 44:1526, W'bal from a
+    ///   60 s severe / 30 s recovery protocol): an unarmoured man fighting without relief is spent
+    ///   in ~6-8 min (Poole 2016: exhaustion above CP in 2-15 min).
+    /// - Only the fighting ranks fight: the front band (formation melee_ranks) has its own W'; the
+    ///   rear stands and recovers. Within a body the bands exchange places only through the
+    ///   existing relief by ranks (band_relief_s, off by default: hoplite rear ranks replaced the
+    ///   fallen, no rotation, line_relief.md 2); a spent front is refreshed by a lull (Sabin, JRS
+    ///   90, 2000, pp. 12-15; Appian BC 3.68: "drew apart ... to take breath") or by line relief
+    ///   (relief_k: Livy 8.8.9-13; Caesar BC 1.45 "the unexhausted were always taking the place
+    ///   of the exhausted", BC 3.94). The front band's fatigue is what melee power, the lull test
+    ///   and the front's morale already read (fatigue_front).
+    /// - The slow store is drawn per band (intensity^2 per man, men-weighted) and is not refilled
+    ///   ("a halt": food, water, sitting down) while the body is in contact.
+    /// The formation's manoeuvre multiplier (FormationDef::fatigue, unsourced) no longer scales the
+    /// fighting: it is a cost of manoeuvring dense bodies, not of a man's exchange of blows.
+    /// Adopted (default 1): pod A/B neutral (+14.1 at 4 seeds, +1.0 at 8), realism audit no worse
+    /// (docs/research/audit/fatigue_report.md). 0 = old.
+    pub melee_burst_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1804,6 +1837,7 @@ impl Default for Tuning {
             stall_hold_k: 1.0,
             frame_k: 0.0,
             relief_beaten_k: 1.0,
+            melee_burst_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
