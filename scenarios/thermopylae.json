@@ -685,16 +685,19 @@
        "line": [
         [
          2060,
-         315.75
+         355.75
         ],
         [
          2060,
-         395.75
+         355.75
         ]
        ],
        "facing": 270,
        "formation": "hoplite_phalanx",
-       "ranks": 8
+       "ranks": 8,
+       "per_line": 1,
+       "line_gap": 12,
+       "layout_note": "The pass at the Middle Gate is under 100 m wide here (grass between sea and cliff, y 315-410): two 63 m bodies stand one behind the other, not abreast."
       },
       {
        "type": "greek_hoplite",
@@ -818,18 +821,19 @@
        "line": [
         [
          1000,
-         257.5
+         290
         ],
         [
          1000,
-         437.5
+         410
         ]
        ],
        "facing": 90,
        "formation": "deep_mass",
        "ranks": 16,
-       "per_line": 4,
-       "line_gap": 30
+       "per_line": 2,
+       "line_gap": 30,
+       "layout_note": "The wide part of the pass west of the wall is ~165 m between sea and cliff at x 1000 (map): four 50 m hazarabam stand two abreast, two behind, not four abreast (they stood in the sea and on the cliff)."
       }
      ]
     },
@@ -858,19 +862,20 @@
        "line": [
         [
          910,
-         257.5
+         290
         ],
         [
          910,
-         437.5
+         410
         ]
        ],
        "facing": 90,
        "formation": "deep_mass",
        "ranks": 16,
-       "per_line": 4,
+       "per_line": 2,
        "line_gap": 30,
-       "quality": 0.55
+       "quality": 0.55,
+       "layout_note": "The wide part of the pass west of the wall is ~165 m between sea and cliff at x 1000 (map): four 50 m hazarabam stand two abreast, two behind, not four abreast (they stood in the sea and on the cliff)."
       }
      ]
     },
@@ -899,19 +904,20 @@
        "line": [
         [
          820,
-         257.5
+         290
         ],
         [
          820,
-         437.5
+         410
         ]
        ],
        "facing": 90,
        "formation": "deep_mass",
        "ranks": 16,
-       "per_line": 4,
+       "per_line": 2,
        "line_gap": 30,
-       "quality": 0.4
+       "quality": 0.4,
+       "layout_note": "The wide part of the pass west of the wall is ~165 m between sea and cliff at x 1000 (map): four 50 m hazarabam stand two abreast, two behind, not four abreast (they stood in the sea and on the cliff)."
       }
      ]
     },
@@ -944,17 +950,19 @@
        "line": [
         [
          710,
-         257.5
+         290
         ],
         [
          710,
-         437.5
+         410
         ]
        ],
        "facing": 90,
        "formation": "deep_mass",
        "ranks": 16,
-       "per_line": 4
+       "per_line": 2,
+       "line_gap": 30,
+       "layout_note": "The wide part of the pass west of the wall is ~165 m between sea and cliff at x 1000 (map): four 50 m hazarabam stand two abreast, two behind, not four abreast (they stood in the sea and on the cliff)."
       }
      ]
     },

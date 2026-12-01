@@ -272,16 +272,17 @@
          "facing": 0,
          "line": [
           [
-           2830,
+           2785,
            3000
           ],
           [
-           3040,
+           3125,
            3000
           ]
          ],
          "formation": "hoplite_phalanx",
-         "ranks": 8
+         "ranks": 8,
+         "layout_note": "Line long enough for two 1,500-man bodies 8 deep at 0.9 m (169 m each), between the Odrysian horse and Craterus' taxis."
         },
         {
          "type": "phalangite",
@@ -486,7 +487,8 @@
            3000
           ]
          ],
-         "ranks": 8
+         "ranks": 16,
+         "layout_note": "16 deep, the standard depth of the Macedonian line (Asclepiodotus 2.7; grading/gaugamela.md gau_d0630_mac_phalanx counts the hypaspists in the 16-deep line): 84 m a chiliarchy, which fits its slot between Coenus and the Companions (8 deep it was 169 m in an 85 m slot)."
         }
        ]
       }
@@ -664,15 +666,16 @@
          "facing": 0,
          "line": [
           [
-           4560,
+           4482,
            2670
           ],
           [
-           4780,
+           4858,
            2670
           ]
          ],
-         "ranks": 8
+         "ranks": 8,
+         "layout_note": "Line long enough for two 500-man open-order bodies 8 deep at the skirmish 3 m file (188 m each); centre unchanged."
         },
         {
          "type": "greek_light",
@@ -682,16 +685,17 @@
          "facing": 0,
          "line": [
           [
-           4950,
+           4881,
            2670
           ],
           [
-           5150,
+           5219,
            2670
           ]
          ],
          "ranks": 8,
-         "quality": 0.6
+         "quality": 0.6,
+         "layout_note": "Line long enough for two 169 m open-order bodies; centre unchanged."
         },
         {
          "type": "cretan_archer",
@@ -701,15 +705,16 @@
          "facing": 0,
          "line": [
           [
-           4300,
+           4215,
            2780
           ],
           [
-           4430,
+           4515,
            2780
           ]
          ],
-         "ranks": 6
+         "ranks": 6,
+         "layout_note": "Line long enough for two 150 m open-order bodies; centre unchanged."
         }
        ]
       },
@@ -737,16 +742,17 @@
          "line": [
           [
            5350,
-           3120
+           3085
           ],
           [
            5350,
-           3280
+           3315
           ]
          ],
          "formation": "hoplite_phalanx",
          "ranks": 8,
-         "quality": 0.82
+         "quality": 0.82,
+         "layout_note": "Line long enough for two 1,000-man bodies 8 deep at 0.9 m (113 m each)."
         }
        ]
       }
@@ -781,16 +787,17 @@
        "facing": 0,
        "line": [
         [
-         2700,
+         2670,
          3220
         ],
         [
-         3150,
+         3180,
          3220
         ]
        ],
        "formation": "hoplite_phalanx",
-       "ranks": 8
+       "ranks": 8,
+       "layout_note": "Line long enough for three 169 m bodies."
       },
       {
        "type": "merc_hoplite",
@@ -800,17 +807,18 @@
        "facing": 0,
        "line": [
         [
-         3500,
+         3480,
          3220
         ],
         [
-         3800,
+         3820,
          3220
         ]
        ],
        "formation": "hoplite_phalanx",
        "ranks": 8,
-       "quality": 0.72
+       "quality": 0.72,
+       "layout_note": "Line long enough for two 169 m bodies."
       },
       {
        "type": "phalangite",
@@ -820,15 +828,16 @@
        "facing": 0,
        "line": [
         [
-         4150,
+         4120,
          3240
         ],
         [
-         4350,
+         4380,
          3240
         ]
        ],
-       "ranks": 12
+       "ranks": 12,
+       "layout_note": "Line long enough for two 1,500-man taxeis 12 deep (125 m each)."
       }
      ],
      "rest": 0.85,
@@ -861,16 +870,17 @@
        "facing": 0,
        "line": [
         [
-         3300,
+         3250,
          4150
         ],
         [
-         3700,
+         3750,
          4150
         ]
        ],
        "ranks": 8,
-       "quality": 0.6
+       "quality": 0.6,
+       "layout_note": "Line long enough for two 250 m open-order bodies; centre unchanged."
       },
       {
        "type": "cretan_archer",
@@ -912,18 +922,19 @@
        "facing": 0,
        "line": [
         [
-         3250,
+         3160,
          4450
         ],
         [
-         3550,
+         3640,
          4450
         ]
        ],
        "ranks": 8,
        "quality": 0.3,
        "discipline": 0.3,
-       "formation": "skirmish"
+       "formation": "skirmish",
+       "layout_note": "Line long enough for two 240 m open-order bodies; centre unchanged."
       }
      ],
      "rest": 0.9,
@@ -1312,18 +1323,19 @@
          "facing": 180,
          "line": [
           [
-           2850,
+           2830,
            1760
           ],
           [
-           3150,
+           3170,
            1760
           ]
          ],
          "formation": "hoplite_phalanx",
          "ranks": 8,
          "quality": 0.8,
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Line long enough for three 1,000-man bodies 8 deep at 0.9 m (113 m each); centre unchanged."
         }
        ]
       },
@@ -1520,18 +1532,19 @@
          "facing": 180,
          "line": [
           [
-           5250,
+           5175,
            1760
           ],
           [
-           5700,
+           5775,
            1760
           ]
          ],
          "ranks": 3,
          "quality": 0.74,
          "experience": 0.75,
-         "motivation": 0.3
+         "motivation": 0.3,
+         "layout_note": "Line long enough for three 200 m loose bodies."
         },
         {
          "type": "horse_archer",
@@ -1541,15 +1554,16 @@
          "facing": 180,
          "line": [
           [
-           5250,
+           5175,
            1580
           ],
           [
-           5500,
+           5575,
            1580
           ]
          ],
-         "ranks": 3
+         "ranks": 3,
+         "layout_note": "Line long enough for two 200 m loose bodies."
         }
        ]
       },

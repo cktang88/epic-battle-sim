@@ -396,15 +396,16 @@
        "facing": 180,
        "line": [
         [
-         2850,
+         2775,
          700
         ],
         [
-         3050,
+         3125,
          700
         ]
        ],
-       "ranks": 6
+       "ranks": 6,
+       "layout_note": "Line long enough for two 175 m open-order bodies (350 men 6 deep at the skirmish 3 m file); centre unchanged."
       },
       {
        "type": "cretan_archer",
@@ -414,15 +415,16 @@
        "facing": 180,
        "line": [
         [
-         3700,
+         3600,
          700
         ],
         [
-         3900,
+         4000,
          700
         ]
        ],
-       "ranks": 6
+       "ranks": 6,
+       "layout_note": "Line long enough for two 200 m open-order bodies (400 men 6 deep at the skirmish 3 m file); centre unchanged."
       }
      ],
      "rest": 0.8,
@@ -768,15 +770,16 @@
          "facing": 0,
          "line": [
           [
-           1650,
+           1585,
            2690
           ],
           [
-           1850,
+           1915,
            2690
           ]
          ],
-         "ranks": 10
+         "ranks": 10,
+         "layout_note": "Line long enough for two 160 m bodies (2,000 men 10 deep at 0.8 m); centre unchanged."
         },
         {
          "type": "indian_infantry",
@@ -786,15 +789,16 @@
          "facing": 0,
          "line": [
           [
-           4750,
+           4685,
            2690
           ],
           [
-           4950,
+           5015,
            2690
           ]
          ],
-         "ranks": 10
+         "ranks": 10,
+         "layout_note": "Line long enough for two 160 m bodies (2,000 men 10 deep at 0.8 m); centre unchanged."
         }
        ],
        "rest": 0.65,

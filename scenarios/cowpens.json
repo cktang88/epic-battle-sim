@@ -206,16 +206,17 @@
        "name": "Rifle coy",
        "line": [
         [
-         930,
+         870,
          1140
         ],
         [
-         1470,
+         1530,
          1140
         ]
        ],
        "facing": 180,
-       "formation": "skirmish"
+       "formation": "skirmish",
+       "layout_note": "The rifle screen covers the militia line it stands in front of (860-1540): four 51-man companies in single-rank skirmish order (3 m a man) need 612 m, more than the old 540 m line."
       }
      ],
      "initial": {

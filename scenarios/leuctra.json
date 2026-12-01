@@ -304,17 +304,18 @@
      "name": "Boeotian horse",
      "line": [
       [
-       1553.8,
+       1514,
        1340
       ],
       [
-       1673.8,
+       1714,
        1340
       ]
      ],
      "facing": 180,
      "formation": "cav_line",
-     "ranks": 4
+     "ranks": 4,
+     "layout_note": "Line long enough for the squadrons' frontage (2 x 100 m at 4 deep, cav_line 1.0 m a horse); centre unchanged."
     }
    ]
   },
@@ -430,12 +431,13 @@
        "men": 800,
        "name": "Lacedaemonian mora (outer right)",
        "at": [
-        1670.0,
+        1671.0,
         1906
        ],
        "facing": 0,
        "formation": "hoplite_phalanx",
-       "ranks": 12
+       "ranks": 12,
+       "layout_note": "1 m further right: 800 men 12 deep at 0.9 m (60 m) and the Spartiates' 52.5 m need 56.3 m between centres; they stood 56.2 m apart."
       }
      ]
     }
@@ -522,11 +524,11 @@
      "name": "Lacedaemonian horse",
      "line": [
       [
-       1543.8,
+       1488,
        1810
       ],
       [
-       1683.8,
+       1740,
        1810
       ]
      ],
@@ -534,7 +536,8 @@
      "formation": "cav_line",
      "ranks": 4,
      "quality": 0.4,
-     "discipline": 0.4
+     "discipline": 0.4,
+     "layout_note": "Line long enough for the squadrons' frontage (2 x 126 m at 4 deep, cav_line 1.0 m a horse); centre unchanged."
     }
    ]
   }

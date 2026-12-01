@@ -219,17 +219,18 @@
        "name": "Fyrd (western shires)",
        "line": [
         [
-         678,
+         673,
          500
         ],
         [
-         945.1875,
+         943,
          500
         ]
        ],
        "facing": 180,
        "formation": "shield_wall",
-       "ranks": 8
+       "ranks": 8,
+       "layout_note": "Line long enough for six 475-man bodies 8 deep at 0.75 m (44.5 m each); was 0.03 m short a body."
       }
      ],
      "initial": {
@@ -263,17 +264,18 @@
        "name": "Housecarls",
        "line": [
         [
-         945.1875,
+         945,
          498
         ],
         [
-         1057.6875,
+         1059,
          498
         ]
        ],
        "facing": 180,
        "formation": "shield_wall",
-       "ranks": 8
+       "ranks": 8,
+       "layout_note": "Line long enough for four 300-man bodies 8 deep at 0.75 m (28.1 m each)."
       }
      ],
      "initial": {
@@ -304,17 +306,18 @@
        "name": "Fyrd (eastern shires)",
        "line": [
         [
-         1057.6875,
+         1061,
          500
         ],
         [
-         1324.875,
+         1331,
          500
         ]
        ],
        "facing": 180,
        "formation": "shield_wall",
-       "ranks": 8
+       "ranks": 8,
+       "layout_note": "Line long enough for six 475-man bodies 8 deep at 0.75 m (44.5 m each)."
       }
      ],
      "initial": {
@@ -345,17 +348,18 @@
        "name": "Levy / javelins",
        "line": [
         [
-         941.4375,
+         921,
          405
         ],
         [
-         1061.4375,
+         1081,
          405
         ]
        ],
        "facing": 180,
        "formation": "deep_mass",
-       "ranks": 4
+       "ranks": 4,
+       "layout_note": "Line long enough for two 400-man bodies 4 deep at 0.8 m (80 m each)."
       }
      ],
      "initial": {
@@ -567,11 +571,11 @@
          "name": "Norman archers",
          "line": [
           [
-           860,
+           838,
            880
           ],
           [
-           1140,
+           1166,
            880
           ]
          ],
@@ -587,7 +591,8 @@
           "loads": 9.0,
           "quiver": 0.6,
           "note": "(resupply switch only) A man carries one quiver: 24 arrows = 0.6 of the 40-arrow load (the war sheaf of 24, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows wait at the division's baggage behind the horse (the arms cart hauled to the field, Bayeux Tapestry [S]; archers with full quivers in the lower border in the last phase [S]; WP Gesta II.21-22 'they shoot, strike, pierce' at the end [V]; Wace, arrows shot high late [S]). No source gives the cart's contents: 9 more quivers a man [D], enough to shoot again in the last phase."
-         }
+         },
+         "layout_note": "Line long enough for four 162-man bodies 2 deep (81 m each)."
         }
        ],
        "doctrine": {
@@ -616,17 +621,18 @@
          "name": "Norman infantry",
          "line": [
           [
-           860,
+           845,
            935
           ],
           [
-           1140,
+           1155,
            935
           ]
          ],
          "facing": 0,
          "formation": "deep_mass",
-         "ranks": 4
+         "ranks": 4,
+         "layout_note": "Line long enough for eight 188-man bodies 4 deep at 0.8 m (37.6 m each)."
         }
        ],
        "initial": {
@@ -657,14 +663,15 @@
            1010
           ],
           [
-           1000,
+           1140,
            1010
           ]
          ],
          "facing": 0,
          "formation": "cav_line",
          "ranks": 3,
-         "experience": 0.6
+         "experience": 0.6,
+         "layout_note": "First echelon across the division's front (six 100-horse conrois 3 deep, 33 m each)."
         }
        ],
        "initial": {
@@ -691,18 +698,19 @@
          "name": "Duke's knights (second echelon)",
          "line": [
           [
-           1000,
-           1010
+           860,
+           1085
           ],
           [
            1140,
-           1010
+           1085
           ]
          ],
          "facing": 0,
          "formation": "cav_line",
          "ranks": 3,
-         "experience": 0.6
+         "experience": 0.6,
+         "layout_note": "Second echelon behind the first and the Bayeux retinue (an echelon is a successive line, not a body abreast): five 110-horse conrois, 37 m each."
         }
        ],
        "initial": {
@@ -792,11 +800,11 @@
          "name": "Franco-Flemish archers",
          "line": [
           [
-           1160,
+           1170,
            880
           ],
           [
-           1440,
+           1450,
            880
           ]
          ],
@@ -812,7 +820,8 @@
           "loads": 9.0,
           "quiver": 0.6,
           "note": "(resupply switch only) A man carries one quiver: 24 arrows = 0.6 of the 40-arrow load (the war sheaf of 24, conduct/agincourt.md 5.2 [L]); the rest of the day's arrows wait at the division's baggage behind the horse (the arms cart hauled to the field, Bayeux Tapestry [S]; archers with full quivers in the lower border in the last phase [S]; WP Gesta II.21-22 'they shoot, strike, pierce' at the end [V]; Wace, arrows shot high late [S]). No source gives the cart's contents: 9 more quivers a man [D], enough to shoot again in the last phase."
-         }
+         },
+         "layout_note": "Shifted 10 m east to clear the Norman archers' line."
         }
        ],
        "doctrine": {

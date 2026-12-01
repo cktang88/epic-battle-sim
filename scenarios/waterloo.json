@@ -1031,11 +1031,12 @@
            "men": 340,
            "name": "1er Chasseurs a Cheval",
            "at": [
-            1750,
-            3250
+            1740.1,
+            3250.0
            ],
            "facing": 0,
-           "formation": "cav_line"
+           "formation": "cav_line",
+           "layout_note": "Moved 10 m along the line from 1750,3250 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "light_cav",
@@ -1043,11 +1044,12 @@
            "men": 340,
            "name": "6e Chasseurs a Cheval",
            "at": [
-            1917,
-            3250
+            1912.5,
+            3250.0
            ],
            "facing": 0,
-           "formation": "cav_line"
+           "formation": "cav_line",
+           "layout_note": "Moved 4 m along the line from 1917,3250 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "lancer",
@@ -1055,11 +1057,12 @@
            "men": 340,
            "name": "5e Lanciers",
            "at": [
-            2083,
-            3250
+            2087.5,
+            3250.0
            ],
            "facing": 0,
-           "formation": "cav_line"
+           "formation": "cav_line",
+           "layout_note": "Moved 4 m along the line from 2083,3250 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "lancer",
@@ -1067,11 +1070,12 @@
            "men": 340,
            "name": "6e Lanciers",
            "at": [
-            2250,
-            3250
+            2259.9,
+            3250.0
            ],
            "facing": 0,
-           "formation": "cav_line"
+           "formation": "cav_line",
+           "layout_note": "Moved 10 m along the line from 2250,3250 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "doctrine": {
@@ -2088,12 +2092,13 @@
          "men": 540,
          "name": "5e Ligne 1/2",
          "at": [
-          4450,
-          4150
+          4558.3,
+          4150.0
          ],
          "facing": 0,
          "formation": "column",
-         "experience": 0.6
+         "experience": 0.6,
+         "layout_note": "Moved 108 m along the line from 4450,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "fr_line",
@@ -2101,12 +2106,13 @@
          "men": 540,
          "name": "5e Ligne 2/2",
          "at": [
-          4529,
-          4150
+          4597.9,
+          4150.0
          ],
          "facing": 0,
          "formation": "column",
-         "experience": 0.6
+         "experience": 0.6,
+         "layout_note": "Moved 69 m along the line from 4529,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "fr_line",
@@ -2114,12 +2120,13 @@
          "men": 540,
          "name": "11e Ligne 1/2",
          "at": [
-          4607,
-          4150
+          4638.0,
+          4150.0
          ],
          "facing": 0,
          "formation": "column",
-         "experience": 0.6
+         "experience": 0.6,
+         "layout_note": "Moved 31 m along the line from 4607,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "fr_line",
@@ -2869,14 +2876,15 @@
          "men": 450,
          "name": "Guard Lancers (Red) 1",
          "at": [
-          3550,
-          3750
+          3482.9,
+          3750.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.85,
          "discipline": 0.7,
-         "experience": 0.8
+         "experience": 0.8,
+         "layout_note": "Moved 67 m along the line from 3550,3750 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "lancer",
@@ -2884,14 +2892,15 @@
          "men": 450,
          "name": "Guard Lancers (Red) 2",
          "at": [
-          3733,
-          3750
+          3710.0,
+          3750.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.85,
          "discipline": 0.7,
-         "experience": 0.8
+         "experience": 0.8,
+         "layout_note": "Moved 23 m along the line from 3733,3750 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "light_cav",
@@ -2899,14 +2908,15 @@
          "men": 450,
          "name": "Guard Chasseurs a Cheval 1",
          "at": [
-          3917,
-          3750
+          3940.0,
+          3750.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.85,
          "discipline": 0.7,
-         "experience": 0.8
+         "experience": 0.8,
+         "layout_note": "Moved 23 m along the line from 3917,3750 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "light_cav",
@@ -2914,14 +2924,15 @@
          "men": 450,
          "name": "Guard Chasseurs a Cheval 2",
          "at": [
-          4100,
-          3750
+          4167.1,
+          3750.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.85,
          "discipline": 0.7,
-         "experience": 0.8
+         "experience": 0.8,
+         "layout_note": "Moved 67 m along the line from 4100,3750 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         }
        ],
        "doctrine": {
@@ -2949,14 +2960,15 @@
          "men": 400,
          "name": "Grenadiers a Cheval 1",
          "at": [
-          3700,
-          4150
+          3553.3,
+          4150.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
-         "experience": 0.85
+         "experience": 0.85,
+         "layout_note": "Moved 147 m along the line from 3700,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "cuirassier",
@@ -2964,14 +2976,15 @@
          "men": 400,
          "name": "Grenadiers a Cheval 2",
          "at": [
-          3917,
-          4150
+          3867.7,
+          4150.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
-         "experience": 0.85
+         "experience": 0.85,
+         "layout_note": "Moved 49 m along the line from 3917,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "dragoon",
@@ -2979,14 +2992,15 @@
          "men": 350,
          "name": "Empress Dragoons 1",
          "at": [
-          4133,
-          4150
+          4056.6,
+          4150.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
-         "experience": 0.85
+         "experience": 0.85,
+         "layout_note": "Moved 76 m along the line from 4133,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "dragoon",
@@ -2994,14 +3008,15 @@
          "men": 350,
          "name": "Empress Dragoons 2",
          "at": [
-          4350,
-          4150
+          4450.9,
+          4150.0
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
-         "experience": 0.85
+         "experience": 0.85,
+         "layout_note": "Moved 101 m along the line from 4350,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         }
        ],
        "doctrine": {
@@ -3058,12 +3073,13 @@
          "men": 54,
          "name": "Guard horse battery 1",
          "at": [
-          3800,
-          4150
+          3708.7,
+          4150.0
          ],
          "facing": 0,
          "formation": "battery",
-         "quality": 0.85
+         "quality": 0.85,
+         "layout_note": "Moved 91 m along the line from 3800,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "horse_art",
@@ -3071,12 +3087,13 @@
          "men": 54,
          "name": "Guard horse battery 2",
          "at": [
-          4150,
-          4150
+          4199.6,
+          4150.0
          ],
          "facing": 0,
          "formation": "battery",
-         "quality": 0.85
+         "quality": 0.85,
+         "layout_note": "Moved 50 m along the line from 4150,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "horse_art",
@@ -3084,12 +3101,13 @@
          "men": 54,
          "name": "Guard horse battery 3",
          "at": [
-          4300,
-          4150
+          4309.1,
+          4150.0
          ],
          "facing": 0,
          "formation": "battery",
-         "quality": 0.85
+         "quality": 0.85,
+         "layout_note": "Moved 9 m along the line from 4300,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         }
        ]
       }
@@ -3131,11 +3149,12 @@
        "men": 80,
        "name": "I Corps 8-pdr battery 2",
        "at": [
-        4300,
+        4384,
         3350
        ],
        "facing": 0,
-       "formation": "limbered"
+       "formation": "limbered",
+       "layout_note": "Limbered in the interval between d'Erlon's columns (was at x 4300, inside a column)."
       },
       {
        "type": "foot_art_9",
@@ -3155,11 +3174,12 @@
        "men": 80,
        "name": "I Corps 8-pdr battery 4",
        "at": [
-        4600,
+        4518,
         3350
        ],
        "facing": 0,
-       "formation": "limbered"
+       "formation": "limbered",
+       "layout_note": "Limbered in the interval between d'Erlon's columns (was at x 4600, inside a column)."
       },
       {
        "type": "foot_art_12",
@@ -3203,11 +3223,12 @@
        "men": 104,
        "name": "Reserve 12-pdr battery 4",
        "at": [
-        4890,
+        4835,
         3350
        ],
        "facing": 0,
-       "formation": "limbered"
+       "formation": "limbered",
+       "layout_note": "Limbered in the interval between d'Erlon's columns (was at x 4890, inside a column)."
       },
       {
        "type": "foot_art_12",
@@ -3307,11 +3328,12 @@
            "men": 850,
            "name": "2/1st Foot Guards (Grenadier)",
            "at": [
-            3250,
-            1935
+            3216.1,
+            1935.0
            ],
            "facing": 180,
-           "formation": "line2"
+           "formation": "line2",
+           "layout_note": "Moved 34 m along the line from 3250,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_guards",
@@ -3319,11 +3341,12 @@
            "men": 900,
            "name": "3/1st Foot Guards (Grenadier)",
            "at": [
-            3420,
-            1935
+            3479.7,
+            1935.0
            ],
            "facing": 180,
-           "formation": "line2"
+           "formation": "line2",
+           "layout_note": "Moved 60 m along the line from 3420,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "initial": {
@@ -3353,11 +3376,12 @@
            "men": 850,
            "name": "2/2nd (Coldstream) Foot Guards",
            "at": [
-            2900,
-            1935
+            2704.1,
+            1935.0
            ],
            "facing": 180,
-           "formation": "line2"
+           "formation": "line2",
+           "layout_note": "Moved 196 m along the line from 2900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_guards",
@@ -3365,11 +3389,12 @@
            "men": 850,
            "name": "2/3rd (Scots) Foot Guards",
            "at": [
-            3060,
-            1935
+            2960.1,
+            1935.0
            ],
            "facing": 180,
-           "formation": "line2"
+           "formation": "line2",
+           "layout_note": "Moved 100 m along the line from 3060,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "initial": {
@@ -3563,12 +3588,13 @@
            "men": 500,
            "name": "30th Foot",
            "at": [
-            3600,
-            1935
+            3694.7,
+            1934.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.6
+           "experience": 0.6,
+           "layout_note": "Moved 95 m along the line from 3600,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -3576,12 +3602,13 @@
            "men": 450,
            "name": "73rd Foot",
            "at": [
-            3760,
-            1935
+            3838.2,
+            1935.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.55
+           "experience": 0.55,
+           "layout_note": "Moved 78 m along the line from 3760,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -3589,12 +3616,13 @@
            "men": 500,
            "name": "33rd Foot",
            "at": [
-            3600,
-            1850
+            3648.0,
+            1850.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.7
+           "experience": 0.7,
+           "layout_note": "Moved 48 m along the line from 3600,1850 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -3602,12 +3630,13 @@
            "men": 450,
            "name": "69th Foot",
            "at": [
-            3760,
-            1850
+            3795.5,
+            1850.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.6
+           "experience": 0.6,
+           "layout_note": "Moved 36 m along the line from 3760,1850 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "initial": {
@@ -3636,13 +3665,14 @@
            "men": 560,
            "name": "1st Line Bn KGL",
            "at": [
-            3900,
-            1935
+            3990.9,
+            1934.0
            ],
            "facing": 180,
            "formation": "line2",
            "experience": 0.7,
-           "quality": 0.8
+           "quality": 0.8,
+           "layout_note": "Moved 91 m along the line from 3900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -3650,13 +3680,14 @@
            "men": 560,
            "name": "2nd Line Bn KGL",
            "at": [
-            3900,
-            1850
+            3948.1,
+            1850.0
            ],
            "facing": 180,
            "formation": "line2",
            "experience": 0.7,
-           "quality": 0.8
+           "quality": 0.8,
+           "layout_note": "Moved 48 m along the line from 3900,1850 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -3664,13 +3695,14 @@
            "men": 520,
            "name": "5th Line Bn KGL",
            "at": [
-            3760,
-            1760
+            3808.8,
+            1760.0
            ],
            "facing": 180,
            "formation": "line2",
            "experience": 0.7,
-           "quality": 0.8
+           "quality": 0.8,
+           "layout_note": "Moved 49 m along the line from 3760,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -3678,13 +3710,14 @@
            "men": 520,
            "name": "8th Line Bn KGL",
            "at": [
-            3600,
-            1760
+            3531.1,
+            1760.0
            ],
            "facing": 180,
            "formation": "line2",
            "experience": 0.7,
-           "quality": 0.8
+           "quality": 0.8,
+           "layout_note": "Moved 69 m along the line from 3600,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "initial": {
@@ -3713,13 +3746,14 @@
            "men": 600,
            "name": "Landwehr Bremervorde",
            "at": [
-            4130,
-            1935
+            4136.2,
+            1935.0
            ],
            "facing": 180,
            "formation": "line3",
            "quality": 0.5,
-           "experience": 0.35
+           "experience": 0.35,
+           "layout_note": "Moved 6 m along the line from 4130,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "landwehr",
@@ -3727,13 +3761,14 @@
            "men": 600,
            "name": "Landwehr Osnabruck",
            "at": [
-            4290,
-            1935
+            4287.0,
+            1935.0
            ],
            "facing": 180,
            "formation": "line3",
            "quality": 0.5,
-           "experience": 0.35
+           "experience": 0.35,
+           "layout_note": "Moved 3 m along the line from 4290,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "landwehr",
@@ -4121,13 +4156,14 @@
            "men": 1000,
            "name": "52nd Light Infantry",
            "at": [
-            3500,
-            1850
+            3421.8,
+            1850.0
            ],
            "facing": 180,
            "formation": "line2",
            "quality": 0.82,
-           "experience": 0.75
+           "experience": 0.75,
+           "layout_note": "Moved 78 m along the line from 3500,1850 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -4135,13 +4171,14 @@
            "men": 600,
            "name": "71st Highland Light Infantry",
            "at": [
-            3850,
-            1700
+            3845.8,
+            1700.0
            ],
            "facing": 180,
            "formation": "line2",
            "quality": 0.78,
-           "experience": 0.75
+           "experience": 0.75,
+           "layout_note": "Moved 4 m along the line from 3850,1700 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_rifles",
@@ -4149,11 +4186,12 @@
            "men": 450,
            "name": "2/95th Rifles",
            "at": [
-            3450,
-            1760
+            3384.8,
+            1760.0
            ],
            "facing": 180,
-           "formation": "line2"
+           "formation": "line2",
+           "layout_note": "Moved 65 m along the line from 3450,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_rifles",
@@ -4194,13 +4232,14 @@
            "men": 500,
            "name": "1st Light Bn KGL",
            "at": [
-            3250,
-            1850
+            3196.6,
+            1850.0
            ],
            "facing": 180,
            "formation": "line2",
            "quality": 0.82,
-           "experience": 0.7
+           "experience": 0.7,
+           "layout_note": "Moved 53 m along the line from 3250,1850 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -4257,13 +4296,14 @@
            "men": 600,
            "name": "Landwehr Hameln",
            "at": [
-            3725,
-            1760
+            3669.4,
+            1760.0
            ],
            "facing": 180,
            "formation": "line3",
            "quality": 0.5,
-           "experience": 0.35
+           "experience": 0.35,
+           "layout_note": "Moved 56 m along the line from 3725,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "landwehr",
@@ -4271,13 +4311,14 @@
            "men": 600,
            "name": "Landwehr Gifhorn",
            "at": [
-            3875,
-            1760
+            3948.2,
+            1760.0
            ],
            "facing": 180,
            "formation": "line3",
            "quality": 0.5,
-           "experience": 0.35
+           "experience": 0.35,
+           "layout_note": "Moved 73 m along the line from 3875,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "landwehr",
@@ -4285,13 +4326,14 @@
            "men": 600,
            "name": "Landwehr Hildesheim",
            "at": [
-            4025,
-            1760
+            4073.2,
+            1760.0
            ],
            "facing": 180,
            "formation": "line3",
            "quality": 0.5,
-           "experience": 0.35
+           "experience": 0.35,
+           "layout_note": "Moved 48 m along the line from 4025,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "landwehr",
@@ -4299,13 +4341,14 @@
            "men": 600,
            "name": "Landwehr Peine",
            "at": [
-            4175,
-            1760
+            4194.5,
+            1760.0
            ],
            "facing": 180,
            "formation": "line3",
            "quality": 0.5,
-           "experience": 0.35
+           "experience": 0.35,
+           "layout_note": "Moved 20 m along the line from 4175,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "initial": {
@@ -4351,12 +4394,13 @@
            "men": 550,
            "name": "3/14th Foot",
            "at": [
-            2000,
-            1935
+            1991.2,
+            1935.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.55
+           "experience": 0.55,
+           "layout_note": "Moved 9 m along the line from 2000,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -4364,12 +4408,13 @@
            "men": 550,
            "name": "1/23rd (Royal Welch Fusiliers)",
            "at": [
-            2160,
-            1935
+            2161.2,
+            1935.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.7
+           "experience": 0.7,
+           "layout_note": "Moved 1 m along the line from 2160,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           },
           {
            "type": "br_line",
@@ -4377,12 +4422,13 @@
            "men": 550,
            "name": "51st Foot",
            "at": [
-            2320,
-            1935
+            2327.5,
+            1934.0
            ],
            "facing": 180,
            "formation": "line2",
-           "experience": 0.75
+           "experience": 0.75,
+           "layout_note": "Moved 8 m along the line from 2320,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
           }
          ],
          "initial": {
@@ -4612,12 +4658,13 @@
          "men": 550,
          "name": "28th (North Gloucestershire)",
          "at": [
-          4440,
-          1935
+          4430.8,
+          1935.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Moved 9 m along the line from 4440,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4625,12 +4672,13 @@
          "men": 600,
          "name": "32nd (Cornwall)",
          "at": [
-          4610,
-          1935
+          4608.3,
+          1935.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Moved 2 m along the line from 4610,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4638,12 +4686,13 @@
          "men": 600,
          "name": "79th Cameron Highlanders",
          "at": [
-          4780,
-          1935
+          4789.6,
+          1935.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Moved 10 m along the line from 4780,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_rifles",
@@ -4708,12 +4757,13 @@
          "men": 560,
          "name": "3/1st Royal Scots",
          "at": [
-          4960,
-          1935
+          4964.2,
+          1935.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.7
+         "experience": 0.7,
+         "layout_note": "Moved 4 m along the line from 4960,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4734,12 +4784,13 @@
          "men": 500,
          "name": "92nd Gordon Highlanders",
          "at": [
-          5300,
-          1935
+          5285.0,
+          1935.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.75
+         "experience": 0.75,
+         "layout_note": "Moved 15 m along the line from 5300,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4781,13 +4832,14 @@
          "men": 600,
          "name": "Landwehr Verden",
          "at": [
-          5410,
-          1935
+          5425.0,
+          1935.0
          ],
          "facing": 180,
          "formation": "line3",
          "quality": 0.5,
-         "experience": 0.3
+         "experience": 0.3,
+         "layout_note": "Moved 15 m along the line from 5410,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "landwehr",
@@ -4875,12 +4927,13 @@
          "men": 500,
          "name": "4th (King's Own)",
          "at": [
-          4700,
-          1760
+          4674.2,
+          1760.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.65
+         "experience": 0.65,
+         "layout_note": "Moved 26 m along the line from 4700,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4888,12 +4941,13 @@
          "men": 750,
          "name": "27th (Inniskilling)",
          "at": [
-          4870,
-          1760
+          4862.5,
+          1760.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.7
+         "experience": 0.7,
+         "layout_note": "Moved 8 m along the line from 4870,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4901,12 +4955,13 @@
          "men": 550,
          "name": "40th (2nd Somersetshire)",
          "at": [
-          5040,
-          1760
+          5062.5,
+          1760.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.7
+         "experience": 0.7,
+         "layout_note": "Moved 22 m along the line from 5040,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_line",
@@ -4914,12 +4969,13 @@
          "men": 500,
          "name": "81st Foot",
          "at": [
-          5210,
-          1760
+          5220.8,
+          1760.0
          ],
          "facing": 180,
          "formation": "line2",
-         "experience": 0.5
+         "experience": 0.5,
+         "layout_note": "Moved 11 m along the line from 5210,1760 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         }
        ],
        "initial": {
@@ -5144,13 +5200,14 @@
          "men": 440,
          "name": "1st Life Guards",
          "at": [
-          3680,
-          1790
+          3633.4,
+          1790.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "experience": 0.6,
-         "quality": 0.74
+         "quality": 0.74,
+         "layout_note": "Moved 47 m along the line from 3680,1790 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_heavy_cav",
@@ -5158,13 +5215,14 @@
          "men": 440,
          "name": "2nd Life Guards",
          "at": [
-          3863,
-          1790
+          3853.8,
+          1790.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "experience": 0.6,
-         "quality": 0.74
+         "quality": 0.74,
+         "layout_note": "Moved 9 m along the line from 3863,1790 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_heavy_cav",
@@ -5172,13 +5230,14 @@
          "men": 380,
          "name": "Royal Horse Guards (Blues)",
          "at": [
-          4047,
-          1790
+          4063.8,
+          1790.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "experience": 0.6,
-         "quality": 0.74
+         "quality": 0.74,
+         "layout_note": "Moved 17 m along the line from 4047,1790 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "br_heavy_cav",
@@ -5186,13 +5245,14 @@
          "men": 440,
          "name": "1st (King's) Dragoon Guards",
          "at": [
-          4230,
-          1790
+          4269.1,
+          1790.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "experience": 0.6,
-         "quality": 0.74
+         "quality": 0.74,
+         "layout_note": "Moved 39 m along the line from 4230,1790 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         }
        ],
        "doctrine": {
@@ -5530,13 +5590,14 @@
          "men": 650,
          "name": "Dutch Carabiniers (Trip)",
          "at": [
-          4100,
-          1700
+          4103.2,
+          1700.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "quality": 0.65,
-         "experience": 0.45
+         "experience": 0.45,
+         "layout_note": "Moved 3 m along the line from 4100,1700 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "light_cav",
@@ -5544,13 +5605,14 @@
          "men": 450,
          "name": "5th Belgian Light Dragoons",
          "at": [
-          4650,
-          1560
+          4635.0,
+          1560.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "quality": 0.55,
-         "experience": 0.4
+         "experience": 0.4,
+         "layout_note": "Moved 15 m along the line from 4650,1560 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "light_cav",
@@ -5558,13 +5620,14 @@
          "men": 450,
          "name": "6th Dutch Hussars",
          "at": [
-          4850,
-          1560
+          4865.0,
+          1557.0
          ],
          "facing": 180,
          "formation": "cav_line",
          "quality": 0.6,
-         "experience": 0.4
+         "experience": 0.4,
+         "layout_note": "Moved 15 m along the line from 4850,1560 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
         },
         {
          "type": "light_cav",
@@ -5675,12 +5738,13 @@
        "men": 64,
        "name": "Cleeves (KGL) battery",
        "at": [
-        3640,
-        2020
+        3635.8,
+        2020.0
        ],
        "facing": 180,
        "formation": "battery",
-       "quality": 0.75
+       "quality": 0.75,
+       "layout_note": "Moved 4 m along the line from 3640,2020 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
       },
       {
        "type": "foot_art_9",
@@ -5688,12 +5752,13 @@
        "men": 80,
        "name": "Lloyd battery",
        "at": [
-        3790,
-        2020
+        3784.8,
+        2020.0
        ],
        "facing": 180,
        "formation": "battery",
-       "quality": 0.75
+       "quality": 0.75,
+       "layout_note": "Moved 5 m along the line from 3790,2020 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
       },
       {
        "type": "foot_art_6",
@@ -5701,12 +5766,13 @@
        "men": 64,
        "name": "Rettberg (Hanoverian) battery",
        "at": [
-        3920,
-        2020
+        3929.5,
+        2020.0
        ],
        "facing": 180,
        "formation": "battery",
-       "quality": 0.75
+       "quality": 0.75,
+       "layout_note": "Moved 10 m along the line from 3920,2020 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
       },
       {
        "type": "foot_art_9",
