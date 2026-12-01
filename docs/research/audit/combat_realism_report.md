@@ -238,3 +238,17 @@ movement (engine-realism agent: fugitives, blocked friends), not mine.
 | `fire_harm` (existing) | Right formula for the unanswered-fire double count; WORSE alone (-15.4 at 16 seeds). |
 | `army_news` (existing) | Root fix for the Zama veterans; WORSE alone (-53.4). Needs the B1 morale base. |
 
+
+## Addendum: pod A/B results (whole suite unless noted; real-battle sums)
+
+| switch | 4 seeds | 8 seeds | per battle (largest) | verdict |
+|---|---|---|---|---|
+| `cav_strike` | -1.3 | -5.8 | seeds 5-8: Gaugamela -4.6, Hydaspes -4.6, Cannae +4.7, Hastings -2.2 | neutral (inside ±17) |
+| `rally_recharge` | -16.0 | -8.3 | seeds 1-4: Agincourt -5.3; seeds 5-8: Cannae +8.2, Gaugamela -3.6, Hastings -2.9 | neutral (inside ±17); 16-seed stage left running (`podget.sh cmb_rr_b16 cmb_rr_v16`) |
+| `eleph_flank` | +1.6 | running | Zama +1.6, Cynoscephalae +1.0, Hydaspes -0.5 | neutral at 4 seeds (`podget.sh cmb_ef_b8 cmb_ef_v8`) |
+| `resupply` (Hastings only, final code) | Hastings -2.8 | running | | neutral on score; disposition +8.9 locally |
+| all three of cav_strike + resupply + rally_recharge | -18.7 | cancelled | Agincourt -5.3, Cannae -4.2 | unclear |
+| `fire_harm` (existing) | -3.2 | -15.2 (16: -15.4) | Gaugamela -5.4, Thermopylae -4.4, Hastings +2.7 | WORSE at 16 |
+| `army_news` (existing) | -53.4 | | Pharsalus -24.5, Austerlitz -9.6, Zama -9.3 | WORSE |
+
+Defaults are bit-identical to 1edd723 (Hastings, Agincourt, Cynoscephalae, Zama seed 2 summaries compared).
