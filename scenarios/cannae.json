@@ -2723,6 +2723,132 @@
    "facing": 270,
    "facing_sd": 40,
    "desc": "Libyans pressing the Roman flanks from either side (Polybius 3.115.9-11, 3.116.8 [V])."
+  },
+  {
+   "id": "k_light_first",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_sling",
+   "b": "rom_vel",
+   "state": "first_contact",
+   "at": "06:45",
+   "sd": 15,
+   "mode": "any",
+   "desc": "The light troops engage first, in front of the armies (Polybius 3.115.1 [V]: 'the light-armed troops on each side were the first to engage'; Livy 22.47.1 [V]). Missile or hand to hand. Time: design, 15 min after deployment."
+  },
+  {
+   "id": "k_cav_river_first",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "car_cav_l",
+   "b": "rom_cav_r",
+   "state": "first_contact",
+   "at": "07:00",
+   "sd": 20,
+   "desc": "Hasdrubal's Spanish and Celtic horse meet the Roman horse between the river and the infantry (Polybius 3.115.2-3 [V]; Livy 22.47.1-3 [V]). Time: design (disposition d0700_*)."
+  },
+  {
+   "id": "k_cav_river_fight",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_cav_l",
+   "b": "rom_cav_r",
+   "state": "engaged",
+   "from": "07:00",
+   "to": "07:15",
+   "sd": 15,
+   "desc": "The horse fight on the river flank, 'front to front', dismounting and fighting man to man (Polybius 3.115.3-4 [V]; Livy 22.47.2-3 [V]: no room to wheel). Window: from contact to the Roman horse's flight, which Livy has short and Polybius 'brief'; design."
+  },
+  {
+   "id": "k_numid_allied",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_cav_r",
+   "b": "rom_cav_l",
+   "state": "engaged",
+   "from": "07:10",
+   "to": "07:40",
+   "sd": 20,
+   "mode": "any",
+   "desc": "The Numidians keep the allied horse busy on the other wing with their skirmishing style, 'neither inflicting nor suffering much' (Polybius 3.116.5 [V]; Livy 22.48.1 [V]). Missile or melee. Window: design, while Hasdrubal is busy at the river."
+  },
+  {
+   "id": "k_inf_first",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "car_centre",
+   "b": [
+    "rom_inf_r",
+    "rom_inf_c",
+    "rom_inf_l"
+   ],
+   "state": "first_contact",
+   "at": "07:30",
+   "sd": 20,
+   "desc": "The legions meet the Celtic and Iberian crescent, 'about the conclusion of the contest between the cavalry' (Livy 22.47.4 [V]; Polybius 3.115.4-5 [V]). Time: disposition d0730_*."
+  },
+  {
+   "id": "k_inf_centre",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_centre",
+   "b": "rom_inf_c",
+   "state": "engaged",
+   "from": "07:40",
+   "to": "08:30",
+   "sd": 20,
+   "desc": "The crescent stands 'for a short time', then gives ground while the Roman centre follows it in (Polybius 3.115.5-8 [V]; Livy 22.47.5-7 [V]). Window: contact to the closing of the Libyan jaws; design."
+  },
+  {
+   "id": "k_hasdrubal_allied",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_cav_l",
+   "b": "rom_cav_l",
+   "state": "first_contact",
+   "at": "07:55",
+   "sd": 20,
+   "desc": "Hasdrubal rides 'from the left to the support of the Numidians' and the allied horse is put to flight (Polybius 3.116.6-7 [V]). Polybius has them break at his approach, so the contact is with fugitives being cut down (the engine counts that). Time: disposition d0745_car_cav_l plus the ride."
+  },
+  {
+   "id": "k_libyan_w_flank",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_lib_w",
+   "b": "rom_inf_r",
+   "state": "first_contact",
+   "at": "08:15",
+   "sd": 20,
+   "on": "flank",
+   "desc": "The Libyans on the left 'faced to the right and, dressing by the left, charged their right flank' (Polybius 3.115.10-11 [V]; Livy 22.47.8 [V]). Time: disposition d0815_car_lib_w."
+  },
+  {
+   "id": "k_libyan_e_flank",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_lib_e",
+   "b": "rom_inf_l",
+   "state": "first_contact",
+   "at": "08:15",
+   "sd": 20,
+   "on": "flank",
+   "desc": "The Libyans on the right 'facing to the left, charged from the right upon the Roman flank' (Polybius 3.115.9 [V]). Time: disposition d0815_car_lib_e."
+  },
+  {
+   "id": "k_hasdrubal_rear",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "car_cav_l",
+   "b": [
+    "rom_inf_r",
+    "rom_inf_c",
+    "rom_inf_l"
+   ],
+   "state": "first_contact",
+   "at": "08:30",
+   "sd": 20,
+   "on": "rear",
+   "desc": "Hasdrubal's horse charges the legions in the rear 'in several places at once' (Polybius 3.116.7-8 [V]; Livy 22.47.10 [V] 'closed round them in the rear'). First contact on a rear face. Time: disposition d0830_car_cav_l."
   }
  ],
  "grading": {

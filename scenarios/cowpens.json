@@ -1148,6 +1148,118 @@
    ],
    "pos_sd": 150,
    "desc": "'On the British left, Pickens's militia opened a galling fire on the dragoons and Highlanders' (NPS brochure [V]); 'charged out from behind the hill ... to hit the 71st Highlanders on Tarleton's left flank and rear' (Wikipedia [S]). Round the American right, against the 71st at about x 900-1000; sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+  },
+  {
+   "id": "k_dragoons_rifles",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "drag_r",
+    "drag_l"
+   ],
+   "b": "rifles",
+   "state": "first_contact",
+   "at": "06:52",
+   "sd": 8,
+   "mode": "any",
+   "desc": "Tarleton's dragoons drive in the sharpshooters as the vanguard emerges (Wikipedia [S]; NPS brochure [V]). Missile or melee."
+  },
+  {
+   "id": "k_rifles_fire",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "rifles",
+   "b": "brline",
+   "state": "first_contact",
+   "at": "06:55",
+   "sd": 8,
+   "mode": "missile",
+   "desc": "The sharpshooters fire on the British line as it forms and advances, then fall back on Pickens (NPS brochure [V]). Missile."
+  },
+  {
+   "id": "k_militia_volleys",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "militia",
+   "b": "brline",
+   "state": "engaged",
+   "from": "07:00",
+   "to": "07:12",
+   "sd": 8,
+   "mode": "missile",
+   "desc": "Pickens' militia give their two volleys at killing range before retiring (NPS brochure [V]; Wikipedia [S]). Missile."
+  },
+  {
+   "id": "k_dragoons_militia",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "drag_r",
+   "b": "militia",
+   "state": "first_contact",
+   "at": "07:15",
+   "sd": 10,
+   "desc": "The 17th Light Dragoons on the British right pursue the retiring militia round the American left (NPS brochure [V]). Time: disposition dp_militia_retired_left (07:22)."
+  },
+  {
+   "id": "k_washington_dragoons",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "washington",
+   "b": "drag_r",
+   "state": "first_contact",
+   "at": "07:20",
+   "sd": 10,
+   "desc": "The dragoons are 'driven back in a fierce charge by Washington's cavalry' (Wikipedia [S]; NPS brochure [V])."
+  },
+  {
+   "id": "k_line_howard",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "brline",
+   "b": "howard",
+   "state": "engaged",
+   "from": "07:25",
+   "to": "07:42",
+   "sd": 10,
+   "mode": "any",
+   "desc": "The British line closes with Howard's Continentals on the forward crest and the lines exchange fire (NPS brochure [V]; JAR [S]). Missile or melee. Window: design, before the misread order at ~07:45."
+  },
+  {
+   "id": "k_71st_right",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "71st",
+   "b": "howard",
+   "state": "first_contact",
+   "at": "07:42",
+   "sd": 10,
+   "mode": "any",
+   "desc": "The 71st Highlanders come up on Howard's right, which prompts his order to refuse the flank at ~07:45 (Wikipedia [S]; NPS [V]). Missile or melee."
+  },
+  {
+   "id": "k_bayonet",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "howard",
+   "b": [
+    "brline",
+    "71st"
+   ],
+   "state": "engaged",
+   "from": "07:50",
+   "to": "08:00",
+   "sd": 8,
+   "desc": "Howard's line turns, fires at ~30 yd and charges with the bayonet (Wikipedia [S]; JAR 2025 [S]; Morgan to Greene 'at the point of the bayonet' [S]). Hand to hand."
+  },
+  {
+   "id": "k_legion_refused",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "legion_cav",
+   "b": "morgan",
+   "state": "not_engaged",
+   "sd": 10,
+   "desc": "The British Legion cavalry in reserve refused Tarleton's order to charge (JAR; Tarleton's own account [D], see grading section 1)."
   }
  ],
  "grading": {

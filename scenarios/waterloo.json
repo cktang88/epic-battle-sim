@@ -8879,6 +8879,164 @@
    "facing": 240,
    "facing_sd": 45,
    "desc": "Zieten's I Corps reached Wellington's left (Papelotte, Smohain) and attacked the French right from about 18:00-19:00 (Wikipedia [S]); position and facing wide. [derivation: docs/research/grading/waterloo.md, section 8]"
+  },
+  {
+   "id": "k_hougoumont_first",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "jerome",
+    "foy"
+   ],
+   "b": "hougoumont",
+   "state": "first_contact",
+   "at": "11:30",
+   "sd": 20,
+   "mode": "any",
+   "desc": "The attack on Hougoumont opens; Allies pushed out of the wood and orchard (Brown [S]; Wikipedia [S]; the start is given as 10:00-11:30, the scenario starts at 11:00)."
+  },
+  {
+   "id": "k_hougoumont_day",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "jerome",
+    "foy"
+   ],
+   "b": "hougoumont",
+   "state": "engaged",
+   "from": "12:00",
+   "to": "17:00",
+   "sd": 30,
+   "mode": "any",
+   "desc": "Reille's divisions fight for Hougoumont all afternoon (Wikipedia [S]; waterloo_review 11:30-13:00 onwards). Missile or melee."
+  },
+  {
+   "id": "k_derlon_ridge",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "donzelot",
+    "marcognet"
+   ],
+   "b": [
+    "picton",
+    "bylandt"
+   ],
+   "state": "first_contact",
+   "at": "13:50",
+   "sd": 20,
+   "mode": "any",
+   "desc": "d'Erlon's columns, advancing from ~13:30 over ~1,000 m, reach the ridge and Picton's and Bylandt's brigades (Wikipedia [S]). Missile or melee. Time: disposition dp_*_ridge (13:55)."
+  },
+  {
+   "id": "k_quiot_lhs",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "quiot",
+   "b": "baring",
+   "state": "engaged",
+   "from": "13:45",
+   "to": "14:15",
+   "sd": 20,
+   "mode": "any",
+   "desc": "Quiot's brigades attack La Haye Sainte on its south and west and east sides (Wikipedia [S]). Missile or melee."
+  },
+  {
+   "id": "k_heavies",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "union",
+    "household"
+   ],
+   "b": [
+    "donzelot",
+    "marcognet",
+    "quiot"
+   ],
+   "state": "first_contact",
+   "at": "14:05",
+   "sd": 15,
+   "desc": "The Household and Union Brigades charge downhill into d'Erlon's columns and take the 45e and 105e eagles (Wikipedia [S]). Time: disposition dp_*_charge (14:15)."
+  },
+  {
+   "id": "k_counter_charge",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "milhaud",
+    "jacquinot"
+   ],
+   "b": "union",
+   "state": "first_contact",
+   "at": "14:20",
+   "sd": 20,
+   "desc": "The Union Brigade, out of hand, is counter-charged by Milhaud's cuirassiers and Jacquinot's lancers (Wikipedia [S]; existing routs window 14:00-15:30)."
+  },
+  {
+   "id": "k_cav_squares",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "milhaud",
+    "guardcav_light",
+    "guardcav_heavy",
+    "kellermann"
+   ],
+   "b": [
+    "alten",
+    "cooke",
+    "brunswick",
+    "adam"
+   ],
+   "state": "first_contact",
+   "at": "15:55",
+   "sd": 20,
+   "mode": "any",
+   "desc": "Ney's cavalry, 'a little before 16:00', rides into the ~950 m between Hougoumont and La Haye Sainte against the squares (Wikipedia [S]). Time: disposition dp_milhaud_squares (16:15)."
+  },
+  {
+   "id": "k_bulow_lobau",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "bulow",
+   "b": "lobau",
+   "state": "first_contact",
+   "at": "16:30",
+   "sd": 30,
+   "mode": "any",
+   "desc": "The way to Plancenoit open at 16:30; the 15th Brigade drives Lobau out of Frichermont (Wikipedia [S]). Missile or melee."
+  },
+  {
+   "id": "k_plancenoit",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "youngguard",
+   "b": "bulow",
+   "state": "engaged",
+   "from": "18:00",
+   "to": "19:30",
+   "sd": 30,
+   "mode": "any",
+   "desc": "Eight Young Guard battalions go to Plancenoit, which changes hands five times (Wikipedia [S]). Missile or melee. Window: disposition dp_youngguard_plancenoit (18:15), design."
+  },
+  {
+   "id": "k_guard_attack",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "middleguard",
+   "b": [
+    "maitland",
+    "halkett",
+    "adam",
+    "chasse"
+   ],
+   "state": "first_contact",
+   "at": "19:50",
+   "sd": 15,
+   "mode": "any",
+   "desc": "'At around 19:30' five Middle Guard battalions are led obliquely onto Wellington's centre-right against Maitland, Halkett, Chasse and the 52nd (Wikipedia [S]); ~1 km at the pas ordinaire is 15-25 min. Missile or melee. Time: disposition dp_middleguard_attack (19:50)."
   }
  ],
  "grading": {

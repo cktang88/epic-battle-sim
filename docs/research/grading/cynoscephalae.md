@@ -196,3 +196,27 @@ Frontage of Philip's right: about 8,000 men (Hammond's lower count is about 5,00
 | `cyn_d1015_mac_right` | 10:15 | `mac_right` | pos (1850, 2650) sd 300; facing 180 sd 30 | Philip's division, 'much farther forward than the rest of the enemy', still pressing the Roman left down the slope when the tribune falls on its rear (Polybius 18.26.2-3 [V]; Livy 33.9.8 [V]). Lower south slope, facing south; time [C] (the conduct doc's P4). |
 | `cyn_d1015_tribune` | 10:15 | `tribune` | pos (1950, 2400) sd 300; facing 180 sd 45 | The tribune with about twenty maniples has left the victorious right and, by a small circuit, got behind Philip's phalanx and charges its rear (Polybius 18.26.1-4 [V]; Livy 33.9.8 'parvo circuitu ... fell on the rear of the enemy's right wing' [V]). Upslope (north) of the phalanx, facing south into its back. |
 | `cyn_d1015_rom_right` | 10:15 | `rom_right` | pos (3400, 2050) sd 300 | The rest of the Roman right pursues the broken left onto the ridge: 'the Romans in their pursuit of his left wing were already approaching the tops of the hills' (Polybius 18.26.6 [V]). On the crest (y 2050) where the left had stood. |
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Polybius 18.21-27 and Livy 33.7-10 [V]: Philip's right charged downhill into the Roman left and drove it back; the Roman right stood as ordered until Flamininus led it, elephants first, at the Macedonian left still in column on the crest, and broke it; a tribune with twenty maniples came round behind Philip's victorious right. Clock times are the conduct doc's phases P2-P4 [C] as used in the disposition section.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_right_charge` | mac_right | rom_left | first_contact | first contact 08:50 (15) | melee | A |
+| `k_right_push` | mac_right | rom_left | engaged | 09:00-10:10 (20) | melee | A |
+| `k_rright_waits` | rom_right | macedon | not_engaged | 08:30-09:10 (10) | melee | B |
+| `k_rright_left` | rom_right | mac_left | first_contact | first contact 09:30 (15) | melee | A |
+| `k_rright_pursuit` | rom_right | mac_left | engaged | 09:40-10:10 (20) | melee | B |
+| `k_tribune_rear` | tribune | mac_right | first_contact | first contact 10:15 (20) | flank_or_rear | A |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_right_charge`: Philip's right, 'charging down hill and superior in weight', meets the Roman left (Polybius 18.24.8-18.25.2 [V]; Livy 33.9.1 [V]). Time: existing window 08:30-09:20, design.
+- `k_right_push`: The phalanx drives the Roman left down the slope; 'some having already fallen and the rest slowly retiring' (Polybius 18.25.2-3 [V]); still pressing when the tribune strikes (18.26.2-3 [V]). Window: disposition cyn_d0900 to cyn_d1015.
+- `k_rright_waits`: Flamininus orders his right 'to remain where they were, and the elephants in front of them' (Polybius 18.23.8 [V]; Livy 33.8.6 [V]) until he sees his left give way (18.25.3-4).
+- `k_rright_left`: The Roman right, elephants first, strikes the Macedonian left as it tops the ridge in column (Polybius 18.25.5-7 [V]; Livy 33.9.3-4 [V]). Time: disposition cyn_d0930.
+- `k_rright_pursuit`: The broken left is pursued up onto the ridge tops (Polybius 18.26.6 [V]). Contact with fugitives counts.
+- `k_tribune_rear`: A tribune with about twenty maniples leaves the victorious right and charges the rear of Philip's phalanx (Polybius 18.26.1-4 [V]; Livy 33.9.8 'parvo circuitu' [V]). First contact on a flank or rear face. Time: disposition cyn_d1015.

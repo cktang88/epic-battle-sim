@@ -2584,6 +2584,121 @@
    "facing": 0,
    "facing_sd": 30,
    "desc": "The right of the phalanx has followed the wedge into the Persian centre, 'in dense array and bristling with long pikes' (Arrian 3.14.3 [V]); after Darius' flight it stands on the ground the Persian centre held, facing north. Time [C] (the sources give none)."
+  },
+  {
+   "id": "k_flank_guard",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "per_left",
+   "b": [
+    "mac_menidas",
+    "mac_prodromoi",
+    "mac_flankguard"
+   ],
+   "state": "first_contact",
+   "at": "07:15",
+   "sd": 20,
+   "desc": "Darius orders the front of his left to ride round Alexander's right; the Scythians and Bactrians fight Menidas, Aristo's Paeonians and the mercenaries (Arrian 3.13.2-4 [V]; Curtius 4.15.2 [V]). Time: disposition gau_d0715_per_left."
+  },
+  {
+   "id": "k_flank_fight",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "per_left",
+   "b": "mac_right",
+   "state": "engaged",
+   "from": "07:20",
+   "to": "07:45",
+   "sd": 20,
+   "desc": "The cavalry fight on the right flank goes on, squadron after squadron (Arrian 3.13.3-4 [V]; Diodorus 17.58.2-5 [V]). Window: until the wedge, design."
+  },
+  {
+   "id": "k_chariots",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "per_chariots_l",
+    "per_chariots_c"
+   ],
+   "b": [
+    "mac_light",
+    "mac_phalanx",
+    "mac_comp"
+   ],
+   "state": "first_contact",
+   "at": "07:25",
+   "sd": 20,
+   "mode": "any",
+   "desc": "The scythed chariots are launched at Alexander and the phalanx; the Agrianians and javelin men meet them, some pass through the opened ranks (Arrian 3.13.5-6 [V]; Curtius 4.15.14-17 [V]). Missile or melee."
+  },
+  {
+   "id": "k_wedge_darius",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "mac_comp",
+   "b": "per_centre",
+   "state": "first_contact",
+   "at": "07:45",
+   "sd": 20,
+   "desc": "Alexander wheels into the gap and leads the Companions in a wedge 'straight towards Darius himself' (Arrian 3.14.2 [V]; Curtius 4.15.20 [V]; Diodorus 17.60.1 [V]). Time: disposition gau_d0745_mac_comp."
+  },
+  {
+   "id": "k_phalanx_centre",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "mac_phalanx",
+   "b": "per_centre",
+   "state": "engaged",
+   "from": "07:50",
+   "to": "08:15",
+   "sd": 20,
+   "desc": "The phalanx follows the wedge 'in dense array and bristling with long pikes' into the Persian centre (Arrian 3.14.3 [V]). Window: design, to the flight."
+  },
+  {
+   "id": "k_mazaeus_first",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "per_right",
+   "b": "mac_left",
+   "state": "first_contact",
+   "at": "07:35",
+   "sd": 20,
+   "desc": "Mazaeus' horse rides round Parmenion's left and attacks it in flank (Arrian 3.14.6 [V]; Diodorus 17.59.5, 17.60.5 [V]). Time: existing window 07:10-08:30, design."
+  },
+  {
+   "id": "k_parmenion_pressed",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "per_right",
+   "b": "mac_left",
+   "state": "engaged",
+   "from": "07:45",
+   "to": "08:30",
+   "sd": 20,
+   "desc": "Parmenion's wing is hard pressed, 'put up a stout resistance', and sends to Alexander for help (Diodorus 17.60.5-7 [V]; Curtius 4.15.6 [V]; Arrian 3.15.1 [D]). Window: design."
+  },
+  {
+   "id": "k_second_reserve",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "mac_second",
+   "b": "per_army",
+   "state": "not_engaged",
+   "from": "06:30",
+   "to": "07:45",
+   "sd": 20,
+   "desc": "The second line stands as a reserve, to face about only if the army is surrounded (Arrian 3.11.8-3.12.1 [V]; Diodorus 17.57.4 [V]): no contact before the breakthrough to the baggage."
+  },
+  {
+   "id": "k_second_baggage",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "mac_second",
+   "b": "per_indian",
+   "state": "first_contact",
+   "at": "08:05",
+   "sd": 25,
+   "desc": "The Indian and Persian horse ride through the gap to the baggage; the commanders of the second line face about and fall on their rear (Arrian 3.14.5-6 [V]). Time: after Simmias' halt (gau_d0745_tx_simmias), design."
   }
  ],
  "grading": {

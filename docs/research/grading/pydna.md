@@ -200,3 +200,29 @@ The phalanx on the plain at y 1850 facing south, the Roman line at y 2750-2965 f
 | pd1615_mac_agema | picked men | 16:15 | pos [3126,2720] (200), facing (30) | Plutarch 21.6 [V] |
 
 Kept: `pyd_pc_flight` (a fugitive position, which a disposition cannot test). Replaced: `pyd_pc_contact` (now pd1550_mac_pc) and `pyd_agema_hold`.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Plutarch Aem. 16-22 and Livy 44.40-42 [V] (Perrin, Spillan): the battle began at the river over a loose horse; the phalanx struck the Paelignians first, then the legions; Paullus' legion went against the Chalkaspides and Albinus' against the Leukaspides, into the gaps of the phalanx; the 3,000 picked men fought on and were cut to pieces; Perseus' cavalry never engaged. Clock: Plutarch 22.1 'began fighting at three o'clock ... victorious within an hour'; Livy 44.40.2 'about the ninth hour'.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_river` | mac_thracians | rom_guard | first_contact | first contact 14:50 (20) | any | B |
+| `k_phalanx_pael` | mac_pc, mac_agema | rom_pael | first_contact | first contact 15:40 (20) | melee | B |
+| `k_phalanx_legions` | mac_pl, mac_pc, mac_pr | leg1, leg2, alaS, alaD | first_contact | first contact 15:50 (20) | melee | A |
+| `k_leg1_chalk` | leg1 | mac_pr | engaged | 16:10-16:35 (20) | melee | A |
+| `k_leg2_leuk` | leg2 | mac_pl | engaged | 16:10-16:35 (20) | melee | B |
+| `k_agema_last` | mac_agema | roman | engaged | 16:15-16:40 (20) | melee | B |
+| `k_cav_never` | mac_cav | roman | not_engaged | start-end (15) | melee | A |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_river`: The fight begins at the river over a loose horse: Thracians against the Roman river guard (Plut. Aem. 18.1-3 [V]; Livy 44.40.4-7 [V]). Time: 'about the ninth hour' (Livy 44.40.2).
+- `k_phalanx_pael`: The phalanx comes on and strikes the Paelignians first; they fall back toward Mount Olocrus (Plut. Aem. 20.1-5 [V]; Livy 44.40.7-8 [V]).
+- `k_phalanx_legions`: The phalanx meets the Roman line 'two furlongs from the Roman camp' (Plut. Aem. 18.9 [V]; Livy 44.40.6 [V]). Time: disposition pd1550_*.
+- `k_leg1_chalk`: Paullus leads one legion against the Chalkaspides and breaks into the gaps of the phalanx (Livy 44.41.1-2 [V]; Plut. Aem. 20.7-9 [V]). Window: disposition pd1610_leg1, design.
+- `k_leg2_leuk`: L. Albinus leads the second legion against the Leukaspides, 'the middle of the army' (Livy 44.41.1-2 [V], 44.40.5 [V]). Window: disposition pd1610_leg2, design.
+- `k_agema_last`: The 3,000 picked men 'remained in order and kept on fighting' and were cut to pieces (Plut. Aem. 21.6 [V]). Window: disposition pd1615_mac_agema, design.
+- `k_cav_never`: Perseus' cavalry never closes: the horse fled first and unhurt (Livy 44.42.2 [V]; grading PY-3), the king having ridden off to the city (Plut. Aem. 19 [V]).

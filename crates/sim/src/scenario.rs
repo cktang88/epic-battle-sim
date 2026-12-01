@@ -609,6 +609,22 @@ pub struct Checkpoint {
     pub test: CheckTest,
 }
 impl Checkpoint {
+    /// The commands this checkpoint is about (for the per-command breakdown).
+    pub fn commands(&self) -> Vec<String> {
+        match &self.test {
+            CheckTest::Losses { command: Some(c), .. } => vec![c.clone()],
+            CheckTest::Routs { command, .. }
+            | CheckTest::Contact { command, .. }
+            | CheckTest::LeaderKilled { command, .. }
+            | CheckTest::NoBreakInFormation { command, .. }
+            | CheckTest::Position { command, .. }
+            | CheckTest::RearShed { command, .. }
+            | CheckTest::OnField { command, .. }
+            | CheckTest::Disposition { command, .. } => vec![command.clone()],
+            CheckTest::Engagement { a, b, .. } => a.ids().into_iter().chain(b.ids()).map(|s| s.to_string()).collect(),
+            _ => vec![],
+        }
+    }
     pub fn aspect(&self) -> String {
         if let Some(a) = &self.aspect {
             return a.clone();
@@ -617,6 +633,7 @@ impl Checkpoint {
             CheckTest::Winner { .. } | CheckTest::ZoneHeld { .. } | CheckTest::ArmyBreaks { .. } => "objective",
             CheckTest::Position { .. } => "position",
             CheckTest::Disposition { .. } => "disposition",
+            CheckTest::Engagement { .. } => "contact",
             CheckTest::Losses { .. } | CheckTest::LossRatio { .. } => "losses",
             CheckTest::LeaderKilled { .. } => "leaders",
             _ => "event",
@@ -643,6 +660,10 @@ pub struct Grading {
     /// in the wrong places is not that battle, whatever its casualty figures
     #[serde(default = "three")]
     pub disposition: f32,
+    /// who fought whom, and when (engagement keyframes): three times the minor aspects, like
+    /// dispositions -- a battle where the wrong blocks meet, or meet at the wrong hour, is another battle
+    #[serde(default = "three")]
+    pub contact: f32,
     /// why these weights (the sides' aims, what the sources are confident about)
     #[serde(default)]
     pub note: String,
@@ -655,7 +676,7 @@ fn three() -> f32 {
 }
 impl Default for Grading {
     fn default() -> Self {
-        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, note: String::new() }
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, note: String::new() }
     }
 }
 impl Grading {
@@ -667,6 +688,7 @@ impl Grading {
             "losses" => self.losses,
             "leaders" => self.leaders,
             "disposition" => self.disposition,
+            "contact" => self.contact,
             _ => 1.0,
         }
     }
@@ -747,9 +769,73 @@ pub enum CheckTest {
         #[serde(default)]
         spread_sd: Option<f32>,
     },
+    /// Engagement keyframe: who fought whom, and when, according to the sources. `a` and `b` are a
+    /// command or a list of commands on each side (subordinate commands included). `state`:
+    /// - `engaged`: in contact through [from, to] (`to` defaults to the end). The run is scored on
+    ///   the share m of the window's minutes in which the pair is engaged; the miss is read as the
+    ///   equivalent timing shift (1-m)*L of a window of length L (when m = 0, L plus the distance to
+    ///   the nearest contact outside the window; never in contact: z = 4);
+    /// - `not_engaged`: no contact in [from, to]; the miss is the minutes in contact inside it;
+    /// - `first_contact`: the first contact at or after `from` comes at `at`; the miss is the
+    ///   difference (never in contact: the time left to the end, at least 3 sd).
+    /// z = miss / sd (`sd` in minutes, default 15) and closeness exp(-z^2/2), as for dispositions.
+    /// `mode`: "melee" (default: bodies touching, the engine's contact list, including fugitives
+    /// being cut down), "missile" (either side's shot or arrows hitting the other) or "any".
+    /// `on`: count only contact that strikes `b` on its "flank", "rear" or "flank_or_rear".
+    /// A pair counts as engaged in a minute when it touched within the last 3 minutes: melee came
+    /// in bouts with lulls between them (Sabin, JRS 90, 2000; docs/research/params/melee_bouts_lulls.md),
+    /// and a lull is still the same fight.
+    Engagement {
+        a: Cmds,
+        b: Cmds,
+        state: EngState,
+        #[serde(default)]
+        from: Option<String>,
+        #[serde(default)]
+        to: Option<String>,
+        #[serde(default)]
+        at: Option<String>,
+        #[serde(default = "eng_sd")]
+        sd: f32,
+        #[serde(default)]
+        mode: Option<String>,
+        #[serde(default)]
+        on: Option<String>,
+    },
 }
 fn pos_sd() -> f32 {
     150.0
+}
+fn eng_sd() -> f32 {
+    15.0
+}
+
+/// One command id or a list of them (engagement keyframes).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Cmds {
+    One(String),
+    Many(Vec<String>),
+}
+impl Cmds {
+    pub fn ids(&self) -> Vec<&str> {
+        match self {
+            Cmds::One(s) => vec![s.as_str()],
+            Cmds::Many(v) => v.iter().map(|s| s.as_str()).collect(),
+        }
+    }
+}
+
+/// What an engagement keyframe asserts about a pair of command groups.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EngState {
+    /// in contact through the window [from, to]
+    Engaged,
+    /// not in contact at any time in the window [from, to]
+    NotEngaged,
+    /// first contact (at or after `from`, default the start) at `at`
+    FirstContact,
 }
 fn facing_sd() -> f32 {
     20.0

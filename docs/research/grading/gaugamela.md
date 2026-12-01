@@ -205,3 +205,33 @@ The three position checks of Section 3 (`gau_simmias_halt`, `gau_comp_contact`, 
 | `gau_d0745_mac_left` | 07:45 | `mac_left` | pos (3050, 2650) sd 350 | Parmenion's wing stands and is pressed by Mazaeus, who rides round its left and attacks it in flank (Arrian 3.14.6 [V]; Diodorus 17.60.5-6 'Parmenion ... put up a stout resistance' [V]; Curtius 4.15.6 [V]). Where it stood after the advance. |
 | `gau_d0745_per_right` | 07:45 | `per_right` | pos (2300, 2800) sd 450 | Mazaeus' horse round the Macedonian left, on its flank and towards its rear (Arrian 3.14.6 'rode round Alexander's left wing and attacked Parmenio in flank' [V]; Diodorus 17.59.5 [V]). |
 | `gau_d0830_mac_phalanx` | 08:30 | `mac_phalanx` | pos (4100, 1750) sd 350; facing 0 sd 30 | The right of the phalanx has followed the wedge into the Persian centre, 'in dense array and bristling with long pikes' (Arrian 3.14.3 [V]); after Darius' flight it stands on the ground the Persian centre held, facing north. Time [C] (the sources give none). |
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Arrian 3.11-15, Curtius 4.12-16 and Diodorus 17.55-61 [V]: the Persian left rode round the Macedonian right and fought the flank guard; the chariots failed against the light troops; Alexander's wedge went through the gap at Darius; Mazaeus rode round Parmenion's left and pressed him hard; the Indian and Persian horse rode through the gap in the phalanx to the baggage, where the second line faced about and fell on them. The second line was a reserve to face about only if surrounded. Clock times are the disposition section's (oblique march 07:00, flank fight 07:15, the wedge 07:45).
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_flank_guard` | per_left | mac_menidas, mac_prodromoi, mac_flankguard | first_contact | first contact 07:15 (20) | melee | B |
+| `k_flank_fight` | per_left | mac_right | engaged | 07:20-07:45 (20) | melee | B |
+| `k_chariots` | per_chariots_l, per_chariots_c | mac_light, mac_phalanx, mac_comp | first_contact | first contact 07:25 (20) | any | B |
+| `k_wedge_darius` | mac_comp | per_centre | first_contact | first contact 07:45 (20) | melee | A |
+| `k_phalanx_centre` | mac_phalanx | per_centre | engaged | 07:50-08:15 (20) | melee | B |
+| `k_mazaeus_first` | per_right | mac_left | first_contact | first contact 07:35 (20) | melee | A |
+| `k_parmenion_pressed` | per_right | mac_left | engaged | 07:45-08:30 (20) | melee | B |
+| `k_second_reserve` | mac_second | per_army | not_engaged | 06:30-07:45 (20) | melee | B |
+| `k_second_baggage` | mac_second | per_indian | first_contact | first contact 08:05 (25) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_flank_guard`: Darius orders the front of his left to ride round Alexander's right; the Scythians and Bactrians fight Menidas, Aristo's Paeonians and the mercenaries (Arrian 3.13.2-4 [V]; Curtius 4.15.2 [V]). Time: disposition gau_d0715_per_left.
+- `k_flank_fight`: The cavalry fight on the right flank goes on, squadron after squadron (Arrian 3.13.3-4 [V]; Diodorus 17.58.2-5 [V]). Window: until the wedge, design.
+- `k_chariots`: The scythed chariots are launched at Alexander and the phalanx; the Agrianians and javelin men meet them, some pass through the opened ranks (Arrian 3.13.5-6 [V]; Curtius 4.15.14-17 [V]). Missile or melee.
+- `k_wedge_darius`: Alexander wheels into the gap and leads the Companions in a wedge 'straight towards Darius himself' (Arrian 3.14.2 [V]; Curtius 4.15.20 [V]; Diodorus 17.60.1 [V]). Time: disposition gau_d0745_mac_comp.
+- `k_phalanx_centre`: The phalanx follows the wedge 'in dense array and bristling with long pikes' into the Persian centre (Arrian 3.14.3 [V]). Window: design, to the flight.
+- `k_mazaeus_first`: Mazaeus' horse rides round Parmenion's left and attacks it in flank (Arrian 3.14.6 [V]; Diodorus 17.59.5, 17.60.5 [V]). Time: existing window 07:10-08:30, design.
+- `k_parmenion_pressed`: Parmenion's wing is hard pressed, 'put up a stout resistance', and sends to Alexander for help (Diodorus 17.60.5-7 [V]; Curtius 4.15.6 [V]; Arrian 3.15.1 [D]). Window: design.
+- `k_second_reserve`: The second line stands as a reserve, to face about only if the army is surrounded (Arrian 3.11.8-3.12.1 [V]; Diodorus 17.57.4 [V]): no contact before the breakthrough to the baggage.
+- `k_second_baggage`: The Indian and Persian horse ride through the gap to the baggage; the commanders of the second line face about and fall on their rear (Arrian 3.14.5-6 [V]). Time: after Simmias' halt (gau_d0745_tx_simmias), design.

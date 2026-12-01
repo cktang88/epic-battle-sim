@@ -9072,6 +9072,125 @@
    "facing": 90,
    "facing_sd": 30,
    "desc": "Friant's division on the Goldbach between Telnitz and Sokolnitz after its counter-attacks (historyofwar: from ~10:00 [S]), facing east. Real-ground frame: grading/austerlitz.md section 9. [derivation: docs/research/grading/austerlitz.md, section 9]"
+  },
+  {
+   "id": "k_telnitz",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "kien_inf",
+    "col1"
+   ],
+   "b": "legrand_tel",
+   "state": "first_contact",
+   "at": "08:00",
+   "sd": 20,
+   "desc": "First contact at Telnitz ~08:00, which the 3e Ligne defended (Wikipedia [S]; warhistory.org 2019 [S])."
+  },
+  {
+   "id": "k_sokolnitz",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "col2",
+    "col3"
+   ],
+   "b": "legrand_sok",
+   "state": "first_contact",
+   "at": "08:30",
+   "sd": 30,
+   "desc": "Langeron's 2nd and Przybyszewski's 3rd Columns come down on Sokolnitz, held by the 26e Legere (Wikipedia [S]). Time: after Telnitz, design (07:00-09:00 descent)."
+  },
+  {
+   "id": "k_col4_surprised",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "col4",
+   "b": "napoleon",
+   "state": "not_engaged",
+   "from": "06:30",
+   "to": "08:45",
+   "sd": 15,
+   "desc": "The 4th Column is held back on the plateau and is surprised by Soult's attack out of the mist (historyofwar [S]; Wikipedia [S])."
+  },
+  {
+   "id": "k_pratzeberg",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "st_hilaire",
+   "b": "col4",
+   "state": "first_contact",
+   "at": "09:15",
+   "sd": 20,
+   "desc": "St-Hilaire climbs to the Pratzeberg and meets the 4th Column as it turns back to retake the plateau (Wikipedia [S]; historyofwar [S]). Mist clears ~08:45, attack ordered ~09:00."
+  },
+  {
+   "id": "k_vandamme",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "vandamme",
+   "b": "col4",
+   "state": "first_contact",
+   "at": "09:30",
+   "sd": 25,
+   "desc": "Vandamme's division climbs toward the Stare Vinohrady against Kollowrath's and Miloradovich's troops (Wikipedia [S])."
+  },
+  {
+   "id": "k_friant",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "friant",
+   "b": [
+    "kienmayer",
+    "col1",
+    "col2",
+    "col3"
+   ],
+   "state": "first_contact",
+   "at": "10:00",
+   "sd": 30,
+   "desc": "Friant counter-attacks at Telnitz and Sokolnitz from ~10:00 (historyofwar [S])."
+  },
+  {
+   "id": "k_rguard",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "rguard_inf",
+   "b": "vandamme",
+   "state": "first_contact",
+   "at": "13:00",
+   "sd": 30,
+   "desc": "The Russian Guard moves ~11:30 and assaults the Stare Vinohrady ~13:00, breaking Vandamme's first line (historyofwar [S]; frenchempire [S])."
+  },
+  {
+   "id": "k_rapp",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "guard_cav",
+   "b": "rguard_cav",
+   "state": "first_contact",
+   "at": "13:15",
+   "sd": 30,
+   "desc": "Napoleon sends Rapp with the Guard Chasseurs and Mamelukes, then the Grenadiers a Cheval; the Russian Guard cavalry breaks (warhistory.org 2019 [S]; frenchempire [S]). The hour is not sourced [U]; disposition dp_guard_cav_rapp (13:15)."
+  },
+  {
+   "id": "k_turn_south",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "st_hilaire",
+    "vandamme"
+   ],
+   "b": [
+    "col1",
+    "col2",
+    "col3"
+   ],
+   "state": "first_contact",
+   "from": "13:30",
+   "at": "14:15",
+   "sd": 40,
+   "desc": "With the centre won, St-Hilaire and Vandamme turn south onto the rear of the Allied left (Wikipedia [S]; conduct doc CA-10 [S]). First contact after 13:30."
   }
  ],
  "grading": {

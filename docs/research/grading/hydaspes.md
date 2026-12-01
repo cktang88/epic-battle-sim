@@ -187,3 +187,29 @@ The infantry interval was fixed in the scenario. The infantry stood 160 m behind
 | `hyd_d0915_mac_coenus` | 09:15 | `mac_coenus` | pos (2300, 3100) sd 700 | Coenus, sent with his own and Demetrius' hipparchies to keep close behind the Indian horse when it rode out against Alexander, appears in its rear (Arrian 5.16.3, 5.17.1 [V]); by now the Indian cavalry 'collected from all parts' faces Alexander at the Indian left, so Coenus is behind it, south of the line on the left half. Whether he rode round the Indian right or left is disputed (hydaspes.md), hence sd 700; replaces a position check that put him behind the right-wing horse's deployed ground. |
 | `hyd_d0900_ind_inf` | 09:00 | `ind_inf` | pos (3100, 2750) sd 400 | The crowding of the Indian army: the cavalry driven back on the elephants 'as to a friendly wall', the beasts 'cooped up into a narrow space', and Alexander's horse surrounding the whole line while the phalanx locked shields and pressed (Arrian 5.17.2-7 [V]). The infantry is pressed together where it stood, not advancing: sd 400 around its line. Time [C]: after the Indian horse is beaten and the phalanx engaged, before the flight (the sim's cav_defeated and phalanx_contact medians are 08:19 and 08:44). |
 | `hyd_d1000_mac_phalanx` | 10:00 | `mac_phalanx` | pos (3250, 2550) sd 350; facing 180 sd 25 | The phalanx has gone forward against the elephants and stands locked shield to shield pressing the Indian line (Arrian 5.17.3, 5.17.7 [V]): just in front of the elephant line (y 2650), facing south; time [C]. |
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Arrian Anabasis 5.14-18 [V] (Chinnock; 5.16 partly from the conduct doc [D]): Alexander beat Porus' son's sortie; the horse archers, then Alexander with the Companions and the Bactrians, attacked the Indian left; Coenus appeared behind the Indian horse; the phalanx was told not to engage until the Indian horse was disordered, then pressed the elephants and infantry with locked shields; Craterus crossed only at the end. No source gives a clock time; times are the disposition section's reconstruction.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_son` | mac_alex | ind_son | first_contact | first contact 07:30 (20) | melee | B |
+| `k_horsearch` | mac_horsearch | ind_cavl | first_contact | first contact 08:40 (20) | missile | B |
+| `k_alex_left` | mac_alex | ind_cavl | first_contact | first contact 08:50 (20) | melee | A |
+| `k_coenus_rear` | mac_coenus | ind_cavl, ind_cavr | first_contact | first contact 09:15 (25) | flank_or_rear | A |
+| `k_phalanx_waits` | mac_phalanx | ind_army | not_engaged | 07:00-09:00 (15) | melee | B |
+| `k_phalanx_elephants` | mac_phalanx | ind_eleph, ind_inf | engaged | 09:30-10:30 (25) | melee | A |
+| `k_craterus_late` | mac_craterus | ind_army | not_engaged | 07:00-10:30 (30) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_son`: Porus' son comes against the landing with 2,000 horse and 120 chariots and is routed by Alexander's horse (Arrian 5.14.3-5.15.2 [V]). Time: existing window 07:00-09:00, design.
+- `k_horsearch`: The Dahae horse archers attack the Indian left first and throw it into disorder (Arrian 5.16.4 [D]). Missile. Time: disposition hyd_d0845_mac_alex.
+- `k_alex_left`: Alexander leads the Companions and Bactrians against the Indian left-wing horse (Arrian 5.16.2-4 [V]). Time: disposition hyd_d0845_mac_alex.
+- `k_coenus_rear`: Coenus, keeping close behind the Indian horse, appears in its rear (Arrian 5.16.3, 5.17.1 [V]). First contact on a flank or rear face. Time: disposition hyd_d0915_mac_coenus.
+- `k_phalanx_waits`: The phalanx is rested out of reach and told not to engage until the Indian horse is disordered (Arrian 5.16.1-3 [V]).
+- `k_phalanx_elephants`: The phalanx, shields locked, presses the elephants and the infantry crowded among them (Arrian 5.17.3, 5.17.6-7 [V]). Window: disposition hyd_d0900 to hyd_d1000, design.
+- `k_craterus_late`: Craterus was to cross at the camp only once the Indians were 'already involved in battle' (Arrian 5.12.1 [F]); he came over at the end and took up the pursuit (Arrian 5.18.1 [S, conduct doc]).

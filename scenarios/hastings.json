@@ -1800,6 +1800,89 @@
    "facing": 0,
    "facing_sd": 20,
    "desc": "Norman army front at the wall matches the English line it attacks: the English line was 'very difficult to encircle' (WP [V]) with wood and wet ground on its flanks (Bennett, via conduct section 3.1 [S]), so the attack did not overlap it much. Front 650 m sd 250 m (no source gives the Norman frontage). Map: Senlac crest = ridge axis y=500, x 450-1600 (scenario heights[0]); English line 678-1325 on the crest (OOB). Derivation: docs/research/grading/hastings.md section 8."
+  },
+  {
+   "id": "k_arrows_first",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "bre_arch",
+    "nor_arch",
+    "fla_arch"
+   ],
+   "b": "english",
+   "state": "first_contact",
+   "at": "09:15",
+   "sd": 20,
+   "mode": "missile",
+   "desc": "The archers and crossbowmen in front come close and shoot first (WP [V]; Carmen ll.411-412 [V]); 'the third hour' (Jumieges VII.15 [V]). Missile contact."
+  },
+  {
+   "id": "k_foot_wall",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "bre_inf",
+    "nor_inf",
+    "fla_inf"
+   ],
+   "b": "english",
+   "state": "first_contact",
+   "at": "09:45",
+   "sd": 20,
+   "desc": "Then the mailed foot come up to the shield wall; the English answer with javelins, axes and stones (WP [V]). Time: existing window 09:15-10:15."
+  },
+  {
+   "id": "k_horse_wall",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "bre_kn",
+    "nor_kn1",
+    "fla_kn"
+   ],
+   "b": "english",
+   "state": "first_contact",
+   "at": "10:05",
+   "sd": 25,
+   "desc": "The cavalry come up last and fight with swords 'for some time' (WP [V]). Time: disposition 10:15, design."
+  },
+  {
+   "id": "k_breton_gyrth",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "breton",
+   "b": "gyrth",
+   "state": "engaged",
+   "from": "10:00",
+   "to": "10:30",
+   "sd": 20,
+   "desc": "The Bretons on the Norman left fight the English wing opposite before they turn back (WP [V]; the Carmen puts the Bretons on the right [V]; the scenario follows WP). Window: from the assault to the Breton flight (existing routs window 10:00-11:15)."
+  },
+  {
+   "id": "k_long_assault",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "norman",
+   "b": "english",
+   "state": "engaged",
+   "from": "11:30",
+   "to": "15:30",
+   "sd": 30,
+   "mode": "any",
+   "desc": "After the Breton flight the Normans attack 'more vehemently'; one side attacks 'with sallies and different movements', the other endures 'as though fixed to the earth' (WP [V]); carnage 'until nightfall' (Jumieges [V]). Missile or melee: archery filled the pauses (Wace [S])."
+  },
+  {
+   "id": "k_standard",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "centre",
+   "b": "royal",
+   "state": "engaged",
+   "from": "16:00",
+   "to": "16:45",
+   "sd": 30,
+   "desc": "The duke's Normans at Harold's standard at the end, where he dies about twilight (Carmen [V]; Florence of Worcester, Tapestry [S]). Time: disposition 16:15, design."
   }
  ],
  "grading": {

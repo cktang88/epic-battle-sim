@@ -178,3 +178,29 @@ The position checks `spartan_horse_falls_on_phalanx`, `allies_cross_trench` and 
 - **Allied left target.** It now attacks the Boeotian wing opposite (named target `boeotian_right`), not the ground at (1130,1250). The old point took the allies 650 m forward, past the refused wing and onto the column's flank and rear. No source puts them there.
 - **Allied withdrawal.** The allies withdraw behind the trench to the camp, in line, once the Lacedaemonian wing is breaking or the king is down (Xen 6.4.14 [V]).
 - **Frontages.** The allied line is now 800 m for 7 × 113 m bodies (it was 675 m, with the bodies overlapping). The Boeotian right is now 287 m for 5 × 56 m (it was 225 m).
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Xenophon Hell. 6.4.10-15 and Diodorus 15.55-56 [V], Plutarch Pel. 23 [S]. The horse met first; the Theban column and the Sacred Band struck the Spartan right about the king; the refused Boeotian wing avoided battle; the Spartans fell back to their camp, where the fighting ended. Clock times are the scenario's (start 13:00) as in the disposition section.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_cav_first` | boeotian_cav | spartan_cav | first_contact | first contact 13:05 (8) | melee | A |
+| `k_column_spartiates` | theban_column | spartiates | first_contact | first contact 13:15 (10) | melee | A |
+| `k_column_fight` | theban_column | spartan_army | engaged | 13:20-13:40 (10) | melee | B |
+| `k_band_right` | sacred_band | lac_right, spartiates | first_contact | first contact 13:15 (10) | melee | B |
+| `k_refused_wing` | boeotian_right | spartan_allies | not_engaged | start-end (10) | melee | A |
+| `k_refused_column` | boeotian_right | spartan_army | not_engaged | 13:00-14:00 (10) | melee | B |
+| `k_no_camp_fight` | theban_column, sacred_band | spartan_army | not_engaged | 14:30-16:00 (15) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_cav_first`: The horse met in front of the phalanxes before the hoplites even saw Cleombrotus advancing (Xen. 6.4.10, 6.4.13 [V]).
+- `k_column_spartiates`: The Theban column, 50 shields deep, strikes 'that part of the army which was around the king' (Xen. 6.4.12-13 [V]). Time: disposition lc_d2_* (13:15).
+- `k_column_fight`: Cleombrotus' men are at first winning; then, after Deinon, Sphodrias and Cleonymus fell, the king's people give way 'under the pressure of the Theban mass' (Xen. 6.4.13-14 [V]; Diod. 15.56.1-2 [V]). Window: contact to the push-back (lc_d3 at 13:40).
+- `k_band_right`: Pelopidas runs out with the 300 and catches the Spartan right while it is extending to envelop the column (Plut. Pel. 23.2 [S]). Time: disposition lc_d2_band.
+- `k_refused_wing`: The weak Boeotian wing was ordered to avoid battle and fall back gradually (Diod. 15.55.2 [V]); the allies on the Spartan left gave way when they saw their right pushed back (Xen. 6.4.14 [V]). The two never meet.
+- `k_refused_column`: The refused wing never reaches the Lacedaemonian right either: the decision is the column's (Diod. 15.55.2 [V]; Xen. 6.4.12 [V]).
+- `k_no_camp_fight`: The Lacedaemonians cross the trench and ground arms at the spot they set out from; the fight is over (Xen. 6.4.14-15 [V]). No contact at the camp. Window: design, after the withdrawal (lc_d4 at 14:30).

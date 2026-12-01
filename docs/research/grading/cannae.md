@@ -194,3 +194,35 @@ Corrections to the notes above from the full texts:
 Timing: Livy 22.47.4 puts the start of the infantry fight "about the conclusion of the contest between the cavalry"; Sabin (JRS 2000 p. 4) gives "at least an hour" for the whole cavalry sequence. 07:30 (contact), 07:45 (the ride), 08:15 (the wheel) and 08:30 (the rear attack) follow that order; they are design times.
 
 Replaced: `car_cav_l_wheel_rear`, `car_lib_w_flank` and `car_cav_r_pursuit` (positions in the old, misaligned frame; the Numidian pursuit came after Hasdrubal's arrival, Polybius 3.116.6-7, not at 07:30).
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Polybius 3.115-116 and Livy 22.47-48 [V] (Shuckburgh, Spillan; see the disposition section). Clock times are the design times of the disposition keyframes (cavalry at 07:00, infantry contact 07:30, Hasdrubal's ride 07:45, the Libyan wheel 08:15, the rear attack 08:30), so the sds are 15-20 min.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_light_first` | car_sling | rom_vel | first_contact | first contact 06:45 (15) | any | B |
+| `k_cav_river_first` | car_cav_l | rom_cav_r | first_contact | first contact 07:00 (20) | melee | A |
+| `k_cav_river_fight` | car_cav_l | rom_cav_r | engaged | 07:00-07:15 (15) | melee | B |
+| `k_numid_allied` | car_cav_r | rom_cav_l | engaged | 07:10-07:40 (20) | any | B |
+| `k_inf_first` | car_centre | rom_inf_r, rom_inf_c, rom_inf_l | first_contact | first contact 07:30 (20) | melee | A |
+| `k_inf_centre` | car_centre | rom_inf_c | engaged | 07:40-08:30 (20) | melee | B |
+| `k_hasdrubal_allied` | car_cav_l | rom_cav_l | first_contact | first contact 07:55 (20) | melee | B |
+| `k_libyan_w_flank` | car_lib_w | rom_inf_r | first_contact | first contact 08:15 (20) | flank | B |
+| `k_libyan_e_flank` | car_lib_e | rom_inf_l | first_contact | first contact 08:15 (20) | flank | B |
+| `k_hasdrubal_rear` | car_cav_l | rom_inf_r, rom_inf_c, rom_inf_l | first_contact | first contact 08:30 (20) | rear | A |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_light_first`: The light troops engage first, in front of the armies (Polybius 3.115.1 [V]: 'the light-armed troops on each side were the first to engage'; Livy 22.47.1 [V]). Missile or hand to hand. Time: design, 15 min after deployment.
+- `k_cav_river_first`: Hasdrubal's Spanish and Celtic horse meet the Roman horse between the river and the infantry (Polybius 3.115.2-3 [V]; Livy 22.47.1-3 [V]). Time: design (disposition d0700_*).
+- `k_cav_river_fight`: The horse fight on the river flank, 'front to front', dismounting and fighting man to man (Polybius 3.115.3-4 [V]; Livy 22.47.2-3 [V]: no room to wheel). Window: from contact to the Roman horse's flight, which Livy has short and Polybius 'brief'; design.
+- `k_numid_allied`: The Numidians keep the allied horse busy on the other wing with their skirmishing style, 'neither inflicting nor suffering much' (Polybius 3.116.5 [V]; Livy 22.48.1 [V]). Missile or melee. Window: design, while Hasdrubal is busy at the river.
+- `k_inf_first`: The legions meet the Celtic and Iberian crescent, 'about the conclusion of the contest between the cavalry' (Livy 22.47.4 [V]; Polybius 3.115.4-5 [V]). Time: disposition d0730_*.
+- `k_inf_centre`: The crescent stands 'for a short time', then gives ground while the Roman centre follows it in (Polybius 3.115.5-8 [V]; Livy 22.47.5-7 [V]). Window: contact to the closing of the Libyan jaws; design.
+- `k_hasdrubal_allied`: Hasdrubal rides 'from the left to the support of the Numidians' and the allied horse is put to flight (Polybius 3.116.6-7 [V]). Polybius has them break at his approach, so the contact is with fugitives being cut down (the engine counts that). Time: disposition d0745_car_cav_l plus the ride.
+- `k_libyan_w_flank`: The Libyans on the left 'faced to the right and, dressing by the left, charged their right flank' (Polybius 3.115.10-11 [V]; Livy 22.47.8 [V]). Time: disposition d0815_car_lib_w.
+- `k_libyan_e_flank`: The Libyans on the right 'facing to the left, charged from the right upon the Roman flank' (Polybius 3.115.9 [V]). Time: disposition d0815_car_lib_e.
+- `k_hasdrubal_rear`: Hasdrubal's horse charges the legions in the rear 'in several places at once' (Polybius 3.116.7-8 [V]; Livy 22.47.10 [V] 'closed round them in the rear'). First contact on a rear face. Time: disposition d0830_car_cav_l.

@@ -208,3 +208,33 @@ Americans face south (180), British north (0). American left = east (+x), Britis
 | dp_militia_br_left | 07:55 | militia | 900,920 (150) | | | | NPS [V], Wikipedia [S] |
 
 Timing: only 07:45 (Howard's misread order) and ~08:00 (end) are clock times in the sources (Wikipedia [S]); the fight had lasted "nearly an hour" by 07:45, so contact ~06:50-07:00. The 07:22 and 07:35 keyframes are placed by that sequence and carry wide position sds.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from the NPS brochure [V], Morgan's letter to Greene, Wikipedia after Babits and JAR [S]: the dragoons drove in the rifle screen; the militia gave their volleys and retired round the American left, pursued by the 17th Light Dragoons, who were driven off by Washington; the British line closed on Howard; the 71st came up on the right; Howard's line retired, turned and charged with the bayonet. The Legion horse refused to charge. Times: contact ~06:50-07:00 and Howard's misread order ~07:45 are the sources' only clock anchors, so sds are 8-10 min in a 75-minute battle.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_dragoons_rifles` | drag_r, drag_l | rifles | first_contact | first contact 06:52 (8) | any | B |
+| `k_rifles_fire` | rifles | brline | first_contact | first contact 06:55 (8) | missile | B |
+| `k_militia_volleys` | militia | brline | engaged | 07:00-07:12 (8) | missile | A |
+| `k_dragoons_militia` | drag_r | militia | first_contact | first contact 07:15 (10) | melee | B |
+| `k_washington_dragoons` | washington | drag_r | first_contact | first contact 07:20 (10) | melee | A |
+| `k_line_howard` | brline | howard | engaged | 07:25-07:42 (10) | any | B |
+| `k_71st_right` | 71st | howard | first_contact | first contact 07:42 (10) | any | B |
+| `k_bayonet` | howard | brline, 71st | engaged | 07:50-08:00 (8) | melee | B |
+| `k_legion_refused` | legion_cav | morgan | not_engaged | start-end (10) | melee | A |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_dragoons_rifles`: Tarleton's dragoons drive in the sharpshooters as the vanguard emerges (Wikipedia [S]; NPS brochure [V]). Missile or melee.
+- `k_rifles_fire`: The sharpshooters fire on the British line as it forms and advances, then fall back on Pickens (NPS brochure [V]). Missile.
+- `k_militia_volleys`: Pickens' militia give their two volleys at killing range before retiring (NPS brochure [V]; Wikipedia [S]). Missile.
+- `k_dragoons_militia`: The 17th Light Dragoons on the British right pursue the retiring militia round the American left (NPS brochure [V]). Time: disposition dp_militia_retired_left (07:22).
+- `k_washington_dragoons`: The dragoons are 'driven back in a fierce charge by Washington's cavalry' (Wikipedia [S]; NPS brochure [V]).
+- `k_line_howard`: The British line closes with Howard's Continentals on the forward crest and the lines exchange fire (NPS brochure [V]; JAR [S]). Missile or melee. Window: design, before the misread order at ~07:45.
+- `k_71st_right`: The 71st Highlanders come up on Howard's right, which prompts his order to refuse the flank at ~07:45 (Wikipedia [S]; NPS [V]). Missile or melee.
+- `k_bayonet`: Howard's line turns, fires at ~30 yd and charges with the bayonet (Wikipedia [S]; JAR 2025 [S]; Morgan to Greene 'at the point of the bayonet' [S]). Hand to hand.
+- `k_legion_refused`: The British Legion cavalry in reserve refused Tarleton's order to charge (JAR; Tarleton's own account [D], see grading section 1).

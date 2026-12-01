@@ -198,3 +198,29 @@ No 07:00 centre position is given for the moving Greek commands: the first recor
 - **The run.** 6.112 [V] says they charged at a run over the 8 stades; it does not say they walked first. The scenario's walk-then-run is now a sustained jog (engine `quick` pace, 1.58 m/s) with the all-out `run` kept for the last bowshot; a full-effort run over 1,480 m (tested) exhausted the hoplites and lost the battle in 1 of 3 seeds, which is not what any source says happened. Whether *dromōi* means the whole 8 stades (Krentz 2010 [S]) or only the last ~200 m (Hammond, Lazenby [S]) is unresolved.
 - **The pursuit to the ships** is now an order (6.113-115 [V]); the four commands make for their own stretch of the beach.
 - The conduct doc's "Plataeans not named in the 6.111 excerpt" and "4 / 8 ranks is a reading" stand: Herodotus gives "few ranks", not a number.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Herodotus 6.111-117 [V] (Godley's Loeb). The Greek wings and centre met the Persian line together after the run; the wings won and let the routed flee; the Persians and Sacae broke the Greek centre; the wings closed on them; then the pursuit to the ships. Clock times as in the disposition section (advance 07:00, contact 07:15-07:20).
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_centre_first` | athens_centre | persian_centre | first_contact | first contact 07:15 (8) | melee | A |
+| `k_right_first` | athens_right | persian_e | first_contact | first contact 07:15 (8) | melee | B |
+| `k_left_first` | plataeans, athens_left | persian_w | first_contact | first contact 07:15 (8) | melee | B |
+| `k_centre_fight` | athens_centre | persian_centre | engaged | 07:20-07:45 (15) | melee | B |
+| `k_wings_let_go` | athens_right | persian_e | not_engaged | 08:00-08:25 (15) | melee | B |
+| `k_wings_on_centre` | plataeans, athens_left, athens_right | persian_centre | engaged | 08:10-08:30 (20) | melee | A |
+| `k_pursuit_sea` | greek_army | persian_army | engaged | 08:40-09:15 (20) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_centre_first`: The Greek centre reaches the Persians and Sacae after 8 stades at a run (Hdt 6.112 [V]); 1,480 m at 1.6-2.5 m/s is 10-15 min. sd 8 min covers the walk-or-run dispute (Krentz vs Hammond [S]).
+- `k_right_first`: Callimachus' right meets the Persian east wing with the whole line (Hdt 6.111-112 [V]).
+- `k_left_first`: The Plataeans and the left tribes meet the Persian west wing with the whole line (Hdt 6.111-112 [V]).
+- `k_centre_fight`: 'For a long time they fought' before the Persians and Sacae broke the Greek centre (Hdt 6.113 [V]). Window: contact to the break; the length is unsourced, design.
+- `k_wings_let_go`: The victorious wings 'suffered the routed of their enemies to fly' (Hdt 6.113 [V]) and turned on the centre instead of pursuing; no contact with the beaten wing in that phase. Window: design, between the wing victories and the pursuit to the sea.
+- `k_wings_on_centre`: The wings 'drew together and fought those who had broken the centre', and won (Hdt 6.113 [V]). Window: disposition mar_d3_* (08:05) onwards, design.
+- `k_pursuit_sea`: The Greeks follow the Persians to the sea 'hewing them down', call for fire and take seven ships (Hdt 6.113-115 [V]). Contact with fugitives counts. Window: design, after the centre's defeat.

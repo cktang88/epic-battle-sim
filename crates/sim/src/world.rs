@@ -571,6 +571,9 @@ pub struct World {
     /// (friendly_overlap checkpoint) most pairs of formed friends overlapping, per side, in any
     /// per-minute sample; measured only when a checkpoint asks for it
     pub ovl_max: [u32; 4],
+    /// fidelity instrumentation: engagement history per command pair and physical-plausibility
+    /// counts (crate::fidelity); read only by checkpoint evaluation
+    pub fid: crate::fidelity::FidLog,
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
@@ -696,6 +699,7 @@ impl World {
             rout_melee: vec![],
             bouts: 0,
             ovl_max: [0; 4],
+            fid: Default::default(),
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],

@@ -2449,6 +2449,120 @@
    "facing": 180,
    "facing_sd": 25,
    "desc": "The Pompeian centre's rear lines still in order: the battle 'had continued till mid-day' before the flight to the camp (BC 3.95.1 [V]), and Pompey's left was the first to flee (BC 3.94.3). Inferred, wide sd; clock design."
+  },
+  {
+   "id": "k_lines_first",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "cae_l1",
+    "cae_c1",
+    "cae_r1"
+   ],
+   "b": [
+    "pom_r1",
+    "pom_c1",
+    "pom_l1"
+   ],
+   "state": "first_contact",
+   "at": "07:20",
+   "sd": 15,
+   "desc": "Caesar's first lines run, halt midway, then charge; Pompey's stand and receive them (BC 3.92-93.2 [V]). Time: disposition ph0720_* at the Pompeian line."
+  },
+  {
+   "id": "k_lines_fight",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "cae_l1",
+    "cae_c1",
+    "cae_r1"
+   ],
+   "b": [
+    "pom_r1",
+    "pom_c1",
+    "pom_l1"
+   ],
+   "state": "engaged",
+   "from": "07:25",
+   "to": "08:00",
+   "sd": 15,
+   "desc": "The first lines fight; Pompey's men 'kept their ranks' and stood the shock (BC 3.93.2 [V]). Window: contact to the fourth line's intervention, design."
+  },
+  {
+   "id": "k_horse_horse",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "pom_cav",
+   "b": "cae_cav",
+   "state": "first_contact",
+   "at": "07:25",
+   "sd": 15,
+   "desc": "Pompey's horse charges on his left and Caesar's horse 'did not withstand their charge, but gave ground a little' (BC 3.93.3 [V]; Plut. Pomp. 71.4)."
+  },
+  {
+   "id": "k_fourth_horse",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "cae_fourth",
+   "b": "pom_cav",
+   "state": "first_contact",
+   "at": "07:40",
+   "sd": 15,
+   "desc": "The six cohorts of the fourth line 'rushed forward and charged Pompey's horse', which fled to the hills (BC 3.93.5 [V]; Plut. Pomp. 71.4; Appian BC 2.78)."
+  },
+  {
+   "id": "k_fourth_light",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "cae_fourth",
+   "b": "pom_light",
+   "state": "first_contact",
+   "at": "07:50",
+   "sd": 20,
+   "desc": "With the horse gone, 'the archers and slingers, left defenceless, were all cut to pieces' (BC 3.93.7 [V])."
+  },
+  {
+   "id": "k_fourth_left_rear",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "cae_fourth",
+   "b": [
+    "pom_l1",
+    "pom_l2"
+   ],
+   "state": "first_contact",
+   "at": "08:00",
+   "sd": 20,
+   "on": "flank_or_rear",
+   "desc": "The fourth line 'wheeled about upon Pompey's left wing ... and attacked them in the rear' (BC 3.93.8 [V]). First contact on a flank or rear face. Time: disposition ph0800_cae_fourth."
+  },
+  {
+   "id": "k_third_held",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "cae_third",
+   "b": "pom_army",
+   "state": "not_engaged",
+   "from": "07:00",
+   "to": "07:55",
+   "sd": 10,
+   "desc": "The third line 'had not been engaged' until Caesar committed it (BC 3.94.1 [V])."
+  },
+  {
+   "id": "k_third_in",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "cae_third",
+   "b": [
+    "pom_r1",
+    "pom_c1",
+    "pom_l1"
+   ],
+   "state": "first_contact",
+   "at": "08:05",
+   "sd": 15,
+   "desc": "Caesar orders the third line forward; fresh troops relieve the tired, and Pompey's men give way (BC 3.94.1-2 [V]). Time: disposition ph0805_cae_third."
   }
  ],
  "grading": {

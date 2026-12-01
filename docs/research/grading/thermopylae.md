@@ -120,3 +120,31 @@ Removed position checks: `spartans_sortie_wide_part` and `phocians_peak` are now
 - The Thebans surrender when Hydarnes appears (7.233 [V]). Before, they withdrew with the others, which contradicts "all save the Thebans" (7.225 [V]).
 - The withdrawal to the hillock goes to the Spartans, Thespians and helots by name. An order to the parent command overrode the Thebans' surrender.
 - The Phocian line now spans 150 m for 2 × 75 m bodies. It was 50 m, with the bodies stacked.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Herodotus 7.215-233 [V] (Godley's Loeb): Hydarnes' column shot at the Phocians on the path, who fled to the peak, and then ignored them; the dismissed Peloponnesians left before the fight; Leonidas' men went out into the wider part and fought the Persian waves; Hydarnes came up behind; the survivors withdrew to the hillock, where they were shot down; the Thebans went over to the Persians. Diodorus 11.9-10 differs (night attack) and is not followed. Clock times are the disposition section's (the attack at 09:00 stands for 'about the filling of the market', 7.223).
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_phocians_shot` | hydarnes | phocians | first_contact | first contact 06:15 (20) | missile | B |
+| `k_phocians_ignored` | hydarnes | phocians | not_engaged | 06:00-09:00 (20) | melee | B |
+| `k_allies_gone` | peloponnesians | persians | not_engaged | start-end (15) | melee | A |
+| `k_sortie_first` | spartans, thespians | wave1, wave2, wave3 | first_contact | first contact 09:10 (20) | melee | A |
+| `k_sortie_fight` | spartans, thespians | wave1, wave2, wave3 | engaged | 09:20-10:00 (20) | melee | B |
+| `k_hydarnes_rear` | hydarnes | spartans, thespians | first_contact | first contact 10:30 (30) | melee | A |
+| `k_hill_shot` | archers | spartans, thespians | engaged | 10:50-11:30 (30) | missile | B |
+| `k_thebans_yield` | thebans | persians | not_engaged | 10:40-12:00 (20) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_phocians_shot`: At dawn the Immortals come on the Phocians on the path and shoot 'many arrows' at them; the Phocians flee to the topmost peak (Hdt 7.218 [V]). Missile.
+- `k_phocians_ignored`: Hydarnes 'took no more account of the Phocians' and went on down the mountain (Hdt 7.218 [V]): no hand-to-hand fight on the path.
+- `k_allies_gone`: The dismissed allies leave before the fighting and never engage (Hdt 7.219-222 [V]).
+- `k_sortie_first`: Leonidas' men go out 'much farther than before into the wider part' to meet the attack (Hdt 7.223 [V]). Time: existing window 08:50-09:40.
+- `k_sortie_fight`: The Persians, driven on with whips, fall in great numbers; Leonidas falls and four times they drive the enemy off his body (Hdt 7.223-225 [V]). Window: disposition th_d2 (09:20) onwards, design.
+- `k_hydarnes_rear`: Hydarnes' men come up behind the Greeks (Hdt 7.225 [V]); the path ends at Alpenus, east of the wall (7.216 [V]). Time: disposition th_d3/th_d4, design.
+- `k_hill_shot`: On the hillock they are attacked in front, the wall thrown down, and by 'others standing around', and shot down (Hdt 7.225 [V]). Missile. Window: disposition th_d4 (11:00).
+- `k_thebans_yield`: The Thebans separate from the Greeks as these hurry to the hillock and go over 'with hands held out' (Hdt 7.233 [V]): no fighting after that.

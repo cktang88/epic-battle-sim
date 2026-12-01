@@ -34,3 +34,31 @@ The Enipeus is the river at x ~430, on Pompey's right and Caesar's left. Pompey 
 | ph0930_pom_c2 | Pompey's centre, rear lines | 09:30 | pos on its line (200), facing (25) | inferred from "till mid-day" (BC 3.95.1) and the left fleeing first (3.94.3): wide sd |
 
 The aspect weights in the scenario's `grading` block are unchanged (position 1; disposition takes the default 3).
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Caesar BC 3.88-95 [V] with Plutarch Pomp. 69-72 and Appian BC 2.76-82: Caesar's first lines charged Pompey's, which stood; Pompey's horse charged Caesar's horse and drove it back; the fourth line of six cohorts charged the horse, cut down the archers and slingers and wheeled on Pompey's left from the rear; the third line, 'which till then had not been engaged', was then committed. Clock times are the disposition keyframes'.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_lines_first` | cae_l1, cae_c1, cae_r1 | pom_r1, pom_c1, pom_l1 | first_contact | first contact 07:20 (15) | melee | A |
+| `k_lines_fight` | cae_l1, cae_c1, cae_r1 | pom_r1, pom_c1, pom_l1 | engaged | 07:25-08:00 (15) | melee | B |
+| `k_horse_horse` | pom_cav | cae_cav | first_contact | first contact 07:25 (15) | melee | B |
+| `k_fourth_horse` | cae_fourth | pom_cav | first_contact | first contact 07:40 (15) | melee | A |
+| `k_fourth_light` | cae_fourth | pom_light | first_contact | first contact 07:50 (20) | melee | B |
+| `k_fourth_left_rear` | cae_fourth | pom_l1, pom_l2 | first_contact | first contact 08:00 (20) | flank_or_rear | A |
+| `k_third_held` | cae_third | pom_army | not_engaged | 07:00-07:55 (10) | melee | B |
+| `k_third_in` | cae_third | pom_r1, pom_c1, pom_l1 | first_contact | first contact 08:05 (15) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_lines_first`: Caesar's first lines run, halt midway, then charge; Pompey's stand and receive them (BC 3.92-93.2 [V]). Time: disposition ph0720_* at the Pompeian line.
+- `k_lines_fight`: The first lines fight; Pompey's men 'kept their ranks' and stood the shock (BC 3.93.2 [V]). Window: contact to the fourth line's intervention, design.
+- `k_horse_horse`: Pompey's horse charges on his left and Caesar's horse 'did not withstand their charge, but gave ground a little' (BC 3.93.3 [V]; Plut. Pomp. 71.4).
+- `k_fourth_horse`: The six cohorts of the fourth line 'rushed forward and charged Pompey's horse', which fled to the hills (BC 3.93.5 [V]; Plut. Pomp. 71.4; Appian BC 2.78).
+- `k_fourth_light`: With the horse gone, 'the archers and slingers, left defenceless, were all cut to pieces' (BC 3.93.7 [V]).
+- `k_fourth_left_rear`: The fourth line 'wheeled about upon Pompey's left wing ... and attacked them in the rear' (BC 3.93.8 [V]). First contact on a flank or rear face. Time: disposition ph0800_cae_fourth.
+- `k_third_held`: The third line 'had not been engaged' until Caesar committed it (BC 3.94.1 [V]).
+- `k_third_in`: Caesar orders the third line forward; fresh troops relieve the tired, and Pompey's men give way (BC 3.94.1-2 [V]). Time: disposition ph0805_cae_third.

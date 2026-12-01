@@ -662,6 +662,9 @@ impl World {
             t.suppression = (t.suppression + h.supp).min(2.0);
             t.incoming_tick += h.cas.max(0.01);
         }
+        if matches!(h.cause, Cause::Fire | Cause::Artillery) {
+            self.fid.fire_tick.push((h.src, h.target));
+        }
         if cas > 0.0 {
             // aimed rifle fire picks out officers ("aim for the epaulettes")
             let src = &self.els[h.src as usize];

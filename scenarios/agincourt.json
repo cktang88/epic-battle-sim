@@ -1676,6 +1676,148 @@
    "facing": 180,
    "facing_sd": 20,
    "desc": "French rearguard still at its station while the van and main battle are fought: it moved only after 'witnessing the defeat of the two others', when most of it fled and Marle and Fauquembergues led about 600 in a last charge (Monstrelet, Chronicles I (Johnes 1840 transl., read at deremilitari.org) [V]). Centroid near its deployment line, sd 150 m. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+  },
+  {
+   "id": "k_arrows_cav",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "eng_arch_w",
+    "eng_arch_e",
+    "eng_wedge_w",
+    "eng_wedge_e"
+   ],
+   "b": [
+    "cav_w",
+    "cav_e"
+   ],
+   "state": "first_contact",
+   "at": "10:45",
+   "sd": 10,
+   "mode": "missile",
+   "desc": "The mounted wings charge and the arrows wound their horses (Monstrelet [V]: only 'seven score' actually charged, the horses galloped back on the van). Missile contact. Time: disposition section 10:40-10:50."
+  },
+  {
+   "id": "k_cav_no_archers",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "cav_w",
+    "cav_e"
+   ],
+   "b": [
+    "eng_arch_w",
+    "eng_arch_e",
+    "eng_wedge_w",
+    "eng_wedge_e"
+   ],
+   "state": "not_engaged",
+   "sd": 10,
+   "desc": "No mounted body reaches the archers' line in order: the stakes and arrows turn them (Monstrelet [V]; Gesta [S]). No hand-to-hand contact."
+  },
+  {
+   "id": "k_arrows_van",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "eng_arch_w",
+    "eng_arch_e",
+    "eng_wedge_w",
+    "eng_wedge_e"
+   ],
+   "b": "vanguard",
+   "state": "engaged",
+   "from": "10:55",
+   "to": "11:10",
+   "sd": 10,
+   "mode": "missile",
+   "desc": "The van walks a few hundred yards through the newly sown mud under the arrows (Monstrelet [V]; Barker [S]). Missile contact through the approach."
+  },
+  {
+   "id": "k_van_ma_first",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "vanguard",
+   "b": [
+    "eng_ma_l",
+    "eng_ma_c",
+    "eng_ma_r"
+   ],
+   "state": "first_contact",
+   "at": "11:10",
+   "sd": 15,
+   "desc": "The van reaches the English men-at-arms, drawn toward them in the centre (Monstrelet [V]; Keegan, Curry [S]). Time: disposition 11:15 and the existing window 10:50-11:50."
+  },
+  {
+   "id": "k_van_ma_press",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "vanguard",
+   "b": [
+    "eng_ma_l",
+    "eng_ma_c",
+    "eng_ma_r"
+   ],
+   "state": "engaged",
+   "from": "11:15",
+   "to": "11:45",
+   "sd": 15,
+   "desc": "The press at the line, so packed that 'excepting the front line, the enemy could not raise their hands' (Monstrelet [V])."
+  },
+  {
+   "id": "k_archers_melee",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "eng_arch_w",
+    "eng_arch_e",
+    "eng_wedge_w",
+    "eng_wedge_e"
+   ],
+   "b": [
+    "vanguard",
+    "main"
+   ],
+   "state": "first_contact",
+   "at": "11:35",
+   "sd": 20,
+   "desc": "The archers fall on the French flanks with hatchets, swords and mallets once their arrows are spent (Curry [S]; Monstrelet [V]). Hand-to-hand. Time: existing window 11:10-13:00, design."
+  },
+  {
+   "id": "k_main_press",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "main",
+   "b": "english",
+   "state": "engaged",
+   "from": "11:50",
+   "to": "12:15",
+   "sd": 20,
+   "desc": "The main battle comes up into the press, 'the living fell on top of the dead' (Gesta via Curry [S]; Rogers pp.95-98 [S]). Time: disposition 11:45."
+  },
+  {
+   "id": "k_rear_fled",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "rear_rest",
+    "rear_cav"
+   ],
+   "b": "english",
+   "state": "not_engaged",
+   "sd": 15,
+   "desc": "The rear division 'witnessing the defeat of the two others, began to fly' without fighting (Monstrelet [V])."
+  },
+  {
+   "id": "k_rear_charge",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "rear_foot",
+   "b": "english",
+   "state": "first_contact",
+   "at": "12:30",
+   "sd": 30,
+   "desc": "About 600 men-at-arms kept back by Marle and Fauquembergues charge at the end and are 'all killed or made prisoners' (Monstrelet [V]). Time: after the main battle broke, design (disposition 12:30)."
   }
  ],
  "grading": {

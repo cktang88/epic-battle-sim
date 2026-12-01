@@ -172,3 +172,27 @@ Why these sd values: the crest is a map feature, so the English y is tight (60 m
 ### 8.5 Measured at the current engine (8 seeds, local)
 
 Disposition closeness 66% (before the levy fix) and 69% (after). The English pass at 09:00 and fail from 10:00 on the facing and spread components: the wings measure facings of -125 to -165 and spreads of 35-55 deg against a target of 180 and 0, while their centres stay on the crest (z of position 0.0-0.3). This is the engine fragmentation and stale-facing issue, not a placement error. See docs/research/review/hastings_review.md.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from William of Poitiers (Gesta Guillelmi) and the Carmen [V], Jumieges [V, extract], Florence of Worcester and the Tapestry [S]. Archers first, then the mailed foot at the wall, then the horse; the Breton wing (left in WP) gave way; the long afternoon of assaults; Harold at the standard at the end. Clock times as in the disposition section (Jumieges' 'third hour' for the start).
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_arrows_first` | bre_arch, nor_arch, fla_arch | english | first_contact | first contact 09:15 (20) | missile | B |
+| `k_foot_wall` | bre_inf, nor_inf, fla_inf | english | first_contact | first contact 09:45 (20) | melee | A |
+| `k_horse_wall` | bre_kn, nor_kn1, fla_kn | english | first_contact | first contact 10:05 (25) | melee | B |
+| `k_breton_gyrth` | breton | gyrth | engaged | 10:00-10:30 (20) | melee | B |
+| `k_long_assault` | norman | english | engaged | 11:30-15:30 (30) | any | A |
+| `k_standard` | centre | royal | engaged | 16:00-16:45 (30) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_arrows_first`: The archers and crossbowmen in front come close and shoot first (WP [V]; Carmen ll.411-412 [V]); 'the third hour' (Jumieges VII.15 [V]). Missile contact.
+- `k_foot_wall`: Then the mailed foot come up to the shield wall; the English answer with javelins, axes and stones (WP [V]). Time: existing window 09:15-10:15.
+- `k_horse_wall`: The cavalry come up last and fight with swords 'for some time' (WP [V]). Time: disposition 10:15, design.
+- `k_breton_gyrth`: The Bretons on the Norman left fight the English wing opposite before they turn back (WP [V]; the Carmen puts the Bretons on the right [V]; the scenario follows WP). Window: from the assault to the Breton flight (existing routs window 10:00-11:15).
+- `k_long_assault`: After the Breton flight the Normans attack 'more vehemently'; one side attacks 'with sallies and different movements', the other endures 'as though fixed to the earth' (WP [V]); carnage 'until nightfall' (Jumieges [V]). Missile or melee: archery filled the pauses (Wace [S]).
+- `k_standard`: The duke's Normans at Harold's standard at the end, where he dies about twilight (Carmen [V]; Florence of Worcester, Tapestry [S]). Time: disposition 16:15, design.

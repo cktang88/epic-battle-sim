@@ -1725,6 +1725,147 @@
    "facing": 0,
    "facing_sd": 45,
    "desc": "Masinissa and Laelius, returning from the pursuit, charge Hannibal's rear (Polybius 15.14.7 [V]; Livy 30.35.1): behind (south of) the veterans' line, facing north. Which flank each came round is not given; clock design."
+  },
+  {
+   "id": "k_elephants",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_eleph",
+   "b": [
+    "rom_vel",
+    "rom_hast"
+   ],
+   "state": "first_contact",
+   "at": "06:55",
+   "sd": 15,
+   "desc": "The elephants charge; some run down the lanes, others fall on the velites (Polybius 15.12.1-4 [V]; Livy 30.33.13-15 [V])."
+  },
+  {
+   "id": "k_laelius",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "rom_cav_l",
+   "b": "car_cav_r",
+   "state": "first_contact",
+   "at": "07:00",
+   "sd": 15,
+   "desc": "Laelius charges the Carthaginian horse on the Roman left, thrown into confusion by the elephants (Polybius 15.12.5 [V]; Livy 30.33.16 [V])."
+  },
+  {
+   "id": "k_masinissa",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "rom_cav_r",
+   "b": "car_cav_l",
+   "state": "first_contact",
+   "at": "07:00",
+   "sd": 15,
+   "desc": "Masinissa strips the Carthaginian left of its Numidian horse (Polybius 15.12.2-3, 15.12.6 [V]; Livy 30.33.14 [V])."
+  },
+  {
+   "id": "k_hast_mercs",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "rom_hast",
+   "b": "car_mercs",
+   "state": "engaged",
+   "from": "07:20",
+   "to": "07:45",
+   "sd": 15,
+   "desc": "The lines close; the hastati fight the mercenaries and drive them back (Polybius 15.12.7-15.13.4 [V]; Livy 30.34.1-4 [V]). Window: design (disposition zd0730_rom_hast)."
+  },
+  {
+   "id": "k_second_line",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "car_second",
+   "b": "rom_hast",
+   "state": "engaged",
+   "from": "07:45",
+   "to": "08:05",
+   "sd": 20,
+   "desc": "The second line fights both its own fleeing mercenaries and the hastati until the principes come up (Polybius 15.13.5-8 [V]; Livy 30.34.5-8 [V]). Window: design."
+  },
+  {
+   "id": "k_vets_waited",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "car_vets",
+   "b": "rom_army",
+   "state": "not_engaged",
+   "from": "06:30",
+   "to": "08:15",
+   "sd": 15,
+   "desc": "Hannibal's army of Italy 'remained in its original position' and turned the fugitives away with levelled spears (Polybius 15.12.7, 15.13.9-10 [V]; Livy 30.34.9 [V])."
+  },
+  {
+   "id": "k_cav_away",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "rom_cav_l",
+    "rom_cav_r"
+   ],
+   "b": [
+    "car_mercs",
+    "car_second",
+    "car_vets"
+   ],
+   "state": "not_engaged",
+   "from": "07:30",
+   "to": "09:10",
+   "sd": 15,
+   "desc": "Laelius and Masinissa pursue the beaten horse off the field and return only after 'a long time' (Polybius 15.14.7 [V]; Livy 30.35.1 [V]): no contact with the Carthaginian infantry meanwhile."
+  },
+  {
+   "id": "k_vets_clash",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "rom_hast",
+    "rom_prin_w",
+    "rom_prin_e",
+    "rom_tri_w",
+    "rom_tri_e"
+   ],
+   "b": "car_vets",
+   "state": "first_contact",
+   "at": "08:45",
+   "sd": 20,
+   "desc": "Scipio clears the field, re-forms with the principes and triarii on the wings of the hastati, and closes with the veterans (Polybius 15.14.1-6 [V]; Livy 30.34.11-13 [V]). Time: disposition zd0830/zd0900."
+  },
+  {
+   "id": "k_vets_fight",
+   "grade": "B",
+   "kind": "engagement",
+   "a": [
+    "rom_hast",
+    "rom_prin_w",
+    "rom_prin_e",
+    "rom_tri_w",
+    "rom_tri_e"
+   ],
+   "b": "car_vets",
+   "state": "engaged",
+   "from": "09:00",
+   "to": "09:30",
+   "sd": 20,
+   "desc": "The veterans fight 'falling dead without giving way a step' (Polybius 15.14.6 [V]). Window: design, from the clash to the cavalry's return."
+  },
+  {
+   "id": "k_cav_rear",
+   "grade": "A",
+   "kind": "engagement",
+   "a": [
+    "rom_cav_l",
+    "rom_cav_r"
+   ],
+   "b": "car_vets",
+   "state": "first_contact",
+   "at": "09:30",
+   "sd": 20,
+   "on": "flank_or_rear",
+   "desc": "Laelius and Masinissa return and fall on the rear of Hannibal's line, which decides the battle (Polybius 15.14.7-8 [V]; Livy 30.35.1 [V]). First contact on a flank or rear face. Time: disposition zd0930_rom_cav_*."
   }
  ],
  "grading": {

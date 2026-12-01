@@ -1592,6 +1592,76 @@
    ],
    "pos_sd": 300,
    "desc": "The rest of the Roman right pursues the broken left onto the ridge: 'the Romans in their pursuit of his left wing were already approaching the tops of the hills' (Polybius 18.26.6 [V]). On the crest (y 2050) where the left had stood."
+  },
+  {
+   "id": "k_right_charge",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "mac_right",
+   "b": "rom_left",
+   "state": "first_contact",
+   "at": "08:50",
+   "sd": 15,
+   "desc": "Philip's right, 'charging down hill and superior in weight', meets the Roman left (Polybius 18.24.8-18.25.2 [V]; Livy 33.9.1 [V]). Time: existing window 08:30-09:20, design."
+  },
+  {
+   "id": "k_right_push",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "mac_right",
+   "b": "rom_left",
+   "state": "engaged",
+   "from": "09:00",
+   "to": "10:10",
+   "sd": 20,
+   "desc": "The phalanx drives the Roman left down the slope; 'some having already fallen and the rest slowly retiring' (Polybius 18.25.2-3 [V]); still pressing when the tribune strikes (18.26.2-3 [V]). Window: disposition cyn_d0900 to cyn_d1015."
+  },
+  {
+   "id": "k_rright_waits",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "rom_right",
+   "b": "macedon",
+   "state": "not_engaged",
+   "from": "08:30",
+   "to": "09:10",
+   "sd": 10,
+   "desc": "Flamininus orders his right 'to remain where they were, and the elephants in front of them' (Polybius 18.23.8 [V]; Livy 33.8.6 [V]) until he sees his left give way (18.25.3-4)."
+  },
+  {
+   "id": "k_rright_left",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "rom_right",
+   "b": "mac_left",
+   "state": "first_contact",
+   "at": "09:30",
+   "sd": 15,
+   "desc": "The Roman right, elephants first, strikes the Macedonian left as it tops the ridge in column (Polybius 18.25.5-7 [V]; Livy 33.9.3-4 [V]). Time: disposition cyn_d0930."
+  },
+  {
+   "id": "k_rright_pursuit",
+   "grade": "B",
+   "kind": "engagement",
+   "a": "rom_right",
+   "b": "mac_left",
+   "state": "engaged",
+   "from": "09:40",
+   "to": "10:10",
+   "sd": 20,
+   "desc": "The broken left is pursued up onto the ridge tops (Polybius 18.26.6 [V]). Contact with fugitives counts."
+  },
+  {
+   "id": "k_tribune_rear",
+   "grade": "A",
+   "kind": "engagement",
+   "a": "tribune",
+   "b": "mac_right",
+   "state": "first_contact",
+   "at": "10:15",
+   "sd": 20,
+   "on": "flank_or_rear",
+   "desc": "A tribune with about twenty maniples leaves the victorious right and charges the rear of Philip's phalanx (Polybius 18.26.1-4 [V]; Livy 33.9.8 'parvo circuitu' [V]). First contact on a flank or rear face. Time: disposition cyn_d1015."
   }
  ],
  "grading": {

@@ -192,3 +192,33 @@ Woods at x = 655 and 1345: an open gap of 690 m (750 yd, Wikipedia [S]). Burne's
 ### 7.4 Measured at the current engine (8 seeds, local)
 
 Disposition closeness 90% before the rearguard fix, 96% after (`disp_rear_1145` 0.06 to 1.00). The one keyframe that fails in most runs is `disp_eng_ma_c_1115`: the King's battle stands where it should but its two bodies face -47 and +35 deg while in melee, so the facing spread fails. That is the engine's per-body facing toward its own opponent (reported for central handling). See docs/research/review/agincourt_review.md.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Monstrelet [V] (Johnes) with the Gesta, Le Fevre and Waurin through Curry, Barker and Rogers [S]. The arrows met the mounted wings first; no horseman reached the archers in order; the van crossed the mud under arrows to the English men-at-arms; the archers joined the melee; the main battle came into the press; most of the rearguard fled unengaged and only Marle's and Fauquembergues' 600 charged at the end. Clock times are those of the disposition section.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_arrows_cav` | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | cav_w, cav_e | first_contact | first contact 10:45 (10) | missile | B |
+| `k_cav_no_archers` | cav_w, cav_e | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | not_engaged | start-end (10) | melee | A |
+| `k_arrows_van` | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | vanguard | engaged | 10:55-11:10 (10) | missile | B |
+| `k_van_ma_first` | vanguard | eng_ma_l, eng_ma_c, eng_ma_r | first_contact | first contact 11:10 (15) | melee | A |
+| `k_van_ma_press` | vanguard | eng_ma_l, eng_ma_c, eng_ma_r | engaged | 11:15-11:45 (15) | melee | A |
+| `k_archers_melee` | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | vanguard, main | first_contact | first contact 11:35 (20) | melee | B |
+| `k_main_press` | main | english | engaged | 11:50-12:15 (20) | melee | B |
+| `k_rear_fled` | rear_rest, rear_cav | english | not_engaged | start-end (15) | melee | A |
+| `k_rear_charge` | rear_foot | english | first_contact | first contact 12:30 (30) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_arrows_cav`: The mounted wings charge and the arrows wound their horses (Monstrelet [V]: only 'seven score' actually charged, the horses galloped back on the van). Missile contact. Time: disposition section 10:40-10:50.
+- `k_cav_no_archers`: No mounted body reaches the archers' line in order: the stakes and arrows turn them (Monstrelet [V]; Gesta [S]). No hand-to-hand contact.
+- `k_arrows_van`: The van walks a few hundred yards through the newly sown mud under the arrows (Monstrelet [V]; Barker [S]). Missile contact through the approach.
+- `k_van_ma_first`: The van reaches the English men-at-arms, drawn toward them in the centre (Monstrelet [V]; Keegan, Curry [S]). Time: disposition 11:15 and the existing window 10:50-11:50.
+- `k_van_ma_press`: The press at the line, so packed that 'excepting the front line, the enemy could not raise their hands' (Monstrelet [V]).
+- `k_archers_melee`: The archers fall on the French flanks with hatchets, swords and mallets once their arrows are spent (Curry [S]; Monstrelet [V]). Hand-to-hand. Time: existing window 11:10-13:00, design.
+- `k_main_press`: The main battle comes up into the press, 'the living fell on top of the dead' (Gesta via Curry [S]; Rogers pp.95-98 [S]). Time: disposition 11:45.
+- `k_rear_fled`: The rear division 'witnessing the defeat of the two others, began to fly' without fighting (Monstrelet [V]).
+- `k_rear_charge`: About 600 men-at-arms kept back by Marle and Fauquembergues charge at the end and are 'all killed or made prisoners' (Monstrelet [V]). Time: after the main battle broke, design (disposition 12:30).

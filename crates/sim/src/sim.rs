@@ -71,6 +71,8 @@ impl World {
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
             self.update_zones();
         }
+        // fidelity log (contacts and hits of this tick)
+        self.fid_tick();
         if self.tick % ((60.0 / self.dt).max(1.0) as u64) == 0 {
             self.record();
         }
@@ -305,6 +307,8 @@ impl World {
         let end = self.hist.t.len().saturating_sub(1);
         let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
         for cp in &self.checkpoints {
+            let mut measured = String::new();
+            let mut comps: Vec<(String, f32)> = Vec::new();
             let (pass, value) = match &cp.test {
                 CheckTest::Winner { side } => {
                     let si = self.side_idx(side);
@@ -447,8 +451,11 @@ impl World {
                     match (p, d) {
                         (Some(p), Some(d)) => {
                             let mut zz: Vec<f32> = Vec::new();
+                            let mut ms: Vec<String> = Vec::new();
                             if let Some(q) = pos {
                                 zz.push(p.dist(V2::new(q[0], q[1])) / pos_sd.max(1.0));
+                                comps.push(("pos".into(), *zz.last().unwrap()));
+                                ms.push(format!("pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]));
                             }
                             if let Some(f) = facing {
                                 let mut a = (d.facing.to_degrees() - f).rem_euclid(360.0);
@@ -456,16 +463,25 @@ impl World {
                                     a = 360.0 - a;
                                 }
                                 zz.push(a / facing_sd.max(1.0));
+                                comps.push(("facing".into(), *zz.last().unwrap()));
+                                ms.push(format!("facing {:.0} vs {:.0}", d.facing.to_degrees().rem_euclid(360.0), f));
                             }
                             if let Some(w) = front {
                                 zz.push((d.front - w).abs() / front_sd.unwrap_or((0.25 * w).max(30.0)).max(1.0));
+                                comps.push(("front".into(), *zz.last().unwrap()));
+                                ms.push(format!("front {:.0} vs {:.0}", d.front, w));
                             }
                             if let Some(w) = depth {
                                 zz.push((d.depth - w).abs() / depth_sd.unwrap_or((0.5 * w).max(20.0)).max(1.0));
+                                comps.push(("depth".into(), *zz.last().unwrap()));
+                                ms.push(format!("depth {:.0} vs {:.0}", d.depth, w));
                             }
                             if let Some(s) = spread_sd {
                                 zz.push(d.spread.to_degrees() / s.max(1.0));
+                                comps.push(("spread".into(), *zz.last().unwrap()));
+                                ms.push(format!("spread {:.0} deg", d.spread.to_degrees()));
                             }
+                            measured = ms.join(", ");
                             if std::env::var("BSIM_DEBUG_DISP").is_ok() {
                                 eprintln!("disp {} {} at {}: pos {:?} facing {:.0} spread {:.0} front {:.0} depth {:.0} z {:?}", command, ci, at, p, d.facing.to_degrees(), d.spread.to_degrees(), d.front, d.depth, zz);
                             }
@@ -473,7 +489,10 @@ impl World {
                             (rms <= 1.0, rms)
                         }
                         // nothing of the command standing to be placed: as far off as a check counts
-                        _ => (false, -1.0),
+                        _ => {
+                            measured = "nothing of the command standing".into();
+                            (false, -1.0)
+                        }
                     }
                 }
                 CheckTest::RearShed { command, min, frac } => {
@@ -497,6 +516,12 @@ impl World {
                     } as f32;
                     (v <= *max, v)
                 }
+                CheckTest::Engagement { a, b, state, from, to, at, sd, mode, on } => {
+                    let (pass, z, m) = self.engagement_check(a, b, *state, from, to, at, *sd, mode, on);
+                    measured = m;
+                    comps.push(("timing".into(), z));
+                    (pass, z)
+                }
                 CheckTest::NoBreakInFormation { command, formation } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
                     let fi = self.reg.formation(formation);
@@ -504,10 +529,45 @@ impl World {
                     (broken == 0, broken as f32)
                 }
             };
-            let err = if pass { 0.0 } else { self.check_err(&cp.test, value) };
-            out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect(), pass, value, err });
+            // an engagement keyframe is scored like a disposition: closeness exp(-z^2/2) also
+            // when it passes (z <= 1), so a run 50 minutes off a 60-minute sd does not score full
+            let err = if matches!(cp.test, CheckTest::Engagement { .. }) {
+                self.check_err(&cp.test, value)
+            } else if pass {
+                0.0
+            } else {
+                self.check_err(&cp.test, value)
+            };
+            if measured.is_empty() {
+                measured = self.measured_str(&cp.test, value);
+            }
+            out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect(), pass, value, err, measured, z: comps, cmds: cp.commands() });
         }
         out
+    }
+
+    /// What a run did on a checkpoint, in words, against what was expected (eval breakdown).
+    fn measured_str(&self, test: &CheckTest, v: f32) -> String {
+        let clock = |t: f32| if t < 0.0 { "never".to_string() } else { self.clock_str(t) };
+        let win = |from: &Option<String>, to: &Option<String>, never: bool| {
+            let w = format!("{}-{}", from.as_deref().unwrap_or("start"), to.as_deref().unwrap_or("end"));
+            if never { format!("expected not in {w}") } else { format!("expected {w}") }
+        };
+        let band = |min: &Option<f32>, max: &Option<f32>| format!("band {}-{}", min.map(|x| format!("{x}")).unwrap_or("".into()), max.map(|x| format!("{x}")).unwrap_or("".into()));
+        match test {
+            CheckTest::Winner { side } => format!("winner {} (expected {})", if v < 0.0 { "-".into() } else { self.sides[v as usize].id.clone() }, side),
+            CheckTest::ZoneHeld { side, from, to, never, .. } => {
+                if *never || (from.is_none() && to.is_none()) { format!("held by side index {v} (expected {side})") } else { format!("{side} held it {:.0}% of the window (expected 95%)", 100.0 * v) }
+            }
+            CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => format!("{v:.3} ({})", band(min, max)),
+            CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => if v < 0.0 { format!("never ({})", win(from, to, *never)) } else { format!("at {} ({})", clock(v), win(from, to, *never)) },
+            CheckTest::Position { tol, .. } => if v < 0.0 { "nothing to place".into() } else { format!("{v:.0} m off (tolerance {tol:.0})") },
+            CheckTest::RearShed { min, .. } => format!("{v:.2} of the rear shed (expected at least {min})"),
+            CheckTest::OnField { max, .. } => format!("{v:.2} still on the field (expected at most {max})"),
+            CheckTest::FriendlyOverlap { max, .. } => format!("{v:.0} overlapping pairs (expected at most {max})"),
+            CheckTest::NoBreakInFormation { .. } => format!("{v:.0} bodies broken by cavalry in formation (expected 0)"),
+            _ => format!("{v:.3}"),
+        }
     }
 
     /// How far a failed checkpoint misses, as a continuous error (0 = within the historical band):
@@ -552,6 +612,7 @@ impl World {
             CheckTest::RearShed { min, .. } => band(value, &Some(*min), &None),
             // closeness 2^-err = exp(-z_rms^2 / 2)
             CheckTest::Disposition { .. } => if value < 0.0 { 4.0 } else { (0.5 * value * value / std::f32::consts::LN_2).min(4.0) },
+            CheckTest::Engagement { .. } => (0.5 * value * value / std::f32::consts::LN_2).min(4.0),
             CheckTest::FriendlyOverlap { max, .. } => (value - max).clamp(0.0, 4.0),
             _ => 1.0,
         }
@@ -641,6 +702,13 @@ pub struct CheckResult {
     pub value: f32,
     /// continuous miss distance (0 when within the historical band); see `World::check_err`
     pub err: f32,
+    /// what the run did, against what was expected, in words
+    pub measured: String,
+    /// normalised differences per component (dispositions: pos, facing, front, depth, spread;
+    /// engagements: timing; physical: count or share/tolerance)
+    pub z: Vec<(String, f32)>,
+    /// the commands the checkpoint is about
+    pub cmds: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]

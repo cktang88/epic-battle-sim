@@ -104,7 +104,6 @@ HEAD must be pushed. Keep local runs to single-seed traces and debugging.
     scripts/runpod/podab.sh pushY '{"push_depth_k":1}' 'scenarios/leuctra.json scenarios/pydna.json'
 
 Runs base and variant on seeds 1-4, then adds seeds 5-8, 9-16 and 17-24 only while the summed
-real-battle delta is inside 2.5 sigma of paired seed noise (thresholds 40/28/20/16 points at 4/8/16/24
-seeds; per-seed sd of the summed delta ~32, measured by pairing seeds against a 0.5 s change of one
-constant; 2.5 rather than 2 sigma because of the four looks). Clear wins and losses are
+real-battle delta is inside 2 sigma of seed noise (thresholds 24/17/12/10 points at 4/8/16/24 seeds;
+sigma ~5 at 24 seeds, measured from switches that should do nothing). Clear wins and losses are
 decided at 4 seeds; only close calls pay for 24. `podsuite.sh` takes a 5th argument, the seed offset.

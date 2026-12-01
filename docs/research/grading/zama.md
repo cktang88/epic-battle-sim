@@ -198,3 +198,35 @@ Armies face north-south on open level ground (Polybius 15.14.8 [V] "the ground w
 Timing: elephants about 07:00 (scenario); mercenaries and second line beaten 07:15-08:00; the clearing of the wounded, the recall and the re-forming (Polybius 15.14.1-4) put the second clash at 08:30-09:00 and the cavalry's return after "a long time" at 09:30. Design times.
 
 Replaced: `zm_cav_l_rear_east`, `zm_cav_r_rear_west`, `zm_vets_deploy_rear`, `zm_second_holds` (their content is in the keyframes above).
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Polybius 15.9-16 and Livy 30.33-35 [V]: the elephants went down the lanes and onto the velites; Laelius routed the Carthaginian horse and Masinissa the Numidian allies, and both pursued off the field; the hastati beat the mercenaries, then fought the second line; Hannibal's veterans stood 'in their original position' until Scipio re-formed and closed with them; the horse returned 'after a long time' and fell on their rear. Clock times are those of the disposition section (elephants about 07:00, the second clash 08:30-09:00, the cavalry return 09:30).
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_elephants` | car_eleph | rom_vel, rom_hast | first_contact | first contact 06:55 (15) | melee | B |
+| `k_laelius` | rom_cav_l | car_cav_r | first_contact | first contact 07:00 (15) | melee | B |
+| `k_masinissa` | rom_cav_r | car_cav_l | first_contact | first contact 07:00 (15) | melee | B |
+| `k_hast_mercs` | rom_hast | car_mercs | engaged | 07:20-07:45 (15) | melee | A |
+| `k_second_line` | car_second | rom_hast | engaged | 07:45-08:05 (20) | melee | B |
+| `k_vets_waited` | car_vets | rom_army | not_engaged | 06:30-08:15 (15) | melee | A |
+| `k_cav_away` | rom_cav_l, rom_cav_r | car_mercs, car_second, car_vets | not_engaged | 07:30-09:10 (15) | melee | B |
+| `k_vets_clash` | rom_hast, rom_prin_w, rom_prin_e, rom_tri_w, rom_tri_e | car_vets | first_contact | first contact 08:45 (20) | melee | A |
+| `k_vets_fight` | rom_hast, rom_prin_w, rom_prin_e, rom_tri_w, rom_tri_e | car_vets | engaged | 09:00-09:30 (20) | melee | B |
+| `k_cav_rear` | rom_cav_l, rom_cav_r | car_vets | first_contact | first contact 09:30 (20) | flank_or_rear | A |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_elephants`: The elephants charge; some run down the lanes, others fall on the velites (Polybius 15.12.1-4 [V]; Livy 30.33.13-15 [V]).
+- `k_laelius`: Laelius charges the Carthaginian horse on the Roman left, thrown into confusion by the elephants (Polybius 15.12.5 [V]; Livy 30.33.16 [V]).
+- `k_masinissa`: Masinissa strips the Carthaginian left of its Numidian horse (Polybius 15.12.2-3, 15.12.6 [V]; Livy 30.33.14 [V]).
+- `k_hast_mercs`: The lines close; the hastati fight the mercenaries and drive them back (Polybius 15.12.7-15.13.4 [V]; Livy 30.34.1-4 [V]). Window: design (disposition zd0730_rom_hast).
+- `k_second_line`: The second line fights both its own fleeing mercenaries and the hastati until the principes come up (Polybius 15.13.5-8 [V]; Livy 30.34.5-8 [V]). Window: design.
+- `k_vets_waited`: Hannibal's army of Italy 'remained in its original position' and turned the fugitives away with levelled spears (Polybius 15.12.7, 15.13.9-10 [V]; Livy 30.34.9 [V]).
+- `k_cav_away`: Laelius and Masinissa pursue the beaten horse off the field and return only after 'a long time' (Polybius 15.14.7 [V]; Livy 30.35.1 [V]): no contact with the Carthaginian infantry meanwhile.
+- `k_vets_clash`: Scipio clears the field, re-forms with the principes and triarii on the wings of the hastati, and closes with the veterans (Polybius 15.14.1-6 [V]; Livy 30.34.11-13 [V]). Time: disposition zd0830/zd0900.
+- `k_vets_fight`: The veterans fight 'falling dead without giving way a step' (Polybius 15.14.6 [V]). Window: design, from the clash to the cavalry's return.
+- `k_cav_rear`: Laelius and Masinissa return and fall on the rear of Hannibal's line, which decides the battle (Polybius 15.14.7-8 [V]; Livy 30.35.1 [V]). First contact on a flank or rear face. Time: disposition zd0930_rom_cav_*.

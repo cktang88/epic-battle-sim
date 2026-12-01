@@ -210,3 +210,35 @@ Mont-St-Jean crest and Ohain road y 2000-2040; Brussels road x ~4000; La Haye Sa
 | dp_zieten_left (C) | 19:45 | zieten | 5700,2500 (450) | 240 (45) | |
 
 The d'Erlon keyframes carry `spread_sd` 15 deg: the sources describe each division as one column on one axis of advance, so a division whose bodies face many ways fails them.
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from Wikipedia's Battle of Waterloo (read in full; it follows Siborne, Adkin, Hamilton-Williams, Barbero and Hofschroer) and the conduct doc [S]: Reille's attack on Hougoumont from ~11:30 and all day; d'Erlon's columns on Picton and Bylandt and Quiot on La Haye Sainte at ~13:30-14:00; the Household and Union Brigades' charge and the counter-charge of Milhaud's cuirassiers and Jacquinot's lancers; Ney's cavalry on the squares a little before 16:00; Bulow on Lobau at Frichermont from ~16:30 and the Young Guard at Plancenoit; the Middle Guard against Maitland, Halkett, Adam and Chasse at ~19:30-20:00. Sds 15-30 min.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_hougoumont_first` | jerome, foy | hougoumont | first_contact | first contact 11:30 (20) | any | B |
+| `k_hougoumont_day` | jerome, foy | hougoumont | engaged | 12:00-17:00 (30) | any | B |
+| `k_derlon_ridge` | donzelot, marcognet | picton, bylandt | first_contact | first contact 13:50 (20) | any | A |
+| `k_quiot_lhs` | quiot | baring | engaged | 13:45-14:15 (20) | any | B |
+| `k_heavies` | union, household | donzelot, marcognet, quiot | first_contact | first contact 14:05 (15) | melee | A |
+| `k_counter_charge` | milhaud, jacquinot | union | first_contact | first contact 14:20 (20) | melee | B |
+| `k_cav_squares` | milhaud, guardcav_light, guardcav_heavy, kellermann | alten, cooke, brunswick, adam | first_contact | first contact 15:55 (20) | any | A |
+| `k_bulow_lobau` | bulow | lobau | first_contact | first contact 16:30 (30) | any | B |
+| `k_plancenoit` | youngguard | bulow | engaged | 18:00-19:30 (30) | any | B |
+| `k_guard_attack` | middleguard | maitland, halkett, adam, chasse | first_contact | first contact 19:50 (15) | any | A |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_hougoumont_first`: The attack on Hougoumont opens; Allies pushed out of the wood and orchard (Brown [S]; Wikipedia [S]; the start is given as 10:00-11:30, the scenario starts at 11:00).
+- `k_hougoumont_day`: Reille's divisions fight for Hougoumont all afternoon (Wikipedia [S]; waterloo_review 11:30-13:00 onwards). Missile or melee.
+- `k_derlon_ridge`: d'Erlon's columns, advancing from ~13:30 over ~1,000 m, reach the ridge and Picton's and Bylandt's brigades (Wikipedia [S]). Missile or melee. Time: disposition dp_*_ridge (13:55).
+- `k_quiot_lhs`: Quiot's brigades attack La Haye Sainte on its south and west and east sides (Wikipedia [S]). Missile or melee.
+- `k_heavies`: The Household and Union Brigades charge downhill into d'Erlon's columns and take the 45e and 105e eagles (Wikipedia [S]). Time: disposition dp_*_charge (14:15).
+- `k_counter_charge`: The Union Brigade, out of hand, is counter-charged by Milhaud's cuirassiers and Jacquinot's lancers (Wikipedia [S]; existing routs window 14:00-15:30).
+- `k_cav_squares`: Ney's cavalry, 'a little before 16:00', rides into the ~950 m between Hougoumont and La Haye Sainte against the squares (Wikipedia [S]). Time: disposition dp_milhaud_squares (16:15).
+- `k_bulow_lobau`: The way to Plancenoit open at 16:30; the 15th Brigade drives Lobau out of Frichermont (Wikipedia [S]). Missile or melee.
+- `k_plancenoit`: Eight Young Guard battalions go to Plancenoit, which changes hands five times (Wikipedia [S]). Missile or melee. Window: disposition dp_youngguard_plancenoit (18:15), design.
+- `k_guard_attack`: 'At around 19:30' five Middle Guard battalions are led obliquely onto Wellington's centre-right against Maitland, Halkett, Chasse and the 52nd (Wikipedia [S]); ~1 km at the pas ordinaire is 15-25 min. Missile or melee. Time: disposition dp_middleguard_attack (19:50).

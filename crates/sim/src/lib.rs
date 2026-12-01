@@ -10,6 +10,7 @@ pub mod command;
 pub mod data;
 pub mod dots;
 pub mod env;
+pub mod fidelity;
 pub mod firegeo;
 pub mod fmath;
 pub mod geom;

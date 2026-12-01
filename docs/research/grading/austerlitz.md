@@ -322,3 +322,33 @@ Zones: `pratzen` is a circle through the Pratzeberg summit and Pratze village, (
 | dp_friant_goldbach (C) | 14:30 | friant | 2750,10450 (600) | 90 (30) | historyofwar [S] |
 
 Sources added this section: Nominatim and the OpenStreetMap API (ODbL); OpenTopoData SRTM 30 m; USMA Department of History, "Austerlitz and Vicinity, 1805", maps 22 and 23 (Wikimedia Commons); J. Sigler, "The Battle of Austerlitz and the Principles of War", napoleon.org (Napoleonic Scholarship 4, 2011); austerlitz.org history trail (PS1-PS29); komoot highlight 7937758 (Stare Vinohrady).
+
+## Contact keyframes (scoring review, 2026-12-01)
+
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+
+Pairings from the timeline in docs/research/review/austerlitz_review.md (Wikipedia, warhistory.org, historyofwar, frenchempire, napoleon-empire, Sigler 2011 [S]): first contact at Telnitz ~08:00, then Sokolnitz; the 4th Column held on the Pratzen until surprised ~09:00 by St-Hilaire on the Pratzeberg and Vandamme toward the Stare Vinohrady; Friant's counter-attacks from ~10:00; the Russian Guard's assault ~13:00 and Rapp's charge; from ~14:00 the French centre turned south onto the Allied left. The north flank (Lannes, Murat against Bagration and Liechtenstein) has no sourced hour in the docs and is not graded. Sds 20-40 min.
+
+| id | a | b | state | timing (sd, min) | mode / face | grade |
+|---|---|---|---|---|---|---|
+| `k_telnitz` | kien_inf, col1 | legrand_tel | first_contact | first contact 08:00 (20) | melee | A |
+| `k_sokolnitz` | col2, col3 | legrand_sok | first_contact | first contact 08:30 (30) | melee | B |
+| `k_col4_surprised` | col4 | napoleon | not_engaged | 06:30-08:45 (15) | melee | B |
+| `k_pratzeberg` | st_hilaire | col4 | first_contact | first contact 09:15 (20) | melee | A |
+| `k_vandamme` | vandamme | col4 | first_contact | first contact 09:30 (25) | melee | B |
+| `k_friant` | friant | kienmayer, col1, col2, col3 | first_contact | first contact 10:00 (30) | melee | B |
+| `k_rguard` | rguard_inf | vandamme | first_contact | first contact 13:00 (30) | melee | A |
+| `k_rapp` | guard_cav | rguard_cav | first_contact | first contact 13:15 (30) | melee | B |
+| `k_turn_south` | st_hilaire, vandamme | col1, col2, col3 | first_contact | first contact 14:15 (after 13:30) (40) | melee | B |
+
+Derivations (the `desc` of each keyframe carries the same citation):
+
+- `k_telnitz`: First contact at Telnitz ~08:00, which the 3e Ligne defended (Wikipedia [S]; warhistory.org 2019 [S]).
+- `k_sokolnitz`: Langeron's 2nd and Przybyszewski's 3rd Columns come down on Sokolnitz, held by the 26e Legere (Wikipedia [S]). Time: after Telnitz, design (07:00-09:00 descent).
+- `k_col4_surprised`: The 4th Column is held back on the plateau and is surprised by Soult's attack out of the mist (historyofwar [S]; Wikipedia [S]).
+- `k_pratzeberg`: St-Hilaire climbs to the Pratzeberg and meets the 4th Column as it turns back to retake the plateau (Wikipedia [S]; historyofwar [S]). Mist clears ~08:45, attack ordered ~09:00.
+- `k_vandamme`: Vandamme's division climbs toward the Stare Vinohrady against Kollowrath's and Miloradovich's troops (Wikipedia [S]).
+- `k_friant`: Friant counter-attacks at Telnitz and Sokolnitz from ~10:00 (historyofwar [S]).
+- `k_rguard`: The Russian Guard moves ~11:30 and assaults the Stare Vinohrady ~13:00, breaking Vandamme's first line (historyofwar [S]; frenchempire [S]).
+- `k_rapp`: Napoleon sends Rapp with the Guard Chasseurs and Mamelukes, then the Grenadiers a Cheval; the Russian Guard cavalry breaks (warhistory.org 2019 [S]; frenchempire [S]). The hour is not sourced [U]; disposition dp_guard_cav_rapp (13:15).
+- `k_turn_south`: With the centre won, St-Hilaire and Vandamme turn south onto the rear of the Allied left (Wikipedia [S]; conduct doc CA-10 [S]). First contact after 13:30.
