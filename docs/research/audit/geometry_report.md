@@ -188,11 +188,17 @@ cfec13b's displacement path; the in-engine invariants below are on the current m
 
 ## Physical invariants test (crates/sim/tests/physical_invariants.rs, 118 runs)
 
-Base main: 0 violations. With these changes: Waterloo seed 1 2 friend-overlap ticks (onset march+give_way), seed 2
-5 (onsets form, rally). They come from the movement code meeting the new layout: the base code with the new
-Waterloo scenario gives the same counts, and with the corrected square size a square forming next to a line
-(Hanoverian Grubenhagen beside the 2nd Light KGL) overlaps it by 0.1-3 m during the change (onset 'form'). Handed to
-the movement work.
+Main before these commits (16ac584): 0 violations. After them (43355d1): **2 runs fail**, with no displacement,
+pace, leader or enemy violations:
+- Hastings seed 2: one friend pair, Norman archers 1 / Norman infantry 1, onset 'march' at t = 21100 s with gap
+  -0.1 m, then held at -0.2 m for 5,345 ticks while both are Moving (never below 90% of the footprints). The
+  16ac584 code with the new Hastings scenario gives the same count, so it is the layout meeting the movement code:
+  `collide_len` keeps a pair at the gap it already has (floor = min(g0, 0)), so a 0.1-0.2 m overlap made by a turn
+  or reshape is never separated.
+- Waterloo seed 2: 1 tick (onset 'march'). On cfec13b the new Waterloo layout also gave onsets 'form' (a square
+  forming beside a line, Hanoverian Grubenhagen and the 2nd Light KGL: the smaller, correct square forms where the
+  old one was refused) and 'rally'.
+Handed to the movement work: a small overlap should be separated, not held.
 
 ## Open items
 
