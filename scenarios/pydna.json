@@ -438,11 +438,11 @@
          "name": "Leukaspides (white shields)",
          "line": [
           [
-           1570.0,
+           2506.0,
            1850
           ],
           [
-           2074.0,
+           3010.0,
            1850
           ]
          ],
@@ -455,7 +455,8 @@
        "initial": {
         "kind": "hold",
         "immediate": true
-       }
+       },
+       "note": "Leukaspides, 'the middle of the army' (Livy 44.40.5), left of centre; the Macedonian left (east) is where the fight began at the river (44.41.3)."
       },
       {
        "id": "mac_pc",
@@ -468,11 +469,11 @@
          "name": "Phalanx centre",
          "line": [
           [
-           2074.0,
+           2002.0,
            1850
           ],
           [
-           2578.0,
+           2506.0,
            1850
           ]
          ],
@@ -498,11 +499,11 @@
          "name": "Chalkaspides (bronze shields)",
          "line": [
           [
-           2578.0,
+           1570.0,
            1850
           ],
           [
-           3010.0,
+           2002.0,
            1850
           ]
          ],
@@ -515,7 +516,8 @@
        "initial": {
         "kind": "hold",
         "immediate": true
-       }
+       },
+       "note": "Macedonian right (west: the army faces south): the Chalkaspides 'next to the other [phalanx] on the right wing' (Livy 44.40.5), facing Paullus's own legion (44.41.1-2). Was at the east end."
       },
       {
        "id": "mac_agema",
@@ -631,7 +633,7 @@
        "type": "greek_cav",
        "count": 16,
        "men": 250,
-       "name": "Macedonian cavalry (right)",
+       "name": "Macedonian cavalry (left, toward the river)",
        "line": [
         [
          3490.0,
@@ -838,107 +840,6 @@
          "name": "Legio II hastati",
          "line": [
           [
-           1960.0,
-           2750
-          ],
-          [
-           2340.0,
-           2750
-          ]
-         ],
-         "facing": 0,
-         "formation": "manipular",
-         "ranks": 6,
-         "quality": 0.7,
-         "discipline": 0.8,
-         "experience": 0.7
-        },
-        {
-         "type": "roman_legionary",
-         "count": 10,
-         "men": 150,
-         "name": "Legio II principes",
-         "line": [
-          [
-           1979.0,
-           2820
-          ],
-          [
-           2359.0,
-           2820
-          ]
-         ],
-         "facing": 0,
-         "formation": "manipular",
-         "ranks": 6,
-         "quality": 0.7,
-         "discipline": 0.8,
-         "experience": 0.7
-        },
-        {
-         "type": "roman_triarius",
-         "count": 10,
-         "men": 75,
-         "name": "Legio II triarii",
-         "line": [
-          [
-           1960.0,
-           2890
-          ],
-          [
-           2340.0,
-           2890
-          ]
-         ],
-         "facing": 0,
-         "formation": "manipular",
-         "ranks": 6,
-         "quality": 0.8,
-         "discipline": 0.85
-        },
-        {
-         "type": "velites",
-         "count": 5,
-         "men": 300,
-         "name": "Legio II velites",
-         "line": [
-          [
-           1950.0,
-           2965
-          ],
-          [
-           2350.0,
-           2965
-          ]
-         ],
-         "facing": 0,
-         "formation": "skirmish",
-         "ranks": 8
-        }
-       ],
-       "echelon": "brigade",
-       "leader": {
-        "name": "Tribunes of the 2nd legion",
-        "skill": 0.55,
-        "aggression": 0.5,
-        "initiative": 0.6,
-        "caution": 0.4,
-        "charisma": 0.5,
-        "obedience": 0.6,
-        "courage": 0.75
-       }
-      },
-      {
-       "id": "leg1",
-       "name": "Legio I",
-       "units": [
-        {
-         "type": "roman_legionary",
-         "count": 10,
-         "men": 150,
-         "name": "Legio I hastati",
-         "line": [
-          [
            2350.0,
            2750
           ],
@@ -958,7 +859,7 @@
          "type": "roman_legionary",
          "count": 10,
          "men": 150,
-         "name": "Legio I principes",
+         "name": "Legio II principes",
          "line": [
           [
            2369.0,
@@ -980,7 +881,7 @@
          "type": "roman_triarius",
          "count": 10,
          "men": 75,
-         "name": "Legio I triarii",
+         "name": "Legio II triarii",
          "line": [
           [
            2350.0,
@@ -1001,7 +902,7 @@
          "type": "velites",
          "count": 5,
          "men": 300,
-         "name": "Legio I velites",
+         "name": "Legio II velites",
          "line": [
           [
            2340.0,
@@ -1009,6 +910,108 @@
           ],
           [
            2740.0,
+           2965
+          ]
+         ],
+         "facing": 0,
+         "formation": "skirmish",
+         "ranks": 8
+        }
+       ],
+       "echelon": "brigade",
+       "leader": {
+        "name": "Tribunes of the 2nd legion",
+        "skill": 0.55,
+        "aggression": 0.5,
+        "initiative": 0.6,
+        "caution": 0.4,
+        "charisma": 0.5,
+        "obedience": 0.6,
+        "courage": 0.75
+       },
+       "note": "L. Albinus's second legion against the Leukaspides in the Macedonian centre (Livy 44.41.2, 44.41.5)."
+      },
+      {
+       "id": "leg1",
+       "name": "Legio I",
+       "units": [
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Legio I hastati",
+         "line": [
+          [
+           1960.0,
+           2750
+          ],
+          [
+           2340.0,
+           2750
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_legionary",
+         "count": 10,
+         "men": 150,
+         "name": "Legio I principes",
+         "line": [
+          [
+           1979.0,
+           2820
+          ],
+          [
+           2359.0,
+           2820
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.7,
+         "discipline": 0.8,
+         "experience": 0.7
+        },
+        {
+         "type": "roman_triarius",
+         "count": 10,
+         "men": 75,
+         "name": "Legio I triarii",
+         "line": [
+          [
+           1960.0,
+           2890
+          ],
+          [
+           2340.0,
+           2890
+          ]
+         ],
+         "facing": 0,
+         "formation": "manipular",
+         "ranks": 6,
+         "quality": 0.8,
+         "discipline": 0.85
+        },
+        {
+         "type": "velites",
+         "count": 5,
+         "men": 300,
+         "name": "Legio I velites",
+         "line": [
+          [
+           1950.0,
+           2965
+          ],
+          [
+           2350.0,
            2965
           ]
          ],
@@ -1027,7 +1030,8 @@
         "charisma": 0.5,
         "obedience": 0.6,
         "courage": 0.75
-       }
+       },
+       "note": "Paullus's legion, on the Roman left-centre against the Chalkaspides (Livy 44.41.1-2); was east of Legio II."
       },
       {
        "id": "alaD",
@@ -1299,7 +1303,7 @@
     },
     {
      "id": "rom_nasica",
-     "name": "Scipio Nasica's flank column",
+     "name": "Nasica's troops (rejoined the army, Plutarch Aem. 17.1)",
      "units": [
       {
        "type": "roman_legionary",
@@ -1308,12 +1312,12 @@
        "name": "Nasica's column",
        "line": [
         [
-         400.0,
-         3150
+         1000.0,
+         2860
         ],
         [
-         1000.0,
-         3150
+         1540.0,
+         2860
         ]
        ],
        "facing": 0,
@@ -1330,12 +1334,12 @@
        "name": "Nasica's horse",
        "line": [
         [
-         670.0,
-         3250
+         1240.0,
+         2950
         ],
         [
-         730.0,
-         3250
+         1300.0,
+         2950
         ]
        ],
        "facing": 0
@@ -1356,7 +1360,8 @@
       "obedience": 0.6,
       "courage": 0.7,
       "leads_from_front": false
-     }
+     },
+     "note": "Reserve behind the Roman left: where Nasica's men stood in the line is not recorded."
     }
    ],
    "side": "rom",
@@ -1501,24 +1506,9 @@
    "order": {
     "kind": "attack",
     "target": "mac_phalanx",
-    "via": [
-     [
-      500,
-      2700
-     ],
-     [
-      500,
-      1400
-     ],
-     [
-      1300,
-      1250
-     ]
-    ],
-    "pace": "quick",
-    "discretionary": true
+    "pace": "quick"
    },
-   "note": "Nasica's column works round the left over the broken ground to fall on the phalanx's flank and rear (disputed role)",
+   "note": "Nasica's men go in with the main body into the gaps of the phalanx (Livy 44.40.9-10; Plutarch Aem. 20.8). Was: a flank march over the hills to the phalanx's rear, which belongs to the Pythion march before the battle (Plutarch 15-16).",
    "at": "15:40",
    "when": {
     "all": [
@@ -1679,32 +1669,6 @@
    "desc": "Perseus escapes"
   },
   {
-   "id": "pyd_pc_contact",
-   "grade": "B",
-   "kind": "position",
-   "command": "mac_pc",
-   "at": "15:50",
-   "pos": [
-    2326,
-    2600
-   ],
-   "tol": 200,
-   "desc": "Phalanx centre has advanced into contact with the Roman front. Derivation: the Paelignian contingent stands at y 2720 (rom_pael deployment) and is driven back by the phalanx (Plutarch 20.1-3 [D]; Livy 44.41, a compact phalanx 'its strength was irresistible' [F]). For the Paelignians to be pushed back, the phalanx centre must be close to their line, 120 m short of it here. The point lies in the rocky band (y 2280-2600) that the phalanx crosses, so it tests the rough-ground step. Time: about 30 min after the script's phalanx advance at 15:20; the timing is a design window. Position is C-level; the direction (advance to contact) is B. [grading proposal: docs/research/grading/pydna.md]"
-  },
-  {
-   "id": "pyd_agema_hold",
-   "grade": "B",
-   "kind": "position",
-   "command": "mac_agema",
-   "at": "16:50",
-   "pos": [
-    3126,
-    1850
-   ],
-   "tol": 150,
-   "desc": "The royal guard stays in its deployed position and fights where it stands. Plutarch 21 [F]: the three thousand picked men 'remained in order and kept on fighting, were all cut to pieces'. No script move is given for mac_agema, so the checkpoint tests that the sim does not retreat it. Derivation: centre of the deployment line x 3030-3222 at y 1850. It is a hold test, not a movement test. [grading proposal: docs/research/grading/pydna.md]"
-  },
-  {
    "id": "pyd_pc_flight",
    "grade": "C",
    "kind": "position",
@@ -1766,6 +1730,232 @@
    "min": 0.8,
    "max": 1.0,
    "desc": "Royal guard (12 x 250 = 3,000) killed 80-100%. Plutarch 21 [F]: the three thousand 'remained in order and kept on fighting, were all cut to pieces'. Existing agema_dies (losses min 0.8) is the same claim without the count type. [grading proposal: docs/research/grading/pydna.md]"
+  },
+  {
+   "id": "pd1430_mac_pr",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_pr",
+   "at": "14:30",
+   "pos": [
+    1786,
+    1850
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Phalanx deployed on the plain: Chalkaspides on the right (west), Leukaspides in the middle (Livy 44.40.5 [V]). Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1430_mac_pc",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_pc",
+   "at": "14:30",
+   "pos": [
+    2254,
+    1850
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Phalanx deployed on the plain: Chalkaspides on the right (west), Leukaspides in the middle (Livy 44.40.5 [V]). Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1430_mac_pl",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_pl",
+   "at": "14:30",
+   "pos": [
+    2758,
+    1850
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Phalanx deployed on the plain: Chalkaspides on the right (west), Leukaspides in the middle (Livy 44.40.5 [V]). Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1430_leg1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leg1",
+   "at": "14:30",
+   "pos": [
+    2155,
+    2850
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Roman line before the camp: Paullus's legion opposite the Chalkaspides, Albinus's second legion opposite the Leukaspides (Livy 44.41.1-2 [V]); allied alae on the wings. Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1430_leg2",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leg2",
+   "at": "14:30",
+   "pos": [
+    2545,
+    2850
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Roman line before the camp: Paullus's legion opposite the Chalkaspides, Albinus's second legion opposite the Leukaspides (Livy 44.41.1-2 [V]); allied alae on the wings. Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1430_alaS",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "alaS",
+   "at": "14:30",
+   "pos": [
+    1765,
+    2850
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Roman line before the camp: Paullus's legion opposite the Chalkaspides, Albinus's second legion opposite the Leukaspides (Livy 44.41.1-2 [V]); allied alae on the wings. Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1430_alaD",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "alaD",
+   "at": "14:30",
+   "pos": [
+    2935,
+    2850
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Roman line before the camp: Paullus's legion opposite the Chalkaspides, Albinus's second legion opposite the Leukaspides (Livy 44.41.1-2 [V]); allied alae on the wings. Frame: the phalanx on the plain (Plutarch Aem. 16.8) facing south toward the Roman camp in the foothills of Olocrus (the hill at y 4200; Livy 44.40.8); the river where the fight began on the Roman right, east (Livy 44.40.2, 44.41.3). No source gives the starting separation: positions are the scenario's deployment, sd 150 m."
+  },
+  {
+   "id": "pd1550_mac_pr",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_pr",
+   "at": "15:50",
+   "pos": [
+    1786,
+    2730
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 12,
+   "desc": "The phalanx came on so fast that 'the first to be slain fell only two furlongs from the Roman camp' (Plutarch Aem. 18.9 [V]); 'at two hundred and fifty paces from the Roman camp' (Livy 44.40.6 [V]), ~370 m: the phalanx front at the Roman line (camp ~y 3120, in the foothills band). Still closed, a 'dense barricade of long spears' (Plutarch 20.6 [V]): small spread. Clock: fighting began about 15:00 (Plutarch 22.1; Livy 44.40.2 'about the ninth hour'); main lines met after the skirmish spread."
+  },
+  {
+   "id": "pd1550_mac_pc",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_pc",
+   "at": "15:50",
+   "pos": [
+    2254,
+    2730
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 12,
+   "desc": "The phalanx came on so fast that 'the first to be slain fell only two furlongs from the Roman camp' (Plutarch Aem. 18.9 [V]); 'at two hundred and fifty paces from the Roman camp' (Livy 44.40.6 [V]), ~370 m: the phalanx front at the Roman line (camp ~y 3120, in the foothills band). Still closed, a 'dense barricade of long spears' (Plutarch 20.6 [V]): small spread. Clock: fighting began about 15:00 (Plutarch 22.1; Livy 44.40.2 'about the ninth hour'); main lines met after the skirmish spread."
+  },
+  {
+   "id": "pd1550_mac_pl",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_pl",
+   "at": "15:50",
+   "pos": [
+    2758,
+    2730
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 15,
+   "spread_sd": 12,
+   "desc": "The phalanx came on so fast that 'the first to be slain fell only two furlongs from the Roman camp' (Plutarch Aem. 18.9 [V]); 'at two hundred and fifty paces from the Roman camp' (Livy 44.40.6 [V]), ~370 m: the phalanx front at the Roman line (camp ~y 3120, in the foothills band). Still closed, a 'dense barricade of long spears' (Plutarch 20.6 [V]): small spread. Clock: fighting began about 15:00 (Plutarch 22.1; Livy 44.40.2 'about the ninth hour'); main lines met after the skirmish spread."
+  },
+  {
+   "id": "pd1550_mac_agema",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_agema",
+   "at": "15:50",
+   "pos": [
+    3126,
+    2720
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "Picked men in the advance (Plutarch Aem. 18.7 [V]; Livy 44.40.5-6 the targeteers advanced on the wings) fighting the Paelignians (Livy 44.40.7 [V])."
+  },
+  {
+   "id": "pd1600_rom_pael",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_pael",
+   "at": "16:00",
+   "pos": [
+    3300,
+    2950
+   ],
+   "pos_sd": 200,
+   "desc": "The Paelignians' first ranks cut down, the rest 'retreated towards the mountain which the inhabitants call Mount Olocrus, though not yet in open flight' (Livy 44.40.8 [V]; Plutarch Aem. 20.5 [V]): back south of their start line."
+  },
+  {
+   "id": "pd1610_leg1",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leg1",
+   "at": "16:10",
+   "pos": [
+    1786,
+    2650
+   ],
+   "pos_sd": 200,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "Paullus orders the cohorts into the openings of the phalanx, 'many separate and successive battles' (Plutarch Aem. 20.7-9 [V]; Livy 44.40.9-44.41.2 [V]): each legion in among the phalanx division it faced. Within the hour of 15:00 the Romans had won (Plutarch 22.1 [V])."
+  },
+  {
+   "id": "pd1610_leg2",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "leg2",
+   "at": "16:10",
+   "pos": [
+    2254,
+    2650
+   ],
+   "pos_sd": 200,
+   "facing": 0,
+   "facing_sd": 30,
+   "desc": "Paullus orders the cohorts into the openings of the phalanx, 'many separate and successive battles' (Plutarch Aem. 20.7-9 [V]; Livy 44.40.9-44.41.2 [V]): each legion in among the phalanx division it faced. Within the hour of 15:00 the Romans had won (Plutarch 22.1 [V])."
+  },
+  {
+   "id": "pd1615_mac_agema",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "mac_agema",
+   "at": "16:15",
+   "pos": [
+    3126,
+    2720
+   ],
+   "pos_sd": 200,
+   "facing": 180,
+   "facing_sd": 30,
+   "desc": "'the three thousand picked men of the Macedonians, who remained in order and kept on fighting, were all cut to pieces' (Plutarch Aem. 21.6 [V]): still standing where they fought, near the contact line."
   }
  ],
  "grading": {

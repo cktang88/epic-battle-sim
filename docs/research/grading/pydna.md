@@ -168,3 +168,35 @@ Caveat: Livy's Roman dead are only "most" Paelignian. Some of them may come from
 - Livy 44.40, 44.41, 44.42 (Perseus, Roberts): https://www.perseus.tufts.edu/hopper/text?doc=Liv.+44.40 ; ...44.41 ; ...44.42
 - Plutarch, *Aemilius Paullus* 16, 21: https://www.perseus.tufts.edu/hopper/text?doc=Plut.+Aem.+16 ; ...+21
 - Plutarch 18-20 and 22, and Livy's sequence: as carried in `docs/research/conduct/pydna.md`, which checked them directly.
+
+---
+
+## Disposition keyframes (realism review, 2026-11, group rvR)
+
+Source status: Plutarch *Aemilius* 16-22 (Perrin, Thayer, read in full) and Livy 44.40-42 (Spillan, Perseus TEI text, read in full) are **[V]**. Clock: Livy 44.40.2 "about the ninth hour" for the loose horse; Plutarch 22.1 "began fighting at three o'clock in the afternoon, and were victorious within an hour" [V].
+
+Corrections to the notes above and to the scenario from the full texts:
+- **Phalanx order.** Livy 44.40.5 [V]: the Leukaspides were "the middle of the army"; the Chalkaspides were "placed next to the other on the right wing". The Macedonians face south, so their right is the west. The scenario had the Chalkaspides (`mac_pr`, "Phalanx right") at the east end and the Leukaspides (`mac_pl`, "left") at the west end: the labels were read as screen left and right. Fixed by swapping their frontages.
+- **The legions.** Livy 44.41.1-2 [V]: Paullus led one legion against the Chalkaspides; L. Albinus led the second legion against the Leukaspides in the centre. The scenario's Legio I (Paullus) stood east of Legio II. Swapped.
+- **The Roman right.** Livy 44.41.3-4 [V]: "On the right wing, where the fight began, at the river, he brought forward the elephants, with the cohorts of allied cavalry; and from this quarter the retreat of the Macedonians first began." The river (x 4950) is on the Roman right, as in the map.
+- **Nasica.** Plutarch 17.1 [V]: "Aemilius, after effecting a junction with Nasica, came down in battle array"; 18.4 and Livy 44.40.4 [V]: Nasica rides out to see the skirmish. His force was with the army. The scenario's "flank column" that marches round the hills to the phalanx's rear belongs to the march over Olympus days earlier (Plutarch 15-16). Fixed: his men stand as a reserve behind the Roman left and go in with the main body.
+- **Contact.** "The first to be slain fell only two furlongs from the Roman camp" (Plutarch 18.9 [V]); "at two hundred and fifty paces from the Roman camp" (Livy 44.40.6 [V]). Both give about 370 m.
+- **The Paelignians** fought the targeteers opposite them (Livy 44.40.7 [V]) and fell back "towards the mountain which the inhabitants call Mount Olocrus, though not yet in open flight" (44.40.8; Plutarch 20.5 [V]).
+- **The 3,000 picked men** "remained in order and kept on fighting" and were cut to pieces (Plutarch 21.6 [V]): with the phalanx at the contact line, not on the start line. `pyd_agema_hold` (start line at 16:50) is replaced.
+
+### Frame
+The phalanx on the plain at y 1850 facing south, the Roman line at y 2750-2965 facing north, the camp in the foothills band (rocky, y 2860-3200), Mount Olocrus the hill at y 4200, the river on the Roman right (east). No source gives the starting separation; deployment positions have sd 150 m.
+
+### Keyframes
+
+| id | command | at | components (sd) | basis |
+|---|---|---|---|---|
+| pd1430_mac_pr/pc/pl | phalanx | 14:30 | pos (150), facing (10) | Livy 44.40.5 [V] |
+| pd1430_leg1/leg2/alaS/alaD | Roman line | 14:30 | pos (150), facing (10) | Livy 44.41.1-2 [V] |
+| pd1550_mac_pr/pc/pl | phalanx | 15:50 | pos at the Roman line y 2730 (150), facing (15), spread (12) | 370 m from the camp, Plutarch 18.9, Livy 44.40.6; still closed, Plutarch 20.6 [V] |
+| pd1550_mac_agema | picked men | 15:50 | pos [3126,2720] (150), facing (20) | Plutarch 18.7, Livy 44.40.5-7 [V] |
+| pd1600_rom_pael | Paelignians | 16:00 | pos [3300,2950] (200) | fell back toward Olocrus, Livy 44.40.8, Plutarch 20.5 [V] |
+| pd1610_leg1/leg2 | legions | 16:10 | pos in the phalanx divisions they faced, y 2650 (200), facing (30) | into the gaps, Plutarch 20.7-9, Livy 44.40.9-44.41.2 [V] |
+| pd1615_mac_agema | picked men | 16:15 | pos [3126,2720] (200), facing (30) | Plutarch 21.6 [V] |
+
+Kept: `pyd_pc_flight` (a fugitive position, which a disposition cannot test). Replaced: `pyd_pc_contact` (now pd1550_mac_pc) and `pyd_agema_hold`.
