@@ -19,6 +19,10 @@ was tested alone, on top of main plus the candidates already adopted, using the 
 The base for candidate k is the variant run of the last adopted candidate. The scripts are
 `/tmp/claude-0/ad/job.sh` (eval, inv and audit per variant) and `/tmp/claude-0/ad/cmp.py` (the comparison).
 
+**Code base.** Items 1-8 were measured on the code of main e154d94. The landings were rebased onto the main of
+the day: item 7 landed on top of 855a8c7 (close_k and sup_hold_k, the holes and drift fix). Each landing tree's
+invariant sweep (15 battles x seeds 1-4) is 0 in every category.
+
 **Measured noise.** The per-seed sd of the summed real-battle delta was 46 for the command set (8 seeds), against
 the 32 that the threshold assumes. The other candidates' values are in their sections. Because of this, a mean
 within +-28 is not evidence of no effect at the 1-sigma level.
@@ -211,3 +215,89 @@ Tested on top of the command set and `eleph_horse_k`.
 - **`fire_ranks_k` 2 is the part that fails the audit**, by the difference between the two runs. It stays at 0.
   The thrown-weapon rule (two pila a man, Polybius 6.23) and the loose-order rule (`fire_ranks_k` 1) were not
   split here.
+
+## 7. `relief_line_k` + `falter_once_k` + `support_push_k` + `flank_harm` + `retreat_off_k` (jb_adoption_report.md)
+
+**Do they still make sense on the current defaults?** All five are still live code paths, and none is superseded:
+
+- **`retreat_off_k`.** It does not overlap `flee_off_k` (default 1).
+  - `retreat_off_k` takes formed bodies of a broken army in `Mode::Withdraw` off the map edge (movement.rs, the
+    `off` test).
+  - `flee_off_k` handles fugitives.
+  - Without `retreat_off_k`, a withdrawing body still stands at the edge.
+- **`relief_line_k`.** It is complementary to `relief_iv_k` (adopted). `relief_iv_k` places the reliever in the
+  interval. `relief_line_k` restricts who may relieve to a body of a line behind (command.rs, the
+  `deployed_ahead` test), which `relief_iv_k` does not check.
+- **`support_push_k`.** It is complementary to `push_files_k` (adopted). `push_files_k` sets the men in the push
+  (files x 2). `support_push_k` adds a pressing friend's ranks to the depth law and drops the packing factor
+  from the push. Neither counts the other's term.
+- **`flank_harm`.** It was written for `mor_relax` 1, which is not adopted (default 0). With the old additive
+  recovery the flat flank drain is balanced. The multiplicative form (morale_cohesion.md 3) is still the sourced
+  one.
+- **`falter_once_k`.** It is unaffected by the other defaults.
+
+**The set, tested on top of the command set, `eleph_horse_k`, `evade_once_k` and `first_volley_k`:**
+- **A/B (8 seeds): -24.9**, neutral but close to the -28 threshold.
+  - The sd per seed is 36.8.
+  - By battle: Pydna -8.6, Zama -6.8, Cynoscephalae -5.6, Leuctra -4.6, Austerlitz -3.5; Hydaspes +3.3.
+- **Audit (paired):**
+  - **holes 17.02 -> 19.48 (+2.46 ± 1.14): worse beyond 2 se.** By battle: Waterloo +0.78, Zama +0.61,
+    Cannae +0.54.
+  - idle_off 4.52 -> 6.10 (+1.58 ± 0.84, 1.9 se), Pydna +0.69.
+  - face3_pct 16.70 -> 17.85 (+1.15 ± 0.71)
+  - overlap, xcross, rout_thru and drift are level.
+- **Invariants:** 0.
+- **Not adopted as a set.**
+
+**The three small fixes, `relief_line_k` + `falter_once_k` + `retreat_off_k`, on the same base:**
+- **A/B (8 seeds): -4.7**, neutral.
+  - The sd per seed is 19.7.
+  - By battle: Pharsalus -4.7, Cowpens -2.1, Pydna +1.6, Cynoscephalae +1.4.
+- **Audit (paired):**
+  - **overlap 2.71 -> 3.25 (+0.54 ± 0.20), beyond 2 se.**
+  - xcross, face3_pct (-0.44), holes (-0.49), drift (-0.10) and idle_off (-0.59) are level or better.
+- **What the overlap rise is.** By battle it is Hastings s1/s4, Cynoscephalae s1/s2 and Zama s3.
+  - **Cynoscephalae s2.** Elephant 5 stands Idle on Elephant 6 for 29 snapshots.
+  - **Zama s3.** Elephants 9 stands Idle on Elephants 11 and on Veterans of Italy E 4 and E 5, 8 snapshots each.
+  - **Hastings s4.** Norman infantry 7 and 8 (`deep_mass`, 38 and 36 m by 4 m) stand Idle for 84 snapshots with
+    their centres 7 m apart along the front and 3 m apart in depth. They overlap at the audit's 0.9 shrink, and
+    at 0.8, but not at 0.5. `battlesim inv` for the same run is 0, so the engine's exact rectangles are within
+    its tolerance. The audit works from snapshots rounded to 1 m.
+- **The audit rerun with elephant and chariot pairs taken out of the overlap count** (`ovl_ne`, `xc_ne`; same
+  runs, `/tmp/claude-0/ad/ra_ne.py`):
+  - ovl_ne 2.03 -> 2.23 (+0.21 ± 0.31)
+  - xc_ne 0.38 -> 0.44 (+0.06 ± 0.08)
+
+  Both are within noise. The whole overlap rise is the open-order elephant class of item 5, which these switches
+  do not touch: they reshuffle which seeds show it.
+- **Invariants:** 0.
+- **Adopted (default 1).** The audit's failure is in a class the switches do not cause, and the class is already
+  reported to the movement and data owners. Without it, every gate passes.
+- **`flank_harm` and `support_push_k` stay at 0.** With them the set fails on holes (+2.46 ± 1.14), which is not
+  an elephant metric, and the A/B falls to -24.9.
+
+## 8. Nicanor's form-up gap 360 at Cynoscephalae (cav_eleph_report.md 3)
+
+The change adds `"gap": 360` to the `enemy_near` of script entry 5 (to mac_left, formation sarissa_phalanx). It
+was tested on top of all the switches adopted above. Only Cynoscephalae changes; the other 14 battles were
+copied from the base.
+
+- **A/B (8 seeds): +2.0**, neutral. Cynoscephalae rises in 6 of 8 seeds, but the effect is small. The sd per seed
+  is 2.2.
+- **Audit (paired):**
+  - overlap 3.25 -> 3.49 (+0.24 ± 0.07)
+  - ovl_ne 2.23 -> 2.31 (+0.08 ± 0.02)
+  - holes +0.35 ± 0.12
+
+  All three are beyond 2 se, because only one battle varies. The Cynoscephalae overlap is
+  0.22/0.65/0.10/0.08 -> 0.61/0.82/0.43/0.16 over seeds 1-4.
+- **What the overlap is (seed 1, 60 s snapshots).**
+  - Most of it is the Roman elephants (Elephant 5 on Elephant 8 Idle for 33 min, then on the Ala dextra hastati).
+    That is the open-order class again.
+  - The rest is the blocker the earlier report described. "Left phalanx (head)" and "(tail)" syntagmata in march
+    order cross each other while deploying into line, 08:55-09:00, for 1-3 minutes per pair. The base run of
+    the same seed has 7 non-elephant overlap pair-snapshots in all.
+  - The deadlock fix shortened the crossing, but it did not remove it.
+- **Invariants:** 0.
+- **Not adopted.** The march-order deploy crossing (a movement issue: deploying from `march` into
+  `sarissa_phalanx` in place) still appears in every seed. The derived value stands for when that is fixed.

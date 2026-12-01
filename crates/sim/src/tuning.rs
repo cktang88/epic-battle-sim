@@ -1421,7 +1421,8 @@ pub struct Tuning {
     /// reaches the map edge has left the field in order (counted as gone, its men not lost), as a
     /// Leave order does. A beaten army withdraws from the field (Clausewitz, On War IV.10-11, the
     /// retreat after a lost battle); at the edge of the map it is off the field, not halted against
-    /// it. 0 = old (it stands at the edge in its marching order until the end).
+    /// it. 0 = old (it stands at the edge in its marching order until the end). Adopted (default 1):
+    /// adoption_sweep_report.md 7.
     pub retreat_off_k: f32,
     /// (fire_cover; needs fire_geo) Overhead shield cover: the ranks behind the front raise their
     /// shields against missiles plunging into the block (Plutarch, Antony 45: "the surest protection
@@ -1500,14 +1501,16 @@ pub struct Tuning {
     /// 0.18/min, rout at 07:23 with 1 man lost). 0 = old.
     /// >= 2 also (not adopted: neutral on score, -0.9 at 4 seeds, and the passages add friendly
     /// overlaps in the realism audit) lets the line of a sibling command (same parent) relieve, brought
-    /// up first to F's back and passing without waiting for a lull of the fight.
+    /// up first to F's back and passing without waiting for a lull of the fight. Default 1 (adopted:
+    /// adoption_sweep_report.md 7).
     pub relief_line_k: f32,
     /// (falter_once_k) 1 = a charge that falters short of an enemy (the men halt and open fire,
     /// du Picq) costs its 0.05 of morale once per face-off: a re-tried charge that falters again at
     /// the same body within 30 min (the refuse memory's window, charge_fails) pays nothing more.
     /// The old rule charged every re-roll; three falters in a minute at Pharsalus (seed 1, Centre
     /// 1st line 7, 07:07-07:08) cost 0.15, which the old flat recovery restored at once and the
-    /// gap-closing recovery (mor_relax, x0.3 face to face) does not. 0 = old.
+    /// gap-closing recovery (mor_relax, x0.3 face to face) does not. 0 = old. Adopted (default 1):
+    /// adoption_sweep_report.md 7.
     pub falter_once_k: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
     /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
@@ -2075,7 +2078,7 @@ impl Default for Tuning {
             army_window_s: 3600.0,
             news_vis: 0.0,
             victor_holds: 0.0,
-            retreat_off_k: 0.0,
+            retreat_off_k: 1.0,
             fire_cover: 0.0,
             fire_canopy: 0.0,
             fire_sil: 0.0,
@@ -2083,8 +2086,8 @@ impl Default for Tuning {
             resupply: 0.0,
             rally_recharge: 1.0,
             eleph_flank: 1.0,
-            relief_line_k: 0.0,
-            falter_once_k: 0.0,
+            relief_line_k: 1.0,
+            falter_once_k: 1.0,
             support_push_k: 0.0,
             flank_harm: 0.0,
             reserve_cmd_k: 1.0,
