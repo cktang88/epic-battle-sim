@@ -394,10 +394,12 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 
 **Physical invariants** (`crates/sim/src/phys.rs`): every change of a body's position goes through
 `World::displace`, which caps it at the body's pace for the tick (gait for its state, formation, fatigue, ground)
-and stops it at contact with a formed body; leaders ride at most at a gallop. `battlesim inv F.json --seed N
+and stops it at contact with a formed body, and a formed body at contact with an enemy fugitive crowd or loose
+body (`fug_solid_k`); leaders ride at most at a gallop. `battlesim inv F.json --seed N
 [--examples]` runs one battle with the checker on and prints the counts by cause (displacements over the cap,
 leaders, formed friends overlapping, friends inside each other for over a minute, formed enemies inside each
-other outside melee) and the documented exceptions (arrival and leaving the map, relief through the intervals,
+other outside melee, fugitives inside a formed enemy body: `fug_in`, the eval's `rout_thru` checked every tick,
+with `fug_onset` saying what put them there) and the documented exceptions (arrival and leaving the map, relief through the intervals,
 the scenario's own t = 0 layout). The whole suite, 15 battles and every micro test at seeds 1-4, and the 15
 battles again under the command-fix switch set (about 20 min on 4 cores):
 
@@ -472,8 +474,10 @@ heldout/           held-out validation battles and results
 - **Physical plausibility is enforced, not scored.**
   - Every position change goes through `World::displace`, which caps it at the body's pace and stops it at contact.
   - Friendly overlaps are resolved every tick, and a stuck pair is an invariant violation.
-  - `battlesim inv` reports zero friendly overlaps, enemy interpenetrations, pace violations and teleports on all
-    15 battles, seeds 1–4.
+  - Fugitive crowds and loose bodies are solid to formed enemies (`fug_solid_k`): pursuers stop at the crowd and
+    cut it down there, and a breaking line about-faces where it stands instead of sweeping its box into the enemy.
+  - `battlesim inv` reports zero friendly overlaps, enemy interpenetrations, fugitives inside enemy bodies, pace
+    violations and teleports on all 15 battles, seeds 1–4.
 - **Scoring with a detailed breakdown.** Disposition (where each block stands, its facing and its size at each
   keyframe) and contact (which block is engaged with which) are the two heaviest aspects. `eval` prints the
   points lost per aspect, the worst checkpoints and a per-command table (`fidelity_report.py` turns it into markdown).
