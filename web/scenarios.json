@@ -84,6 +84,10 @@
   "name": "Micro: longbow arrows at 180 m on a deep column and on a two-rank line (5 minutes)"
  },
  {
+  "path": "../scenarios/tests/attack_opposite.json",
+  "name": "Micro: two commands attacking one enemy line close on the stretch opposite each (aim_k)"
+ },
+ {
   "path": "../scenarios/tests/battery_vs_column.json",
   "name": "Micro: 8-gun 6-pdr battery vs a battalion column at ~800 m for 10 minutes (Hughes, Firepower: ~0.5-1 casualty per round)"
  },
@@ -164,8 +168,16 @@
   "name": "Micro: knights attack a steady shield wall (Hastings, the mounted assaults)"
  },
  {
+  "path": "../scenarios/tests/limber_move.json",
+  "name": "Micro: guns limber to cross ground and unlimber on arrival (limber_k)"
+ },
+ {
   "path": "../scenarios/tests/line_vs_column.json",
   "name": "Micro: British two-rank line vs French battalion column (Peninsula/Waterloo firefight)"
+ },
+ {
+  "path": "../scenarios/tests/melee_fatigue_lulls.json",
+  "name": "Micro: two equal lines of legionaries in a long frontal melee, no relief (fatigue and lulls)"
  },
  {
   "path": "../scenarios/tests/mollwitz_firefight.json",
@@ -204,6 +216,10 @@
   "name": "Micro: sarissa phalanx pinned in front and taken in flank cannot face about and breaks (Polybius 18.26)"
  },
  {
+  "path": "../scenarios/tests/shadow_order.json",
+  "name": "Micro: horse shadows an enemy body without attacking it (shadow order)"
+ },
+ {
   "path": "../scenarios/tests/shield_wall_vs_archery.json",
   "name": "Micro: a shield wall under archery it cannot answer (Hastings, the opening)"
  },
@@ -218,5 +234,9 @@
  {
   "path": "../scenarios/tests/via_shared_waypoint.json",
   "name": "Micro: bodies converging on one route waypoint pass it (via_reach_k)"
+ },
+ {
+  "path": "../scenarios/tests/withdraw_no_pursuit.json",
+  "name": "Micro: a body falling back as ordered does not turn to pursue (retire_k)"
  }
 ]

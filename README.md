@@ -5,18 +5,19 @@ Every soldier is accounted for, every number has a source, and **outcomes are em
 scripts only what the commanders actually ordered, and the engine works out what happens when tens of
 thousands of men with real weapons, armour, formations, fatigue and fear collide on real ground.
 
-- **Engine:** Rust (`crates/sim`, about 14k lines), deterministic per seed, parallel with rayon.
+- **Engine:** Rust (`crates/sim`, about 22k lines), deterministic per seed, parallel with rayon.
 - **Front ends:** a command-line tool (`crates/cli`) and a WebAssembly build (`crates/wasm`) with a PixiJS
   viewer (`web/`).
-- **Validation:** 15 real battles plus 25 micro tests, graded against sourced historical checkpoints by Monte
+- **Validation:** 15 real battles plus 45 micro tests, graded against sourced historical checkpoints by Monte
   Carlo, and a separate held-out set of battles the engine is never tuned on.
 
 ---
 
 ## Screenshots
 
-Taken in the web viewer at the current engine defaults (retaken after formed bodies stopped passing through
-each other and Napoleonic infantry started deploying from column to line). The right-hand panel shows live losses
+Taken in the web viewer (seed 1) at the current engine defaults, retaken after the physical invariants (no body
+moves faster than its pace, none overlaps a friend or passes through an enemy) and the command, gap-closing and
+support-station fixes landed. The right-hand panel shows live losses
 per side and the historical checkpoints for that battle (pass/fail is final only at battle end). Unit
 fill is the side colour; the outline shows state only when a body is in trouble (amber shaken, orange/red routing, green rallying).
 Overview shots show every unit at its true footprint (a battalion is a few tens of metres wide, a 5-squadron
@@ -31,10 +32,11 @@ The viewer draws each formation differently:
 - **Square:** a hollow heavy box.
 - **Skirmish or loose order:** dashed.
 
-The two shots below are Austerlitz at 09:30, with French columns (chevrons) climbing toward the Allied lines, and Waterloo at 15:30.
-In the Waterloo shot the French battalions on the ridge each face the Allied body they are attacking. That is why the
-division reads as a jumble of diagonal lines. Historically the columns came up the slope on one axis of advance, and
-command-level change of front is being built to restore that (see Status).
+The two shots below are Austerlitz at 09:30 and Waterloo at 15:30.
+- **Austerlitz:** Soult's columns (chevrons) climb the Pratzen in two echelons toward the Allied columns.
+- **Waterloo:** the Allied army (red) stands in battalion lines behind the ridge. The French (blue) attack across the
+  valley. A few battalions on the ridge still face the body they last attacked rather than the common front of
+  their division.
 
 | Austerlitz 09:30 | Waterloo 15:30 |
 |---|---|
@@ -49,7 +51,9 @@ wings and Hasdrubal's heavy horse breaks the Roman cavalry by the river.
 |---|---|---|
 | ![Cannae deployment](docs/img/cannae_000min.png) | ![Cannae 07:30](docs/img/cannae_060min.png) | ![Cannae 08:30](docs/img/cannae_120min.png) |
 
-Close-up at 08:00: the maniples pressed into the Gallic crescent, individual soldiers drawn as dots.
+Close-up at 07:30: the three Roman lines, maniples deeper than wide as Polybius describes (3.113.3), pressing
+into the Gallic and Spanish crescent, with the Libyans on the right edge. Engaged bodies are drawn as dots.
+At seed 1 the Roman army breaks at about 08:00, which is early. Historically the encirclement took most of the day.
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
@@ -59,10 +63,9 @@ Close-up at 08:00: the maniples pressed into the Gallic crescent, individual sol
 |---|---|---|
 | ![Waterloo 11:00](docs/img/waterloo_000min.png) | ![Waterloo 15:00](docs/img/waterloo_240min.png) | ![Waterloo 18:00](docs/img/waterloo_420min.png) |
 
-Close-up at 17:00 in the centre: French cuirassiers, carabiniers and line battalions after the charges on
-the Allied centre. Bodies outlined red are routing. The long thin body is the 19e & 51e Ligne, now deployed
-from column into a three-rank line. It stands idle facing west, a stale facing that the facing work in
-Status addresses.
+Close-up at 17:00 around La Haye Sainte, which the French have taken (`lhs_falls`): French line and light
+battalions, deployed from column into three-rank lines, stand round the farm, with the carabiniers and Guard
+lancers of the cavalry reserve at the top of the frame.
 
 ![Waterloo close-up](docs/img/waterloo_closeup.png)
 
@@ -464,58 +467,54 @@ heldout/           held-out validation battles and results
 
 ## Status
 
-**Recently adopted** (all now defaults):
-- **Formed bodies no longer pass through each other** (`line_room_k` 2, `press_k` 1).
-  - Bodies at rest or on the move give way.
-  - A body held up by a friend takes the drill oblique step through an interval, or round the end of the line,
-    or halts. Intervals come from each era's doctrine (quincunx, 1791 *8 toises*, Steuben's 20 paces).
-  - A pivot or wrap cannot turn into a friend's ground, and only a relief passes through it.
-  - Crowding becomes press and crush, not overlap.
-  - Audit over the 15 battles at seed 1: overlapping friendly pairs 627 → 22 per snapshot, X-crossings 222 → 6.
-- **Napoleonic deployment** (`deploy_k`, `arrive_inside_k`).
-  - Infantry marches in column and deploys to line to fire or receive at a distance it works out:
-    fire range + closing speed × change time. It forms attack column to assault.
-  - Arriving corps no longer spawn off the map. That bug had left four Austerlitz battalions standing all day
-    3 km behind the line.
-  - Paces and intervals are checked against the 1791 Règlement and Dundas (1788, 1792):
-    `docs/research/params/drill_manuals_1791_1792.md`.
-- **Performance: 1.5–2.4× faster**, with byte-identical output. Element boxes are cached, distance checks skip
-  bodies that are certainly far apart, and the fire phase runs serially on one thread.
+**Recently adopted** (all now defaults; each has a report in `docs/research/audit/`):
+- **Physical plausibility is enforced, not scored.**
+  - Every position change goes through `World::displace`, which caps it at the body's pace and stops it at contact.
+  - Friendly overlaps are resolved every tick, and a stuck pair is an invariant violation.
+  - `battlesim inv` reports zero friendly overlaps, enemy interpenetrations, pace violations and teleports on all
+    15 battles, seeds 1–4.
+- **Scoring with a detailed breakdown.** Disposition (where each block stands, its facing and its size at each
+  keyframe) and contact (which block is engaged with which) are the two heaviest aspects. `eval` prints the
+  points lost per aspect, the worst checkpoints and a per-command table (`fidelity_report.py` turns it into markdown).
+- **Bugs found by a five-area audit and fixed:**
+  - pila thrown for the whole body by the front rank only;
+  - rear ranks never firing;
+  - melee that never tired anyone;
+  - typos in scenario files silently ignored (`BSIM_TUNE` and tuning keys are now strict);
+  - a stale commander-in-chief (Gyrth at Hastings);
+  - dead triggers.
+- **Hand-set compensations replaced by mechanisms:**
+  - per-battle army-break values and about 110 tuned triggers;
+  - off-map pursuit and recall;
+  - fatigue in melee;
+  - pike-phalanx gaps on broken ground;
+  - relief into the interval.
+- **Command:**
+  - orderly retreat;
+  - panic spreading from a broken wing (contagion);
+  - succession when a general falls;
+  - rallying;
+  - a sourced commander-in-chief for every side.
+- **Line keeping:**
+  - lines close the gap left by a body that has routed, surrendered or left the field;
+  - supporting lines halt at their station behind the line they support and follow it (Livy 8.8, Polybius 15.13);
+  - the audit's idle-sliding measure (`drift_idle`) is down from 0.58 to 0.01.
+- **Smaller adoptions:**
+  - horses draw off from elephants (Arrian 5.10–11);
+  - skirmishers evade a charge once, not repeatedly;
+  - the first volley is fired once.
 
 **Being built now:**
-- **Mechanisms that overlapping bodies used to fake:**
-  - Agincourt: the French press into their own van in the defile.
-  - Hydaspes: maddened elephants bursting back through their own foot.
-  - Pharsalus: crowding costs for packed cavalry.
-  - Zama: line extension.
-  - Thermopylae: missiles on the surrounded block.
-  - Command-level wheel and change of front, so a hemmed-in line turns together and does not leave blocks facing
-    the wrong way.
-- **Scripted scenario compensations replaced by mechanisms:**
-  - Pharsalus: scripted rotation.
-  - Leuctra: the refused wing read as a flank threat.
-  - Zama: the returning cavalry.
-  - The old army-break rule.
-  - Breaking by wing.
-  - Archer placement.
-  - The Cannae set-up.
-- **Next:**
-  - Per-army paces and the French *pas de charge*.
-  - March columns that follow roads.
-  - Sourced re-spacing of Waterloo and Zama.
+- **Cavalry decisions:**
+  - Zama: the horse fight is settled early, so the returning cavalry can take the Carthaginian rear while the lines
+    are locked.
+  - Halted horse gives way to a determined foot charge (Caesar BC 3.93).
+- **Line against phalanx:**
+  - Cynoscephalae: a driven Roman line gives ground facing the enemy instead of dissolving.
+  - Pydna: the gaps in the phalanx open on time, and Roman losses fall toward the sourced figure of about 100.
 
-
-The engine is in the middle of a correctness pass: removing compensations, where one wrong mechanism had
-been balanced by another wrong constant. These fixes are built and measured, and land behind switches, then
-get adopted together as one bundle:
-- contact width measured along the touching faces;
-- each flank effect counted once;
-- melee and pursuit lethality from weapon against armour;
-- recovery toward each unit's normal morale;
-- army break over committed troops;
-- leader risk from the leader's own position;
-- fire geometry with overhead shield cover and the pike canopy;
-- lines that meet square.
-
-Line relief doctrines (Roman triplex acies, with analogues for other eras) and the compression crush are now
-part of the defaults.
+**Known problems:**
+- Cannae: at seed 1 the Roman army breaks at about 08:00, far earlier than the historical day-long encirclement.
+- Gaugamela: fugitives at the map edge go unpursued during the recall.
+- Some Waterloo battalions keep facing the last body they attacked instead of their division's front.
+- Holes in lines come mostly from a changed course of battle, and lines in attack mode never close their intervals.
