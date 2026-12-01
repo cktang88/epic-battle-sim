@@ -245,22 +245,23 @@ python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-o
 
 The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
 
-Measured values at the current defaults (8 seeds, before the contact and physical aspects were added; noise is
-about ±5 per battle at 8 seeds). The previous 24-seed value is in brackets. The breakdown report has the values
-under the current score.
+Measured values at the current defaults under the current score (contact and physical aspects included), 15
+battles × seeds 1–8; noise is about ±5 per battle at 8 seeds. The mean was 69.8 under the same score before the
+command, line-keeping and casualty fixes. Per-aspect points and the worst checkpoints of every battle are in
+`docs/research/audit/fidelity_breakdown.md`.
 
 | Battle | Fidelity | | Battle | Fidelity |
 |---|---|---|---|---|
-| Pharsalus | 95 (92) | | Cowpens | 78 (80) |
-| Pydna | 88 (74) | | Gaugamela | 75 (80) |
-| Austerlitz | 87 (84) | | Thermopylae | 74 (77) |
-| Agincourt | 84 (79) | | Hastings | 72 (72) |
-| Zama | 83 (86) | | Marathon | 71 (72) |
-| Hydaspes | 83 (81) | | Waterloo | 70 (71) |
-| Cannae | 79 (69) | | Leuctra | 54 (54) |
-| Cynoscephalae | 78 (80) | | **Mean** | **78.1 (76.7)** |
+| Agincourt | 85 | | Cynoscephalae | 72 |
+| Pydna | 83 | | Zama | 71 |
+| Gaugamela | 81 | | Thermopylae | 69 |
+| Pharsalus | 80 | | Cannae | 68 |
+| Marathon | 80 | | Hydaspes | 66 |
+| Waterloo | 73 | | Hastings | 61 |
+| Austerlitz | 72 | | Leuctra | 59 |
+| Cowpens | 72 | | **Mean** | **72.8** |
 
-Held-out mean is about 72 (Carrhae 85, Leuthen 88, Adrianople 75, Rocroi 59, Bannockburn 54).
+Held-out mean was about 72 on an older engine (Carrhae 85, Leuthen 88, Adrianople 75, Rocroi 59, Bannockburn 54), measured under the old score; it is rerun after the current mechanism work lands.
 
 ---
 
