@@ -1042,6 +1042,19 @@ impl World {
             }
             self.update_second_front(i, dt);
             if st.fleeing() {
+                // (eleph_open_k) a broken elephant is a bolting beast, not a crowd of men making for
+                // the rear: it runs from what hurts it onto open ground (eleph_open_bearing)
+                if self.tun.eleph_open_k > 0.0 && kind == Kind::Elephant && self.els[i].act != Act::Rampage && !self.els[i].feigning {
+                    let pos = self.els[i].pos;
+                    let away = match self.els[i].nearest_enemy {
+                        Some((j, _)) if (pos - self.els[j as usize].pos).len() > 1.0 => (pos - self.els[j as usize].pos).bearing(),
+                        _ => V2::from_bearing(self.els[i].facing + std::f32::consts::PI).bearing(),
+                    };
+                    let b = self.eleph_open_bearing(i, away).unwrap_or(away);
+                    let e = &mut self.els[i];
+                    e.act = Act::Rampage;
+                    e.rampage_dir = V2::from_bearing(b);
+                }
                 let e = &mut self.els[i];
                 e.charge = None;
                 if e.feigning {
@@ -1068,6 +1081,12 @@ impl World {
                             let away = self.els[i].pos - self.els[j as usize].pos;
                             if away.len() > 1.0 {
                                 ang = away.bearing() + rng.range(-1.05, 1.05);
+                                // (eleph_open_k) ... and where the ground before them is open
+                                if self.tun.eleph_open_k > 0.0 {
+                                    if let Some(b) = self.eleph_open_bearing(i, away.bearing()) {
+                                        ang = b;
+                                    }
+                                }
                             }
                         }
                     }
@@ -1356,6 +1375,9 @@ impl World {
                 }
                 let e = &self.els[i];
                 if !keep || far || fresh_ahead || e.fatigue > 0.85 || e.blown > 0.95 {
+                    if crate::dbg_env("BSIM_DEBUG_RECALL").is_some() && matches!(kind, Kind::Cavalry | Kind::Chariot) {
+                        eprintln!("pursuit end t={:.0} {} keep={} far={} fresh={} fat={:.2} blown={:.2} ran={:.0} wing={}", self.t, e.name, keep, far, fresh_ahead, e.fatigue, e.blown, e.pos.dist(e.pursue_origin), self.wing_pursuit(i));
+                    }
                     let e = &mut self.els[i];
                     e.army_pursuit = false;
                     // (pursuit_anchor_k) run out to its limit: it goes back and re-forms first
@@ -2338,8 +2360,73 @@ impl World {
         if e.army_pursuit && !(self.tun.recall_k > 0.0 && self.foe_fighting(e.side)) {
             return f32::INFINITY;
         }
+        // (wing_pursuit_k) horse driving off beaten horse: as far as its horses last
+        if self.wing_pursuit(p) {
+            return f32::INFINITY;
+        }
         let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
         if e.pursue_ok && !free { 500.0 } else { 1800.0 }
+    }
+
+    /// (eleph_open_k) The bearing a maddened beast `i` bolts on, running from the pain (`away`):
+    /// of the bearings within a right angle of `away`, in steps of 15 degrees, the one nearest to
+    /// it along which its own width of ground is clear of every formed body, friend or foe, for
+    /// the 100 m of a rampage step (movement.rs `Act::Rampage`). A panicking animal runs where it
+    /// can run: from the trumpets and the missiles, round a wall of men and onto the open ground
+    /// on the wings. With no clear way, None: it goes straight back through whatever stands there.
+    /// Polybius 15.12.2 [V]: at the Roman trumpets "some of the animals took fright and at once
+    /// turned tail and rushed back upon the Numidians" (the Carthaginian left-wing horse);
+    /// 15.12.4, others bolted through the lanes or out to the flank; Livy 30.33.13-16: the beasts
+    /// on the left turned on the Moors and Numidians, others, driven out of the lanes, onto the
+    /// Carthaginian horse of the right wing. Arrian 5.17.5-7 (Hydaspes): hemmed in by the horse
+    /// all round, with no open ground, they trampled their own men.
+    pub(crate) fn eleph_open_bearing(&self, i: usize, away: f32) -> Option<f32> {
+        let e = &self.els[i];
+        let (pos, side, w) = (e.pos, e.side, e.width.max(4.0));
+        let run = 100.0f32;
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(pos, run + 60.0, |j| nb.push(j));
+        let step = 15.0f32.to_radians();
+        for k in 0..=6 {
+            for sgn in [1.0f32, -1.0] {
+                if k == 0 && sgn < 0.0 {
+                    continue;
+                }
+                let b = away + sgn * k as f32 * step;
+                let dir = V2::from_bearing(b);
+                let lane = crate::geom::Obb::new(pos + dir * (0.5 * run + 0.5 * e.depth), b, w, run);
+                let blocked = nb.iter().any(|&j| {
+                    let j = j as usize;
+                    let o = &self.els[j];
+                    j != i && o.active() && !o.state.fleeing() && !(o.side == side && o.kind == Kind::Elephant) && lane.gap(&self.obbs[j]) < 0.0
+                });
+                if !blocked {
+                    return Some(b);
+                }
+            }
+        }
+        None
+    }
+
+    /// (wing_pursuit_k) Is body `p` horse on an ordered pursuit of beaten horse: its quarry a
+    /// fleeing mounted body whose command is beaten (half its men in flight or gone, the
+    /// recall's and the scenario triggers' measure)? Such a pursuit has no ordered distance: it
+    /// runs while the horses last (Xenophon Hell. 5.3.1-2; Polybius 15.12.6, 15.14.7).
+    pub(crate) fn wing_pursuit(&self, p: usize) -> bool {
+        if self.tun.wing_pursuit_k <= 0.0 {
+            return false;
+        }
+        let e = &self.els[p];
+        if !e.pursue_ok || e.army_pursuit || !matches!(e.kind, Kind::Cavalry | Kind::Chariot) {
+            return false;
+        }
+        // the commander's own order to pursue (`pursue: true`), not a doctrine's follow-up
+        if self.cmds[e.cmd].order.as_ref().and_then(|o| o.spec.pursue) != Some(true) {
+            return false;
+        }
+        let Some(t) = e.charge else { return false };
+        let o = &self.els[t as usize];
+        o.side != e.side && o.state.fleeing() && matches!(o.kind, Kind::Cavalry | Kind::Chariot) && self.cmd_beaten_frac(o.cmd) >= 0.5
     }
 
     /// (front_k) The bearing a formed body standing on front `home` turns to for a real threat, if

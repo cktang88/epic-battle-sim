@@ -183,7 +183,9 @@ impl World {
             // (line_charge_k) the facing a formed body closing with the enemy front keeps: square
             // to the face before it (set below), instead of its direction of march
             let mut sq_want: Option<f32> = None;
-            let pursuit_canter = self.tun.army_pursuit_k > 0.0 && e.act == Act::Pursuing && e.army_pursuit && matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+            let pursuit_canter = (self.tun.army_pursuit_k > 0.0 && e.act == Act::Pursuing && e.army_pursuit && matches!(e.kind, Kind::Cavalry | Kind::Chariot))
+                // (wing_pursuit_k) and horse driving off beaten horse, as far as its horses last
+                || (e.act == Act::Pursuing && self.wing_pursuit(i));
             let formed_line = !f.all_round && f.file_w < 2.0 && !e.state.fleeing() && !matches!(e.kind, Kind::Elephant | Kind::Chariot | Kind::Artillery | Kind::Engine);
             // ---- choose destination and pace
             let (dest, pace): (Option<V2>, u8) = match (e.state, e.act) {
@@ -899,8 +901,17 @@ impl World {
             if rest <= 0.0 || self.els[r].men < 1.0 {
                 continue;
             }
+            // (wing_pursuit_k) horse driving off beaten horse rides on at the canter until its
+            // horses are blown (the pursuit's own stop, blown 0.95; a canter winds them at a quarter
+            // of the gallop's rate, gallop_blow_s), not to an ordered distance, and never past dark
+            let wing = self.wing_pursuit(p);
+            let canter_v = {
+                let u = &self.reg.unit_types[self.els[p].ut];
+                u.run.min(6.0f32.max(u.walk * 1.44))
+            };
+            let wing_t = if wing { ((0.95 - self.els[p].blown).max(0.0) * self.tun.gallop_blow_s / 0.25).min(self.env.dark_in(self.t)) } else { 0.0 };
             // (army_pursuit_k) the pursuit of a beaten army runs on until dark
-            let t_off = if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
+            let t_off = if wing { wing_t } else if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
             // (offmap_pursuit_k) less the time it takes to come up with them
             let t_off = if lead > 0.0 { t_off - lead } else { t_off };
             if t_off <= 0.0 {
@@ -939,8 +950,15 @@ impl World {
                 self.pursuit_kill(p, r, cas);
             }
             let walk = self.reg.unit_types[self.els[p].ut].walk.max(0.5);
+            // (wing_pursuit_k) the ride out was at the canter; the blown horses get their wind
+            // back on the walk home (blown_recover_s, on the move)
+            let (out_v, back_wind) = if wing { (canter_v, true) } else { (v_r, false) };
+            let recover = self.tun.blown_recover_s.max(1.0);
             let e = &mut self.els[p];
-            e.off_until = self.t + t_off + (v_r * t_off) / walk;
+            e.off_until = self.t + t_off + (out_v * t_off) / walk;
+            if back_wind {
+                e.blown = (0.95 - (out_v * t_off) / walk / recover).max(0.0);
+            }
             e.army_pursuit = false;
             e.present = false;
             e.act = Act::Idle;

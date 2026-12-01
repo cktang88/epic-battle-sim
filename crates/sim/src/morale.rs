@@ -121,7 +121,7 @@ impl World {
         let tun = self.tun.clone();
         // routing positions for contagion
         // enemy elephants (horses fear them)
-        let elephants: Vec<(u8, V2, V2, usize)> = self.els.iter().enumerate().filter(|(_, e)| e.fighting() && e.kind == Kind::Elephant).map(|(k, e)| (e.side, e.pos, e.vel, k)).collect();
+        let elephants: Vec<(u8, V2, V2, usize)> = self.els.iter().enumerate().filter(|(_, e)| (e.fighting() || (tun.eleph_open_k > 0.0 && e.active() && e.act == Act::Rampage)) && e.kind == Kind::Elephant).map(|(k, e)| (e.side, e.pos, e.vel, k)).collect();
         let mut new_routs: Vec<usize> = vec![];
         let mut rejoin: Vec<usize> = vec![];
         let mut release: Vec<usize> = vec![];
@@ -161,7 +161,9 @@ impl World {
                     // them into flight; the fear falls off over the last 200 m of their approach
                     let my_vel = self.els[i].vel;
                     for &(s, p, v, k) in &elephants {
-                        if s == side {
+                        // (eleph_open_k) a bolting beast is a stampede to any horse it bears down on,
+                        // its own side's too (Polybius 15.12.2 [V]; Livy 30.33.14-16)
+                        if s == side && !(tun.eleph_open_k > 0.0 && self.els[k].act == Act::Rampage) {
                             continue;
                         }
                         let d = p.dist(pos);

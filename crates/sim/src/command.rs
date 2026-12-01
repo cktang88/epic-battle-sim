@@ -173,8 +173,7 @@ impl World {
                     let (lo, hi) = z.shape.bbox();
                     return Some((lo + hi) * 0.5);
                 }
-                let _ = c;
-                None
+                        None
             }
         }
     }
@@ -876,6 +875,12 @@ impl World {
                 self.cmds[c].pursued = false;
                 continue;
             }
+            // (wing_pursuit_k) an ordered pursuit is not over while any of the beaten quarry is still on
+            // the field, in flight or rallied: the standing order (attack it, pursue) holds and the
+            // horse rides on after it until it is driven off the field (Polybius 15.12.6)
+            if self.tun.wing_pursuit_k > 0.0 && self.cmds[c].order.as_ref().and_then(|o| o.spec.pursue) == Some(true) && self.cmds[q].all_elements.iter().any(|&e| { let o = &self.els[e]; o.active() && o.present && !o.state.out() && o.state != MState::Surrendered }) {
+                continue;
+            }
             // leader control: someone to sound the rally and lead them back
             if !self.lead(c).map(|l| l.alive && !l.fled).unwrap_or(false) {
                 self.cmds[c].pursued = false;
@@ -913,9 +918,11 @@ impl World {
                 }
             }
             self.cmds[c].pursued = false;
-            let Some((k, _)) = best else { continue };
+            // (recall_rear_k) not the nearest fight but the main one, taken in the rear
+            let (best, via) = if self.tun.recall_rear_k > 0.0 { self.main_fight_rear(q, side, me) } else { (best.map(|b| b.0), Vec::new()) };
+            let Some(k) = best else { continue };
             let pursue = self.cmds[c].order.as_ref().and_then(|o| o.spec.pursue);
-            let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[k].id.clone())), pursue, ..Default::default() };
+            let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[k].id.clone())), via, pursue, ..Default::default() };
             let msg = format!("{} rallies {} from the pursuit and leads it back against {}", self.leader_name(c), self.cmds[c].name, self.cmds[k].name);
             // control: the leader's skill, his men's discipline (with their officers, `discipline`) and
             // their horses' wind. Re-forming takes the leader's processing time over that control: a
@@ -936,6 +943,59 @@ impl World {
             }
             self.event("recall", side as i32, c as i32, -1, msg);
         }
+    }
+
+    /// (recall_rear_k) The main fight for a mounted command of side `side`, at `me`, coming back from
+    /// its pursuit of `q`, and the way onto its rear: the enemy command (not `q`) with the most men
+    /// in hand contact (in melee or a lull of it), and waypoints that bring the horse round the
+    /// end of that command's line on the side it comes from to a point behind it, unless it is
+    /// already behind it. Polybius 15.14.7-8 [V], Livy 30.35.1: Laelius and Masinissa, back from
+    /// the pursuit, fall on the rear of Hannibal's line while it is locked with the legions.
+    fn main_fight_rear(&self, q: usize, side: u8, me: V2) -> (Option<usize>, Vec<[f32; 2]>) {
+        let mut best: Option<(usize, f32)> = None;
+        for k in 0..self.cmds.len() {
+            if k == q || self.cmds[k].side == side || self.cmds[k].elements.is_empty() {
+                continue;
+            }
+            let held: f32 = self.cmds[k].elements.iter().map(|&e| &self.els[e]).filter(|e| e.fighting() && (e.melee_any || e.lull_left > 0.0)).map(|e| e.men).sum();
+            if held > 0.0 && best.map(|(_, b)| held > b).unwrap_or(true) {
+                best = Some((k, held));
+            }
+        }
+        let Some((k, _)) = best else { return (None, Vec::new()) };
+        // the command's front: the mean facing of its formed bodies, weighted by men
+        let els: Vec<&Element> = self.cmds[k].elements.iter().map(|&e| &self.els[e]).filter(|e| e.fighting()).collect();
+        let n: f32 = els.iter().map(|e| e.men).sum();
+        if els.is_empty() || n <= 0.0 {
+            return (Some(k), Vec::new());
+        }
+        let cen = els.iter().fold(V2::ZERO, |a, e| a + e.pos * e.men) * (1.0 / n);
+        let fwd = els.iter().fold(V2::ZERO, |a, e| a + V2::from_bearing(e.facing) * e.men);
+        if fwd.len() < 1e-3 {
+            return (Some(k), Vec::new());
+        }
+        let fwd = fwd.norm();
+        let lat = fwd.perp();
+        // its extent behind the centre and along the line, footprints included
+        let back = els.iter().map(|e| -(e.pos - cen).dot(fwd) + 0.5 * e.depth).fold(0.0f32, f32::max);
+        let half = els.iter().map(|e| (e.pos - cen).dot(lat).abs() + 0.5 * e.width).fold(0.0f32, f32::max);
+        // the horse forms up clear of the rear rank: a charge distance off (cav_charge_dist)
+        let off = self.tun.cav_charge_dist;
+        let rel = me - cen;
+        if -rel.dot(fwd) > back + 0.5 * off {
+            // already behind the line: straight at it
+            return (Some(k), Vec::new());
+        }
+        let sd = if rel.dot(lat) >= 0.0 { 1.0 } else { -1.0 };
+        let clamp = |p: V2| [p.x.clamp(10.0, self.terrain.width - 10.0), p.y.clamp(10.0, self.terrain.height - 10.0)];
+        let flank = cen + lat * (sd * (half + off));
+        let rear = cen - fwd * (back + off) + lat * (sd * 0.5 * half);
+        let mut via = Vec::new();
+        if rel.dot(fwd) > -back {
+            via.push(clamp(flank));
+        }
+        via.push(clamp(rear));
+        (Some(k), via)
     }
 
     /// (cutoff_k) Is broken body `i` cut off: is every way of flight barred? A way out is a

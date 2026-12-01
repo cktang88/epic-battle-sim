@@ -1843,6 +1843,42 @@ pub struct Tuning {
     /// position, Ponsonby's dragoons, "in a state of the utmost confusion and exhaustion", were cut
     /// up by Jacquinot's fresh lancers. 0 = old.
     pub recall_k: f32,
+    /// (wing_pursuit_k, pursuit_return_report.md 1) 1 = horse that has driven off the enemy's
+    /// horse pursues it as long as its horses last, not to a fixed ordered distance. A mounted body
+    /// on an ordered pursuit (`pursue`) of a fleeing mounted body whose command is beaten (half its
+    /// men in flight or gone, `cmd_beaten_frac`) has no 500 m limit: it keeps a canter between its
+    /// gallops (the army pursuit's gait: canter winds the horses at a quarter of the gallop's rate,
+    /// Hoyt & Taylor 1981) and the pursuit ends by the engine's own stops: its quarry gone (rallied,
+    /// destroyed, off the field with no one after it), its horses blown (blown 0.95), spent
+    /// (fatigue 0.85), a fresh formed enemy ahead, or dark. Followed off the map, it rides the stream
+    /// for the wind its horses have left at the canter and walks back. Xenophon Hell. 5.3.1-2 [V]:
+    /// Derdas' horse, having turned the Olynthian horse, "did not stop pursuing and killing for
+    /// ninety stadia, until he had chased them to the very wall"; Polybius 15.12.6 [V] (Laelius
+    /// and Masinissa drive the Carthaginian horse off the field), 15.14.7 [V] ("returning from the
+    /// pursuit of the cavalry"); Livy 30.35.1. Not adopted: on main 1ae33f3 it raises the audit's
+    /// face3 at Gaugamela (34.6 -> 39.5, all four seeds) and Zama -4.8 (the horse is back at
+    /// 07:40 because it never follows the beaten wing off the map: pursuit_return_report.md 1). 0 = old.
+    pub wing_pursuit_k: f32,
+    /// (recall_rear_k, pursuit_return_report.md 2) 1 = a mounted command led back from its pursuit
+    /// (recall_k) goes against the main fight, not the nearest enemy still fighting: the enemy
+    /// command with the most men in hand contact with its own side, and it comes on against that
+    /// command's rear (a waypoint behind its line, on the side the horse comes from), where its
+    /// men are locked to their front. Polybius 15.14.7-8 [V] (Laelius and Masinissa fall on the rear
+    /// of Hannibal's line while it is locked with the Roman infantry); Livy 30.35.1; Polybius
+    /// 3.116.7-8 (Hasdrubal at Cannae, from the beaten horse onto the Roman rear). Not adopted: the
+    /// horse passing behind a standing line raises the audit's face3 (Zama 7.5 -> 12.5), because a
+    /// line holding its ground does not turn on enemy horse in its rear that is not coming at it
+    /// (pursuit_return_report.md 2). 0 = old.
+    pub recall_rear_k: f32,
+    /// (eleph_open_k, pursuit_return_report.md 3) 1 = a maddened elephant bolts away from the
+    /// pain onto open ground: of the bearings within a right angle of `rampage_away`'s direction,
+    /// the nearest to it whose 100 m run is clear of formed bodies; straight back through its own
+    /// ranks only when there is none. Polybius 15.12.2-4 [V] (at the Roman trumpets the beasts
+    /// turned back upon the Numidians of the Carthaginian left; others out to the flank); Livy
+    /// 30.33.13-16 (onto the horse of both Carthaginian wings); Arrian 5.17.5-7 (hemmed in, onto
+    /// their own men). Adopted (default 1): local A/B +3.1 at 4 seeds on main 286f39f (the four
+    /// battles with elephants; the others cannot change), inv 0, audit face3 -4.8. 0 = old.
+    pub eleph_open_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2228,6 +2264,9 @@ impl Default for Tuning {
             relief_beaten_k: 1.0,
             melee_burst_k: 1.0,
             recall_k: 1.0,
+            wing_pursuit_k: 0.0,
+            recall_rear_k: 0.0,
+            eleph_open_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,
