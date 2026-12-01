@@ -1195,7 +1195,11 @@ impl World {
                     }
                     let td = self.terrain.def_at(self.els[i].pos);
                     let walled = self.tun.x_evade > 0.0 && (self.terrain.fortified_at(self.els[i].pos) > 0.05 || td.horse >= 4.0 && matches!(o.kind, Kind::Cavalry | Kind::Chariot));
-                    if heavy && d < evade_d && !o.state.fleeing() && !walled {
+                    // (cv_evade_k) a mounted skirmisher outruns only slower horse; from horse as
+                    // fast as itself there is no escape by speed, and it stands and fights
+                    let cant_outrun = self.tun.cv_evade_k > 0.0 && kind == Kind::Cavalry && matches!(o.kind, Kind::Cavalry | Kind::Chariot)
+                        && !(self.reg.unit_types[ut].run > self.reg.unit_types[o.ut].run && self.els[i].blown < 0.8);
+                    if heavy && d < evade_d && !o.state.fleeing() && !walled && !cant_outrun {
                         let away = (self.els[i].pos - o.pos).norm();
                         let x2 = self.tun.x_evade >= 2.0;
                         // (jav_horse) the swarm rides off clear of all the enemy and of the field's

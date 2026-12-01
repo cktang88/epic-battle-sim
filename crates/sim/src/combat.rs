@@ -1303,8 +1303,20 @@ impl World {
                     // a hedge of longer points faced frontally by a formed body daunts the attacker
                     // (Paullus at Pydna; Polybius 18.29-30: five sarissa points per legionary)
                     let reach_gap = self.reg.unit_types[self.els[ti].ut].reach - self.reg.unit_types[self.els[i].ut].reach;
-                    let hedge = if asp == Aspect::Front && reach_gap > 0.0 { 1.0 + (reach_gap / 3.0).min(1.5) * self.els[ti].cohesion } else { 1.0 };
-                    let d = s * (0.8 + 0.4 * fired) * tdef * hedge;
+                    // (cv_halt_k) horsemen's spears are no hedge: the riders' reach is used from a
+                    // moving horse, and a halted line of horse presents no wall of points
+                    let horse_t = self.tun.cv_halt_k > 0.0 && self.els[ti].kind == Kind::Cavalry;
+                    let hedge = if asp == Aspect::Front && reach_gap > 0.0 && !horse_t { 1.0 + (reach_gap / 3.0).min(1.5) * self.els[ti].cohesion } else { 1.0 };
+                    // (cv_halt_k) horse resists a charge by its own impetus: at the halt it cannot
+                    // stand the foot's onset (Caesar BC 3.93; Plut. Pomp. 69, Caes. 45)
+                    let t_imp = if horse_t {
+                        let tw = (self.els[i].pos - self.els[ti].pos).norm();
+                        let tv = self.els[ti].vel.dot(tw).max(0.0);
+                        0.4 + 0.6 * (tv / self.reg.unit_types[self.els[ti].ut].run.max(0.5)).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+                    let d = s * (0.8 + 0.4 * fired) * tdef * hedge * t_imp;
                     let r = a / (a + d).max(1e-3);
                     // Before firearms there is no killing volley at the moment of contact: close-order
                     // shielded bodies were built to receive a charge and usually did collide (Hanson,
@@ -1314,7 +1326,7 @@ impl World {
                     let tu = &self.reg.unit_types[self.els[ti].ut];
                     let heavy = tu.protection.melee >= 0.4 || tu.protection.shield >= 0.15;
                     let _ = tf;
-                    let era_k = if pre_gunpowder && heavy { 0.35 } else { 1.0 };
+                    let era_k = if pre_gunpowder && heavy && !horse_t { 0.35 } else { 1.0 };
                     let mut p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
                     // (ha_disengage) horse archers charged by foot ride off, they are not routed by it
                     if self.tun.ha_disengage > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(ti, false) {
@@ -1336,8 +1348,8 @@ impl World {
                     let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9) * falter_k;
                     let roll = rng.f32();
                     if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
-                        eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",
-                            self.t, self.els[i].name, self.els[ti].name, asp, sa, shock, terror, self.els[i].cohesion, a, s, fired, tdef, hedge, d, r, era_k, p_break, p_falter, roll);
+                        eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} t_imp={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",
+                            self.t, self.els[i].name, self.els[ti].name, asp, sa, shock, terror, self.els[i].cohesion, a, s, fired, tdef, hedge, d, t_imp, r, era_k, p_break, p_falter, roll);
                     }
                     if roll < p_break {
                         self.break_before(i, ti, false);

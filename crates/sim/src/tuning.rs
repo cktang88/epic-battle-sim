@@ -1252,12 +1252,41 @@ pub struct Tuning {
     /// (Xen. Hell. 6.4.13, the Lacedaemonian horse "speedily" worsted; Xen. Hipparchicus 8; Muir,
     /// Tactics and the Experience of Battle, ch. on cavalry; Nosworthy, Battle Tactics of Napoleon;
     /// cavalry_charges.md 6, a melee phase of 30-90 s). 0 = old (decided by the morale drain:
-    /// Leuctra's horse fight stood 10-18 min). See combat.rs `cav_decide`. Not adopted (default 0):
-    /// Leuctra +9 but Pharsalus -12 to -14 (the fourth line's charge on Pompey's horse was only won
-    /// while that horse was held in a long melee) and audit worse (cav_eleph_report.md item 1).
+    /// Leuctra's horse fight stood 10-18 min). See combat.rs `cav_decide`. First not adopted
+    /// (cav_eleph_report.md item 1: Pharsalus -12 to -14, the fourth line's charge on Pompey's horse
+    /// was only won while that horse was held in a long melee). Adopted (default 1) with cv_halt_k
+    /// (horse at the halt gives way to a foot charge) and cv_evade_k: cavalry_decision_report.md.
     pub cav_decide_k: f32,
     /// Mean duration of a horse-against-horse melee, s: cavalry_charges.md 6 (30-90 s), midpoint.
     pub cav_melee_s: f32,
+    /// (cv_evade_k) 1 = a mounted skirmisher rides off from enemy horse only if its horses can
+    /// outrun them (its run above theirs, not blown): evasion is the light horseman's escape by speed,
+    /// and a swarm cannot ride away from horse as fast as itself (Polybius 3.116.5, the Numidians
+    /// "attacking from all sides" the slower Roman horse; the same outrun test as the jav_horse charge
+    /// rule in combat.rs). Light horse against light horse closes and fights it out: Masinissa's
+    /// Numidians stripped the Carthaginian left of its Numidian horse (Polybius 15.12.2-3, 15.12.6;
+    /// Livy 30.33.14), at Cannae the Numidians and the Roman allied horse skirmished, but the
+    /// Numidians were the faster (Polybius 3.116.5). 0 = old: a skirmisher evades all horse within
+    /// 200 m, so two swarms of the same horse evade each other without end (Zama: Masinissa and the
+    /// Numidian allies dance 07:10-08:30 for 14 dead). tactics.rs skirmisher evasion. Default 1
+    /// (cavalry_decision_report.md).
+    pub cv_evade_k: f32,
+    /// (cv_halt_k) 1 = horse at the halt cannot stand a determined foot charge. A horse body's
+    /// resistance to a charge is its impetus: in the foot-charge test (resolve_charges, the contest of
+    /// nerve r = a / (a + d)) the mounted defender's d is scaled by its own impetus toward the
+    /// attacker, 0.4 + 0.6 x (speed toward the attacker / its run), the same law the test already
+    /// applies to the attacker's impetus (du Picq: the effect of a charge is moral), so horse standing
+    /// still keeps 0.4 of its steadiness and horse counter-charging at the gallop all of it. The
+    /// pre-gunpowder damping (era_k 0.35, "close-order shielded bodies were built to receive a
+    /// charge") is for foot and does not apply to horse. Sources: Caesar BC 3.93-94 (the six cohorts
+    /// ran out at Pompey's horse "with such speed" that none of the horse could stand, all turned and
+    /// fled to the hills); Plutarch Pompey 69.3-5 and 71.4-5, Caesar 45.1-3 (the cohorts ran at the
+    /// horse thrusting their pila at the riders' faces, and the horse turned without a blow); the
+    /// cavalry rule that horse must never receive a charge standing (Frederick II, cavalry
+    /// regulations 1743 and Instructions for his Generals 1747 [M]; Nolan, Cavalry 1853 [M]).
+    /// 0 = old: halted horse defends like formed foot (the cohorts falter short of the horse).
+    /// Default 1 (cavalry_decision_report.md).
+    pub cv_halt_k: f32,
     /// (eleph_horse_k) 1 = horses do not stand to elephants: a cavalry body that an elephant charges,
     /// or that is in contact with one, draws off out of its reach (evades) if it can outrun it (its
     /// horses' run above the beast's, not blown), instead of breaking before it (the old +0.3 to the
@@ -2075,7 +2104,7 @@ impl Default for Tuning {
             pike_gap_k: 1.0,
             pedem_k: 1.0,
             cleft_k: 0.0,
-            cav_decide_k: 0.0,
+            cav_decide_k: 1.0,
             cav_melee_s: 60.0,
             eleph_horse_k: 1.0,
             push_files_k: 1.0,
@@ -2135,6 +2164,8 @@ impl Default for Tuning {
             cutoff_k: 1.0,
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
+            cv_evade_k: 1.0,
+            cv_halt_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
