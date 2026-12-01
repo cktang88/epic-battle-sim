@@ -71,9 +71,10 @@ impl World {
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) == 0 {
             self.update_zones();
         }
-        // fidelity log (contacts and hits of this tick)
+        // fidelity log (contacts, hits and steps of this tick; physical sample once a minute)
         self.fid_tick();
         if self.tick % ((60.0 / self.dt).max(1.0) as u64) == 0 {
+            self.fid_sample();
             self.record();
         }
         if self.t >= self.duration {
@@ -543,6 +544,7 @@ impl World {
             }
             out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect(), pass, value, err, measured, z: comps, cmds: cp.commands() });
         }
+        out.extend(self.physical_checks());
         out
     }
 

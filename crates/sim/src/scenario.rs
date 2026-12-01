@@ -664,6 +664,10 @@ pub struct Grading {
     /// dispositions -- a battle where the wrong blocks meet, or meet at the wrong hour, is another battle
     #[serde(default = "three")]
     pub contact: f32,
+    /// physical plausibility of the run (no bodies through each other, no teleports, bodies facing
+    /// the enemy, melee only in contact): computed from the run itself, see `World::physical_checks`
+    #[serde(default = "two")]
+    pub physical: f32,
     /// why these weights (the sides' aims, what the sources are confident about)
     #[serde(default)]
     pub note: String,
@@ -674,9 +678,12 @@ fn one() -> f32 {
 fn three() -> f32 {
     3.0
 }
+fn two() -> f32 {
+    2.0
+}
 impl Default for Grading {
     fn default() -> Self {
-        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, note: String::new() }
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, note: String::new() }
     }
 }
 impl Grading {
@@ -689,6 +696,7 @@ impl Grading {
             "leaders" => self.leaders,
             "disposition" => self.disposition,
             "contact" => self.contact,
+            "physical" => self.physical,
             _ => 1.0,
         }
     }

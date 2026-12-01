@@ -1,44 +1,49 @@
-# Scoring report: contact aspect (build A)
+# Scoring report: physical aspect (build B)
 
 ## What
-- New checkpoint kind `engagement` (aspect `contact`, default battle weight 3): who fought whom, and when.
-  `a`, `b`: a command or list of commands per side (subordinates included); `state`: `engaged` through
-  [`from`, `to`], `not_engaged` through a window, or `first_contact` at `at`; `sd` in minutes; `mode` melee
-  (default) / missile / any; `on` flank / rear / flank_or_rear (the face of `b` struck).
-- Engine log (`crates/sim/src/fidelity.rs`, read only by evaluation): every tick, each pair of leaf commands
-  whose bodies touch (the engine's contact list, fugitives being cut down included) or hit each other with
-  fire or artillery (`combat::apply_hit`), per history minute, with the faces struck, the first contact time
-  in the minute and the contact width.
-- Scoring: z = timing miss / sd, closeness exp(-z^2/2) (no pass bonus). `first_contact`: |first - at|; never in
-  contact: the time left to the end, at least 3 sd. `engaged`: the minutes of the window without contact (a
-  window matched over a share m of its length L misses by (1-m)L, the equivalent timing shift); no contact
-  in the window: L plus the distance to the nearest contact. `not_engaged`: the minutes in contact. A pair
-  touching within the last 3 minutes is still engaged (the engine's lull is 90 s).
-- `CheckResult` carries `measured` (what the run did, in words), `z` per component (dispositions: pos,
-  facing, front, depth, spread) and the commands named, for the breakdown (build C).
-- 125 keyframes in the 15 battles (6-10 each), from the sourced research; derivations in each
-  `docs/research/grading/<battle>.md`, section "Contact keyframes".
+`physical` aspect (default battle weight 2), computed in Rust from the run (the in-engine version of
+`scripts/analysis/realism_audit.py`; sampled once a minute with the spatial grid the tick already built, the
+teleport check every tick). One result per measure, attributed to the bodies (and so commands) involved.
+
+Hard invariants: no real field allows any, so tolerance 0 and closeness 1/(1 + violations):
+- `overlap`: formed friendly bodies whose boxes (shrunk to 0.9) intersect, pair-minutes;
+- `xcross`: of those, pairs whose facings differ by more than 30 degrees;
+- `enemy_in`: formed enemy bodies interpenetrating while neither is in melee;
+- `rout_thru`: fugitives inside a formed enemy body (boxes shrunk to 0.7);
+- `teleport`: a step in one tick longer than 7 m/s (foot) or 12 m/s (mounted) allows, +1 m.
+
+Soft measures, z = share / tolerance, closeness exp(-z^2/2):
+- `facing`: formed bodies facing more than 60 degrees from the nearest free enemy within 400 m; tolerance 10% of
+  body-minutes (a 90-degree wheel of a 200 m line at ~75 m/min takes ~4 min, about once an hour near the enemy,
+  plus bodies facing another enemy than the nearest);
+- `melee_gap`: bodies in melee with no enemy within 25 m; tolerance 5% of melee body-minutes (the half minute after
+  an opponent breaks or steps back for a lull, out of a ~10 min fight).
+
+The tolerances are set from the field, not from the sim. Cross-check against realism_audit.py on Marathon seed 1:
+face2 52.5% (audit) vs 52.3% (Rust); overlap and rout_thru within the difference in "formed" definitions.
 
 ## Numbers (pod, seeds 1-4, 15 real battles)
-Suite mean fidelity 78.6 before, 76.0 after (contact aspect mean closeness 66.6). Per battle:
+Suite mean fidelity 76.0 before (with contact), 73.3 after; physical aspect mean closeness 53.0. Hard
+violations per run: Pydna 1,839 (Macedonian cavalry bodies deployed on each other), Waterloo 1,134, Hastings 590,
+Austerlitz 343, Zama 192, Gaugamela 170, Cynoscephalae 135, Pharsalus 112, Cannae 108, Hydaspes 58,
+Marathon 39, Thermopylae 32, Cowpens 26, Leuctra 19, Agincourt 10.
 
 | battle | before | after |
 |---|---|---|
-| agincourt | 85.3 | 83.4 |
-| austerlitz | 90.1 | 82.1 |
-| cannae | 83.6 | 77.0 |
-| cowpens | 85.1 | 80.6 |
-| cynoscephalae | 71.2 | 72.5 |
-| gaugamela | 86.2 | 81.0 |
-| hastings | 64.6 | 64.3 |
-| hydaspes | 69.5 | 66.6 |
-| leuctra | 67.6 | 68.5 |
-| marathon | 77.5 | 78.8 |
-| pharsalus | 84.5 | 78.9 |
-| pydna | 91.0 | 91.7 |
-| thermopylae | 70.3 | 72.4 |
-| waterloo | 72.6 | 70.1 |
-| zama | 80.0 | 72.4 |
+| agincourt | 83.4 | 83.5 |
+| austerlitz | 82.1 | 76.0 |
+| cannae | 77.0 | 72.2 |
+| cowpens | 80.6 | 79.1 |
+| cynoscephalae | 72.5 | 69.8 |
+| gaugamela | 81.0 | 76.3 |
+| hastings | 64.3 | 62.2 |
+| hydaspes | 66.6 | 65.6 |
+| leuctra | 68.5 | 68.8 |
+| marathon | 78.8 | 77.0 |
+| pharsalus | 78.9 | 74.8 |
+| pydna | 91.7 | 86.6 |
+| thermopylae | 72.4 | 71.1 |
+| waterloo | 70.1 | 66.4 |
+| zama | 72.4 | 69.7 |
 
-The sim itself is unchanged: every existing checkpoint value is bit-identical (checked on Cannae, 2 seeds).
-Eval CPU time: within 1% (Zama 17.9 s vs 18.0 s, Hastings 8.6 vs 8.5, 4 runs).
+Eval CPU time: within 1% of before (Zama 4 runs 17.9 s vs 18.0 s).

@@ -1,9 +1,14 @@
 //! Fidelity instrumentation: who fought whom and when (engagement history per command pair, for
-//! `engagement` keyframes). Logged while the battle runs and only read by checkpoint evaluation;
-//! nothing here feeds back into the simulation.
+//! `engagement` keyframes) and the physical plausibility of the run (the `physical` aspect). Both
+//! are logged while the battle runs and only read by checkpoint evaluation; nothing here feeds back
+//! into the simulation.
 
+use crate::data::Kind;
+use crate::fmath::DetMath;
+use crate::geom::{Obb, V2};
 use crate::scenario::{Cmds, EngState};
-use crate::world::World;
+use crate::sim::CheckResult;
+use crate::world::{Act, World};
 use std::collections::HashMap;
 
 /// One minute of contact between two (leaf) commands. `m` is the history index (the minute that
@@ -17,12 +22,40 @@ pub struct EngMin {
     pub t0: f32,
     pub w: f32,
 }
+
+/// Physical-plausibility measures. The first five are hard invariants: nothing on a real field
+/// does them, so the tolerance is zero. The last two are soft and z-scored against what a real
+/// field allows (see `World::physical_checks`).
+pub const NPHYS: usize = 7;
+pub const PHYS_NAMES: [&str; NPHYS] = ["overlap", "xcross", "enemy_in", "rout_thru", "teleport", "facing", "melee_gap"];
+pub const PHYS_HARD: usize = 5;
+const PHYS_DESC: [&str; NPHYS] = [
+    "formed friendly bodies standing on each other's ground (boxes shrunk to 0.9 intersect), pair-minutes",
+    "of those, pairs crossing at more than 30 deg (an X of lines marching through each other), pair-minutes",
+    "formed enemy bodies interpenetrating while neither is in melee, pair-minutes",
+    "fugitives inside a formed enemy body (running through it; boxes shrunk to 0.7), body-minutes",
+    "a body moving faster than a man (7 m/s) or a horse (12 m/s) can in one tick, body-ticks",
+    "formed bodies facing more than 60 deg away from the nearest free enemy within 400 m, share of body-minutes",
+    "bodies in melee with no enemy within 25 m, share of melee body-minutes",
+];
+
 #[derive(Clone, Debug, Default)]
 pub struct FidLog {
     /// (shooter, target) element pairs hit by fire or artillery this tick (combat::apply_hit)
     pub fire_tick: Vec<(u32, u32)>,
     /// (lo cmd, hi cmd) -> the minutes they were in contact, in order
     pub pairs: HashMap<(u16, u16), Vec<EngMin>>,
+    /// each element's position and presence last tick (teleports)
+    pub prev: Vec<(V2, bool)>,
+    /// violations per measure over the run, and the denominators of the soft shares
+    pub phys: [f64; NPHYS],
+    pub phys_den: [f64; NPHYS],
+    /// violations per element per measure (attribution to commands)
+    pub phys_el: Vec<[u32; NPHYS]>,
+    /// per element: body-minutes eligible for the facing and the melee-gap measures
+    pub phys_el_den: Vec<[u32; 2]>,
+    /// first violations of each kind: (t, measure, element, other element or u32::MAX)
+    pub phys_ex: Vec<(f32, u8, u32, u32)>,
 }
 
 impl FidLog {
@@ -38,9 +71,33 @@ impl FidLog {
     }
 }
 
+fn angdiff_deg(a: f32, b: f32) -> f32 {
+    let d = (a - b).rem_euclid(360.0);
+    d.min(360.0 - d)
+}
+
 impl World {
+    fn mounted(&self, i: usize) -> bool {
+        matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant)
+    }
+
+    fn phys_hit(&mut self, k: usize, i: usize, j: Option<usize>) {
+        let f = &mut self.fid;
+        if f.phys_el.len() < self.els.len() {
+            f.phys_el.resize(self.els.len(), [0; NPHYS]);
+        }
+        f.phys[k] += 1.0;
+        f.phys_el[i][k] += 1;
+        if let Some(j) = j {
+            f.phys_el[j][k] += 1;
+        }
+        if f.phys_ex.iter().filter(|x| x.1 as usize == k).count() < 12 {
+            f.phys_ex.push((self.t, k as u8, i as u32, j.map(|j| j as u32).unwrap_or(u32::MAX)));
+        }
+    }
+
     /// Every tick, after the combat phases: log the contacts and hits of the tick against the
-    /// coming history minute.
+    /// coming history minute, and check every body's step against the speed of a man or a horse.
     pub fn fid_tick(&mut self) {
         let mi = self.hist.t.len() as u32;
         let t = self.t;
@@ -84,6 +141,134 @@ impl World {
         }
         for (key, mask, w) in notes {
             self.fid.note(key, mi, mask, t, w);
+        }
+        // teleports: a step longer than a man (7 m/s) or a horse (12 m/s) can cover in one tick
+        // (+1 m for the rounding of a reshaped box); bodies arriving or leaving are not compared
+        let n = self.els.len();
+        if self.fid.prev.len() != n {
+            self.fid.prev = self.els.iter().map(|e| (e.pos, e.active())).collect();
+            return;
+        }
+        let mut tele: Vec<usize> = Vec::new();
+        for i in 0..n {
+            let e = &self.els[i];
+            let act = e.active();
+            let (p, was) = self.fid.prev[i];
+            if act && was {
+                let lim = if self.mounted(i) { 12.0 } else { 7.0 };
+                if e.pos.dist(p) > lim * self.dt + 1.0 {
+                    tele.push(i);
+                }
+            }
+            self.fid.prev[i] = (e.pos, act);
+        }
+        for i in tele {
+            self.phys_hit(4, i, None);
+        }
+    }
+
+    /// Once a minute: the physical-plausibility sample (mirrors scripts/analysis/realism_audit.py).
+    pub fn fid_sample(&mut self) {
+        let n = self.els.len();
+        let formed: Vec<bool> = self
+            .els
+            .iter()
+            .map(|e| e.fighting() && e.men > 0.0 && self.reg.formations[e.form].file_w < 1.5 && e.kind != Kind::Artillery)
+            .collect();
+        let shrunk = |e: &crate::world::Element, k: f32| Obb::new(e.pos, e.facing, k * e.width, k * e.depth.max(1.0));
+        let mut hits: Vec<(usize, usize, Option<usize>)> = Vec::new();
+        let mut den = [0.0f64; NPHYS];
+        let mut den_el: Vec<(usize, usize)> = Vec::new();
+        let mut nb: Vec<u32> = Vec::new();
+        for i in 0..n {
+            let e = &self.els[i];
+            if !e.active() || e.men <= 0.0 {
+                continue;
+            }
+            let r = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
+            nb.clear();
+            // the grid was built at the start of the tick: 30 m of slack for the tick's movement
+            self.grid.query(e.pos, r + 30.0, |j| nb.push(j));
+            if formed[i] {
+                let ob = shrunk(e, 0.9);
+                for &j in &nb {
+                    let j = j as usize;
+                    if j <= i || !formed[j] {
+                        continue;
+                    }
+                    let o = &self.els[j];
+                    if e.pos.dist(o.pos) > 0.5 * (e.width + o.width + e.depth + o.depth) || ob.gap(&shrunk(o, 0.9)) >= 0.0 {
+                        continue;
+                    }
+                    if o.side == e.side {
+                        hits.push((0, i, Some(j)));
+                        if angdiff_deg(e.facing.to_degrees(), o.facing.to_degrees()) > 30.0 {
+                            hits.push((1, i, Some(j)));
+                        }
+                    } else if e.act != Act::Melee && o.act != Act::Melee {
+                        hits.push((2, i, Some(j)));
+                    }
+                }
+                // facing: against the nearest enemy that is free (standing, not locked in melee)
+                if !self.reg.formations[e.form].all_round {
+                    let mut best: Option<(f32, usize)> = None;
+                    self.grid.query_centers(e.pos, 430.0, |j| {
+                        let o = &self.els[j as usize];
+                        if o.side != e.side && o.fighting() && o.men > 0.0 && o.act != Act::Melee {
+                            let d = o.pos.dist(e.pos);
+                            if d > 1.0 && d < 400.0 && best.map(|b| d < b.0).unwrap_or(true) {
+                                best = Some((d, j as usize));
+                            }
+                        }
+                    });
+                    if let Some((_, j)) = best {
+                        den[5] += 1.0;
+                        den_el.push((i, 0));
+                        let dv = self.els[j].pos - e.pos;
+                        let brg = dv.x.datan2(-dv.y).to_degrees();
+                        if angdiff_deg(brg, e.facing.to_degrees()) > 60.0 {
+                            hits.push((5, i, Some(j)));
+                        }
+                    }
+                }
+                // melee with nobody there
+                if e.act == Act::Melee {
+                    den[6] += 1.0;
+                    den_el.push((i, 1));
+                    let me = e.obb();
+                    let mut near = false;
+                    self.grid.query(e.pos, r + 60.0, |j| {
+                        let o = &self.els[j as usize];
+                        if !near && o.side != e.side && o.active() && o.men > 0.0 && me.gap(&o.obb()) <= 25.0 {
+                            near = true;
+                        }
+                    });
+                    if !near {
+                        hits.push((6, i, None));
+                    }
+                }
+            } else if e.state.fleeing() {
+                let ob = shrunk(e, 0.7);
+                for &j in &nb {
+                    let j = j as usize;
+                    if formed[j] && self.els[j].side != e.side && ob.gap(&shrunk(&self.els[j], 0.7)) < 0.0 {
+                        hits.push((3, i, Some(j)));
+                        break;
+                    }
+                }
+            }
+        }
+        for k in 0..NPHYS {
+            self.fid.phys_den[k] += den[k];
+        }
+        if self.fid.phys_el_den.len() < n {
+            self.fid.phys_el_den.resize(n, [0; 2]);
+        }
+        for (i, k) in den_el {
+            self.fid.phys_el_den[i][k] += 1;
+        }
+        for (k, i, j) in hits {
+            self.phys_hit(k, i, j);
         }
     }
 
@@ -201,5 +386,81 @@ impl World {
                 (z <= 1.0, z, s)
             }
         }
+    }
+
+    /// Violations per measure attributed to the elements of command c (subordinates included),
+    /// and the body-minutes eligible for the facing and melee-gap shares.
+    pub fn phys_for_cmd(&self, c: usize) -> ([u32; NPHYS], [u32; 2]) {
+        let mut v = [0u32; NPHYS];
+        let mut d = [0u32; 2];
+        for &e in &self.cmds[c].all_elements {
+            if let Some(x) = self.fid.phys_el.get(e) {
+                for k in 0..NPHYS {
+                    v[k] += x[k];
+                }
+            }
+            if let Some(x) = self.fid.phys_el_den.get(e) {
+                d[0] += x[0];
+                d[1] += x[1];
+            }
+        }
+        (v, d)
+    }
+
+    /// The `physical` aspect: one result per measure.
+    /// - Hard invariants (friendly overlap, X-crossing, enemy interpenetration outside melee,
+    ///   fugitives through a formed enemy, teleports): no real field allows any, so the tolerance is
+    ///   zero and every violation costs: closeness 1/(1+n) for n violations (one pair-minute = 0.5).
+    /// - Soft measures, z = share / tolerance, closeness exp(-z^2/2):
+    ///   - facing away from the nearest free enemy within 400 m: tolerance 10% of body-minutes. A
+    ///     body near the enemy is turned away from it only while it wheels or marches across its
+    ///     front: a 90-degree wheel of a 200 m line at the drill pace of about 75 m/min takes about
+    ///     4 minutes (outer arc 314 m; Dundas 1792, Regolamento 1791 wheeling paces), roughly once an
+    ///     hour near the enemy (7%), plus bodies facing a different enemy than the nearest one;
+    ///   - melee with no enemy within 25 m: tolerance 5% of melee body-minutes. A body is in melee
+    ///     only when touching; it may stand in its melee state for the half minute after its
+    ///     opponent breaks or steps back for a lull (8 m, bout_step_m), out of a fight of ~10 min.
+    pub fn physical_checks(&self) -> Vec<CheckResult> {
+        let f = &self.fid;
+        let mut out = vec![];
+        for k in 0..NPHYS {
+            let v = f.phys[k] as f32;
+            let (pass, err, value, measured, comps) = if k < PHYS_HARD {
+                let ex: Vec<String> = f
+                    .phys_ex
+                    .iter()
+                    .filter(|x| x.1 as usize == k)
+                    .take(3)
+                    .map(|x| {
+                        let a = &self.els[x.2 as usize].name;
+                        if x.3 == u32::MAX {
+                            format!("{} {}", self.clock_str(x.0), a)
+                        } else {
+                            format!("{} {} / {}", self.clock_str(x.0), a, self.els[x.3 as usize].name)
+                        }
+                    })
+                    .collect();
+                let m = if v > 0.0 { format!("{} violations (hard invariant, tolerance 0); e.g. {}", v, ex.join("; ")) } else { "0 violations".into() };
+                (v == 0.0, (1.0 + v).dlog2().min(4.0), v, m, vec![("count".to_string(), v)])
+            } else {
+                let tol = if k == 5 { 0.10 } else { 0.05 };
+                let share = if f.phys_den[k] > 0.0 { (f.phys[k] / f.phys_den[k]) as f32 } else { 0.0 };
+                let z = share / tol;
+                (z <= 1.0, (0.5 * z * z / std::f32::consts::LN_2).min(4.0), z, format!("{:.1}% of {:.0} (tolerance {:.0}%)", 100.0 * share, f.phys_den[k], 100.0 * tol), vec![("share".to_string(), z)])
+            };
+            out.push(CheckResult {
+                id: format!("phys_{}", PHYS_NAMES[k]),
+                desc: PHYS_DESC[k].into(),
+                grade: if k < PHYS_HARD { "A".into() } else { "B".into() },
+                aspect: "physical".into(),
+                pass,
+                value,
+                err: if pass && k < PHYS_HARD { 0.0 } else { err },
+                measured,
+                z: comps,
+                cmds: vec![],
+            });
+        }
+        out
     }
 }
