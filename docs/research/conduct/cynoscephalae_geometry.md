@@ -72,3 +72,18 @@ Sources tried in this pass (6 of 8 allowed fetch/search calls used):
 
 - Retry the Gutenberg text after the 503 clears, or find a working Livy Book 33 host. Check 33.7-10 directly.
 - Read the Hammond JHS article text (Cambridge Core or JSTOR) for wing placement and distances.
+
+
+## Third pass (realism review rvH, 2026-11-30): Livy and Polybius read directly
+
+Polybius 18.19-27 (Shuckburgh) and Livy 33.7-10 (Spillan) were read in full **[V]**.
+- **Nicanor's wing came up the hill from the camp, behind the ridge to the north.** It did not march along the crest.
+  - Polybius 18.24.8: "the greater part of his phalanx was still on the march and engaged in mounting the hills".
+  - Polybius 18.25.3: the left "had but just made the ascent, was only beginning to show on the ridge".
+  - Polybius 18.25.6: "part just in the act of mounting the ridge, and part halting on it and not yet beginning to descend".
+  - Livy 33.9.3: "a column rather than a line of battle ... had scarcely mounted the top of the hill".
+  - Livy 33.7.3: Philip camped after passing over the Cynoscephalae hills.
+- **Front halved and files doubled:** Philip does this (Livy 33.8.13-14), not Nicanor.
+- **The centre was idle.** Livy 33.9.2: "The centre stood intent on the fight as on a spectacle". In the scenario this is the mercenary hoplites.
+- **The tribune.** Livy 33.9.8: one of the military tribunes "took with him twenty companies of men; left that part of the army which was evidently victorious; and making a small circuit, fell on the rear of the enemy's right wing". Polybius 18.26.2-4: the tribune saw Philip's division "much farther forward than the rest" pressing the Roman left.
+- **The Roman right** was "left as a reserve, having the elephants posted in front" (Livy 33.8.6; Polybius 18.23.8).
