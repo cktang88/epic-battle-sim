@@ -3,6 +3,8 @@
   {
    "id": "musket",
    "name": "Smoothbore flintlock musket (Brown Bess / Charleville / Potsdam)",
+   "mv": 420,
+   "mv_note": "Graz test-firings of genuine 16th-18th c. arms: muzzle velocities averaging 454 m/s, ten of 13 between 400 and 500 m/s (Krenn, Kalaus and Hall, Material Culture Review 42, 1995 [V, text]); 420 m/s, the engine's old default for a firearm without mv, kept (musket_fire.md 1c).",
    "mode": "direct",
    "class": "ballistic",
    "range": 250,

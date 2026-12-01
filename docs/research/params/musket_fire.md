@@ -50,6 +50,12 @@ Scharnhorst 1810 trials (Prussian, eight musket types, wooden targets 6 ft x 100
 
 **Not found:** Prussian 1790s canvas-target trials (no primary source located); the Minié trials (Huger report at Harper's Ferry, 1853-54, exists in the archive.org copy but was not read); the 1846 British trials; the Hughes *Firepower* test-range numbers.
 
+### 1c. Muzzle velocity
+
+- Krenn, Kalaus and Hall, "Material culture and military history: test-firing early modern small arms", *Material Culture Review* 42 (1995), read in text (the per-weapon table is an image, not read): the Graz Landeszeughaus fired 13 genuine arms of 1571 to after 1750 in 1988-89 with chronographs at 7.5-8.5 m and 24 m; muzzle velocities were "surprisingly high, averaging 454 m/s", "ten of the 13 were between 400 and 500 m/s" (source: Kalaus in Krenn, *Von alten Handfeuerwaffen*, 1989, p. 66). Confidence: **High** for the aggregate, **Medium** for applying it to service cartridges in battle.
+- Roberts, Brown, Hammett and Kingston assumed 1,500 ft/s (457 m/s) for the Brown Bess and could not reach it with modern powders (summary at bowvsmusket.com, secondary). Benjamin Robins (1742) measured 1,600-1,700 ft/s (secondary, same page). Confidence: **Low-Medium**.
+- Model: 420 m/s for every smoothbore flintlock musket (Napoleonic `musket`, linear `musket_1750`), the low half of the Graz band because a service cartridge with windage shoots slower than a test load. The linear musket had 300 m/s with no source; reconciled to 420 (data-bug hunt, 2026-12). `mv` only sets the arc of the ball over friendly bodies (fire masking), not hit or kill rates.
+
 ### 1b. Battlefield-to-test and rounds per casualty
 
 | Figure | Source | Value | Confidence |
