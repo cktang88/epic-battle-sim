@@ -1244,8 +1244,15 @@ impl World {
                             p_break *= self.tun.cav_era_k;
                         }
                     }
+                    let mut shied = false;
                     if self.els[ti].kind == Kind::Cavalry && a_kind == Kind::Elephant {
-                        p_break += 0.3;
+                        // (eleph_horse_k) horses that can outrun the beast draw off instead of breaking
+                        if self.tun.eleph_horse_k > 0.0 && self.horse_shy(ti, i) {
+                            shied = true;
+                            p_break = 0.0;
+                        } else {
+                            p_break += 0.3;
+                        }
                     }
                     if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
                         eprintln!("mcharge t={:.0} {} -> {} asp={:?} s={:.2} resist={:.2} coh={:.2} p_break={:.3}",
@@ -1254,7 +1261,7 @@ impl World {
                     // (jav_horse) javelin horse charged by horse it can outrun rides off before the
                     // charge, it is not broken by it: "neither inflicted nor suffered much ... attacking
                     // from all sides" (Polybius 3.116.5)
-                    let outrun = self.tun.jav_horse > 0.0 && self.jav_horse_kind(ti) && self.els[ti].blown < 0.8
+                    let outrun = !shied && self.tun.jav_horse > 0.0 && self.jav_horse_kind(ti) && self.els[ti].blown < 0.8
                         && self.reg.unit_types[self.els[ti].ut].run > self.reg.unit_types[self.els[i].ut].run;
                     if outrun {
                         let away = (self.els[ti].pos - self.els[i].pos).norm();
@@ -2448,6 +2455,86 @@ impl World {
                 }
             }
         }
+        // (cav_decide_k) horse against horse: decided in about a minute, one side turns
+        if self.tun.cav_decide_k > 0.0 {
+            self.cav_decide(a, b, pa.1, pb.1);
+        }
+        // (eleph_horse_k) horses in contact with an elephant draw off out of its reach
+        if self.tun.eleph_horse_k > 0.0 {
+            for (c, o) in [(a, b), (b, a)] {
+                if self.els[c].active() && self.els[o].active() && self.els[c].kind == Kind::Cavalry && self.els[o].kind == Kind::Elephant {
+                    self.horse_shy(c, o);
+                }
+            }
+        }
+    }
+
+    /// (cav_decide_k) A melee between two mounted bodies is decided at the rate 1/cav_melee_s: the
+    /// side with the smaller pressure in this contact (`melee_power`'s second term) turns and flies;
+    /// the other may pursue by the ordinary pursuit rule. See Tuning::cav_decide_k for the sources.
+    fn cav_decide(&mut self, a: usize, b: usize, p_a: f32, p_b: f32) {
+        let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
+        let (ea, eb) = (&self.els[a], &self.els[b]);
+        if !mounted(ea.kind) || !mounted(eb.kind) || !ea.active() || !eb.active() || ea.state.fleeing() || eb.state.fleeing() {
+            return;
+        }
+        let mut rng = self.rng(a as u64 * 977 + b as u64, 0xCA7DEC);
+        let p = (self.dt / self.tun.cav_melee_s.max(self.dt)).min(1.0);
+        if !rng.chance(p) {
+            return;
+        }
+        let (wa, wb) = (p_a.max(1e-3), p_b.max(1e-3));
+        // the side with less weight in the contact gives way, as the side behind on pressure loses a
+        // bout on foot (bout_luck 0)
+        let (l, w) = if wa < wb { (a, b) } else { (b, a) };
+        if crate::dbg_env("BSIM_DEBUG_CAVDEC").is_some() {
+            let (ea, eb) = (&self.els[a], &self.els[b]);
+            eprintln!("cavdec t={:.0} {} [m{:.0} M{:.2} C{:.2} q{:.2} w{:.0} {:?}] P={:.1} vs {} [m{:.0} M{:.2} C{:.2} q{:.2} w{:.0} {:?}] P={:.1} -> {} gives", self.t, ea.name, ea.men, ea.morale, ea.cohesion, ea.quality, ea.width, ea.state, wa, eb.name, eb.men, eb.morale, eb.cohesion, eb.quality, eb.width, eb.state, wb, self.els[l].name);
+        }
+        let th = self.tun.th_rout;
+        let t = self.t;
+        let e = &mut self.els[l];
+        e.morale = e.morale.min(th - 0.05);
+        e.state = MState::Routing;
+        e.rout_t = t;
+        e.routs += 1;
+        e.charge = None;
+        let (ln, wn) = (self.els[l].name.clone(), self.els[w].name.clone());
+        self.event("cav_gives_way", self.els[l].side as i32, self.els[l].cmd as i32, l as i32, format!("{ln} gives way to {wn} in the horse fight and turns"));
+        // whether the winner follows is the ordinary pursuit rule's (tactics: a fleeing enemy close
+        // by, the pursuit doctrine and the body's orders), not decided here
+    }
+
+    /// (eleph_horse_k) Horses do not stand to an elephant: cavalry `c` charged by or touching
+    /// elephant `o` draws off out of its reach when its horses can outrun the beast (run above the
+    /// beast's, not blown); otherwise it is left to the break test and the melee. Tuning::eleph_horse_k.
+    pub(crate) fn horse_shy(&mut self, c: usize, o: usize) -> bool {
+        let (ec, eo) = (&self.els[c], &self.els[o]);
+        if ec.state.fleeing() || ec.blown >= 0.8 {
+            return false;
+        }
+        let (rc, ro) = (self.reg.unit_types[ec.ut].run, self.reg.unit_types[eo.ut].run);
+        if rc <= ro {
+            return false;
+        }
+        let away = (ec.pos - eo.pos).norm();
+        // out of the beast's reach: the ground it covers at its run while the horses wheel off and
+        // get away, a few hundred metres (its charge run, cavalry_charges.md 1)
+        let goal = ec.pos + away * 200.0;
+        let e = &mut self.els[c];
+        e.evade_left = e.evade_left.max(30.0);
+        e.goal = goal;
+        e.act = Act::Evading;
+        e.charge = None;
+        // the beast does not run down horses that have got away: its charge on them is over
+        let eo = &mut self.els[o];
+        if eo.charge == Some(c as u32) {
+            eo.charge = None;
+            if eo.act == Act::Charging {
+                eo.act = Act::Moving;
+            }
+        }
+        true
     }
 
     /// If x's frontage overlaps y's beyond the engaged width, x's free wing files curl around y's flank.
@@ -2682,7 +2769,19 @@ impl World {
         // a front pressed from behind leans on the enemy all the harder (compression_crush.md 4: the
         // packed defender's kill-back falls; Fruin: the forces add down the file)
         let crowd_p = if self.tun.support_push_k > 0.0 { 1.0 } else { crowd };
-        let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt();
+        // (push_files_k) in the shove the ranks behind the two in contact count once, by the depth
+        // law: a pike phalanx's 3rd-5th ranks strike with their projecting points (Polybius
+        // 18.29.2-30.1), so they are in `engaged` for the blows, but in the push they are part of
+        // the weight of the files behind the front ("the rest ... press forward with the weight of
+        // their bodies", 18.30.4), which depth_f already counts. Engaged men for the push are the
+        // files in contact x 2 fighting ranks (melee_dynamics.md 9), as for every other formation.
+        let push_men = if self.tun.push_files_k > 0.0 && fx.push_depth && asp_x == Aspect::Front && !fx.all_round {
+            let fr = fx.melee_ranks.min(ex.ranks.max(1.0));
+            engaged * (2.0 / fr.max(1e-3)).min(1.0)
+        } else {
+            engaged
+        };
+        let pressure = push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt();
         (power * pen, pressure)
     }
 

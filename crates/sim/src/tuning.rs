@@ -1203,6 +1203,46 @@ pub struct Tuning {
     /// it allows (the march's ground cap), not to full order on broken ground (Polybius 18.31.5-7,
     /// 18.25.7). morale.rs. 0 = off. Not adopted: friend-overlap invariants rose (phalanx_report.md).
     pub ground_dress_k: f32,
+    /// (cav_decide_k) 1 = a horse-against-horse melee is decided in about a minute, not by the slow
+    /// drain of a foot fight: while two mounted bodies (neither in flight) are in contact, the fight is
+    /// decided at a rate 1/cav_melee_s, and the side with less weight in the contact gives way (the
+    /// melee pressure: men engaged, quality, order, fatigue, morale state, mass, armour, charge
+    /// impetus, slope; as on foot the side behind on pressure loses the bout, bout_luck 0; Nolan,
+    /// Cavalry, its History and Tactics (1853): order and impetus decide). The loser turns and flies, as
+    /// in a charge broken before contact, and rallies by the ordinary rally rule; the winner may
+    /// pursue. Cavalry seldom stood in a static melee: one side turned at or soon after the shock
+    /// (Xen. Hell. 6.4.13, the Lacedaemonian horse "speedily" worsted; Xen. Hipparchicus 8; Muir,
+    /// Tactics and the Experience of Battle, ch. on cavalry; Nosworthy, Battle Tactics of Napoleon;
+    /// cavalry_charges.md 6, a melee phase of 30-90 s). 0 = old (decided by the morale drain:
+    /// Leuctra's horse fight stood 10-18 min). See combat.rs `cav_decide`. Not adopted (default 0):
+    /// Leuctra +9 but Pharsalus -12 to -14 (the fourth line's charge on Pompey's horse was only won
+    /// while that horse was held in a long melee) and audit worse (cav_eleph_report.md item 1).
+    pub cav_decide_k: f32,
+    /// Mean duration of a horse-against-horse melee, s: cavalry_charges.md 6 (30-90 s), midpoint.
+    pub cav_melee_s: f32,
+    /// (eleph_horse_k) 1 = horses do not stand to elephants: a cavalry body that an elephant charges,
+    /// or that is in contact with one, draws off out of its reach (evades) if it can outrun it (its
+    /// horses' run above the beast's, not blown), instead of breaking before it (the old +0.3 to the
+    /// break chance) or standing in melee with it. Horses will not face elephants (Arrian 5.10.2,
+    /// 5.11.4: Alexander dared not put his horse across in face of them), nor strange beasts (Hdt
+    /// 1.80: horses cannot bear the sight or smell of the camel); Alexander's cavalry fought for
+    /// hours beside Porus' elephants without being broken by them (Arrian 5.16-17), and the beasts,
+    /// slower than horses, were dealt with by the foot (5.17.3-7). Horses that cannot get away still
+    /// break (Heraclea, Plut. Pyrrhus 17; Zama, Polybius 15.12). 0 = old. Not adopted (default 0):
+    /// pod +9.2 at 4 seeds (Hydaspes +4.6, Zama +4.4), but Zama's audit overlap rises through
+    /// elephants standing on their own foot, which movement.rs does not keep apart (Kind::Elephant
+    /// is not in the friend-obstacle test); level once it is (cav_eleph_report.md item 2).
+    pub eleph_horse_k: f32,
+    /// (push_files_k) 1 = the push (melee pressure) of a push-depth formation counts the files in
+    /// contact x 2 fighting ranks (melee_dynamics.md 9), and the depth law carries every rank behind
+    /// them; 0 = old (it counted the formation's striking ranks, 5 in a sarissa phalanx, then
+    /// multiplied by the depth law that already holds those ranks: the front five counted twice).
+    /// Polybius 18.29.2-30.4: the first five ranks' sarissas project and strike, the ranks behind
+    /// "press forward with the weight of their bodies"; the strikes stay in the blow term
+    /// (`engaged`). Cynoscephalae: the 32-deep phalanx's pressure 107 against 23 on a Roman maniple.
+    /// Adopted (default 1): pod +12.3 at 4 seeds, invariants 4 -> 0, audit level outside the
+    /// elephant pairs (cav_eleph_report.md item 3).
+    pub push_files_k: f32,
     /// (pursuit_anchor_k) 1 = a body that has pursued to its limit (500 m ordered, 1800 m free) is
     /// not tempted into a fresh chase from the end of the last one: it goes back to its station
     /// and re-forms first (it may pursue again once it has reached it). And a fleeing body within
@@ -1937,6 +1977,10 @@ impl Default for Tuning {
             army_pursuit_k: 1.0,
             form_ground_k: 1.0,
             pike_gap_k: 1.0,
+            cav_decide_k: 0.0,
+            cav_melee_s: 60.0,
+            eleph_horse_k: 0.0,
+            push_files_k: 1.0,
             ground_dress_k: 0.0,
             pursuit_anchor_k: 0.0,
             remnant_k: 1.0,
