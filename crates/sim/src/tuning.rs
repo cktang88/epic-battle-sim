@@ -1239,7 +1239,8 @@ pub struct Tuning {
     pub cleft_k: f32,
     /// (ground_dress_k) 1 = a body at rest re-dresses its files only up to the order the ground under
     /// it allows (the march's ground cap), not to full order on broken ground (Polybius 18.31.5-7,
-    /// 18.25.7). morale.rs. 0 = off. Not adopted: friend-overlap invariants rose (phalanx_report.md).
+    /// 18.25.7). morale.rs. 0 = off. Adopted (default 1) after the movement deadlock fix: local A/B
+    /// -1.7 at 8 seeds, audit level at 8 seeds, invariants 0 (adoption_sweep_report.md 9).
     pub ground_dress_k: f32,
     /// (cav_decide_k) 1 = a horse-against-horse melee is decided in about a minute, not by the slow
     /// drain of a foot fight: while two mounted bodies (neither in flight) are in contact, the fight is
@@ -2108,7 +2109,7 @@ impl Default for Tuning {
             cav_melee_s: 60.0,
             eleph_horse_k: 1.0,
             push_files_k: 1.0,
-            ground_dress_k: 0.0,
+            ground_dress_k: 1.0,
             pursuit_anchor_k: 0.0,
             remnant_k: 1.0,
             via_reach_k: 1.0,

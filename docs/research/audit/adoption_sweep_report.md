@@ -27,6 +27,23 @@ invariant sweep (15 battles x seeds 1-4) is 0 in every category.
 the 32 that the threshold assumes. The other candidates' values are in their sections. Because of this, a mean
 within +-28 is not evidence of no effect at the 1-sigma level.
 
+## Summary
+
+| # | Candidate | A/B (8 seeds, thr ±28) | Audit (paired, 4 seeds) | Invariants | Adopted |
+|---|---|---|---|---|---|
+| 1 | command set (7 switches) | -14.0 (sd 46) | level | 0 | **yes** (474cc8b) |
+| 2 | charge_screen_k 1 | +14.3 | drift +0.66 ± 0.32 (worse); overlap and xcross +1.8 se | 0 | no |
+| 3 | ground_dress_k 1 | -1.8; recheck -1.7 | e154d94: Hydaspes elephants and chariots on their own foot. 76d5f37 at 8 audit seeds: level | 0 | **yes** (item 9) |
+| 4 | cof_k 1 | +1.1 | drift +0.41 ± 0.13 (worse); front_reform_after_fight 99.1 -> 95.1 | 0 | no |
+| 5 | eleph_horse_k 1 | +1.2 | level | 0 | **yes** (9593471) |
+| 5 | + Hydaspes one-beast data | -13.1 (Hydaspes -14.2) | overlap +5.6 at Hydaspes: 30 m open-order beasts pile up | 0 | no |
+| 6 | fire_ranks_k 2 + evade_once_k + first_volley_k | -3.0 | overlap +1.38 ± 0.39 (worse) | 0 | no |
+| 6 | evade_once_k + first_volley_k | +4.8 | level or better | 0 | **yes** (61ac1f4) |
+| 7 | relief_line_k + falter_once_k + support_push_k + flank_harm + retreat_off_k | -24.9 | holes +2.46 ± 1.14 (worse) | 0 | no |
+| 7 | relief_line_k + falter_once_k + retreat_off_k | -4.7 | overlap +0.54 ± 0.20, all elephants; without them +0.21 ± 0.31 | 0 | **yes** (76d5f37) |
+| 8 | Nicanor gap 360 | +2.0 (Cynoscephalae only) | march-order deploy crossing remains, plus elephants | 0 | no |
+| 9 | path_k 1 | +2.1 | xcross -0.19 ± 0.08 (better) | 0 | **yes** (adf0b04) |
+
 ## Base (main e154d94, defaults)
 
 - **Invariants:** 0 in every category, over 60 runs.
@@ -102,7 +119,8 @@ Tested on top of the command set.
   These are bodies on their own friends for hours. `battlesim inv` does not see them, because its `formed_body`
   needs `file_w < 2` and the elephant and chariot formations are open order.
 - **Invariants:** 0 in every category, over 60 runs.
-- **Not adopted.** The gates pass on the numbers, since the paired se is wide. But the one concentrated change is
+- **Not adopted here.** It was adopted later, in item 9, after a re-check on main 76d5f37. The gates pass on the
+  numbers, since the paired se is wide. But the one concentrated change is
   a realism defect: elephants and chariots parked on their own foot and horse. The rule is that realism wins. The
   mechanism itself (morale.rs regen capped at the ground's order) is not at fault. The repro is for the movement
   owner (elephant and chariot bodies as friend obstacles, Idle and Moving), and the switch should
@@ -347,7 +365,40 @@ it):
   - **face3_pct 16.73 -> 17.47 (+0.74 ± 0.37), exactly 2 se.** Hastings +4.8, Thermopylae +2.5, Agincourt
     +2.3.
 - **Invariants:** 0.
-- **Not adopted; a borderline call.** The facing measure rises by 2 se, mostly at Hastings, where the shield
-  wall on the hill stands on broken ground. Nothing above traces whether the less-dressed blocks there turn
-  away from the enemy, or whether this is seed noise. A 4-seed extension (seeds 5-8 of the audit) would decide
-  it.
+- **The audit extended to seeds 5-8** (8 seeds per arm, paired), level in every metric:
+  - overlap +0.08 ± 0.40
+  - ovl_ne -0.27 ± 0.39
+  - xcross +0.06 ± 0.26
+  - face3_pct 17.02 -> 17.14 (+0.12 ± 0.30)
+  - holes -0.31
+  - drift -0.02
+  - idle_off +0.65 ± 0.64
+
+  The 4-seed face3 rise was seed noise.
+- **Adopted (default 1).** It was landed on main adf0b04 (with path_k), and that tree's invariant sweep is 0.
+
+## What remains
+
+- **Open-order elephant (and chariot) bodies stand on their friends** after a fight. Their audit overlap moved
+  with almost every candidate, and it blocked the one-beast data.
+  - `elephant_line` has `file_w` 30, so `formed_body` and `battlesim inv` never count these bodies.
+  - The beasts stand Idle on each other and on their own foot for hours (Hydaspes, Zama, Cynoscephalae).
+  - This belongs to the movement and data owners: a beast-wide footprint with the interval as spacing, or
+    open-order friends kept apart.
+- **The Hydaspes one-body-per-beast data** waits on the item above.
+- **Nicanor's gap 360** waits on the march-order to sarissa_phalanx deploy crossing at Cynoscephalae (movement).
+- **`charge_screen_k` and `cof_k`** both add drift (Idle bodies sliding) beyond noise.
+  - They were measured on e154d94, before 855a8c7, which made the engine's idle slide (`drift_idle`) about 0
+    and redefined what the old `drift` metric counts.
+  - Both should be re-checked on current main. `cof_k` also still costs `front_reform_after_fight` about
+    4 points.
+- **`fire_ranks_k` 2** fails the audit on overlap, mostly at Hydaspes (the elephant class) and through Hastings
+  touching pairs. `fire_ranks_k` 1 (the loose-order part alone) was not tested.
+- **`flank_harm` and `support_push_k`** fail on holes (+2.46 ± 1.14), and the set's A/B was -24.9. Each was not
+  tested alone.
+- **The audit's snapshot rounding.** x and y are rounded to 1 m and facing to 1 degree. The audit flags
+  close-order bodies standing touching as overlaps (Hastings, Norman infantry 7/8 and Duke's knights 6) where
+  `battlesim inv` is 0.
+- **The noise is larger than the threshold assumes.** The measured per-seed sd of the summed delta was 7-47,
+  against the 32 that the threshold assumes; a candidate that changes many battles sits at 35-46. No candidate
+  came near BETTER at 8 seeds.
