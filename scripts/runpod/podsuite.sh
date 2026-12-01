@@ -9,6 +9,13 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.."
 L=$1; R=${2:-4}; ENVX=${3:-}; SCEN=${4:-}; S0=${5:-0}   # 5th arg: seed offset (seeds S0+1..S0+R)
+# bare battle names ("cannae") mean scenarios/cannae.json; a name that matches no file is an error
+# (the worker would otherwise eval nothing and report an empty, silently void, result)
+if [ -n "$SCEN" ]; then
+  S2=""; for x in $SCEN; do case "$x" in *.json|*/*|*\**) ;; *) x="scenarios/$x.json";; esac
+    case "$x" in *\**) ;; *) [ -f "$x" ] || { echo "podsuite: no scenario $x" >&2; exit 2; };; esac; S2="$S2 $x"; done
+  SCEN=${S2# }
+fi
 # 4 seeds per job by default policy; more seeds only through podab.sh's staged extension
 if [ "$R" -gt 4 ] && [ -z "$POD_ALLOW_RUNS" ]; then echo "note: runs capped at 4 (use podab.sh to extend unclear results)" >&2; R=4; fi
 H=$(git rev-parse HEAD)
