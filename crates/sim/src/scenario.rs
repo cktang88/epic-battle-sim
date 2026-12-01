@@ -172,6 +172,17 @@ pub struct SideSpec {
     /// Nationality/reputation: morale effect on enemies facing this side's units.
     #[serde(default)]
     pub reputation: f32,
+    /// (army_rule) A force that has resolved not to retreat: no general retreat is ordered for it
+    /// (its bodies still rout one by one under their own morale). Thermopylae day 3: Leonidas sent
+    /// the allies away and stayed, "Sparta or its king must fall" (Hdt 7.220-222), the men "knowing
+    /// that death was coming upon them" (7.223). Must cite its source in the scenario.
+    #[serde(default)]
+    pub no_retreat: bool,
+    /// (army_rule) Men of this army standing off the map as its intact reserve (the battle on the map
+    /// is the part of a larger army that fought): counted in the army rule's reserve R. Must cite its
+    /// source in the scenario.
+    #[serde(default)]
+    pub reserve_men: f32,
 }
 fn default_army_break() -> f32 {
     0.45

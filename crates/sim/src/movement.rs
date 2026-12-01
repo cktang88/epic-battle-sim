@@ -566,8 +566,10 @@ impl World {
             e.pos = old + step_dir * step;
             e.vel = step_dir * (step / dt);
             if !self.terrain.in_bounds(e.pos) {
-                if fleeing || e.mode == Mode::Leave {
-                    let left = e.mode == Mode::Leave && !fleeing;
+                // (retreat_off_k) a body of a broken army in the general retreat marches off the field
+                let off = self.tun.retreat_off_k > 0.0 && e.mode == Mode::Withdraw && self.sides[e.side as usize].broken;
+                if fleeing || e.mode == Mode::Leave || off {
+                    let left = (e.mode == Mode::Leave || off) && !fleeing;
                     if fleeing && self.tun.flee_off_k > 0.0 {
                         self.flee_off_pursuit(i);
                     }

@@ -304,6 +304,9 @@ pub struct Element {
     pub fail_tgt: u32,
     pub fail_s: f32,
     pub fail_t: f32,
+    /// (falter_once_k) The enemy body this one last faltered short of, and when.
+    pub falter_tgt: u32,
+    pub falter_t: f32,
     /// Total pressure all enemies in contact put on this body (this tick / last tick): the weight of
     /// several bodies pressing one front adds up (Polybius 3.113-115, the deepened legions at Cannae).
     pub press_recv: f32,
@@ -463,6 +466,9 @@ pub struct Side {
     /// Fugitives' refuge (position, radius, embark), from the scenario.
     pub refuge: Option<(V2, f32, bool)>,
     pub army_break: f32,
+    /// (army_rule) from the scenario: no general retreat; off-map intact reserve (men).
+    pub no_retreat: bool,
+    pub reserve_men: f32,
     pub doctrine: Doctrine,
     pub courier: f32,
     pub reputation: f32,
@@ -643,6 +649,8 @@ impl World {
                 retreat: V2::from_bearing(s.retreat_bearing.to_radians()),
                 refuge: s.refuge.as_ref().map(|r| (V2::new(r.at[0], r.at[1]), r.radius, r.embark)),
                 army_break: s.army_break,
+                no_retreat: s.no_retreat,
+                reserve_men: s.reserve_men,
                 doctrine: reg.expand_doctrine(&s.doctrine).map_err(|e| format!("side {}: {e}", s.id))?,
                 courier: s.courier_speed.unwrap_or(0.0),
                 reputation: s.reputation,
@@ -1078,6 +1086,8 @@ impl World {
                 fail_tgt: u32::MAX,
                 fail_s: 0.0,
                 fail_t: 0.0,
+                falter_tgt: u32::MAX,
+                falter_t: 0.0,
                 press_recv: 0.0,
                 press_recv_prev: 0.0,
                 press_out: 0.0,

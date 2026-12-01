@@ -1212,6 +1212,12 @@ pub struct Tuning {
     /// the field (Clausewitz, On War IV.4: the battle is decided by one side's retreat; the victor
     /// remains master of the field). Its bodies may still rout one by one. 0 = old.
     pub victor_holds: f32,
+    /// (retreat_off_k) 1 = a body of a broken army marching off under the general retreat that
+    /// reaches the map edge has left the field in order (counted as gone, its men not lost), as a
+    /// Leave order does. A beaten army withdraws from the field (Clausewitz, On War IV.10-11, the
+    /// retreat after a lost battle); at the edge of the map it is off the field, not halted against
+    /// it. 0 = old (it stands at the edge in its marching order until the end).
+    pub retreat_off_k: f32,
     /// (fire_cover; needs fire_geo) Overhead shield cover: the ranks behind the front raise their
     /// shields against missiles plunging into the block (Plutarch, Antony 45: "the surest protection
     /// against arrows"; Dio 49.30; Strategikon XII.B.16 phoulkon). The share of the beaten-zone (rear
@@ -1279,6 +1285,53 @@ pub struct Tuning {
     /// (Arrian 5.17.3-6) -- the loss, fire and shock terms, kept. At Cynoscephalae their charge
     /// alone broke the Macedonian left (Polybius 18.25.7; Livy 33.9.3-5). 0 = old.
     pub eleph_flank: f32,
+    /// (relief_line_k) 1 = the commander's relief (line_room_k >= 2) is made only by a body of a
+    /// line drawn up behind F's (`deployed_ahead`), as the relief by line already requires: the
+    /// next line comes up through the intervals (Livy 8.8.9-11; Caesar BC 3.94, the third line
+    /// "in place of the exhausted"). Without it a neighbour of F's own line, standing a few paces
+    /// back in the dressing and held up against F's corner, "relieved" it: F was sent back 7 m,
+    /// faced about, rejoined its attack order at once and stood with its back to the enemy at 9 m
+    /// (Pharsalus seed 1, IX/VIII 1st line 3 relieved by 1st line 4 at 07:12; rear-threat drain
+    /// 0.18/min, rout at 07:23 with 1 man lost). 0 = old.
+    /// >= 2 also (not adopted: neutral on score, -0.9 at 4 seeds, and the passages add friendly
+    /// overlaps in the realism audit) lets the line of a sibling command (same parent) relieve, brought
+    /// up first to F's back and passing without waiting for a lull of the fight.
+    pub relief_line_k: f32,
+    /// (falter_once_k) 1 = a charge that falters short of an enemy (the men halt and open fire,
+    /// du Picq) costs its 0.05 of morale once per face-off: a re-tried charge that falters again at
+    /// the same body within 30 min (the refuse memory's window, charge_fails) pays nothing more.
+    /// The old rule charged every re-roll; three falters in a minute at Pharsalus (seed 1, Centre
+    /// 1st line 7, 07:07-07:08) cost 0.15, which the old flat recovery restored at once and the
+    /// gap-closing recovery (mor_relax, x0.3 face to face) does not. 0 = old.
+    pub falter_once_k: f32,
+    /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
+    /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
+    /// by the share of the front it covers, to the body's own in the depth law of the push: Polybius
+    /// 3.115.5 (the Celts "overpowered by the weight of the heavy-armed lines"), Livy 22.47.4 ("those
+    /// who formed the rear urging forward"). (b) Packing (press_k) no longer scales the push: it
+    /// takes the arm room of the men (their blows) but their weight still bears on the front
+    /// (compression_crush.md 4; Fruin, the pushes add down the file). Without (b) a front pressed by
+    /// its own supports lost the shove outright (Pharsalus, IX/VIII 1st line 3, default: pressure
+    /// 140 -> 0 and cohesion 0.95 -> 0 in 4 min with 3 casualties). 0 = old.
+    pub support_push_k: f32,
+    /// (flank_harm) 1 = a threat to the flank or rear multiplies the harm the body suffers (the
+    /// loss, suppression, push and fear-shock terms) by 1 + weight (flank) or 1 + 2 weight (rear),
+    /// morale_cohesion.md 3 ("flank threat x2.0, rear x3.0" on the morale-loss rate; du Picq), instead
+    /// of the flat m_flank / m_rear per minute while threatened (a rate applied to a state, the form
+    /// fire_harm replaced for unanswered fire, morale audit #6). The flat rate had been balanced by
+    /// the old additive recovery; under mor_relax (x0.3 face to face) it alone broke bodies that
+    /// suffered nothing: the Spartiates at Thermopylae, seed 3, 300 -> 295 men, morale 0.98 -> 0.19
+    /// and rout at 09:40 (flank 73% of the Greek drain); the end cohort of Caesar's line at Pharsalus
+    /// against an idle horse body 64 m off. 0 = old.
+    pub flank_harm: f32,
+    /// (reserve_cmd_k, army_rule) 1 = the intact reserve R of the army rule is the bodies of commands
+    /// held back: an idle body of a command that already has a body in the fight is that command's
+    /// second echelon, not a reserve at the general's disposal (Clausewitz, On War IV.4: the reserve
+    /// is "the troops not yet used"). Without it every idle battalion of an engaged column counted,
+    /// R/C reached 1.5-2 at Austerlitz (seed 1) and the threshold theta x resolve x (1 + R/C) rose
+    /// above 1, so the Allied army could not break at 85-90% of its committed line lost or fleeing.
+    /// 0 = old.
+    pub reserve_cmd_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -1550,6 +1603,7 @@ impl Default for Tuning {
             army_window_s: 3600.0,
             news_vis: 0.0,
             victor_holds: 0.0,
+            retreat_off_k: 0.0,
             fire_cover: 0.0,
             fire_canopy: 0.0,
             fire_sil: 0.0,
@@ -1557,6 +1611,11 @@ impl Default for Tuning {
             resupply: 0.0,
             rally_recharge: 1.0,
             eleph_flank: 1.0,
+            relief_line_k: 0.0,
+            falter_once_k: 0.0,
+            support_push_k: 0.0,
+            flank_harm: 0.0,
+            reserve_cmd_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

@@ -1215,6 +1215,10 @@ impl World {
                     if o.mode != Mode::Attack || !matches!(o.act, Act::Moving | Act::Charging) {
                         continue;
                     }
+                    // (relief_line_k) a body of a line drawn up behind F's, not F's neighbour in line
+                    if self.tun.relief_line_k > 0.0 && !o.deployed_ahead(&self.els[f]) {
+                        continue;
+                    }
                     let rel = fpos - o.pos;
                     let along = rel.dot(fwd);
                     // directly behind F, overlapping its front, and held up against it (the contact
@@ -1236,14 +1240,30 @@ impl World {
             }
             // the bodies of F's own command standing behind it and covering its front
             let mut best: Option<(usize, f32, bool)> = None;
-            for &k in &self.cmds[self.els[f].cmd].elements {
+            // (relief_line_k) the lines of one legion are one relief, however the orders split them:
+            // a line drawn up as its own command under the same parent (Caesar's cohorts at
+            // Pharsalus in three lines, each line given its own signal, BC 3.89, 3.94) relieves the
+            // line ahead of it as the principes relieve the hastati (Livy 8.8.9-11)
+            let fc = self.els[f].cmd;
+            let pool: Vec<usize> = if self.tun.relief_line_k >= 2.0 {
+                match self.cmds[fc].parent {
+                    Some(p) => self.cmds.iter().enumerate().filter(|(ci, c)| *ci == fc || c.parent == Some(p)).flat_map(|(_, c)| c.elements.iter().copied()).collect(),
+                    None => self.cmds[fc].elements.clone(),
+                }
+            } else {
+                self.cmds[fc].elements.clone()
+            };
+            for k in pool {
                 if k == f || used.contains(&k) {
                     continue;
                 }
                 let o = &self.els[k];
+                // a body of a sibling line has kept no station gap (its own order placed it): it is a
+                // support while it stands clear of the enemy behind F
+                let support = o.sup_gap > 0.0 || (o.cmd != fc && self.tun.relief_line_k >= 2.0 && o.contacts.is_empty() && matches!(o.act, Act::Idle | Act::Moving));
                 // a fresh line drawn up behind F's, not yet relieved itself (Livy 8.8.9-11: hastati, then
                 // principes, then triarii), standing as a support (not already gone forward)
-                if !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || o.mode == Mode::Withdraw || !relief_on(self, k) || o.relieved || !o.deployed_ahead(&self.els[f]) || o.sup_gap <= 0.0 {
+                if !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || o.mode == Mode::Withdraw || !relief_on(self, k) || o.relieved || !o.deployed_ahead(&self.els[f]) || !support {
                     continue;
                 }
                 let rel = fpos - o.pos;
@@ -1297,12 +1317,42 @@ impl World {
             if self.t - self.els[f].relief_since < latency && ordered.is_none() {
                 continue;
             }
+            // (relief_line_k) the relieving line comes up close behind the line it relieves before the
+            // passage (Livy 8.8.9-10: the principes take the place of the hastati as they fall back
+            // through the intervals; Sabin JRS 2000 p. 15-16: the supporting line comes up "into the
+            // intervals ... to take over the burden of the combat"): a line standing farther back than
+            // a bout's step cannot pass in one lull, so it is first brought up to F's back, and the
+            // passage is then made in a lull as below (the commander's relief, line_room_k >= 2)
+            let rd = self.els[r].depth;
+            if self.tun.relief_line_k >= 2.0 && ordered.is_none() && self.els[r].cmd != self.els[f].cmd && along - 0.5 * (fd + rd) > self.tun.bout_step_m {
+                used.push(f);
+                used.push(r);
+                let up = fpos - fwd * (0.5 * (fd + rd) + 1.0);
+                // it marches up and halts at F's back (a move, not an attack: it does not run on
+                // into F's ranks), ready for the passage
+                let e = &mut self.els[r];
+                e.goal = up;
+                e.slot = up;
+                e.mode = Mode::Move;
+                e.act = Act::Moving;
+                e.via.clear();
+                e.charge = None;
+                e.sup_gap = 0.0;
+                if dbg {
+                    eprintln!("   R={} brought up behind F (gap {:.0})", self.els[r].name, along - 0.5 * (fd + rd));
+                }
+                continue;
+            }
             // the passage, in this lull
             let lull = self.els[f].lull_left;
+            // (relief_line_k) a line already up at F's back makes the pause itself: the front ranks
+            // step back through it as a bout's step back (Livy 8.8.9-10, the hastati "withdrew
+            // slowly" through the principes), so it need not wait for a lull of the fight
+            let ready = self.tun.relief_line_k >= 2.0 && self.els[r].cmd != self.els[f].cmd && along - 0.5 * (fd + rd) <= self.tun.bout_step_m;
+            let lull = if ready { lull.max(self.tun.bout_lull_s) } else { lull };
             if lull <= 0.0 {
                 continue;
             }
-            let rd = self.els[r].depth;
             let gap = (along - 0.5 * (fd + rd)).max(0.0);
             let v = (self.reg.unit_types[self.els[r].ut].walk * 1.44).max(0.3); // quick step (movement.rs)
             // intervals: the share of F's front with no friendly body in its way back to R's line
@@ -1345,6 +1395,7 @@ impl World {
             let blocked = (overlap / fw).max(overlap_r / rw).min(1.0);
             let pass_s = gap / v + blocked * self.reg.formations[self.els[r].form].change_s;
             if dbg {
+                eprintln!("   ordered={} Rdpos=({:.0},{:.0}) Fdpos=({:.0},{:.0}) sup_gap={:.1}", ordered.is_some(), self.els[r].dpos.x, self.els[r].dpos.y, self.els[f].dpos.x, self.els[f].dpos.y, self.els[r].sup_gap);
                 eprintln!("   R={} s_R={:.2} latency={:.0} since={:.0} gap={:.0} blocked={:.2} pass={:.0}s lull={:.0}", self.els[r].name, share(self, r), latency, self.els[f].relief_since, gap, blocked, pass_s, lull);
             }
             if pass_s > lull {

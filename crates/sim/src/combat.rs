@@ -1312,12 +1312,21 @@ impl World {
                     if roll < p_break {
                         self.break_before(i, ti, false);
                     } else if roll < p_break + p_falter {
+                        // (falter_once_k) the check costs heart once: halting short of the same enemy
+                        // again in the same face-off (the charge re-tried within the refuse memory's
+                        // 30 min, charge_fails) is that check standing, not a new one
+                        let t = self.t;
+                        let again = self.tun.falter_once_k > 0.0 && self.els[i].falter_tgt == ti as u32 && t - self.els[i].falter_t < 1800.0;
                         let e = &mut self.els[i];
                         e.charge = None;
                         e.stalled = true;
                         e.act = Act::Firing;
                         e.goal = e.pos;
-                        e.morale -= 0.05;
+                        if !again {
+                            e.morale -= 0.05;
+                        }
+                        e.falter_tgt = ti as u32;
+                        e.falter_t = t;
                         let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
                         self.event("charge_faltered", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s charge falters short of {tn}; they halt and open fire"));
                     }
@@ -2577,12 +2586,25 @@ impl World {
         // Matthew, A Storm of Spears ch. 10, a compacted shove at the climax) the effect on who gives
         // ground is the same, so the saturation depth is set at the 16-rank standard of the tacticians
         // (Asclepiodotus 2; Polybius 18.30) instead of 4.
-        let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + ex.ranks.min(50.0) / self.tun.depth_n0).dln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
+        // (support_push_k) a formed friend pressing on this body's back from behind (press_friend)
+        // adds its ranks to the weight on the front, as the body's own rear ranks do: "overpowered
+        // by the weight of the heavy-armed lines" (Polybius 3.115.5), "those who formed the rear
+        // urging forward" (Livy 22.47.4); the pushes add down the file (Fruin, compression_crush.md)
+        let sup_ranks = if self.tun.support_push_k > 0.0 && fx.push_depth && asp_x == Aspect::Front && ex.kind == Kind::Infantry {
+            self.press_friend(x, y).map(|f| self.els[f].ranks * (self.els[f].width / ex.width.max(1.0)).min(1.0)).unwrap_or(0.0)
+        } else {
+            0.0
+        };
+        let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + (ex.ranks + sup_ranks).min(50.0) / self.tun.depth_n0).dln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
         let terr = self.ground_melee_def(ex.pos);
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
         let armour = 0.6 + ux.protection.melee + 0.5 * ux.protection.shield;
-        let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd * slope * terr * fx.melee_mult.sqrt();
+        // (support_push_k) packing takes the men's arm room (their blows, `power`), not their weight:
+        // a front pressed from behind leans on the enemy all the harder (compression_crush.md 4: the
+        // packed defender's kill-back falls; Fruin: the forces add down the file)
+        let crowd_p = if self.tun.support_push_k > 0.0 { 1.0 } else { crowd };
+        let pressure = engaged * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt();
         (power * pen, pressure)
     }
 

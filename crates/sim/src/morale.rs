@@ -297,9 +297,22 @@ impl World {
                 _ => 0.0,
             } * (1.0 - 0.7 * fort) * weight;
             drain += flank_term;
-            for b in 0..2 {
-                drain_b[b] += wf[b] * flank_term;
-            }
+            // (flank_harm) the threat to a flank or rear multiplies the harm the body suffers instead of
+            // draining at a flat rate whatever happens: morale_cohesion.md 3, "flank threat x2.0, rear
+            // x3.0" on the morale-loss rate (du Picq's turned flank), by the weight of the threat
+            let flank_x = if tun.flank_harm > 0.0 {
+                let k = match flank { 1 => 1.0, 2 => 2.0, _ => 0.0 } * (1.0 - 0.7 * fort) * weight;
+                drain -= flank_term;
+                for b in 0..2 {
+                    drain_b[b] += k * harm_x * (wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5));
+                }
+                k
+            } else {
+                for b in 0..2 {
+                    drain_b[b] += wf[b] * flank_term;
+                }
+                0.0
+            };
             // (no extra multiplier for being engaged in front as well: a flank attack on an engaged
             // body works through the casualties and disorder it inflicts -- flank_mult/rear_mult in
             // melee -- and surrounded men fought on and were killed in place, Cannae (Polybius
@@ -415,12 +428,12 @@ impl World {
             // being driven back: the front rank gives ground, the press from behind falters
             drain += tun.m_push * e.push_tick;
             for b in 0..2 {
-                drain_b[b] += wb[b] * (tun.m_push * e.push_tick);
+                drain_b[b] += wb[b] * (tun.m_push * e.push_tick) * (1.0 + flank_x);
             }
             let _ = drain;
-            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens * harm_x;
+            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens * harm_x * (1.0 + flank_x);
             {
-                let fl = match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 } * weight;
+                let fl = if tun.flank_harm > 0.0 { flank_x * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) } else { (match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 }) * weight };
                 e.mdbg = [
                     tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
                     tun.m_supp_k * e.suppression.min(1.5) * sens,
@@ -437,7 +450,7 @@ impl World {
                 }
             }
             if crate::dbg_env("BSIM_DEBUG_MOR").map(|n| n == e.name).unwrap_or(false) && (std::env::var("BSIM_MOR_ALL").is_ok() || (self.t as i64) % 120 == 0) {
-                eprintln!("mor t={:.0} m={:.2} coh={:.2} push={:.2} drain={:?}", self.t, e.morale, e.cohesion, e.push_tick, e.mdbg.map(|x| (x * 1000.0).round() / 1000.0));
+                eprintln!("mor t={:.0} m={:.4} mf={:.4} mr={:.4} coh={:.2} push={:.2} rk={:.4} tg={:.3} db={:.4}/{:.4} sens={:.2} fat={:.2}/{:.2} drain={:?}", self.t, e.morale, e.morale_front(), e.morale_rear(), e.cohesion, e.push_tick, rk, rtarget, drain_b[0], drain_b[1], sens, fat_b[0], fat_b[1], e.mdbg.map(|x| (x * 1000.0).round() / 1000.0));
             }
             let cap = (e.morale0 + 0.08 * aura + 0.05).min(1.0);
             let m_old = [e.morale_front(), e.morale_rear()];
@@ -980,6 +993,16 @@ impl World {
             let mut rule_theta = 0.0f32;
             if self.tun.army_rule > 0.0 {
                 let (mut c0, mut cb, mut cfat, mut res) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
+                // (reserve_cmd_k) commands with a body already in the fight: their idle bodies are its
+                // second echelon, not a reserve held back
+                let mut cmd_in: Vec<bool> = vec![false; self.cmds.len()];
+                if self.tun.reserve_cmd_k > 0.0 {
+                    for e in &self.els {
+                        if e.side as usize == s && (e.state.fleeing() || e.state.out() || self.t - e.engaged_t < self.tun.army_window_s) {
+                            cmd_in[e.cmd] = true;
+                        }
+                    }
+                }
                 for e in &self.els {
                     if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
                         continue;
@@ -1005,13 +1028,15 @@ impl World {
                         c0 += e.men0 * value;
                         cb += b.min(e.men0) * value;
                         cfat += e.men0 * value * e.fatigue.clamp(0.0, 1.0);
-                    } else if e.fighting() && matches!(e.state, MState::Steady | MState::Shaken) && e.threat_flank == 0 && e.contacts.is_empty() {
+                    } else if e.fighting() && matches!(e.state, MState::Steady | MState::Shaken) && e.threat_flank == 0 && e.contacts.is_empty() && !cmd_in[e.cmd] {
                         // a reserve is one free to march where the general sends it: not a body
                         // already threatened in flank or rear or touching the enemy (the packed
                         // inner maniples at Cannae, Polybius 3.116, were no reserve)
                         res += e.men * value;
                     }
                 }
+                // the army's reserve standing off the map (scenario `reserve_men`), at average value
+                res += self.sides[s].reserve_men * if men0 > 0.0 { men0 / self.els.iter().filter(|e| e.side as usize == s).map(|e| e.men0).sum::<f32>().max(1.0) } else { 0.0 };
                 if c0 <= 0.0 {
                     // nothing committed yet: no line to break
                     frac = 0.0;
@@ -1048,6 +1073,8 @@ impl World {
             if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() && (self.t as i64) % 600 == 0 {
                 eprintln!("army t={:.0} side={} bad_frac={:.3} thr={:.3} resolve={:.2} demor={:.3} chief_gone={}", self.t, s, frac, thr, resolve, self.sides[s].demoralization, root_gone);
             }
+            // (army_rule) a force resolved not to retreat orders no general retreat (scenario no_retreat)
+            let thr = if self.tun.army_rule > 0.0 && self.sides[s].no_retreat { f32::MAX } else { thr };
             // the break must persist (~3 min) — momentary panics that rally do not end a battle
             if frac > thr {
                 self.sides[s].break_pressure_s += 30.0;
