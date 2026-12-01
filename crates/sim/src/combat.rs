@@ -1475,6 +1475,59 @@ impl World {
         }
     }
 
+    /// (pedem_k) Can body `l` give ground step by step on aspect `asp`: formed foot in close order,
+    /// in its ranks, struck on its front, not broken into.
+    fn pedem_can(&self, l: usize, asp: Aspect) -> bool {
+        let e = &self.els[l];
+        let f = &self.reg.formations[e.form];
+        e.kind == Kind::Infantry && !e.state.fleeing() && asp == Aspect::Front && e.breach_left <= 0.0 && e.flank_hit_left <= 0.0 && !f.all_round && f.file_w < 2.0
+    }
+
+    /// (pedem_k) "Pedem referre": body `l`, held off by `w`'s points, steps back from them in its
+    /// ranks, still facing the enemy (Livy 8.8.9, the hastati "pedem referentes"; BG 1.25 the Helvetii
+    /// fell back step by step and fought on; Polybius 18.25.3 the Roman left "slowly retiring"). It
+    /// gives ground at its walk -- the ordinary step, ut.walk x formation speed x (1 - fatigue/2) on
+    /// its ground's cost, the march's terms without the quick step's 1.44 (drill_paces.md) -- under
+    /// displace's cap and only as far as its supports behind leave room (room_step). It is then marked
+    /// to keep at the points' length (tactics.rs pedem_hold) instead of walking back into them.
+    fn pedem_referre(&mut self, l: usize, w: usize, back: V2) {
+        let e = &self.els[l];
+        let ut = &self.reg.unit_types[e.ut];
+        let f = &self.reg.formations[e.form];
+        let cost = self.terrain.move_cost(e.pos, e.kind, false, false, self.env.wet);
+        let cost = if cost >= 99.0 { 1.0 } else { cost.max(0.3) };
+        let v = ut.walk * f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue) / cost;
+        let step = self.room_step(l, back, v * self.dt);
+        let d = self.displace(l, back * step, crate::phys::Cause::Push);
+        if let Some(n) = crate::dbg_env("BSIM_DEBUG_GIVE") {
+            if n == "*" || self.els[l].name.starts_with(&n[..]) {
+                eprintln!("pedem t={:.0} {} from {} step {:.2} made {:.2}", self.t, self.els[l].name, self.els[w].name, step, d.len());
+            }
+        }
+        let anchor = self.tun.x_hold_anchor > 0.0;
+        let e = &mut self.els[l];
+        if e.mode == Mode::Hold && !anchor {
+            e.goal += d;
+            e.slot += d;
+        }
+        e.pedem = Some(w as u32);
+    }
+
+    /// (pedem_k) Does `w` still hold body `i` off at its points: an intact longer-reach front, not
+    /// broken into, its files at least half whole (files_intact, the hedge's own measure), facing `i`.
+    pub(crate) fn pedem_hedge(&self, i: usize, w: usize) -> bool {
+        let (e, o) = (&self.els[i], &self.els[w]);
+        if !o.active() || o.state.fleeing() || o.side == e.side || o.breach_left > 0.0 {
+            return false;
+        }
+        let (ue, uo) = (&self.reg.unit_types[e.ut], &self.reg.unit_types[o.ut]);
+        if uo.reach - ue.reach <= self.tun.reach_gap_m || files_intact(o.cohesion) < 0.5 {
+            return false;
+        }
+        let ob = o.obb();
+        (e.pos - o.pos).norm().dot(ob.fwd) > 0.5
+    }
+
     pub fn deform(&mut self, ti: usize, p: V2, w: f32, amount: f32) {
         let obb = self.els[ti].obb();
         let (u, _) = obb.local(p);
@@ -1573,6 +1626,9 @@ impl World {
         }
         let opening = (1.0 - files_intact(ex.cohesion)) * w;
         let room = self.reg.formations[ey.form].file_w * self.tun.pike_gap_k;
+        // (cleft_k) ... or a cleft beside it: its front stands ahead of its neighbour's by more than
+        // that neighbour's points reach, and the enemy is at that corner
+        let opening = if self.tun.cleft_k > 0.0 { opening.max(self.cleft(x, y)) } else { opening };
         if opening >= room {
             if let Some(n) = crate::dbg_env("BSIM_DEBUG_MELEE") {
                 if ex.name == n || ey.name == n {
@@ -1581,6 +1637,72 @@ impl World {
             }
             self.open_breach(x, None, "pike front is entered through its gaps");
         }
+    }
+
+    /// (cleft_k) The cleft beside pike body `x` that enemy `y`, at grips with its front, can step
+    /// into (m along x's flank). A line of syntagmata breaks into "clefts and intervals" where some
+    /// parts are pushed back while others press on (Plut. Aem. 20.4; Livy 44.41.6-7: the line
+    /// "fluctuating", gaps opening where parts were held and parts went on; Polybius 18.31.5-7). Where
+    /// x's front stands ahead of its neighbour's in the line by more than that neighbour's points
+    /// project (its reach), x's flank files beside the step are covered by no point: the opening is
+    /// that excess, on the side where y's frontage reaches x's corner. A neighbour is a formed
+    /// friendly long-weapon body facing within 45 deg of x whose near edge is within its own reach
+    /// of x's edge (closer than that its points still sweep the interval), held in hand contact (a
+    /// neighbour still coming up is closing the step, not leaving it); with none, x's edge is the
+    /// line's end, a flank and not a cleft. The step is measured along the line's front (the
+    /// command's order facing), so a saw-tooth of bodies each turned a little is one front. The room the enemy needs is pike_gap's (his file width).
+    fn cleft(&self, x: usize, y: usize) -> f32 {
+        let (ex, ey) = (&self.els[x], &self.els[y]);
+        let ox = ex.obb();
+        let (uy, _) = ox.local(ey.pos);
+        let my_reach = self.reg.unit_types[ex.ut].reach;
+        let front = self.cmds[ex.cmd].order.as_ref().map(|o| V2::from_bearing(o.facing)).filter(|f| f.dot(ox.fwd) > 0.5).unwrap_or(ox.fwd);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(ex.pos, ex.width + ex.depth + 20.0, |j| nb.push(j));
+        let mut best = 0.0f32;
+        for side in [-1.0f32, 1.0] {
+            // does y's frontage reach x's corner on this side?
+            if side * uy + 0.5 * ey.width < ox.hw {
+                continue;
+            }
+            // the neighbour on this side whose points cover x's flank the most
+            let mut cover: Option<f32> = None;
+            for &j in &nb {
+                let j = j as usize;
+                let o = &self.els[j];
+                if j == x || o.side != ex.side || !o.fighting() || o.kind != Kind::Infantry || o.state.fleeing() {
+                    continue;
+                }
+                let rz = self.reg.unit_types[o.ut].reach;
+                // a neighbour still coming up is closing the step; only one held where it stands by
+                // the enemy before it (in hand contact) leaves the step open
+                if rz - self.reg.unit_types[ey.ut].reach <= self.tun.reach_gap_m || o.breach_left > 0.0 || !(o.melee_any || o.lull_left > 0.0) {
+                    continue;
+                }
+                let oz = o.obb();
+                if oz.fwd.dot(ox.fwd) < std::f32::consts::FRAC_1_SQRT_2 {
+                    continue;
+                }
+                let (uz, vz) = ox.local(o.pos);
+                if side * uz <= 0.0 {
+                    continue;
+                }
+                let gap = side * uz - oz.hw - ox.hw;
+                if gap > rz.max(my_reach) {
+                    continue;
+                }
+                // how far x's front stands ahead of z's front, beyond z's points, measured along the
+                // line's front (its command's order facing): bodies of a line each turned a little to
+                // their own enemy stand in a saw-tooth that is still one front
+                let _ = vz;
+                let step = (ex.pos + ox.fwd * ox.hd - (o.pos + oz.fwd * oz.hd)).dot(front) - rz;
+                cover = Some(cover.map_or(step, |c: f32| c.min(step)));
+            }
+            if let Some(c) = cover {
+                best = best.max(c);
+            }
+        }
+        best.max(0.0)
     }
 
     /// Melee and pursuit for all contacting pairs.
@@ -2219,7 +2341,12 @@ impl World {
             // order, Plutarch 20; Livy 44.41). Disorder from pressure needs bodies pressing together.
             let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
             let mut l_cramped: f32 = if self.room_behind(loser, winner) { 0.0 } else { 1.0 };
-            if !self.reg.formations[self.els[loser].form].all_round || mag > 0.5 {
+            // (pedem_k) held at the points with room behind, it is not shoved: it steps back
+            let asp_l = if loser == a { asp_a } else { asp_b };
+            let pedem = self.tun.pedem_k > 0.0 && held > 0.0 && l_cramped <= 0.0 && self.pedem_can(loser, asp_l);
+            if pedem {
+                self.pedem_referre(loser, winner, back);
+            } else if !self.reg.formations[self.els[loser].form].all_round || mag > 0.5 {
                 let d = back * push * 0.5 * share;
                 // (press_k) ground the loser is driven but cannot give -- its own pressing ranks or
                 // impassable ground behind it (room_behind), or a friend or an enemy body in the way
@@ -2261,7 +2388,13 @@ impl World {
                     d
                 };
                 // (phys.rs) ground is given at the pace men can step back, no faster
+                let want_d = d.len();
                 let d = self.displace(loser, d, crate::phys::Cause::Push);
+                if let Some(n) = crate::dbg_env("BSIM_DEBUG_GIVE") {
+                    if self.els[loser].name.starts_with(&n[..]) {
+                        eprintln!("give t={:.0} {} by {} mag {:.2} held {:.2} cramped {} want {:.3} got {:.3} share {:.2}", self.t, self.els[loser].name, self.els[winner].name, mag, held, l_cramped, want_d, d.len(), share);
+                    }
+                }
                 let l = &mut self.els[loser];
                 // ground given stays given: a holding body driven back holds where it now stands, it
                 // does not walk forward again into the enemy -- that is how Hannibal's convex centre
@@ -2286,7 +2419,9 @@ impl World {
             } else {
                 l.cohesion = (l.cohesion - mag * self.tun.push_coh * dt / 60.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
             }
-            l.push_tick = (l.push_tick + mag * share).min(1.0);
+            // (pedem_k) a body stepping back from the points in its ranks is not being shoved
+            let shoved = if pedem { 1.0 - held } else { 1.0 };
+            l.push_tick = (l.push_tick + mag * share * shoved).min(1.0);
             if mag > 0.1 {
                 l.beaten_t = self.t;
             }

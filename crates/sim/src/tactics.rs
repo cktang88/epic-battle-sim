@@ -1408,6 +1408,12 @@ impl World {
                     continue;
                 }
             }
+            // (pedem_k) a body that has given ground before a pike hedge keeps at the points' length
+            // while the hedge stands before it, facing it: it does not walk back into the points,
+            // and closes again only when the hedge comes apart (combat.rs pedem_referre)
+            if self.pedem_hold(i) {
+                continue;
+            }
             // ---- mode behaviour
             let mode = self.els[i].mode;
             match mode {
@@ -2483,6 +2489,34 @@ impl World {
             }
         }
         left.min(right)
+    }
+
+    /// (pedem_k) Body i gave ground before hedge w (combat.rs pedem_referre): while w still holds it
+    /// off (pedem_hedge) and stands within reach of it -- the hedge's own reach plus the step it
+    /// takes in a tick at its walk -- it stands, faced to w, at the points' length. When the hedge
+    /// comes apart, turns away or falls back it is free again (Plut. Aem. 20.7-9: the Romans went
+    /// in where the phalanx opened). Only for bodies sent to attack; a holding body stands anyway.
+    fn pedem_hold(&mut self, i: usize) -> bool {
+        let Some(w) = self.els[i].pedem else { return false };
+        let w = w as usize;
+        let e = &self.els[i];
+        if self.tun.pedem_k <= 0.0 || e.mode != Mode::Attack || e.state.fleeing() || !self.pedem_hedge(i, w) {
+            self.els[i].pedem = None;
+            return false;
+        }
+        let o = &self.els[w];
+        let reach = self.reg.unit_types[o.ut].reach + self.reg.unit_types[o.ut].walk * 1.44 * self.dt;
+        if self.obbs[i].gap(&self.obbs[w]) > reach {
+            self.els[i].pedem = None;
+            return false;
+        }
+        let to = (o.pos - e.pos).bearing();
+        let e = &mut self.els[i];
+        e.act = Act::Idle;
+        e.charge = None;
+        e.goal = e.pos;
+        e.goal_facing = to;
+        true
     }
 
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {

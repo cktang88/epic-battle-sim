@@ -1217,6 +1217,26 @@ pub struct Tuning {
     /// state). Plut. Aem. 20.4-6; Polybius 18.31.5-7, 18.32; Livy 44.41. See combat.rs pike_gap.
     /// 0 = off. Default 1 (phalanx_report.md: pod neutral, invariants unchanged).
     pub pike_gap_k: f32,
+    /// (pedem_k) 1 = a formed foot body losing the shove to a front it cannot reach -- an intact
+    /// longer-reach hedge holding it off (held_off) -- gives ground step by step, still facing the
+    /// enemy, instead of standing pressed against the points: it steps back out of the points at its
+    /// walk (ut.walk x formation speed x fatigue, under displace's cap) and, while that hedge stands
+    /// before it, waits at the points' length instead of walking back into them; it closes again when
+    /// the hedge comes apart (breached, or its files under half intact). Livy 8.8.9 the hastati
+    /// "pedem referentes" into the intervals of the principes; Polybius 18.25.3 (Cynoscephalae) the
+    /// Roman left "slowly retiring" before the phalanx; Livy 44.40.8 (Pydna) "not yet in open flight";
+    /// Plut. Aem. 20.3-7; Polybius 18.29-30 a Roman cannot get at a phalangite through ten points.
+    /// combat.rs pedem_referre, tactics.rs pedem_hold. 0 = off. Default 1 (line_phalanx_report.md: local
+    /// A/B -8.3 at 4 seeds, neutral; Pydna Roman losses p50 9.6% -> 2.6%; audit level; inv 0).
+    pub pedem_k: f32,
+    /// (cleft_k) 1 = a pike front is also entered where its line has clefts: its front stands ahead
+    /// of its neighbour's in the line by more than that neighbour's points reach, so the flank files
+    /// beside the step are covered by no point, and the enemy at that corner gets in when the
+    /// uncovered stretch is as long as pike_gap's room (Plut. Aem. 20.4, some parts pushed back while
+    /// others press on; Livy 44.41.6-7; Polybius 18.31.5-7). combat.rs cleft. 0 = off. Not adopted: it
+    /// breaks Philip's winning right at Cynoscephalae at first contact, whose syntagmata arrive 9-35 m
+    /// out of line (line_phalanx_report.md).
+    pub cleft_k: f32,
     /// (ground_dress_k) 1 = a body at rest re-dresses its files only up to the order the ground under
     /// it allows (the march's ground cap), not to full order on broken ground (Polybius 18.31.5-7,
     /// 18.25.7). morale.rs. 0 = off. Not adopted: friend-overlap invariants rose (phalanx_report.md).
@@ -2053,6 +2073,8 @@ impl Default for Tuning {
             army_pursuit_k: 1.0,
             form_ground_k: 1.0,
             pike_gap_k: 1.0,
+            pedem_k: 1.0,
+            cleft_k: 0.0,
             cav_decide_k: 0.0,
             cav_melee_s: 60.0,
             eleph_horse_k: 1.0,
