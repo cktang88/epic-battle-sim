@@ -1242,7 +1242,7 @@ impl World {
             _ => 0.85,
         };
         let n = self.els.len();
-        let mut give_up: Vec<usize> = vec![];
+        let mut give_up: Vec<(usize, bool)> = vec![];
         for i in 0..n {
             let e = &self.els[i];
             if !e.active() || e.feigning || matches!(e.kind, Kind::Elephant) {
@@ -1294,6 +1294,11 @@ impl World {
             if !near && !hemmed {
                 continue;
             }
+            // (cutoff_k) every way of flight barred: surrounded or cut off from the edge of the field
+            // (foot: horsemen outrun anything but horsemen and give up only when ridden down and
+            // cut off in hand contact, the rule below)
+            let cut = self.tun.cutoff_k > 0.0 && fleeing && near && !mounted_self && self.cut_off(i);
+            let e = &self.els[i];
             // men surrender to a force that can actually overpower them, not to a passing company
             if enemy_men < 0.4 * e.men {
                 continue;
@@ -1307,11 +1312,13 @@ impl World {
             // broken out of a fight still runs (the first minute of a rout is flight, not surrender).
             let caught = fleeing && !e.contacts.is_empty() && e.fatigue > 0.85; // too spent to run another step
             let fresh_rout = fleeing && self.t - e.rout_t < 60.0;
-            let no_escape = blocked || cav || caught || hemmed;
+            let no_escape = blocked || cav || caught || hemmed || cut;
             if !no_escape || (fresh_rout && !blocked) {
                 continue;
             }
-            let trapped = if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 } + if caught { 0.3 } else { 0.0 };
+            let trapped: f32 = if blocked { 0.35 } else { 0.0 } + if cav { 0.25 } else { 0.0 } + if hemmed { 0.2 } else { 0.0 } + if caught { 0.3 } else { 0.0 };
+            // (cutoff_k) every way out barred is the whole of the trap the terms above share out
+            let trapped = if cut { trapped.max(1.0) } else { trapped };
             let exhausted = 0.4 + e.fatigue.min(1.0);
             // elite, highly motivated troops (Spartans, the Guard) virtually never lay down their arms
             let resolve = (1.0 - 0.9 * e.quality * e.motivation).max(0.03);
@@ -1319,9 +1326,9 @@ impl World {
             let mut rng = self.rng(i as u64, 0x5A2E);
             if rng.chance(1.0 - (-hz * dtm).dexp()) {
                 if crate::dbg_env("BSIM_DEBUG_SURRENDER").is_some() {
-                    eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
+                    eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} cut={cut} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
                 }
-                give_up.push(i);
+                give_up.push((i, cut && self.els[i].contacts.is_empty()));
             }
         }
         // how many of those who try to surrender are actually taken alive: in antiquity and the
@@ -1331,7 +1338,11 @@ impl World {
             Era::Medieval => 0.45,
             _ => 0.95,
         };
-        for i in give_up {
+        for (i, terms) in give_up {
+            // (cutoff_k) a body cut off and giving itself up before the enemy is among it is taken
+            // alive (Caesar BC 3.98, all spared on the hill; Polybius 3.117.8-11, the camps at
+            // Cannae taken); men who throw down their arms in the press are mostly cut down (above)
+            let spared = if terms { 1.0 } else { spared };
             let e = &mut self.els[i];
             e.captured += e.men * spared;
             e.killed += e.men * (1.0 - spared);

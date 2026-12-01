@@ -7421,7 +7421,7 @@
     "style": "fire_then_charge",
     "immediate": true
    },
-   "note": "Picton: 'Charge! Hurrah!' - the division rises, fires a volley and goes in with the bayonet",
+   "note": "Picton: 'Charge! Hurrah!' - the division rises, fires a volley and goes in with the bayonet. The column 'had arrived within about forty yards of the hedge lining the edge of the Wavre road' when Picton moved Kempt's brigade up to the hedge and ordered the volley (Siborne, The Waterloo Campaign, 5th ed. 1900, p. 401 [V]): 40 yd = 37 m gap",
    "from": "picton",
    "when": {
     "any": [
@@ -7429,14 +7429,14 @@
       "enemy_near": {
        "command": "kempt",
        "dist": 110,
-       "gap": 40
+       "gap": 37
       }
      },
      {
       "enemy_near": {
        "command": "pack",
        "dist": 110,
-       "gap": 40
+       "gap": 37
       }
      }
     ]
@@ -7451,7 +7451,7 @@
     "style": "fire_then_charge",
     "immediate": true
    },
-   "note": "Picton: the division rises, fires a volley and goes in with the bayonet",
+   "note": "Picton: the division rises, fires a volley and goes in with the bayonet. The column 'had arrived within about forty yards of the hedge lining the edge of the Wavre road' when Picton moved Kempt's brigade up to the hedge and ordered the volley (Siborne, The Waterloo Campaign, 5th ed. 1900, p. 401 [V]): 40 yd = 37 m gap",
    "from": "picton",
    "when": {
     "any": [
@@ -7459,14 +7459,14 @@
       "enemy_near": {
        "command": "kempt",
        "dist": 110,
-       "gap": 40
+       "gap": 37
       }
      },
      {
       "enemy_near": {
        "command": "pack",
        "dist": 110,
-       "gap": 40
+       "gap": 37
       }
      }
     ]
@@ -7967,13 +7967,13 @@
     "style": "fire_then_charge",
     "immediate": true
    },
-   "note": "Wellington: 'Now, Maitland, now's your time!' - the Guards rise, volley and charge",
+   "note": "Wellington: 'Now, Maitland, now's your time!' - the Guards rise, volley and charge. The French Guard 'had arrived within fifty paces of the spot on which the British Guards were lying down' (Siborne, The Waterloo Campaign, 5th ed. 1900, p. 523 [V]): 50 paces of 30 in = 38 m gap",
    "from": "maitland",
    "when": {
     "enemy_near": {
      "command": "maitland",
      "dist": 100,
-     "gap": 50
+     "gap": 38
     }
    }
   },

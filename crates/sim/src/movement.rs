@@ -962,7 +962,9 @@ impl World {
             return true;
         }
         if self.tun.line_room_k >= 2.0 {
-            e.relief_back.is_some() || e.mode == Mode::Leave
+            // (relief_iv_k) a relieved body falls back through the gap its reliever left: it passes
+            // through nobody
+            (e.relief_back.is_some() && self.tun.relief_iv_k <= 0.0) || e.mode == Mode::Leave
         } else {
             matches!(e.mode, Mode::Withdraw | Mode::Leave)
         }

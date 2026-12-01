@@ -216,6 +216,9 @@ pub struct Element {
     pub relief_since: f32,
     /// (relief_k) Relieved: falling back through the intervals to here, then rejoining its order.
     pub relief_back: Option<V2>,
+    /// (relief_iv_k) Relieving body F: coming up into the interval beside it; F then falls back
+    /// straight to the point given here.
+    pub relief_for: Option<(u32, V2)>,
     /// (relief_k) Clear gap (m) this supporting body keeps behind the friendly body ahead of it.
     pub sup_gap: f32,
     /// (relief_k) Where and facing which way this body was drawn up: which line of its command it
@@ -478,6 +481,8 @@ pub struct Command {
     /// (cof_k) the front of the standing order (its issue number, bearing) before the line changed
     /// front: it goes back to it once the threat has gone
     pub cof_home: Option<(u64, f32)>,
+    /// (recall_k) bodies of this command have been pursuing (on or off the map) since its order
+    pub pursued: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -640,6 +645,9 @@ pub struct World {
     /// (offmap_pool_k) bodies riding down the off-map stream of a side: (body, side hunted,
     /// fugitives it cuts down per second when among them, its sustained pace, from, until)
     pub off_pur: Vec<(u32, u8, f32, f32, f32, f32)>,
+    /// (recall_k) per side: one of its formed bodies is still fighting (in hand contact or in a lull
+    /// of it), so the battle is not over for the enemy's pursuers
+    pub fight_on: Vec<bool>,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -776,6 +784,7 @@ impl World {
             kill_over: -1.0,
             off_pool: Vec::new(),
             off_pur: Vec::new(),
+            fight_on: Vec::new(),
         };
 
         for c in &sc.oob {
@@ -957,6 +966,7 @@ impl World {
             cof_at: -1.0,
             cof_busy: 0.0,
             cof_home: None,
+            pursued: false,
         });
         self.cmd_ix.insert(c.id.clone(), idx);
         if let Some(p) = parent {
@@ -1151,6 +1161,7 @@ impl World {
                 dface: facing,
                 relieved: false,
                 relief_back: None,
+                relief_for: None,
                 sup_gap: 0.0,
                 beaten_t: -1e9,
                 ground_given: 0.0,

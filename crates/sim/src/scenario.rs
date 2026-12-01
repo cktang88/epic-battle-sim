@@ -663,6 +663,11 @@ pub enum Condition {
     /// For a body that retires by plan, which `routed` does not count (Cowpens militia, Morgan's
     /// order to fire and fall back; triggers_report.md).
     Withdrawing { command: String, #[serde(default = "half")] frac: f32 },
+    /// (Tuning::reached_k) share of the command's men whose bodies have reached the destination of
+    /// the command's current move or withdraw order: the point or slot the order gave them. "Has
+    /// retired to the point" (Cowpens, Howard's line; command2_report.md 2). With reached_k 0 it
+    /// reads as `withdrawing`.
+    Reached { command: String, #[serde(default = "half")] frac: f32 },
     /// Missile troops of the command are (nearly) shot out: the mean remaining ammunition of its
     /// fighting elements that carry missiles is below `frac` of a full load.
     AmmoBelow { command: String, frac: f32 },

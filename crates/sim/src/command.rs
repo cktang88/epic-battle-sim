@@ -728,6 +728,8 @@ impl World {
                 })
                 .unwrap_or(false),
             Condition::Withdrawing { command, frac } => ci(command).map(|c| self.cmd_withdrawing_frac(c) >= *frac).unwrap_or(false),
+            Condition::Reached { command, frac } if self.tun.reached_k > 0.0 => ci(command).map(|c| self.cmd_reached_frac(c) >= *frac).unwrap_or(false),
+            Condition::Reached { command, frac } => ci(command).map(|c| self.cmd_withdrawing_frac(c) >= *frac).unwrap_or(false),
             // (near_gap) the nearest gap between any of the command's bodies and an enemy body
             Condition::EnemyNear { command, dist, gap } if self.tun.near_gap > 0.0 => ci(command)
                 .map(|c| {
@@ -768,6 +770,232 @@ impl World {
             Condition::All(v) => v.iter().all(|c| self.eval_cond(c)),
             Condition::Any(v) => v.iter().any(|c| self.eval_cond(c)),
         }
+    }
+
+    /// (reached_k) Share of command c's men (as `cmd_withdrawing_frac`, of those present or gone)
+    /// in formed bodies that received the command's current move or withdraw order and stand at
+    /// the destination it gave them: past every waypoint and at the slot, within movement's own
+    /// arrival distance (3 m), or halted by a friend at the slot within the body's half-diagonal
+    /// (movement.rs, via_reach_k's held test). An attack or hold order has no destination: 0.
+    pub fn cmd_reached_frac(&self, c: usize) -> f32 {
+        let Some(o) = self.cmds[c].order.as_ref() else { return 0.0 };
+        if !matches!(o.spec.kind, OrderKind::Move | OrderKind::Withdraw) || !o.distributed {
+            return 0.0;
+        }
+        let ready = o.ready_t;
+        let (mut p0, mut r) = (0.0f32, 0.0f32);
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if !el.present && el.state != MState::Gone {
+                continue;
+            }
+            p0 += el.men0;
+            if !el.fighting() || el.order_t < ready || !el.via.is_empty() {
+                continue;
+            }
+            let d = el.pos.dist(el.slot);
+            let held = el.vel.len() < 0.1 && d < 0.5 * (el.width * el.width + el.depth * el.depth).sqrt();
+            if d < 3.0 || held {
+                r += el.men;
+            }
+        }
+        if p0 > 0.0 { r / p0 } else { 0.0 }
+    }
+
+    /// (recall_k) Another side than `side` still has a formed body fighting (in hand contact or a
+    /// lull of it): the battle is not over for `side`'s pursuers.
+    pub fn foe_fighting(&self, side: u8) -> bool {
+        self.fight_on.iter().enumerate().any(|(s, &f)| s != side as usize && f)
+    }
+
+    /// (recall_k) The pursuers come back (Tuning::recall_k; command2_report.md 1). Polybius
+    /// 15.14.7-8 and Livy 30.35.1: Laelius and Masinissa, "having followed the beaten horse for a
+    /// considerable distance", came back from the pursuit and fell on the rear of Hannibal's line.
+    /// The pursuit itself ends by the engine's own rules: its limit (500 m ordered, 1800 m free;
+    /// for a beaten army, dark, but only once none of it still fights: `pursuit_limit`), the horses
+    /// blown (fatigue 0.85, the pursuit's own stop), or the quarry gone. Here, at the command level:
+    /// once every body of a command that pursued is back (none pursuing, none off the map), and the
+    /// enemy command its order sent it against is beaten (no formed body left), its leader re-forms
+    /// it and leads it back to the battle: an attack on the nearest enemy command still fighting,
+    /// given with his own processing time (set_order: echelon, skill, caution), once the horses are
+    /// no longer blown (Xenophon Hipparchicus ch. 5, Dakyns: pursuit is limited by "your horse's powers").
+    /// With no leader alive and on the field nobody rallies it, and it stays where its bodies
+    /// re-formed (the Union Brigade at Waterloo, Ponsonby killed and the dragoons "in a state of the
+    /// utmost confusion and exhaustion", Siborne 1900 pp. 421-422).
+    pub fn recall_pursuit(&mut self) {
+        if self.tun.recall_k <= 0.0 {
+            return;
+        }
+        let ns = self.sides.len();
+        let mut on = vec![false; ns];
+        for e in &self.els {
+            if e.fighting() && (e.melee_any || e.lull_left > 0.0) {
+                on[e.side as usize] = true;
+            }
+        }
+        self.fight_on = on;
+        if self.tick % ((10.0 / self.dt).max(1.0) as u64) != 0 {
+            return;
+        }
+        for c in 0..self.cmds.len() {
+            if self.cmds[c].elements.is_empty() || !self.cmds[c].arrived {
+                continue;
+            }
+            let away = self.cmds[c].elements.iter().any(|&e| {
+                let el = &self.els[e];
+                (el.active() && el.act == Act::Pursuing) || (!el.present && el.off_until > 0.0 && !el.state.out())
+            });
+            if away {
+                self.cmds[c].pursued = true;
+                continue;
+            }
+            if !self.cmds[c].pursued {
+                continue;
+            }
+            // the pursuit is over; was its quarry beaten?
+            let side = self.cmds[c].side;
+            let quarry = match self.cmds[c].order.as_ref() {
+                Some(o) if o.spec.kind == OrderKind::Attack && o.ready_t <= self.t => match &o.spec.target {
+                    Some(Target::Named(n)) => self.cmd_ix.get(n).copied().filter(|&q| self.cmds[q].side != side),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if crate::dbg_env("BSIM_DEBUG_RECALL").is_some() {
+                let (o, q) = match self.cmds[c].order.as_ref() { Some(o) => (format!("{:?}/{:?}", o.spec.kind, o.spec.target), quarry.map(|q| self.cmd_beaten_frac(q))), None => ("-".into(), None) };
+                eprintln!("recall t={:.0} {} back; order {} quarry_beaten={:?} lead={}", self.t, self.cmds[c].id, o, q, self.lead(c).map(|l| l.alive && !l.fled).unwrap_or(false));
+            }
+            let Some(q) = quarry else {
+                self.cmds[c].pursued = false;
+                continue;
+            };
+            // beaten: half its men in flight or gone after breaking (routed_k 2's measure; the
+            // compensation-inventory rule for "broke", the half read by the scenario triggers)
+            if self.cmd_centroid(q).is_some() && self.cmd_beaten_frac(q) < 0.5 {
+                // still standing: the standing order sends them at it again
+                self.cmds[c].pursued = false;
+                continue;
+            }
+            // leader control: someone to sound the rally and lead them back
+            if !self.lead(c).map(|l| l.alive && !l.fled).unwrap_or(false) {
+                self.cmds[c].pursued = false;
+                continue;
+            }
+            let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
+            // horse: the recall of a mounted pursuit (foot recalled from a pursuit is the scripted
+            // commander's order, Polybius 15.14.1-2, Scipio's bugle)
+            let horse = els.iter().filter(|&&e| matches!(self.els[e].kind, Kind::Cavalry | Kind::Chariot)).count();
+            if els.is_empty() || 2 * horse <= els.len() {
+                self.cmds[c].pursued = false;
+                continue;
+            }
+            // the horses must have their wind back (the pursuit's own stop, tactics.rs)
+            if els.iter().any(|&e| self.els[e].fatigue > 0.85 || self.els[e].blown > 0.95) {
+                continue;
+            }
+            let Some(me) = self.cmd_centroid(c) else { continue };
+            // the battle: the nearest enemy command, other than the beaten quarry, with a body still
+            // fighting (in hand contact or a lull of it). With none, the battle is over here and the
+            // command stays under its standing order.
+            let mut best: Option<(usize, f32)> = None;
+            for k in 0..self.cmds.len() {
+                if k == q || self.cmds[k].side == side || self.cmds[k].elements.is_empty() {
+                    continue;
+                }
+                let fighting = self.cmds[k].elements.iter().any(|&e| self.els[e].fighting() && (self.els[e].melee_any || self.els[e].lull_left > 0.0));
+                if !fighting {
+                    continue;
+                }
+                let Some(p) = self.cmd_centroid(k) else { continue };
+                let d = p.dist(me);
+                if best.map(|(_, bd)| d < bd).unwrap_or(true) {
+                    best = Some((k, d));
+                }
+            }
+            self.cmds[c].pursued = false;
+            let Some((k, _)) = best else { continue };
+            let pursue = self.cmds[c].order.as_ref().and_then(|o| o.spec.pursue);
+            let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[k].id.clone())), pursue, ..Default::default() };
+            let msg = format!("{} rallies {} from the pursuit and leads it back against {}", self.leader_name(c), self.cmds[c].name, self.cmds[k].name);
+            // control: the leader's skill, his men's discipline (with their officers, `discipline`) and
+            // their horses' wind. Re-forming takes the leader's processing time over that control: a
+            // well-led, disciplined command is back in hand in minutes, one that "gallops at
+            // everything" hardly at all within the battle (Wellington to Hill, 18 June 1812, after
+            // Maguilla: "the trick our officers of cavalry have acquired, of galloping at everything
+            // -- and then galloping back as fast as they galloped on the enemy"; Siborne 1900 pp.
+            // 421-422, the Union Brigade in "utmost confusion and exhaustion"; Muir, Tactics and the
+            // Experience of Battle, 1998, on rallying cavalry after the charge [S])
+            let skill = self.lead(c).map(|l| l.spec.skill).unwrap_or(0.3);
+            let n = els.len() as f32;
+            let disc = els.iter().map(|&e| self.els[e].discipline).sum::<f32>() / n;
+            let fat = els.iter().map(|&e| self.els[e].fatigue).sum::<f32>() / n;
+            let control = (skill * disc * (1.0 - fat)).clamp(0.01, 1.0);
+            self.set_order(c, spec, false);
+            if let Some(o) = self.cmds[c].order.as_mut() {
+                o.ready_t = self.t + (o.ready_t - self.t) / control;
+            }
+            self.event("recall", side as i32, c as i32, -1, msg);
+        }
+    }
+
+    /// (cutoff_k) Is broken body `i` cut off: is every way of flight barred? A way out is a
+    /// straight run along one of 16 bearings out of the 150 m the surrender rule surveys (or to the
+    /// map's edge, where flight leaves the field). A formed enemy body bars it when it can reach
+    /// some point of that run no later than the fugitives: the fugitives at their run, the enemy at
+    /// its own closing pace (a gallop for horse, a walk for formed foot, which keeps its order), at
+    /// most the fugitives' pace, its front and the fugitives' front taken off the lateral distance. For a pace ratio
+    /// k = v_enemy / v_fugitive the earliest such point is found in closed form (the enemy's lead
+    /// over the run, k*s - |P(s) - o|, is concave in s). Caesar BC 3.97-98 (the Pompeians on the
+    /// hill, cut off by the works and the legions, surrender); Polybius 3.117.8-11 (the Romans
+    /// left in the camps at Cannae, taken); Herodotus 7.233 (the Thebans at Thermopylae).
+    pub fn cut_off(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        let (pos, side) = (e.pos, e.side);
+        let v_f = self.reg.unit_types[e.ut].run.max(0.5);
+        let r_f = 0.5 * e.width;
+        let (w, h) = (self.terrain.width, self.terrain.height);
+        // the formed enemy bodies, with their closing pace
+        let foes: Vec<(V2, f32, f32)> = self
+            .els
+            .iter()
+            .filter(|o| o.side != side && o.fighting() && !o.state.fleeing() && !matches!(o.kind, Kind::Artillery | Kind::Engine))
+            .map(|o| {
+                let u = &self.reg.unit_types[o.ut];
+                let v = if matches!(o.kind, Kind::Cavalry | Kind::Chariot) { u.run } else { u.walk };
+                (o.pos, v.max(0.1), 0.5 * o.width + r_f)
+            })
+            .collect();
+        if foes.is_empty() {
+            return false;
+        }
+        let n = 16;
+        for b in 0..n {
+            let u = V2::from_bearing(b as f32 * std::f32::consts::TAU / n as f32);
+            // the run to the edge along u
+            let tx = if u.x > 1e-6 { (w - pos.x) / u.x } else if u.x < -1e-6 { -pos.x / u.x } else { f32::INFINITY };
+            let ty = if u.y > 1e-6 { (h - pos.y) / u.y } else if u.y < -1e-6 { -pos.y / u.y } else { f32::INFINITY };
+            // within the surrender survey's 150 m (surrender_phase): surrounded where the men
+            // stand, not headed off somewhere on a run of kilometres
+            let s_max = tx.min(ty).clamp(0.0, 150.0);
+            let barred = foes.iter().any(|&(o, v_o, reach)| {
+                // a formed body closes at no more than the fugitives' own pace: horse able to ride
+                // them down is the surrender rule's own `cav` term, not a ring round them
+                let k = (v_o / v_f).min(1.0);
+                let rel = o - pos;
+                let a = rel.dot(u);
+                // its front spans across the run: the fronts come off the lateral distance only (an
+                // enemy at the fugitives' back does not bar the way away from it)
+                let l = (rel.dot(u.perp()).abs() - reach).max(0.0);
+                // the point of the run where the enemy's lead k*s - |P(s) - o| is largest
+                let s = if k >= 1.0 { s_max } else { (a + l * k / (1.0 - k * k).sqrt()).clamp(0.0, s_max) };
+                let d = ((a - s) * (a - s) + l * l).sqrt();
+                k * s >= d
+            });
+            if !barred {
+                return false;
+            }
+        }
+        true
     }
 
     /// Reinforcements arriving on schedule.
@@ -1326,10 +1554,61 @@ impl World {
                 self.rejoin_order(i);
             }
         }
+        // (relief_iv_k) a reliever in the interval beside F: once it stands there, F falls back
+        // straight through the gap it left ("hastati sequebantur", Livy 8.8.10) and the reliever
+        // takes up the attack where it stands
+        if self.tun.relief_iv_k > 0.0 {
+            for r in 0..self.els.len() {
+                let Some((f, back)) = self.els[r].relief_for else { continue };
+                let f = f as usize;
+                let (re, fe) = (&self.els[r], &self.els[f]);
+                // given up: the reliever broke, was caught on its way, or has a new order
+                if !re.fighting() || re.mode != Mode::Move || (re.melee_any && !re.via.is_empty()) {
+                    self.els[r].relief_for = None;
+                    continue;
+                }
+                let at = re.via.is_empty() && (re.pos.dist(re.slot) < 3.0 || (re.vel.len() < 0.1 && re.pos.dist(re.slot) < 0.5 * re.depth));
+                if !at {
+                    continue;
+                }
+                let f_on = fe.fighting() && fe.relief_back.is_none() && fe.mode != Mode::Withdraw;
+                self.els[r].relief_for = None;
+                // F still in its fight: it falls back once its way back is clear of formed friends
+                if f_on {
+                    let fe = &self.els[f];
+                    let ob = crate::geom::Obb::new((fe.pos + back) * 0.5, fe.facing, fe.width, fe.pos.dist(back) + fe.depth);
+                    let side = fe.side;
+                    let clear = !(0..self.els.len()).any(|k| k != f && k != r && self.els[k].side == side && self.els[k].fighting() && ob.gap(&self.els[k].obb()) < 0.5);
+                    if clear {
+                        let facing = self.els[f].facing;
+                        let e = &mut self.els[f];
+                        e.goal = back;
+                        e.slot = back;
+                        e.mode = Mode::Withdraw;
+                        e.via.clear();
+                        e.charge = None;
+                        e.relief_back = Some(back);
+                        e.relieved = true;
+                        e.relief_since = -1.0;
+                        e.goal_facing = facing;
+                        let (n1, n2) = (self.els[f].name.clone(), self.els[r].name.clone());
+                        let (side, c) = (self.els[f].side as i32, self.els[f].cmd as i32);
+                        self.event("relief", side, c, f as i32, format!("{n2} comes up into the interval beside {n1}, which falls back through the gap"));
+                    }
+                }
+                self.rejoin_order(r);
+                let slot = self.els[r].pos;
+                let e = &mut self.els[r];
+                e.slot = slot;
+                e.goal = slot;
+            }
+        }
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
             return;
         }
         use crate::geom::Aspect;
+        // (relief_iv_k) bodies already being relieved, and their relievers, are spoken for
+        let pending: Vec<usize> = self.els.iter().filter_map(|e| e.relief_for.map(|(f, _)| f as usize)).collect();
         // formed close-order foot of a relief doctrine (skirmishers in open order are not relieved
         // as lines: they evade, Polybius 15.9.9)
         let relief_on = |w: &World, i: usize| w.cmds[w.els[i].cmd].doctrine.relief == Some(true) && w.reg.formations[w.els[i].form].file_w < 2.0;
@@ -1337,7 +1616,7 @@ impl World {
         for f in 0..self.els.len() {
             let ok = {
                 let e = &self.els[f];
-                e.fighting() && e.kind == Kind::Infantry && e.relief_back.is_none() && e.mode != Mode::Withdraw && relief_on(self, f) && (e.melee_any || e.lull_left > 0.0) && !used.contains(&f)
+                e.fighting() && e.kind == Kind::Infantry && e.relief_back.is_none() && e.relief_for.is_none() && !pending.contains(&f) && e.mode != Mode::Withdraw && relief_on(self, f) && (e.melee_any || e.lull_left > 0.0) && !used.contains(&f)
             };
             let enemy = if ok { self.els[f].front_enemy.map(|(j, _)| j as usize).filter(|&j| self.els[j].fighting()) } else { None };
             let Some(j) = enemy else {
@@ -1374,7 +1653,7 @@ impl World {
                 for k in nb {
                     let k = k as usize;
                     let o = &self.els[k];
-                    if k == f || used.contains(&k) || o.side != self.els[f].side || !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || !relief_on(self, k) {
+                    if k == f || used.contains(&k) || o.side != self.els[f].side || !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || o.relief_for.is_some() || !relief_on(self, k) {
                         continue;
                     }
                     if o.mode != Mode::Attack || !matches!(o.act, Act::Moving | Act::Charging) {
@@ -1428,7 +1707,7 @@ impl World {
                 let support = o.sup_gap > 0.0 || (o.cmd != fc && self.tun.relief_line_k >= 2.0 && o.contacts.is_empty() && matches!(o.act, Act::Idle | Act::Moving));
                 // a fresh line drawn up behind F's, not yet relieved itself (Livy 8.8.9-11: hastati, then
                 // principes, then triarii), standing as a support (not already gone forward)
-                if !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || o.mode == Mode::Withdraw || !relief_on(self, k) || o.relieved || !o.deployed_ahead(&self.els[f]) || !support {
+                if !o.fighting() || o.kind != Kind::Infantry || o.melee_any || o.lull_left > 0.0 || o.relief_back.is_some() || o.relief_for.is_some() || o.mode == Mode::Withdraw || !relief_on(self, k) || o.relieved || !o.deployed_ahead(&self.els[f]) || !support {
                     continue;
                 }
                 let rel = fpos - o.pos;
@@ -1480,6 +1759,66 @@ impl World {
             let signal = if dist < 250.0 { dist / 30.0 } else { dist / self.era_courier(self.els[f].side) };
             let latency = self.base_processing_min(self.cmds[c].depth) * (1.5 - skill) * 60.0 + signal;
             if self.t - self.els[f].relief_since < latency && ordered.is_none() {
+                continue;
+            }
+            // (relief_iv_k) the relieving body comes up into the interval beside F, at F's line, and
+            // F then falls back straight through the gap (Livy 8.8.9-12; Polybius 15.9.7, 18.30.6-8;
+            // Sabin JRS 90, 2000, p. 15-16, the supporting line "up smoothly into the intervals";
+            // Caesar BC 3.93-94). A reliever standing in F's own file side-steps first, behind the
+            // interval (a waypoint at its own line); with no free interval on either side of F there
+            // is no relief: no body passes through another's file.
+            if self.tun.relief_iv_k > 0.0 {
+                let rd = self.els[r].depth;
+                let (rpos, rw) = (self.els[r].pos, self.els[r].width);
+                let right = fwd.perp();
+                let lat = (rpos - fpos).dot(right);
+                let first = if lat >= 0.0 { 1.0 } else { -1.0 };
+                let (tw, th) = (self.terrain.width, self.terrain.height);
+                let mut slot: Option<V2> = None;
+                for sgn in [first, -first] {
+                    // movement's contact clearance (0.5 m) on each side of the reliever
+                    let s_pos = fpos + right * (sgn * (0.5 * (fw + rw) + 1.0)) - fwd * (0.5 * (fd - rd));
+                    if s_pos.x < 0.0 || s_pos.y < 0.0 || s_pos.x > tw || s_pos.y > th {
+                        continue;
+                    }
+                    let ob = crate::geom::Obb::new(s_pos, self.els[f].facing, rw, rd);
+                    let free = !(0..self.els.len()).any(|k| k != r && k != f && self.els[k].active() && ob.gap(&self.els[k].obb()) < 0.5);
+                    if free {
+                        slot = Some(s_pos);
+                        break;
+                    }
+                }
+                let Some(s_pos) = slot else {
+                    if dbg {
+                        eprintln!("   R={} no free interval beside F", self.els[r].name);
+                    }
+                    continue;
+                };
+                used.push(f);
+                used.push(r);
+                // F falls back to the reliever's own line, straight behind where it stands
+                let back = fpos - fwd * along.max(0.5 * (fd + rd) + 1.0);
+                // behind the interval first, at its own line, when it stands off it
+                let w = rpos + right * (s_pos - rpos).dot(right);
+                let facing = self.els[f].facing;
+                let e = &mut self.els[r];
+                e.via.clear();
+                if w.dist(rpos) > 3.0 && (s_pos - rpos).dot(fwd) > 3.0 {
+                    e.via.push_back(w);
+                }
+                e.goal = s_pos;
+                e.slot = s_pos;
+                e.mode = Mode::Move;
+                e.act = Act::Moving;
+                e.charge = None;
+                e.sup_gap = 0.0;
+                e.relief_since = -1.0;
+                e.goal_facing = facing;
+                e.relief_for = Some((f as u32, back));
+                self.els[f].relief_since = -1.0;
+                if dbg {
+                    eprintln!("   R={} to the interval beside F at ({:.0},{:.0})", self.els[r].name, s_pos.x, s_pos.y);
+                }
                 continue;
             }
             // (relief_line_k) the relieving line comes up close behind the line it relieves before the

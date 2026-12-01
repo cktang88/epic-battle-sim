@@ -50,6 +50,7 @@ impl World {
         }
         crate::prof::time("update_leaders", || self.update_leaders());
         crate::prof::time("leader_ai", || self.leader_ai());
+        crate::prof::time("recall_pursuit", || self.recall_pursuit());
         crate::prof::time("rebuild_grid", || self.rebuild_grid());
         crate::prof::time("perceive", || self.perceive());
         crate::prof::time("decide", || self.decide());

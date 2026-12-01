@@ -780,6 +780,8 @@
   {
    "at": "07:23",
    "when": {"all": [{"withdrawing": {"command": "howard", "frac": 0.5}}, {"enemy_near": {"command": "howard", "dist": 70, "gap": 27}}]},
+   "sourced_when": {"all": [{"reached": {"command": "howard", "frac": 0.5}}, {"enemy_near": {"command": "howard", "dist": 70, "gap": 27}}]},
+   "sourced_note": "Howard's line faced about when it had retired to the point Morgan had chosen, about 100 yd back (Howard's account, JAR; conduct 4.6), the British taking the movement for a retreat and coming on in disorder; the volley came at about 30 yd (NPS brochure; Babits, A Devil of a Whipping, 1998). Read as half its men at the slot of the withdraw order (reached, Tuning::reached_k) with the enemy within 27 m (30 yd, the near_gap reading). With reached_k 0 the reached clause reads as withdrawing, the old trigger.",
    "to": "howard",
    "from": "morgan",
    "order": {

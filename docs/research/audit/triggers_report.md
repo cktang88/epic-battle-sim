@@ -83,7 +83,7 @@ compensation_inventory.md; checked bit-identical at the defaults on Hastings and
 | Gaugamela | 16 mac_left (Parmenion's hold) | 350 | 150 | the charge coming home: gallop start 150-250 m (cavalry_charges.md) |
 | Gaugamela | 25 mac_camp | 300 | 300 | cavalry charge start (the raiders at the baggage) |
 | Hydaspes | 15 ind_cavl | 450 | 130 | converted |
-| Hydaspes | 19 ind_eleph | 420 | 220 | Arrian 5.17.2-3 [from memory]: the elephants were brought against the cavalry once it had been driven back on them; converted, lower seed |
+| Hydaspes | 19 ind_eleph | 420 | 220 | Arrian 5.17.2-3 [V, Chinnock via Wikisource; checked in command2_report.md 5]: the Indian horse fled to the elephants "as to a friendly wall", then "the drivers of the elephants urged forward the beasts against the cavalry"; converted, lower seed |
 | Hydaspes | 20 ind_inf | 330 | 10 | converted (9 / 1) |
 | Hydaspes | 26 mac_coenus | 900 | 690 | converted |
 | Leuctra | 4, 7, 12/14 | 150/200/300 | 90/160/140 | converted |
@@ -93,8 +93,8 @@ compensation_inventory.md; checked bit-identical at the defaults on Hastings and
 | Pharsalus | 19 cae_fourth | 250 | 180 | converted |
 | Pydna | 1, 5 | 350/110 | 220/45 | converted |
 | Thermopylae | 2 phocians | 200 | 150 | Hdt 7.218: shot at by the Persians; bowshot, short end |
-| Waterloo | 17, 18: kempt/pack | 110 | 40 | Picton's volley at ~40 yd [M] |
-| Waterloo | 45-48: from maitland | 100/120/150 | 50/70/100 | "Now Maitland": the Guards rose at ~50 m [M, to check against Siborne]; Halkett, Colborne and Chassé in the order they came in |
+| Waterloo | 17, 18: kempt/pack | 110 | 37 | Picton's volley: the column "within about forty yards of the hedge" (Siborne, The Waterloo Campaign, 5th ed. 1900, p. 401 [V]); 40 yd = 37 m (was 40, command2_report.md 5) |
+| Waterloo | 45-48: from maitland | 100/120/150 | 38/70/100 | "Now Maitland": the French Guard "within fifty paces" of the lying Guards (Siborne 1900 p. 523 [V]); 50 paces of 30 in = 38 m (was 50, command2_report.md 5); Halkett, Colborne and Chassé in the order they came in |
 | Zama | 7 rom_vel | 220 | 120 | converted |
 
 - **A/B.**
@@ -126,9 +126,10 @@ compensation_inventory.md; checked bit-identical at the defaults on Hastings and
   - **Handed to the fire/casualty owner:** `fire_ranks_k` for bows is what makes the arrows run out.
 - **Data fix (sourced_when, entries 14-17).**
   - The trigger is: the King's battle engaged, and either the archers' arrows are spent (Gesta 13; Curry p.159
-    [M]) or the French van has fallen into disorder. Monstrelet I.147 has the archers leave their stakes and
-    throw down their bows when they saw the van's disorder [from memory: the van's confusion from the wounded
-    horses is verified in conduct, "Verification pass"; the sentence about the archers must be checked].
+    [M]) or the French van has fallen into disorder. Monstrelet (ch. CXLVI) has the archers
+    throw down their bows when they saw the van's disorder [checked, command2_report.md 5: Monstrelet, Johnes transl. vol. 1 ch. CXLVI, not I.147: the English, seeing the van's
+    disorder, "throwing down their bows, fought lustily with swords, hatchets, mallets, and bill-hooks"; he does not say
+    they left their stakes].
   - "Disorder" is read as the van's first bodies broken, a fifth (routed_k 2).
   - The archers now join at 11:16-11:18 (seeds 1-2), against the keyframe's 11:35 (sd 20). Before, they never
     joined: the wedges were already in melee, the wings stood idle.
@@ -184,7 +185,8 @@ compensation_inventory.md; checked bit-identical at the defaults on Hastings and
 - **Fix: the expectation.**
   - A foot battery unlimbers on arrival (under a minute, formed_movement_terrain.md; 1-3 min, artillery.md).
     It lays its guns on the enemy in range by shifting the trails with handspikes, whatever its ordered front
-    [drill practice, from memory: Adye, *The Bombardier and Pocket Gunner*, 1801].
+    [Adye, *The Bombardier and Pocket Gunner*, 2nd ed. 1804, field exercise pp. 101-104: on unlimbering No. 11 "ships the
+    traversing handspike", and the crew "runs up, traverses, and primes"; verified, command2_report.md 5].
   - The checkpoint is now facing -146 (the bearing to the battalion) at 08:30: 5 min after arrival, and before
     the battalion breaks (08:49).
   - Passes at seeds 1-4; `arrived` is unchanged.
@@ -241,5 +243,5 @@ Friend-overlap pair-ticks (`battlesim inv`): 5 on main (Waterloo s1 and s2) and 
 - The Zama pursuit return (item 7).
 - During the local audit I stopped stray local `battlesim run`/`inv` processes with `pkill -f`. If another agent
   was running battlesim locally at that moment (about 10:40 session time), its run was cut short.
-- Quotes marked [from memory] must be checked: Monstrelet I.147 on the archers, Arrian 5.17.2-3, the Maitland and
-  Picton distances, and Adye.
+- Quotes marked [from memory] were checked in command2_report.md 5: Monstrelet (ch. CXLVI, no stakes), Arrian 5.17.2-3
+  and Adye verified; the Maitland (50 -> 38 m) and Picton (40 -> 37 m) gaps corrected from Siborne.

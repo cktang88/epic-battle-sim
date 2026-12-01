@@ -1709,6 +1709,42 @@ pub struct Tuning {
     /// Adopted (default 1): pod A/B neutral (+14.1 at 4 seeds, +1.0 at 8), realism audit no worse
     /// (docs/research/audit/fatigue_report.md). 0 = old.
     pub melee_burst_k: f32,
+    /// (recall_k, command2_report.md 1) 1 = the pursuers come back. (a) The pursuit of a beaten army
+    /// runs on until dark (army_pursuit_k) only once no enemy body is still fighting on the field;
+    /// while one is, pursuers keep their pursuit limit (500 m ordered, 1800 m free) and come back.
+    /// (b) A command whose bodies pursued its beaten quarry off is re-formed by its leader, when its
+    /// pursuers are back and their horses not blown, and led back to the battle: an attack on the
+    /// nearest enemy command still fighting, after the leader's own processing time (skill, caution).
+    /// A command whose leader is dead or fled does not come back as a body. Re-forming takes the
+    /// leader's processing time divided by his control: skill x the men's discipline x (1 - fatigue)
+    /// (Wellington to Hill, 18 June 1812, "galloping at everything"; Muir 1998). Default 1
+    /// (command2_report.md). Polybius 15.14.7-8 and
+    /// Livy 30.35.1 (Laelius and Masinissa return from the pursuit and fall on Hannibal's rear);
+    /// Xenophon Hipparchicus ch. 5 (Dakyns, The Cavalry General, ch. V: "the best safeguard against failure in any attempt to
+    /// enforce pursuit or conduct a retreat lies in a thorough knowledge of your horse's powers");
+    /// Siborne, The Waterloo Campaign (5th ed. 1900) pp. 421-422: Somerset's brigade regained the
+    /// position, Ponsonby's dragoons, "in a state of the utmost confusion and exhaustion", were cut
+    /// up by Jacquinot's fresh lancers. 0 = old.
+    pub recall_k: f32,
+    /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
+    /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
+    /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
+    /// had retired to the point chosen (Howard, ~100 yd; NPS; Babits, A Devil of a Whipping, 1998).
+    /// Default 1 (command2_report.md).
+    pub reached_k: f32,
+    /// (relief_iv_k) 1 = a relieving body comes up into the interval beside the body it relieves, at
+    /// its line, and only then does the beaten body retire straight back through the gap the
+    /// reliever left; a reliever standing in the same file side-steps first behind the interval
+    /// (via). No passage through each other's file. Livy 8.8.9-12; Polybius 15.9.7 and 18.30.6-8;
+    /// Sabin, JRS 90 (2000) p. 15-16 ("up smoothly into the intervals"); Caesar BC 3.93-94. 0 = old.
+    /// Default 1 (command2_report.md).
+    pub relief_iv_k: f32,
+    /// (cutoff_k) 1 = broken men with no way out surrender: a broken body whose every way of flight
+    /// is barred by formed enemy bodies within the distance it could cover before they close (cut
+    /// off and surrounded) lays down its arms when the enemy comes up, and is taken alive (Caesar BC
+    /// 3.97-98; Polybius 3.117.8-11; Herodotus 7.233). Broken foot only. 0 = old (only the body's own line
+    /// of flight). Default 1 (command2_report.md).
+    pub cutoff_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2031,6 +2067,10 @@ impl Default for Tuning {
             charge_screen_k: 0.0,
             relief_beaten_k: 1.0,
             melee_burst_k: 1.0,
+            recall_k: 1.0,
+            reached_k: 1.0,
+            relief_iv_k: 1.0,
+            cutoff_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,

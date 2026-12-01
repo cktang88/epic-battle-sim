@@ -23,7 +23,7 @@ fn load(path: &str, seed: Option<u64>) -> World {
 
 const KEY_EVENTS: &[&str] = &[
     "order", "order_lost", "order_declined", "initiative", "halt", "arrive", "rout", "rally", "army_broken", "leader_killed", "leader_wounded", "leader_fled", "leader_succeeds", "charge_refused",
-    "broke_before_contact", "impact", "breach", "formed_square", "zone", "surrender", "rampage", "feint_turn", "pursuit", "stall", "relief", "end", "destroyed", "retire",
+    "broke_before_contact", "impact", "breach", "formed_square", "zone", "surrender", "rampage", "feint_turn", "pursuit", "stall", "relief", "end", "destroyed", "retire", "recall",
 ];
 
 fn main() {

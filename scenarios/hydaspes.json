@@ -1132,7 +1132,7 @@
    },
    "note": "Companions and Bactrian horse press the infantry and elephants from the flank",
    "sourced_when": {"routed": {"command": "ind_cavl", "frac": 0.5}},
-   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.17.2: the Indian horse driven back onto the elephants.",
+   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.17.2-3 (Chinnock transl., Wikisource) [V]: the Indian horse, broken by Alexander's charge, fled to the elephants 'as to a friendly wall'; 'upon this, the drivers of the elephants urged forward the beasts against the cavalry', while the phalanx advanced against the elephants.",
    "when": {
     "any": [
      {

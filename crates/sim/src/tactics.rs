@@ -1229,6 +1229,8 @@ impl World {
                 let held = e.contacts.iter().any(|c| !self.els[c.0 as usize].state.fleeing());
                 let busy = e.charge.map(|c| !self.els[c as usize].state.fleeing()).unwrap_or(false);
                 let gated = self.tun.pursuit_gate_k > 0.0 && self.pursuit_halted(i);
+                // (recall_k) not again from a pursuit run out to its limit while the battle goes on
+                let gated = gated || (self.tun.recall_k > 0.0 && e.pursue_spent && self.foe_fighting(e.side));
                 if (matches!(kind, Kind::Cavalry | Kind::Chariot) || light_foot) && !never && !held && !busy && !gated && !e.state.fleeing() && e.state != MState::Wavering {
                     // the nearest fugitive of a broken army within sight (fog and light)
                     let (pos, side) = (e.pos, e.side);
@@ -2270,7 +2272,8 @@ impl World {
     /// or disobedient one 1800 m (the pursuit limits of the pursuit code above).
     pub(crate) fn pursuit_limit(&self, p: usize) -> f32 {
         let e = &self.els[p];
-        if e.army_pursuit {
+        // (recall_k) a beaten army is ridden down until dark only once none of it still fights
+        if e.army_pursuit && !(self.tun.recall_k > 0.0 && self.foe_fighting(e.side)) {
             return f32::INFINITY;
         }
         let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
