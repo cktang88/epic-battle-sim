@@ -2204,8 +2204,9 @@ impl World {
                 } else {
                     d
                 };
+                // (phys.rs) ground is given at the pace men can step back, no faster
+                let d = self.displace(loser, d, crate::phys::Cause::Push);
                 let l = &mut self.els[loser];
-                l.pos += d;
                 // ground given stays given: a holding body driven back holds where it now stands, it
                 // does not walk forward again into the enemy -- that is how Hannibal's convex centre
                 // became concave under the legions' pressure (Polybius 3.115; Sabin p. 7)
@@ -2297,10 +2298,10 @@ impl World {
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
                         // (line_room_k) the step back stops at the supports behind
                         let d = self.room_step(x, back, d);
+                        self.displace_defer(x, back * d, crate::phys::Cause::Bout);
                         let e = &mut self.els[x];
                         e.lull_left = self.tun.bout_lull_s;
                         e.act = Act::Lull;
-                        e.pos += back * d;
                         if e.mode == Mode::Hold && !anchor {
                             e.goal += back * d;
                             e.slot += back * d;
@@ -2316,10 +2317,10 @@ impl World {
             let away = axis;
             for (x, dir) in [(a, -away), (b, away)] {
                 let d = self.room_step(x, dir, 12.0);
+                self.displace_defer(x, dir * d, crate::phys::Cause::Lull);
                 let e = &mut self.els[x];
                 e.lull_left = 90.0;
                 e.act = Act::Lull;
-                e.pos += dir * d;
             }
             if self.tick % 20 == 0 {
                 let (an, bn) = (self.els[a].name.clone(), self.els[b].name.clone());
@@ -2388,8 +2389,7 @@ impl World {
                         e.cohesion = (e.cohesion - 0.1).max(0.0);
                         // (line_room_k >= 2) not into the ground of its own supports behind it
                         let d = if self.tun.line_room_k >= 2.0 { self.room_step(c, retreat, 10.0) } else { 10.0 };
-                        let e = &mut self.els[c];
-                        e.pos += retreat * d;
+                        self.displace_defer(c, retreat * d, crate::phys::Cause::Recoil);
                         // (refuse_*) a charge that came to grips and was thrown back by formed foot
                         // is a failed charge as much as a refusal (Courtrai, Waterloo)
                         let resist = self.reg.formations[self.els[o].form].cav_resist;

@@ -36,6 +36,7 @@ impl World {
             e.wrap_men = 0.0;
             e.wrap_by.clear();
         }
+        self.phys_tick_begin();
         crate::prof::time("env.update", || self.env.update(self.t, self.dt, self.tun.smoke_half_life_s));
         crate::prof::time("arrivals", || self.arrivals());
         if self.tick % 5 == 0 {
@@ -60,6 +61,9 @@ impl World {
         crate::prof::time("movement_phase", || self.movement_phase());
         crate::prof::time("physio_phase", || self.physio_phase());
         crate::prof::time("army_phase", || self.army_phase());
+        if self.inv.is_some() {
+            self.check_invariants();
+        }
         // (friendly_overlap checkpoint) sampled every tick: a body marching through another is
         // inside it for only a few seconds
         if self.checkpoints.iter().any(|c| matches!(c.test, CheckTest::FriendlyOverlap { .. })) {

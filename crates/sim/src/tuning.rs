@@ -1623,7 +1623,7 @@ impl Default for Tuning {
             deploy_k: 1.0,
             face_k: 0.0,
             arrive_inside_k: 1.0,
-            spawn_fit_k: 0.0,
+            spawn_fit_k: 1.0,
             slot_width_k: 0.0,
             line_charge_k: 0.0,
             line_room_k: 2.0,

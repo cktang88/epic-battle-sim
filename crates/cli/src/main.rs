@@ -77,6 +77,27 @@ fn real_main() {
     let args: Vec<String> = std::env::args().collect();
     let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("help");
     match cmd {
+        "inv" => {
+            // physical-invariant check of one run (phys.rs): displacements within the speed cap,
+            // no formed bodies overlapping
+            let path = args.get(2).expect("scenario path");
+            let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());
+            let mut w = load(path, seed);
+            w.inv = Some(Default::default());
+            w.run_to_end();
+            let log = w.inv.as_ref().unwrap();
+            println!("{} {}", path, log.summary());
+            if flag(&args, "--examples") {
+                for x in &log.examples {
+                    println!("  {x}");
+                }
+                let mut v: Vec<_> = log.pair_ticks.values().collect();
+                v.sort_by(|a, b| b.0.cmp(&a.0));
+                for (n, s) in v.iter().take(12) {
+                    println!("  long {n} {s}");
+                }
+            }
+        }
         "run" | "timeline" => {
             let path = args.get(2).expect("scenario path");
             let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());

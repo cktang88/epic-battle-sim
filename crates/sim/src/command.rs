@@ -654,6 +654,24 @@ impl World {
 
     /// Reinforcements arriving on schedule.
     pub fn arrivals(&mut self) {
+        // bodies waiting at their entry for their ground to clear come on as it does
+        self.arrive_new.clear();
+        if !self.arrive_q.is_empty() {
+            let q = std::mem::take(&mut self.arrive_q);
+            for e in q {
+                if self.arrival_clear(e) {
+                    self.els[e].present = true;
+                    self.arrive_new.push(e);
+                    // its command's order is given out again, now with this body on the field
+                    let c = self.els[e].cmd;
+                    if let Some(o) = self.cmds[c].order.as_mut() {
+                        o.distributed = false;
+                    }
+                } else {
+                    self.arrive_q.push(e);
+                }
+            }
+        }
         for c in 0..self.cmds.len() {
             if self.cmds[c].arrived {
                 continue;
@@ -691,8 +709,12 @@ impl World {
                             }
                         }
                     }
+                    // (phys.rs) the bodies march onto the field one after another, each as its ground at
+                    // the entry is clear: a column files on behind the bodies already on the road, it
+                    // does not appear on top of them (Austerlitz: Davout's divisions arriving at one
+                    // entry point stood inside each other)
                     for &e in &self.cmds[c].elements.clone() {
-                        self.els[e].present = true;
+                        self.arrive_q.push(e);
                     }
                     if self.cmds[c].parent.map(|p| self.cmds[p].arrived).unwrap_or(true) || self.cmds[c].depth <= 1 {
                         self.event("arrive", self.cmds[c].side as i32, c as i32, -1, format!("{} arrives on the field", self.cmds[c].name));
@@ -854,7 +876,8 @@ impl World {
                     let held = (front && eb.fighting() && eb.melee_any) || (eb.state.fleeing() && pressed);
                     if held {
                         let q = eb.pos;
-                        self.cmds[c].leader.as_mut().unwrap().pos = q;
+                        // (phys.rs) he goes where it goes, at no more than a gallop
+                        self.leader_toward(c, q, crate::phys::LEADER_GALLOP);
                         continue;
                     }
                 }
@@ -891,10 +914,10 @@ impl World {
                             break;
                         }
                     }
-                    let l = self.cmds[c].leader.as_mut().unwrap();
                     match stay {
-                        Some(q) => l.pos = q,
+                        Some(q) => self.leader_toward(c, q, crate::phys::LEADER_GALLOP),
                         None => {
+                            let l = self.cmds[c].leader.as_mut().unwrap();
                             let d = p - l.pos;
                             let step = (6.0 * dt).min(d.len());
                             if d.len() > 1e-3 {
@@ -903,7 +926,9 @@ impl World {
                         }
                     }
                 } else if l.pos == V2::ZERO || front {
-                    l.pos = p;
+                    // (phys.rs) placed at his post on first coming onto the field; after that he
+                    // rides to it, at no more than a gallop, never jumping
+                    self.leader_toward(c, p, crate::phys::LEADER_GALLOP);
                 } else {
                     // he rides to his post (trot ~3 m/s), he does not teleport
                     let d = p - l.pos;

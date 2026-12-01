@@ -61,17 +61,21 @@ impl World {
         let mut recoiled: Vec<usize> = vec![];
         for i in 0..n {
             // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
-            if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present {
+            // (phys.rs) ... when the ground where it rides back on is clear
+            if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present && self.arrival_clear(i) {
                 let e = &mut self.els[i];
                 e.off_until = 0.0;
                 e.present = true;
                 e.act = Act::Idle;
                 e.charge = None;
+                self.arrive_new.push(i);
                 recoiled.push(i);
             }
             if !self.els[i].active() {
                 continue;
             }
+            // (phys.rs) the rest of a step back, a lull or a recoil, walked over the following ticks
+            self.apply_pending(i);
             {
                 let e = &mut self.els[i];
                 if e.recoil && e.recoil_t > 0.0 && self.t >= e.recoil_t {
@@ -86,20 +90,53 @@ impl World {
             // ---- formation change
             if self.els[i].form_left < 0.0 {
                 let tgt = self.els[i].form_target;
-                self.els[i].form_left = self.form_change_s(i, tgt);
+                let t = self.form_change_s(i, tgt);
+                let mut c = self.els[i].clone();
+                c.form = tgt;
+                c.ranks = self.reg.formations[tgt].ranks.max(1.0);
+                self.recompute_dims(&mut c);
+                let e = &mut self.els[i];
+                e.form_left = t;
+                e.phs.fw0 = e.width;
+                e.phs.fd0 = e.depth;
+                e.phs.fwt = c.width;
+                e.phs.fdt = c.depth;
+                e.phs.ft = t;
+                e.phs.fwait = 0.0;
             }
             if self.els[i].form_left > 0.0 {
+                // (phys.rs) the footprint changes as the files and ranks march to their new places,
+                // from the old to the new over the change time about the body's centre, and only
+                // where there is room for it: a body that finds its new ground held waits for it
+                // (at most the change time again, then gives the change up)
+                let e = &self.els[i];
+                let left = (e.form_left - dt).max(0.0);
+                let p = if e.phs.ft > 0.0 { 1.0 - left / e.phs.ft } else { 1.0 };
+                let (w, d) = (e.phs.fw0 + (e.phs.fwt - e.phs.fw0) * p, e.phs.fd0 + (e.phs.fdt - e.phs.fd0) * p);
+                let ft = &self.reg.formations[e.form_target];
+                let formed_as = e.fighting() && e.men > 0.0 && e.kind != Kind::Artillery && (ft.file_w < 1.5 || self.reg.formations[e.form].file_w < 1.5);
+                let mut abandoned = false;
+                if self.reshape_to(i, w, d, formed_as) {
+                    self.els[i].form_left -= dt;
+                } else {
+                    let e = &mut self.els[i];
+                    e.phs.fwait += dt;
+                    if e.phs.fwait > e.phs.ft.max(30.0) {
+                        e.form_target = e.form;
+                        e.form_left = 0.0;
+                        abandoned = true;
+                    }
+                }
                 let e = &mut self.els[i];
-                e.form_left -= dt;
-                if e.form_left <= 0.0 {
+                if e.form_left <= 0.0 && !abandoned {
                     e.form_left = 0.0;
                     e.form = e.form_target;
                     e.ranks = self.reg.formations[e.form].ranks.max(1.0);
                     let mut c = e.clone();
                     self.recompute_dims(&mut c);
+                    let fa = self.formed_body(i);
+                    self.reshape_to(i, c.width, c.depth, fa);
                     let e = &mut self.els[i];
-                    e.width = c.width;
-                    e.depth = c.depth;
                     e.seg = [0.0; NSEG];
                     let fid = self.reg.formations[e.form].id.clone();
                     if fid == "square" {
@@ -116,8 +153,8 @@ impl World {
             if self.tick % 15 == (i as u64 % 15) && self.els[i].form_left <= 0.0 {
                 let mut c = self.els[i].clone();
                 self.recompute_dims(&mut c);
-                self.els[i].width = c.width;
-                self.els[i].depth = c.depth;
+                let fa = self.formed_body(i);
+                self.reshape_to(i, c.width, c.depth, fa);
             }
             let e = &self.els[i];
             let ut = &self.reg.unit_types[e.ut];
@@ -151,7 +188,11 @@ impl World {
                         // still short of the camp / ships: keep going, at a walk once out of reach
                         (Some(e.pos + away * 200.0), if near_d > 450.0 && since > 120.0 { 0 } else { 2 })
                     } else if near_d > 900.0 && since > 180.0 {
-                        (None, 0)
+                        // (phys.rs) ... but not on a formed body's ground: they walk out of it first
+                        match self.on_formed_ground(i) {
+                            Some(v) => (Some(e.pos + v.norm() * 50.0), 0),
+                            None => (None, 0),
+                        }
                     } else if near_d > 450.0 && since > 120.0 {
                         (Some(e.pos + away * 200.0), 0)
                     } else {
@@ -561,9 +602,21 @@ impl World {
                 let e = &mut self.els[i];
                 e.packed = (e.packed + blocked / slack).min(1.0);
             }
+            if let Some(nm) = crate::dbg_env("BSIM_DEBUG_MV") {
+                let e = &self.els[i];
+                if (nm == "1" || e.name.contains(nm)) && self.tick % 30 == 0 {
+                    eprintln!("mv t={:.0} {} mode={:?} act={:?} pos=({:.0},{:.0}) f={:.0} dest=({:.0},{:.0}) via={} pace={} cost={:.2} sf={:.2} speed={:.2} blk={:.2} byfr={} step={:.2} dir={:.0}", self.t, e.name, e.mode, e.act, e.pos.x, e.pos.y, e.facing.to_degrees(), dest.x, dest.y, e.via.len(), pace, cost_used, sf, speed, blk_step, blocked_by_friend, step, step_dir.bearing().to_degrees());
+                }
+            }
+            // (phys.rs) the march works out the body's speed for this tick with the ground ahead
+            let sc = if self.els[i].ph.cap < 0.0 { self.speed_cap(i) } else { self.els[i].ph.cap };
+            self.els[i].ph.cap = sc.max(speed);
             let so_on = self.ha_standoff_on(i) || (self.tun.jav_horse > 0.0 && self.jav_horse_kind(i));
+            // (phys.rs) the step is a displacement like any other: within the tick's pace, and
+            // stopped at contact with a formed body
+            let step = self.displace(i, step_dir * step, crate::phys::Cause::March).len();
+            let (f, ut) = (&self.reg.formations[self.els[i].form], &self.reg.unit_types[self.els[i].ut]);
             let e = &mut self.els[i];
-            e.pos = old + step_dir * step;
             e.vel = step_dir * (step / dt);
             if !self.terrain.in_bounds(e.pos) {
                 // (retreat_off_k) a body of a broken army in the general retreat marches off the field
@@ -754,7 +807,14 @@ impl World {
     /// cannot pivot about its centre without its ends running into its neighbours (the men of the
     /// end files would have to stand where the next block's men stand). Always true when off.
     fn friend_turn_clear(&self, i: usize, f0: f32, f1: f32) -> bool {
-        if self.tun.line_room_k <= 0.0 || f0 == f1 {
+        if f0 == f1 {
+            return true;
+        }
+        // (phys.rs) a formed body turns only where its wheeling flank has room
+        if self.formed_body(i) {
+            return self.turn_room(i, f0, f1);
+        }
+        if self.tun.line_room_k <= 0.0 {
             return true;
         }
         let e = &self.els[i];
@@ -805,7 +865,7 @@ impl World {
     /// lines (relieve_lines), whose files pass through the open files and intervals of the line
     /// behind (Livy 8.8.9 "in intervalla ordinum"; Polybius 18.30.6-8, three feet between men).
     /// Any other withdrawal or retreat in order goes round its friends like any other march.
-    fn passing_lines(&self, i: usize) -> bool {
+    pub(crate) fn passing_lines(&self, i: usize) -> bool {
         let e = &self.els[i];
         // (resupply) shooters going back to the carts pass through their own lines, as skirmishers do
         if self.resupply_due(i) {
@@ -834,8 +894,12 @@ impl World {
         }
         // a body at rest is looked at every GW_STRIDE ticks (staggered), moving its walk for the
         // whole interval: the same rate, at a quarter of the cost
-        let stride = if at_rest { GW_STRIDE } else { 1 };
-        if at_rest && self.tick % GW_STRIDE != i as u64 % GW_STRIDE {
+        // (phys.rs: a body found on a friend's ground is looked at every tick until it is clear, so
+        // that it walks clear at its pace rather than in strides)
+        let hot = self.els[i].phs.gw_hot;
+        self.els[i].phs.gw_hot = false;
+        let stride = if at_rest && !hot { GW_STRIDE } else { 1 };
+        if at_rest && !hot && self.tick % GW_STRIDE != i as u64 % GW_STRIDE {
             return;
         }
         if !self.holds_ground(i) {
@@ -877,8 +941,9 @@ impl World {
         if d <= 0.0 {
             return;
         }
+        self.els[i].phs.gw_hot = true;
+        let d = self.displace(i, dir * d, crate::phys::Cause::GiveWay).len();
         let e = &mut self.els[i];
-        e.pos += dir * d;
         if at_rest && e.mode == Mode::Hold {
             e.goal += dir * d;
             e.slot += dir * d;
@@ -1080,11 +1145,17 @@ impl World {
         let s = if (self.els[block].pos - pos).dot(right) >= 0.0 { 1.0 } else { -1.0 };
         let piv = pos + right * (hw * s);
         let off = pos - piv;
+        // (phys.rs) the centre of a body wheeling about one end moves the chord of the arc: no more
+        // than the body can cover this tick at its pace (chord <= arc = half-width x angle)
+        let bl = self.budget_left(i);
+        let (step, f1) = if hw * step.abs() > bl { let s2 = step.signum() * bl / hw.max(1e-3); (s2, wrap_angle(f + s2)) } else { (step, f1) };
         let p1 = piv + V2::from_bearing(off.bearing() + step) * off.len();
         if self.terrain.in_bounds(p1) && self.turn_clear_at(i, f0, p1, f1).is_none() {
-            let e = &mut self.els[i];
-            e.pos = p1;
-            e.facing = f1;
+            let want = p1 - pos;
+            let mv = self.displace(i, want, crate::phys::Cause::Pivot);
+            if (mv - want).len() < 1e-3 {
+                self.els[i].facing = f1;
+            }
             return;
         }
         // ... else step clear of it as the men turn: the turned footprint backed off from the
@@ -1094,10 +1165,10 @@ impl World {
         let back = 0.5 - new.gap(&ob) + 0.5;
         let away = (pos - self.els[block].pos).norm();
         let p2 = pos + away * back;
-        if back <= 20.0 && self.terrain.in_bounds(p2) && self.turn_clear_at(i, f0, p2, f1).is_none() {
-            let e = &mut self.els[i];
-            e.pos = p2;
-            e.facing = f1;
+        if back <= 20.0 && back <= bl && self.terrain.in_bounds(p2) && self.turn_clear_at(i, f0, p2, f1).is_none() {
+            let want = p2 - pos;
+            let mv = self.displace(i, want, crate::phys::Cause::Pivot);
+            self.els[i].facing = if (mv - want).len() < 1e-3 { f1 } else { f };
         } else {
             self.els[i].facing = f;
         }
@@ -1237,7 +1308,7 @@ impl World {
             let d = (pos - o.pos).norm();
             let d = if d.len2() < 1e-6 { V2::from_bearing(self.els[i].facing).perp() } else { d };
             let push = (-g).min(1.5) * 0.5;
-            self.els[i].pos += d * push;
+            self.displace(i, d * push, crate::phys::Cause::Separate);
         }
     }
 }

@@ -354,6 +354,9 @@ pub struct Element {
     /// Per-band short-term reserve used (W'), when relief by ranks is not instantaneous.
     pub ff_f: f32,
     pub ff_r: f32,
+    /// (phys.rs) where the body stood at the start of the tick, its speed cap, what moved it
+    pub ph: crate::phys::PhysTick,
+    pub phs: crate::phys::PhysState,
 }
 
 impl Element {
@@ -574,6 +577,12 @@ pub struct World {
     /// fidelity instrumentation: engagement history per command pair and physical-plausibility
     /// counts (crate::fidelity); read only by checkpoint evaluation
     pub fid: crate::fidelity::FidLog,
+    /// (phys.rs) the physical-invariant checker, when enabled
+    pub inv: Option<Box<crate::phys::InvLog>>,
+    /// (phys.rs) bodies whose command has arrived, waiting for their ground at the entry to clear
+    pub arrive_q: Vec<usize>,
+    /// bodies that came onto the field this tick (not yet in the grid)
+    pub arrive_new: Vec<usize>,
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
@@ -713,6 +722,9 @@ impl World {
             bouts: 0,
             ovl_max: [0; 4],
             fid: Default::default(),
+            inv: None,
+            arrive_q: Vec::new(),
+            arrive_new: Vec::new(),
             rout_drain: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
@@ -1161,6 +1173,8 @@ impl World {
                 fat_dr: 0.0,
                 ff_f: 0.0,
                 ff_r: 0.0,
+                ph: Default::default(),
+                phs: Default::default(),
             };
             self.recompute_dims(&mut e);
             self.cmds[cmd].elements.push(self.els.len());
