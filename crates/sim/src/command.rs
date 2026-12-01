@@ -1238,7 +1238,14 @@ impl World {
                 if let Some(b) = self.leader_with(lp, side) {
                     let eb = &self.els[b];
                     let pressed = eb.nearest_enemy.map(|x| x.1 < 30.0).unwrap_or(false);
-                    let held = (front && eb.fighting() && eb.melee_any) || (eb.state.fleeing() && pressed);
+                    // (leader_ride_k) a mounted man in a broken body is held in it only when its way
+                    // out is barred (cut_off): otherwise he rides clear ahead of the fugitives, as
+                    // Philip got away with a few horse and foot at Cynoscephalae (Polybius 18.26.4-5)
+                    // and Pompey rode from the field to his camp at Pharsalus (Caesar BC 3.94.5-96.3);
+                    // a man on foot in the front rank goes where his men go
+                    let mounted = self.reg.formations[eb.form].mounted || !front;
+                    let ride_out = self.tun.leader_ride_k > 0.0 && (mounted || self.tun.leader_ride_k >= 2.0) && !self.cut_off(b);
+                    let held = (front && eb.fighting() && eb.melee_any) || (eb.state.fleeing() && pressed && !ride_out);
                     if held {
                         let q = eb.pos;
                         // (phys.rs) he goes where it goes, at no more than a gallop

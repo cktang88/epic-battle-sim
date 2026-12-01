@@ -737,6 +737,7 @@ pub struct Tuning {
     /// Dumas & Vedel-Petersen 1923: British Peninsula officers 0.96 hits per effective vs 0.59 for
     /// the men = 1.6), French great lords at Agincourt about 1.4 x the French army's death rate
     /// (13 of ~20 killed vs ~45%). Use 1.4. docs/research/params/leader_risk.md.
+    /// Adopted (default 1.4) with the leader set: early_break_report.md.
     pub leader_risk_k: f32,
     /// (leader_stay_k) > 0 = a leader in a body locked in melee (if he leads from the front) or in a
     /// broken body with an enemy within min(this, 30) metres goes with that body. 0 = old (front
@@ -745,10 +746,19 @@ pub struct Tuning {
     /// lengths of the fleeing mass). >= 2 also makes him ride to his post at a gallop (8 m/s)
     /// instead of jumping to it (tried: Pydna -8, Thermopylae -6 at 4 seeds, through his morale
     /// aura and command radius lagging the body he leads).
+    /// Adopted (default 1) with the leader set: early_break_report.md.
     pub leader_stay_k: f32,
+    /// (leader_ride_k, with leader_stay_k) 1 = a mounted leader (with a mounted body, or one who does
+    /// not fight on foot in the front rank) is held in a broken body only while it is cut off
+    /// (World::cut_off); otherwise he rides clear ahead of the fugitives: Philip at Cynoscephalae
+    /// (Polybius 18.26.4-5), Pompey at Pharsalus (Caesar BC 3.94.5-96.3). A man on foot in the front
+    /// rank (Leonidas, Paullus, Cleombrotus) goes where his men go. 0 = old (held whenever pressed).
+    /// Adopted (default 1) with the leader set: early_break_report.md.
+    pub leader_ride_k: f32,
     /// (leader_kill_k) 1 = a leader's hit kills him with the probability that the same cause kills
     /// his men (kill_frac of the cause), and a second hit on a wounded leader puts him out of action
     /// (counted as killed). 0 = old: every hit kills with a flat 0.55 and a second wound does nothing.
+    /// Adopted (default 1) with the leader set: early_break_report.md.
     pub leader_kill_k: f32,
     /// Horses' fear of elephants (0 = old: a flat 0.15/min morale drain on any cavalry body within
     /// 200 m of a fighting enemy elephant group, standing or not). 1 = the drain comes only from
@@ -2037,9 +2047,10 @@ impl Default for Tuning {
             cav_era_k: 1.0,
             bow_empty_k: 0.0,
             leader_one_el: 0.0,
-            leader_risk_k: 0.0,
-            leader_stay_k: 0.0,
-            leader_kill_k: 0.0,
+            leader_risk_k: 1.4,
+            leader_stay_k: 1.0,
+            leader_ride_k: 1.0,
+            leader_kill_k: 1.0,
             horse_fear_k: 1.0,
             rampage_away: 1.0,
             elite_demor_cap: 0.3,
