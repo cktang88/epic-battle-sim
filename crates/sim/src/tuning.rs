@@ -72,7 +72,8 @@ pub struct Tuning {
     /// 2 = also while the script holds an order for any command under it: a wing commander whose
     /// divisions still have their planned orders to come does not throw the wing in on his own
     /// initiative (Waterloo: Ney's 12:04 attack on La Haye Sainte took the left wing in before
-    /// Napoleon's 13:00 attack; docs/research/review/waterloo_review.md).
+    /// Napoleon's 13:00 attack; docs/research/review/waterloo_review.md). Default 2 (A/B +3.1 at 4
+    /// seeds, engine_realism_report.md).
     pub plan_waits: f32,
     /// 1 = a leader whose whole command is in flight goes with its largest body (bug hunt 1 #3).
     pub leader_follows: f32,
@@ -1068,6 +1069,13 @@ pub struct Tuning {
     /// Under face_k the same horse-at-a-trot rule applies to change_front. 0 = old (the facing of the
     /// last order, target or enemy is kept, and a Hold body's front follows the nearest enemy).
     pub front_k: f32,
+    /// (form_ground_k) 1 = a change of formation takes longer on broken ground: the drill time is
+    /// divided by the order the target formation can keep on the ground under the body (the march's
+    /// ground cap: 1 - disorder x rough_sens x 20 x (1.3 - 0.5 drill), at least 0.15). A sarissa
+    /// phalanx cannot be formed on a rocky crest in a quarter of an hour (Polybius 18.25.7: Nicanor's
+    /// column, on broken ground and still in march order, could not form; 18.31 the phalanx needs
+    /// level, open ground). 0 = old.
+    pub form_ground_k: f32,
     /// (pursuit_anchor_k) 1 = a body that has pursued to its limit (500 m ordered, 1800 m free) is
     /// not tempted into a fresh chase from the end of the last one: it goes back to its station
     /// and re-forms first (it may pursue again once it has reached it). And a fleeing body within
@@ -1218,7 +1226,7 @@ impl Default for Tuning {
             attacker_era_k: 1.0,
             chief_leaves: 1.0,
             support_lateral: 1.0,
-            plan_waits: 1.0,
+            plan_waits: 2.0,
             leader_follows: 1.0,
             flank_closing: 0.0,
             flank_interval: 1.0,
@@ -1430,6 +1438,7 @@ impl Default for Tuning {
             line_room_k: 2.0,
             reserve_shock: 0.0,
             front_k: 0.0,
+            form_ground_k: 0.0,
             pursuit_anchor_k: 0.0,
             remnant_k: 1.0,
             via_reach_k: 1.0,

@@ -1100,6 +1100,17 @@ impl World {
         let f = &self.reg.formations[tgt];
         let e = &self.els[i];
         let t = f.change_s / e.drill.max(0.3) * (1.4 - 0.8 * e.quality) * (1.0 + 0.5 * e.fatigue) * (2.0 - e.cohesion);
+        // (form_ground_k) the files of the new formation dress only as well as the ground lets
+        // them: the time is divided by the order the target formation can keep there -- the same
+        // ground cap the march applies (rough_sens; a sarissa phalanx on rocky ground ~0.3,
+        // Polybius 18.31, 18.25.7)
+        let t = if self.tun.form_ground_k > 0.0 {
+            let td = self.terrain.def_at(e.pos);
+            let cap = (1.0 - td.disorder * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0);
+            t / cap
+        } else {
+            t
+        };
         t.max(5.0)
     }
 
