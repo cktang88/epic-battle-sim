@@ -1,0 +1,121 @@
+{
+ "name": "Micro: horse shadows an enemy body without attacking it (shadow order)",
+ "description": "OrderKind::Shadow. Enemy horse marches north at a walk 600 m along the field. A friendly horse body is ordered to shadow it: keep 250 m (the horse charge distance) from it on its own side, facing it, and follow it, without attacking. Hydaspes: Coenus' horse kept pace with the Indian horse (Arrian 5.16.3-4, 5.17.1). Expected: at 08:15 the shadowing body stands within 100 m of its station, 250 m from where the enemy halted, on the side it came from, and the two never touch.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.3,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "shadow",
+   "name": "Shadowing horse",
+   "side": "gr",
+   "leader": {
+    "name": "Shadow leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_cav",
+     "count": 1,
+     "men": 300,
+     "name": "Shadow horse",
+     "facing": 90,
+     "formation": "cav_line",
+     "ranks": 2,
+     "at": [
+      700,
+      1200
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "shadow",
+    "target": "horse",
+    "immediate": true
+   }
+  },
+  {
+   "id": "horse",
+   "name": "Enemy horse",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy horse leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "persian_heavy_cav",
+     "count": 1,
+     "men": 300,
+     "name": "Horse",
+     "facing": 0,
+     "formation": "cav_line",
+     "ranks": 2,
+     "at": [
+      1000,
+      1200
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     1000,
+     500
+    ],
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "station",
+   "grade": "A",
+   "kind": "position",
+   "command": "shadow",
+   "at": "08:15",
+   "pos": [
+    1000,
+    750
+   ],
+   "tol": 100,
+   "desc": "Keeping station 250 m from the enemy horse, on its own side of it"
+  },
+  {
+   "id": "no_fight",
+   "grade": "A",
+   "kind": "contact",
+   "command": "shadow",
+   "never": true,
+   "desc": "Never closes with it"
+  }
+ ]
+}

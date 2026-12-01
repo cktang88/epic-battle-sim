@@ -1,27 +1,44 @@
 # Engine realism: stale facing, fugitives at the edge, gaps, command fronts, scattered charges
 
-New switches (crates/sim/src/tuning.rs): `front_k`, `flee_off_k`, `close_k`, `pursuit_anchor_k`, 
-(default 0); `remnant_k`, `via_reach_k` `form_ground_k` (adopted, default 1); `plan_waits` 2 (adopted). One unconditional fix: the battle history is recorded at t = 0.
+New switches (crates/sim/src/tuning.rs). Adopted (default 1): `front_k`, `close_k`, `flee_off_k`,
+`army_pursuit_k`, `limber_k`, `hold_march_k`, `retire_k`, `seize_k`, `aim_k` (bit 1), `remnant_k`, `via_reach_k`,
+`form_ground_k`; `plan_waits` 2. Kept off (default 0): `pursuit_anchor_k`. New order kind `shadow`. One
+unconditional fix: the battle history is recorded at t = 0.
 New checkpoint kind `on_field` (fraction of a command's men still on the map). Audit script
 `scripts/analysis/realism_audit.py` gains `spread` (per-command facing spread), `idle_off`, `holes`, `edge`
 and `face2`. With the four default-0 switches off, output is byte-identical to main apart from the t = 0
 history record, which changes only checkpoint evaluation (checked: Hastings, Zama seed 1 `--snap` identical).
 
 ## Recommendation
-| switch | what | A/B real-battle sum, 4 seeds | verdict |
+Round 3 (main ae7c45c, after libm and the Austerlitz re-map; `BSIM_TUNE` A/B on the pod, real-battle sums):
+
+| switch | what | A/B | verdict |
 |---|---|---|---|
-| `plan_waits` 2 | a commander waits while orders for commands under him are still to come | **+3.1** (Austerlitz +2.2, Pharsalus +0.7, Waterloo +0.6, Hastings -0.4; others 0) | **adopted (default 2)** |
-| `remnant_k` + `via_reach_k` | a body held only by fugitives obeys a withdrawal; a route waypoint is passed under the footprint | **-2.3** (thr 24; with tests +3.9) | **adopted (default 1)**: physically right, within noise |
-| `front_k` | idle formed bodies stand on their order's front; threat layer judged from that front; horse a threat only above its walk; foot faces about man by man | **-52.0** (old main; Gaugamela -11.4, Hydaspes -7.7, Cannae -6.9, Zama -5.7, Leuctra -5.1) | WORSE, keep off; re-test on the new keyframes (eng2_front_v4 queued) |
-| `close_k` | lines close intervals left by broken bodies, toward the standard | -15.4 | UNCLEAR, keep off |
-| `flee_off_k` | fugitives leave the map; off-map pursuit from the pursuit model | -14.6 at 4, **-14.5 at 8 seeds** (thr 17; Hastings -5.2, Thermopylae -3.9, Pharsalus -2.5, Agincourt -2.4); 16-seed stage running (eng_fleeab) | UNCLEAR, keep off until the army-level pursuit exists |
+| `front_k` | idle bodies stand on their order's front; real-threat layer | +14.6 at 4, +7.7 at 8, **-1.3 at 16 seeds** (thr 12) | **adopted**: neutral; audit xcross 5.9 -> 0.8, idle_off halved |
+| `close_k` (fixed) | lines close intervals left by broken bodies | **+2.4 at 4, -0.8 at 8** (old code -12.9: Agincourt bug, below) | **adopted** |
+| `flee_off_k` + `army_pursuit_k` | fugitives leave the map; the victor's horse and light foot pursue a broken army until dark | **-2.8 at 4** (flee_off_k alone was -14.5 at 8) | **adopted**: edge 211 -> 0.6, loss checkpoints now from the pursuit |
+| `limber_k` | guns limber to cross ground, unlimber on arrival | +3.2 at 4, **+3.6 at 8** (Austerlitz +3.4) | **adopted** |
+| `hold_march_k` | a hold body short of its station is Moving, not Idle | +0.3 at 4, **-1.6 at 8** | **adopted** (drift 2.67 -> 0.02 at Cynoscephalae s1; movement unchanged) |
+| `retire_k` (narrowed) | a body falling back as ordered does not turn to pursue | **+12.4 at 4** | **adopted** |
+| `seize_k` | an attacker on its objective goes on at unseen enemy still within reach | **+8.8 at 4** | **adopted** (overlap 7 runs 5.6 -> 4.7, xcross 0.80 -> 0.83) |
+| `aim_k` bit 1 | an attack on a named command closes on the stretch of its front opposite | **+10.6 at 4** | **adopted** (Zama+Cannae s1-2 overlap 1.39 -> 1.13) |
+| `aim_k` bit 2 | keep-deploy attack puts the arrangement's head, not centroid, on the objective | +8.3 at 4 | **rejected**: Austerlitz s1 overlap 0.33 -> 3.04 |
+| front+close+limber+hold_march together | | **+3.0 at 4** | consistent with the singles |
+
+Rounds 1-2 (older mains, 4 seeds, threshold 24), kept for the record:
+
+| switch | what | A/B real-battle sum | verdict |
+|---|---|---|---|
+| `plan_waits` 2 | a commander waits while orders for commands under him are still to come | **+3.1** | **adopted (default 2)** |
+| `remnant_k` + `via_reach_k` | a body held only by fugitives obeys a withdrawal; a route waypoint is passed under the footprint | **-2.3** | **adopted (default 1)** |
+| `front_k` | | -52.0 (f71344b), -29.6 (b9d954d) | superseded by round 3 |
+| `close_k` | | -15.4 / -12.9 (bug) | superseded by round 3 |
+| `flee_off_k` alone | | -14.6 at 4, -14.5 at 8 | superseded by flee_off_k + army_pursuit_k |
 | `form_ground_k` | formation change time divided by the target formation's ground cap | **+0.7** | **adopted (default 1)** |
 | `line_face_k` | (existing) square to the face of the target | -19.4 | UNCLEAR |
-| `line_charge_k` | (existing) charge square at the face before it | **-37.7** (Hydaspes -11.9, Cynoscephalae -8.6, Thermopylae -7.4) | WORSE |
-| `line_face_k`+`line_charge_k` | | **-30.2** (Hydaspes -23.7) | WORSE |
-| `order_stick` 5, mode 1 | foot keep to the ordered objective | -22.2 | UNCLEAR, worse-leaning |
-| `order_stick` 5, mode 5 | + always seek the named command | **-42.6** (Cynoscephalae -10.3, Gaugamela -8.8, Thermopylae -7.8) | WORSE |
-| front+close+flee | | **-43.1** | WORSE |
+| `line_charge_k` | (existing) charge square at the face before it | **-37.7** | WORSE |
+| `line_face_k`+`line_charge_k` | | **-30.2** | WORSE |
+| `order_stick` 5, mode 1 / mode 5 | foot keep to the ordered objective | -22.2 / **-42.6** | WORSE |
 
 Bases: lfk/lck/lflc/flee/front/close vs `eng_lfk_b4` (main f71344b); rv/order_stick vs `eng2_b4` (main b9d954d + t0 record).
 All at 4 seeds, threshold 24.
@@ -83,7 +100,7 @@ Gaugamela also moved -9.2 under the near-null remnant/via switch, so part is noi
 was in `alexander_survives` (25%) and the Macedonian loss band. Candidates: foot no longer wheeling toward horse at a
 walk lets it be taken in flank; Hold bodies no longer turn toward enemies that are not yet threats, so fire is
 delivered later. The run on the main with the new disposition keyframes (eng2_front_v4) is queued; facing keyframes
-should favour it. Not adopted.
+should favour it. Not adopted then (round 3: neutral at 16 seeds, adopted).
 
 ## 2. Fugitives at the map edge (`flee_off_k`)
 **Mechanism.** movement.rs makes off-map ground impassable for fugitives (cost 99), so they slide along the edge and
@@ -107,7 +124,7 @@ so the off-map pursuit adds little. The historical killing after Pydna, Zama and
 pursuing the beaten army to nightfall (Plutarch Aem. 21-22; Polybius 15.14), far beyond the engine's 500/1800 m
 per-body pursuit limit; an army-level pursuit (cavalry released to pursue once the enemy army breaks, limited by
 light and horse endurance) is the mechanism to build. Not adopted until that exists; the extension to 8 seeds runs as
-`eng_fleeab`.
+`eng_fleeab`. (Round 3: built as `army_pursuit_k`; both adopted.)
 
 ## 3. Gaps never close (`close_k`)
 **Fix.** A formed body standing on its order (Hold, idle, no target, not in contact) whose neighbour toward the
@@ -120,7 +137,7 @@ quincunx, a gap between wings) is not touched. Tolerance 3 m = the dressing tole
 Asclepiodotus xii.5, xii.8; Hastings, the line contracting on the standard (hastings_deepdive_report.md); 1791
 Règlement 8-toise intervals; Steuben. Holes 15.8 -> 12.6 (seed 1); Hastings 1.0 -> 0.2, Pharsalus 2.0 -> 1.2.
 Micro test `close_interval` (a levy block breaks out of a 5-block line; old: front 265 m, 0%; close_k: 212 m, 100%).
-A/B -15.4, unclear; not adopted.
+A/B -15.4, unclear; not adopted then (round 3: a slot-march bug fixed, adopted).
 
 ## 4. Fragmented command fronts
 Most of the spread came from bug 1 (idle bodies left on scattered fronts): spread 23.0 -> 15.0 and idle_off
@@ -177,14 +194,81 @@ bodies converging on single enemy bodies).
 - **Cynoscephalae b1 (`form_ground_k`, adopted).** Change time / ground cap of the target formation (the cap the
   march already uses; Polybius 18.25.7, 18.31). Seed 1: at 08:45 33 of Nicanor's 38 bodies are still in march order
   (old: all 38 formed). The halt while changing formation is the existing rule. A/B +0.7 at 4 seeds.
-- Not done: Cynoscephalae b3 (closed-up bodies sliding while idle; drift at `--every=60` is 0.2-0.6 m/s on several
-  kinds, not traced), Gaugamela taxeis facing spread on the oblique march (command-front item, not built), a
-  shadow/follow order kind (Hydaspes, Coenus), Austerlitz column convergence on an attack point, guns that never
-  limber, the Guard-cavalry deadlock, Cowpens militia standing/pursuing under volleys_then_retire, rallied bodies
-  sliding to far-off slots (rejoin_order sends a rallied body back to its old order slot).
+
+## Round 3 (main ae7c45c)
+**front_k re-run and traces.** 16 seeds: -1.3 (neutral). The one battle below -5 is Thermopylae (-7.7). Traced, not a
+front_k bug: in both variants the Persian army breaks under the 55% lost-or-fleeing rule (seed 2: 10:48 off, 10:29
+on; seed 1: both), because the frontal divisions are already fleeing when Hydarnes' ten Immortal bodies, in contact
+with the Thespians, all rout within 15 minutes. front_k moves that break earlier, before the hillock fight kills the
+Spartans (seed 2 at 11:00: 119 Spartans left off, 293 on). **Masked mechanism**: the army-break cascade that breaks
+the Persian host (`persian_army_holds` fails in both). Repro: `BSIM_TUNE='{"front_k":0|1}' battlesim run
+scenarios/thermopylae.json --seed 2`, events `army_broken`. A second masked item at seed 3: Hydarnes' keep-deploy
+move down the Anopaia path stalls on the coast road (two bodies Idle on keep slots across the road at (2600,550),
+the rest queued behind; front_k=1, 10:00-11:15); a `deploy: column` order does not cure it.
+
+**close_k bug (fixed).** Bodies still marching to their slots counted as departed, so lines closed before anything
+had left (Agincourt keyframes at 10:50 failed; Agincourt 69.8 with the old code, 81.6 fixed, base 82.4). A body now
+counts as departed only when out of the fight, or off its slot while not on its way to it; a closer must itself be
+standing on its goal.
+
+**Army pursuit (`army_pursuit_k`).** When an army breaks (`sides[s].broken`), the victor's horse, chariots and
+skirmishing light foot that are not held (not in contact, not under a never-pursue doctrine) pursue the nearest
+fugitive of that army within sight (`env.vis_range`) with no distance limit, until dark (`Env::dark_in`: end of
+evening twilight) or until spent (the existing fatigue/blown limits), or recalled by an order. Horse in army pursuit
+canters while more than 150 m behind. Off the map (`flee_off_pursuit`) the pursuit runs to dark; the kill is
+`pursuit_cas` x time x catch, where catch = 1 - v_fugitive / v_pursuer at the paces each can hold for hours (foot at
+its walk, horse at 1.6 walks: the blown-horse pace already in `pursuit_catch`), not at the instant's sprint. Sources:
+Livy 44.42 and Plutarch Aem. 21-22 (Pydna, pursuit to nightfall), Polybius 15.14 (Zama), Arrian 3.15 (Gaugamela,
+pursuit to the Lycus), Polybius 3.116-117 (Cannae). Remaining gaps: horse chasing horse catches little (as it
+should); at Gaugamela seed 1 the Persian army never breaks, so there is nothing to pursue.
+
+**Austerlitz (new ground).**
+- *Guns never limber* -> `limber_k`: a battery limbers when d/walk (1/v_battery - 1/v_limbered) exceeds the two
+  formation changes, unlimbers on arrival. Test `limber_move` (old 0%, 100%). The Allied batteries' start-limbered
+  workaround can now go.
+- *Columns converge on one attack point.* Keep deploy places the arrangement's centroid on the point, so a column
+  ordered at Telnitz sends its head half its depth beyond the village and its rear onto the stalled head.
+  `aim_k` bit 2 (head on the objective) fixes that geometry and raises `telnitz_french` 0% -> 50% (4 runs), but
+  overlap at seed 1 rises 0.33 -> 3.04 (milo_b), so it is not adopted. For a named enemy command, `aim_k` bit 1
+  (adopted) aims at the stretch of its front opposite the attacker, fixed at the first issue so a retarget does not
+  swing round with a wheeling enemy (Zama: the principes and triarii "on either wing", Polybius 15.14). Test
+  `attack_opposite` (old 0%, 100%).
+- *Friant never retakes Telnitz.* Two causes. (1) The convergence above: the 1st Column and Kienmayer's foot, 14
+  battalions, stand idle on keep slots inside the 340 x 260 m zone. (2) Kister's brigade reaches its slot 230 m
+  south-west of the village and stands idle in Attack mode: the Russians behind the houses are out of sight, so no
+  target is picked. `seize_k` (adopted): a body on its objective with nobody in sight goes on at the nearest enemy
+  within its engagement reach. telnitz_french 0% -> 25% (seize), 50% (seize + aim bit 2); score 69.3 -> 75.9.
+- *Davout's units overlap as they arrive.* Seed 1 base overlap sources: milo_arty, gudin_b and gudin_a (Idle, facing
+  90, 10:30-11:10), col3; not traced further.
+
+**Cowpens (`retire_k`, narrowed).** Falling back as soon as the enemy comes within charge distance was built and
+dropped: a line that turns its back on a shock column at 70 m is caught (micro test 25% -> 0%; Cowpens -11.2 at 4
+seeds). The source (conduct/cowpens.md 4.3: fire until 30 yd or two volleys, then retire in order) supports the old
+trigger. Kept: a body falling back as ordered does not turn to pursue (Militia bn 1, seed 1). Test
+`withdraw_no_pursuit` (old 75%, 100%). Militia contact ticks with the early trigger: 19/17/15 -> 12/10/10 (seeds 1-3).
+
+**Rallied bodies sliding / Cynoscephalae b3 (`hold_march_k`).** The motion was already right (the body wheels to its
+line of march and back to its front); the label was not: a Hold body walking to a far goal was Idle, which is what the
+drift metric and the viewer showed. On current main the closed-up Macedonian right does not drift (2 flagged snaps);
+the drift is leg2's Hold bodies walking to their goals. hold_march_k: drift 2.67 -> 0.02 at seed 1, other metrics
+identical. No micro test (no checkpoint reads the act).
+
+**Guard cavalry deadlock.** Not reproduced on main 1edd723 (bodies Idle by 13:00); not re-checked on the new ground.
+
+**Shadow order (`kind: "shadow"`).** Keeps station `distance` (default cav_charge_dist) from the target command, on
+its own side, facing it, retargeted every 90 s; never attacks. Hydaspes: Coenus (Arrian 5.16.3-4, 5.17.1). Test
+`shadow_order` 100%.
+
+Not done: Davout's arrival overlaps (traced to commands only), Gaugamela taxeis facing spread on the oblique march,
+the Thermopylae army-break cascade (morale; for the combat agent), web/scenarios.json not rebuilt for the 4 new tests.
 
 ## Files
-- tuning.rs: front_k, remnant_k, via_reach_k, pursuit_anchor_k, flee_off_k, close_k.
+- tuning.rs: front_k, remnant_k, via_reach_k, pursuit_anchor_k, flee_off_k, close_k; round 3: army_pursuit_k,
+  limber_k, hold_march_k, retire_k, seize_k, aim_k.
+- round 3: tactics.rs army pursuit start/stop, limber_choice, hold_march, seize in decide_attack, retire; command.rs
+  aim_point / aim_off, Shadow distribution, from_parent; movement.rs pursuit_canter, off-map pursuit to dark with
+  sustained-pace catch; env.rs dark_in; morale.rs Side.pursuing; scenario.rs OrderKind::Shadow, OrderSpec.from_parent;
+  tests attack_opposite, limber_move, withdraw_no_pursuit, shadow_order.
 - tactics.rs: front_threat, screened, close_interval, pursuit_limit; Hold branch; change_front horse gate; remnant;
   pursuit_anchor (pick, pursue_spent).
 - movement.rs: about_face_ok, flee_off_pursuit, fugitives exiting, closing side-step, via reach, off-map return.

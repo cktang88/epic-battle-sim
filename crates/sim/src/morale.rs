@@ -1061,6 +1061,14 @@ impl World {
                 if self.tun.army_news <= 0.0 {
                     self.sides[s].demoralization += 0.8;
                 }
+                // (army_pursuit_k) the victor's horse and light foot are let loose on the beaten army
+                if self.tun.army_pursuit_k > 0.0 {
+                    for v in 0..self.sides.len() {
+                        if v != s && !self.sides[v].broken {
+                            self.sides[v].pursuing = true;
+                        }
+                    }
+                }
                 let name = self.sides[s].name.clone();
                 self.event("army_broken", s as i32, -1, -1, format!("The {name} army breaks! ({:.0}% lost or fleeing)", frac * 100.0));
                 for e in self.els.iter_mut() {

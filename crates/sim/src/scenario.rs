@@ -438,6 +438,12 @@ pub enum OrderKind {
     LeaveField,
     /// Surrender (scripted — e.g. Thebans at Thermopylae).
     Surrender,
+    /// Shadow a named enemy command without attacking it: keep station `distance` m from it (default
+    /// the enemy horse's charge distance, Tuning::cav_charge_dist), on this command's side of it,
+    /// facing it, and follow it as it moves (re-aimed every 90 s like an attack on a named command).
+    /// Hydaspes: Coenus' horse kept pace with the Indian horse along the field (Arrian 5.16.3-4,
+    /// 5.17.1) until it turned.
+    Shadow,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -490,6 +496,9 @@ pub struct OrderSpec {
     /// Polybius 18.31-32 on why maniples beat a phalanx that has lost its even front).
     #[serde(default)]
     pub seek_flanks: bool,
+    /// (aim_k) set on an order a command passes down to a sub-command: the parent already placed it
+    #[serde(skip)]
+    pub from_parent: bool,
     /// Discretionary ("if practicable") — leader personality decides.
     #[serde(default)]
     pub discretionary: bool,
@@ -501,7 +510,7 @@ pub struct OrderSpec {
     pub volleys_then_retire: Option<u32>,
     #[serde(default)]
     pub retire_to: Option<[f32; 2]>,
-    /// Feint distance (m).
+    /// Feint distance (m); for a shadow order, the distance kept from the shadowed command.
     #[serde(default)]
     pub distance: Option<f32>,
     /// Attack style override.

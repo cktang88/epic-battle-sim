@@ -27,6 +27,11 @@ pub struct Env {
 }
 
 impl Env {
+    /// Seconds from sim time `t` until the light is gone (end of evening civil twilight, the same
+    /// 40-min ramp as `light`).
+    pub fn dark_in(&self, t: f32) -> f32 {
+        ((self.sunset + 2400.0) - (self.start_clock + t)).max(0.0)
+    }
     pub fn new(w: &Weather, start_clock: f32, t: &Terrain) -> Result<Env, String> {
         let sc = 50.0;
         let sw = (t.width / sc).ceil() as usize + 1;

@@ -1,0 +1,119 @@
+{
+ "name": "Micro: a body falling back as ordered does not turn to pursue (retire_k)",
+ "description": "Tuning::retire_k. A militia battalion is ordered back 400 m to the north. As it starts, an enemy levy standing 120 m off its left front breaks and runs south past it. A body retiring under orders keeps to them: it does not break ranks to chase the fugitives (Cowpens: Morgan's militia fired and retired behind the Continentals in order, conduct/cowpens.md 4.3; seed 1 had Militia bn 1, ordered back, 'break ranks to pursue'). Expected: it is at its new station by 08:15 and never in contact. Old behaviour: an aggressive, ill-disciplined body often turns to pursue (position 53%, score 75% over 8 seeds).",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "08:00",
+ "duration_h": 0.3,
+ "dt": 2,
+ "map": {
+  "width": 3000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Army A",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "b",
+   "name": "Army B",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "mil",
+   "name": "Militia",
+   "side": "a",
+   "leader": {
+    "name": "Militia leader",
+    "skill": 0.6,
+    "aggression": 0.95
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "militia",
+     "count": 1,
+     "men": 245,
+     "name": "Militia",
+     "facing": 180,
+     "at": [
+      1500,
+      1000
+     ],
+     "formation": "awi_line"
+    }
+   ],
+   "initial": {
+    "kind": "withdraw",
+    "target": [
+     1500,
+     600
+    ],
+    "immediate": true
+   }
+  },
+  {
+   "id": "levy",
+   "name": "Levy",
+   "side": "b",
+   "leader": {
+    "name": "Levy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "militia",
+     "count": 1,
+     "men": 200,
+     "name": "Levy",
+     "facing": 270,
+     "at": [
+      1620,
+      950
+     ],
+     "formation": "awi_line",
+     "morale": 0.05
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "back",
+   "grade": "A",
+   "kind": "position",
+   "command": "mil",
+   "at": "08:15",
+   "pos": [
+    1500,
+    600
+   ],
+   "tol": 80,
+   "desc": "At its new station"
+  },
+  {
+   "id": "no_chase",
+   "grade": "A",
+   "kind": "contact",
+   "command": "mil",
+   "never": true,
+   "desc": "Never closes with the fugitives"
+  }
+ ]
+}

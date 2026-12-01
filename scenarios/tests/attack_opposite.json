@@ -1,0 +1,244 @@
+{
+ "name": "Micro: two commands attacking one enemy line close on the stretch opposite each (aim_k)",
+ "description": "Tuning::aim_k bit 1. Two hoplite commands stand side by side 1000 m apart, 600 m north of an enemy line 1250 m long, and are both ordered to attack it. A line of battle advances straight to its front and meets the enemy opposite (Zama: Scipio brought the principes and triarii up 'on either wing' of the hastati against Hannibal's third line, extending his own line, Polybius 15.14). Expected at 08:08: the west command is still opposite its own stretch (x ~800), the east one opposite its own (x ~1800). Old behaviour: both march on the enemy centroid (x 1300) and run into each other.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.2,
+ "dt": 2,
+ "map": {
+  "width": 2600,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Army A",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "b",
+   "name": "Army B",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "west",
+   "name": "West wing",
+   "side": "a",
+   "leader": {
+    "name": "West wing leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "West 1",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      770,
+      800
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "West 2",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      830,
+      800
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "enemy",
+    "immediate": true
+   }
+  },
+  {
+   "id": "east",
+   "name": "East wing",
+   "side": "a",
+   "leader": {
+    "name": "East wing leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "East 1",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1770,
+      800
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "East 2",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1830,
+      800
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "enemy",
+    "immediate": true
+   }
+  },
+  {
+   "id": "enemy",
+   "name": "Enemy line",
+   "side": "b",
+   "leader": {
+    "name": "Enemy line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Enemy 1",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      700,
+      1400
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Enemy 2",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      940,
+      1400
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Enemy 3",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1180,
+      1400
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Enemy 4",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1420,
+      1400
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Enemy 5",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1660,
+      1400
+     ]
+    },
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "name": "Enemy 6",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "at": [
+      1900,
+      1400
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "west_opp",
+   "grade": "A",
+   "kind": "position",
+   "command": "west",
+   "at": "08:08",
+   "pos": [
+    800,
+    1150
+   ],
+   "tol": 150,
+   "desc": "West wing advancing on the stretch opposite it"
+  },
+  {
+   "id": "east_opp",
+   "grade": "A",
+   "kind": "position",
+   "command": "east",
+   "at": "08:08",
+   "pos": [
+    1800,
+    1150
+   ],
+   "tol": 150,
+   "desc": "East wing advancing on the stretch opposite it"
+  }
+ ]
+}

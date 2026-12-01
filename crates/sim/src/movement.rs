@@ -132,6 +132,7 @@ impl World {
             // (line_charge_k) the facing a formed body closing with the enemy front keeps: square
             // to the face before it (set below), instead of its direction of march
             let mut sq_want: Option<f32> = None;
+            let pursuit_canter = self.tun.army_pursuit_k > 0.0 && e.act == Act::Pursuing && e.army_pursuit && matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             let formed_line = !f.all_round && f.file_w < 2.0 && !e.state.fleeing() && !matches!(e.kind, Kind::Elephant | Kind::Chariot | Kind::Artillery | Kind::Engine);
             // ---- choose destination and pace
             let (dest, pace): (Option<V2>, u8) = match (e.state, e.act) {
@@ -164,7 +165,9 @@ impl World {
                         let tp = self.els[t as usize].pos;
                         let d = e.obb().gap(&self.els[t as usize].obb());
                         let pace = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
-                            if d < 150.0 && e.blown < 0.9 { 2 } else { 1 }
+                            // (army_pursuit_k) horse riding down a beaten army keeps a canter between
+                            // its gallops (see `canter` below)
+                            if (d < 150.0 || pursuit_canter) && e.blown < 0.9 { 2 } else { 1 }
                         } else if d < self.tun.inf_charge_dist || e.act == Act::Pursuing {
                             2
                         } else {
@@ -255,7 +258,8 @@ impl World {
             // 4.4-7.5: horses.md), twice a running legionary's pace and a gait a horse keeps up for
             // many minutes; galloping away each time foot comes on would blow the horses within
             // three minutes (gallop_blow_s) and leave them to be caught at a walk
-            let canter = self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false) && !self.ha_cav_near(i);
+            let canter = (self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false) && !self.ha_cav_near(i))
+                || (pursuit_canter && pace == 2 && e.charge.map(|t| e.obb().gap(&self.els[t as usize].obb()) >= 150.0).unwrap_or(false));
             if canter {
                 speed = speed.min(6.0f32.max(ut.walk * 1.44));
             }
@@ -665,15 +669,39 @@ impl World {
             if rest <= 0.0 || self.els[r].men < 1.0 {
                 continue;
             }
-            let t_off = rest / v_r;
-            let cas = (self.pursuit_cas(p, r, 1, 1.0) / self.dt * t_off).min(self.els[r].men);
-            if crate::dbg_env("BSIM_DEBUG_PURSUIT").is_some() {
+            // (army_pursuit_k) the pursuit of a beaten army runs on until dark
+            let t_off = if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
+            if t_off <= 0.0 {
+                continue;
+            }
+            // only the fugitives it can overtake: 1 - v_fugitive / v_pursuer (pursuit_catch; horse
+            // chasing horse at the same pace catches few)
+            // A beaten army's pursuit runs for hours: neither side keeps the pace it had at the
+            // edge. Fugitives on foot fall to a walk once their wind is gone, the horse goes on at
+            // the trot it can hold (the blown-horse pace of pursuit_catch, 1.6 walks), so the catch
+            // is taken at those sustained paces, not at the instant's sprint and blown state.
+            let catch = if self.tun.army_pursuit_k > 0.0 && !rest.is_finite() {
+                let pu = &self.reg.unit_types[self.els[p].ut];
+                let mounted = matches!(self.els[p].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+                let v_p = if mounted { pu.walk * 1.6 } else { pu.walk };
+                let fu = &self.reg.unit_types[self.els[r].ut];
+                let f_mounted = matches!(self.els[r].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
+                let v_f = if f_mounted { fu.walk * 1.6 } else { fu.walk };
+                (1.0 - v_f / v_p.max(0.3)).clamp(0.0, 1.0)
+            } else if self.tun.army_pursuit_k > 0.0 {
+                self.pursuit_catch(p, r)
+            } else {
+                1.0
+            };
+            let cas = (self.pursuit_cas(p, r, 1, 1.0) / self.dt * t_off * catch).min(self.els[r].men);
+            if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
                 eprintln!("off-map pursuit t={:.0} {} -> {} rest={:.0} t_off={:.0} exp_cas={:.1}", self.t, self.els[p].name, self.els[r].name, rest, t_off, cas);
             }
             self.pursuit_kill(p, r, cas);
             let walk = self.reg.unit_types[self.els[p].ut].walk.max(0.5);
             let e = &mut self.els[p];
-            e.off_until = self.t + t_off + rest / walk;
+            e.off_until = self.t + t_off + (v_r * t_off) / walk;
+            e.army_pursuit = false;
             e.present = false;
             e.act = Act::Idle;
             e.charge = None;

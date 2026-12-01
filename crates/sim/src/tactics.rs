@@ -1163,11 +1163,47 @@ impl World {
                 self.els[i].act = Act::Milling;
                 continue;
             }
+            // (army_pursuit_k) the enemy army has broken: horse and light foot go after its fugitives
+            if self.tun.army_pursuit_k > 0.0 && self.sides[self.els[i].side as usize].pursuing && self.els[i].act != Act::Pursuing && self.env.light > 0.0 {
+                let e = &self.els[i];
+                let light_foot = kind == Kind::Infantry && self.reg.unit_types[e.ut].skirmisher;
+                let never = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Never));
+                let held = e.contacts.iter().any(|c| !self.els[c.0 as usize].state.fleeing());
+                let busy = e.charge.map(|c| !self.els[c as usize].state.fleeing()).unwrap_or(false);
+                if (matches!(kind, Kind::Cavalry | Kind::Chariot) || light_foot) && !never && !held && !busy && !e.state.fleeing() && e.state != MState::Wavering {
+                    // the nearest fugitive of a broken army within sight (fog and light)
+                    let (pos, side) = (e.pos, e.side);
+                    let vis = self.env.vis_range(self.terrain.elev_at(pos));
+                    let mut best: Option<(u32, f32)> = None;
+                    for (k, o) in self.els.iter().enumerate() {
+                        if o.side != side && o.active() && o.state.fleeing() && !o.feigning && self.sides[o.side as usize].broken {
+                            let d = o.pos.dist(pos);
+                            if d < vis && best.map(|b| d < b.1).unwrap_or(true) {
+                                best = Some((k as u32, d));
+                            }
+                        }
+                    }
+                    if let Some((j, _)) = best {
+                        {
+                            let e = &mut self.els[i];
+                            e.act = Act::Pursuing;
+                            e.target = Some(j);
+                            e.charge = Some(j);
+                            e.pursue_origin = e.pos;
+                            e.pursue_ok = true;
+                            e.army_pursuit = true;
+                            continue;
+                        }
+                    }
+                }
+            }
             // pursuit temptation (disobedience) when routers / feigners are near
             if let Some((j, d)) = self.els[i].nearest_enemy {
                 let o = &self.els[j as usize];
                 // (pursuit_anchor_k) not again once beyond its pursuit limit from its station
                 let spent = self.tun.pursuit_anchor_k > 0.0 && self.els[i].pursue_spent;
+                // (retire_k) a body falling back as ordered does not turn to pursue
+                let spent = spent || (self.tun.retire_k > 0.0 && matches!(self.els[i].mode, Mode::Withdraw | Mode::Leave));
                 if o.state.fleeing() && d < 120.0 && !spent && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
@@ -1221,7 +1257,7 @@ impl World {
                     o.active() && o.state.fleeing()
                 }).unwrap_or(false);
                 let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
-                let far = e.pos.dist(e.pursue_origin) > self.pursuit_limit(i);
+                let far = e.pos.dist(e.pursue_origin) > self.pursuit_limit(i) || (e.army_pursuit && self.env.light <= 0.0);
                 // pursuers check before a fresh, formed enemy line (they will not run onto bayonets in disorder)
                 let mut fresh_ahead = false;
                 {
@@ -1239,6 +1275,7 @@ impl World {
                 }
                 if !keep || far || fresh_ahead || e.fatigue > 0.85 || e.blown > 0.95 {
                     let e = &mut self.els[i];
+                    e.army_pursuit = false;
                     // (pursuit_anchor_k) run out to its limit: it goes back and re-forms first
                     if far {
                         e.pursue_spent = true;
@@ -1305,6 +1342,11 @@ impl World {
                     let e = &mut self.els[i];
                     e.charge = None;
                     e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
+                    // (hold_march_k) a body on a hold order still short of its station (a rallied
+                    // body led back to its slot) is marching there, not standing idle
+                    if self.tun.hold_march_k > 0.0 && e.target.is_none() && !e.closing && e.pos.dist(e.goal) > 3.0 && !e.melee_any {
+                        e.act = Act::Moving;
+                    }
                     // wheel to face a close threat in front sector or flank
                     if let Some((j, d)) = e.nearest_enemy {
                         if d < 250.0 {
@@ -1355,6 +1397,9 @@ impl World {
             }
             if self.tun.deploy_k > 0.0 {
                 self.deploy_choice(i);
+            }
+            if self.tun.limber_k > 0.0 {
+                self.limber_choice(i);
             }
             if self.tun.face_k > 0.0 {
                 self.change_front(i);
@@ -1630,7 +1675,8 @@ impl World {
             && e.form_left <= 0.0
             && !e.front_hold
             && e.target.is_none()
-            && e.act == Act::Idle;
+            && e.act == Act::Idle
+            && e.pos.dist(e.goal) < 3.0;
         if !ok {
             let e = &mut self.els[i];
             if e.closing {
@@ -1696,7 +1742,9 @@ impl World {
             let k = k as usize;
             let o = &self.els[k];
             // (a body that has itself closed up stands off its slot by the ground it closed)
-            if k == i || o.side != side || (o.fighting() && o.pos.dist(o.slot) < 3.0) {
+            // a body on its way to its slot under a new order has not left the line
+            let gone = !o.fighting() || o.closing || (o.pos.dist(o.slot) >= 3.0 && o.goal.dist(o.slot) >= 3.0 && !matches!(o.mode, Mode::Move | Mode::Attack));
+            if k == i || o.side != side || !gone {
                 continue;
             }
             let d = o.slot - pos;
@@ -1761,10 +1809,47 @@ impl World {
         hit
     }
 
+    /// (limber_k) Guns limber to move and unlimber to fire: a battery with ground to cover limbers
+    /// when moving limbered saves more than the two changes cost -- d (1/v_unlimbered - 1/v_limbered)
+    /// > t_limber + t_unlimber, speeds from the formations (`speed`, the battery's handspike crawl
+    /// floored at 5% of a walk as in movement) and times from `form_change_s` -- and unlimbers
+    /// into its ordered formation once it has arrived or must fire.
+    fn limber_choice(&mut self, i: usize) {
+        let e = &self.els[i];
+        if !matches!(e.kind, Kind::Artillery) || e.form_left != 0.0 || e.state.fleeing() || e.melee_any {
+            return;
+        }
+        let Some(lim) = self.reg.formation("limbered") else { return };
+        let base = e.base_form;
+        if base == lim || !self.reg.unit_formations[e.ut].contains(&lim) {
+            return;
+        }
+        let moving = matches!(e.act, Act::Moving) && e.target.is_none();
+        let d = e.pos.dist(e.via.front().copied().unwrap_or(e.goal));
+        let want = if e.form == base && moving {
+            let vb = self.reg.formations[base].speed.max(0.05);
+            let vl = self.reg.formations[lim].speed.max(0.05);
+            let t = self.form_change_s(i, lim) + self.form_change_s(i, base);
+            if d / self.reg.unit_types[e.ut].walk.max(0.1) * (1.0 / vb - 1.0 / vl) > t { Some(lim) } else { None }
+        } else if e.form == lim && (!moving || d < 3.0) {
+            Some(base)
+        } else {
+            None
+        };
+        if let Some(f) = want {
+            let e = &mut self.els[i];
+            e.form_target = f;
+            e.form_left = -1.0;
+        }
+    }
+
     /// How far body `p` pursues from where it set out: an ordered (limited) pursuit 500 m, a free
     /// or disobedient one 1800 m (the pursuit limits of the pursuit code above).
     pub(crate) fn pursuit_limit(&self, p: usize) -> f32 {
         let e = &self.els[p];
+        if e.army_pursuit {
+            return f32::INFINITY;
+        }
         let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
         if e.pursue_ok && !free { 500.0 } else { 1800.0 }
     }
@@ -1975,6 +2060,21 @@ impl World {
         let chase_is_pursuit = self.tun.pursuit_anchor_k > 0.0;
         let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() && !shunned(j as usize) || (d < 80.0 && !(chase_is_pursuit && self.els[j as usize].state.fleeing() && d > 2.0)));
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
+        // (seize_k) on its objective with nobody in sight: the enemy still holding it, unseen
+        if tgt.is_none() && self.tun.seize_k > 0.0 && self.els[i].pos.dist(self.els[i].slot) < 15.0 && self.els[i].style != AttackStyle::Skirmish {
+            let mut nb: Vec<u32> = Vec::new();
+            self.grid.query(self.els[i].pos, engage_r + 50.0, |j| nb.push(j));
+            for &j in &nb {
+                let o = &self.els[j as usize];
+                if o.side == my_side || !o.active() || o.state.fleeing() || shunned(j as usize) {
+                    continue;
+                }
+                let d = self.obbs[i].gap(&self.obbs[j as usize]).max(0.0);
+                if d < engage_r && tgt.map(|(_, b)| d < b).unwrap_or(true) {
+                    tgt = Some((j, d));
+                }
+            }
+        }
         // horsemen sent against a named enemy ride for it, not for whatever is nearest -- the
         // Companions' charge was aimed at Darius (Arrian 3.14), not at the light horse skirmishing on
         // the way -- unless an enemy is already upon them

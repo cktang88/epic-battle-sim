@@ -291,6 +291,8 @@ pub struct Element {
     pub closing: bool,
     /// (pursuit_anchor_k) Pursued to its limit and not yet back on its station.
     pub pursue_spent: bool,
+    /// (army_pursuit_k) pursuing a broken army: no distance limit, until dark or spent.
+    pub army_pursuit: bool,
     pub feigning: bool,
     /// Fell back after a refused charge or a failed melee with formed foot: on reaching the
     /// fall-back point it re-forms and returns to its command's order (cavalry charged formed
@@ -424,6 +426,9 @@ pub struct ActiveOrder {
     pub retarget_t: f32,
     pub target_pos: V2,
     pub facing: f32,
+    /// (aim_k) where on the enemy command's front this order strikes, as an offset from its
+    /// centroid fixed when the order is first given (kept on retargets)
+    pub aim_off: Option<V2>,
 }
 
 #[derive(Clone, Debug)]
@@ -463,6 +468,8 @@ pub struct Side {
     pub reputation: f32,
     pub broken: bool,
     pub broken_t: Option<f32>,
+    /// (army_pursuit_k) the enemy army has broken: this side's horse and light foot pursue it.
+    pub pursuing: bool,
     pub demoralization: f32,
     /// demoralization added so far by elite bodies routing (elite_demor_cap)
     pub elite_demor: f32,
@@ -641,6 +648,7 @@ impl World {
                 reputation: s.reputation,
                 broken: false,
                 broken_t: None,
+                pursuing: false,
                 demoralization: 0.0,
                 elite_demor: 0.0,
                 elite_out_share: 0.0,
@@ -1052,6 +1060,7 @@ impl World {
                 interval: -1.0,
                 closing: false,
                 pursue_spent: false,
+                army_pursuit: false,
                 feigning: false,
                 stalled: false,
                 front_hold: false,

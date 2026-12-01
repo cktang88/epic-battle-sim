@@ -1069,6 +1069,53 @@ pub struct Tuning {
     /// Under face_k the same horse-at-a-trot rule applies to change_front. 0 = old (the facing of the
     /// last order, target or enemy is kept, and a Hold body's front follows the nearest enemy).
     pub front_k: f32,
+    /// (hold_march_k) 1 = a body under a hold order that is still short of its station (a rallied
+    /// body led back to its order's slot, a body pushed off it) marches there as a body on the move
+    /// -- in march order where its doctrine says, wheeling to its line of march, under the march
+    /// rules -- instead of sliding there "idle" while facing its front (Waterloo: rallied d'Erlon
+    /// battalions sliding idle to far-off slots). 0 = old.
+    pub hold_march_k: f32,
+    /// (aim_k) bit 1 = (a), bit 2 = (b), 3 = both: an attack order aims where a line of battle strikes, not at a point: (a) a
+    /// command attacking an enemy command closes on the stretch of that command's front opposite
+    /// itself (clamped to the enemy's frontage) instead of its centroid, so bodies drawn up side by
+    /// side do not converge on one spot (Zama: Scipio's principes and triarii came up "on either
+    /// wing" of the hastati to extend the line, Polybius 15.14); (b) an arrangement kept as it
+    /// stands (deploy keep) is placed with its head on the objective, its rear echelons following
+    /// at their present distances, instead of its centroid -- a column ordered to storm a village
+    /// does not send its first battalions half its depth beyond it while the rear marches into
+    /// the back of the stalled head (Austerlitz: Dokhturov's 1st Column on Telnitz). 0 = old.
+    pub aim_k: f32,
+    /// (seize_k) 1 = a body sent to attack that has reached its slot on the objective with no enemy
+    /// in sight, while enemy bodies still stand within its engagement reach (300 m foot), goes on
+    /// at the nearest of them instead of standing idle: an attack on a village is not over when
+    /// the men reach its edge and lose sight of its defenders among the houses (Austerlitz:
+    /// Friant's brigades, sent to retake Telnitz, stood idle 250 m from the Russians holding it,
+    /// out of sight behind the buildings; the village was retaken, Sigler). 0 = old.
+    pub seize_k: f32,
+    /// (limber_k) 1 = guns limber to move and unlimber to fire (tactics.rs limber_choice): a battery
+    /// ordered across ground it would otherwise cross at the handspike crawl of the `battery`
+    /// formation limbers when the time saved exceeds the two changes, and unlimbers on arrival or to
+    /// fire. (Austerlitz: IV Corps battery 2 crawled ~3.5 m/min from 08:55; the Allied column
+    /// batteries never reached the front.) 0 = old (only an order changes a battery's formation).
+    pub limber_k: f32,
+    /// (retire_k) 1 = a body falling back as ordered (withdraw, leave -- a volleys-then-retire line
+    /// that has fired its volleys among them) is not tempted to pursue a fugitive it passes (Cowpens
+    /// seed 1: Militia bn 1, ordered back, "broke ranks to pursue"). Morgan's order was two fires
+    /// at killing range, then retire behind the Continentals in order (conduct/cowpens.md 4.3).
+    /// Falling back early, as soon as the enemy comes within charge distance, was tried and dropped:
+    /// a line that turns its back on a shock column at 70 m is caught from behind
+    /// (tests/retire_before_bayonets: 0% vs 25%; Cowpens -11 at 4 seeds). 0 = old.
+    pub retire_k: f32,
+    /// (army_pursuit_k) 1 = once an army breaks, the victor's horse (cavalry, chariots) and light foot
+    /// (skirmishers) not held by an unbroken enemy pursue its fugitives with no distance limit, until
+    /// dark (env light gone: the end of evening twilight) or until spent (the existing fatigue and
+    /// blown limits) or recalled by an order -- the pursuit of a beaten army, not a body's follow-up:
+    /// Pydna, the killing went on till dark (Livy 44.42; Plutarch Aem. 21-22); Zama, Masinissa and
+    /// Laelius' horse (Polybius 15.14); Gaugamela, Alexander's pursuit toward Arbela (Arrian 3.15);
+    /// Cannae (Polybius 3.116-117). The kill rate is the pursuit model's (pursuit_cas). With
+    /// flee_off_k, a body in this pursuit follows fugitives off the map until dark (dark_in). Never
+    /// for a command whose doctrine forbids pursuit. 0 = old.
+    pub army_pursuit_k: f32,
     /// (form_ground_k) 1 = a change of formation takes longer on broken ground: the drill time is
     /// divided by the order the target formation can keep on the ground under the body (the march's
     /// ground cap: 1 - disorder x rough_sens x 20 x (1.3 - 0.5 drill), at least 0.15). A sarissa
@@ -1484,13 +1531,19 @@ impl Default for Tuning {
             line_charge_k: 0.0,
             line_room_k: 2.0,
             reserve_shock: 0.0,
-            front_k: 0.0,
+            front_k: 1.0,
+            hold_march_k: 1.0,
+            aim_k: 1.0,
+            seize_k: 1.0,
+            limber_k: 1.0,
+            retire_k: 1.0,
+            army_pursuit_k: 1.0,
             form_ground_k: 1.0,
             pursuit_anchor_k: 0.0,
             remnant_k: 1.0,
             via_reach_k: 1.0,
-            flee_off_k: 0.0,
-            close_k: 0.0,
+            flee_off_k: 1.0,
+            close_k: 1.0,
             fire_harm: 0.0,
             fat_target: 0.0,
             army_rule: 0.0,

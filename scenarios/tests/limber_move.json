@@ -1,0 +1,121 @@
+{
+ "name": "Micro: guns limber to cross ground and unlimber on arrival (limber_k)",
+ "description": "Tuning::limber_k. A foot battery of 12-pounders standing unlimbered (battery) is ordered 1200 m east. Unlimbered guns are moved only by handspike and prolonge, a few hundred metres an hour; limbered behind their teams they march at the foot's pace (Napoleonic artillery drill; limbering and unlimbering a minute or two each). Expected: the battery limbers, marches, and unlimbers at its new station within 100 m by 08:45, facing south. Old behaviour: it crawls east unlimbered and is still ~1 km short.",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "08:00",
+ "duration_h": 0.85,
+ "dt": 2,
+ "map": {
+  "width": 3000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "a",
+   "name": "Army A",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "b",
+   "name": "Army B",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "guns",
+   "name": "Battery",
+   "side": "a",
+   "leader": {
+    "name": "Battery leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "foot_art_12",
+     "count": 1,
+     "men": 104,
+     "name": "12-pdr battery",
+     "facing": 180,
+     "at": [
+      800,
+      1000
+     ],
+     "formation": "battery"
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     2000,
+     1000
+    ],
+    "facing": 180,
+    "formation": "battery",
+    "immediate": true
+   }
+  },
+  {
+   "id": "far",
+   "name": "Distant enemy",
+   "side": "b",
+   "leader": {
+    "name": "Distant enemy leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "russian_line",
+     "count": 1,
+     "men": 600,
+     "name": "Far battalion",
+     "facing": 0,
+     "at": [
+      1400,
+      1900
+     ],
+     "formation": "column"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "arrived",
+   "grade": "A",
+   "kind": "position",
+   "command": "guns",
+   "at": "08:45",
+   "pos": [
+    2000,
+    1000
+   ],
+   "tol": 100,
+   "desc": "At its new station"
+  },
+  {
+   "id": "unlimbered",
+   "grade": "A",
+   "kind": "disposition",
+   "command": "guns",
+   "at": "08:45",
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "Unlimbered and facing its front"
+  }
+ ]
+}

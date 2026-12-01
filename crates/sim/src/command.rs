@@ -151,7 +151,7 @@ impl World {
                 delay += self.cmds[c].leaderless_until - self.t;
             }
         }
-        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0 });
+        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None });
     }
 
     pub fn resolve_target(&self, c: usize, t: &Option<Target>) -> Option<V2> {
@@ -170,6 +170,27 @@ impl World {
                 None
             }
         }
+    }
+
+    /// (aim_k) the point of enemy command `ci`'s front opposite our centroid `from`: our offset
+    /// along its front (perpendicular to its mean facing), clamped to its frontage, at its
+    /// centroid's depth
+    fn aim_point(&self, ci: usize, centre: V2, from: V2) -> V2 {
+        // the enemy line's own frame: along its front, whatever the bearing we see it on
+        let right = V2::from_bearing(self.mean_facing(ci)).perp();
+        let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
+        for &e in &self.cmds[ci].all_elements {
+            let el = &self.els[e];
+            if el.fighting() {
+                let x = (el.pos - centre).dot(right);
+                lo = lo.min(x - 0.5 * el.width);
+                hi = hi.max(x + 0.5 * el.width);
+            }
+        }
+        if lo > hi {
+            return centre;
+        }
+        centre + right * (from - centre).dot(right).clamp(lo, hi)
     }
 
     fn mean_facing(&self, c: usize) -> f32 {
@@ -196,7 +217,7 @@ impl World {
             if o.ready_t > self.t {
                 continue;
             }
-            let needs_retarget = matches!(o.spec.target, Some(Target::Named(_))) && matches!(o.spec.kind, OrderKind::Attack) && o.distributed && self.t >= o.retarget_t;
+            let needs_retarget = matches!(o.spec.target, Some(Target::Named(_))) && matches!(o.spec.kind, OrderKind::Attack | OrderKind::Shadow) && o.distributed && self.t >= o.retarget_t;
             if o.distributed && !needs_retarget {
                 continue;
             }
@@ -252,10 +273,44 @@ impl World {
         }
         let centroid = self.cmd_centroid(c).unwrap_or_else(|| self.cmds[c].entry.unwrap_or(V2::ZERO));
         let tgt = self.resolve_target(c, &spec.target);
+        // (shadow) the station is short of the shadowed command, on our side of it
+        let tgt = match (spec.kind, tgt) {
+            (OrderKind::Shadow, Some(p)) => {
+                let keep = spec.distance.unwrap_or(self.tun.cav_charge_dist);
+                Some(p + (centroid - p).norm() * keep)
+            }
+            (_, t) => t,
+        };
+        // (aim_k) a command attacking an enemy command closes on the stretch of its front opposite itself
+        let tgt = match (&spec.target, tgt) {
+            (Some(Target::Named(n)), Some(p)) if (self.tun.aim_k as u32) & 1 != 0 && spec.kind == OrderKind::Attack => {
+                match self.cmd_ix.get(n).copied().filter(|&ci| self.cmds[ci].side != self.cmds[c].side) {
+                    Some(ci) => {
+                        // fixed on first issue: a retarget follows the enemy without swinging round
+                        // to whatever stretch now lies opposite (a wheeling or encircled enemy's
+                        // mean facing turns, and the stretch opposite with it)
+                        let off = match self.cmds[c].order.as_ref().and_then(|o| o.aim_off) {
+                            Some(off) if retarget => off,
+                            _ => self.aim_point(ci, p, centroid) - p,
+                        };
+                        if let Some(o) = self.cmds[c].order.as_mut() {
+                            o.aim_off = Some(off);
+                        }
+                        Some(p + off)
+                    }
+                    None => Some(p),
+                }
+            }
+            (_, t) => t,
+        };
+        let shadow_face = match (spec.kind, self.resolve_target(c, &spec.target)) {
+            (OrderKind::Shadow, Some(p)) => Some((p - centroid).bearing()),
+            _ => None,
+        };
         let target = tgt.unwrap_or(centroid);
         let cur_face = self.mean_facing(c);
-        let facing = match spec.facing {
-            Some(f) => f.to_radians(),
+        let facing = match spec.facing.map(|f| f.to_radians()).or(shadow_face) {
+            Some(f) => f,
             None => {
                 if (target - centroid).len() > 30.0 {
                     if matches!(spec.kind, OrderKind::Withdraw | OrderKind::LeaveField | OrderKind::Feint) {
@@ -322,10 +377,24 @@ impl World {
                 // rotate the current arrangement about its centroid to the new facing, then translate
                 let rot = wrap_angle(facing - cur_face);
                 let (s, co) = rot.dsin_cos();
+                let rotv = |d: V2| V2::new(d.x * co - d.y * s, d.x * s + d.y * co);
+                // (aim_k) an attack puts the head of the arrangement on the objective, not its centroid
+                let mut head = 0.0f32;
+                if (self.tun.aim_k as u32) & 2 != 0 && spec.kind == OrderKind::Attack && !spec.from_parent {
+                    head = f32::NEG_INFINITY;
+                    for &e in &self.cmds[c].all_elements {
+                        let el = &self.els[e];
+                        if el.fighting() {
+                            head = head.max(rotv(el.pos - centroid).dot(fwd) + 0.5 * el.depth);
+                        }
+                    }
+                    if !head.is_finite() {
+                        head = 0.0;
+                    }
+                }
                 for k in &kids {
-                    let d = kid_pos(self, k) - centroid;
-                    let r = V2::new(d.x * co - d.y * s, d.x * s + d.y * co);
-                    slots.push(target + r);
+                    let r = rotv(kid_pos(self, k) - centroid);
+                    slots.push(target + r - fwd * head);
                 }
             }
             DeployKind::Line | DeployKind::Echelon | DeployKind::Lines | DeployKind::Column => {
@@ -405,7 +474,12 @@ impl World {
                     // (resupply) not the bodies gone back to the carts for arrows
                     let supplying = self.resupply_due(*e);
                     let el = &mut self.els[*e];
-                    if el.mode == Mode::Attack && el.via.is_empty() && !supplying {
+                    let shadowing = spec.kind == OrderKind::Shadow && matches!(el.mode, Mode::Move | Mode::Hold);
+                    if shadowing {
+                        el.mode = Mode::Move;
+                        el.goal_facing = facing;
+                    }
+                    if (el.mode == Mode::Attack || shadowing) && el.via.is_empty() && !supplying {
                         el.goal = slot;
                         el.slot = slot;
                         el.axis = facing;
@@ -418,6 +492,7 @@ impl World {
                 Child::Cmd(ch) => {
                     let mut sub = spec.clone();
                     sub.target = Some(Target::Pos([slot.x, slot.y]));
+                    sub.from_parent = true;
                     sub.facing = Some(facing.to_degrees());
                     // a sub-command allotted a stretch of the parent's line forms line on that stretch;
                     // rotating its current arrangement instead would turn a column of march into a deep
@@ -491,7 +566,7 @@ impl World {
             }
         }
         e.mode = match spec.kind {
-            OrderKind::Move => Mode::Move,
+            OrderKind::Move | OrderKind::Shadow => Mode::Move,
             OrderKind::Attack => Mode::Attack,
             OrderKind::Hold => Mode::Hold,
             OrderKind::Withdraw => Mode::Withdraw,

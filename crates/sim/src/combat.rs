@@ -2798,7 +2798,7 @@ impl World {
     /// 1 - (fugitives' actual speed) / (pursuer's top speed). Top speed as in movement.rs: run, a
     /// mounted body at a walk once blown, foot pursuing at the fugitives' pace (foot_pursuit_k, 0.85
     /// run), slowed by fatigue. Fugitives pinned against an obstacle or enemy have speed ~0: all caught.
-    fn pursuit_catch(&self, p: usize, r: usize) -> f32 {
+    pub(crate) fn pursuit_catch(&self, p: usize, r: usize) -> f32 {
         let pe = &self.els[p];
         let ut = &self.reg.unit_types[pe.ut];
         let mounted = matches!(pe.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
