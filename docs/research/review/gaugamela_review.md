@@ -86,7 +86,7 @@ Realism audit, mean of seeds 1-6, before → after:
 | rout_thru | 0.633 | 0.483 |
 | drift | 0.198 | 0.202 (no change) |
 
-Pod A/B: jobs `rvH_base` and `rvH_fix` (4 seeds, the three battles) were queued behind about 38 other jobs; see the hand-off report for their result.
+Pod A/B, 4 seeds, the f71344b scenario data with the new keyframes (`rvH_base`) against the fixed scenarios (`rvH_fix`): gaugamela 83.6 → 93.0, hydaspes 78.9 → 86.0, cynoscephalae 72.0 → 72.4. The summed delta is +17.4, inside podab's 4-seed threshold of ±24 for one group, but every battle moves up.
 
 ## 6. Remaining issues
 - **Engine (b):**

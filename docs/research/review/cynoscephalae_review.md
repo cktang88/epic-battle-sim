@@ -82,7 +82,7 @@ Realism audit, mean of seeds 1-12:
 | closed-up right | 0.152 | 0.026 | 50.9 | 0.525 | 0.803 |
 | column from the north | 0.204 | 0.031 | 42.6 | 0.516 | 0.748 |
 
-Pod A/B: `rvH_base` (f71344b data with the new keyframes) scored cynoscephalae 72.0, gaugamela 83.6 and hydaspes 78.9 over 4 seeds. `rvH_fix` was still queued at hand-off.
+Pod A/B, 4 seeds, the f71344b scenario data with the new keyframes (`rvH_base`) against the fixed scenarios (`rvH_fix`): gaugamela 83.6 → 93.0, hydaspes 78.9 → 86.0, cynoscephalae 72.0 → 72.4. The summed delta is +17.4, inside podab's 4-seed threshold of ±24 for one group, but every battle moves up.
 
 ## 6. Remaining issues
 - The Macedonian left's geometry: a 3 km column along the crest. The sourced fix is ready but held back until (b1) and (b2) are fixed.
