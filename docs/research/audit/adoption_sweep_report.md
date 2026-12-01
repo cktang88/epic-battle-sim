@@ -301,3 +301,53 @@ copied from the base.
 - **Invariants:** 0.
 - **Not adopted.** The march-order deploy crossing (a movement issue: deploying from `march` into
   `sarissa_phalanx` in place) still appears in every seed. The derived value stands for when that is fixed.
+
+## 9. `path_k` 1 (movement_report.md), and ground_dress_k re-checked, on main 76d5f37
+
+These tests moved to main 76d5f37, which includes 855a8c7 (the holes and drift fix) and items 1-7. A new base
+(`nb`, defaults) was run there. The audit adds `ovl_ne` and `xc_ne`, the overlap counts without elephant and
+chariot pairs.
+
+- **New base:**
+  - invariants 0
+  - overlap 3.12 (ovl_ne 2.21)
+  - xcross 1.03
+  - face3_pct 16.73
+  - rout_thru 2.27
+  - holes 18.14
+  - drift 2.95
+  - idle_off 4.40
+
+**`path_k` 1:**
+- **A/B (8 seeds): +2.1**, neutral.
+  - The sd per seed is 19.6.
+  - By battle: Thermopylae +8.9, Pydna +1.1, Hastings +1.0; Cynoscephalae -3.7, Hydaspes -2.3, Austerlitz -1.6.
+- **Audit (paired):**
+  - **xcross 1.03 -> 0.84 (-0.19 ± 0.08): better beyond 2 se.**
+  - holes 18.14 -> 17.38 (-0.76 ± 0.44)
+  - overlap +0.05 ± 0.44
+  - ovl_ne +0.28 ± 0.48
+  - face3_pct, rout_thru, drift and idle_off are level.
+
+  The xcross rise that blocked it on b1f481e (1.12 -> 1.92) is gone after the deadlock and holes fixes.
+- **Invariants:** 0.
+- **Adopted (default 1).** It was landed on main 5c3f8c5 (rebased past pedem_k and the cavalry-decision
+  switches), and that tree's invariant sweep is 0.
+
+**`ground_dress_k` 1, re-checked on the same base** (in item 3 the Hydaspes elephant and chariot pairs blocked
+it):
+- **A/B (8 seeds): -1.7**, neutral.
+  - The sd per seed is 16.5.
+  - By battle: Hydaspes -3.1, Waterloo -2.3; Hastings +2.3, Thermopylae +2.3.
+- **Audit (paired):**
+  - overlap, ovl_ne, xcross, holes and rout_thru are level. The Hydaspes elephant/chariot crossings of item 3
+    are not there on this main.
+  - drift +0.08 ± 0.02 is beyond 2 se, but small. Only the broken-ground battles vary. The engine's own
+    idle-slide measure `drift_idle` is level (0.01 -> 0.01).
+  - **face3_pct 16.73 -> 17.47 (+0.74 ± 0.37), exactly 2 se.** Hastings +4.8, Thermopylae +2.5, Agincourt
+    +2.3.
+- **Invariants:** 0.
+- **Not adopted; a borderline call.** The facing measure rises by 2 se, mostly at Hastings, where the shield
+  wall on the hill stands on broken ground. Nothing above traces whether the less-dressed blocks there turn
+  away from the enemy, or whether this is seed noise. A 4-seed extension (seeds 5-8 of the audit) would decide
+  it.

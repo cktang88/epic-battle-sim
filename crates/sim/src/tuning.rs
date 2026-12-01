@@ -1162,10 +1162,10 @@ pub struct Tuning {
     /// sea, river) or is much slower straight than round, marches by a route over the ground found
     /// by least-time search on the terrain grid (each cell's movement cost and slope, the same terms
     /// the march applies), not straight at the obstacle (Thermopylae: Hydarnes' column slid along
-    /// the cliff above the pass; the Anopaia path is a road, Hdt 7.216). Not adopted: on main
-    /// b1f481e it raises the audit's xcross 1.12 -> 1.92 (routes funnel bodies and limbers across
-    /// lines) and Hydarnes now comes down without it (deploy column); pod +15.9 at 4 seeds, +9.2 at 8
-    /// on an older main. 0 = old.
+    /// the cliff above the pass; the Anopaia path is a road, Hdt 7.216). 0 = old. Adopted (default 1)
+    /// on main 76d5f37: local A/B +2.1 at 8 seeds (Thermopylae +8.9), audit xcross 1.03 -> 0.84 and
+    /// holes level, invariants 0 (adoption_sweep_report.md 9). On main b1f481e it had raised xcross
+    /// 1.12 -> 1.92; pod +15.9 at 4 seeds, +9.2 at 8 on an older main.
     pub path_k: f32,
     /// (unjam_k) 1 = the 'Moving at 0 m/s' fixes (facing_report.md class B): a body that went on
     /// from its place at an unseen enemy keeps at it while its objective is unchanged (seize_k
@@ -2094,7 +2094,7 @@ impl Default for Tuning {
             hold_march_k: 1.0,
             aim_k: 1.0,
             dress_abreast_k: 0.0,
-            path_k: 0.0,
+            path_k: 1.0,
             unjam_k: 1.0,
             seize_k: 1.0,
             limber_k: 1.0,
