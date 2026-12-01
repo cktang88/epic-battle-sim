@@ -149,6 +149,14 @@ Rates are per engaged man per minute of contact (proportion of engaged men lost 
 | Depth, Theban right at Delium (ranks) | 25 | 20–25 | Medium | Thucydides 4.93 "ordered by twentyfive in file" (Hobbes) [V, pass 2]; Athenians 8 at 4.94.1 [V] |
 | Elephant panic, probability of trampling own line when volleyed | 0.5 | 0.25–0.75 | Low | Magnesia, Zama [S] |
 
+**Correction (melee_rate_report.md, 2026-12-01).** The two stable-melee rows are not per engaged man. 0.0003 is
+Sabin's and Krentz's ~5% victor dead spread over 1.5-3 hours per man of the army (0.05 / 150 min), and it is dead,
+not casualties. Per engaged man (2 fighting ranks of an 8-deep line) it is 0.05 / (150 x 2/8) = 0.0013 dead per
+minute, and at the engine's melee kill share 0.11 it is 0.012 casualties per engaged man-minute. The engine's
+`melee_mult` 0.1 had been set by matching instrumented casualties to the uncorrected 0.0003-0.0006, which put formed
+melee about 20 times below the sources. The sourced conversion is `melee_mult` 1.95 (with `steel_k` 0.05 and
+`standoff_k` 1); see that report for why it is not yet the default.
+
 **Notes for calibration.**
 - The repo's `melee_armor.md` uses r_base = 0.0015 per engaged man per minute. This session's evidence suggests stable melee is lower (about 0.0003–0.0006) and collapse is higher (about 0.01). Check against `melee_armor.md` section 7.3 before changing it.
 - The depth push rule in `close_order_infantry.md` (section 9) uses a fixed coefficient. This session found no measured effect to calibrate it. Keep it low and capped.

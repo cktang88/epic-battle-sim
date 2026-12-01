@@ -424,6 +424,7 @@ cargo test --release -p battlesim --test physical_invariants -- --ignored --noca
 |---|---|
 | `BSIM_DEBUG_MOR` (with `BSIM_MOR_ALL`) | The morale-drain vector |
 | `BSIM_DEBUG_MELEE` | Melee pairs |
+| `BSIM_DEBUG_MTERMS` | Every factor of every melee pair's casualty rate, each tick (melee_rate_report.md) |
 | `BSIM_DEBUG_CHARGE` | Charge tests |
 | `BSIM_DEBUG_FIRE` | Every shot, with masking and geometry factors |
 | `BSIM_DEBUG_LEADER` | Leader risk |

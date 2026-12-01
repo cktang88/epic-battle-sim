@@ -1756,6 +1756,12 @@ impl World {
                 continue;
             }
             if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
+                if crate::dbg_env("BSIM_DEBUG_MTERMS").is_some() {
+                    for y in [i, j] {
+                        let e = &self.els[y];
+                        eprintln!("ml\t{:.0}\t{}\t{}\t{}\t{:.1}", self.t, e.side, y, e.name, e.men);
+                    }
+                }
                 continue;
             }
             self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], pair_w[k]);
@@ -2232,6 +2238,17 @@ impl World {
         } else {
             (cas_a, cas_b)
         };
+        if crate::dbg_env("BSIM_DEBUG_MTERMS").is_some() {
+            for (y, x, asp_y, asp_x, hit_y, hit_x, p, bdef, cas) in [(b, a, asp_b, asp_a, hit_b, hit_a, pa.0, bdef_b, cas_b), (a, b, asp_a, asp_b, hit_a, hit_b, pb.0, bdef_a, cas_a)] {
+                let tm = self.melee_terms(x, y, w, asp_x, asp_y, hit_x);
+                let ey = &self.els[y];
+                let fw = self.reg.formations[ey.form].file_w.max(0.5);
+                let em = (w / fw * 2.0).min(ey.men);
+                let duty = if self.tun.safety_k > 0.0 { self.standoff_duty(y, x, asp_y, hit_y) } else { 1.0 };
+                let ts: Vec<String> = tm.iter().map(|v| format!("{:.5}", v)).collect();
+                eprintln!("mt\t{:.0}\t{}\t{}\t{}\t{:?}\t{:?}\t{:?}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.2}\t{:.3}\t{:.3}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{:.6}\t{}", self.t, ey.side, y, ey.name, ey.kind, asp_y, ey.state, hit_y.count_ones(), em, ey.men, ey.width, w, ey.ranks, ey.cohesion, p, self.casualty_mult(y, asp_y, hit_y), bdef, duty, cas, ts.join("\t"));
+            }
+        }
         let mut rng = self.rng(a as u64 * 131 + b as u64, 0x4E1EE);
         let ca = rng.poisson(cas_a);
         let cb = rng.poisson(cas_b);
@@ -2939,6 +2956,51 @@ impl World {
             push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()
         };
         (power * pen, pressure)
+    }
+
+    /// (BSIM_DEBUG_MTERMS) The factors of `melee_power`'s blow term for striker x on y, in order:
+    /// engaged, blow, q, coh, fatigue, morale, form melee_mult, bonus, charge, reach, slope, crowd,
+    /// steel, tuning melee_mult, pen. Their product is `melee_power(..).0`.
+    pub(crate) fn melee_terms(&self, x: usize, y: usize, w: f32, asp_x: Aspect, asp_y: Aspect, hit_x: u8) -> [f32; 15] {
+        let ex = &self.els[x];
+        let ey = &self.els[y];
+        let ux = &self.reg.unit_types[ex.ut];
+        let uy = &self.reg.unit_types[ey.ut];
+        let fx = &self.reg.formations[ex.form];
+        let engaged = self.engaged_men(x, w, asp_x);
+        let morale = Self::morale_factor(ex.state);
+        let fatigue = 1.0 - 0.6 * ex.fatigue_front();
+        let coh = fighting_order(ex.cohesion);
+        let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
+        let sides = hit_x.count_ones() as f32;
+        let crowd = if self.tun.press_k > 0.0 {
+            if ex.kind == Kind::Infantry { 1.0 - ex.packed.clamp(0.0, 1.0) } else { 1.0 }
+        } else if self.tun.flank_once_k >= 2.0 {
+            1.0
+        } else {
+            1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0))
+        };
+        let mut reach = 1.0;
+        if uy.reach - ux.reach > self.tun.reach_gap_m && asp_y == Aspect::Front && ey.breach_left <= 0.0 {
+            reach = 1.0 - (1.0 - self.tun.reach_penalty) * files_intact(ey.cohesion);
+        }
+        if self.tun.standoff_k > 0.0 && ux.reach - uy.reach > self.tun.reach_gap_m && asp_x == Aspect::Front && asp_y == Aspect::Front && ex.breach_left <= 0.0 {
+            reach *= 1.0 - (1.0 - self.tun.reach_penalty) * files_intact(ex.cohesion);
+        }
+        if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
+            reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
+        }
+        let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);
+        let dist = ex.pos.dist(ey.pos).max(5.0);
+        let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
+        let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
+        let charge = if self.tun.impact_once_k > 0.0 { 1.0 } else { 1.0 + ex.charge_bonus };
+        let steel = if self.tun.steel_k < 1.0 && ex.kind == Kind::Infantry && ey.kind == Kind::Infantry && self.has_firearm(x) { self.tun.steel_k } else { 1.0 };
+        let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
+        let steel = if mounted(ex.kind) && mounted(ey.kind) { steel * self.tun.cav_cav_k } else { steel };
+        let blow = if self.tun.melee_class_k > 0.0 { self.melee_class.get(ex.ut).copied().unwrap_or(ux.melee) } else { ux.melee };
+        let pen = defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp_y, true));
+        [engaged, blow, q, coh, fatigue, morale, fx.melee_mult, bonus, charge, reach, slope, crowd, steel, self.tun.melee_mult, pen]
     }
 
     /// (safety_k) Share of the contact time in which blows reach body `y` (foot against foot), struck

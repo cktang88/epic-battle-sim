@@ -1957,10 +1957,20 @@ impl Default for Tuning {
             ricochet_wet_k: 0.6,
             roundshot_max_files: 20.0,
 
-            // formed melee lethality calibrated to the research band: 0.0003-0.0006 deaths per engaged
-            // man per minute while fronts hold (melee_dynamics.md section 9; Sabin, victors <= 5% over
-            // hours). At 1.0 the unit `melee` values gave 0.003-0.013 (measured with the `melee
-            // lethality` instrumentation), deciding all-day battles (Hastings) in an hour.
+            // (melee_rate_report.md) Unit conversion of the unit `melee` blow values to casualties per
+            // engaged man (files x 2 fighting ranks) per minute of contact. 0.1 was set by matching the
+            // instrumented casualties to 0.0003-0.0006 (melee_dynamics.md 9), which is Sabin's and
+            // Krentz's ~5% victor dead spread over 1.5-3 hours per man of the army, read as casualties
+            // per engaged man: it leaves out the engaged share (x 4) and the kill share (x 9), and puts
+            // formed melee ~20x below the sources. The sourced conversion: victors ~5% dead over a
+            // battle (Krentz, GRBS 26, 1985, p. 18: typical 3-10%) of two to three hours (Vegetius 3.9;
+            // Sabin JRS 2000 p. 4), stand-off and flurries included; 2 of 8 ranks fight -> 0.05 / (150
+            // min x 2/8) = 0.00133 dead, = 0.0121 casualties per engaged man-minute at melee_kill 0.11;
+            // the engine's hoplite-on-hoplite rate (greek_hoplite, hoplite_phalanx, fresh, steady,
+            // front) is 0.0060-0.0063 at 1.0 -> 1.95, with steel_k 0.05 and standoff_k 1 (the
+            // per-matchup terms the single fitted constant had absorbed). Not yet the default: the
+            // physical invariants rose (a loose-body give_way + turn overlap exposed at Cannae seed 3).
+            // BSIM_TUNE='{"melee_mult":1.95,"steel_k":0.05,"standoff_k":1}'
             melee_mult: 0.1,
             flank_mult: 2.0,
             rear_mult: 3.0,
