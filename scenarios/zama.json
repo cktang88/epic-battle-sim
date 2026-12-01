@@ -1034,12 +1034,12 @@
    }
   },
   {
-   "at": "07:30",
+   "at": "07:40",
    "to": "rom_prin_w",
    "from": "rom_army",
    "order": {
     "kind": "attack",
-    "target": "car_second",
+    "target": "car_vets",
     "via": [
      [
       1750,
@@ -1048,21 +1048,21 @@
     ],
     "pace": "quick"
    },
-   "note": "Scipio re-forms the line: principes extend the front to the wing",
+   "note": "Scipio re-forms: principes and triarii in close order come up on either flank of the hastati into one line against the veterans (Polybius 15.14.3-4; Livy 30.34.11), once the mercenaries and the second line are beaten (Polybius 15.13.9-15.14.2)",
    "when": {
     "routed": {
-     "command": "car_mercs",
-     "frac": 0.45
+     "command": "car_second",
+     "frac": 0.5
     }
    }
   },
   {
-   "at": "07:30",
+   "at": "07:40",
    "to": "rom_prin_e",
    "from": "rom_army",
    "order": {
     "kind": "attack",
-    "target": "car_second",
+    "target": "car_vets",
     "via": [
      [
       3850,
@@ -1071,21 +1071,21 @@
     ],
     "pace": "quick"
    },
-   "note": "Scipio re-forms the line: principes extend the front to the wing",
+   "note": "Scipio re-forms: principes and triarii in close order come up on either flank of the hastati into one line against the veterans (Polybius 15.14.3-4; Livy 30.34.11), once the mercenaries and the second line are beaten (Polybius 15.13.9-15.14.2)",
    "when": {
     "routed": {
-     "command": "car_mercs",
-     "frac": 0.45
+     "command": "car_second",
+     "frac": 0.5
     }
    }
   },
   {
-   "at": "07:30",
+   "at": "07:40",
    "to": "rom_tri_w",
    "from": "rom_army",
    "order": {
     "kind": "attack",
-    "target": "car_second",
+    "target": "car_vets",
     "via": [
      [
       1500,
@@ -1094,21 +1094,21 @@
     ],
     "pace": "quick"
    },
-   "note": "Triarii extend beyond the principes",
+   "note": "Scipio re-forms: principes and triarii in close order come up on either flank of the hastati into one line against the veterans (Polybius 15.14.3-4; Livy 30.34.11), once the mercenaries and the second line are beaten (Polybius 15.13.9-15.14.2)",
    "when": {
     "routed": {
-     "command": "car_mercs",
-     "frac": 0.45
+     "command": "car_second",
+     "frac": 0.5
     }
    }
   },
   {
-   "at": "07:30",
+   "at": "07:40",
    "to": "rom_tri_e",
    "from": "rom_army",
    "order": {
     "kind": "attack",
-    "target": "car_second",
+    "target": "car_vets",
     "via": [
      [
       4100,
@@ -1117,11 +1117,11 @@
     ],
     "pace": "quick"
    },
-   "note": "Triarii extend beyond the principes",
+   "note": "Scipio re-forms: principes and triarii in close order come up on either flank of the hastati into one line against the veterans (Polybius 15.14.3-4; Livy 30.34.11), once the mercenaries and the second line are beaten (Polybius 15.13.9-15.14.2)",
    "when": {
     "routed": {
-     "command": "car_mercs",
-     "frac": 0.45
+     "command": "car_second",
+     "frac": 0.5
     }
    }
   },
@@ -1143,20 +1143,30 @@
    }
   },
   {
-   "at": "07:30",
+   "at": "07:45",
+   "to": "rom_hast",
+   "from": "rom_army",
+   "order": {
+    "kind": "attack",
+    "target": "car_vets",
+    "pace": "walk"
+   },
+   "note": "Hastati recalled by the bugle and drawn up opposite the enemy's centre, then the whole line charges the veterans (Polybius 15.14.2-5; Livy 30.34.11-12)",
+   "when": {
+    "routed": {
+     "command": "car_second",
+     "frac": 0.5
+    }
+   }
+  },
+  {
+   "at": "07:00",
    "to": "car_vets",
    "from": "car_army",
    "order": {
-    "kind": "attack",
-    "target": "rom_hast",
-    "pace": "walk"
+    "kind": "hold"
    },
-   "note": "Hannibal's veterans advance to cover the second line",
-   "when": {
-    "engaged": {
-     "command": "car_second"
-    }
-   }
+   "note": "Hannibal's army of Italy 'remained in its original position' while the other lines advanced (Polybius 15.12.7), and kept the fugitives of the first two lines off with levelled spears (15.13.9-10; Livy 30.34.9 'closing their ranks'). Was: advance on the hastati when the second line engaged, which no source states."
   },
   {
    "at": "07:08",
@@ -1309,58 +1319,6 @@
    "desc": "Scipio survives"
   },
   {
-   "id": "zm_cav_l_rear_east",
-   "grade": "B",
-   "kind": "position",
-   "command": "rom_cav_l",
-   "at": "08:25",
-   "pos": [
-    3700,
-    2350
-   ],
-   "tol": 250,
-   "desc": "Laelius's Italian horse back on the Carthaginian rear on the east flank, after the pursuit. Polybius 15.14.7-8 (cavalry return and rear attack, as read in conduct doc) [H]; Livy 30.35 'returned from the pursuit at the right moment and attacked the enemy in the rear' [H, summary]. Derivation: the east end of the veterans' line is x 3600 at y 2200 (scenario JSON, car_vets E); the point is 100 m beyond that end and 150 m behind the veterans' line, in the free ground at the Carthaginian rear. Time 08:25 is a design window: 15 min after the 08:10 return order, to allow the ride back. Not the script's target point. [grading proposal: docs/research/grading/zama.md]"
-  },
-  {
-   "id": "zm_cav_r_rear_west",
-   "grade": "B",
-   "kind": "position",
-   "command": "rom_cav_r",
-   "at": "08:25",
-   "pos": [
-    1700,
-    2350
-   ],
-   "tol": 300,
-   "desc": "Masinissa's Numidians back on the Carthaginian rear on the west flank, after routing the Numidian allies. Polybius 15.14.7-8 [H, as read in conduct doc]; Livy 30.35 [H, summary]. Derivation: the west end of the veterans' line is x 2000 at y 2200 and the west end of the second line is x 1900 at y 1960; the point is 300 m west of the veterans' start and 150 m behind their line. Tolerance 300 covers the uncertainty in the west edge of the rear. Time 08:25 is a design window (see zm_cav_l_rear_east). [grading proposal: docs/research/grading/zama.md]"
-  },
-  {
-   "id": "zm_vets_deploy_rear",
-   "grade": "C",
-   "kind": "position",
-   "command": "car_vets",
-   "at": "07:00",
-   "pos": [
-    2800,
-    2150
-   ],
-   "tol": 120,
-   "desc": "Hannibal's veterans from Italy placed behind the second line by about a stade. Polybius 15.11.2 'more than a stade' behind the second line [H, as read in conduct doc]. Attic stade about 185 m (conduct doc), so the line is about 1960 + 185 = 2145 m. Tolerance 120 m covers the spread in the stade's length and the sim's centroid. Grade C: a deployment check, not an outcome, and the stade's length is an approximation. [grading proposal: docs/research/grading/zama.md]"
-  },
-  {
-   "id": "zm_second_holds",
-   "grade": "C",
-   "kind": "position",
-   "command": "car_second",
-   "at": "07:40",
-   "pos": [
-    2800,
-    1960
-   ],
-   "tol": 150,
-   "desc": "The Libyan and Carthaginian second line keeps its position while the principes engage it, and does not give way until the cavalry return. Polybius 15.14.5-6 'for long doubtful' [H, as read in conduct doc]; Livy 30.34: the second line 'did not support' the auxiliaries [H, summary]. Position is the second line's deployment line (JSON car_second, y 1960). Grade C: the source says the contest was doubtful, not that the line held an exact position; this tests the design choice that the second line is held rather than advanced. [grading proposal: docs/research/grading/zama.md]"
-  },
-  {
    "id": "zm_car_killed",
    "grade": "B",
    "kind": "losses",
@@ -1389,6 +1347,384 @@
    "min": 0.02,
    "max": 0.08,
    "desc": "Roman dead about 1,500 (Polybius 15.14.9 'more than fifteen hundred'; Livy 30.35 '1500'). 1,500 / 35,460 = 0.042. Band 0.02-0.08 is 709 to 2,837 men, which matches the scenario's absolute band 500-3,000 at the sim's strength. [grading proposal: docs/research/grading/zama.md]"
+  },
+  {
+   "id": "zd0630_rom_hast",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_hast",
+   "at": "06:30",
+   "pos": [
+    2800,
+    1400
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "spread_sd": 10,
+   "desc": "Hastati first, with intervals between the maniples (Polybius 15.9.6-9 [V]; Livy 30.33.1). Frame: armies face north-south on open level ground (Polybius 15.14.8 \"the ground was quite level\"), Roman centre on x 2800; no source gives the frontages, so front is not graded."
+  },
+  {
+   "id": "zd0630_rom_prin_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_prin_w",
+   "at": "06:30",
+   "pos": [
+    2305,
+    1355
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Principes behind the hastati, 'not ... to cover the intervals ... but immediately behind them at some distance' (Polybius 15.9.6-9 [V])."
+  },
+  {
+   "id": "zd0630_rom_prin_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_prin_e",
+   "at": "06:30",
+   "pos": [
+    3295,
+    1355
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Principes behind the hastati, 'not ... to cover the intervals ... but immediately behind them at some distance' (Polybius 15.9.6-9 [V])."
+  },
+  {
+   "id": "zd0630_rom_tri_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_tri_w",
+   "at": "06:30",
+   "pos": [
+    2305,
+    1310
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Triarii in the rear (Polybius 15.9.6-9 [V])."
+  },
+  {
+   "id": "zd0630_rom_tri_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_tri_e",
+   "at": "06:30",
+   "pos": [
+    3295,
+    1310
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Triarii in the rear (Polybius 15.9.6-9 [V])."
+  },
+  {
+   "id": "zd0630_rom_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_l",
+   "at": "06:30",
+   "pos": [
+    3905,
+    1400
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Laelius with the Italian horse on the left wing (Polybius 15.9.6-9 [V]; Livy 30.33.2)."
+  },
+  {
+   "id": "zd0630_rom_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_r",
+   "at": "06:30",
+   "pos": [
+    1530,
+    1400
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 10,
+   "desc": "Masinissa with all his Numidians on the right (Polybius 15.9.6-9 [V]; Livy 30.33.2)."
+  },
+  {
+   "id": "zd0630_car_mercs",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_mercs",
+   "at": "06:30",
+   "pos": [
+    2800,
+    1810
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Mercenaries (12,000 Ligurians, Celts, Balearians, Moors) behind the elephants (Polybius 15.11.1-3 [V]; Livy 30.33.4)."
+  },
+  {
+   "id": "zd0630_car_second",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_second",
+   "at": "06:30",
+   "pos": [
+    2800,
+    1960
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Native Libyans and Carthaginians behind the mercenaries (Polybius 15.11.1-3 [V]; Livy 30.33.5)."
+  },
+  {
+   "id": "zd0630_car_vets",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_vets",
+   "at": "06:30",
+   "pos": [
+    2800,
+    2200
+   ],
+   "pos_sd": 100,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "The army of Italy in the rear 'at a distance of somewhat more than a stade' (Polybius 15.11.1-3 [V]; Livy 30.33.6 'a moderate interval'): a stade ~185 m behind the second line."
+  },
+  {
+   "id": "zd0630_car_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_l",
+   "at": "06:30",
+   "pos": [
+    1660,
+    1830
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Numidian allies on the Carthaginian left (Polybius 15.11.1-3 [V]; Livy 30.33.7)."
+  },
+  {
+   "id": "zd0630_car_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_cav_r",
+   "at": "06:30",
+   "pos": [
+    3850,
+    1810
+   ],
+   "pos_sd": 150,
+   "facing": 0,
+   "facing_sd": 10,
+   "desc": "Carthaginian horse on the right (Polybius 15.11.1-3 [V]; Livy 30.33.7)."
+  },
+  {
+   "id": "zd0730_rom_hast",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_hast",
+   "at": "07:30",
+   "pos": [
+    2800,
+    1640
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "After the elephants, the heavy lines advance and the hastati close with the mercenaries (Polybius 15.12.7-9 [V]; Livy 30.34.1-4): hastati between their start line and the mercenaries' line, facing south. Clock design."
+  },
+  {
+   "id": "zd0730_car_vets",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_vets",
+   "at": "07:30",
+   "pos": [
+    2800,
+    2200
+   ],
+   "pos_sd": 100,
+   "facing": 0,
+   "facing_sd": 15,
+   "desc": "'except Hannibal's army of Italy, which remained in its original position' (Polybius 15.12.7 [V])."
+  },
+  {
+   "id": "zd0730_car_second",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_second",
+   "at": "07:30",
+   "pos": [
+    2800,
+    1980
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 20,
+   "desc": "The Carthaginians 'did not keep up with their mercenaries nor support them' (Polybius 15.13.3 [V]); Livy 30.34.5 they even retired: the second line not forward of its start."
+  },
+  {
+   "id": "zd0830_rom_hast",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_hast",
+   "at": "08:30",
+   "pos": [
+    2800,
+    2050
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "Scipio recalls the hastati and draws them up 'in advance of the ground on which the fighting had taken place, opposite the enemy's centre' (Polybius 15.14.2-3 [V]): in front of the veterans, facing south. Clock design: the clearing of the wounded, the recall and the re-forming took time (Polybius 15.14.1-4)."
+  },
+  {
+   "id": "zd0830_rom_prin_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_prin_w",
+   "at": "08:30",
+   "pos": [
+    2000,
+    2050
+   ],
+   "pos_sd": 250,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "Principes and triarii, in close order, threaded through the corpses and deployed 'into line with the hastati on either flank' (Polybius 15.14.3-4 [V]; Livy 30.34.11 'brought the principes and triarii to the wings'): one Roman line facing the veterans (~1.6 km). Where on each wing each line stood is not given: wide sd."
+  },
+  {
+   "id": "zd0830_rom_prin_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_prin_e",
+   "at": "08:30",
+   "pos": [
+    3600,
+    2050
+   ],
+   "pos_sd": 250,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "Principes and triarii, in close order, threaded through the corpses and deployed 'into line with the hastati on either flank' (Polybius 15.14.3-4 [V]; Livy 30.34.11 'brought the principes and triarii to the wings'): one Roman line facing the veterans (~1.6 km). Where on each wing each line stood is not given: wide sd."
+  },
+  {
+   "id": "zd0830_rom_tri_w",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_tri_w",
+   "at": "08:30",
+   "pos": [
+    1800,
+    2050
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "Principes and triarii, in close order, threaded through the corpses and deployed 'into line with the hastati on either flank' (Polybius 15.14.3-4 [V]; Livy 30.34.11 'brought the principes and triarii to the wings'): one Roman line facing the veterans (~1.6 km). Where on each wing each line stood is not given: wide sd."
+  },
+  {
+   "id": "zd0830_rom_tri_e",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_tri_e",
+   "at": "08:30",
+   "pos": [
+    3800,
+    2050
+   ],
+   "pos_sd": 300,
+   "facing": 180,
+   "facing_sd": 25,
+   "desc": "Principes and triarii, in close order, threaded through the corpses and deployed 'into line with the hastati on either flank' (Polybius 15.14.3-4 [V]; Livy 30.34.11 'brought the principes and triarii to the wings'): one Roman line facing the veterans (~1.6 km). Where on each wing each line stood is not given: wide sd."
+  },
+  {
+   "id": "zd0830_car_vets",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_vets",
+   "at": "08:30",
+   "pos": [
+    2800,
+    2200
+   ],
+   "pos_sd": 100,
+   "facing": 0,
+   "facing_sd": 15,
+   "spread_sd": 20,
+   "desc": "The veterans still on their ground facing the re-formed Roman line (Polybius 15.13.9-10, 15.14.4 [V])."
+  },
+  {
+   "id": "zd0900_car_vets",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "car_vets",
+   "at": "09:00",
+   "pos": [
+    2800,
+    2200
+   ],
+   "pos_sd": 120,
+   "facing": 0,
+   "facing_sd": 20,
+   "spread_sd": 25,
+   "desc": "'Being nearly equal in numbers, spirit, courage, and arms, the battle was for a long time undecided, the men ... falling dead without giving way a step' (Polybius 15.14.6 [V]): the veterans' line where it stood."
+  },
+  {
+   "id": "zd0900_rom_hast",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_hast",
+   "at": "09:00",
+   "pos": [
+    2800,
+    2110
+   ],
+   "pos_sd": 150,
+   "facing": 180,
+   "facing_sd": 20,
+   "desc": "The Roman centre in contact with the veterans' front (Polybius 15.14.5-6 [V])."
+  },
+  {
+   "id": "zd0930_rom_cav_l",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_l",
+   "at": "09:30",
+   "pos": [
+    3300,
+    2400
+   ],
+   "pos_sd": 350,
+   "facing": 0,
+   "facing_sd": 45,
+   "desc": "Masinissa and Laelius, returning from the pursuit, charge Hannibal's rear (Polybius 15.14.7 [V]; Livy 30.35.1): behind (south of) the veterans' line, facing north. Which flank each came round is not given; clock design."
+  },
+  {
+   "id": "zd0930_rom_cav_r",
+   "grade": "B",
+   "kind": "disposition",
+   "command": "rom_cav_r",
+   "at": "09:30",
+   "pos": [
+    2300,
+    2400
+   ],
+   "pos_sd": 350,
+   "facing": 0,
+   "facing_sd": 45,
+   "desc": "Masinissa and Laelius, returning from the pursuit, charge Hannibal's rear (Polybius 15.14.7 [V]; Livy 30.35.1): behind (south of) the veterans' line, facing north. Which flank each came round is not given; clock design."
   }
  ],
  "grading": {

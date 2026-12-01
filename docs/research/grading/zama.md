@@ -164,3 +164,37 @@ Elephants captured: Livy 30.35 gives 11 of 80 (0.14). Polybius gives no count. N
 - Conduct doc citation "Polybius 13.3-4 and 13.9-10" for the second line refusing mercenary survivors looks wrong for a Zama passage (Book 15). Re-check.
 - Carthaginian dead-plus-captured (about 40,000) against a 40,500 army: decide whether the sim's Carthaginian strength or the source figures should move. The checks above are set so either reading passes.
 - Existing scenario checkpoint `car_losses` (0.45-1.0, dead plus captured) is consistent with these bands. Existing `ratio` (8-40) is consistent with 20,000 / 1,500 = 13.3. No change needed to those.
+
+---
+
+## Disposition keyframes (realism review, 2026-11, group rvR)
+
+Source status: Polybius 15.9-16 (Shuckburgh, Perseus TEI text, read in full) and Livy 30.33-35 (Spillan, Perseus TEI text, read in full) are **[V]**. Clock times are design.
+
+Corrections to the notes above from the full texts:
+- Polybius 15.9.7 [V]: the principes stood "not ... to cover the intervals between those of the hastati as the Roman custom is, but immediately behind them at some distance" — behind the hastati, so the lanes ran straight through. The scenario has this right; the open item on the "offset lanes" is settled.
+- Polybius 15.12.7 [V]: "except Hannibal's army of Italy, which remained in its original position". The scenario ordered the veterans to advance on the hastati when the second line engaged; no source says so. Fixed (see the review).
+- The fugitives refused by the rear line: Polybius **15.13.9-10** [V] (not "13.3-4"), and Livy 30.34.9 [V].
+- Polybius 15.14.3-4 [V]: Scipio drew up the hastati opposite the enemy centre and brought the principes and triarii in close order "into line with the hastati on either flank". Livy 30.34.11 [V]: "brought the principes and triarii to the wings".
+- Livy's version differs: the final fight is against the second line (Carthaginians and Africans), the Italians standing behind "a moderate interval" (30.33.6, 30.34.12-13, 30.35.9). Polybius is followed.
+
+### Frame
+Armies face north-south on open level ground (Polybius 15.14.8 [V] "the ground was quite level"); Roman centre x 2800; hastati y 1400, principes 1355, triarii 1310; mercenaries y 1810, second line 1960, veterans 2200 ("somewhat more than a stade" behind, Polybius 15.11.2 [V]). No source gives frontages, so `front` is not graded.
+
+### Keyframes
+
+| id | command | at | components (sd) | basis |
+|---|---|---|---|---|
+| zd0630_* (12) | every main command | 06:30 | pos (150; veterans 100), facing (10) | order of battle, Polybius 15.9.6-9, 15.11.1-3; Livy 30.33 [V] |
+| zd0730_rom_hast | hastati | 07:30 | pos [2800,1640] (150), facing (20) | the lines close, Polybius 15.12.7-9 [V] |
+| zd0730_car_vets | veterans | 07:30 | pos [2800,2200] (100), facing (15) | "remained in its original position", Polybius 15.12.7 [V] |
+| zd0730_car_second | second line | 07:30 | pos [2800,1980] (120), facing (20) | did not support the mercenaries, Polybius 15.13.3; even retired, Livy 30.34.5 [V] |
+| zd0830_rom_hast | hastati | 08:30 | pos [2800,2050] (150), facing (20) | re-formed "opposite the enemy's centre", Polybius 15.14.2-3 [V] |
+| zd0830_rom_prin_w/e, rom_tri_w/e | principes, triarii | 08:30 | pos on the wings of the hastati at y 2050 (250-300), facing (25) | Polybius 15.14.3-4, Livy 30.34.11 [V] |
+| zd0830_car_vets, zd0900_car_vets | veterans | 08:30, 09:00 | pos [2800,2200] (100-120), facing (15-20), spread (20-25) | "falling dead without giving way a step", Polybius 15.14.6 [V] |
+| zd0900_rom_hast | hastati | 09:00 | pos [2800,2110] (150), facing (20) | in contact with the veterans, Polybius 15.14.5-6 [V] |
+| zd0930_rom_cav_l/r | Laelius, Masinissa | 09:30 | pos behind the veterans (350), facing 0 (45) | return and charge the rear, Polybius 15.14.7, Livy 30.35.1 [V]; which flank each came round is not given |
+
+Timing: elephants about 07:00 (scenario); mercenaries and second line beaten 07:15-08:00; the clearing of the wounded, the recall and the re-forming (Polybius 15.14.1-4) put the second clash at 08:30-09:00 and the cavalry's return after "a long time" at 09:30. Design times.
+
+Replaced: `zm_cav_l_rear_east`, `zm_cav_r_rear_west`, `zm_vets_deploy_rear`, `zm_second_holds` (their content is in the keyframes above).
