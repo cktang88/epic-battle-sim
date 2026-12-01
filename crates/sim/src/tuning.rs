@@ -999,6 +999,11 @@ pub struct Tuning {
     /// their share of the spacing and stand deeper by the same factor, so no two bodies start
     /// inside each other (World::fit_spawn_frontage). 0 = old.
     pub spawn_fit_k: f32,
+    /// (square_side_k) 1 = a hollow square of n ranks has outer side men*file_w/(4n) + n*rank_d (the
+    /// ranks hold 4n(L - n*rank_d)/file_w men); 0 = old, + 2n*rank_d (a 500-man 4-rank square drawn
+    /// 26.8 m instead of 22.8 m, area +38%). The smaller square exposes a formation-change reshape
+    /// edge case (Waterloo seed 1, friend overlap with onset 'form'; geometry_report.md).
+    pub square_side_k: f32,
     /// (slot_width_k) 1 = an order that draws bodies up in line spaces them by the frontage they will
     /// have in the formation the order gives them, not the one they are in when it arrives
     /// (Austerlitz: Kister's and Lochet's battalions, arriving in march column 4 m wide, were given
@@ -1743,6 +1748,7 @@ impl Default for Tuning {
             face_k: 0.0,
             arrive_inside_k: 1.0,
             spawn_fit_k: 1.0,
+            square_side_k: 1.0,
             slot_width_k: 0.0,
             line_charge_k: 0.0,
             line_room_k: 2.0,

@@ -1270,8 +1270,10 @@ impl World {
             _ => {}
         }
         if f.all_round {
-            // hollow square: perimeter = men*file_w/ranks; side = perimeter/4
-            let side = (men * f.file_w / (4.0 * e.ranks.max(1.0))).max(6.0) + 2.0 * e.ranks * f.rank_d;
+            // hollow square of n ranks and outer side L: the ranks hold 4n(L - n*rank_d)/file_w men,
+            // so L = men*file_w/(4n) + n*rank_d
+            let n = e.ranks.max(1.0);
+            let side = (men * f.file_w / (4.0 * n)).max(6.0) + if self.tun.square_side_k > 0.0 { n * f.rank_d } else { 2.0 * e.ranks * f.rank_d };
             e.width = side;
             e.depth = side;
             return;
