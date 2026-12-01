@@ -11,6 +11,7 @@ use crate::terrain::Terrain;
 use crate::tuning::Tuning;
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
+use crate::fmath::DetMath;
 
 pub const NSEG: usize = 8;
 type Inh = (Option<f32>, Option<f32>, Option<f32>);
@@ -1285,7 +1286,7 @@ impl World {
                 1.0
             } else {
                 let will = ((e.morale_rear() - th_rout) / (th_shaken - th_rout).max(0.01)).clamp(0.1, 1.0);
-                1.0 - (-dt * will / step_s).exp()
+                1.0 - (-dt * will / step_s).dexp()
             };
             e.front_men += need * x;
             e.rear_men -= need * x;

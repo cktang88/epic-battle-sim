@@ -22,6 +22,7 @@
 //! rank_d 1.0 m, 3 ranks, seen frontally on level ground.
 
 use crate::data::{DamageClass, FireMode, Kind, WeaponDef};
+use crate::fmath::DetMath;
 
 /// Body of one target man (or horse, elephant) as seen by the shot.
 #[derive(Clone, Copy, Debug)]
@@ -113,8 +114,8 @@ pub fn launch_speed(w: &WeaponDef) -> f32 {
 pub fn descent_slope(w: &WeaponDef, r: f32, dz: f32) -> f32 {
     let v = launch_speed(w);
     let s2a = (9.81 * r / (v * v)).min(1.0);
-    let a = 0.5 * s2a.asin();
-    (a + (dz / r.max(1.0)).atan()).clamp(0.0005, 1.4).tan()
+    let a = 0.5 * s2a.dasin();
+    (a + (dz / r.max(1.0)).datan()).clamp(0.0005, 1.4).dtan()
 }
 
 #[inline]
@@ -123,7 +124,7 @@ fn erf(x: f32) -> f32 {
     let s = x.signum();
     let x = x.abs();
     let t = 1.0 / (1.0 + 0.3275911 * x);
-    let y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * (-x * x).exp();
+    let y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * (-x * x).dexp();
     s * y
 }
 
@@ -202,9 +203,9 @@ pub fn p_geo(tg: &TargetGeo, sigma_v: f32, sigma_h: f32, t: f32) -> f32 {
         }
         let n = tg.rho * tg.a * (l + tg.b);
         let pa = if y0 <= tg.h { p_aim } else { 0.0 };
-        let p = 1.0 - (1.0 - pa) * (-n).exp();
+        let p = 1.0 - (1.0 - pa) * (-n).dexp();
         let z = (y0 - aim) / sigma_v.max(1e-3);
-        acc += p * norm * (-0.5 * z * z).exp() * dy;
+        acc += p * norm * (-0.5 * z * z).dexp() * dy;
     }
     (p_in * acc).clamp(0.0, 1.0)
 }
@@ -305,7 +306,7 @@ pub fn pike_canopy(reach: f32, ranks: f32, fw: f32, rd: f32, chord: f32, t: f32)
     }
     let path = (reach / t.max(1e-3)).min(0.5 * chord.max(0.0));
     let n = (PIKE_D + ARROW_D) * path * raised / (ranks * fw.max(0.1) * rd);
-    1.0 - (-n).exp()
+    1.0 - (-n).dexp()
 }
 
 /// (fire_cover / fire_canopy) G(target) / G(reference) split into all hits and the hits on the front
@@ -406,7 +407,7 @@ mod cover {
                 let cov = shield_cover(sw, sh, fill, fw, rd, t);
                 let can = pike_canopy(reach, ranks, fw, rd, tg.chord, t);
                 eprintln!("{name:<22} r={r:>3} theta={:>4.1} G={g:.2} deep={deep:.2} cover={cov:.2} canopy={can:.2} -> x{:.2}",
-                    t.atan().to_degrees(), 1.0 - deep * (1.0 - (1.0 - cov) * (1.0 - can)));
+                    t.datan().to_degrees(), 1.0 - deep * (1.0 - (1.0 - cov) * (1.0 - can)));
                 assert!((0.0..=1.0).contains(&cov) && (0.0..=1.0).contains(&can));
             }
         }

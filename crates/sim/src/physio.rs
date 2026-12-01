@@ -21,6 +21,7 @@
 use crate::data::Kind;
 use crate::geom::smoothstep;
 use crate::world::*;
+use crate::fmath::DetMath;
 
 /// Physical parameters of one body (a man, or a horse with its rider).
 pub struct Body {
@@ -34,7 +35,7 @@ pub struct Body {
 
 /// Saturation vapour pressure (kPa) at t (C), Tetens.
 pub fn p_sat(t: f32) -> f32 {
-    0.611 * (17.27 * t / (t + 237.3)).exp()
+    0.611 * (17.27 * t / (t + 237.3)).dexp()
 }
 
 /// Body mass of a pre-modern soldier: ~60-70 kg (energy_cost_locomotion.md, stature by era).
@@ -122,7 +123,7 @@ pub fn heat_storage(b: &Body, m: f32, clo: f32, ta: f32, rh: f32, air_v: f32, wa
     // convective coefficient ~8.3 v^0.6 (ASHRAE; PROVISIONAL until the ISO 7933 form is checked)
     let var = air_v.clamp(0.2, 3.0);
     let vw = walk_v.clamp(0.0, 1.5);
-    let hc = 8.3 * var.powf(0.6);
+    let hc = 8.3 * var.dpowf(0.6);
     let hr = 4.7;
     let icl = 0.155 * clo;
     let fcl = 1.0 + 0.31 * clo;
@@ -130,8 +131,8 @@ pub fn heat_storage(b: &Body, m: f32, clo: f32, ta: f32, rh: f32, air_v: f32, wa
     // static total insulation, then ISO 7933 dynamic corrections for wind and walking (clothing is
     // pumped and compressed): CorrIT for Icl >= 0.6 clo, CorrIa nude, linear blend between
     let it_st = icl + 1.0 / (fcl * (hc + hr));
-    let corr_ia = (-0.472 * var + 0.047 * var * var - 0.342 * vw + 0.117 * vw * vw).exp();
-    let corr_it6 = (0.043 - 0.398 * var + 0.066 * var * var - 0.378 * vw + 0.094 * vw * vw).exp();
+    let corr_ia = (-0.472 * var + 0.047 * var * var - 0.342 * vw + 0.117 * vw * vw).dexp();
+    let corr_it6 = (0.043 - 0.398 * var + 0.066 * var * var - 0.378 * vw + 0.094 * vw * vw).dexp();
     let corr_it = if clo >= 0.6 { corr_it6 } else { ((0.6 - clo) * corr_ia + clo * corr_it6) / 0.6 };
     let it = it_st * corr_it.min(1.0);
     let dry = (tsk - ta) / it * b.area;
@@ -161,7 +162,7 @@ impl World {
         let clock = self.env.start_clock + self.t;
         let day = (self.env.sunset - self.env.sunrise).max(1.0);
         let ph = ((clock - self.env.sunrise) / day).clamp(0.0, 1.0);
-        let elev = (std::f32::consts::PI * ph).sin() * w.sun_peak;
+        let elev = (std::f32::consts::PI * ph).dsin() * w.sun_peak;
         let cloud = (w.cloud + self.env.rain).min(1.0);
         let irr = 900.0 * elev * (1.0 - 0.75 * cloud);
         let wind = w.wind_speed;
@@ -233,8 +234,8 @@ impl World {
                     (ff + (m - cp) * dt / wp).min(1.0)
                 } else {
                     let d_mech = 0.25 * (cp - m);
-                    let tau = 546.0 * (-0.01 * d_mech).exp() + 316.0;
-                    ff * (-dt / tau).exp()
+                    let tau = 546.0 * (-0.01 * d_mech).dexp() + 316.0;
+                    ff * (-dt / tau).dexp()
                 }
             };
             if let Some((mf, mr)) = band_m {
@@ -255,8 +256,8 @@ impl World {
                     e.fat_fast = (e.fat_fast + (m - cp) * dt / wp).min(1.0);
                 } else {
                     let d_mech = 0.25 * (cp - m);
-                    let tau = 546.0 * (-0.01 * d_mech).exp() + 316.0;
-                    e.fat_fast *= (-dt / tau).exp();
+                    let tau = 546.0 * (-0.01 * d_mech).dexp() + 316.0;
+                    e.fat_fast *= (-dt / tau).dexp();
                 }
             }
             // slow endurance store: ~30-35% of VO2max is the most a man sustains for 8 hours

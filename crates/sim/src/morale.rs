@@ -5,6 +5,7 @@ use crate::data::Kind;
 use crate::geom::{smoothstep, V2};
 use crate::scenario::OrderKind;
 use crate::world::*;
+use crate::fmath::DetMath;
 
 impl World {
     fn leader_aura(&self, ei: usize) -> f32 {
@@ -504,7 +505,7 @@ impl World {
                 let regen = self.reg.formations[e.form].regen;
                 e.cohesion = (e.cohesion + 0.06 * regen * (0.5 + e.drill * 0.5) * dtm).min(1.0);
             }
-            e.suppression *= (-dt / 30.0).exp();
+            e.suppression *= (-dt / 30.0).dexp();
             // fatigue recovery
             // (recovery of strength is in physio.rs)
             let _ = quiet;
@@ -882,7 +883,7 @@ impl World {
                     own += q.men * (1.0 - d / r);
                 }
             }
-            let s0 = o.fresh_seen * (-(self.t - o.fresh_t).max(0.0) / tau).exp();
+            let s0 = o.fresh_seen * (-(self.t - o.fresh_t).max(0.0) / tau).dexp();
             let s1 = s0 + men * w;
             let hit = self.tun.m_contagion_shock * (f(s1 / own) - f(s0 / own)) * asp * (1.3 - 0.6 * o.quality);
             hits.push((j, s1, hit));
@@ -957,7 +958,7 @@ impl World {
                 if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
                     continue;
                 }
-                let value = e.quality.clamp(0.05, 1.0).powf(1.5);
+                let value = e.quality.clamp(0.05, 1.0).dpowf(1.5);
                 men0 += e.men0 * value;
                 // men who slipped away from the rear ranks are fugitives to the army, not stragglers
                 let mut b = e.losses() + e.rear_fled.min(e.absent);
@@ -983,7 +984,7 @@ impl World {
                     if e.side as usize != s || (!e.present && !e.state.out()) || e.left {
                         continue;
                     }
-                    let value = e.quality.clamp(0.05, 1.0).powf(1.5);
+                    let value = e.quality.clamp(0.05, 1.0).dpowf(1.5);
                     let out = e.state.fleeing() || e.state.out() || e.men <= 0.0;
                     let committed = out || self.t - e.engaged_t < self.tun.army_window_s;
                     if committed {
@@ -1032,13 +1033,13 @@ impl World {
             let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);
             let thr = if self.tun.army_rule > 0.0 {
                 if self.tun.army_news > 0.0 {
-                    self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).exp();
+                    self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();
                 }
                 rule_theta * resolve
             } else if self.tun.army_news > 0.0 {
                 // (army_news) the kept level only decays; the break is the lost-or-fleeing share
                 // against the chief's resolve (morale_cohesion.md 8)
-                self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).exp();
+                self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();
                 self.sides[s].army_break * resolve
             } else {
                 self.sides[s].army_break * resolve * (1.0 - 0.3 * self.sides[s].demoralization.min(1.0))
@@ -1168,7 +1169,7 @@ impl World {
             let resolve = (1.0 - 0.9 * e.quality * e.motivation).max(0.03);
             let hz = quarter * trapped * exhausted * resolve; // per minute
             let mut rng = self.rng(i as u64, 0x5A2E);
-            if rng.chance(1.0 - (-hz * dtm).exp()) {
+            if rng.chance(1.0 - (-hz * dtm).dexp()) {
                 if crate::dbg_env("BSIM_DEBUG_SURRENDER").is_some() {
                     eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
                 }

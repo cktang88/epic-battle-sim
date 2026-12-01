@@ -7,6 +7,7 @@ use crate::data::Kind;
 use crate::geom::{wrap_angle, V2};
 use crate::scenario::*;
 use crate::world::*;
+use crate::fmath::DetMath;
 
 impl World {
     pub fn era_courier(&self, side: u8) -> f32 {
@@ -320,7 +321,7 @@ impl World {
             DeployKind::Keep => {
                 // rotate the current arrangement about its centroid to the new facing, then translate
                 let rot = wrap_angle(facing - cur_face);
-                let (s, co) = rot.sin_cos();
+                let (s, co) = rot.dsin_cos();
                 for k in &kids {
                     let d = kid_pos(self, k) - centroid;
                     let r = V2::new(d.x * co - d.y * s, d.x * s + d.y * co);
@@ -918,7 +919,7 @@ impl World {
                 let enemy = &self.els[near.1];
                 let enemy_vulnerable = matches!(enemy.state, MState::Shaken | MState::Wavering) || enemy.cohesion < 0.6 || enemy.act == Act::Pursuing;
                 let my_cav = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).any(|&e| self.els[e].kind == Kind::Cavalry);
-                let ai = (l.spec.aggression * l.spec.initiative).powf(1.5);
+                let ai = (l.spec.aggression * l.spec.initiative).dpowf(1.5);
                 let mut p = 0.1 * ai * (1.0 - l.spec.obedience) * if enemy_vulnerable { 2.0 } else { 0.3 };
                 if my_cav && enemy_vulnerable && near.0 < 1000.0 && l.spec.aggression > 0.6 {
                     p += 0.08 * ai * (1.0 - l.spec.obedience);

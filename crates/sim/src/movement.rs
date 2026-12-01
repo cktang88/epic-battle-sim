@@ -5,6 +5,7 @@ use crate::data::Kind;
 use crate::geom::{wrap_angle, V2};
 use crate::terrain::Terrain;
 use crate::world::*;
+use crate::fmath::DetMath;
 
 impl World {
     /// Stake-carrying units that stand still out of contact plant a band of stakes just before their
@@ -245,7 +246,7 @@ impl World {
                 // running draws on a reserve that fatigue depletes: spent men can only walk
                 let run = speed;
                 let walk = ut.walk * if fleeing { 1.1 } else { 1.0 };
-                speed = walk + (run - walk).max(0.0) * (1.0 - e.fatigue).max(0.0).powf(1.5);
+                speed = walk + (run - walk).max(0.0) * (1.0 - e.fatigue).max(0.0).dpowf(1.5);
                 speed *= f.speed.max(0.05).max(if fleeing { 0.8 } else { 0.0 });
             } else {
                 speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
@@ -524,8 +525,8 @@ impl World {
                     let d2 = V2::from_bearing(step_dir.bearing() + ang);
                     let (s2, _) = self.clear_step_nb(i, old, d2, speed * dt, false, false, &nb);
                     // progress toward the destination
-                    if s2 * ang.cos() > best + 0.1 * speed * dt {
-                        best = s2 * ang.cos();
+                    if s2 * ang.dcos() > best + 0.1 * speed * dt {
+                        best = s2 * ang.dcos();
                         step = s2;
                         step_dir = d2;
                     }
@@ -1134,7 +1135,7 @@ impl World {
         if self.els[i].melee_any {
             return;
         }
-        let k = (-self.dt / 45.0).exp();
+        let k = (-self.dt / 45.0).dexp();
         for s in self.els[i].seg.iter_mut() {
             *s *= k;
         }

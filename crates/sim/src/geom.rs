@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::ops::{Add, AddAssign, Mul, Neg, Sub};
+use crate::fmath::DetMath;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct V2 {
@@ -48,12 +49,12 @@ impl V2 {
     /// Unit vector for a bearing.
     #[inline]
     pub fn from_bearing(b: f32) -> V2 {
-        V2::new(b.sin(), -b.cos())
+        V2::new(b.dsin(), -b.dcos())
     }
     /// Bearing of this vector.
     #[inline]
     pub fn bearing(self) -> f32 {
-        self.x.atan2(-self.y)
+        self.x.datan2(-self.y)
     }
     /// Right-hand perpendicular (for a facing vector this points to the unit's right).
     #[inline]
@@ -128,7 +129,7 @@ pub fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
 
 #[inline]
 pub fn sigmoid(x: f32) -> f32 {
-    1.0 / (1.0 + (-x).exp())
+    1.0 / (1.0 + (-x).dexp())
 }
 
 /// Oriented rectangle: centre, facing bearing, frontage (width) and depth.

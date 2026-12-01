@@ -5,6 +5,7 @@ use crate::scenario::CheckTest;
 use crate::geom::V2;
 use crate::world::*;
 use serde::Serialize;
+use crate::fmath::DetMath;
 
 impl World {
     /// Advance one fixed tick.
@@ -258,17 +259,17 @@ impl World {
         for &e in &self.cmds[c].all_elements {
             let el = &self.els[e];
             if el.fighting() && !el.state.fleeing() && el.men > 0.0 {
-                sx += el.facing.sin() * el.men;
-                sy += el.facing.cos() * el.men;
+                sx += el.facing.dsin() * el.men;
+                sy += el.facing.dcos() * el.men;
                 sm += el.men;
             }
         }
         if sm <= 0.0 {
             return None;
         }
-        let f = sx.atan2(sy);
+        let f = sx.datan2(sy);
         let r = ((sx * sx + sy * sy).sqrt() / sm).clamp(1e-6, 1.0);
-        let spread = (-2.0 * r.ln()).max(0.0).sqrt();
+        let spread = (-2.0 * r.dln()).max(0.0).sqrt();
         let fwd = V2::from_bearing(f);
         let right = V2::new(fwd.y * -1.0, fwd.x);
         let (mut u0, mut u1, mut v0, mut v1) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
@@ -277,8 +278,8 @@ impl World {
             if el.fighting() && !el.state.fleeing() && el.men > 0.0 {
                 let df = el.facing - f;
                 let (hw, hd) = (0.5 * el.width, 0.5 * el.depth);
-                let eu = df.cos().abs() * hw + df.sin().abs() * hd;
-                let ev = df.sin().abs() * hw + df.cos().abs() * hd;
+                let eu = df.dcos().abs() * hw + df.dsin().abs() * hd;
+                let ev = df.dsin().abs() * hw + df.dcos().abs() * hd;
                 let (cu, cv) = (el.pos.dot(right), el.pos.dot(fwd));
                 u0 = u0.min(cu - eu);
                 u1 = u1.max(cu + eu);
@@ -520,8 +521,8 @@ impl World {
         let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
         let band = |v: f32, min: &Option<f32>, max: &Option<f32>| -> f32 {
             let v = v.max(1e-6);
-            let lo = min.map(|m| if v < m { (m / v).log2() } else { 0.0 }).unwrap_or(0.0);
-            let hi = max.map(|m| if v > m { (v / m.max(1e-6)).log2() } else { 0.0 }).unwrap_or(0.0);
+            let lo = min.map(|m| if v < m { (m / v).dlog2() } else { 0.0 }).unwrap_or(0.0);
+            let hi = max.map(|m| if v > m { (v / m.max(1e-6)).dlog2() } else { 0.0 }).unwrap_or(0.0);
             (lo + hi).min(4.0)
         };
         let window = |t: f32, from: &Option<String>, to: &Option<String>, never: bool| -> f32 {

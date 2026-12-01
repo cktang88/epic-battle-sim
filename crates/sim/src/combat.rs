@@ -7,6 +7,7 @@
 use crate::data::{DamageClass, FireMode, Kind};
 use crate::geom::{aspect_obb, aspect_of, sigmoid, smoothstep, Aspect, V2};
 use crate::world::*;
+use crate::fmath::DetMath;
 
 /// (refuse_mem / refuse_max) A "hedge" horses learn to shun: a formation whose cav_resist is at
 /// least this -- pike blocks, squares, schiltrons, phalanxes, shield walls (common.json:
@@ -403,7 +404,7 @@ impl World {
                                 let k = (1.0 - deep) * defeat + deep * (1.0 - cover) * (1.0 - canopy) * defeat_deep;
                                 if crate::dbg_env("BSIM_DEBUG_COVER").map(|n| n == t.name).unwrap_or(false) {
                                     eprintln!("cover t={:.0} {} <- {} r={:.0} theta={:.0}deg deep={:.2} raise={:.2} cover={:.2} canopy={:.2} defeat {:.2}/{:.2} mult={:.2}",
-                                        self.t, t.name, e.name, r, ts.atan().to_degrees(), deep, raise, cover, canopy, defeat, defeat_deep, k / defeat.max(1e-6));
+                                        self.t, t.name, e.name, r, ts.datan().to_degrees(), deep, raise, cover, canopy, defeat, defeat_deep, k / defeat.max(1e-6));
                                 }
                                 cas = shots * p * w.lethality * k;
                             }
@@ -463,7 +464,7 @@ impl World {
                     };
                     // (prone_k) men lying down: the ball strikes only where it grazes among them
                     let files_in_path = if prone { files_in_path / (1.0 + 3.0 * self.tun.prone_k) } else { files_in_path };
-                    cas = shots * p * w.lethality * files_in_path.powf(0.85) * ricochet * mounted * cover * if geo { 1.0 } else { tf.target_mult.sqrt() };
+                    cas = shots * p * w.lethality * files_in_path.dpowf(0.85) * ricochet * mounted * cover * if geo { 1.0 } else { tf.target_mult.sqrt() };
                     supp *= 2.0;
                 }
                 FireMode::Shell => {
@@ -1173,7 +1174,7 @@ impl World {
                     // (refuse_mem) horses already turned from this hedge refuse it more readily
                     if self.tun.refuse_mem > 0.0 && resist >= HEDGE_RESIST {
                         let n = self.charge_fails(i, ti);
-                        p_ref = 1.0 - (1.0 - p_ref.min(1.0)) * (1.0 - self.tun.refuse_mem.min(1.0)).powf(n);
+                        p_ref = 1.0 - (1.0 - p_ref.min(1.0)) * (1.0 - self.tun.refuse_mem.min(1.0)).dpowf(n);
                     }
                     if rng.chance(p_ref.min(0.97)) {
                         let retreat = self.sides[self.els[i].side as usize].retreat;
@@ -1217,7 +1218,7 @@ impl World {
                         Aspect::Rear => 1.8,
                     };
                     let resist_eff = resist * smoothstep(0.2, 0.8, s);
-                    let mut p_break = self.tun.break_before_k * shock * terror * asp_m * (1.15 - s).max(0.0).powi(2) * (1.0 - 0.9 * resist_eff).powf(1.5) * self.els[i].cohesion.max(0.2);
+                    let mut p_break = self.tun.break_before_k * shock * terror * asp_m * (1.15 - s).max(0.0).powi(2) * (1.0 - 0.9 * resist_eff).dpowf(1.5) * self.els[i].cohesion.max(0.2);
                     if self.tun.cav_era_k != 1.0 && asp == Aspect::Front && self.els[ti].kind == Kind::Infantry && matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval) {
                         // (cav_era_k) heavy foot before firearms charged in front, as in the infantry
                         // test below; taken in flank or rear it is as helpless as any foot
@@ -2576,7 +2577,7 @@ impl World {
         // Matthew, A Storm of Spears ch. 10, a compacted shove at the climax) the effect on who gives
         // ground is the same, so the saturation depth is set at the 16-rank standard of the tacticians
         // (Asclepiodotus 2; Polybius 18.30) instead of 4.
-        let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + ex.ranks.min(50.0) / self.tun.depth_n0).ln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
+        let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + ex.ranks.min(50.0) / self.tun.depth_n0).dln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
         let terr = self.ground_melee_def(ex.pos);
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
@@ -2889,5 +2890,5 @@ pub fn files_intact(c: f32) -> f32 {
 /// How much of a body's fighting power its order leaves it (cohesion^0.7): a crowd without order
 /// cannot bring its weapons to bear together. Also weighs how dangerous a threatening body is.
 pub fn fighting_order(c: f32) -> f32 {
-    c.max(0.05).powf(0.7)
+    c.max(0.05).dpowf(0.7)
 }

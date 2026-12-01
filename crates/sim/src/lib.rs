@@ -11,6 +11,7 @@ pub mod data;
 pub mod dots;
 pub mod env;
 pub mod firegeo;
+pub mod fmath;
 pub mod geom;
 pub mod morale;
 pub mod movement;

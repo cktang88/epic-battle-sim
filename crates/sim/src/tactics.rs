@@ -7,6 +7,7 @@ use crate::data::{FireMode, Kind};
 use crate::geom::{aspect_obb, wrap_angle, Aspect, V2};
 use crate::scenario::AttackStyle;
 use crate::world::*;
+use crate::fmath::DetMath;
 
 impl World {
     pub fn rebuild_grid(&mut self) {
@@ -159,7 +160,7 @@ impl World {
         let (mut best, mut best_s) = (None, f32::MIN);
         for k in -4i32..=4 {
             let ang = k as f32 * 0.4; // 0..+-92 degrees off straight away
-            let (c, s) = (ang.cos(), ang.sin());
+            let (c, s) = (ang.dcos(), ang.dsin());
             let dir = V2::new(away.x * c - away.y * s, away.x * s + away.y * c);
             let p = e.pos + dir * ride;
             let ob = crate::geom::Obb::new(p, e.facing, e.width, e.depth);
@@ -548,7 +549,7 @@ impl World {
                 let wd = &self.reg.weapons[w];
                 matches!(wd.class, crate::data::DamageClass::Ballistic | crate::data::DamageClass::Roundshot) || (mask_mis && wd.class == crate::data::DamageClass::Missile)
             });
-            let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).cos();
+            let arc_cos = (self.tun.fire_arc_deg.to_radians() * if is_art { 1.4 } else { 1.0 }).dcos();
             // (ha_shot) a horse archer turns in the saddle and shoots to either side and over the
             // croup as he rides away: "the Parthians shot as they fled" (Plutarch, Crassus 24.6)
             let fire_all_round = all_round || (self.tun.ha_shot > 0.0 && self.is_horse_archer(i));
@@ -914,7 +915,7 @@ impl World {
             // a threat seen on one side stays something to face for a while (60 s half-life), so a
             // body taken at a corner does not unwind the cells turned to one face because the
             // enemy now reads as being on the other
-            let keep = if full { (-(self.dt * every as f32) / 87.0).exp() } else { 1.0 };
+            let keep = if full { (-(self.dt * every as f32) / 87.0).dexp() } else { 1.0 };
             for k in 0..3 {
                 let v = (e.threat_w[k] * keep).max(th_w[k]);
                 e.threat_w[k] = if v < 1.0 { 0.0 } else { v };
@@ -1191,7 +1192,7 @@ impl World {
                     // sources give the direction, not the size (rates_audit.md).
                     let temptation = (1.0 - disc) * (1.0 - 0.6 * exp) * (0.35 + 0.65 * aggr) * if cav { 1.8 } else { 1.0 } * if o.feigning { 1.6 } else { 1.0 };
                     let p_min = if ordered { 0.9 } else if never { (temptation * 0.4 * (1.0 - obey)).min(0.6) } else { temptation.min(0.95) };
-                    if !form_sticky && rng.chance(1.0 - (1.0 - p_min).powf(dt / 60.0 * 4.0)) {
+                    if !form_sticky && rng.chance(1.0 - (1.0 - p_min).dpowf(dt / 60.0 * 4.0)) {
                         let e = &mut self.els[i];
                         e.act = Act::Pursuing;
                         e.target = Some(j);

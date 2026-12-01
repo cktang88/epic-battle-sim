@@ -4,6 +4,7 @@
 use crate::data::{Kind, Registry, TerrainDef};
 use crate::geom::{dist_point_segment, point_in_poly, V2};
 use serde::{Deserialize, Serialize};
+use crate::fmath::DetMath;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "shape", rename_all = "snake_case")]
@@ -22,7 +23,7 @@ impl Shape {
             Shape::Rect { c, size, rot } => {
                 let r = rot.to_radians();
                 let d = p - V2::new(c[0], c[1]);
-                let (s, co) = r.sin_cos();
+                let (s, co) = r.dsin_cos();
                 let u = d.x * co + d.y * s;
                 let v = -d.x * s + d.y * co;
                 u.abs() <= size[0] * 0.5 && v.abs() <= size[1] * 0.5
@@ -166,12 +167,12 @@ impl Terrain {
                 match op {
                     HeightOp::Hill { c, r, h, rot } => {
                         let d = p - V2::new(c[0], c[1]);
-                        let (s, co) = rot.to_radians().sin_cos();
+                        let (s, co) = rot.to_radians().dsin_cos();
                         let u = (d.x * co + d.y * s) / r[0].max(1.0);
                         let v = (-d.x * s + d.y * co) / r[1].max(1.0);
                         let q = u * u + v * v;
                         if q < 9.0 {
-                            self.elev[i] += h * (-q).exp();
+                            self.elev[i] += h * (-q).dexp();
                         }
                     }
                     HeightOp::Ridge { pts, width, h } => {
@@ -182,7 +183,7 @@ impl Terrain {
                         }
                         let q = dmin / width.max(1.0);
                         if q < 3.0 {
-                            self.elev[i] += h * (-q * q).exp();
+                            self.elev[i] += h * (-q * q).dexp();
                         }
                     }
                     HeightOp::Tilt { bearing, grade } => {
@@ -300,14 +301,14 @@ impl Terrain {
 
     /// Tobler-like slope speed factor (foot), harsher for wheels/horses.
     pub fn slope_factor(slope: f32, kind: Kind) -> f32 {
-        let tob = (-3.5 * (slope + 0.05).abs()).exp() / (-3.5f32 * 0.05).exp();
+        let tob = (-3.5 * (slope + 0.05).abs()).dexp() / (-3.5f32 * 0.05).dexp();
         let k = match kind {
             Kind::Artillery | Kind::Engine => 1.6,
             Kind::Cavalry | Kind::Chariot | Kind::Elephant => 1.2,
             Kind::Vehicle => 0.7,
             _ => 1.0,
         };
-        tob.powf(k).clamp(0.08, 1.15)
+        tob.dpowf(k).clamp(0.08, 1.15)
     }
 
     /// Line of sight between two points with observer/target heights above ground.

@@ -2,6 +2,7 @@
 //! Every stochastic decision in the sim draws from a stream derived from
 //! (scenario seed, element id, tick) so runs are reproducible and
 //! independent of iteration order / threading.
+use crate::fmath::DetMath;
 
 #[derive(Clone, Debug)]
 pub struct Rng {
@@ -60,7 +61,7 @@ impl Rng {
             return 0.0;
         }
         if lambda < 30.0 {
-            let l = (-lambda).exp();
+            let l = (-lambda).dexp();
             let mut k = 0.0;
             let mut p = 1.0;
             loop {

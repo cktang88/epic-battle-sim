@@ -5,6 +5,7 @@ use crate::geom::V2;
 use crate::scenario::Weather;
 use crate::terrain::Terrain;
 use crate::world::parse_clock;
+use crate::fmath::DetMath;
 
 pub struct Env {
     pub w: Weather,
@@ -61,7 +62,7 @@ impl Env {
         let tw = 2400.0;
         self.light = ((clock - (self.sunrise - tw)) / (2.0 * tw)).clamp(0.0, 1.0).min(((self.sunset + tw) - clock) / (2.0 * tw)).clamp(0.0, 1.0);
         if dt > 0.0 && self.smoke_any {
-            let decay = 0.5f32.powf(dt / smoke_half_life.max(1.0)) * (1.0 - self.rain * 0.01);
+            let decay = 0.5f32.dpowf(dt / smoke_half_life.max(1.0)) * (1.0 - self.rain * 0.01);
             // advect by wind (semi-Lagrangian, nearest cell)
             let shift = self.wind * (dt / self.sc);
             let mut next = vec![0.0; self.smoke.len()];
