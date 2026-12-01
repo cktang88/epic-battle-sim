@@ -159,17 +159,60 @@ measure whether a mechanism generalises or was overfit. Results live in `heldout
 
 ### Fidelity
 
-`eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of 2^-error,
-weighted by aspect (events, leaders, losses, objectives, positions, dispositions).
+`eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of a closeness in
+[0, 1], averaged per aspect (checkpoints weighted by grade, A 3, B 2, C 1), then over the aspects with the battle's
+aspect weights. 100 means every run matches every checkpoint.
 
-**Dispositions** carry the most weight (3, against 1 for each other aspect). A disposition keyframe says, from the
-sources, where a command stood at a documented moment: its centre, facing, frontage, depth, and how far its bodies
-agreed on one front. Each component has a one-sigma source uncertainty. The keyframe scores the root mean square of
-the normalised differences z = diff/σ as exp(−z²/2), so 1σ off scores 0.61 and 2σ scores 0.14. A battle whose
-armies stand in the wrong places, or face the wrong way, is not that battle, whatever its casualty figures. 100 means every run matches every
-checkpoint. Latest measured values at the current defaults (8 seeds, measured after friendly
-interpenetration was removed and deploy-to-line adopted; noise is about ±5 per battle at 8 seeds). The
-previous 24-seed value is in brackets.
+| Aspect | Default weight | What it grades |
+|---|---|---|
+| `disposition` | 3 | Where each command stood at documented moments: centre, facing, frontage, depth, and how far its bodies agreed on one front |
+| `contact` | 3 | Who fought whom, and when: engagement keyframes per pair of commands |
+| `physical` | 2 | Physical plausibility of the run itself: no bodies through each other, no teleports, bodies facing the enemy, melee only in contact |
+| `objective`, `event`, `losses`, `leaders`, `position` | 1 | Winner and ground held; timed events (routs, contact, army break); loss bands; leaders killed; old point positions |
+
+A scenario's `grading` block can change any weight for what that battle was fought over (Thermopylae: the pass,
+not Persian casualties).
+
+- **Dispositions.** A keyframe says, from the sources, where a command stood at a documented moment. Each
+  component has a one-sigma source uncertainty; the keyframe scores the root mean square of the normalised
+  differences z = diff/σ as exp(−z²/2) (1σ off scores 0.61, 2σ 0.14; a keyframe within 1σ passes and scores 1).
+- **Contact.** An engagement keyframe (`"kind": "engagement"`) names a command or list of commands on each side
+  (`a`, `b`; subordinates included) and an expected state: `engaged` through a window [`from`, `to`],
+  `not_engaged` through a window, or `first_contact` at `at`, each with a timing sd in minutes. The engine logs,
+  every tick, which pairs of commands are touching (fugitives being cut down included) and which are hitting each
+  other with missiles; `mode` picks `melee` (default), `missile` or `any`, and `on` can require the contact to
+  strike `b` on its `flank`, `rear` or `flank_or_rear`. The timing miss over sd is a z, scored exp(−z²/2) with no
+  pass bonus: for a window the miss is the minutes that do not match, read as the equivalent timing shift. A lull
+  of up to 3 minutes is the same fight. The 15 battles carry 6-10 keyframes each, derived in
+  `docs/research/grading/<battle>.md` (section "Contact keyframes").
+- **Physical.** Computed from the run (the in-engine version of `scripts/analysis/realism_audit.py`, sampled
+  once a minute; teleports every tick). Hard invariants, with tolerance zero, each scored 1/(1 + violations):
+  formed friendly bodies overlapping, the X-crossings among them, formed enemy bodies interpenetrating outside
+  melee, fugitives running through a formed enemy body, and any step faster than a man (7 m/s) or a horse
+  (12 m/s). Soft measures, z = share / tolerance: formed bodies facing more than 60° away from the nearest free
+  enemy within 400 m (tolerance 10% of body-minutes) and bodies in melee with no enemy within 25 m (5%). `eval`
+  prints a `!!! PHYSICAL INVARIANTS VIOLATED` line for every battle with a hard violation.
+
+**Breakdown.** `eval` prints, per battle, every checkpoint, then the aspects (closeness, weight, points of
+fidelity each costs), the worst checkpoints ranked by points lost (what the median run did against what was
+expected, and the z per component), and a per-command table (mean disposition z for position, facing, front and
+depth; mean contact z; physical violations by its bodies). Given several scenarios it ends with a suite summary:
+mean closeness per aspect and the worst checkpoints overall.
+
+```bash
+battlesim eval scenarios/cannae.json --runs 4                  # text breakdown
+battlesim eval scenarios/*.json --runs 4 --top 10              # all battles, then the suite summary
+battlesim eval scenarios/*.json --runs 4 --json > eval.json    # the same as JSON
+BSIM_EVAL_JSON=1 battlesim eval ...                            # text plus one EVAL_JSON line per battle
+python3 scripts/analysis/fidelity_report.py eval.json --real-only > report.md
+python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-only   # A/B by aspect
+```
+
+The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
+
+Measured values at the current defaults (8 seeds, before the contact and physical aspects were added; noise is
+about ±5 per battle at 8 seeds). The previous 24-seed value is in brackets. The breakdown report has the values
+under the current score.
 
 | Battle | Fidelity | | Battle | Fidelity |
 |---|---|---|---|---|

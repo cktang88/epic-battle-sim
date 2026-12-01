@@ -202,80 +202,7 @@ fn real_main() {
                 }
             }
         }
-        "eval" => {
-            let path = args.get(2).expect("scenario path");
-            let runs: u64 = arg(&args, "--runs").map(|s| s.parse().unwrap()).unwrap_or(16);
-            // --seed0 N: first seed is N+1 (extend an earlier N-run eval with new seeds)
-            let seed0: u64 = arg(&args, "--seed0").map(|s| s.parse().unwrap()).unwrap_or(0);
-            let t0 = Instant::now();
-            let results: Vec<(Vec<battlesim::CheckResult>, battlesim::RunSummary)> = (0..runs)
-                .into_par_iter()
-                .map(|seed| {
-                    let mut w = load(path, Some(seed0 + seed + 1));
-                    w.run_to_end();
-                    (w.evaluate(), w.summary())
-                })
-                .collect();
-            println!("=== eval {} runs in {:.1}s", runs, t0.elapsed().as_secs_f32());
-            if results.is_empty() {
-                return;
-            }
-            let n = results.len() as f32;
-            let nsides = results[0].1.sides.len();
-            for s in 0..nsides {
-                let mut v: Vec<f32> = results.iter().map(|r| r.1.sides[s].losses / r.1.sides[s].men0.max(1.0)).collect();
-                v.sort_by(|a, b| a.partial_cmp(b).unwrap());
-                let name = &results[0].1.sides[s].name;
-                println!("  {:<28} loss% p10 {:>5.1}  p50 {:>5.1}  p90 {:>5.1}", name, v[(v.len() as f32 * 0.1) as usize] * 100.0, v[v.len() / 2] * 100.0, v[((v.len() as f32 * 0.9) as usize).min(v.len() - 1)] * 100.0);
-            }
-            let mut wins = std::collections::HashMap::new();
-            for r in &results {
-                *wins.entry(r.1.winner.clone().unwrap_or("-".into())).or_insert(0) += 1;
-            }
-            println!("  winners: {:?}", wins);
-            let ncp = results[0].0.len();
-            let mut score = 0.0;
-            let mut close = 0.0;
-            let mut asp: std::collections::BTreeMap<String, (f32, f32)> = Default::default();
-            let grading = load(path, Some(1)).grading.clone();
-            let mut wsum = 0.0;
-            for c in 0..ncp {
-                let passes = results.iter().filter(|r| r.0[c].pass).count() as f32;
-                let mut vals: Vec<f32> = results.iter().map(|r| r.0[c].value).collect();
-                vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
-                let cp = &results[0].0[c];
-                let wt = match cp.grade.as_str() {
-                    "A" => 3.0,
-                    "B" => 2.0,
-                    _ => 1.0,
-                };
-                // closeness: mean over runs of 2^-err (1 = within the historical band every run)
-                let cl = results.iter().map(|r| 2f32.powf(-r.0[c].err)).sum::<f32>() / n;
-                let a = asp.entry(cp.aspect.clone()).or_insert((0.0f32, 0.0f32));
-                a.0 += wt * cl;
-                a.1 += wt;
-                score += wt * passes / n;
-                close += wt * cl;
-                wsum += wt;
-                println!("   [{}] {:>5.1}%  close {:>4.2}  {:<30} median={:<9.3} {}", cp.grade, 100.0 * passes / n, cl, cp.id, vals[vals.len() / 2], cp.desc);
-            }
-            if wsum > 0.0 {
-                println!("  HISTORICAL CLOSENESS: {:.1}%  (mean 2^-error over checkpoints and runs)", 100.0 * close / wsum);
-                // per aspect, then weighted by what this battle was fought over (scenario grading)
-                let (mut num, mut den) = (0.0, 0.0);
-                for (k, (sv, sw)) in &asp {
-                    let g = grading.weight(k);
-                    println!("    {:<10} closeness {:>5.1}%  (battle weight {:.1})", k, 100.0 * sv / sw.max(1e-6), g);
-                    num += g * sv / sw.max(1e-6);
-                    den += g;
-                }
-                if !grading.note.is_empty() {
-                    println!("    weights: {}", grading.note);
-                }
-                println!("  BATTLE FIDELITY (aspect-weighted closeness): {:.1}%", 100.0 * num / den.max(1e-6));
-                println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum);
-            }
-        }
+        "eval" => eval_cmd(&args),
         "bench" => {
             let n: usize = arg(&args, "--elements").map(|s| s.parse().unwrap()).unwrap_or(5000);
             let minutes: f32 = arg(&args, "--minutes").map(|s| s.parse().unwrap()).unwrap_or(10.0);
@@ -357,4 +284,311 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
         })
         .collect();
     writeln!(f, "{}", serde_json::json!({"type": "snap", "t": w.t, "clock": w.clock_str(w.t), "els": els})).unwrap();
+}
+
+/// One run's results for the breakdown.
+struct EvalRun {
+    res: Vec<battlesim::CheckResult>,
+    sum: battlesim::RunSummary,
+    /// physical violations per command id (subordinates included), only non-zero
+    phys: Vec<(String, ([u32; battlesim::fidelity::NPHYS], [u32; 2]))>,
+}
+
+/// `battlesim eval A.json [B.json ...] [--runs N] [--seed0 N] [--json] [--top K]`
+/// Text report per battle (checkpoints, aspects, worst checkpoints by points lost, per-command
+/// table, physical-invariant warnings), then a suite summary when more than one battle is given.
+/// `--json`: the same as one JSON document on stdout. BSIM_EVAL_JSON=1: the text report followed
+/// by one line `EVAL_JSON {...}` per battle (for the pod, whose jobs keep the text output).
+fn eval_cmd(args: &[String]) {
+    let runs: u64 = arg(args, "--runs").map(|s| s.parse().unwrap()).unwrap_or(16);
+    // --seed0 N: first seed is N+1 (extend an earlier N-run eval with new seeds)
+    let seed0: u64 = arg(args, "--seed0").map(|s| s.parse().unwrap()).unwrap_or(0);
+    let top: usize = arg(args, "--top").map(|s| s.parse().unwrap()).unwrap_or(10);
+    let json_only = flag(args, "--json");
+    let json_line = std::env::var("BSIM_EVAL_JSON").is_ok();
+    let paths: Vec<String> = args.iter().skip(2).filter(|a| a.ends_with(".json")).cloned().collect();
+    assert!(!paths.is_empty(), "scenario path");
+    let mut battles: Vec<serde_json::Value> = vec![];
+    for path in &paths {
+        let v = eval_one(path, runs, seed0, top, !json_only);
+        if json_line && !json_only {
+            println!("EVAL_JSON {}", v);
+        }
+        battles.push(v);
+    }
+    if json_only {
+        println!("{}", serde_json::json!({"runs": runs, "seed0": seed0, "battles": battles}));
+        return;
+    }
+    if battles.len() > 1 {
+        print_suite(&battles, top);
+    }
+}
+
+fn mean(v: &[f32]) -> f32 {
+    if v.is_empty() {
+        0.0
+    } else {
+        v.iter().sum::<f32>() / v.len() as f32
+    }
+}
+
+fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
+    use battlesim::fidelity::{NPHYS, PHYS_HARD, PHYS_NAMES};
+    let t0 = Instant::now();
+    let out: Vec<EvalRun> = (0..runs)
+        .into_par_iter()
+        .map(|seed| {
+            let mut w = load(path, Some(seed0 + seed + 1));
+            w.run_to_end();
+            let phys = (0..w.cmds.len()).map(|c| (w.cmds[c].id.clone(), w.phys_for_cmd(c))).filter(|x| x.1 .0.iter().any(|&n| n > 0)).collect();
+            EvalRun { res: w.evaluate(), sum: w.summary(), phys }
+        })
+        .collect();
+    let w0 = load(path, Some(1));
+    let grading = w0.grading.clone();
+    let name = w0.name.clone();
+    let scen = std::path::Path::new(path).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    if text {
+        println!("=== eval {} runs in {:.1}s  [{}]", runs, t0.elapsed().as_secs_f32(), scen);
+    }
+    if out.is_empty() {
+        return serde_json::json!({"scenario": scen, "name": name, "runs": 0});
+    }
+    let n = out.len() as f32;
+    let nsides = out[0].sum.sides.len();
+    let mut sides_j = vec![];
+    for s in 0..nsides {
+        let mut v: Vec<f32> = out.iter().map(|r| r.sum.sides[s].losses / r.sum.sides[s].men0.max(1.0)).collect();
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let sname = &out[0].sum.sides[s].name;
+        let (p10, p50, p90) = (v[(v.len() as f32 * 0.1) as usize], v[v.len() / 2], v[((v.len() as f32 * 0.9) as usize).min(v.len() - 1)]);
+        if text {
+            println!("  {:<28} loss% p10 {:>5.1}  p50 {:>5.1}  p90 {:>5.1}", sname, p10 * 100.0, p50 * 100.0, p90 * 100.0);
+        }
+        sides_j.push(serde_json::json!({"id": out[0].sum.sides[s].id, "name": sname, "loss_p50": p50}));
+    }
+    let mut wins: std::collections::BTreeMap<String, u32> = Default::default();
+    for r in &out {
+        *wins.entry(r.sum.winner.clone().unwrap_or("-".into())).or_insert(0) += 1;
+    }
+    if text {
+        println!("  winners: {:?}", wins);
+    }
+    // per checkpoint, over runs
+    struct Cp {
+        id: String,
+        desc: String,
+        grade: String,
+        aspect: String,
+        wt: f32,
+        cl: f32,
+        pass: f32,
+        median: f32,
+        measured: String,
+        z: Vec<(String, f32)>,
+        cmds: Vec<String>,
+        lost: f32,
+    }
+    let ncp = out[0].res.len();
+    let mut cps: Vec<Cp> = vec![];
+    let mut score = 0.0;
+    let mut wsum = 0.0;
+    for c in 0..ncp {
+        let cp = &out[0].res[c];
+        let wt = match cp.grade.as_str() {
+            "A" => 3.0,
+            "B" => 2.0,
+            _ => 1.0,
+        };
+        let passes = out.iter().filter(|r| r.res[c].pass).count() as f32;
+        let mut vals: Vec<f32> = out.iter().map(|r| r.res[c].value).collect();
+        vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        // closeness: mean over runs of 2^-err (1 = within the historical band every run)
+        let cls: Vec<f32> = out.iter().map(|r| 2f32.powf(-r.res[c].err)).collect();
+        let cl = mean(&cls);
+        // the run whose closeness is the median one stands for "what the sim does"
+        let mut order: Vec<usize> = (0..out.len()).collect();
+        order.sort_by(|&a, &b| cls[a].partial_cmp(&cls[b]).unwrap());
+        let rep = &out[order[order.len() / 2]].res[c];
+        // mean z per component over the runs that have it
+        let mut z: Vec<(String, f32)> = vec![];
+        for (k, _) in &rep.z {
+            let v: Vec<f32> = out.iter().filter_map(|r| r.res[c].z.iter().find(|x| &x.0 == k).map(|x| x.1)).collect();
+            z.push((k.clone(), mean(&v)));
+        }
+        score += wt * passes / n;
+        wsum += wt;
+        cps.push(Cp { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect.clone(), wt, cl, pass: passes / n, median: vals[vals.len() / 2], measured: rep.measured.clone(), z, cmds: cp.cmds.clone(), lost: 0.0 });
+    }
+    // aspects: grade-weighted mean closeness; the battle's fidelity weights the aspects by `grading`
+    let mut asp: std::collections::BTreeMap<String, (f32, f32, u32)> = Default::default();
+    for c in &cps {
+        let a = asp.entry(c.aspect.clone()).or_insert((0.0, 0.0, 0));
+        a.0 += c.wt * c.cl;
+        a.1 += c.wt;
+        a.2 += 1;
+    }
+    let gsum: f32 = asp.keys().map(|k| grading.weight(k)).sum::<f32>().max(1e-6);
+    let mut num = 0.0;
+    for (k, (sv, sw, _)) in &asp {
+        num += grading.weight(k) * sv / sw.max(1e-6);
+    }
+    let fidelity = 100.0 * num / gsum;
+    // points of fidelity each checkpoint costs: its aspect's share of the score times its share
+    // of the aspect times what it misses
+    for c in cps.iter_mut() {
+        let a = asp[&c.aspect];
+        c.lost = 100.0 * grading.weight(&c.aspect) / gsum * c.wt / a.1.max(1e-6) * (1.0 - c.cl);
+    }
+    if text {
+        for c in &cps {
+            println!("   [{}] {:>5.1}%  close {:>4.2}  {:<30} median={:<9.3} {}", c.grade, 100.0 * c.pass, c.cl, c.id, c.median, c.desc);
+        }
+        println!("  HISTORICAL CLOSENESS: {:.1}%  (mean 2^-error over checkpoints and runs)", 100.0 * cps.iter().map(|c| c.wt * c.cl).sum::<f32>() / wsum.max(1e-6));
+        for (k, (sv, sw, nk)) in &asp {
+            let g = grading.weight(k);
+            let lost: f32 = cps.iter().filter(|c| &c.aspect == k).map(|c| c.lost).sum();
+            println!("    {:<11} closeness {:>5.1}%  (battle weight {:.1}, {:>2} checks, costs {:>4.1} pts)", k, 100.0 * sv / sw.max(1e-6), g, nk, lost);
+        }
+        if !grading.note.is_empty() {
+            println!("    weights: {}", grading.note);
+        }
+        println!("  BATTLE FIDELITY (aspect-weighted closeness): {:.1}%", fidelity);
+        println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum.max(1e-6));
+    }
+    // physical: hard invariants and per-command attribution
+    let phys_mean: Vec<f32> = (0..NPHYS).map(|k| mean(&out.iter().map(|r| r.res.iter().find(|x| x.id == format!("phys_{}", PHYS_NAMES[k])).map(|x| x.value).unwrap_or(0.0)).collect::<Vec<_>>())).collect();
+    let hard: Vec<(String, f32)> = (0..PHYS_HARD).filter(|&k| phys_mean[k] > 0.0).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect();
+    let mut ranked: Vec<&Cp> = cps.iter().collect();
+    ranked.sort_by(|a, b| b.lost.partial_cmp(&a.lost).unwrap());
+    if text {
+        if !hard.is_empty() {
+            let parts: Vec<String> = hard.iter().map(|(k, v)| format!("{k} {v:.1}")).collect();
+            println!("  !!! PHYSICAL INVARIANTS VIOLATED in {}: {} (mean per run; see phys_* below)", scen, parts.join(", "));
+        }
+        println!("  WORST CHECKPOINTS (points of fidelity lost; measured = the median run):");
+        for c in ranked.iter().take(top) {
+            let z: Vec<String> = c.z.iter().map(|(k, v)| format!("{k} {v:.2}")).collect();
+            println!("   -{:>4.1}  {:<11} {:<30} close {:.2}  z [{}]", c.lost, c.aspect, c.id, c.cl, z.join(", "));
+            println!("          measured: {}", c.measured);
+            println!("          expected: {}", c.desc.chars().take(200).collect::<String>());
+        }
+    }
+    // per command: disposition z per component, contact z, physical violations
+    let mut cmd_rows: std::collections::BTreeMap<String, (std::collections::BTreeMap<String, Vec<f32>>, Vec<f32>, f32)> = Default::default();
+    for (c, cp) in cps.iter().enumerate() {
+        for id in &cp.cmds {
+            let row = cmd_rows.entry(id.clone()).or_default();
+            row.2 += cp.lost;
+            if cp.aspect == "disposition" || cp.aspect == "contact" {
+                for r in &out {
+                    for (k, v) in &r.res[c].z {
+                        if cp.aspect == "contact" {
+                            row.1.push(*v);
+                        } else {
+                            row.0.entry(k.clone()).or_default().push(*v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // per command: hard violations per run; facing and melee gap as shares of its body-minutes
+    let mut phys_cmd: std::collections::BTreeMap<String, [f32; NPHYS]> = Default::default();
+    let mut phys_den: std::collections::BTreeMap<String, [f32; 2]> = Default::default();
+    for r in &out {
+        for (id, (v, d)) in &r.phys {
+            let e = phys_cmd.entry(id.clone()).or_insert([0.0; NPHYS]);
+            for k in 0..NPHYS {
+                e[k] += v[k] as f32 / n;
+            }
+            let dd = phys_den.entry(id.clone()).or_insert([0.0; 2]);
+            dd[0] += d[0] as f32 / n;
+            dd[1] += d[1] as f32 / n;
+        }
+    }
+    for (id, p) in phys_cmd.iter_mut() {
+        let d = phys_den.get(id).copied().unwrap_or([0.0; 2]);
+        p[5] = if d[0] > 0.0 { p[5] / d[0] } else { 0.0 };
+        p[6] = if d[1] > 0.0 { p[6] / d[1] } else { 0.0 };
+    }
+    // leaf commands with violations that no checkpoint names get a row too
+    for id in phys_cmd.keys() {
+        let leaf = w0.cmd_ix.get(id).map(|&c| w0.cmds[c].children.is_empty()).unwrap_or(false);
+        if leaf && !cmd_rows.contains_key(id) {
+            cmd_rows.insert(id.clone(), Default::default());
+        }
+    }
+    let mut rows: Vec<(String, serde_json::Value, f32)> = vec![];
+    for (id, (dz, cz, lost)) in &cmd_rows {
+        let p = phys_cmd.get(id).copied().unwrap_or([0.0; NPHYS]);
+        let comp = |k: &str| dz.get(k).map(|v| mean(v));
+        let j = serde_json::json!({
+            "command": id, "points_lost": lost,
+            "disp_z": {"pos": comp("pos"), "facing": comp("facing"), "front": comp("front"), "depth": comp("depth"), "n": dz.values().map(|v| v.len()).max().unwrap_or(0) as f32 / n},
+            "contact_z": if cz.is_empty() { None } else { Some(mean(cz)) }, "contact_n": cz.len() as f32 / n,
+            "phys": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), p[k])).collect::<std::collections::BTreeMap<_, _>>(),
+            "phys_hard": p[..PHYS_HARD].iter().sum::<f32>(),
+        });
+        rows.push((id.clone(), j, *lost));
+    }
+    rows.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
+    if text {
+        println!("  PER COMMAND (mean z over keyframes and runs; physical = violations per run attributed to its bodies):");
+        println!("   {:<18} {:>5}  {:>5} {:>6} {:>5} {:>5}  {:>7}  {:>6} {:>7} {:>6}", "command", "pts", "pos", "facing", "front", "depth", "contact", "hard", "away%", "mgap%");
+        let f = |v: &serde_json::Value| v.as_f64().map(|x| format!("{:.2}", x.abs())).unwrap_or("-".into());
+        for (id, j, lost) in &rows {
+            let d = &j["disp_z"];
+            let ph = &j["phys"];
+            println!(
+                "   {:<18} {:>5.1}  {:>5} {:>6} {:>5} {:>5}  {:>7}  {:>6.1} {:>7.1} {:>6.1}",
+                id.chars().take(18).collect::<String>(), lost, f(&d["pos"]), f(&d["facing"]), f(&d["front"]), f(&d["depth"]), f(&j["contact_z"]),
+                j["phys_hard"].as_f64().unwrap_or(0.0), 100.0 * ph["facing"].as_f64().unwrap_or(0.0), 100.0 * ph["melee_gap"].as_f64().unwrap_or(0.0)
+            );
+        }
+    }
+    serde_json::json!({
+        "scenario": scen, "name": name, "runs": runs, "seed0": seed0, "fidelity": fidelity,
+        "fidelity_score": 100.0 * score / wsum.max(1e-6),
+        "sides": sides_j, "winners": wins,
+        "aspects": asp.iter().map(|(k, (sv, sw, nk))| serde_json::json!({"aspect": k, "closeness": 100.0 * sv / sw.max(1e-6), "weight": grading.weight(k), "n": nk,
+            "points_lost": cps.iter().filter(|c| &c.aspect == k).map(|c| c.lost).sum::<f32>()})).collect::<Vec<_>>(),
+        "checkpoints": ranked.iter().map(|c| serde_json::json!({"id": c.id, "desc": c.desc, "grade": c.grade, "aspect": c.aspect, "closeness": c.cl, "pass": c.pass,
+            "median": c.median, "measured": c.measured, "z": c.z.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(), "commands": c.cmds, "points_lost": c.lost})).collect::<Vec<_>>(),
+        "commands": rows.iter().map(|r| r.1.clone()).collect::<Vec<_>>(),
+        "physical": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect::<std::collections::BTreeMap<_, _>>(),
+        "hard_violations": hard.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(),
+    })
+}
+
+/// Suite summary: mean closeness per aspect over the battles, and the worst checkpoints overall.
+fn print_suite(battles: &[serde_json::Value], top: usize) {
+    println!("\n=== SUITE ({} battles)", battles.len());
+    let fid: Vec<f32> = battles.iter().map(|b| b["fidelity"].as_f64().unwrap_or(0.0) as f32).collect();
+    println!("  mean battle fidelity {:.1}%", mean(&fid));
+    let mut asp: std::collections::BTreeMap<String, Vec<f32>> = Default::default();
+    for b in battles {
+        for a in b["aspects"].as_array().into_iter().flatten() {
+            asp.entry(a["aspect"].as_str().unwrap_or("").to_string()).or_default().push(a["closeness"].as_f64().unwrap_or(0.0) as f32);
+        }
+    }
+    for (k, v) in &asp {
+        println!("    {:<11} mean closeness {:>5.1}%  over {} battles", k, mean(v), v.len());
+    }
+    let mut all: Vec<(f32, String, String, String, String)> = vec![];
+    for b in battles {
+        for c in b["checkpoints"].as_array().into_iter().flatten() {
+            all.push((c["points_lost"].as_f64().unwrap_or(0.0) as f32, b["scenario"].as_str().unwrap_or("").into(), c["aspect"].as_str().unwrap_or("").into(), c["id"].as_str().unwrap_or("").into(), c["measured"].as_str().unwrap_or("").into()));
+        }
+    }
+    all.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    println!("  WORST CHECKPOINTS OVERALL (points of that battle's fidelity):");
+    for x in all.iter().take(top) {
+        println!("   -{:>4.1}  {:<14} {:<11} {:<30} {}", x.0, x.1, x.2, x.3, x.4.chars().take(110).collect::<String>());
+    }
+    let hard: Vec<String> = battles.iter().filter(|b| b["hard_violations"].as_object().map(|o| !o.is_empty()).unwrap_or(false)).map(|b| b["scenario"].as_str().unwrap_or("").to_string()).collect();
+    if !hard.is_empty() {
+        println!("  !!! PHYSICAL INVARIANTS VIOLATED in {} of {} battles: {}", hard.len(), battles.len(), hard.join(", "));
+    }
 }
