@@ -35,7 +35,7 @@ when they land work. Keep entries short and link to the audit report.
   Cynoscephalae.
 - [wip] Passage of lines: formed archer blocks pin their own infantry and knights behind them (the Hastings stand-off).
   The loose-body overlap at Cannae seeds 2 and 3 blocks `halt_feed_k`.
-- [done circ drying commit] Ground drying: FAO-56 hourly Penman-Monteith ET0 x the wet-soil Ke over a silt loam's TEW, from
+- [done 396cad3] Ground drying: FAO-56 hourly Penman-Monteith ET0 x the wet-soil Ke over a silt loam's TEW, from
   temp_c, humidity, the wind and the physio sun (`dry_et_k` 1, drying_report.md). Pod A/B 8 seeds +3.6/+2.3 (neutral);
   Waterloo +2.5/+1.7.
 - [open] Wetness is a single value for the whole field. Ground that differs across the field cannot be expressed:
@@ -91,7 +91,7 @@ when they land work. Keep entries short and link to the audit report.
   (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.
 
 ### Austerlitz (70.6 at 16 seeds; fr 15, al 1)
-- [done circ_austerlitz_report.md commit] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
+- [done 746cd04] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
   night ground and through Pratze (pp. 97-99). Vandamme now meets Miloradovich at about 09:15-09:45 (k_vandamme
   0.18 -> 0.82), the counter-attack fails by 11:13, and the Pratzen is held (circ_austerlitz_report.md).
 - [open] P6: the Russian Guard. In seed 1 it meets Bernadotte at Blasowitz at 11:30, then Vandamme at 12:30-13:00,
@@ -112,7 +112,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Waterloo (76.0 at 16 seeds; al 16)
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
-- [done circ_waterloo high_wall commit] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
+- [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in
   the day.
 - [open] P2 Hougoumont: the French get in through the garden's north hedge, round the Great Orchard. The garrison's
