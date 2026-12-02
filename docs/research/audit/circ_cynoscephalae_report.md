@@ -74,3 +74,24 @@ gaps on ground the map does not mark as broken. Both are geometry or engine ques
 - The Aetolian infantry strength: Livy 33.3.9 gives 600 foot and 400 horse [V], Plutarch Flam. 7 6,000 foot
   [S]; the scenario has 7,000 Aetolian foot and 1,200 Athamanians (Livy 33.3.10 [V]). Not a circumstance;
   recorded for the strength review.
+
+## Phase-by-phase pass (dp_, 2026-12-02)
+
+### 1. Aetolian foot 7,000 -> 6,000 (landed first, data only)
+
+Livy 33.3.9 in the Latin text reads 'Phaenea duce sex milia peditum cum equitibus quadringentis uenerunt' (The Latin
+Library [V]): 6,000 foot and 400 horse. Plutarch *Flam.* 7.2 agrees: 'six thousand infantry and four hundred
+cavalry were furnished by the Aetolians' (LacusCurtius, Perrin [V]). The 'six hundred' recorded above comes from
+the Roberts English translation on Perseus, which mistranslates *sex milia*. It is not the text. The scenario had
+14 × 500 = 7,000 Aetolian foot, a figure no source gives. Now 12 × 500 = 6,000, in two lines of six, with the east
+end kept beside the Athamanians. The 400 horse and Amynander's 1,200 Athamanians (Livy 33.3.10 'ducentis et
+mille') are unchanged.
+
+| 16 seeds (1-16) | before | after |
+|---|---|---|
+| historical fidelity score | 69.9 | 68.8 |
+| battle fidelity | 77.9 | 76.7 |
+| winners | rom 16 | rom 15, mac 1 |
+| Macedonian loss p50 | 96.8% | 79.6% |
+
+The drop is within noise for one battle at 16 seeds. `battlesim inv` seeds 1-4: 0 on every count.

@@ -27,7 +27,7 @@ when they land work. Keep entries short and link to the audit report.
 ## Per battle (weakest first)
 
 ### Leuctra (60)
-- [wip] P4, the fight round the king, is the first divergence. The fronts lock and the 12-deep Spartiates are never
+- [blocked deep-column push; cohesion at low loss] P4, the fight round the king, is the first divergence (phase pass 2475a16: P1-P3 match; no missing sourced input found; 8 seeds 62.7, B 4 / S 4). The fronts lock and the 12-deep Spartiates are never
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
@@ -51,7 +51,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Cynoscephalae (74)
 - [wip] A 670 m gap between the wings.
-- [wip] The Aetolian infantry is 7,000; Livy has 600.
+- [done AETOL] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
 - [wip] The early collapse comes at 09:55; historically 10:30-12:30. It is driven by the right's open east flank.
 
 ### Waterloo (75)

@@ -674,12 +674,13 @@
        "units": [
         {
          "type": "greek_light",
-         "count": 14,
+         "count": 12,
          "men": 500,
          "name": "Aetolian foot",
+         "note": "Strength (circ_cynoscephalae_report.md, phase pass): 6,000 Aetolian foot. Livy 33.3.9 [V, Latin, thelatinlibrary]: 'Phaenea duce sex milia peditum cum equitibus quadringentis uenerunt'; Plutarch Flam. 7.2 [V, LacusCurtius, Perrin]: 'six thousand infantry and four hundred cavalry were furnished by the Aetolians'. The 'six hundred' of the Roberts English on Perseus renders sescenti for sex milia and is not the Latin text. Was 14 x 500 = 7,000 (no source). The 400 horse (4 x 100) and Amynander's 1,200 Athamanians (Livy 33.3.10 'ducentis et mille') stand.",
          "line": [
           [
-           650,
+           743,
            2770
           ],
           [
@@ -691,9 +692,9 @@
          "formation": "skirmish",
          "ranks": 19,
          "experience": 0.5,
-         "per_line": 7,
+         "per_line": 6,
          "line_gap": 85,
-         "layout_note": "Open order (skirmish: 3 m a man, 4 m a rank): 500 men 19 deep are 79 m wide and 76 m deep, no deeper than wide (was 8 deep: 188 m in a 60 m slot). Fourteen such bodies need 1.1 km, more than the ground between the Aetolian horse and the Athamanians, so they stand in two lines of seven, 85 m apart."
+         "layout_note": "Open order (skirmish: 3 m a man, 4 m a rank): 500 men 19 deep are 79 m wide and 76 m deep, no deeper than wide (was 8 deep: 188 m in a 60 m slot). Twelve bodies (6,000, Livy 33.3.9) stand in two lines of six, the east end kept at x 1217 beside the Athamanians (was fourteen: Fourteen such bodies need 1.1 km, more than the ground between the Aetolian horse and the Athamanians, so they stood in two lines of seven, 85 m apart)."
         },
         {
          "type": "greek_light",
