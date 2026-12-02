@@ -22,7 +22,7 @@ Confidence: the sequence of the battle in Arrian (crossing, Porus' son, cavalry 
 | Source | Status | Notes |
 |---|---|---|
 | Arrian *Anabasis* 5.8–19 | Read: chapters XIII–XVIII (Wikisource, Chinnock) | Based on Ptolemy and Aristobulus. Arrian states he follows Ptolemy where the accounts differ [A5.14]. Most reliable. Chapters XII, XIV and XIX partly read. |
-| Curtius 8.13–14 | Not retrieved | Needed for the elephant episode, drivers and axes, and elephant count (about 85 [brief]). |
+| Curtius 8.13–14 | Latin read (Thayer, Vogel 1880; la.wikisource) | 8.13.6 elephant count: the vulgate reads "LXXX et V" (85; la.wikisource [V], Gibbon's "eighty-five"), the Thayer/Vogel text prints "CLXXX et V" (185) [V]. Elephant episode 8.14.18-30 read (elephant_amok_report.md). |
 | Diodorus 17.87–88 | Not retrieved | Porus 20,000 infantry, 2,000 horse, about 300 chariots, about 200 elephants (brief). Casualties: over 12,000 Indians killed, about 9,000 captured (brief). Arrian footnotes give Diodorus' figure of more than 12,000 killed [A5.18 n.1]. |
 | Plutarch *Alexander* 60 | Not retrieved | Elephant narrative. |
 | Bosworth, *Historical Commentary on Arrian* (1980) | Cited in the battles brief and in a 2022 thesis; not read | Includes a topography of the Hydaspes and a diagram of the crossing, per the thesis bibliography. |
@@ -39,7 +39,7 @@ Confidence: the sequence of the battle in Arrian (crossing, Porus' son, cavalry 
 
 1. **Coenus's flank attack.** Tarn [via JHS] argued that Alexander did not charge at all: he sent Coenus away, so that the Indian cavalry would charge him, and Coenus could then take them in the rear. The JHS article argues against this reading. Arrian's text [A5.16–17] has Coenus go round to the enemy right with his own regiment and that of Demetrius, and "keep close behind the barbarians" once they rode out. Arrian says the Indian cavalry was compelled to face both ways [A5.17]. The sim should model Coenus as a discretionary flank order with an initiative-based trigger (not a scripted turn), and report the Tarn case as a disputed option.
 2. **Elephant array.** Arrian says the elephants were placed "not less than a plethrum apart" [A5.15] in front of the infantry. The JHS article says the eight-rank elephant formation in some reconstructions is not supported by the sources. If the elephants stood in one line at the stated spacing, the Indian front would have been about five miles (about 8 km). This is a consistency check on the sim's geometry (§3.2).
-3. **Porus' strength.** Arrian [A5.15]: 30,000 infantry, 4,000 cavalry, 300 chariots, 200 elephants. Diodorus [D]: 20,000 infantry, 2,000 cavalry, about 300 chariots, about 200 elephants. Curtius [C]: about 85 elephants (brief). Arrian's totals are the working figure, with Diodorus as the low band.
+3. **Porus' strength.** Arrian [A5.15]: 30,000 infantry, 4,000 cavalry, 300 chariots, 200 elephants. Diodorus [D]: 20,000 infantry, 2,000 cavalry, about 300 chariots, about 200 elephants. Curtius 8.13.6: 85 elephants in the vulgate ("LXXX et V"), 185 in Thayer's Vogel text ("CLXXX et V") [V, Latin]. Arrian's totals are the working figure, with Diodorus as the low band. **Departure (elephants):** the scenario carries 85, below the rule's 130-200, because 130-200 beasts at Arrian's own plethron interval make a 4.0-6.1 km front that, with the wing infantry and horse, does not fit the map between the river and its east edge; see the note on `ind_eleph` and elephant_amok_report.md.
 4. **Porus' son's force.** Arrian reports two accounts [A5.14]: Aristobulus gives about 60 chariots, Ptolemy gives 2,000 cavalry and 120 chariots. Arrian follows Ptolemy.
 5. **Whether the phalanx opened lanes for elephants, and whether light troops targeted mahouts or legs.** The brief lists these as established. **The Arrian chapters read in this session do not say so** (see §1.3).
 
@@ -80,7 +80,7 @@ From Arrian [A5.15] (fetched):
 | **Porus' garrison at camp** | Few elephants with a small force | Elephants | Left at camp to deter Craterus's cavalry [A5.15] |
 | **Porus' son** (sent to meet the crossing) | Ptolemy: 2,000 cavalry and 120 chariots. Aristobulus: about 60 chariots [A5.14] | Horse and chariots | Destroyed early by Alexander's horse archers, the chariots easily put to rout [A5.14]. Killed [L] |
 
-Brief-derived numbers (for comparison only): Diodorus 20,000 infantry, 2,000 horse, 300 chariots, about 200 elephants [D]. Curtius about 85 elephants [C].
+Brief-derived numbers (for comparison only): Diodorus 20,000 infantry, 2,000 horse, 300 chariots, about 200 elephants [D]. Curtius 85 elephants (vulgate; 185 in Thayer/Vogel) [V].
 
 ### 2.3 Equipment and formation depths (estimates)
 

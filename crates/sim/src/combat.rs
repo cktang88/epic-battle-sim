@@ -3324,6 +3324,7 @@ impl World {
     /// Rampaging elephants trample whatever they touch, friend or foe.
     pub fn rampage_phase(&mut self) {
         let n = self.els.len();
+        let mut touched = vec![false; if self.tun.eleph_amok_k > 0.0 { n } else { 0 }];
         for i in 0..n {
             if self.els[i].act != Act::Rampage || !self.els[i].active() {
                 continue;
@@ -3343,8 +3344,16 @@ impl World {
                     let mut rng = self.rng(i as u64, j as u64 + 0xE1E);
                     let c = rng.poisson(cas);
                     self.casualties(j, c, Cause::Trample, 3.0);
-                    let v = &mut self.els[j];
-                    v.cohesion = (v.cohesion - 0.03 * self.dt).max(0.0);
+                    if self.tun.eleph_amok_k > 0.0 {
+                        let lost = self.amok_disorder(i, j, beasts);
+                        touched[j] = true;
+                        let v = &mut self.els[j];
+                        v.trampled += lost;
+                        v.cohesion = (v.cohesion * (1.0 - lost)).max(0.0);
+                    } else {
+                        let v = &mut self.els[j];
+                        v.cohesion = (v.cohesion - 0.03 * self.dt).max(0.0);
+                    }
                 }
             }
             // mahouts kill their maddened beasts (Livy's chisel)
@@ -3355,6 +3364,54 @@ impl World {
                 self.casualties(i, crew.min(men), Cause::Fire, 0.0);
             }
         }
+        // (eleph_amok_k) out of the beasts' reach the trampled lanes close up as fast as the body
+        // re-dresses its files (morale.rs: 0.06 x regen x (0.5 + drill/2) a minute); until then a
+        // beast blundering back into the same lane finds it already broken
+        let dtm = self.dt / 60.0;
+        for (j, t) in touched.into_iter().enumerate() {
+            let e = &self.els[j];
+            if !t && e.trampled > 0.0 {
+                let close = 0.06 * self.reg.formations[e.form].regen * (0.5 + e.drill * 0.5) * dtm;
+                self.els[j].trampled = (e.trampled - close).max(0.0);
+            }
+        }
+    }
+
+    /// (eleph_amok_k) The share of body `j`'s order lost this tick to rampaging elephant body `i`
+    /// (`beasts` animals). A maddened beast disorders the files it runs through, not the whole body:
+    /// its lane is its own breadth (the 3 m element of `elephant_line`, phys.rs occ), and the beasts,
+    /// a plethron apart (Arrian 5.15.5), meet `j` in the share of their line that `j`'s front spans,
+    /// so the files they cross are f = beasts x elem_w / the wider of the two fronts (0.1 for a
+    /// line at Arrian's interval). The lane is disordered as the beast runs through `j`'s depth at
+    /// its run (rampage is pace 2, movement.rs): f x run / depth a second, and a lane once trampled
+    /// is not trampled again (`trampled` stops at f; it closes up at the re-dressing rate once the
+    /// beasts are out of it). Men who get out of the beast's way lose no order to it: a body in open
+    /// order lets it through its intervals (Polybius 15.12.4, the beasts passed down the lanes at
+    /// Zama; Livy 30.33.13-16, the velites ran back into them), and drilled close order (drill above
+    /// the ordinary 1: files opened on the word, as for the chariots at Gaugamela, Arrian 3.13.6)
+    /// that sees it come (on its front), is not locked in a fight and has ground to give steps out of
+    /// its path (Arrian 5.17.6 [V]: "the Macedonians retired whenever they were assailed, for they
+    /// rushed at the beasts in a more open space", and followed and shot at them as they turned).
+    /// Bodies that cannot -- untrained, taken in flank or rear, "cooped up in a narrow space" with
+    /// the beasts (Arrian 5.17.6-7), or locked in a fight -- have the lane trampled. Casualties stay
+    /// with the trample term above.
+    fn amok_disorder(&self, i: usize, j: usize, beasts: f32) -> f32 {
+        let (ei, ej) = (&self.els[i], &self.els[j]);
+        let fi = &self.reg.formations[ei.form];
+        let fj = &self.reg.formations[ej.form];
+        let lane = if fi.elem_w > 0.0 { fi.elem_w } else { fi.file_w };
+        let f = (beasts * lane / ei.width.max(ej.width).max(1.0)).clamp(0.0, 1.0);
+        let left = (f - ej.trampled).max(0.0);
+        if left <= 0.0 || !fj.formed_order() {
+            return 0.0;
+        }
+        let away = (ej.pos - ei.pos).norm();
+        let opens = self.els[j].drill > 1.0 && !ej.melee_any && self.line_aspect(j, i) == Aspect::Front && self.room_step(j, away, lane) >= 0.5 * lane;
+        if opens {
+            return 0.0;
+        }
+        let run = self.reg.unit_types[ei.ut].run;
+        (f * run * self.dt / ej.depth.max(1.0)).min(left) * self.tun.eleph_amok_k.min(1.0)
     }
 }
 

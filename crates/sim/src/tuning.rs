@@ -1940,6 +1940,19 @@ pub struct Tuning {
     /// their own men). Adopted (default 1): local A/B +3.1 at 4 seeds on main 286f39f (the four
     /// battles with elephants; the others cannot change), inv 0, audit face3 -4.8. 0 = old.
     pub eleph_open_k: f32,
+    /// (eleph_amok_k, elephant_amok_report.md) 1 = a rampaging elephant body disorders only the
+    /// files its beasts run through: the share of the front crossed (beasts x the beast's 3 m lane /
+    /// the wider front: 0.1 at Arrian's plethron interval, 5.15.5) at the rate the beast runs
+    /// through the depth, once per lane, the lane closing up at the body's re-dressing rate. None
+    /// for open order (Polybius 15.12.4, Livy 30.33.13-16: the lanes at Zama) or for drilled close
+    /// order (drill above the ordinary 1) that sees the beast coming, is not locked in a fight and
+    /// has ground to give (Arrian 5.17.6 [V]: the Macedonians "retired whenever they were assailed,
+    /// for they rushed at the beasts in a more open space"; 3.13.6 the files opened for the
+    /// chariots at Gaugamela). Adopted (default 1): 16 seeds on the four elephant battles Hydaspes
+    /// 73.8 -> 71.3, Zama 78.7 -> 79.5, Gaugamela 81.7 -> 81.9, Cynoscephalae 74.8 -> 74.6 (sum
+    /// -1.7, threshold 20; the other battles cannot change), inv 0, audit face3 11.1 -> 9.9 summed.
+    /// 0 = old: a flat 0.03 a second off any body touched, unsourced.
+    pub eleph_amok_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2344,6 +2357,7 @@ impl Default for Tuning {
             wing_pursuit_k: 0.0,
             recall_rear_k: 0.0,
             eleph_open_k: 1.0,
+            eleph_amok_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

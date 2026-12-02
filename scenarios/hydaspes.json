@@ -710,6 +710,7 @@
          "count": 5,
          "men": 68,
          "name": "Elephants (17)",
+         "note": "85 beasts (5 bodies x 17, crew 4) a plethron apart over 2.55 km (Arrian 5.15.5 [V]). Counts: Arrian 5.15.4 'about 200' [S, grading doc V]; Diodorus 17.87.2 'one hundred and thirty' [V, Thayer/Loeb]; Curtius 8.13.6 'LXXX et V' = 85 in the vulgate text [V, Latin, la.wikisource; Gibbon ch. 1 n. cites 'eighty-five'], but the Thayer (Vogel 1880) text prints 'CLXXX et V' = 185 [V]. The conduct doc's rule (Arrian's totals the working figure, Diodorus the low band) would put the count at 130-200, which at Arrian's own plethron interval is a 4.0-6.1 km elephant front: with the wing infantry and horse beyond it that does not fit between the river (x ~400) and the map's east edge (7.4 km). The scenario keeps 85 as an explicit departure from the rule, forced by the frame, not chosen for the score; the beast count enters no loss check (grading/hydaspes.md 5).",
          "facing": 0,
          "line": [
           [
@@ -1516,7 +1517,7 @@
    "facing_sd": 10,
    "front": 4350,
    "front_sd": 1750,
-   "desc": "Porus' elephants in one line before the whole infantry front, 'each animal being not less than a plethrum apart' (Arrian 5.15.5 [V]), facing north toward Alexander's landing. Front: 85 elephants (Curtius 8.13.6 [S]) at a plethron (30.8 m) = 2.6 km; Diodorus' 130 (17.87.2 [S]) gives 4.0 km and Arrian's 200 (5.15.4 [V]) 6.1 km, so the front is centred on the middle of the sources' range, 2.6-6.1 km: 4,350 +-1,750 (scoring review 2026-12-01; it was 2,600 +-1,000 around Curtius alone, which put Arrian 3.5 sd off). Centre of the plain the map marks as firm ground; sd 300."
+   "desc": "Porus' elephants in one line before the whole infantry front, 'each animal being not less than a plethrum apart' (Arrian 5.15.5 [V]), facing north toward Alexander's landing. Front: 85 elephants (Curtius 8.13.6 [V, 'LXXX et V' in the vulgate; Thayer/Vogel prints 'CLXXX et V', 185]) at a plethron (30.8 m) = 2.6 km; Diodorus' 130 (17.87.2 [V]) gives 4.0 km and Arrian's 200 (5.15.4 [V]) 6.1 km, so the front is centred on the middle of the sources' range, 2.6-6.1 km: 4,350 +-1,750 (scoring review 2026-12-01; it was 2,600 +-1,000 around Curtius alone, which put Arrian 3.5 sd off). Centre of the plain the map marks as firm ground; sd 300."
   },
   {
    "id": "hyd_d0700_ind_centre",

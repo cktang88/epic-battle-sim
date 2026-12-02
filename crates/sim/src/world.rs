@@ -250,6 +250,8 @@ pub struct Element {
     pub breach_left: f32,
     pub flank_hit_left: f32,
     pub rampage_dir: V2,
+    /// (eleph_amok_k) share of the body's files trampled by rampaging beasts still in it
+    pub trampled: f32,
     /// has routed at least once (elite_demor_cap: the army takes the shock of an elite body's flight once)
     pub routed_once: bool,
     /// Last time this body was in melee, took casualties or was shot at (army_rule: committed).
@@ -1202,6 +1204,7 @@ impl World {
                 breach_left: 0.0,
                 flank_hit_left: 0.0,
                 rampage_dir: V2::ZERO,
+                trampled: 0.0,
                 routed_once: false,
                 engaged_t: -1e9,
                 fresh_seen: 0.0,
