@@ -1594,6 +1594,17 @@ pub struct Tuning {
     /// adopted: pod A/B neutral at 24 seeds (sum -1.1, threshold 16) but Leuctra 66.1 -> 62.3
     /// (circ_leuctra_report.md, dm_ section).
     pub pin_behind_k: f32,
+    /// (helpless_k) 1 = foot in melee packed by the press (press_k `packed`, the share of its men with
+    /// no room to strike) takes the unanswered-harm drain m_unanswered on that share, as under fire
+    /// it cannot answer, counted once with the fire term (the larger). Du Picq, Battle Studies (lines
+    /// 7340-7343, 7848-7855 of the Gutenberg text, dupicq_battle_studies.md): exposed 'to injury
+    /// without being able to return blow for blow'; 'the instinct of man is not to let himself be
+    /// killed without defending himself'. Leuctra: the Spartiates packed against their own line sat
+    /// with their blows and shove at zero for 40+ min at morale above 0.8 (circ_leuctra_report.md 6).
+    /// 0 = old. Default 1: pod A/B 24 seeds +0.5 (threshold 16; Leuctra +1.8, Cannae -2.3); inv 0 on
+    /// 15 battles x seeds 1-4; audit (Leuctra, Cannae, seeds 1-4) face3 2.30 -> 1.76, holes 0.99 ->
+    /// 0.85, drift_idle 0.
+    pub helpless_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2624,6 +2635,7 @@ impl Default for Tuning {
             fug_solid_k: 2.0,
             nobay_k: 1.0,
             pin_behind_k: 0.0,
+            helpless_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,

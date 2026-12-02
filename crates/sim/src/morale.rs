@@ -390,10 +390,21 @@ impl World {
             } else {
                 tun.m_unanswered
             };
-            if e.incoming_tick > 0.0 && !e.can_reply && tun.fire_harm <= 0.0 {
-                drain += m_unans;
+            // (helpless_k) a body packed in the press, its men with no room to strike (press_k
+            // `packed`: their blows and shove fall with 1 - packed), takes the harm it cannot answer
+            // as under fire it cannot answer: the same m_unanswered, on the share of men so held, and
+            // counted once with the fire term (the larger of the two). Du Picq (Battle Studies, lines
+            // 7340-7343): the pike 'exposed him to injury without being able to return blow for blow',
+            // which the soldier felt as 'a passive role'; Napoleon via du Picq (7848-7855): 'the
+            // instinct of man is not to let himself be killed without defending himself' -- past a
+            // point he 'will go either forward or back'. Tuning::helpless_k.
+            let unans_fire: f32 = if e.incoming_tick > 0.0 && !e.can_reply && tun.fire_harm <= 0.0 { 1.0 } else { 0.0 };
+            let helpless = if tun.helpless_k > 0.0 && e.melee_any && e.kind == Kind::Infantry { e.packed.clamp(0.0, 1.0) } else { 0.0 };
+            let unans_share = unans_fire.max(helpless);
+            if unans_share > 0.0 {
+                drain += m_unans * unans_share;
                 for b in 0..2 {
-                    drain_b[b] += wf[b] * m_unans;
+                    drain_b[b] += wf[b] * m_unans * unans_share;
                 }
             }
             // continuing drain while friends in view are running: a rate per routing neighbour, not
@@ -506,7 +517,7 @@ impl World {
                     tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
                     tun.m_supp_k * e.suppression.min(1.5) * sens,
                     fl * sens,
-                    if e.incoming_tick > 0.0 && !e.can_reply && tun.fire_harm <= 0.0 { m_unans * sens } else { 0.0 },
+                    m_unans * unans_share * sens,
                     tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * (1.0 - 0.5 * aura.min(1.0)) * sens,
                     army_term * sens,
                     (m_fat * e.fatigue + horse_fear) * sens,
@@ -530,7 +541,9 @@ impl World {
                     let tg = if fat_in_target { rtarget - tun.m_fatigue / tun.rec_k0.max(1e-6) * sens * fat_b[b] } else { rtarget };
                     m + (rk * (tg - m) - drain_b[b] * sens) * dtm - wb[b] * shock
                 } else if blow_only {
-                    let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick);
+                    // (helpless_k) the press one can neither yield to nor answer is a blow, not a fear
+                    // the leaders' recovery soaks up: the body is being crushed and struck
+                    let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick) + wf[b] * m_unans * (unans_share - unans_fire).max(0.0);
                     let other = (drain_b[b] - blow).max(0.0);
                     m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - wb[b] * shock
                 } else {
