@@ -69,7 +69,7 @@ when they land work. Keep entries short and link to the audit report.
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
-- [open, dm_] bend_k (a line bends where a neighbour beside it blocks the step back; only a friend behind pins) landed off: pod 24 seeds -1.3, Leuctra +3.5 (8 local seeds 67 -> 80, B 4 -> 7). Blocked on inv: Zama seed 1 has 2 friend overlaps (give_way, loose Numidians / Hastati, a changed trajectory, movement owner). Depth bands (staying power) tested: Leuctra worse; no new sourced mechanism.
+- [done bend_k + press_wall_k, dm_] A line bends where a neighbour beside it blocks the step back, and only a friend behind pins it. The Zama blocker's root: a loose body (the Numidian horse) marched onto friends locked in melee and stopped there (press_wall_k: no passage through ranks in the press; Polybius 15.9.9, 15.13.1; Livy 8.8.5-9). Pod 24 seeds -8.4 (neutral); inv 0 on 15 x 4. Left open: press_wall_k alone exposes a give_way/bout overlap in Pydna seed 1 (principes 5/6), root not found.
 - [done helpless_k, dm_] A packed body that cannot strike loses morale (du Picq): pod 24 seeds +0.5, Leuctra +1.8, Cannae -2.3; inv 0.
 - [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
@@ -237,6 +237,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Marathon (81.4 at 24 seeds; gr 24)
 - [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
+- [done, dm_, docs] Kill ratio checked (circ_marathon_report.md): the ~17:1 blow ratio is mostly armour against weapon (penetration 0.87 vs 0.18) and agrees with Hdt. 9.62-63 ('light-armed against hoplites'). The low Greek and Persian dead follow from the unbroken centre, not from the exchange.
 - [open, dm_] Marathon centre (Hdt. 6.113): the 4-deep Greek centre and the 15-deep Persians push almost evenly (s 0.04-0.07); the Greeks win by blow power 1.6 vs 0.1. Needs the hoplite-vs-sparabara kill ratio (melee owner) or a heavier depth law; circ_leuctra_report.md section 6.
 - [done nerve_once_k, circ_marathon_report.md] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
   blocks re-rolled the charge nerve test (~7 tests per run-in, most taxeis faltered short); `nerve_once_k` keeps one

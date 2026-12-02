@@ -81,3 +81,32 @@ persian_e_routs close 0.80 -> 0.89, mar_pers_killed 0.43 -> 0.56; centre_broken 
 - P3: the thin centre broken by the deep Persian blocks (deep-column push owner; cohesion owner for the break).
 - Greek dead 0.2% against 1.9% (follows P3).
 - Callimachus' death at the ships (6.114): leader risk in the pursuit.
+
+## The hoplite-against-light-foot kill ratio (dm_, 2026-12-02)
+
+Centre pair, seed 1, t 1170-1240 s (`BSIM_DEBUG_MTERMS`). The Athenian taxis's blows on the Persian and Sakae block
+against theirs on it, factor by factor:
+
+| factor | Athenians on the Persians | Persians on the Athenians | ratio |
+|---|---|---|---|
+| engaged men | 65.6 | 48.9 | 1.34 |
+| blow (`melee`) | 0.014 | 0.008 | 1.75 |
+| quality term | 1.15 | 1.06 | 1.09 |
+| formation melee_mult | 1.10 (hoplite phalanx) | 0.80 (deep_mass) | 1.38 |
+| penetration, defeat_prob | 0.87 (pen 0.55 against 0.20 + 0.5 x 0.15) | 0.18 (pen 0.40 against 0.55 + 0.5 x 0.25) | 4.9 |
+
+Product about 17: armour against weapon is most of it. The sources do not contradict that asymmetry. At Plataea the
+Persians 'in courage and in strength ... were not inferior to the others, but they were without defensive armour',
+'unversed in war and unequal to their opponents in skill', 'contending light-armed against hoplites' (Hdt. 9.62-63,
+Macaulay translation, Wikisource [V]). Overall Marathon dead were 6,400 to 192,
+33:1 (6.117 [V]).
+
+The quantitative misses are elsewhere. Greek dead 0.2% against 1.9%, Persian dead 5.9% against 25.6%, and a sim ratio
+of 85:1 all follow the unbroken Greek centre. Herodotus' centre was broken and pursued inland (6.113), which is where
+Greeks die. The Persians in turn die in the pursuit to the ships, which needs the wings' envelopment of a centre that
+has gone forward. The centre holds because the push is even (87 against 78-83 per pair; depth 1.78/1.35 against
+armour 0.88/1.28 and quality) and it loses 14-34 men an hour. Thermopylae's low Greek dead is the same shape: Hdt.
+7.225 has the last stand 'overwhelmed with missiles', not cut down in melee.
+
+No change to the kill ratio. What remains for P3 is the thin centre's break (the depth law, and the Persian rear ranks
+shooting over the shield wall: `close_fire_m`, off).

@@ -1319,6 +1319,24 @@ impl World {
             // (occ_k) between an elephant or chariot body and a friend, the gap is between the ground
             // the beasts stand on: a friend goes through the intervals between beasts, and beasts
             // through the intervals between friends (Polybius 15.12.4; Livy 30.33.1-3; Arrian 3.13.6)
+            // (press_wall_k) a formed friend locked in hand contact has no lanes to pass through: its
+            // files are closed up on the enemy, so a loose body marching (not fleeing) may not go
+            // through its ranks; a passage of lines is made through the intervals before the lines
+            // close or in a relief, not through men in the press (Polybius 15.9.9, 15.13.1; Livy
+            // 8.8.5-9; phys.rs `transit`: a loose body may cross a line but not stand on it)
+            let press_wall = self.tun.press_wall_k > 0.0
+                && loose
+                && !big(e.kind)
+                && !fleeing
+                && o.side == side
+                && !o.state.fleeing()
+                && o.fighting()
+                && matches!(o.kind, Kind::Infantry | Kind::Cavalry)
+                && self.reg.formations[o.form].file_w < 2.0
+                && (o.melee_any || o.lull_left > 0.0)
+                && !self.passing_lines(j)
+                && !self.passing_lines(i);
+            let room = room || press_wall;
             let occ_pair = room && self.tun.occ_k > 0.0 && (big(e.kind) || big(o.kind)) && (self.beast_body(i) || self.beast_body(j));
             let gj = |mine: &crate::geom::Obb| -> f32 {
                 if occ_pair {

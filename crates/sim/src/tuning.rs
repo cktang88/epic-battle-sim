@@ -1656,10 +1656,22 @@ pub struct Tuning {
     /// it (room_behind, as pin_behind_k). Plut. Aem. 20.4, Livy 44.41.6-7 (parts of a line pushed
     /// back while others press on); Polybius 18.30.4 and Hdt. 7.223 for the pin from behind.
     /// Leuctra: the Spartiates' step back was blocked by the morae beside them 1,190-2,597 times a
-    /// run (circ_leuctra_report.md 6). Not adopted yet: pod A/B 24 seeds -1.3 (threshold 16; Leuctra
-    /// +3.5, Cynoscephalae -2.2), but inv shows 2 friend overlaps in Zama seed 1 (Hastati W 2 /
-    /// Numidians 10 by give_way at t 4082, not on a bend step: a changed trajectory). 0 = old.
+    /// run (circ_leuctra_report.md 6). Default 1 with press_wall_k, which removes the Zama seed 1
+    /// overlap that blocked it (a loose body marching onto friends in melee): pod A/B 24 seeds -8.4
+    /// (threshold 16; Cannae +1.4, Cynoscephalae -2.9); inv 0 on 15 x 1-4; audit (Leuctra, Zama,
+    /// Cynoscephalae, Pydna, seeds 1-4) holes 1.47 -> 1.37, idle_off 0.96 -> 0.84, drift_idle 0,
+    /// face3 5.41 -> 5.61. 0 = old.
     pub bend_k: f32,
+    /// (press_wall_k) 1 = a loose body of men or horse marching (not fleeing) may not pass through
+    /// the ranks of a formed friend locked in hand contact (melee or a bout's lull): its files are
+    /// closed up on the enemy and have no lanes (movement.rs clear_step_nb). A passage of lines goes
+    /// through the intervals before the lines close or in a relief (Polybius 15.9.9, 15.13.1; Livy
+    /// 8.8.5-9); phys.rs `transit` already lets a loose body cross a line only on the march, not
+    /// stand on it. Root of the Zama seed 1 friend overlap (Numidians 10 marched onto Hastati W 2
+    /// and W 4 in melee at t 4074-4080, then stopped to fight on their ground). 0 = old. Default 1 with
+    /// bend_k (alone it exposes a give_way/bout overlap in Pydna seed 1, principes 5 / 6, root not
+    /// found; the pair is inv-clean on 15 battles x seeds 1-4).
+    pub press_wall_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2728,7 +2740,8 @@ impl Default for Tuning {
             pin_behind_k: 0.0,
             helpless_k: 1.0,
             retire_face_k: 1.0,
-            bend_k: 0.0,
+            bend_k: 1.0,
+            press_wall_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,

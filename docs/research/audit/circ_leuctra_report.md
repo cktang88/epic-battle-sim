@@ -222,3 +222,25 @@ from flight: 'deep files were powerless to push the first ranks forward as they 
 contagion of flight spreads from the last ranks to the first' (2948-2950). No source gives a separate mechanism.
 Bands on (`band_fear_k` 2, `band_step_s` 4, `band_relief_s` 240), 8 seeds on 9abcf47: Leuctra 73.7 -> 69.2,
 Marathon 80.1 -> 80.7, Pydna 87.0 -> 85.2. Not pursued.
+
+### press_wall_k and the bend_k blocker (dm_)
+
+The Zama seed 1 overlap that kept `bend_k` off (Hastati W 2 / Numidians 10, `give_way`, t 4082) is a latent movement
+path. The Numidian horse, a loose body 103 m wide, marched straight into Hastati W 2 and W 4 while they were locked in
+melee (t 4074-4080): `clear_step` never stops a loose body at a friend, and phys.rs `transit` exempts it while it
+marches. It then stopped on their ground to fight (Melee at 4082) with its pace for the tick spent, so `uncrowd` freed
+it only at 4084. **`press_wall_k`** (movement.rs `clear_step_nb`): a loose body marching (not fleeing) may not pass
+through the ranks of a formed friend locked in hand contact (melee or a bout's lull). Such a body's files are closed up
+on the enemy and leave no lanes; a passage of lines goes through the intervals before the lines close or in a relief
+(Polybius 15.9.9, 15.13.1; Livy 8.8.5-9). In the old state, Zama seed 1 friend_ovl 2 -> 0.
+
+On its own `press_wall_k` exposes another latent overlap, in Pydna seed 1. Principes 6 takes a push+bout step back and
+principes 5 a `give_way` step in the same tick, and the two together leave them at a gap of -0.5. That root was not
+found (a tighter abreast-slide tolerance in `clear_step` did not remove it), so the two switches are gated together.
+With `bend_k` 1 + `press_wall_k` 1: inv 0 on 15 battles x seeds 1-4 (60 of 60).
+
+Adopted together (default 1 each): pod A/B 24 seeds -8.4 (threshold 16). Per battle: Cannae +1.4, Hydaspes +0.9,
+Thermopylae +0.8, Leuctra -1.2, Zama -1.5, Cowpens -1.8, Cynoscephalae -2.9. The bend's Leuctra gain on the
+older base (+3.5) is gone now that `helpless_k` breaks the packed Spartiates. Realism audit (Leuctra, Zama,
+Cynoscephalae and Pydna, seeds 1-4): holes 1.47 -> 1.37, spread 20.7 -> 18.7, idle_off 0.96 -> 0.84, drift_idle 0,
+face3 5.41 -> 5.61.
