@@ -224,7 +224,7 @@ when they land work. Keep entries short and link to the audit report.
   and were in the Persian left foot before the wedge order came. Arrian 3.13.3-4 sends Menidas, then Aristo's
   Paeonians and Cleander's mercenaries; the order now goes to those three. 32 seeds 81.9 -> 81.6 (noise),
   gau_d0745_mac_comp 0.42 -> 0.53, k_flank_guard 0.64 -> 0.65; inv 0 seeds 1-4.
-- [done this commit] P4 source pass (Arrian 3.11.3-7, 3.14.2 [V]): the centre's screen (elephants and chariots
+- [done 178209e] P4 source pass (Arrian 3.11.3-7, 3.14.2 [V]): the centre's screen (elephants and chariots
   before the royal squadron, the Guard, Indians and Greeks around Darius) stands where Arrian puts it; the gap was
   where the Persian left's horse rode out. The wedge order now goes via the gap's inner end (4550, 1720) and then at
   Darius. 32 seeds 77.1 -> 76.6 (noise); k_wedge_darius 0.63 -> 0.67; inv 0 seeds 1-4.
@@ -278,12 +278,12 @@ when they land work. Keep entries short and link to the audit report.
   French came on exhausted through the mud. Leads: melee kill rate against exhausted, packed men-at-arms (the
   archers' mallets on men who could not raise their arms, Monstrelet); the killing of the prisoners (not modelled);
   the main and rear battles dispersing before they are cut down. Not started.
-- [done this commit] `plate_blow_k`: hand blows against plate follow Williams' energy rule (55/110/175 J to defeat
+- [done 0df96fd] `plate_blow_k`: hand blows against plate follow Williams' energy rule (55/110/175 J to defeat
   1/1.5/2 mm, E = 55 t^1.67; sword or axe blow 60-130 J, two-hander to ~200 J): a sword or axe defeats a 1.5-2 mm
   harness 5% of the time (design table 0.19-0.26), men-at-arms with two-handers 42% (0.51). Pod 24 seeds +0.7
   (Agincourt 86.3 -> 87.0, nothing else uses plate). 16 seeds: French dead median 14.8 -> 16.2%, losses p50
   26.1 -> 28.2%, English 4.2 -> 4.0%. melee_armor.md 7.2a.
-- [done this commit] `blow_fatigue_k`: fatigue now takes at most 5% of a man's killing power (1 - 0.05 x fatigue, was
+- [done ff1e25c] `blow_fatigue_k`: fatigue now takes at most 5% of a man's killing power (1 - 0.05 x fatigue, was
   the design 1 - 0.6 x fatigue): punch force -4.26% in boxers brought to RPE >= 18 (Bioengineering 12:1355, 2025),
   no decrement over bouts (Finlay et al. 2023 meta-analysis). Pod 24 seeds +12.1 (thr 16): Pharsalus +6.6, Leuctra
   +6.7, Hastings +1.3, Agincourt -2.0, Cynoscephalae -2.0, Hydaspes -1.4; inv 0 on 15 x 1-4; audit drift_idle 0.00 ->
