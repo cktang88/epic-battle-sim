@@ -5,6 +5,36 @@
  "libraries": [
   "medieval"
  ],
+ "library": {
+  "unit_types": [
+   {
+    "id": "fyrd_shire",
+    "clo": 0.75,
+    "name": "Shire fyrd (Hastings)",
+    "kind": "infantry",
+    "weapons": [{"weapon": "thrown_axe", "per_man": 0.2}],
+    "melee": 0.012,
+    "melee_pen": 0.5,
+    "reach": 1.8,
+    "protection": {"missile": 0.35, "melee": 0.3, "shield": 0.22, "shield_w": 0.88, "shield_h": 0.88, "shield_shape": "round"},
+    "mail_j": [80, 120],
+    "armour_cover": 0.0,
+    "shield_share": 0.71,
+    "cover_out": 0.0,
+    "equipment_note": "(mail_k, arrow_energy.md 6) The shire fyrd as the sources give it. Service: 'only one soldier went from five hides', '4s. were given him from each hide as food and pay for two months' (Domesday, Berkshire customs [V, constitution.org]); the rank and file 'freemen' or 'sokemen' (Abels 2025 [V, medievalists.net]). Equipment: 'Only men of substance would have been able to afford mail shirts in the eleventh century', and the typical fyrdman 'would have been armed only with a spear and a shield' (Abels [V]); the mailed English of the Tapestry are the axemen associated with the household troops (Abels [V]). So no mail (armour_cover 0; mail_j is inert at 0 cover) and a shield: in the wall the 0.88 m round shields close edge to edge from the chin to the knee, leaving the head (3.5), shins (7) and feet (3.5) of 49 from the front: shield_share 0.71 [D]. Front defeat 0.29 (old table 0.27), rear 1.0 (0.50), flank 0.50 on the shield side. The old protection.missile/shield remain for the melee and fallback rules.",
+    "load_kg": 15,
+    "walk": 1.2,
+    "run": 3.0,
+    "formations": ["shield_wall", "deep_mass"],
+    "default_formation": "shield_wall",
+    "shock": 0.7,
+    "quality": 0.5,
+    "discipline": 0.3,
+    "pursuit": 0.02,
+    "tags": ["infantry", "levy"]
+   }
+  ]
+ },
  "era": "medieval",
  "start": "08:45",
  "duration_h": 9.5,
@@ -263,7 +293,7 @@
      },
      "units": [
       {
-       "type": "fyrd",
+       "type": "fyrd_shire",
        "count": 6,
        "men": 475.0,
        "name": "Fyrd (western shires)",
@@ -350,7 +380,7 @@
      },
      "units": [
       {
-       "type": "fyrd",
+       "type": "fyrd_shire",
        "count": 6,
        "men": 475.0,
        "name": "Fyrd (eastern shires)",

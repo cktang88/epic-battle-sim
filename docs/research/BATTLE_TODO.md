@@ -147,8 +147,14 @@ when they land work. Keep entries short and link to the audit report.
   delivers 30-60 J [D], so an arrow defeats a housecarl only on the bare parts. The hauberk covers 0.66 and the wall's
   shields 0.79 from the front (Tapestry [S]). Front defeat 0.08 -> 0.16, rear 0.29 -> 0.34. Pod -0.6 at 16 seeds
   (Hastings only), inv 0, audit no worse.
-- [open] The fyrd's missile protection (`protection.missile` 0.35, shield 0.22) is unsourced. No source was found
-  for the shire levies' armour.
+- [done (fyrd commit)] The shire fyrd's equipment is sourced in a Hastings-local type `fyrd_shire`
+  (arrow_energy.md 6): Domesday Berkshire's one man from five hides at 20s for two months; Abels: mail only for 'men
+  of substance', the typical fyrdman 'armed only with a spear and a shield'. No mail; round shields in the wall cover
+  0.71 from the front. Arrow defeat front 0.27 -> 0.29, rear 0.50 -> 1.0. Hastings 16 seeds 63.3 -> 62.8 (noise),
+  inv 0 seeds 1-4.
+- [open] The English morale inputs are unsourced: fyrd quality 0.5 and discipline 0.3 (medieval.json), army
+  experience 0.35 and motivation 0.85 (hastings.json). Hollister's select-fyrd argument (a better-armed five-hide man)
+  was not read.
 - [open] The Norman crossbow has no release energy (no 11th-century figure).
 - [open] The adopted bronze rule (arrow_energy_k) takes a shield with no `shield_j` as pierced (`through` = 1), but
   arrow_energy.md 3 says the aspis stops the arrow. Check the Thermopylae/Marathon hoplites.

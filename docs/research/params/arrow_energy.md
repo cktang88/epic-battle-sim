@@ -199,3 +199,38 @@ The Hastings housecarls against the Norman self bow.
 **A bug flagged, not changed.** For a unit with no `shield_j`, the adopted bronze rule takes the shield as pierced
 (`through` = 1) rather than as stopping the arrow, as section 3 says it should. Under `mail_k`, a shield with no figure
 stops the arrow.
+
+## 6. The shire fyrd at Hastings (scenario type `fyrd_shire`)
+
+**Service.**
+- Domesday, Berkshire customs [V, constitution.org translation]: "If the king sent an army anywhere, only one soldier
+  went from five hides", and "4s. were given him from each hide as food and pay for two months".
+- Abels (2025, medievalists.net [V]): the rank and file were "freemen" or "sokemen", and "Many, if not most, of the
+  English who fought at Hastings did so to acquit the obligation that arose from their tenures".
+
+**Equipment.**
+- Abels [V]: "Only men of substance would have been able to afford mail shirts in the eleventh century", and the
+  typical fyrdman "would have been armed only with a spear and a shield".
+- The mailed English of the Tapestry are "mailed English warriors wielding fierce two-handed battle-axes, the weapon
+  associated with housecarls" (Abels [V]).
+- Hollister's *Anglo-Saxon Military Institutions* was not read here. His argument that the five-hide man was a
+  well-armed select fyrd would raise the mail share; no figure was found.
+
+**The type.**
+- No mail: `armour_cover` 0. `mail_j` is set only so that the energy rule applies; at 0 cover it is inert.
+- Round shields of 0.88 m (the library's figure) close edge to edge in the wall from the chin to the knee. That leaves
+  the head (3.5), shins (7) and feet (3.5) of 49 from the front: `shield_share` 0.71 [D].
+- Arrow defeat:
+
+  | aspect | `fyrd_shire` | old table |
+  |---|---|---|
+  | front | 0.29 | 0.27 |
+  | flank, shield side | 0.50 | |
+  | rear | 1.0 | 0.50 |
+
+- The melee protection and the morale inputs are unchanged:
+  - quality 0.5 and discipline 0.3 (library);
+  - experience 0.35 and motivation 0.85 (the army's);
+  - none of these is sourced.
+
+**Result.** Hastings 16 seeds (pod): 63.3 -> 62.8 (noise). inv 0 on seeds 1-4.
