@@ -74,3 +74,46 @@ about one seed in four, and seeds 1-8 happened to give none.
   give ground before contact (Paus. 9.13.9 "giving way wherever the enemy attacked them"). A general mechanism for
   that (motivation < 0 lowering the will to close) would be the sourced engine route. It was not attempted here
   because a separate agent is working on Leuctra mechanisms.
+
+## 5. Phase-by-phase history match (dp_, 2026-12-02)
+
+Base: origin/main efe031d. `battlesim eval scenarios/leuctra.json --runs 8` (seeds 1-8): historical fidelity
+score 62.7, battle fidelity 69.1, winners Boeotian 4, Spartan 4. Each phase was traced in
+`battlesim run --snap` for seeds 1-8, with contact minutes per command pair taken from the snapshots.
+
+| Phase | History (source) | Sim (8 seeds) | Match? |
+|---|---|---|---|
+| P1 13:00-13:05 horse fight in front | The Spartan horse is "speedily worsted" and falls back on its own hoplites (Xen. 6.4.13 [V]) | One Spartan squadron breaks at 13:01, the other refuses and falls back. `k_cav_first` 100%, `spartan_cav_first` 100% | yes |
+| P2 13:00-13:08 oblique advance, the Spartan extension | The column leads and the rest is held back (Plut. *Pel.* 23.1; Diod. 15.55.2). The Spartans open out their right (Plut. 23.1-2) | The column runs out about 375 m ahead of the refused wing. The outer mora extends at 13:05-13:08. `lc_d1_*` 0.85-0.91 | yes |
+| P3 13:05-13:10 the column and the Band strike | Pelopidas strikes the Spartan right while it is still extending (Plut. 23.2). The column hits "that part of the army around the king" (Xen. 6.4.12-13) | Column contact 13:06-13:09 in every seed (grading 13:15 [D]). The Band hits the outer mora at 13:07-13:10 | yes (about 6 min early against a design time) |
+| **P4 13:10-~13:40 the fight round the king** | At first the king's men win, then they are pushed back "under the pressure of the Theban mass" (Xen. 6.4.13-14). Cleombrotus falls | **First divergence.** The fronts lock and do not move. The Spartiates sit at cohesion 0 for 40+ min with morale above 0.8 and are not pushed back (`lc_d3_spartans` 37.5%). Column contact with the Lacedaemonian wing lasts 40-173 min (seed 2: 173 min against both the Spartiates and the inner mora). The Band (300, 12 deep) is ground down by the 800-man outer mora alone and routs at 13:25-14:49 in 7 of 8 seeds. **In all 8 seeds the eastern allied bodies wheel onto the column's west flank (first contact 13:17-13:35)**, and in 2 seeds the rallied Spartan horse engages the Band for more than 2 h. In seed 1 the inner mora ends up 14 m behind the Spartiates instead of on their left and backs them | no |
+| P5 the left gives way, retreat over the trench | The allies give way when the right is pushed back. All cross the trench and ground arms in the camp (Xen. 6.4.14) | Follows P4: Spartan army breaks in 25%; `lc_d4_*` 0-12.5% | no (follows P4) |
+| Losses | Lacedaemonians ~1,000 (Xen. 6.4.15), allies almost none (Paus. 9.13.11), Boeotians 47-300 | Boeotian p50 8.7%, Spartan p50 6.8%; Spartiate dead median 10.8% (sourced 57%) | no |
+
+### Why P4 diverges (diagnostics, not adopted)
+
+- **The allies are not the cause.** With the allied attack order removed (a diagnostic only, since the order is
+  sourced), the result is still Boeotian 3, Spartan 5, and `spartan_right_routs` reaches only 25%. The column
+  loses its frontal fight against 12-deep Lacedaemonians without the allies' help.
+- **The depth weight is not the lever.** `support_push_k` 0 changes nothing, because the inner mora sits behind
+  the Spartiates in only 1 seed. `support_push_k` 1 gives 59.5, and `depth_n0` 16 gives 57.6 (Boeotian 2 of 8).
+  In the engine, the 50-deep column's 74 files do not out-kill or out-push the Spartiates. Melee lethality in
+  seed 1 is 0.027 against the Boeotians and 0.002 against the Spartans per formed man-minute.
+- **No missing sourced input was found.** The Band's place and depth are not given by Plutarch. *Pel.* 23 names
+  only "his band of three hundred on the run", and *Pel.* 19 says only that Pelopidas kept the Band together
+  "in the forefront of the greatest conflicts" (LacusCurtius, Perrin [V]). No source gives the allies' depth,
+  the distance between the lines, or the ground beyond "a plain". Troop state (rest, wine, motivation) was
+  already settled in sections 2-3.
+
+### Owned elsewhere (dependencies)
+
+- The column's push and the frontal fight between a 50-deep and a 12-deep phalanx belong to the Pydna/Leuctra
+  mechanisms agent.
+- The Spartiates holding at cohesion 0 with morale above 0.8 for 40 min belongs to the cohesion-collapse agent,
+  as its mirror case.
+- The eastern allies wheeling onto the column's flank is target selection under an attack-by-command order: the
+  allies' target, the refused wing, is withdrawing, so the nearest enemy is the column. That is tactics, and the
+  unwilling_k mechanism, already landed, does not stop a flank charge on a body engaged to its front.
+- The inner mora stuck "Charging" behind the Spartiates (seed 1) is movement or tactics.
+
+No change was made to `leuctra.json` in this pass.
