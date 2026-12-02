@@ -185,7 +185,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Agincourt (86.0 at 16 seeds)
 - [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
-- [done this commit] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;
+- [done 1efc607] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;
   Monstrelet): the archers walk back to the line of the press instead of following the fugitives 450 m out
   (disp_en_1230 0.15 -> 0.65). The engine semantic behind it (an attack on a command whose bodies have fled keeps
   the attackers walking after its fugitives though `pursue` is false) is open.
