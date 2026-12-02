@@ -62,3 +62,46 @@ audit (4 seeds, 60 s snaps): face3 1.54 -> 2.33, holes 0.81 -> 0.77, spread 24.2
 - `rest` 0.3 for the British: fed on the 16th (Tarleton p. 214) but short of sleep two nights running; no
   quantity.
 - The scenario's clock convention (see 9) and the off-map Broad River (7).
+
+## Phase-by-phase pass (dp_, 2026-12-02)
+
+Base: origin/main after 402b61d. The phase sequence below is Tarleton's own (1787, pp. 215-217, archive.org
+`historyofcampaig00tarl` full text, re-read [V]). Clock times come from the conduct doc (sunrise; ~07:45 for the
+misread order; ~08:00 for the end).
+
+| Phase | History | Sim (16 seeds, seeds 1-8 traced) | Match? |
+|---|---|---|---|
+| P1 at dawn: the Legion dragoons drive in the front screen | p. 215: 'He ordered the legion dragoons to drive in the militia parties who covered the front, that General Morgan's disposition might be conveniently and distinctly inspected' | No dragoon goes at the riflemen. The flank troops only move to the line's flanks at 06:55 (`k_dragoons_rifles` 0%, first contact 07:33) | no (first divergence by time) |
+| P2 the line forms, light and Legion infantry 300 yd from the militia first, then the 7th, dragoons on each flank, the 71st 150 yd back | p. 216 | The line starts formed at y 1460 and advances at 06:55 (`dp_brline_formed` 0.65); the 71st stands 150 yd back (1.00) | partly: no halt at 300 yd |
+| **P3 the front line advances 'at open files'. 'The militia, after a short contest, were dislodged, and the British approached the continentals'** | p. 216 | **First divergence that drives the outcome.** The British line, using the `british_awi_rush` doctrine (one volley, then the bayonet), charges the militia at 07:02-07:03 from about 80 m. Militia battalions that have not yet fired both of their `volleys_then_retire` volleys are caught in melee and stay there. British-militia contact runs 60-250 body-minutes in 7 of 8 seeds (seed 1: 147), against 2-53 for British-Howard. In seed 1 the militia drive back a 7th Foot company and the light infantry (07:08-07:18), the British line falls back from y 1000 to 1273, and it reaches Howard only at 07:36 (`dp_brline_on_howard` 0.17, `dp_militia_retired_left` 0.24) | no |
+| P3b the British right-flank cavalry charges the American left and is driven back by the reserve's fire and Washington | p. 216 | `k_washington_dragoons` 0.56, `drag_r_routed` 0.97 | partly |
+| P4 the line and the Continentals in an even fight; the 71st passes the 7th's left; the cavalry reserve inclines left | p. 217 | The 71st engages Howard in 6 of 8 seeds from 07:30-07:35 (`k_71st_right` 0.49) | partly (timing follows P3) |
+| P5 the Continentals give ground; the British rush on; an 'unexpected fire' from men 'who came about as they were retreating'; panic, general flight; the cavalry will not charge | p. 217 | British break, median 07:45 (`br_breaks` 1.00); `k_bayonet` 0.65; `k_legion_refused` 0.98 | yes (outcome); the route to it differs (P3) |
+
+16 seeds: historical fidelity score 67.0, battle fidelity 73.8, winners us 16 of 16.
+
+### Tried and not adopted
+
+- **P1 drive-in as an order.** At 06:45 the Legion dragoons (`drag_l`, `legion_cav`) attack the rifle screen, and
+  the reserve rides back to its place at 06:52 (Tarleton p. 215-216 [V]). 16 seeds: 67.0 -> 63.4, us 16 -> 15.
+  `k_dragoons_rifles` 0% -> 100%, but the attack breaks up the riflemen, so they no longer fire on the advancing
+  line (`k_rifles_fire` 1.00 -> 0.45), and the whole sequence shifts (`howard_contact` 0.96 -> 0.84, `k_bayonet`
+  0.65 -> 0.41). Tarleton's 'drive in' means pushing a screen back so the position can be seen, not destroying it,
+  and NPS has the same riflemen firing on the advance afterwards. An `attack` order cannot express that, so the
+  change is not adopted.
+
+### Why P3 diverges (open; not an input)
+
+The militia's sourced plan (two volleys, then retire round the left; NPS, Morgan [S]) is encoded as
+`volleys_then_retire: 2`. The engine retires a body only once it has fired its n volleys
+(`tactics.rs`, volleys-then-retire). The militia open fire at about 170 m, and the British close at a quick pace with
+one volley and the bayonet (Spring, the doctrine's source). So a battalion that has fired once is caught in melee and
+cannot leave. It then holds a bayonet fight with musket-armed militia without bayonets (`militia` reach 1.2 m) for
+up to 20 min. Two mechanisms are missing, and neither is an input:
+1. a body under orders to fire and fall back gives way before a bayonet charge it was never meant to meet (the
+   'short contest');
+2. men without bayonets do not stand in a bayonet fight for many minutes (cf. `held_off` and `reach_gap_m`, which
+   are for horse).
+Both belong to the command and melee owners; no switch was attempted here. Morgan's 'killing distance' for the
+militia's fire (conduct doc 4.3: 50 yd, [S]) would only shorten the range further and cannot by itself give two
+volleys before contact. `battlesim inv` was not rerun: no scenario change was made.

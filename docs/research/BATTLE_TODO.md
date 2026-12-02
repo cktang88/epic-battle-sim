@@ -78,7 +78,7 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked mechanism] The Satschan ice breaking under load (p. 122).
 
 ### Cynoscephalae (74)
-- [done (centre commit, hash in next landing)] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
+- [done 402b61d] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
 - [done 1d3d704] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
 - [blocked cohesion at low loss] The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
@@ -92,7 +92,8 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Cowpens (75)
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
-- [open] The phase-by-phase pass (queued after Leuctra and Cynoscephalae).
+- [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.
+- [open, mechanism] P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
 ### Thermopylae (78), Pharsalus (72-74)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
