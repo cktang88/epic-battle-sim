@@ -601,6 +601,30 @@
      70,
      50
     ]
+   },
+   {
+    "terrain": "hedge",
+    "shape": "line",
+    "pts": [
+     [
+      2630,
+      2595
+     ],
+     [
+      2560,
+      2595
+     ],
+     [
+      2560,
+      2705
+     ],
+     [
+      2630,
+      2705
+     ]
+    ],
+    "width": 4,
+    "note": "The inclosures on the west side of the buildings, one of them the kitchen garden (Siborne 1848 p. 341 [V]: 'There were two inclosures on the west side, of which one served as a Kitchen Garden'), between the Chateau and the Nivelles road (pp. 381-382). Siborne gives no size: 70 m deep, the buildings' length [U]."
    }
   ]
  },
@@ -3541,15 +3565,52 @@
             {
              "type": "br_guards",
              "count": 1,
-             "men": 850,
-             "name": "2/2nd (Coldstream) Foot Guards",
+             "men": 378,
+             "name": "2/2nd (Coldstream) Foot Guards, four companies",
              "at": [
               2704.1,
               1935.0
              ],
              "facing": 180,
              "formation": "line2",
-             "layout_note": "Moved 196 m along the line from 2900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+             "layout_note": "Moved 196 m along the line from 2900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns).",
+             "men_note": "Siborne 1848 pp. 381-382 [V]: 'four Companies of the Coldstream Guards, under Lieutenant Colonel Woodford' went down; the battalion's light company was already in Hougoumont, so four of its nine other companies: 4/9 x 850 = 378."
+            }
+           ],
+           "initial": {
+            "kind": "hold",
+            "immediate": true
+           },
+           "experience": 0.7
+          },
+          {
+           "id": "byng_cold_rest",
+           "name": "2/2nd Coldstream Guards, remainder (Woodford's detachment)",
+           "echelon": "battalion",
+           "leader": {
+            "name": "Lt-Col Alexander Woodford",
+            "skill": 0.7,
+            "aggression": 0.6,
+            "initiative": 0.5,
+            "caution": 0.4,
+            "charisma": 0.7,
+            "obedience": 1.0,
+            "courage": 0.9
+           },
+           "units": [
+            {
+             "type": "br_guards",
+             "count": 1,
+             "men": 472,
+             "name": "2/2nd (Coldstream) Foot Guards, remainder",
+             "at": [
+              2704.1,
+              1875.0
+             ],
+             "facing": 180,
+             "formation": "line2",
+             "layout_note": "Moved 196 m along the line from 2900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns).",
+             "men_note": "The other five of the nine companies (850 - 378)."
             }
            ],
            "initial": {
@@ -7404,16 +7465,42 @@
    "order": {
     "kind": "move",
     "target": [
-     2580,
+     2680,
      2620
     ],
     "facing": 200,
     "pace": "quick",
     "formation": "column",
-    "deploy": "line",
-    "gap": 20
+    "via": [
+     [
+      2810,
+      2540
+     ],
+     [
+      2790,
+      2620
+     ]
+    ]
    },
-   "note": "Woodford's Coldstream go down to Hougoumont (the hour, 12:00, kept from the design: Siborne gives no time) and hold 'the inclosures between the Chateau and the Nivelles road' on the farm's west (Siborne pp. 381-382 [V]); was the whole of Byng's brigade into the garden, which is walled.",
+   "note": "Siborne 1848 pp. 381-382 [V]: the four Coldstream companies charged the French at the rear gate, 'which afforded Colonel Woodford an opportunity of entering the Farm with a part of the reinforcement by the side door in the Lane. The remainder of the detached force occupied the inclosures between the Chateau and the Nivelles road.' So: the four companies go down by the lane north of the farm and into the farm. The map's farm-yard north face is a closed wall (the gate shut after Legros's break-in, ebbaca4), so their way in is over the garden's north hedge (the 'side door in the Lane' is not drawn) [U]. The hour (12:00) is the design's: Siborne gives none. Was: the whole battalion in column outside the west wall, where it stood in the open in a fire fight.",
+   "from": "wellington"
+  },
+  {
+   "at": "12:00",
+   "to": "byng_cold_rest",
+   "order": {
+    "kind": "move",
+    "target": [
+     2595,
+     2650
+    ],
+    "facing": 240,
+    "pace": "quick",
+    "formation": "line2",
+    "deploy": "line",
+    "gap": 10
+   },
+   "note": "Siborne 1848 pp. 381-382 [V]: the four Coldstream companies charged the French at the rear gate, 'which afforded Colonel Woodford an opportunity of entering the Farm with a part of the reinforcement by the side door in the Lane. The remainder of the detached force occupied the inclosures between the Chateau and the Nivelles road.' So: the rest of the detachment lines the west inclosures.",
    "from": "wellington"
   },
   {

@@ -244,11 +244,15 @@ when they land work. Keep entries short and link to the audit report.
   77.7 -> 77.9, k_cav_squares 0.57 -> 0.78 (Ney's horse meets the squares again).
   The trigger's "half of d'Erlon in flight" is UNSOURCED [U]: Siborne pp. 426-427 gives the return after the attack
   is beaten but no share. I found no source for the figure.
-- [open] P2 after line_cover_k: Hougoumont is held in 37.5% of 16 seeds. In a failing seed (5) the French go round
-  east of the Great Orchard to the north side after Hepburn's battalion (in the orchard, 15:00) and Woodford's (west
-  side) are routed at 15:00-15:30. The 100e Ligne is at (2796,2466), north of the buildings, by 15:40, and comes in
-  over the garden's north hedge at 16:13; the buildings fall at 17:23. Siborne has Byng's Guards holding all day, so
-  the next divergence is the Guards' battalions breaking.
+- [done this landing] P2 Woodford: only "four Companies of the Coldstream Guards" went down (378 men, 4 of the 9
+  companies besides the light company already inside). They enter the farm over the garden's north hedge, and the
+  rest of the battalion (472) lines new hedged west enclosures ("two inclosures on the west side, of which one served
+  as a Kitchen Garden", p. 341; size [U]). Siborne pp. 381-382. Before, the whole battalion stood in column in the open
+  west of the walls and lost 490 men in 20 min. 32 seeds 79.2 -> 79.6, hougoumont_held 40.6% -> 65.6%; k_cav_squares
+  0.55 -> 0.44.
+- [open] P2 Hepburn: the 2/3rd Guards stand in hand-to-hand in the open Great Orchard against three or four battalions
+  and rout at 15:24 (seed 5). Siborne pp. 383, 435: the defenders fight from the orchard hedges and fall back on the
+  hollow way. Next: the battalion's posture and the loopholed garden wall (loophole_k).
 - [done, re-checked] P9: at 16 seeds on 9e4da9a the Young Guard engages at Plancenoit in 87.5% of seeds
   (k_plancenoit 0.80, dp_youngguard_plancenoit 0.63, plancenoit_pruss 0.97). The fix was d179b0e together with the
   later horse_doctrine_k (the Prussian horse now charges Domon).

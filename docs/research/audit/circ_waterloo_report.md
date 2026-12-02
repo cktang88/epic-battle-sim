@@ -1,46 +1,40 @@
 
-## Eighth landing: P4, Kempt and Pack go back to the ridge (data)
+## Ninth landing: P2 Woodford's Coldstream into the farm and the west enclosures (data)
 
-**Trace (seed 2, after horse_lane_k).**
-- Picton's two brigades kept the 13:30 order to attack d'Erlon all afternoon.
-- Pack's brigade followed the beaten columns down to y ~3100 by 15:30, on the French side of the valley.
-- Kempt's brigade stood at y 2200-2860 when Milhaud's cuirassiers came at 16:10, so Ney's horse fought Kempt instead
-  of the squares on the ridge.
+**Trace (seed 5, main 11c84fb).**
+- Byng's 2/Coldstream (849 men) went down at 12:00 in column to (2580,2618), outside the buildings' west wall.
+- From 12:20 it stood `Firing` at the 3e Ligne, 71 m away, and was down to 357 men with cohesion 0.01 by 12:40.
+- It routed at 13:00, rallied, came back at 14:06 and routed again at 15:06. With it went the west side of
+  Hougoumont.
 
-**Source.** Siborne 1848 pp. 426-427 [V]:
-- After d'Erlon's attack, "the French ... had disappeared behind the foremost ridge of their position, to collect
-  and re-form their scattered remnants".
-- "Pack's and Best's Brigades closed to their right upon Kempt's, so as to fill up the interval occasioned by the
-  retreat of Bylandt's Dutch-Belgian Brigade; and the Knoll in front of Kempt's Brigade was again occupied by three
-  Companies of the 95th Regiment."
+**Source.** Siborne 1848 pp. 381-382 [V]:
+- The French skirmishers "checked by the advance of four Companies of the Coldstream Regiment of Guards, under
+  Lieutenant Colonel Woodford ... Colonel Woodford charged them ... which afforded Colonel Woodford an opportunity of
+  entering the Farm with a part of the reinforcement by the side door in the Lane. The remainder of the detached force
+  occupied the inclosures between the Chateau and the Nivelles road."
+- p. 341: "There were two inclosures on the west side, of which one served as a Kitchen Garden."
 
 **Encoded.**
-- Kempt and Pack move back to the centre of their own starting line, (4610,1935) and (5130,1935), facing 180, in
-  line.
-- The trigger needs both: the brigade has itself fought (`fought`), and d'Erlon's corps is half in flight. The half
-  is [U].
-- A first version with d'Erlon 30% routed alone fired at 13:56, before Pack had charged, so it was not used.
+- 2/Coldstream is split into two commands:
+  - the four companies, 378 men (4 of the 9 companies besides the light company already in the post, x 850);
+  - the remainder, 472 men.
+- The four companies go by the lane north of the farm and in over the garden's north hedge, into the buildings at
+  (2680,2620). The farm yard's north face is a closed wall on the map (ebbaca4), and the "side door in the Lane" is
+  not drawn [U].
+- The remainder lines the west enclosures at (2595,2650), facing 240, in line. These are a new hedge enclosure
+  (2560-2630, 2595-2705) whose size is [U].
+- The hour stays 12:00 (the design's; Siborne gives none).
 
-**Results** (16 seeds on 122a381).
+**Results.**
 
-| | fidelity | k_cav_squares | union_destroyed | hougoumont_held | k_heavies |
-|---|---|---|---|---|---|
-| main | 77.7 | 0.57 | 0.84 | 0.66 | 0.19 |
-| this landing | **77.9** | **0.78** | 0.91 | 0.69 | 0.16 |
+| Waterloo | fidelity | hougoumont_held | k_cav_squares |
+|---|---|---|---|
+| 32 seeds, main | 79.2 | 0.70 (40.6%) | 0.55 |
+| 32 seeds, this landing | **79.6** | **0.83 (65.6%)** | 0.44 |
 
+- At 16 seeds the scores were 79.4 -> 78.6 (hougoumont_held 37.5% -> 62.5%), so it was run to 32.
 - inv 0 on seeds 1-4.
+- Seed 5 now holds Hougoumont.
 
-## Austerlitz: the Russian Guard by Blasowitz (tried, not landed)
-
-**Encoded for the trial.**
-- A Blasowitz zone.
-- Bernadotte's 09:00 attack aimed at the village, not 700 m short of it.
-- The Guard infantry's attack aimed at Bernadotte once Blasowitz is French. Stutterheim pp. 109-110: "Blasowitz ...
-  was attacked, and carried by the corps under Marshal Bernadotte. The Grand Duke ... advanced in line upon the
-  enemy's columns".
-
-**Result.** 8 seeds 74.5 -> 72.1. dp_rguard_counter fell from 0.55 to 0.09: the Guard now fights Bernadotte's
-divisions east of Blasowitz from 11:30 and never comes to the Stare Vinohrady.
-
-**Why not landed.** The grading's counter-attack (historyofwar) and Rapp's memoir both put the Guard on Vandamme's
-brigades, so the sources disagree on the axis. The patch is kept.
+**Next.** Hepburn's battalion still fights hand to hand in the open Great Orchard until it routs (seed 5, 15:24),
+then the loopholed walls (loophole_k).
