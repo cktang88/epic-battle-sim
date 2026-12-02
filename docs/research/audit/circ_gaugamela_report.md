@@ -45,3 +45,26 @@ No data change. `nerve_once_k` (landed for Marathon): Gaugamela 24 seeds 82.0 ->
 - P4: the Companion wedge as one body at Darius (tactics/front fragmentation); Mazaeus' envelopment (engine).
 - P4b: second line facing about (order; previously tried and reverted).
 - P3: the javelin-men evade the chariots instead of meeting them (Arrian 3.13.5-6).
+
+## Follow-up: the fragmenting wedge (P4), an order fix
+
+Root cause (seed-1 trace with `BSIM_ORDLOG`): the scenario's 07:00 order "Alexander engages the Persian left wing
+as it rides round" (attack point 5400,2000) went to `mac_right`, the whole wing. It reached the Companions at
+07:25 and sent them at (5088,1905), 1.1 km east of Darius, into the Persian left foot; the wedge order at Darius
+came only at 07:41, by when the ilai were scattered among the Persian/Median infantry, the chariots and the Indian
+horse. Target selection per body was not the cause: each ile goes for the nearest Kinsmen body once the wedge order
+is in, and fights whatever is within 60 m on the way (Arrian 3.14.2: "striking their faces with spears").
+
+Arrian 3.13.3-4 [V] names who fought the horse riding round: Menidas' mercenary horse, then Aristo's Paeonians,
+then the mercenaries; Alexander kept the Companions for the gap (3.14.1-2). The order now goes to `mac_menidas`,
+`mac_prodromoi` and `mac_flankguard` (same point, trigger, pace and pursue false), not to the Companions or the
+light troops before them.
+
+Results, 32 seeds (two 16-seed blocks): fidelity 82.1 / 81.7 -> 81.1 / 82.1 (81.9 -> 81.6, noise), Macedonians
+win 32 of 32 both; gau_d0745_mac_comp 0.44 / 0.40 -> 0.60 / 0.47; k_wedge_darius 0.66 / 0.70 -> 0.58 / 0.73;
+darius_flees 0.92 / 0.99 -> 0.82 / 1.00; gau_d0830_mac_phalanx 0.74 -> 0.74. inv on seeds 1-4: 0.
+
+Still open: the Companions now drive at Darius from 07:15, but the elephants, the Guard and the Indian horse stand
+before him and the horses refuse the elephants and the deep foot, so the ilai charge them in turn. Arrian's gap was
+in the Persian left next to the centre, struck obliquely; where the centre's screen stood and where the gap opened
+need a source pass.

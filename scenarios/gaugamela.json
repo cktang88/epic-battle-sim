@@ -1920,7 +1920,8 @@
   },
   {
    "at": "07:00",
-   "to": "mac_right",
+   "to": "mac_menidas",
+   "from": "mac_right",
    "order": {
     "kind": "attack",
     "target": [
@@ -1930,7 +1931,51 @@
     "pursue": false,
     "pace": "walk"
    },
-   "note": "Alexander engages the Persian left wing as it rides round (point moved 400 m east with both lines' parallel shift, Arrian 3.13.1)",
+   "note": "Alexander sends Menidas' mercenary horse against the Persian horse riding round his right (Arrian 3.13.3 [V]: 'ordered the Grecian mercenary cavalry under the command of Menidas to attack them'); the Companions are not sent: Alexander keeps them for the gap (3.14.1-2). Was one order to the whole right wing, which took the Companions 1.1 km east of Darius into the Persian left foot before the wedge order came (point moved 400 m east with both lines' parallel shift, Arrian 3.13.1)",
+   "when": {
+    "enemy_near": {
+     "command": "mac_light",
+     "dist": 350,
+     "gap": 220
+    }
+   }
+  },
+  {
+   "at": "07:00",
+   "to": "mac_prodromoi",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5400,
+     2000
+    ],
+    "pursue": false,
+    "pace": "walk"
+   },
+   "note": "Aristo's Paeonians (with the prodromoi) are sent in when Menidas is driven back (Arrian 3.13.3-4 [V]); not the Companions (3.14.1-2). Same point as Menidas'",
+   "when": {
+    "enemy_near": {
+     "command": "mac_light",
+     "dist": 350,
+     "gap": 220
+    }
+   }
+  },
+  {
+   "at": "07:00",
+   "to": "mac_flankguard",
+   "from": "mac_right",
+   "order": {
+    "kind": "attack",
+    "target": [
+     5400,
+     2000
+    ],
+    "pursue": false,
+    "pace": "walk"
+   },
+   "note": "Cleander's veteran mercenaries of the angled flank guard join the fight on the right (Arrian 3.13.4 [V]; 3.12.2 the flank guard); not the Companions (3.14.1-2)",
    "when": {
     "enemy_near": {
      "command": "mac_light",

@@ -178,8 +178,15 @@ when they land work. Keep entries short and link to the audit report.
 - [done docs] Phase pass (circ_gaugamela_report.md): P1-P2 match; P3 chariots before the cavalry fight is
   Diodorus 17.58.2's order (Arrian has the reverse), so not a divergence; chariot attrition low (chariots_l 0.36),
   the javelin-men evade instead of meeting them (Arrian 3.13.5-6).
-- [blocked front fragmentation] P4, the first divergence: the Companion ilai fight piecemeal (chariots, levy foot,
-  Indian horse, mercenaries) instead of one wedge at Darius; one ile pursues off the map.
+- [done this commit] P4 root cause found in the orders, not target selection: the 07:00 "engage the Persian left
+  as it rides round" order went to the whole right wing, so the Companions attacked a point 1.1 km east of Darius
+  and were in the Persian left foot before the wedge order came. Arrian 3.13.3-4 sends Menidas, then Aristo's
+  Paeonians and Cleander's mercenaries; the order now goes to those three. 32 seeds 81.9 -> 81.6 (noise),
+  gau_d0745_mac_comp 0.42 -> 0.53, k_flank_guard 0.64 -> 0.65; inv 0 seeds 1-4.
+- [open] P4: the Companions now drive at Darius from the start of the wedge (07:15) but meet the elephants, the
+  Guard and the Indian horse standing before him and charge them in turn (horses refuse the elephants and the deep
+  foot). Arrian's gap was in the Persian left beside the centre, struck obliquely; the deployment of the centre's
+  screen and the gap's place need a source pass.
 - [open] P4: Mazaeus stops 600-1,000 m short of Parmenion's flank (cavalry envelopment).
 - [open] P4b: the second line never faces about on the raiders (Arrian 3.14.5); an order was tried in the realism
   review and reverted.
