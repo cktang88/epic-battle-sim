@@ -93,7 +93,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Hastings (67)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
-- [done (leader_post_report.md commit)] William's hazard: `chief_shield_k` now by the state of the press (household lets
+- [done c2ad4f6] William's hazard: `chief_shield_k` now by the state of the press (household lets
   s = 0.23 of the blows through while the body holds, rising to 0.47 as it is overwhelmed, by morale band and push
   balance; both from the same law on winners' 4/58 and losers' 24/58 C-in-C deaths), `chief_post_k` (William
   `mounted`, posted among the knights, rides clear of a rout; a blow the household takes kills his horse under him and
