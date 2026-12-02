@@ -242,7 +242,7 @@
     ]
    },
    {
-    "terrain": "high_wall",
+    "terrain": "loopholed_wall",
     "shape": "line",
     "pts": [
      [
@@ -255,10 +255,11 @@
      ]
     ],
     "width": 4,
-    "note": "Hougoumont's closed perimeter (was a walled rectangle of passable 1.3 m field wall): Siborne ch. IX pp. 341-343 [V]: the garden 'inclosed on the south and east sides by a high brick wall, and on the north side, facing the British Line, by a hedge'; the buildings' outer gates 'were closed up, with the exception of the one from the Farm yard, which faced the Anglo-Allied position'; the walls loopholed with firing platforms. So the south, east and west faces are high wall and the north (Allied) face stays open. Lines on the compound's own rectangle (2630-2890, 2575-2725)."
+    "note": "Hougoumont's closed perimeter (was a walled rectangle of passable 1.3 m field wall): Siborne ch. IX pp. 341-343 [V]: the garden 'inclosed on the south and east sides by a high brick wall, and on the north side, facing the British Line, by a hedge'; the buildings' outer gates 'were closed up, with the exception of the one from the Farm yard, which faced the Anglo-Allied position'; the walls loopholed with firing platforms. So the south, east and west faces are high wall and the north (Allied) face stays open. Lines on the compound's own rectangle (2630-2890, 2575-2725).",
+    "loophole_note": "The garden's south and east walls were loopholed with firing platforms (Siborne 1848 p. 344 [V]); the buildings' own outer walls stay high_wall."
    },
    {
-    "terrain": "high_wall",
+    "terrain": "loopholed_wall",
     "shape": "line",
     "pts": [
      [
@@ -3731,13 +3732,14 @@
            "men": 280,
            "name": "1/2nd Nassau (Hougoumont) 1",
            "at": [
-            2810,
+            2878,
             2650
            ],
-           "facing": 180,
+           "facing": 90,
            "formation": "line3",
            "quality": 0.55,
-           "experience": 0.55
+           "experience": 0.55,
+           "post_note": "Lines the garden's east wall, facing the Great Orchard. Siborne 1848 [V]: 'the different flanking fires which were offered by the relative situations of the Garden Walls, and the fences of the Orchards' (p. 343); French in the Great Orchard 'exposed to a severe fire from the troops lining the eastern Garden Wall' (p. 434). Was (2810,2650) facing south, in the middle of the garden."
           },
           {
            "type": "allied_line",

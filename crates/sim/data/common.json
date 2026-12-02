@@ -728,6 +728,25 @@
    "color": "#6b4f3f"
   },
   {
+   "id": "loopholed_wall",
+   "note": "A high brick wall pierced with loopholes and fitted with firing platforms (loophole_k): Hougoumont's garden walls, 'pierced with numerous loopholes; and, in order to enable the men to fire down from the tops of the Walls upon their assailants, platforms ... were raised wherever the depth of the wall on the inner side rendered such a measure desirable. In many places, however, and especially on the eastern side, the ground formed embankments against the wall, sufficiently elevated to obviate the necessity' (Siborne 1848 p. 344 [V]). Otherwise as high_wall.",
+   "eta": 1.5,
+   "foot": 99,
+   "horse": 99,
+   "wheeled": 99,
+   "tracked": 99,
+   "cover_fire": 0.2,
+   "cover_art": 0.35,
+   "block_h": 2.5,
+   "los_atten": 1.0,
+   "disorder": 0.03,
+   "melee_def": 2.2,
+   "blocks_cav": true,
+   "mud_sens": 0.1,
+   "color": "#7a5a44",
+   "loopholed": true
+  },
+  {
    "id": "fence",
    "eta": 1.2,
    "foot": 1.4,

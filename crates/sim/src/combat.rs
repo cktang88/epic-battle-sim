@@ -412,8 +412,11 @@ impl World {
         // (first_volley_k) the first volley after a pause is the one this tick fires: first_left is
         // set only after compute_fire has run, so the pause itself marks it
         let first = if e.first_left > 0.0 || (self.tun.first_volley_k > 0.0 && e.idle_fire_s > 90.0) { 1.0 } else { 0.0 };
-        let terr_cover_fire = tterr.cover_fire;
-        let terr_cover_art = tterr.cover_art;
+        // (loophole_k) a target firing from behind a loopholed wall has the wall's cover
+        let (terr_cover_fire, terr_cover_art) = match self.terrain.loophole_cover(e.pos, t.pos) {
+            Some(w) => (tterr.cover_fire.min(w.cover_fire), tterr.cover_art.min(w.cover_art)),
+            None => (tterr.cover_fire, tterr.cover_art),
+        };
         let dz_st = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
         let elev_bonus = (1.0 + (dz_st / r).clamp(-0.2, 0.2)).clamp(0.85, 1.15);
         // (fire_geo) the target as the shot sees it (sim::firegeo)

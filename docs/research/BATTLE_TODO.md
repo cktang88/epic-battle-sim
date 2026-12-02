@@ -282,6 +282,11 @@ when they land work. Keep entries short and link to the audit report.
   them at the hollow way and routs at 14:40. In Siborne (p. 435) the orchard was held only by French skirmishers, who
   "gave way". Next: the loopholed garden wall (loophole_k), which brings the east-wall flanking fire into the
   orchard.
+- [done this landing] P2 loopholed garden walls: `loophole_k`. Hougoumont's garden south and east walls are
+  `loopholed_wall`. A body within 15 m of one fires through it and takes its cover; the 15 m is [U]. The first Nassau
+  battalion lines the east wall (Siborne pp. 343, 344, 380, 434). 16 seeds: k_hougoumont_day 0.07 -> 0.42 (the
+  afternoon-long fight), hougoumont_held 62.5% -> 50%, fidelity 79.7 -> 79.8. Pod 24 seeds -0.1 (only Waterloo
+  changes).
 - [done, re-checked] P9: at 16 seeds on 9e4da9a the Young Guard engages at Plancenoit in 87.5% of seeds
   (k_plancenoit 0.80, dp_youngguard_plancenoit 0.63, plancenoit_pruss 0.97). The fix was d179b0e together with the
   later horse_doctrine_k (the Prussian horse now charges Domon).

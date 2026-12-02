@@ -2351,6 +2351,17 @@ pub struct Tuning {
     /// painted nothing where it ran along a cell boundary (Hougoumont's garden east wall at
     /// x 2890 on the 10 m Waterloo grid, circ_waterloo_report.md) and left gaps on a slant.
     pub line_cover_k: f32,
+    /// (loophole_k) 1 = a `loopholed` wall (a terrain type's flag) is fired through by a body whose
+    /// centre stands within 15 m of it (a battalion in line2 lining the wall, its centre a few metres
+    /// behind the masonry; 1.5 cells of a 10 m map), and the enemy fires back at the loopholes: the
+    /// line of sight ignores the wall within that reach of either end, and a target within the reach
+    /// takes the wall's cover against fire and artillery. Siborne 1848 [V]: at Hougoumont 'the Garden
+    /// Walls were pierced with numerous loopholes; and ... platforms ... raised' (p. 344); 'a deadly
+    /// fire bursting forth from the loop holes and platforms along the Garden Wall' (p. 380); French
+    /// in the Great Orchard had 'their Left Flank ... exposed to a severe fire from the troops lining
+    /// the eastern Garden Wall' (p. 434). 0 = old: a wall that blocks sight blocks it for its
+    /// defenders too. The 15 m reach is [U].
+    pub loophole_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2866,6 +2877,7 @@ impl Default for Tuning {
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,
+            loophole_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

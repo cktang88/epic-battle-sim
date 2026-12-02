@@ -122,6 +122,9 @@ pub struct Terrain {
     pub version: u32,
     /// (Tuning::chariot_wheel_k) a chariot sinks in mud by its wheels, as a wheeled carriage does.
     pub chariot_wheel: bool,
+    /// (Tuning::loophole_k) how far (m) from a loopholed wall a body's centre may stand and still
+    /// fire through it (and be fired at through it); 0 = off.
+    pub loophole_reach: f32,
 }
 
 impl Terrain {
@@ -150,6 +153,7 @@ impl Terrain {
             defs: reg.terrain.clone(),
             version: 0,
             chariot_wheel: false,
+            loophole_reach: 0.0,
         };
         for op in &spec.heights {
             t.apply_height(op);
@@ -406,6 +410,11 @@ impl Terrain {
             // Obstacle cover only counts if it isn't the cell the viewer/target occupies (edge of wood).
             if ki != ka && ki != kb {
                 let td = &self.defs[ki as usize];
+                // (loophole_k) a loopholed wall next to either end: the man at the loophole sees out,
+                // and the enemy sees the loophole
+                if td.loopholed && self.loophole_reach > 0.0 && (p.dist(a) <= self.loophole_reach || p.dist(b) <= self.loophole_reach) {
+                    continue;
+                }
                 if td.block_h > 0.0 && ground + td.block_h > line_z {
                     vis *= 1.0 - td.los_atten.min(1.0) * (step / 10.0);
                     if vis < 0.05 {
@@ -415,6 +424,30 @@ impl Terrain {
             }
         }
         vis.max(0.0)
+    }
+
+    /// (loophole_k) The loopholed wall between a shooter at `a` and a target at `b` standing within
+    /// `loophole_reach` of it: the target fires from behind it and takes its cover. None if there
+    /// is none (or the switch is off).
+    pub fn loophole_cover(&self, a: V2, b: V2) -> Option<&TerrainDef> {
+        if self.loophole_reach <= 0.0 {
+            return None;
+        }
+        let d = b - a;
+        let dist = d.len();
+        if dist < 1.0 {
+            return None;
+        }
+        let step = (self.cell * 0.5).max(2.0);
+        let n = (self.loophole_reach / step).ceil() as usize + 1;
+        for i in 1..=n {
+            let p = b - d * ((i as f32 * step).min(dist) / dist);
+            let td = &self.defs[self.kind_at(p) as usize];
+            if td.loopholed {
+                return Some(td);
+            }
+        }
+        None
     }
 
     /// Engineers/obstacle clearing: convert cells of `from` to `to` around p.
@@ -437,7 +470,7 @@ mod line_cover_tests {
     use super::*;
 
     fn grid(w: usize, h: usize, cell: f32) -> Terrain {
-        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false }
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false, loophole_reach: 0.0 }
     }
 
     #[test]

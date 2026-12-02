@@ -507,6 +507,11 @@ pub struct TerrainDef {
     /// body standing just behind it cannot be shoved back through it and is harder to strike.
     #[serde(default)]
     pub barrier: bool,
+    /// (loophole_k) A wall pierced with loopholes or fitted with firing platforms: men lining it
+    /// fire through it, and an enemy firing back sees only the loopholes, so the men behind it have
+    /// the wall's cover (Hougoumont's garden walls, Siborne 1848 p. 344).
+    #[serde(default)]
+    pub loopholed: bool,
     /// Render colour (hex string) for viewers.
     #[serde(default)]
     pub color: String,
