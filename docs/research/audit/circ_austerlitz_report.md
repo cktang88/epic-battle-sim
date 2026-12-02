@@ -78,3 +78,38 @@ disagree, and this pass follows the eyewitness. The grading was not changed; a r
   and breaks under it or under roundshot).
 - **French captured** stays far above its band (0.087 against 0.006-0.012). That is the rout and surrender
   mechanism, not an input.
+
+## Second landing: P2 Friant's arrival (data)
+
+**Divergence.** Friant's lead brigade (Kister) entered at the map edge at 07:10 with no source. It was in contact at
+Telnitz at 08:12 (k_friant 0.20, expected about 10:00 by historyofwar [S]).
+
+**Source.** Stutterheim pp. 86-87 [V], an eyewitness at Telnitz: "Towards nine o'clock the enemy received a
+reinforcement of 4,000 men from the corps under General Davoust. These troops arrived from the convent of Reygern".
+Telnitz had first been carried by Kienmayer and the head of the 1st Column, after more than an hour's fight.
+
+**Encoded.** The three brigades arrive one hour later: the lead at 08:10. From the edge to the Telnitz bridge is
+2.2 km, so the head reaches Telnitz at about 08:45-08:50. The following brigades keep their 40-minute spacing.
+
+**Results.** 16 seeds on main d179b0e:
+
+| | fidelity | winners | k_friant | telnitz_french | k_vandamme |
+|---|---|---|---|---|---|
+| main | 72.3 | fr 15, al 1 | 0.20 | 0.53 |  0.83 |
+| this landing | 71.8 | fr 14, al 2 | **0.57** (first contact about 09:00) | 0.50 | 0.84 |
+
+- The fidelity change is noise (threshold 20).
+- inv 0 on seeds 1-4.
+
+## Open after this landing
+
+- **P1 Telnitz (07:33, against 08:00).** The 1st Column is ordered at 07:00 to attack immediately and reaches
+  Telnitz in 33 minutes. Stutterheim pp. 81-86: the Szeklers fought "above an hour" before "the head of the first
+  column ... had not yet made its appearance". The column took 1.5-2 hours over the same ground: a long column in
+  fog, Kienmayer's horse "jammed in front of the 1st Column". The engine moves a column's head at march pace with
+  no allowance for its length or for crossing columns.
+- **P6/P7 the Russian Guard and Rapp.** See BATTLE_TODO.
+- **P8 the Satschan ice.** Needs a mechanism: a water surface that bears foot and is broken by roundshot. Only that
+  is sourced: Stutterheim p. 122, "frozen over, but not sufficiently so to prevent many from perishing in it". The
+  drowned thousands are the 30th Bulletin's legend, against two or three bodies found when the ponds were drained.
+  Not attempted in this pass.

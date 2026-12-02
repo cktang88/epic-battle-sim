@@ -116,9 +116,11 @@ when they land work. Keep entries short and link to the audit report.
   which is Stutterheim's order of events (pp. 109-111: Blasowitz carried by Bernadotte, the Guard's advance, the horse
   guards taking the 4e Ligne's eagle). The median contact with Vandamme varies with how long Rivaud holds it; k_rguard
   0.08. Rapp's charge comes about 1 h early (k_rapp 0.19); the trigger needs a source.
-- [open] P2: Friant is in contact at 08:12, against "towards nine o'clock"; the source for the 07:15 march order
-  needs checking.
-- [open] P1: Telnitz contact at 07:33 against 08:00 (col1's immediate 07:00 attack; the hussars reconnoitred first).
+- [done this landing] P2: Friant's brigades arrive one hour later, so the head reaches Telnitz "towards nine o'clock"
+  (Stutterheim pp. 86-87). k_friant 0.20 -> 0.57.
+- [open] P1: Telnitz contact at 07:33 against 08:00. The 1st Column takes 33 min where Stutterheim (pp. 81-86) has its
+  head appear more than an hour after the Szeklers' attack: the march of a long column through fog and crossing
+  columns is not modelled.
 - [open] dp_col4_plateau: the grading's USMA-map position disagrees with Stutterheim by about 1 km; reconcile it.
 - [blocked mechanism] The Satschan ice breaking under load (p. 122).
 
