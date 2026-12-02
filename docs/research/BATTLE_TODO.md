@@ -178,7 +178,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done docs] Phase pass (circ_gaugamela_report.md): P1-P2 match; P3 chariots before the cavalry fight is
   Diodorus 17.58.2's order (Arrian has the reverse), so not a divergence; chariot attrition low (chariots_l 0.36),
   the javelin-men evade instead of meeting them (Arrian 3.13.5-6).
-- [done this commit] P4 root cause found in the orders, not target selection: the 07:00 "engage the Persian left
+- [done 7a78a84] P4 root cause found in the orders, not target selection: the 07:00 "engage the Persian left
   as it rides round" order went to the whole right wing, so the Companions attacked a point 1.1 km east of Darius
   and were in the Persian left foot before the wedge order came. Arrian 3.13.3-4 sends Menidas, then Aristo's
   Paeonians and Cleander's mercenaries; the order now goes to those three. 32 seeds 81.9 -> 81.6 (noise),
@@ -194,8 +194,13 @@ when they land work. Keep entries short and link to the audit report.
 ### Pydna (86.7 at 24 seeds)
 - [done docs] Phase pass (circ_pydna_report.md): the win, the collapse after the gaps and the picked men's end
   hold for the sourced reasons.
-- [blocked Pydna mechanisms] P3, the first divergence: the Paelignians lose under 1% against the sarissae and do
-  not fall back toward Olocrus (Livy 44.40.7-8; Plut. Aem. 20.1-5).
+- [open] P3, the first divergence: the Paelignians lose under 1% against the sarissae and do not fall back toward
+  Olocrus (Livy 44.40.7-8; Plut. Aem. 20.1-5). Cause: `standoff_k` scales the hedge's blows by the shorter
+  weapon's reach factor from the first moment of contact, so a body that rushes in is treated as one standing off
+  at the points. Tried `rush_k` (standoff only after the body has given ground before the hedge, `pedem`): 16
+  seeds Paelignian dead 0.4% -> 1.1%, but Roman dead 1.0% -> 3.7% (the legions are speared too) and Pydna 87.6 ->
+  86.5; not kept (patch /tmp/claude-0/dpm/rush.patch). The rush with Salvius' standard needs to be told from the
+  legions' approach (an impetus or charge measure), and Roman dead are already 3x Livy's from elsewhere.
 - [blocked pursuit/casualties] Roman dead 1.9% against 0.3% (Roman maniples rout inside the gaps); Macedonian dead
   half of Livy's.
 
@@ -213,7 +218,12 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P5: the wedge archers are in contact from the van's arrival (10:57), not after their arrows are spent; a
   reading of where the wedges stood.
 - [blocked cohesion/army break] P7: Marle's 600 break on the way in and never make contact.
-- [open] French dead 14% against 30-50% (prisoner killing not modelled; pursuit lethality).
+- [open] French dead 14% against 30-50%. Seeds 1-3 on 7a78a84: French killed 1,550-3,273 (12-25%), by cause fire
+  1,400-1,490, crush 800-1,500, pursuit 270-740, melee only 130-210; dispersed 6,100-9,900 (leave the field). In
+  the press the English lose more per engaged man-minute (0.010-0.011) than the French (0.004-0.007), though the
+  French came on exhausted through the mud. Leads: melee kill rate against exhausted, packed men-at-arms (the
+  archers' mallets on men who could not raise their arms, Monstrelet); the killing of the prisoners (not modelled);
+  the main and rear battles dispersing before they are cut down. Not started.
 
 ## Held-out battles
 These are agent-run only; the main session never reads the held-out files. Scores: Adrianople 89, Carrhae 83,
