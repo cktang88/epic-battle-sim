@@ -1413,6 +1413,10 @@ pub struct Tuning {
     /// it stands where it was. A body wedged between two friends no longer steps off one and back
     /// off the other every tick (Waterloo s1: a square 0.83 m to and fro for half an hour). 0 = old.
     pub reshape_edge_k: f32,
+    /// (ground_rest_k) 1 = a weapon with `ground_rest` (the Indian bow, set on the ground to draw)
+    /// shoots at its rate x (1 - ground wetness), and takes no rain misfire (a bow does not
+    /// misfire: data_audit.md 3). Curtius 8.14.19, verified in the Latin (LacusCurtius). 0 = old.
+    pub ground_rest_k: f32,
     /// (first_break_k) 1 = when both armies have broken by the end, the one that broke first is
     /// beaten: it left the field to the other, whose own break came later, in the pursuit. 0 = old
     /// (zones held, then relative losses, as when neither has broken).
@@ -2254,6 +2258,7 @@ impl Default for Tuning {
             fire_harm: 0.0,
             fat_target: 2.0,
             reshape_edge_k: 1.0,
+            ground_rest_k: 1.0,
             first_break_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,

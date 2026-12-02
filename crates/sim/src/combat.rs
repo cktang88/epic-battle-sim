@@ -330,7 +330,10 @@ impl World {
             if firing <= 0.0 {
                 continue;
             }
-            let misfire = w.misfire + w.rain_misfire * wet;
+            // (ground_rest_k) a bow drawn set on the ground does not misfire in the rain; what
+            // the wet takes from it is the footing to set it (below)
+            let rest = self.tun.ground_rest_k > 0.0 && w.ground_rest;
+            let misfire = w.misfire + if rest { 0.0 } else { w.rain_misfire * wet };
             // Fire control: formed musketeers open with volleys given by word of command (slower,
             // levelled together, officers checking the aim) and then the fire degenerates into
             // fire at will (faster, hasty, high, through the smoke) — Muir, Nosworthy, Hughes.
@@ -351,6 +354,11 @@ impl World {
                 (1.0, 1.0)
             };
             let rof = w.rof * rof_ctl * e.drill.clamp(0.5, 1.6) * condition * (1.0 - misfire).max(0.05);
+            // (ground_rest_k) Curtius 8.14.19 (Hydaspes): the long, heavy arrows could not be
+            // fitted unless the bow was first set on the ground, 'and then, the ground slippery and
+            // hindering the attempt, while they laboured at their shots they were overtaken by the
+            // speed of the enemy': shots fall in proportion to the ground's wetness
+            let rof = if rest { rof * (1.0 - self.env.wet.clamp(0.0, 1.0)) } else { rof };
             let shots = firing * rof * self.dt / 60.0;
             let first_mult = 1.0 + (w.first_volley - 1.0) * first;
             let vis = vis_smoke * vis_fog;

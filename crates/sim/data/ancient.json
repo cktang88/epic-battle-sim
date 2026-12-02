@@ -207,6 +207,7 @@
   },
   {
    "id": "indian_longbow",
+   "ground_rest": true,
    "lob": true,
    "mode": "direct",
    "class": "missile",

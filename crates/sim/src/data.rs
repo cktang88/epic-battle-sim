@@ -94,6 +94,11 @@ pub struct WeaponDef {
     /// Fraction of shots lost to misfire in heavy rain (flintlock ~0.5).
     #[serde(default)]
     pub rain_misfire: f32,
+    /// The bow is drawn set on the ground (the Indian bow, as tall as the archer: Arrian, Indica
+    /// 16.6): on slippery ground it can hardly be set, and the rate of shooting falls with the
+    /// ground's wetness (Tuning::ground_rest_k).
+    #[serde(default)]
+    pub ground_rest: bool,
     /// Base dry misfire (flintlock ~0.15).
     #[serde(default)]
     pub misfire: f32,

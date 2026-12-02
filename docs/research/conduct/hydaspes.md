@@ -388,7 +388,7 @@ Not retrieved: Curtius 8.13–14; Diodorus 17.87–88; Plutarch *Alexander* 60; 
 
 ### Item-by-item status
 
-1. **Indian archers' bows, ground slippery after rain (8.14.19 or nearby).** NOT RETRIEVED. No quote. The bow/mud passage named in the request is UNVERIFIED. Do not cite it as Curtius.
+1. **Indian archers' bows, ground slippery after rain (Curtius 8.14.19).** VERIFIED in the Latin (LacusCurtius, Thayer, Curtius book 8): "Ne sagittarum quidem ullus erat barbaris usus. Quippe longas et praegraves, nisi prius in terra statuerent arcum, haud satis apte et commode inponunt: tum humo lubrica et ob id inpediente conatum molientes ictus celeritate hostium occupantur." (Not even their arrows were of any use: the long, very heavy arrows could not be fitted well unless the bow was first set on the ground; and the ground being slippery and hindering the attempt, they were overtaken by the enemy's speed while labouring at their shots.) Used by `ground_rest_k`.
 2. **Chariots stuck in mud or rain (8.14.4 onward).** NOT RETRIEVED. The mud claim in §4 Phase 3 and §6 (Livius, secondary) remains unverified against Curtius.
 3. **Elephants: count, Macedonian attacks (axes, lanes, trunks and feet), elephants turning on their own side, duration (8.14.25-31).** NOT RETRIEVED. Elephant count of about 85 (§2.2, §9.2) is UNVERIFIED as a Curtius figure, as are the lane and axe mechanics in §1.3 and §8 H6 context.
 4. **Casualty figures; phalanx hard pressed by elephants.** NOT RETRIEVED. The Curtius casualty figures are not known from this session. The Arrian totals in §7.1 are unchanged.
