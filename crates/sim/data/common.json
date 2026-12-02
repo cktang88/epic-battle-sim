@@ -710,6 +710,24 @@
    "color": "#8a8a86"
   },
   {
+   "id": "high_wall",
+   "note": "A high brick wall that formed foot cannot pass without ladders or a breach: Hougoumont's garden was 'inclosed on the south and east sides by a high brick wall', its walls 'pierced with numerous loopholes' with firing platforms, and 'the outer gates were closed up' (Siborne, The Waterloo Campaign 1848, ch. IX pp. 341-343 [V]). Cover, sight and melee defence are the library building's (loopholed masonry); height 2.5 m [U: 'high'].",
+   "eta": 1.5,
+   "foot": 99,
+   "horse": 99,
+   "wheeled": 99,
+   "tracked": 99,
+   "cover_fire": 0.2,
+   "cover_art": 0.35,
+   "block_h": 2.5,
+   "los_atten": 1.0,
+   "disorder": 0.03,
+   "melee_def": 2.2,
+   "blocks_cav": true,
+   "mud_sens": 0.1,
+   "color": "#6b4f3f"
+  },
+  {
    "id": "fence",
    "eta": 1.2,
    "foot": 1.4,

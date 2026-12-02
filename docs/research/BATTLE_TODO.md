@@ -83,13 +83,21 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked cohesion at low loss] The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
-### Waterloo (75.9 at 16 seeds after rebase; al 15, fr 1)
-- [wip] Hougoumont falls in 4 of 4 seeds; historically it held.
-- [wip] The fight for Plancenoit is too weak.
+### Waterloo (76.0 at 16 seeds; al 16)
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
-- [open] Bülow's first contact is 17:51, against 16:15-17:15. He is slowed by the wet rye on a plateau that Siborne
-  calls dry. This is blocked on per-place wetness (engine-wide item) and on the drying rate.
-
+- [done circ_waterloo high_wall commit] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
+  340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in
+  the day.
+- [open] P2 Hougoumont: the French get in through the garden's north hedge, round the Great Orchard. The garrison's
+  places are wrong: Saltoun belongs in the Great Orchard and the hollow way, and the orchard should lie east of the
+  garden (Siborne pp. 341, 382-383, 434-435).
+- [open] P4: the heavies charge at about 14:54, against 14:15; the trigger is `engaged kempt/pack`.
+- [blocked pursuit/rally owner] P6: Milhaud's divisions are spent in the counter-charge and do not rally for Ney's
+  charges (dp_milhaud_squares 0.06). After that, the route by La Belle Alliance and the valley west of the road
+  (Houssaye pp. 188-189).
+- [blocked cavalry decision owner + per-place wetness] P7: Bülow's contact at about 18:00, against 16:15-17:15.
+  Siborne p. 494 has Domon's chasseurs and the Silesian hussars charging at once.
+- [open] P9: the Young Guard never engages at Plancenoit inside 18:00-19:30.
 ### Cowpens (75)
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.

@@ -90,3 +90,40 @@ Aspects, before -> after:
   and 2/3rd Guards) is a command matter, not an input.
 - **The Prussian entry timetable** for the 13th and 14th Brigades and Pirch's II Corps keeps its design times;
   Siborne gives only "in a short time". Zieten's I Corps (Ohain road) is unchanged.
+
+## Phase-by-phase pass (cw_, second landing)
+
+Each sim value is the checkpoint's closeness at 16 seeds. Base is main 746cd04 after the first landing (75.9, al 15
+fr 1). "After" adds Hougoumont's perimeter (76.0, al 16).
+
+| P | Time | History | Sim before | Sim after | Status |
+|---|---|---|---|---|---|
+| P1 | 11:30 | Reille's attack on Hougoumont opens; the wood is lost (Siborne ch. X pp. 377-378 [V]) | attack 1.00, wood 0.98 | 1.00, 0.98 | matches |
+| P2 | 11:30-20:00 | Hougoumont held all day. The garden's "high brick wall" on the south and east is loopholed with firing platforms; the outer gates are "closed up" except the farm-yard gate facing the British line, which the French force once and Macdonell shuts; the flanks are fed from Byng's brigade, Hepburn's 2/3rd Guards at 14:00 (Siborne pp. 341-343, 380-383, 434-435 [V]) | **first divergence**: the French walk into the compound through its passable 1.3 m "wall" cells; fight 0.31; held 0.50 (French at 20:00 in every seed) | **high_wall** (impassable, loopholed: the library building's cover) on the south, east and west faces and on the buildings' north face except a 30 m gate; the garden's north hedge. Fight 0.55. Seed 1: the zone holds to 16:36 (it fell in the early afternoon before) | **partly**. The French still get in through the garden's north hedge from the north-east, round the Great Orchard. Historically Saltoun's light companies, two 3rd Guards companies and Hepburn's battalion held that hollow way and orchard; the sim's garrison holds its places inside instead (Saltoun's 1st Guards companies are placed in the buildings, not the Great Orchard; the map's orchard is south of the compound, not east as Siborne has it). Next input: the garrison's places and the Great Orchard's geometry |
+| P3 | 13:30-14:00 | d'Erlon's columns cross the valley and reach Picton's hedge | ridge 0.77, Donzelot 0.68, Marcognet 0.31, Quiot at La Haye Sainte 0.28 | 0.77, 0.66, 0.32, 0.31 | Donzelot matches. Marcognet faces 290 deg, not north (an echelon geometry issue) |
+| P4 | 14:00-14:15 | Picton killed; the Union and Household Brigades charge | heavies 0.26 (14:54); Picton 0.20 (15:23-15:35) | 0.21, 0.20 | **diverges**: the charge waits on the `engaged kempt/pack` trigger, which comes about 40 min late |
+| P5 | 14:15-15:00 | Milhaud's and Jacquinot's counter-charge | 0.62 | 0.75 | matches. But Delort's division is broken by 15:00 and does not rally (P6) |
+| P6 | 15:45-17:00 | Ney's cavalry among the squares between Hougoumont and La Haye Sainte. The divisions "in position" in the low ground cross the Brussels road "close by La Belle Alliance" and are formed "in the valley, to the left of the route of Brussels" (Houssaye bk III ch. IV.i pp. 188-189 [V]) | first contact 0.60; Milhaud's position 0.06 (at 4363,2490, east of the road); squares hold 0.53 | 0.46, 0.06, 0.66 | **diverges**. Milhaud's two divisions are spent in the P5 counter-charge (seed 1: Delort broken at 15:00 and still fleeing at 17:00). The 15:40 order sends them diagonally past La Haye Sainte, not by La Belle Alliance and the valley west of the road. Needs both the rally of beaten horse (the pursuit and rally owner's mechanism) and the sourced route |
+| P7 | 16:30 | Bülow debouches from the Wood of Paris; Domon's chasseurs charge the Prussian column and are driven back by the Silesian hussars; batteries engage (Siborne ch. XIII p. 494 [V]); Smohain at 17:30 (p. 495) | contact 0.26 (17:51) | 0.31 (18:04) | **diverges**. The Prussians fire from 17:00 but neither horse charges. The cavalry's decision to charge is another agent's area. The wet rye on Siborne's dry plateau is the per-place wetness item |
+| P8 | 18:00-18:30 | La Haye Sainte falls when the KGL's ammunition is gone | 1.00 | 0.94 | matches |
+| P9 | 18:00-19:30 | The Young Guard holds Plancenoit, which changes hands five times | engaged 0.07; Prussian at 20:30 0.88 | 0.07, 0.97 | **diverges**. The Young Guard's window contact never comes in the median run |
+| P10 | 19:30-20:30 | The Middle Guard's attack is repulsed and the army breaks | 0.95, 0.86, 0.95 | 0.95, 0.87, 1.00 | matches |
+
+### Landed in this pass
+
+- The library terrain `high_wall` (common.json). Only Waterloo uses it.
+- Hougoumont's perimeter lines (Siborne ch. IX pp. 340-343 [V]).
+- 16 seeds 75.9 -> 76.0 (noise); al 15 -> 16; k_hougoumont_day 0.31 -> 0.55.
+- `inv` on Waterloo seeds 1-4: 0 on every count.
+
+### Still open (in phase order)
+
+| P | What | Owner or blocker |
+|---|---|---|
+| P2 | The garrison's places: Saltoun in the Great Orchard and the hollow way; the orchard east of the garden | input, next |
+| P4 | The heavies' trigger timing | input |
+| P6 | The beaten horse does not rally | pursuit and rally mechanism (another agent) |
+| P6 | Milhaud's route by La Belle Alliance (Houssaye pp. 188-189) | input, after the rally |
+| P7 | The cavalry charge decision | cavalry decision (another agent) |
+| P7 | Per-place wetness | engine-wide item |
+| P9 | The Young Guard and Plancenoit contact | input, not yet traced |
