@@ -937,13 +937,25 @@ impl World {
                         let foot_body = !self.reg.formations[self.els[ti].form].mounted;
                         let riding = foot_body && !l.spec.leads_from_front;
                         let mount = if riding && cause == Cause::Fire { 1.0 / self.reg.formations[self.els[ti].form].target_mult.max(0.25) } else { 1.0 };
-                        (h * armour * mount * self.tun.leader_risk_k).min(0.5)
+                        // (chief_shield_k) a commander-in-chief inside his household: only the share s of
+                        // the blows that would reach a front-rank man reach him (derivation: Tuning)
+                        let shield = if self.tun.chief_shield_k > 0.0
+                            && !self.els[ti].state.fleeing()
+                            && self.sides[self.cmds[ci].side as usize].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci)
+                        {
+                            let p_w: f32 = 4.0 / 58.0;
+                            let p_f = 1.0 - (1.0f32 - 0.05 * 4.0).dpowf(self.tun.leader_risk_k);
+                            ((1.0 - p_w).dln() / (1.0 - p_f).dln()).clamp(0.0, 1.0)
+                        } else {
+                            1.0
+                        };
+                        (h * armour * mount * self.tun.leader_risk_k * shield).min(0.5)
                     } else {
                         (frac * exposure).min(0.5)
                     };
                     let mut rng = self.rng(0x1EAD0 ^ ci as u64, ti as u64);
                     if crate::dbg_env("BSIM_DEBUG_LEADER").map(|n| n == l.spec.name).unwrap_or(false) {
-                        eprintln!("leader_risk t={:.0} {} with {} cause={:?} cas={:.2} frac={:.4} p={:.4}", self.t, l.spec.name, self.els[ti].name, cause, cas, frac, p);
+                        eprintln!("leader_risk t={:.0} {} with {} cause={:?} cas={:.2} frac={:.4} p={:.4} st={:?} flank={}", self.t, l.spec.name, self.els[ti].name, cause, cas, frac, p, self.els[ti].state, self.els[ti].threat_flank);
                     }
                     if rng.chance(p) {
                         // (leader_kill_k) killed or wounded as his men are by the same cause: the
@@ -970,7 +982,16 @@ impl World {
                             self.cmds[ci].leader.as_mut().unwrap().wounded = true;
                             self.cmds[ci].leader.as_mut().unwrap().wounded_t = Some(self.t);
                             self.event("leader_wounded", side, ci as i32, ti as i32, format!("{name} is wounded"));
-                            self.leader_lost_shock(ci, 0.05);
+                            // (chief_rumour_k) the commander-in-chief seen to go down is believed dead
+                            let sd = self.cmds[ci].side as usize;
+                            let chief = self.sides[sd].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci);
+                            if self.tun.chief_rumour_k > 0.0 && chief && !self.sides[sd].chief_rumour {
+                                self.sides[sd].chief_rumour = true;
+                                self.event("chief_rumour", side, ci as i32, ti as i32, format!("{name} is believed dead"));
+                                self.leader_lost_shock(ci, 0.3);
+                            } else {
+                                self.leader_lost_shock(ci, 0.05);
+                            }
                             self.cmds[ci].leaderless_until = self.t;
                         }
                     }

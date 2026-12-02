@@ -545,6 +545,9 @@ pub struct Side {
     pub reputation: f32,
     pub broken: bool,
     pub broken_t: Option<f32>,
+    /// (chief_rumour_k) the army believes its commander-in-chief has fallen (he was struck down
+    /// and not seen since)
+    pub chief_rumour: bool,
     /// (army_pursuit_k) the enemy army has broken: this side's horse and light foot pursue it.
     pub pursuing: bool,
     pub demoralization: f32,
@@ -776,6 +779,7 @@ impl World {
                 reputation: s.reputation,
                 broken: false,
                 broken_t: None,
+                chief_rumour: false,
                 pursuing: false,
                 demoralization: 0.0,
                 elite_demor: 0.0,

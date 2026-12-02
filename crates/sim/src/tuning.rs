@@ -1493,6 +1493,28 @@ pub struct Tuning {
     /// rally_report.md. 0 = old. Stays 0: pod A/B WORSE (-50.2 at 4 seeds) before the radius and
     /// leads-from-front conditions, still negative after (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds).
     pub chief_rally_k: f32,
+    /// (chief_shield_k) 1 = a commander-in-chief is not a front-rank file: he fights inside his
+    /// household, whose men interpose their shields and bodies, so only a share of the blows and
+    /// missiles that would reach a front-rank man of the body he is with reach him (William had
+    /// three horses killed under him and lived, WP II.18 [S]). The share is derived, not fitted:
+    /// s = ln(1 - P_w) / ln(1 - P_f), where P_w = 4/58 = 0.069 is the share of winning C-in-Cs killed
+    /// in the pre-gunpowder battles of leader_risk.md section 3 (Callimachus, Brasidas, Epaminondas,
+    /// Murad I), and P_f the per-battle death chance of an unshielded leader in a winning front rank:
+    /// victors lose ~5% dead (Krentz, GRBS 26, 1985), concentrated ~4x in the fighting ranks
+    /// (leader_risk.md section 2), at the officer ratio leader_risk_k (1.4): P_f = 1 - (1 - 0.2)^1.4
+    /// = 0.27, s = 0.23. Only while the household stands: not once the body he is with is in flight,
+    /// when the ring round him breaks with it and he is a man in the press like any other (Harold
+    /// at the end; Paullus, Livy 22.49). leader_shield_report.md. 0 = old.
+    pub chief_shield_k: f32,
+    /// (chief_rumour_k) 1 = a commander-in-chief struck down but not killed (wounded) is believed
+    /// dead by his army: it takes the news of his death (leader_lost_shock at the killed size) and
+    /// its break threshold drops as for a dead chief (army_phase resolve), until he shows himself:
+    /// alive, with a body of his army that is not in hand contact, where its men can see him. 'The
+    /// Normans believed that their duke and lord had fallen ... Baring his head and lifting his
+    /// helmet, he cried, Look at me' (William of Poitiers, Gesta Guillelmi II.17 [V, translation]);
+    /// Alexander at the Malli town, believed dead by the army until shown to it (Arrian 6.12-13 [S]).
+    /// leader_shield_report.md. 0 = old.
+    pub chief_rumour_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2579,6 +2601,8 @@ impl Default for Tuning {
             halt_feed_k: 1.0,
             screen_pass_k: 1.0,
             chief_rally_k: 0.0,
+            chief_shield_k: 0.0,
+            chief_rumour_k: 0.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

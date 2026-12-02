@@ -1128,6 +1128,22 @@ impl World {
             return;
         }
         for s in 0..self.sides.len() {
+            // (chief_rumour_k) he shows himself: alive, with a body of his army out of hand contact
+            if self.sides[s].chief_rumour {
+                let c = self.sides[s].root_cmd.and_then(|r| self.chief_of(r));
+                match c.and_then(|c| self.lead(c).map(|l| (c, l.alive && !l.fled, l.pos, l.spec.name.clone()))) {
+                    Some((c, true, lp, name)) => {
+                        if let Some(b) = self.leader_with(lp, s as u8) {
+                            let e = &self.els[b];
+                            if !e.melee_any && e.contacts.is_empty() {
+                                self.sides[s].chief_rumour = false;
+                                self.event("chief_shown", s as i32, c as i32, b as i32, format!("{name} shows himself alive"));
+                            }
+                        }
+                    }
+                    _ => self.sides[s].chief_rumour = false,
+                }
+            }
             if self.sides[s].broken {
                 continue;
             }
@@ -1280,9 +1296,10 @@ impl World {
             // general with one of his divisions (Alexander with the Companions, Henry with the
             // centre), the highest leader in the command tree
             let root = self.sides[s].root_cmd.and_then(|c| self.chief_of(c)).and_then(|c| self.lead(c));
-            let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false);
+            // (chief_rumour_k) believed dead counts as dead until he shows himself
+            let root_gone = root.map(|l| !l.alive || l.fled).unwrap_or(false) || self.sides[s].chief_rumour;
             // a stubborn commander-in-chief keeps a battered army in the field longer
-            let resolve = root.filter(|l| l.alive && !l.fled).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);
+            let resolve = root.filter(|l| l.alive && !l.fled && !self.sides[s].chief_rumour).map(|l| 0.85 + 0.3 * l.spec.courage).unwrap_or(0.6);
             let thr = if self.tun.army_rule > 0.0 {
                 if self.tun.army_news > 0.0 {
                     self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();

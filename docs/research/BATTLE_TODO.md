@@ -88,11 +88,12 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Hastings (67)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
-- [open] William is killed in about half the seeds (william_lives 50% at 8 seeds), in the front rank of the Norman
-  infantry at the wall (his post: the centre body nearest the enemy); every Norman army break in seeds 1-8 follows
-  his death (resolve 1.13 -> 0.6). A winning C-in-C died in ~4% of medieval battles (leader_risk.md). Leader-risk
-  area: a C-in-C's front-rank melee exposure, and the rumour of his death as distinct from it (WP II.17)
-  (rally_report.md). The commander's rally itself is the engine-wide item above.
+- [open] William's hazard (leader_shield_report.md, LSHASH): `chief_shield_k` (household lets s = 0.23 of the blows
+  through, from winners' C-in-C deaths 4/58 against a winning front-rank file's 0.27) + `chief_rumour_k` + `chief_rally_k`
+  give william_lives 29% -> 75% and Norman wins 10 -> 18 of 24 seeds, but pod -16.1 at 4 seeds (Cynoscephalae -6.7: the
+  rally; Leuctra: the shield spares Cleombrotus). All three landed at 0. Next: household protection that depends on
+  whether it holds the press (s_win 0.23, s_lose 0.64 by the same law), William posted with the horse, and a mounted
+  chief riding clear of a foot body's rout.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 
