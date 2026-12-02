@@ -1931,6 +1931,11 @@ pub struct Tuning {
     /// blows against plate only. 0 = old. Default 1 (pod A/B 24 seeds +0.7, thr 16: Agincourt 86.3 ->
     /// 87.0, all else unchanged; inv 0 on Agincourt 1-4: circ_agincourt_report.md).
     pub plate_blow_k: f32,
+    /// (blow_fatigue_k) 1 = fatigue takes 5% of a man's killing power at most (World::blow_fatigue:
+    /// punch force -4.26% at RPE >= 18, Bioengineering 12:1355, 2025; no decrement over boxing bouts,
+    /// Finlay et al. 2023). 0 = old (1 - 0.6 x fatigue, a design value). Default 1 (pod A/B 24 seeds
+    /// +12.1, thr 16: Pharsalus +6.6, Leuctra +6.7, Agincourt -2.0, Cynoscephalae -2.0: circ_agincourt_report.md).
+    pub blow_fatigue_k: f32,
     /// (stall_hold_k) 1 = shock troops that have stalled ("halt under fire and will not close")
     /// with no missiles to fight a firefight stand where they are, facing the enemy, until they
     /// steady; 0 = old (the stalled body took the Fire style, whose no-missile case walked it on
@@ -2575,6 +2580,7 @@ impl Default for Tuning {
             nerve_once_k: 1.0,
             no_pursue_k: 1.0,
             plate_blow_k: 1.0,
+            blow_fatigue_k: 1.0,
             stall_hold_k: 1.0,
             frame_k: 0.0,
             cof_k: 0.0,

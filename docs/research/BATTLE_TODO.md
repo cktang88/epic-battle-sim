@@ -249,6 +249,10 @@ when they land work. Keep entries short and link to the audit report.
   seeds Paelignian dead 0.4% -> 1.1%, but Roman dead 1.0% -> 3.7% (the legions are speared too) and Pydna 87.6 ->
   86.5; not kept (patch /tmp/claude-0/dpm/rush.patch). The rush with Salvius' standard needs to be told from the
   legions' approach (an impetus or charge measure), and Roman dead are already 3x Livy's from elsewhere.
+  Second try (rush only for a body that came onto the hedge at the charge, latched until it gives ground; and the
+  Paelignians' order at the run, Plut. Aem. 20.2 "rushed upon the spot"): no effect, 8 seeds pael_hurt 0.011 ->
+  0.005. The Paelignians' charges at the Agema falter at the hedge (resolve_charges: hedge 2.5, p_falter 0.66-0.87),
+  so they never come in at the charge; they reach the phalanx ~16:10, not 15:50. Not kept (/tmp/claude-0/dpm/rush2.patch).
 - [blocked pursuit/casualties] Roman dead 1.9% against 0.3% (Roman maniples rout inside the gaps); Macedonian dead
   half of Livy's.
 
@@ -279,6 +283,12 @@ when they land work. Keep entries short and link to the audit report.
   harness 5% of the time (design table 0.19-0.26), men-at-arms with two-handers 42% (0.51). Pod 24 seeds +0.7
   (Agincourt 86.3 -> 87.0, nothing else uses plate). 16 seeds: French dead median 14.8 -> 16.2%, losses p50
   26.1 -> 28.2%, English 4.2 -> 4.0%. melee_armor.md 7.2a.
+- [done this commit] `blow_fatigue_k`: fatigue now takes at most 5% of a man's killing power (1 - 0.05 x fatigue, was
+  the design 1 - 0.6 x fatigue): punch force -4.26% in boxers brought to RPE >= 18 (Bioengineering 12:1355, 2025),
+  no decrement over bouts (Finlay et al. 2023 meta-analysis). Pod 24 seeds +12.1 (thr 16): Pharsalus +6.6, Leuctra
+  +6.7, Hastings +1.3, Agincourt -2.0, Cynoscephalae -2.0, Hydaspes -1.4; inv 0 on 15 x 1-4; audit drift_idle 0.00 ->
+  0.01. Agincourt: the French, coming on spent through the mud, now strike nearly as hard as fresh men; the
+  sources' "could scarcely lift their weapons" is left to the lulls and the duty cycle. melee_armor.md 7.5a.
 - [done docs] Harness weight: Williams' "seldom more than 15 kg" is below every weighed original field harness
   (16-26 kg + helmet 2-4: Met, Blair c. 1450 25.9 kg, Savage and Hall 26-32); Askew's 30-50 kg is replica armour with
   its arming doublet. With doublet and weapons 27-36 kg: `load_kg` 30/32/34 kept. melee_armor.md 7.2b.

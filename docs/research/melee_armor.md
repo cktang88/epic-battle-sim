@@ -220,6 +220,21 @@ f(t) = f_min + (1 − f_min)·exp(−t/τ)
 
 Recovery after pulling out of contact: linear to full output in 10–15 min [D].
 
+### 7.5a Fatigue and the force of a blow (`blow_fatigue_k`, adopted)
+
+The engine's melee power carried a design factor 1 - 0.6 x fatigue (up to 40% of a man's killing power lost when
+spent). Measured data on striking force under fatigue show far less:
+- Ten amateur boxers taken by a lower-limb circuit to RPE >= 18 (Borg 6-20) lost 4.26% of mean punch force (p
+  0.027); strongest efforts -4.6%, weakest -9.8%; by punch -0.6% (jab) to -8.2% (left hook) (Bioengineering 12:1355,
+  2025, "The Role of Lower Limb Kinetics in Boxing Punches and the Impact of Fatigue" [V]).
+- Over amateur bouts, sparring and simulations, punch force and neuromuscular output do not deteriorate, although
+  lactate rises steeply (Finlay et al. 2023, Eur J Sport Sci, systematic review with meta-analysis [S, abstract]);
+  Hukkanen and Hakkinen 2017 found the force of a cross after three simulated rounds higher than before [S].
+- Encoding: RPE >= 18 is the state the engine reads as an emptied W' (fast store spent, fatigue 0.85), so the
+  blow factor is 1 - 0.05 x fatigue (0.0426 / 0.85). The slow (glycogen) and heat terms of `fatigue` share the
+  coefficient for want of a measure of their own. That tired men deliver fewer blows is carried by the work:rest
+  duty of the burst model (physio.rs) and the lulls (lull_fatigue), not by this factor.
+
 ### 7.6 Bayonet-charge resolution probabilities
 | Situation | P(defender breaks before contact) | P(contact occurs and decides) |
 |---|---|---|

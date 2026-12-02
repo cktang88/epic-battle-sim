@@ -89,6 +89,18 @@ impl World {
         defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp, true))
     }
 
+    /// The share of a fresh man's killing power left to body `x`'s fighting ranks by fatigue:
+    /// 1 - 0.6 x fatigue (design), or (blow_fatigue_k) 1 - 0.05 x fatigue: punch force fell 4.26%
+    /// (strongest efforts 4.6%, weakest 9.8%) in ten amateur boxers brought to RPE >= 18 (Bioengineering
+    /// 12:1355, 2025), the state the engine reads as an emptied W' (fatigue 0.85): 0.0426 / 0.85 =
+    /// 0.05; and boxing bouts and sparring leave punch force and neuromuscular output undiminished
+    /// (Finlay et al. 2023, Eur J Sport Sci, meta-analysis). The fewer blows of tired men are the
+    /// lulls (lull_fatigue) and the work:rest duty (physio.rs), not this term.
+    pub fn blow_fatigue(&self, x: usize) -> f32 {
+        let a = if self.tun.blow_fatigue_k > 0.0 { 0.05 } else { 0.6 };
+        1.0 - a * self.els[x].fatigue_front()
+    }
+
     /// (dust_k) The share of body `i`'s sight left by the dust blown into its face: 1 / (1 +
     /// smoke_k x dust), dust = the share the wind lifts (Env::dust_lift) x how squarely the wind
     /// meets its front (cosine of the wind's way against its facing; none abeam or from behind).
@@ -3016,6 +3028,8 @@ impl World {
         let men = (wrap_len / fx.file_w * fr * 0.6).min(ex.men * 0.4);
         let q = 0.5 + 0.7 * ex.quality;
         let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue_front()) * Self::morale_factor(ex.state) * self.tun.melee_mult;
+        // (blow_fatigue_k) the measured fatigue factor in place of the design 1 - 0.6 x fatigue
+        let power = if self.tun.blow_fatigue_k > 0.0 { power / (1.0 - 0.6 * ex.fatigue_front()).max(1e-3) * self.blow_fatigue(x) } else { power };
         let once = self.tun.flank_once_k > 0.0;
         let mult = if once { 1.0 } else { 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure };
         let pen = self.blow_pen(x, y, Aspect::Flank);
@@ -3063,6 +3077,7 @@ impl World {
         let morale = Self::morale_factor(ex.state);
         // the men who fight are the front band: their fatigue, not the body's mean
         let fatigue = 1.0 - 0.6 * ex.fatigue_front();
+        let fatigue = if self.tun.blow_fatigue_k > 0.0 { self.blow_fatigue(x) } else { fatigue };
         let coh = fighting_order(ex.cohesion);
         let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         // crowding: pressed from several sides -> men can't use weapons
@@ -3192,6 +3207,7 @@ impl World {
         let engaged = self.engaged_men(x, w, asp_x);
         let morale = Self::morale_factor(ex.state);
         let fatigue = 1.0 - 0.6 * ex.fatigue_front();
+        let fatigue = if self.tun.blow_fatigue_k > 0.0 { self.blow_fatigue(x) } else { fatigue };
         let coh = fighting_order(ex.cohesion);
         let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         let sides = hit_x.count_ones() as f32;

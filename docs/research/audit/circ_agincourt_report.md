@@ -98,3 +98,19 @@ them as prisoners. The engine already finishes the fallen in a packed press (pre
 and smothers men in the crush. Two quantities have no source: the rate at which blows that do not defeat plate
 knock men down, and the share of the arrow-wounded lying in front of the English line who are killed when the
 press comes over them. A "downed in armour" state is therefore not modelled.
+
+## Engine follow-up: `blow_fatigue_k` (adopted, default 1)
+
+The fatigue factor on melee power, 1 - 0.6 x fatigue, was a design value. Measured striking force under fatigue:
+punch force -4.26% (strongest efforts -4.6%, weakest -9.8%) in ten amateur boxers brought to RPE >= 18
+(Bioengineering 12:1355, 2025 [V]); no punch-force or neuromuscular decrement over amateur bouts and sparring
+(Finlay et al. 2023, Eur J Sport Sci, meta-analysis [S]). RPE >= 18 is the engine's emptied W' (fatigue 0.85), so
+the factor is now 1 - 0.05 x fatigue (melee_armor.md 7.5a). Fewer blows from tired men stay in the duty cycle and
+the lulls.
+- Pod A/B (`dpm_bfat`, base 863e298): 4 seeds +27.6, 8 +14.4, 16 +12.2, 24 **+12.1** (thr 16): not WORSE.
+  Pharsalus 75.9 -> 82.6, Leuctra 64.3 -> 71.0, Hastings +1.3, Austerlitz +1.1, Cowpens +1.1, Gaugamela +1.0;
+  Agincourt 87.5 -> 85.4, Cynoscephalae 80.1 -> 78.2, Hydaspes -1.4; tests within 2.3.
+- inv 15 battles x seeds 1-4 (on 67e7207): 0 on every count. Audit 15 x 4: drift_idle 0.00 -> 0.01, overlap 0 -> 0,
+  rout_thru 0.02 -> 0.05, holes 20.8 -> 17.9, idle_off 7.9 -> 9.3.
+- Agincourt loses 2: the French men-at-arms, spent by the advance through the mud, now strike almost as hard as
+  fresh men. The sources' "could scarcely lift their weapons" is not a measured loss of force.
