@@ -55,7 +55,8 @@
     "width": 80
    },
    {
-    "terrain": "plough",
+    "terrain": "firm_sand",
+    "note": "Porus' battle ground: 'a place where he saw there was no clay, but that on account of the sand the ground was all level and hard, and thus fit for the advance and retreat of horses' (Arrian 5.15.4 [V], Chinnock, Wikisource). Was plough (mud_sens 1.0, the softest ground in the library), which made the one stretch Arrian calls firm the muddiest on the map. The clay is elsewhere: Porus' son's chariots were 'useless in the action itself on account of the clayey ground' (5.15.2 [V]); the plain north of this rect stays grass (mud_sens 0.5) under ground_wet 0.75.",
     "shape": "rect",
     "c": [
      3300,

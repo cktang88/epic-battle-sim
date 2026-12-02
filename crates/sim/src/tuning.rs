@@ -1421,6 +1421,13 @@ pub struct Tuning {
     /// beaten: it left the field to the other, whose own break came later, in the pursuit. 0 = old
     /// (zones held, then relative losses, as when neither has broken).
     pub first_break_k: f32,
+    /// (chariot_wheel_k) 1 = a chariot on wet ground sinks by its wheels: its mud factor in
+    /// Terrain::move_cost is the wheeled carriage's (1.4, artillery and engines) instead of the
+    /// horse's (0.9). Curtius 8.14.4 (verified in the Latin, LacusCurtius: 'graves et propemodum
+    /// inmobiles currus inluvie ac voraginibus haerebant'); Arrian 5.15.2 (Chinnock, Wikisource).
+    /// 0 = old. Default 1 (only chariots on wet ground change, so only Hydaspes moves: 16 seeds
+    /// 72.0 -> 73.8, Macedonian wins 15 -> 16; circ_hydaspes_report.md).
+    pub chariot_wheel_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2260,6 +2267,7 @@ impl Default for Tuning {
             reshape_edge_k: 1.0,
             ground_rest_k: 1.0,
             first_break_k: 1.0,
+            chariot_wheel_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

@@ -990,6 +990,22 @@
    "disorder": 0.05,
    "mud_sens": 0.3,
    "color": "#5e4a35"
+  },
+  {
+   "id": "firm_sand",
+   "note": "Level, hard sandy ground that does not turn to mud: Porus drew up his army where 'there was no clay, but on account of the sand the ground was all level and hard, and thus fit for the advance and retreat of horses' (Arrian, Anabasis 5.15.4, verified in Chinnock's translation, Wikisource), after a night of storm that made the clay elsewhere useless for chariots (5.15.2). Level and hard: foot, horse and wheel cost 1.0 as on open ground; eta 1.1 (Pandolf's dirt road, as TerrainDef.eta); no sink (hard, not loose sand); mud_sens 0.1, beach sand's (sand drains and does not become clay mud).",
+   "eta": 1.1,
+   "foot": 1.0,
+   "horse": 1.0,
+   "wheeled": 1.0,
+   "tracked": 1.0,
+   "cover_fire": 1.0,
+   "cover_art": 1.0,
+   "block_h": 0,
+   "los_atten": 0,
+   "disorder": 0,
+   "mud_sens": 0.1,
+   "color": "#cdbb8a"
   }
  ]
 }

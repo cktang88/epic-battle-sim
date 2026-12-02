@@ -120,6 +120,8 @@ pub struct Terrain {
     pub defs: Vec<TerrainDef>,
     /// Mutable damage/clearing state (engineers clear obstacles).
     pub version: u32,
+    /// (Tuning::chariot_wheel_k) a chariot sinks in mud by its wheels, as a wheeled carriage does.
+    pub chariot_wheel: bool,
 }
 
 impl Terrain {
@@ -138,6 +140,7 @@ impl Terrain {
             kind: vec![base; w * h],
             defs: reg.terrain.clone(),
             version: 0,
+            chariot_wheel: false,
         };
         for op in &spec.heights {
             t.apply_height(op);
@@ -291,6 +294,13 @@ impl Terrain {
         let mud_mult = match kind {
             Kind::Infantry if !mounted => 0.0,
             Kind::Infantry => 0.6,
+            // (chariot_wheel_k) a chariot's weight rides on two narrow wheels, not on its horses'
+            // hooves: on wet ground it sinks and sticks as a wheeled carriage does (Curtius 8.14.4:
+            // the rain had made the plains slippery and unrideable, 'and the heavy, almost immobile
+            // chariots stuck in the mire and the pools'; Arrian 5.15.2, from Ptolemy: the chariots
+            // were 'heavy and slow in the retreat, and useless in the action itself on account of the
+            // clayey ground'), so it takes the wheel's mud factor, not the horse's
+            Kind::Chariot if self.chariot_wheel => 1.4,
             Kind::Cavalry | Kind::Chariot => 0.9,
             Kind::Elephant => 0.7,
             Kind::Artillery | Kind::Engine => 1.4,
