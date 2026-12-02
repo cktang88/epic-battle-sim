@@ -662,6 +662,10 @@ impl World {
         let snap: Vec<PerceiveSnap> = self.els.iter().map(|e| PerceiveSnap { pos: e.pos, width: e.width, depth: e.depth, side: e.side, active: e.active(), fleeing: e.state.fleeing(), routing: e.state.fleeing() && !e.feigning, kind: e.kind }).collect();
         for i in 0..n {
             if !self.els[i].active() {
+                // a body gone, surrendered or off the field is in contact with nobody: its list is not
+                // left as it stood when it went (Cannae snapshots showed 21-34 such bodies 'in contact'
+                // for four hours)
+                self.els[i].contacts.clear();
                 continue;
             }
             // contacts every tick (cheap)
