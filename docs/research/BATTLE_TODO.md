@@ -287,6 +287,18 @@ when they land work. Keep entries short and link to the audit report.
   battalion lines the east wall (Siborne pp. 343, 344, 380, 434). 16 seeds: k_hougoumont_day 0.07 -> 0.42 (the
   afternoon-long fight), hougoumont_held 62.5% -> 50%, fidelity 79.7 -> 79.8. Pod 24 seeds -0.1 (only Waterloo
   changes).
+- [tried, not landed] Quiot at La Haye Sainte. Siborne p. 393 has one brigade of d'Erlon's left division attack the
+  farm while the other "continued its advance on the right of the Charleroi road". The grading (Wikipedia) puts both
+  brigades round the farm. Splitting Charlet (farm) from Bourgeois (on east of the road) scored 78.8 -> 78.7 at
+  16 seeds: dp_quiot_lhs 0.30 -> 0.34, k_quiot_lhs 0.48 -> 0.49, k_heavies 0.75 -> 0.54. Neutral, and the sources
+  disagree, so not landed (/tmp/claude-0/cw_quiot_split.patch).
+- [open, pursuit owner] dp_union_charge 0.17-0.21 and dp_household_charge 0.30: the heavies now charge through the
+  foot (horse_lane_k), but they do not ride on into the valley toward the Grand Battery. That is the pursuit after
+  the charge.
+- [open, possibly downstream] Casualty bands: Wellington's army 13.6% against 22-34%, and French captured 3.9%
+  against 10-14% (0% of 16 seeds in band). Likely downstream of fights that are still too short: Hougoumont all
+  afternoon (k_hougoumont_day was 0.07, now 0.42), Ney's charges on the squares (dp_milhaud_squares 0.06), and the
+  pursuit, where most prisoners were taken. Not tuned.
 - [done, re-checked] P9: at 16 seeds on 9e4da9a the Young Guard engages at Plancenoit in 87.5% of seeds
   (k_plancenoit 0.80, dp_youngguard_plancenoit 0.63, plancenoit_pruss 0.97). The fix was d179b0e together with the
   later horse_doctrine_k (the Prussian horse now charges Domon).
