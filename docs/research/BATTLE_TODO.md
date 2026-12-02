@@ -141,7 +141,7 @@ when they land work. Keep entries short and link to the audit report.
   suggestion, and its rate law is "my inference, not a published result". The sourced data are cumulative break
   points (ancient line 15-25%, Napoleonic 25-40%, Clark 40% mean). Hastings losses at rout p50 12-32% per seed. Marked
   in tuning.rs and morale_cohesion.md; no rate law to put behind a switch.
-- [done (mail commit)] `mail_k` adopted: arrows against the housecarls' hauberks and kite-shield wall by energy and
+- [done 155b1e0] `mail_k` adopted: arrows against the housecarls' hauberks and kite-shield wall by energy and
   coverage (arrow_energy.md 5). Mail over padding is defeated at 80-120 J (Williams via Devereaux), the Norman self bow
   delivers 30-60 J [D], so an arrow defeats a housecarl only on the bare parts. The hauberk covers 0.66 and the wall's
   shields 0.79 from the front (Tapestry [S]). Front defeat 0.08 -> 0.16, rear 0.29 -> 0.34. Pod -0.6 at 16 seeds
