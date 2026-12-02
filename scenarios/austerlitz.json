@@ -8014,15 +8014,35 @@
    "at": "07:00",
    "to": "col1",
    "order": {
+    "kind": "move",
+    "target": [
+     5648,
+     10865
+    ],
+    "facing": 260,
+    "formation": "column",
+    "immediate": true
+   },
+   "note": "1st Column (Dokhturov) marches at seven 'from the heights of Hostieradeck, by Aujest, upon Tellnitz' (Stutterheim 1806 pp. 74 and 80 [V]: 'At seven o'clock in the morning the combined army was put in motion'), in column, by the road through Augezd (5648,10865; Nominatim, grading/austerlitz.md). Stutterheim p. 85: Kienmayer's fight for Telnitz 'had already lasted above an hour, and yet the head of the first column ... had not yet made its appearance. ... At length, M. de Buxhoevden, with the first column, appeared from Aujest'. Here the march to Augezd; the attack on Telnitz follows once the head is there. Was: straight from the bivouac to Telnitz across the slope.",
+   "from": "buxhoeveden"
+  },
+  {
+   "at": "07:00",
+   "to": "col1",
+   "when": {
+    "reached": {
+     "command": "col1",
+     "frac": 0.3
+    }
+   },
+   "order": {
     "kind": "attack",
     "target": [
      2758,
      11132
-    ],
-    "immediate": true
+    ]
    },
-   "note": "1st Column (Dokhturov) attacks Telnitz",
-   "from": "buxhoeveden"
+   "note": "1st Column (Dokhturov) goes on from Augezd upon Telnitz once its head has come through the village (Stutterheim p. 85 [V]: 'appeared from Aujest'). The 0.3 of the column at Augezd is [U]."
   },
   {
    "at": "07:35",

@@ -1,36 +1,33 @@
 
-## P6/P7: Vandamme holds the Stare Vinohrady; Rapp's sourced trigger (data)
+## P1: the 1st Column's march by Augezd (data)
 
-**Trace (seed 1, before).** Vandamme's 08:45 attack order on the Stare Vinohrady stood all day. Once the 4th Column was
-beaten, Schiner's and Ferey's brigades followed it east and stood at x 8600-9300 by 12:00, past the Russian Guard. So
-the Guard's counter-attack and Rapp's charge had nothing to fall on near the hill.
+**Trace (seed 1, before).**
+- Kienmayer's Grenz infantry reach Telnitz at 07:30-07:35. Dokhturov's 1st Column goes straight from its bivouac
+  above Augezd across the slope and is at Telnitz by 08:00.
+- That is 3.3 km in an hour, and only 25-30 min after Kienmayer's first contact.
 
-**Sources.**
-- Stutterheim 1806 p. 107 [V]: "The fourth column marched upon Waschan ... The enemy, being once in possession of the
-  heights, did not disturb this retreat, and remained near Pratzen".
-- Rapp, Memoirs of General Count Rapp (1823) pp. 61-62 [V, archive.org memoirsofgeneral00rapp]:
-  - The Russian Guard "advanced ... without the movement being perceived by Napoleon; for the nature of the ground
-    screened it from his observation. A discharge of musketry was soon heard: a brigade, commanded by General
-    Schinner, had been penetrated by the Russians."
-  - "Napoleon ordered me to take the Mamelukes, two squadrons of chasseurs, and one of grenadiers of the guard."
-  - When he arrived, "the enemy's cavalry was in the midst of our square, and was sabring our troops".
-- Stutterheim pp. 110-111 [V]: the Horse Guards "captured a French eagle belonging to a Battalion of the fourth
-  regiment" before the horse grenadiers "under the command of General Rapp, had arrived".
+**Sources.** Stutterheim 1806 [V]:
+- p. 74: "1st Column. Lieut.-general Dochtorow, with 24 Battalions of Russians, from the heights of Hostieradeck,
+  by Aujest, upon Tellnitz."
+- p. 80: "At seven o'clock in the morning the combined army was put in motion".
+- p. 85: "This action had already lasted above an hour, and yet the head of the first column ... had not yet made
+  its appearance ... At length, M. de Buxhoevden, with the first column, appeared from Aujest".
 
 **Encoded.**
-- Vandamme: when the 4th Column is 30% routed, move to the hill he took, (7727,5983), in line, facing 30°. That is the
-  bearing from the hill to the Russian Guard's station.
-- Rapp: `routed {schiner, 0.16}`, one battalion of six. It was any of {vandamme 0.2 routed, rguard_cav engaged}.
+- 07:00: the 1st Column marches in column to Augezd (5648,10865; Nominatim, grading/austerlitz.md), facing 260.
+- When 30% of the column is there ([U]): attack Telnitz.
+- A single order with Augezd as a waypoint made every body converge on it and jam, as with the 4th Column (third
+  landing), so the march is two orders.
 
-**Results** (16 seeds on fbd58f8).
+**Results** (16 seeds on 9e4da9a).
 
-| | fidelity | dp_vandamme_vinohrady | k_rguard | k_rapp | guard_cav_routed |
+| | fidelity | dp_col1_telnitz | dp_telnitz_held | k_friant | k_telnitz |
 |---|---|---|---|---|---|
-| main | 74.5 | 0.55 | 0.16 | 0.31 | 1.00 |
-| this landing | **74.9** | 0.55 | 0.11 | 0.17 | 0.97 |
+| main | 76.0 | 0.49 | 0.37 | 0.43 | 0.43 |
+| this landing | **77.6** | **0.92** | **0.88** | 0.59 | 0.43 |
 
 - inv 0 on seeds 1-4.
-- In seed 1 the Guard now attacks Vandamme on the hill at 12:00-12:40, and Rapp is sent at 12:28 and charges by 12:40.
-  Both are about 45 min early against the 13:00 and 13:15 of the grading, which is why k_rguard and k_rapp fall.
-- The next divergence is the Guard's own axis. Stutterheim pp. 109-110 has it first engaged with Bernadotte's columns
-  at Blasowitz. The sim marches it straight at Vandamme (order: attack vandamme at 11:20).
+- In seed 1 the column's head reaches Telnitz at 08:30-08:40, "above an hour" after Kienmayer's attack began.
+- k_telnitz is unchanged. Its first contact is Kienmayer's at about 07:30, which fits Stutterheim: hussars "between
+  seven and eight o'clock" (p. 81), then an attack lasting "above an hour" before the column came. The grading's
+  08:00 is Wikipedia's.

@@ -181,9 +181,15 @@ when they land work. Keep entries short and link to the audit report.
   at 11:20). Next: the Guard's axis by Blasowitz.
 - [done this landing] P2: Friant's brigades arrive one hour later, so the head reaches Telnitz "towards nine o'clock"
   (Stutterheim pp. 86-87). k_friant 0.20 -> 0.57.
-- [open] P1: Telnitz contact at 07:33 against 08:00. The 1st Column takes 33 min where Stutterheim (pp. 81-86) has its
-  head appear more than an hour after the Szeklers' attack: the march of a long column through fog and crossing
-  columns is not modelled.
+- [done this landing] P1: the 1st Column marches at seven "from the heights of Hostieradeck, by Aujest, upon Tellnitz"
+  (Stutterheim pp. 74, 80): in column to Augezd, then on Telnitz once 30% of the column is there (the 30% is [U]).
+  Its head now reaches Telnitz at 08:30-08:40, "above an hour" after Kienmayer's attack began (p. 85). Before, it went
+  straight across the slope and arrived at 08:00. 16 seeds 76.0 -> 77.6; dp_col1_telnitz 0.49 -> 0.92,
+  dp_telnitz_held 0.37 -> 0.88.
+- [open, sources disagree] k_telnitz: the first contact is Kienmayer's Grenz infantry at about 07:30. Stutterheim
+  (pp. 81-85) has his hussars reconnoitre "between seven and eight o'clock" before the attack on the hill and has the
+  fight last "above an hour" before the column came, which fits 07:30. The grading's 08:00 is Wikipedia's. Left as
+  is.
 - [open] dp_col4_plateau: the grading's USMA-map position disagrees with Stutterheim by about 1 km; reconcile it.
 - [blocked mechanism + map] The Satschan ice (p. 122: "frozen over, but not sufficiently so to prevent many from
   perishing in it"; the French artillery "vigorously plied the fugitives"). The source does not say roundshot broke
@@ -230,6 +236,16 @@ when they land work. Keep entries short and link to the audit report.
   Kempt's ... the Knoll in front of Kempt's Brigade was again occupied by three Companies of the 95th"). Before, the
   13:30 attack order stood all afternoon and Pack's brigade followed the columns down to y ~3100. 16 seeds
   77.7 -> 77.9, k_cav_squares 0.57 -> 0.78 (Ney's horse meets the squares again).
+  The trigger's "half of d'Erlon in flight" is UNSOURCED [U]: Siborne pp. 426-427 gives the return after the attack
+  is beaten but no share. I found no source for the figure.
+- [open] P2 after line_cover_k: Hougoumont is held in 37.5% of 16 seeds. In a failing seed (5) the French go round
+  east of the Great Orchard to the north side after Hepburn's battalion (in the orchard, 15:00) and Woodford's (west
+  side) are routed at 15:00-15:30. The 100e Ligne is at (2796,2466), north of the buildings, by 15:40, and comes in
+  over the garden's north hedge at 16:13; the buildings fall at 17:23. Siborne has Byng's Guards holding all day, so
+  the next divergence is the Guards' battalions breaking.
+- [done, re-checked] P9: at 16 seeds on 9e4da9a the Young Guard engages at Plancenoit in 87.5% of seeds
+  (k_plancenoit 0.80, dp_youngguard_plancenoit 0.63, plancenoit_pruss 0.97). The fix was d179b0e together with the
+  later horse_doctrine_k (the Prussian horse now charges Domon).
 - [open] P6/P7 the Russian Guard's axis. Encoding Stutterheim pp. 109-110 (Bernadotte carries Blasowitz, then the
   Guard advances on his columns) scored 74.5 -> 72.1 at 8 seeds: dp_rguard_counter 0.55 -> 0.09, because the grading
   puts the Guard's counter-attack on Vandamme at the Stare Vinohrady (historyofwar) and Rapp's memoir has it fall on
