@@ -1,0 +1,83 @@
+# Battle-by-battle TODO
+
+This is the running list of what still diverges from history in each battle. The target is fidelity ≥ 85 for every
+battle, with every input sourced and no hardcoded outcomes. Scores are the last full-suite numbers (README fidelity
+table); update them when the table is refreshed.
+
+**Owners:** the agent or person working on an item puts its name and the date next to it. Agents append to this file
+when they land work. Keep entries short and link to the audit report.
+
+**Status tags:**
+- `[open]`: not started.
+- `[wip]`: someone owns it.
+- `[done <commit>]`: landed.
+- `[blocked <dep>]`: waiting on another item.
+
+## Engine-wide items that more than one battle depends on
+- [wip] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae, Pharsalus and
+  Cynoscephalae.
+- [wip] Passage of lines: formed archer blocks pin their own infantry and knights behind them (the Hastings stand-off).
+  The loose-body overlap at Cannae seeds 2 and 3 blocks `halt_feed_k`.
+- [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,
+  wind and daylight. It matters for Waterloo's ricochet and movement.
+- [open] Wetness is a single value for the whole field. Ground that differs across the field cannot be expressed:
+  Siborne's dry Lasne plateau against the wet valley at Waterloo, and riverbanks.
+- [open] Zama's commanded pursuit and return of the horse: the patch at /tmp/cp_s has its switches off; re-gate it.
+
+## Per battle (weakest first)
+
+### Leuctra (60)
+- [wip] P4, the fight round the king, is the first divergence. The fronts lock and the 12-deep Spartiates are never
+  pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
+  onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
+- [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
+
+### Hydaspes (67)
+- [wip] The Indians crowded together and penned in against their own elephants (Arrian 5.17.6-7).
+- [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
+
+### Hastings (67)
+- [wip] The archer-block jam (see the passage-of-lines item above).
+- [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
+  WP Gesta and the Carmen.
+
+### Cannae (69)
+- [wip] Deployment geometry: the Libyans should be behind the flanks of the Carthaginian centre, not in front of the
+  Roman wings. The Roman depth and frontage should follow Polybius 3.113.
+- [blocked cohesion] Early Roman routs at low loss.
+
+### Austerlitz (74)
+- [wip] The phase-by-phase pass (the same owner as Waterloo).
+
+### Cynoscephalae (74)
+- [wip] A 670 m gap between the wings.
+- [wip] The Aetolian infantry is 7,000; Livy has 600.
+- [wip] The early collapse comes at 09:55; historically 10:30-12:30. It is driven by the right's open east flank.
+
+### Waterloo (75)
+- [wip] Hougoumont falls in 4 of 4 seeds; historically it held.
+- [wip] The fight for Plancenoit is too weak.
+- [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
+
+### Cowpens (75)
+- [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
+- [open] The phase-by-phase pass (queued after Leuctra and Cynoscephalae).
+
+### Thermopylae (78), Pharsalus (82)
+- [wip] Both dropped after `breach_once_k` was adopted.
+- [open] Pharsalus: the frontal exchange. The Pompeian pila outnumber Caesar's 550 to 254, and Caesar's cohorts rout
+  at about 21% loss.
+- [open] Pharsalus: Frontinus' ten-deep lines are verified but left unencoded.
+
+### Zama (78)
+- [wip] The returning horse (see the engine-wide item above).
+
+### Marathon (80), Gaugamela (82)
+- [open] The circumstances pass and the phase-by-phase pass (queued).
+
+### Pydna (86), Agincourt (86)
+- [open] The circumstances pass, to confirm the scores hold for the right reasons.
+
+## Held-out battles
+These are agent-run only; the main session never reads the held-out files. Scores: Adrianople 89, Carrhae 83,
+Leuthen 71, Rocroi 66, Bannockburn 62. Do not tune to them; they check generalisation.
