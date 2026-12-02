@@ -88,7 +88,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Hastings (67)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
-- [open] William's hazard (leader_shield_report.md, LSHASH): `chief_shield_k` (household lets s = 0.23 of the blows
+- [open] William's hazard (leader_shield_report.md, 84f2b7e): `chief_shield_k` (household lets s = 0.23 of the blows
   through, from winners' C-in-C deaths 4/58 against a winning front-rank file's 0.27) + `chief_rumour_k` + `chief_rally_k`
   give william_lives 29% -> 75% and Norman wins 10 -> 18 of 24 seeds, but pod -16.1 at 4 seeds (Cynoscephalae -6.7: the
   rally; Leuctra: the shield spares Cleombrotus). All three landed at 0. Next: household protection that depends on
