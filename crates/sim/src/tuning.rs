@@ -2233,6 +2233,14 @@ pub struct Tuning {
     /// -1.7, threshold 20; the other battles cannot change), inv 0, audit face3 11.1 -> 9.9 summed.
     /// 0 = old: a flat 0.03 a second off any body touched, unsourced.
     pub eleph_amok_k: f32,
+    /// (eleph_crew_k) 1 = an elephant body's men are its riders, and the beasts are lost to their
+    /// side when the riders are: missiles and blows striking beast and riders put down only the
+    /// share falling on the riders (combat.rs crew_share, presented area); the rest wound the beasts,
+    /// which fight on (Curtius 8.14.25-30; Arrian 5.17.3); and the body runs amok once most of its
+    /// beasts have lost their riders (Arrian 5.17.3, 6 "the drivers shot down"; Diodorus 17.88.3 "no
+    /// longer manageable"), in place of the old per-minute hazard on loss rate and fear (tactics.rs,
+    /// unsourced). 0 = old.
+    pub eleph_crew_k: f32,
     /// (dry_et_k, drying_report.md) 1 = the ground dries by evaporation from the soil surface at
     /// the FAO-56 rate (Allen, Pereira, Raes & Smith 1998, FAO Irrigation and Drainage Paper 56):
     /// the hourly Penman-Monteith reference evapotranspiration ET0 (eq. 53) from the air temperature,
@@ -2789,6 +2797,7 @@ impl Default for Tuning {
             recall_rear_k: 0.0,
             eleph_open_k: 1.0,
             eleph_amok_k: 1.0,
+            eleph_crew_k: 0.0,
             dry_et_k: 1.0,
             edge_ground_k: 1.0,
             sweep_k: 1.0,

@@ -671,6 +671,13 @@ impl World {
             }
             // bonus vs tags (e.g. javelins vs elephants)
             cas *= self.tag_bonus(e.ut, t.ut, t.state);
+            // (eleph_crew_k) an elephant body's men are its crew: of the missiles that strike a beast
+            // and its riders only the share falling on the riders (presented area) puts men down; the
+            // rest wound the beast, which fights on (Curtius 8.14.25-30: the drivers shot down, the
+            // beasts covered with wounds; Arrian 5.17.3; Raphia, Pol. 5.86.6: of 102 beasts 5 died)
+            if self.tun.eleph_crew_k > 0.0 && t.kind == Kind::Elephant && !is_gun {
+                cas *= self.crew_share(tj, e.pos);
+            }
             if !cas.is_finite() {
                 cas = 0.0;
             }
@@ -883,6 +890,14 @@ impl World {
         if before <= 0.0 {
             return;
         }
+        // (eleph_crew_k) blows in a hand fight with an elephant body fall on beast and riders by
+        // the area each shows face on; only those on the riders put men down (crew_share)
+        let cas = if self.tun.eleph_crew_k > 0.0 && self.els[ti].kind == Kind::Elephant && matches!(cause, Cause::Melee | Cause::Impact) {
+            let ahead = self.els[ti].pos + V2::from_bearing(self.els[ti].facing);
+            cas * self.crew_share(ti, ahead)
+        } else {
+            cas
+        };
         let cas = cas.min(before);
         let side = self.els[ti].side as usize;
         self.cas_cause[side][cause as usize] += cas;
@@ -3899,6 +3914,23 @@ impl World {
     /// Bodies that cannot -- untrained, taken in flank or rear, "cooped up in a narrow space" with
     /// the beasts (Arrian 5.17.6-7), or locked in a fight -- have the lane trampled. Casualties stay
     /// with the trample term above.
+    /// (eleph_crew_k) Share of the missiles striking elephant body `t` (beast and riders) that fall
+    /// on its riders, by presented area as seen from `from`: the crew (`crew` per beast: driver on
+    /// the neck, fighters in the tower) each show a seated man's upper body, 0.45 m x 0.9 m
+    /// (firegeo::MAN width, half his height), against the beast's box (firegeo::ELEPHANT).
+    pub(crate) fn crew_share(&self, t: usize, from: V2) -> f32 {
+        let e = &self.els[t];
+        let crew = self.reg.unit_types[e.ut].crew.max(1.0);
+        let shot = (e.pos - from).norm();
+        let fwd = V2::from_bearing(e.facing);
+        let c = shot.dot(fwd).abs();
+        let sn = (1.0 - c * c).max(0.0).sqrt();
+        let b = crate::firegeo::ELEPHANT;
+        let beast = (b.a_front * c + b.a_side * sn) * b.h;
+        let riders = crew * crate::firegeo::MAN.a_front * 0.5 * crate::firegeo::MAN.h;
+        (riders / beast.max(1.0)).clamp(0.0, 1.0)
+    }
+
     fn amok_disorder(&self, i: usize, j: usize, beasts: f32) -> f32 {
         let (ei, ej) = (&self.els[i], &self.els[j]);
         let fi = &self.reg.formations[ei.form];

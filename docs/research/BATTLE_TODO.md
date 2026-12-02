@@ -97,6 +97,12 @@ when they land work. Keep entries short and link to the audit report.
   breaks at ~09:30 either way, before the penning window (k_phalanx_elephants 09:30-10:30); 16 seeds 77.3 -> 76.9.
   The divergence is the elephants' staying power against the phalanx (5.17.3-6), an elephant-model item.
 - [open] Macedonian dead now ~0.6% (about 90), under Arrian's partial ~300.
+- [open, dh_ landed at 0] The elephant fight lasts ~15 min against Arrian 5.17.3-6 and Curtius 8.14.23-30. Root:
+  every telling hit on beast or rider counted as a rider down (a body lost 40% of its riders a minute to one
+  archer unit), plus an unsourced whole-body amok hazard. eleph_crew_k (riders hit by presented area; amok
+  when most beasts have lost their riders): Hydaspes 16 seeds 76.1 -> 77.5, but pod 24 seeds -0.1 (Zama -0.6),
+  and a 2-tick loose give-way overlap on Zama seed 2. Left: the elephant body's cohesion collapse in melee
+  (cohesion owner) and beast deaths from wounds (no per-wound measure) (circ_hydaspes_report.md).
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
 ### Hastings (64.0; a087603 16 seeds)

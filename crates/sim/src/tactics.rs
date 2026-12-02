@@ -1182,7 +1182,10 @@ impl World {
             if kind == Kind::Elephant {
                 let e = &self.els[i];
                 let mad = (e.morale < 0.35) as i32 as f32 * 0.08 + e.loss_rate * 2.0 + e.fear_tick * 0.002;
-                if e.act != Act::Rampage && rng.chance(mad * dt / 60.0 * 6.0) {
+                // (eleph_crew_k) the beasts go out of hand when their riders are down: the body runs
+                // amok once most of its beasts have lost theirs (men are riders: men/men0 left)
+                let amok = if self.tun.eleph_crew_k > 0.0 { e.men < 0.5 * e.men0 } else { rng.chance(mad * dt / 60.0 * 6.0) };
+                if e.act != Act::Rampage && amok {
                     let mut ang = rng.range(-3.14, 3.14);
                     // (rampage_away) the beasts turn from what hurts them: away from the nearest
                     // enemy, and so back through their own ranks (Arrian 5.17; Polybius 15.12)

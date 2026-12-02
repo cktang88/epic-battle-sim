@@ -199,3 +199,50 @@ stays 300-460 m off.
 
 The code is on branch dh_hyd_code (refuge_rally_k at 0, the P6 entry). Nothing changes on main.
 
+### The elephant fight: why the beasts are beaten in ~15 minutes (dh_, eleph_crew_k, landed at 0)
+
+Sources: Arrian 5.17.3 and 5.17.6 (Chinnock) [V]. The phalanx and light troops shot down the drivers and showered
+the beasts. The beasts charged again and again; the Macedonians gave way where they were attacked and followed
+up as the beasts turned. Curtius 8.14.25-30 [V] has the drivers shot down, axes at the feet and kopides at the
+trunks, and the beasts at last "worn out by wounds". Diodorus 17.88.3 [V]: the beasts "no longer manageable".
+Raphia (Polybius 5.86.6) [V] gives a measure of how few beasts die: Antiochus lost 5 of 102 elephants (3 on the
+field, 2 of wounds), and Ptolemy 16 of 73.
+
+**The trace** (Hydaspes seed 1, main 63eebac):
+- An elephant body's men are its riders: `crew` 4 per beast, 68 for 17 beasts.
+- Missiles: the hit chance is taken against the beast's 1.5 x 3.5 x 3 m box (firegeo::ELEPHANT). Then every
+  telling hit is counted as a rider down, at the man-lethality rate.
+- One unit of 400 Cretan archers took 1.8 riders per tick off body 4, about 40% of its riders a minute. The body
+  went from 68 to 29 riders and from morale 0.84 to 0.01 in one minute, without being in contact.
+- Melee: the hypaspists took about 25 riders a minute off body 3 in the same way.
+- Two morale terms crashed: the loss-rate term and the shock term (fear per man).
+- Separately, a whole body of 17 beasts went amok on a per-minute hazard,
+  6 x (0.08 [morale < 0.35] + 2 x loss_rate + 0.002 x fear) (tactics.rs). None of these constants is sourced.
+
+**The law, `eleph_crew_k`:**
+- **Hits by presented area.** Missiles and hand blows that strike beast and riders put down only the share
+  that falls on the riders (`combat.rs crew_share`). Each rider shows a seated man's upper body, 0.45 x 0.9 m,
+  against the beast's box at the angle of the shot. That is 0.36 face on and 0.15 broadside. The rest wound
+  the beast, which fights on.
+- **Amok when the riders are down.** The body runs amok once most of its beasts have lost their riders
+  (men < half of men0). This replaces the hazard.
+- Beast deaths from wounds (Curtius' axes) are not modelled. The source gives no per-wound measure.
+
+**Results.**
+- Seed 1: the elephant fight runs 08:56-09:33 (it was 08:56-09:05). Bodies 1-2 hold until the army breaks.
+- Local, 16 seeds, Hydaspes: 76.1 -> 77.5. `hyd_mac_killed` 0.57 -> 0.82 (Macedonian dead nearer Arrian's
+  ~300). `hyd_d1000_mac_phalanx` 0.44 -> 0.62.
+- Local, 8 seeds: Gaugamela 80.0 -> 81.2, Zama 79.8 -> 81.0, Cynoscephalae 76.4 -> 78.6.
+- Pod A/B, 24 seeds: -0.1 (UNCLEAR). Hydaspes +0.8, Gaugamela +0.1, Zama -0.6, Cynoscephalae -0.4; the other
+  battles 0.0.
+- `battlesim inv`: 0 on Hydaspes, Gaugamela and Cynoscephalae seeds 1-4, and on Zama 1 and 3-6. Zama seed 2 has
+  a 2-tick friend overlap: Masinissa's Numidians, a loose body, give way 15 m onto Hastati W 10. That is the
+  known give-way family of loose bodies (BATTLE_TODO, press_wall_k), reached by a changed trajectory. It is
+  not in the elephant code.
+
+**Not adopted.** The pod is neutral and slightly negative on Zama, and an invariant is broken, so the switch
+stays at 0. Even with the switch on, an elephant body in a sustained hand fight still loses its cohesion and
+routs through the cohesion collapse (body 3: cohesion 0.65 -> 0.39 in a minute of melee, then 0). Cohesion
+has another owner. Arrian has the Macedonians give ground before a charging beast (5.17.6), not hold it in a
+standing fight.
+
