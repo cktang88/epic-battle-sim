@@ -477,13 +477,62 @@ a foe that is giving ground obliquely. It is recorded in Still open.
 **Casualty disorder (1.2 x share lost): still no source.** The drill books close the files toward the centre over
 the fallen, which keeps order. I found no text that gives a rate. The term stays as recorded.
 
+## 8. An attacker drawn off its axis by a foe giving ground (`axis_keep_k`, not adopted)
+
+**Mechanism traced** (Cowpens, seed 1). With `nobay_k` the militia have no bayonets. They are held off as by a
+hedge and step back facing the British (`pedem_k`) at an angle and wheeling. Between bouts the British company
+charges the militia again, at its new position. Each re-charge turns the company toward it, from -5 deg to -92 deg
+in about 3 minutes, so it ends facing away from Howard's line.
+
+**Rule tried** (`axis_keep_k` = 1, tactics.rs `decide_attack`). A formed body of close-order foot drops its charge
+and comes on along its ordered axis again when the foe it would charge:
+- lies more than 45 deg off its axis, past the front and onto the flank, where the engine's own aspects divide; and
+- is giving ground, drawing away faster than 0.2 m/s; and
+- is neither charging it nor in contact with it.
+
+Sources:
+- A change of front is made by word of command for the whole unit (Asclepiodotus 10.1-4; Arrian, Tactica 21 [S]).
+- A line marches on the guide and its point of direction (line_dressing.md).
+- A phalanx that follows a foe giving ground "is broken up" (Polybius 18.32.3-4 [V]).
+
+A first version without the giving-ground condition was -28.0 at 4 seeds (Austerlitz -12.6, Zama -15.6): it also
+let lines decline foes that stood at an angle.
+
+**Gate** (pod, with the giving-ground condition):
+
+| Seeds | Real-battle delta (threshold) | Notes |
+|---|---|---|
+| 4 | -3.6 (±40) | Cowpens +4.7, Leuctra +4.6, Cynoscephalae -10.3, Zama -4.7 |
+| 8 | -3.2 (±28) | |
+| 16 | -0.5 (±20) | seeds 9-16 alone: Cowpens -4.0, Zama +1.6, Cynoscephalae +1.5 |
+
+`inv` 0 on 15 battles × seeds 1-4.
+
+**Realism audit.**
+- face3 rate 17.9% -> 17.7% overall.
+- Per battle: Cowpens 20% -> 25%, Hydaspes 37% -> 43%, Austerlitz 28% -> 32%, Hastings 26% -> 22%.
+- Cowpens at 8 seeds: the Continental line comes to bayonet point at a median of 1218 s, against 1916 s, and
+  passes `howard_contact` (07:15-08:05) in 25% of runs against 62.5%.
+
+The British reach Howard too early. Their re-charges of the militia were standing in for the militia's volleys and
+fire-and-retire, which delayed them. The company also now faces its axis while the militia it left stands on its
+flank, and face3 counts that as facing away.
+
+**Not adopted (default 0).** The fidelity A/B is neutral, but the audit metric this change was aimed at does not
+improve, Cowpens' facing gets worse, and its contact time moves out of its sourced window. The 45 deg threshold is
+a derivation, not a sourced figure. The root of the Cowpens case is on the militia's side. They should fire and
+retire round the left by order (Morgan to Greene; `nobay_k` = 2), not stand and give ground step by step in
+melee. `nobay_k` = 2 was not adopted because the militia faced about in contact and were caught from behind. That
+behaviour is what should be fixed.
+
 ## Still open
 
 - **Casualty disorder, 1.2 × the share lost**, has no primary source (6).
 - **Pressure depends on cohesion twice** (fighting_order and files_intact; `press_once_k` adopted). With the push
   term gone the loop is broken at the cohesion end.
-- **A melee or charge target drawing a body off its ordered axis** (Cowpens, section 7): an attacker follows a foe
-  that gives ground obliquely, and then faces away from the enemy line it was sent against.
+- **A melee or charge target drawing a body off its ordered axis** (Cowpens, sections 7-8): `axis_keep_k` is in the
+  engine at 0, not adopted. The fix belongs on the militia's side: fire and retire by order (`nobay_k` = 2,
+  without the face-about in contact).
 - **Fugitives still enter formed friends rather than the intervals.** The new term makes the cost a state, but
   where the fugitives go is movement's business: routers should seek the intervals (Livy 8.8) or be refused with
   levelled spears (Polybius 15.13.9).

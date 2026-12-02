@@ -32,8 +32,11 @@ when they land work. Keep entries short and link to the audit report.
   threat at full weight against one company (flank_harm x3). line_threat_k: an enemy ahead of the side's front is a
   flank, not a rear, threat; threats weigh against the line, not one company (du Picq; Tarleton 1787). Cowpens 24
   seeds +2.3, howard_contact 12.5% -> 62.5% at 8 seeds (cohesion_report.md 7).
-- [open] An attacker follows a melee foe that gives ground obliquely off its ordered axis and ends facing away from
-  the enemy line (Cowpens, British Legion infantry 2: -5 -> -92 deg); face3 rate 15.4 -> 16.2% with line_threat_k.
+- [open] An attacker follows a melee foe that gives ground obliquely off its ordered axis (Cowpens, British Legion
+  infantry 2: -5 -> -92 deg). axis_keep_k (drop the charge, re-align on the axis when the giving foe is >45 deg off
+  it) is in the engine at 0, NOT adopted: neutral (16 seeds -0.5) but Cowpens face3 20 -> 25% and Howard reached
+  too early (cohesion_report.md 8). Root is on the militia side: fire and retire by order (nobay_k 2 without the
+  face-about in contact), not stand and give ground step by step.
 - [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).

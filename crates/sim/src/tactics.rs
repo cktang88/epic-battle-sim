@@ -3123,6 +3123,27 @@ impl World {
             }
             return;
         }
+        // (axis_keep_k) formed foot does not follow a foe that has drawn off its ordered axis onto
+        // its flank: that is a change of front, by word of command (tuning.rs)
+        if self.tun.axis_keep_k > 0.0
+            && kind == Kind::Infantry
+            && !self.els[i].seek_flanks
+            && self.reg.formations[self.els[i].form].file_w < 2.0
+            && !self.reg.formations[self.els[i].form].all_round
+            && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge)
+            && crate::geom::wrap_angle((opos - self.els[i].pos).bearing() - self.els[i].axis).abs() > std::f32::consts::FRAC_PI_4
+            && self.els[j].charge != Some(i as u32)
+            && !self.els[j].contacts.iter().any(|c| c.0 as usize == i)
+            && (self.els[j].vel - self.els[i].vel).dot((opos - self.els[i].pos).norm()) > 0.2
+        {
+            let e = &mut self.els[i];
+            e.charge = None;
+            e.goal_facing = e.axis;
+            e.act = Act::Moving;
+            e.goal = e.pos + V2::from_bearing(e.axis) * 20.0;
+            return;
+        }
+        let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
                 if e.charge == Some(j as u32) && d > charge_d * 2.0 {

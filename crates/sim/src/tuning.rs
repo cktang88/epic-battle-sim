@@ -2323,6 +2323,17 @@ pub struct Tuning {
     /// (Leuctra: 400 wheeling onto 3,700, morale.rs) applied to the line. Adopted (default 1):
     /// 24 seeds -1.4 (neutral), Cowpens +2.3; cohesion_report.md 7. 0 = old.
     pub line_threat_k: f32,
+    /// (axis_keep_k) 1 = a formed body of close-order foot attacking does not follow a foe that has
+    /// drawn more than 45 deg off its ordered axis of advance (past the front onto the flank, where
+    /// the engine's own aspects divide): it drops that charge, faces its axis again and comes on
+    /// along it. Turning the front to a flank is a change of front made by word of command for the
+    /// whole unit (Asclepiodotus 10.1-4, Arrian Tactica 21 [S]). Only a foe giving ground (drawing
+    /// away faster than 0.2 m/s) is let go; one standing or coming on is met. A line follows the guide and
+    /// dresses on the colours along its point of direction (line_dressing.md); a formation that
+    /// follows a giving foe breaks up and leaves the rest of the army behind (Polybius 18.32.3-4
+    /// [V]). Not against a foe charging it or in contact with it. 0 = old. Not adopted: neutral
+    /// (16 seeds -0.5) but face3 at Cowpens 20 -> 25% and Howard reached too early (cohesion_report.md 8).
+    pub axis_keep_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2703,6 +2714,7 @@ impl Default for Tuning {
             router_pass_k: 1.0,
             breach_coh_k: 1.0,
             line_threat_k: 1.0,
+            axis_keep_k: 0.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
