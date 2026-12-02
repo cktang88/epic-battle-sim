@@ -103,7 +103,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.
 - [open, mechanism] P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
-### Thermopylae (78), Pharsalus (72-74)
+### Thermopylae (78), Pharsalus (81)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
 - [done e03814a] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
@@ -114,8 +114,11 @@ when they land work. Keep entries short and link to the audit report.
   lines are broken through in melee with the horse (they hold in 19-25% of runs). Breach_once_k 0 gives 82 at 8 seeds.
 - [open] Pharsalus: Frontinus' ten-deep lines (verified) and Plutarch's 'close array' (Caes. 44.7, verified) left
   unencoded. A close formation would double Pompey's files per metre; the frame or the depth stays open.
-- [blocked engine] Pharsalus: the routed horse rallies on the field (it 'made for the highest hills'); no concealment
-  or face thrust for the fourth line.
+- [done REFUGE] Pharsalus: the routed horse rallied on the field and came back (no pursuit by the cohorts, rally after
+  300 s). It 'made for the highest hills' (BC 3.93.5): command-level `refuge` for pom_cav. 32 seeds 72.3 -> 81.0,
+  Caesar 14 -> 24 of 32.
+- [wip] Pharsalus: concealment of the fourth line from the horse; the pilum used as a thrusting spear against horse.
+- [wip] Pharsalus: a sourced effect of experience on fighting power (the frontal exchange).
 - [blocked engine: hoplite against light foot in melee] Thermopylae: the Greek dead are too low (median about 650
   against 1,700-3,300; Spartans 27-50% killed). Persian foot kill almost no hoplites in melee, so Leonidas' fall in
   the sortie (7.224) is rare (31-44%).

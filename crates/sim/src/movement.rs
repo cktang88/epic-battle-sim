@@ -173,7 +173,7 @@ impl World {
             let e = &self.els[i];
             let ut = &self.reg.unit_types[e.ut];
             let f = &self.reg.formations[e.form];
-            let refuge = self.sides[e.side as usize].refuge;
+            let refuge = self.cmds[e.cmd].refuge.or(self.sides[e.side as usize].refuge);
             // fugitives make for their refuge if the side has one
             let retreat = match refuge {
                 Some((p, r, _)) if e.pos.dist(p) > r * 0.5 => (p - e.pos).norm(),

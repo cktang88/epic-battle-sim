@@ -1173,6 +1173,7 @@
      "id": "pom_cav",
      "name": "Pompey's horse (Labienus)",
      "echelon": "wing",
+     "refuge": {"at": [2830, -1500], "radius": 250, "note": "The routed horse did not stay on the field: 'not only quitted the position but forthwith in hurried flight made for the highest hills' (Caesar BC 3.93.5 [V, LacusCurtius]; Plut. Pomp. 71.5, 'they ingloriously took to flight' [V]). The hills are off the map; the point is along Pompey's line of retreat (retreat_bearing 0, toward his camp on the hill, BC 3.85) from the horse's ground, so the squadrons ride off the field instead of rallying on it. The foot keeps the side's rule (no refuge: they fled to the camp, 3.95, also off the map). circ_pharsalus_report.md."},
      "leader": {
       "name": "T. Labienus",
       "skill": 0.7,

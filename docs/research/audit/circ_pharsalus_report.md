@@ -83,5 +83,49 @@ Battle fidelity (`battlesim eval`, aspect-weighted):
    - Tried as `sword_order` (1.0 m) at 10 ranks: 8 seeds 74.5 (noise, Caesar 3/8). Not adopted: the formation's own
      note restricts it to non-Roman foot, and the file count then sets melee weight. The frame or the depth stays an
      open item, as the layout_note says.
-3. **The routed horse rallies on the field and returns** (conduct 7.8). It "made for the highest hills" (BC 3.93).
+3. ~~The routed horse rallies on the field and returns~~: fixed by a command refuge (section 5).
 4. **The surprise of the hidden cohorts and the face thrust** (item 12): no engine mechanism.
+
+## 5. The routed horse makes for the hills (command refuge)
+
+**Why it came back.**
+- The six cohorts do not pursue (`pursue: false`). A routed squadron is therefore 400 m clear of any enemy
+  (`rally_clear_m`) within a few minutes.
+- After `rally_min_s` (300 s) it rallies at rally_base 0.03/min x 2 (no incoming fire) x (0.5 + q) x officers.
+- Seed 1 shows the result: squadrons broken at 07:18-07:24 rally at 07:32-07:56. Labienus' standing attack order then
+  takes them back at Caesar's right.
+- Between them, the rallied horse and Pompey's left break up the six cohorts. That is conduct note 7.8.
+
+**The source.** The horse "not only quitted the position but forthwith in hurried flight made for the highest hills"
+(BC 3.93.5 [V]); "they ingloriously took to flight" (Plut. Pomp. 71.5 [V]). The foot fled to the camp (3.95). This is
+a circumstance of this body: where it fled.
+
+**The change.**
+- *Engine.* A `refuge` on a command (scenario.rs `CommandSpec::refuge`; world.rs `Command::refuge`) replaces the
+  side's refuge for that command's fugitives. Read in movement.rs (where fugitives run) and morale.rs (no rally short of
+  the refuge), with the side refuge's existing rules. It is plumbing for an input: with no command refuge the code
+  path is the old one.
+  - No scenario but Pharsalus sets one, so the other 14 battles cannot change.
+  - Marathon (side refuge) at 4 seeds: 79.9 -> 79.9.
+- *Data.* `pom_cav` gets the refuge off the map at (2830, -1500), along Pompey's retreat bearing (0, toward his camp on
+  the hill, BC 3.85) from the horse's ground. The routed squadrons ride off the field.
+
+**Results** (battle fidelity, Pharsalus):
+
+| | Seeds 0-15 | Seeds 16-31 | 32 seeds | Caesar wins | pom_cav_routed | fourth_line_holds |
+|---|---|---|---|---|---|---|
+| Before (eecdf21) | 71.2 | 73.4 | 72.3 | 14/32 | 84% | 22% |
+| After | 82.5 | 79.4 | **81.0** | **24/32** | **100%** | 38% |
+
+- `battlesim inv` on Pharsalus, seeds 1-4: 0 in every count.
+- Realism audit, Pharsalus seeds 1-4 (300 s snaps):
+
+  | Metric | Before | After |
+  |---|---|---|
+  | face3 | 3.10 | 2.18 |
+  | face3 rate | 8.4% | 6.7% |
+  | holes | 5.44 | 3.78 |
+  | drift | 0.70 | 0.64 |
+  | idle_off | 0.84 | 0.14 |
+
+- `driven_k` and this field are independent.

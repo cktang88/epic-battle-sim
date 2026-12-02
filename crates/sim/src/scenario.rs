@@ -384,6 +384,11 @@ pub struct CommandSpec {
     /// Doctrine overrides for this command.
     #[serde(default)]
     pub doctrine: Option<Doctrine>,
+    /// Where this command's own fugitives make for, in place of the side's `refuge`, when a source
+    /// says this body fled somewhere else (Caesar BC 3.93: Pompey's horse "made for the highest
+    /// hills" while the foot fled to the camp, 3.95). Same rules as the side's refuge.
+    #[serde(default)]
+    pub refuge: Option<RefugeSpec>,
     /// Defaults applied to all unit groups below (unless a group overrides).
     #[serde(default)]
     pub experience: Option<f32>,

@@ -492,6 +492,8 @@ pub struct Command {
     pub acting: Option<Leader>,
     pub leaderless_until: f32,
     pub doctrine: Doctrine,
+    /// The command's own refuge (CommandSpec::refuge), in place of the side's.
+    pub refuge: Option<(V2, f32, bool)>,
     pub order: Option<ActiveOrder>,
     pub inbox: Vec<Message>,
     pub arrive_t: Option<f32>,
@@ -991,6 +993,7 @@ impl World {
             acting: None,
             leaderless_until: 0.0,
             doctrine,
+            refuge: c.refuge.as_ref().map(|r| (V2::new(r.at[0], r.at[1]), r.radius, r.embark)),
             order: None,
             inbox: vec![],
             arrive_t,

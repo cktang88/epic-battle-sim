@@ -658,7 +658,7 @@ impl World {
                 let enemy_near = e.nearest_enemy.map(|x| x.1 < tun.rally_clear_m).unwrap_or(false) || e.melee_any;
                 // with a refuge, fugitives rally only once there (Pharsalus: to the camp, BC 3.95;
                 // Marathon: to the ships, Hdt 6.113); at an embarkation refuge they board and go
-                let refuge = self.sides[e.side as usize].refuge;
+                let refuge = self.cmds[e.cmd].refuge.or(self.sides[e.side as usize].refuge);
                 let away_from_refuge = refuge.map(|(p, r, _)| e.pos.dist(p) > r).unwrap_or(false);
                 if let Some((p, r, true)) = refuge {
                     if e.pos.dist(p) <= r && !e.melee_any {
