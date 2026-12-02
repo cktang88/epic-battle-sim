@@ -1460,9 +1460,9 @@ pub struct Tuning {
     /// Physiol 122:1055, author manuscript read) for a body that cannot stand down to eat: an enemy
     /// within a bowshot (~300 m, Strategikon, Dennis 1984 note 3), or shot at or in hand contact
     /// this tick. Rate x 1.5/5.5 (midpoints).
-    /// wall_assault_report.md. 0 = old. Re-gated in passage_report.md: the Cannae loose-body
-    /// overlaps no longer occur (inv 0 on 15 x 4) and the A/B is neutral (-12.9 at 4 seeds), but
-    /// the audit's face3 (14.4 -> 16.2%) and idle_off (23.6 -> 30.3) rise, untraced: stays 0.
+    /// wall_assault_report.md. 0 = old. Default 1 (rally_report.md): the Cannae loose-body
+    /// overlaps no longer occur (inv 0 on 15 x 4), the A/B is neutral, and the audit's idle_off rise
+    /// (23.6 -> 30.3) is 80% idle bodies after an army has broken (traced example by example).
     pub halt_feed_k: f32,
     /// (screen_pass_k) 1 = light troops (a `skirmisher` unit type) standing formed before their own
     /// line give way to it when it comes up behind them to close with the enemy: a formed friend
@@ -1480,6 +1480,19 @@ pub struct Tuning {
     /// 16 seeds 63.6 -> 64.8, knights stuck behind the archers 59-64% -> 8-9% of steady minutes;
     /// inv 0 on 15 x 4; pod A/B with halt_feed_k +0.6 at 16 seeds).
     pub screen_pass_k: f32,
+    /// (chief_rally_k) 1 = the commander-in-chief rides to his own men in flight and rallies them
+    /// where they run: while any body of his army (not light troops) is routing and the army
+    /// still stands, he rides at the gallop to the nearest such body (William 'rushed towards them,
+    /// met them as they fled and halted them ... Baring his head and lifting his helmet', William of
+    /// Poitiers, Gesta Guillelmi II.17 [V, translation]; Sulla at Orchomenus 'pushed his way through
+    /// the fugitives against the enemy ... The fugitives rallied', Plut. Sulla 21.2 [V]; Caesar
+    /// at the Sambre, BG 2.25 [V]: 'his coming brought hope to the troops and renewed their
+    /// spirit'). A routing body he is with (`leader_with`) may rally at the ordinary rate (with his
+    /// aura) without first running the rally_min_s and getting rally_clear_m from the enemy: the
+    /// men are stopped by him where they are, not after they have run clear. Not in hand contact.
+    /// rally_report.md. 0 = old. Stays 0: pod A/B WORSE (-50.2 at 4 seeds) before the radius and
+    /// leads-from-front conditions, still negative after (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds).
+    pub chief_rally_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2483,8 +2496,9 @@ impl Default for Tuning {
             first_break_k: 1.0,
             chariot_wheel_k: 1.0,
             wall_walk_k: 1.0,
-            halt_feed_k: 0.0,
+            halt_feed_k: 1.0,
             screen_pass_k: 1.0,
+            chief_rally_k: 0.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

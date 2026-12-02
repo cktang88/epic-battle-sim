@@ -1233,6 +1233,37 @@ impl World {
         Some(V2::new(mx, my))
     }
 
+    /// (chief_rally_k) Where command c's leader rides to rally fugitives: c is its army's
+    /// commander-in-chief, alive and not fled, the army has not broken, and a body of the army
+    /// (not light troops) is routing: the nearest such body to him.
+    pub(crate) fn chief_rally_target(&self, c: usize) -> Option<V2> {
+        let side = self.cmds[c].side as usize;
+        if self.sides[side].broken || self.sides[side].root_cmd.and_then(|r| self.chief_of(r)) != Some(c) {
+            return None;
+        }
+        let l = self.lead(c)?;
+        // (a commander who fights at the head of his men; one who directs from his post behind the
+        // line, as Xerxes from his throne (Hdt. 7.212), does not ride in among the fugitives)
+        if !l.alive || l.fled || l.pos == V2::ZERO || !l.spec.leads_from_front {
+            return None;
+        }
+        let lp = l.pos;
+        // (within the reach of his presence, the radius of his aura (leader_aura): men he can see and
+        // who can see and hear him; and not with the pursuers on them (the 30 m of leader_stay_k), where
+        // he would be cut down with them rather than stop them)
+        let r = l.spec.radius.unwrap_or(match self.era {
+            crate::scenario::Era::Ancient | crate::scenario::Era::Medieval => 300.0,
+            _ => 450.0,
+        });
+        self.els
+            .iter()
+            .filter(|e| e.side as usize == side && e.present && e.men > 0.0 && e.state == MState::Routing && !e.feigning && !self.reg.unit_types[e.ut].skirmisher)
+            .filter(|e| e.pos.dist(lp) < r && !e.nearest_enemy.map(|x| x.1 < 30.0).unwrap_or(false))
+            .map(|e| (e.pos.dist(lp), e.pos))
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|x| x.1)
+    }
+
     pub fn update_leaders(&mut self) {
         if self.tun.succ_k > 0.0 {
             self.succession();
@@ -1356,6 +1387,13 @@ impl World {
                             l.pos = l.pos + d.norm() * step;
                         }
                     }
+                    continue;
+                }
+            }
+            // (chief_rally_k) the commander-in-chief rides to his men in flight
+            if self.tun.chief_rally_k > 0.0 {
+                if let Some(q) = self.chief_rally_target(c) {
+                    self.leader_toward(c, q, crate::phys::LEADER_GALLOP);
                     continue;
                 }
             }

@@ -37,16 +37,17 @@ when they land work. Keep entries short and link to the audit report.
 - [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).
-- [open] `halt_feed_k`: the Cannae loose-body overlaps no longer reproduce (inv 0 on 15 x 4), A/B neutral, but the
-  audit's face3 and idle_off rise, untraced; trace them, then adopt (passage_report.md).
+- [done HFHASH] `halt_feed_k` adopted: the audit's idle_off rise is 80% idle bodies after an army break (traced
+  example by example); pod A/B +14.7 at 16 seeds, inv 0 on 15 x 4 (rally_report.md). The face3 rise is untraced.
+- [open] Commander's rally of his own fugitives (`chief_rally_k`, landed at 0 in HFHASH): sourced (WP II.17, Plut.
+  Sulla 21.2, BG 2.25) and working, but negative (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds); the rally gate's
+  300 s minimum run is longer than the army break's 180 s persistence. Re-test after the C-in-C exposure item.
 - [open] A loose body that halts on ground its formed friends leave too small for its men is counted until `uncrowd`
   walks it out; fix at the halt (fire stand-off) if it reappears (passage_report.md section 2).
 - [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,
   wind and daylight. It matters for Waterloo's ricochet and movement.
 - [wip] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae, Pharsalus and
   Cynoscephalae.
-- [wip] Passage of lines: formed archer blocks pin their own infantry and knights behind them (the Hastings stand-off).
-  The loose-body overlap at Cannae seeds 2 and 3 blocks `halt_feed_k`.
 - [done 396cad3] Ground drying: FAO-56 hourly Penman-Monteith ET0 x the wet-soil Ke over a silt loam's TEW, from
   temp_c, humidity, the wind and the physio sun (`dry_et_k` 1, drying_report.md). Pod A/B 8 seeds +3.6/+2.3 (neutral);
   Waterloo +2.5/+1.7.
@@ -85,9 +86,11 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Hastings (67)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
-- [open] With the jam gone the Norman army can break at 11:00-12:00 in the first full assault (WP's 'almost the
-  whole line of the duke gave way'); the engine has no commander's rally of a giving-way army (WP II.17, William
-  bare-headed among the fugitives), and its army break is final (passage_report.md).
+- [open] William is killed in about half the seeds (william_lives 50% at 8 seeds), in the front rank of the Norman
+  infantry at the wall (his post: the centre body nearest the enemy); every Norman army break in seeds 1-8 follows
+  his death (resolve 1.13 -> 0.6). A winning C-in-C died in ~4% of medieval battles (leader_risk.md). Leader-risk
+  area: a C-in-C's front-rank melee exposure, and the rumour of his death as distinct from it (WP II.17)
+  (rally_report.md). The commander's rally itself is the engine-wide item above.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 

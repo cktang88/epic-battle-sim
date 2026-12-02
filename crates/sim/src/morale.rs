@@ -129,6 +129,23 @@ impl World {
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         // (phys.rs) fugitives standing on a formed body's ground cannot re-form there
         let no_room: Vec<bool> = (0..n).map(|i| self.els[i].state.fleeing() && self.on_ground_of(i, true).is_some()).collect();
+        // (chief_rally_k) the routing body the commander-in-chief is with, on each side
+        let mut chief_with: Vec<bool> = vec![false; n];
+        if tun.chief_rally_k > 0.0 {
+            for s in 0..self.sides.len() {
+                if self.sides[s].broken {
+                    continue;
+                }
+                let Some(c) = self.sides[s].root_cmd.and_then(|r| self.chief_of(r)) else { continue };
+                let Some(l) = self.lead(c) else { continue };
+                if !l.alive || l.fled || l.pos == V2::ZERO || !l.spec.leads_from_front {
+                    continue;
+                }
+                if let Some(b) = self.leader_with(l.pos, s as u8) {
+                    chief_with[b] = true;
+                }
+            }
+        }
         self.deliver_news();
         // the neighbour survey below reads a few fields of many bodies: a compact copy of them, so
         // that it does not walk the large element records. Iteration i changes only body i, so
@@ -685,7 +702,10 @@ impl World {
                         }
                     }
                 }
-                if !enemy_near && !away_from_refuge && !no_room[i] && e.act != Act::Rampage && self.t - e.rout_t > tun.rally_min_s {
+                // (chief_rally_k) a routing body the commander-in-chief has ridden into is stopped
+                // where it runs: no minimum run and no clear ground needed, only no hand contact
+                let stopped = chief_with[i] && st == MState::Routing && !e.melee_any && !e.feigning;
+                if (stopped || (!enemy_near && self.t - e.rout_t > tun.rally_min_s)) && !away_from_refuge && !no_room[i] && e.act != Act::Rampage {
                     let mut mult = 1.0;
                     if aura > 0.0 {
                         mult *= 1.0 + 1.5 * aura;
