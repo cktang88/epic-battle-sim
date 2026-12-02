@@ -2191,6 +2191,19 @@ pub struct Tuning {
     /// 'a high brick wall'), and its centre cannot slip through a gap narrower than its frontage. 0 =
     /// old: only the centre is tested.
     pub edge_ground_k: f32,
+    /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
+    /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
+    /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
+    /// the infantry's ('two-deep line ... a close volley then the bayonet, squares against cavalry'),
+    /// yet it put every Anglo-Allied and Prussian regiment of horse at Waterloo (32 bodies, 12,910
+    /// men) into the fire style: the heavies rode up and never charged, the hussars sat at 150 m
+    /// firing carbines for an hour. Siborne 1848 [V]: carbines were the skirmishers' and the
+    /// receiving side's ('a cloud of Skirmishers ... with their carbines and pistols', p. 466; the
+    /// Guard Dragoons 'received them with a tolerably effective carbine fire from their rear ranks;
+    /// but the former charged home', p. 551); the Prussian hussars 'moved through the intervals of
+    /// the Infantry, and formed up in front ... then advanced ... and drove back the French
+    /// Chasseurs. (p. 494). 0 = old: the doctrine's style applies to horse as to foot.
+    pub horse_doctrine_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2676,6 +2689,7 @@ impl Default for Tuning {
             eleph_amok_k: 1.0,
             dry_et_k: 1.0,
             edge_ground_k: 1.0,
+            horse_doctrine_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

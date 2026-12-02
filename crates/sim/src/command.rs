@@ -552,7 +552,15 @@ impl World {
     }
 
     pub fn apply_to_element(&mut self, ei: usize, spec: &OrderSpec, slot: V2, facing: f32) {
-        let doctrine_style = self.cmds[self.els[ei].cmd].doctrine.attack_style;
+        let mut doctrine_style = self.cmds[self.els[ei].cmd].doctrine.attack_style;
+        // (horse_doctrine_k) the foot's firefight is not the horse's: formed shock horse charges
+        if self.tun.horse_doctrine_k > 0.0
+            && doctrine_style == Some(AttackStyle::Fire)
+            && self.els[ei].kind == Kind::Cavalry
+            && !self.reg.unit_types[self.els[ei].ut].skirmisher
+        {
+            doctrine_style = None;
+        }
         let fid = spec.formation.as_ref().and_then(|f| self.reg.formation(f));
         let ut = self.els[ei].ut;
         let allowed = fid.map(|f| self.reg.unit_formations[ut].contains(&f)).unwrap_or(false);

@@ -118,14 +118,20 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P6: the Russian Guard. In seed 1 it meets Bernadotte at Blasowitz at 11:30, then Vandamme at 12:30-13:00,
   which is Stutterheim's order of events (pp. 109-111: Blasowitz carried by Bernadotte, the Guard's advance, the horse
   guards taking the 4e Ligne's eagle). The median contact with Vandamme varies with how long Rivaud holds it; k_rguard
-  0.08. Rapp's charge comes about 1 h early (k_rapp 0.19); the trigger needs a source.
+  0.08. Rapp's charge comes about 1 h early (k_rapp 0.19). The trigger is now sourced (Rapp, Memoirs pp. 61-62:
+  sent when "a brigade, commanded by General Schinner, had been penetrated"). The trial `routed {schiner, 0.16}`
+  scores 73.9 -> 73.8 and k_rapp 0.41 -> 0.25, because Schiner's brigade drifts east to x 8400-9500, past the Guard,
+  and never breaks. Blocked on Vandamme's left standing where the Guard attacks.
 - [done this landing] P2: Friant's brigades arrive one hour later, so the head reaches Telnitz "towards nine o'clock"
   (Stutterheim pp. 86-87). k_friant 0.20 -> 0.57.
 - [open] P1: Telnitz contact at 07:33 against 08:00. The 1st Column takes 33 min where Stutterheim (pp. 81-86) has its
   head appear more than an hour after the Szeklers' attack: the march of a long column through fog and crossing
   columns is not modelled.
 - [open] dp_col4_plateau: the grading's USMA-map position disagrees with Stutterheim by about 1 km; reconcile it.
-- [blocked mechanism] The Satschan ice breaking under load (p. 122).
+- [blocked mechanism + map] The Satschan ice (p. 122: "frozen over, but not sufficiently so to prevent many from
+  perishing in it"; the French artillery "vigorously plied the fugitives"). The source does not say roundshot broke
+  the ice. The map has no pond, only marsh lines. Needed: a pond feature, ice that bears a body only up to a load,
+  and drowning losses.
 
 ### Cynoscephalae (74)
 - [done 402b61d] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
@@ -133,7 +139,7 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked router passage] (push_order_k landed; Macedonian order now lost to fugitives, 57%, and the breach, 30%) The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
-### Waterloo (76.0 at 16 seeds; al 16)
+### Waterloo (78.3 at 16 seeds; al 16)
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in
@@ -151,8 +157,14 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked pursuit/rally owner] P6: Milhaud's divisions are spent in the counter-charge and do not rally for Ney's
   charges (dp_milhaud_squares 0.06). After that, the route by La Belle Alliance and the valley west of the road
   (Houssaye pp. 188-189).
-- [blocked cavalry decision owner + per-place wetness] P7: Bülow's contact at about 18:00, against 16:15-17:15.
-  Siborne p. 494 has Domon's chasseurs and the Silesian hussars charging at once.
+- [done this landing] P7 root cause: the Allied doctrine's infantry `fire` style was given to all 32 bodies of
+  Allied and Prussian horse, so the hussars sat at 150 m firing carbines and the heavies walked up without charging.
+  `horse_doctrine_k`: formed horse keeps its charge (Siborne pp. 466, 494, 551, 637). prussians_arrive 0% -> 100%
+  and 76.9 -> 78.2 at 8 seeds. Prince William's charge is now thrown back by Domon, as on p. 494.
+- [open] Per-place ground wetness: the design is TOPMODEL eq. 87 (Tarboton 2003 ch. 6, after Beven & Kirkby 1979),
+  local deficit = mean deficit - m (ln(a/S) - lambda), applied through `Terrain::move_cost`. Flat maps are
+  unchanged because every cell sits at lambda. Not built: no measured m for the loess silt loam (Tarboton's
+  m = 0.04 m is "synthetic, for illustration").
 - [done this landing] P9 Plancenoit: Hiller's 16th and Ryssel's 14th go round Lobau's right on Plancenoit, Hacke takes
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
