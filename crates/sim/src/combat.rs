@@ -1003,6 +1003,17 @@ impl World {
         (t.morale_front() * (0.4 + 0.6 * t.cohesion) * sf * forming * (1.0 - 0.3 * t.fatigue_front()) * (0.6 + 0.4 * t.quality) + fb * 0.1 + 0.1 * t.experience).clamp(0.0, 1.0)
     }
 
+    /// (unwilling_k) Body `i`'s will to close with body `t`, 1 + unwilling_k * min(motivation, 0)
+    /// in [0, 1] while `t` stands Steady, else 1: men who do not want the fight do not press an
+    /// attack home on an enemy that stands firm, and join in once it is shaken (Hdt. 9.67, 7.233;
+    /// see Tuning::unwilling_k).
+    pub fn will_to_close(&self, i: usize, t: usize) -> f32 {
+        if self.els[t].state != MState::Steady {
+            return 1.0;
+        }
+        (1.0 + self.tun.unwilling_k * self.els[i].motivation.min(0.0)).clamp(0.0, 1.0)
+    }
+
     /// Aspect from which body `a` strikes body `t`, allowing for the line: a "flank" that rests on an
     /// adjacent friendly body (within 30 m, on that side) which is at least as close to the attacker
     /// is the junction of two fronts, not a naked flank. Used by contact and charge resolution alike.
@@ -1224,6 +1235,11 @@ impl World {
                         let n = self.charge_fails(i, ti);
                         p_ref = 1.0 - (1.0 - p_ref.min(1.0)) * (1.0 - self.tun.refuse_mem.min(1.0)).dpowf(n);
                     }
+                    // (unwilling_k) the share of the riders without the will to close turns off
+                    let will = self.will_to_close(i, ti);
+                    if will < 1.0 {
+                        p_ref = 1.0 - (1.0 - p_ref.clamp(0.0, 1.0)) * will;
+                    }
                     if rng.chance(p_ref.min(0.97)) {
                         let retreat = self.sides[self.els[i].side as usize].retreat;
                         let mill = rng.range(30.0, 90.0);
@@ -1377,6 +1393,10 @@ impl World {
                         1.0
                     };
                     let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9) * falter_k;
+                    // (unwilling_k) the share of the men without the will to close halts short: a
+                    // charge not pressed home neither goes in nor breaks the enemy (Hdt. 9.67)
+                    let will = self.will_to_close(i, ti);
+                    let (p_break, p_falter) = if will < 1.0 { (p_break * will, 1.0 - (1.0 - p_falter) * will) } else { (p_break, p_falter) };
                     let roll = rng.f32();
                     if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
                         eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} t_imp={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",

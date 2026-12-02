@@ -1648,6 +1648,22 @@ pub struct Tuning {
     /// gap-closing recovery (mor_relax, x0.3 face to face) does not. 0 = old. Adopted (default 1):
     /// adoption_sweep_report.md 7.
     pub falter_once_k: f32,
+    /// (unwilling_k) 1 = men who do not want the fight do not press an attack home. A body's will
+    /// to close is w = 1 + unwilling_k * min(motivation, 0), clamped to [0, 1], against an enemy
+    /// that stands Steady (1 against one already shaken: they join in once their side prevails,
+    /// Hdt. 7.233): the share 1 - w of it is absent. In the charge test (resolve_charges) the absent share falters short (foot,
+    /// p_falter' = 1 - (1 - p_falter) * w, and p_break' = p_break * w: an enemy is not broken by
+    /// a charge that is not pressed) or turns its horses (horse, p_ref' = 1 - (1 - p_ref) * w); and
+    /// a body (w < 1) that has halted short of an enemy does not take the charge up again at it
+    /// while that enemy stands Steady, for the face-off (falter_once_k's 30 min).
+    /// Sources: Hdt. 9.67 (the Greeks on the king's side at Plataea "fought badly on purpose ...
+    /// fought no fight to the end nor achieved any feat of arms"), Hdt. 8.85.1 (Ionians at
+    /// Salamis), Hdt. 7.223.3 (Persian companies driven on with whips), Hdt. 7.233.1 (the Thebans
+    /// fought "under compulsion" and went over when the king's side prevailed), Xen. Hell. 6.4.15
+    /// and Paus. 9.13.9 (allies "without heart for fighting"); du Picq, Battle Studies (the effect of
+    /// a charge is moral). Willing bodies (motivation >= 0) are unchanged. 0 = old. Default 1
+    /// (adopted: docs/research/audit/unwilling_report.md).
+    pub unwilling_k: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
     /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
     /// by the share of the front it covers, to the body's own in the depth law of the push: Polybius
@@ -2304,6 +2320,7 @@ impl Default for Tuning {
             eleph_flank: 1.0,
             relief_line_k: 1.0,
             falter_once_k: 1.0,
+            unwilling_k: 1.0,
             support_push_k: 0.0,
             flank_harm: 1.0,
             reserve_cmd_k: 1.0,

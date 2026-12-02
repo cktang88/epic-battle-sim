@@ -2903,7 +2903,13 @@ impl World {
         }
         if self.els[i].stalled {
             style = AttackStyle::Fire;
-            if st == MState::Steady && rng.chance(0.02 * self.dt) {
+            // (unwilling_k) men without the will to close who have halted short of an enemy do
+            // not take the charge up again while that enemy stands firm: the check stands for the
+            // face-off (falter_once_k's 30 min); they press on only once it is shaken (Hdt. 7.233,
+            // the Thebans went over "when they saw the Persian side prevailing")
+            let (ft, ftt) = (self.els[i].falter_tgt as usize, self.els[i].falter_t);
+            let standing = ft < self.els.len() && self.t - ftt < 1800.0 && self.els[ft].active() && self.will_to_close(i, ft) < 1.0;
+            if st == MState::Steady && !standing && rng.chance(0.02 * self.dt) {
                 self.els[i].stalled = false;
             }
         }
