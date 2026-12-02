@@ -2293,6 +2293,12 @@ pub struct Tuning {
     /// that of subdivisions or of sections'; p. 494, the Prussian hussars 'moved through the
     /// intervals of the Infantry'. 0 = old: friendly foot is solid to its own charging horse.
     pub horse_lane_k: f32,
+    /// (line_cover_k) 1 = a `line` map feature (wall, hedge, road, stream) paints every grid cell
+    /// its centreline passes through (Amanatides & Woo 1987), as well as the cells whose centres
+    /// lie within half its width. 0 = old: only the centre test, so a line narrower than a cell
+    /// painted nothing where it ran along a cell boundary (Hougoumont's garden east wall at
+    /// x 2890 on the 10 m Waterloo grid, circ_waterloo_report.md) and left gaps on a slant.
+    pub line_cover_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2803,6 +2809,7 @@ impl Default for Tuning {
             sweep_k: 1.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
+            line_cover_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

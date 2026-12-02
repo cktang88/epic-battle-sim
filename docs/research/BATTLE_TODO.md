@@ -214,9 +214,11 @@ when they land work. Keep entries short and link to the audit report.
   corner (seed 1, the 100e Ligne at 13:27). They reach the orchard before Hepburn's 3rd Guards are sent there at
   14:00, and the garrison is worn down by 17:53. Next: when the 1st Guards' light companies and Hepburn held the
   orchard (Siborne pp. 376-381).
-- [open, general] Thin lines on cell boundaries paint nothing. Still partial at Waterloo: the hedge d'Erlon crosses
-  at (5150,2300)-(5350,2290) (48% painted) and the Ohain road (61%). A supercover paint for lines would fix every
-  map at once, but it is an engine change.
+- [done this landing] Thin map lines: `line_cover_k` paints every cell a line's centreline passes through (Amanatides &
+  Woo 1987), so a wall, hedge, road or trench narrower than a cell paints whatever its offset. Every thin line on the
+  15 maps is now 99-100% painted, up from 0% for Leuctra's trench and Hougoumont's walls, 38% for the hedge d'Erlon
+  crosses, 60% for the Cowpens and Ohain roads and about 80% for most roads and streams. baea041's 5 m Hougoumont
+  nudges are reverted. Pod 24 seeds +2.1 (neutral; Austerlitz +1.9). line_cover_report.md.
 - [done this landing] P4 trigger: Uxbridge's sourced cause (Siborne pp. 406-412): d'Erlon's foot within 250 m of
   the Union Brigade, i.e. at the hedge. The order now comes at 13:42-13:44.
 - [done this landing] P4 passage of lines: `horse_lane_k`. Formed foot opens lanes for its own horse going in to the

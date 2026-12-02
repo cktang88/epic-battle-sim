@@ -262,27 +262,27 @@
     "shape": "line",
     "pts": [
      [
-      2885,
+      2890,
       2575
      ],
      [
-      2885,
+      2890,
       2725
      ]
     ],
     "width": 4,
-    "raster_note": "The map paints a feature into a 10 m cell when the cell's centre lies inside it. A 4 m line drawn on a cell boundary (x 2890, 2630 and 3090; y 2540) painted no cells, so the garden's east wall, the buildings' west wall, the Great Orchard's east hedge and the hollow way were missing, and French columns walked into the garden through its east wall (seed 1, the 100e Ligne at 13:09). These lines are moved 5 m onto cell centres, within the plan's accuracy (Siborne 1848 p. 341 [V]: the garden 'inclosed on the south and east sides by a high brick wall')."
+    "raster_note": "Drawn on Siborne's plan (1848 p. 341 [V]: the garden 'inclosed on the south and east sides by a high brick wall'). This 4 m line lies on a 10 m cell boundary: with line_cover_k it paints the cells its centreline passes through. Without it the map painted no cells for this wall, the buildings' west wall, the Great Orchard's east hedge or the hollow way, and baea041 had moved them 5 m onto cell centres; that nudge is reverted."
    },
    {
     "terrain": "high_wall",
     "shape": "line",
     "pts": [
      [
-      2635,
+      2630,
       2575
      ],
      [
-      2635,
+      2630,
       2725
      ]
     ],
@@ -328,11 +328,11 @@
       2555
      ],
      [
-      3085,
+      3090,
       2555
      ],
      [
-      3085,
+      3090,
       2755
      ],
      [
@@ -377,11 +377,11 @@
     "pts": [
      [
       2730,
-      2545
+      2540
      ],
      [
       3090,
-      2545
+      2540
      ]
     ],
     "width": 8,

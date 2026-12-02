@@ -761,7 +761,7 @@ impl World {
             }
         }
         let tun: Tuning = serde_json::from_value(tv).map_err(|e| format!("tuning: {e}"))?;
-        let mut terrain = Terrain::build(&sc.map, &reg)?;
+        let mut terrain = Terrain::build_with(&sc.map, &reg, tun.line_cover_k > 0.0)?;
         terrain.chariot_wheel = tun.chariot_wheel_k > 0.0;
         let start_clock_s = parse_clock(&sc.start)?;
         let mut env = Env::new(&sc.weather, start_clock_s, &terrain)?;

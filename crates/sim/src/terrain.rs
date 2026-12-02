@@ -126,6 +126,15 @@ pub struct Terrain {
 
 impl Terrain {
     pub fn build(spec: &MapSpec, reg: &Registry) -> Result<Terrain, String> {
+        Self::build_with(spec, reg, false)
+    }
+
+    /// (line_cover_k) `supercover`: a `line` feature also paints every cell its centreline passes
+    /// through (Amanatides & Woo 1987, 'A Fast Voxel Traversal Algorithm for Ray Tracing'), not only
+    /// the cells whose centres lie within half its width. A wall, hedge or road narrower than a cell
+    /// otherwise paints nothing where it runs along a cell boundary, and leaves gaps where it runs
+    /// at a slant.
+    pub fn build_with(spec: &MapSpec, reg: &Registry, supercover: bool) -> Result<Terrain, String> {
         let cell = spec.cell.max(2.0);
         let w = (spec.width / cell).ceil() as usize;
         let h = (spec.height / cell).ceil() as usize;
@@ -155,6 +164,15 @@ impl Terrain {
                     let p = t.center_of(cx, cy);
                     if f.shape.contains(p) {
                         t.kind[cy * w + cx] = id;
+                    }
+                }
+            }
+            if supercover {
+                if let Shape::Line { pts, .. } = &f.shape {
+                    for seg in pts.windows(2) {
+                        for (cx, cy) in t.traverse(V2::new(seg[0][0], seg[0][1]), V2::new(seg[1][0], seg[1][1])) {
+                            t.kind[cy * w + cx] = id;
+                        }
                     }
                 }
             }
@@ -204,6 +222,46 @@ impl Terrain {
     }
 
     #[inline]
+    /// (line_cover_k) The cells a segment passes through, in order, 4-connected (Amanatides & Woo
+    /// 1987): from the cell of `a`, step to whichever cell boundary the segment crosses next (x
+    /// first on a tie, so a corner crossing takes both neighbours' sides and leaves no diagonal gap).
+    pub fn traverse(&self, a: V2, b: V2) -> Vec<(usize, usize)> {
+        let c = self.cell;
+        let (wmax, hmax) = (self.w as i64 - 1, self.h as i64 - 1);
+        let cl = |v: f32, m: i64| ((v / c).floor() as i64).clamp(0, m);
+        let (mut x, mut y) = (cl(a.x, wmax), cl(a.y, hmax));
+        let (xe, ye) = (cl(b.x, wmax), cl(b.y, hmax));
+        let (dx, dy) = (b.x - a.x, b.y - a.y);
+        let (sx, sy) = (if dx > 0.0 { 1 } else { -1 }, if dy > 0.0 { 1 } else { -1 });
+        let inf = f32::INFINITY;
+        let t_dx = if dx != 0.0 { c / dx.abs() } else { inf };
+        let t_dy = if dy != 0.0 { c / dy.abs() } else { inf };
+        let next = |p: f32, i: i64, s: i64, d: f32| -> f32 {
+            if d == 0.0 {
+                return inf;
+            }
+            let edge = if s > 0 { (i + 1) as f32 * c } else { i as f32 * c };
+            ((edge - p) / d).abs()
+        };
+        let mut tx = next(a.x, x, sx, dx);
+        let mut ty = next(a.y, y, sy, dy);
+        let mut out = vec![(x as usize, y as usize)];
+        let n = (xe - x).abs() + (ye - y).abs();
+        for _ in 0..n {
+            if tx <= ty {
+                x += sx;
+                tx += t_dx;
+            } else {
+                y += sy;
+                ty += t_dy;
+            }
+            x = x.clamp(0, wmax);
+            y = y.clamp(0, hmax);
+            out.push((x as usize, y as usize));
+        }
+        out
+    }
+
     pub fn cell_of(&self, p: V2) -> (usize, usize) {
         let cx = (p.x / self.cell).floor().clamp(0.0, (self.w - 1) as f32) as usize;
         let cy = (p.y / self.cell).floor().clamp(0.0, (self.h - 1) as f32) as usize;
@@ -371,5 +429,30 @@ impl Terrain {
             return true;
         }
         false
+    }
+}
+
+#[cfg(test)]
+mod line_cover_tests {
+    use super::*;
+
+    fn grid(w: usize, h: usize, cell: f32) -> Terrain {
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false }
+    }
+
+    #[test]
+    fn boundary_and_slant_lines_paint_unbroken() {
+        let t = grid(50, 50, 10.0);
+        // a vertical line on a cell boundary: one full column, every row
+        let v = t.traverse(V2::new(200.0, 15.0), V2::new(200.0, 165.0));
+        assert_eq!(v.len(), 16);
+        assert!(v.iter().all(|&(x, _)| x == 20));
+        // a slant: each step is to a 4-neighbour (no diagonal gap a body could slip through)
+        let s = t.traverse(V2::new(3.0, 3.0), V2::new(137.0, 61.0));
+        for p in s.windows(2) {
+            let d = (p[1].0 as i64 - p[0].0 as i64).abs() + (p[1].1 as i64 - p[0].1 as i64).abs();
+            assert_eq!(d, 1);
+        }
+        assert_eq!(*s.last().unwrap(), (13, 6));
     }
 }
