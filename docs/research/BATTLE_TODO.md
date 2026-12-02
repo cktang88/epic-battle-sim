@@ -261,9 +261,13 @@ when they land work. Keep entries short and link to the audit report.
   as a Kitchen Garden", p. 341; size [U]). Siborne pp. 381-382. Before, the whole battalion stood in column in the open
   west of the walls and lost 490 men in 20 min. 32 seeds 79.2 -> 79.6, hougoumont_held 40.6% -> 65.6%; k_cav_squares
   0.55 -> 0.44.
-- [open] P2 Hepburn: the 2/3rd Guards stand in hand-to-hand in the open Great Orchard against three or four battalions
-  and rout at 15:24 (seed 5). Siborne pp. 383, 435: the defenders fight from the orchard hedges and fall back on the
-  hollow way. Next: the battalion's posture and the loopholed garden wall (loophole_k).
+- [done this landing] P2 Hepburn's station: the 2/3rd Guards go by the hollow way to the Great Orchard's front
+  (south) hedge (Siborne p. 435: "quickly established themselves along the front hedge of the Orchard"). Before, they
+  stood in the middle of the orchard. 16 seeds 78.6 -> 79.2.
+- [open] P2 Hepburn: in seed 5 the French already hold the orchard when he arrives at 14:20, so the battalion meets
+  them at the hollow way and routs at 14:40. In Siborne (p. 435) the orchard was held only by French skirmishers, who
+  "gave way". Next: the loopholed garden wall (loophole_k), which brings the east-wall flanking fire into the
+  orchard.
 - [done, re-checked] P9: at 16 seeds on 9e4da9a the Young Guard engages at Plancenoit in 87.5% of seeds
   (k_plancenoit 0.80, dp_youngguard_plancenoit 0.63, plancenoit_pruss 0.97). The fix was d179b0e together with the
   later horse_doctrine_k (the Prussian horse now charges Domon).
