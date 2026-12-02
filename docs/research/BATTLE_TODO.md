@@ -27,7 +27,7 @@ when they land work. Keep entries short and link to the audit report.
   spears (Polybius 15.13.9): routing paths (movement).
 - [open] Casualty disorder 1.2 x share lost (morale.rs) has no source; du Picq's rank relay argues it should be small
   while ranks remain (cohesion_report.md 6).
-- [done line_threat_k] Cowpens: since nobay_k (b686ce8) the British companies broke at low loss before reaching Howard.
+- [done 8998a9b] Cowpens: since nobay_k (b686ce8) the British companies broke at low loss before reaching Howard.
   Root cause: a company drawn west by its melee foe counted the Continental line AHEAD of the British advance as a rear
   threat at full weight against one company (flank_harm x3). line_threat_k: an enemy ahead of the side's front is a
   flank, not a rear, threat; threats weigh against the line, not one company (du Picq; Tarleton 1787). Cowpens 24
