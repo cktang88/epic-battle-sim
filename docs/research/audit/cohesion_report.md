@@ -429,11 +429,61 @@ The base is main with `push_order_k`.
 - **Leuctra**: the Spartans now fight 50 min before routing (was 0.3) and break at 15:24 (was 14:32).
 - **Hastings**: the English break at 12:02 against 12:51.
 
+## 7. Cowpens: a rear threat that was the enemy's line ahead (`line_threat_k`)
+
+**Trace** (seed 1, British Legion infantry 2, 65 men, 30 m front). The company charges Militia bn 2 (245 men, Hold)
+and pushes it back. The militia line gives ground diagonally and wheels (facing -165 -> 100 deg), so the company,
+in melee with it, wheels from -5 to -92 deg and is drawn 160 m west of its slot. From t = 1188 s the Maryland and
+Delaware Continentals, 110-150 m ahead of the British advance (y 850 against 958), lie behind its new facing. They
+are counted as a **rear** threat at weight 1.0 (97-100 men against the 65-man company). flank_harm then triples
+its loss harm: a drain of 0.13-0.15/min on top of 0.07/min from losses, against near zero before. It routs at
+07:07 at about 20% loss. This was not fire shock.
+
+**Fix** (`line_threat_k` = 1: tactics.rs perceive, 3 lines; morale.rs, 5 lines):
+
+- (a) **What counts as the rear.** An enemy behind the body's facing, but on the far side of the body from its
+  side's line of retreat, is the enemy line the army was sent against. It counts as a flank threat (x2 harm),
+  not a rear one (x3). The dread of the rear is of being cut off: du Picq, "isolate; cut off, flank, turn"
+  (Battle Studies, lines 3867-3868), and the Pompeian wing that "heard behind them the shouts of attack"
+  (2659-2660). A company that has wheeled to follow its foe still has its own army behind it.
+- (b) **Weigh lines against lines.** A flank threat's men are weighed against the men of the line it falls on:
+  the body plus friends in order within a front's width of it, from the existing friend survey. They are no
+  longer weighed against one company. Tarleton's companies advanced on Howard's line as a line (Tarleton 1787
+  pp. 215-217 [V]). This extends the existing proportional weight (Leuctra, 400 men wheeling onto a 3,700-man
+  column) to the line.
+
+**Re-facing to the line of advance** (the coordinator's item a) is not part of this change. This company did not
+turn to meet a flank threat: it followed its melee foe as the militia's line gave ground and wheeled. A body that
+does turn to a flank threat already returns: the per-body turned cells follow the current threat, and the
+command's change of front returns home when the threat has gone (`cof_k`, Asclepiodotus xii.8). What remains is a
+melee or charge target drawing a body off its ordered axis. That needs a rule for when an attacker stops following
+a foe that is giving ground obliquely. It is recorded in Still open.
+
+**Gate.**
+- Pod, 15 battles, `line_threat_k` 1 against 0, on 812494b: +0.9 at 4 seeds, -1.7 at 8, +0.9 at 16, **-1.4 at 24**
+  (threshold ±16). Neutral.
+- Per battle at 24 seeds: Cowpens +2.3, Gaugamela +1.1, Cynoscephalae -1.5, Hydaspes -1.3, the rest within ±0.8.
+- Cowpens at 8 seeds, locally: `howard_contact` (the Continental line comes to bayonet point) passes in 12.5% of
+  runs before and 62.5% after. `howard_holds` passes in 87.5% before and 100% after. Winners go from us 7 / br 1 to
+  us 8. In seeds 1-4 the Americans now never break.
+- After rebasing onto 9abcf47 (helpless_k, plate_blow_k, halt_feed_k): -9.7 at 4 seeds (neutral, threshold 40).
+- `inv`, 15 x 1-4: **0**, base and variant (pod).
+- Realism audit, 15 x 4: drift_idle 0.00 -> 0.00, hard counts 0, holes 1.25 -> 1.32, blob 3.08 -> 2.98. face3 rate
+  15.4% -> 16.2%, with face3_n 23.3 -> 24.0: more formed bodies stay in the field near the enemy, and some still
+  face where their melee foe drew them (the re-facing item above).
+
+**Adopted:** `line_threat_k` = 1.
+
+**Casualty disorder (1.2 x share lost): still no source.** The drill books close the files toward the centre over
+the fallen, which keeps order. I found no text that gives a rate. The term stays as recorded.
+
 ## Still open
 
 - **Casualty disorder, 1.2 × the share lost**, has no primary source (6).
 - **Pressure depends on cohesion twice** (fighting_order and files_intact; `press_once_k` adopted). With the push
   term gone the loop is broken at the cohesion end.
+- **A melee or charge target drawing a body off its ordered axis** (Cowpens, section 7): an attacker follows a foe
+  that gives ground obliquely, and then faces away from the enemy line it was sent against.
 - **Fugitives still enter formed friends rather than the intervals.** The new term makes the cost a state, but
   where the fugitives go is movement's business: routers should seek the intervals (Livy 8.8) or be refused with
   levelled spears (Polybius 15.13.9).

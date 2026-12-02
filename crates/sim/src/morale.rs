@@ -165,6 +165,7 @@ impl World {
             let side_bad = self.sides[side as usize].bad_frac;
             // supports: a fighting friendly behind us, not in contact
             let mut support = false;
+            let mut line_men = 0.0f32;
             let contagion: f32;
             let pos = self.els[i].pos;
             let back = -V2::from_bearing(self.els[i].facing);
@@ -234,6 +235,10 @@ impl World {
                         if o.fleeing && !o.feigning {
                             fleeing += w;
                         }
+                    }
+                    // (line_threat_k) friends in order within a front's width: the line this body stands in
+                    if o.active && !o.fleeing && o.fighting && d < my_w + o.width {
+                        line_men += o.men;
                     }
                     // ... and actually behind us, a second line covering our frontage, not a
                     // neighbour in the same line that happens to stand a few paces back
@@ -343,7 +348,8 @@ impl World {
             } else {
                 e.threat_men + e.wrap_men + contact_flank_men
             };
-            let weight = (flank_men / e.men.max(1.0)).min(1.0);
+            // (line_threat_k) a threat is weighed against the line it falls on, not one company of it
+            let weight = (flank_men / (e.men + if tun.line_threat_k > 0.0 { line_men } else { 0.0 }).max(1.0)).min(1.0);
             // (eleph_flank) an elephant has no flank to be turned (Tuning::eleph_flank)
             let weight = if tun.eleph_flank > 0.0 && e.kind == crate::data::Kind::Elephant { 0.0 } else { weight };
             let flank_term = match flank {

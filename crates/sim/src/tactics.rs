@@ -914,7 +914,10 @@ impl World {
                             }
                             if !self.turned_covers(i, j, asp) {
                                 // (met face on by cells turned to it: no threat)
-                                threat_flank = threat_flank.max(if asp == Aspect::Rear { 2 } else { 1 });
+                                // (line_threat_k) behind the body but before its army's front is the enemy
+                                // line it was sent against, not a threat to its line of retreat (tuning.rs)
+                                let ahead = self.tun.line_threat_k > 0.0 && (o.pos - pos).dot(self.sides[side as usize].retreat) < 0.0;
+                                threat_flank = threat_flank.max(if asp == Aspect::Rear && !ahead { 2 } else { 1 });
                                 // (flag 4: the weight of a threat that is not coming on fades with its
                                 // distance -- a body standing 100 m off the flank is a danger to watch,
                                 // one closing or at push of pike a danger now; du Picq, Battle Studies

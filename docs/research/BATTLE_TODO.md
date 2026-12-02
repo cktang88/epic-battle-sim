@@ -27,13 +27,13 @@ when they land work. Keep entries short and link to the audit report.
   spears (Polybius 15.13.9): routing paths (movement).
 - [open] Casualty disorder 1.2 x share lost (morale.rs) has no source; du Picq's rank relay argues it should be small
   while ranks remain (cohesion_report.md 6).
-- [open, facing owner] Cowpens: since nobay_k (b686ce8) the British companies break at low loss before reaching Howard
-  (k_line_howard 0.62 -> 0.19). Trace (seed 1, British Legion infantry 2, co_): not fire shock. The company turns to
-  face Militia bn 3 on its right as the militia draws off (flank threat at t=1038); from t=1206 the Continental line
-  110 m AHEAD of the British advance (y 850 vs 958) is perceived as a REAR threat (flank=2, weight 1.0: 100 men vs a
-  ~100-man company), so flank_harm triples its loss harm (drain 0.13-0.15/min on top of 0.07/min loss) and it routs at
-  07:07. Fix belongs to facing/threat geometry: a body that turned to a flank threat that has gone should face its
-  advance again, and threat weight should use the threatening line's men against the British line's, not one company.
+- [done line_threat_k] Cowpens: since nobay_k (b686ce8) the British companies broke at low loss before reaching Howard.
+  Root cause: a company drawn west by its melee foe counted the Continental line AHEAD of the British advance as a rear
+  threat at full weight against one company (flank_harm x3). line_threat_k: an enemy ahead of the side's front is a
+  flank, not a rear, threat; threats weigh against the line, not one company (du Picq; Tarleton 1787). Cowpens 24
+  seeds +2.3, howard_contact 12.5% -> 62.5% at 8 seeds (cohesion_report.md 7).
+- [open] An attacker follows a melee foe that gives ground obliquely off its ordered axis and ends facing away from
+  the enemy line (Cowpens, British Legion infantry 2: -5 -> -92 deg); face3 rate 15.4 -> 16.2% with line_threat_k.
 - [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).

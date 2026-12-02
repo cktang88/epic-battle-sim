@@ -2232,6 +2232,18 @@ pub struct Tuning {
     /// man can enter), so entry through such gaps takes nothing more. 0 = old: -0.2 (unsourced)
     /// each time the 60 s breach state is opened again. Adopted (default 1), cohesion_report.md 6.
     pub breach_coh_k: f32,
+    /// (line_threat_k) 1 = (a) an enemy behind a body but before its army's front (on the far side
+    /// from the side's line of retreat) is the enemy line it was sent against, not a threat to its
+    /// rear: it counts as a flank threat (x2 harm), not a rear one (x3); the dread of the rear is of
+    /// being cut off ("isolate; cut off, flank, turn", du Picq, Battle Studies, lines 3867-3868 [D];
+    /// Pharsalus, the wing "heard behind them the shouts of attack", 2659-2660), and a company that
+    /// has wheeled to follow its foe still has its own army behind it. (b) the weight of a flank
+    /// threat is its men against the men of the line it falls on (the body and the friends in order
+    /// within a front's width), not one company of it: Tarleton's line of companies advanced on
+    /// Howard's as a line (Tarleton 1787 pp. 215-217 [V]); the existing proportional weight
+    /// (Leuctra: 400 wheeling onto 3,700, morale.rs) applied to the line. Adopted (default 1):
+    /// 24 seeds -1.4 (neutral), Cowpens +2.3; cohesion_report.md 7. 0 = old.
+    pub line_threat_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2606,6 +2618,7 @@ impl Default for Tuning {
             push_order_k: 1.0,
             router_pass_k: 1.0,
             breach_coh_k: 1.0,
+            line_threat_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
