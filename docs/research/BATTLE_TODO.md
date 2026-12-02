@@ -23,7 +23,7 @@ when they land work. Keep entries short and link to the audit report.
   order while they are there (lane x penetration x crowd), once per passage (Polybius 15.13.9, Xen. Hell. 6.4.13,
   Froissart, Livy 8.8; cohesion_report.md 6). Also breach_coh_k: the breach's -0.2 is now the share of files broken
   through, once per breach. Cannae Romans' loss at rout before the break 10.4% -> 21.1%.
-- [open] Fugitives enter formed friends instead of seeking the intervals (Livy 8.8) or being refused with levelled
+- [done bb2ebed] Fugitives enter formed friends instead of seeking the intervals (Livy 8.8) or being refused with levelled
   spears (Polybius 15.13.9): routing paths (movement).
 - [open] Casualty disorder 1.2 x share lost (morale.rs) has no source; du Picq's rank relay argues it should be small
   while ranks remain (cohesion_report.md 6).
@@ -32,7 +32,7 @@ when they land work. Keep entries short and link to the audit report.
   threat at full weight against one company (flank_harm x3). line_threat_k: an enemy ahead of the side's front is a
   flank, not a rear, threat; threats weigh against the line, not one company (du Picq; Tarleton 1787). Cowpens 24
   seeds +2.3, howard_contact 12.5% -> 62.5% at 8 seeds (cohesion_report.md 7).
-- [open] An attacker follows a melee foe that gives ground obliquely off its ordered axis (Cowpens, British Legion
+- [done 4e38d34] (re-checked on c7feaf5: with retire_face_k and nobay_k 2 the British company stays on its axis and reaches Howard; axis_keep_k not needed) An attacker follows a melee foe that gives ground obliquely off its ordered axis (Cowpens, British Legion
   infantry 2: -5 -> -92 deg). axis_keep_k (drop the charge, re-align on the axis when the giving foe is >45 deg off
   it) is in the engine at 0, NOT adopted: neutral (16 seeds -0.5) but Cowpens face3 20 -> 25% and Howard reached
   too early (cohesion_report.md 8). Root is on the militia side: fire and retire by order (nobay_k 2 without the
