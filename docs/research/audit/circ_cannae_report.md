@@ -147,3 +147,27 @@ now fights alone. Not landed.
   the hour the sources give, the crescent never yields, the pocket never forms, and neither the Libyans nor
   Hasdrubal can strike where history has them.
 - The loose-body overlap (seeds 2-3, `halt_feed_k`) belongs to the passage-of-lines owner. Not touched.
+
+### P3 trigger: an arm filter on `enemy_near` (dh_, landed)
+
+Engine schema: `enemy_near` takes an optional `kind`: "foot", "horse", "chariot", "elephant" or "artillery"
+(artillery also counts engines). With it, only enemy bodies of that arm count. Without it, every fighting body
+counts, as before. An unknown arm is rejected when the scenario loads. This is a scenario feature, not a tuning
+switch, so no existing trigger changes: the other 14 battles give identical seed 1 results with and without the
+code.
+
+Cannae data: both Libyan `sourced_when` alternatives now read `enemy_near {command: car_lib_*, gap: 200, kind:
+foot}`. The condition is still the sources' own: the legions, following the Celts in, "had the Libyans on both
+flanks" (Polybius 3.115.8 [V]), "ad subsidia Afrorum peruenerunt" (Livy 22.47.7 [V]). The scenario's 250 m / 200 m
+reading of that is unchanged.
+
+| main b721fd9, 16 seeds | fidelity | winners | Carthaginian loss p50 | car_losses | k_libyan_w / e_flank | Libyan wheel fires |
+|---|---|---|---|---|---|---|
+| any arm (old) | 74.1 | car 15, rom 1 | 8.7% | 0.50 | 0.43 / 0.17 | E 06:57 (allied horse), W 07:10-07:30 |
+| foot only | **75.7** | car 16 | 10.1% | 0.56 | 0.37 / 0.25 | 07:03-07:17 (Roman end maniples) |
+
+Invariants: 0 on Cannae seeds 1-4.
+
+The wheel now waits for foot. It still comes early, because the end maniples of the Roman line stand in front
+of the Libyan blocks and close to within 200 m as the line advances. That is the deployment-geometry item above:
+narrowing the Roman front was neutral, and P4 is blocked on the cohesion owner.

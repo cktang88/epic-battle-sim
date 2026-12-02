@@ -634,7 +634,7 @@ impl World {
 
     fn dbg_near(&self, c: &Condition, out: &mut String) {
         match c {
-            Condition::EnemyNear { command, dist, gap } => {
+            Condition::EnemyNear { command, dist, gap, .. } => {
                 if let Some(&ci) = self.cmd_ix.get(command) {
                     let (a, b) = self.near_measures(ci);
                     out.push_str(&format!("{}:dist{:.0}:gap{:?}:cen{:.0}:rect{:.0};", command, dist, gap, a, b));
@@ -745,24 +745,24 @@ impl World {
             Condition::Reached { command, frac } if self.tun.reached_k > 0.0 => ci(command).map(|c| self.cmd_reached_frac(c) >= *frac).unwrap_or(false),
             Condition::Reached { command, frac } => ci(command).map(|c| self.cmd_withdrawing_frac(c) >= *frac).unwrap_or(false),
             // (near_gap) the nearest gap between any of the command's bodies and an enemy body
-            Condition::EnemyNear { command, dist, gap } if self.tun.near_gap > 0.0 => ci(command)
+            Condition::EnemyNear { command, dist, gap, kind } if self.tun.near_gap > 0.0 => ci(command)
                 .map(|c| {
                     let dist = &gap.unwrap_or(*dist);
                     let side = self.cmds[c].side;
                     let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
                     self.els.iter().enumerate().any(|(j, e)| {
-                        e.side != side && e.fighting() && {
+                        e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && {
                             let (w, d) = (e.width, e.depth);
                             mine.iter().any(|m| !m.surely_clear_of(e.pos, w, d, *dist) && m.gap(&self.obb_of(j)) < *dist)
                         }
                     })
                 })
                 .unwrap_or(false),
-            Condition::EnemyNear { command, dist, .. } => ci(command)
+            Condition::EnemyNear { command, dist, kind, .. } => ci(command)
                 .and_then(|c| self.cmd_centroid(c).map(|p| (c, p)))
                 .map(|(c, p)| {
                     let side = self.cmds[c].side;
-                    self.els.iter().any(|e| e.side != side && e.fighting() && e.pos.dist(p) < *dist)
+                    self.els.iter().any(|e| e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && e.pos.dist(p) < *dist)
                 })
                 .unwrap_or(false),
             Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || (l.fled && !l.promoted)).unwrap_or(false),
@@ -2157,4 +2157,17 @@ impl World {
 /// `World::lead_mut` on a command alone (so the rest of the world stays borrowable)
 pub fn lead_of(cm: &mut Command) -> Option<&mut Leader> {
     if cm.acting.is_some() { cm.acting.as_mut() } else { cm.leader.as_mut() }
+}
+
+/// (enemy_near `kind`) Is a body of kind `k` of the arm a trigger names? None: every arm.
+fn arm_is(k: Kind, arm: Option<&str>) -> bool {
+    match arm {
+        None => true,
+        Some("foot") => k == Kind::Infantry,
+        Some("horse") => k == Kind::Cavalry,
+        Some("chariot") => k == Kind::Chariot,
+        Some("elephant") => k == Kind::Elephant,
+        Some("artillery") => matches!(k, Kind::Artillery | Kind::Engine),
+        Some(_) => false,
+    }
 }

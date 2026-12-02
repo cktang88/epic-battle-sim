@@ -664,6 +664,13 @@ pub enum Condition {
         dist: f32,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         gap: Option<f32>,
+        /// Only enemy bodies of this arm count: "foot", "horse", "chariot", "elephant" or
+        /// "artillery" (an engine is counted as artillery). For a source whose condition names the
+        /// arm, as Polybius 3.115.8-9 does at Cannae: the Libyans wheel when the Roman *legions*,
+        /// following the Celts into the centre, have them on both flanks, not when the allied horse
+        /// fighting the Numidians beside them comes near. Omitted: any fighting enemy body (old).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        kind: Option<String>,
     },
     /// Command's leader killed.
     LeaderLost { command: String },

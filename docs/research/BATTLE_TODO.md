@@ -74,11 +74,11 @@ when they land work. Keep entries short and link to the audit report.
   blocks (1,012 m, 37 ranks at the Polybian 1.8 m file; Polybius 3.115.7-9, Livy 22.47.7) is neutral (16 seeds
   75.1 -> 74.8) and does not move the Libyan timings: the geometry is not what makes them early. It also falls
   below Goldsworthy's 1,050-1,500 m band. Note that Libyans E (x 3100-3230) overlap the Numidians' ground (x 3205+).
-- [open] P3, the first divergence: the Libyans E wheel order fires at 06:57 in every seed, because the trigger
-  (`enemy_near car_lib_e`, 250 m) is set off by the Roman allied horse fighting beside them, not by legions in the
-  pocket (Polybius 3.115.8). A zone-only trigger never fires (8 seeds 73.8, k_libyan flanks "no contact"),
-  because the Romans never push into the pocket (next item). Needs an enemy-kind filter on `enemy_near`
-  (triggers owner).
+- [done (Cannae P3 trigger commit)] P3 trigger: `enemy_near` takes an optional arm filter (`kind`: foot, horse,
+  chariot, elephant or artillery). The Libyan wheel now waits for Roman foot (Pol. 3.115.8; Livy 22.47.7), not for
+  the allied horse that set it off at 06:57. 16 seeds 74.1 -> 75.7, Carthage 15 -> 16, Carthaginian loss p50
+  8.7% -> 10.1%. The wheel still comes at 07:03-07:17, from the Roman end maniples that stand before the Libyan
+  blocks (geometry item above).
 - [blocked router passage] (push_order_k landed: maniples below cohesion 0.35 87/101 -> 49/99 of routs; the rest is fugitives standing inside the maniples, 68% of their order lost) P4: the Roman maniples rout at low loss before the crescent yields, so there is no pocket,
   the Libyan flank contacts come late or from the wrong side, and Hasdrubal's rear charge is late
   (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.

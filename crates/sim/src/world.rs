@@ -878,6 +878,18 @@ impl World {
             if !w.cmd_ix.contains_key(&s.to) {
                 return Err(format!("script: unknown command '{}'", s.to));
             }
+            // an `enemy_near` arm filter must name an arm: a typo would never fire
+            fn arms_ok(c: &crate::scenario::Condition) -> Result<(), String> {
+                use crate::scenario::Condition as C;
+                match c {
+                    C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                    C::All(v) | C::Any(v) => v.iter().try_for_each(arms_ok),
+                    _ => Ok(()),
+                }
+            }
+            for c in s.when.iter().chain(s.sourced_when.iter()) {
+                arms_ok(c)?;
+            }
             w.script.push(ScriptState { entry: s.clone(), at_s, fired: false });
         }
         // checkpoints must name real commands, sides, zones and clock times: an unknown id used to
