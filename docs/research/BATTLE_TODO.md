@@ -184,7 +184,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done af83986] Thermopylae: Hydarnes' column reaches the rear. The attack is keyed on half the column arrived (7.225.1),
   not the first company; the via follows the path road to its end; pace quick (7.218.3). 32 seeds 77.7 -> 80.55,
   th_d3_hydarnes 19 -> 69%.
-- [done LAST, switch off] Thermopylae: `last_stand_k` (doctrine flag, no rout, no surrender; Hdt. 7.220-225) is
+- [done a34abf0+40bdab3, switch off] Thermopylae: `last_stand_k` (doctrine flag, no rout, no surrender; Hdt. 7.220-225) is
   implemented and the scenario sets it on the Spartiates and Thespians. With it on, the archers reach the hillock
   (k_hill_shot 75-88%), but the Spartans survive (4-17% killed): arrows (protection 0.8 + shield) and Persian melee
   barely hurt standing hoplites.
