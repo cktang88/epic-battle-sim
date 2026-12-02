@@ -244,3 +244,47 @@ Thermopylae +0.8, Leuctra -1.2, Zama -1.5, Cowpens -1.8, Cynoscephalae -2.9. The
 older base (+3.5) is gone now that `helpless_k` breaks the packed Spartiates. Realism audit (Leuctra, Zama,
 Cynoscephalae and Pydna, seeds 1-4): holes 1.47 -> 1.37, spread 20.7 -> 18.7, idle_off 0.96 -> 0.84, drift_idle 0,
 face3 5.41 -> 5.61.
+
+## 7. Phase pass on a3cbcfa (dh_, 2026-12-02)
+
+Base: origin/main a3cbcfa (helpless_k, bend_k, press_wall_k, sweep_k, loose_gw_k adopted). 8 seeds: battle
+fidelity 71.2, Boeotian 5 / Spartan 3. 16 seeds: 68.4, 8 / 8.
+
+| Phase | History | Sim (8 seeds) | Match? |
+|---|---|---|---|
+| P1 horse fight | The Spartan horse is worsted first (Xen. 6.4.13) | `spartan_cav_first` 100%, `k_cav_first` 0.90 | yes |
+| P2 oblique advance | Column leads, the weak wing is refused (Plut. *Pel.* 23.1; Diod. 15.55.2) | `lc_d1_*` 0.91-0.94 | yes |
+| P3 column and Band strike | Column on the king, the Band on the extending right (Xen. 6.4.12-13; Plut. 23.2) | `column_contact` 1.00, `k_band_right` 0.75 | yes |
+| **P4 fight round the king** | The king's men win at first, then are pushed back by the Theban mass; Cleombrotus, Deinon and Sphodrias fall (Xen. 6.4.13-14) | **First divergence.** The fronts stand still from 13:12 to 14:30 (seed 1: column y 1594, Spartiates y 1625). `lc_d3_spartans` 0.39. `cleombrotus_falls` 0%. Spartiate dead median 10% (sourced 57%) | no |
+| P5 the left gives way | The left gives way and the army crosses the trench (Xen. 6.4.14) | `lc_d4_spartans` 0.18, `k_no_camp_fight` 0.27 | no (follows P4) |
+
+**Trace of P4: who kills the column.** Melee casualties were summed per striker/target pair from
+`BSIM_DEBUG_MTERMS` over the whole battle:
+
+| Seed | Allies -> column | Spartiates -> column | Column -> Spartiates |
+|---|---|---|---|
+| 1 | 369 + 61 | 54 | 103 |
+| 2 | 0 (allies never reach it) | 120 | 52 |
+| 3 | 183 | 43 | 55 |
+
+- Head on, the column and the Spartiates trade blows about evenly (seed 1, t 1000: 0.059 a tick on the
+  Spartiates, 0.048 on the column). The Spartiates' own blows are cut to 0.65 because they are packed.
+- In seeds 1 and 3 most of the column's losses come from the Peloponnesian allies on its west flank.
+- The allies' order is sourced: Diod. 15.55.3 [V, LacusCurtius] has the Lacedaemonians attack "both wings with
+  their phalanx in crescent formation". Its target is the refused wing, which withdraws as ordered (Diod.
+  15.55.2). Foot under an attack order takes up the nearest enemy within its reach (`order_stick` 0), so the
+  eastern allied bodies, marching on, wheel onto the column's flank.
+
+**Tried: `unwilling_stick_k`** (tactics.rs; landed at 0). A body without the will to close
+(`will_to_close` < 1 against a steady enemy) under an attack order on a named enemy takes up no other enemy
+unless that enemy is upon it: in contact, or charging it. Sources: Hdt. 9.67; Xen. 6.4.15; Paus. 9.13.9.
+- The allies then keep to the refused wing. But the inner mora and the Spartiates take over the column's flank
+  and front: seed 1, Spartiates -> column 54 -> 271, inner mora -> column 0 -> 238.
+- 16 seeds: 68.4 -> 67.0 (Boeotian 8 -> 6). 8 seeds: 71.2 -> 67.6. Not adopted.
+
+**What this shows.** The allies are not the root. Whatever body comes onto it, the 50-deep column neither
+gains ground nor out-kills the 12-deep Lacedaemonians, as section 6 found. Until the deep column's fight is
+modelled (the depth law, its staying power, the Spartiate killing at the collapse), keeping the allies off its
+flank only moves the killing to the moras. `cleombrotus_falls` at 0% belongs with the leader-hazard owner: the
+king is with the Spartiates and `leads_from_front`, but their front takes few blows.
+

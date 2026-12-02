@@ -74,6 +74,14 @@ when they land work. Keep entries short and link to the audit report.
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
+- [open, dh_ traced] Phase pass on a3cbcfa (8 seeds 71.2, B 5 / S 3; 16 seeds 68.4, 8 / 8): P1-P3 match, P4
+  diverges. In seeds 1 and 3 most of the column's losses come from the allies wheeling onto its west flank
+  (seed 1: 430 of the column's casualties against 54 from the Spartiates). Their sourced attack (Diod. 15.55.3,
+  "both wings ... in crescent formation") is aimed at the refused wing, which withdraws, and foot takes up the
+  nearest enemy. unwilling_stick_k (unwilling bodies fight only the enemy they were sent against unless it is
+  upon them; Hdt. 9.67, Xen. 6.4.15, Paus. 9.13.9) landed at 0. The allies then stay off the column, but the
+  moras take over (seed 1: Spartiates -> column 54 -> 271), and 16 seeds go 68.4 -> 67.0. The root is still the
+  deep column's fight (item above); cleombrotus_falls is 0% (leader hazard) (circ_leuctra_report.md 7).
 - [done bend_k + press_wall_k, dm_] A line bends where a neighbour beside it blocks the step back, and only a friend behind pins it. The Zama blocker's root: a loose body (the Numidian horse) marched onto friends locked in melee and stopped there (press_wall_k: no passage through ranks in the press; Polybius 15.9.9, 15.13.1; Livy 8.8.5-9). Pod 24 seeds -8.4 (neutral); inv 0 on 15 x 4. Left open: press_wall_k alone exposes a give_way/bout overlap in Pydna seed 1 (principes 5/6), root not found.
 - [done loose_gw_k, dh_] A loose body stepping out of a crowd of formed friends (phys.rs uncrowd) took the
   full walk·dt (21 m a tick for Numidian horse) on a way that only freed ground, past the point where its

@@ -2977,6 +2977,24 @@ impl World {
                 }
             }
         }
+        // (unwilling_stick_k) men without the will to fight go where they are sent and no further:
+        // a body that would not press an attack home (will_to_close < 1 against a steady enemy) does
+        // not take up a fight with any enemy but the one it was ordered against, unless that enemy
+        // is upon it -- in hand contact or charging it (Hdt. 9.67: the king's Greeks "fought badly
+        // on purpose"; Xen. Hell. 6.4.15, Paus. 9.13.9: the allies at Leuctra without heart for the
+        // fight, "giving way wherever the enemy attacked them")
+        if self.tun.unwilling_stick_k > 0.0 && self.els[i].mode == Mode::Attack {
+            if let Some((j, d)) = tgt {
+                let j = j as usize;
+                let ordered = self.ordered_target_el(i, f32::MAX);
+                let upon = d < 2.0 || self.els[j].charge == Some(i as u32) || self.els[i].contacts.iter().any(|c| c.0 as usize == j);
+                if ordered.map(|oj| oj != j).unwrap_or(false) && !upon && self.will_to_close(i, j) < 1.0 {
+                    let oj = ordered.unwrap();
+                    let d = self.obbs[i].gap(&self.obbs[oj]).max(0.0);
+                    tgt = Some((oj as u32, d));
+                }
+            }
+        }
         // (order_stick) keep to the ordered objective (see Tuning::order_stick / order_stick_mode):
         // bit 1 -- foot sent at a point or a named enemy are not drawn off by enemy horse that is
         //          not upon them, nor by a fleeing body not in contact: they march on the objective,

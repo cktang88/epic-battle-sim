@@ -1896,6 +1896,13 @@ pub struct Tuning {
     /// a charge is moral). Willing bodies (motivation >= 0) are unchanged. 0 = old. Default 1
     /// (adopted: docs/research/audit/unwilling_report.md).
     pub unwilling_k: f32,
+    /// (unwilling_stick_k) 1 = a body without the will to close (unwilling_k: will_to_close < 1
+    /// against a steady enemy) under an attack order on a named enemy takes up no other enemy on its
+    /// way unless that enemy is upon it (in hand contact or charging it): men who do not want the
+    /// fight go where they are sent and no further (Hdt. 9.67; Xen. Hell. 6.4.15; Paus. 9.13.9).
+    /// 0 = old: it attacks whatever enemy comes within its engagement reach (Leuctra: the allies
+    /// sent against the refused Boeotian wing turned onto the Theban column's flank).
+    pub unwilling_stick_k: f32,
     /// (driven_k) 1 = men driven on by their officers' whips (a doctrine with `driven`) have the
     /// will to close that the lash gives them: will_to_close is 1, so unwilling_k does not hold
     /// them short, while their own low motivation still sets their morale and how soon they break.
@@ -2850,6 +2857,7 @@ impl Default for Tuning {
             relief_line_k: 1.0,
             falter_once_k: 1.0,
             unwilling_k: 1.0,
+            unwilling_stick_k: 0.0,
             driven_k: 1.0,
             screen_k: 1.0,
             last_stand_k: 0.0,
