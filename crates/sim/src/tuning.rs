@@ -1834,6 +1834,15 @@ pub struct Tuning {
     /// Waterloo seed 1, 1,614 snaps, 1,159 more than 150 m from the charge target). 0 = old.
     /// Default 1 (A/B +0.9 at 4 seeds; audit neutral: tactics_fix_report.md).
     pub charge_clear_k: f32,
+    /// (nerve_once_k) 1 = one contest of nerve per charge run: a body already Charging that has
+    /// passed its test at 25 m and whose nearest enemy changes to the next body of the same line
+    /// (a wide taxis before two narrow blocks flips between them every few seconds) keeps its
+    /// decision and goes in; 0 = old (every flip re-rolled the falter, ~7 tests per run-in at
+    /// Marathon, so most hoplite taxeis faltered short though the Athenians "charged at a run"
+    /// and came to grips all together, Hdt. 6.112-113). The decision is the men's at the moment of
+    /// closing (du Picq via charge_nerve.md 1), taken once. Default 1 (A/B +10.9 at 24 seeds,
+    /// neutral, thr 16; inv 0 on 15 x 1-4: circ_marathon_report.md).
+    pub nerve_once_k: f32,
     /// (stall_hold_k) 1 = shock troops that have stalled ("halt under fire and will not close")
     /// with no missiles to fight a firefight stand where they are, facing the enemy, until they
     /// steady; 0 = old (the stalled body took the Fire style, whose no-missile case walked it on
@@ -2427,6 +2436,7 @@ impl Default for Tuning {
             pursuit_gate_k: 1.0,
             limber_fix_k: 1.0,
             charge_clear_k: 1.0,
+            nerve_once_k: 1.0,
             stall_hold_k: 1.0,
             frame_k: 0.0,
             cof_k: 0.0,

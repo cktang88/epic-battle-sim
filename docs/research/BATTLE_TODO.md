@@ -153,7 +153,18 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P6: Scipio's re-forming. The principes and triarii are still at y 1388 at 08:30 (zd0830 z 1.9), because
   the re-form order fires at 09:38, only after the second line is beaten.
 
-### Marathon (80), Gaugamela (82)
+### Marathon (81.4 at 24 seeds; gr 24)
+- [done nerve_once_k, circ_marathon_report.md] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
+  blocks re-rolled the charge nerve test (~7 tests per run-in, most taxeis faltered short); `nerve_once_k` keeps one
+  test per charge run (circ_marathon_report.md).
+- [blocked deep-column push; cohesion] P3, the first divergence: the Persians and Sacae never break the 4-deep
+  centre (6.113). The 4-deep taxeis out-push and out-kill the 15-deep blocks (~13:1 per engaged man-minute); no
+  missing sourced input. Greek dead 0.2% against 1.9% follows from it.
+- [open] P4 (wings close on a centre that has gone inland) follows P3. Callimachus' death at the ships (6.114).
+- [open] Persian foot bowmen under an attack order stand "Firing" at 3 m where `close_fire_m` bars their bows; a
+  close-to-melee switch (Hdt. 9.62) was tried, did not move P3, and was not kept.
+
+### Gaugamela (82)
 - [open] The circumstances pass and the phase-by-phase pass (queued).
 
 ### Pydna (86), Agincourt (86)

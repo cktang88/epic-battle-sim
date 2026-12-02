@@ -2985,6 +2985,7 @@ impl World {
             _ => (opos - self.els[i].pos).bearing(),
         };
         let charge_clear = self.tun.charge_clear_k > 0.0;
+        let nerve_once = self.tun.nerve_once_k > 0.0;
         let stall_hold = self.tun.stall_hold_k > 0.0 && self.els[i].stalled;
         // (charge_screen_k) a formed friend stands across the way to the body it would charge
         // (not for the lines of a relief doctrine: their supports keep station and pass through the
@@ -3032,6 +3033,8 @@ impl World {
                 }
                 // (charge_clear_k) a charge at another body is over once that body is no longer the
                 // one it closes with: it is advancing on this one now (charged again below if near)
+                // (nerve_once_k) the run that passed its test goes in on whichever body is before it
+                let keep_nerve = nerve_once && e.act == Act::Charging && e.charge.is_some() && e.charge != Some(j as u32) && e.charge_decided;
                 if charge_clear && e.charge.is_some() && e.charge != Some(j as u32) {
                     e.charge = None;
                 }
@@ -3039,7 +3042,7 @@ impl World {
                     if e.charge != Some(j as u32) {
                         e.charge = Some(j as u32);
                         e.charge_dist = 0.0;
-                        e.charge_decided = false;
+                        e.charge_decided = keep_nerve;
                         e.walk_up = 0.0;
                     }
                     e.act = Act::Charging;
@@ -3116,6 +3119,7 @@ impl World {
                 let _ = (tgt_state, tgt_cohesion, tgt_steady, my_steady);
                 // (charge_clear_k) as in Shock: a charge at a body no longer the one it closes with,
                 // or at one that has drawn off beyond twice the charge distance, is over
+                let keep_nerve = nerve_once && e.act == Act::Charging && e.charge.is_some() && e.charge != Some(j as u32) && e.charge_decided && d <= charge_d * 1.5 * 2.0;
                 if charge_clear && e.charge.is_some() && (e.charge != Some(j as u32) || d > charge_d * 1.5 * 2.0) {
                     e.charge = None;
                 }
@@ -3125,7 +3129,7 @@ impl World {
                         if e.charge != Some(j as u32) {
                             e.charge = Some(j as u32);
                             e.charge_dist = 0.0;
-                            e.charge_decided = false;
+                            e.charge_decided = keep_nerve;
                             e.walk_up = 0.0;
                         }
                         e.act = Act::Charging;
