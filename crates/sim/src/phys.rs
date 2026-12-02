@@ -814,6 +814,7 @@ impl World {
             let h = (0.25 * thin(i, e.width, e.depth).min(thin(j, o.width, o.depth))).max(0.25);
             let n = ((l / h).ceil() as usize).max(1);
             let mut prev = 0.0f32;
+            let mut hit = false;
             for k in 1..=n {
                 let m = l * k as f32 / n as f32;
                 if gap_at(m) < floor - tol {
@@ -827,9 +828,41 @@ impl World {
                         }
                     }
                     l = lo;
+                    hit = true;
                     break;
                 }
                 prev = m;
+            }
+            // (sweep_k) a box sliding obliquely past a friend's corner can enter it and be clear
+            // again within one sample step: the samples see only the clear ends, and a shorter stop
+            // set later by another body leaves this one inside the friend's ground. Between two
+            // boxes the separating-axis gap along a straight path is the largest of terms
+            // |a + b m| - c, a convex function of m, so its lowest point is found exactly by a
+            // golden-section search and the first contact by bisection before it.
+            if !hit && self.tun.sweep_k > 0.0 && occ_j.is_none() && l > 0.0 {
+                let r = 0.618_034f32;
+                let (mut a, mut b) = (0.0f32, l);
+                for _ in 0..24 {
+                    let (c1, c2) = (b - r * (b - a), a + r * (b - a));
+                    if gap_at(c1) <= gap_at(c2) {
+                        b = c2;
+                    } else {
+                        a = c1;
+                    }
+                }
+                let mmin = 0.5 * (a + b);
+                if gap_at(mmin) < floor - tol {
+                    let (mut lo, mut hi) = (0.0f32, mmin);
+                    for _ in 0..12 {
+                        let c = 0.5 * (lo + hi);
+                        if gap_at(c) >= floor - tol {
+                            lo = c;
+                        } else {
+                            hi = c;
+                        }
+                    }
+                    l = lo;
+                }
             }
             if l <= 0.0 {
                 return 0.0;

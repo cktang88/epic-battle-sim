@@ -2226,6 +2226,17 @@ pub struct Tuning {
     /// 'a high brick wall'), and its centre cannot slip through a gap narrower than its frontage. 0 =
     /// old: only the centre is tested.
     pub edge_ground_k: f32,
+    /// (sweep_k) 1 = a formed body's step (march, push, bout, give-way) is stopped at the first
+    /// contact with a body it may not enter anywhere along its path, found exactly: the
+    /// separating-axis gap between two boxes along a straight path is convex in the distance
+    /// moved, so its lowest point is searched for and not only sampled. 0 = old: sampled every
+    /// quarter of the thinner footprint, which misses a box sliding obliquely across a friend's
+    /// corner (Pydna seed 1 under press_wall_k alone: principes 6's 3.7 m bout step went 0.9 m into
+    /// principes 5's corner and out again; a stop set by another body left it 0.7 m inside).
+    /// Adopted (default 1): pod A/B 24 seeds +1.1 (threshold 16; Cynoscephalae +2.0, Pharsalus -2.1);
+    /// inv 0 on 15 x seeds 1-4; audit (Pydna, Zama, Cannae, seeds 1-4) holes 1.91 -> 1.75, idle_off
+    /// 0.85 -> 0.71, face3 4.19 -> 4.03, drift_idle 0 -> 0.
+    pub sweep_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -2743,6 +2754,7 @@ impl Default for Tuning {
             eleph_amok_k: 1.0,
             dry_et_k: 1.0,
             edge_ground_k: 1.0,
+            sweep_k: 1.0,
             horse_doctrine_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
