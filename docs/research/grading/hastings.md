@@ -154,7 +154,7 @@ Tags: [V] read in the source text in this pass; [S] secondary; [U] unverified.
 
 ### 8.3 Map frame
 
-Senlac crest = scenario ridge axis y = 500 (x 450-1600). The English line 678-1325 on it (647 m) matches "about 700 yd" (English Heritage via summary [S]). y increases toward the Normans; English face 180, Normans 0. Norman divisions in WP order, left to right: Bretons x ~700, Normans x ~1000, French and Flemish x ~1300.
+Senlac crest = scenario ridge axis y = 500 (x 673-1331 since circ_hastings_report.md; was 450-1600), the ground falling sharply beyond the line's ends. The English line 678-1325 on it (647 m) matches "about 700 yd" (English Heritage via summary [S]). y increases toward the Normans; English face 180, Normans 0. Norman divisions in WP order, left to right: Bretons x ~700, Normans x ~1000, French and Flemish x ~1300.
 
 ### 8.4 Timeline and keyframes
 
