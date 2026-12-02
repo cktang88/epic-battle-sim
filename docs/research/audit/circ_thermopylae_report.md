@@ -137,3 +137,37 @@ Battle fidelity, Thermopylae (`battlesim eval`):
    That is the movement owner's area.
 4. **The `driven` flag is inherited** by the archers and the Immortals through the side's doctrine. It has no effect
    while their motivation is positive.
+
+## 6. Why the Persian foot kill so few hoplites (follow-up)
+
+`melee_power` for a Persian sparabara against a Spartan, against the reverse:
+
+| Factor | Persian | Spartan | Ratio |
+|---|---|---|---|
+| melee | 0.008 | 0.016 | 2 |
+| q = 0.5 + 0.7q + 0.2x | 0.92 | 1.37 | 1.5 |
+| Penetration: `defeat_prob(melee_pen, protection)` | 0.4 against 0.6 + shield, about 0.25 | 0.55 against 0.2, about 0.92 | 3.7 |
+| **Total** | | | **about 11** |
+
+The ratio measured in seed 1 was 17.
+
+**The sources support the gap.**
+- At Plataea the Persians were "neither less valorous nor weaker, but they had no armor ... unskilled and no match
+  for their adversaries in craft" (Hdt. 9.62.3 [V]).
+- What harmed them most was that "they wore no armor over their clothes and fought, as it were, naked against men
+  fully armed" (9.63.2 [V]).
+- On the second day at Thermopylae "a few of the Spartans themselves were also slain" (7.211.3 [V]).
+
+The low Persian lethality in melee is therefore the sourced equipment gap, not a missing mechanism. I made no change.
+
+**Where the Greek dead came from.** In Herodotus most fell at the end: on the hillock, "the barbarians buried them
+with missiles, some attacking from the front ... others surrounding them on all sides" (7.225.3 [V]). That phase is
+what the sim misses:
+
+- Hydarnes' column does not reach the rear in time (movement).
+- The archers are not in place (th_d4_archers, k_hill_shot).
+- The Greek bodies rout under unanswered fire and are captured or dispersed (about 500 of each), where Herodotus has
+  them fight "with hands and teeth".
+
+Herodotus also gives the source for broken spears: at Plataea "the barbarians laid hold of the spears and broke them
+short" (9.62.2 [V]), as at Thermopylae 7.224.1. Neither passage gives a rate, so broken spears stay unencoded.

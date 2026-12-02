@@ -273,19 +273,167 @@ Notes:
 - **Leuctra (-2.3), Zama (-2.1).** Within noise. At Leuctra the Spartan army breaks earlier. At Zama the
   Carthaginian lines hold about an hour longer.
 
+## 6. Fugitives inside formed friends (`router_pass_k`) and the breach's order (`breach_coh_k`)
+
+### Router passage
+
+**Root cause.** movement.rs `separate`: a formed body overlapped by a fugitive body lost 0.15 × 2 = 0.3 of cohesion
+per minute for each router, on every tick of the overlap, summed over routers (rates_audit P15: unsourced). A
+fugitive body standing inside a maniple, while it waits for its way out, took the maniple's whole order in about
+3 minutes. After `push_order_k` this was 29-68% of the order lost before routs at Cannae, Cynoscephalae, Pharsalus
+and Hastings.
+
+**Sources.**
+- Polybius 15.13.9-10 [V]: at Zama Hannibal "did not allow the survivors in their flight to mix with his own men",
+  ordering "the foremost ranks to level their spears against them". Fugitives among the files are disorder, and a
+  commander keeps them out.
+- Xenophon, Hell. 6.4.13 [V]: at Leuctra the beaten Spartan horse "fell foul of their own hoplites".
+- Froissart (Berners) on Crécy [V]: the French men-at-arms rode among the fleeing Genoese, and "the press was so
+  thick that one overthrew another".
+- Livy 8.8.9-12 [V] (line_relief.md): the hastati fall back into the intervals of the principes, and the line
+  then fights. A passage through the intervals is not disorder.
+- formed_movement_terrain.md 5.2 [L]: routers through a formed block disorder the adjacent files, with 1-2 minutes
+  to recover.
+
+**Formula** (`router_pass_k` = 1, movement.rs `separate`, 7 lines). While fugitives stand inside a formed friend,
+the files they are among are out of order. The body's cohesion is held at or below 1 - share, where:
+
+  share = min(1, w_router / w_body) × min(1, penetration / d_body) × min(1, men_router / (men_body × lane share))
+
+These terms are the lane of files the fugitives cover, how far in they are, and how many of the men in that lane
+they displace. A full straight passage of fugitives as numerous as the lane costs the lane's share once, and the
+files re-dress afterwards (the existing quiet regeneration). A fugitive standing still costs nothing more however
+long it stays. A passage through the intervals (no overlap) costs nothing. This is a state, not a rate: there is
+no per-tick constant.
+
+**Variant rejected.** I first tried a per-tick sweep that charged by the ground the fugitives crossed (swept area
+/ body area × crowd). It was **WORSE**: -57.4 at 4 seeds (Pharsalus -25.1, Cynoscephalae -9.1, Cowpens -7.6). It
+lets a fugitive body stand among the files at no cost, which the sources above say is exactly the disorder. At
+Pharsalus, seed 1, the Pompeian army then never broke and Pompey won.
+
+### The breach's cohesion
+
+**Root cause.** `open_breach` took -0.2 of cohesion, unsourced, each time the 60 s breach state was opened again.
+The breach test itself requires the order to be gone already (cohesion < 0.35 and the line driven in, or through
+a pike front an opening of 1 - files_intact wide enough for a man), so a flat -0.2 counts that disorder a second
+time.
+
+**Formula** (`breach_coh_k` = 1, combat.rs `open_breach`). The files the enemy came through are lost once per
+breach, with the same latch as `breach_once_k` (re-armed when the files close to 0.35 or more). The loss is the
+share of the body's lateral cells that the breaching contact covered. An entry through a pike front's gaps takes
+nothing more, because the gaps are the disorder already counted.
+
+### The casualty term (1.2 × the share lost)
+
+**Not changed.** I found no primary source for a rate of disorder per man fallen. Du Picq's relay ("If he fell
+... he was replaced by the man of the second rank", dupicq_battle_studies.md [V]) says close order refills its
+front from the rear ranks, which argues for a small term while there are ranks behind. The
+morale_cohesion.md value (c1, about 5 × the share lost) is itself marked UNVERIFIED. The term is left as it is
+and recorded as unsourced.
+
+### Gate (pod, 15 battles)
+
+| Variant (against main with push_order_k) | 4 seeds | 8 | 16 | 24 (threshold ±16) |
+|---|---|---|---|---|
+| router_pass_k, per-tick sweep (rejected) | **-57.4 WORSE** | | | |
+| router_pass_k = 1 (state) | -11.6 | -15.2 | | **-9.0** |
+| breach_coh_k = 1 | +0.5 | +3.9 | -1.8 | **-2.0** |
+| both (adopted) | -18.4 | -20.3 | -17.7 | **-11.3** |
+
+All three are neutral; none is WORSE. Per battle for both switches at 24 seeds: Cannae +1.2, Austerlitz +1.2, Zama
++0.7, Pharsalus -5.1, Cynoscephalae -3.0, Hydaspes -1.7, all others within ±1.0.
+
+After rebasing onto 7a78a84 (screen_pass_k, nerve_once_k, nobay_k, no_pursue_k, dry_et_k), both switches against
+both off: +2.3 at 4 seeds, -1.6 at 8 seeds (neutral); `inv` 0 on 15 × 1-4.
+
+**Invariants.** `battlesim inv`, 15 battles × seeds 1-4, on the pod, for base and both switches: **0** in every
+count.
+
+**Realism audit.** 15 × 4, snapshots every 300 s, mean per run:
+
+| Metric | Base | Both switches |
+|---|---|---|
+| drift_idle | 0.00 | 0.00 |
+| overlap, enemy_in, teleport, rout_thru, melee_far | 0 | 0 |
+| face3 rate | 16.8% | 16.5% |
+| holes | 1.36 | 1.40 |
+| blob | 3.10 | 3.06 |
+
+The audit is no worse. **Adopted:** `router_pass_k` = 1 and `breach_coh_k` = 1.
+
+### Melee before rout, loss at rout and army breaks, before and after both switches (seeds 1-4)
+
+The base is main with `push_order_k`.
+
+| Battle | Side | melee min p50 before | after | loss at rout (pre-break) before | after |
+|---|---|---|---|---|---|
+| agincourt | en | 22.6 | 13.1 | 38.7% | 42.0% |
+| agincourt | fr | 26.4 | 25.1 | 35.5% | 37.0% |
+| austerlitz | al | 51.6 | 39.3 | 19.1% | 15.4% |
+| austerlitz | fr | 45.7 | 31.9 | 28.8% | 30.0% |
+| cannae | car | 30.2 | 24.0 | 14.7% | 14.4% |
+| cannae | rom | 23.6 | 25.6 | 10.4% | 21.1% |
+| cowpens | br | 14.3 | 14.0 | 29.9% | 33.0% |
+| cowpens | us | 14.9 | 15.4 | 24.5% | 22.4% |
+| cynoscephalae | mac | 16.1 | 14.4 | 8.1% | 8.1% |
+| cynoscephalae | rom | 27.8 | 19.9 | 15.0% | 13.4% |
+| gaugamela | mac | 6.3 | 0.5 | 25.8% | 36.4% |
+| gaugamela | per | 4.8 | 10.3 | 26.1% | 23.9% |
+| hastings | en | 37.0 | 22.8 | 12.9% | 12.3% |
+| hastings | nm | 25.2 | 26.0 | 18.2% | 17.8% |
+| hydaspes | ind | 4.0 | 5.3 | 20.4% | 20.6% |
+| hydaspes | mac | (none) | 25.6 | - | 31.6% |
+| leuctra | boeotian | 28.9 | 40.6 | 16.9% | 20.8% |
+| leuctra | spartan | 0.3 | 49.9 | 0.6% | 7.8% |
+| marathon | persian | 44.6 | 40.8 | 7.2% | 7.7% |
+| pharsalus | cae | 20.8 | 20.7 | 24.0% | 23.9% |
+| pharsalus | pom | 31.1 | 48.2 | 7.4% | 8.7% |
+| pydna | mac | 46.9 | 39.8 | 11.7% | 11.1% |
+| pydna | rom | 21.0 | 12.4 | 22.0% | 22.0% |
+| thermopylae | greek | 71.0 | 57.2 | 17.1% | 13.6% |
+| thermopylae | persian | 16.2 | 14.4 | 19.6% | 16.7% |
+| waterloo | al | 7.6 | 7.7 | 43.7% | 43.5% |
+| waterloo | fr | 13.3 | 11.6 | 40.5% | 40.0% |
+| zama | car | 18.4 | 16.4 | 11.8% | 12.9% |
+| zama | rom | 48.5 | 54.8 | 19.9% | 16.8% |
+
+| Battle | Army | break before | after |
+|---|---|---|---|
+| agincourt | French (d'Albret) | 11:53 | 11:47 |
+| austerlitz | Russo-Austrian Allies (Kutuzov) | 15:38 | 14:33 |
+| cannae | Romans and allies | 08:58 | 08:49 |
+| cowpens | Americans (Morgan) | not broken | 07:47 |
+| cowpens | British (Tarleton) | 07:45 | 07:42 |
+| cynoscephalae | Macedonians (Philip V) | 10:32 | 10:07 |
+| cynoscephalae | Romans and allies (Flamininus) | 10:37 | 10:02 |
+| gaugamela | Persian Empire (Darius III) | 08:37 | 08:31 |
+| hastings | English (Harold) | 12:51 | 12:02 |
+| hastings | Normans & allies (William) | 12:25 | 12:51 |
+| hydaspes | Indians (Porus) | 09:31 | 09:40 |
+| leuctra | Lacedaemonians and allies (Cleombrotus) | 14:32 | 15:24 |
+| leuctra | Thebans and Boeotians (Epaminondas) | 14:58 | 15:27 |
+| marathon | Persians (Datis & Artaphernes) | 08:44 | 08:47 |
+| pharsalus | Pompeians (Pompey) | 08:24 | 09:17 |
+| pydna | Macedonians (Perseus) | 16:58 | 16:52 |
+| waterloo | French (Napoleon) | 20:24 | 20:20 |
+| zama | Carthaginians (Hannibal) | 10:03 | 09:37 |
+
+- **Cannae**: the Romans now rout at 21.1% loss before the army break, against 10.4%. The army breaks at 08:49
+  against 08:58 (history 08:30-13:00). Of the Roman cohesion lost in seed 1, casualties are now 42% and
+  fugitives 43% (before: 22% and 67%).
+- **Pharsalus** (-5.1): the Pompeian army breaks at 09:17 against 08:24. Fugitives no longer take the Pompeian
+  foot's order wholesale. The masked mechanism is the envelopment of Pompey's left by the fourth line and the
+  horse after the cavalry's flight (Caesar BC 3.93-94): Pompey's horse fled "to the highest hills" and did not
+  pass through the legions.
+- **Cynoscephalae** (-3.0): both army breaks come about 25-35 minutes earlier (Macedonians 10:07, Romans 10:02).
+- **Leuctra**: the Spartans now fight 50 min before routing (was 0.3) and break at 15:24 (was 14:32).
+- **Hastings**: the English break at 12:02 against 12:51.
+
 ## Still open
 
-- **Router passage (movement owner).** movement.rs `separate`: a formed body overlapped by a fugitive body loses
-  0.15 × 2 = 0.3 of cohesion per minute for each router, every tick, for as long as it overlaps. A router stuck
-  inside a maniple, the passage-of-lines problem the movement agent is working on, takes its whole order. There is
-  no source for the rate. Its unit is per router-tick, where the disorder of a passage belongs to the men passing:
-  the share of the body's files crossed, about router men / body men, once per passage. It also sums over
-  overlapping routers without sharing. After `push_order_k` it is 29-68% of the order lost before routs.
-  Suggested form, for movement.rs: cohesion loss = min(1, crossing men / body men) × the passage's share of the
-  front, taken as the router moves through (per metre crossed / body depth), not per tick of overlap.
-- **The breach's −0.2 cohesion** is repeated each time the 60 s state lapses while the condition holds. It is
-  harmless once cohesion is at 0, but it has no source.
-- **Casualty disorder, 1.2 × the share lost**, has no primary source (morale_cohesion.md's c1 is itself marked
-  UNVERIFIED and would be about 4 times larger).
+- **Casualty disorder, 1.2 × the share lost**, has no primary source (6).
 - **Pressure depends on cohesion twice** (fighting_order and files_intact; `press_once_k` adopted). With the push
   term gone the loop is broken at the cohesion end.
+- **Fugitives still enter formed friends rather than the intervals.** The new term makes the cost a state, but
+  where the fugitives go is movement's business: routers should seek the intervals (Livy 8.8) or be refused with
+  levelled spears (Polybius 15.13.9).

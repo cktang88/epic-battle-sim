@@ -1570,6 +1570,17 @@ pub struct Tuning {
     /// militia-British contact 17-184 -> 9-58 body-min, circ_cowpens_report.md). 2 is not adopted: the
     /// body faces about in contact and is caught from behind (contact 12-174 body-min).
     pub nobay_k: f32,
+    /// (pin_behind_k) 1 = a body losing the shove counts as pinned by its own ranks (room_behind:
+    /// no step back, no ground cost under push_ground_room) only when the pressing friend stands
+    /// behind it -- centre more than half its depth behind, within its frontage, its front toward
+    /// the enemy -- as the rule's sources describe: the rear ranks pressing on the front (Polybius
+    /// 18.30.4), the Persians driven on from behind (Hdt. 7.223), the following French battles at
+    /// Agincourt (compression_crush.md). A neighbour abreast in the line whose corner the probe
+    /// touches, or a friend charging across its back, is not that press: the body is being driven
+    /// back ('pushed back', Xen. Hell. 6.4.14) and pays for the ground as any other. 0 = old. Not
+    /// adopted: pod A/B neutral at 24 seeds (sum -1.1, threshold 16) but Leuctra 66.1 -> 62.3
+    /// (circ_leuctra_report.md, dm_ section).
+    pub pin_behind_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -1731,6 +1742,20 @@ pub struct Tuning {
     /// (adopted; only bodies of a `driven` doctrine with motivation < 0 change: Thermopylae's
     /// three assault divisions; docs/research/audit/circ_thermopylae_report.md).
     pub driven_k: f32,
+    /// (screen_k) 1 = a body hidden behind its own side's bodies is not seen: an enemy beyond the
+    /// always-seen 60 m is not perceived when the sight line from the watcher's eye to the heads of
+    /// its men passes through a body of its side standing as high as the line there (eye heights:
+    /// foot 1.7 m, horse 2.5 m). Caesar's six cohorts stood behind his horse and the Tenth, told to
+    /// keep "quiet and out of the enemy's sight" (Plut. Pomp. 69.3 [V]), "in ambush" (Appian BC
+    /// 2.76 [V]), and routed the horse "by an unexpected onset" (Frontinus 2.3.22 [V]). And a body
+    /// that comes to hand strokes with an enemy it first saw only inside 60 m is surprised: its
+    /// morale drain is x surprise_mult for surprise_s (docs/research/morale_cohesion.md 3:
+    /// "Surprise / unexpected fire: x1.5-2.0 for the first 2-3 minutes", Keegan, Holmes; the
+    /// midpoints, 1.75 and 150 s). 0 = off. Default 1 (adopted: pod 15 x 24 seeds -0.9, neutral;
+    /// circ_pharsalus_report.md 6).
+    pub screen_k: f32,
+    pub surprise_mult: f32,
+    pub surprise_s: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
     /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
     /// by the share of the front it covers, to the body's own in the depth law of the push: Polybius
@@ -2135,6 +2160,29 @@ pub struct Tuning {
     /// median 7 minutes of melee, push 41% of the loss; cohesion_report.md). Adopted (default 1):
     /// 24 seeds -1.4 (neutral, threshold 16), inv 0; cohesion_report.md 5.
     pub push_order_k: f32,
+    /// (router_pass_k) 1 = fugitives inside a formed friend put out of order the files they stand
+    /// among, while they are there: the body's cohesion is held at or below 1 - share, share = (the
+    /// lane of its files the fugitives cover, min(1, router width / body width)) x (how far in they
+    /// are, min(1, penetration / body depth)) x min(1, router men / the men in those files). A full
+    /// passage costs the lane's share once, and the files re-dress afterwards (morale.rs regen); a
+    /// fugitive standing inside costs no more the longer it stays; passing through the intervals
+    /// (no overlap) costs nothing (Livy 8.8.9-12 [V]: the hastati fall back into the intervals of
+    /// the principes, who then fight). Polybius 15.13.9-10 [V] (Hannibal "did not allow the
+    /// survivors in their flight to mix with his own men", levelling spears to keep them out);
+    /// Xenophon Hell. 6.4.13 [V] (the beaten Spartan horse "fell foul of their own hoplites");
+    /// Froissart (Berners) on Crecy [V] (the French horse among the fleeing Genoese: "the press was
+    /// so thick that one overthrew another"). Adopted (default 1), cohesion_report.md 6. A per-tick
+    /// sweep (cost by ground crossed only) was WORSE (-57.4, 4 seeds): it lets fugitives stand in
+    /// the files at no cost. 0 = old: 0.3/min per overlapping router for every tick of overlap,
+    /// summed over routers (unsourced, rates_audit P15).
+    pub router_pass_k: f32,
+    /// (breach_coh_k) 1 = a line broken through loses the order of the files the enemy came through,
+    /// once per breach (the breach_shk latch of breach_once_k, re-armed when the files close): the
+    /// share of its lateral cells the breaching contact covered. The breach test itself needs the
+    /// order already gone (cohesion < 0.35; through a pike front, 1 - files_intact opening a gap a
+    /// man can enter), so entry through such gaps takes nothing more. 0 = old: -0.2 (unsourced)
+    /// each time the 60 s breach state is opened again. Adopted (default 1), cohesion_report.md 6.
+    pub breach_coh_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2462,6 +2510,9 @@ impl Default for Tuning {
             falter_once_k: 1.0,
             unwilling_k: 1.0,
             driven_k: 1.0,
+            screen_k: 1.0,
+            surprise_mult: 1.75,
+            surprise_s: 150.0,
             support_push_k: 0.0,
             flank_harm: 1.0,
             reserve_cmd_k: 1.0,
@@ -2499,10 +2550,13 @@ impl Default for Tuning {
             rout_shock_k: 1.0,
             breach_once_k: 2.0,
             push_order_k: 1.0,
+            router_pass_k: 1.0,
+            breach_coh_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
             nobay_k: 1.0,
+            pin_behind_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

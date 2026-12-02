@@ -153,6 +153,31 @@ impl Obb {
         let d = p - self.c;
         (d.dot(self.right), d.dot(self.fwd))
     }
+    /// (screen_k) The fractions [t0, t1] of the segment a -> b that lie inside the box, if any
+    /// (slab clipping in the box's frame).
+    pub fn seg_span(&self, a: V2, b: V2) -> Option<(f32, f32)> {
+        let (au, av) = self.local(a);
+        let (bu, bv) = self.local(b);
+        let (mut t0, mut t1) = (0.0f32, 1.0f32);
+        for (p, q, h) in [(au, bu - au, self.hw), (av, bv - av, self.hd)] {
+            if q.abs() < 1e-6 {
+                if p.abs() > h {
+                    return None;
+                }
+            } else {
+                let (mut s0, mut s1) = ((-h - p) / q, (h - p) / q);
+                if s0 > s1 {
+                    std::mem::swap(&mut s0, &mut s1);
+                }
+                t0 = t0.max(s0);
+                t1 = t1.min(s1);
+                if t0 > t1 {
+                    return None;
+                }
+            }
+        }
+        Some((t0, t1))
+    }
     #[inline]
     pub fn radius(&self) -> f32 {
         (self.hw * self.hw + self.hd * self.hd).sqrt()

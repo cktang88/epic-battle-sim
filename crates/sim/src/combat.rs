@@ -1736,8 +1736,17 @@ impl World {
             let t = &mut self.els[ti];
             t.breach_left = 60.0;
             t.flank_hit_left = 60.0;
-            t.coh_acc[3] += t.cohesion.min(0.2);
-            t.cohesion = (t.cohesion - 0.2).max(0.0);
+            // (breach_coh_k) the files the enemy came through, once per breach (tuning.rs)
+            let dc = if self.tun.breach_coh_k > 0.0 {
+                match (t.breach_shk, hit) {
+                    (false, Some(h)) => h.iter().filter(|&&x| x).count() as f32 / NSEG as f32,
+                    _ => 0.0,
+                }
+            } else {
+                0.2
+            };
+            t.coh_acc[3] += t.cohesion.min(dc);
+            t.cohesion = (t.cohesion - dc).max(0.0);
             // (breach_once_k) once per breach, re-armed when the files close (morale.rs)
             let once = self.tun.breach_once_k;
             if once <= 0.0 || !t.breach_shk {
@@ -2053,7 +2062,16 @@ impl World {
                         Act::Moving => (o.goal - o.pos).dot(-back) > 0.0,
                         _ => false,
                     });
-            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && self.obb_of(j as usize).gap(&probe) < 1.0
+            // (pin_behind_k) ... and only a friend that stands behind it, facing the enemy: its centre
+            // behind this body's centre by more than half its depth, within its frontage, its front
+            // toward the enemy. A neighbour abreast in the line, or one charging past across its back,
+            // is not the press of ranks behind (Polybius 18.30.4; Hdt. 7.223; Tuning::pin_behind_k)
+            let behind = self.tun.pin_behind_k <= 0.0 || {
+                let rel = o.pos - le.pos;
+                let ob = self.obb_of(j as usize);
+                rel.dot(back) > 0.5 * le.depth && rel.dot(V2::new(-back.y, back.x)).abs() < 0.5 * le.width && ob.fwd.dot(-back) > 0.5
+            };
+            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && behind && self.obb_of(j as usize).gap(&probe) < 1.0
         })
     }
 

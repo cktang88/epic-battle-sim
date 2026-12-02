@@ -549,6 +549,7 @@ impl World {
             let pos = self.els[i].pos;
             self.grid.query(pos, qr, |id| near_buf.push(id));
             let mut contacts: Vec<(u32, u8)> = vec![];
+            let mut surprised = false;
             let mut nearest: Option<(u32, f32)> = None;
             let mut threat_cav = 1e9f32;
             let mut threat_flank = 0u8;
@@ -639,6 +640,18 @@ impl World {
                 }
                 let o = &self.els[j];
                 let gap = me_obb.gap(&oobb);
+                if gap < 2.5 && self.tun.screen_k > 0.0 && !os.fleeing {
+                    // (screen_k) hand strokes with an enemy first seen only inside 60 m: surprise,
+                    // taken once per pair
+                    let mut fs = self.first_seen.lock().unwrap();
+                    let v = fs.entry((i as u32, j as u32)).or_insert(0.0);
+                    if *v >= 0.0 {
+                        if *v <= 60.0 {
+                            surprised = true;
+                        }
+                        *v = -1.0;
+                    }
+                }
                 if gap < 2.5 {
                     // an enemy body striking the junction between us and an adjacent friendly body
                     // meets two fronts, not a naked flank
@@ -686,6 +699,32 @@ impl World {
                     e.1 >= 0.15 || (self.t - e.2 < self.tun.los_memory_s && o.pos.dist(e.3) < 150.0)
                 } {
                     continue;
+                }
+                // (screen_k) ... nor one standing behind its own side's bodies as high as the sight
+                // line (Caesar's six cohorts behind his horse, Plut. Pomp. 69.3)
+                if self.tun.screen_k > 0.0 && gap > 60.0 {
+                    let eye_j = self.reg.unit_types[o.ut].eye;
+                    let hidden = near_buf.iter().any(|&k| {
+                        let k = k as usize;
+                        if k == j || snap[k].side != os.side || !snap[k].active || snap[k].fleeing {
+                            return false;
+                        }
+                        let h = self.reg.unit_types[self.els[k].ut].eye;
+                        if h < eye_i.min(eye_j) {
+                            return false;
+                        }
+                        match self.obbs[k].seg_span(pos, o.pos) {
+                            // the line's height where it leaves the screen, nearest the target
+                            Some((_, t1)) if t1 < 0.999 => h >= eye_i + (eye_j - eye_i) * t1,
+                            _ => false,
+                        }
+                    });
+                    if hidden {
+                        continue;
+                    }
+                    self.first_seen.lock().unwrap().entry((i as u32, j as u32)).or_insert(gap);
+                } else if self.tun.screen_k > 0.0 {
+                    self.first_seen.lock().unwrap().entry((i as u32, j as u32)).or_insert(gap);
                 }
                 if o.state.fleeing() && !o.feigning {
                     // routers are pursuit targets, not threats
@@ -965,6 +1004,9 @@ impl World {
             }
             let e = &mut self.els[i];
             e.contacts = contacts;
+            if surprised {
+                e.surprise_left = self.tun.surprise_s;
+            }
             // a threat seen on one side stays something to face for a while (60 s half-life), so a
             // body taken at a corner does not unwind the cells turned to one face because the
             // enemy now reads as being on the other
