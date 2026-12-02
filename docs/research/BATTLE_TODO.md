@@ -264,6 +264,11 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked pursuit/casualties] Roman dead 1.9% against 0.3% (Roman maniples rout inside the gaps); Macedonian dead
   half of Livy's.
 
+- [done this commit] P3 charge on the thrown standard: `standard_k` (Frontinus Strat. 2.8.1-5, Plut. Aem. 20.1-2):
+  a charge under an order with `standard_thrown` does not falter; the Paelignians' order carries it, at the run.
+  Pydna 16 seeds 88.2 -> 87.7 (noise); inv 0. Paelignian dead unchanged (0.4-1.6% against 4-10%): the hedge's kill
+  rate on men inside its points (blow 0.015, pen 0.33) is 5-10x short; `rush_k` (latched on a pressed-home charge)
+  left off.
 ### Agincourt (86.0 at 16 seeds)
 - [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
 - [done 1efc607] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;

@@ -1233,9 +1233,11 @@
     "kind": "attack",
     "target": "mac_phalanx",
     "immediate": true,
-    "pursue": false
+    "pursue": false,
+    "pace": "run",
+    "standard_thrown": true
    },
-   "note": "Salvius flings his standard into the enemy ranks and the Paelignians rush after it (Plutarch 20.1)",
+   "note": "Salvius flings his standard into the enemy ranks and the Paelignians rush after it (Plutarch 20.1): 'the Paelignians rushed upon the spot (for among the Italians it is an unnatural and flagrant thing to abandon a standard)' (Plut. Aem. 20.2); Livy 44.40.7; Frontinus 2.8.5 'Salvius the Pelignian did the same in the war with Perseus'. At the run, standard_thrown",
    "at": "15:25",
    "when": {
     "enemy_near": {

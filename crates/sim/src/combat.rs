@@ -1527,6 +1527,12 @@ impl World {
                     // (unwilling_k) the share of the men without the will to close halts short: a
                     // charge not pressed home neither goes in nor breaks the enemy (Hdt. 9.67)
                     let will = self.will_to_close(i, ti);
+                    // (standard_k) a standard thrown into the enemy's ranks commits the body: the men
+                    // go in after it ("pressed forward to recapture the standard", Frontinus 2.8.2;
+                    // "fought so furiously that they not only regained the standard", 2.8.1; the
+                    // Paelignians at Pydna, Plut. Aem. 20.1-2, Livy 44.40.7, Frontinus 2.8.5)
+                    let thrown = self.tun.standard_k > 0.0 && self.cmds[self.els[i].cmd].order.as_ref().and_then(|o| o.spec.standard_thrown) == Some(true);
+                    let (will, p_falter) = if thrown { (1.0, 0.0) } else { (will, p_falter) };
                     let (p_break, p_falter) = if will < 1.0 { (p_break * will, 1.0 - (1.0 - p_falter) * will) } else { (p_break, p_falter) };
                     let roll = rng.f32();
                     if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
@@ -1553,6 +1559,9 @@ impl World {
                         e.falter_t = t;
                         let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
                         self.event("charge_faltered", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s charge falters short of {tn}; they halt and open fire"));
+                    } else {
+                        // (rush_k) the charge is pressed home: the body comes in among the points
+                        self.els[i].rushed = Some(ti as u32);
                     }
                 }
             }
@@ -1591,6 +1600,7 @@ impl World {
                 self.deform(ti, self.els[i].pos, self.els[i].width, push);
                 let e = &mut self.els[i];
                 e.charge_bonus = aut.shock * speed_f * blown_f * 0.6;
+                e.rushed = Some(ti as u32);
                 e.charge = None;
                 e.act = Act::Melee;
                 let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
@@ -1739,6 +1749,7 @@ impl World {
             e.slot += d;
         }
         e.pedem = Some(w as u32);
+        e.rushed = None;
     }
 
     /// (pedem_k) Does `w` still hold body `i` off at its points: an intact longer-reach front, not
@@ -3179,9 +3190,19 @@ impl World {
         }
         // (standoff_k) the shorter weapon held at the points stands at spear's length: the hedge
         // reaches it as little as it reaches the hedge (Livy 44.42.8; Plut. Aem. 20)
+        // (rush_k) ... once it stands there: a body that came onto the points at the charge and has
+        // not given ground before them since is inside their reach, and the hedge runs it through (Plut.
+        // Aem. 20.2-3: the Paelignians thrust at the sarissae with their swords and were pierced
+        // through shield and corslet; Livy 44.40.8: their first ranks cut down)
+        let rushed = self.tun.rush_k > 0.0 && ey.rushed == Some(x as u32);
+        let reach_pre = reach;
         if self.tun.standoff_k > 0.0 && ux.reach - uy.reach > self.tun.reach_gap_m && asp_x == Aspect::Front && asp_y == Aspect::Front && ex.breach_left <= 0.0 {
             let intact = files_intact(ex.cohesion);
             reach *= 1.0 - (1.0 - self.tun.reach_penalty) * intact;
+        }
+        // (rush_k) rushed in among the points: no standoff
+        if rushed {
+            reach = reach_pre;
         }
         if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
             reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
@@ -3297,8 +3318,18 @@ impl World {
         if uy.reach - ux.reach > self.tun.reach_gap_m && asp_y == Aspect::Front && ey.breach_left <= 0.0 {
             reach = 1.0 - (1.0 - self.tun.reach_penalty) * files_intact(ey.cohesion);
         }
+        // (rush_k) ... once it stands there: a body that came onto the points at the charge and has
+        // not given ground before them since is inside their reach, and the hedge runs it through (Plut.
+        // Aem. 20.2-3: the Paelignians thrust at the sarissae with their swords and were pierced
+        // through shield and corslet; Livy 44.40.8: their first ranks cut down)
+        let rushed = self.tun.rush_k > 0.0 && ey.rushed == Some(x as u32);
+        let reach_pre = reach;
         if self.tun.standoff_k > 0.0 && ux.reach - uy.reach > self.tun.reach_gap_m && asp_x == Aspect::Front && asp_y == Aspect::Front && ex.breach_left <= 0.0 {
             reach *= 1.0 - (1.0 - self.tun.reach_penalty) * files_intact(ex.cohesion);
+        }
+        // (rush_k) rushed in among the points: no standoff
+        if rushed {
+            reach = reach_pre;
         }
         if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
             reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };

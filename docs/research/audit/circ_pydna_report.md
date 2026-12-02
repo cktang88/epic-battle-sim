@@ -29,3 +29,25 @@ picked men die in place. The score does **not** rest on P3 or the losses:
 
 ## Results
 No data change. `nerve_once_k` (landed for Marathon): Pydna 24 seeds 86.2 -> 86.7 (noise).
+
+## P3: the charge on the thrown standard (`standard_k`, adopted; `rush_k` left off)
+
+Sources: Salvius hurled the standard into the enemy and "the Paelignians rushed upon the spot (for among the
+Italians it is an unnatural and flagrant thing to abandon a standard)" (Plut. Aem. 20.1-2); Livy 44.40.7. The act is
+a general Roman one: Frontinus, Strat. 2.8.1-5 [V] (LacusCurtius) lists Servius Tullius (the men "fought so
+furiously that they not only regained the standard, but also won the day"), Furius Agrippa ("pressed forward to
+recapture the standard"), Quinctius Capitolinus, Camillus, and "Salvius the Pelignian did the same in the war with
+Perseus".
+
+Encoding: an order may carry `"standard_thrown": true`; with `standard_k` a charge under it does not falter at the
+enemy (resolve_charges: p_falter 0, will to close 1). The Paelignians' order carries it, at the run. Before, their
+charges on the Agema faltered at the hedge (hedge 2.5, p_falter 0.66-0.87, seed 1). `rush_k` (now latched when the
+charge test passes or strikes home, until the body gives ground) lets the pikes strike the rushed body at full reach.
+
+Results, Pydna 16 seeds on the pod (pace run in all three): base 88.2, standard_k 87.7, standard_k + rush_k 87.9;
+Paelignian dead median 1.6% / 0.4-0.8% (noise; Livy's 4-10%). inv Pydna 1-4: 0. Only Pydna's order carries the flag.
+
+Why the dead do not rise: the hedge's kill rate on a body among its points is low. Seed 1, the Agema on the
+Paelignians at full reach: engaged 78, blow 0.015 per man-minute, pen 0.33 against the Paelignian shield and
+armour; all five cohorts take ~27 casualties by 16:40 (~8 killed). Livy's 41-100 dead need 5-10x. That is the
+phalangite's melee value against men inside the points, not the falter test; no source for a number yet.

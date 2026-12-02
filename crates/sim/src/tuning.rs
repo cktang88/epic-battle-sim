@@ -939,6 +939,18 @@ pub struct Tuning {
     /// "of the victors not more than 100 fell" (Livy 44.42.8) while the hedge held. 0 = old: the
     /// short side is kept off but the pikes strike it at full rate.
     pub standoff_k: f32,
+    /// (rush_k) 1 = a shorter-weapon body that came onto the hedge at the charge (an impact) has
+    /// rushed in among the points, and until it has given ground before them (`pedem`) the pikes
+    /// strike it at their full rate (Plut. Aem. 20.2-3; Livy 44.40.8: the Paelignians' first ranks
+    /// cut down, the rest fell back toward Olocrus in order). 0 = old (standoff from first contact).
+    /// Set when the charge test passes or the charge strikes home. Left 0: with standard_k, Pydna 16
+    /// seeds 87.9, Paelignian dead median 0.4-0.8% either way; the hedge's kill rate is the limit.
+    pub rush_k: f32,
+    /// (standard_k) 1 = a charge made under an order with `standard_thrown` (the standard hurled into
+    /// the enemy's ranks) does not falter at the enemy: the men press in to recover it (Frontinus,
+    /// Strat. 2.8.1-5 [V]; Pydna: Plut. Aem. 20.1-2, Livy 44.40.7). 0 = old. Default 1 (only Pydna's
+    /// Paelignians carry the flag; Pydna 16 seeds 88.2 -> 87.7, noise; circ_pydna_report.md).
+    pub standard_k: f32,
     /// (push_coh_k, F7) 1 = cohesion lost by a cramped loser of the shove is the ground it is driven
     /// back divided by how far its ranks can close up: (ranks - 1) x (rank_d - push_rank_min), the
     /// slack between its ranks (compression_crush.md 4: men pressed into their own ranks "could not
@@ -2538,6 +2550,8 @@ impl Default for Tuning {
             melee_kill_bare: 0.27,
             melee_kill_arm: 1.12,
             standoff_k: 1.0,
+            rush_k: 0.0,
+            standard_k: 1.0,
             push_coh_k: 0.0,
             push_rank_min: 0.45,
             cav_cav_k: 1.0,

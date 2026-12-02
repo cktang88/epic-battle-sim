@@ -603,6 +603,11 @@ pub struct OrderSpec {
     /// Allow pursuit after the target breaks.
     #[serde(default)]
     pub pursue: Option<bool>,
+    /// (standard_k) The commander has thrown the unit's standard into the enemy's ranks: the men
+    /// press forward to recover it (Frontinus, Strat. 2.8.1-5: Servius Tullius, Furius Agrippa,
+    /// Quinctius Capitolinus, Camillus, Salvius the Paelignian). Their charge does not falter.
+    #[serde(default)]
+    pub standard_thrown: Option<bool>,
     /// Fire N volleys then withdraw to `retire_to` (Cowpens militia).
     #[serde(default)]
     pub volleys_then_retire: Option<u32>,

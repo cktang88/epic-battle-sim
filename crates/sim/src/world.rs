@@ -241,6 +241,8 @@ pub struct Element {
     /// (pedem_k) the body has given ground before a pike hedge it cannot reach and keeps at the
     /// points' length while that hedge stands before it (combat.rs pedem_referre)
     pub pedem: Option<u32>,
+    /// (rush_k) the body came onto this enemy at the charge (impact) and has not given ground since
+    pub rushed: Option<u32>,
     /// Ground given before the enemy in the current fight (m): push displacement plus bouts lost.
     /// Decays in a respite (push_ground_k).
     pub ground_given: f32,
@@ -1245,6 +1247,7 @@ impl World {
                 sup_gap: 0.0,
                 beaten_t: -1e9,
                 pedem: None,
+                rushed: None,
                 ground_given: 0.0,
                 packed: 0.0,
                 packed_in: false,
