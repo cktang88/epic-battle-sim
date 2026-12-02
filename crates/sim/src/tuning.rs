@@ -2358,6 +2358,11 @@ pub struct Tuning {
     /// [V]). Not against a foe charging it or in contact with it. 0 = old. Not adopted: neutral
     /// (16 seeds -0.5) but face3 at Cowpens 20 -> 25% and Howard reached too early (cohesion_report.md 8).
     pub axis_keep_k: f32,
+    /// (fug_interval_k) 1 = fugitives make for the interval beside a formed friend across their line
+    /// of flight, round its nearer flank, instead of running into its ranks (World::interval_heading;
+    /// Polybius 15.13.9-10, Livy 8.8.9-12 [V]). 0 = old. Adopted (default 1): 24 seeds -2.2 (neutral),
+    /// audit face3 18.7 -> 17.8%, inv 0; cohesion_report.md 9.
+    pub fug_interval_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2741,6 +2746,7 @@ impl Default for Tuning {
             breach_coh_k: 1.0,
             line_threat_k: 1.0,
             axis_keep_k: 0.0,
+            fug_interval_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,

@@ -10,6 +10,45 @@ use crate::world::*;
 use crate::fmath::DetMath;
 
 impl World {
+    /// (fug_interval_k) The way a fugitive body takes past a formed friend across its line of flight:
+    /// round that friend's nearer flank into the interval beside it, not through its ranks. A
+    /// formed body that sees fugitives coming keeps them out (Polybius 15.13.9 [V]: Hannibal "did
+    /// not allow the survivors in their flight to mix with his own men", levelling spears, so that
+    /// they "were obliged to retreat towards the wings and the open ground beyond", 15.13.10), and
+    /// lines were drawn up with intervals for the men in front to fall back through (Livy
+    /// 8.8.9-12 [V]). Looks one run of 30 s ahead (100 m at a fugitive's 3.3 m/s). `away` is
+    /// returned unchanged when no formed friend stands across it or the way round would turn the
+    /// fugitives back toward the enemy.
+    pub fn interval_heading(&self, i: usize, away: V2) -> V2 {
+        let e = &self.els[i];
+        let (a, look) = (e.pos, 100.0);
+        let b = a + away * look;
+        let mut best: Option<(f32, usize)> = None;
+        self.grid.query(a, look + self.grid.max_r, |j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if j == i || o.side != e.side || !o.active() || o.state.fleeing() {
+                return;
+            }
+            let f = &self.reg.formations[o.form];
+            if f.file_w >= 2.0 || f.all_round {
+                return;
+            }
+            if let Some((t0, _)) = self.obb_of(j).seg_span(a, b) {
+                if t0 > 0.0 && best.map(|x| t0 < x.0).unwrap_or(true) {
+                    best = Some((t0, j));
+                }
+            }
+        });
+        let Some((_, j)) = best else { return away };
+        let o = self.obb_of(j);
+        let (u, _) = o.local(a);
+        let side = if u >= 0.0 { 1.0 } else { -1.0 };
+        let aim = o.c + o.right * (side * (o.hw + 0.5 * e.width + 2.0));
+        let h = (aim - a).norm();
+        if h.dot(away) > 0.0 { h } else { away }
+    }
+
     pub fn rebuild_grid(&mut self) {
         self.grid.clear();
         self.obbs = self.els.iter().map(|e| e.obb()).collect();
