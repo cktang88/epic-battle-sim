@@ -488,9 +488,9 @@
         ]
        ],
        "formation": "elephant_line",
-       "experience": 0.4,
+       "experience": 0.0,
        "motivation": 0.0,
-       "rest": 0.8,
+       "rest": 0.3, "note": "Experience 0 (was 0.4, design): Hannibal 'had hastily collected that large number of elephants' (Polybius 15.16.2 [V]); eighty, 'a larger number than he had ever brought into action before' (Livy 30.33.4 [V], Roberts, Wikisource). Beasts newly gathered have no battle behind them: the scale's raw-recruit end (scenario.rs: raw recruits 0). Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "layout_note": "Eighty elephants 'in front of the whole army' (Polybius 15.11.1): twenty bodies of four beasts at the elephant_line's 30 m a beast need 2.4 km (the 1.7 km line put each body inside its neighbour)."
       }
      ],
@@ -533,7 +533,7 @@
        "ranks": 6,
        "experience": 0.5,
        "motivation": -0.1,
-       "rest": 0.8,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "layout_note": "Open order before the elephants: 500 men 6 deep are 250 m wide and 24 m deep in their 283 m slot (24 deep they were 96 m deep, reaching back through the elephants 30 m behind them)."
       }
      ],
@@ -593,7 +593,7 @@
        "ranks": 6,
        "experience": 0.3,
        "motivation": -0.2,
-       "rest": 0.7,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "quality": 0.6,
        "discipline": 0.5,
        "layout_note": "6 deep so the twelve bodies of 360 fit the half-line the frame gives them (60 m in a 67 m slot; 5 deep they were 72 m). No source gives their depth; Polybius 15.11.1 gives 12,000 mercenaries in the first line."
@@ -618,7 +618,7 @@
        "ranks": 6,
        "experience": 0.3,
        "motivation": -0.2,
-       "rest": 0.7,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "quality": 0.6,
        "discipline": 0.5,
        "layout_note": "6 deep so the twelve bodies of 360 fit the half-line the frame gives them (60 m in a 67 m slot; 5 deep they were 72 m). No source gives their depth; Polybius 15.11.1 gives 12,000 mercenaries in the first line."
@@ -650,7 +650,7 @@
        "ranks": 10,
        "experience": 0.5,
        "motivation": 0.2,
-       "rest": 0.8,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "quality": 0.72,
        "discipline": 0.7
       },
@@ -674,7 +674,7 @@
        "ranks": 10,
        "experience": 0.5,
        "motivation": 0.2,
-       "rest": 0.8,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "quality": 0.72,
        "discipline": 0.7
       }
@@ -719,7 +719,7 @@
        "ranks": 12,
        "experience": 0.9,
        "motivation": 0.4,
-       "rest": 0.7
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here."
       },
       {
        "type": "iberian_scutarius",
@@ -741,7 +741,7 @@
        "ranks": 12,
        "experience": 0.9,
        "motivation": 0.4,
-       "rest": 0.7,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "quality": 0.8
       }
      ],
@@ -785,7 +785,7 @@
        "ranks": 8,
        "experience": 0.6,
        "motivation": 0.0,
-       "rest": 0.8,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "per_line": 4,
        "line_gap": 45,
        "layout_note": "Line long enough for four loose 330-horse bodies 8 deep (103 m each)."
@@ -832,7 +832,7 @@
        "ranks": 6,
        "experience": 0.6,
        "motivation": 0.3,
-       "rest": 0.8,
+       "rest": 0.3, "note": "Rest 0.3 (was 0.7-0.8, 'design: neither army tired', conduct/zama.md): Hannibal camped on a hill 'rather too far away from water, and indeed his men suffered considerable hardship owing to this' (Polybius 15.6.2 [V], Paton, LacusCurtius), while Scipio's camp had 'water within the throw of a javelin' (15.5.14 [V]); Appian Pun. 40 [V] (livius.org): cut off 'in the midst of a plain without water', the army 'was engaged all night digging wells ... and so they passed the night without food, without care for their bodies, and some of them without removing their arms', and Scipio moved against them at daylight 'while they were exhausted with marching, with want of sleep, and want of water'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt and the British at Cowpens; the same value here.",
        "layout_note": "Line long enough for six 330-horse bodies 6 deep (55 m each; the 180 m line gave them 30 m)."
       }
      ],
