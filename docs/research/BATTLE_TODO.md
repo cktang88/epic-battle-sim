@@ -128,7 +128,7 @@ when they land work. Keep entries short and link to the audit report.
   it (column "army"), and the reserve/elite-broken shock (column "contag"). W1's -0.15 at Hastings 10:15 was Gyrth's
   death: under army_news 0 every body of his command, at any distance, loses 0.15 x (1.3 - 0.6q). The sizes (0.3
   chief or leader killed, 0.15 subordinate, 0.25 fled, 0.05 wounded) are unsourced; noted in command.rs.
-- [done (leader_news commit)] `leader_news_k` adopted: a leader's loss reaches his men by sight and by word, not in
+- [done 36acda3] `leader_news_k` adopted: a leader's loss reaches his men by sight and by word, not in
   one tick at any distance. Full to bodies that see where he fell within his aura radius, r/d beyond, and only when
   the word reaches them (d / courier) for bodies that cannot see it (Xen. Anab. 1.9.31: Ariaeus fled the moment he saw
   Cyrus fall; 1.10, 2.1.2-3: the Greeks on the other wing knew nothing until daybreak). Sizes unchanged. Pod
