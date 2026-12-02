@@ -15,7 +15,7 @@ Keep these in environment variables or a file outside the repo (e.g. a scratch d
 Do not paste them into scripts, docs, commits or PRs.
 
 ## One-time setup
-1. Start a pod. A CPU pod with 8 vCPU is enough: the sim is CPU-bound.
+1. Start a pod. The current pod is a 16-vCPU CPU pod; the sim is CPU-bound, so more cores help directly.
 2. Attach a network volume at `/workspace`. It persists across stops. The root disk is wiped when the
    pod stops.
 3. Start the web terminal on the pod (RunPod's "Enable Web Terminal") and copy its URL into
@@ -39,10 +39,17 @@ Do not paste them into scripts, docs, commits or PRs.
 disk. Results go to `/workspace/res/`.
 
 ## Daily use: the job queue
-The pod runs a worker, `qworker.sh` (`/workspace/qworker.sh`, started automatically). It takes
-queued jobs one after another, each at full 8-way parallelism. **Keep the queue stocked**: queue
-the baseline and every variant you can think of up front, then go on working locally. An idle pod
-is wasted time.
+The pod runs a worker, `qworker.sh` (`/workspace/qworker.sh`, started automatically, and restarted into a
+new version when `podsuite.sh` uploads one). It takes queued jobs one at a time (`JOBS=1`), and each job uses
+every core:
+- **One pooled eval per job.** The whole job is a single `battlesim eval <all scenarios> --runs R` process, so
+  every (scenario, seed) run shares one rayon pool of `nproc` threads and the cores stay busy until the job's
+  last run. The worker splits the output back into one file per scenario.
+- **Binary cache per (commit, patch).** The build goes to `/root/bincache/<key>/battlesim`, keyed on the commit
+  and the md5 of the shipped patch. An A/B's base and variant differ only in `BSIM_TUNE`, so they build once
+  between them; builds share one target dir and run one at a time.
+
+**Keep the queue stocked**: queue the baseline and every variant you need up front, then go on working locally.
 ```
 scripts/runpod/pod.py 'nproc; uptime'                     # any command; exits with its exit code
 git push                                                  # jobs check out your pushed HEAD ...
@@ -52,11 +59,14 @@ scripts/runpod/podsuite.sh ancient 6 '' 'scenarios/cannae.json scenarios/zama.js
 scripts/runpod/podq.sh  (cancel outdated pending jobs: scripts/runpod/podcancel.sh <label>...)                                    # pending / running / worker log / load
 scripts/runpod/podget.sh base tuned                       # paired per-battle deltas + summed delta
 ```
-- Each job gets a fresh worktree and target dir, deleted when the job ends.
-- Before each job, if the root disk is over 80%, the worker clears stale build dirs and cargo caches.
+- Each job gets a fresh source worktree in `/dev/shm`, deleted when the job ends (the scenarios come from it,
+  since a patch may change them). The 40 most recent cached binaries are kept.
+- Before each job, if the root disk is over 80%, the worker clears the shared target dir, the binary cache and
+  the cargo caches.
 - Results persist in `/workspace/res/`. The queue lives in `/workspace/q/{pending,running,done}`,
   and the log is `/workspace/q/worker.log`.
-- A suite takes about 2 min on 8 vCPU (the host is shared: about 2x a laptop).
+- A full suite (15 battles and the micro tests) at 4 seeds takes about 75 s on the 16-vCPU pod, plus about 27 s
+  to build when the binary is not cached; 16 seeds take about 3-4 min.
 
 ## Profiling
 - `BSIM_PROF=1 battlesim run <scenario>` prints wall time per tick phase.
@@ -86,7 +96,7 @@ machines in one comparison.
 
 ## For agents: run evals on the pod, not locally
 
-The local container has 4 cores; the pod has 8 and a queue. Put the pod's web-terminal URL in
+The local container has 4 cores; the pod has 16 and a queue. Put the pod's web-terminal URL in
 `~/.config/runpod_term_url` (local, untracked; never commit it) and every script finds it.
 
     scripts/runpod/podsuite.sh myexp 16 'BSIM_TUNE={"x":1}' 'scenarios/cannae.json scenarios/zama.json'
@@ -96,7 +106,8 @@ The local container has 4 cores; the pod has 8 and a queue. Put the pod's web-te
     scripts/runpod/podfull.sh myexp cannae 'close|\['   # checkpoint table of one scenario
 
 Labels must be unique. The job runs HEAD plus your uncommitted diff of crates/ and scenarios/, and
-HEAD must be pushed. Keep local runs to single-seed traces and debugging.
+HEAD must be pushed. `podsuite.sh` caps a job at 4 runs unless `POD_ALLOW_RUNS=1` is set (more seeds normally
+go through `podab.sh`'s staged extension, or a 5th-argument seed offset). Keep local runs to single-seed traces and debugging.
 
 ## Deciding a switch: sequential A/B (start at 4 seeds)
 

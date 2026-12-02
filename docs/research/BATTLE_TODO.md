@@ -67,7 +67,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ## Per battle (weakest first)
 
-### Leuctra (60)
+### Leuctra (70.2; a087603 16 seeds)
 - [blocked deep-column push] (push_order_k landed: foot no longer loses order for losing the shove; the Spartiates' cohesion 0 not re-checked; 24 seeds 67.2 -> 64.9, noise) P4, the fight round the king, is the first divergence (phase pass 2475a16: P1-P3 match; no missing sourced input found; 8 seeds 62.7, B 4 / S 4). The fronts lock and the 12-deep Spartiates are never
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
@@ -77,7 +77,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done helpless_k, dm_] A packed body that cannot strike loses morale (du Picq): pod 24 seeds +0.5, Leuctra +1.8, Cannae -2.3; inv 0.
 - [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
-### Hydaspes (67; local 16 seeds 72.2 -> 75.4 after 0c37253)
+### Hydaspes (76.6; a087603 16 seeds)
 - [done 0c37253] P5: the Indian foot left its line on an unsourced 'attack mac_phalanx' and fought 300-1,300 m out;
   it now holds behind the elephants (Arrian 5.15.6, 5.17.3/7; Curtius 8.14.22). mac 14 -> 16 of 16, Mac loss p50
   12.7% -> 2.9% (circ_hydaspes_report.md, deep phase table).
@@ -99,7 +99,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] Macedonian dead now ~0.6% (about 90), under Arrian's partial ~300.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
-### Hastings (67)
+### Hastings (64.0; a087603 16 seeds)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
 - [done c2ad4f6] William's hazard: `chief_shield_k` now by the state of the press (household lets
   s = 0.23 of the blows through while the body holds, rising to 0.47 as it is overwhelmed, by morale band and push
@@ -141,7 +141,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 
-### Cannae (69)
+### Cannae (78.3; a087603 16 seeds)
 - [done this commit] P2, the horse fight by the river ended in a minute (cav_decide's quick rule). `wheel_room_k`: a
   horse body with no free ground beside it as wide as its own front (Polybius 12.18.3) does not turn under the quick
   rule; the fight is fought out (Polybius 3.115.2-3, Livy 22.47.3 "hinc amnis, hinc peditum acies claudebant"). Roman
@@ -161,7 +161,7 @@ when they land work. Keep entries short and link to the audit report.
   the Libyan flank contacts come late or from the wrong side, and Hasdrubal's rear charge is late
   (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.
 
-### Austerlitz (70.6 at 16 seeds; fr 15, al 1)
+### Austerlitz (74.8; a087603 16 seeds)
 - [done 746cd04] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
   night ground and through Pratze (pp. 97-99). Vandamme now meets Miloradovich at about 09:15-09:45 (k_vandamme
   0.18 -> 0.82), the counter-attack fails by 11:13, and the Pratzen is held (circ_austerlitz_report.md).
@@ -184,13 +184,13 @@ when they land work. Keep entries short and link to the audit report.
   the ice. The map has no pond, only marsh lines. Needed: a pond feature, ice that bears a body only up to a load,
   and drowning losses.
 
-### Cynoscephalae (74)
+### Cynoscephalae (76.8; a087603 16 seeds)
 - [done 402b61d] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
 - [done 1d3d704] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
 - [blocked router passage] (push_order_k landed; Macedonian order now lost to fugitives, 57%, and the breach, 30%) The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
-### Waterloo (78.3 at 16 seeds; al 16)
+### Waterloo (78.8; a087603 16 seeds)
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in
@@ -240,14 +240,14 @@ when they land work. Keep entries short and link to the audit report.
 - [done this landing] P9 Plancenoit: Hiller's 16th and Ryssel's 14th go round Lobau's right on Plancenoit, Hacke takes
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
-### Cowpens (75)
+### Cowpens (69.5; a087603 16 seeds)
 - [done retire_face_k + nobay_k 2, dm_] Fire-and-retire battalions reached by the bayonets retire as ordered, stepping back facing them until clear (Morgan: 'a Fire by Regiments retreating'). Pod 24 seeds -2.2 (Cowpens 73.2 -> 71.3, rest identical); 16 seeds on 2ece3be 71.3 -> 71.1; k_line_howard 0.31 -> 0.42; inv 0; audit better.
 - [open, blocked cohesion at low loss] Next divergence after nobay_k: British companies rout one by one under the militia and rifle fire at low loss, so the line breaks before it reaches Howard (k_line_howard 0.62 -> 0.19). A fire-and-retire body stepping back facing while still in contact (nobay_k 2 faces about and is caught) needs a movement change.
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.
 - [done nobay_k, dm_] Men without bayonets do not stand in a bayonet fight: militia-British contact 17-184 -> 9-58 body-min (seeds 1-8); 16 seeds 72.2 -> 72.5, us 16 of 16 (circ_cowpens_report.md). Was: P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
-### Thermopylae (80.5), Pharsalus (81)
+### Thermopylae (77.1), Pharsalus (85.4) (a087603 16 seeds)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
 - [done e03814a] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
@@ -300,7 +300,7 @@ when they land work. Keep entries short and link to the audit report.
   +5.7 (Thermopylae 78.2 -> 83.9). Both adopted. Leonidas killed 94%; Spartans killed still 0.23
   (the 167 m stand-off and the hillock phase in 6% of runs).
 
-### Zama (78; local 8 seeds 81.9 on 2026-12-02 main)
+### Zama (81.3; a087603 16 seeds)
 - [open, dh_ searched] Laelius and Masinissa's return (pursuit ended by rallying the scattered horse): no quantifiable source found. Xenophon's
   Hipparchicus could not be fetched (Gutenberg 503, Perseus 500). Nolan (1853) gives pursuit distances of 5 to 75
   miles but no rally time. rout_pursuit.md already finds no hour-level rally time. Not attempted. The pursuit-return switches (wing/recall_rear/offmap/return_seen, fatigue_pursuit_k)
@@ -314,7 +314,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P6: Scipio's re-forming. The principes and triarii are still at y 1388 at 08:30 (zd0830 z 1.9), because
   the re-form order fires at 09:38, only after the second line is beaten.
 
-### Marathon (81.4 at 24 seeds; gr 24)
+### Marathon (85.8; a087603 16 seeds)
 - [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
 - [done, dm_, docs] Kill ratio checked (circ_marathon_report.md): the ~17:1 blow ratio is mostly armour against weapon (penetration 0.87 vs 0.18) and agrees with Hdt. 9.62-63 ('light-armed against hoplites'). The low Greek and Persian dead follow from the unbroken centre, not from the exchange.
 - [open, dm_] Marathon centre (Hdt. 6.113): the 4-deep Greek centre and the 15-deep Persians push almost evenly (s 0.04-0.07); the Greeks win by blow power 1.6 vs 0.1. Needs the hoplite-vs-sparabara kill ratio (melee owner) or a heavier depth law; circ_leuctra_report.md section 6.
@@ -328,7 +328,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] Persian foot bowmen under an attack order stand "Firing" at 3 m where `close_fire_m` bars their bows; a
   close-to-melee switch (Hdt. 9.62) was tried, did not move P3, and was not kept.
 
-### Gaugamela (82)
+### Gaugamela (80.6; a087603 16 seeds)
 - [done docs] Phase pass (circ_gaugamela_report.md): P1-P2 match; P3 chariots before the cavalry fight is
   Diodorus 17.58.2's order (Arrian has the reverse), so not a divergence; chariot attrition low (chariots_l 0.36),
   the javelin-men evade instead of meeting them (Arrian 3.13.5-6).
@@ -347,7 +347,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P4b: the second line never faces about on the raiders (Arrian 3.14.5); an order was tried in the realism
   review and reverted.
 
-### Pydna (86.7 at 24 seeds)
+### Pydna (88.6; a087603 16 seeds)
 - [done (Pydna fought commit)] The phalanx's advance waited on `engaged rom_guard` after 15:20, a moment-to-moment
   melee state. Once the Thracians evaded and closed again it fired at 15:56, so the 15:50 positions failed. The
   sources' cause is that the river fight has been joined and has spread (Plut. Aem. 18.1-2, 18.5-8; Livy 44.40.9).
@@ -374,7 +374,7 @@ when they land work. Keep entries short and link to the audit report.
   Pydna 16 seeds 88.2 -> 87.7 (noise); inv 0. Paelignian dead unchanged (0.4-1.6% against 4-10%): the hedge's kill
   rate on men inside its points (blow 0.015, pen 0.33) is 5-10x short; `rush_k` (latched on a pressed-home charge)
   left off.
-### Agincourt (86.0 at 16 seeds)
+### Agincourt (86.4; a087603 16 seeds)
 - [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
 - [done 1efc607] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;
   Monstrelet): the archers walk back to the line of the press instead of following the fugitives 450 m out
@@ -421,5 +421,5 @@ when they land work. Keep entries short and link to the audit report.
   modelled.
 
 ## Held-out battles
-These are agent-run only; the main session never reads the held-out files. Scores: Adrianople 89, Carrhae 83,
-Leuthen 71, Rocroi 66, Bannockburn 62. Do not tune to them; they check generalisation.
+These are agent-run only; the main session never reads the held-out files. Scores at a087603 (8 runs each, mean
+68.4; was 74.2): Adrianople 89.6, Carrhae 73.7, Leuthen 71.1, Rocroi 56.2, Bannockburn 51.5. Do not tune to them; they check generalisation.
