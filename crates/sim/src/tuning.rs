@@ -2029,6 +2029,19 @@ pub struct Tuning {
     /// -1.7, threshold 20; the other battles cannot change), inv 0, audit face3 11.1 -> 9.9 summed.
     /// 0 = old: a flat 0.03 a second off any body touched, unsourced.
     pub eleph_amok_k: f32,
+    /// (dry_et_k, drying_report.md) 1 = the ground dries by evaporation from the soil surface at
+    /// the FAO-56 rate (Allen, Pereira, Raes & Smith 1998, FAO Irrigation and Drainage Paper 56):
+    /// the hourly Penman-Monteith reference evapotranspiration ET0 (eq. 53) from the air temperature,
+    /// humidity and wind (`temp_c`, `humidity`, the wind now) and the net radiation of the sun the
+    /// physiology already uses (physio.rs: 900 W/m2 x elevation x (1 - 0.75 cloud); Rns = 0.77 Rs,
+    /// eq. 38; Rnl eq. 39 with the hourly Stefan-Boltzmann constant; G = 0.1 Rn by day, 0.5 at night,
+    /// eqs. 45-46), times the wet-soil evaporation coefficient Ke = Kr x Kc_max (Kc_max 1.2, eq. 72;
+    /// Kr = 1 in stage 1 until the readily evaporable water REW is gone, then (TEW - De)/(TEW - REW),
+    /// eq. 74), over the total evaporable water TEW of the surface 0.10 m. Silt loam (the loess and
+    /// loam of the fields): REW 9.5 mm and TEW 24 mm, the middles of Table 19's 8-11 and 22-26.
+    /// Wetness is the evaporable water left: wet = 1 - De/TEW. 0 = old: a flat 1/24 an hour, day
+    /// and night, in any weather (unsourced).
+    pub dry_et_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2465,6 +2478,7 @@ impl Default for Tuning {
             recall_rear_k: 0.0,
             eleph_open_k: 1.0,
             eleph_amok_k: 1.0,
+            dry_et_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

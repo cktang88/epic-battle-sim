@@ -31,6 +31,13 @@ when they land work. Keep entries short and link to the audit report.
   walks it out; fix at the halt (fire stand-off) if it reappears (passage_report.md section 2).
 - [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,
   wind and daylight. It matters for Waterloo's ricochet and movement.
+- [wip] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae, Pharsalus and
+  Cynoscephalae.
+- [wip] Passage of lines: formed archer blocks pin their own infantry and knights behind them (the Hastings stand-off).
+  The loose-body overlap at Cannae seeds 2 and 3 blocks `halt_feed_k`.
+- [done circ drying commit] Ground drying: FAO-56 hourly Penman-Monteith ET0 x the wet-soil Ke over a silt loam's TEW, from
+  temp_c, humidity, the wind and the physio sun (`dry_et_k` 1, drying_report.md). Pod A/B 8 seeds +3.6/+2.3 (neutral);
+  Waterloo +2.5/+1.7.
 - [open] Wetness is a single value for the whole field. Ground that differs across the field cannot be expressed:
   Siborne's dry Lasne plateau against the wet valley at Waterloo, and riverbanks.
 - [blocked recall target] Zama's commanded pursuit and return of the horse. dh_ re-gated the patch on main
@@ -87,8 +94,10 @@ when they land work. Keep entries short and link to the audit report.
 - [done circ_austerlitz_report.md commit] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
   night ground and through Pratze (pp. 97-99). Vandamme now meets Miloradovich at about 09:15-09:45 (k_vandamme
   0.18 -> 0.82), the counter-attack fails by 11:13, and the Pratzen is held (circ_austerlitz_report.md).
-- [open] P6: the Russian Guard's order targets Vandamme, who now stands further south-west, so it makes no contact
-  in the median run. Its timing and target need a source pass (Stutterheim p. 92: engaged at Blasowitz on arrival).
+- [open] P6: the Russian Guard. In seed 1 it meets Bernadotte at Blasowitz at 11:30, then Vandamme at 12:30-13:00,
+  which is Stutterheim's order of events (pp. 109-111: Blasowitz carried by Bernadotte, the Guard's advance, the horse
+  guards taking the 4e Ligne's eagle). The median contact with Vandamme varies with how long Rivaud holds it; k_rguard
+  0.08. Rapp's charge comes about 1 h early (k_rapp 0.19); the trigger needs a source.
 - [open] P2: Friant is in contact at 08:12, against "towards nine o'clock"; the source for the 07:15 march order
   needs checking.
 - [open] P1: Telnitz contact at 07:33 against 08:00 (col1's immediate 07:00 attack; the hussars reconnoitred first).

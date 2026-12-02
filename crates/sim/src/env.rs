@@ -26,6 +26,10 @@ pub struct Env {
     pub sc: f32,
     /// false only when every smoke cell is known to be zero (then the advection is a no-op)
     smoke_any: bool,
+    /// (Tuning::dry_et_k) the ground dries at the FAO-56 evaporation rate, not a flat 1/24 an hour
+    pub dry_et: bool,
+    /// clock (s since midnight) at the last update
+    pub clock_now: f32,
 }
 
 impl Env {
@@ -54,6 +58,8 @@ impl Env {
             sh,
             sc,
             smoke_any: true,
+            dry_et: false,
+            clock_now: start_clock,
         };
         e.update(0.0, 0.0, 0.0);
         Ok(e)
@@ -61,9 +67,11 @@ impl Env {
 
     pub fn update(&mut self, t: f32, dt: f32, smoke_half_life: f32) {
         let hours = t / 3600.0;
+        self.clock_now = self.start_clock + t;
         self.rain = if self.w.rain.is_empty() { 0.0 } else { interp(&self.w.rain, hours) };
         // rain wets ground; ground slowly dries
-        self.wet = (self.wet + self.rain * dt / 3600.0 * 0.5 - dt / (3600.0 * 24.0)).clamp(0.0, 1.0);
+        let dry = if self.dry_et { self.evap_per_hour() } else { 1.0 / 24.0 };
+        self.wet = (self.wet + self.rain * dt / 3600.0 * 0.5 - dry * dt / 3600.0).clamp(0.0, 1.0);
         if !self.w.wind_t.is_empty() {
             self.wind_speed = interp(&self.w.wind_t, hours).max(0.0);
             self.wind = V2::from_bearing(self.w.wind_bearing.to_radians()) * self.wind_speed;
@@ -106,6 +114,40 @@ impl Env {
             self.smoke = next;
             self.smoke_any = any;
         }
+    }
+
+    /// (Tuning::dry_et_k) Share of the soil surface's evaporable water lost per hour now: FAO-56
+    /// (Allen et al. 1998) hourly Penman-Monteith ET0 (eq. 53) x the soil evaporation coefficient
+    /// Ke = Kr x Kc_max (eqs. 71-74), over TEW. See `Tuning::dry_et_k` for the constants' sources.
+    pub fn evap_per_hour(&self) -> f32 {
+        const TEW: f32 = 24.0; // mm, silt loam, Ze 0.10 m (FAO-56 Table 19: 22-26)
+        const REW: f32 = 9.5; // mm (Table 19: 8-11)
+        const KC_MAX: f32 = 1.2; // eq. 72
+        const GAMMA: f32 = 0.0674; // kPa/C at 101.3 kPa (eq. 8)
+        const SIGMA_H: f32 = 2.043e-10; // MJ m-2 h-1 K-4 (eq. 39, hourly)
+        let w = &self.w;
+        let t = w.temp_c;
+        let es = 0.6108 * (17.27 * t / (t + 237.3)).dexp(); // eq. 11
+        let ea = (w.humidity.clamp(0.0, 1.0) * es).max(0.0); // eq. 54
+        let delta = 4098.0 * es / ((t + 237.3) * (t + 237.3)); // eq. 13
+        // the sun as physio.rs has it: a sine arc between sunrise and sunset, scaled by the noon
+        // elevation, the cloud (rain counts as overcast) cutting it by up to 75%
+        let day = (self.sunset - self.sunrise).max(1.0);
+        let ph = ((self.clock_now - self.sunrise) / day).clamp(0.0, 1.0);
+        let elev = (std::f32::consts::PI * ph).dsin() * w.sun_peak;
+        let cloud = (w.cloud + self.rain).clamp(0.0, 1.0);
+        let clear = 1.0 - 0.75 * cloud; // Rs/Rso
+        let rs = 900.0 * elev * clear * 0.0036; // W/m2 -> MJ m-2 h-1
+        let rns = 0.77 * rs; // eq. 38, albedo 0.23
+        let tk = t + 273.16;
+        let rnl = SIGMA_H * tk * tk * tk * tk * (0.34 - 0.14 * ea.sqrt()) * (1.35 * clear - 0.35).max(0.05); // eq. 39
+        let rn = rns - rnl;
+        let g = if rs > 0.0 { 0.1 * rn } else { 0.5 * rn }; // eqs. 45-46
+        let u2 = self.wind_speed.max(0.0);
+        let et0 = ((0.408 * delta * (rn - g) + GAMMA * 37.0 / (t + 273.0) * u2 * (es - ea)) / (delta + GAMMA * (1.0 + 0.34 * u2))).max(0.0); // eq. 53, mm/h
+        let de = (1.0 - self.wet.clamp(0.0, 1.0)) * TEW;
+        let kr = if de <= REW { 1.0 } else { ((TEW - de) / (TEW - REW)).clamp(0.0, 1.0) }; // eq. 74
+        kr * KC_MAX * et0 / TEW
     }
 
     #[inline]
@@ -151,5 +193,54 @@ impl Env {
         };
         let light_vis = 50.0 + 4000.0 * self.light * self.light;
         fog.min(light_vis)
+    }
+}
+
+#[cfg(test)]
+mod dry_tests {
+    use super::*;
+    fn env_at(w: Weather, clock_h: f32, wet: f32) -> Env {
+        let mut w = w;
+        w.ground_wet = wet;
+        let mut e = Env {
+            sunrise: parse_clock(&w.sunrise).unwrap(),
+            sunset: parse_clock(&w.sunset).unwrap(),
+            w,
+            start_clock: clock_h * 3600.0,
+            rain: 0.0,
+            wet,
+            fog_vis: 1e9,
+            light: 1.0,
+            wind: V2::ZERO,
+            wind_speed: 3.0,
+            smoke: vec![0.0],
+            sw: 1,
+            sh: 1,
+            sc: 50.0,
+            smoke_any: false,
+            dry_et: true,
+            clock_now: clock_h * 3600.0,
+        };
+        e.wind_speed = e.w.wind_speed;
+        e
+    }
+    /// FAO-56 orders of magnitude: a mild June day dries the surface by a few tenths of a mm an hour
+    /// at midday and next to nothing at night; a frost day barely dries.
+    #[test]
+    fn fao56_drying_orders() {
+        let mut w = Weather::default();
+        w.temp_c = 16.0;
+        w.wind_speed = 3.0;
+        w.sunrise = "04:00".into();
+        w.sunset = "20:30".into();
+        let noon = env_at(w.clone(), 12.25, 0.8).evap_per_hour();
+        let night = env_at(w.clone(), 1.0, 0.8).evap_per_hour();
+        let mut cold = w.clone();
+        cold.temp_c = -3.0;
+        let frost = env_at(cold, 12.25, 0.8).evap_per_hour();
+        eprintln!("noon {noon:.4}/h night {night:.4}/h frost {frost:.4}/h");
+        assert!(noon * 24.0 > 0.2 && noon * 24.0 < 1.0, "noon {noon}");
+        assert!(night < noon * 0.5);
+        assert!(frost < noon);
     }
 }

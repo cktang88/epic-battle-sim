@@ -746,7 +746,8 @@ impl World {
         let mut terrain = Terrain::build(&sc.map, &reg)?;
         terrain.chariot_wheel = tun.chariot_wheel_k > 0.0;
         let start_clock_s = parse_clock(&sc.start)?;
-        let env = Env::new(&sc.weather, start_clock_s, &terrain)?;
+        let mut env = Env::new(&sc.weather, start_clock_s, &terrain)?;
+        env.dry_et = tun.dry_et_k > 0.0;
         let seed = seed.unwrap_or(sc.seed);
 
         let mut sides: Vec<Side> = sc
