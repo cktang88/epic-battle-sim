@@ -8670,6 +8670,70 @@
    },
    "note": "Prussian cavalry of Zieten's corps",
    "from": "zieten"
+  },
+  {
+   "at": "13:45",
+   "to": "kempt",
+   "from": "picton",
+   "when": {
+    "all": [
+     {
+      "fought": {
+       "command": "kempt"
+      }
+     },
+     {
+      "routed": {
+       "command": "derlon",
+       "frac": 0.5
+      }
+     }
+    ]
+   },
+   "order": {
+    "kind": "move",
+    "target": [
+     4610,
+     1935
+    ],
+    "facing": 180,
+    "deploy": "line",
+    "gap": 10
+   },
+   "note": "Kempt's and Pack's brigades go back to their places on the ridge once d'Erlon's attack is beaten. Siborne 1848 pp. 426-427 [V]: after the attack 'Pack's and Best's Brigades closed to their right upon Kempt's, so as to fill up the interval occasioned by the retreat of Bylandt's Dutch-Belgian Brigade; and the Knoll in front of Kempt's Brigade was again occupied by three Companies of the 95th Regiment'; the cavalry likewise re-formed behind the ridge (p. 426). Place: the brigade's own line at the start. Was: the 13:30 attack on d'Erlon stood all afternoon, and the brigades followed the beaten columns down to y 2300-3100.",
+   "trigger_note": "After the brigade has itself been in the fight and d'Erlon's corps is half in flight (the attack beaten: Siborne p. 426, 'the French ... had disappeared behind the foremost ridge of their position, to collect and re-form their scattered remnants'). The half is [U]."
+  },
+  {
+   "at": "13:45",
+   "to": "pack",
+   "from": "picton",
+   "when": {
+    "all": [
+     {
+      "fought": {
+       "command": "pack"
+      }
+     },
+     {
+      "routed": {
+       "command": "derlon",
+       "frac": 0.5
+      }
+     }
+    ]
+   },
+   "order": {
+    "kind": "move",
+    "target": [
+     5130,
+     1935
+    ],
+    "facing": 180,
+    "deploy": "line",
+    "gap": 10
+   },
+   "note": "Kempt's and Pack's brigades go back to their places on the ridge once d'Erlon's attack is beaten. Siborne 1848 pp. 426-427 [V]: after the attack 'Pack's and Best's Brigades closed to their right upon Kempt's, so as to fill up the interval occasioned by the retreat of Bylandt's Dutch-Belgian Brigade; and the Knoll in front of Kempt's Brigade was again occupied by three Companies of the 95th Regiment'; the cavalry likewise re-formed behind the ridge (p. 426). Place: the brigade's own line at the start. Was: the 13:30 attack on d'Erlon stood all afternoon, and the brigades followed the beaten columns down to y 2300-3100.",
+   "trigger_note": "After the brigade has itself been in the fight and d'Erlon's corps is half in flight (the attack beaten: Siborne p. 426, 'the French ... had disappeared behind the foremost ridge of their position, to collect and re-form their scattered remnants'). The half is [U]."
   }
  ],
  "zones": [

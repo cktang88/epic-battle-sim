@@ -206,9 +206,15 @@ when they land work. Keep entries short and link to the audit report.
   charge (Siborne p. 414: "intervals were made for the Dragoons by the wheeling of companies; in others, by that of
   subdivisions or of sections"; p. 494). Waterloo k_heavies 0.41 -> 0.61 at 16 seeds. Pod 24 seeds -3.7 (neutral;
   Austerlitz -1.4, Hydaspes -1.1).
-- [open, pursuit/return owner] P4 after the lanes: Kempt's brigade follows the beaten columns down into the valley
-  (y ~2860) and is there when Milhaud's cuirassiers come at 16:10. So Ney's horse fights Kempt, not the squares on
-  the ridge (k_cav_squares 0.66 -> 0.41).
+- [done this landing] P4 return: Kempt's and Pack's brigades go back to their line on the ridge once they have fought
+  and d'Erlon's corps is half in flight (Siborne pp. 426-427: "Pack's and Best's Brigades closed to their right upon
+  Kempt's ... the Knoll in front of Kempt's Brigade was again occupied by three Companies of the 95th"). Before, the
+  13:30 attack order stood all afternoon and Pack's brigade followed the columns down to y ~3100. 16 seeds
+  77.7 -> 77.9, k_cav_squares 0.57 -> 0.78 (Ney's horse meets the squares again).
+- [open] P6/P7 the Russian Guard's axis. Encoding Stutterheim pp. 109-110 (Bernadotte carries Blasowitz, then the
+  Guard advances on his columns) scored 74.5 -> 72.1 at 8 seeds: dp_rguard_counter 0.55 -> 0.09, because the grading
+  puts the Guard's counter-attack on Vandamme at the Stare Vinohrady (historyofwar) and Rapp's memoir has it fall on
+  Schinner's brigade. The sources disagree on the axis. Not landed (/tmp/claude-0/cw_guard_blasowitz.patch).
 - [blocked pursuit/rally owner] P6: Milhaud's divisions are spent in the counter-charge and do not rally for Ney's
   charges (dp_milhaud_squares 0.06). After that, the route by La Belle Alliance and the valley west of the road
   (Houssaye pp. 188-189).
