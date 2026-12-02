@@ -362,6 +362,9 @@ when they land work. Keep entries short and link to the audit report.
   (16 seeds, fidelity 77-76 against 80). What is left is the hoplite missile protection (Spartiate 0.8, allied 0.75,
   no source, above melee_armor.md 7.2: bronze 0.6, linothorax 0.4) and the archers' 167 m stand-off on the rear.
   Neither is sourced yet; 0.6 alone gives 8% killed.
+- [done shield_stop_k] Bug in arrow_energy_k (found by the Hastings agent): a unit with no shield_j had its shield
+  counted as pierced, so the aspis gave nothing against arrows. Fixed additively; pod 15 x 24 seeds -1.2, neutral
+  (Marathon -1.4, Thermopylae +0.2). circ_thermopylae_report.md 11.
 - [done arrow_energy_k; last_stand_k default flip pending] Thermopylae: hoplite missile protection derived, no longer guessed. Bronze is
   Williams' law x 0.67 (Matthew 38/72 J at 1/1.5 mm, Blyth 31-41 J) on a rounded plate, 0.8-1.5 mm thick. Persian
   arrows are 24-52 J at release, falling as exp(-r/340) (Blyth via White 2019, Krentz). Armour covers 0.42 of the

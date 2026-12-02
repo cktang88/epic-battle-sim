@@ -1933,6 +1933,10 @@ pub struct Tuning {
     /// seeds +2.4, neutral, thr 16; Marathon +4.6, Thermopylae -2.2 alone, +3.5 with last_stand_k;
     /// circ_thermopylae_report.md 10).
     pub arrow_energy_k: f32,
+    /// (shield_stop_k) 1 = under arrow_energy_k a shield with no `shield_j` stops the arrows that hit it,
+    /// as params/arrow_energy.md 3 derives; 0 = the first landing's arm, which let them all through
+    /// (the shield gave nothing). Default 1 (a bug fix: circ_thermopylae_report.md 11).
+    pub shield_stop_k: f32,
     pub surprise_mult: f32,
     pub surprise_s: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
@@ -2838,6 +2842,7 @@ impl Default for Tuning {
             last_stand_k: 0.0,
             shield_hand_k: 1.0,
             arrow_energy_k: 1.0,
+            shield_stop_k: 1.0,
             surprise_mult: 1.75,
             surprise_s: 150.0,
             support_push_k: 0.0,

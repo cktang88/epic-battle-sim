@@ -414,3 +414,25 @@ Invariants were 0 on Thermopylae and Marathon (seed 2).
 
 Neither has a sourced fix yet. Longbow and crossbow against plate carry no release energy, so the old rule stays
 there; that is a follow-up.
+
+## 11. Bug fix: the aspis stops arrows (`shield_stop_k`)
+
+The Hastings agent found a bug in `arrow_defeat` as landed in b40145b: a unit with no `shield_j` had its shield
+counted as pierced (`through` = 1), so the shield gave the hoplites nothing against arrows. arrow_energy.md 3 takes
+the aspis to stop the arrow, because no piercing figure for it is verified, and the tables there were computed that
+way.
+
+The fix is additive. `shield_stop_k`, default 1, sets `through` = 0 when the unit has no `shield_j`. The defeat by
+arrow from the front is now 0.29 at 50 m, as the doc's table gives; it was about 0.62 with the bug.
+
+**Pod gate, 15 x 24 seeds, fix on against off:**
+
+| | Change |
+|---|---|
+| Real-battle sum | -1.2, neutral (threshold 16) |
+| Marathon | 85.6 -> 84.1 (Greek dead 0.011 -> 0.006, band 0.012-0.03) |
+| Thermopylae | 77.7 -> 77.9 |
+| Everything else | unchanged |
+
+**Earlier results.** The section 10 gate results for `arrow_energy_k` and `last_stand_k` were measured with this bug
+in place. Thermopylae with `last_stand_k` on, 16 seeds local: 82.4 with the fix, 81.3 without.

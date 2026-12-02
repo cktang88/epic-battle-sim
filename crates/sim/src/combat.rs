@@ -194,6 +194,9 @@ impl World {
             _ => {
                 let body = (1.0 - c) + c * p_metal;
                 let s = (ut.shield_share * shield_f).clamp(0.0, 1.0);
+                // (shield_stop_k) a shield with no piercing figure stops the arrow (arrow_energy.md 3), as in
+                // the mail_k arm above; `through` let every shield hit through
+                let through = if self.tun.shield_stop_k > 0.0 && ut.shield_j.is_none() { 0.0 } else { through };
                 Some((1.0 - s) * body + s * through * body)
             }
         }
