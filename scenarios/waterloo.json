@@ -13,7 +13,7 @@
   "width": 9000,
   "height": 6000,
   "cell": 10,
-  "base": "grass",
+  "base": "crops", "base_note": "Base and valley crops (were grass, unsourced): tall rye over the whole field. Houssaye, 1815 Waterloo (tr. Willis 1900) bk III ch. II.i, p. 160 [V, archive.org 1815waterloo00hous]: 'The summits of the plateaux, the hillsides, and the valleys, were everywhere covered with tall rye, which had begun to ripen'; bk II ch. V.iv, p. 142, of the night before: 'the rye, which was more than three feet high'; bk III ch. IV.i (Ney's charges): the horses, 'impeded by the tall rye which swept their chests ... mounted at a slow trot'. Two days earlier at Quatre Bras, a few miles south, Siborne, The Waterloo Campaign (1848) ch. V pp. 166-167 [V, archive.org waterloocampaign00sibouoft]: 'remarkably tall rye concealed [the square] in a great measure ... from the view of the French Cavalry until the latter came quite close upon it'; the 30th 'discovered, in sufficient time, the approach of Cavalry (notwithstanding the extraordinary height of the rye, which greatly impeded all observation)'. The library's crops terrain (block_h 1.5 m: chest-high to a horse, over 'three feet'; sight attenuated below that height; foot 1.2, horse 1.15, mud_sens 0.8) carries it. Departure: the rye was trampled flat where the armies stood and fought; the engine keeps no trampling, so the whole field stays standing crop all day.",
   "heights": [
    {
     "type": "ridge",
@@ -68,7 +68,7 @@
   ],
   "features": [
    {
-    "terrain": "grass",
+    "terrain": "crops",
     "shape": "poly",
     "pts": [
      [
@@ -1140,7 +1140,7 @@
        ],
        "experience": 0.65,
        "motivation": 0.3,
-       "rest": 0.4
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
       },
       {
        "id": "derlon",
@@ -1682,7 +1682,7 @@
        ],
        "experience": 0.6,
        "motivation": 0.3,
-       "rest": 0.4
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
       },
       {
        "id": "milhaud",
@@ -1863,7 +1863,7 @@
        ],
        "experience": 0.7,
        "motivation": 0.3,
-       "rest": 0.45,
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included.",
        "doctrine": {
         "pursuit": "free"
        }
@@ -2049,7 +2049,7 @@
        ],
        "experience": 0.7,
        "motivation": 0.3,
-       "rest": 0.45,
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included.",
        "doctrine": {
         "pursuit": "free"
        }
@@ -2448,7 +2448,7 @@
      ],
      "experience": 0.6,
      "motivation": 0.3,
-     "rest": 0.45
+     "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
     },
     {
      "id": "guard",
@@ -3114,7 +3114,7 @@
      ],
      "experience": 0.8,
      "motivation": 0.5,
-     "rest": 0.5
+     "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
     },
     {
      "id": "grandbattery",
@@ -3257,7 +3257,7 @@
      ],
      "experience": 0.7,
      "motivation": 0.3,
-     "rest": 0.5
+     "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
     }
    ]
   },
@@ -5940,7 +5940,7 @@
    ],
    "experience": 0.6,
    "motivation": 0.1,
-   "rest": 0.5
+   "rest": 0.5, "rest_note": "Rest 0.5 kept, now sourced (was 'design'). Houssaye bk II ch. V.iv, p. 143 [V]: 'The English were not much better off upon the plateau of Mont Saint-Jean. Nevertheless, the infantry ... had reached its positions before night. The leading divisions had even arrived before the storm ... made for themselves comfortable beds of straw by bending down the rye, and kindled fires; finally, the service of food being well assured, they tranquilly prepared their supper. Alone, the cavalry of Lord Uxbridge, which had bivouacked after night, suffered severely'; Siborne ch. IX [V]: the same 'fitful slumber' in the 'chill and comfortless bivouac' for both armies. Fed but not slept: one of the scale's two halves (scenario.rs: 1 = a good night's sleep and fed), 0.5."
   },
   {
    "id": "blucher",
@@ -5994,7 +5994,7 @@
          "men": 680,
          "name": "18th IR 1/3",
          "at": [
-          8650,
+          6750,
           3450
          ],
          "facing": 270,
@@ -6008,7 +6008,7 @@
          "men": 680,
          "name": "18th IR 2/3",
          "at": [
-          8725,
+          6825,
           3475
          ],
          "facing": 270,
@@ -6022,7 +6022,7 @@
          "men": 680,
          "name": "18th IR 3/3",
          "at": [
-          8800,
+          6900,
           3450
          ],
          "facing": 270,
@@ -6036,7 +6036,7 @@
          "men": 680,
          "name": "1st Silesian Landwehr 1/3",
          "at": [
-          8875,
+          6975,
           3475
          ],
          "facing": 270,
@@ -6051,7 +6051,7 @@
          "men": 680,
          "name": "1st Silesian Landwehr 2/3",
          "at": [
-          8950,
+          7050,
           3450
          ],
          "facing": 270,
@@ -6066,7 +6066,7 @@
          "men": 680,
          "name": "1st Silesian Landwehr 3/3",
          "at": [
-          9025,
+          7125,
           3475
          ],
          "facing": 270,
@@ -6076,9 +6076,10 @@
          "experience": 0.3
         }
        ],
-       "arrive": "15:50",
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
+       "arrive": "16:00",
        "entry": [
-        8950,
+        7050,
         3450
        ]
       },
@@ -6103,7 +6104,7 @@
          "men": 680,
          "name": "15th IR 1/3",
          "at": [
-          8650,
+          6750,
           3750
          ],
          "facing": 270,
@@ -6117,7 +6118,7 @@
          "men": 680,
          "name": "15th IR 2/3",
          "at": [
-          8725,
+          6825,
           3775
          ],
          "facing": 270,
@@ -6131,7 +6132,7 @@
          "men": 680,
          "name": "15th IR 3/3",
          "at": [
-          8800,
+          6900,
           3750
          ],
          "facing": 270,
@@ -6145,7 +6146,7 @@
          "men": 680,
          "name": "1st Westphalian Landwehr 1/3",
          "at": [
-          8875,
+          6975,
           3775
          ],
          "facing": 270,
@@ -6160,7 +6161,7 @@
          "men": 680,
          "name": "1st Westphalian Landwehr 2/3",
          "at": [
-          8950,
+          7050,
           3750
          ],
          "facing": 270,
@@ -6175,7 +6176,7 @@
          "men": 680,
          "name": "1st Westphalian Landwehr 3/3",
          "at": [
-          9025,
+          7125,
           3775
          ],
          "facing": 270,
@@ -6185,9 +6186,10 @@
          "experience": 0.3
         }
        ],
-       "arrive": "16:15",
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
+       "arrive": "16:00",
        "entry": [
-        8950,
+        7050,
         3750
        ]
       },
@@ -6212,7 +6214,7 @@
          "men": 680,
          "name": "10th IR 1/3",
          "at": [
-          8650,
+          6750,
           4050
          ],
          "facing": 270,
@@ -6226,7 +6228,7 @@
          "men": 680,
          "name": "10th IR 2/3",
          "at": [
-          8725,
+          6825,
           4075
          ],
          "facing": 270,
@@ -6240,7 +6242,7 @@
          "men": 680,
          "name": "10th IR 3/3",
          "at": [
-          8800,
+          6900,
           4050
          ],
          "facing": 270,
@@ -6254,7 +6256,7 @@
          "men": 680,
          "name": "2nd Neumark Landwehr 1/3",
          "at": [
-          8875,
+          6975,
           4075
          ],
          "facing": 270,
@@ -6269,7 +6271,7 @@
          "men": 680,
          "name": "2nd Neumark Landwehr 2/3",
          "at": [
-          8950,
+          7050,
           4050
          ],
          "facing": 270,
@@ -6284,7 +6286,7 @@
          "men": 680,
          "name": "2nd Neumark Landwehr 3/3",
          "at": [
-          9025,
+          7125,
           4075
          ],
          "facing": 270,
@@ -6294,9 +6296,10 @@
          "experience": 0.3
         }
        ],
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "16:45",
        "entry": [
-        8950,
+        7050,
         4050
        ]
       },
@@ -6321,7 +6324,7 @@
          "men": 680,
          "name": "11th IR 1/3",
          "at": [
-          8650,
+          6750,
           4350
          ],
          "facing": 270,
@@ -6335,7 +6338,7 @@
          "men": 680,
          "name": "11th IR 2/3",
          "at": [
-          8725,
+          6825,
           4375
          ],
          "facing": 270,
@@ -6349,7 +6352,7 @@
          "men": 680,
          "name": "11th IR 3/3",
          "at": [
-          8800,
+          6900,
           4350
          ],
          "facing": 270,
@@ -6363,7 +6366,7 @@
          "men": 680,
          "name": "2nd Pomeranian Landwehr 1/3",
          "at": [
-          8875,
+          6975,
           4375
          ],
          "facing": 270,
@@ -6378,7 +6381,7 @@
          "men": 680,
          "name": "2nd Pomeranian Landwehr 2/3",
          "at": [
-          8950,
+          7050,
           4350
          ],
          "facing": 270,
@@ -6393,7 +6396,7 @@
          "men": 680,
          "name": "2nd Pomeranian Landwehr 3/3",
          "at": [
-          9025,
+          7125,
           4375
          ],
          "facing": 270,
@@ -6403,9 +6406,10 @@
          "experience": 0.3
         }
        ],
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "17:15",
        "entry": [
-        8950,
+        7050,
         4350
        ]
       },
@@ -6430,7 +6434,7 @@
          "men": 350,
          "name": "Silesian Hussars",
          "at": [
-          8600,
+          6700,
           3600
          ],
          "facing": 270,
@@ -6443,7 +6447,7 @@
          "men": 350,
          "name": "Silesian Uhlans",
          "at": [
-          8700,
+          6800,
           3600
          ],
          "facing": 270,
@@ -6456,7 +6460,7 @@
          "men": 330,
          "name": "Silesian Landwehr Cavalry",
          "at": [
-          8800,
+          6900,
           3600
          ],
          "facing": 270,
@@ -6470,7 +6474,7 @@
          "men": 350,
          "name": "Pomeranian Hussars",
          "at": [
-          8900,
+          7000,
           3600
          ],
          "facing": 270,
@@ -6478,9 +6482,10 @@
          "rest": 0.3
         }
        ],
-       "arrive": "16:10",
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
+       "arrive": "16:00",
        "entry": [
-        8950,
+        7050,
         3600
        ]
       },
@@ -6495,7 +6500,7 @@
          "men": 64,
          "name": "IV Corps battery 1",
          "at": [
-          8800,
+          6900,
           3900
          ],
          "facing": 270,
@@ -6507,7 +6512,7 @@
          "men": 64,
          "name": "IV Corps battery 2",
          "at": [
-          8860,
+          6960,
           3940
          ],
          "facing": 270,
@@ -6519,7 +6524,7 @@
          "men": 64,
          "name": "IV Corps battery 3",
          "at": [
-          8920,
+          7020,
           3900
          ],
          "facing": 270,
@@ -6531,7 +6536,7 @@
          "men": 64,
          "name": "IV Corps battery 4",
          "at": [
-          8980,
+          7080,
           3940
          ],
          "facing": 270,
@@ -6543,20 +6548,22 @@
          "men": 54,
          "name": "IV Corps horse battery",
          "at": [
-          8900,
+          7000,
           3700
          ],
          "facing": 270,
          "formation": "battery"
         }
        ],
-       "arrive": "16:20",
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
+       "arrive": "16:00",
        "entry": [
-        8950,
+        7050,
         3900
        ]
       }
      ],
+     "rest_note": "Rest 0.25 (design) kept, now sourced: Bulow's corps left Dion-le-Mont at daybreak after the night's rain (Siborne ch. IX [V]: 'At daybreak of the 18th of June, Bulow ...' marched from Dion le Mont); in the Lasne defile (ch. XIII p. 491) 'Blucher showed himself on every point of the line of march, encouraging his exhausted soldiers ... the men, already worn down by fatigue, were required to work [the guns] out, their murmurs broke forth in exclamations of - We cannot get on' [V]. Below the French (a wet, hungry night, 0.3) by a day's march; the scale's 0 is a night march, hungry. Starting fatigue (1 - 0.25) x 0.35 = 0.26.",
      "rest": 0.25,
      "motivation": 0.45,
      "experience": 0.5
@@ -6597,7 +6604,7 @@
          "men": 650,
          "name": "2nd Silesian IR 1/3",
          "at": [
-          8650,
+          6750,
           4700
          ],
          "facing": 270,
@@ -6611,7 +6618,7 @@
          "men": 650,
          "name": "2nd Silesian IR 2/3",
          "at": [
-          8725,
+          6825,
           4725
          ],
          "facing": 270,
@@ -6625,7 +6632,7 @@
          "men": 650,
          "name": "2nd Silesian IR 3/3",
          "at": [
-          8800,
+          6900,
           4700
          ],
          "facing": 270,
@@ -6639,7 +6646,7 @@
          "men": 650,
          "name": "Silesian Landwehr 1/3",
          "at": [
-          8875,
+          6975,
           4725
          ],
          "facing": 270,
@@ -6654,7 +6661,7 @@
          "men": 650,
          "name": "Silesian Landwehr 2/3",
          "at": [
-          8950,
+          7050,
           4700
          ],
          "facing": 270,
@@ -6669,7 +6676,7 @@
          "men": 650,
          "name": "Silesian Landwehr 3/3",
          "at": [
-          9025,
+          7125,
           4725
          ],
          "facing": 270,
@@ -6679,9 +6686,10 @@
          "experience": 0.3
         }
        ],
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "17:45",
        "entry": [
-        8950,
+        7050,
         4700
        ]
       },
@@ -6706,7 +6714,7 @@
          "men": 650,
          "name": "9th IR 1/3",
          "at": [
-          8650,
+          6750,
           5000
          ],
          "facing": 270,
@@ -6720,7 +6728,7 @@
          "men": 650,
          "name": "9th IR 2/3",
          "at": [
-          8725,
+          6825,
           5025
          ],
          "facing": 270,
@@ -6734,7 +6742,7 @@
          "men": 650,
          "name": "9th IR 3/3",
          "at": [
-          8800,
+          6900,
           5000
          ],
          "facing": 270,
@@ -6748,7 +6756,7 @@
          "men": 650,
          "name": "Pomeranian Landwehr 1/3",
          "at": [
-          8875,
+          6975,
           5025
          ],
          "facing": 270,
@@ -6763,7 +6771,7 @@
          "men": 650,
          "name": "Pomeranian Landwehr 2/3",
          "at": [
-          8950,
+          7050,
           5000
          ],
          "facing": 270,
@@ -6778,7 +6786,7 @@
          "men": 650,
          "name": "Pomeranian Landwehr 3/3",
          "at": [
-          9025,
+          7125,
           5025
          ],
          "facing": 270,
@@ -6788,9 +6796,10 @@
          "experience": 0.3
         }
        ],
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "18:15",
        "entry": [
-        8950,
+        7050,
         5000
        ]
       },
@@ -6805,7 +6814,7 @@
          "men": 64,
          "name": "II Corps battery 1",
          "at": [
-          8800,
+          6900,
           4850
          ],
          "facing": 270,
@@ -6817,16 +6826,17 @@
          "men": 64,
          "name": "II Corps battery 2",
          "at": [
-          8860,
+          6960,
           4850
          ],
          "facing": 270,
          "formation": "battery"
         }
        ],
+       "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "18:00",
        "entry": [
-        8950,
+        7050,
         4850
        ]
       }
@@ -8169,7 +8179,7 @@
    }
   },
   {
-   "at": "15:50",
+   "at": "16:30",
    "to": "losthin",
    "order": {
     "kind": "attack",
@@ -8183,7 +8193,7 @@
    "from": "blucher"
   },
   {
-   "at": "16:15",
+   "at": "16:30",
    "to": "hiller",
    "order": {
     "kind": "attack",
@@ -8225,7 +8235,7 @@
    "from": "blucher"
   },
   {
-   "at": "16:10",
+   "at": "16:30",
    "to": "pwilliam",
    "order": {
     "kind": "attack",
