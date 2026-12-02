@@ -1424,7 +1424,13 @@ impl World {
             }
             // volleys-then-retire (Cowpens militia, Hastings?)
             if let Some(n) = self.els[i].volleys_then_retire {
-                if self.els[i].volleys >= n {
+                // (nobay_k >= 2) the order meant to be gone before the bayonets came: reached by them
+                // with volleys still unfired, the body retires as ordered instead of standing to them
+                // (Morgan: 'a Fire by Regiments retreating agreable to their Orders'; Mackenzie: they
+                // 'gave way on all quarters, and were pursued to their continentals'; Tuning::nobay_k)
+                // (it is free to go once it has stepped back out of the points: combat.rs pedem_referre)
+                let reached = self.tun.nobay_k >= 2.0 && self.els[i].pedem.map(|w| self.nobay_held(i, w as usize, Aspect::Front) > 0.0).unwrap_or(false);
+                if self.els[i].volleys >= n || reached {
                     let e = &mut self.els[i];
                     e.volleys_then_retire = None;
                     e.mode = Mode::Withdraw;
@@ -1432,7 +1438,8 @@ impl World {
                         e.goal = r;
                     }
                     let name = e.name.clone();
-                    self.event("retire", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} fires its volleys and retires as ordered"));
+                    let how = if reached && e.volleys < n { "gives way before the bayonets and retires as ordered" } else { "fires its volleys and retires as ordered" };
+                    self.event("retire", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} {how}"));
                     continue;
                 }
             }

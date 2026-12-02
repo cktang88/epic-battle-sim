@@ -1290,8 +1290,10 @@
    "drill": 0.75,
    "tags": [
     "infantry",
-    "militia"
-   ]
+    "militia",
+    "no_bayonet"
+   ],
+   "note": "Most colonial militia muskets had no bayonets (Bunker Hill: conduct/bunker_hill_guilford.md A.2, A.6 [S]); the type's reach 1.2 m is the clubbed musket. Tag read by Tuning::nobay_k"
   },
   {
    "id": "rifleman", "clo": 1.15,
@@ -1322,7 +1324,8 @@
    "tags": [
     "infantry",
     "rifles",
-    "light_inf"
+    "light_inf",
+    "no_bayonet"
    ],
    "bonus_vs": {}
   },

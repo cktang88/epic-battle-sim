@@ -105,3 +105,50 @@ up to 20 min. Two mechanisms are missing, and neither is an input:
 Both belong to the command and melee owners; no switch was attempted here. Morgan's 'killing distance' for the
 militia's fire (conduct doc 4.3: 50 yd, [S]) would only shorten the range further and cannot by itself give two
 volleys before contact. `battlesim inv` was not rerun: no scenario change was made.
+
+## Engine mechanism for P3: men without bayonets in a bayonet fight (dm_, 2026-12-02)
+
+**Switch `nobay_k`** (tuning.rs; adopted, default 1). Unit tag `no_bayonet` on the library `militia` (reach 1.2 m,
+the clubbed musket) and `rifleman` ('Frontier riflemen (no bayonets)', reach 1.0 m) types.
+
+Sources. Tarleton 1787 p. 216 [V]: 'the militia, after a short contest, were dislodged'. Morgan to Greene,
+19 Jan 1781: the militia 'kept up a Fire by Regiments retreating agreable to their Orders'; Mackenzie, *Strictures*
+(1787): they 'gave way on all quarters, and were pursued to their continentals'; Brandon: 'driven back a hundred
+yards' by 'the violent shock' (all as quoted in JAR 2025, re-read this session [S]). Bunker Hill and Guilford:
+most colonial muskets had no bayonets and the defenders left the redoubt when the regulars came over it with the
+bayonet; the NC militia fired and went back (conduct/bunker_hill_guilford.md A.5-A.6, B.5 [S]).
+
+Formula (combat.rs `nobay_held`). For foot x carrying firearms and tagged `no_bayonet`, against enemy foot y not
+so tagged, with a longer melee reach, facing x with its front, not broken into and not fleeing:
+h = files_intact(y.cohesion) (the pike hedge's own measure). Then
+- x's shove on y is multiplied by (1 - h): men cannot lean on the points, only press where the files have come
+  apart;
+- y holds x off by h in `held_off` (as a pike hedge does past `reach_gap_m`): x gives ground step by step
+  facing the enemy (`pedem_k`), is not pressed into its own ranks, and the ground given costs it as ground before
+  a hedge does (push_ground). No constant is added; the lethality terms are unchanged (`steel_k` already makes a
+  firearm melee near bloodless).
+
+`nobay_k` 2 (tested, not adopted) also makes a body under `volleys_then_retire` retire as ordered as soon as it
+has been held off by bayonets with volleys unfired. It faces about while still in contact and is caught from
+behind: militia-British contact 12-174 body-min (seeds 1-8) against 9-58 with 1, and the militia rout at
+07:13-07:16 in seed 1. A retire that steps back facing until clear needs a movement change (movement owner).
+
+Results (rebased on b721fd9):
+
+| | nobay_k 0 | nobay_k 1 |
+|---|---|---|
+| Militia-British infantry contact, body-min, seeds 1-8 | 168, 17, 161, 96, 79, 147, 184, 141 | 58, 9, 42, 29, 29, 29, 37, 25 |
+| Battle fidelity, 16 seeds | 72.2 (us 15, br 1) | 72.5 (us 16) |
+| Pod A/B, 15 battles x 4 seeds | | Cowpens 73.1 -> 72.0, all other scenarios identical (sum -1.1, threshold 40) |
+| `dp_militia_retired_left` (8 seeds) | 0.28 | 0.47 |
+| `dp_howard_charges` | 0.18 | 0.59 |
+| `k_line_howard` / `k_bayonet` | 0.62 / 0.63 | 0.19 / 0.10 |
+| `br_breaks` median | 07:45 | 07:37 |
+| `battlesim inv` seeds 1-4 | 0 | 0 |
+| Realism audit seeds 1-4 (mean face3, holes) | 1.96, 0.76 | 1.97, 0.47 |
+
+P3 now matches in kind: the battalions give ground before the bayonets and leave the fight in minutes. The next
+divergence is that the British line now breaks before it reaches Howard in more seeds (`k_line_howard` falls).
+Its companies rout one at a time under the militia's and riflemen's fire at low loss (a 7th Foot company at 07:04
+in seed 4, with or without the switch). That is the cohesion and morale collapse at low loss (co_ owner), which
+the long militia melee used to hide: a masked mechanism, not a reason to keep the militia locked.

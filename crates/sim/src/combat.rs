@@ -1605,8 +1605,29 @@ impl World {
         if uw.reach - ul.reach > self.tun.reach_gap_m && asp_w == Aspect::Front && ew.breach_left <= 0.0 {
             files_intact(ew.cohesion)
         } else {
-            0.0
+            self.nobay_held(l, w, asp_w)
         }
+    }
+
+    /// (nobay_k) How far foot body `x`, whose firearms carry no bayonet (tag `no_bayonet`), is held off
+    /// by enemy foot `y` facing it on aspect `asp_y` with a longer melee reach (bayonets, pikes): the
+    /// intact share of y's files (files_intact, the hedge's measure), else 0. Men with a clubbed musket
+    /// cannot close on a line of bayonets any more than a swordsman on a pike hedge (Tarleton 1787
+    /// p. 216: the militia 'after a short contest, were dislodged'; Tuning::nobay_k).
+    pub(crate) fn nobay_held(&self, x: usize, y: usize, asp_y: Aspect) -> f32 {
+        if self.tun.nobay_k <= 0.0 {
+            return 0.0;
+        }
+        let (ex, ey) = (&self.els[x], &self.els[y]);
+        let (ux, uy) = (&self.reg.unit_types[ex.ut], &self.reg.unit_types[ey.ut]);
+        let nobay = |u: &crate::data::UnitTypeDef| u.tags.iter().any(|t| t == "no_bayonet");
+        if ex.kind != Kind::Infantry || ey.kind != Kind::Infantry || ex.side == ey.side || !nobay(ux) || nobay(uy) || uy.reach <= ux.reach {
+            return 0.0;
+        }
+        if asp_y != Aspect::Front || ey.breach_left > 0.0 || ey.state.fleeing() || !self.has_firearm(x) {
+            return 0.0;
+        }
+        files_intact(ey.cohesion)
     }
 
     /// (pedem_k) Can body `l` give ground step by step on aspect `asp`: formed foot in close order,
@@ -1655,7 +1676,8 @@ impl World {
             return false;
         }
         let (ue, uo) = (&self.reg.unit_types[e.ut], &self.reg.unit_types[o.ut]);
-        if uo.reach - ue.reach <= self.tun.reach_gap_m || files_intact(o.cohesion) < 0.5 {
+        let nobay = self.tun.nobay_k > 0.0 && self.nobay_held(i, w, Aspect::Front) > 0.0;
+        if (uo.reach - ue.reach <= self.tun.reach_gap_m && !nobay) || files_intact(o.cohesion) < 0.5 {
             return false;
         }
         let ob = o.obb();
@@ -3089,7 +3111,10 @@ impl World {
         // the rear ranks' weight by how far the files are still closed to carry it (files_intact,
         // already in depth_f; Polybius 18.30.4, 18.31). The old product took the rear ranks'
         // weight through both, so the push fell with the square of a cramped body's disorder.
-        let pressure = if self.tun.press_once_k > 0.0 {
+        // (nobay_k) no weight on the points: men without bayonets press a bayoneted front only where
+        // its files are broken
+        let nobay = 1.0 - self.nobay_held(x, y, asp_y);
+        let pressure = nobay * if self.tun.press_once_k > 0.0 {
             push_men * q * (coh + (depth_f - 1.0)) * fatigue * morale * mass * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()
         } else {
             push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()

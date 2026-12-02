@@ -117,9 +117,10 @@ when they land work. Keep entries short and link to the audit report.
   Siborne p. 494 has Domon's chasseurs and the Silesian hussars charging at once.
 - [open] P9: the Young Guard never engages at Plancenoit inside 18:00-19:30.
 ### Cowpens (75)
+- [open, blocked cohesion at low loss] Next divergence after nobay_k: British companies rout one by one under the militia and rifle fire at low loss, so the line breaks before it reaches Howard (k_line_howard 0.62 -> 0.19). A fire-and-retire body stepping back facing while still in contact (nobay_k 2 faces about and is caught) needs a movement change.
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.
-- [open, mechanism] P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
+- [done nobay_k, dm_] Men without bayonets do not stand in a bayonet fight: militia-British contact 17-184 -> 9-58 body-min (seeds 1-8); 16 seeds 72.2 -> 72.5, us 16 of 16 (circ_cowpens_report.md). Was: P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
 ### Thermopylae (78), Pharsalus (81)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian

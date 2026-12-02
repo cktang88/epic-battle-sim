@@ -1553,6 +1553,23 @@ pub struct Tuning {
     /// formed enemy body to it, so that no body routs where it stands inside a formed enemy's
     /// ranks. Default 2 (rout_thru_report.md).
     pub fug_solid_k: f32,
+    /// (nobay_k) Foot whose firearms carry no bayonet (unit tag `no_bayonet`) against formed enemy
+    /// foot with a longer melee reach (bayonets, pikes). 1 = such a body cannot lean on the points: its
+    /// weight on that front counts only as far as the bayoneted files are broken (x (1 - files_intact)),
+    /// and it is held off as by a hedge (held_off: it gives ground step by step, pedem_k, and is not
+    /// pressed into its own ranks). 2 = also: a body under a fire-and-retire order (volleys_then_retire)
+    /// that the bayonets reach before its volleys are fired retires as ordered at once instead of
+    /// standing to the bayonet. Sources: Tarleton 1787 p. 216 [V] the militia 'after a short contest,
+    /// were dislodged'; Morgan to Greene 19 Jan 1781 the militia 'kept up a Fire by Regiments retreating
+    /// agreable to their Orders' and Mackenzie, Strictures (1787), they 'gave way on all quarters, and
+    /// were pursued to their continentals' (both as quoted in JAR 2025, conduct/cowpens.md [S]);
+    /// Bunker Hill, the redoubt's defenders without bayonets left it once the regulars came over with
+    /// the bayonet (conduct/bunker_hill_guilford.md A.5-A.6 [S]); Guilford, the NC militia's line
+    /// fired and went back into the woods before the British line (B.5 [S]). 0 = old. Default 1
+    /// (pod A/B 4 seeds: Cowpens 73.1 -> 72.0, every other scenario identical; inv 0; audit level;
+    /// militia-British contact 17-184 -> 9-58 body-min, circ_cowpens_report.md). 2 is not adopted: the
+    /// body faces about in contact and is caught from behind (contact 12-174 body-min).
+    pub nobay_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2461,6 +2478,7 @@ impl Default for Tuning {
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
+            nobay_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
