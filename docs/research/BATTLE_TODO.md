@@ -53,6 +53,7 @@ when they land work. Keep entries short and link to the audit report.
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
+- [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
 ### Hydaspes (67; local 16 seeds 72.2 -> 75.4 after 0c37253)
 - [done 0c37253] P5: the Indian foot left its line on an unsourced 'attack mac_phalanx' and fought 300-1,300 m out;
@@ -165,6 +166,8 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Marathon (81.4 at 24 seeds; gr 24)
 - [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
+- [open, dm_] Marathon centre (Hdt. 6.113): the 4-deep Greek centre and the 15-deep Persians push almost evenly (s 0.04-0.07); the Greeks win by blow power 1.6 vs 0.1. Needs the hoplite-vs-sparabara kill ratio (melee owner) or a heavier depth law; circ_leuctra_report.md section 6.
+- [done nerve_once_k, circ_marathon_report.md] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
   blocks re-rolled the charge nerve test (~7 tests per run-in, most taxeis faltered short); `nerve_once_k` keeps one
   test per charge run (circ_marathon_report.md).
 - [blocked deep-column push; cohesion] P3, the first divergence: the Persians and Sacae never break the 4-deep

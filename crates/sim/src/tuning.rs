@@ -1570,6 +1570,17 @@ pub struct Tuning {
     /// militia-British contact 17-184 -> 9-58 body-min, circ_cowpens_report.md). 2 is not adopted: the
     /// body faces about in contact and is caught from behind (contact 12-174 body-min).
     pub nobay_k: f32,
+    /// (pin_behind_k) 1 = a body losing the shove counts as pinned by its own ranks (room_behind:
+    /// no step back, no ground cost under push_ground_room) only when the pressing friend stands
+    /// behind it -- centre more than half its depth behind, within its frontage, its front toward
+    /// the enemy -- as the rule's sources describe: the rear ranks pressing on the front (Polybius
+    /// 18.30.4), the Persians driven on from behind (Hdt. 7.223), the following French battles at
+    /// Agincourt (compression_crush.md). A neighbour abreast in the line whose corner the probe
+    /// touches, or a friend charging across its back, is not that press: the body is being driven
+    /// back ('pushed back', Xen. Hell. 6.4.14) and pays for the ground as any other. 0 = old. Not
+    /// adopted: pod A/B neutral at 24 seeds (sum -1.1, threshold 16) but Leuctra 66.1 -> 62.3
+    /// (circ_leuctra_report.md, dm_ section).
+    pub pin_behind_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2503,6 +2514,7 @@ impl Default for Tuning {
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
             nobay_k: 1.0,
+            pin_behind_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,
