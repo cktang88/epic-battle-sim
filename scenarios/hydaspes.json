@@ -1169,11 +1169,9 @@
    "to": "ind_inf",
    "from": "ind_centre",
    "order": {
-    "kind": "attack",
-    "target": "mac_phalanx",
-    "pace": "walk"
+    "kind": "hold"
    },
-   "note": "Indian infantry advance with the elephants",
+   "note": "The Indian infantry stands to receive the phalanx where it was drawn up behind the elephants, ready to push forward a short distance into their intervals (Arrian 5.15.6 [V]); Arrian names no advance of the foot: the elephant drivers lead the beasts out (5.17.3) and the phalanx comes up on the Indian line (5.17.3, 5.17.7). Curtius 8.14.22 [V, Latin, LacusCurtius] has Porus 'cum paucis' gathering the scattered and going to meet the enemy with the elephants driven before his column, not the whole foot. Was 'attack mac_phalanx' at a walk, unsourced: the foot left its line and fought 300-1,300 m out in the open (circ_hydaspes_report.md, deep phase table)",
    "when": {
     "enemy_near": {
      "command": "ind_inf",

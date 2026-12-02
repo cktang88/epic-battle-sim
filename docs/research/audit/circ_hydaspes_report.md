@@ -61,3 +61,75 @@ plough used to keep it from reaching in time; it is not a circumstance and is le
   touches, a bare constant) is what takes the phalanx's order in the remaining bad runs; it is not sourced.
 - The source conflict between Arrian 5.15.4 (hard sand) and Curtius 8.14.4/19 (slippery plains) is unresolved;
   the map follows Arrian for the ground, ground_rest_k follows Curtius for the bow.
+
+## Deep phase-by-phase match (dh_, 2026-12-02)
+
+Base: origin/main efe031d. Sources: Arrian 5.14-5.18 (Chinnock) as quoted [V] in this file, in
+elephant_amok_report.md and in the scenario's keyframe descs (Wikisource rate-limited this session; a fetch
+summary confirmed the 5.17 sequence); Curtius 8.14.18-30 [V, Latin, LacusCurtius, re-read this session].
+
+### History as phases
+
+| P | time | history | source |
+|---|---|---|---|
+| P1 | 07:00-07:30 | Porus' son with 2,000 horse and 120 chariots meets the landing and is routed | Arrian 5.14.3-5.15.2 |
+| P2 | 07:00-08:00 | Porus draws up on the hard sand: elephants a plethron apart, foot close behind them ready to push into the intervals, horse and chariots on the wings. Alexander halts the horse and rests the arriving foot out of reach | Arrian 5.15.4-7, 5.16.1-2 |
+| P3 | ~08:30-08:50 | Dahae horse archers, then Alexander, against the Indian left horse; Coenus sent round to follow the Indian horse | Arrian 5.16.2-4 |
+| P4 | ~08:50 | The Indian horse, collected from all parts, faces both Alexander and Coenus behind it; charged while changing front, it is driven back onto the elephants "as to a friendly wall" | Arrian 5.17.1-2 |
+| P5 | ~09:00 | The drivers lead the elephants out against the cavalry; the phalanx advances on the elephants. Curtius: the beasts' trumpeting disorders horse and foot, Agrianians and Thracians shower beasts and drivers, the phalanx presses | Arrian 5.17.3; Curtius 8.14.18, 23-25 |
+| P6 | ~09:00-09:30 | The Indian horse rallies, charges again, is beaten again and cooped up among the beasts | Arrian 5.17.4-5 |
+| P7 | 09:30-? | The beasts, hemmed in, trample friend and foe; Alexander rings the whole line with horse and the phalanx, shields locked, presses; the beasts back away "like ships backing water" | Arrian 5.17.6-7; Curtius 8.14.26-30 |
+| P8 | afternoon | Flight through the gaps between Alexander's squadrons; Craterus crosses and takes over the pursuit; ~23,000 Indian dead (Arrian), ~300 Macedonian | Arrian 5.18.1-3 |
+
+### Sim against history (16 seeds, eval medians; seed 1 run and timeline traces)
+
+| P | before (efe031d) | after (infantry holds) | match? |
+|---|---|---|---|
+| P1 | son routed in 5 min, k_son contact 07:02 vs design 07:30 | same | timing [C] only |
+| P2 | deployment keyframes 0.84-1.00; phalanx rests at y 1950, 700 m short | same | yes |
+| P3 | horse archers 07:50, Alexander 08:10 (40-50 min before the [C] 08:40-08:50); the Indian left horse breaks before contact at 08:05 | same | early, but the times are [C] |
+| P4 | the beaten Indian horse flees south 2.7 km to the map edge (seed 1: Indian cavalry (left) 1 at (875,5492) by 08:30), not onto the elephants (hyd_cavl_at_elephants 0.20); Coenus rides 5 km round the Indian right and arrives at 08:50 behind a wing that has already left (d0915_mac_coenus z 4.6) | same (0.21; Coenus z 3.9, k_coenus_rear 0.24 -> 0.50) | **first divergence** |
+| P5 | elephants charge the halted phalanx 400 m out at 08:45 and are beaten in 15 min; **then the whole Indian foot line (20,000) leaves its ground and marches north 300-1,300 m, wrapping round the phalanx** (seed 1, 09:15: infantry 1 at (3035,1435), behind the phalanx) | the foot stands where it was drawn up (seed 3: identical except this order); the phalanx comes up on it | **fixed** |
+| P6 | no second charge of the horse | none | open (P4) |
+| P7 | an hour of open-field fighting; the phalanx is entered and a hypaspist block surrenders (seed 1, 10:07); Macedonian loss p50 12.7%, p90 37.7%; Indian wins 2 of 16 | the phalanx presses a standing line; phalanx_holds 0.88 -> 1.00; Macedonian loss p50 2.9%, p90 6.3% | closer; the crowding itself is not reproduced |
+| P8 | Indian army break 09:50 median; Indian loss p50 85% | 09:30; 85% | yes |
+
+### Fix: the Indian foot holds its ground (data)
+
+The 08:40 script order "Indian infantry advance with the elephants" (attack `mac_phalanx` at a walk, fired when the
+phalanx came within 330 m) had no citation. Arrian places the foot close behind the elephants, to push forward a
+short distance into their intervals (5.15.6), and names no advance of the foot: the drivers lead the beasts out
+(5.17.3) and it is the phalanx that comes up on the Indian line (5.17.3, 5.17.7). Curtius 8.14.22 [V] has Porus,
+"cum paucis", gathering the scattered and going to meet the enemy with the elephants driven before his column;
+that is Porus' own party, not the whole foot. The order is now `hold`. The elephants' order is unchanged.
+
+| 16 seeds | fidelity | winners | Mac loss p50 / p90 | Ind loss p50 | phalanx_holds | d0900_ind_inf | d1000_mac_phalanx | k_phalanx_elephants | k_coenus_rear | hyd_mac_killed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| before | 72.2 | mac 14, ind 2 | 12.7% / 37.7% | 85.3% | 0.88 | 0.40 | 0.64 | 0.70 | 0.24 | 0.028 (0.77) |
+| after | **75.4** | **mac 16** | 2.9% / 6.3% | 85.3% | 1.00 | 0.55 | 0.67 | 0.37 | 0.50 | 0.006 (0.65) |
+
+8 seeds: 74.8 -> 75.8. Aspects at 16 seeds: disposition 46.6 -> 52.0, losses 84.6 -> 89.9, event 93.0 -> 97.3,
+contact 39.7 -> 38.5. The cost is k_phalanx_elephants (09:30-10:30 window): the standing line breaks at 09:30
+(median) and the phalanx is out of contact for most of the window. Macedonian dead now 0.6% (about 90), under
+Arrian's partial ~300.
+
+Tested and not adopted: the elephants led against Alexander's horse instead of the phalanx (Arrian 5.17.3 "against
+the cavalry"; Curtius 8.14.18): alone 73.1 at 8 seeds (ind 1); with the foot holding 75.3 vs 75.8. Both sources
+also have the beasts fight the phalanx (5.17.3-6; Curtius 8.14.23-25), so the scripted target is kept.
+
+Gate (data only): `battlesim inv` seeds 1-4 all 0. No other scenario reads hydaspes.json.
+
+### Still open (the crowding, Arrian 5.17.2-7)
+
+- **P4, the flight onto the elephants.** A broken body flees along its side's retreat vector, bent away from
+  the nearest enemy within 300 m (movement.rs). The Indian horse is charged from the north and runs south to
+  the map edge. In Arrian it was charged while facing both ways, with Coenus behind it and the river on its
+  left, and fled to the nearest formed friends. Two things are missing. First, Coenus is not behind it. His
+  scripted route goes 5 km round the Indian right and arrives after the right wing has crossed over. This is a
+  scenario-routing question, and Arrian's direction is disputed (conduct doc). Second, there is no engine law
+  for fugitives making for a nearby formed friend as shelter ("as to a friendly wall"). That would be a general
+  rout-direction mechanism, and it would touch every battle's flight. Not attempted here: it needs the full gate.
+- **P6, the second charge** of the rallied Indian horse is not scripted and does not arise.
+- **P7, the penning.** With the foot standing, press_k can pack it only when it is struck on two faces.
+  Alexander's ring of horse round the whole line (5.17.7) is not ordered; mac_alex attacks `ind_inf` from the
+  flank. The beasts backing into their own foot is eleph_amok_k's lane disorder, as before.
