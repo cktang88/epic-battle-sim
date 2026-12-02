@@ -91,7 +91,7 @@ The French battles advance across the ploughed field into the English line of me
 
 | Hastings 08:45 | Hastings 14:45 |
 |---|---|
-| ![Hastings 08:45](docs/img/hastings_000min.png) | ![Hastings 14:45](docs/img/hastings_360min.png) |
+| ![Hastings 08:45](docs/img/hastings_000min.png) | ![Hastings 12:45](docs/img/hastings_240min.png) |
 
 ---
 
@@ -249,22 +249,24 @@ python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-o
 The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
 
 Measured values at the current defaults under the current score (contact and physical aspects included), 15
-battles × seeds 1–8; noise is about ±5 per battle at 8 seeds. The mean was 69.8 under the same score before the
-command, line-keeping and casualty fixes. Per-aspect points and the worst checkpoints of every battle are in
-`docs/research/audit/fidelity_breakdown.md`.
+battles × seeds 1–8; noise is about ±5 per battle at 8 seeds. The mean was 72.8 before this round's melee-rate,
+re-form, arrival and script-trigger fixes, and 69.8 before the command, line-keeping and casualty fixes. Per-aspect
+points and the worst checkpoints of every battle are in `docs/research/audit/fidelity_breakdown.md` (seeds 1–4).
 
 | Battle | Fidelity | | Battle | Fidelity |
 |---|---|---|---|---|
-| Agincourt | 85 | | Cynoscephalae | 72 |
-| Pydna | 83 | | Zama | 71 |
-| Gaugamela | 81 | | Thermopylae | 69 |
-| Pharsalus | 80 | | Cannae | 68 |
-| Marathon | 80 | | Hydaspes | 66 |
-| Waterloo | 73 | | Hastings | 61 |
-| Austerlitz | 72 | | Leuctra | 59 |
-| Cowpens | 72 | | **Mean** | **72.8** |
+| Pydna | 86 | | Cowpens | 75 |
+| Agincourt | 86 | | Cynoscephalae | 74 |
+| Pharsalus | 82 | | Austerlitz | 74 |
+| Gaugamela | 82 | | Cannae | 69 |
+| Marathon | 80 | | Hydaspes | 67 |
+| Zama | 78 | | Hastings | 67 |
+| Thermopylae | 78 | | Leuctra | 60 |
+| Waterloo | 75 | | **Mean** | **75.6** |
 
-Held-out mean was about 72 on an older engine (Carrhae 85, Leuthen 88, Adrianople 75, Rocroi 59, Bannockburn 54), measured under the old score; it is rerun after the current mechanism work lands.
+Held-out mean is 74.2 at the current defaults (4 runs each; Adrianople 89, Carrhae 83, Leuthen 71, Rocroi 66,
+Bannockburn 62), against about 72 on an older engine under the old score. The held-out battles are run only by a
+separate agent, which reports the scores and nothing else.
 
 ---
 
@@ -516,22 +518,28 @@ heldout/           held-out validation battles and results
   - lines close the gap left by a body that has routed, surrendered or left the field;
   - supporting lines halt at their station behind the line they support and follow it (Livy 8.8, Polybius 15.13);
   - the audit's idle-sliding measure (`drift_idle`) is down from 0.58 to 0.01.
+- **Melee kills at the sourced rate.** The global melee scale was a per-army band of the victors' dead read as
+  casualties per engaged man; the sourced conversion (`melee_mult` 1.95, with `steel_k` for bayonet fights and
+  `standoff_k` for the pike hedge) has bodies rout after realistic losses (melee_rate_report.md,
+  melee_unblock_report.md). Fatigue lowers the level morale settles at instead of draining it flat (`fat_target`).
+- **Script triggers are events.** A `routed` condition stays met once the command has been beaten that far, so a
+  sortie that broke and rallied still counts as routed (Hydaspes: Alexander's attack was never ordered before).
 - **Smaller adoptions:**
   - horses draw off from elephants (Arrian 5.10–11);
   - skirmishers evade a charge once, not repeatedly;
-  - the first volley is fired once.
-
-**Being built now:**
-- **Cavalry decisions:**
-  - Zama: the horse fight is settled early, so the returning cavalry can take the Carthaginian rear while the lines
-    are locked.
-  - Halted horse gives way to a determined foot charge (Caesar BC 3.93).
-- **Line against phalanx:**
-  - Cynoscephalae: a driven Roman line gives ground facing the enemy instead of dissolving.
-  - Pydna: the gaps in the phalanx open on time, and Roman losses fall toward the sourced figure of about 100.
+  - the first volley is fired once;
+  - a body wedged between two friends no longer edges to and fro every tick while re-forming;
+  - elephants and chariots riding back onto the field are checked against their friends' beasts;
+  - a held line keeps its front, cohesion is counted once in the push, and the flat push and flank drains are
+    replaced by ground given and by flank harm (rout_attrition_report.md).
 
 **Known problems:**
-- Cannae: at seed 1 the Roman army breaks at about 08:00, far earlier than the historical day-long encirclement.
-- Gaugamela: fugitives at the map edge go unpursued during the recall.
+- Leuctra (60): the Spartans win every seed. The Spartan horse sometimes beats a Boeotian squadron and charges the
+  Sacred Band; the Theban column wheels onto it and is taken in flank by the Spartiates.
+- Cannae (69): the left-wing maniples rout from the flank attack before the encirclement closes, so the Roman army
+  breaks about 08:00 and Carthaginian losses are 3% against the sourced 12-16%.
+- Hastings (67) and Hydaspes (67): the historical winner wins about half the seeds or fewer.
+- Zama: the returning horse does not take the Carthaginian rear. Off-by-default switches for a commanded pursuit
+  that follows its quarry off the map wait on the facing audit (pursuit_return_report.md).
 - Some Waterloo battalions keep facing the last body they attacked instead of their division's front.
 - Holes in lines come mostly from a changed course of battle, and lines in attack mode never close their intervals.
