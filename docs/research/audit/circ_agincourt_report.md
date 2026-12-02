@@ -69,3 +69,32 @@ Gate (base 69cf335, switch off vs on):
 - Agincourt 16 seeds without the P8 orders: disp_en_1230 0.17 -> 0.41; with them 0.65 -> 0.77, fidelity 86.0 ->
   85.9. The P8 orders are still needed: after the van breaks the archers legitimately go out at the main battle
   and Marle's charge and then return to their own stations, not to the press line where the dead lay.
+
+## Engine follow-up: `plate_blow_k` (adopted, default 1), harness weight, the French dead
+
+**Blows against plate.** The design values (melee_pen 0.5-0.75 against protection.melee 0.75) are replaced, for hand
+blows on a unit with `plate_mm`, by Williams' measured energy to defeat plate (55/110/175 J at 1/1.5/2 mm, p. 172
+[V]; E = 55 t^1.67) against the blow energy (sword or axe 60-130 J, strong two-hander to ~200 J: Williams 2003
+9.4 via Devereaux 2019 [S]). Derivation and limits: melee_armor.md 7.2a. A 1415 harness (1.5-2 mm) is defeated by
+5% of sword or axe blows (the default, so the archers; design 0.19) and 42% of the men-at-arms' blows (design 0.51).
+- Pod A/B (`dpm_plate`, base 41b347e): 4 seeds +3.1, 8 +1.6, 16 +0.9, 24 **+0.7** (thr 16); Agincourt 86.3 ->
+  87.0, every other battle and test +0.0 (no other unit has plate).
+- Agincourt 16 seeds (local): French losses p50 26.1 -> 28.2%, French dead median 0.148 -> 0.162, English losses
+  p50 4.2 -> 4.0%.
+- inv Agincourt seeds 1-4: 0 on every count (other battles bit-identical).
+- Rebased on 67e7207 (halt_feed_k), Agincourt 16 seeds off -> on: 85.1 -> 84.6, French losses p50 31.4 -> 28.5%,
+  English 5.3 -> 5.4%: neutral within noise.
+
+**Harness weight.** Williams' "seldom more than 15 kg" against Askew's "typically 30-50 kg": weighed originals are
+16-26 kg plus a 2-4 kg helmet; Askew's replicas were 35 +- 5 kg with the arming doublet. With doublet and weapons a
+man-at-arms carried ~27-36 kg; `load_kg` 30/32/34 is kept (melee_armor.md 7.2b).
+
+**Where the French dead come from (seed 1, French casualties by cause).** Fire 1,471 (killed 368, share 0.25);
+crush 1,433 (all killed); melee 157 (0.44); pursuit 554 (0.45). The Gesta (c. 13, Southampton translation [V]):
+"almost all of them ..., as soon as they were laid low on the ground, were instantly consigned to death, either by
+those who laid them low or by those that followed them"; "the living fell upon the dead, and even those falling
+upon the living were killed"; afterwards the English separated "the living from the dead" in the heaps to keep
+them as prisoners. The engine already finishes the fallen in a packed press (press_k kill share k + (1 - k) packed)
+and smothers men in the crush. Two quantities have no source: the rate at which blows that do not defeat plate
+knock men down, and the share of the arrow-wounded lying in front of the English line who are killed when the
+press comes over them. A "downed in armour" state is therefore not modelled.

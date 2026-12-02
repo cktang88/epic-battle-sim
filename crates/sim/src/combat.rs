@@ -56,7 +56,39 @@ pub fn defeat_prob(pen: f32, prot: f32) -> f32 {
     (sigmoid(6.0 * (pen - prot)) / sigmoid(6.0 * pen)).clamp(0.0, 1.0)
 }
 
+/// (plate_blow_k) P(a hand blow of energy uniform on `blow` J defeats plate of thickness uniform
+/// on `plate` mm), with the defeating energy E(t) = 55 t^1.67 J (Williams' 55/110/175 J at
+/// 1/1.5/2 mm). Midpoint rule over the thickness range.
+pub fn plate_defeat(blow: [f32; 2], plate: [f32; 2]) -> f32 {
+    const N: usize = 32;
+    let (e0, e1) = (blow[0].min(blow[1]), blow[0].max(blow[1]));
+    let (t0, t1) = (plate[0].min(plate[1]).max(0.01), plate[0].max(plate[1]).max(0.01));
+    let mut acc = 0.0;
+    for k in 0..N {
+        let t = t0 + (t1 - t0) * (k as f32 + 0.5) / N as f32;
+        let need = 55.0 * t.powf(1.67);
+        acc += if e1 - e0 < 1e-3 {
+            if e0 > need { 1.0 } else { 0.0 }
+        } else {
+            ((e1 - need) / (e1 - e0)).clamp(0.0, 1.0)
+        };
+    }
+    acc / N as f32
+}
+
 impl World {
+    /// The share of hand blows by body `x` that defeat body `y`'s protection on face `asp`:
+    /// defeat_prob(melee_pen, protection), or (plate_blow_k) Williams' energy rule against plate.
+    pub fn blow_pen(&self, x: usize, y: usize, asp: Aspect) -> f32 {
+        let ux = &self.reg.unit_types[self.els[x].ut];
+        if self.tun.plate_blow_k > 0.0 {
+            if let Some(plate) = self.reg.unit_types[self.els[y].ut].plate_mm {
+                return plate_defeat(ux.blow_j.unwrap_or([60.0, 130.0]), plate);
+            }
+        }
+        defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp, true))
+    }
+
     /// (dust_k) The share of body `i`'s sight left by the dust blown into its face: 1 / (1 +
     /// smoke_k x dust), dust = the share the wind lifts (Env::dust_lift) x how squarely the wind
     /// meets its front (cosine of the wind's way against its facing; none abeam or from behind).
@@ -2978,7 +3010,7 @@ impl World {
         let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue_front()) * Self::morale_factor(ex.state) * self.tun.melee_mult;
         let once = self.tun.flank_once_k > 0.0;
         let mult = if once { 1.0 } else { 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure };
-        let pen = defeat_prob(ux.melee_pen, self.protection(y, crate::data::DamageClass::Missile, Aspect::Flank, true));
+        let pen = self.blow_pen(x, y, Aspect::Flank);
         let cas = rng.poisson(power * mult * pen * self.dt / 60.0);
         // (flank_once_k) the fear of being taken in flank is morale.rs m_flank (fed by wrap_men below)
         let terror = if once { ux.terror } else { ux.terror * 1.3 };
@@ -3070,7 +3102,7 @@ impl World {
         let steel = if mounted(ex.kind) && mounted(ey.kind) { steel * self.tun.cav_cav_k } else { steel };
         let blow = if self.tun.melee_class_k > 0.0 { self.melee_class.get(ex.ut).copied().unwrap_or(ux.melee) } else { ux.melee };
         let power = steel * engaged * blow * q * coh * fatigue * morale * fx.melee_mult * bonus * charge * reach * slope * crowd * self.tun.melee_mult;
-        let pen = defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp_y, true));
+        let pen = self.blow_pen(x, y, asp_y);
         // pressure: depth matters for push formations; mass for horses/elephants
         let mass = match ex.kind {
             Kind::Cavalry => 1.6,
@@ -3181,7 +3213,7 @@ impl World {
         let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
         let steel = if mounted(ex.kind) && mounted(ey.kind) { steel * self.tun.cav_cav_k } else { steel };
         let blow = if self.tun.melee_class_k > 0.0 { self.melee_class.get(ex.ut).copied().unwrap_or(ux.melee) } else { ux.melee };
-        let pen = defeat_prob(ux.melee_pen, self.protection(y, DamageClass::Missile, asp_y, true));
+        let pen = self.blow_pen(x, y, asp_y);
         [engaged, blow, q, coh, fatigue, morale, fx.melee_mult, bonus, charge, reach, slope, crowd, steel, self.tun.melee_mult, pen]
     }
 
@@ -3370,7 +3402,7 @@ impl World {
         let blown = 1.0 - 0.4 * pe.blown;
         // (pursuit_armour_k) body armour still turns blows; the shield is gone (as from behind)
         let armour = if self.tun.pursuit_armour_k > 0.0 {
-            defeat_prob(pu.melee_pen, self.protection(r, DamageClass::Missile, Aspect::Rear, true))
+            self.blow_pen(p, r, Aspect::Rear)
         } else {
             1.0
         };
@@ -3384,7 +3416,7 @@ impl World {
             let dv = (self.pursuer_speed(p) - re.vel.len()).max(0.0);
             let enc = rho * w_sh * dv * 60.0;
             let cap = engaged * self.tun.pursuit_blows;
-            let armour = defeat_prob(pu.melee_pen, self.protection(r, DamageClass::Missile, Aspect::Rear, true));
+            let armour = self.blow_pen(p, r, Aspect::Rear);
             enc.min(cap) * armour * self.env.light * self.tun.pursuit_mult * self.dt / 60.0
         } else {
             engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * armour * catch * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * self.tun.pursuit_rate

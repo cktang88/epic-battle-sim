@@ -249,7 +249,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P5: the wedge archers are in contact from the van's arrival (10:57), not after their arrows are spent; a
   reading of where the wedges stood.
 - [blocked cohesion/army break] P7: Marle's 600 break on the way in and never make contact.
-- [done this commit] Removed the longbowman's `bonus_vs {"exhausted": 1.8}`: dead data (no unit has an
+- [done bfff2ee] Removed the longbowman's `bonus_vs {"exhausted": 1.8}`: dead data (no unit has an
   "exhausted" tag and no state maps to it) and an unsourced constant; behaviour unchanged.
 - [open] French dead 14% against 30-50%. Seeds 1-3 on 7a78a84: French killed 1,550-3,273 (12-25%), by cause fire
   1,400-1,490, crush 800-1,500, pursuit 270-740, melee only 130-210; dispersed 6,100-9,900 (leave the field). In
@@ -257,6 +257,23 @@ when they land work. Keep entries short and link to the audit report.
   French came on exhausted through the mud. Leads: melee kill rate against exhausted, packed men-at-arms (the
   archers' mallets on men who could not raise their arms, Monstrelet); the killing of the prisoners (not modelled);
   the main and rear battles dispersing before they are cut down. Not started.
+- [done this commit] `plate_blow_k`: hand blows against plate follow Williams' energy rule (55/110/175 J to defeat
+  1/1.5/2 mm, E = 55 t^1.67; sword or axe blow 60-130 J, two-hander to ~200 J): a sword or axe defeats a 1.5-2 mm
+  harness 5% of the time (design table 0.19-0.26), men-at-arms with two-handers 42% (0.51). Pod 24 seeds +0.7
+  (Agincourt 86.3 -> 87.0, nothing else uses plate). 16 seeds: French dead median 14.8 -> 16.2%, losses p50
+  26.1 -> 28.2%, English 4.2 -> 4.0%. melee_armor.md 7.2a.
+- [done docs] Harness weight: Williams' "seldom more than 15 kg" is below every weighed original field harness
+  (16-26 kg + helmet 2-4: Met, Blair c. 1450 25.9 kg, Savage and Hall 26-32); Askew's 30-50 kg is replica armour with
+  its arming doublet. With doublet and weapons 27-36 kg: `load_kg` 30/32/34 kept. melee_armor.md 7.2b.
+- [open] French dead, sources read (Gesta c. 13, Southampton translation [V]): "as soon as they were laid low on the
+  ground, [they] were instantly consigned to death, either by those who laid them low or by those that followed
+  them"; the living fell on the dead and "those falling upon the living were killed"; after the fight the English
+  separated the living from the dead in the heaps "to keep them ... as slaves" (then the prisoners' killing). Seed 1
+  by cause (French): fire 1,471 casualties of which 368 killed (kill share 0.25), crush 1,433 (all killed), melee 157
+  (0.44), pursuit 554 (0.45). The mechanism the Gesta names (men laid low are finished off where they lie; the
+  heaps) is in the engine as press_k's kill share and the crush; what has no measured rate is a knock-down through
+  undefeated plate, and the share of the arrow-wounded left lying in front of the line who are then killed. Not
+  modelled.
 
 ## Held-out battles
 These are agent-run only; the main session never reads the held-out files. Scores: Adrianople 89, Carrhae 83,

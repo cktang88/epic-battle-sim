@@ -140,6 +140,47 @@ Protection = fraction of hits neutralized (0–1). Weight kg per man. Fatigue mu
 | Scutum (shield) | +0.2 | +0.2 | +0.5 missile frontal | 0 | 8.5 | +0.10 | [S weight; D] |
 | Kite shield | +0.1 | +0.1 | +0.3 | 0 | 4 | +0.05 | [K/D] |
 
+### 7.2a Blows against plate: Williams' energy rule (`plate_blow_k`, adopted)
+
+The [D] plate row above (cut 0.95, pierce 0.8) and the weapon-vs-plate column of 7.1 are replaced, for hand blows
+against a unit with `plate_mm`, by a measured energy rule:
+- Energy to defeat flat mild-steel plate struck square on by an arrowhead: 55 J at 1 mm, 110 J at 1.5 mm, 175 J
+  at 2 mm (Williams, "What can scientific analysis tell us about the effectiveness of medieval arms and armour",
+  Wratislavia Antiqua, p. 172 [V], from Williams 2003, *The Knight and the Blast Furnace*). Power law through the
+  three points: E(t) = 55 t^1.67 J (Wierzbicki's exponent, quoted there, is 1.6).
+- Breastplates 1.5-3 mm, the maximum around 2 mm in the 15th century and rising to ~6 mm by the late 16th; limbs
+  thinner (same page [V]). A 1415 harness: `plate_mm` [1.5, 2.0].
+- A normal sword or axe blow delivers 60-130 J; a particularly strong man with a two-handed axe or sword a little
+  over 200 J (Williams 2003 section 9.4, as reported by Devereaux, "Punching Through Some Armor Myths", A
+  Collection of Unmitigated Pedantry, 2019 [S]; the 60-130 J range is attributed to the same section by several
+  independent secondary reports; the book page itself not seen). Default `blow_j` [60, 130]; men-at-arms with
+  pollaxes and two-handed weapons [60, 200].
+- P(defeat) = P(E_blow > E(t)), blow energy and thickness uniform over their ranges.
+- Upper bound on a blade's chance: the figures are for a point on mild steel, struck square on. An edge spreads the
+  blow (Williams: edged weapons needed more than 130 J to defeat mail that arrows split at 80-120 J, via
+  Devereaux), and good harness was medium-carbon steel (a 100 J arrow penetrated only 9 mm, Williams p. 172).
+- Results: a 60-130 J blow defeats a [1.5, 2] mm harness 5% of the time; a 60-200 J blow 42%. The design table
+  gave 0.19-0.26 (archers) and 0.51 (men-at-arms).
+- Not covered: arrows (the same figures give ~0 against a breastplate, but the Gesta has arrows passing "through
+  the sides and visors of the helmets", c. 13: gaps, not plate) and blunt trauma or knock-downs through
+  undefeated plate (no measured rate found).
+
+### 7.2b Harness weight: the repo's 30-34 kg against Williams' 15 kg
+
+- Williams p. 172 [V]: 14th-15th century armour "seldom weighed more than 15 kg", 25 kg by the late 16th.
+- Askew, Formenti and Minetti 2012 (Proc. R. Soc. B 279:640 [V]): "A suit of Medieval field armour (typically
+  30-50 kg)" (no citation for the range). Their four replicas (English 1470-80, Milanese and Gothic, mid-late 15th c.)
+  weighed 35 +- 5 kg including the arming doublet, 44% of body mass.
+- Surviving originals: Metropolitan Museum, a field armour 20-25 kg with the helmet another 2-4 kg [S]; Blair,
+  *European Armour* appendix, "Field armour, Italian, c. 1450: 57 lbs" = 25.9 kg (quoted by Fay on myArmoury [S]);
+  Savage and Hall 26-32 kg for 15th-century Italian harness [S]; early-16th-century field armours 16.3 kg
+  (Wallace Collection, Augsburg c. 1525) and 18.6 kg (St Louis, Nuremberg 1510-25) [S].
+- Reconciliation: Williams' "seldom more than 15 kg" is below every surviving complete field harness weighed
+  (16-26 kg, plus 2-4 kg helmet); the 30-50 kg is replica armour with its arming doublet, heavier than the originals.
+  `load_kg` is armour plus kit: an original harness of 22-29 kg with helmet, plus arming doublet and mail
+  gussets (~2-3 kg) and weapons (pollaxe or sword and dagger, ~3-4 kg), comes to ~27-36 kg. The repo's 30 (English),
+  32 (French) and 34 (mounted) kg lie inside that range: `load_kg` is not changed.
+
 Note: the bullet column is for ACW-era smoothbore and rifled muzzleloader; armor is effectively 0 for any period unless it is plate and the range is long. Calibrate to the simulation's era.
 
 ### 7.3 Casualty rate per minute per engaged frontage meter

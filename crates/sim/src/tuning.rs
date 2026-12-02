@@ -1907,6 +1907,19 @@ pub struct Tuning {
     /// remnant (command.rs distribute, tactics.rs ordered_target_el). Default 1 (A/B +5.2 at 24
     /// seeds, thr 16; inv 0 on 15 x 1-4: circ_agincourt_report.md).
     pub no_pursue_k: f32,
+    /// (plate_blow_k) 1 = a hand blow against a man in plate harness (unit `plate_mm`) defeats it
+    /// with the probability that the blow's energy (attacker `blow_j`, default 60-130 J, the
+    /// normal sword or axe blow: Williams 2003 9.4) exceeds the energy needed to defeat the plate,
+    /// E(t) = 55 J x t^1.67 (t in mm), the power law through Williams' measured 55 J at 1 mm,
+    /// 110 J at 1.5 mm and 175 J at 2 mm (Williams, Wratislavia Antiqua p. 172 [V]; Wierzbicki's
+    /// exponent 1.6, quoted there). Blow energy and thickness are uniform over their ranges.
+    /// Those figures are for a pointed arrowhead on mild steel struck square on: an edge spreads the
+    /// blow (Williams: an edged weapon needed more than 130 J to defeat mail an arrow split at
+    /// 80-120 J) and good harness was harder steel, so this is an upper bound on a blade's chance.
+    /// Replaces the [D] design value melee_pen vs protection.melee (melee_armor.md 7.1-7.2) for
+    /// blows against plate only. 0 = old. Default 1 (pod A/B 24 seeds +0.7, thr 16: Agincourt 86.3 ->
+    /// 87.0, all else unchanged; inv 0 on Agincourt 1-4: circ_agincourt_report.md).
+    pub plate_blow_k: f32,
     /// (stall_hold_k) 1 = shock troops that have stalled ("halt under fire and will not close")
     /// with no missiles to fight a firefight stand where they are, facing the enemy, until they
     /// steady; 0 = old (the stalled body took the Fire style, whose no-missile case walked it on
@@ -2542,6 +2555,7 @@ impl Default for Tuning {
             charge_clear_k: 1.0,
             nerve_once_k: 1.0,
             no_pursue_k: 1.0,
+            plate_blow_k: 1.0,
             stall_hold_k: 1.0,
             frame_k: 0.0,
             cof_k: 0.0,

@@ -343,6 +343,15 @@ pub struct UnitTypeDef {
     /// Melee penetration vs protection.
     #[serde(default = "half")]
     pub melee_pen: f32,
+    /// (plate_blow_k) Energy of this man's hand blows, J, as a [low, high] range (uniform).
+    /// None = a normal sword or axe blow, 60-130 J (Williams, The Knight and the Blast Furnace
+    /// 9.4, via Devereaux 2019 "Punching Through Some Armor Myths").
+    #[serde(default)]
+    pub blow_j: Option<[f32; 2]>,
+    /// (plate_blow_k) Thickness of the plate harness, mm, as a [low, high] range (uniform).
+    /// None = no plate (the `protection` table applies).
+    #[serde(default)]
+    pub plate_mm: Option<[f32; 2]>,
     /// Weapon reach in metres (sarissa 5.5, hoplite spear 2.4, sword 1, lance 3).
     #[serde(default = "one")]
     pub reach: f32,
