@@ -1527,6 +1527,13 @@ pub struct Tuning {
     /// Alexander at the Malli town, believed dead by the army until shown to it (Arrian 6.12-13 [S]).
     /// leader_shield_report.md. 0 = old.
     pub chief_rumour_k: f32,
+    /// (chief_post_k) 1 = a leader marked `mounted` in the scenario who leads from the front is posted
+    /// with the mounted bodies of his post where it has any, and rides clear of a routing body as a
+    /// rider does (leader_ride_k); with chief_shield_k, a blow his household and horse take for him
+    /// may kill his horse under him ('horse killed under him', the start of chief_rumour_k). WP
+    /// II.17-18 [S]: William fought among his knights and had three horses killed under him.
+    /// leader_post_report.md. 0 = old.
+    pub chief_post_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2656,8 +2663,9 @@ impl Default for Tuning {
             halt_feed_k: 1.0,
             screen_pass_k: 1.0,
             chief_rally_k: 0.0,
-            chief_shield_k: 0.0,
-            chief_rumour_k: 0.0,
+            chief_shield_k: 1.0,
+            chief_rumour_k: 1.0,
+            chief_post_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

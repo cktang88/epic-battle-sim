@@ -44,7 +44,9 @@ when they land work. Keep entries short and link to the audit report.
   example by example); pod A/B +14.7 at 16 seeds, inv 0 on 15 x 4 (rally_report.md). The face3 rise is untraced.
 - [open] Commander's rally of his own fugitives (`chief_rally_k`, landed at 0 in b3c4142): sourced (WP II.17, Plut.
   Sulla 21.2, BG 2.25) and working, but negative (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds); the rally gate's
-  300 s minimum run is longer than the army break's 180 s persistence. Re-test after the C-in-C exposure item.
+  300 s minimum run is longer than the army break's 180 s persistence. Re-tested with the C-in-C exposure items
+  (leader_post_report.md): still the whole of Cynoscephalae's loss (-9.3 at 8 seeds; alone 76.0 -> 70.7, Macedonian
+  wins 4 -> 7 of 16): Philip restores his broken right. Needs a sourced limit on a C-in-C rallying a beaten wing.
 - [open] A loose body that halts on ground its formed friends leave too small for its men is counted until `uncrowd`
   walks it out; fix at the halt (fire stand-off) if it reappears (passage_report.md section 2).
 - [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,
@@ -91,12 +93,17 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Hastings (67)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
-- [open] William's hazard (leader_shield_report.md, 84f2b7e): `chief_shield_k` (household lets s = 0.23 of the blows
-  through, from winners' C-in-C deaths 4/58 against a winning front-rank file's 0.27) + `chief_rumour_k` + `chief_rally_k`
-  give william_lives 29% -> 75% and Norman wins 10 -> 18 of 24 seeds, but pod -16.1 at 4 seeds (Cynoscephalae -6.7: the
-  rally; Leuctra: the shield spares Cleombrotus). All three landed at 0. Next: household protection that depends on
-  whether it holds the press (s_win 0.23, s_lose 0.64 by the same law), William posted with the horse, and a mounted
-  chief riding clear of a foot body's rout.
+- [done (leader_post_report.md commit)] William's hazard: `chief_shield_k` now by the state of the press (household lets
+  s = 0.23 of the blows through while the body holds, rising to 0.47 as it is overwhelmed, by morale band and push
+  balance; both from the same law on winners' 4/58 and losers' 24/58 C-in-C deaths), `chief_post_k` (William
+  `mounted`, posted among the knights, rides clear of a rout; a blow the household takes kills his horse under him and
+  starts the rumour, WP II.18) and `chief_rumour_k` with the correction undoing the shock when he shows himself
+  (WP II.17). Hastings 24 seeds: william_lives 29% -> 79%, Norman wins 10 -> 12, 64.6 -> 66.0. Pod A/B -0.8/-0.8/-0.9
+  at 4/8/16 seeds (neutral), inv 0 on 15 x 4, audit drift_idle 0 -> 0. Adopted (all three 1; rally stays 0).
+- [open] Hastings fidelity barely moves (+0.3 at 16 seeds on the pod) with William alive: the Norman win still needs
+  the English collapse at dusk; Harold, Gyrth and Leofwine are killed in 0-8% of runs.
+- [open] Hastings face3 16.4 -> 25.1% and Agincourt 8.3 -> 11.6% with the leader switches (audit 4 seeds, 300 s
+  snaps): the Normans stand longer on the slope; not traced body by body.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 

@@ -1288,11 +1288,18 @@ impl World {
             if front {
                 // the element closest to the enemy (of the sub-command he was posted to, if any)
                 let post = l.spec.with.as_ref().and_then(|w| self.cmd_ix.get(w).copied()).unwrap_or(c);
+                // (chief_post_k) a mounted commander rides with the horse of his post, where it has any
+                let horse_only = self.tun.chief_post_k > 0.0
+                    && l.spec.mounted
+                    && self.cmds[post].all_elements.iter().any(|&e| self.els[e].fighting() && self.els[e].kind == Kind::Cavalry);
                 for &e in &self.cmds[post].all_elements {
                     let el = &self.els[e];
                     // he leads his main body, not the skirmish screen, the chariots or the guns
                     let ut = &self.reg.unit_types[el.ut];
                     if !el.fighting() || ut.skirmisher || matches!(el.kind, Kind::Chariot | Kind::Artillery | Kind::Engine | Kind::Elephant) {
+                        continue;
+                    }
+                    if horse_only && el.kind != Kind::Cavalry {
                         continue;
                     }
                     let d = el.nearest_enemy.map(|x| x.1).unwrap_or(1e9);
@@ -1373,7 +1380,7 @@ impl World {
                     // Philip got away with a few horse and foot at Cynoscephalae (Polybius 18.26.4-5)
                     // and Pompey rode from the field to his camp at Pharsalus (Caesar BC 3.94.5-96.3);
                     // a man on foot in the front rank goes where his men go
-                    let mounted = self.reg.formations[eb.form].mounted || !front;
+                    let mounted = self.reg.formations[eb.form].mounted || !front || (self.tun.chief_post_k > 0.0 && self.lead(c).map(|l| l.spec.mounted).unwrap_or(false));
                     let ride_out = self.tun.leader_ride_k > 0.0 && (mounted || self.tun.leader_ride_k >= 2.0) && !self.cut_off(b);
                     let held = (front && eb.fighting() && eb.melee_any) || (eb.state.fleeing() && pressed && !ride_out);
                     if held {
