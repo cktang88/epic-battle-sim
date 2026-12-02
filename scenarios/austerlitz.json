@@ -2358,14 +2358,14 @@
     150
    ],
    [
-    2.0,
+    2.5,
     150
    ],
    [
-    2.4,
+    3.0,
     3000
    ]
-  ],
+  ], "fog_note": "Valley fog (below 255 m: the Goldbach valley 196-211 m, the Pratzen top 321 m above it) 150 m to 09:00, clearing by 09:30 (was to 08:30, clear by 08:54, taken from the Pratzen's 'mist already clearing' at about 08:45, Wikipedia [S], which is the plateau above the fog line). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; tr. Pine Coffin 1807) pp. 86-87 [V, archive.org detailedaccounto00stut], an eyewitness with Kienmayer's advance guard at Telnitz: 'Towards nine o'clock the enemy received a reinforcement of 4,000 men from the corps under General Davoust ... the French then taking advantage of a thick fog which suddenly darkened the whole valley, again got possession of the village'; the New Ingermanland regiment's retreat, 'combined with the fog, threw a part of the column into confusion'; then, after Nostitz's charge, 'The fog having dispersed, the troops again moved forwards'. p. 117: the second and third columns 'had become entangled during a thick fog' in Sokolnitz. 150 m (the old value) holds to 09:00; the dispersal after the charge is put at 09:30 [U: the half hour is not given].",
   "fog_below": 255,
   "rain": []
  },
@@ -8019,26 +8019,8 @@
    "note": "3rd Column (Przybyszewski) marches off the heights at 07:00 to attack Sokolnitz castle: the columns marched from about 07:00 (conduct doc, Wikipedia [S]); Przybyszewski's men were 'engaged in battle from 7 a.m. to 4 p.m.' (Wikipedia, his report [S]); by 08:00 'the last of the first three columns had cleared the Pratzeberg' (Sigler [S]). Was 08:05 on the compressed map, where the march was 2.7 km; on the ground it is ~5.5 km from the bivouac north of Pratze.",
    "from": "buxhoeveden"
   },
-  {
-   "at": "08:15",
-   "to": "col4",
-   "order": {
-    "kind": "attack",
-    "target": [
-     3800,
-     7100
-    ],
-    "via": [
-     [
-      6500,
-      7100
-     ]
-    ],
-    "pace": "walk"
-   },
-   "note": "4th Column descends the Pratzen toward Kobelnitz, as the disposition requires",
-   "from": "kutuzov"
-  },
+  {"at": "08:00", "to": "col4", "order": {"kind": "move", "target": [7620, 5610], "facing": 250, "formation": "column"}, "note": "4th Column marches off 'towards eight o'clock' onto the ground the 3rd Column had held in the night (Stutterheim pp. 97-98 [V]; see the 09:00 entry). The ground is the 3rd Column's own 06:30 placing (centre 7620,5610).", "from": "kutuzov"},
+  {"at": "09:00", "to": "col4", "order": {"kind": "attack", "target": [3800, 7100], "via": [[6217, 6751]], "pace": "walk"}, "note": "4th Column descends the Pratzen toward Kobelnitz, as the disposition requires. Time and route from Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; tr. Pine Coffin 1807) pp. 97-99 [V, archive.org detailedaccounto00stut]: 'Lieut.-general Kollowrath, who commanded the fourth column, received orders not to move till towards eight o'clock' (was 08:15, design); 'It was now near nine o'clock, and the third column had just quitted the heights of Pratzen ... the fourth column had just arrived on the ground occupied, during the night, by General Przibischewsky' (the 3rd Column's own 06:30 ground here, centre 7620,5610), and its advanced guard occupied 'the village of Pratzen' (town 6217,6751) and the bridge beyond it as Vandamme's and St-Hilaire's columns came up from the bottom in front of it. At 09:00 ('It was now near nine o'clock') it goes on through Pratze village toward Kobelnitz. Was one order at 08:15 via 6500,7100 (unsourced), which took the column 1 km south of that ground and left Vandamme's division nothing to meet at the Stare Vinohrady.", "from": "kutuzov"},
   {
    "at": "07:15",
    "to": "liechtenstein",

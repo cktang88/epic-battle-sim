@@ -46,18 +46,29 @@ when they land work. Keep entries short and link to the audit report.
   Roman wings. The Roman depth and frontage should follow Polybius 3.113.
 - [blocked cohesion] Early Roman routs at low loss.
 
-### Austerlitz (74)
-- [wip] The phase-by-phase pass (the same owner as Waterloo).
+### Austerlitz (70.6 at 16 seeds; fr 15, al 1)
+- [done circ_austerlitz_report.md commit] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
+  night ground and through Pratze (pp. 97-99). Vandamme now meets Miloradovich at about 09:15-09:45 (k_vandamme
+  0.18 -> 0.82), the counter-attack fails by 11:13, and the Pratzen is held (circ_austerlitz_report.md).
+- [open] P6: the Russian Guard's order targets Vandamme, who now stands further south-west, so it makes no contact
+  in the median run. Its timing and target need a source pass (Stutterheim p. 92: engaged at Blasowitz on arrival).
+- [open] P2: Friant is in contact at 08:12, against "towards nine o'clock"; the source for the 07:15 march order
+  needs checking.
+- [open] P1: Telnitz contact at 07:33 against 08:00 (col1's immediate 07:00 attack; the hussars reconnoitred first).
+- [open] dp_col4_plateau: the grading's USMA-map position disagrees with Stutterheim by about 1 km; reconcile it.
+- [blocked mechanism] The Satschan ice breaking under load (p. 122).
 
 ### Cynoscephalae (74)
 - [wip] A 670 m gap between the wings.
 - [done AETOL] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
 - [wip] The early collapse comes at 09:55; historically 10:30-12:30. It is driven by the right's open east flank.
 
-### Waterloo (75)
+### Waterloo (75.9 at 16 seeds after rebase; al 15, fr 1)
 - [wip] Hougoumont falls in 4 of 4 seeds; historically it held.
 - [wip] The fight for Plancenoit is too weak.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
+- [open] Bülow's first contact is 17:51, against 16:15-17:15. He is slowed by the wet rye on a plateau that Siborne
+  calls dry. This is blocked on per-place wetness (engine-wide item) and on the drying rate.
 
 ### Cowpens (75)
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
