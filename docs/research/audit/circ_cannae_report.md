@@ -100,3 +100,50 @@ Carthaginians' favour, as the sources say it did. It costs about 1 point on its 
   It is a discipline or motivation input with no source for a magnitude, and is not encoded.
 - **Livy's frame.** Livy has the Romans facing north (22.46.8) and Polybius has them facing south. The wind's
   angle to the Roman front depends on which is right. Polybius' frame is used.
+
+## Deep phase-by-phase match (dh_, 2026-12-02)
+
+Base: origin/main 746cd04. 16 seeds: fidelity 75.1, Carthage 16 of 16. Sources: Polybius 3.113-3.116 (Paton,
+LacusCurtius) [V] and Livy 22.46-47 (Latin, The Latin Library) [V], both re-read this session.
+
+| P | time (sim keyframes) | history | sim (seed 1 trace, 16-seed medians) | match |
+|---|---|---|---|---|
+| P1 | 06:30 | The light troops engage first (Pol. 3.115.1) | velites and slingers skirmish; k_light_first 0.67 | yes |
+| P2 | 06:45-07:30 | Hasdrubal's horse and the Roman horse fight front to front by the river, dismount, and the Romans are driven along the river (Pol. 3.115.2-4; Livy 22.47.1-3) | the Roman horse is broken by about 06:56 (d0700_rom_cav_r 0.06: only fugitives at 07:00) | early |
+| P3 | ~07:30-08:15 | The crescent stands for a short time, then gives way; the Romans, crowded in from the wings, follow it into the centre "ad subsidia Afrorum ... qui utrimque reductis alis constiterant" (Livy 22.47.7). Polybius 3.115.7: centres and wings did not engage together, the crescent being "a long way in advance of its wings" | **the Libyans E wheel order fires at 06:57 in all 8 traced seeds** (W at 07:10-07:30). The Roman allied horse, fighting the Numidians, comes within the trigger's 250 m of Libyans E (06:55 Allied horse 2 charges Libyans E 5). Libyans E then march 200 m out in front of the crescent and meet Roman maniples head on (07:20, y 1910) | **first divergence** |
+| P4 | 08:15 | The Libyans face inward and charge both Roman flanks (Pol. 3.115.9-11) | the Roman maniples rout at low loss before the crescent yields (contagion; compensation_report.md), so there is no pocket; k_libyan_w/e_flank 0.21/0.36 | diverged |
+| P5 | 08:30+ | Hasdrubal charges the legions in the rear in several places (Pol. 3.116.7-8) | k_hasdrubal_rear 0.06 | diverged |
+| P6 | to ~14:00 | The encircled mass is cut down; Carthaginian loss 5,700-8,000 | Roman break 08:19 median; Carthaginian loss p50 8.4% (killed 3.7%) against 11.6-16.2% | short fight |
+
+### Deployment geometry: tested, not landed
+
+The Roman foot stands at x 1985-3185 (1,200 m: 32 ranks at Polybius' 1.8 m file, Goldsworthy's 1,050-1,500 m).
+The Carthaginian infantry runs from 1939 to 3230, so the two end Roman bodies (about 85 m on each side) are before
+the Libyan blocks. Livy 22.47.7 and Polybius 3.115.8 have the Romans reach the Africans only after pushing into
+the centre. Variant C1 narrowed the Roman foot to the gap between the Libyan blocks: every Roman foot and velite x
+was scaled about the centre (2585) by 25.5/30, giving 1,012 m. That is 37 ranks, which keeps the 1.8 m file
+(18.30.6-9) and makes each maniple of about 150 men ~4 files by 37 ranks, "many times" deeper than its front
+(3.113.3). The lines were re-spaced 71 m to take the extra depth.
+
+| | 8 seeds | 16 seeds | k_inf_first | k_libyan_w / e_flank | d0630_rom_inf_r/c/l | d0730_rom_inf_r/l | lib_e_contact |
+|---|---|---|---|---|---|---|---|
+| base | 74.5 | 75.1 | 0.60 | 0.21 / 0.36 | 0.87 / 0.90 / 0.87 | 0.34 / 0.32 | 06:56 |
+| C1 | 74.9 | 74.8 | 0.71 | 0.19 / 0.31 | 0.77 / 0.75 / 0.77 | 0.15 / 0.15 | 06:57 |
+
+The change is neutral. The Libyan timing does not move, because the geometry is not what sets it off (P3 above).
+It also puts the front 38 m below the band of the scenario's own keyframe. Not landed.
+
+Trigger test (data): the Libyans wheel on `zone_held pocket` only, without the `enemy_near` alternative. 8 seeds
+73.8 (C1 geometry 73.9). The Libyans never wheel (k_libyan flanks "no contact"), because the Romans never take
+the pocket. Carthaginian loss rises from 3.7% to 7.0%, which is closer to the band, but only because the crescent
+now fights alone. Not landed.
+
+### What is open (dependencies)
+
+- **P3 trigger.** `enemy_near` counts any enemy body, so the allied horse sets off the Libyan wheel. The sourced
+  condition is Roman foot on the Libyans' flank. This needs an optional kind filter on `enemy_near`, which is
+  the scenario-triggers owner's area.
+- **P4.** The Roman cohesion collapse at low loss belongs to the cohesion owner. Until the maniples hold for
+  the hour the sources give, the crescent never yields, the pocket never forms, and neither the Libyans nor
+  Hasdrubal can strike where history has them.
+- The loose-body overlap (seeds 2-3, `halt_feed_k`) belongs to the passage-of-lines owner. Not touched.

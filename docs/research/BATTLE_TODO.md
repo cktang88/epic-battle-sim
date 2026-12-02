@@ -32,8 +32,18 @@ when they land work. Keep entries short and link to the audit report.
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
 
-### Hydaspes (67)
-- [wip] The Indians crowded together and penned in against their own elephants (Arrian 5.17.6-7).
+### Hydaspes (67; local 16 seeds 72.2 -> 75.4 after 0c37253)
+- [done 0c37253] P5: the Indian foot left its line on an unsourced 'attack mac_phalanx' and fought 300-1,300 m out;
+  it now holds behind the elephants (Arrian 5.15.6, 5.17.3/7; Curtius 8.14.22). mac 14 -> 16 of 16, Mac loss p50
+  12.7% -> 2.9% (circ_hydaspes_report.md, deep phase table).
+- [open] P4, the first divergence: the beaten Indian left horse flees south 2.7 km to the map edge instead of onto
+  the elephants "as to a friendly wall" (Arrian 5.17.2; hyd_cavl_at_elephants 0.21). Needs Coenus behind it
+  (his scripted 5 km route round the Indian right arrives after that wing has crossed; direction disputed) and a
+  general rout-direction law for fugitives making for nearby formed friends (engine; full gate).
+- [open] P6: the rallied Indian horse's second charge (Arrian 5.17.4) does not arise.
+- [open] P7: the penning itself (Arrian 5.17.6-7): Alexander's ring of horse round the whole line is not ordered;
+  press_k packs the standing foot only when it is struck on two faces.
+- [open] Macedonian dead now ~0.6% (about 90), under Arrian's partial ~300.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
 ### Hastings (67)
@@ -42,9 +52,18 @@ when they land work. Keep entries short and link to the audit report.
   WP Gesta and the Carmen.
 
 ### Cannae (69)
-- [wip] Deployment geometry: the Libyans should be behind the flanks of the Carthaginian centre, not in front of the
-  Roman wings. The Roman depth and frontage should follow Polybius 3.113.
-- [blocked cohesion] Early Roman routs at low loss.
+- [open] Deployment geometry (dh_ tested, not landed): the Roman foot narrowed to the gap between the Libyan
+  blocks (1,012 m, 37 ranks at the Polybian 1.8 m file; Polybius 3.115.7-9, Livy 22.47.7) is neutral (16 seeds
+  75.1 -> 74.8) and does not move the Libyan timings: the geometry is not what makes them early. It also falls
+  below Goldsworthy's 1,050-1,500 m band. Note that Libyans E (x 3100-3230) overlap the Numidians' ground (x 3205+).
+- [open] P3, the first divergence: the Libyans E wheel order fires at 06:57 in every seed, because the trigger
+  (`enemy_near car_lib_e`, 250 m) is set off by the Roman allied horse fighting beside them, not by legions in the
+  pocket (Polybius 3.115.8). A zone-only trigger never fires (8 seeds 73.8, k_libyan flanks "no contact"),
+  because the Romans never push into the pocket (next item). Needs an enemy-kind filter on `enemy_near`
+  (triggers owner).
+- [blocked cohesion] P4: the Roman maniples rout at low loss before the crescent yields, so there is no pocket,
+  the Libyan flank contacts come late or from the wrong side, and Hasdrubal's rear charge is late
+  (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.
 
 ### Austerlitz (70.6 at 16 seeds; fr 15, al 1)
 - [done circ_austerlitz_report.md commit] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
