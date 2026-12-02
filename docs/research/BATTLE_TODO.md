@@ -22,7 +22,11 @@ when they land work. Keep entries short and link to the audit report.
   wind and daylight. It matters for Waterloo's ricochet and movement.
 - [open] Wetness is a single value for the whole field. Ground that differs across the field cannot be expressed:
   Siborne's dry Lasne plateau against the wet valley at Waterloo, and riverbanks.
-- [open] Zama's commanded pursuit and return of the horse: the patch at /tmp/cp_s has its switches off; re-gate it.
+- [blocked recall target] Zama's commanded pursuit and return of the horse. dh_ re-gated the patch on main
+  (8 seeds; base 81.9): order_pursuit_k 78.7, + chased_flee_k 79.1, + wing_pursuit_k 76.6, + recall_rear_k 78.3.
+  A fix to the recall (it fired while the horse was still cutting down the last of its quarry) gives
+  80.6 / 77.9 / 78.8 / 76.3, and wing+recall_rear alone gives 76.0. All are worse, so the patch was not landed
+  (improved version: /tmp/claude-0/cp_s/cp_commanded_pursuit_v2.patch; circ_zama_report.md).
 
 ## Per battle (weakest first)
 
@@ -125,8 +129,15 @@ when they land work. Keep entries short and link to the audit report.
 - [open, no source for a rate] Thermopylae: spears broken, fighting with swords (Hdt. 7.224.1).
 - [blocked movement] Thermopylae: Hydarnes' column is still on the mountain at 10:30 in most runs.
 
-### Zama (78)
-- [wip] The returning horse (see the engine-wide item above).
+### Zama (78; local 8 seeds 81.9 on 2026-12-02 main)
+- [open] P3, the first divergence: Masinissa beats the Numidian allies at 07:12 and is recalled at once to the
+  nearest fight (k_cav_away 0.06: in contact with the Carthaginian foot for 57 min from 07:29). The beaten wing
+  rallies 600-1,000 m back instead of being driven off the field (Pol. 15.12.5-6). Laelius never comes back
+  on the rear at 09:30 (zd0930_rom_cav_l z 5). Every pursuit switch tried makes this worse (engine item above).
+  The missing piece is the return's timing and target: the horse comes back "at the proper moment" after a
+  long time (Pol. 15.14.7), which needs a rule for when the pursuit ends.
+- [open] P6: Scipio's re-forming. The principes and triarii are still at y 1388 at 08:30 (zd0830 z 1.9), because
+  the re-form order fires at 09:38, only after the second line is beaten.
 
 ### Marathon (80), Gaugamela (82)
 - [open] The circumstances pass and the phase-by-phase pass (queued).

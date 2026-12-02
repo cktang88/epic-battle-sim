@@ -60,3 +60,65 @@ returning-horse checks are unchanged.
 - Dehydration as a starting state. physio.rs tracks `dehyd` but starts every body at 0. A per-group starting deficit
   would carry Polybius 15.6.2 directly, instead of folding it into `rest`. It is not attempted because no source
   gives the deficit's size.
+
+## Deep phase-by-phase match and the commanded pursuit re-gate (dh_, 2026-12-02)
+
+Base: origin/main (2026-12-02, after 89a6284). 8 seeds: fidelity 81.9, Rome 8 of 8. The sources are those
+already read for this report (Polybius 15.9-15.14 and Livy 30.33-35 [V], earlier session). The sim column is
+from the eval checkpoints and a seed 1 run.
+
+| P | time | history | sim | match |
+|---|---|---|---|---|
+| P1 | 07:00-07:15 | The elephants charge. The trumpets panic some of them, they pass down the lanes, and others turn onto their own horse (Pol. 15.12.1-4) | eleph_spent 1.00, k_elephants 0.76 | yes |
+| P2 | 07:08-07:12 | Laelius and Masinissa charge the horse on both wings and rout it (Pol. 15.12.5) | k_laelius 0.78, k_masinissa 0.76; allies routed 07:12, Carthaginian horse by 07:30 (car_cav_r_routed 0.83) | yes |
+| P3 | 07:15-09:30 | They pursue the beaten horse off the field and are away "a long time" (Pol. 15.12.6, 15.14.7) | **Masinissa is recalled at 07:12, as soon as no body of his is in the Pursuing act**, and led to the nearest fight: the Carthaginian horse, then the mercenaries. k_cav_away 0.06 (in contact with Carthaginian foot for 57 min from 07:29) | **first divergence** |
+| P4 | 07:15-07:50 | The hastati break the mercenaries; the second line takes them in | k_hast_mercs 1.00, mercs_break 1.00 | yes |
+| P5 | 07:50-08:30 | The hastati against the second line, which is beaten (Pol. 15.13) | k_second_line 0.98 | yes |
+| P6 | ~08:30 | Scipio recalls the hastati and brings up the principes and triarii on their flanks (Pol. 15.14.1-4) | the re-form order fires at 09:38; zd0830 principes and triarii z 1.9 (still at y 1388) | late |
+| P7 | 08:30-09:30 | The lines meet the veterans; the fight is long and equal (15.14.5-6) | vets_contact 1.00, k_vets_clash 0.74, k_vets_fight 0.69 | yes |
+| P8 | ~09:30 | Masinissa and Laelius come back "at the proper moment" and fall on the rear; Hannibal's army is cut down (15.14.7-9) | k_cav_rear 0.49 (first rear contact 09:10); zd0930_rom_cav_l z 5.2, rom_cav_r z 3.3; army break 10:06 median | early and from the wrong place |
+
+### The commanded pursuit patch (/tmp/claude-0/cp_s), re-gated on current main
+
+The patch's switches are `order_pursuit_k` (horse under an attack-and-pursue order rides down fugitives of the
+beaten command within sight) and `chased_flee_k` (pursued fugitives neither halt nor rally). It was rebased onto
+main, with one conflict in tuning.rs (alongside eleph_amok_k), and run with the existing `wing_pursuit_k` and
+`recall_rear_k`.
+
+The seed 1 trace showed a defect. With `order_pursuit_k` on, the recall's wait (wing_pursuit_k: "while any of
+the quarry is on the field") is switched off, and nothing replaces it. Masinissa's bodies are in hand contact
+with the last of the allies, so none is in the Pursuing act, and the recall fires at 07:12:40 (BSIM_DEBUG_RECALL:
+quarry beaten 0.625). The improvement is a replacement wait in command.rs `recall_pursuit`: under
+`order_pursuit_k` the recall waits while a fugitive of the quarry is within sight of one of the command's horse
+bodies and in reach of a pursuit (`pursuit_lane_clear`). With it Masinissa stays on his quarry to 07:43, but is
+then recalled to the nearest fight, the mercenaries' front.
+
+Zama at 8 seeds, local (fastrel), same main:
+
+| switches | original patch | with the recall fix | k_cav_away | k_cav_rear | zd0930_rom_cav_r |
+|---|---|---|---|---|---|
+| none (base) | 81.9 | 81.9 | 0.06 | 0.49 | 0.08 |
+| order_pursuit | 78.7 | 80.6 | 0.08 | 0.26 | 0.08 |
+| + chased_flee | 79.1 | 77.9 | 0.08 | 0.06 | 0.10 |
+| + wing_pursuit | 76.6 | 78.8 | 0.12 | 0.14 | 0.14 |
+| + recall_rear | 78.3 | 76.3 | 0.21 | 0.15 | 0.28 |
+| wing_pursuit + recall_rear only | | 76.0 | 0.06 | 0.19 | 0.18 |
+
+Every arm is worse on Zama, the battle the patch was built for. A 15-battle pod A/B was therefore not run, and
+the patch was not landed. The improved version, with its switches at 0, is kept at
+/tmp/claude-0/cp_s/cp_commanded_pursuit_v2.patch.
+
+What the arms show:
+
+- **Keeping the horse on its quarry works.** k_cav_away rises from 0.06 to 0.21 at most.
+- **The return does not work.** Once the quarry is gone, the horse is sent either to the nearest fight, or
+  (recall_rear_k) round to the rear of whichever line is locked, at whatever time that happens. Neither
+  reproduces "at the proper moment" at about 09:30. The rear contact moves later or vanishes (k_cav_rear
+  0.49 -> 0.06-0.26), and the Carthaginian break moves earlier (10:06 -> 09:27-09:45).
+- **Laelius never returns in any arm** (zd0930_rom_cav_l z 3.6-5.3).
+- **chased_flee_k carries the fugitives off the map**, and the pursuers follow them.
+
+**Open:** a sourced rule for when a pursuit ends and the horse comes back. For example, the pursuers' horses
+spent over the distance actually ridden (Xenophon, Hipparchicus 5), with the ride back counted. This belongs
+with the pursuit owner (zp_) and the recall-target question in pursuit_return_report.md section 2 (the facing
+owner's veterans).
