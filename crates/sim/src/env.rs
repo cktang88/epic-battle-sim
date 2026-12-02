@@ -17,6 +17,8 @@ pub struct Env {
     pub fog_vis: f32,
     pub light: f32,
     pub wind: V2,
+    /// Wind speed now (m/s): `wind_speed`, or `wind_t` at this hour.
+    pub wind_speed: f32,
     /// Coarse smoke grid (50 m cells).
     pub smoke: Vec<f32>,
     pub sw: usize,
@@ -46,6 +48,7 @@ impl Env {
             fog_vis: 1e9,
             light: 1.0,
             wind: V2::from_bearing(w.wind_bearing.to_radians()) * w.wind_speed,
+            wind_speed: w.wind_speed,
             smoke: vec![0.0; sw * sh],
             sw,
             sh,
@@ -61,6 +64,10 @@ impl Env {
         self.rain = if self.w.rain.is_empty() { 0.0 } else { interp(&self.w.rain, hours) };
         // rain wets ground; ground slowly dries
         self.wet = (self.wet + self.rain * dt / 3600.0 * 0.5 - dt / (3600.0 * 24.0)).clamp(0.0, 1.0);
+        if !self.w.wind_t.is_empty() {
+            self.wind_speed = interp(&self.w.wind_t, hours).max(0.0);
+            self.wind = V2::from_bearing(self.w.wind_bearing.to_radians()) * self.wind_speed;
+        }
         self.fog_vis = if self.w.fog.is_empty() { 1e9 } else { interp(&self.w.fog, hours).max(30.0) };
         let clock = self.start_clock + t;
         // light: 0 night, 1 day; ~40 min civil twilight ramps
@@ -126,6 +133,15 @@ impl Env {
             s += self.smoke_at(a.lerp(b, i as f32 / n as f32));
         }
         s / (n + 1) as f32
+    }
+    /// (dust_k) Share of full blinding dust the wind lifts off the ground now: none below Beaufort
+    /// force 4 ("raises dust and loose paper", 5.5 m/s), rising linearly to full at force 6 ("strong
+    /// breeze", 10.8 m/s; Appian, Hann. 22: "a strong and blinding wind"), times the dry share of
+    /// the ground (wet ground gives no dust).
+    pub fn dust_lift(&self) -> f32 {
+        const RAISE_MS: f32 = 5.5;
+        const FULL_MS: f32 = 10.8;
+        ((self.wind_speed - RAISE_MS) / (FULL_MS - RAISE_MS)).clamp(0.0, 1.0) * (1.0 - self.wet).clamp(0.0, 1.0)
     }
     /// Visibility range (m) at a point given fog & light.
     pub fn vis_range(&self, p_elev: f32) -> f32 {

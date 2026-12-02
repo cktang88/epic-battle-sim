@@ -1417,6 +1417,18 @@ pub struct Tuning {
     /// shoots at its rate x (1 - ground wetness), and takes no rain misfire (a bow does not
     /// misfire: data_audit.md 3). Curtius 8.14.19, verified in the Latin (LacusCurtius). 0 = old.
     pub ground_rest_k: f32,
+    /// (dust_k) 1 = dust blown into a body's face takes its sight: a wind over dry ground raises
+    /// dust from Beaufort force 4 ("raises dust and loose paper", 5.5 m/s), and the share lifted
+    /// rises linearly to full at force 6 ("strong breeze", 10.8 m/s), the "strong and blinding
+    /// wind" that carried dust "into the eyes of the Romans, which prevented them from seeing their
+    /// enemies" (Appian, Hann. 22; Livy 22.46.9 "prospectum ademit"; Plutarch, Fabius 16). It is
+    /// scaled by the dry share of the ground (1 - wetness) and by how squarely the wind meets the
+    /// body's front (the cosine; none with the wind abeam or behind). Sight is 1 / (1 + smoke_k x
+    /// dust), the conversion dense powder smoke already uses: the shooter's aim (Appian 22: "the
+    /// impetus of the Roman missiles was lessened") and the shield's warding of blows and missiles
+    /// the man cannot see coming (Appian 22: "not being able to see and avoid the enemy's weapons").
+    /// 0 = no dust (before).
+    pub dust_k: f32,
     /// (first_break_k) 1 = when both armies have broken by the end, the one that broke first is
     /// beaten: it left the field to the other, whose own break came later, in the pursuit. 0 = old
     /// (zones held, then relative losses, as when neither has broken).
@@ -2266,6 +2278,7 @@ impl Default for Tuning {
             fat_target: 2.0,
             reshape_edge_k: 1.0,
             ground_rest_k: 1.0,
+            dust_k: 1.0,
             first_break_k: 1.0,
             chariot_wheel_k: 1.0,
             army_rule: 1.0,

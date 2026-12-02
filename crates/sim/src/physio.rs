@@ -210,7 +210,7 @@ impl World {
         let elev = (std::f32::consts::PI * ph).dsin() * w.sun_peak;
         let cloud = (w.cloud + self.env.rain).min(1.0);
         let irr = 900.0 * elev * (1.0 - 0.75 * cloud);
-        let wind = w.wind_speed;
+        let wind = self.env.wind_speed;
         let wet = self.env.wet;
         let raining = self.env.rain;
         for i in 0..self.els.len() {

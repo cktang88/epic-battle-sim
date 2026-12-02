@@ -5,6 +5,83 @@
  "libraries": [
   "ancient"
  ],
+ "library": {
+  "unit_types": [
+   {
+    "id": "gallic_warrior_naked",
+    "clo": 0.15,
+    "name": "Gallic warband (naked, Cannae)",
+    "kind": "infantry",
+    "weapons": [
+     {
+      "weapon": "javelin",
+      "per_man": 0.4
+     }
+    ],
+    "melee": 0.017,
+    "melee_pen": 0.55,
+    "reach": 1.2,
+    "protection": {
+     "missile": 0.05,
+     "melee": 0.05,
+     "shield": 0.18
+    },
+    "load_kg": 12,
+    "walk": 1.25,
+    "run": 3.5,
+    "formations": [
+     "deep_mass",
+     "sword_order"
+    ],
+    "default_formation": "deep_mass",
+    "shock": 1.1,
+    "terror": 1.1,
+    "quality": 0.6,
+    "discipline": 0.45,
+    "pursuit": 0.02,
+    "tags": [
+     "infantry",
+     "warband"
+    ],
+    "note": "The Celts at Cannae fought naked (Polybius 3.114.4 [V, Loeb/Thayer]: 'the Gauls naked'; Livy 22.46.6: naked above the navel): body protection is the library's unarmoured man (balearic_slinger: melee 0.05, missile 0.05) in place of the generic warband's 0.25; the shield (0.18), weapons and everything else are the library gallic_warrior's. circ_cannae_report.md."
+   },
+   {
+    "id": "iberian_scutarius_tunic",
+    "clo": 0.4,
+    "name": "Iberian scutarii (linen tunics, Cannae)",
+    "kind": "infantry",
+    "weapons": [
+     {
+      "weapon": "javelin",
+      "per_man": 1.0
+     }
+    ],
+    "melee": 0.017,
+    "melee_pen": 0.55,
+    "reach": 1.0,
+    "protection": {
+     "missile": 0.05,
+     "melee": 0.05,
+     "shield": 0.22
+    },
+    "load_kg": 16,
+    "walk": 1.25,
+    "run": 3.5,
+    "formations": [
+     "sword_order",
+     "deep_mass"
+    ],
+    "default_formation": "sword_order",
+    "shock": 1.0,
+    "quality": 0.7,
+    "discipline": 0.6,
+    "tags": [
+     "infantry"
+    ],
+    "note": "The Iberians at Cannae stood in 'short tunics bordered with purple' (Polybius 3.114.4 [V]; Livy 22.46.6 linen tunics), no body armour named: body protection is the library's unarmoured man (0.05/0.05) in place of 0.35/0.40; the scutum (0.22) and the rest are the library iberian_scutarius's. circ_cannae_report.md."
+   }
+  ]
+ },
  "era": "ancient",
  "start": "06:30",
  "duration_h": 7.0,
@@ -75,22 +152,43 @@
   "temp_c": 30,
   "sunrise": "05:30",
   "sunset": "19:30",
-  "wind_bearing": 315,
-  "wind_speed": 5
+  "wind_bearing": 302,
+  "wind_speed": 5,
+  "wind_t": [
+   [
+    0,
+    2
+   ],
+   [
+    0.167,
+    2
+   ],
+   [
+    1.333,
+    10.8
+   ],
+   [
+    7,
+    10.8
+   ]
+  ],
+  "circ_note": "Wind (circ_cannae_report.md): the Volturnus blew dust into the Romans' faces (Livy 22.43.10-11, 22.46.9 [V, Roberts]; Appian Hann. 20, 22-23 [V, White/Livius]; Plutarch Fab. 16 [S]). Bearing: Pliny NH 2.119 [V, Latin, LacusCurtius] puts the Vulturnus 'ab oriente brumali', the winter-solstice sunrise, azimuth 122 deg at Cannae's latitude 41.3 N (cos A = sin(-23.44)/cos 41.3), so the wind blows toward 302 (was 315, unsourced). In Polybius' frame (Romans facing south, 3.113.2, 3.114.8) that is 58 deg off the Roman front; Livy's frame has the Romans facing north (22.46.8) and is not used. Speed: Appian 22 'a strong and blinding wind' = Beaufort force 6 'strong breeze', lower bound 10.8 m/s (was 5, unsourced). Time: Hannibal 'protracted the time till about the second hour so that the wind might come to his aid' and the wind rose when the battle was joined (Appian 20, 22): the engine's default 2 m/s until the second hour begins (06:40; hours of 70 min from 05:30 sunrise), rising linearly to 10.8 m/s at its end (07:50). Sun: neither side faced the rising sun (Polybius 3.114.8 [V]; Livy 22.46.8 'obliquely'): nothing to encode. Ground dry: 'campis torridis siccitate' (Livy 22.43.10)."
  },
  "sides": [
   {
    "id": "rom",
    "name": "Romans and allies",
    "color": "#c0392b",
-   "chief": "rom_army", "chief_note": "The consuls commanded on alternate days; on the day of battle the command was Varro's (Polybius 3.110.4, 3.113.1)",
+   "chief": "rom_army",
+   "chief_note": "The consuls commanded on alternate days; on the day of battle the command was Varro's (Polybius 3.110.4, 3.113.1)",
    "retreat_bearing": 0
   },
   {
    "id": "car",
    "name": "Carthaginians",
    "color": "#2c3e8a",
-   "chief": "car_army", "chief_note": "Hannibal (Polybius 3.114.7)",
+   "chief": "car_army",
+   "chief_note": "Hannibal (Polybius 3.114.7)",
    "retreat_bearing": 180
   }
  ],
@@ -239,10 +337,11 @@
          ],
          "formation": "manipular",
          "ranks": 32,
-         "experience": 0.45,
+         "experience": 0.23,
          "motivation": 0.0,
          "rest": 0.7,
-         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth.",
+         "circ_note": "Half the legions newly raised: eight legions, a thing never done before (Polybius 3.107.9-10 [V]), four of them new (Livy 22.36.2-4 [V, Roberts]; Polybius 3.106.5 and 3.108.6-7: the earlier defeats were put down to 'newly raised and quite untrained levies'). Which legions stood where is not recorded, so each body takes the mean: (4 x 0 raw recruits, the experience scale's floor, + 4 x 0.45, the scenario's value for the legions in the field since 217) / 8 = 0.23 (was 0.45). Triarii, the oldest men (Polybius 6.21.7-9), keep 0.5. circ_cannae_report.md."
         },
         {
          "type": "roman_legionary",
@@ -262,10 +361,11 @@
          ],
          "formation": "manipular",
          "ranks": 32,
-         "experience": 0.45,
+         "experience": 0.23,
          "motivation": 0.0,
          "rest": 0.7,
-         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth.",
+         "circ_note": "Half the legions newly raised: eight legions, a thing never done before (Polybius 3.107.9-10 [V]), four of them new (Livy 22.36.2-4 [V, Roberts]; Polybius 3.106.5 and 3.108.6-7: the earlier defeats were put down to 'newly raised and quite untrained levies'). Which legions stood where is not recorded, so each body takes the mean: (4 x 0 raw recruits, the experience scale's floor, + 4 x 0.45, the scenario's value for the legions in the field since 217) / 8 = 0.23 (was 0.45). Triarii, the oldest men (Polybius 6.21.7-9), keep 0.5. circ_cannae_report.md."
         },
         {
          "type": "roman_triarius",
@@ -341,10 +441,11 @@
          ],
          "formation": "manipular",
          "ranks": 32,
-         "experience": 0.45,
+         "experience": 0.23,
          "motivation": 0.0,
          "rest": 0.7,
-         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth.",
+         "circ_note": "Half the legions newly raised: eight legions, a thing never done before (Polybius 3.107.9-10 [V]), four of them new (Livy 22.36.2-4 [V, Roberts]; Polybius 3.106.5 and 3.108.6-7: the earlier defeats were put down to 'newly raised and quite untrained levies'). Which legions stood where is not recorded, so each body takes the mean: (4 x 0 raw recruits, the experience scale's floor, + 4 x 0.45, the scenario's value for the legions in the field since 217) / 8 = 0.23 (was 0.45). Triarii, the oldest men (Polybius 6.21.7-9), keep 0.5. circ_cannae_report.md."
         },
         {
          "type": "roman_legionary",
@@ -364,10 +465,11 @@
          ],
          "formation": "manipular",
          "ranks": 32,
-         "experience": 0.45,
+         "experience": 0.23,
          "motivation": 0.0,
          "rest": 0.7,
-         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth.",
+         "circ_note": "Half the legions newly raised: eight legions, a thing never done before (Polybius 3.107.9-10 [V]), four of them new (Livy 22.36.2-4 [V, Roberts]; Polybius 3.106.5 and 3.108.6-7: the earlier defeats were put down to 'newly raised and quite untrained levies'). Which legions stood where is not recorded, so each body takes the mean: (4 x 0 raw recruits, the experience scale's floor, + 4 x 0.45, the scenario's value for the legions in the field since 217) / 8 = 0.23 (was 0.45). Triarii, the oldest men (Polybius 6.21.7-9), keep 0.5. circ_cannae_report.md."
         },
         {
          "type": "roman_triarius",
@@ -442,10 +544,11 @@
          ],
          "formation": "manipular",
          "ranks": 32,
-         "experience": 0.45,
+         "experience": 0.23,
          "motivation": 0.0,
          "rest": 0.7,
-         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth.",
+         "circ_note": "Half the legions newly raised: eight legions, a thing never done before (Polybius 3.107.9-10 [V]), four of them new (Livy 22.36.2-4 [V, Roberts]; Polybius 3.106.5 and 3.108.6-7: the earlier defeats were put down to 'newly raised and quite untrained levies'). Which legions stood where is not recorded, so each body takes the mean: (4 x 0 raw recruits, the experience scale's floor, + 4 x 0.45, the scenario's value for the legions in the field since 217) / 8 = 0.23 (was 0.45). Triarii, the oldest men (Polybius 6.21.7-9), keep 0.5. circ_cannae_report.md."
         },
         {
          "type": "roman_legionary",
@@ -465,10 +568,11 @@
          ],
          "formation": "manipular",
          "ranks": 32,
-         "experience": 0.45,
+         "experience": 0.23,
          "motivation": 0.0,
          "rest": 0.7,
-         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth."
+         "layout_note": "32 deep: Polybius 3.113.3, at Cannae the maniples were placed closer together than usual and each made many times deeper than its front. At the Polybian 1.8 m file (18.30.6-9) a 520-man body (about four maniples) 32 deep is 29 m wide in its 30 m slot, each maniple about 4 files by 32 ranks, intervals all but closed; the first line keeps Goldsworthy's 1,050-1,500 m (here 1,200 m) and the three lines ~130 m depth.",
+         "circ_note": "Half the legions newly raised: eight legions, a thing never done before (Polybius 3.107.9-10 [V]), four of them new (Livy 22.36.2-4 [V, Roberts]; Polybius 3.106.5 and 3.108.6-7: the earlier defeats were put down to 'newly raised and quite untrained levies'). Which legions stood where is not recorded, so each body takes the mean: (4 x 0 raw recruits, the experience scale's floor, + 4 x 0.45, the scenario's value for the legions in the field since 217) / 8 = 0.23 (was 0.45). Triarii, the oldest men (Polybius 6.21.7-9), keep 0.5. circ_cannae_report.md."
         },
         {
          "type": "roman_triarius",
@@ -741,7 +845,7 @@
        "echelon": "brigade",
        "units": [
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W front 1",
@@ -757,7 +861,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W front 2",
@@ -773,7 +877,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W front 3",
@@ -789,7 +893,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W front 4",
@@ -805,7 +909,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W front 5",
@@ -821,7 +925,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 1",
@@ -837,7 +941,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 2",
@@ -853,7 +957,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 3",
@@ -869,7 +973,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 4",
@@ -885,7 +989,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians W rear 5",
@@ -918,7 +1022,7 @@
        "echelon": "brigade",
        "units": [
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 1",
@@ -943,7 +1047,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 2",
@@ -968,7 +1072,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 3",
@@ -993,7 +1097,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 4",
@@ -1018,7 +1122,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 5",
@@ -1043,7 +1147,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 6",
@@ -1068,7 +1172,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 7",
@@ -1093,7 +1197,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 8",
@@ -1118,7 +1222,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W front 9",
@@ -1143,7 +1247,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 1",
@@ -1168,7 +1272,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 2",
@@ -1193,7 +1297,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 3",
@@ -1218,7 +1322,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 4",
@@ -1243,7 +1347,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 5",
@@ -1268,7 +1372,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 6",
@@ -1293,7 +1397,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 7",
@@ -1318,7 +1422,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 8",
@@ -1343,7 +1447,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls W rear 9",
@@ -1387,7 +1491,7 @@
        "echelon": "brigade",
        "units": [
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 1",
@@ -1412,7 +1516,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 2",
@@ -1437,7 +1541,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 3",
@@ -1462,7 +1566,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 4",
@@ -1487,7 +1591,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 5",
@@ -1512,7 +1616,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 6",
@@ -1537,7 +1641,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 7",
@@ -1562,7 +1666,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 8",
@@ -1587,7 +1691,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E front 9",
@@ -1612,7 +1716,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 1",
@@ -1637,7 +1741,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 2",
@@ -1662,7 +1766,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 3",
@@ -1687,7 +1791,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 4",
@@ -1712,7 +1816,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 5",
@@ -1737,7 +1841,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 6",
@@ -1762,7 +1866,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 7",
@@ -1787,7 +1891,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 8",
@@ -1812,7 +1916,7 @@
          }
         },
         {
-         "type": "gallic_warrior",
+         "type": "gallic_warrior_naked",
          "count": 1,
          "men": 500,
          "name": "Gauls E rear 9",
@@ -1856,7 +1960,7 @@
        "echelon": "brigade",
        "units": [
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E front 1",
@@ -1872,7 +1976,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E front 2",
@@ -1888,7 +1992,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E front 3",
@@ -1904,7 +2008,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E front 4",
@@ -1920,7 +2024,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E front 5",
@@ -1936,7 +2040,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 1",
@@ -1952,7 +2056,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 2",
@@ -1968,7 +2072,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 3",
@@ -1984,7 +2088,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 4",
@@ -2000,7 +2104,7 @@
          "rest": 0.7
         },
         {
-         "type": "iberian_scutarius",
+         "type": "iberian_scutarius_tunic",
          "count": 1,
          "men": 450,
          "name": "Iberians E rear 5",
@@ -2291,7 +2395,23 @@
     "pace": "quick"
    },
    "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
-   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_w", "dist": 250, "gap": 200}}]},
+   "sourced_when": {
+    "any": [
+     {
+      "zone_held": {
+       "zone": "pocket",
+       "side": "rom"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "car_lib_w",
+       "dist": 250,
+       "gap": 200
+      }
+     }
+    ]
+   },
    "sourced_note": "Polybius 3.115.8-9: the Romans, following the yielding Celts into the centre, came so far that they had the Libyans on both flanks; then the Libyans faced inward and charged. Read as Roman bodies within 250 m of the Libyan block (its half-depth plus a charge run of ~200 m [D]). Replaces centre fatigue > 0.5, which the engine never reaches (bug hunt morale.md 4).",
    "when": {
     "any": [
@@ -2321,7 +2441,23 @@
     "pace": "quick"
    },
    "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
-   "sourced_when": {"any": [{"zone_held": {"zone": "pocket", "side": "rom"}}, {"enemy_near": {"command": "car_lib_e", "dist": 250, "gap": 200}}]},
+   "sourced_when": {
+    "any": [
+     {
+      "zone_held": {
+       "zone": "pocket",
+       "side": "rom"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "car_lib_e",
+       "dist": 250,
+       "gap": 200
+      }
+     }
+    ]
+   },
    "sourced_note": "As entry 11, east wing (Polybius 3.115.8-9).",
    "when": {
     "any": [

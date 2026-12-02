@@ -101,6 +101,11 @@ pub struct Weather {
     pub wind_bearing: f32,
     #[serde(default = "default_wind")]
     pub wind_speed: f32,
+    /// Wind speed (m/s) over time: [[hours_from_start, m/s], ...], for a wind that rises or falls
+    /// during the day (Appian, Hann. 20 and 22: the Volturnus rose as the battle was joined); empty =
+    /// `wind_speed` all day.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wind_t: Vec<[f32; 2]>,
     /// Fog visibility (m) over time: [[hours, vis_m], ...]; empty = clear.
     #[serde(default)]
     pub fog: Vec<[f32; 2]>,
@@ -155,6 +160,7 @@ impl Default for Weather {
             ground_wet: 0.0,
             wind_bearing: 90.0,
             wind_speed: 2.0,
+            wind_t: vec![],
             fog: vec![],
             fog_below: None,
             sunrise: default_sunrise(),

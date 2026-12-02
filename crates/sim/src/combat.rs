@@ -57,6 +57,25 @@ pub fn defeat_prob(pen: f32, prot: f32) -> f32 {
 }
 
 impl World {
+    /// (dust_k) The share of body `i`'s sight left by the dust blown into its face: 1 / (1 +
+    /// smoke_k x dust), dust = the share the wind lifts (Env::dust_lift) x how squarely the wind
+    /// meets its front (cosine of the wind's way against its facing; none abeam or from behind).
+    /// "A strong and blinding wind rose carrying dust into the eyes of the Romans, which prevented
+    /// them from seeing their enemies" (Appian, Hann. 22; Livy 22.46.9). 1 with dust_k off.
+    pub fn dust_sight(&self, i: usize) -> f32 {
+        if self.tun.dust_k <= 0.0 {
+            return 1.0;
+        }
+        let lift = self.env.dust_lift();
+        if lift <= 0.0 || self.env.wind_speed <= 0.0 {
+            return 1.0;
+        }
+        let e = &self.els[i];
+        let into_face = -(self.env.wind * (1.0 / self.env.wind_speed)).dot(V2::from_bearing(e.facing));
+        let dust = self.tun.dust_k * lift * into_face.max(0.0);
+        1.0 / (1.0 + self.tun.smoke_k * dust)
+    }
+
     pub fn protection(&self, ei: usize, class: DamageClass, aspect: Aspect, melee: bool) -> f32 {
         let e = &self.els[ei];
         let p = &self.reg.unit_types[e.ut].protection;
@@ -65,6 +84,9 @@ impl World {
             Aspect::Flank => 0.35,
             Aspect::Rear => 0.0,
         };
+        // (dust_k) a shield wards only the blows and missiles the man sees coming (Appian, Hann. 22:
+        // "not being able to see and avoid the enemy's weapons")
+        let shield_f = shield_f * self.dust_sight(ei);
         if melee {
             // (press_k) the shield's warding share needs room to move it: x the share of men with room
             let ward = if self.tun.press_k > 0.0 && e.kind == Kind::Infantry { 1.0 - e.packed.clamp(0.0, 1.0) } else { 1.0 };
@@ -128,7 +150,8 @@ impl World {
         let tf = &self.reg.formations[t.form];
         let tterr = self.terrain.def_at(t.pos);
         let smoke = self.env.smoke_along(e.pos, t.pos);
-        let vis_smoke = 1.0 / (1.0 + smoke * self.tun.smoke_k);
+        // (dust_k) the shooter's own sight, with dust blown into his eyes (Appian, Hann. 22)
+        let vis_smoke = 1.0 / (1.0 + smoke * self.tun.smoke_k) * self.dust_sight(i);
         let vis_r = self.env.vis_range(self.terrain.elev_at(t.pos));
         let vis_fog = if r > vis_r { (vis_r / r).powi(2) } else { 1.0 };
         let geo = self.tun.fire_geo > 0.0;
