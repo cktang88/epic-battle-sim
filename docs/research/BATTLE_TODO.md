@@ -187,8 +187,13 @@ when they land work. Keep entries short and link to the audit report.
   map at once, but it is an engine change.
 - [done this landing] P4 trigger: Uxbridge's sourced cause (Siborne pp. 406-412): d'Erlon's foot within 250 m of
   the Union Brigade, i.e. at the hedge. The order now comes at 13:42-13:44.
-- [blocked passage of lines] P4: the Union Brigade cannot pass through Kempt's and Pack's intervals, so it reaches
-  the columns late or never (k_heavies 0.29).
+- [done this landing] P4 passage of lines: `horse_lane_k`. Formed foot opens lanes for its own horse going in to the
+  charge (Siborne p. 414: "intervals were made for the Dragoons by the wheeling of companies; in others, by that of
+  subdivisions or of sections"; p. 494). Waterloo k_heavies 0.41 -> 0.61 at 16 seeds. Pod 24 seeds -3.7 (neutral;
+  Austerlitz -1.4, Hydaspes -1.1).
+- [open, pursuit/return owner] P4 after the lanes: Kempt's brigade follows the beaten columns down into the valley
+  (y ~2860) and is there when Milhaud's cuirassiers come at 16:10. So Ney's horse fights Kempt, not the squares on
+  the ridge (k_cav_squares 0.66 -> 0.41).
 - [blocked pursuit/rally owner] P6: Milhaud's divisions are spent in the counter-charge and do not rally for Ney's
   charges (dp_milhaud_squares 0.06). After that, the route by La Belle Alliance and the valley west of the road
   (Houssaye pp. 188-189).

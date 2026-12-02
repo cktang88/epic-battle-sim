@@ -227,6 +227,9 @@ pub struct Element {
     /// (screen_pass_k) Light troops giving way to their own line coming up behind them: falling
     /// back through it to here, then rejoining their order.
     pub screen_back: Option<V2>,
+    /// (horse_lane_k) Horse going in to the charge through its own formed foot, which opens lanes
+    /// for it: a passage of lines while it is in or against the foot's ground.
+    pub lane_pass: bool,
     /// (relief_k) Clear gap (m) this supporting body keeps behind the friendly body ahead of it.
     pub sup_gap: f32,
     /// (relief_k) Where and facing which way this body was drawn up: which line of its command it
@@ -1244,6 +1247,7 @@ impl World {
                 relief_back: None,
                 relief_for: None,
                 screen_back: None,
+                lane_pass: false,
                 sup_gap: 0.0,
                 beaten_t: -1e9,
                 pedem: None,

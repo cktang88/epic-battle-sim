@@ -3128,7 +3128,7 @@ impl World {
         // intervals by covering_friend and relieve_lines)
         let relief_line = self.cmds[self.els[i].cmd].doctrine.relief == Some(true);
         let screen = if self.tun.charge_screen_k > 0.0 && !relief_line && d < charge_d * 1.5 && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) {
-            self.screening_friend(i, j).map(|k| {
+            self.screening_friend(i, j).filter(|&k| !(self.tun.horse_lane_k > 0.0 && kind == Kind::Cavalry && self.els[k].kind == Kind::Infantry && style == AttackStyle::Shock)).map(|k| {
                 // ground it can close up through: only to a friend standing before its own front
                 let fwd = V2::from_bearing(self.els[i].axis);
                 let rel = self.els[k].pos - self.els[i].pos;

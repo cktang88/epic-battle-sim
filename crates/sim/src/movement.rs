@@ -61,6 +61,9 @@ impl World {
         if self.tun.screen_pass_k > 0.0 {
             self.screen_pass();
         }
+        if self.tun.horse_lane_k > 0.0 {
+            self.horse_lanes();
+        }
         // (phys.rs) friends standing inside each other draw apart before anyone marches: stepping
         // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
         self.resolve_friend_overlaps(false);
@@ -1092,7 +1095,7 @@ impl World {
             return true;
         }
         // (screen_pass_k) light troops falling back through their own line coming up behind them
-        if e.screen_back.is_some() {
+        if e.screen_back.is_some() || e.lane_pass {
             return true;
         }
         if self.tun.line_room_k >= 2.0 {
@@ -1110,6 +1113,58 @@ impl World {
     /// Poitiers II.17 'qui posteriores fuere fiunt primi'): they fall back straight through it, a
     /// passage of lines (`passing_base`), to stand just behind its rear rank, and take up their
     /// order again once there (or if the passage is cut short: broken, caught in hand contact).
+    /// (horse_lane_k) Formed foot opens lanes for its own horse going in to the charge: the horse
+    /// passes through it (a passage of lines, `passing_base`) while it stands in or against the
+    /// foot's ground with its front towards it. Siborne 1848 p. 414 [V], the Union Brigade at
+    /// Pack's brigade: 'it passed through the latter as well, and as quickly as it could: in some
+    /// instances intervals were made for the Dragoons by the wheeling of companies; in others, by
+    /// that of subdivisions or of sections: but generally the passage was effected in rather an
+    /// irregular manner'; p. 494, the Prussian hussars 'moved through the intervals of the
+    /// Infantry, and formed up in front'.
+    pub(crate) fn horse_lanes(&mut self) {
+        let n = self.els.len();
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        for i in 0..n {
+            let on = {
+                let e = &self.els[i];
+                e.kind == Kind::Cavalry
+                    && e.fighting()
+                    && !e.state.fleeing()
+                    && !e.melee_any
+                    && e.mode == Mode::Attack
+                    && matches!(e.act, Act::Moving | Act::Charging)
+                    && e.style == crate::scenario::AttackStyle::Shock
+                    && self.reg.formations[e.form].file_w < 2.0
+            };
+            if !on {
+                self.els[i].lane_pass = false;
+                continue;
+            }
+            let e = &self.els[i];
+            let ib = e.obb();
+            let fwd = V2::from_bearing(e.facing);
+            nb.clear();
+            self.grid.query(e.pos, ib.radius() + 80.0, |k| nb.push(k));
+            let mut hit = false;
+            for &k in &nb {
+                let k = k as usize;
+                let o = &self.els[k];
+                if k == i || o.side != e.side || o.kind != Kind::Infantry || !self.formed_body(k) || o.state.fleeing() || o.melee_any || !o.contacts.is_empty() {
+                    continue;
+                }
+                let g = ib.gap(&o.obb());
+                // (in its ground, or against it with the foot ahead of its front)
+                // (a horse brought to a stand in the foot's ground is not passing it: it walks out
+                // by the tail of the passage, phs.tail)
+                if (g < 0.0 && e.vel.len() > 0.5) || (g >= 0.0 && g <= 2.0 && (o.pos - e.pos).dot(fwd) > 0.0) {
+                    hit = true;
+                    break;
+                }
+            }
+            self.els[i].lane_pass = hit;
+        }
+    }
+
     fn screen_pass(&mut self) {
         let n = self.els.len();
         for j in 0..n {

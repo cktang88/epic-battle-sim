@@ -2257,6 +2257,14 @@ pub struct Tuning {
     /// the Infantry, and formed up in front ... then advanced ... and drove back the French
     /// Chasseurs. (p. 494). 0 = old: the doctrine's style applies to horse as to foot.
     pub horse_doctrine_k: f32,
+    /// (horse_lane_k, circ_waterloo_report.md) 1 = formed foot opens lanes for its own horse going in
+    /// to the charge: the horse passes through the foot's ground as in a passage of lines, and does
+    /// not wait behind it for the way to clear (charge_screen_k). Siborne 1848 p. 414 [V]: the Union
+    /// Brigade 'passed through [Pack's infantry] as well, and as quickly as it could: in some
+    /// instances intervals were made for the Dragoons by the wheeling of companies; in others, by
+    /// that of subdivisions or of sections'; p. 494, the Prussian hussars 'moved through the
+    /// intervals of the Infantry'. 0 = old: friendly foot is solid to its own charging horse.
+    pub horse_lane_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2764,6 +2772,7 @@ impl Default for Tuning {
             edge_ground_k: 1.0,
             sweep_k: 1.0,
             horse_doctrine_k: 1.0,
+            horse_lane_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,
