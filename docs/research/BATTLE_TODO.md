@@ -249,6 +249,12 @@ when they land work. Keep entries short and link to the audit report.
   (16 seeds, fidelity 77-76 against 80). What is left is the hoplite missile protection (Spartiate 0.8, allied 0.75,
   no source, above melee_armor.md 7.2: bronze 0.6, linothorax 0.4) and the archers' 167 m stand-off on the rear.
   Neither is sourced yet; 0.6 alone gives 8% killed.
+- [done arrow_energy_k; last_stand_k default flip pending] Thermopylae: hoplite missile protection derived, no longer guessed. Bronze is
+  Williams' law x 0.67 (Matthew 38/72 J at 1/1.5 mm, Blyth 31-41 J) on a rounded plate, 0.8-1.5 mm thick. Persian
+  arrows are 24-52 J at release, falling as exp(-r/340) (Blyth via White 2019, Krentz). Armour covers 0.42 of the
+  man, the aspis 0.53 from the front. params/arrow_energy.md. Pod: arrows +2.4 (Marathon +4.6), last_stand on top
+  +5.7 (Thermopylae 78.2 -> 83.9). Both adopted. Leonidas killed 94%; Spartans killed still 0.23
+  (the 167 m stand-off and the hillock phase in 6% of runs).
 
 ### Zama (78; local 8 seeds 81.9 on 2026-12-02 main)
 - [open, dh_ searched] Laelius and Masinissa's return (pursuit ended by rallying the scattered horse): no quantifiable source found. Xenophon's

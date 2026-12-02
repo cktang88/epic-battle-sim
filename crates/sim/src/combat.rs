@@ -76,7 +76,85 @@ pub fn plate_defeat(blow: [f32; 2], plate: [f32; 2]) -> f32 {
     acc / N as f32
 }
 
+/// (arrow_energy_k) P(a missile of energy uniform on `e` J defeats metal armour of thickness uniform
+/// on `t` mm), the defeating energy k x 55 t^1.67 J (Williams' mild-steel law, k = the metal's share:
+/// bronze 0.67). With `oblique`, the strike falls anywhere across a rounded plate (sin of the angle
+/// from the normal uniform) and needs cos(angle)^-1.585 the energy (Matthew 2012: +10% at 20 deg,
+/// +200% at 60 deg), glancing off past 70 deg (Williams). Midpoint rule.
+pub fn energy_defeat(e: [f32; 2], t: [f32; 2], k: f32, oblique: bool) -> f32 {
+    const NA: usize = 16;
+    if !oblique {
+        return plate_defeat_k(e, t, k);
+    }
+    let mut acc = 0.0;
+    for a in 0..NA {
+        let sn = (a as f32 + 0.5) / NA as f32;
+        let cs = (1.0 - sn * sn).max(0.0).sqrt();
+        // past 70 degrees from the normal (cos 0.342) the point glances off
+        if cs < 0.342 {
+            continue;
+        }
+        acc += plate_defeat_k(e, t, k * cs.dpowf(-1.585));
+    }
+    acc / NA as f32
+}
+
+fn plate_defeat_k(blow: [f32; 2], plate: [f32; 2], k: f32) -> f32 {
+    const N: usize = 32;
+    let (e0, e1) = (blow[0].min(blow[1]), blow[0].max(blow[1]));
+    let (t0, t1) = (plate[0].min(plate[1]).max(0.01), plate[0].max(plate[1]).max(0.01));
+    let mut acc = 0.0;
+    for j in 0..N {
+        let t = t0 + (t1 - t0) * (j as f32 + 0.5) / N as f32;
+        let need = k * 55.0 * t.dpowf(1.67);
+        acc += if e1 - e0 < 1e-3 {
+            if e0 > need { 1.0 } else { 0.0 }
+        } else {
+            ((e1 - need) / (e1 - e0)).clamp(0.0, 1.0)
+        };
+    }
+    acc / N as f32
+}
+
+/// P(a missile of energy uniform on `e` J pierces a shield needing uniform `need` J).
+pub fn range_exceed(e: [f32; 2], need: [f32; 2]) -> f32 {
+    const N: usize = 32;
+    let (e0, e1) = (e[0].min(e[1]), e[0].max(e[1]));
+    let (n0, n1) = (need[0].min(need[1]), need[0].max(need[1]));
+    let mut acc = 0.0;
+    for j in 0..N {
+        let n = n0 + (n1 - n0) * (j as f32 + 0.5) / N as f32;
+        acc += if e1 - e0 < 1e-3 { if e0 > n { 1.0 } else { 0.0 } } else { ((e1 - n) / (e1 - e0)).clamp(0.0, 1.0) };
+    }
+    acc / N as f32
+}
+
 impl World {
+    /// (arrow_energy_k) The share of missiles of weapon `w` from range `r` that defeat body `t`'s
+    /// protection, by energy: a hit on the unarmoured part of the man (1 - armour_cover) defeats it;
+    /// a hit on the armour defeats it if its energy (release energy x exp(-r / arrow_decay_m)) exceeds
+    /// the armour's (energy_defeat, rounded plate); a hit on the shield (shield_share x `shield_f`, the
+    /// shield's share by aspect) must first pierce it (shield_j). None when the weapon carries no
+    /// release energy or the target no metal armour: the `pen` against `protection` rule applies.
+    pub fn arrow_defeat(&self, t: usize, w: &crate::data::WeaponDef, r: f32, shield_f: f32) -> Option<f32> {
+        if self.tun.arrow_energy_k <= 0.0 {
+            return None;
+        }
+        let ej = w.arrow_j?;
+        let ut = &self.reg.unit_types[self.els[t].ut];
+        let mm = ut.armour_mm?;
+        let f = if w.arrow_decay_m > 0.0 { (-r.max(0.0) / w.arrow_decay_m).dexp() } else { 1.0 };
+        let e = [ej[0] * f, ej[1] * f];
+        let c = ut.armour_cover.clamp(0.0, 1.0);
+        let body = (1.0 - c) + c * energy_defeat(e, mm, ut.armour_k, true);
+        let s = (ut.shield_share * shield_f).clamp(0.0, 1.0);
+        let through = match ut.shield_j {
+            Some(sj) => range_exceed(e, sj),
+            None => 1.0,
+        };
+        Some((1.0 - s) * body + s * through * body)
+    }
+
     /// The share of hand blows by body `x` that defeat body `y`'s protection on face `asp`:
     /// defeat_prob(melee_pen, protection), or (plate_blow_k) Williams' energy rule against plate.
     pub fn blow_pen(&self, x: usize, y: usize, asp: Aspect) -> f32 {
@@ -474,6 +552,8 @@ impl World {
             };
             let class_prot = self.protection_from(tj, w.class, aspect, false, Some(e.pos));
             let defeat = defeat_prob(w.pen, class_prot);
+            // (arrow_energy_k) the missile's energy at this range against the metal it meets
+            let defeat = self.arrow_defeat(tj, w, r, self.shield_aspect(tj, aspect, Some(e.pos)) * self.dust_sight(tj)).unwrap_or(defeat);
             let missile_def = if w.class == DamageClass::Missile && self.tun.fire_mdef <= 0.0 { tf.missile_def.max(0.1) } else { 1.0 };
             let mut cas;
             let mut dbg_tm = tf.target_mult;
@@ -510,6 +590,8 @@ impl World {
                                 } else {
                                     defeat
                                 };
+                                // (arrow_energy_k) the deep ranks' defeat by energy too, their shields raised
+                                let defeat_deep = if cover_on { self.arrow_defeat(tj, w, r, self.shield_aspect(tj, aspect, Some(e.pos)) * (1.0 - raise)).unwrap_or(defeat_deep) } else { defeat_deep };
                                 let k = (1.0 - deep) * defeat + deep * (1.0 - cover) * (1.0 - canopy) * defeat_deep;
                                 if crate::dbg_env("BSIM_DEBUG_COVER").map(|n| n == t.name).unwrap_or(false) {
                                     eprintln!("cover t={:.0} {} <- {} r={:.0} theta={:.0}deg deep={:.2} raise={:.2} cover={:.2} canopy={:.2} defeat {:.2}/{:.2} mult={:.2}",

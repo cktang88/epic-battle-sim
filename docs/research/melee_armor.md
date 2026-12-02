@@ -164,6 +164,9 @@ against a unit with `plate_mm`, by a measured energy rule:
 - Not covered: arrows (the same figures give ~0 against a breastplate, but the Gesta has arrows passing "through
   the sides and visors of the helmets", c. 13: gaps, not plate) and blunt trauma or knock-downs through
   undefeated plate (no measured rate found).
+- Arrows against bronze (`arrow_energy_k`): the same law x 0.67 for bronze, on a rounded plate, with the arrow's
+  energy at range and the share of the man the armour and shield cover. params/arrow_energy.md. Longbow and
+  crossbow against plate are not yet given release energies (the old rule applies).
 
 ### 7.2b Harness weight: the repo's 30-34 kg against Williams' 15 kg
 

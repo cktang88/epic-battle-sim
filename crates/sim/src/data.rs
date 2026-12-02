@@ -68,6 +68,13 @@ pub struct WeaponDef {
     /// Penetration in 0..1 "protection units" (see sim::combat::defeat_prob).
     #[serde(default = "one")]
     pub pen: f32,
+    /// (arrow_energy_k) Kinetic energy of the missile at release, J, as a [low, high] range (uniform).
+    /// None = the `pen` against `protection` rule.
+    #[serde(default)]
+    pub arrow_j: Option<[f32; 2]>,
+    /// (arrow_energy_k) Range over which the missile's energy falls by 1/e, m (drag). 0 = no loss.
+    #[serde(default)]
+    pub arrow_decay_m: f32,
     /// Armour penetration (mm RHA) by range, for AntiTank / vehicle guns.
     #[serde(default)]
     pub pen_mm: Vec<[f32; 2]>,
@@ -352,6 +359,22 @@ pub struct UnitTypeDef {
     /// None = no plate (the `protection` table applies).
     #[serde(default)]
     pub plate_mm: Option<[f32; 2]>,
+    /// (arrow_energy_k) Metal body armour against missiles: thickness, mm, as a [low, high] range
+    /// (uniform). None = the `protection` table applies to missiles.
+    #[serde(default)]
+    pub armour_mm: Option<[f32; 2]>,
+    /// (arrow_energy_k) Energy to defeat the armour metal as a share of Williams' mild steel (bronze 0.67).
+    #[serde(default = "one")]
+    pub armour_k: f32,
+    /// (arrow_energy_k) Share of a man's body, seen from front or rear, that the armour covers.
+    #[serde(default)]
+    pub armour_cover: f32,
+    /// (arrow_energy_k) Share of a man's body, seen from the front, that his shield covers.
+    #[serde(default)]
+    pub shield_share: f32,
+    /// (arrow_energy_k) Energy a missile needs to pierce the shield, J, [low, high] (uniform).
+    #[serde(default)]
+    pub shield_j: Option<[f32; 2]>,
     /// Weapon reach in metres (sarissa 5.5, hoplite spear 2.4, sword 1, lance 3).
     #[serde(default = "one")]
     pub reach: f32,

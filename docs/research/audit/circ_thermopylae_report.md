@@ -349,3 +349,68 @@ locally:
   the narrow Greek blocks in the pass re-roll the test less often with the latch on.
 - With the latch, the whip-driven divisions go in, as Herodotus has them (7.223.3).
 - **Verdict.** Noise. The latch is right for waves, and both switches stay on.
+
+## 10. Arrows by energy (`arrow_energy_k`), and `last_stand_k` adopted
+
+**Data blocker.** The hoplite missile protection had no source: 0.8 for the Spartiates and 0.75 for the allied and
+Athenian hoplites. It is now derived (docs/research/params/arrow_energy.md):
+- **Bronze.** Williams' law, 55 t^1.67 J, x 0.67. Matthew 2012 gives 38 J at 1 mm and 72 J at 1.5 mm, and Blyth
+  31.4-41.2 J. The strike falls on a rounded plate: cos^-1.585 of the angle (Matthew: +10% at 20 deg, +200% at 60
+  deg), and the point glances off past 70 deg.
+- **Thickness.** 0.8-1.5 mm (Lanphier 2025 n. 14; Jarva; reconstructions).
+- **Persian arrow.** 24-52 J at release (Krentz, after Blyth), falling as exp(-r/340 m) (Blyth: 35 J, then 30, 26,
+  20 J at 50, 100, 200 m; White 2019 [V]).
+- **Cover.** Helmet, cuirass and greaves cover 0.42 of the man. The aspis covers 0.53 from the front, by shield
+  side.
+- **Linen.** Linothorax stops Persian arrows beyond close range much as bronze does (Aldrete et al. 2013), so the
+  cuirass's material does not change the result.
+- **What a hit does.** A hit on the unarmoured share (arms, thighs, buttocks, neck) defeats the man. Bronze is
+  defeated about 14% of the time at point blank and almost never beyond about 150 m.
+- **Shield piercing.** The 25-35 J figure has no verified source, so the aspis is taken to stop the arrow.
+
+Defeat by arrow, old rule against new:
+
+| Aspect | Old | New, 50 m | New, 167 m |
+|---|---|---|---|
+| Front | 0.027 | 0.29 | 0.27 |
+| Rear | 0.093 | 0.62 | 0.58 |
+
+**Code.**
+- combat.rs `arrow_defeat` and `energy_defeat` (`plate_defeat_k`: the `plate_defeat` law with a metal factor k).
+- data.rs: `arrow_j` and `arrow_decay_m` on weapons; `armour_mm`, `armour_k`, `armour_cover`, `shield_share` and
+  `shield_j` on units.
+- Data set:
+  - `composite_bow`, carried only by the Persian unit types;
+  - the Spartiate, allied and Athenian hoplites.
+- Every other weapon and unit keeps the old rule.
+
+**Pod gate, 15 x 24 seeds.**
+
+| Gate | Result (threshold 16) | Moves |
+|---|---|---|
+| `arrow_energy_k` | +2.4, neutral | Marathon 80.6 -> 85.2 (Greek dead 0.002 -> 0.011, band 0.012-0.03); Thermopylae 80.4 -> 78.2 |
+| `last_stand_k` on top | +5.7 | all at Thermopylae, 78.2 -> 83.9 |
+
+`arrow_energy_k` is adopted, default 1. `last_stand_k` passes its gate, but its default line was added in a34abf0,
+and the landing helper refuses patches that remove recently added lines. So the flip to 1 is left to the coordinator.
+Invariants were 0 on Thermopylae and Marathon (seed 2).
+
+**Thermopylae with both switches on, 16 seeds:**
+
+| Checkpoint | Value |
+|---|---|
+| Fidelity | 83.1 (80.1 before both switches) |
+| Leonidas killed | 94% (was 38%) |
+| Spartans killed | 0.23 (was 0.05) |
+| Thespians killed | 0.21 |
+| Greek dead | 442 |
+| Persian dead | 990 |
+| k_hill_shot | 6% |
+
+**Still short.** Herodotus has all 300 dead. Two things remain:
+- The archers stand about 167 m off the rear, and k_hill_shot is low (the last-stand position on the hillock is
+  reached in only 6% of runs).
+- The deep ranks are covered by raised shields.
+
+Neither has a sourced fix yet. Longbow and crossbow against plate carry no release energy, so the old rule stays
+there; that is a follow-up.

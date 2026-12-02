@@ -1862,12 +1862,23 @@ pub struct Tuning {
     /// commands without it. 0 = off. Default 0: with it on at Thermopylae the standing Spartans take
     /// almost no loss (4-17% killed, the Persian arms' low lethality against hoplites; masked
     /// mechanism in docs/research/audit/circ_thermopylae_report.md 8).
+    /// With arrow_energy_k on (default 1) it is unmasked: pod 15 x 24 seeds +5.7 over arrow_energy_k
+    /// alone, all at Thermopylae 78.2 -> 83.9 (circ_thermopylae_report.md 10): to be adopted.
     pub last_stand_k: f32,
     /// (shield_hand_k) 1 = missiles into the flank of a body whose formation carries the shield on one
     /// side meet the shield only from that side: x0.7 of the shield there (was 0.35 either side), none
     /// from the unarmed side. Thuc. 5.71.1 [V]. See `World::protection_from`. 0 = off. Default 1
     /// (adopted: pod 15 x 24 seeds -2.4, neutral, thr 16; circ_thermopylae_report.md 9).
     pub shield_hand_k: f32,
+    /// (arrow_energy_k) 1 = a missile whose weapon carries a release energy (`arrow_j`) against a body
+    /// whose unit carries metal armour (`armour_mm`) defeats it by energy, not by `pen` against the
+    /// `protection` table: hits on the unarmoured share of the man defeat him; hits on the armour
+    /// need the energy left at that range (drag) to exceed the metal's (Williams' law scaled to bronze,
+    /// on a rounded plate); hits on the shield must pierce it first. See `World::arrow_defeat`;
+    /// derivation in docs/research/params/arrow_energy.md. 0 = off. Default 1 (adopted: pod 15 x 24
+    /// seeds +2.4, neutral, thr 16; Marathon +4.6, Thermopylae -2.2 alone, +3.5 with last_stand_k;
+    /// circ_thermopylae_report.md 10).
+    pub arrow_energy_k: f32,
     pub surprise_mult: f32,
     pub surprise_s: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
@@ -2699,6 +2710,7 @@ impl Default for Tuning {
             screen_k: 1.0,
             last_stand_k: 0.0,
             shield_hand_k: 1.0,
+            arrow_energy_k: 1.0,
             surprise_mult: 1.75,
             surprise_s: 150.0,
             support_push_k: 0.0,
