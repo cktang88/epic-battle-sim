@@ -95,3 +95,36 @@ mille') are unchanged.
 | Macedonian loss p50 | 96.8% | 79.6% |
 
 The drop is within noise for one battle at 16 seeds. `battlesim inv` seeds 1-4: 0 on every count.
+
+### 2. Phase table and the deployment geometry (the centre, the mercenaries)
+
+History, by phase. Times follow the scenario's 08:30 start and the conduct doc's [C] durations; the sequence is
+from the sources.
+
+| Phase | History | Sim before (base 1d3d704, 16 seeds) | Sim after (this change, 16 seeds) |
+|---|---|---|---|
+| P1 08:30-08:50 Philip forms the right on the crest and receives the covering force on its right wing; light troops on the flank | Polyb. 18.24.1-9 [V]: 'placed them all, both foot and horse, on his right wing' (24.8), right doubled in depth and closed to the right | Right on the crest (`cyn_d0830_mac_right` 0.98). **The mercenary hoplites stood at x 2715-2885, 700 m east of the right and in front of the left's line of march (no source)** | Mercenaries beside the peltasts at x 1500-1670 and charge with the right |
+| P2 08:50-09:30 the right charges downhill; Roman left loses ground, 'some fallen, the rest slowly retiring' | Polyb. 18.25.2-4 [V]; Livy 33.9.1 [V] | Contact 08:40 (`k_right_charge` 0.81); Roman left pushed (`right_pushes` 100%). Legio II's maniples rout one by one from 08:56 to 09:48, not 'slowly retiring' | the same; Roman left breaks in the same way (`cyn_d0900_rom_left` 0.68 -> 0.54) |
+| P2' the centre | Livy 33.9.4 [V, Latin]: the centre stood and looked on ('media acies ... spectatrix'); Polyb. 18.25.3 [V]: 'those next to the force actually engaged were still at a distance from the enemy' | **First divergence (geometry).** No centre: the head and tail of Nicanor's column both marched on (3300, 2100), and the right's east flank (x 2046) stood open over 670 m of crest with only the misplaced mercenaries in it. Ala sinistra lapped round it and broke phalanx bodies 10-12 from 09:10 | The head of the column (16 of 38 syntagmata, the scenario's own split) forms on the right's left at x 2052-2375 and stands. The right's east end now breaks at 09:49-10:02 (seed 1), after the left's rout |
+| P3 09:10-10:00 Flamininus and the elephants break the left on the crest in column | Polyb. 18.25.5-7; Livy 33.9.3-6 [V] | `k_rright_left` 0.90; `left_routs` 100% (median 10:09) | 0.89; 100% (median 09:55); `cyn_d0930_mac_left` 0.62 -> 0.71 |
+| P4 ~10:15 the tribune with twenty maniples falls on the right's rear | Polyb. 18.26.1-4; Livy 33.9.8 'breui circuitu' [V, Latin] | `tribune_rear` 12.5%, `k_tribune_rear` 0%: the army broke (median 10:16) before the tribune's condition, or he declined the order | `tribune_rear` 62.5%, `k_tribune_rear` 18.8% |
+| P5 the right surrenders, the army breaks 10:30-12:30 | Polyb. 18.26.9-12, 27.6 | `mac_breaks` 6.2% in window (median 10:16) | 31.2% (median 10:25) |
+
+Totals, 16 seeds: historical fidelity score 68.8 -> 69.9, battle fidelity 76.7 -> 78.3, winners rom 15 / mac 1 ->
+rom 14 / mac 2. Macedonian loss p50 79.6% -> 88.0%. Roman loss p50 9.0% -> 13.2%. Roman dead median 0.041 -> 0.068
+(sourced band 0.019-0.032): with the mercenaries in its line, the right wins its sector harder. In two seeds the
+whole Roman army now breaks (Roman loss p90 87%). `battlesim inv` seeds 1-4: 0 on every count. Data only.
+
+Encoding: `mac_centre` is a new wing command holding the head (`mac_left_a`), with a move order to its line beside
+the right and no attack order; `mac_merc` is now a direct child of `macedon` with the right's attack order. The tail
+(`mac_left_b`) keeps Nicanor's orders and the [D] point (3300, 2100). The grading keyframes for `mac_left` now
+measure the tail alone, which is the column both sources describe.
+
+Still open after this change:
+- **P2: the Roman left routs maniple by maniple** (08:56-09:48 in seed 1). Polybius has it giving ground in order with
+  some dead. This is the same low-loss collapse that drives the early routs at Cannae and Pharsalus, and it is owned
+  by the cohesion agent.
+- **Roman dead are too high** (0.068 against 0.019-0.032), for the same reason.
+- **The tribune fires late or declines** (`k_tribune_rear` 18.8%): the discretionary-order judgement is command logic.
+- **The Roman elephants rout at 09:24-09:28** (seed 1) against the left. Polybius 18.25.7 has the elephants alone
+  break the left. Recorded for the elephant owner.

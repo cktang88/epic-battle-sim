@@ -283,13 +283,45 @@
      }
     },
     {
-     "id": "mac_left",
-     "name": "Macedonian left (Nicanor), in marching order",
+     "id": "mac_merc",
+     "name": "Mercenary hoplites",
+     "echelon": "battalion",
+     "experience": 0.5,
+     "units": [
+      {
+       "type": "greek_hoplite",
+       "count": 6,
+       "men": 250,
+       "name": "Mercenary hoplites",
+       "line": [
+        [
+         1500,
+         2050
+        ],
+        [
+         1670,
+         2050
+        ]
+       ],
+       "facing": 180,
+       "formation": "hoplite_phalanx",
+       "layout_note": "Line long enough for six 250-man bodies 8 deep at 0.9 m (28 m each); centre unchanged.",
+       "note": "Polybius 18.24.8 [V, Paton]: receiving those who were engaged with the enemy, Philip 'placed them all, both foot and horse, on his right wing'. Was a line at x 2715-2885 in front of the left's march (no source). Now on the right wing, beside the peltasts' west end (x 1678), on the crest."
+      }
+     ],
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     }
+    },
+    {
+     "id": "mac_centre",
+     "name": "Macedonian centre (head of Nicanor's column), formed and looking on",
      "echelon": "wing",
      "experience": 0.5,
      "rest": 0.5,
      "leader": {
-      "name": "Nicanor the Elephant",
+      "name": "Phalanx officers of the centre",
       "skill": 0.4,
       "aggression": 0.4,
       "initiative": 0.3,
@@ -298,10 +330,14 @@
       "obedience": 0.6,
       "courage": 0.5
      },
+     "initial": {
+      "kind": "hold",
+      "immediate": true
+     },
      "children": [
       {
        "id": "mac_left_a",
-       "name": "Left, head of column",
+       "name": "Centre: head of the column, formed beside the right",
        "echelon": "brigade",
        "units": [
         {
@@ -323,11 +359,30 @@
          "line_gap": 84,
          "facing": 180,
          "formation": "march",
-         "note": "Still in column of march, coming up over the ridge from the camp on its north side: 'the left wing, which had but just made the ascent, was only beginning to show on the ridge', 'part just in the act of mounting the ridge, and part halting on it and not yet beginning to descend' (Polybius 18.25.3, 18.25.6, Shuckburgh [V]); 'a column rather than a line of battle ... had scarcely mounted the top of the hill' (Livy 33.9.3 [V]); Philip's camp lay beyond the hills (Livy 33.7, Polybius 18.24.1-2 'commencing the ascent of the hills' [V]). Columns of syntagmata side by side, heads at the foot of the north slope (y 1450), some 600 m and a climb of 110 m below the crest (y 2050), where the line is to form east of Philip's right: layout [C], set so that the column is still coming up when the Roman right attacks, as both sources say. Was a 3 km column lying along the crest facing west.",
+         "note": "The centre (circ_cynoscephalae_report.md, phase pass): Livy 33.9.3-4 [V, Latin]: the left was a column rather than a line because the rear of the phalanx had only just come up, and the centre stood looking on ('media acies ... spectatrix'); Polybius 18.25.3 [V, Paton]: 'those next to the force actually engaged were still at a distance from the enemy, while those on the left had only just surmounted the ridge'. Order of the line from the right: Philip's engaged right, then formed men not yet engaged, then the left still arriving. The head of Nicanor's column (the scenario's own split: 16 of 38 syntagmata) is that centre; it was the left's head marching on a point 1.3 km east of the right, leaving a 670 m gap with only the mercenaries in it, which no source has. Still in column of march, coming up over the ridge from the camp on its north side: 'the left wing, which had but just made the ascent, was only beginning to show on the ridge', 'part just in the act of mounting the ridge, and part halting on it and not yet beginning to descend' (Polybius 18.25.3, 18.25.6, Shuckburgh [V]); 'a column rather than a line of battle ... had scarcely mounted the top of the hill' (Livy 33.9.3 [V]); Philip's camp lay beyond the hills (Livy 33.7, Polybius 18.24.1-2 'commencing the ascent of the hills' [V]). Columns of syntagmata side by side, heads at the foot of the north slope (y 1450), some 600 m and a climb of 110 m below the crest (y 2050), where the line is to form east of Philip's right: layout [C], set so that the column is still coming up when the Roman right attacks, as both sources say. Was a 3 km column lying along the crest facing west.",
          "layout_note": "Columns of route 256 men 4 abreast at 1.2 m a rank are 77 m deep: the files of the column stand 84 m apart (80 m left 3 m between the tail of one and the head of the next, and the arriving columns closed into each other)."
         }
        ]
-      },
+      }
+     ]
+    },
+    {
+     "id": "mac_left",
+     "name": "Macedonian left (Nicanor), in marching order",
+     "echelon": "wing",
+     "experience": 0.5,
+     "rest": 0.5,
+     "leader": {
+      "name": "Nicanor the Elephant",
+      "skill": 0.4,
+      "aggression": 0.4,
+      "initiative": 0.3,
+      "caution": 0.6,
+      "charisma": 0.4,
+      "obedience": 0.6,
+      "courage": 0.5
+     },
+     "children": [
       {
        "id": "mac_left_b",
        "name": "Left, tail of column",
@@ -354,33 +409,6 @@
          "formation": "march",
          "note": "Rear of Nicanor's column, further down the north slope: see the head's note (Polybius 18.24.8 'the greater part of his phalanx was still on the march and engaged in mounting the hills' [V]).",
          "layout_note": "Columns of route 256 men 4 abreast at 1.2 m a rank are 77 m deep: the files of the column stand 84 m apart (80 m left 3 m between the tail of one and the head of the next, and the arriving columns closed into each other)."
-        }
-       ]
-      },
-      {
-       "id": "mac_merc",
-       "name": "Mercenary hoplites",
-       "echelon": "battalion",
-       "experience": 0.5,
-       "units": [
-        {
-         "type": "greek_hoplite",
-         "count": 6,
-         "men": 250,
-         "name": "Mercenary hoplites",
-         "line": [
-          [
-           2715,
-           2170
-          ],
-          [
-           2885,
-           2170
-          ]
-         ],
-         "facing": 180,
-         "formation": "hoplite_phalanx",
-         "layout_note": "Line long enough for six 250-man bodies 8 deep at 0.9 m (28 m each); centre unchanged."
         }
        ]
       }
@@ -1247,6 +1275,35 @@
      }
     ]
    }
+  },
+  {
+   "to": "mac_centre",
+   "from": "macedon",
+   "at": "08:30",
+   "order": {
+    "kind": "move",
+    "target": [
+     2213.5,
+     2050
+    ],
+    "facing": 180,
+    "deploy": "line",
+    "gap": 6,
+    "formation": "sarissa_phalanx",
+    "pace": "walk"
+   },
+   "note": "The head of the column comes up and forms on the left of Philip's right, then stands (Livy 33.9.4 'media acies ... spectatrix' [V]; Polybius 18.25.3 [V]). No order to attack is recorded for it before the rout."
+  },
+  {
+   "to": "mac_merc",
+   "from": "macedon",
+   "at": "08:30",
+   "order": {
+    "kind": "attack",
+    "target": "rom_left",
+    "pace": "quick"
+   },
+   "note": "The mercenaries, received onto the right wing, go in with it (Polybius 18.24.8-9 [V])."
   }
  ],
  "zones": [

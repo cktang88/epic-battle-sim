@@ -78,9 +78,10 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked mechanism] The Satschan ice breaking under load (p. 122).
 
 ### Cynoscephalae (74)
-- [wip] A 670 m gap between the wings.
-- [done AETOL] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
-- [wip] The early collapse comes at 09:55; historically 10:30-12:30. It is driven by the right's open east flank.
+- [done (centre commit, hash in next landing)] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
+- [done 1d3d704] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
+- [blocked cohesion at low loss] The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
+- [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
 ### Waterloo (75.9 at 16 seeds after rebase; al 15, fr 1)
 - [wip] Hougoumont falls in 4 of 4 seeds; historically it held.
