@@ -702,6 +702,35 @@ impl World {
         let e = &self.els[i];
         let mounted = self.reg.formations[e.form].mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
         let bad = |p: V2| self.terrain.in_bounds(p) && self.terrain.move_cost(p, e.kind, false, mounted, self.env.wet) >= 99.0;
+        // (edge_ground_k) a formed body's ranks, not only its centre, are kept off a wall no man can
+        // pass: its four corners and four edge midpoints may not step onto it (a point already on it
+        // is free to move: it is getting out)
+        if self.tun.edge_ground_k > 0.0 && self.formed_body(i) {
+            let ob = e.obb();
+            let mut offs: Vec<V2> = Vec::with_capacity(9);
+            offs.push(V2::ZERO);
+            for (a, b) in [(1.0f32, 1.0f32), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
+                offs.push(ob.fwd * (a * ob.hd) + ob.right * (b * ob.hw));
+            }
+            // only masonry no one passes (a wall: impassable and closed to horse) is held at the
+            // footprint; water and cliff edges keep the centre test
+            let wall = |p: V2| bad(p) && self.terrain.def_at(p).blocks_cav;
+            let live: Vec<V2> = offs.into_iter().filter(|o| !wall(e.pos + *o)).collect();
+            let any_bad = |m: f32| bad(e.pos + dir * m) || live.iter().any(|o| wall(e.pos + *o + dir * m));
+            if live.is_empty() || !any_bad(len) {
+                return len;
+            }
+            let (mut lo, mut hi) = (0.0f32, len);
+            for _ in 0..10 {
+                let m = 0.5 * (lo + hi);
+                if any_bad(m) {
+                    hi = m;
+                } else {
+                    lo = m;
+                }
+            }
+            return lo;
+        }
         if bad(e.pos) || !bad(e.pos + dir * len) {
             return len;
         }

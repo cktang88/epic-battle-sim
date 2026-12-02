@@ -133,10 +133,16 @@ when they land work. Keep entries short and link to the audit report.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in
   the day.
-- [open] P2 Hougoumont: the French get in through the garden's north hedge, round the Great Orchard. The garrison's
-  places are wrong: Saltoun belongs in the Great Orchard and the hollow way, and the orchard should lie east of the
-  garden (Siborne pp. 341, 382-383, 434-435).
-- [open] P4: the heavies charge at about 14:54, against 14:15; the trigger is `engaged kempt/pack`.
+- [done this landing] P2 Hougoumont redrawn to Siborne's plan (Great Orchard east, wood south, hollow way north,
+  buildings' north face closed), garrison in Siborne's places, Byng's battalions sent separately (Woodford west,
+  Hepburn at 14:00 into the Great Orchard), and `edge_ground_k` (a wall holds a body's whole footprint). Neutral at
+  16 seeds (76.5 -> 76.4). Seed 1 now holds to 19:16.
+- [open] P2: in most seeds the zone falls during the 19:00-20:00 Guard attack phase, to French foot and Ney's horse
+  round the north side. k_hougoumont_day 0.16: the wood is lost early and not re-fed from the ridge.
+- [done this landing] P4 trigger: Uxbridge's sourced cause (Siborne pp. 406-412): d'Erlon's foot within 250 m of
+  the Union Brigade, i.e. at the hedge. The order now comes at 13:42-13:44.
+- [blocked passage of lines] P4: the Union Brigade cannot pass through Kempt's and Pack's intervals, so it reaches
+  the columns late or never (k_heavies 0.29).
 - [blocked pursuit/rally owner] P6: Milhaud's divisions are spent in the counter-charge and do not rally for Ney's
   charges (dp_milhaud_squares 0.06). After that, the route by La Belle Alliance and the valley west of the road
   (Houssaye pp. 188-189).

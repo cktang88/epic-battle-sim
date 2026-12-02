@@ -2102,6 +2102,13 @@ pub struct Tuning {
     /// Wetness is the evaporable water left: wet = 1 - De/TEW. 0 = old: a flat 1/24 an hour, day
     /// and night, in any weather (unsourced).
     pub dry_et_k: f32,
+    /// (edge_ground_k, circ_waterloo_report.md) 1 = a formed body is kept off an impassable wall
+    /// (cost >= 99 and closed to horse: masonry, not water or a cliff edge) by its whole footprint,
+    /// not its centre alone: a
+    /// battalion column cannot stand half inside Hougoumont's garden wall (Siborne 1848 p. 341 [V]:
+    /// 'a high brick wall'), and its centre cannot slip through a gap narrower than its frontage. 0 =
+    /// old: only the centre is tested.
+    pub edge_ground_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2568,6 +2575,7 @@ impl Default for Tuning {
             eleph_open_k: 1.0,
             eleph_amok_k: 1.0,
             dry_et_k: 1.0,
+            edge_ground_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,
