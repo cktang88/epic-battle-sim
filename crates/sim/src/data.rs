@@ -118,7 +118,9 @@ pub struct WeaponDef {
     /// Seconds to unlimber / set up before firing after moving.
     #[serde(default)]
     pub setup_s: f32,
-    /// Multiplier on first shot after a pause (loaded, aimed, clear air). Muskets ~2.
+    /// Multiplier on first shot after a pause (loaded, aimed, clear air). Muskets ~2, unsourced.
+    /// Used only with Tuning first_care_k 0: the aim under command and the clear air are modelled
+    /// elsewhere (controlled-volley accuracy, smoke), so the adopted engine no longer applies it.
     #[serde(default = "one")]
     pub first_volley: f32,
     /// Muzzle velocity (m/s), for the arc of the shot over friends (Tuning traj_k). 0 = flat.

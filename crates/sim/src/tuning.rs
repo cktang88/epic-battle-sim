@@ -1622,6 +1622,18 @@ pub struct Tuning {
     /// effect on the tick it is fired (first_left was set only after compute_fire had read it). 0 = old.
     /// Adopted (default 1): adoption_sweep_report.md 6.
     pub first_volley_k: f32,
+    /// (first_care_k) 1 = the opening volley's premium is only what the engine models elsewhere: the
+    /// word of command (controlled-volley aim 1.3 against fire at will 0.75 + 0.25 discipline,
+    /// Muir, Nosworthy, Hughes via musket_fire.md 3) and clean air (the smoke field, `vis_smoke`); the
+    /// weapon's `first_volley` (2.0 musket, 1.5-1.8 rifles; "loaded, aimed, clear air", no source)
+    /// no longer multiplies the hit chance on top of them. The sources name four causes for the first
+    /// volley being the most effective: the careful first load (Selesky, Encyclopedia of the American
+    /// Revolution [S]), aim under command (Muir [S]), clear air and a clean piece before misfires rise
+    /// (Nosworthy pp. 203-204 via Palouse Wargaming Journal [S]); none gives a figure (musket_fire.md 1b,
+    /// Hughes, Muir, Nosworthy, Haythornthwaite searched, not found), so the two unmodelled ones
+    /// (care of the load, the clean piece) count 1. The hit table is average battle practice (Hughes's
+    /// 3-5 per 100 at 100-200 yd, musket_fire.md 1b), not a later-volley floor. 0 = old (x first_volley).
+    pub first_care_k: f32,
     /// (offmap_pursuit_k, bug hunt #4) 1 = a fugitive body that leaves the map is followed off it not
     /// only by a pursuer locked on it but by every enemy body already pursuing fugitives of its side
     /// that can come up with it before dark: the gap closed at the sustained paces (horse 1.6 walks,
@@ -2818,6 +2830,7 @@ impl Default for Tuning {
             fire_ranks_k: 0.0,
             evade_once_k: 1.0,
             first_volley_k: 1.0,
+            first_care_k: 1.0,
             offmap_pursuit_k: 0.0,
             flee_round_k: 1.0,
             relief_pass_k: 0.0,

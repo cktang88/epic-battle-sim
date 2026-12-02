@@ -91,6 +91,52 @@ unsourced.** Checked for a quantity:
 The later decline is already carried by `misfire` (every shot) and smoke (`vis_smoke`), so a large first-volley
 factor partly double-counts it. Not changed: no sourced value. Open engine item in BATTLE_TODO.
 
+**Root cause and fix (`first_care_k`, adopted, fv_, 2026-12-02).** How the terms compose in combat.rs
+(`compute_fire`, linear path; `fire_geo`/`fire_sigma` are off), per shot:
+`p = p_at(r) x fire_mult x target_mult x cover x vis_smoke x vis_fog x qual x first_mult x acc_ctl x elev`, and
+shots = firing men x rof x rof_ctl x drill x condition x (1 - misfire).
+- `first_mult` = `first_volley` (2.0) while `first_left` > 0, i.e. for 30 s after a pause in fire of more than 90 s.
+- `acc_ctl` = 1.3 for the first `controlled_volleys` (Napoleonic/early modern 2) of a steady or shaken body
+  with officers, with `rof_ctl` 0.6; after them fire at will, `acc_ctl` = 0.75 + 0.25 x discipline (0.875 at
+  discipline 0.5). The opening volley is therefore at 2.0 x 1.3 = 2.6x the table, and about 3x the later fire
+  of the same body before any smoke.
+- `vis_smoke` = 1/(1 + 0.6 x smoke along the line of fire): the first volley is fired in clean air and later ones
+  in the smoke the line itself makes (env.rs smoke field), so the clean-air part of the premium already emerges.
+- `misfire` is a constant per shot (0.15): the engine has **no fouling** and no rise of misfires with rounds
+  fired, so the clean-piece part of the premium is not modelled at all (not counted twice: counted 0 times).
+- The `p_at` table (0.12 / 0.07 / 0.035 at 0 / 50 / 100 m) is average battle practice: it sits on Hughes's
+  battle norm of 3-5 casualties per 100 rounds at 100-200 yd (1b, secondhand) and the data audit's
+  "per shot at a standing target, average quality, no first volley" (data_audit.md). It is not a
+  later-volley floor that a first-volley factor should lift.
+
+So `first_volley` ("loaded, aimed, clear air", data.rs) counted the aim under command (`acc_ctl`) and the clear air
+(`vis_smoke`) a second time. The sources name four causes and no figure for any of them:
+
+| cause | source | engine term | figure |
+|---|---|---|---|
+| careful first load, rammed before the action | Selesky, Encyclopedia of the American Revolution 'Muskets and Musketry' [S] | none | searched, not found -> 1 |
+| aim under word of command, then fire at will | Muir 1998 (search summary) [S]; Person, WHN [S] | `acc_ctl` 1.3 vs 0.75 + 0.25 d | (existing) |
+| clear air, best visibility | Nosworthy 1995 pp. 203-204 via Palouse Wargaming Journal 2012 [S]; Wikipedia 'Napoleonic tactics' [S] | `vis_smoke` (smoke field) | emerges |
+| clean piece, misfires rise after the first volley | Palouse (Nosworthy) [S]; ScotWars 'Smoothbore Musketry' [S] | none (misfire constant) | searched, not found -> 1 |
+
+Searched for a first-to-later volley ratio, this pass: Hughes, *Firepower* (1974): archive.org copies
+`firepower00hugh` and `firepowerweapons0000hugh` are lending-only, text and search-inside refused; secondhand
+(ScotWars, TMP): about 5% of rounds within 200 yd, up to 10% at close range, Minden under 2% per volley,
+Fontenoy 25% from one volley: **no first-to-later ratio, searched, not found**. Nosworthy, *Battle Tactics of
+Napoleon and His Enemies* pp. 203-204 (via Palouse [S]): 'the first volley was usually the most accurate and
+delivered with the greatest care'; no figure, **searched, not found**. Muir, *Tactics and the Experience of
+Battle* (archive.org `tacticsexperienc0000muir`, lending-only): **searched, not found**. Haythornthwaite
+(*Weapons and Equipment*; *Napoleonic Infantry*): **searched, not found**. A TMP forum estimate of 8, 4, 2, 1%
+for successive volleys at 100 paces (derived by a poster from Chippawa and Albuera) is [U] and not used.
+
+With `first_care_k` 1 the weapon's `first_volley` no longer multiplies the hit chance (nor, on the `fire_sigma`
+path, the aim); the opening-volley premium is what the modelled causes give: 1.3 / (0.75 + 0.25 d) = 1.49 at
+discipline 0.5 (1.3 at d = 1) before smoke, times the clean-air ratio once the line is in its own smoke. Measured
+at Cowpens, seed 1 (all militia fire is controlled and opening): militia casualties per shot 11.2% -> 7.5% at
+20-60 m and 11.2% -> 6.0% at 60-120 m; at 0-20 m 11.6% -> 10.7% (the table's 0.12 at the muzzle). The two
+unmodelled causes (care of the load, the clean piece) stay open: a fouling/misfire-rise term needs a sourced rate
+(the 'clean every 8-10 shots' manual is a forum attribution, 2).
+
 ---
 
 ## 2. Rates of fire, misfires, and degradation
@@ -181,7 +227,7 @@ Single-man target hit probability is not directly supported by these sources. Th
 | Flint replacement interval | 25 rounds | 15-35 | Low | not verified |
 | Rounds carried, line infantry | 60 | 40-60 | Low | memory; verify |
 | Rounds carried, ACW infantry | 40 | 40-60 | Low | memory; verify |
-| First-volley bonus | modest, 1.1-1.3x | 1.0-1.5x | Low | design assumption from unattributed sources |
+| First-volley bonus | none beyond the modelled causes (`first_care_k`, 1b) | 1.0-1.5x | Low | design assumption from unattributed sources; the controlled-volley aim and the smoke give 1.3-1.5x before smoke |
 | Wounded:killed ratio, small arms | 3:1 | 2:1 to 4:1 | Low | memory; verify |
 
 ---

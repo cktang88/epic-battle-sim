@@ -583,11 +583,15 @@ impl World {
             let rof = if rest { rof * (1.0 - self.env.wet.clamp(0.0, 1.0)) } else { rof };
             let shots = firing * rof * self.dt / 60.0;
             let first_mult = 1.0 + (w.first_volley - 1.0) * first;
+            // (first_care_k) the opening volley's premium comes from the controlled-volley aim and the
+            // clean air (smoke) modelled here; the unsourced first_volley no longer counts them again
+            let first_mult = if self.tun.first_care_k > 0.0 { 1.0 } else { first_mult };
             let vis = vis_smoke * vis_fog;
             // (fire_sigma) the shooter's aim: quality, smoke, controlled volley and the care of a first
             // load widen or narrow sigma; the old linear factors become 1 below
             let (aim_state, qual, vis, first_mult, acc_ctl) = if sig {
                 let first_care = 1.0 + (w.first_volley.min(1.2) - 1.0) * first;
+                let first_care = if self.tun.first_care_k > 0.0 { 1.0 } else { first_care };
                 let sup = if w.mode == FireMode::Direct { supp_f } else { 1.0 };
                 let acc = if w.mode == FireMode::Direct { acc_ctl } else { 1.0 };
                 (1.0 / (qual_aim * vis_smoke * first_care * sup * acc).max(0.05), qual / qual_aim, vis_fog, 1.0, 1.0)

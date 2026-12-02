@@ -212,3 +212,30 @@ JAR 2025 (conduct/cowpens.md 4.2 [S]): the skirmishers 'fired once, probably fro
 
 Scenario-only: no other battle is touched. The company routs at 07:06-07:15 remain; they come from the militia fire
 and from the morale model at about 30% loss, not from the rifles.
+
+## Opening-volley double count removed (`first_care_k`, fv_, 2026-12-02)
+
+Root cause of the 12-15% per-shot militia fire (previous section): the weapon's `first_volley` 2.0 ('loaded,
+aimed, clear air', unsourced) multiplied the hit chance on top of the controlled-volley accuracy 1.3 (aim under
+command) and the clean air the smoke field already gives a first volley; the `p_at` table is average battle
+practice, not a later-volley floor. The engine models no fouling (misfire is constant per shot). Sources searched
+for a first-to-later ratio (Hughes, Nosworthy, Muir, Haythornthwaite): none found (musket_fire.md 1b).
+`first_care_k` 1 (adopted) drops the factor. Engine-wide: pod A/B 24 seeds -5.4 (threshold 16, not WORSE),
+inv 0 on 15 battles x seeds 1-4, realism audit seeds 1-2 no worse (face3 300.5 -> 293.8, holes 21.8 -> 21.8).
+
+| Cowpens, pod 24 seeds | first_volley 2.0 | first_care_k 1 |
+|---|---|---|
+| battle fidelity | 72.0 | 68.2 |
+| winners | us 22 / br 2 | us 19 / br 5 |
+| militia casualties per shot, 20-60 m / 60-120 m (seed 1) | 11.2% / 11.2% | 7.5% / 6.0% |
+| British company routs (seed 1) | 07:07-07:16, five before Howard | 07:08, 07:19, 07:19, 07:26, 07:31 |
+| `howard_contact` / `k_line_howard` / `k_71st_right` / `k_bayonet` | 0.81 / 0.42 / 0.44 / 0.44 | 0.95 / 0.47 / 0.56 / 0.50 |
+| `br_breaks` / `ratio` / `dp_militia_br_left` | 1.00 / 0.80 / 0.28 | 0.81 / 0.59 / 0.17 |
+
+The phase the pass named (P2: the British line reaches Howard and a firefight follows, Tarleton p. 216) now
+happens more often. The next divergence moves to P3/P4: with the lines in contact, Howard's line sometimes breaks
+after the misread retreat (seed 1: the American army breaks at 07:43 and the British win). That is the cohesion and
+morale collapse at low loss (co_ owner): a masked mechanism. Waterloo 79.2 -> 78.7 (`fr_breaks` 1.00 -> 0.90,
+`k_cav_squares` 0.41 -> 0.48, `k_quiot_lhs` 0.55 -> 0.49); Austerlitz 77.6 -> 76.5 (`k_friant` 0.74 -> 0.60,
+`k_rapp` 0.15 -> 0.30, `dp_rguard_counter` 0.39 -> 0.49; one Allied win in 24).
+
