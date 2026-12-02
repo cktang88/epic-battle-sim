@@ -74,6 +74,13 @@ when they land work. Keep entries short and link to the audit report.
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
+- [open, dh_ derived, landed at 0] depth_phys_k: the shove as summed leaning force down the file (Fruin 1993:
+  1,370 N for three men) capped at a chest's tolerance (~4,000 N; Kroll 2017), so it saturates at 8.8 ranks:
+  50 vs 12 deep push equally, and 4 ranks push half what 8 do. 8 seeds: Leuctra 71.2 -> 70.7, Marathon 85.2 ->
+  84.5, Pydna 86.9 -> 87.4, Cynoscephalae 76.6 -> 76.5 (neutral). Pod gate not run (pod down). Physics says depth
+  beyond ~9 ranks must act through staying power or Polybius 18.30.4's "impossible for the first ranks to face
+  about", not the shove. Cleombrotus: exposure follows his front-rank post. He is hit in ~1/3 of runs, and a
+  hit is a wound 89% of the time, because the Spartiates' front takes few blows (circ_leuctra_report.md 8).
 - [open, dh_ traced] Phase pass on a3cbcfa (8 seeds 71.2, B 5 / S 3; 16 seeds 68.4, 8 / 8): P1-P3 match, P4
   diverges. In seeds 1 and 3 most of the column's losses come from the allies wheeling onto its west flank
   (seed 1: 430 of the column's casualties against 54 from the Spartiates). Their sourced attack (Diod. 15.55.3,

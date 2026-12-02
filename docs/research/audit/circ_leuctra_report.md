@@ -288,3 +288,78 @@ modelled (the depth law, its staying power, the Spartiate killing at the collaps
 flank only moves the killing to the moras. `cleombrotus_falls` at 0% belongs with the leader-hazard owner: the
 king is with the Spartiates and `leads_from_front`, but their front takes few blows.
 
+## 8. The depth law and Cleombrotus' hazard (dh_, 2026-12-02)
+
+### What the engine gives depth today (combat.rs, morale.rs; main dbbbd2e)
+
+| Channel | Where | Default |
+|---|---|---|
+| Shove | `melee_power` pressure: push_men x (coh + depth_f - 1), depth_f = 1 + 0.5 ln(1 + n/4): 4 ranks 1.35, 8 1.55, 12 1.69, 50 2.30 | on |
+| A friend pressing behind adds its ranks | `support_push_k` | 0 |
+| Staying power: rear band steps into the front's gaps; relief by ranks; rear band's own fear | `band_step_s`, `band_relief_s`, `band_fear_k` | off |
+| Morale from losses | loss rate is a share of men0, so a deep body feels the same deaths less | on |
+| Morale support from rear ranks as such | none | - |
+| Packing | `press_k` `packed` takes arm room (blows x (1 - packed)); `helpless_k` morale drain on the packed share | on |
+
+### Sources
+
+| Claim | Source | Tag |
+|---|---|---|
+| The rear ranks "by the sheer pressure of their bodily weight in the charge add to its force", and "it is quite impossible for the first ranks to face about" | Polybius 18.30.4 (Paton, LacusCurtius) | [V] |
+| The phalanx sixteen deep | Polybius 18.30.1 | [V] |
+| Delium: the Thebans "by little and little forced them to give ground", "continually won ground and brake their ranks", the lines "striving to put by each others' bucklers" | Thuc. 4.96.3, 5, 7 (Hobbes, Perseus) | [V] |
+| The Thebans 25 shields deep at Delium | Thuc. 4.93.4 | [S] (not on the fetched page) |
+| Leuctra: not less than fifty shields; pushed back "under the pressure of the Theban mass" | Xen. Hell. 6.4.12, 6.4.14 (Brownson, Perseus) | [V] (section 1) |
+| Plutarch *Pel.* 23 on the column | (section 1) | [V] |
+| Matthew, *A Storm of Spears* ch. 10 (a compacted shove at the climax) | cited in combat.rs | [S] |
+| Schwartz, *Reinstating the Hoplite*; Goldsworthy, "The Othismos" (War in History 1997); van Wees; Krentz | | searched, not found in a readable text this pass; their positions as summarised in combat.rs are [S] |
+| Leaning force: three men leaning 792 N, pushing 609 N, combined 1,370 N; five men in a simulated panic 3,430 N; bent railings > 4,500 N; chest pressures of 3,600-4,000 N at the bottom of a pile; forces "due to pushing, and the domino effect of people leaning against each other" | Fruin 1993, *Engineering for Crowd Safety*, quoted by G. K. Still, *Causality* (gkstill.com) | [V] (as quoted) |
+| 4,050 N for six broken ribs | Kroll et al. 2017 (compression_crush.md) | [S] |
+
+### Derivation (`depth_phys_k`, combat.rs; landed at 0)
+
+- **Each man adds his push.** He leans on the back of the man in front, and the pushes add down the file
+  (Fruin's "domino effect"). That is about 1,370 / 3 = 457 N a man in the combined leaning-and-pushing posture.
+- **The front man's chest caps it.** The file carries this only until the front man holds what a chest bears,
+  about 4,000 N (Fruin; Kroll 4,050 N). Beyond that, a deeper file adds no force at the front: it only crushes
+  its own front rank (`press_k`'s asphyxia).
+- **Saturation:** n_sat = 4,000 / 457 = 8.8 ranks.
+- **The law:** relative to the two fighting ranks' own push, depth_f = n/2 for n <= 8.8, and 4.4 beyond, taken
+  through closed files only, as the old law was. No constant is fitted.
+
+**What the physics says.** A literal shove cannot let a 50-deep column out-push a 12-deep phalanx: both are
+saturated. The old logarithm gave 50 against 12 a ratio of 1.36; physics gives 1.0. Below saturation the
+physical law is much steeper than the logarithm: 4 ranks 2.0, 8 ranks 4.0. So thin lines lose the shove to deep
+ones much faster: Marathon's 4-deep centre against the 15-deep Persians, 2.0 against 4.4 (Hdt. 6.113: the
+centre was broken). Depth beyond about 9 ranks must work through something other than the shove. The candidates:
+- Staying power: the files are kept full.
+- Polybius 18.30.4's second clause: the rear makes it impossible for the front to face about.
+- Morale.
+The engine has the band switches for the first and nothing for the second.
+
+**Results.** Local, 8 seeds, off -> on:
+
+| Battle | Off | On |
+|---|---|---|
+| Leuctra | 71.2 (B 5) | 70.7 (B 4) |
+| Marathon | 85.2 | 84.5 |
+| Pydna | 86.9 | 87.4 |
+| Cynoscephalae | 76.6 | 76.5 |
+
+Neutral. The full gate (pod A/B 24 seeds, inv on 15 x 1-4, audit) was not run: the pod's web terminal returned
+404 at the handshake (2026-12-02 23:49 UTC). The switch is landed at 0, ready to be gated.
+
+### Cleombrotus' hazard
+
+Seed 1, `BSIM_DEBUG_LEADER`:
+- The king stands with the Spartiates and leads from the front, so he takes their front band's loss rate, as
+  Xenophon has him (6.4.13).
+- The summed hit chance over the battle is 0.45, about one hit in three runs. It is the front band's losses
+  (about 100 Spartiates in 80 minutes, against Xenophon's 400 of 700), times the officer ratio 1.4, times
+  `chief_shield_k`'s household share, 0.23 while the body holds.
+- A melee hit is a wound in 89% of cases (melee kill fraction 0.11, Ilerda). He only counts as killed on a
+  second hit, so `cleombrotus_falls` (a `leader_killed` check) is about 0% in 8 seeds.
+- His exposure does follow his place. He is rarely hit because the front of the Spartiates takes few blows,
+  which is the same deep-column problem. A "carried off mortally wounded" (Xen. 6.4.13) is graded as a wound;
+  that grading question is not changed here.
+

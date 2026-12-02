@@ -368,6 +368,12 @@ pub struct Tuning {
     /// weight keep growing to 25-50 ranks (25: 2.42, 50: 3.11; 50 vs 12 x1.69). See combat.rs.
     pub depth_k: f32,
     pub depth_n0: f32,
+    /// (depth_phys_k) 1 = the depth law of the shove from the physics of a pressed file instead of
+    /// depth_k/depth_n0: each rank adds its leaning push (~457 N a man, Fruin 1993) down the file
+    /// until the front man carries what a chest bears (~4,000 N, Fruin; Kroll et al. 2017), so
+    /// depth_f = n/2 for n <= 8.8 ranks (two fighting ranks = 1) and flat beyond (combat.rs).
+    /// 0 = old (logarithmic, 1 + 0.5 ln(1 + n/4)).
+    pub depth_phys_k: f32,
     /// Morale lost per metre of ground given face to face, escalating with the ground already given
     /// in this fight: blow = push_ground_k * sens * d * min(G / push_ground_m, 3). The first paces
     /// back are the ordinary sway of bouts (Sabin JRS 2000 p.14); ground given step after step is
@@ -2620,6 +2626,7 @@ impl Default for Tuning {
             push_speed: 0.35,
             depth_k: 0.5,
             depth_n0: 4.0,
+            depth_phys_k: 0.0,
             push_ground_k: 0.005,
             push_ground_m: 100.0,
             push_ground_coh: 0.0,

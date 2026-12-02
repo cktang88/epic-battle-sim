@@ -3533,6 +3533,21 @@ impl World {
             0.0
         };
         let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + (ex.ranks + sup_ranks).min(50.0) / self.tun.depth_n0).dln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
+        // (depth_phys_k) the shove as the files' summed leaning force: each man leans on the back of
+        // the man before him and the pushes add down the file ("the domino effect of people leaning
+        // against each other"), ~457 N a man (Fruin 1993: three men leaning and pushing 1,370 N),
+        // until the front man carries what a chest bears, ~4,000 N (Fruin: 3,600-4,000 N at the bottom
+        // of a pile; bent railings > 4,500 N; Kroll et al. 2017: 4,050 N for six broken ribs): beyond
+        // n_sat = 4,000 / 457 = 8.8 ranks a deeper file adds nothing to the shove at the front. Relative
+        // to the two fighting ranks' own push (push_men), through closed files only, as above.
+        let depth_f = if self.tun.depth_phys_k > 0.0 && fx.push_depth {
+            const LEAN_N: f32 = 1370.0 / 3.0;
+            const CHEST_N: f32 = 4000.0;
+            let n = (ex.ranks + sup_ranks).min(CHEST_N / LEAN_N);
+            1.0 + (n / 2.0 - 1.0).max(0.0) * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear)
+        } else {
+            depth_f
+        };
         let terr = self.ground_melee_def(ex.pos);
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
