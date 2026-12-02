@@ -1040,6 +1040,8 @@ impl World {
                 if seen {
                     let e = &mut self.els[j];
                     e.morale -= hm;
+                    // logged with the army drain (column 5) so the drain tables show it
+                    e.mdrain_acc[5] += hm;
                     e.cohesion = (e.cohesion - hc).max(0.0);
                     e.coh_acc[5] += hc;
                 } else {
@@ -1050,6 +1052,7 @@ impl World {
             let e = &mut self.els[j];
             let w = if d <= r { 1.0 } else { r / d };
             e.morale -= mor * w * (1.3 - 0.6 * e.quality);
+            e.mdrain_acc[5] += mor * w * (1.3 - 0.6 * e.quality);
             e.cohesion = (e.cohesion - coh * w).max(0.0);
             e.coh_acc[5] += coh * w;
         }
@@ -1163,6 +1166,8 @@ impl World {
             e.fresh_seen = s1;
             e.fresh_t = t;
             e.morale -= hit;
+            // logged with the contagion drain (column 4), whose shock form it takes
+            e.mdrain_acc[4] += hit;
             let (wf, wr, _, _) = self.band_weights(&self.els[j]);
             if wf != 1.0 || wr != 1.0 {
                 self.els[j].mor_df -= hit * (wf - 1.0);
@@ -1184,6 +1189,7 @@ impl World {
                 let e = &mut self.els[j as usize];
                 if e.fighting() {
                     e.morale -= hm;
+                    e.mdrain_acc[5] += hm;
                     e.cohesion = (e.cohesion - hc).max(0.0);
                     e.coh_acc[5] += hc;
                 }

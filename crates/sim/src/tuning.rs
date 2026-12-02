@@ -510,6 +510,13 @@ pub struct Tuning {
     pub inf_charge_dist: f32,
 
     // ---- morale (rates per minute unless stated)
+    /// Morale drain per minute at a loss rate of m_loss_ref (share of the body's men per minute),
+    /// linear in the rate. UNSOURCED: morale_cohesion.md 9.1 suggests a1 = 0.10 per 1%/min as its
+    /// own coefficient, rating every number in that table low confidence, and calls a rate law
+    /// "my inference, not a published result" (section 2). The sourced data are cumulative break
+    /// points (section 2): ancient line 15-25% (low confidence), Napoleonic 25-40%, Clark's WWII
+    /// battalions 40% mean over 1-100%. 0.03 is the engine's tuned value. Check: losses at rout,
+    /// Hastings 16 seeds on main, p50 12-32% per seed (repulse_report.md).
     pub m_loss_k: f32,
     pub m_loss_ref: f32,
     pub m_supp_k: f32,

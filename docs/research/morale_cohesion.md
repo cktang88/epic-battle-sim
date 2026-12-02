@@ -120,6 +120,11 @@ dM = -[a1*L_norm + a2*P + a3*flank + a4*rear + a5*contagion + a6*unanswered + a7
 M = clamp(M + dM*dt, 0, 1)
 ```
 
+Suggested coefficients (regular-class baseline; scale by class). **None of these numbers has a source**: they are this
+note's own suggestions (section 9.3: "Low: all numerical coefficients"). In particular, a1's linear law in the loss
+rate is an inference, not a published result (section 2). The sourced data are the cumulative break points in section
+2. The engine's values differ: m_loss_k 0.03, not 0.10 (repulse_report.md).
+
 Suggested coefficients (regular-class baseline; scale by class):
 
 - a1 (loss rate): L_norm = L / 0.01, so 1% of strength per minute contributes 0.10 per minute. Use a1 = 0.10, giving a 3%/min loss rate about -0.30 M/min before modifiers. Tune against Clark's 40% over a battle (which implies a much slower average rate).

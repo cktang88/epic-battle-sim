@@ -1607,10 +1607,18 @@ impl World {
             self.cmds[c].leaderless_until = self.t + succ * 60.0;
             return;
         }
+        // (army_news 0) every body of his command, at any distance, loses shock x (1.3 - 0.6q) at
+        // once. The callers' sizes (0.3 for a commander-in-chief or a leader killed outright, 0.15
+        // for a subordinate, 0.25 fled, 0.05 wounded) carry no source; morale_cohesion.md 9.1's
+        // suggestion is 0.05 (army_news uses it, x standing, falling off with distance), and that
+        // doc rates all its coefficients low confidence. At Hastings Gyrth's death takes 0.15 off
+        // each fyrd block of the west wing in one tick (repulse_report.md).
         let els = self.cmds[c].all_elements.clone();
         for e in els {
             let q = self.els[e].quality;
             self.els[e].morale -= shock * (1.3 - 0.6 * q);
+            // logged with the army drain (column 5) so the drain tables show it
+            self.els[e].mdrain_acc[5] += shock * (1.3 - 0.6 * q);
             self.els[e].cohesion -= shock * 0.4;
             self.els[e].coh_acc[5] += shock * 0.4;
         }

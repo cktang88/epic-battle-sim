@@ -112,12 +112,23 @@ when they land work. Keep entries short and link to the audit report.
   flanked, against an enemy holding its ground, falls back under control to the rally distance, re-forms and comes again
   (WP II.21 'sallies and different movements'; Hdt. 7.210-211). If it is caught, the recoil is a rout. Pod +0.2 at
   16 seeds, inv 0 on 15 x 4, audit unchanged. Hastings seed 1: routs (both sides) 75 -> 24.
-- [done (drain table commit)] The drain-by-cause tables (`battlesim run` summary: "morale drained while engaged
+- [done e6da88e] The drain-by-cause tables (`battlesim run` summary: "morale drained while engaged
   before routs") now count the per-minute terms only in ticks the body is in hand contact, shot at or hit. Before,
   they summed every idle minute: a body waiting on the Hastings crest drained its march fatigue (0.18 x 0.02/min) for
   hours, cancelled by recovery, and fatigue read as 37% of the English drain before routs (seed 1). It is now 6%.
   Losses, unanswered fire and the press are what break the fyrd. Diagnostic only; earlier tables in reports overstate
   fatigue and fear terms for bodies that stood idle.
+- [done (drain shocks commit)] The one-tick morale shocks are now in the drain tables: a leader's loss and the news of
+  it (column "army"), and the reserve/elite-broken shock (column "contag"). W1's -0.15 at Hastings 10:15 was Gyrth's
+  death: under army_news 0 every body of his command, at any distance, loses 0.15 x (1.3 - 0.6q). The sizes (0.3
+  chief or leader killed, 0.15 subordinate, 0.25 fled, 0.05 wounded) are unsourced; noted in command.rs.
+- [open] The leader-loss shock: its sourced replacement `army_news` (0.05 x standing, falling off with distance,
+  morale_cohesion.md 9.1, itself a low-confidence suggestion) was WORSE alone (-53.4, combat_realism_report.md).
+  Re-gate it with the leader-loss part only.
+- [open] a1, the loss-rate morale coefficient (`m_loss_k` 0.03), is unsourced. morale_cohesion.md's 0.10 is its own
+  suggestion, and its rate law is "my inference, not a published result". The sourced data are cumulative break
+  points (ancient line 15-25%, Napoleonic 25-40%, Clark 40% mean). Hastings losses at rout p50 12-32% per seed. Marked
+  in tuning.rs and morale_cohesion.md; no rate law to put behind a switch.
 - [open] Hastings ends by about 14:50 in 15 of 16 seeds (repulse_report.md section 1). With the repulse, the English
   now break at about noon: the fyrd's front-rank fatigue goes 0.18 -> 0.84 in 20 min of melee and breaks blocks at
   about 12% loss. Correction: fatigue is not the cause (about 0.06 of W1's 0.71 fall; see the drain-table item);
