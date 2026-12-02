@@ -894,7 +894,8 @@
          "ranks": 8,
          "experience": 0.5,
          "motivation": 0.1,
-         "rest": 0.9
+         "rest": 0.9,
+         "note": "600 horse on Pompey's right by the Enipeus: Frontinus Strat. 2.3.22 [V, LacusCurtius] 'On the right flank he placed six hundred horsemen, along the Enipeus River', against Caesar BC 3.88.6 'his whole cavalry' on the left. Was cited to modern reconstructions only; count unchanged. Experience and motivation unchanged (no source). circ_pharsalus_report.md."
         }
        ]
       }
@@ -1210,9 +1211,10 @@
        "ranks": 8,
        "per_line": 7,
        "line_gap": 60,
-       "experience": 0.35,
+       "experience": 0.06,
        "motivation": 0.3,
-       "rest": 0.9
+       "rest": 0.9,
+       "note": "Experience 0.06 (was 0.35, no note). The horse that met the six cohorts was raw: 'without experience in every kind of fighting, and did not expect or even know anything about such a kind as this' (Plut. Pomp. 71.5 [V, LacusCurtius]); 'men little conversant with wars or wounds, but young' (Plut. Caes. 45.3 [V]); Pompey set 'the best of their horse' against the Tenth, 'fresh and inexperienced and still in the bloom of youth' (Appian BC 2.76 [V]). On the scale (scenario.rs: raw recruits 0) that is 0. Caesar's roster of the 7,000 (BC 3.4.3-6 [V]) names one body of soldiers by trade, the 500 Gabinians, Gauls and Germans left in garrison at Alexandria; at the value of Caesar's own Gallic and German horse (0.9) they lift the mean to 500/7000 x 0.9 = 0.06; the rest are kings' contingents, 800 of Pompey's own slaves and herdsmen, and the young knights. Motivation 0.3 kept: confident, 'seven thousand to Caesar's one thousand' (Plut. Caes. 42.3), Labienus' oath (BC 3.87 [V]). circ_pharsalus_report.md."
       }
      ]
     },
