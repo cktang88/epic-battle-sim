@@ -2304,6 +2304,17 @@ pub struct Tuning {
     /// 1-4; stuck body-minutes within 10 m of an enemy (seeds 1-4) Marathon 568 -> 110, Gaugamela
     /// 34 -> 8; drift_idle 0 (circ_marathon_report.md P3). 0 = old.
     pub barred_k: f32,
+    /// (throw_close_k) 1 = barred_k's closing (a) also takes line foot whose missiles are thrown
+    /// weapons (javelin, pilum: range <= 60 m): within `close_fire_m` of a formed enemy facing it, it
+    /// throws as it comes and closes with the sword (Caesar, BG 1.25.2-3: "pilis missis ... gladiis
+    /// destrictis in eos impetum fecerunt"; Polybius 3.114.2-3, the Celts' and Iberians' swords at
+    /// Cannae), instead of standing a few paces off throwing (Cannae: Gallic companies 'Firing' at
+    /// 4-5 m for most of the fight). Skirmishers are left to their own stand-off. Needs barred_k.
+    /// Adopted (default 1): pod A/B 24 seeds -5.4 (threshold 16; Zama +1.2, Cannae +0.8,
+    /// Cynoscephalae -3.1, Pharsalus -1.6, Hastings -1.5); inv 0 on 15 x seeds 1-4; stuck
+    /// body-minutes within 10 m of an enemy (seeds 1-4) Cannae 1715 -> 385, Pharsalus 1732 -> 628,
+    /// Zama 743 -> 302; drift_idle 0. 0 = old.
+    pub throw_close_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -2842,6 +2853,7 @@ impl Default for Tuning {
             edge_ground_k: 1.0,
             sweep_k: 1.0,
             barred_k: 1.0,
+            throw_close_k: 1.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,

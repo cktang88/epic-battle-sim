@@ -142,13 +142,19 @@ impl World {
         if self.tun.barred_k <= 0.0 || self.tun.close_fire_m <= 0.0 || e.kind != Kind::Infantry || e.melee_any || e.lull_left > 0.0 || e.state.fleeing() {
             return None;
         }
+        // (throw_close_k) line foot with thrown weapons (javelin, pilum) throws them in the last rush
+        // and closes with the sword: "pilis missis ... gladiis destrictis in eos impetum fecerunt"
+        // (Caesar, BG 1.25.2-3); the Celts and Iberians at Cannae fought with the sword (Polybius
+        // 3.114.2-3). It does not stand at a few paces throwing for half an hour. Skirmishers keep their
+        // own stand-off (jav_hover and the light troops' rules).
+        let throw_close = self.tun.throw_close_k > 0.0 && !self.reg.unit_types[e.ut].skirmisher;
         let mut any = false;
         for (k, &(wi, _)) in self.reg.unit_weapons[e.ut].iter().enumerate() {
             if e.ammo[k] <= 0.0 {
                 continue;
             }
             let w = &self.reg.weapons[wi];
-            if w.class != crate::data::DamageClass::Missile || w.range <= 60.0 {
+            if w.class != crate::data::DamageClass::Missile || (w.range <= 60.0 && !throw_close) {
                 return None;
             }
             any = true;
