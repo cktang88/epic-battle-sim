@@ -467,13 +467,6 @@ impl World {
             for b in 0..2 {
                 drain_b[b] += wb[b] * (tun.m_push * e.push_tick) * (1.0 + flank_x);
             }
-            // (screen_k) surprised by an enemy that was not seen coming (morale_cohesion.md 3)
-            if e.surprise_left > 0.0 {
-                e.surprise_left = (e.surprise_left - dt).max(0.0);
-                for b in 0..2 {
-                    drain_b[b] *= tun.surprise_mult;
-                }
-            }
             let _ = drain;
             let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens * harm_x * (1.0 + flank_x);
             {

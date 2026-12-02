@@ -1697,18 +1697,8 @@ impl World {
             if fleeing {
                 // routers pass through, carrying panic and disorder (Agincourt, Waterloo)
                 let dtm = self.dt / 60.0;
-                // (router_pass_k) the files the fugitives stand among are out of order (tuning.rs)
-                let pass = if self.tun.router_pass_k > 0.0 {
-                    let (r, o) = (&self.els[i], &self.els[j]);
-                    let f = (r.width / o.width.max(1.0)).min(1.0);
-                    let crowd = (r.men / (o.men * f).max(1.0)).min(1.0);
-                    let share = f * (-g / o.depth.max(1.0)).min(1.0) * crowd;
-                    Some((o.cohesion - (1.0 - share)).max(0.0))
-                } else {
-                    None
-                };
                 let o = &mut self.els[j];
-                o.cohesion = (o.cohesion - pass.unwrap_or(0.15 * dtm * 2.0)).max(0.0);
+                o.cohesion = (o.cohesion - 0.15 * dtm * 2.0).max(0.0);
                 // (router_mor_k) the fear is the contagion term's (morale.rs): an overlapping
                 // router is the nearest fleeing friend it counts; only the disorder is extra
                 o.morale -= 0.03 * dtm * 2.0 * self.tun.router_mor_k;

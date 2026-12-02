@@ -568,6 +568,7 @@
      "id": "ind_cavl",
      "name": "Indian left wing: cavalry & chariots (river flank)",
      "echelon": "wing",
+     "refuge": {"at": [2050, 2700], "radius": 150, "note": "The beaten horse fled to its own elephants: 'the Indians ... were driven to the elephants, as to a friendly wall, for refuge' (Arrian 5.17.2 [V, Chinnock]). The point is the western end of the elephant line (the beasts at y 2650 from x 2050, Arrian 5.15.5), in the interval between the beasts and the foot behind them (5.15.6); radius 150 m, the horse's own frontage. Same rule as a side's refuge: the fugitives make for it and rally there, as the Indian horse did before its second charge (5.17.4). Was: flight along the side's retreat bearing, 2.7 km south to the map edge (circ_hydaspes_report.md, P4)."},
      "leader": {
       "name": "Indian cavalry commanders (left)",
       "skill": 0.4,

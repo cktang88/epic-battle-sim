@@ -131,8 +131,6 @@ pub struct Element {
     /// Frontage (m) of the strongest threat or contact this tick on the [left, right] flank and on
     /// the rear (0 = none): what the cells must turn to meet.
     pub threat_w: [f32; 3],
-    /// (screen_k) seconds of surprise left (morale drain x surprise_mult)
-    pub surprise_left: f32,
     pub vel: V2,
     // condition
     pub morale: f32,
@@ -675,9 +673,6 @@ pub struct World {
     /// perception line-of-sight per (observer, observed) element pair: (time, visibility); interior
     /// mutability so perceive can fill it while reading the world
     pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32, f32, V2)>>,
-    /// (screen_k) per (watcher, enemy) pair: the gap at which the enemy was first seen (negative once
-    /// the pair has come to hand strokes and its surprise, if any, was taken)
-    pub first_seen: std::sync::Mutex<HashMap<(u32, u32), f32>>,
     pub ended: bool,
     pub winner: Option<u8>,
     /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
@@ -832,7 +827,6 @@ impl World {
             order_seq: 0,
             cascade_origin: None,
             seen_cache: std::sync::Mutex::new(HashMap::new()),
-            first_seen: std::sync::Mutex::new(HashMap::new()),
             ended: false,
             winner: None,
             cas_cause: vec![],
@@ -1167,7 +1161,6 @@ impl World {
                 embark_s: 0.0,
                 halt_s: 0.0,
                 threat_w: [0.0; 3],
-                surprise_left: 0.0,
                 vel: V2::ZERO,
                 morale: morale0,
                 morale0,

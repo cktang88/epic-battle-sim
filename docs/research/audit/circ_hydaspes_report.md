@@ -133,3 +133,32 @@ Gate (data only): `battlesim inv` seeds 1-4 all 0. No other scenario reads hydas
 - **P7, the penning.** With the foot standing, press_k can pack it only when it is struck on two faces.
   Alexander's ring of horse round the whole line (5.17.7) is not ordered; mac_alex attacks `ind_inf` from the
   flank. The beasts backing into their own foot is eleph_amok_k's lane disorder, as before.
+
+### P4: the beaten horse makes for the elephants (dh_, landed)
+
+`ind_cavl` now has a command refuge (the CommandSpec.refuge added for Pharsalus in 6a94009) at the west end of the
+elephant line, (2050, 2700), radius 150 m:
+
+- Arrian 5.17.2 [V]: "the Indians ... were driven to the elephants, as to a friendly wall, for refuge".
+- The point is the end of the beasts' line (5.15.5), in the interval before the foot (5.15.6).
+- The grading position `hyd_cavl_at_elephants` was derived from the same passage and the same line end, so it
+  sits 50 m away. This is the source's place, not a value fitted to the score.
+
+Under the refuge rule the fugitives make for the point and rally only there, which is what the horse needed to
+charge again (5.17.4).
+
+| main 2828fd5, 16 seeds | fidelity | winners | hyd_cavl_at_elephants | d0845_mac_alex | d0900_ind_inf | Indian loss p50 | Indian break |
+|---|---|---|---|---|---|---|---|
+| retreat bearing (old) | 75.2 | mac 16 | 0.23 (921 m off) | 0.62 | 0.56 | 73.2% | 09:50 |
+| refuge at the elephants | **75.8** | mac 16 | 0.72 (136 m) | 0.74 | 0.45 | 80.0% | 09:36 |
+
+Invariants: 0 on seeds 1-4. A right-wing refuge was also tested (both wings, 8 seeds 77.2 against 77.1 for the
+left wing only). It was not kept, because Arrian's horse "collected from all parts" was beaten on the left, and
+the right-wing horse's own place of flight is not stated.
+
+**Why a general rule was not built.** The coordinator asked for a general shelter-seeking rout direction. The
+sources do not support a single rule. At Hydaspes the horse fled to the elephants and was taken in among them.
+At Zama the Carthaginian second line and the veterans refused the fleeing mercenaries and the first line, and
+turned them away with levelled spears (Polybius 15.13.9-10). At Pharsalus the horse fled past its own
+foot to the hills (BC 3.93). Where a source names the refuge, a command refuge encodes it. A general rule would
+need its own source for when friends take fugitives in.

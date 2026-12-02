@@ -18,17 +18,10 @@ when they land work. Keep entries short and link to the audit report.
   Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
   double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
   maniples reaching cohesion < 0.35: 87/101 -> 49/99 of the routed.
-- [done 36b67cd] Router passage disorder (movement.rs `separate`): was 0.3/min of cohesion per overlapping
-  fugitive body per tick, summed over routers, unsourced. Now a state: the files the fugitives stand among are out of
-  order while they are there (lane x penetration x crowd), once per passage (Polybius 15.13.9, Xen. Hell. 6.4.13,
-  Froissart, Livy 8.8; cohesion_report.md 6). Also breach_coh_k: the breach's -0.2 is now the share of files broken
-  through, once per breach. Cannae Romans' loss at rout before the break 10.4% -> 21.1%.
-- [open] Fugitives enter formed friends instead of seeking the intervals (Livy 8.8) or being refused with levelled
-  spears (Polybius 15.13.9): routing paths (movement).
-- [open] Casualty disorder 1.2 x share lost (morale.rs) has no source; du Picq's rank relay argues it should be small
-  while ranks remain (cohesion_report.md 6).
-- [open, co_] Cowpens: since nobay_k (b686ce8) the British companies break at low loss under militia fire before
-  reaching Howard (k_line_howard 0.62 -> 0.19); trace the breaking term.
+- [open, movement owner] Router passage disorder (movement.rs `separate`): 0.3/min of cohesion per overlapping fugitive
+  body per tick, summed over routers, unsourced. A router stuck inside a formed friend dissolves its order. It is now
+  the largest cohesion term before routs (29-68% at Cannae, Cynoscephalae, Pharsalus, Hastings; cohesion_report.md,
+  Still open). Should be a per-passage loss (share of files crossed), not per tick of overlap.
 - [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).
@@ -60,16 +53,17 @@ when they land work. Keep entries short and link to the audit report.
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
-- [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
 ### Hydaspes (67; local 16 seeds 72.2 -> 75.4 after 0c37253)
 - [done 0c37253] P5: the Indian foot left its line on an unsourced 'attack mac_phalanx' and fought 300-1,300 m out;
   it now holds behind the elephants (Arrian 5.15.6, 5.17.3/7; Curtius 8.14.22). mac 14 -> 16 of 16, Mac loss p50
   12.7% -> 2.9% (circ_hydaspes_report.md, deep phase table).
-- [open] P4, the first divergence: the beaten Indian left horse flees south 2.7 km to the map edge instead of onto
-  the elephants "as to a friendly wall" (Arrian 5.17.2; hyd_cavl_at_elephants 0.21). Needs Coenus behind it
-  (his scripted 5 km route round the Indian right arrives after that wing has crossed; direction disputed) and a
-  general rout-direction law for fugitives making for nearby formed friends (engine; full gate).
+- [done (Hydaspes refuge commit)] P4: the beaten Indian left horse now makes for its own elephants (command refuge
+  at the west end of the elephant line; Arrian 5.17.2 "driven to the elephants, as to a friendly wall"), not 2.7 km
+  south to the map edge. 16 seeds 75.2 -> 75.8, hyd_cavl_at_elephants 0.23 -> 0.72, Indian loss p50 73% -> 80%;
+  inv 0 (dh_). A general shelter-seeking rout rule was not built, because the sources disagree: at Zama the
+  veterans turned their own fugitives away with levelled spears (Pol. 15.13.9-10).
+- [open] P4: Coenus is still not behind the Indian horse (route disputed).
 - [open] P6: the rallied Indian horse's second charge (Arrian 5.17.4) does not arise.
 - [open] P7: the penning itself (Arrian 5.17.6-7): Alexander's ring of horse round the whole line is not ordered;
   press_k packs the standing foot only when it is struck on two faces.
@@ -153,15 +147,9 @@ when they land work. Keep entries short and link to the audit report.
 - [done 6a94009] Pharsalus: the routed horse rallied on the field and came back (no pursuit by the cohorts, rally after
   300 s). It 'made for the highest hills' (BC 3.93.5): command-level `refuge` for pom_cav. 32 seeds 72.3 -> 81.0,
   Caesar 14 -> 24 of 32.
-- [done 547cc8f] Pharsalus: concealment behind a screen (`screen_k`: sight line blocked by the target's own bodies as
-  high as the line; surprise x1.75 for 150 s, morale_cohesion.md 3). Pod 15 x 24 seeds -0.9 (neutral); Pharsalus
-  81.0 -> 81.1, fourth_line_holds 38 -> 50%.
-- [closed] Pharsalus: the pilum thrust. It gives no reach over the horse (2 against 2.5), and the refusals already emerge.
-- [closed] Pharsalus: experience already feeds melee power (q += 0.2 x) and aim. No source gives a larger effect.
-- [closed: sourced] Thermopylae: the low Persian melee lethality matches the sources (Hdt. 9.62.3, 9.63.2: unarmoured,
-  unskilled, 'naked against men fully armed'). The Greek dead come from the hillock phase (7.225.3), which waits on
-  Hydarnes' arrival (movement) and on Greek bodies routing instead of fighting to the end.
-- [was: blocked engine] Thermopylae: the Greek dead are too low (median about 650
+- [wip] Pharsalus: concealment of the fourth line from the horse; the pilum used as a thrusting spear against horse.
+- [wip] Pharsalus: a sourced effect of experience on fighting power (the frontal exchange).
+- [blocked engine: hoplite against light foot in melee] Thermopylae: the Greek dead are too low (median about 650
   against 1,700-3,300; Spartans 27-50% killed). Persian foot kill almost no hoplites in melee, so Leonidas' fall in
   the sortie (7.224) is rare (31-44%).
 - [open, no source for a rate] Thermopylae: spears broken, fighting with swords (Hdt. 7.224.1).
@@ -179,8 +167,6 @@ when they land work. Keep entries short and link to the audit report.
 
 ### Marathon (81.4 at 24 seeds; gr 24)
 - [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
-- [open, dm_] Marathon centre (Hdt. 6.113): the 4-deep Greek centre and the 15-deep Persians push almost evenly (s 0.04-0.07); the Greeks win by blow power 1.6 vs 0.1. Needs the hoplite-vs-sparabara kill ratio (melee owner) or a heavier depth law; circ_leuctra_report.md section 6.
-- [done nerve_once_k, circ_marathon_report.md] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
   blocks re-rolled the charge nerve test (~7 tests per run-in, most taxeis faltered short); `nerve_once_k` keeps one
   test per charge run (circ_marathon_report.md).
 - [blocked deep-column push; cohesion] P3, the first divergence: the Persians and Sacae never break the 4-deep
@@ -239,8 +225,6 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P5: the wedge archers are in contact from the van's arrival (10:57), not after their arrows are spent; a
   reading of where the wedges stood.
 - [blocked cohesion/army break] P7: Marle's 600 break on the way in and never make contact.
-- [done this commit] Removed the longbowman's `bonus_vs {"exhausted": 1.8}`: dead data (no unit has an
-  "exhausted" tag and no state maps to it) and an unsourced constant; behaviour unchanged.
 - [open] French dead 14% against 30-50%. Seeds 1-3 on 7a78a84: French killed 1,550-3,273 (12-25%), by cause fire
   1,400-1,490, crush 800-1,500, pursuit 270-740, melee only 130-210; dispersed 6,100-9,900 (leave the field). In
   the press the English lose more per engaged man-minute (0.010-0.011) than the French (0.004-0.007), though the
