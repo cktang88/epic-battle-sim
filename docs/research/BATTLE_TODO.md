@@ -147,7 +147,7 @@ when they land work. Keep entries short and link to the audit report.
   delivers 30-60 J [D], so an arrow defeats a housecarl only on the bare parts. The hauberk covers 0.66 and the wall's
   shields 0.79 from the front (Tapestry [S]). Front defeat 0.08 -> 0.16, rear 0.29 -> 0.34. Pod -0.6 at 16 seeds
   (Hastings only), inv 0, audit no worse.
-- [done (fyrd commit)] The shire fyrd's equipment is sourced in a Hastings-local type `fyrd_shire`
+- [done b99afd1] The shire fyrd's equipment is sourced in a Hastings-local type `fyrd_shire`
   (arrow_energy.md 6): Domesday Berkshire's one man from five hides at 20s for two months; Abels: mail only for 'men
   of substance', the typical fyrdman 'armed only with a spear and a shield'. No mail; round shields in the wall cover
   0.71 from the front. Arrow defeat front 0.27 -> 0.29, rear 0.50 -> 1.0. Hastings 16 seeds 63.3 -> 62.8 (noise),
