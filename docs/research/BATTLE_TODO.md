@@ -160,8 +160,18 @@ when they land work. Keep entries short and link to the audit report.
   buildings' north face closed), garrison in Siborne's places, Byng's battalions sent separately (Woodford west,
   Hepburn at 14:00 into the Great Orchard), and `edge_ground_k` (a wall holds a body's whole footprint). Neutral at
   16 seeds (76.5 -> 76.4). Seed 1 now holds to 19:16.
-- [open] P2: in most seeds the zone falls during the 19:00-20:00 Guard attack phase, to French foot and Ney's horse
-  round the north side. k_hougoumont_day 0.16: the wood is lost early and not re-fed from the ridge.
+- [done this landing] P2: three of Hougoumont's walls and hedges were never on the map. The map paints a 10 m cell
+  when the cell's centre is inside a feature, and a 4 m line on a cell boundary paints none. The lines affected were
+  the garden's east wall, the buildings' west wall, the Great Orchard's east hedge and the hollow way. In seed 1 the
+  100e Ligne walked into the garden through its east wall at 13:09. The lines are moved 5 m onto cell centres.
+  hougoumont_held 25% -> 31%; 16 seeds 78.1 -> 77.7 (noise).
+- [open] P2: with the walls in, the French get into the garden over its north hedge from the Great Orchard's north
+  corner (seed 1, the 100e Ligne at 13:27). They reach the orchard before Hepburn's 3rd Guards are sent there at
+  14:00, and the garrison is worn down by 17:53. Next: when the 1st Guards' light companies and Hepburn held the
+  orchard (Siborne pp. 376-381).
+- [open, general] Thin lines on cell boundaries paint nothing. Still partial at Waterloo: the hedge d'Erlon crosses
+  at (5150,2300)-(5350,2290) (48% painted) and the Ohain road (61%). A supercover paint for lines would fix every
+  map at once, but it is an engine change.
 - [done this landing] P4 trigger: Uxbridge's sourced cause (Siborne pp. 406-412): d'Erlon's foot within 250 m of
   the Union Brigade, i.e. at the hedge. The order now comes at 13:42-13:44.
 - [blocked passage of lines] P4: the Union Brigade cannot pass through Kempt's and Pack's intervals, so it reaches
