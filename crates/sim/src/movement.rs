@@ -224,7 +224,9 @@ impl World {
                         let pace = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
                             // (army_pursuit_k) horse riding down a beaten army keeps a canter between
                             // its gallops (see `canter` below)
-                            if (d < 150.0 || pursuit_canter) && e.blown < 0.9 { 2 } else { 1 }
+                            if e.walk_up > 0.0 {
+                                0
+                            } else if (d < 150.0 || pursuit_canter) && e.blown < 0.9 { 2 } else { 1 }
                         } else if d < self.tun.inf_charge_dist || e.act == Act::Pursuing {
                             2
                         } else {

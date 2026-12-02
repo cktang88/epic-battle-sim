@@ -1440,6 +1440,28 @@ pub struct Tuning {
     /// 0 = old. Default 1 (only chariots on wet ground change, so only Hydaspes moves: 16 seeds
     /// 72.0 -> 73.8, Macedonian wins 15 -> 16; circ_hydaspes_report.md).
     pub chariot_wheel_k: f32,
+    /// (wall_walk_k) 1 = horse whose horses refuse to crash into a standing wall of foot (the
+    /// `charge_refused` test) need not always swirl and fall back: before firearms, where the
+    /// foot's weapons do not outreach the riders' (reach gap within reach_gap_m, as held_off), the
+    /// riders come on at a walk to the wall and fight it hand to hand in the engine's ordinary
+    /// melee (melee_power with its horse terms, no impact, no charge bonus), until the existing
+    /// static-melee recoil takes them off (or they get the better of it). William of Poitiers,
+    /// Gesta Guillelmi II.17 (Latin read, CfA Bellaria 34): 'subveniunt equites ... pudet eminus
+    /// pugnare, gladiis rem gerere audent ... sic aliquandiu summa vi certatur'; the English
+    /// 'sustinent vel propellunt ausos in se districtum ensibus impetum facere'. The Bayeux
+    /// Tapestry shows knights at the halt against the wall, spears overarm. Replaces the one-off
+    /// strike bout (cav_strike) for those horse. 0 = old. Default 1 (wall_assault_report.md: A/B -2.3
+    /// at 4 seeds, neutral; Hastings 16 seeds 64.5 -> 64.8; inv 0 on 15 x 4; audit face3 -2.2).
+    pub wall_walk_k: f32,
+    /// (halt_feed_k) 1 = the slow store's recovery at a halt (5%/h: the fed rate, a mean glycogen
+    /// storage rate of 5-6 mmol/kg ww/h over the recovery with carbohydrate eaten, against a store
+    /// of ~80-120 mmol/kg ww) falls to the unfed rate (1-2 mmol/kg ww/h by gluconeogenesis
+    /// "even in the absence of post-exercise CHO intake"; Burke, van Loon & Hawley 2017, J Appl
+    /// Physiol 122:1055, author manuscript read) for a body that cannot stand down to eat: an enemy
+    /// within a bowshot (~300 m, Strategikon, Dennis 1984 note 3), or shot at or in hand contact
+    /// this tick. Rate x 1.5/5.5 (midpoints).
+    /// wall_assault_report.md. 0 = old.
+    pub halt_feed_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2310,6 +2332,8 @@ impl Default for Tuning {
             dust_k: 1.0,
             first_break_k: 1.0,
             chariot_wheel_k: 1.0,
+            wall_walk_k: 1.0,
+            halt_feed_k: 0.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

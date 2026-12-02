@@ -576,6 +576,7 @@ impl World {
         e.volleys = 0;
         e.charge = None;
         e.charge_decided = false;
+        e.walk_up = 0.0;
         if allowed {
             let f = fid.unwrap();
             e.base_form = f;

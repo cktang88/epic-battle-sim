@@ -209,6 +209,9 @@ pub struct Element {
     pub charge_dist: f32,
     pub charge_bonus: f32,
     pub charge_decided: bool,
+    /// (wall_walk_k) the horses refused the charge; the riders come on at a walk to fight (s left
+    /// to reach the wall before they fall back as from a refusal; 0 = not walking up)
+    pub walk_up: f32,
     pub mill_left: f32,
     pub lull_left: f32,
     /// (relief_k) Time from which this front body has been unable to win while a fresher line
@@ -1182,6 +1185,7 @@ impl World {
                 charge_dist: 0.0,
                 charge_bonus: 0.0,
                 charge_decided: false,
+                walk_up: 0.0,
                 mill_left: 0.0,
                 lull_left: 0.0,
                 relief_since: -1.0,

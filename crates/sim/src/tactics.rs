@@ -3038,6 +3038,7 @@ impl World {
                         e.charge = Some(j as u32);
                         e.charge_dist = 0.0;
                         e.charge_decided = false;
+                        e.walk_up = 0.0;
                     }
                     e.act = Act::Charging;
                 } else {
@@ -3123,6 +3124,7 @@ impl World {
                             e.charge = Some(j as u32);
                             e.charge_dist = 0.0;
                             e.charge_decided = false;
+                            e.walk_up = 0.0;
                         }
                         e.act = Act::Charging;
                     } else {

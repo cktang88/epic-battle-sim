@@ -1151,6 +1151,27 @@ impl World {
         self.els[t].engaged_t = self.t;
     }
 
+    /// (wall_walk_k) Whether the riders of horse `i`, refused at foot body `t`, come on at a walk
+    /// to fight it hand to hand: horse (not chariots, not against elephants) at formed foot,
+    /// before firearms, whose weapons the foot's do not outreach by more than reach_gap_m (as
+    /// held_off: a pike hedge holds riders off as it holds foot), with the way to it (`gap`) clear
+    /// of other bodies (its own foot fighting before it: the riders cannot come up through them).
+    fn walk_up_ok(&self, i: usize, t: usize, horse_vs_elephant: bool, gap: f32) -> bool {
+        if self.tun.wall_walk_k <= 0.0 || horse_vs_elephant {
+            return false;
+        }
+        let (e, o) = (&self.els[i], &self.els[t]);
+        if e.kind != Kind::Cavalry || o.kind != Kind::Infantry || !matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval) {
+            return false;
+        }
+        let (ue, uo) = (&self.reg.unit_types[e.ut], &self.reg.unit_types[o.ut]);
+        if uo.reach - ue.reach > self.tun.reach_gap_m {
+            return false;
+        }
+        let dir = (o.pos - e.pos).norm();
+        self.collide_len(i, dir, gap.max(0.0) + 1.0) >= gap - 0.5
+    }
+
     /// (refuse_max) Whether horse `i` should not be thrown at body `j` again: it has failed
     /// against it often enough and the hedge stands as it did (not shaken, not engaged).
     pub fn hedge_holds(&self, i: usize, j: usize) -> bool {
@@ -1174,7 +1195,10 @@ impl World {
     pub fn resolve_charges(&mut self) {
         let n = self.els.len();
         for i in 0..n {
-            let Some(ti) = self.els[i].charge else { continue };
+            let Some(ti) = self.els[i].charge else {
+                self.els[i].walk_up = 0.0;
+                continue;
+            };
             let ti = ti as usize;
             if !self.els[i].fighting() || !self.els[ti].active() {
                 self.els[i].charge = None;
@@ -1184,6 +1208,26 @@ impl World {
                 continue;
             }
             let gap = self.els[i].obb().gap(&self.els[ti].obb());
+            // (wall_walk_k) riders that have not reached the wall in the time the squadron would have
+            // swirled at it (the refusal's 30-90 s) fall back as from the refusal
+            if self.els[i].walk_up > 0.0 && gap >= 2.0 {
+                self.els[i].walk_up -= self.dt;
+                if self.els[i].walk_up <= 0.0 {
+                    let retreat = self.sides[self.els[i].side as usize].retreat;
+                    let e = &mut self.els[i];
+                    e.walk_up = 0.0;
+                    e.charge = None;
+                    e.act = Act::Milling;
+                    e.mill_left = 40.0;
+                    e.goal = e.pos + retreat * 300.0;
+                    e.mode = Mode::Withdraw;
+                    e.recoil = true;
+                    let resist = self.reg.formations[self.els[ti].form].cav_resist;
+                    let s = self.steadiness(ti);
+                    self.note_failed_charge(i, ti, resist, s);
+                    continue;
+                }
+            }
             let a_kind = self.els[i].kind;
             let mounted = matches!(a_kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
             let t_fleeing = self.els[ti].state.fleeing();
@@ -1243,6 +1287,17 @@ impl World {
                     if rng.chance(p_ref.min(0.97)) {
                         let retreat = self.sides[self.els[i].side as usize].retreat;
                         let mill = rng.range(30.0, 90.0);
+                        // (wall_walk_k) the riders come on at a walk and fight at the wall
+                        if self.walk_up_ok(i, ti, horse_vs_elephant, gap) {
+                            let e = &mut self.els[i];
+                            e.walk_up = mill;
+                            e.cohesion = (e.cohesion - 0.12).max(0.0);
+                            e.morale -= 0.04;
+                            let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
+                            let fname = self.reg.formations[self.els[ti].form].id.clone();
+                            self.event("charge_refused", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an}'s horses refuse to crash into {tn} ({fname}); the riders come on at a walk to fight at the wall"));
+                            continue;
+                        }
                         // (cav_strike) the riders come up to the hedge and exchange blows while the
                         // horses swirl at it, then wheel off (see Tuning::cav_strike)
                         if self.tun.cav_strike > 0.0 && a_kind == Kind::Cavalry && self.els[ti].kind == Kind::Infantry && !horse_vs_elephant {
@@ -1425,7 +1480,16 @@ impl World {
                     }
                 }
             }
-            if gap < 2.0 && self.els[i].act == Act::Charging {
+            if gap < 2.0 && self.els[i].act == Act::Charging && self.els[i].walk_up > 0.0 {
+                // (wall_walk_k) the riders reach the wall at a walk: hand contact, no impact
+                let e = &mut self.els[i];
+                e.walk_up = 0.0;
+                e.charge_bonus = 0.0;
+                e.charge = None;
+                e.act = Act::Melee;
+                let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
+                self.event("walk_up", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{an} comes up to {tn} at a walk and fights at the wall"));
+            } else if gap < 2.0 && self.els[i].act == Act::Charging {
                 // impact
                 let s = self.steadiness(ti);
                 let tf = self.reg.formations[self.els[ti].form].clone();

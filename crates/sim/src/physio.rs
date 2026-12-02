@@ -198,6 +198,13 @@ pub fn heat_storage(b: &Body, m: f32, clo: f32, ta: f32, rh: f32, air_v: f32, wa
 }
 
 impl World {
+    /// (halt_feed_k) Body `i` cannot stand down to eat: an enemy within a bowshot (~300 m flight
+    /// range, Strategikon, Dennis 1984 note 3), or it is shot at or in hand contact.
+    fn unfed(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        e.nearest_enemy.map(|(_, d)| d < 300.0).unwrap_or(false) || e.incoming_tick > 0.0 || e.melee_any || !e.contacts.is_empty()
+    }
+
     pub fn physio_phase(&mut self) {
         let dt = self.dt;
         let w = &self.env.w;
@@ -217,6 +224,10 @@ impl World {
             if !self.els[i].active() {
                 continue;
             }
+            // (halt_feed_k) men who cannot stand down to eat recover the slow store at the unfed
+            // rate of glycogen resynthesis, 1-2 mmol/kg ww/h, against the fed mean storage rate of 5-6
+            // (Burke, van Loon & Hawley 2017, verified in the author manuscript)
+            let feed = if self.tun.halt_feed_k > 0.0 && self.unfed(i) { 1.5 / 5.5 } else { 1.0 };
             let ut = &self.reg.unit_types[self.els[i].ut];
             let fm = &self.reg.formations[self.els[i].form];
             let e = &self.els[i];
@@ -359,13 +370,13 @@ impl World {
                     e.fat_slow = (e.fat_slow + draw * dt / 60.0).min(1.0);
                 } else if !in_melee {
                     // a halt out of contact restores some strength: PROVISIONAL ~5%/h
-                    e.fat_slow = (e.fat_slow - 0.05 * dt / 3600.0).max(0.0);
+                    e.fat_slow = (e.fat_slow - 0.05 * feed * dt / 3600.0).max(0.0);
                 }
             } else if rr > 0.2 {
                 e.fat_slow = (e.fat_slow + 0.015 * rr * rr * dt / 60.0).min(1.0);
             } else {
                 // a halt restores some strength (food, water, sitting down): PROVISIONAL ~5%/h
-                e.fat_slow = (e.fat_slow - 0.05 * dt / 3600.0).max(0.0);
+                e.fat_slow = (e.fat_slow - 0.05 * feed * dt / 3600.0).max(0.0);
             }
             // heat stored raises core temperature (specific heat ~3.49 kJ/kg/K)
             let c = body.mass * 3490.0;
