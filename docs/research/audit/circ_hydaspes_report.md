@@ -246,3 +246,27 @@ routs through the cohesion collapse (body 3: cohesion 0.65 -> 0.39 in a minute o
 has another owner. Arrian has the Macedonians give ground before a charging beast (5.17.6), not hold it in a
 standing fight.
 
+### The loose give-way overlap (dh_, loose_gw_k, adopted)
+
+`battlesim inv` on Zama seed 2 under eleph_crew_k showed a 2-tick friend overlap. Masinissa's Numidians, a
+loose body of 1,000 horse 103 m wide, crowded among the Roman maniples, stepped 21 m in one tick onto Hastati
+W 10, then Principes W 10. The trace (backtrace from `displace`) led to `phys.rs uncrowd`. Of its ways out of
+a crowd, a way that only frees ground (no room found within 40 m) was walked for the body's whole budget,
+walk·dt. The way search had stopped where the room began to shrink, which can be well short of that. The step
+also had no check against formed friends at all, because `collide_len` lets loose bodies filter through.
+
+**`loose_gw_k`:**
+- A freeing step goes only as far as it frees the most ground.
+- The step goes through the `clear_step` path (`movement.rs clear_step_giveway`). A formed friend the body
+  is not already among is solid, as `press_wall_k` makes a friend in the press.
+- It may still step among a fresh friend's ranks where its men find room when the step actually ends
+  (`loose_room`, the same allowance as `ground_pair`).
+- A first draft also forbade going deeper into friends already overlapped. It trapped a 146 m wide body of
+  velites inside the Cannae hastati line (seed 3, 184 ticks), so that rule was dropped.
+
+**Gate.**
+- `battlesim inv` 0 on all 15 battles x seeds 1-4.
+- Pod A/B, 24 seeds: -0.7 (UNCLEAR; Pharsalus -0.6, the rest within 0.1).
+- Adopted (default 1).
+- With it, eleph_crew_k is inv 0 on Zama seeds 1-8.
+

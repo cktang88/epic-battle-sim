@@ -501,6 +501,28 @@ impl World {
         free
     }
 
+    /// (loose_gw_k) How far along `d` (up to `len`) loose body i, crowded among formed friends with
+    /// room r0 at p0, frees the most ground: the uncrowd search in 0.5 m steps, stopping where the
+    /// room shrinks below r0.
+    fn freeing_len(&self, i: usize, p0: V2, d: V2, r0: f32, len: f32) -> f32 {
+        let (mut best, mut at) = (r0, 0.0f32);
+        for n in 1..=80 {
+            let s = n as f32 * 0.5;
+            if s > len {
+                break;
+            }
+            let r = self.loose_room_at(i, p0 + d * s, false);
+            if r < r0 - 1e-3 {
+                break;
+            }
+            if r > best + 1e-3 {
+                best = r;
+                at = s;
+            }
+        }
+        at
+    }
+
     /// (occ_k) A crowded loose body of men steps to where its men have room off its formed
     /// friends' ranks: of the ways along its own front and depth and the diagonals, the shortest
     /// (0.5 m steps, up to 40 m) to ground with room enough, at the walk.
@@ -544,6 +566,32 @@ impl World {
         }
         for (k, s, d) in ways {
             let len = if k == 0.0 { (s + 0.02).min(walk * self.dt) } else { walk * self.dt };
+            // (loose_gw_k) a step that only frees ground goes as far as it frees the most, not on
+            // past where the room was seen to shrink again (the search above stops there)
+            let len = if self.tun.loose_gw_k > 0.0 && k != 0.0 { self.freeing_len(i, p0, d, r0, len) } else { len };
+            // (loose_gw_k) and not onto the ranks of a formed friend it is not already among, unless
+            // its men find room where the step ends (loose_room, the allowance of `ground_pair`)
+            let len = if self.tun.loose_gw_k > 0.0 {
+                let l2 = self.clear_step_giveway(i, p0, d, len);
+                if l2 < len - 1e-3 {
+                    // (where the step actually ends: displace may stop it short)
+                    let (pos0, c0) = (self.els[i].pos, self.els[i].ph.causes);
+                    let got = self.displace(i, d * len, Cause::GiveWay);
+                    let e = &self.els[i];
+                    if got.len() > 1e-3 && self.loose_room_at(i, e.pos, false) >= -0.5 * (e.width + e.depth) {
+                        break;
+                    }
+                    let e = &mut self.els[i];
+                    e.pos = pos0;
+                    e.ph.causes = c0;
+                }
+                l2
+            } else {
+                len
+            };
+            if self.tun.loose_gw_k > 0.0 && len <= 1e-3 {
+                continue;
+            }
             if self.displace(i, d * len, Cause::GiveWay).len() > 1e-3 {
                 break;
             }

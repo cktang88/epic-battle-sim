@@ -1348,6 +1348,26 @@ impl World {
     /// 5 m of `old`), so that several directions can be tried on one grid query.
     #[allow(clippy::too_many_arguments)]
     fn clear_step_nb(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, nb: &[u32]) -> (f32, bool) {
+        self.clear_step_in(i, old, dir, step, fleeing, loose, false, nb)
+    }
+
+    /// (loose_gw_k) How far loose body i, stepping out of a crowd of friends (phys.rs uncrowd), can
+    /// go along `dir` without stepping onto the ground of a formed friend it does not already stand
+    /// on: clear_step with those friends solid, as press_wall_k makes a friend in the press (the
+    /// friends it stands among it is stepping out of: uncrowd's room count decides that way).
+    pub(crate) fn clear_step_giveway(&self, i: usize, old: V2, dir: V2, step: f32) -> f32 {
+        let e = &self.els[i];
+        let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
+        self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
+        nb.extend(self.arrive_new.iter().map(|&j| j as u32));
+        nb.sort_unstable();
+        nb.dedup();
+        self.clear_step_in(i, old, dir, step, false, true, true, &nb).0
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn clear_step_in(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, gw: bool, nb: &[u32]) -> (f32, bool) {
         let e = &self.els[i];
         let side = e.side;
         let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
@@ -1403,7 +1423,20 @@ impl World {
                 && (o.melee_any || o.lull_left > 0.0)
                 && !self.passing_lines(j)
                 && !self.passing_lines(i);
+            // (loose_gw_k) a loose body giving way out of a crowd of friends steps where its men find
+            // room, not onto the ranks of another formed friend: those men stand on that ground
+            // (phys.rs `transit`: a loose body may cross a line on the march, not settle on it)
+            let gw_wall = gw
+                && self.tun.loose_gw_k > 0.0
+                && loose
+                && !fleeing
+                && o.side == side
+                && !o.state.fleeing()
+                && self.formed_body(j)
+                && cur_obb.gap(&self.obb_of(j)) >= 0.0
+                && !self.passing_lines(j);
             let room = room || press_wall;
+            let room = room || gw_wall;
             let occ_pair = room && self.tun.occ_k > 0.0 && (big(e.kind) || big(o.kind)) && (self.beast_body(i) || self.beast_body(j));
             let gj = |mine: &crate::geom::Obb| -> f32 {
                 if occ_pair {

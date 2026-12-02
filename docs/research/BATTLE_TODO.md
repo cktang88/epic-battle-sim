@@ -74,6 +74,12 @@ when they land work. Keep entries short and link to the audit report.
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
 - [done bend_k + press_wall_k, dm_] A line bends where a neighbour beside it blocks the step back, and only a friend behind pins it. The Zama blocker's root: a loose body (the Numidian horse) marched onto friends locked in melee and stopped there (press_wall_k: no passage through ranks in the press; Polybius 15.9.9, 15.13.1; Livy 8.8.5-9). Pod 24 seeds -8.4 (neutral); inv 0 on 15 x 4. Left open: press_wall_k alone exposes a give_way/bout overlap in Pydna seed 1 (principes 5/6), root not found.
+- [done loose_gw_k, dh_] A loose body stepping out of a crowd of formed friends (phys.rs uncrowd) took the
+  full walk·dt (21 m a tick for Numidian horse) on a way that only freed ground, past the point where its
+  room shrank again, and could end on a fresh formed friend's ranks (Zama seed 2 under eleph_crew_k:
+  Masinissa's Numidians onto Hastati W 10, 2 ticks). Now it steps only as far as it frees the most ground,
+  and not onto a formed friend it is not already among unless its men have room where the step ends
+  (clear_step path, friends solid as with press_wall_k). Pod 24 seeds -0.7 (neutral); inv 0 on 15 x 1-4.
 - [done sweep_k, dm_] The Pydna seed 1 overlap under press_wall_k alone (principes 5/6) had a geometric cause. A step is checked against the bodies on its path at samples a quarter of the thinner footprint apart (about 5 m), so a 3.7 m bout step sliding obliquely across a friend's corner (0.9 m deep at 1.2 m along, clear again by 3 m) was not seen, and a shorter stop set by another body left the body 0.7 m inside. Between two boxes, the separating-axis gap along a straight path is convex in the distance moved, so `collide_len` now finds its lowest point exactly (golden section) and bisects to the first contact. Pod 24 seeds +1.1 (neutral); inv 0 on 15 x 4; audit holes and idle_off down.
 - [done helpless_k, dm_] A packed body that cannot strike loses morale (du Picq): pod 24 seeds +0.5, Leuctra +1.8, Cannae -2.3; inv 0.
 - [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
@@ -104,6 +110,8 @@ when they land work. Keep entries short and link to the audit report.
   when most beasts have lost their riders): Hydaspes 16 seeds 76.1 -> 77.5, but pod 24 seeds -0.1 (Zama -0.6),
   and a 2-tick loose give-way overlap on Zama seed 2. Left: the elephant body's cohesion collapse in melee
   (cohesion owner) and beast deaths from wounds (no per-wound measure) (circ_hydaspes_report.md).
+  The Zama seed 2 overlap is fixed by loose_gw_k (engine item above); with it, eleph_crew_k is inv 0 on Zama seeds 1-8,
+  ready to adopt once the revert-guard question on flipping its default is settled.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
 ### Hastings (64.0; a087603 16 seeds)

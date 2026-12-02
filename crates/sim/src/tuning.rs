@@ -1724,6 +1724,15 @@ pub struct Tuning {
     /// bend_k (alone it exposes a give_way/bout overlap in Pydna seed 1, principes 5 / 6, root not
     /// found; the pair is inv-clean on 15 battles x seeds 1-4).
     pub press_wall_k: f32,
+    /// (loose_gw_k) 1 = a loose body stepping out of a crowd of friends (phys.rs uncrowd) may not
+    /// step onto the ranks of a formed friend it does not already stand among, unless its men find room
+    /// there (loose_room, ground_pair's allowance) (movement.rs clear_step_giveway, the
+    /// clear_step path with every formed friend solid, as press_wall_k makes a friend in the press).
+    /// 0 = old: its room was counted, so a step that freed more ground than it took could carry it
+    /// 15-21 m onto a fresh friend (Zama seed 2, Masinissa's Numidians onto Hastati W 10).
+    /// Adopted (default 1): pod A/B 24 seeds -0.7 (threshold 16; Pharsalus -0.6, the rest within
+    /// 0.1); inv 0 on 15 x seeds 1-4.
+    pub loose_gw_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2881,6 +2890,7 @@ impl Default for Tuning {
             retire_face_k: 1.0,
             bend_k: 1.0,
             press_wall_k: 1.0,
+            loose_gw_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
