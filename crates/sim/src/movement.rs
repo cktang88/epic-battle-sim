@@ -245,7 +245,13 @@ impl World {
                         // far as it must to cover that face and never toward a neighbour in line;
                         // it does not converge on the enemy body's centre (Polybius 15.13-14;
                         // Hdt 6.111-112; line_dressing.md)
-                        let lc = if self.tun.line_charge_k > 0.0 && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() { self.square_to(i, t as usize) } else { None };
+                        // (barred_k) a charge held up by its own neighbour (it ran at the enemy body's
+                        // centre, off to one side) closes instead on the enemy face before its own
+                        // frontage, as line_charge_k: it does not stand short of the enemy behind a friend
+                        // (a friend before its own front is another matter: it presses on its back)
+                        let byfr = self.tun.barred_k > 0.0 && e.kind == Kind::Infantry && e.charge_byfr > 0.0 && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() && !self.friend_ahead(i);
+                        let lc = if (self.tun.line_charge_k > 0.0 || byfr) && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() { self.square_to(i, t as usize) } else { None };
+
                         if let Some((b, u, l)) = lc {
                             let fwd = V2::from_bearing(b);
                             let right = fwd.perp();
@@ -633,6 +639,10 @@ impl World {
             let _ = next;
             let mut step_dir = step_dir;
             let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
+            if self.tun.barred_k > 0.0 {
+                let e = &mut self.els[i];
+                e.charge_byfr = if blocked_by_friend && e.act == Act::Charging && blk_step < 0.3 * speed * dt { e.charge_byfr + dt } else { 0.0 };
+            }
             let mut step = blk_step;
             // (line_room_k >= 2) a formed body held up by a formed friend in its way goes round it
             // by the oblique step -- each man half-faces, up to 45 deg, and marches on without the

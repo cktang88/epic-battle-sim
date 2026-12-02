@@ -355,6 +355,12 @@ pub struct Element {
     pub front_hold: bool,
     /// (sup_hold_k) halted this tick at its station behind a formed friend standing across its way
     pub sup_hold: bool,
+    /// (barred_k) seconds its charge has been held up by a formed friend across its way (0 = not
+    /// held up last tick)
+    pub charge_byfr: f32,
+    /// (barred_k) when (sim s) its charge last stood down, held up behind a friend with no enemy
+    /// face before its own frontage
+    pub charge_down_t: f32,
     /// Metres the body has moved in ticks it ended Idle (cumulative; the snapshot's `im`, the
     /// realism audit's drift_idle: idle bodies sliding, apart from marches between two idle spells)
     pub idle_m: f32,
@@ -1308,6 +1314,8 @@ impl World {
                 stalled: false,
                 front_hold: false,
                 sup_hold: false,
+                charge_byfr: 0.0,
+                charge_down_t: -1e9,
                 idle_m: 0.0,
                 face_saved: None,
                 stakes: g.stakes || udef.stakes,

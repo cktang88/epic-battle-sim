@@ -109,6 +109,85 @@ impl World {
 
     /// (bow_empty_k) A foot body whose arm is a missile weapon reaching well beyond a charge (bow,
     /// crossbow, sling), whatever its ammunition.
+    /// (barred_k) A formed friend close before body `i`'s own front, across its frontage: a body held up
+    /// there is pressing on that friend's back (combat.rs press_friend), not stuck beside a neighbour.
+    pub fn friend_ahead(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        let fwd = V2::from_bearing(e.facing);
+        let right = fwd.perp();
+        let me = e.obb();
+        let mut found = false;
+        self.grid.query(e.pos, me.radius() + 40.0, |k| {
+            let k = k as usize;
+            let o = &self.els[k];
+            if found || k == i || o.side != e.side || !o.fighting() || !self.formed_body(k) {
+                return;
+            }
+            let rel = o.pos - e.pos;
+            if rel.dot(fwd) > 0.0 && rel.dot(right).abs() < 0.5 * (e.width + o.width) && me.gap(&o.obb()) < 3.0 {
+                // ahead of its front rather than beside it: its centre lies beyond our front edge
+                if rel.dot(fwd) > 0.5 * e.depth {
+                    found = true;
+                }
+            }
+        });
+        found
+    }
+
+    /// (barred_k) The enemy body that bars foot `i`'s missiles: within `close_fire_m` (gap) of a
+    /// formed enemy facing it, every missile it has left being a stand-off weapon (range > 60 m)
+    /// that combat.rs will not loose there (Hdt 9.62). None when it has a weapon it can still use.
+    pub fn bows_barred(&self, i: usize) -> Option<usize> {
+        let e = &self.els[i];
+        if self.tun.barred_k <= 0.0 || self.tun.close_fire_m <= 0.0 || e.kind != Kind::Infantry || e.melee_any || e.lull_left > 0.0 || e.state.fleeing() {
+            return None;
+        }
+        let mut any = false;
+        for (k, &(wi, _)) in self.reg.unit_weapons[e.ut].iter().enumerate() {
+            if e.ammo[k] <= 0.0 {
+                continue;
+            }
+            let w = &self.reg.weapons[wi];
+            if w.class != crate::data::DamageClass::Missile || w.range <= 60.0 {
+                return None;
+            }
+            any = true;
+        }
+        if !any {
+            return None;
+        }
+        let j = e.target.map(|t| t as usize).or(e.nearest_enemy.map(|x| x.0 as usize))?;
+        let t = &self.els[j];
+        if !t.active() || t.state.fleeing() || matches!(t.kind, Kind::Artillery | Kind::Engine) || self.reg.formations[t.form].file_w >= 2.0 {
+            return None;
+        }
+        if e.obb().gap(&t.obb()) >= self.tun.close_fire_m || (e.pos - t.pos).dot(V2::from_bearing(t.facing)) <= 0.0 {
+            return None;
+        }
+        Some(j)
+    }
+
+    /// (barred_k) Foot whose bows are barred (bows_barred) does not stand there. Line foot with a hand
+    /// weapon closes to hand contact: the Persians with spara, short spear and dagger (Hdt 7.61) at
+    /// Plataea "dropped their bows" and met the Spartans (Hdt 9.62); the English archers at Agincourt
+    /// left their bows and fell on the French with hatchets, swords and mallets (agincourt_review.md,
+    /// Curry [S]; melee_tempo_medieval.md).
+    /// Skirmishers (Cretan bowmen, slingers), who fight in open order and do not stand to a formed
+    /// enemy, step back out of its lunge to `close_fire_m` and shoot again.
+    pub fn barred_act(&mut self, i: usize) {
+        let Some(j) = self.bows_barred(i) else { return };
+        let gap = self.els[i].obb().gap(&self.els[j].obb()).max(0.0);
+        let shield = !self.reg.unit_types[self.els[i].ut].skirmisher;
+        let to = (self.els[j].pos - self.els[i].pos).norm();
+        let back = self.tun.close_fire_m - gap + 2.0;
+        let e = &mut self.els[i];
+        let fwd = V2::from_bearing(e.facing);
+        let dir = if fwd.dot(to) > 0.5 { fwd } else { to };
+        e.act = Act::Moving;
+        e.charge = None;
+        e.goal = if shield { e.pos + dir * (gap + 1.0) } else { e.pos - dir * back };
+    }
+
     pub fn foot_bowman(&self, ei: usize) -> bool {
         let e = &self.els[ei];
         e.kind == Kind::Infantry
@@ -1622,6 +1701,9 @@ impl World {
                             self.els[i].goal_facing = want;
                         }
                     }
+                                    // (barred_k) bows barred at a lunge's distance: close or step back
+                    self.barred_act(i);
+
                 }
                 Mode::Move | Mode::Withdraw | Mode::Leave => {
                     let e = &mut self.els[i];
@@ -3185,6 +3267,31 @@ impl World {
             e.goal = e.pos + V2::from_bearing(e.axis) * 20.0;
             return;
         }
+        // (barred_k) a charge held up behind its own neighbour for half a minute, with no enemy face
+        // before its own frontage to close on instead (movement.rs), stands down: the body halts in order on its
+        // own front, and runs in again only after a minute (the friend may have moved) -- it does not
+        // stand frozen in a charge it cannot make
+        // (foot only: horse held up in its gallop is still carried on by it, and draws off by its own rules)
+        let stand_down = self.tun.barred_k > 0.0
+            && kind == Kind::Infantry
+            && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge)
+            && !self.els[i].melee_any
+            && self.els[i].contacts.is_empty();
+        let trigger = stand_down && self.els[i].charge_byfr >= 30.0 && self.els[i].act == Act::Charging && self.square_to(i, j).is_none() && !self.friend_ahead(i);
+        if trigger || (stand_down && self.t - self.els[i].charge_down_t < 60.0) {
+            let t = self.t;
+            let e = &mut self.els[i];
+            if trigger {
+                e.charge_down_t = t;
+            }
+            e.charge = None;
+            e.charge_byfr = 0.0;
+            e.act = Act::Idle;
+            e.goal = e.pos;
+            // (it keeps its front, as a body waiting behind its own men does, below `screen`)
+            e.goal_facing = e.axis;
+            return;
+        }
         let e = &mut self.els[i];
         match style {
             AttackStyle::Shock => {
@@ -3228,6 +3335,8 @@ impl World {
                     e.goal = e.pos;
                     e.goal_facing = fire_face;
                     e.charge = None;
+                    // (barred_k) bows barred at a lunge's distance: close or step back
+                    self.barred_act(i);
                 } else if !has_missiles && bow_empty {
                     // (bow_empty_k) bowmen with empty quivers stand off out of the enemy's reach
                     let back = (e.pos - opos).norm();

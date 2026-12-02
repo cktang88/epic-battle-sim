@@ -2283,6 +2283,20 @@ pub struct Tuning {
     /// inv 0 on 15 x seeds 1-4; audit (Pydna, Zama, Cannae, seeds 1-4) holes 1.91 -> 1.75, idle_off
     /// 0.85 -> 0.71, face3 4.19 -> 4.03, drift_idle 0 -> 0.
     pub sweep_k: f32,
+    /// (barred_k) 1 = no body stands within a few metres of an enemy line doing nothing:
+    /// (a) foot whose bows or slings are barred at close range (`close_fire_m`) closes to hand
+    /// contact if it is line foot with a hand weapon (the Persians' spara, short spear and dagger,
+    /// Hdt. 7.61; at Plataea they "dropped their bows" and fought, 9.62; the English archers at
+    /// Agincourt, agincourt_review.md), and if it is a skirmisher steps back out to `close_fire_m`
+    /// to shoot again; (b) foot whose charge is held up by its own neighbour (not by a friend before
+    /// its front, which it presses on) closes on the enemy face before its own frontage, or, with
+    /// none there, stands down for a minute after half a minute held up, instead of standing frozen
+    /// in the charge (Marathon seed 1: a taxis 25 min 'Charging' 8 m short beside its neighbour;
+    /// Persian blocks 'Firing' 3-8 m off with their bows barred). Adopted (default 1): pod A/B 24
+    /// seeds +0.4 (threshold 16; Hydaspes +1.5, Cowpens +1.2, Pharsalus -1.1); inv 0 on 15 x seeds
+    /// 1-4; stuck body-minutes within 10 m of an enemy (seeds 1-4) Marathon 568 -> 110, Gaugamela
+    /// 34 -> 8; drift_idle 0 (circ_marathon_report.md P3). 0 = old.
+    pub barred_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -2819,6 +2833,7 @@ impl Default for Tuning {
             dry_et_k: 1.0,
             edge_ground_k: 1.0,
             sweep_k: 1.0,
+            barred_k: 1.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,

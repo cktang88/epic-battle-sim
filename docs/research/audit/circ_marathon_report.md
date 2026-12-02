@@ -110,3 +110,101 @@ armour 0.88/1.28 and quality) and it loses 14-34 men an hour. Thermopylae's low 
 
 No change to the kill ratio. What remains for P3 is the thin centre's break (the depth law, and the Persian rear ranks
 shooting over the shield wall: `close_fire_m`, off).
+
+## P3: why the Greek centre is not broken (dm_, 2026-12-02)
+
+Coordinator's checks, base 947b000, Marathon seeds 1-4 traced (60 s snapshots), 8-seed eval.
+
+### The sources [V: Macaulay via lexundria.com]
+- Hdt. 6.111: the centre had "a depth of but few ranks, and here their army was weakest, while each wing was
+  strengthened with numbers".
+- Hdt. 6.113: "Now while they fought in Marathon, much time passed by"; "where the Persians themselves and the
+  Sacans were drawn up, the Barbarians were winning".
+- Hdt. 7.61: the Persians wore sleeved tunics "presenting the appearance of iron scales like those of a fish",
+  carried "shields of wicker-work", "short spears", large bows and daggers.
+- Hdt. 7.64: the Sacae (Amyrgian Scythians) "carried native bows and daggers, and besides this axes of the kind
+  called sagaris".
+- Hdt. 9.62-63 (already in combat.rs): at Plataea the Persian foot was "not inferior" in courage and strength,
+  but was without defensive armour and unequal in skill.
+
+### Data checks
+
+| Item | Source | Encoded | Verdict |
+|---|---|---|---|
+| Greek centre depth | "few ranks" (6.111 [V]); 4 against 8 on the wings (Hammond, Lazenby [S]; Krentz not re-read here) | centre 4 ranks, wings 8 | matches; no number in Herodotus |
+| Persian centre quality | the Persians and Sacae were the best troops and won there (6.113 [V]) | quality 0.62 (type 0.45), discipline 0.65, experience 0.7 | matches |
+| Persian body armour | scale tunics (7.61 [V], Xerxes' army) against "without armour" (9.63 [V], Plataea) | protection.melee 0.2 | conflict in the sources: no change (marathon_melee.md 13 says the same) |
+| Sacae's sagaris | 7.64 [V]: an axe as well as bows and daggers | melee_pen 0.4 (persian_sparabara) | the repo has no sourced penetration for a one-handed axe (melee_armor.md 7.1 is all [D]); no change |
+| Spara wicker shield | 7.61 [V] | shield 0.15 | matches (lighter than the aspis 0.25) |
+| Duration of the fight | "much time passed" (6.113 [V]); no hours given | centre in contact 07:20 to its rout about 08:45 (seed 1): about 85 min | matches |
+
+No data change is justified by the sources.
+
+### What the trace shows
+- **Contact.** Each 200 m Greek taxis meets one or two 53 m Persian blocks. Only 6-29% of the centre's front
+  is in hand contact over 07:20-08:30 (seeds 1-4; the wings 20-35%). The rest of the Persian blocks stand
+  "Firing" 3-8 m off, with their bows barred inside `close_fire_m`. In seed 1, centre taxis 2 charges at
+  block 7's centre, is blocked by its neighbour (`byfr`) and stands "Charging" 8 m short for 25 min.
+  `line_face_k` and/or `line_charge_k` (both off since engine_realism_report.md, -37.7 and -30.2) square the
+  fronts, but give centre_broken 0.25 in all three combinations (8 seeds).
+- **Exchange per contact.** The Greek centre loses 0.11 men/min to a block it kills 1.87/min (about 17:1).
+  That is penetration 0.87 against 0.18 (armour, Hdt. 9.62-63), blow 0.014 against 0.008 and formation
+  1.1 against 0.8. The push is about 1.4:1 to the Greeks: the 15-deep block's depth term (1.78 against 1.35)
+  is outweighed by the armour term (1.275 against 0.875) and by quality.
+- **Morale.** Greek centre morale stays at 0.94-0.99 for the whole fight. Nothing in the contact touches it.
+
+### Conclusion (the depth question, open)
+The divergence is not in the data. On the sourced inputs, a 4-deep hoplite line beats a 15-deep line of
+lightly armed foot in every term of the exchange and of the push. Herodotus gives only "few ranks" and
+"weakest" (6.111) as the reason the centre broke. That points at the depth law of the shove, which is the open
+deep-column item (circ_leuctra_report.md 6-7: no sourced law found that makes depth beat armour). No engine
+change is made here: none is sourced, and the contact-geometry switches do not move the break.
+
+### Stuck at a lunge's distance: `barred_k` (engine, general)
+The trace's stuck states are physical faults, whatever the score does. Persian blocks stood "Firing" 3-8 m from
+the hoplites, unable to loose (`close_fire_m`) and not closing. In seed 1 a taxis stood "Charging" 8 m short
+for 25 min, held up by its own neighbour while it ran at the centre of a Persian block off to one side.
+
+`barred_k` 1 has two parts:
+- **(a) Barred missiles.** Foot whose remaining missiles are all stand-off weapons barred inside `close_fire_m`
+  by a formed enemy facing it does one of two things:
+  - Line foot with a hand weapon closes to hand contact. The Persians had spara, short spear and dagger (Hdt.
+    7.61 [V]) and "dropped their bows" at Plataea (9.62 [V]); the English archers at Agincourt fell on the
+    French with hatchets and swords (agincourt_review.md, Curry [S]).
+  - Skirmishers (`skirmisher` types: Cretan bowmen, slingers, Norman archers) step back to `close_fire_m` and
+    shoot again.
+  - The first version split the two by shield. It sent Agincourt's longbowmen back out of their stakes: idle_off
+    0.05 -> 0.42, spread 13 -> 22. Splitting by skirmisher fixed it.
+- **(b) Charge held up by a neighbour.** Foot whose charge is held up by its own neighbour runs instead at the
+  enemy face before its own frontage (as `line_charge_k`, inclining only where the dressing allows). With no
+  such face, after 30 s held up and out of contact, it stands down for a minute, halted in order facing the
+  enemy. Horse is left out: a check applied to horse made idle drift at Gaugamela, from galloping squadrons set
+  Idle (drift_idle 0 -> 0.04).
+
+Stuck body-minutes per run: a non-fleeing body, not moving and out of contact, within 10 m of an enemy. Seeds
+1-4, base b25884f:
+
+| Battle | barred_k 0 | barred_k 1 |
+|---|---|---|
+| Marathon | 568 (1965 of them "Firing") | 112 (mostly "Moving" up into contact) |
+| Gaugamela | 34 | 8 |
+| Agincourt | 103 | 96 |
+| Thermopylae | 4.5 | 7.2 |
+| Cannae | 1348 | 1257 |
+| Hastings | 414 | 539 (seed spread 10-37 m in the base too; no barred-bow event in seeds 1-2) |
+
+At Cannae the stuck bodies are Gauls and Iberians "Firing" with javelins, which this switch does not cover:
+open below.
+
+Gate for `barred_k` (adopted, default 1), base 8050d09:
+- Pod A/B: -10.4 / -0.3 / +2.6 / +0.4 at 4/8/16/24 seeds (threshold 16), not WORSE. Per battle: Hydaspes
+  +1.5, Cowpens +1.2, Waterloo +0.9, Pharsalus -1.1, Hastings -0.9.
+- inv: 0 on 15 battles x seeds 1-4.
+- Audit: drift_idle 0 and melee_far 0 on Marathon and Cannae (seeds 1-4).
+- Marathon, 8 seeds: fidelity 85.6 -> 85.5; centre_broken 0% -> 25% of seeds; Persian dead p50 10.0% -> 12.8%.
+
+The first pod (+5.7 at 24 seeds) showed tests/interp_reserve_behind -4.4. Reserves held up behind their own
+fighting line were shifting sideways, when they should be pressing on its back. Exempting a friend before the
+front fixed it (98.8 -> 99.0).
+
+The depth question stays open: the thin centre still holds in 75% of seeds. BATTLE_TODO, Marathon.
