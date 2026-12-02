@@ -37,9 +37,9 @@ when they land work. Keep entries short and link to the audit report.
 - [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).
-- [done HFHASH] `halt_feed_k` adopted: the audit's idle_off rise is 80% idle bodies after an army break (traced
+- [done b3c4142] `halt_feed_k` adopted: the audit's idle_off rise is 80% idle bodies after an army break (traced
   example by example); pod A/B +14.7 at 16 seeds, inv 0 on 15 x 4 (rally_report.md). The face3 rise is untraced.
-- [open] Commander's rally of his own fugitives (`chief_rally_k`, landed at 0 in HFHASH): sourced (WP II.17, Plut.
+- [open] Commander's rally of his own fugitives (`chief_rally_k`, landed at 0 in b3c4142): sourced (WP II.17, Plut.
   Sulla 21.2, BG 2.25) and working, but negative (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds); the rally gate's
   300 s minimum run is longer than the army break's 180 s persistence. Re-test after the C-in-C exposure item.
 - [open] A loose body that halts on ground its formed friends leave too small for its men is counted until `uncrowd`
