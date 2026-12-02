@@ -125,13 +125,14 @@ when they land work. Keep entries short and link to the audit report.
 - [done 746cd04] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
   night ground and through Pratze (pp. 97-99). Vandamme now meets Miloradovich at about 09:15-09:45 (k_vandamme
   0.18 -> 0.82), the counter-attack fails by 11:13, and the Pratzen is held (circ_austerlitz_report.md).
-- [open] P6: the Russian Guard. In seed 1 it meets Bernadotte at Blasowitz at 11:30, then Vandamme at 12:30-13:00,
-  which is Stutterheim's order of events (pp. 109-111: Blasowitz carried by Bernadotte, the Guard's advance, the horse
-  guards taking the 4e Ligne's eagle). The median contact with Vandamme varies with how long Rivaud holds it; k_rguard
-  0.08. Rapp's charge comes about 1 h early (k_rapp 0.19). The trigger is now sourced (Rapp, Memoirs pp. 61-62:
-  sent when "a brigade, commanded by General Schinner, had been penetrated"). The trial `routed {schiner, 0.16}`
-  scores 73.9 -> 73.8 and k_rapp 0.41 -> 0.25, because Schiner's brigade drifts east to x 8400-9500, past the Guard,
-  and never breaks. Blocked on Vandamme's left standing where the Guard attacks.
+- [done this landing] P6: Vandamme holds the Stare Vinohrady once the 4th Column is beaten (Stutterheim p. 107: "did
+  not disturb this retreat, and remained near Pratzen"). Before, Schiner's and Ferey's brigades followed the beaten
+  column east to x 8600-9300 by 12:00. Rapp is sent when one battalion of Schiner's brigade is broken (Rapp, Memoirs
+  pp. 61-62: "a brigade, commanded by General Schinner, had been penetrated"). 16 seeds 74.5 -> 74.9.
+- [open] P6/P7 timing: the Russian Guard now strikes Vandamme at about 12:00 against 13:00 (k_rguard 0.16 -> 0.11), so
+  Rapp's charge also comes early (k_rapp 0.31 -> 0.17). Stutterheim pp. 109-110 has the Guard first engaged with
+  Bernadotte's columns at Blasowitz. The sim's Guard marches straight at Vandamme instead (order: attack vandamme
+  at 11:20). Next: the Guard's axis by Blasowitz.
 - [done this landing] P2: Friant's brigades arrive one hour later, so the head reaches Telnitz "towards nine o'clock"
   (Stutterheim pp. 86-87). k_friant 0.20 -> 0.57.
 - [open] P1: Telnitz contact at 07:33 against 08:00. The 1st Column takes 33 min where Stutterheim (pp. 81-86) has its

@@ -8510,20 +8510,12 @@
    "note": "Napoleon: Rapp's Guard cavalry (Chasseurs, Mamelukes, Grenadiers a Cheval) charge the Russian Guard cavalry",
    "from": "napoleon",
    "when": {
-    "any": [
-     {
-      "routed": {
-       "command": "vandamme",
-       "frac": 0.2
-      }
-     },
-     {
-      "engaged": {
-       "command": "rguard_cav"
-      }
-     }
-    ]
-   }
+    "routed": {
+     "command": "schiner",
+     "frac": 0.16
+    }
+   },
+   "trigger_note": "Rapp, Memoirs of General Count Rapp (1823) pp. 61-62 [V, archive.org memoirsofgeneral00rapp]: the Russian Guard 'advanced ... without the movement being perceived by Napoleon; for the nature of the ground screened it from his observation. A discharge of musketry was soon heard: a brigade, commanded by General Schinner, had been penetrated by the Russians. Napoleon ordered me to take the Mamelukes, two squadrons of chasseurs, and one of grenadiers of the guard ... I set off at full gallop ... The enemy's cavalry was in the midst of our square, and was sabring our troops.' Stutterheim 1806 pp. 110-111 [V]: the Russian Horse Guards 'captured a French eagle belonging to a Battalion of the fourth regiment' before the horse grenadiers 'under the command of General Rapp, had arrived'. So Rapp goes when one battalion of Schiner's six (the 4e Ligne's) is broken (frac 0.16), not when the Russian Guard horse first engages anyone. Was any of {vandamme 0.2 routed, rguard_cav engaged}, which fired about an hour early (k_rapp 0.19)."
   },
   {
    "at": "12:20",
@@ -8613,6 +8605,28 @@
      "gap": 300
     }
    }
+  },
+  {
+   "at": "10:00",
+   "to": "vandamme",
+   "from": "soult",
+   "when": {
+    "routed": {
+     "command": "col4",
+     "frac": 0.3
+    }
+   },
+   "order": {
+    "kind": "move",
+    "target": [
+     7727,
+     5983
+    ],
+    "facing": 30,
+    "deploy": "line",
+    "gap": 30
+   },
+   "note": "Vandamme holds the Stare Vinohrady once the 4th Column is beaten, facing north-north-east toward the Russian Guard at Krzenowitz (bearing from the hill to the Guard's 07:00 station). Stutterheim 1806 p. 107 [V]: 'The fourth column marched upon Waschan ... The enemy, being once in possession of the heights, did not disturb this retreat, and remained near Pratzen'; pp. 109-111: the Grand Duke 'left the commanding heights on which he was posted, and advanced in line upon the enemy's columns'. Rapp, Memoirs pp. 61-62 [V]: the Guard's attack fell on 'a brigade, commanded by General Schinner'. Was: the 08:45 attack order stood, and Schiner's and Ferey's brigades followed the beaten column east to x 8600-9300 by 12:00."
   }
  ],
  "zones": [
