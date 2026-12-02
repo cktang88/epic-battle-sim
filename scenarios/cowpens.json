@@ -296,7 +296,7 @@
      "initial": {
       "kind": "hold",
       "immediate": true,
-      "volleys_then_retire": 2,
+      "volleys_then_retire": 1,
       "retire_to": [
        1200,
        960
@@ -304,7 +304,8 @@
      },
      "doctrine": {
       "fire_range": 140
-     }
+     },
+     "note": "volleys_then_retire 1: the skirmishers 'fired once, probably from behind trees, then withdrew' (JAR 2025, via conduct/cowpens.md 4.2 [S]); NPS has the sharpshooters fire on the line as it forms and advances, then fall back on Pickens [V]. Was 2, unsourced."
     },
     {
      "id": "militia",

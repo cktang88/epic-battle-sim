@@ -177,3 +177,38 @@ to their Orders' (JAR 2025 [S]); Livy 8.8.9 'pedem referentes'.
 The battalions now give way and fall back facing the bayonets; the British reach Howard more often. The militia
 still lose men to fire while retiring and some rout (seed 1, 07:09-07:10). Washington's charge on the dragoons
 fires less often, because the dragoons now meet the militia in a different place.
+
+## Fresh phase pass on 11c84fb (dcw_, 2026-12-02)
+
+Base: origin/main 11c84fb (nobay_k 2, retire_face_k on). 16 seeds: battle fidelity 68.3, us 13 / br 3.
+
+| Phase | Sim (seed 1 traced, seed 2 checked; 16 seeds) | Match? |
+|---|---|---|
+| Militia fire and retire round the left | The militia fire from 07:00, give way before the bayonets at 07:02-07:03 and go left (`dp_militia_retired_left` 81%) | yes in kind |
+| **British line reaches Howard** | **Every British company routs one at a time at 07:06-07:18, at p50 31-34% losses** (`k_line_howard` 12.5%, first contact 07:06; `dp_brline_on_howard` 0%), against Tarleton p. 216 'the British approached the continentals. The fire on both sides was well supported' | **no: first divergence** |
+| Howard's misread retreat and volley, Washington, the 71st, collapse | follow from the above (`k_bayonet` 44%, `k_71st_right` 12.5%, `k_washington_dragoons` 81%) | partly |
+
+What breaks the line (seed 1, casualties by shooter to 07:08): about 65 of the ~100 British casualties come from the
+four militia battalions, at 12-15% casualties per shot over 0-60 m: the `musket` table `p_at` 0.07-0.12, times
+`first_volley` 2.0, times the controlled-volley accuracy 1.3. About a third of the militia's shots are fired at 3-15 m
+while they step back facing the bayonets (Morgan: 'a Fire by Regiments retreating'). The rifles add about 18. Howard's
+right-hand Virginians add 7 on the 7th Foot after it follows militia bn 1 across Howard's front. 7th Foot morale
+drain: loss 47%, flank 18%, shock 23%. `first_volley` 2.0 is unsourced (musket_fire.md 1b, searched, not found):
+an open engine item, not changed here.
+
+**Data change (adopted): the rifle screen fires once, then withdraws.** `volleys_then_retire` 2 -> 1 on the rifles.
+JAR 2025 (conduct/cowpens.md 4.2 [S]): the skirmishers 'fired once, probably from behind trees, then withdrew'. NPS
+[V]: they fired on the line as it formed and advanced, then fell back on Pickens. Rifle coys 2 and 3 now retire at
+07:00. Coys 1 and 4 often evade a charge before completing a reload and retire later.
+
+| 48 seeds (1-16 + 17-48) | base | rifles fire once |
+|---|---|---|
+| battle fidelity | 68.2 (68.3, 68.1) | 70.4 (69.3, 70.9) |
+| winners | us 38 / br 10 | us 42 / br 6 |
+| `br_breaks` | 0.83 | 0.96 |
+| `k_line_howard` / `k_bayonet` | 0.29 / 0.46 | 0.23 / 0.35 |
+| `k_washington_dragoons` | 0.77 | 0.65 |
+| inv seeds 1-4 | | all 0 |
+
+Scenario-only: no other battle is touched. The company routs at 07:06-07:15 remain; they come from the militia fire
+and from the morale model at about 30% loss, not from the rifles.

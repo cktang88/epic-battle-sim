@@ -14,6 +14,7 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [open, fire] `first_volley` 2.0 (musket, musket_1750) stacks with the controlled-volley accuracy 1.3 to 2.6x `p_at` on the opening volley; neither 2.0 nor the `fire_sigma` cap 1.2 has a source, and the doc's own 1.1-1.3 is a design assumption. Searched Selesky, Muir, Hughes (secondhand), Blackmore (403): qualitative only (musket_fire.md 1b). At Cowpens the militia hit the British line at 12-15% casualties per shot over 0-60 m (seed 1). Needs a quantified first-vs-later figure (Hughes, Firepower; Blackmore) before any change; affects Waterloo, Austerlitz, Cowpens.
 - [done 9c0deca] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae,
   Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
   double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
@@ -285,6 +286,7 @@ when they land work. Keep entries short and link to the audit report.
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
 ### Cowpens (69.5; a087603 16 seeds)
+- [done dcw_] Fresh phase pass on 11c84fb: the first divergence is the British companies routing one by one at 07:06-07:18 (p50 31-34% loss) before the Howard firefight; about 2/3 of their losses come from militia fire at 12-15% per shot (`first_volley` 2.0 x controlled 1.3, see the engine-wide item). Data: the rifle screen fires once, then withdraws (JAR [S]); 48 seeds 68.2 -> 70.4, us 38 -> 42 of 48; `k_line_howard` 0.29 -> 0.23 (circ_cowpens_report.md).
 - [done retire_face_k + nobay_k 2, dm_] Fire-and-retire battalions reached by the bayonets retire as ordered, stepping back facing them until clear (Morgan: 'a Fire by Regiments retreating'). Pod 24 seeds -2.2 (Cowpens 73.2 -> 71.3, rest identical); 16 seeds on 2ece3be 71.3 -> 71.1; k_line_howard 0.31 -> 0.42; inv 0; audit better.
 - [open, blocked cohesion at low loss] Next divergence after nobay_k: British companies rout one by one under the militia and rifle fire at low loss, so the line breaks before it reaches Howard (k_line_howard 0.62 -> 0.19). A fire-and-retire body stepping back facing while still in contact (nobay_k 2 faces about and is caught) needs a movement change.
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.

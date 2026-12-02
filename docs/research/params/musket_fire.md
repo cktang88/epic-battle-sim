@@ -73,6 +73,24 @@ Scharnhorst 1810 trials (Prussian, eight musket types, wooden targets 6 ft x 100
 
 Linderman (*Embattled Courage*, 1987) and Griffith (critic of the rifle's battlefield impact) were not read. Griffith is cited in secondary material as arguing the rifle did not change engagement outcomes.
 
+**First volley against later ones: searched, not found (dcw_, 2026-12-02).** The engine's `first_volley` is 2.0 on
+`musket` (napoleonic.json) and `musket_1750` (linear.json), 1.5 on the rifles. It multiplies the hit chance for
+30 s after a pause in fire of more than 90 s, and it stacks with the controlled-volley accuracy of 1.3 (first two
+volleys of a formed body with officers, combat.rs `acc_ctl`), so an opening volley hits at 2.6x the `p_at` table.
+The `fire_sigma` path (off) caps the same care at 1.2 (`first_volley.min(1.2)`). **Both 2.0 and the 1.2 cap are
+unsourced.** Checked for a quantity:
+- Encyclopedia of the American Revolution, 'Muskets and Musketry' (rev. H. E. Selesky; encyclopedia.com, read
+  [S]): 'The first volley in any battle always tended to be the most effective, because soldiers would take time
+  before going into action to load and carefully ram the first round in place'. No figure.
+- Muir, *Tactics and the Experience of Battle in the Age of Napoleon* (1998): the first round of fire 'by far the
+  most effective', declining steadily after it (search summary only; text not reachable) [U]. No figure.
+- Hughes, *Firepower* (1974), secondhand only: Fontenoy about 25% from one British volley (assumes all the
+  battalions' losses fell to it), Minden under 2% per volley. Neither is a first-to-later ratio.
+- Blackmore, British infantry firepower 1642-1765 (PhD thesis, core.ac.uk): not reachable (403). Nosworthy: no
+  passage found. Forum 'misfires double each volley': unsourced, not used.
+The later decline is already carried by `misfire` (every shot) and smoke (`vis_smoke`), so a large first-volley
+factor partly double-counts it. Not changed: no sourced value. Open engine item in BATTLE_TODO.
+
 ---
 
 ## 2. Rates of fire, misfires, and degradation
