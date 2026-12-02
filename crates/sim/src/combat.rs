@@ -116,6 +116,25 @@ fn plate_defeat_k(blow: [f32; 2], plate: [f32; 2], k: f32) -> f32 {
     acc / N as f32
 }
 
+/// (mail_k) P(a missile of energy uniform on `e` J defeats mail over padding needing uniform `need`
+/// J struck square on). The strike falls anywhere across the rounded body (sin of the angle from the
+/// normal uniform) and needs cos(angle)^-0.83 the energy: Williams' 45 deg strike needs about a third
+/// more (via Devereaux 2019 [S]; ln(4/3) / ln(sqrt 2) = 0.83); past 70 deg it glances off.
+pub fn mail_defeat(e: [f32; 2], need: [f32; 2]) -> f32 {
+    const NA: usize = 16;
+    let mut acc = 0.0;
+    for a in 0..NA {
+        let sn = (a as f32 + 0.5) / NA as f32;
+        let cs = (1.0 - sn * sn).max(0.0).sqrt();
+        if cs < 0.342 {
+            continue;
+        }
+        let m = cs.dpowf(-0.83);
+        acc += range_exceed(e, [need[0] * m, need[1] * m]);
+    }
+    acc / NA as f32
+}
+
 /// P(a missile of energy uniform on `e` J pierces a shield needing uniform `need` J).
 pub fn range_exceed(e: [f32; 2], need: [f32; 2]) -> f32 {
     const N: usize = 32;
@@ -142,17 +161,42 @@ impl World {
         }
         let ej = w.arrow_j?;
         let ut = &self.reg.unit_types[self.els[t].ut];
-        let mm = ut.armour_mm?;
         let f = if w.arrow_decay_m > 0.0 { (-r.max(0.0) / w.arrow_decay_m).dexp() } else { 1.0 };
         let e = [ej[0] * f, ej[1] * f];
+        // the share of strikes on the armour that defeat it: plate by thickness, or (mail_k) mail by
+        // the energy that defeats it over its padding
+        let p_metal = match (ut.armour_mm, ut.mail_j) {
+            (Some(mm), _) => energy_defeat(e, mm, ut.armour_k, true),
+            (None, Some(mj)) if self.tun.mail_k > 0.0 => mail_defeat(e, mj),
+            _ => return None,
+        };
         let c = ut.armour_cover.clamp(0.0, 1.0);
-        let body = (1.0 - c) + c * energy_defeat(e, mm, ut.armour_k, true);
-        let s = (ut.shield_share * shield_f).clamp(0.0, 1.0);
         let through = match ut.shield_j {
             Some(sj) => range_exceed(e, sj),
             None => 1.0,
         };
-        Some((1.0 - s) * body + s * through * body)
+        let s_full = ut.shield_share.clamp(0.0, 1.0);
+        let fa = shield_f.clamp(0.0, 1.0);
+        match ut.cover_out {
+            Some(co) if self.tun.mail_k > 0.0 && s_full > 1e-3 => {
+                // (mail_k) the armour inside the shield's cover and outside it differ (a shield wall
+                // leaves the head, shins and feet): c = s c_in + (1 - s) c_out from the front. Of
+                // the shield's part, the share fa still behind the shield (by aspect, raised in the
+                // deep ranks) must first be pierced; the rest is open
+                // a shield with no piercing figure stops the arrow (arrow_energy.md 3: 'the aspis is
+                // taken to stop the arrow'; no figure is known for a kite or round shield either)
+                let through = ut.shield_j.map(|sj| range_exceed(e, sj)).unwrap_or(0.0);
+                let co = co.clamp(0.0, 1.0);
+                let ci = ((c - (1.0 - s_full) * co) / s_full).clamp(0.0, 1.0);
+                let b = |x: f32| (1.0 - x) + x * p_metal;
+                Some((1.0 - s_full) * b(co) + s_full * (1.0 - fa) * b(ci) + s_full * fa * through * b(ci))
+            }
+            _ => {
+                let body = (1.0 - c) + c * p_metal;
+                let s = (ut.shield_share * shield_f).clamp(0.0, 1.0);
+                Some((1.0 - s) * body + s * through * body)
+            }
+        }
     }
 
     /// The share of hand blows by body `x` that defeat body `y`'s protection on face `asp`:

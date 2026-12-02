@@ -375,6 +375,16 @@ pub struct UnitTypeDef {
     /// (arrow_energy_k) Energy a missile needs to pierce the shield, J, [low, high] (uniform).
     #[serde(default)]
     pub shield_j: Option<[f32; 2]>,
+    /// (mail_k) Riveted mail over padding against missiles: the energy that defeats it, J, [low,
+    /// high] (uniform), struck square on. Williams 2003 (via Devereaux 2019 [S]): the rings split at
+    /// 80 J, at 100 J enough to reach through the padding, and at 120 J the mail failed utterly.
+    #[serde(default)]
+    pub mail_j: Option<[f32; 2]>,
+    /// (mail_k) The armour share of the parts of the man his shield leaves exposed from the front
+    /// (in a shield wall the head, shins and feet), where it differs from `armour_cover`. None =
+    /// the same as `armour_cover`.
+    #[serde(default)]
+    pub cover_out: Option<f32>,
     /// Weapon reach in metres (sarissa 5.5, hoplite spear 2.4, sword 1, lance 3).
     #[serde(default = "one")]
     pub reach: f32,

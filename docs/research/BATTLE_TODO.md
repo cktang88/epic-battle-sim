@@ -141,6 +141,16 @@ when they land work. Keep entries short and link to the audit report.
   suggestion, and its rate law is "my inference, not a published result". The sourced data are cumulative break
   points (ancient line 15-25%, Napoleonic 25-40%, Clark 40% mean). Hastings losses at rout p50 12-32% per seed. Marked
   in tuning.rs and morale_cohesion.md; no rate law to put behind a switch.
+- [done (mail commit)] `mail_k` adopted: arrows against the housecarls' hauberks and kite-shield wall by energy and
+  coverage (arrow_energy.md 5). Mail over padding is defeated at 80-120 J (Williams via Devereaux), the Norman self bow
+  delivers 30-60 J [D], so an arrow defeats a housecarl only on the bare parts. The hauberk covers 0.66 and the wall's
+  shields 0.79 from the front (Tapestry [S]). Front defeat 0.08 -> 0.16, rear 0.29 -> 0.34. Pod -0.6 at 16 seeds
+  (Hastings only), inv 0, audit no worse.
+- [open] The fyrd's missile protection (`protection.missile` 0.35, shield 0.22) is unsourced. No source was found
+  for the shire levies' armour.
+- [open] The Norman crossbow has no release energy (no 11th-century figure).
+- [open] The adopted bronze rule (arrow_energy_k) takes a shield with no `shield_j` as pierced (`through` = 1), but
+  arrow_energy.md 3 says the aspis stops the arrow. Check the Thermopylae/Marathon hoplites.
 - [open] Hastings ends by about 14:50 in 15 of 16 seeds (repulse_report.md section 1). With the repulse, the English
   now break at about noon: the fyrd's front-rank fatigue goes 0.18 -> 0.84 in 20 min of melee and breaks blocks at
   about 12% loss. Correction: fatigue is not the cause (about 0.06 of W1's 0.71 fall; see the drain-table item);

@@ -129,3 +129,73 @@ P_bronze integrates Williams' law x 0.67 over the thickness and the angle of the
 The old rule gave 0.027 from the front and 0.093 from the rear. At range, nearly every defeat is a hit on the
 unarmoured share of the man (arms, thighs, buttocks, neck). The bronze is defeated only at short range, as White,
 Blyth and Aldrete find.
+
+## 5. Mail and the shield wall (`mail_k`)
+
+The Hastings housecarls against the Norman self bow.
+
+**The Norman arrow: 30-60 J at release [D].**
+- An 11th-century self bow:
+  - draw weight 50-80 lb, inferred from secondary sources;
+  - the Hedeby bow calculates to about 100 lb (search reports [S]);
+  - no bow longer than about four feet appears on the Bayeux Tapestry (saxonhistory.co.uk [S]).
+- Warbow energy per pound of draw: Stretton's 144 lb bow put 114 J into a 102 g arrow, and a 175 lb bow 130 J
+  (forum citation of *The Secret of the English Warbow* [S]). That is 0.75-0.8 J per lb at a full draw.
+- A shorter draw gives 30-60 J at release. Krentz (after Blyth) gives the Persian bow 24-52 J (section 2).
+- Bergman, McEwen and Miller (*Antiquity* 62, 1988) measured 30-60 m/s from self and composite replica bows (index
+  summary [S]). No arrow mass was found to turn that into energy.
+- Drag: the Persian arrow's 340 m [D].
+
+**Mail over padding: 80-120 J.**
+- Williams, *The Knight and the Blast Furnace* (2003), via Devereaux, "Punching Through Some Armor Myths" (2019)
+  [S, fetched]: "the rings were split at 80J, at 100J" (enough to reach through the padding beneath), and "at 120J,
+  the mail failed utterly".
+- "A strike at a 45-degree angle might require a third-again more energy". The angle law is cos^-0.83, since
+  ln(4/3) / ln(sqrt 2) = 0.83. Past 70 deg the point glances off, as for plate.
+- **Result:** the Norman arrow (at most 60 J at release) never defeats the hauberk. Arrows defeat a mailed man only
+  on the parts the mail leaves bare. This holds for any release energy below 80 J, so the uncertain bow figure does
+  not decide it.
+
+**The hauberk covers 0.66** (Lund-Browder shares, section 3; Bayeux Tapestry [S]).
+- What it is: knee-length, with elbow-length sleeves, a coif, and a conical helmet with a nasal.
+- Front: head 3.5 x 0.7 (the face is open) + neck 1 + trunk 13 + genitals 1 + upper arms 4 + thighs 9.5 =
+  30.95 of 49 = 0.63.
+- Rear: head 3.5 + neck 1 + trunk 13 + buttocks 5 + upper arms 4 + thighs 9.5 = 36 of 52 = 0.69.
+- Mean 0.66.
+- Bare: forearms, hands, lower legs and feet. Only a few great men wear mail leggings on the Tapestry.
+
+**The kite shield in the wall: 0.79 from the front.**
+- The housecarl's kite shield is 0.55 x 1.09 m. In the wall the shields close edge to edge, so the frontage is shield
+  from the chin to mid-shin.
+- Left open from the front: the head (3.5), the lower half of the shins (3.5) and the feet (3.5). That is 10.5 of
+  49, so s = 0.79 [D].
+- The exposed parts are armoured only at the head: 2.45 of 10.5, so `cover_out` = 0.23.
+- Inside the shield the armour share is (0.66 - 0.21 x 0.23) / 0.79 = 0.77. The rule keeps the overall 0.66.
+- A shield with no piercing figure stops the arrow (as the aspis, section 3).
+- The shield's share by aspect is the existing rule: front 1, flank 0.7 on the shield side and 0 on the other, rear
+  0, deep ranks x (1 - raise).
+
+| | old (`protection.missile` 0.55, shield 0.25, unsourced) | `mail_k` |
+|---|---|---|
+| housecarl, front | 0.08 | 0.16 |
+| housecarl, rear | 0.29 | 0.34 |
+
+**Not covered.**
+- The fyrd keep the old table: there is no source here for how many of the shire levies wore mail.
+- The Norman crossbow has no release energy (no 11th-century figure), so it keeps the old rule.
+- The late "shoot high" phase (Henry of Huntingdon) is already in the scenario as an order, with plunging-fire
+  geometry and resupply, but most runs end before it.
+
+**Gate.**
+- Pod A/B: +0.5 / -0.4 / -0.6 at 4/8/16 seeds. Only Hastings moves (63.6 -> 63.1 at 16 seeds).
+- inv 0 on 15 battles x seeds 1-4.
+- Audit: drift_idle 0 -> 0, idle_off 0.53 -> 0.50, face3_pct 19.62 -> 19.61.
+- Hastings 8 seeds (local):
+  - the housecarls hold the crest better (disp_royal_1530 0.23 -> 0.40, disp_royal_1615 0.23 -> 0.41) and the long
+    assault improves (0.06 -> 0.12);
+  - Norman wins fall 12 -> 9 of 16, william_lives 0.88 -> 0.78, disp_centre_1530 0.45 -> 0.31.
+- Adopted (`mail_k` 1).
+
+**A bug flagged, not changed.** For a unit with no `shield_j`, the adopted bronze rule takes the shield as pierced
+(`through` = 1) rather than as stopping the arrow, as section 3 says it should. Under `mail_k`, a shield with no figure
+stops the arrow.

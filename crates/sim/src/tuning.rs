@@ -1572,6 +1572,13 @@ pub struct Tuning {
     /// proximity'. The size is not sourced (leader_news_report.md). Pod A/B -3.7/-2.2/-1.7 at
     /// 4/8/16 seeds, inv 0, audit no worse: adopted. 0 = old.
     pub leader_news_k: f32,
+    /// (mail_k) 1 = arrow_energy_k's rule for mailed men (unit `mail_j`, the energy to defeat
+    /// riveted mail over padding, Williams 2003 via Devereaux 2019) and for a shield whose cover
+    /// leaves exposed parts armoured differently from the rest (`cover_out`: a shield wall leaves the
+    /// head, shins and feet). Data: the Hastings housecarls (hauberk, kite shield, Bayeux Tapestry)
+    /// and the Norman self bow's release energy. arrow_energy.md section 5. Pod A/B +0.5/-0.4/-0.6 at
+    /// 4/8/16 seeds (only Hastings moves), inv 0, audit no worse: adopted. 0 = old.
+    pub mail_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2770,6 +2777,7 @@ impl Default for Tuning {
             chief_post_k: 1.0,
             repulse_k: 1.0,
             leader_news_k: 1.0,
+            mail_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

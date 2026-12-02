@@ -1,12 +1,12 @@
 {
   "weapons": [
     {"id":"longbow","lob": true,"mode":"direct","class":"missile","range":280,"rof":6,"p_hit":[[0,0.14],[50,0.11],[100,0.08],[150,0.05],[200,0.03],[250,0.015],[280,0.006]],"lethality":0.55,"pen":0.5,"ammo":72,"fear":1.4},
-    {"id":"shortbow","lob": true,"mode":"direct","class":"missile","range":180,"rof":6,"p_hit":[[0,0.11],[50,0.08],[100,0.05],[180,0.015]],"lethality":0.5,"pen":0.38,"ammo":40},
+    {"id":"shortbow","lob": true,"mode":"direct","class":"missile","range":180,"rof":6,"p_hit":[[0,0.11],[50,0.08],[100,0.05],[180,0.015]],"lethality":0.5,"pen":0.38,"ammo":40,"arrow_j":[30,60],"arrow_decay_m":340,"arrow_note":"(mail_k) arrow_energy.md section 5: an 11th-century self bow of 50-80 lb [S, inference], no longer than four feet on the Tapestry [S], at the warbow's 0.75-0.8 J per lb (Stretton via forum [S]) with a shorter draw: 30-60 J at release [D]; drag as the Persian arrow (340 m) [D]."},
     {"id":"crossbow","mode":"direct","class":"missile","range":250,"rof":2,"p_hit":[[0,0.2],[50,0.15],[100,0.1],[200,0.04],[250,0.012]],"lethality":0.6,"pen":0.65,"ammo":30},
     {"id":"thrown_axe","mode":"direct","class":"missile","range":20,"rof":2,"p_hit":[[0,0.25],[20,0.08]],"lethality":0.6,"pen":0.55,"ammo":2}
   ],
   "unit_types": [
-    {"id":"huscarl", "clo": 0.65,"name":"Housecarls","kind":"infantry","weapons":[{"weapon":"thrown_axe","per_man":0.3}],"melee":0.02,"melee_pen":0.75,"reach":1.6,
+    {"id":"huscarl", "clo": 0.65,"mail_j":[80,120],"armour_cover":0.66,"shield_share":0.79,"cover_out":0.23,"mail_note":"(mail_k) arrow_energy.md section 5: knee-length hauberk with elbow sleeves, coif and nasal helmet (Bayeux Tapestry [S]) cover 0.66 of the man; in the wall the kite shields close edge to edge from chin to shin, 0.79 from the front, leaving the head (0.7 armoured), shins and feet (0.23 armoured); mail over padding defeated at 80-120 J (Williams 2003 via Devereaux 2019 [S]).","name":"Housecarls","kind":"infantry","weapons":[{"weapon":"thrown_axe","per_man":0.3}],"melee":0.02,"melee_pen":0.75,"reach":1.6,
      "protection":{"missile":0.55,"melee":0.55,"shield":0.25, "shield_w": 0.55, "shield_h": 1.09, "shield_shape": "kite"},"load_kg":25,"walk":1.15,"run":2.8,
      "formations":["shield_wall","deep_mass"],"default_formation":"shield_wall","shock":0.8,"quality":0.92,"discipline":0.85,"drill":1.2,"tags":["infantry","heavy_inf","elite"]},
     {"id":"fyrd", "clo": 0.75,"name":"Select fyrd","kind":"infantry","weapons":[{"weapon":"thrown_axe","per_man":0.2}],"melee":0.012,"melee_pen":0.5,"reach":1.8,
