@@ -146,7 +146,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done 6a94009] Pharsalus: the routed horse rallied on the field and came back (no pursuit by the cohorts, rally after
   300 s). It 'made for the highest hills' (BC 3.93.5): command-level `refuge` for pom_cav. 32 seeds 72.3 -> 81.0,
   Caesar 14 -> 24 of 32.
-- [done SCREEN] Pharsalus: concealment behind a screen (`screen_k`: sight line blocked by the target's own bodies as
+- [done 547cc8f] Pharsalus: concealment behind a screen (`screen_k`: sight line blocked by the target's own bodies as
   high as the line; surprise x1.75 for 150 s, morale_cohesion.md 3). Pod 15 x 24 seeds -0.9 (neutral); Pharsalus
   81.0 -> 81.1, fourth_line_holds 38 -> 50%.
 - [closed] Pharsalus: the pilum thrust. It gives no reach over the horse (2 against 2.5), and the refusals already emerge.
