@@ -18,7 +18,7 @@ when they land work. Keep entries short and link to the audit report.
   Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
   double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
   maniples reaching cohesion < 0.35: 87/101 -> 49/99 of the routed.
-- [done router_pass_k] Router passage disorder (movement.rs `separate`): was 0.3/min of cohesion per overlapping
+- [done 36b67cd] Router passage disorder (movement.rs `separate`): was 0.3/min of cohesion per overlapping
   fugitive body per tick, summed over routers, unsourced. Now a state: the files the fugitives stand among are out of
   order while they are there (lane x penetration x crowd), once per passage (Polybius 15.13.9, Xen. Hell. 6.4.13,
   Froissart, Livy 8.8; cohesion_report.md 6). Also breach_coh_k: the breach's -0.2 is now the share of files broken
