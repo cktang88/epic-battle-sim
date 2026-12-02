@@ -251,6 +251,8 @@ pub struct Element {
     pub rout_t: f32,
     pub rally_left: f32,
     pub breach_left: f32,
+    /// (breach_once_k) the breach shock of the present breach has been taken
+    pub breach_shk: bool,
     pub flank_hit_left: f32,
     pub rampage_dir: V2,
     /// (eleph_amok_k) share of the body's files trampled by rampaging beasts still in it
@@ -640,6 +642,8 @@ pub struct World {
     pub path_cache: crate::path::PathCache,
     /// Per side: summed morale drain by cause of bodies at the moment they routed.
     pub rout_drain: [[f64; 9]; 4],
+    /// the same, for the routs before the side's army broke
+    pub rout_drain_pre: [[f64; 9]; 4],
     pub grid: crate::spatial::Grid,
     /// Each element's oriented box as of the last grid rebuild (perceive and fire use it; sin/cos once per tick).
     pub obbs: Vec<crate::geom::Obb>,
@@ -797,6 +801,7 @@ impl World {
             arrive_new: Vec::new(),
             path_cache: Default::default(),
             rout_drain: [[0.0; 9]; 4],
+            rout_drain_pre: [[0.0; 9]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
             obb_keys: vec![],
@@ -1206,6 +1211,7 @@ impl World {
                 rout_t: 0.0,
                 rally_left: 0.0,
                 breach_left: 0.0,
+                breach_shk: false,
                 flank_hit_left: 0.0,
                 rampage_dir: V2::ZERO,
                 trampled: 0.0,

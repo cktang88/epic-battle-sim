@@ -262,6 +262,10 @@ impl World {
             if e.melee_any || e.cas_tick > 0.0 || e.incoming_tick > 0.0 {
                 e.engaged_t = self.t;
             }
+            // (breach_once_k) the files have closed again: a new breach is a new shock
+            if e.cohesion >= 0.35 {
+                e.breach_shk = false;
+            }
             let amp = if lr > 0.03 { 1.0 + (lr - 0.03) / 0.03 } else { 1.0 };
             let sens = (1.3 - 0.6 * e.quality - 0.25 * e.experience).max(0.3);
             // Per band (front, rear), terms in the same order as the single-body sum so that with no
@@ -753,12 +757,15 @@ impl World {
             let name = self.els[i].name.clone();
             let elite = self.reg.unit_types[self.els[i].ut].tags.iter().any(|t| t == "guard" || t == "elite");
             self.event("rout", side as i32, self.els[i].cmd as i32, i as i32, format!("{name} routs!"));
+            let pre = self.sides.get(side as usize).map(|sd| sd.broken_t.is_none()).unwrap_or(true);
             for k in 0..9 {
                 self.rout_drain[(side as usize).min(3)][k] += self.els[i].mdrain_acc[k] as f64;
+                if pre {
+                    self.rout_drain_pre[(side as usize).min(3)][k] += self.els[i].mdrain_acc[k] as f64;
+                }
             }
             if self.els[i].melee_s > 0.0 {
                 let lf = self.els[i].losses() / self.els[i].men0.max(1.0);
-                let pre = self.sides.get(side as usize).map(|sd| sd.broken_t.is_none()).unwrap_or(true);
                 self.rout_melee.push((side, self.els[i].melee_s / 60.0, lf, pre));
             }
             // contagion shock to visible friends
@@ -1250,6 +1257,8 @@ impl World {
                 for e in self.els.iter_mut() {
                     if e.side as usize == s && e.fighting() {
                         e.morale -= 0.15 * (1.3 - 0.6 * e.quality);
+                        // logged with the army drain (column 5) so the drain tables show it
+                        e.mdrain_acc[5] += 0.15 * (1.3 - 0.6 * e.quality);
                     }
                 }
                 // general retreat

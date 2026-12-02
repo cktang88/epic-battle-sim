@@ -1708,7 +1708,15 @@ impl World {
             t.breach_left = 60.0;
             t.flank_hit_left = 60.0;
             t.cohesion = (t.cohesion - 0.2).max(0.0);
-            t.morale -= 0.12 * (1.3 - 0.6 * t.quality);
+            // (breach_once_k) once per breach, re-armed when the files close (morale.rs)
+            let once = self.tun.breach_once_k;
+            if once <= 0.0 || !t.breach_shk {
+                let hit = if once >= 2.0 { self.tun.m_contagion_shock } else { 0.12 } * (1.3 - 0.6 * t.quality);
+                t.morale -= hit;
+                // logged with the shock drain (column 7) so the drain tables show it
+                t.mdrain_acc[7] += hit;
+                t.breach_shk = true;
+            }
             // ... and the men where the enemy came through feel it most (lateral cells)
             let k = self.tun.seg_breach_shock;
             if let (true, Some(hit)) = (k > 0.0, hit) {

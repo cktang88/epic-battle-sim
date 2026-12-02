@@ -2033,6 +2033,19 @@ pub struct Tuning {
     /// 0.05-0.10, saturating), and it is logged with the contagion drain. 0 = old (each rout a full
     /// fresh shock, summed over neighbours without sharing, and not in the drain tables).
     pub rout_shock_k: f32,
+    /// (breach_once_k) 1 = the morale shock of the line being broken through is taken once per
+    /// breach: a body whose files are still open (cohesion < 0.35, the breach test's own threshold)
+    /// takes no new shock when the same breach is detected again after the 60 s breach state lapses;
+    /// the shock re-arms when its files close again (cohesion >= 0.35). While the enemy is inside,
+    /// the continuing harm is the flank state the breach sets (flank_harm: x2 on the harm, du
+    /// Picq's turned flank, morale_cohesion.md 3), and the fear front-loaded, as for surprise
+    /// (morale_cohesion.md 3: x1.5-2 for the first 2-3 minutes only). 2 = once and sized as the
+    /// one-time morale hit of the same section (5 and its summary: 0.07, m_contagion_shock) x
+    /// (1.3 - 0.6 q) in place of the unsourced 0.12 (rates_audit X28). 0 = old (-0.12 x sens again
+    /// every 60 s while the breach condition holds: Cannae s2 maniples broke on four of them at
+    /// 1-2% losses, breach 55-66% of their pre-break drain, contagion_report.md).
+    /// Adopted (default 2): contagion_report.md 4.
+    pub breach_once_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2390,6 +2403,7 @@ impl Default for Tuning {
             line_keep_k: 1.0,
             press_once_k: 1.0,
             rout_shock_k: 1.0,
+            breach_once_k: 2.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,

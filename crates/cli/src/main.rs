@@ -193,12 +193,13 @@ fn real_main() {
                     m[0], m[1], m[1] / m[0].max(1.0), m[2], m[3] / m[2].max(1.0));
             }
             for si in 0..w.sides.len() {
-                let d = w.rout_drain[si.min(3)];
-                let tot: f64 = d[..8].iter().sum();
-                if tot > 0.0 {
-                    let n = ["loss", "supp", "flank", "unans", "contag", "army", "fatigue", "push+shock"];
-                    let parts: Vec<String> = (0..8).map(|k| format!("{} {:.0}%", n[k], 100.0 * d[k] / tot)).collect();
-                    println!("  {} morale drained before routs, by cause: {} (recovered {:.0}% of drain)", w.sides[si].id, parts.join(" "), 100.0 * d[8] / tot);
+                for (d, what) in [(w.rout_drain[si.min(3)], "routs"), (w.rout_drain_pre[si.min(3)], "routs before the army break")] {
+                    let tot: f64 = d[..8].iter().sum();
+                    if tot > 0.0 {
+                        let n = ["loss", "supp", "flank", "unans", "contag", "army", "fatigue", "push+shock+breach"];
+                        let parts: Vec<String> = (0..8).map(|k| format!("{} {:.0}%", n[k], 100.0 * d[k] / tot)).collect();
+                        println!("  {} morale drained before {what}, by cause: {} (recovered {:.0}% of drain)", w.sides[si].id, parts.join(" "), 100.0 * d[8] / tot);
+                    }
                 }
             }
             for si in 0..w.sides.len() {
