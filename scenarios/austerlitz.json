@@ -5588,7 +5588,7 @@
            "facing": 270,
            "formation": "cav_column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5,
            "quality": 0.7
           },
@@ -5604,7 +5604,7 @@
            "facing": 270,
            "formation": "cav_column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5
           },
           {
@@ -5619,7 +5619,7 @@
            "facing": 270,
            "formation": "cav_column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5
           },
           {
@@ -5634,7 +5634,7 @@
            "facing": 270,
            "formation": "cav_column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5
           },
           {
@@ -5649,7 +5649,7 @@
            "facing": 270,
            "formation": "cav_column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5
           }
          ]
@@ -5681,7 +5681,7 @@
            "facing": 265,
            "formation": "skirmish",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5,
            "quality": 0.7
           },
@@ -5697,7 +5697,7 @@
            "facing": 265,
            "formation": "column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5
           },
           {
@@ -5712,7 +5712,7 @@
            "facing": 265,
            "formation": "column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5
           },
           {
@@ -5727,7 +5727,7 @@
            "facing": 265,
            "formation": "column",
            "experience": 0.35,
-           "motivation": -0.2,
+           "motivation": 0.1, "sourced": {"motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: at Tellnitz the Szekler battalions 'attacked with spirit', 'were fighting with great courage' and 'fought with the greatest obstinacy; above two-thirds of them being killed or wounded', twice repulsed and 'twice they again advanced'; O'Reilly's light horse, cut up by guard artillery, went on covering the Russian retreat 'with the greatest intrepidity'; the Hesse-Homburg and Szekler hussars stood on the infantry's flanks. The Mariupol and Pavlograd hussars and the Russian jager are Russian line troops. No source gives these men less will to close than the Russian line, so they take the Allied line's value (0.1, every Russian line brigade): the derivation is 'no difference', not a value of their own."},
            "rest": 0.5,
            "quality": 0.62
           }
@@ -6960,8 +6960,8 @@
            "formation": "column"
           }
          ],
-         "experience": 0.35,
-         "motivation": -0.2,
+         "experience": 0.0, "experience_note": "Experience 0 (was 0.35, design). Stutterheim [V, Project Gutenberg 66641]: the Austrian infantry was 'composed of the 6th Battalion, recruited, armed, and organized about a month before' and the brigades on the Pratzen were 'entirely composed of new levies'; napoleon.org (Sigler 2011) [S]: 'formed mostly of unhealthy soldiers or untrained recruits from the 6th (depot) battalions'. Men a month in the ranks are raw recruits on the schema's scale (UnitGroupSpec.experience: raw recruits 0), the value used for Leuctra's horse raised on the day and Zama's hastily collected elephants. Kienmayer's men ('the remains of his corps', campaigning since October) and Liechtenstein's horse are not new levies and keep 0.35.",
+         "motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: the Austrian infantry was 'composed of the 6th Battalion, recruited, armed, and organized about a month before'; on the Pratzen 'the first Austrian Battalions made their attack on the enemy with coolness and intrepidity, although they were entirely composed of new levies', 'the regiment of Saltzbourg, and the Battalion of Auersperg, fought with much courage', and the Austrians 'conducted themselves every where with constancy and animation' (only the 6th battalions of Wurtemberg and Reuss-Graitz 'were in confusion at the time when the fourth column was defeated': the rout, a battle event, not a starting input). Their want is training (experience), not will; the hunger at Olmutz ('almost destitute of provisions') was the whole army's (rest). Kutuzov's reluctance is the commander's caution (leader caution 0.95), not the men's. Derivation: the Allied line's value, 0.1.",
          "rest": 0.5
         },
         {
@@ -7052,8 +7052,8 @@
            "formation": "column"
           }
          ],
-         "experience": 0.35,
-         "motivation": -0.2,
+         "experience": 0.0, "experience_note": "Experience 0 (was 0.35, design). Stutterheim [V, Project Gutenberg 66641]: the Austrian infantry was 'composed of the 6th Battalion, recruited, armed, and organized about a month before' and the brigades on the Pratzen were 'entirely composed of new levies'; napoleon.org (Sigler 2011) [S]: 'formed mostly of unhealthy soldiers or untrained recruits from the 6th (depot) battalions'. Men a month in the ranks are raw recruits on the schema's scale (UnitGroupSpec.experience: raw recruits 0), the value used for Leuctra's horse raised on the day and Zama's hastily collected elephants. Kienmayer's men ('the remains of his corps', campaigning since October) and Liechtenstein's horse are not new levies and keep 0.35.",
+         "motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: the Austrian infantry was 'composed of the 6th Battalion, recruited, armed, and organized about a month before'; on the Pratzen 'the first Austrian Battalions made their attack on the enemy with coolness and intrepidity, although they were entirely composed of new levies', 'the regiment of Saltzbourg, and the Battalion of Auersperg, fought with much courage', and the Austrians 'conducted themselves every where with constancy and animation' (only the 6th battalions of Wurtemberg and Reuss-Graitz 'were in confusion at the time when the fourth column was defeated': the rout, a battle event, not a starting input). Their want is training (experience), not will; the hunger at Olmutz ('almost destitute of provisions') was the whole army's (rest). Kutuzov's reluctance is the commander's caution (leader caution 0.95), not the men's. Derivation: the Allied line's value, 0.1.",
          "rest": 0.5
         },
         {
@@ -7190,7 +7190,7 @@
         }
        ],
        "experience": 0.35,
-       "motivation": -0.2,
+       "motivation": 0.1, "note": "Motivation 0.1 (was -0.2, a design value with no source; docs/research/audit/motivation_sources_report.md). Stutterheim, A Detailed Account of the Battle of Austerlitz (1806; Pine Coffin transl. 1807; the Austrian account, by a brigade commander of Kienmayer's advance guard) [V, Project Gutenberg 66641]: General Caramelli 'made a charge with the Cuirassiers of the regiment of Lorraine upon the enemy's infantry', which 'had the effect of checking the French for a moment'; Liechtenstein had the regiment of Nassau attack the French infantry, then covered the 4th column's retreat 'with the remains of the cavalry'. Horse that charges formed infantry is not unwilling. Derivation: the Allied line's value, 0.1.",
        "rest": 0.5
       },
       {
