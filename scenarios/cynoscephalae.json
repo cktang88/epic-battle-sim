@@ -1,7 +1,7 @@
 {
  "name": "Cynoscephalae, June 197 BC",
  "date": "-0197-06-01",
- "description": "Flamininus vs Philip V on the 'Dogs' Heads' ridge in Thessaly. Mist; Philip's peltasts and right, doubled in depth, drive down the ridge and push back the Roman left; Nicanor's left is still in marching order when Flamininus' elephants and right strike it; a tribune takes twenty maniples against the victorious phalanx's rear. Sources: Polybius 18.18-27 and 18.28-32; Livy 33.7-10; Plutarch Flam. 7-8; Hammond JHS 108. See docs/research/conduct/cynoscephalae.md.",
+ "description": "Flamininus vs Philip V on the 'Dogs' Heads' ridge in Thessaly. The morning mist has cleared (Polybius 18.22.2, 18.23.2; Livy 33.7.9); Philip's peltasts and right, doubled in depth, drive down the ridge and push back the Roman left; Nicanor's left is still in marching order when Flamininus' elephants and right strike it; a tribune takes twenty maniples against the victorious phalanx's rear. Sources: Polybius 18.18-27 and 18.28-32; Livy 33.7-10; Plutarch Flam. 7-8; Hammond JHS 108. See docs/research/conduct/cynoscephalae.md.",
  "libraries": [
   "ancient"
  ],
@@ -109,27 +109,16 @@
   "sunset": "19:30",
   "wind_bearing": 0,
   "wind_speed": 2,
-  "fog": [
-   [
-    0,
-    40
-   ],
-   [
-    1.0,
-    50
-   ],
-   [
-    2.0,
-    1500
-   ]
-  ]
+  "fog": [],
+  "circ_note": "Fog (circ_cynoscephalae_report.md): the mist that followed the night's thunderstorm (Polybius 18.20.7 [V]) belongs to the morning's outpost fight, not to the battle the scenario starts with. Polybius 18.22.2 [V]: 'as the mist was beginning to clear' Philip sent Heraclides, Leon and Athenagoras to the covering force; 18.23.2 [V]: when Flamininus addressed his line the enemy were 'now in full view'; Livy 33.7.9 [V, Roberts/Perseus]: 'the fog had now cleared away' before Philip decided on battle; Livy 33.10.1-2 [V]: Philip from the highest point of the hills saw his left's flight and 'the Roman standards and arms flashing on all the hills'. So no fog from 08:30 (was 40-50 m for the first hour, clearing to 1,500 m at 10:30, a [C] estimate that put P0's mist into P2-P4). Ground wetness 0.5 kept: the night's 'violent thunderstorm accompanied by rain' (18.20.7) [C] value."
  },
  "sides": [
   {
    "id": "mac",
    "name": "Macedonians (Philip V)",
    "color": "#c89b3a",
-   "chief": "macedon", "chief_note": "Philip V commanded and led the right wing in person (Polybius 18.24-26)",
+   "chief": "macedon",
+   "chief_note": "Philip V commanded and led the right wing in person (Polybius 18.24-26)",
    "retreat_bearing": 0,
    "doctrine": {
     "preset": "macedonian_phalanx",
@@ -140,7 +129,8 @@
    "id": "rom",
    "name": "Romans and allies (Flamininus)",
    "color": "#b3322f",
-   "chief": "rom_right", "chief_note": "Flamininus commanded the army and led the right wing with the elephants (Polybius 18.25.6-7; Livy 33.9)",
+   "chief": "rom_right",
+   "chief_note": "Flamininus commanded the army and led the right wing with the elephants (Polybius 18.25.6-7; Livy 33.9)",
    "retreat_bearing": 180,
    "doctrine": {
     "preset": "roman_manipular",
