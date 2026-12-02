@@ -1,9 +1,9 @@
 #!/bin/bash
 # Runs ON THE POD: a job queue so the pod stays busy. Jobs are files in /workspace/q/pending
-# (written by podsuite.sh). Up to JOBS jobs run at once, each: worktree at its commit + patch, build (cached
+# (written by podsuite.sh). Up to JOBS jobs run at once (default 1: one job already fills every core), each: worktree at its commit + patch, build (cached
 # per commit+patch), eval of every scenario, results to /workspace/res/<label>.txt. Start once:
 # nohup bash qworker.sh &  (podsuite.sh starts it if it is not running). Log: /workspace/q/worker.log
-Q=/workspace/q; W=/dev/shm/w; TGT=/root/tgt/shared; NCPU=$(nproc); JOBS=${JOBS:-2}
+Q=/workspace/q; W=/dev/shm/w; TGT=/root/tgt/shared; NCPU=$(nproc); JOBS=${JOBS:-1}
 mkdir -p $Q/pending $Q/running $Q/done /workspace/res $W /root/bincache
 export PATH=$HOME/.cargo/bin:$PATH
 [ -x ~/.cargo/bin/cargo ] || bash /workspace/bootstrap.sh >> $Q/worker.log 2>&1
@@ -28,11 +28,14 @@ run_job() {   # $1 = job name (file in running/)
   fi
   local te=$(date +%s); log "built $L in $((te-tb))s (key $key)"
   rm -rf /workspace/res/$L.full; mkdir -p /workspace/res/$L.full; export FULLD=/workspace/res/$L.full BIN
-  # all scenarios at once, each with up to R rayon threads (one per run): the OS shares the cores, so the
-  # long battles at the end of a job still get every free core instead of running their seeds on one thread
+  # one process for the whole suite: every (scenario, seed) run shares one rayon pool (battlesim eval with several
+  # scenarios), so all cores stay busy until the last run; the output is split back into one file per scenario
   local list=$(ls ${SCEN:-scenarios/*.json scenarios/tests/*.json})
-  local th=$R; [ $th -gt $NCPU ] && th=$NCPU; export RAYON_NUM_THREADS=$th
-  echo "$list" | xargs -P64 -I{} sh -c "o=\$FULLD/\$(echo {} | sed 's|scenarios/||; s|/|_|g'); nice \$BIN eval {} --runs $R --seed0 ${S0:-0} 2>/dev/null > \$o.txt; grep -o 'closeness): [0-9.]*' \$o.txt | sed 's|^|{} |'" | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
+  export RAYON_NUM_THREADS=$NCPU
+  nice $BIN eval $list --runs $R --seed0 ${S0:-0} 2>/dev/null | awk -v d=$FULLD '/^=== SUITE/{f=""} /^=== eval /{f=$NF; gsub(/[][]/,"",f)} f{print > (d "/" f ".txt")}'
+  for x in $list; do k=$(basename $x .json); o=$FULLD/$(echo $x | sed 's|scenarios/||; s|/|_|g' | sed 's|\.json$||')
+    [ -f $FULLD/$k.txt ] && [ $FULLD/$k.txt != $o.json.txt ] && mv $FULLD/$k.txt $o.json.txt
+    grep -o 'closeness): [0-9.]*' $o.json.txt 2>/dev/null | head -1 | sed "s|^|$x |"; done | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
   mv /workspace/res/$L.tmp /workspace/res/$L.txt
   cd /; rm -rf $W/$L; ( cd /root/ebs && flock /root/ebs.lock git worktree prune )
   mv $Q/running/$name.job $Q/done/

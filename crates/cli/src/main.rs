@@ -345,9 +345,14 @@ fn eval_cmd(args: &[String]) {
     let json_line = std::env::var("BSIM_EVAL_JSON").is_ok();
     let paths: Vec<String> = args.iter().skip(2).filter(|a| a.ends_with(".json")).cloned().collect();
     assert!(!paths.is_empty(), "scenario path");
+    // every (scenario, seed) run goes into one rayon pool, so the cores stay busy until the last run of the
+    // whole suite instead of idling while the longest battle finishes its seeds; then report per scenario
+    let units: Vec<(usize, u64)> = (0..paths.len()).flat_map(|i| (0..runs).map(move |s| (i, s))).collect();
+    let mut all: Vec<(usize, EvalRun)> = units.into_par_iter().map(|(i, seed)| (i, eval_run(&paths[i], seed0 + seed + 1))).collect();
     let mut battles: Vec<serde_json::Value> = vec![];
-    for path in &paths {
-        let v = eval_one(path, runs, seed0, top, !json_only);
+    for (i, path) in paths.iter().enumerate() {
+        let out: Vec<EvalRun> = all.extract_if(.., |x| x.0 == i).map(|x| x.1).collect();
+        let v = eval_one(path, out, runs, seed0, top, !json_only);
         if json_line && !json_only {
             println!("EVAL_JSON {}", v);
         }
@@ -370,18 +375,16 @@ fn mean(v: &[f32]) -> f32 {
     }
 }
 
-fn eval_one(path: &str, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
+fn eval_run(path: &str, seed: u64) -> EvalRun {
+    let mut w = load(path, Some(seed));
+    w.run_to_end();
+    let phys = (0..w.cmds.len()).map(|c| (w.cmds[c].id.clone(), w.phys_for_cmd(c))).filter(|x| x.1 .0.iter().any(|&n| n > 0)).collect();
+    EvalRun { res: w.evaluate(), sum: w.summary(), phys }
+}
+
+fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
     use battlesim::fidelity::{NPHYS, PHYS_HARD, PHYS_NAMES};
     let t0 = Instant::now();
-    let out: Vec<EvalRun> = (0..runs)
-        .into_par_iter()
-        .map(|seed| {
-            let mut w = load(path, Some(seed0 + seed + 1));
-            w.run_to_end();
-            let phys = (0..w.cmds.len()).map(|c| (w.cmds[c].id.clone(), w.phys_for_cmd(c))).filter(|x| x.1 .0.iter().any(|&n| n > 0)).collect();
-            EvalRun { res: w.evaluate(), sum: w.summary(), phys }
-        })
-        .collect();
     let w0 = load(path, Some(1));
     let grading = w0.grading.clone();
     let name = w0.name.clone();

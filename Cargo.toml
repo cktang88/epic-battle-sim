@@ -10,3 +10,12 @@ debug = false
 
 [profile.release.package.battlesim-wasm]
 opt-level = 3
+
+# Fast iteration: incremental, 256 codegen units, no LTO. Rebuild after a one-file edit 1.5 s instead of 56 s
+# (4 cores); results are bit-identical to release (Rust has no fast-math; cannae x4 eval output identical);
+# the binary runs ~10% slower. `cargo build --profile fastrel -p battlesim-cli` -> target/fastrel/battlesim
+[profile.fastrel]
+inherits = "release"
+lto = false
+codegen-units = 256
+incremental = true
