@@ -1,0 +1,45 @@
+# Agincourt: phase-by-phase check that the score holds for the right reasons (dpm_, 2026-12-02)
+
+Base: origin/main 746cd04 (phase pass); the order change re-checked on 5103674. Pod seeds 9-16 (`dpm_nerve_b16`) and local seed-1/2 traces (60 s snapshots). One data change (P8).
+Sources: Monstrelet, the Gesta Henrici Quinti ch. 13 and the secondary works as cited in scenarios/agincourt.json
+and docs/research/grading/agincourt.md. Times are the scenario frame.
+
+## Troops' state and ground (already encoded)
+English rest low (hungry, sick, a wet night; the anchor value 0.3 used elsewhere), ground_wet 0.95 on newly sown
+plough, rain easing over the morning, stakes before the archers, the woods closing the field to about 700 m. No
+missing circumstance was found.
+
+## Phases
+
+| Phase | History | Sim (8 seeds; seed 1) | Match |
+|---|---|---|---|
+| P1 10:30 deployment | English one line between the woods; French van, main battle a bowshot behind, rear; mounted wings | all 10:30 keyframes 0.98-1.00 | yes |
+| P2 10:50 Henry advances to bowshot, stakes re-planted | Gesta; Monstrelet | disp_en_1050 0.99, archers 0.98-0.99 | yes |
+| P3 the mounted wings charge and are repulsed | Monstrelet [V] | cav_fails / cav_fails_e 1.00; k_cav_no_archers 0.89 | yes |
+| P4 the van walks through the mud under the arrows and reaches the men-at-arms | Monstrelet; Gesta | van ordered 10:46, in contact 10:57-11:00 (k_van_ma_first 0.65 against the frame's 11:10), k_arrows_van 0.81 | yes (timing within the frame's sd) |
+| P5 the press; the archers fall on the flanks when their arrows are spent | Gesta ch. 13 | the van is in the press (k_van_ma_press 0.84). The archers' first contact is 10:57 (k_archers_melee 0.16, frame 11:35): the wedge archers between the battles are struck by the van's front as it arrives, before their own order to fall on (11:15+, on arrows spent) | **first divergence**, of timing: the wedge archers in contact from the van's arrival. Monstrelet has the French drawn toward the banners of the men-at-arms; where the wedges stood is a reading (the grading frame) |
+| P6 the main battle comes up into the press | Monstrelet "the living fell on top of the dead" | main battle ordered 10:58, in the press 11:15-11:20 (k_main_press 0.88); routs 11:31-11:58, so at the 11:45 keyframe it is breaking (disp_main_1145 0.27) | yes for the event; the keyframe's 11:45 is the frame |
+| P7 the rear flees; Marle's 600 charge | Monstrelet [V] | k_rear_fled 1.00; Marle's charge never makes contact (k_rear_charge 0.23): ordered 11:53-11:57 when the main battle is half routed, it breaks on its way in (seed 1: morale 0.85 -> 0.46 by 12:00 from the army break) | no |
+| P8 the English hold the field and take prisoners | Gesta ch. 13 [S]; Monstrelet [V] (grading section 7) | before: the archers' `attack vanguard` (pursue false) keeps them walking after the fleeing van: archer centroid y 1200 -> 550-800 by 12:10-12:30, the English centroid 450-510 m forward (disp_en_1230 0.11-0.15). After: once the main battle is half in flight (the moment the script's rearguard flees, Monstrelet [V]) the four archer commands walk back to their own front on the line of the press, y 1190 (disp_en_1230 0.65-0.81) | no -> yes |
+| Losses | French dead ~6,000 incl. prisoners killed; English light | French killed 14.3% (band 30-50%); English 9.2% lost (en_losses 0.92) | partly |
+
+## Verdict
+The score holds for the sourced reasons: the mud (ground_wet 0.95, plough) slows the van under the arrows, the
+mounted wings fail at the stakes, the van is crushed in the press between the woods, the main battle comes into
+the same press and the rear flees. Divergences:
+- **P5** is a reading of where the archer wedges stood, not a mechanism.
+- **P7, Marle's charge** depends on the army-break contagion (cohesion/morale owners).
+- **P8, fixed as an order:** the English did not pursue; they stood where the dead lay before their line and
+  took prisoners (Gesta ch. 13 [S]; Monstrelet [V]). New orders: `eng_arch_w`, `eng_wedge_w`, `eng_wedge_e`,
+  `eng_arch_e` move back to their own front at y 1190 (the King's battle's line in the press), walking, facing
+  north, `when` the main battle is half routed: the same trigger the script already uses for the rearguard's
+  flight on "witnessing the defeat of the two others". The underlying semantic (an attack on a command whose
+  bodies have fled keeps the attackers walking after its fugitives although `pursue` is false) is engine and is
+  recorded.
+- **French dead** low: the prisoner killing is not modelled and pursuit lethality is the casualty owner's.
+
+## Results
+- Hold-the-field orders, 16 seeds: on 4c36dd1 86.0 -> 87.0 (disp_en_1230 0.08 -> 0.81); on b6692aa and on
+  5103674 (with `nerve_once_k`) 85.5 -> 86.0 (disp_en_1230 0.15 -> 0.65); en 15-16 of 16 both ways; other checks unchanged.
+- inv on Agincourt seeds 1-4 with the new orders (on 5103674): 0 on every count.
+- `nerve_once_k` (landed for Marathon): Agincourt 24 seeds 86.1 -> 86.1.

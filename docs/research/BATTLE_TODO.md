@@ -183,8 +183,16 @@ when they land work. Keep entries short and link to the audit report.
 - [blocked pursuit/casualties] Roman dead 1.9% against 0.3% (Roman maniples rout inside the gaps); Macedonian dead
   half of Livy's.
 
-### Agincourt (86)
-- [open] The circumstances pass, to confirm the score holds for the right reasons.
+### Agincourt (86.0 at 16 seeds)
+- [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
+- [done this commit] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;
+  Monstrelet): the archers walk back to the line of the press instead of following the fugitives 450 m out
+  (disp_en_1230 0.15 -> 0.65). The engine semantic behind it (an attack on a command whose bodies have fled keeps
+  the attackers walking after its fugitives though `pursue` is false) is open.
+- [open] P5: the wedge archers are in contact from the van's arrival (10:57), not after their arrows are spent; a
+  reading of where the wedges stood.
+- [blocked cohesion/army break] P7: Marle's 600 break on the way in and never make contact.
+- [open] French dead 14% against 30-50% (prisoner killing not modelled; pursuit lethality).
 
 ## Held-out battles
 These are agent-run only; the main session never reads the held-out files. Scores: Adrianople 89, Carrhae 83,
