@@ -2714,6 +2714,15 @@ impl World {
         let Some(w) = self.els[i].pedem else { return false };
         let w = w as usize;
         let e = &self.els[i];
+        // (retire_face_k) a body falling back under orders keeps the mark while the points that held it
+        // are within their charge of it (inf_charge_dist), so it goes on stepping back facing them
+        // (movement.rs); it faces about once they are farther, or no longer a hedge
+        if self.tun.retire_face_k > 0.0 && e.mode == Mode::Withdraw && !e.state.fleeing() {
+            if !self.pedem_hedge(i, w) || self.obbs[i].gap(&self.obbs[w]) > self.tun.inf_charge_dist {
+                self.els[i].pedem = None;
+            }
+            return false;
+        }
         if self.tun.pedem_k <= 0.0 || e.mode != Mode::Attack || e.state.fleeing() || !self.pedem_hedge(i, w) {
             self.els[i].pedem = None;
             return false;

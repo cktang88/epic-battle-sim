@@ -195,3 +195,30 @@ himself be killed without defending himself'. Seed 1: the packed Spartiates fall
 86.3 -> 86.5, Cannae 76.3 -> 73.9. Pod A/B 24 seeds: +0.5 (threshold 16): Leuctra +1.8, Cannae -2.3, Hastings +1.7,
 Cynoscephalae -1.2. inv 0 on 15 battles x seeds 1-4. Audit (Leuctra and Cannae, seeds 1-4): face3 2.30 -> 1.76,
 holes 0.99 -> 0.85, drift_idle 0.00 -> 0.001.
+
+### bend_k (landed off, dm_)
+
+A body losing the shove whose step back is blocked by a formed friend abreast (beside it, not behind) gives ground
+along that friend's side: the part of the step that goes into the friend's flank is removed, so the line bends at the
+junction (combat.rs `bend_step`, used for the shove and the bout step; it never steps onto any friend's ground). Only
+a friend behind pins it (room_behind, as `pin_behind_k`). Sources: Plut. Aem. 20.4 and Livy 44.41.6-7 (parts of a
+line pushed back while others press on); Polybius 18.30.4 and Hdt. 7.223 for the pin from behind.
+
+8 seeds (7c2d258): Leuctra 67.2 -> 79.7 (Boeotian wins 4 -> 7), Pydna 89.1 -> 86.7, Cannae 76.3 -> 75.3, Agincourt
+86.3 (1 French win), Marathon 80.0 -> 80.3. Pod A/B: -11.5 / -8.4 / -5.6 / -1.3 at 4 / 8 / 16 / 24 seeds (threshold
+16), so neutral; Leuctra +3.5, Cynoscephalae -2.2, Hastings -1.4. **Not adopted**: inv shows 2 friend overlaps in
+Zama seed 1 (Hastati W 2 / Numidians 10, onset `give_way`, t 4082). No bend step happens before t 4870 in that run,
+so the overlap comes from a changed trajectory reaching a movement path (loose horse against formed foot), not from
+the bend. It still blocks adoption until the movement owner has looked at it. The other 7 ancient battles show inv 0
+at seeds 1-4.
+
+### Staying power of the deep column (item 4, no new mechanism)
+
+Its sourced parts are already engine switches: the rear band stepping into the gaps of the front (`band_step_s`,
+du Picq line 1974: rear ranks 'at two paces distance for their turn'); relief by ranks (`band_relief_s`, du Picq
+2923-2925, maniples 'self-renewing'); and the rear band's own fear (`band_fear_k`). line_relief.md 2 has hoplite
+rear ranks replace the fallen, with no rotation, and du Picq argues the opposite of the rear holding the front
+from flight: 'deep files were powerless to push the first ranks forward as they recoiled' (lines 1995-2003); 'the
+contagion of flight spreads from the last ranks to the first' (2948-2950). No source gives a separate mechanism.
+Bands on (`band_fear_k` 2, `band_step_s` 4, `band_relief_s` 240), 8 seeds on 9abcf47: Leuctra 73.7 -> 69.2,
+Marathon 80.1 -> 80.7, Pydna 87.0 -> 85.2. Not pursued.

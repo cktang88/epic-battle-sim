@@ -1580,8 +1580,9 @@ pub struct Tuning {
     /// the bayonet (conduct/bunker_hill_guilford.md A.5-A.6 [S]); Guilford, the NC militia's line
     /// fired and went back into the woods before the British line (B.5 [S]). 0 = old. Default 1
     /// (pod A/B 4 seeds: Cowpens 73.1 -> 72.0, every other scenario identical; inv 0; audit level;
-    /// militia-British contact 17-184 -> 9-58 body-min, circ_cowpens_report.md). 2 is not adopted: the
-    /// body faces about in contact and is caught from behind (contact 12-174 body-min).
+    /// militia-British contact 17-184 -> 9-58 body-min, circ_cowpens_report.md). Default 2 with
+    /// retire_face_k, which steps the retiring body back facing the bayonets until clear (alone, 2
+    /// faced about in contact and was caught from behind).
     pub nobay_k: f32,
     /// (pin_behind_k) 1 = a body losing the shove counts as pinned by its own ranks (room_behind:
     /// no step back, no ground cost under push_ground_room) only when the pressing friend stands
@@ -1605,6 +1606,26 @@ pub struct Tuning {
     /// 15 battles x seeds 1-4; audit (Leuctra, Cannae, seeds 1-4) face3 2.30 -> 1.76, holes 0.99 ->
     /// 0.85, drift_idle 0.
     pub helpless_k: f32,
+    /// (retire_face_k) 1 = a formed foot body falling back under orders (mode withdraw) while an
+    /// enemy's points still hold it (pedem, set by combat.rs pedem_referre when a hedge or bayonets
+    /// hold it off) steps back facing that enemy at its walk (ut.walk x formation speed x (1 -
+    /// fatigue/2), pedem_referre's step) instead of facing about in contact, and faces about only
+    /// when that enemy is beyond its charge distance (inf_charge_dist) or no longer an intact hedge.
+    /// Morgan to Greene (JAR 2025 [S]): the militia 'kept up a Fire by Regiments retreating';
+    /// Livy 8.8.9 'pedem referentes'. Default 1 with nobay_k 2 (pod A/B 24 seeds -2.2, threshold
+    /// 16: Cowpens 73.2 -> 71.3, all else identical; inv 0; Cowpens audit face3 2.04 -> 1.19, holes
+    /// 0.54 -> 0.39; circ_cowpens_report.md). 0 = old.
+    pub retire_face_k: f32,
+    /// (bend_k) 1 = a body losing the shove whose step back is blocked by a formed friend abreast
+    /// (beside it, not behind) gives ground along that friend's side, the line bending at the
+    /// junction (combat.rs bend_step; never onto a friend's ground), and only a friend behind it pins
+    /// it (room_behind, as pin_behind_k). Plut. Aem. 20.4, Livy 44.41.6-7 (parts of a line pushed
+    /// back while others press on); Polybius 18.30.4 and Hdt. 7.223 for the pin from behind.
+    /// Leuctra: the Spartiates' step back was blocked by the morae beside them 1,190-2,597 times a
+    /// run (circ_leuctra_report.md 6). Not adopted yet: pod A/B 24 seeds -1.3 (threshold 16; Leuctra
+    /// +3.5, Cynoscephalae -2.2), but inv shows 2 friend overlaps in Zama seed 1 (Hastati W 2 /
+    /// Numidians 10 by give_way at t 4082, not on a bend step: a changed trajectory). 0 = old.
+    pub bend_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -2633,9 +2654,11 @@ impl Default for Tuning {
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
-            nobay_k: 1.0,
+            nobay_k: 2.0,
             pin_behind_k: 0.0,
             helpless_k: 1.0,
+            retire_face_k: 1.0,
+            bend_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

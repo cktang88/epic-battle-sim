@@ -66,6 +66,7 @@ when they land work. Keep entries short and link to the audit report.
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
+- [open, dm_] bend_k (a line bends where a neighbour beside it blocks the step back; only a friend behind pins) landed off: pod 24 seeds -1.3, Leuctra +3.5 (8 local seeds 67 -> 80, B 4 -> 7). Blocked on inv: Zama seed 1 has 2 friend overlaps (give_way, loose Numidians / Hastati, a changed trajectory, movement owner). Depth bands (staying power) tested: Leuctra worse; no new sourced mechanism.
 - [done helpless_k, dm_] A packed body that cannot strike loses morale (du Picq): pod 24 seeds +0.5, Leuctra +1.8, Cannae -2.3; inv 0.
 - [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
@@ -155,6 +156,7 @@ when they land work. Keep entries short and link to the audit report.
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
 ### Cowpens (75)
+- [done retire_face_k + nobay_k 2, dm_] Fire-and-retire battalions reached by the bayonets retire as ordered, stepping back facing them until clear (Morgan: 'a Fire by Regiments retreating'). Pod 24 seeds -2.2 (Cowpens 73.2 -> 71.3, rest identical); 16 seeds on 2ece3be 71.3 -> 71.1; k_line_howard 0.31 -> 0.42; inv 0; audit better.
 - [open, blocked cohesion at low loss] Next divergence after nobay_k: British companies rout one by one under the militia and rifle fire at low loss, so the line breaks before it reaches Howard (k_line_howard 0.62 -> 0.19). A fire-and-retire body stepping back facing while still in contact (nobay_k 2 faces about and is caught) needs a movement change.
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.

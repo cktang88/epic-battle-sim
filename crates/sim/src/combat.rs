@@ -2087,6 +2087,59 @@ impl World {
 
     /// Can body `l` give ground away from `w`? Not if a formed friendly body stands close behind it
     /// (its own supports pressing up: the Agincourt crush, Hdt 7.223) or the ground behind is impassable.
+    /// (bend_k) The direction and length of the step back body `l` can take from `back` (want m):
+    /// straight back if there is room (room_step); else, where a formed friend abreast blocks it --
+    /// its centre within the two bodies' half-depths of this body's along `back`, so beside it, not
+    /// behind -- along that friend's side: the component of `back` into the friend's flank removed,
+    /// so the line bends at the junction instead of the step stopping at the friend's corner, and
+    /// never onto any friend's ground. Plut. Aem. 20.4 (parts of the line pushed back while others
+    /// pressed on); Livy 44.41.6-7; Polybius 2.68-69 via Sabin, men 'stepped back gradually while
+    /// still facing the enemy'.
+    pub(crate) fn bend_step(&self, l: usize, back: V2, want: f32) -> (V2, f32) {
+        let free0 = self.room_step(l, back, want);
+        if self.tun.bend_k <= 0.0 || free0 >= 0.5 * want {
+            return (back, free0);
+        }
+        let le = &self.els[l];
+        let mut best = (back, free0);
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        self.grid.query(le.pos, le.width + le.depth + 20.0, |j| nb.push(j));
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if j == l || o.side != le.side || !o.active() || o.state.fleeing() || self.reg.formations[o.form].file_w >= 2.0 {
+                continue;
+            }
+            let rel = o.pos - le.pos;
+            if rel.dot(back).abs() > 0.5 * (le.depth + o.depth) || self.obb_of(j).gap(&le.obb()) > 1.0 {
+                continue;
+            }
+            // the friend's flank face toward this body, and its outward normal
+            let ob = self.obb_of(j);
+            let n = ob.right * if (le.pos - o.pos).dot(ob.right) >= 0.0 { 1.0 } else { -1.0 };
+            let into = back.dot(n);
+            if into >= 0.0 {
+                continue;
+            }
+            let slide = back - n * into;
+            if slide.len() < 1e-3 {
+                continue;
+            }
+            let dir = slide.norm();
+            let free = self.room_step(l, dir, want);
+            let moved = crate::geom::Obb::new(le.pos + dir * free, le.facing, le.width, le.depth);
+            let onto = nb.iter().any(|&k| {
+                let k = k as usize;
+                let f = &self.els[k];
+                k != l && f.side == le.side && f.active() && !f.state.fleeing() && self.obb_of(k).gap(&moved) < 0.0 && self.obb_of(k).gap(&le.obb()) >= 0.0
+            });
+            if free > best.1 && !onto {
+                best = (dir, free);
+            }
+        }
+        best
+    }
+
     fn room_behind(&self, l: usize, w: usize) -> bool {
         let (le, we) = (&self.els[l], &self.els[w]);
         let back = (le.pos - we.pos).norm();
@@ -2118,7 +2171,7 @@ impl World {
             // behind this body's centre by more than half its depth, within its frontage, its front
             // toward the enemy. A neighbour abreast in the line, or one charging past across its back,
             // is not the press of ranks behind (Polybius 18.30.4; Hdt. 7.223; Tuning::pin_behind_k)
-            let behind = self.tun.pin_behind_k <= 0.0 || {
+            let behind = (self.tun.pin_behind_k <= 0.0 && self.tun.bend_k <= 0.0) || {
                 let rel = o.pos - le.pos;
                 let ob = self.obb_of(j as usize);
                 rel.dot(back) > 0.5 * le.depth && rel.dot(V2::new(-back.y, back.x)).abs() < 0.5 * le.width && ob.fwd.dot(-back) > 0.5
@@ -2634,11 +2687,12 @@ impl World {
                 // (line_room_k) not into its own supports' ground: driven onto them it is crammed
                 // against them (compression_crush.md), which is the `cramped` disorder below
                 let d = if self.tun.line_room_k > 0.0 {
-                    let free = self.room_step(loser, back, d.len());
+                    // (bend_k) blocked by a friend abreast, it gives ground along that friend's side
+                    let (dir, free) = self.bend_step(loser, back, d.len());
                     if free < 0.5 * d.len() {
                         l_cramped = 1.0;
                     }
-                    back * free
+                    dir * free
                 } else {
                     d
                 };
@@ -2747,8 +2801,8 @@ impl World {
                     }
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
                         // (line_room_k) the step back stops at the supports behind
-                        let d = self.room_step(x, back, d);
-                        self.displace_defer(x, back * d, crate::phys::Cause::Bout);
+                        let (dir, d) = if x == loser { self.bend_step(x, back, d) } else { (back, self.room_step(x, back, d)) };
+                        self.displace_defer(x, dir * d, crate::phys::Cause::Bout);
                         let e = &mut self.els[x];
                         e.lull_left = self.tun.bout_lull_s;
                         e.act = Act::Lull;

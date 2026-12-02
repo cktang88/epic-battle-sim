@@ -152,3 +152,28 @@ divergence is that the British line now breaks before it reaches Howard in more 
 Its companies rout one at a time under the militia's and riflemen's fire at low loss (a 7th Foot company at 07:04
 in seed 4, with or without the switch). That is the cohesion and morale collapse at low loss (co_ owner), which
 the long militia melee used to hide: a masked mechanism, not a reason to keep the militia locked.
+
+### retire_face_k with nobay_k 2 (adopted, dm_)
+
+A formed foot body falling back under orders while an enemy's points still hold it (the `pedem` mark that
+`pedem_referre` sets when a hedge or bayonets hold it off) steps back facing that enemy at its walk (ut.walk x
+formation speed x (1 - fatigue/2), the pedem step), and faces about only when the enemy is beyond its charge
+distance (`inf_charge_dist`) or no longer an intact hedge (movement.rs, tactics.rs `pedem_hold`). With it,
+`nobay_k` 2 is adopted: a fire-and-retire battalion reached by the bayonets with volleys unfired retires as
+ordered, still facing them. Source: Morgan to Greene, the militia 'kept up a Fire by Regiments retreating agreable
+to their Orders' (JAR 2025 [S]); Livy 8.8.9 'pedem referentes'.
+
+| | nobay_k 1 | nobay_k 2 + retire_face_k 1 |
+|---|---|---|
+| Militia-British contact, body-min, seeds 1-8 | 41, 31, 30, 86, 55, 62, 39, 29 | 88, 24, 19, 24, 40, 29, 19, 64 |
+| 16 seeds, on 7c2d258 | 73.2 (us 16) | 71.8 (us 15) |
+| 16 seeds, on 2ece3be (after line_threat_k) | 71.3 (us 14) | 71.1 (us 15) |
+| Pod A/B 24 seeds | | -2.2 (threshold 16): Cowpens 73.2 -> 71.3, all else identical |
+| `dp_militia_retired_left` / `k_line_howard` / `k_bayonet` (16 seeds) | 0.69 / 0.31 / 0.34 | 0.74 / 0.42 / 0.44 |
+| `k_washington_dragoons` | 0.81 | 0.47 |
+| inv seeds 1-4 (Cowpens, withdraw_no_pursuit, gun_vs_line) | 0 | 0 |
+| Audit seeds 1-4: face3, holes | 2.04, 0.54 | 1.19, 0.39 |
+
+The battalions now give way and fall back facing the bayonets; the British reach Howard more often. The militia
+still lose men to fire while retiring and some rout (seed 1, 07:09-07:10). Washington's charge on the dragoons
+fires less often, because the dragoons now meet the militia in a different place.
