@@ -182,3 +182,16 @@ inv and the audit were not run for adoption.
 - Spartiate killing at the collapse (400 of 700) and the hoplite-vs-light-foot kill ratio (Marathon): melee owner.
 - The inner mora stuck `Charging` beside or behind the Spartiates (seeds 1, 3): tactics.
 - Cohesion 0 with high morale: the co_ owner's low-loss collapse is the mirror case; finding 2 is the cause here.
+
+### helpless_k (adopted, dm_)
+
+A body packed by the press (`packed`, the share of its men with no room to strike: its blows and shove are x (1 -
+packed)) takes the existing unanswered-harm rate m_unanswered on that share, counted once with the unanswered-fire
+term (the larger), and as a blow (not soaked up by the leaders' recovery as a fear term is). Sources: du Picq,
+Battle Studies (Gutenberg #7294, lines 7340-7343): the pike 'exposed him to injury without being able to return
+blow for blow', felt as 'a passive role'; Napoleon via du Picq (7848-7855): 'the instinct of man is not to let
+himself be killed without defending himself'. Seed 1: the packed Spartiates fall from 0.99 to 0.69 in 18 min
+(before: 0.97). 8 seeds: Leuctra 67.2 -> 70.5 (B 4 -> 5), Marathon 80.0 -> 80.5, Pydna 89.1 -> 89.4, Agincourt
+86.3 -> 86.5, Cannae 76.3 -> 73.9. Pod A/B 24 seeds: +0.5 (threshold 16): Leuctra +1.8, Cannae -2.3, Hastings +1.7,
+Cynoscephalae -1.2. inv 0 on 15 battles x seeds 1-4. Audit (Leuctra and Cannae, seeds 1-4): face3 2.30 -> 1.76,
+holes 0.99 -> 0.85, drift_idle 0.00 -> 0.001.
