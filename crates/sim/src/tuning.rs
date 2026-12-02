@@ -1742,6 +1742,20 @@ pub struct Tuning {
     /// (adopted; only bodies of a `driven` doctrine with motivation < 0 change: Thermopylae's
     /// three assault divisions; docs/research/audit/circ_thermopylae_report.md).
     pub driven_k: f32,
+    /// (screen_k) 1 = a body hidden behind its own side's bodies is not seen: an enemy beyond the
+    /// always-seen 60 m is not perceived when the sight line from the watcher's eye to the heads of
+    /// its men passes through a body of its side standing as high as the line there (eye heights:
+    /// foot 1.7 m, horse 2.5 m). Caesar's six cohorts stood behind his horse and the Tenth, told to
+    /// keep "quiet and out of the enemy's sight" (Plut. Pomp. 69.3 [V]), "in ambush" (Appian BC
+    /// 2.76 [V]), and routed the horse "by an unexpected onset" (Frontinus 2.3.22 [V]). And a body
+    /// that comes to hand strokes with an enemy it first saw only inside 60 m is surprised: its
+    /// morale drain is x surprise_mult for surprise_s (docs/research/morale_cohesion.md 3:
+    /// "Surprise / unexpected fire: x1.5-2.0 for the first 2-3 minutes", Keegan, Holmes; the
+    /// midpoints, 1.75 and 150 s). 0 = off. Default 1 (adopted: pod 15 x 24 seeds -0.9, neutral;
+    /// circ_pharsalus_report.md 6).
+    pub screen_k: f32,
+    pub surprise_mult: f32,
+    pub surprise_s: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
     /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
     /// by the share of the front it covers, to the body's own in the depth law of the push: Polybius
@@ -2473,6 +2487,9 @@ impl Default for Tuning {
             falter_once_k: 1.0,
             unwilling_k: 1.0,
             driven_k: 1.0,
+            screen_k: 1.0,
+            surprise_mult: 1.75,
+            surprise_s: 150.0,
             support_push_k: 0.0,
             flank_harm: 1.0,
             reserve_cmd_k: 1.0,

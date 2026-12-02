@@ -146,9 +146,15 @@ when they land work. Keep entries short and link to the audit report.
 - [done 6a94009] Pharsalus: the routed horse rallied on the field and came back (no pursuit by the cohorts, rally after
   300 s). It 'made for the highest hills' (BC 3.93.5): command-level `refuge` for pom_cav. 32 seeds 72.3 -> 81.0,
   Caesar 14 -> 24 of 32.
-- [wip] Pharsalus: concealment of the fourth line from the horse; the pilum used as a thrusting spear against horse.
-- [wip] Pharsalus: a sourced effect of experience on fighting power (the frontal exchange).
-- [blocked engine: hoplite against light foot in melee] Thermopylae: the Greek dead are too low (median about 650
+- [done SCREEN] Pharsalus: concealment behind a screen (`screen_k`: sight line blocked by the target's own bodies as
+  high as the line; surprise x1.75 for 150 s, morale_cohesion.md 3). Pod 15 x 24 seeds -0.9 (neutral); Pharsalus
+  81.0 -> 81.1, fourth_line_holds 38 -> 50%.
+- [closed] Pharsalus: the pilum thrust. It gives no reach over the horse (2 against 2.5), and the refusals already emerge.
+- [closed] Pharsalus: experience already feeds melee power (q += 0.2 x) and aim. No source gives a larger effect.
+- [closed: sourced] Thermopylae: the low Persian melee lethality matches the sources (Hdt. 9.62.3, 9.63.2: unarmoured,
+  unskilled, 'naked against men fully armed'). The Greek dead come from the hillock phase (7.225.3), which waits on
+  Hydarnes' arrival (movement) and on Greek bodies routing instead of fighting to the end.
+- [was: blocked engine] Thermopylae: the Greek dead are too low (median about 650
   against 1,700-3,300; Spartans 27-50% killed). Persian foot kill almost no hoplites in melee, so Leonidas' fall in
   the sortie (7.224) is rare (31-44%).
 - [open, no source for a rate] Thermopylae: spears broken, fighting with swords (Hdt. 7.224.1).
