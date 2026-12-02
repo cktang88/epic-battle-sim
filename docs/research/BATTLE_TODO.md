@@ -46,7 +46,8 @@ when they land work. Keep entries short and link to the audit report.
   Sulla 21.2, BG 2.25) and working, but negative (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds); the rally gate's
   300 s minimum run is longer than the army break's 180 s persistence. Re-tested with the C-in-C exposure items
   (leader_post_report.md): still the whole of Cynoscephalae's loss (-9.3 at 8 seeds; alone 76.0 -> 70.7, Macedonian
-  wins 4 -> 7 of 16): Philip restores his broken right. Needs a sourced limit on a C-in-C rallying a beaten wing.
+  wins 4 -> 7 of 16): Philip restores his broken bodies, where Polybius 18.26.7-8 [V] has him
+  withdraw to watch and then flee, rallying survivors only at Gonni after the battle (18.27.2). Needs a sourced limit on a C-in-C rallying a beaten wing.
 - [open] A loose body that halts on ground its formed friends leave too small for its men is counted until `uncrowd`
   walks it out; fix at the halt (fire stand-off) if it reappears (passage_report.md section 2).
 - [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,

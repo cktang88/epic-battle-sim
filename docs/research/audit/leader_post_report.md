@@ -37,7 +37,8 @@ thresholds and press tallies.
 
 - **The data field.** A scenario leader may be marked `mounted`. In the library only William is: three horses
   were killed under him (WP II.18 [S]), and the Bayeux Tapestry shows him mounted [S]. Harold stays on foot with the
-  housecarls. Philip V is not marked, because his mount in the battle is not read here.
+  housecarls. Philip V is not marked: Polybius 18.22-27 [V] does not say whether he fought mounted. 18.26.7 has him
+  retire "with a small number of horse and foot", which is his escort, not his own mount.
 - **The post.** A mounted commander who leads from the front is posted on the body nearest the enemy among the
   mounted bodies of his post, where it has any. William is still with `centre`, but now among its knights.
 - **Riding clear.** In a routing body he rides clear as a rider does (`leader_ride_k`), and is not held in the foot's
@@ -77,8 +78,11 @@ thresholds and press tallies.
 
 **All four together** (pod `pl_four2`): -6.4 at 4 seeds and -6.3 at 8 seeds (threshold 28, unclear). The whole of
 it is Cynoscephalae -9.3 at 8 seeds, and the table above shows that comes from `chief_rally_k` alone. Philip rallies
-his broken right and the Macedonians win 7 of 16 runs instead of 4. Polybius (18.26, as I recall it; the passage is not re-read here) has Philip see the day lost,
-gather what men he could and ride off; he does not restore the fight. The rally switch stays 0. The 16-seed stage of
+his broken bodies and the Macedonians win 7 of 16 runs instead of 4 (which wing he rallies is not traced). Polybius
+18.26.7-8 (Paton, Loeb) [V] has the opposite: Philip "retired with a small number of horse and foot to a short distance
+from the scene of action and remained to observe the whole scene". When the Romans reached the summits he "decided to
+fly, collecting hastily as many Thracians and Macedonians as he could". He rallied survivors only after the battle, at
+Gonni (18.27.2). He does not restore the fight. The rally switch stays 0. The 16-seed stage of
 this run was cancelled.
 
 **Shield (state), rumour (with correction) and post, without the rally** (pod `pl_three`):
@@ -108,6 +112,6 @@ Agincourt -0.6, Hydaspes -0.7, Thermopylae -1.0, and the rest +0.0.
    the engine rarely produces.
 2. **Hastings gains little in fidelity** (+0.3 at 16 seeds) though William lives in 79% of runs (local 24 seeds).
    The Norman victory still needs the English collapse (item 1).
-3. **Philip V's mount** at Cynoscephalae (Polybius 18.24-26) has not been read. He is left unmarked.
-4. **The commander's rally** (`chief_rally_k`, still 0) turns Cynoscephalae: Philip's broken right is restored. A
+3. **Philip V's mount** at Cynoscephalae: Polybius 18.22-27 [V] is silent on it, so he is left unmarked.
+4. **The commander's rally** (`chief_rally_k`, still 0) turns Cynoscephalae: Philip's broken bodies are restored, where Polybius 18.26.7-8 has him look on and then flee. A
    commander's rally of a beaten wing needs a limit the sources give before it can be used.
