@@ -203,3 +203,45 @@ departure time compensates for the compressed frame.
 | After | 80.8 | 80.3 | **80.55** | **69%** | **75%** |
 
 `battlesim inv`, seeds 1-4: 0 in every count. Data only.
+
+## 8. Last stand (`last_stand_k`) and the hillock's missiles
+
+**Mechanism** (tuning.rs; scenario.rs `Doctrine::last_stand`; combat.rs `World::last_stand`; morale.rs).
+- A command whose doctrine sets `last_stand` has resolved to die where it stands:
+  - its bodies do not rout from morale, and do not shed rear ranks or files;
+  - they are not broken before a charge;
+  - they do not give themselves up.
+- They fight on, however low their morale, until cut down.
+- The scenario sets it on the Spartiates and the Thespians from the sources (Hdt. 7.220.2, 7.222, 7.223.4, 7.225.3
+  [V]). The Thebans and the helots do not get it: the Thebans surrendered (7.233), and no source gives the helots'
+  resolve.
+
+**Result with the switch on** (16 seeds, after the Hydarnes fix):
+
+| | Without | With |
+|---|---|---|
+| Battle fidelity | 80.9 | 78.3 |
+| Spartans killed (median share of the 300) | 0.42-0.46 | **0.04-0.17** |
+| Thespians killed | 0.42-0.49 | 0.11-0.12 |
+| Greek dead (median) | 413-678 | 146-365 |
+| k_hill_shot | 12-50% | **75-88%** |
+| th_d4_spartans | 38-62% | 62% |
+
+- **Item 3, the hillock's missiles.** With the Greeks standing, the archers do come into position and shoot at the
+  hillock (k_hill_shot 75-88%). Without the switch the Greeks have usually routed before that phase.
+- **The deaths.** Seed 1: 2,000-7,000 arrow shots from each Persian archer body hit the Spartans and Thespians for
+  about 170 casualties in all. Hoplite missile protection is 0.8, plus the shield. Persian melee lethality is low and
+  sourced (section 6).
+- So in the engine the Spartans died in the pursuit after routing. Once they stand, nothing kills them.
+
+**Not adopted (default 0).** The mechanism is sourced and correct: no rout, no surrender. But it moves the outcome
+further from Herodotus: all 300 dead (7.224-225), "buried with missiles" (7.225.3). The scenario carries the flags,
+inert until the switch is on.
+
+**Masked mechanism.** What killed men who stood for hours:
+- spears broken (7.224.1; 9.62.2 at Plataea);
+- exhaustion lowering the defence, not only the blow (fatigue now cuts only the attacker's power);
+- arrows into the flanks and rear of a body surrounded "on all sides" (7.225.3).
+
+Until the engine reads exhaustion, broken weapons and all-round shooting into the defence, `last_stand` would keep
+the 300 alive.

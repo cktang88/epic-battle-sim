@@ -13,8 +13,7 @@
   "width": 9000,
   "height": 6000,
   "cell": 10,
-  "base": "crops",
-  "base_note": "Base and valley crops (were grass, unsourced): tall rye over the whole field. Houssaye, 1815 Waterloo (tr. Willis 1900) bk III ch. II.i, p. 160 [V, archive.org 1815waterloo00hous]: 'The summits of the plateaux, the hillsides, and the valleys, were everywhere covered with tall rye, which had begun to ripen'; bk II ch. V.iv, p. 142, of the night before: 'the rye, which was more than three feet high'; bk III ch. IV.i (Ney's charges): the horses, 'impeded by the tall rye which swept their chests ... mounted at a slow trot'. Two days earlier at Quatre Bras, a few miles south, Siborne, The Waterloo Campaign (1848) ch. V pp. 166-167 [V, archive.org waterloocampaign00sibouoft]: 'remarkably tall rye concealed [the square] in a great measure ... from the view of the French Cavalry until the latter came quite close upon it'; the 30th 'discovered, in sufficient time, the approach of Cavalry (notwithstanding the extraordinary height of the rye, which greatly impeded all observation)'. The library's crops terrain (block_h 1.5 m: chest-high to a horse, over 'three feet'; sight attenuated below that height; foot 1.2, horse 1.15, mud_sens 0.8) carries it. Departure: the rye was trampled flat where the armies stood and fought; the engine keeps no trampling, so the whole field stays standing crop all day.",
+  "base": "crops", "base_note": "Base and valley crops (were grass, unsourced): tall rye over the whole field. Houssaye, 1815 Waterloo (tr. Willis 1900) bk III ch. II.i, p. 160 [V, archive.org 1815waterloo00hous]: 'The summits of the plateaux, the hillsides, and the valleys, were everywhere covered with tall rye, which had begun to ripen'; bk II ch. V.iv, p. 142, of the night before: 'the rye, which was more than three feet high'; bk III ch. IV.i (Ney's charges): the horses, 'impeded by the tall rye which swept their chests ... mounted at a slow trot'. Two days earlier at Quatre Bras, a few miles south, Siborne, The Waterloo Campaign (1848) ch. V pp. 166-167 [V, archive.org waterloocampaign00sibouoft]: 'remarkably tall rye concealed [the square] in a great measure ... from the view of the French Cavalry until the latter came quite close upon it'; the 30th 'discovered, in sufficient time, the approach of Cavalry (notwithstanding the extraordinary height of the rye, which greatly impeded all observation)'. The library's crops terrain (block_h 1.5 m: chest-high to a horse, over 'three feet'; sight attenuated below that height; foot 1.2, horse 1.15, mud_sens 0.8) carries it. Departure: the rye was trampled flat where the armies stood and fought; the engine keeps no trampling, so the whole field stays standing crop all day.",
   "heights": [
    {
     "type": "ridge",
@@ -187,34 +186,43 @@
     "shape": "poly",
     "pts": [
      [
-      2630,
-      2755
+      2430,
+      2760
      ],
      [
-      2890,
-      2755
+      2650,
+      2770
      ],
      [
-      2890,
-      3075
+      2680,
+      3060
      ],
      [
-      2630,
-      3075
+      2470,
+      3090
      ]
-    ],
-    "note": "Hougoumont re-mapped to Siborne's plan (The Waterloo Campaign 1848, ch. IX pp. 340-342 [V]): the buildings (chateau, court and farm yard) on the west; 'On the east side of the Buildings was a large Garden ... inclosed on the south and east sides by a high brick wall, and on the north side, facing the British Line, by a hedge'; 'Adjoining the east side of the Garden, but considerably wider and longer than the latter, was the Large Orchard, and along the north side was the smaller Orchard - the latter bounded by a hedge and hollow way, and the former inclosed within high and compact hedges'; 'A prolongation of the southern hedge of the Great Orchard formed the boundary of the Wood facing the south Garden Wall, and in the narrow space between these two boundaries was a row of apple trees'; 'The Wood extended in length, southwards, about 350 yards, and its greatest width was about 280 yards'. Was: the wood south-west of the farm and the only orchard south of it, the building filling the whole compound. Sizes: buildings 100 m of the compound's 260 [U]; garden 160 x 150 m (the old compound); Great Orchard 200 x 200 m ('considerably wider and longer'); wood 260 x 320 m (280 x 350 yd); the hollow way along the orchard's north hedge, joining the lane north [U: exact lines]."
+    ]
    },
    {
     "terrain": "orchard",
-    "shape": "rect",
-    "c": [
-     2990,
-     2655
-    ],
-    "size": [
-     200,
-     200
+    "shape": "poly",
+    "pts": [
+     [
+      2700,
+      2730
+     ],
+     [
+      2880,
+      2730
+     ],
+     [
+      2900,
+      2900
+     ],
+     [
+      2700,
+      2900
+     ]
     ]
    },
    {
@@ -233,159 +241,20 @@
     "terrain": "building",
     "shape": "rect",
     "c": [
-     2680,
+     2745,
      2650
     ],
     "size": [
-     100,
+     200,
      110
     ]
    },
-   {
-    "terrain": "high_wall",
-    "shape": "line",
-    "pts": [
-     [
-      2630,
-      2725
-     ],
-     [
-      2890,
-      2725
-     ]
-    ],
-    "width": 4,
-    "note": "Hougoumont's closed perimeter (was a walled rectangle of passable 1.3 m field wall): Siborne ch. IX pp. 341-343 [V]: the garden 'inclosed on the south and east sides by a high brick wall, and on the north side, facing the British Line, by a hedge'; the buildings' outer gates 'were closed up, with the exception of the one from the Farm yard, which faced the Anglo-Allied position'; the walls loopholed with firing platforms. So the south, east and west faces are high wall and the north (Allied) face stays open. Lines on the compound's own rectangle (2630-2890, 2575-2725)."
-   },
-   {
-    "terrain": "high_wall",
-    "shape": "line",
-    "pts": [
-     [
-      2890,
-      2575
-     ],
-     [
-      2890,
-      2725
-     ]
-    ],
-    "width": 4
-   },
-   {
-    "terrain": "high_wall",
-    "shape": "line",
-    "pts": [
-     [
-      2630,
-      2575
-     ],
-     [
-      2630,
-      2725
-     ]
-    ],
-    "width": 4
-   },
-   {
-    "terrain": "high_wall",
-    "shape": "line",
-    "pts": [
-     [
-      2630,
-      2575
-     ],
-     [
-      2730,
-      2575
-     ]
-    ],
-    "width": 4,
-    "note": "North face of the buildings: closed. Siborne ch. IX pp. 340-343, 380-381 [V]: the outer gates 'were closed up, with the exception of the one from the Farm yard, which faced the Anglo-Allied position'; that gate was forced once by the French and closed again by Macdonell, Wyndham, Gooch, Hervey and Graham, 'Those of the latter who had entered the Court Yard fell a sacrifice', and was then blocked with timber. A cart gate a few metres wide admits no formed body, and the map's cell is 10 m, so the face is closed; the brief forcing is a transient the map cannot hold. The garden's north side is 'a hedge' (p. 341)."
-   },
-   {
-    "terrain": "hedge",
-    "shape": "line",
-    "pts": [
-     [
-      2730,
-      2575
-     ],
-     [
-      2890,
-      2575
-     ]
-    ],
-    "width": 4
-   },
-   {
-    "terrain": "hedge",
-    "shape": "line",
-    "pts": [
-     [
-      2890,
-      2555
-     ],
-     [
-      3090,
-      2555
-     ],
-     [
-      3090,
-      2755
-     ],
-     [
-      2890,
-      2755
-     ]
-    ],
-    "width": 4,
-    "note": "The Great Orchard's 'high and compact hedges' (Siborne p. 341); the south one prolonged west as the wood's boundary."
-   },
-   {
-    "terrain": "hedge",
-    "shape": "line",
-    "pts": [
-     [
-      2630,
-      2755
-     ],
-     [
-      2890,
-      2755
-     ]
-    ],
-    "width": 4
-   },
-   {
-    "terrain": "orchard",
-    "shape": "rect",
-    "c": [
-     2810,
-     2560
-    ],
-    "size": [
-     160,
-     30
-    ],
-    "note": "The smaller Orchard along the garden's north side (Siborne p. 341)."
-   },
-   {
-    "terrain": "sunken_road",
-    "shape": "line",
-    "pts": [
-     [
-      2730,
-      2540
-     ],
-     [
-      3090,
-      2540
-     ]
-    ],
-    "width": 8,
-    "note": "The hollow way bounding the small orchard and the rear hedge of the Great Orchard, where Saltoun withdrew 'until he reached the hollow way in rear of that inclosure' and Hepburn found him (Siborne pp. 382, 435 [V])."
-   },
+   {"terrain": "high_wall", "shape": "line", "pts": [[2630, 2725], [2890, 2725]], "width": 4, "note": "Hougoumont's closed perimeter (was a walled rectangle of passable 1.3 m field wall): Siborne ch. IX pp. 341-343 [V]: the garden 'inclosed on the south and east sides by a high brick wall, and on the north side, facing the British Line, by a hedge'; the buildings' outer gates 'were closed up, with the exception of the one from the Farm yard, which faced the Anglo-Allied position'; the walls loopholed with firing platforms. So the south, east and west faces are high wall and the north (Allied) face stays open. Lines on the compound's own rectangle (2630-2890, 2575-2725)."},
+   {"terrain": "high_wall", "shape": "line", "pts": [[2890, 2575], [2890, 2725]], "width": 4},
+   {"terrain": "high_wall", "shape": "line", "pts": [[2630, 2575], [2630, 2725]], "width": 4},
+   {"terrain": "high_wall", "shape": "line", "pts": [[2630, 2575], [2695, 2575]], "width": 4, "note": "North face: the buildings (court and farm yard, west two-thirds of the compound) are closed but for the farm-yard gate 'facing the British Line' (Siborne ch. IX pp. 340-341 [V]: 'The approach to Hougomont from the Nivelles road ... conducted to the gate of the Farm yard facing the British Line'; the gate the French forced and Macdonell closed, p. 380), a 30 m gap [U: its place along the face]; the garden's north side is 'a hedge' (p. 341)."},
+   {"terrain": "high_wall", "shape": "line", "pts": [[2725, 2575], [2800, 2575]], "width": 4},
+   {"terrain": "hedge", "shape": "line", "pts": [[2800, 2575], [2890, 2575]], "width": 4},
    {
     "terrain": "sunken_road",
     "shape": "line",
@@ -617,8 +486,7 @@
    "id": "fr",
    "name": "French (Napoleon)",
    "color": "#3b6fd1",
-   "chief": "napoleon",
-   "chief_note": "Napoleon (Bulletin of 20 June 1815; Siborne 1848)",
+   "chief": "napoleon", "chief_note": "Napoleon (Bulletin of 20 June 1815; Siborne 1848)",
    "retreat_bearing": 180,
    "doctrine": {
     "preset": "french_column_assault"
@@ -628,8 +496,7 @@
    "id": "al",
    "name": "Allies (Wellington & Blucher)",
    "color": "#d1443b",
-   "chief": "wellington",
-   "chief_note": "Wellington commanded the Anglo-Allied army (Waterloo Despatch, 19 June 1815)",
+   "chief": "wellington", "chief_note": "Wellington commanded the Anglo-Allied army (Waterloo Despatch, 19 June 1815)",
    "retreat_bearing": 0,
    "doctrine": {
     "preset": "british_line_1815"
@@ -1279,8 +1146,7 @@
        ],
        "experience": 0.65,
        "motivation": 0.3,
-       "rest": 0.3,
-       "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
       },
       {
        "id": "derlon",
@@ -1822,8 +1688,7 @@
        ],
        "experience": 0.6,
        "motivation": 0.3,
-       "rest": 0.3,
-       "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
       },
       {
        "id": "milhaud",
@@ -2004,8 +1869,7 @@
        ],
        "experience": 0.7,
        "motivation": 0.3,
-       "rest": 0.3,
-       "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included.",
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included.",
        "doctrine": {
         "pursuit": "free"
        }
@@ -2191,8 +2055,7 @@
        ],
        "experience": 0.7,
        "motivation": 0.3,
-       "rest": 0.3,
-       "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included.",
+       "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included.",
        "doctrine": {
         "pursuit": "free"
        }
@@ -2591,8 +2454,7 @@
      ],
      "experience": 0.6,
      "motivation": 0.3,
-     "rest": 0.3,
-     "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
+     "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
     },
     {
      "id": "guard",
@@ -3258,8 +3120,7 @@
      ],
      "experience": 0.8,
      "motivation": 0.5,
-     "rest": 0.3,
-     "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
+     "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
     },
     {
      "id": "grandbattery",
@@ -3402,8 +3263,7 @@
      ],
      "experience": 0.7,
      "motivation": 0.3,
-     "rest": 0.3,
-     "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
+     "rest": 0.3, "rest_note": "Rest 0.3 (was 0.4-0.5, [K] in conduct/waterloo.md section 6, which proposed 0.3). The French spent the night of 17-18 June in the open in the rain: Siborne, The Waterloo Campaign (1848) ch. IX [V, archive.org waterloocampaign00sibouoft]: 'It rained incessantly during the night of the 17th, occasionally in torrents ... startling him from the fitful slumber, which was all the rest the chill and comfortless bivouac ... could afford him'. Houssaye, 1815 Waterloo (tr. Willis 1900) bk II ch. V.iv, pp. 142-143 [V, archive.org 1815waterloo00hous]: the troops 'arrived in the darkness, broken with fatigue, streaming with water', lay 'in the midst of the rye, which was more than three feet high and drenched with water', fires 'produced more smoke than heat', 'Of the four days' bread carried in the haversacks, all was consumed. The men suffered greatly from hunger. In most of the regiments the distributions were made only at midnight and even in the morning'; the Foot Guard 'wandered through the fields' and rejoined 'the next morning'; a night 'under the rain, without bread and without fire'. A hungry, sleepless night is the scale's low anchor (scenario.rs: 0 = marched all night, hungry), encoded 0.3 for the English at Agincourt, the British at Cowpens and the Carthaginians at Zama; the same value here for every French corps, the gunners included."
     }
    ]
   },
@@ -3515,85 +3375,39 @@
           "obedience": 1.0,
           "courage": 0.9
          },
-         "units": [],
+         "units": [
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 850,
+           "name": "2/2nd (Coldstream) Foot Guards",
+           "at": [
+            2704.1,
+            1935.0
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "layout_note": "Moved 196 m along the line from 2900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+          },
+          {
+           "type": "br_guards",
+           "count": 1,
+           "men": 850,
+           "name": "2/3rd (Scots) Foot Guards",
+           "at": [
+            2960.1,
+            1935.0
+           ],
+           "facing": 180,
+           "formation": "line2",
+           "layout_note": "Moved 100 m along the line from 3060,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+          }
+         ],
          "initial": {
           "kind": "hold",
           "immediate": true
          },
-         "experience": 0.7,
-         "children": [
-          {
-           "id": "byng_cold",
-           "name": "2/2nd Coldstream Guards (Woodford)",
-           "echelon": "battalion",
-           "leader": {
-            "name": "Lt-Col Alexander Woodford",
-            "skill": 0.7,
-            "aggression": 0.6,
-            "initiative": 0.5,
-            "caution": 0.4,
-            "charisma": 0.7,
-            "obedience": 1.0,
-            "courage": 0.9
-           },
-           "units": [
-            {
-             "type": "br_guards",
-             "count": 1,
-             "men": 850,
-             "name": "2/2nd (Coldstream) Foot Guards",
-             "at": [
-              2704.1,
-              1935.0
-             ],
-             "facing": 180,
-             "formation": "line2",
-             "layout_note": "Moved 196 m along the line from 2900,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
-            }
-           ],
-           "initial": {
-            "kind": "hold",
-            "immediate": true
-           },
-           "experience": 0.7
-          },
-          {
-           "id": "byng_3rd",
-           "name": "2/3rd Guards (Hepburn)",
-           "echelon": "battalion",
-           "leader": {
-            "name": "Col Francis Hepburn",
-            "skill": 0.7,
-            "aggression": 0.6,
-            "initiative": 0.5,
-            "caution": 0.4,
-            "charisma": 0.7,
-            "obedience": 1.0,
-            "courage": 0.9
-           },
-           "units": [
-            {
-             "type": "br_guards",
-             "count": 1,
-             "men": 850,
-             "name": "2/3rd (Scots) Foot Guards",
-             "at": [
-              2960.1,
-              1935.0
-             ],
-             "facing": 180,
-             "formation": "line2",
-             "layout_note": "Moved 100 m along the line from 3060,1935 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
-            }
-           ],
-           "initial": {
-            "kind": "hold",
-            "immediate": true
-           },
-           "experience": 0.7
-          }
-         ],
-         "split_note": "Byng's two battalions as their own commands, because Siborne sends them down to Hougoumont separately: Woodford's Coldstream companies to the farm's west side, 'the inclosures between the Chateau and the Nivelles road' (ch. X pp. 381-382 [V]), and 'It was about two o'clock when Byng ... desired Colonel Hepburn, who commanded the 2nd Battalion of the 3rd Foot Guards, to move down the slope', who found Saltoun in the hollow way and rushed into the Great Orchard (ch. XI pp. 434-435 [V]). Leaders' traits copy Byng's [U]."
+         "experience": 0.7
         },
         {
          "id": "hougoumont",
@@ -3616,13 +3430,12 @@
            "men": 100,
            "name": "Coldstream light companies 1",
            "at": [
-            2665,
-            2650
+            2700,
+            2625
            ],
            "facing": 180,
            "formation": "line2",
-           "quality": 0.9,
-           "place_note": "Garrison places from Siborne p. 342 [V]: the light companies of the Second Brigade (Coldstream and 3rd Guards) under Macdonell 'should occupy the Buildings and the Gardens', those of the First Brigade under Saltoun 'should hold the Great Orchard and the Wood; in which latter the Hanoverians and Nassauers were principally stationed'. Macdonell's two bodies in the buildings, Saltoun's in the Great Orchard, one Nassau battalion half in the garden (Wikipedia: the 1/2nd Nassau partly in the garden [S]) and the other half, the Luneburg landwehr and the Hanoverian jagers in the wood. Was: Saltoun's companies in the buildings and the wood's men round the farm."
+           "quality": 0.9
           },
           {
            "type": "br_guards",
@@ -3630,7 +3443,7 @@
            "men": 100,
            "name": "Coldstream light companies 2",
            "at": [
-            2705,
+            2740,
             2640
            ],
            "facing": 180,
@@ -3643,8 +3456,8 @@
            "men": 100,
            "name": "1st Guards light companies 1",
            "at": [
-            2950,
-            2650
+            2800,
+            2630
            ],
            "facing": 180,
            "formation": "line2",
@@ -3656,8 +3469,8 @@
            "men": 100,
            "name": "1st Guards light companies 2",
            "at": [
-            3030,
-            2660
+            2830,
+            2655
            ],
            "facing": 180,
            "formation": "line2",
@@ -3669,8 +3482,8 @@
            "men": 280,
            "name": "1/2nd Nassau (Hougoumont) 1",
            "at": [
-            2810,
-            2650
+            2760,
+            2600
            ],
            "facing": 180,
            "formation": "line3",
@@ -3683,8 +3496,8 @@
            "men": 280,
            "name": "1/2nd Nassau (Hougoumont) 2",
            "at": [
-            2700,
-            2860
+            2540,
+            2850
            ],
            "facing": 180,
            "formation": "line3",
@@ -3697,8 +3510,8 @@
            "men": 350,
            "name": "Luneburg Landwehr (Hougoumont)",
            "at": [
-            2830,
-            2830
+            2790,
+            2760
            ],
            "facing": 180,
            "formation": "line3",
@@ -3711,8 +3524,8 @@
            "men": 100,
            "name": "Hanoverian Field Jagers (Hougoumont)",
            "at": [
-            2760,
-            2960
+            2600,
+            2800
            ],
            "facing": 180,
            "formation": "skirmish",
@@ -3724,8 +3537,8 @@
            "men": 80,
            "name": "Hanoverian Jager skirmishers",
            "at": [
-            2680,
-            3020
+            2560,
+            2720
            ],
            "facing": 180,
            "formation": "skirmish",
@@ -6133,8 +5946,7 @@
    ],
    "experience": 0.6,
    "motivation": 0.1,
-   "rest": 0.5,
-   "rest_note": "Rest 0.5 kept, now sourced (was 'design'). Houssaye bk II ch. V.iv, p. 143 [V]: 'The English were not much better off upon the plateau of Mont Saint-Jean. Nevertheless, the infantry ... had reached its positions before night. The leading divisions had even arrived before the storm ... made for themselves comfortable beds of straw by bending down the rye, and kindled fires; finally, the service of food being well assured, they tranquilly prepared their supper. Alone, the cavalry of Lord Uxbridge, which had bivouacked after night, suffered severely'; Siborne ch. IX [V]: the same 'fitful slumber' in the 'chill and comfortless bivouac' for both armies. Fed but not slept: one of the scale's two halves (scenario.rs: 1 = a good night's sleep and fed), 0.5."
+   "rest": 0.5, "rest_note": "Rest 0.5 kept, now sourced (was 'design'). Houssaye bk II ch. V.iv, p. 143 [V]: 'The English were not much better off upon the plateau of Mont Saint-Jean. Nevertheless, the infantry ... had reached its positions before night. The leading divisions had even arrived before the storm ... made for themselves comfortable beds of straw by bending down the rye, and kindled fires; finally, the service of food being well assured, they tranquilly prepared their supper. Alone, the cavalry of Lord Uxbridge, which had bivouacked after night, suffered severely'; Siborne ch. IX [V]: the same 'fitful slumber' in the 'chill and comfortless bivouac' for both armies. Fed but not slept: one of the scale's two halves (scenario.rs: 1 = a good night's sleep and fed), 0.5."
   },
   {
    "id": "blucher",
@@ -7399,44 +7211,20 @@
   },
   {
    "at": "12:00",
-   "to": "byng_cold",
+   "to": "byng",
    "order": {
     "kind": "move",
     "target": [
-     2580,
-     2620
-    ],
-    "facing": 200,
-    "pace": "quick",
-    "formation": "column",
-    "deploy": "line",
-    "gap": 20
-   },
-   "note": "Woodford's Coldstream go down to Hougoumont (the hour, 12:00, kept from the design: Siborne gives no time) and hold 'the inclosures between the Chateau and the Nivelles road' on the farm's west (Siborne pp. 381-382 [V]); was the whole of Byng's brigade into the garden, which is walled.",
-   "from": "wellington"
-  },
-  {
-   "at": "14:00",
-   "to": "byng_3rd",
-   "order": {
-    "kind": "move",
-    "target": [
-     2990,
-     2655
+     2790,
+     2610
     ],
     "facing": 180,
     "pace": "quick",
     "formation": "column",
     "deploy": "line",
-    "gap": 20,
-    "via": [
-     [
-      2990,
-      2540
-     ]
-    ]
+    "gap": 20
    },
-   "note": "'It was about two o'clock when Byng, perceiving the increased pressure upon the troops in the Orchard ... desired Colonel Hepburn ... to move down the slope with the remainder of his men as a reinforcement'; at the hollow way he took over from Saltoun and 'made a sudden and vigorous rush into the Great Orchard' and 'established themselves along the front hedge of the Orchard' (Siborne pp. 434-435 [V]). Via the hollow way (2990,2540) into the Great Orchard (2990,2655).",
+   "note": "Wellington reinforces Hougoumont from Byng's Guards brigade (into the garden and courtyard)",
    "from": "wellington"
   },
   {
@@ -7445,8 +7233,8 @@
    "order": {
     "kind": "move",
     "target": [
-     2990,
-     2545
+     2820,
+     2600
     ],
     "facing": 180,
     "pace": "quick",
@@ -7454,7 +7242,7 @@
     "deploy": "line",
     "gap": 20
    },
-   "note": "KGL light brigade sent down to Hougoumont's orchard and hollow way Target moved from inside the walled garden to the hollow way behind the Great Orchard, which the note names (the orchard is now east of the garden, Siborne p. 341).",
+   "note": "KGL light brigade sent down to Hougoumont's orchard and hollow way",
    "from": "wellington"
   },
   {
@@ -7712,14 +7500,19 @@
    "note": "Uxbridge: the Union Brigade charges the broken columns",
    "from": "uxbridge",
    "when": {
-    "enemy_near": {
-     "command": "union",
-     "dist": 250,
-     "gap": 250,
-     "kind": "foot"
-    }
-   },
-   "trigger_note": "Trigger (was: Kempt's or Pack's brigade engaged, a proxy): Uxbridge, 'on perceiving the advance of the French Cavalry by La Haye Sainte ... as also the approach of the Infantry Columns which constituted the attack upon the Allied Left Wing ... decided upon a simultaneous charge by the Heavy Cavalry Brigades', Somerset's against the cavalry and Ponsonby's against the infantry, and put it 'into instant execution'; Ponsonby halted at the hedge 'to ensure the correct timing of the charge' while 'the heads of the leading Brigades of Alix's and Marcognet's Divisions ... crowned the crest of the Allied position on the left, crossing the Wavre road and the straggling hedge' (Siborne 1848 ch. X pp. 406-412 [V]). Read as one decision for both brigades: d'Erlon's foot within 250 m of the Union Brigade's bodies, the scenario's own distance from the Union's line (y 1770) to the Wavre road and its hedge (y 2015-2040), i.e. the columns at the hedge."
+    "any": [
+     {
+      "engaged": {
+       "command": "kempt"
+      }
+     },
+     {
+      "engaged": {
+       "command": "pack"
+      }
+     }
+    ]
+   }
   },
   {
    "at": "13:30",
@@ -7733,14 +7526,19 @@
    "note": "Uxbridge: the Household Brigade charges the cuirassiers on the Brussels road",
    "from": "uxbridge",
    "when": {
-    "enemy_near": {
-     "command": "union",
-     "dist": 250,
-     "gap": 250,
-     "kind": "foot"
-    }
-   },
-   "trigger_note": "Trigger (was: Kempt's or Pack's brigade engaged, a proxy): Uxbridge, 'on perceiving the advance of the French Cavalry by La Haye Sainte ... as also the approach of the Infantry Columns which constituted the attack upon the Allied Left Wing ... decided upon a simultaneous charge by the Heavy Cavalry Brigades', Somerset's against the cavalry and Ponsonby's against the infantry, and put it 'into instant execution'; Ponsonby halted at the hedge 'to ensure the correct timing of the charge' while 'the heads of the leading Brigades of Alix's and Marcognet's Divisions ... crowned the crest of the Allied position on the left, crossing the Wavre road and the straggling hedge' (Siborne 1848 ch. X pp. 406-412 [V]). Read as one decision for both brigades: d'Erlon's foot within 250 m of the Union Brigade's bodies, the scenario's own distance from the Union's line (y 1770) to the Wavre road and its hedge (y 2015-2040), i.e. the columns at the hedge."
+    "any": [
+     {
+      "engaged": {
+       "command": "kempt"
+      }
+     },
+     {
+      "engaged": {
+       "command": "pack"
+      }
+     }
+    ]
+   }
   },
   {
    "at": "13:45",
@@ -7751,22 +7549,7 @@
     "pursue": true
    },
    "note": "Jacquinot's lancers and Milhaud's cuirassiers counter-charge the disordered Union Brigade",
-   "sourced_when": {
-    "any": [
-     {
-      "routed": {
-       "command": "donzelot",
-       "frac": 0.5
-      }
-     },
-     {
-      "routed": {
-       "command": "marcognet",
-       "frac": 0.5
-      }
-     }
-    ]
-   },
+   "sourced_when": {"any": [{"routed": {"command": "donzelot", "frac": 0.5}}, {"routed": {"command": "marcognet", "frac": 0.5}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. the French columns broken by the Union Brigade (Siborne).",
    "from": "derlon",
    "when": {
@@ -7795,22 +7578,7 @@
     "pursue": true
    },
    "note": "Milhaud's second division counter-charges",
-   "sourced_when": {
-    "any": [
-     {
-      "routed": {
-       "command": "donzelot",
-       "frac": 0.5
-      }
-     },
-     {
-      "routed": {
-       "command": "marcognet",
-       "frac": 0.5
-      }
-     }
-    ]
-   },
+   "sourced_when": {"any": [{"routed": {"command": "donzelot", "frac": 0.5}}, {"routed": {"command": "marcognet", "frac": 0.5}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21.",
    "from": "milhaud",
    "when": {
@@ -7852,12 +7620,7 @@
     "gap": 20
    },
    "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
-   "sourced_when": {
-    "routed": {
-     "command": "donzelot",
-     "frac": 0.5
-    }
-   },
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
@@ -7882,12 +7645,7 @@
     "gap": 20
    },
    "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
-   "sourced_when": {
-    "routed": {
-     "command": "donzelot",
-     "frac": 0.5
-    }
-   },
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
@@ -7912,12 +7670,7 @@
     "gap": 20
    },
    "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
-   "sourced_when": {
-    "routed": {
-     "command": "donzelot",
-     "frac": 0.5
-    }
-   },
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
@@ -7942,12 +7695,7 @@
     "gap": 20
    },
    "note": "I Corps rallies on its starting ridge, each division behind its own ground (the corps re-formed on the line it had started from: Wikipedia, Battle of Waterloo [S]). Was one corps order with 'deploy: line', which strung the 16 deployed battalions out over ~5 km: the 19e & 51e slid 3.6 km west, idle and facing west, and stood beyond Hougoumont at 17:00.",
-   "sourced_when": {
-    "routed": {
-     "command": "donzelot",
-     "frac": 0.5
-    }
-   },
+   "sourced_when": {"routed": {"command": "donzelot", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
@@ -8156,12 +7904,7 @@
     "formation": "column"
    },
    "note": "Two Old Guard battalions retake Plancenoit with the bayonet",
-   "sourced_when": {
-    "routed": {
-     "command": "youngguard",
-     "frac": 0.5
-    }
-   },
+   "sourced_when": {"routed": {"command": "youngguard", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. the Young Guard driven out of Plancenoit.",
    "from": "guard",
    "when": {
@@ -8318,12 +8061,7 @@
     "pace": "run"
    },
    "note": "Vivian and Vandeleur charge as the Guard falls back",
-   "sourced_when": {
-    "routed": {
-     "command": "middleguard",
-     "frac": 0.2
-    }
-   },
+   "sourced_when": {"routed": {"command": "middleguard", "frac": 0.2}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. 'La Garde recule': the Guard falling back.",
    "from": "uxbridge",
    "when": {
@@ -8346,12 +8084,7 @@
     "pace": "run"
    },
    "note": "Vivian and Vandeleur charge as the Guard falls back",
-   "sourced_when": {
-    "routed": {
-     "command": "middleguard",
-     "frac": 0.2
-    }
-   },
+   "sourced_when": {"routed": {"command": "middleguard", "frac": 0.2}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 49.",
    "from": "uxbridge",
    "when": {
@@ -8372,21 +8105,7 @@
     ]
    },
    "note": "Wellington signals the general advance",
-   "sourced_when": {
-    "any": [
-     {
-      "routed": {
-       "command": "middleguard",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "20:15"
-      }
-     }
-    ]
-   },
+   "sourced_when": {"any": [{"routed": {"command": "middleguard", "frac": 0.5}}, {"after": {"time": "20:15"}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. the Guard repulsed and the French line dissolving.",
    "from": "wellington",
    "when": {
@@ -8416,21 +8135,7 @@
     ]
    },
    "note": "Wellington signals the general advance",
-   "sourced_when": {
-    "any": [
-     {
-      "routed": {
-       "command": "middleguard",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "20:15"
-      }
-     }
-    ]
-   },
+   "sourced_when": {"any": [{"routed": {"command": "middleguard", "frac": 0.5}}, {"after": {"time": "20:15"}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 51.",
    "from": "wellington",
    "when": {
@@ -8460,21 +8165,7 @@
     ]
    },
    "note": "Wellington signals the general advance",
-   "sourced_when": {
-    "any": [
-     {
-      "routed": {
-       "command": "middleguard",
-       "frac": 0.5
-      }
-     },
-     {
-      "after": {
-       "time": "20:15"
-      }
-     }
-    ]
-   },
+   "sourced_when": {"any": [{"routed": {"command": "middleguard", "frac": 0.5}}, {"after": {"time": "20:15"}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 51.",
    "from": "wellington",
    "when": {

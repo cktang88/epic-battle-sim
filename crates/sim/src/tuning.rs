@@ -1767,6 +1767,17 @@ pub struct Tuning {
     /// midpoints, 1.75 and 150 s). 0 = off. Default 1 (adopted: pod 15 x 24 seeds -0.9, neutral;
     /// circ_pharsalus_report.md 6).
     pub screen_k: f32,
+    /// (last_stand_k) 1 = the men of a command whose doctrine sets `last_stand` have resolved to die
+    /// where they stand: their bodies neither rout nor give themselves up, but fight on, however low
+    /// their morale, until they are cut down. Hdt. 7.220.2, 7.222 [V] (Leonidas: 'for himself, however,
+    /// it was not good to leave'; the Thespians 'would not abandon Leonidas ... they would stay and die
+    /// with them'), 7.223.4 ('fighting recklessly and desperately'), 7.225.3 ('they defended
+    /// themselves with swords, if they still had them, and with hands and teeth'). A scenario sets
+    /// it per command from such a source; the exceptions the sources give (the Thebans, 7.233) are
+    /// commands without it. 0 = off. Default 0: with it on at Thermopylae the standing Spartans take
+    /// almost no loss (4-17% killed, the Persian arms' low lethality against hoplites; masked
+    /// mechanism in docs/research/audit/circ_thermopylae_report.md 8).
+    pub last_stand_k: f32,
     pub surprise_mult: f32,
     pub surprise_s: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
@@ -2102,13 +2113,6 @@ pub struct Tuning {
     /// Wetness is the evaporable water left: wet = 1 - De/TEW. 0 = old: a flat 1/24 an hour, day
     /// and night, in any weather (unsourced).
     pub dry_et_k: f32,
-    /// (edge_ground_k, circ_waterloo_report.md) 1 = a formed body is kept off an impassable wall
-    /// (cost >= 99 and closed to horse: masonry, not water or a cliff edge) by its whole footprint,
-    /// not its centre alone: a
-    /// battalion column cannot stand half inside Hougoumont's garden wall (Siborne 1848 p. 341 [V]:
-    /// 'a high brick wall'), and its centre cannot slip through a gap narrower than its frontage. 0 =
-    /// old: only the centre is tested.
-    pub edge_ground_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -2545,6 +2549,7 @@ impl Default for Tuning {
             unwilling_k: 1.0,
             driven_k: 1.0,
             screen_k: 1.0,
+            last_stand_k: 0.0,
             surprise_mult: 1.75,
             surprise_s: 150.0,
             support_push_k: 0.0,
@@ -2575,7 +2580,6 @@ impl Default for Tuning {
             eleph_open_k: 1.0,
             eleph_amok_k: 1.0,
             dry_et_k: 1.0,
-            edge_ground_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

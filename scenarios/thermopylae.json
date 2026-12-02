@@ -485,6 +485,8 @@
     {
      "id": "spartans",
      "name": "Spartiates (Leonidas)",
+     "doctrine": {"last_stand": true},
+     "last_stand_note": "Leonidas stayed: 'for himself, however, it was not good to leave' (Hdt 7.220.2 [V, Godley/Perseus]); they knew 'they were going to their deaths' (7.223.2), fought 'recklessly and desperately' (7.223.4) and on the hillock 'with swords, if they still had them, and with hands and teeth' (7.225.3). Tuning::last_stand_k (default 0: the standing Greeks then take almost no loss, circ_thermopylae_report.md 8).",
      "echelon": "regiment",
      "experience": 0.95,
      "motivation": 0.95,
@@ -521,6 +523,8 @@
     {
      "id": "thespians",
      "name": "Thespians (Demophilos)",
+     "doctrine": {"last_stand": true},
+     "last_stand_note": "The Thespians 'would not abandon Leonidas and those with him by leaving; instead they would stay and die with them' (Hdt 7.222 [V, Godley/Perseus]); on the hillock with the Spartans (7.225.2). Tuning::last_stand_k (default 0: the standing Greeks then take almost no loss, circ_thermopylae_report.md 8).",
      "echelon": "regiment",
      "experience": 0.5,
      "motivation": 0.9,

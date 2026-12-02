@@ -1039,6 +1039,11 @@ impl World {
     /// in [0, 1] while `t` stands Steady, else 1: men who do not want the fight do not press an
     /// attack home on an enemy that stands firm, and join in once it is shaken (Hdt. 9.67, 7.233;
     /// see Tuning::unwilling_k).
+    /// (last_stand_k) Body `i`'s men have resolved to die where they stand: no rout, no surrender.
+    pub fn last_stand(&self, i: usize) -> bool {
+        self.tun.last_stand_k > 0.0 && self.cmds[self.els[i].cmd].doctrine.last_stand == Some(true)
+    }
+
     pub fn will_to_close(&self, i: usize, t: usize) -> f32 {
         if self.els[t].state != MState::Steady {
             return 1.0;
@@ -1562,6 +1567,9 @@ impl World {
     }
 
     fn break_before(&mut self, i: usize, ti: usize, mounted: bool) {
+        if self.last_stand(ti) {
+            return;
+        }
         let th = self.tun.th_rout;
         let t = &mut self.els[ti];
         t.morale = t.morale.min(th - 0.05);

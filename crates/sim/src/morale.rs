@@ -270,6 +270,7 @@ impl World {
             };
             let melee_r = self.reg.formations[self.els[i].form].melee_ranks.max(1.0);
             let rank_d = self.reg.formations[self.els[i].form].rank_d;
+            let stand = self.last_stand(i);
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;
@@ -618,7 +619,8 @@ impl World {
                 // the front, left without supports or replacements, wavers
                 let mf = e.morale_front();
                 let rear_gone = e.band && e.rear_fled > 0.0 && e.rear_men < 0.1 * (e.rear_men + e.rear_fled);
-                if mf < th_rout || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver) {
+                // (last_stand_k) men resolved to die stand, however low their heart (Hdt. 7.225.3)
+                if !stand && (mf < th_rout || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver)) {
                     e.state = MState::Routing;
                     e.rout_t = self.t;
                     e.routs += 1;
@@ -629,7 +631,7 @@ impl World {
                     // threshold slip away (du Picq: "demoralization and flight began in the rear
                     // ranks"; Caesar BG 2.25), faster the further below; the body loses depth
                     let mr = e.morale_rear();
-                    if e.band && e.rear_men > 0.0 && mr < th_rout {
+                    if !stand && e.band && e.rear_men > 0.0 && mr < th_rout {
                         let frac = (tun.band_leave_k * (th_rout - mr) / th_rout.max(0.05) * dtm).min(1.0);
                         let leave = (e.rear_men * frac).min(e.men);
                         let files = e.men / e.ranks.max(1.0);
@@ -644,7 +646,7 @@ impl World {
                     }
                     // a segment whose own morale is below the rout threshold sheds its files: the
                     // line comes apart from where the fear is, not all at once
-                    if e.seg_mor != [0.0; NSEG] {
+                    if !stand && e.seg_mor != [0.0; NSEG] {
                         let per = e.men / NSEG as f32;
                         let mut left = 0.0;
                         for k in 0..NSEG {
@@ -1340,6 +1342,10 @@ impl World {
         let n = self.els.len();
         let mut give_up: Vec<(usize, bool)> = vec![];
         for i in 0..n {
+            // (last_stand_k) men resolved to die do not give themselves up
+            if self.last_stand(i) {
+                continue;
+            }
             let e = &self.els[i];
             if !e.active() || e.feigning || matches!(e.kind, Kind::Elephant) {
                 continue;

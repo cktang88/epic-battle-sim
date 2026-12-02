@@ -287,6 +287,9 @@ pub struct Doctrine {
     /// lash, not their own will, takes them in to close.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub driven: Option<bool>,
+    /// (Tuning::last_stand_k) The men have resolved to die where they stand (Hdt. 7.220-225).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_stand: Option<bool>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -1032,6 +1035,9 @@ pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     }
     if o.driven.is_some() {
         d.driven = o.driven;
+    }
+    if o.last_stand.is_some() {
+        d.last_stand = o.last_stand;
     }
 }
 
