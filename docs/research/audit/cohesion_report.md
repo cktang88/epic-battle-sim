@@ -525,6 +525,76 @@ retire round the left by order (Morgan to Greene; `nobay_k` = 2), not stand and 
 melee. `nobay_k` = 2 was not adopted because the militia faced about in contact and were caught from behind. That
 behaviour is what should be fixed.
 
+## 9. Cowpens re-check on current main, and fugitives making for the intervals (`fug_interval_k`)
+
+### Re-check on c7feaf5
+
+The current main includes `retire_face_k` = 1 and `nobay_k` = 2 (4e38d34).
+
+- **Seed 1, British Legion infantry 2:** the company's facing stays at -5 to +26 deg. It swings to -88 deg once,
+  for about a minute, at t = 1086 s, then turns back. It reaches Howard's line (crashes into Continentals 3 at
+  07:15) at y 887, against 850 for Howard.
+- **Cowpens, 8 seeds:**
+  - Base: winners us 8, `howard_contact` 37.5% (median 1798 s).
+  - With `axis_keep_k` = 1: winners us 7, br 1, and `howard_contact` comes too early (median 1294 s).
+- **Conclusion:** the off-axis drift is gone with the militia's fire-and-retire, and `axis_keep_k` is not needed.
+  It stays in the engine at 0.
+
+### Fugitives make for the intervals
+
+**Measured.** Cannae seed 1, pair-ticks of a fugitive body inside a formed friend:
+
+| Who is moving | Pair-ticks |
+|---|---|
+| Both standing | 50,499 |
+| Friend moving | 4,032 |
+| Fugitives moving | 2,350 |
+| Both moving | 4,071 |
+
+Most of the standing cases are fugitives hemmed in by the enemy around them: their nearest enemy is 0-11 m away,
+inside the Cannae envelopment (Polybius 3.116). That is the press, not a choice of route. The routing rule acts on
+the moving cases.
+
+**Rule** (`fug_interval_k` = 1; `World::interval_heading` in tactics.rs, 2 lines in movement.rs):
+- A fugitive body looks one 30 s run ahead along its line of flight: 100 m at a fugitive's 3.3 m/s.
+- If a formed close-order friend stands across that line, it heads for the interval beside that friend's nearer
+  flank instead.
+- It never turns back toward the enemy to do so.
+
+Sources:
+- Polybius 15.13.9-10 [V]: Hannibal "did not allow the survivors in their flight to mix with his own men", and
+  they "were obliged to retreat towards the wings and the open ground beyond".
+- Livy 8.8.9-12 [V]: the lines fall back through the intervals of the line behind.
+
+**Gate.**
+
+| Seeds | Real-battle delta | Threshold |
+|---|---|---|
+| 4 | -10.3 | ±40 |
+| 8 | -8.0 | ±28 |
+| 16 | -4.0 | ±20 |
+| 24 | **-2.2** | ±16 |
+
+All neutral. Per battle at 24 seeds: Cannae +1.4, Cynoscephalae +2.1, Leuctra +2.1, Pharsalus -1.8, Thermopylae
+-1.8; the rest are within ±1.2.
+
+`inv`: 0 on 15 battles × seeds 1-4, for both base and variant.
+
+**Realism audit** (15 battles × 4 seeds):
+
+| Metric | Base | With `fug_interval_k` |
+|---|---|---|
+| face3 | 18.7% | **17.8%** |
+| holes | 1.27 | 1.24 |
+| blob | 3.25 | 3.08 |
+| edge | 0.09 | 0.07 |
+| drift_idle | 0 | 0 |
+| hard counts | 0 | 0 |
+
+The audit is slightly better. In Cannae seed 1, the pair-ticks with the fugitives moving fall from 2,350 to 1,488.
+
+**Adopted:** `fug_interval_k` = 1.
+
 ## Still open
 
 - **Casualty disorder, 1.2 × the share lost**, has no primary source (6).
@@ -533,6 +603,6 @@ behaviour is what should be fixed.
 - **A melee or charge target drawing a body off its ordered axis** (Cowpens, sections 7-8): `axis_keep_k` is in the
   engine at 0, not adopted. The fix belongs on the militia's side: fire and retire by order (`nobay_k` = 2,
   without the face-about in contact).
-- **Fugitives still enter formed friends rather than the intervals.** The new term makes the cost a state, but
-  where the fugitives go is movement's business: routers should seek the intervals (Livy 8.8) or be refused with
-  levelled spears (Polybius 15.13.9).
+- **Fugitives hemmed in among formed friends** (Cannae's envelopment): most fugitive-in-friend pair-ticks are
+  bodies with the enemy within 0-11 m, which cannot reach an interval (section 9). That is the press (Polybius
+  3.116), carried by `packed` and the router-passage state.
