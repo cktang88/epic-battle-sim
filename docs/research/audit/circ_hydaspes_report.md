@@ -162,3 +162,40 @@ At Zama the Carthaginian second line and the veterans refused the fleeing mercen
 turned them away with levelled spears (Polybius 15.13.9-10). At Pharsalus the horse fled past its own
 foot to the hills (BC 3.93). Where a source names the refuge, a command refuge encodes it. A general rule would
 need its own source for when friends take fugitives in.
+
+### P6 and P7: tried, not adopted (dh_, 2026-12-02)
+
+Arrian 5.17.4 (Chinnock, Wikisource) [V] gives the cause of the second charge: the Indian horsemen, "seeing that
+the infantry were engaged in the action, rallied again and advanced against the Macedonian cavalry". They were
+"again repulsed towards the elephants and cooped up among them" (5.17.5). 5.17.7: "when the beasts were tired
+out ... they began to retire, facing the foe like ships backing water", and "Alexander himself surrounded the
+whole line with his cavalry".
+
+**Why the horse never rallies (P6).** At its refuge by the elephants the beaten left horse recovers morale to
+0.85 by 08:48 (seed 1), but it never rallies. The four bodies run for the same point, stand on each other's
+ground, and `no_room` forbids a rally there. Clear ground needs no enemy within 900 m, and the Macedonian horse
+stays 300-460 m off.
+
+**What was tried.**
+- `refuge_rally_k` (engine, switch): at a non-embarkation refuge the fugitives stop running and walk clear of
+  friends' ground. They may rally with the enemy in sight, only not in hand contact.
+- A script order: `ind_cavl` attacks `mac_alex` when `mac_phalanx` is engaged (5.17.4).
+- With both, the horse rallies and is beaten again among the elephants, as in 5.17.4-5. But it rallies on
+  arrival (08:08), not when the phalanx engages. It keeps Alexander's horse busy and delays the advance on the
+  foot.
+- Local, 16 seeds: main 78.0; entry only 77.3; entry + switch 75.0; switch only 75.4. Losers:
+  `hyd_d0845_mac_alex` 0.70 -> 0.54 and `k_phalanx_elephants` 0.38 -> 0.22.
+- The rally would need its own cause in the model ("seeing that the infantry were engaged"). A `rally` order kind
+  exists, but it does not rally fugitives.
+
+**Why the penning window is missed (P7).**
+- Tried: Alexander's 08:40 order changed to the Indian horse at the elephants (5.17.2-5). A new order rings the
+  line round the west end to the rear once 40% of the elephants give ground (5.17.7).
+- Local, 16 seeds: 76.9 against 77.3 (same entry base).
+- The ring fires at 09:00, because the elephants are beaten within about 15 minutes. The Indian army breaks at
+  09:27-09:32 either way, before the penning window (`k_phalanx_elephants` 09:30-10:30).
+- The divergence is how long the beasts hold out against the phalanx and light troops (5.17.3-6 describes a long
+  fight). That is the elephant combat model, not the script.
+
+The code is on branch dh_hyd_code (refuge_rally_k at 0, the P6 entry). Nothing changes on main.
+

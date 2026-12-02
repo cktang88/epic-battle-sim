@@ -86,9 +86,15 @@ when they land work. Keep entries short and link to the audit report.
   A general shelter-seeking rout rule was not built, because the sources disagree: at Zama the veterans turned
   their own fugitives away (Pol. 15.13.9-10).
 - [open] P4: Coenus is still not behind the Indian horse (route disputed).
-- [open] P6: the rallied Indian horse's second charge (Arrian 5.17.4) does not arise.
-- [open] P7: the penning itself (Arrian 5.17.6-7): Alexander's ring of horse round the whole line is not ordered;
-  press_k packs the standing foot only when it is struck on two faces.
+- [open, dh_ tried] P6: the rallied Indian horse's second charge (Arrian 5.17.4 "seeing that the infantry were
+  engaged ... rallied again"). Its bodies pile onto the refuge point and `no_room` blocks the rally.
+  refuge_rally_k (rally at a refuge with the enemy in sight) plus a charge order on `mac_phalanx` engaged
+  reproduce 5.17.4-5, but the horse rallies at once (08:08), not when the phalanx engages: 16 seeds 78.0 -> 75.0.
+  Not adopted; code on branch dh_hyd_code. Needs a cause for the rally itself.
+- [open, dh_ tried] P7: the penning (Arrian 5.17.6-7). A sourced ring order (Alexander round the west end to the
+  rear once 40% of the beasts give ground) fires at 09:00, because the elephants are beaten in ~15 min. The army
+  breaks at ~09:30 either way, before the penning window (k_phalanx_elephants 09:30-10:30); 16 seeds 77.3 -> 76.9.
+  The divergence is the elephants' staying power against the phalanx (5.17.3-6), an elephant-model item.
 - [open] Macedonian dead now ~0.6% (about 90), under Arrian's partial ~300.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
@@ -245,6 +251,10 @@ when they land work. Keep entries short and link to the audit report.
   Neither is sourced yet; 0.6 alone gives 8% killed.
 
 ### Zama (78; local 8 seeds 81.9 on 2026-12-02 main)
+- [open, dh_ searched] Laelius and Masinissa's return (pursuit ended by rallying the scattered horse): no quantifiable source found. Xenophon's
+  Hipparchicus could not be fetched (Gutenberg 503, Perseus 500). Nolan (1853) gives pursuit distances of 5 to 75
+  miles but no rally time. rout_pursuit.md already finds no hour-level rally time. Not attempted. The pursuit-return switches (wing/recall_rear/offmap/return_seen, fatigue_pursuit_k)
+  are on branch dh_pursuit, all at 0, not adopted (wind too short, stamina too long).
 - [open] P3, the first divergence: Masinissa beats the Numidian allies at 07:12 and is recalled at once to the
   nearest fight (k_cav_away 0.06: in contact with the Carthaginian foot for 57 min from 07:29). The beaten wing
   rallies 600-1,000 m back instead of being driven off the field (Pol. 15.12.5-6). Laelius never comes back
