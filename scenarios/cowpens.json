@@ -5,6 +5,78 @@
  "libraries": [
   "napoleonic"
  ],
+ "library": {
+  "unit_types": [
+   {
+    "id": "awi_redcoat_stripped",
+    "clo": 1.15,
+    "name": "British regulars (AWI), packs off (Cowpens)",
+    "kind": "infantry",
+    "weapons": [
+     {
+      "weapon": "musket"
+     }
+    ],
+    "melee": 0.007,
+    "melee_pen": 0.6,
+    "reach": 1.9,
+    "load_kg": 7.3,
+    "walk": 0.95,
+    "run": 2.8,
+    "formations": [
+     "awi_line",
+     "line2",
+     "column",
+     "skirmish",
+     "march"
+    ],
+    "default_formation": "line2",
+    "shock": 0.85,
+    "terror": 1.2,
+    "quality": 0.78,
+    "discipline": 0.85,
+    "drill": 1.2,
+    "tags": [
+     "infantry",
+     "line_inf"
+    ],
+    "note": "Tarleton 1787, p. 216 [V, archive.org historyofcampaig00tarl]: before the line formed 'Tarleton desired the British infantry to disencumber themselves of every thing, except their arms and ammunition' (the baggage had been left at the camp, p. 214). Load = arms, accoutrements and ammunition without the knapsack: the 1762 weighing of a grenadier of a Royal regiment in North America, 23 lb 12 oz without clothing, of which the full knapsack 7 lb 10 oz and the firelock and sling 11 lb (Tylden, 'The Accoutrements of the British Infantryman 1640-1940', JSAHR 47, 1969 [V, regimentalrogue.com transcription]): 16 lb 2 oz = 7.3 kg, in place of the library's marching load (27 kg). Clothing insulation (clo) is the library's: the coat stays on. Everything else is the library awi_redcoat's. circ_cowpens_report.md."
+   },
+   {
+    "id": "highlander_stripped",
+    "clo": 1.15,
+    "name": "Highland regiment (AWI), packs off (Cowpens)",
+    "kind": "infantry",
+    "weapons": [
+     {
+      "weapon": "musket"
+     }
+    ],
+    "melee": 0.008,
+    "melee_pen": 0.6,
+    "reach": 1.9,
+    "load_kg": 7.3,
+    "walk": 0.95,
+    "run": 2.8,
+    "formations": [
+     "awi_line",
+     "line2",
+     "column",
+     "skirmish",
+     "march"
+    ],
+    "default_formation": "line2",
+    "shock": 0.9,
+    "quality": 0.78,
+    "discipline": 0.8,
+    "tags": [
+     "infantry",
+     "line_inf"
+    ],
+    "note": "Tarleton 1787, p. 216 [V, archive.org historyofcampaig00tarl]: before the line formed 'Tarleton desired the British infantry to disencumber themselves of every thing, except their arms and ammunition' (the baggage had been left at the camp, p. 214). Load = arms, accoutrements and ammunition without the knapsack: the 1762 weighing of a grenadier of a Royal regiment in North America, 23 lb 12 oz without clothing, of which the full knapsack 7 lb 10 oz and the firelock and sling 11 lb (Tylden, 'The Accoutrements of the British Infantryman 1640-1940', JSAHR 47, 1969 [V, regimentalrogue.com transcription]): 16 lb 2 oz = 7.3 kg, in place of the library's marching load (26 kg). Clothing insulation (clo) is the library's: the coat stays on. Everything else is the library highlander's. circ_cowpens_report.md."
+   }
+  ]
+ },
  "era": "napoleonic",
  "start": "06:45",
  "duration_h": 1.5,
@@ -158,14 +230,16 @@
    "id": "us",
    "name": "Americans (Morgan)",
    "color": "#3b6fd1",
-   "chief": "morgan", "chief_note": "Morgan (Morgan to Greene, 19 Jan 1781; Babits, A Devil of a Whipping)",
+   "chief": "morgan",
+   "chief_note": "Morgan (Morgan to Greene, 19 Jan 1781; Babits, A Devil of a Whipping)",
    "retreat_bearing": 0
   },
   {
    "id": "br",
    "name": "British (Tarleton)",
    "color": "#d1443b",
-   "chief": "tarleton", "chief_note": "Tarleton (Tarleton, History of the Campaigns of 1780 and 1781)",
+   "chief": "tarleton",
+   "chief_note": "Tarleton (Tarleton, History of the Campaigns of 1780 and 1781)",
    "retreat_bearing": 180,
    "doctrine": {
     "preset": "british_awi_rush"
@@ -437,7 +511,7 @@
      },
      "units": [
       {
-       "type": "awi_redcoat",
+       "type": "awi_redcoat_stripped",
        "count": 2,
        "men": 85,
        "name": "7th Foot (Royal Fusiliers)",
@@ -454,10 +528,11 @@
        "facing": 0,
        "formation": "awi_line",
        "quality": 0.55,
-       "experience": 0.15
+       "experience": 0.15,
+       "note": "Experience 0.15: 'Two hundred men of the 7th regiment, who were chiefly recruits, and designed for the garrison at Ninety Six' (Tarleton 1787, p. 212 [V, archive.org]); at the advance 'a fire from some of the recruits of the 7th regiment was suppressed' (p. 216 [V]). Value unchanged, now cited; circ_cowpens_report.md."
       },
       {
-       "type": "awi_redcoat",
+       "type": "awi_redcoat_stripped",
        "count": 3,
        "men": 67,
        "name": "British Legion infantry",
@@ -477,7 +552,7 @@
        "experience": 0.6
       },
       {
-       "type": "awi_redcoat",
+       "type": "awi_redcoat_stripped",
        "count": 2,
        "men": 100,
        "name": "Light infantry",
@@ -539,22 +614,23 @@
      },
      "units": [
       {
-       "type": "highlander",
+       "type": "highlander_stripped",
        "count": 3,
        "men": 111,
        "name": "1/71st coy",
        "line": [
         [
          900,
-         1660
+         1597
         ],
         [
          1080,
-         1660
+         1597
         ]
        ],
        "facing": 0,
-       "formation": "awi_line"
+       "formation": "awi_line",
+       "note": "Position: Tarleton 1787, p. 216 [V]: 'The 1st battalion of the 71st was desired to extend a little to the left of the 7th regiment, and to remain one hundred and fifty yards in the rear': 150 yd = 137 m behind the front line at y 1460, so y 1597 (was 1660, 200 m, unsourced); x kept (900-1080 already reaches 30 m past the 7th's left at 930). circ_cowpens_report.md."
       }
      ]
     },
@@ -695,7 +771,12 @@
      "frac": 0.25
     }
    },
-   "sourced_when": {"withdrawing": {"command": "militia", "frac": 0.2}},
+   "sourced_when": {
+    "withdrawing": {
+     "command": "militia",
+     "frac": 0.2
+    }
+   },
    "sourced_note": "The 17th Light Dragoons charged the militia as it retired round the American left after its volleys (NPS; JAR: Tarleton's right-flank cavalry charged and was driven back by Washington; conduct 4.5). Morgan's plan had the militia fire and fall back (conduct 4.3), so it gave ground by order, not in flight, and 'routed' (men in flight, routed_k) need never reach 0.25. Read as the first of its bodies giving ground, a fifth of its men, by the compensation-inventory rule for 'gave ground'.",
    "to": "drag_r",
    "from": "tarleton",
@@ -779,8 +860,40 @@
   },
   {
    "at": "07:23",
-   "when": {"all": [{"withdrawing": {"command": "howard", "frac": 0.5}}, {"enemy_near": {"command": "howard", "dist": 70, "gap": 27}}]},
-   "sourced_when": {"all": [{"reached": {"command": "howard", "frac": 0.5}}, {"enemy_near": {"command": "howard", "dist": 70, "gap": 27}}]},
+   "when": {
+    "all": [
+     {
+      "withdrawing": {
+       "command": "howard",
+       "frac": 0.5
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "howard",
+       "dist": 70,
+       "gap": 27
+      }
+     }
+    ]
+   },
+   "sourced_when": {
+    "all": [
+     {
+      "reached": {
+       "command": "howard",
+       "frac": 0.5
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "howard",
+       "dist": 70,
+       "gap": 27
+      }
+     }
+    ]
+   },
    "sourced_note": "Howard's line faced about when it had retired to the point Morgan had chosen, about 100 yd back (Howard's account, JAR; conduct 4.6), the British taking the movement for a retreat and coming on in disorder; the volley came at about 30 yd (NPS brochure; Babits, A Devil of a Whipping, 1998). Read as half its men at the slot of the withdraw order (reached, Tuning::reached_k) with the enemy within 27 m (30 yd, the near_gap reading). With reached_k 0 the reached clause reads as withdrawing, the old trigger.",
    "to": "howard",
    "from": "morgan",
@@ -825,7 +938,12 @@
     "pursue": true
    },
    "note": "Washington's dragoons strike the British right and rear",
-   "sourced_when": {"routed": {"command": "brline", "frac": 0.2}},
+   "sourced_when": {
+    "routed": {
+     "command": "brline",
+     "frac": 0.2
+    }
+   },
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. Babits: Washington's horse struck as the British line gave way before the Continentals' bayonets."
   },
   {
@@ -844,7 +962,12 @@
     "discretionary": true
    },
    "note": "Tarleton orders the Legion cavalry to charge — they refuse",
-   "sourced_when": {"routed": {"command": "brline", "frac": 0.2}},
+   "sourced_when": {
+    "routed": {
+     "command": "brline",
+     "frac": 0.2
+    }
+   },
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. Tarleton ordered his reserve horse forward as his infantry gave way (Tarleton, Campaigns; conduct/cowpens.md 5)."
   }
  ],
@@ -1049,12 +1172,12 @@
    "at": "06:56",
    "pos": [
     990,
-    1660
+    1597
    ],
    "pos_sd": 150,
    "facing": 0,
    "facing_sd": 15,
-   "desc": "71st in reserve behind the British line (NPS brochure [V]: 'in reserve, a brigade of Highlanders'); later sent round the British left, so placed behind the left. Distance behind the line unsourced: pos sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "71st in reserve behind the British line (NPS brochure [V]: 'in reserve, a brigade of Highlanders'); later sent round the British left, so placed behind the left. 150 yd (137 m) behind the line and 'a little to the left of the 7th' (Tarleton 1787, p. 216 [V]); pos sd 150 m kept. [derivation: docs/research/grading/cowpens.md, section 8]"
   },
   {
    "id": "dp_militia_retired_left",
