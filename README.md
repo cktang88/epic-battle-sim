@@ -530,6 +530,9 @@ heldout/           held-out validation battles and results
   - the first volley is fired once;
   - a body wedged between two friends no longer edges to and fro every tick while re-forming;
   - elephants and chariots riding back onto the field are checked against their friends' beasts;
+  - when both armies break, the one that broke first is the beaten one (`first_break_k`);
+  - the Indian bow, drawn set on the ground, loses its rate of shooting on wet ground (Curtius 8.14.19, verified in
+    the Latin; `ground_rest_k`);
   - a held line keeps its front, cohesion is counted once in the push, and the flat push and flank drains are
     replaced by ground given and by flank harm (rout_attrition_report.md).
 
@@ -538,7 +541,9 @@ heldout/           held-out validation battles and results
   Sacred Band; the Theban column wheels onto it and is taken in flank by the Spartiates.
 - Cannae (69): the left-wing maniples rout from the flank attack before the encirclement closes, so the Roman army
   breaks about 08:00 and Carthaginian losses are 3% against the sourced 12-16%.
-- Hastings (67) and Hydaspes (67): the historical winner wins about half the seeds or fewer.
+- Hastings (67): Harold can fall hours early (13:10 in seed 1) and the English army breaks about 14:00 against the
+  sourced 16:00-18:30; Gyrth and Leofwine are rarely killed.
+- Hydaspes (67): the Indians still win about one seed in five.
 - Zama: the returning horse does not take the Carthaginian rear. Off-by-default switches for a commanded pursuit
   that follows its quarry off the map wait on the facing audit (pursuit_return_report.md).
 - Some Waterloo battalions keep facing the last body they attacked instead of their division's front.
