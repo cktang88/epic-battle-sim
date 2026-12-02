@@ -108,7 +108,7 @@ when they land work. Keep entries short and link to the audit report.
   starts the rumour, WP II.18) and `chief_rumour_k` with the correction undoing the shock when he shows himself
   (WP II.17). Hastings 24 seeds: william_lives 29% -> 79%, Norman wins 10 -> 12, 64.6 -> 66.0. Pod A/B -0.8/-0.8/-0.9
   at 4/8/16 seeds (neutral), inv 0 on 15 x 4, audit drift_idle 0 -> 0. Adopted (all three 1; rally stays 0).
-- [done (repulse_report.md commit)] `repulse_k` adopted: foot whose assault is beaten off, at under a quarter lost, not
+- [done 90ae6fb] `repulse_k` adopted: foot whose assault is beaten off, at under a quarter lost, not
   flanked, against an enemy holding its ground, falls back under control to the rally distance, re-forms and comes again
   (WP II.21 'sallies and different movements'; Hdt. 7.210-211). If it is caught, the recoil is a rout. Pod +0.2 at
   16 seeds, inv 0 on 15 x 4, audit unchanged. Hastings seed 1: routs (both sides) 75 -> 24.
