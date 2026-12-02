@@ -175,7 +175,7 @@ when they land work. Keep entries short and link to the audit report.
   against 1,700-3,300; Spartans 27-50% killed). Persian foot kill almost no hoplites in melee, so Leonidas' fall in
   the sortie (7.224) is rare (31-44%).
 - [open, no source for a rate] Thermopylae: spears broken, fighting with swords (Hdt. 7.224.1).
-- [done HYD] Thermopylae: Hydarnes' column reaches the rear. The attack is keyed on half the column arrived (7.225.1),
+- [done af83986] Thermopylae: Hydarnes' column reaches the rear. The attack is keyed on half the column arrived (7.225.1),
   not the first company; the via follows the path road to its end; pace quick (7.218.3). 32 seeds 77.7 -> 80.55,
   th_d3_hydarnes 19 -> 69%.
 - [wip] Thermopylae: `last_stand` doctrine (no rout, no surrender; Hdt. 7.220-225), and the hillock's missiles (7.225.3).
