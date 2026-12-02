@@ -324,6 +324,9 @@ pub struct Element {
     /// (army_pursuit_k) pursuing a broken army: no distance limit, until dark or spent.
     pub army_pursuit: bool,
     pub feigning: bool,
+    /// (repulse_k) falling back from a beaten-off assault under control (with `feigning` set, so
+    /// it is not counted as flight), to re-form at the rally distance and come again
+    pub repulsed: bool,
     /// Fell back after a refused charge or a failed melee with formed foot: on reaching the
     /// fall-back point it re-forms and returns to its command's order (cavalry charged formed
     /// foot again and again: Waterloo, Ney's 6-15 charges, melee_dynamics.md).
@@ -1301,6 +1304,7 @@ impl World {
                 pursue_spent: false,
                 army_pursuit: false,
                 feigning: false,
+                repulsed: false,
                 stalled: false,
                 front_hold: false,
                 sup_hold: false,

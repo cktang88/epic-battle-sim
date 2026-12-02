@@ -146,6 +146,39 @@ impl World {
                 }
             }
         }
+        // (repulse_k) where a beaten-off assault would fall back to re-form: bodies of foot attacking an
+        // enemy that holds its ground, at the rally distance from it (Tuning::repulse_k)
+        let repulse_goal: Vec<Option<V2>> = (0..n)
+            .map(|i| {
+                let e = &self.els[i];
+                if tun.repulse_k <= 0.0 || e.mode != Mode::Attack || !e.fighting() || e.feigning || e.threat_flank != 0 {
+                    return None;
+                }
+                if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) || e.losses() >= 0.25 * e.men0 {
+                    return None;
+                }
+                let (j, d) = e.nearest_enemy?;
+                let mut foes: Vec<usize> = e.contacts.iter().map(|c| c.0 as usize).collect();
+                foes.push(j as usize);
+                let holds = foes.iter().all(|&k| {
+                    let o = &self.els[k];
+                    o.mode == Mode::Hold && !matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && !matches!(o.act, Act::Charging | Act::Pursuing)
+                });
+                if !holds {
+                    return None;
+                }
+                let o = self.els[j as usize].pos;
+                let away = if e.pos.dist(o) > 1.0 { (e.pos - o).norm() } else { self.sides[e.side as usize].retreat };
+                Some(e.pos + away * (tun.rally_clear_m - d).max(0.0))
+            })
+            .collect();
+        // (repulse_k) a body falling back is caught when an enemy has come after it into hand contact
+        let repulse_caught: Vec<bool> = (0..n)
+            .map(|i| {
+                let e = &self.els[i];
+                e.repulsed && e.melee_any && e.contacts.iter().any(|c| { let o = &self.els[c.0 as usize]; o.mode != Mode::Hold || matches!(o.act, Act::Charging | Act::Pursuing) })
+            })
+            .collect();
         self.deliver_news();
         // the neighbour survey below reads a few fields of many bodies: a compact copy of them, so
         // that it does not walk the large element records. Iteration i changes only body i, so
@@ -633,13 +666,51 @@ impl World {
             let st = e.state;
             if e.feigning {
                 // feigned flight: looks like a rout but is under control
+                if e.repulsed {
+                    // (repulse_k) caught in hand contact on the way back: the recoil becomes a rout
+                    if repulse_caught[i] {
+                        e.feigning = false;
+                        e.repulsed = false;
+                        new_routs.push(i);
+                    } else if no_room[i] && e.pos.dist(e.goal) < 20.0 {
+                        // standing on a formed friend's ground: no room to re-form, so step on back
+                        e.goal = e.pos + self.sides[e.side as usize].retreat * 30.0;
+                    } else if !no_room[i] && (e.nearest_enemy.map(|x| x.1 >= tun.rally_clear_m).unwrap_or(true) || e.pos.dist(e.goal) < 20.0) {
+                        // clear of the enemy: the officers re-form the ranks (the rally path)
+                        let mut rng = crate::rng::Rng::stream(self.seed, i as u64 ^ 0xA12, self.tick);
+                        e.feigning = false;
+                        e.repulsed = false;
+                        e.state = MState::Rallying;
+                        e.rally_left = rng.range(120.0, 300.0);
+                        e.morale = e.morale.max(tun.th_waver + 0.05);
+                        e.cohesion = e.cohesion.max(0.3);
+                        e.act = Act::Idle;
+                        e.goal = e.pos;
+                        e.mode = Mode::Rally;
+                    }
+                }
             } else if !st.fleeing() && st != MState::Rallying {
                 // the body breaks when its fighting ranks do -- or when its rear has melted away and
                 // the front, left without supports or replacements, wavers
                 let mf = e.morale_front();
                 let rear_gone = e.band && e.rear_fled > 0.0 && e.rear_men < 0.1 * (e.rear_men + e.rear_fled);
                 // (last_stand_k) men resolved to die stand, however low their heart (Hdt. 7.225.3)
-                if !stand && (mf < th_rout || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver)) {
+                if !stand && mf < th_rout && e.cohesion >= 0.1 && !rear_gone && repulse_goal[i].is_some() {
+                    // (repulse_k) the assault is beaten off: back under control to re-form
+                    e.state = MState::Routing;
+                    e.feigning = true;
+                    e.repulsed = true;
+                    e.rout_t = self.t;
+                    e.routs += 1;
+                    e.charge = None;
+                    e.mode = Mode::Withdraw;
+                    e.act = Act::Moving;
+                    e.via.clear();
+                    e.goal = repulse_goal[i].unwrap();
+                    let name = e.name.clone();
+                    let (s, c) = (e.side as i32, e.cmd as i32);
+                    self.events.push(Event { t: self.t, kind: "repulsed".into(), side: s, cmd: c, el: i as i32, text: format!("{name} is beaten off and falls back to re-form") });
+                } else if !stand && (mf < th_rout || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver)) {
                     e.state = MState::Routing;
                     e.rout_t = self.t;
                     e.routs += 1;

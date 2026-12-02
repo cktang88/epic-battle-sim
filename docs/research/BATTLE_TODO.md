@@ -108,6 +108,14 @@ when they land work. Keep entries short and link to the audit report.
   starts the rumour, WP II.18) and `chief_rumour_k` with the correction undoing the shock when he shows himself
   (WP II.17). Hastings 24 seeds: william_lives 29% -> 79%, Norman wins 10 -> 12, 64.6 -> 66.0. Pod A/B -0.8/-0.8/-0.9
   at 4/8/16 seeds (neutral), inv 0 on 15 x 4, audit drift_idle 0 -> 0. Adopted (all three 1; rally stays 0).
+- [done (repulse_report.md commit)] `repulse_k` adopted: foot whose assault is beaten off, at under a quarter lost, not
+  flanked, against an enemy holding its ground, falls back under control to the rally distance, re-forms and comes again
+  (WP II.21 'sallies and different movements'; Hdt. 7.210-211). If it is caught, the recoil is a rout. Pod +0.2 at
+  16 seeds, inv 0 on 15 x 4, audit unchanged. Hastings seed 1: routs (both sides) 75 -> 24.
+- [open] Hastings ends by about 14:50 in 15 of 16 seeds (repulse_report.md section 1). With the repulse, the English
+  now break at about noon: the fyrd's front-rank fatigue goes 0.18 -> 0.84 in 20 min of melee and breaks blocks at
+  about 12% loss. Check the melee exertion rate and rank relief in a shield wall. The fyrd surrenders follow those
+  routs (horse near foot fugitives, the east end hemmed); a wall struck only in front is not counted cut off.
 - [open] Hastings fidelity barely moves (+0.3 at 16 seeds on the pod) with William alive: the Norman win still needs
   the English collapse at dusk; Harold, Gyrth and Leofwine are killed in 0-8% of runs.
 - [open] Hastings face3 16.4 -> 25.1% and Agincourt 8.3 -> 11.6% with the leader switches (audit 4 seeds, 300 s

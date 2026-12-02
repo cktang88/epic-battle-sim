@@ -1541,6 +1541,19 @@ pub struct Tuning {
     /// II.17-18 [S]: William fought among his knights and had three horses killed under him.
     /// leader_post_report.md. 0 = old.
     pub chief_post_k: f32,
+    /// (repulse_k) 1 = foot whose assault is beaten off falls back and re-forms instead of routing.
+    /// It applies to a body attacking (Attack mode) whose fighting ranks lose heart, but only when:
+    /// its order holds (cohesion, rear ranks); it has lost less than a quarter (the low bound of
+    /// morale_cohesion.md 8's 25-40%); nothing threatens its flank; and the enemy before it holds
+    /// its ground (holding, no horse or beasts, none charging or pursuing). It falls back under
+    /// control to the rally distance (rally_clear_m), re-forms (the rally path) and comes on again.
+    /// If it is caught in hand contact on the way, the recoil is a rout. Sources: the Normans
+    /// attacking 'with sallies and different movements' (William of Poitiers, Gesta Guillelmi
+    /// II.21 [V, extract]); the Medes and then the Immortals at Thermopylae attacking again and
+    /// again and drawing off (Hdt. 7.210-211); the assaults on Hougoumont renewed through the day [S].
+    /// Pod A/B -5.3/-3.0/+0.2 at 4/8/16 seeds, inv 0, audit unchanged: adopted. repulse_report.md.
+    /// 0 = old (a beaten assault routs).
+    pub repulse_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2709,6 +2722,7 @@ impl Default for Tuning {
             chief_shield_k: 1.0,
             chief_rumour_k: 1.0,
             chief_post_k: 1.0,
+            repulse_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,
