@@ -77,7 +77,7 @@ when they land work. Keep entries short and link to the audit report.
 ### Thermopylae (78), Pharsalus (72-74)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
-- [done THERMO] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
+- [done e03814a] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
   with `driven_k` (the lash gives the will to close, so they go in and break sooner instead of standing off). 32 seeds
   78.6 -> 78.2 (noise). circ_thermopylae_report.md.
 - [blocked melee/cohesion owner (co_)] Pharsalus: the frontal exchange. Pompeian pila outnumber Caesar's 550 to 254
