@@ -226,6 +226,8 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P5: the wedge archers are in contact from the van's arrival (10:57), not after their arrows are spent; a
   reading of where the wedges stood.
 - [blocked cohesion/army break] P7: Marle's 600 break on the way in and never make contact.
+- [done this commit] Removed the longbowman's `bonus_vs {"exhausted": 1.8}`: dead data (no unit has an
+  "exhausted" tag and no state maps to it) and an unsourced constant; behaviour unchanged.
 - [open] French dead 14% against 30-50%. Seeds 1-3 on 7a78a84: French killed 1,550-3,273 (12-25%), by cause fire
   1,400-1,490, crush 800-1,500, pursuit 270-740, melee only 130-210; dispersed 6,100-9,900 (leave the field). In
   the press the English lose more per engaged man-minute (0.010-0.011) than the French (0.004-0.007), though the
