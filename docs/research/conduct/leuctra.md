@@ -143,7 +143,7 @@ The Lacedaemonian dead were concentrated in the king's wing and fell in the fron
 - **Pelopidas** (Sacred Band): acted on his own initiative at the decisive moment (Plut. 23.2) [S]. Sim: initiative 0.9, aggression 0.9, obedience 0.6, `leads_from_front`. The Band charge is issued by Pelopidas himself (`from: sacred_band`).
 - **Cleombrotus** (king): pressed into battle by political opinion at home (Xen. 6.4.5) [S]. Fought in the front at the king's post and was mortally wounded [S]. Sim: skill 0.55, courage 0.9, `leads_from_front`.
 - **Deinon** (polemarch), **Sphodrias**, **Cleonymus**: fell round the king (Xen. 6.4.14) [S]. Sim: Deinon leads the Spartiate command, `leads_from_front`.
-- **Allied commanders**: unwilling (Xen. 6.4.15; Paus. 9.13.9) [S]. Sim: caution 0.65, aggression 0.3; allied `motivation` -0.3.
+- **Allied commanders**: unwilling (Xen. 6.4.15; Paus. 9.13.9) [S]. Sim: caution 0.65, aggression 0.3; allied `motivation` -0.5 (the hostage Thebans' value at Thermopylae; `sourced` block, docs/research/audit/circ_leuctra_report.md).
 
 ---
 
@@ -156,8 +156,8 @@ The Lacedaemonian dead were concentrated in the king's wing and fell in the fron
 | **Rank spacing** | ~0.9 m per file in close order (the repo's `hoplite_phalanx`, `close_order_infantry.md`) [M] | file_w 0.9, rank_d 1.0 |
 | **How many ranks fight** | The front two or three ranks use their spears; the rear ranks add weight and replace casualties [M] | melee_ranks 2.5 |
 | **Spartan drill** | Spartans "trained and accustomed themselves to nothing so much as not to straggle or get into confusion upon a change of formation" (Plut. 23.3) [S]. Enomotia-based drill (Xen. *Lac. Pol.* 11) [M] | `drill` 1.6 for Spartiates and 1.4 for perioikoi in the morai |
-| **Morale tiers** | Spartiates would not yield ground; after the king fell they were "bound by necessity not to give way" (Paus. 9.13.10) [S]. Perioikoi were trained with them in mixed morai [M]. Allies were unwilling (Xen. 6.4.15) [S] | Spartiates quality 0.97, motivation 0.8; perioikoi 0.8; allies 0.65 with motivation -0.3 |
-| **Cavalry** | Weak on both sides by later standards. The beaten Spartan horse disordered its own phalanx (Xen. 6.4.13) [S] | `greek_cav`; Spartan horse quality and discipline 0.4 |
+| **Morale tiers** | Spartiates would not yield ground; after the king fell they were "bound by necessity not to give way" (Paus. 9.13.10) [S]. Perioikoi were trained with them in mixed morai [M]. Allies were unwilling (Xen. 6.4.15) [S] | Spartiates quality 0.97, motivation 0.8; perioikoi 0.8; allies 0.65 with motivation -0.5; the Theban column quality 0.852, the Lacedaemonian wing's mean, for Diod. 15.55.2 ('the bravest men') and Paus. 9.13.9 ('not badly matched') (circ_leuctra_report.md) |
+| **Cavalry** | Weak on both sides by later standards. The beaten Spartan horse disordered its own phalanx (Xen. 6.4.13) [S] | `greek_cav`; Spartan horse quality and discipline 0.4, experience 0 (riders given horse and arms on the day, Xen. 6.4.11; circ_leuctra_report.md) |
 | **Quarter and pursuit** | Greek hoplite pursuit was usually short, and a beaten phalanx that kept order was seldom destroyed [M]. The Spartans retired to their camp, and the victors did not attack it [S] | Boeotian side `pursuit: limited`, orders `pursue: false`; Spartan side `pursuit: never` |
 | **Truce for the dead** | Asking for the bodies under truce was an admission of defeat. Here the polemarchs asked; Epaminondas used the burial order to expose Spartan losses (Xen. 6.4.15; Paus. 9.13.11) [S] | Not modelled (post-battle) |
 | **Heat** | Early July in Boeotia; midday battle [S-derived]. No source mentions heat effects | `temp_c` 32 [D] |

@@ -193,7 +193,8 @@
        "facing": 180,
        "formation": "hoplite_phalanx",
        "ranks": 50,
-       "experience": 0.7
+       "experience": 0.7,
+       "sourced": {"quality": 0.852, "note": "Circumstance (docs/research/audit/circ_leuctra_report.md, item 3): the column was the picked men of the army, man for man a match for the Lacedaemonians it met. Diod. 15.55.2 [V, LacusCurtius, Oldfather]: Epaminondas 'selected from the entire army the bravest men and stationed them on one wing'; Paus. 9.13.9 [V, Perseus, Jones]: 'The Lacedaemonians themselves and the Thebans were not badly matched adversaries'; Diod. 15.55.4 [V]: 'at first both fought ardently and the battle was evenly poised'. Derivation: the man-weighted quality of the Lacedaemonian wing it met, (700 Spartiates x 0.97 + 1,600 perioikoi x 0.80) / 2,300 = 0.852 (type values in data/ancient.json; strengths Xen. Hell. 6.4.15 [V] and conduct/leuctra.md 2.2), in place of the type's design value 0.75 for an average Theban hoplite. Quality only: drill, discipline and depth are unchanged."}
       }
      ]
     },
@@ -487,7 +488,8 @@
      ],
      "facing": 0,
      "formation": "hoplite_phalanx",
-     "ranks": 8
+     "ranks": 8,
+     "sourced": {"motivation": -0.5, "note": "Circumstance (docs/research/audit/circ_leuctra_report.md, item 4): unwilling allies. Xen. Hell. 6.4.15 [V, Perseus, Brownson]: 'the allies were one and all without heart for fighting, while some of them were not even displeased at what had taken place'; Paus. 9.13.9 [V, Perseus, Jones]: the allies, 'hitherto not the best of friends, now showed most clearly their hostility, by their reluctance to stand their ground, and by giving way wherever the enemy attacked them'. Derivation: the repo's one other body made to fight for a cause it did not hold, the Thebans kept at Thermopylae as hostages (Hdt. 7.222; thermopylae.json 'thebans', motivation -0.5), in place of the command's undifferentiated -0.3."}
     }
    ]
   },
@@ -537,6 +539,7 @@
      "ranks": 4,
      "quality": 0.4,
      "discipline": 0.4,
+     "sourced": {"experience": 0.0, "note": "Circumstance (docs/research/audit/circ_leuctra_report.md, item 2): horse raised on the day. Xen. Hell. 6.4.11 [V, Perseus, Brownson]: 'the richest men kept the horses, and it was only when the ban was called out that the appointed trooper presented himself; then he would get his horse and such arms as were given him, and take the field on the moment's notice', the riders being 'those who were least strong of body and least ambitious'. Riders who meet their horses and arms on the day are raw in the schema's sense (UnitGroupSpec.experience: raw recruits 0), in place of the command's 0.2. Quality and discipline 0.4 (6.4.10-11, 'exceedingly poor') and motivation -0.2 ('least ambitious') stand."},
      "layout_note": "Line long enough for the squadrons' frontage (2 x 126 m at 4 deep, cav_line 1.0 m a horse); centre unchanged."
     }
    ]
