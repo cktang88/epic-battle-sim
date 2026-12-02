@@ -676,6 +676,12 @@ pub enum Condition {
     LeaderLost { command: String },
     /// Command's elements are engaged in melee (any).
     Engaged { command: String },
+    /// Command's elements have been in melee at some time so far: the fight has been joined, an
+    /// event that stays true when the bodies later draw apart (skirmishers evading, a body routed).
+    /// For a source whose condition is that a fight began, not that it is going on now (Plutarch
+    /// Aem. 18.1-2: the pursuit of the loose horse "brought on a battle", reinforcements were sent
+    /// to either side and the engagement became general).
+    Fought { command: String },
     /// Fatigue of command's front elements above value: the highest body-mean fatigue of its fighting
     /// bodies, or with Tuning::fat_front_k the highest front-band fatigue (`fatigue_front`, the
     /// ranks that fight; fatigue_report.md).

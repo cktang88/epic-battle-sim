@@ -656,6 +656,12 @@ impl World {
 
     /// Scripted orders whose time/conditions are met get issued.
     pub fn run_script(&mut self) {
+        // (`fought`) latch: a command whose bodies are in hand contact has fought
+        for c in 0..self.cmds.len() {
+            if !self.cmds[c].fought && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
+                self.cmds[c].fought = true;
+            }
+        }
         // (routed_k >= 3) "the source says the body broke, fled or was beaten" is an event: once a
         // command has been beaten that far, a later rally does not undo it (Hydaspes s2: Porus'
         // son's sortie broke at 07:03 and rallied by 07:37, and Alexander's attack, written
@@ -776,6 +782,7 @@ impl World {
                 .unwrap_or(false),
             Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || (l.fled && !l.promoted)).unwrap_or(false),
             Condition::Engaged { command } => ci(command).map(|c| self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any)).unwrap_or(false),
+            Condition::Fought { command } => ci(command).map(|c| self.cmds[c].fought).unwrap_or(false),
             Condition::FatigueAbove { command, value } => ci(command)
                 .map(|c| {
                     // (fat_front_k) the fighting ranks' own fatigue, not the body mean

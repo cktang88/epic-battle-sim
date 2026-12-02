@@ -171,3 +171,14 @@ Invariants: 0 on Cannae seeds 1-4.
 The wheel now waits for foot. It still comes early, because the end maniples of the Roman line stand in front
 of the Libyan blocks and close to within 200 m as the line advances. That is the deployment-geometry item above:
 narrowing the Roman front was neutral, and P4 is blocked on the cohesion owner.
+
+### Related trigger work: `fought` (Pydna, dh_)
+
+There is a new scenario condition, `fought {command}`. It is true once any body of the command has been in hand
+contact, and it stays true. It is for sources whose trigger is that a fight began, not that it is going on now. Pydna
+uses it for the phalanx's advance (Plutarch Aem. 18.1-2 [V]: the loose horse "brought on a battle", reinforcements
+were sent to either side and "the engagement became general"; Livy 44.40.9 [V]: of the Thracian guard "pauci
+primo ... dein plures, postremo omnes" crossed). The old condition, `engaged rom_guard` at or after 15:20, waited
+for a melee in progress, and after the cohesion fix the Thracian skirmishers evaded until 15:56. 16 seeds on main:
+83.6 -> 87.2, Rome 16 of 16, pd1550_mac_pr/pc/pl 0.77/0.76/0.76 -> 0.96/0.95/0.93, k_phalanx_pael 0.85 -> 1.00;
+inv 0 on seeds 1-4. No other scenario uses the condition.

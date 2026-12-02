@@ -1184,6 +1184,8 @@
    },
    "note": "Perseus orders the phalanx forward as the skirmish spreads (Plutarch 18: the Bronze-shield lines fill the plain)",
    "at": "15:20",
+   "sourced_when": {"fought": {"command": "rom_guard"}},
+   "sourced_note": "Plutarch Aem. 18.1-2 [V, LacusCurtius]: the pursuit of the loose horse \"brought on a battle\"; \"reinforcements were sent to either party, and thus the engagement became general\"; 18.5-8 the Thracians, the mercenaries, the picked men and then the Bronze-shields advanced in turn. Livy 44.40.9 [V, Latin]: of the Thracian guard \"pauci primo ... dein plures, postremo omnes\" crossed. The cause is that the fight at the river has been joined, an event: `fought` (the guard has been in hand contact), not `engaged` (in hand contact at this moment), which waited for the skirmishers to close again (15:56 once the Thracians evaded). 15:20 is kept as the design earliest time (no source gives the delay).",
    "when": {
     "engaged": {
      "command": "rom_guard"
@@ -1199,6 +1201,8 @@
    },
    "note": "Light troops cover the left",
    "at": "15:20",
+   "sourced_when": {"fought": {"command": "rom_guard"}},
+   "sourced_note": "Plutarch Aem. 18.1-2 [V, LacusCurtius]: the pursuit of the loose horse \"brought on a battle\"; \"reinforcements were sent to either party, and thus the engagement became general\"; 18.5-8 the Thracians, the mercenaries, the picked men and then the Bronze-shields advanced in turn. Livy 44.40.9 [V, Latin]: of the Thracian guard \"pauci primo ... dein plures, postremo omnes\" crossed. The cause is that the fight at the river has been joined, an event: `fought` (the guard has been in hand contact), not `engaged` (in hand contact at this moment), which waited for the skirmishers to close again (15:56 once the Thracians evaded). 15:20 is kept as the design earliest time (no source gives the delay).",
    "when": {
     "engaged": {
      "command": "rom_guard"
@@ -1214,6 +1218,8 @@
    },
    "note": "Light troops cover the right",
    "at": "15:20",
+   "sourced_when": {"fought": {"command": "rom_guard"}},
+   "sourced_note": "Plutarch Aem. 18.1-2 [V, LacusCurtius]: the pursuit of the loose horse \"brought on a battle\"; \"reinforcements were sent to either party, and thus the engagement became general\"; 18.5-8 the Thracians, the mercenaries, the picked men and then the Bronze-shields advanced in turn. Livy 44.40.9 [V, Latin]: of the Thracian guard \"pauci primo ... dein plures, postremo omnes\" crossed. The cause is that the fight at the river has been joined, an event: `fought` (the guard has been in hand contact), not `engaged` (in hand contact at this moment), which waited for the skirmishers to close again (15:56 once the Thracians evaded). 15:20 is kept as the design earliest time (no source gives the delay).",
    "when": {
     "engaged": {
      "command": "rom_guard"

@@ -192,6 +192,11 @@ when they land work. Keep entries short and link to the audit report.
   review and reverted.
 
 ### Pydna (86.7 at 24 seeds)
+- [done (Pydna fought commit)] The phalanx's advance waited on `engaged rom_guard` after 15:20, a moment-to-moment
+  melee state. Once the Thracians evaded and closed again it fired at 15:56, so the 15:50 positions failed. The
+  sources' cause is that the river fight has been joined and has spread (Plut. Aem. 18.1-2, 18.5-8; Livy 44.40.9).
+  This is now the new latched condition `fought` (the guard has been in hand contact). 15:20 is kept as the design
+  earliest time. 16 seeds 83.6 -> 87.2, pd1550_mac_* 0.76 -> 0.95, k_phalanx_pael 0.85 -> 1.00; inv 0 (dh_).
 - [done docs] Phase pass (circ_pydna_report.md): the win, the collapse after the gaps and the picked men's end
   hold for the sourced reasons.
 - [open] P3, the first divergence: the Paelignians lose under 1% against the sarissae and do not fall back toward

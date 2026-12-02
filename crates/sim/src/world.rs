@@ -486,6 +486,8 @@ pub struct ActiveOrder {
 pub struct Command {
     /// (routed_k >= 3) the largest beaten share the script has seen (`cmd_beaten_frac`)
     pub beaten_peak: f32,
+    /// (`fought` condition) whether any body of the command has yet been in hand contact
+    pub fought: bool,
     pub id: String,
     pub name: String,
     pub echelon: String,
@@ -1006,6 +1008,7 @@ impl World {
         };
         self.cmds.push(Command {
             beaten_peak: 0.0,
+            fought: false,
             id: c.id.clone(),
             name: c.name.clone(),
             echelon: c.echelon.clone(),
