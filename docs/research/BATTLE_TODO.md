@@ -14,7 +14,6 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
-<<<<<<< ours
 - [done 9c0deca] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae,
   Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
   double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
@@ -23,19 +22,13 @@ when they land work. Keep entries short and link to the audit report.
   body per tick, summed over routers, unsourced. A router stuck inside a formed friend dissolves its order. It is now
   the largest cohesion term before routs (29-68% at Cannae, Cynoscephalae, Pharsalus, Hastings; cohesion_report.md,
   Still open). Should be a per-passage loss (share of files crossed), not per tick of overlap.
-- [wip] Passage of lines: formed archer blocks pin their own infantry and knights behind them (the Hastings stand-off).
-  The loose-body overlap at Cannae seeds 2 and 3 blocks `halt_feed_k`.
-=======
-- [wip] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae, Pharsalus and
-  Cynoscephalae.
-- [done screen_pass_k] Passage of lines: formed light troops before their own line fall back through it when it comes
+- [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).
 - [open] `halt_feed_k`: the Cannae loose-body overlaps no longer reproduce (inv 0 on 15 x 4), A/B neutral, but the
   audit's face3 and idle_off rise, untraced; trace them, then adopt (passage_report.md).
 - [open] A loose body that halts on ground its formed friends leave too small for its men is counted until `uncrowd`
   walks it out; fix at the halt (fire stand-off) if it reappears (passage_report.md section 2).
->>>>>>> theirs
 - [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,
   wind and daylight. It matters for Waterloo's ricochet and movement.
 - [open] Wetness is a single value for the whole field. Ground that differs across the field cannot be expressed:
@@ -69,7 +62,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
 ### Hastings (67)
-- [done screen_pass_k] The archer-block jam (see the passage-of-lines item above).
+- [done 045b533] The archer-block jam (see the passage-of-lines item above).
 - [open] With the jam gone the Norman army can break at 11:00-12:00 in the first full assault (WP's 'almost the
   whole line of the duke gave way'); the engine has no commander's rally of a giving-way army (WP II.17, William
   bare-headed among the fugitives), and its army break is final (passage_report.md).
