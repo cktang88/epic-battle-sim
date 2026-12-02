@@ -353,6 +353,11 @@ pub struct LeaderSpec {
     /// command's bodies is nearest the enemy.
     #[serde(default)]
     pub with: Option<String>,
+    /// (chief_post_k) He fights on horseback: leading from the front, he is posted with the
+    /// mounted bodies of his post where it has any (William among his knights, WP II.17-18; the
+    /// Bayeux Tapestry), and rides clear when the body he is with routs (leader_ride_k).
+    #[serde(default)]
+    pub mounted: bool,
 }
 fn half() -> f32 {
     0.5

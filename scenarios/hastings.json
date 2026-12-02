@@ -435,7 +435,9 @@
     "charisma": 0.92,
     "obedience": 0.8,
     "courage": 0.95,
-    "leads_from_front": true
+    "leads_from_front": true,
+    "mounted": true,
+    "mounted_note": "William fought on horseback among his knights: three horses were killed under him (William of Poitiers, Gesta Guillelmi II.18 [S]); the Bayeux Tapestry shows him mounted, raising his helmet ('Hic est dux Wilelm') [S]."
    },
    "motivation": 0.25,
    "experience": 0.5,

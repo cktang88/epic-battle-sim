@@ -900,6 +900,7 @@ impl World {
                         _ => 1.0,
                     };
                     let exposure = if l.spec.leads_from_front { by_cause } else { 0.4 * by_cause.min(1.5) } * self.tun.leader_exposure;
+                    let mut p_unshielded = 0.0f32;
                     let p = if new_model {
                         // the hazard of his post in the body: blows in a face-to-face fight fall on the
                         // fighting ranks, so a leader in the front rank takes the front band's loss rate
@@ -938,17 +939,34 @@ impl World {
                         let riding = foot_body && !l.spec.leads_from_front;
                         let mount = if riding && cause == Cause::Fire { 1.0 / self.reg.formations[self.els[ti].form].target_mult.max(0.25) } else { 1.0 };
                         // (chief_shield_k) a commander-in-chief inside his household: only the share s of
-                        // the blows that would reach a front-rank man reach him (derivation: Tuning)
-                        let shield = if self.tun.chief_shield_k > 0.0
-                            && !self.els[ti].state.fleeing()
-                            && self.sides[self.cmds[ci].side as usize].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci)
-                        {
-                            let p_w: f32 = 4.0 / 58.0;
-                            let p_f = 1.0 - (1.0f32 - 0.05 * 4.0).dpowf(self.tun.leader_risk_k);
-                            ((1.0 - p_w).dln() / (1.0 - p_f).dln()).clamp(0.0, 1.0)
+                        // the blows that would reach a front-rank man reach him. s comes from one law on
+                        // both sides, s = ln(1 - P_cinc) / ln(1 - P_file): the share of commanders-in-chief
+                        // killed against the death chance of a front-rank file of the same side, at the
+                        // officer ratio (derivation: Tuning). A winner's household holds the press round
+                        // him (s_hold, from winners); one being overwhelmed lets more through, up to the
+                        // losers' share (s_over). How far it is overwhelmed is read from the body he is
+                        // with, not from the battle: its morale between the shaken and wavering
+                        // thresholds, and the share of the shove it is losing beyond an even press; in
+                        // flight, wholly.
+                        let shield = if self.tun.chief_shield_k > 0.0 && self.sides[self.cmds[ci].side as usize].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci) {
+                            let k = self.tun.leader_risk_k;
+                            let law = |p_c: f32, dead: f32| -> f32 {
+                                let p_f = 1.0 - (1.0f32 - (dead * 4.0).min(0.95)).dpowf(k);
+                                ((1.0 - p_c).dln() / (1.0 - p_f).dln()).clamp(0.0, 1.0)
+                            };
+                            // winners: 4 of 58 C-in-Cs killed, ~5% of the men dead; losers: 24 of 58, ~14%
+                            // (leader_risk.md section 3; Krentz, GRBS 26, 1985)
+                            let (s_hold, s_over) = (law(4.0 / 58.0, 0.05), law(24.0 / 58.0, 0.14));
+                            let b = &self.els[ti];
+                            let o_m = ((self.tun.th_shaken - b.morale) / (self.tun.th_shaken - self.tun.th_waver).max(1e-3)).clamp(0.0, 1.0);
+                            let tot = b.press_recv_prev + b.press_out_prev;
+                            let o_p = if tot > 1e-6 { (2.0 * b.press_recv_prev / tot - 1.0).clamp(0.0, 1.0) } else { 0.0 };
+                            let o = if b.state.fleeing() || matches!(b.state, MState::Wavering) { 1.0 } else { o_m.max(o_p) };
+                            s_hold + (s_over - s_hold) * o
                         } else {
                             1.0
                         };
+                        p_unshielded = (h * armour * mount * self.tun.leader_risk_k).min(0.5);
                         (h * armour * mount * self.tun.leader_risk_k * shield).min(0.5)
                     } else {
                         (frac * exposure).min(0.5)
@@ -957,7 +975,25 @@ impl World {
                     if crate::dbg_env("BSIM_DEBUG_LEADER").map(|n| n == l.spec.name).unwrap_or(false) {
                         eprintln!("leader_risk t={:.0} {} with {} cause={:?} cas={:.2} frac={:.4} p={:.4} st={:?} flank={}", self.t, l.spec.name, self.els[ti].name, cause, cas, frac, p, self.els[ti].state, self.els[ti].threat_flank);
                     }
-                    if rng.chance(p) {
+                    let u = rng.f32();
+                    // (chief_post_k) a blow his household and horse took for him: a mounted commander's
+                    // horse is killed under him (the blows that would have reached him unshielded), and
+                    // his army, seeing him go down, may believe him dead (chief_rumour_k)
+                    let horse_down = u >= p && u < p_unshielded && self.tun.chief_post_k > 0.0 && l.spec.mounted && self.tun.chief_shield_k > 0.0 && new_model
+                        && self.sides[self.cmds[ci].side as usize].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci);
+                    if horse_down {
+                        let name = l.spec.name.clone();
+                        let sd = self.cmds[ci].side as usize;
+                        self.event("horse_killed", sd as i32, ci as i32, ti as i32, format!("{name}'s horse is killed under him"));
+                        if self.tun.chief_rumour_k > 0.0 && !self.sides[sd].chief_rumour {
+                            self.sides[sd].chief_rumour = true;
+                            self.event("chief_rumour", sd as i32, ci as i32, ti as i32, format!("{name} is believed dead"));
+                            self.leader_lost_shock(ci, 0.3);
+                        }
+                        c = self.cmds[ci].parent;
+                        continue;
+                    }
+                    if u < p {
                         // (leader_kill_k) killed or wounded as his men are by the same cause: the
                         // officers' split follows the men's (British Peninsula officers 15% of hits
                         // killed outright vs 17% for the men, Dumas & Vedel-Petersen 1923). A second
