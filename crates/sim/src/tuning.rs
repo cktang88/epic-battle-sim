@@ -1460,8 +1460,26 @@ pub struct Tuning {
     /// Physiol 122:1055, author manuscript read) for a body that cannot stand down to eat: an enemy
     /// within a bowshot (~300 m, Strategikon, Dennis 1984 note 3), or shot at or in hand contact
     /// this tick. Rate x 1.5/5.5 (midpoints).
-    /// wall_assault_report.md. 0 = old.
+    /// wall_assault_report.md. 0 = old. Re-gated in passage_report.md: the Cannae loose-body
+    /// overlaps no longer occur (inv 0 on 15 x 4) and the A/B is neutral (-12.9 at 4 seeds), but
+    /// the audit's face3 (14.4 -> 16.2%) and idle_off (23.6 -> 30.3) rise, untraced: stays 0.
     pub halt_feed_k: f32,
+    /// (screen_pass_k) 1 = light troops (a `skirmisher` unit type) standing formed before their own
+    /// line give way to it when it comes up behind them to close with the enemy: a formed friend
+    /// advancing to hand-to-hand (mode Attack, not a shooting style) whose next step would carry its
+    /// front into them. They fall back straight through it to stand just behind its rear rank, as a
+    /// passage of lines (`passing_lines`: no overlap is a violation while it lasts, and the tail
+    /// walks clear), at their own retiring pace, then take up their order again behind it. Vegetius
+    /// 2.17 (Latin read): the ferentarii, archers and slingers 'ante aciem praecedentes' ...
+    /// 'revertebantur ad suos et post eos stabant'; 'excipiebant autem proelium gravis armatura';
+    /// Polybius 15.9.9-10 (read): the velites in the intervals, to open the action and, forced
+    /// back, to retire through the lanes to the rear; William of Poitiers, Gesta Guillelmi II.17
+    /// [V]: the foot came up behind the archers, and 'subveniunt equites et qui posteriores fuere
+    /// fiunt primi'. passage_report.md. 0 = old. Default 1 (only formed light troops change:
+    /// Hastings' archer blocks, Waterloo's riflemen and tirailleurs; local 15 x 4 +9.6, Hastings
+    /// 16 seeds 63.6 -> 64.8, knights stuck behind the archers 59-64% -> 8-9% of steady minutes;
+    /// inv 0 on 15 x 4; pod A/B with halt_feed_k +0.6 at 16 seeds).
+    pub screen_pass_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2370,6 +2388,7 @@ impl Default for Tuning {
             chariot_wheel_k: 1.0,
             wall_walk_k: 1.0,
             halt_feed_k: 0.0,
+            screen_pass_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

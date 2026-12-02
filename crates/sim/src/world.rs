@@ -222,6 +222,9 @@ pub struct Element {
     /// (relief_iv_k) Relieving body F: coming up into the interval beside it; F then falls back
     /// straight to the point given here.
     pub relief_for: Option<(u32, V2)>,
+    /// (screen_pass_k) Light troops giving way to their own line coming up behind them: falling
+    /// back through it to here, then rejoining their order.
+    pub screen_back: Option<V2>,
     /// (relief_k) Clear gap (m) this supporting body keeps behind the friendly body ahead of it.
     pub sup_gap: f32,
     /// (relief_k) Where and facing which way this body was drawn up: which line of its command it
@@ -1211,6 +1214,7 @@ impl World {
                 relieved: false,
                 relief_back: None,
                 relief_for: None,
+                screen_back: None,
                 sup_gap: 0.0,
                 beaten_t: -1e9,
                 pedem: None,

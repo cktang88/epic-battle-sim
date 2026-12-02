@@ -58,6 +58,9 @@ impl World {
         let n = self.els.len();
         let wet = self.env.wet;
         let mut recoiled: Vec<usize> = vec![];
+        if self.tun.screen_pass_k > 0.0 {
+            self.screen_pass();
+        }
         // (phys.rs) friends standing inside each other draw apart before anyone marches: stepping
         // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
         self.resolve_friend_overlaps(false);
@@ -265,6 +268,11 @@ impl World {
                 _ => {
                     // (close_k) closing an interval: the men side-step along the front, no wheel
                     if e.closing {
+                        sq_want = Some(e.goal_facing);
+                    }
+                    // (screen_pass_k) light troops giving way to their own line step back through
+                    // it facing the enemy, as men retiring a few paces do; they do not face about
+                    if e.screen_back.is_some() {
                         sq_want = Some(e.goal_facing);
                     }
                     // (line_charge_k) closing on the enemy front at a walk: the front turns square
@@ -1072,12 +1080,107 @@ impl World {
         if self.resupply_due(i) && !self.reg.formations[e.form].formed_order() {
             return true;
         }
+        // (screen_pass_k) light troops falling back through their own line coming up behind them
+        if e.screen_back.is_some() {
+            return true;
+        }
         if self.tun.line_room_k >= 2.0 {
             // (relief_iv_k) a relieved body falls back through the gap its reliever left: it passes
             // through nobody
             (e.relief_back.is_some() && self.tun.relief_iv_k <= 0.0) || e.mode == Mode::Leave
         } else {
             matches!(e.mode, Mode::Withdraw | Mode::Leave)
+        }
+    }
+
+    /// (screen_pass_k) Light troops formed before their own line give way to it when it comes up
+    /// behind them to close with the enemy (Vegetius 2.17 'revertebantur ad suos et post eos
+    /// stabant', 'excipiebant autem proelium gravis armatura'; Polybius 15.9.9-10; William of
+    /// Poitiers II.17 'qui posteriores fuere fiunt primi'): they fall back straight through it, a
+    /// passage of lines (`passing_base`), to stand just behind its rear rank, and take up their
+    /// order again once there (or if the passage is cut short: broken, caught in hand contact).
+    fn screen_pass(&mut self) {
+        let n = self.els.len();
+        for j in 0..n {
+            let Some(b) = self.els[j].screen_back else { continue };
+            let e = &self.els[j];
+            let done = !e.fighting() || e.state.fleeing() || e.mode != Mode::Withdraw || e.melee_any || e.pos.dist(b) < 3.0;
+            if done {
+                self.els[j].screen_back = None;
+                if self.els[j].fighting() && !self.els[j].state.fleeing() && self.els[j].mode == Mode::Withdraw {
+                    self.rejoin_order(j);
+                }
+            }
+        }
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        for j in 0..n {
+            let e = &self.els[j];
+            if e.screen_back.is_some() || !self.reg.unit_types[e.ut].skirmisher || !self.formed_body(j) || e.state.fleeing() {
+                continue;
+            }
+            if e.melee_any || !e.contacts.is_empty() || matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) || self.passing_lines(j) || e.relief_back.is_some() {
+                continue;
+            }
+            let jb = e.obb();
+            nb.clear();
+            self.grid.query(e.pos, jb.radius() + 60.0, |k| nb.push(k));
+            let mut by: Option<usize> = None;
+            for &i in &nb {
+                let i = i as usize;
+                let o = &self.els[i];
+                if i == j || o.side != e.side || !self.formed_body(i) || o.state.fleeing() || self.passing_lines(i) {
+                    continue;
+                }
+                // (a line going in to close: not light troops, not a shooting attack)
+                if o.mode != Mode::Attack || !matches!(o.act, Act::Moving | Act::Charging) || self.reg.unit_types[o.ut].skirmisher || matches!(o.style, crate::scenario::AttackStyle::Fire | crate::scenario::AttackStyle::Skirmish) {
+                    continue;
+                }
+                if o.melee_any || !o.contacts.is_empty() {
+                    continue;
+                }
+                let fwd = V2::from_bearing(o.facing);
+                let ahead = (e.pos - o.pos).dot(fwd);
+                if ahead <= 0.0 {
+                    continue;
+                }
+                // (its next steps, a metre on, would carry its front into them)
+                let ob = o.obb();
+                if ob.gap(&jb) > 1.0 {
+                    continue;
+                }
+                let nxt = crate::geom::Obb::new(o.pos + fwd * 1.0, o.facing, o.width, o.depth);
+                if nxt.gap(&jb) >= 0.0 {
+                    continue;
+                }
+                by = Some(i);
+                break;
+            }
+            let Some(i) = by else { continue };
+            let o = &self.els[i];
+            let fwd = V2::from_bearing(o.facing);
+            let ahead = (e.pos - o.pos).dot(fwd);
+            let back = e.pos - fwd * (ahead + 0.5 * (o.depth + e.depth) + 1.0);
+            let (tw, th) = (self.terrain.width, self.terrain.height);
+            if back.x < 0.0 || back.y < 0.0 || back.x > tw || back.y > th {
+                continue;
+            }
+            if crate::dbg_env("BSIM_DEBUG_GIVE").is_some() {
+                eprintln!("screen t={:.0} {} gives way to {}", self.t, e.name, o.name);
+            }
+            let (n1, n2) = (e.name.clone(), o.name.clone());
+            let (side, c) = (e.side as i32, e.cmd as i32);
+            let facing = e.facing;
+            let e = &mut self.els[j];
+            e.screen_back = Some(back);
+            e.mode = Mode::Withdraw;
+            e.act = Act::Moving;
+            e.goal = back;
+            e.slot = back;
+            e.via.clear();
+            e.route.clear();
+            e.charge = None;
+            e.goal_facing = facing;
+            self.event("screen_pass", side, c, j as i32, format!("{n1} fall back through {n2} coming up behind them"));
         }
     }
 
