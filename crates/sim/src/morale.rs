@@ -977,7 +977,7 @@ impl World {
                     let add = self.tun.m_contagion_shock * (f(sd.elite_out_share) - f(s0));
                     sd.demoralization += add;
                     let r = self.era_sight_r();
-                    self.news_shock(side as usize, pos, r, add, 0.0, None);
+                    self.news_shock(side as usize, pos, r, add, 0.0, None, false);
                 }
             } else if elite {
                 // "La Garde recule!" — the army's confidence rested on its elite
@@ -1012,7 +1012,7 @@ impl World {
     /// to units near and within sight of the leader, weighted by proximity"). `only` restricts it
     /// to these elements (a subordinate leader's own command). Sensitivity (1.3 - 0.6 q) as for
     /// every other shock.
-    pub fn news_shock(&mut self, side: usize, at: V2, r: f32, mor: f32, coh: f32, only: Option<&[usize]>) {
+    pub fn news_shock(&mut self, side: usize, at: V2, r: f32, mor: f32, coh: f32, only: Option<&[usize]>, by_sight: bool) {
         if mor <= 0.0 && coh <= 0.0 {
             return;
         }
@@ -1024,7 +1024,7 @@ impl World {
                 &all
             }
         };
-        let vis = self.tun.news_vis > 0.0;
+        let vis = self.tun.news_vis > 0.0 || by_sight;
         let courier = self.era_courier(side as u8).max(0.5);
         for &j in list {
             if !self.els[j].fighting() {

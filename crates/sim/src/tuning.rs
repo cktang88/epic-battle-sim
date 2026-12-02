@@ -1561,6 +1561,17 @@ pub struct Tuning {
     /// Pod A/B -5.3/-3.0/+0.2 at 4/8/16 seeds, inv 0, audit unchanged: adopted. repulse_report.md.
     /// 0 = old (a beaten assault routs).
     pub repulse_k: f32,
+    /// (leader_news_k) 1 = the loss of a leader (killed, wounded, fled) reaches his men by sight and
+    /// by word, not in one tick at any distance (with army_news 0). The shock and its recipients
+    /// are unchanged. The weighting: full to bodies that see where he fell within his aura radius;
+    /// r/d to those who see it from further; to the rest only when the word arrives, d / courier
+    /// seconds later, at r/d. Sources: Xen. Anab. 1.9.31 [V, Dakyns]: Ariaeus 'no sooner perceived
+    /// the fall of Cyrus than he betook himself to flight'. 1.10 and 2.1.2-3: the Greeks on the
+    /// other wing 'were in complete ignorance of his death' until messengers came at daybreak.
+    /// collapse_triggers.md implication 2: 'units near and within sight of the leader, weighted by
+    /// proximity'. The size is not sourced (leader_news_report.md). Pod A/B -3.7/-2.2/-1.7 at
+    /// 4/8/16 seeds, inv 0, audit no worse: adopted. 0 = old.
+    pub leader_news_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2744,6 +2755,7 @@ impl Default for Tuning {
             chief_rumour_k: 1.0,
             chief_post_k: 1.0,
             repulse_k: 1.0,
+            leader_news_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

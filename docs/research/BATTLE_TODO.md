@@ -128,9 +128,15 @@ when they land work. Keep entries short and link to the audit report.
   it (column "army"), and the reserve/elite-broken shock (column "contag"). W1's -0.15 at Hastings 10:15 was Gyrth's
   death: under army_news 0 every body of his command, at any distance, loses 0.15 x (1.3 - 0.6q). The sizes (0.3
   chief or leader killed, 0.15 subordinate, 0.25 fled, 0.05 wounded) are unsourced; noted in command.rs.
-- [open] The leader-loss shock: its sourced replacement `army_news` (0.05 x standing, falling off with distance,
-  morale_cohesion.md 9.1, itself a low-confidence suggestion) was WORSE alone (-53.4, combat_realism_report.md).
-  Re-gate it with the leader-loss part only.
+- [done (leader_news commit)] `leader_news_k` adopted: a leader's loss reaches his men by sight and by word, not in
+  one tick at any distance. Full to bodies that see where he fell within his aura radius, r/d beyond, and only when
+  the word reaches them (d / courier) for bodies that cannot see it (Xen. Anab. 1.9.31: Ariaeus fled the moment he saw
+  Cyrus fall; 1.10, 2.1.2-3: the Greeks on the other wing knew nothing until daybreak). Sizes unchanged. Pod
+  -3.7/-2.2/-1.7 at 4/8/16 seeds, inv 0, audit no worse.
+- [open] The leader-loss shock sizes (0.3 chief or killed, 0.15 subordinate, 0.25 fled, 0.05 wounded, x (1.3 - 0.6q))
+  are unsourced. The sources speak against the 0.15 for a subordinate (Hastings: the brothers' wings fought on until
+  the king fell; Leuctra: the Spartans fought to carry off Cleombrotus) but give no number. `army_news` (0.05 x
+  standing) was WORSE alone (-53.4).
 - [open] a1, the loss-rate morale coefficient (`m_loss_k` 0.03), is unsourced. morale_cohesion.md's 0.10 is its own
   suggestion, and its rate law is "my inference, not a published result". The sourced data are cumulative break
   points (ancient line 15-25%, Napoleonic 25-40%, Clark 40% mean). Hastings losses at rout p50 12-32% per seed. Marked

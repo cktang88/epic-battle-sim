@@ -1594,10 +1594,10 @@ impl World {
             let k = standing * shock / 0.3;
             let chief = self.sides[side].root_cmd.and_then(|r| self.chief_of(r)) == Some(c);
             if chief {
-                self.news_shock(side, at, r, 0.05 * k, 0.10 * k, None);
+                self.news_shock(side, at, r, 0.05 * k, 0.10 * k, None, false);
             } else {
                 let els = self.cmds[c].all_elements.clone();
-                self.news_shock(side, at, r, 0.05 * k, 0.10 * k, Some(&els));
+                self.news_shock(side, at, r, 0.05 * k, 0.10 * k, Some(&els), false);
             }
             let succ = match self.era {
                 Era::Ancient | Era::Medieval => 40.0,
@@ -1614,13 +1614,29 @@ impl World {
         // doc rates all its coefficients low confidence. At Hastings Gyrth's death takes 0.15 off
         // each fyrd block of the west wing in one tick (repulse_report.md).
         let els = self.cmds[c].all_elements.clone();
-        for e in els {
-            let q = self.els[e].quality;
-            self.els[e].morale -= shock * (1.3 - 0.6 * q);
-            // logged with the army drain (column 5) so the drain tables show it
-            self.els[e].mdrain_acc[5] += shock * (1.3 - 0.6 * q);
-            self.els[e].cohesion -= shock * 0.4;
-            self.els[e].coh_acc[5] += shock * 0.4;
+        if self.tun.leader_news_k > 0.0 {
+            // (leader_news_k) the same shock to the same bodies, by sight and by word: full to men
+            // who see where he fell within his aura radius, r/d to those who see it from further,
+            // and to those who cannot see it only when the word reaches them, d / courier later
+            // (Xen. Anab. 1.9.31: Ariaeus 'no sooner perceived the fall of Cyrus than he betook
+            // himself to flight, with the whole body of troops under his lead'; 1.10, 2.1.2-3: the
+            // Greeks on the other wing 'were in complete ignorance of his death' until messengers
+            // came at daybreak). The size is today's, unsourced (see above).
+            let (at, r) = match self.lead(c) {
+                Some(l) => (l.pos, l.spec.radius.unwrap_or(self.era_sight_r())),
+                None => (self.cmd_centroid(c).unwrap_or(V2::ZERO), self.era_sight_r()),
+            };
+            let side = self.cmds[c].side as usize;
+            self.news_shock(side, at, r, shock, shock * 0.4, Some(&els), true);
+        } else {
+            for e in els {
+                let q = self.els[e].quality;
+                self.els[e].morale -= shock * (1.3 - 0.6 * q);
+                // logged with the army drain (column 5) so the drain tables show it
+                self.els[e].mdrain_acc[5] += shock * (1.3 - 0.6 * q);
+                self.els[e].cohesion -= shock * 0.4;
+                self.els[e].coh_acc[5] += shock * 0.4;
+            }
         }
         let side = self.cmds[c].side as usize;
         // the commander-in-chief's fall shakes the whole army (wherever the scenario puts him)
