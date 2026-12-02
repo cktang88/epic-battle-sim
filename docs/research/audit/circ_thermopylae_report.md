@@ -245,3 +245,107 @@ inert until the switch is on.
 
 Until the engine reads exhaustion, broken weapons and all-round shooting into the defence, `last_stand` would keep
 the 300 alive.
+
+## 9. The pieces that keep `last_stand_k` off (follow-up)
+
+### (a) Shield side: `shield_hand_k` (combat.rs `shield_aspect`, `protection_from`)
+
+**Check.** The fire geometry judged the flank by aspect only: a missile from either flank met 0.35 of the shield.
+No left or right was used, although formations already carry `shield_side` (-1 for the hoplite phalanx, the sarissa
+phalanx and the shield wall). From the rear the shield already gave nothing.
+
+**Source.** Thuc. 5.71.1 [V] (Crawley, via livius.org): "fear makes each man do his best to shelter his unarmed side
+with the shield of the man next him on the right". The shield is on the left; the right is the unarmed side.
+
+**Mechanism.** With `shield_hand_k` 1, a missile into the flank of a body whose formation has a `shield_side`:
+- from the shield side meets 0.7 of the shield;
+- from the unarmed side meets none (armour only);
+- the mean over the two flanks stays 0.35, so the switch moves no average, only the side;
+- the deep-rank "raised shield" term (fire_cover) uses the same share.
+
+Melee is unchanged: it already has the unarmed-flank multiplier (x1.15, `melee_def`).
+
+**Pod gate, 15 battles x 24 seeds: -2.4 (threshold 16), neutral. Adopted, default 1.**
+- Largest moves: Hastings -1.2, Cynoscephalae -1.0, Pydna +0.3, Thermopylae -0.2. Every other battle is unchanged.
+- Tests sum +0.0.
+- Invariants 0 locally on Thermopylae and Hastings (seed 1).
+
+**Seed 1, last stand on, shield side on.** Shots into the Greeks by aspect, with the mean chance a hit defeats the
+protection (pen 0.35):
+
+| Target | Aspect | Shots | Defeat |
+|---|---|---|---|
+| Spartiates | Front | 1,443 | 0.053 |
+| Spartiates | Flank | 584 | 0.205 |
+| Spartiates | Rear | 214 | 0.205 |
+| Thespians (north) | Rear | 66,506 | 0.093 |
+| Thespians (south) | Flank / Front / Rear | 27,427 / 21,389 / 16,003 | 0.089 / 0.027 / 0.093 |
+
+- The rear fire is shot from a median 167 m (front 31 m, flank 16 m).
+- 66,506 rear shots into the north Thespians make 76 casualties.
+
+**16 seeds, Thermopylae, local:**
+
+| Switches | Fidelity | Spartans killed (median share) | Thespians killed | Greek dead | Leonidas killed |
+|---|---|---|---|---|---|
+| none | 80.0 | 0.435 | 0.471 | 604 | 44% |
+| shield side | 79.7 | 0.399 | 0.395 | 557 | 50% |
+| last stand | 77.1 | 0.044 | 0.123 | 303 | 12% |
+| last stand + shield side | 75.6 | 0.065 | 0.123 | 168 | 0% |
+
+The shield side is right and sourced, but it is not what keeps the 300 alive. Arrows from the unarmed side and the
+rear meet armour alone, and the armour still turns 80-95% of them:
+- Spartiate missile protection 0.8 and allied hoplites 0.75 (ancient.json) carry no source. They are above the
+  project's own table (melee_armor.md 7.2 [K/D]: bronze cuirass + helmet 0.6, linothorax 0.4). A local test with the
+  Spartiates at 0.6 (8 seeds, last stand + shield side) gave 0.084 killed: still far short.
+- The Persian archers shoot into the rear from about 167 m. Herodotus has them shooting from all sides
+  (7.225.3) but gives no range, so the stand-off is not a sourced gap.
+
+### (b) Exhaustion lowering the defence: no effect to source; not built
+
+- **Boxing.** Dunn et al. 2017 (PLoS ONE 12(12): e0188675, elite amateur boxing, n = 26, per round 1/2/3):
+  - Guard-drop time rose: 24.1, 31.0, 34.1 s.
+  - Defensive actions did not change significantly: 31.2, 30.5, 29.5.
+  - The opponents' %Hit did not change significantly: 27.0, 28.4, 28.9.
+  - The authors read the guard drops as pacing, with no effect on outcome.
+  - So the best quantitative source shows the guard falls under fatigue while defence does not, within the bout
+    (+7% hit rate at most, not significant).
+- **Shield-holding.** No study measures shield-holding under fatigue. The arm-elevation endurance studies (static
+  arm above the shoulder) do not apply to the aspis: its weight rests on the forearm and shoulder (porpax and
+  antilabe).
+- **Decision.** No switch. Fatigue keeps cutting only the blow (melee power x(1 - 0.6 fatigue)).
+
+### (c) Spear breakage: no rate; not built
+
+Hdt. 7.224.1 and 9.62.2 say spears broke, but no source gives a rate.
+
+### Re-test of `last_stand_k`
+
+It stays off. With everything sourced in place, standing hoplites still lose about 4-7% to the Persian arms, and
+Leonidas is not killed in the sortie when nobody routs.
+
+What remains is data, not mechanism:
+- the unsourced hoplite missile protection;
+- the archers' stand-off range;
+- the low Persian melee lethality, which is sourced (section 6).
+
+Herodotus' "buried with missiles" (7.225.3) needs either a sourced arrow-against-bronze figure lower than the table,
+or the archers closing to short range. Neither has a source yet.
+
+### `nerve_once_k` and `driven_k` at Thermopylae (switch-off sweep check)
+
+A switch-off sweep at 8 seeds gave Thermopylae +4.5 with `nerve_once_k` off and +4.0 with `driven_k` off. Checked
+locally:
+
+| Variant | Seeds 1-16 | Seeds 17-32 | 32 seeds |
+|---|---|---|---|
+| main | 80.0 | 79.5 | 79.75 |
+| `nerve_once_k` 0 | 81.8 | 78.6 | 80.2 (+0.45) |
+| `driven_k` 0 | 79.5 | - | -0.5 at 16 |
+
+- The checkpoint moves at 16 seeds are 2-3 runs of 16 each (for example leonidas_killed 44 -> 62%), within
+  binomial noise.
+- **What the latch does here.** Faltered charges in seeds 1-6 were 83 with the latch and 93 without. The flips between
+  the narrow Greek blocks in the pass re-roll the test less often with the latch on.
+- With the latch, the whip-driven divisions go in, as Herodotus has them (7.223.3).
+- **Verdict.** Noise. The latch is right for waves, and both switches stay on.

@@ -211,9 +211,19 @@ when they land work. Keep entries short and link to the audit report.
   implemented and the scenario sets it on the Spartiates and Thespians. With it on, the archers reach the hillock
   (k_hill_shot 75-88%), but the Spartans survive (4-17% killed): arrows (protection 0.8 + shield) and Persian melee
   barely hurt standing hoplites.
-- [open engine] Thermopylae: what killed men who stood for hours. Exhaustion should lower the defence (now it cuts only
-  the blow); broken spears (7.224.1, 9.62.2); arrows into flank and rear when surrounded (7.225.3). This is needed
-  before last_stand_k can be adopted.
+- [done shield_hand_k] Thermopylae: arrows into the flanks of a body with a shield side meet the shield only from that
+  side (0.7), none from the unarmed side (Thuc. 5.71.1 [V]); the mean flank share is unchanged. Pod 15 x 24 seeds
+  -2.4 (neutral), adopted. circ_thermopylae_report.md 9.
+- [closed: no source] Thermopylae: exhaustion lowering the defence. Dunn et al. 2017 (PLoS ONE e0188675, boxing): the
+  guard drops more under fatigue (24 -> 34 s a round), but defensive actions and the opponents' %Hit do not change
+  significantly. Spear breakage: no rate in any source (7.224.1, 9.62.2).
+- [closed: noise] Thermopylae: sweep +4.5 with nerve_once_k off and +4.0 with driven_k off (8 seeds). At 32 seeds
+  nerve_once off is +0.45; driven off is -0.5 at 16 seeds. The latch cuts faltered charges (93 -> 83, seeds 1-6), so
+  the driven waves go in (7.223.3). Both stay on.
+- [open data] Thermopylae: last_stand_k stays off. Standing hoplites lose only 4-7% with all sourced mechanisms on
+  (16 seeds, fidelity 77-76 against 80). What is left is the hoplite missile protection (Spartiate 0.8, allied 0.75,
+  no source, above melee_armor.md 7.2: bronze 0.6, linothorax 0.4) and the archers' 167 m stand-off on the rear.
+  Neither is sourced yet; 0.6 alone gives 8% killed.
 
 ### Zama (78; local 8 seeds 81.9 on 2026-12-02 main)
 - [open] P3, the first divergence: Masinissa beats the Numidian allies at 07:12 and is recalled at once to the

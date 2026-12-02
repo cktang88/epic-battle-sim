@@ -121,6 +121,16 @@ impl World {
     }
 
     pub fn protection(&self, ei: usize, class: DamageClass, aspect: Aspect, melee: bool) -> f32 {
+        self.protection_from(ei, class, aspect, melee, None)
+    }
+
+    /// `protection`, knowing where the blow or missile comes from. (shield_hand_k) A body whose
+    /// formation carries the shield on one side (`shield_side`, -1 = left: hoplite, phalangite, shield
+    /// wall) is warded on its flank only from that side: Thuc. 5.71.1 [V] (Crawley: 'fear makes each
+    /// man do his best to shelter his unarmed side with the shield of the man next him on the right').
+    /// The flank share of the shield (0.35 for either side) goes all to the shield side (0.7) and none
+    /// to the unarmed side (0), the mean over both sides unchanged; the rear keeps 0.
+    pub fn protection_from(&self, ei: usize, class: DamageClass, aspect: Aspect, melee: bool, from: Option<V2>) -> f32 {
         let e = &self.els[ei];
         let p = &self.reg.unit_types[e.ut].protection;
         let shield_f = match aspect {
@@ -128,6 +138,7 @@ impl World {
             Aspect::Flank => 0.35,
             Aspect::Rear => 0.0,
         };
+        let shield_f = if from.is_some() { self.shield_aspect(ei, aspect, from) } else { shield_f };
         // (dust_k) a shield wards only the blows and missiles the man sees coming (Appian, Hann. 22:
         // "not being able to see and avoid the enemy's weapons")
         let shield_f = shield_f * self.dust_sight(ei);
@@ -140,6 +151,22 @@ impl World {
             DamageClass::Missile => (p.missile + p.shield * shield_f).min(0.97),
             DamageClass::Ballistic | DamageClass::Blast => p.ballistic,
             DamageClass::Roundshot => 0.0,
+        }
+    }
+
+    /// The share of the shield that bears against a blow or missile from `aspect` (and, when known,
+    /// from point `from`): front 1, flank 0.35, rear 0; (shield_hand_k) on the flank of a body whose
+    /// formation carries the shield on one side, 0.7 from that side and 0 from the unarmed side.
+    pub fn shield_aspect(&self, ei: usize, aspect: Aspect, from: Option<V2>) -> f32 {
+        let e = &self.els[ei];
+        match (aspect, from) {
+            (Aspect::Front, _) => 1.0,
+            (Aspect::Rear, _) => 0.0,
+            (Aspect::Flank, Some(src)) if self.tun.shield_hand_k > 0.0 && self.reg.formations[e.form].shield_side != 0.0 => {
+                let rel = (src - e.pos).dot(V2::from_bearing(e.facing).perp());
+                if rel * self.reg.formations[e.form].shield_side > 0.0 { 0.7 } else { 0.0 }
+            }
+            (Aspect::Flank, _) => 0.35,
         }
     }
 
@@ -445,7 +472,7 @@ impl World {
                     None => tf.target_mult,
                 }
             };
-            let class_prot = self.protection(tj, w.class, aspect, false);
+            let class_prot = self.protection_from(tj, w.class, aspect, false, Some(e.pos));
             let defeat = defeat_prob(w.pen, class_prot);
             let missile_def = if w.class == DamageClass::Missile && self.tun.fire_mdef <= 0.0 { tf.missile_def.max(0.1) } else { 1.0 };
             let mut cas;
@@ -477,6 +504,7 @@ impl World {
                                 // a rear-rank man whose shield is raised is not also covered by it in front
                                 let defeat_deep = if cover_on {
                                     let shield_f = match aspect { Aspect::Front => 1.0, Aspect::Flank => 0.35, Aspect::Rear => 0.0 };
+                                    let shield_f = if self.tun.shield_hand_k > 0.0 { self.shield_aspect(tj, aspect, Some(e.pos)) } else { shield_f };
                                     let pr = &tut.protection;
                                     defeat_prob(w.pen, (pr.missile + pr.shield * shield_f * (1.0 - raise)).min(0.97))
                                 } else {
