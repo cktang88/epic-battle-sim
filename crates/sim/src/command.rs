@@ -279,6 +279,15 @@ impl World {
             }
         }
         let centroid = self.cmd_centroid(c).unwrap_or_else(|| self.cmds[c].entry.unwrap_or(V2::ZERO));
+        // (no_pursue_k) sent at an enemy now beaten, with no pursuit: the bodies keep the stations
+        // they were last given, on the ground where it was beaten, and do not follow its remnant
+        // wherever that has run to (Hdt. 6.113; Gesta Henrici Quinti 13)
+        if retarget && self.foe_beaten_off(c) {
+            if let Some(o) = self.cmds[c].order.as_mut() {
+                o.retarget_t = self.t + 90.0;
+            }
+            return;
+        }
         let tgt = self.resolve_target(c, &spec.target);
         // (shadow) the station is short of the shadowed command, on our side of it
         let tgt = match (spec.kind, tgt) {

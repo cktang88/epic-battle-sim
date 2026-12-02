@@ -44,6 +44,30 @@ impl World {
         r
     }
 
+    /// (no_pursue_k) The body's command is under an order that explicitly forbids pursuit
+    /// (`"pursue": false`, as distinct from an order that says nothing).
+    pub fn told_not_to_pursue(&self, ei: usize) -> bool {
+        self.tun.no_pursue_k > 0.0 && self.cmds[self.els[ei].cmd].order.as_ref().and_then(|o| o.spec.pursue) == Some(false)
+    }
+
+    /// (no_pursue_k) Command `c` is under an order not to pursue, and the enemy command it was sent
+    /// against by name is beaten: half or more of its men in flight or gone (routed_k's measure).
+    /// What is left of it (its rallying remnant, wherever that has run to) is not to be followed.
+    pub fn foe_beaten_off(&self, c: usize) -> bool {
+        if self.tun.no_pursue_k <= 0.0 {
+            return false;
+        }
+        let Some(o) = self.cmds[c].order.as_ref() else { return false };
+        if o.spec.pursue != Some(false) || o.spec.kind != crate::scenario::OrderKind::Attack {
+            return false;
+        }
+        let Some(crate::scenario::Target::Named(n)) = o.spec.target.as_ref() else { return false };
+        match self.cmd_ix.get(n) {
+            Some(&tc) if self.cmds[tc].side != self.cmds[c].side => self.cmd_fled_frac(tc) >= 0.5,
+            _ => false,
+        }
+    }
+
     /// (bow_empty_k) A foot body whose arm is a missile weapon reaching well beyond a charge (bow,
     /// crossbow, sling), whatever its ammunition.
     pub fn foot_bowman(&self, ei: usize) -> bool {
@@ -1256,6 +1280,8 @@ impl World {
                 let gated = self.tun.pursuit_gate_k > 0.0 && self.pursuit_halted(i);
                 // (recall_k) not again from a pursuit run out to its limit while the battle goes on
                 let gated = gated || (self.tun.recall_k > 0.0 && e.pursue_spent && self.foe_fighting(e.side));
+                // (no_pursue_k) nor a body whose order says in so many words not to pursue
+                let never = never || self.told_not_to_pursue(i);
                 if (matches!(kind, Kind::Cavalry | Kind::Chariot) || light_foot) && !never && !held && !busy && !gated && !e.state.fleeing() && e.state != MState::Wavering {
                     // the nearest fugitive of a broken army within sight (fog and light)
                     let (pos, side) = (e.pos, e.side);
@@ -1305,14 +1331,21 @@ impl World {
                     let form_sticky = self.reg.formations[self.els[i].form].all_round;
                     let policy = self.cmds[self.els[i].cmd].doctrine.pursuit;
                     let free = matches!(policy, Some(crate::scenario::PursuitPolicy::Free));
-                    let never = matches!(policy, Some(crate::scenario::PursuitPolicy::Never));
+                    // (no_pursue_k) an order that says in so many words not to pursue ("pursue": false)
+                    // binds as the 'never' doctrine does: only the men's temptation against their
+                    // leader's obedience takes them after the routed (Hdt. 6.113: the victorious wings
+                    // "suffered the routed to fly"; Gesta Henrici Quinti 13: the English stood and took
+                    // prisoners). Without it a 'limited' army doctrine overrode the explicit order.
+                    let told = self.told_not_to_pursue(i);
+                    let free = free && !told;
+                    let never = matches!(policy, Some(crate::scenario::PursuitPolicy::Never)) || told;
                     // a limited pursuit is a follow-up to secure one's own victory: a body ordered to hold
                     // its ground follows up only a foe it was itself fighting, not routers passing by
                     // while the enemy's main body is still to come (Agincourt: the English line stood
                     // as the French horse fled; conduct/agincourt.md)
                     let my_foe = self.els[i].contacts.iter().any(|c| c.0 == j) || self.els[i].melee_any;
                     let holding = self.els[i].mode == Mode::Hold;
-                    let ordered = pursue_ok || free || (matches!(policy, Some(crate::scenario::PursuitPolicy::Limited)) && (!holding || my_foe));
+                    let ordered = pursue_ok || free || (!told && matches!(policy, Some(crate::scenario::PursuitPolicy::Limited)) && (!holding || my_foe));
                     // veterans keep their ranks (Caesar's cohorts; Cromwell's horse rallied where Rupert's
                     // pursued) and levies break them (the fyrd at Hastings). PROVISIONAL weights: the
                     // sources give the direction, not the size (rates_audit.md).
@@ -2533,6 +2566,9 @@ impl World {
         let c = self.els[i].cmd;
         let order = self.cmds[c].order.as_ref()?;
         let crate::scenario::Target::Named(name) = order.spec.target.as_ref()? else { return None };
+        if self.foe_beaten_off(c) {
+            return None;
+        }
         let tc = *self.cmd_ix.get(name)?;
         let pos = self.els[i].pos;
         self.cmds[tc]

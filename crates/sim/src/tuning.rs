@@ -1860,6 +1860,15 @@ pub struct Tuning {
     /// closing (du Picq via charge_nerve.md 1), taken once. Default 1 (A/B +10.9 at 24 seeds,
     /// neutral, thr 16; inv 0 on 15 x 1-4: circ_marathon_report.md).
     pub nerve_once_k: f32,
+    /// (no_pursue_k) 1 = an order with `"pursue": false` binds as the 'never' pursuit doctrine:
+    /// a limited or free army doctrine no longer sends its bodies after the routed, and army-wide
+    /// pursuit skips them; only the temptation/obedience roll remains. 0 = old (`pursue: false`
+    /// meant the same as no word at all, so a 'limited' doctrine overrode it: Agincourt's archers
+    /// followed the French van 450-650 m from the line though ordered not to pursue). Also: an
+    /// attack by name on a command now half fled keeps its last stations instead of following the
+    /// remnant (command.rs distribute, tactics.rs ordered_target_el). Default 1 (A/B +5.2 at 24
+    /// seeds, thr 16; inv 0 on 15 x 1-4: circ_agincourt_report.md).
+    pub no_pursue_k: f32,
     /// (stall_hold_k) 1 = shock troops that have stalled ("halt under fire and will not close")
     /// with no missiles to fight a firefight stand where they are, facing the enemy, until they
     /// steady; 0 = old (the stalled body took the Fire style, whose no-missile case walked it on
@@ -2467,6 +2476,7 @@ impl Default for Tuning {
             limber_fix_k: 1.0,
             charge_clear_k: 1.0,
             nerve_once_k: 1.0,
+            no_pursue_k: 1.0,
             stall_hold_k: 1.0,
             frame_k: 0.0,
             cof_k: 0.0,

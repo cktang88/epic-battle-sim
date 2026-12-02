@@ -43,3 +43,29 @@ the same press and the rear flees. Divergences:
   5103674 (with `nerve_once_k`) 85.5 -> 86.0 (disp_en_1230 0.15 -> 0.65); en 15-16 of 16 both ways; other checks unchanged.
 - inv on Agincourt seeds 1-4 with the new orders (on 5103674): 0 on every count.
 - `nerve_once_k` (landed for Marathon): Agincourt 24 seeds 86.1 -> 86.1.
+
+## Engine follow-up: `no_pursue_k` (adopted, default 1)
+
+Root cause of P8 (two parts, seed-1 traces):
+1. `"pursue": false` was read as `pursue_ok = false`, the same as an order that says nothing, so the English
+   'limited' doctrine still counted a body in attack mode as `ordered` to follow the routed (tactics.rs pursuit
+   temptation, p 0.9 a roll): the archers went "Pursuing" after the French van.
+2. An attack by name keeps re-aiming every 90 s at the target command's centroid of fighting bodies, which after
+   the rout is a rallied remnant 600-800 m off (van_a 6 Rallying at y 392, then y 2), and the foot's order-stick
+   seeks out that remnant within 1,500 m (`ordered_target_el`).
+
+Fix (general): an order with `"pursue": false` binds as the 'never' pursuit doctrine (only the
+temptation/obedience roll remains; no army-wide pursuit), and once the named enemy command is half fled
+(`cmd_fled_frac` >= 0.5, the routed measure) the attackers keep their last stations and do not seek its remnant.
+Sources: Hdt. 6.113 (the wings "suffered the routed to fly"); Gesta Henrici Quinti ch. 13 [S] and Monstrelet [V]
+(the English stood among the dead and took prisoners).
+
+Gate (base 69cf335, switch off vs on):
+- Pod A/B (`dpm_nopur`): 4 seeds +16.0, 8 +9.5, 16 +5.8, 24 **+5.2** (threshold 16): not WORSE. 24 seeds: Pydna
+  83.8 -> 88.1, Hastings +1.0, Cannae +0.7, Leuctra -0.7, Hydaspes -0.4, others within 0.3; tests unchanged.
+- inv 15 battles x seeds 1-4: 0 on every count.
+- Audit 15 x 4: drift_idle 0.00 -> 0.00, overlap 0 -> 0, rout_thru 0.10 -> 0.10, face3 296.4 -> 293.4,
+  holes 17.5 -> 18.7, idle_off 8.2 -> 8.8. Not worse by drift_idle.
+- Agincourt 16 seeds without the P8 orders: disp_en_1230 0.17 -> 0.41; with them 0.65 -> 0.77, fidelity 86.0 ->
+  85.9. The P8 orders are still needed: after the van breaks the archers legitimately go out at the main battle
+  and Marle's charge and then return to their own stations, not to the press line where the dead lay.

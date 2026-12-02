@@ -196,8 +196,13 @@ when they land work. Keep entries short and link to the audit report.
 - [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
 - [done 1efc607] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;
   Monstrelet): the archers walk back to the line of the press instead of following the fugitives 450 m out
-  (disp_en_1230 0.15 -> 0.65). The engine semantic behind it (an attack on a command whose bodies have fled keeps
-  the attackers walking after its fugitives though `pursue` is false) is open.
+  (disp_en_1230 0.15 -> 0.65).
+- [done no_pursue_k] The engine cause: `"pursue": false` meant the same as no word, so the army's 'limited'
+  doctrine sent the archers after the routed, and an attack by name kept re-aiming at the beaten command's rallied
+  remnant 800 m off. `no_pursue_k` makes an explicit no-pursuit order bind as 'never' and keeps the last stations
+  once the named enemy is half fled. Without the P8 orders disp_en_1230 0.17 -> 0.41; with them 0.77: the orders
+  stay (the archers still go out at the main battle and Marle's charge, legitimately, and return to their own
+  stations, not to the press line). A/B +5.2 at 24 seeds (Pydna +4.4).
 - [open] P5: the wedge archers are in contact from the van's arrival (10:57), not after their arrows are spent; a
   reading of where the wedges stood.
 - [blocked cohesion/army break] P7: Marle's 600 break on the way in and never make contact.
