@@ -1686,6 +1686,16 @@ pub struct Tuning {
     /// a charge is moral). Willing bodies (motivation >= 0) are unchanged. 0 = old. Default 1
     /// (adopted: docs/research/audit/unwilling_report.md).
     pub unwilling_k: f32,
+    /// (driven_k) 1 = men driven on by their officers' whips (a doctrine with `driven`) have the
+    /// will to close that the lash gives them: will_to_close is 1, so unwilling_k does not hold
+    /// them short, while their own low motivation still sets their morale and how soon they break.
+    /// Hdt. 7.223.3 [V] (the company leaders "beat everyone with whips from behind, urging them
+    /// ever forward"; many were pushed into the sea or trampled), 7.103.4 [V] (Xerxes: men under
+    /// one master "might out of fear of him become better than they naturally are, and under
+    /// compulsion of the lash they might go against greater numbers"). 0 = off. Default 1
+    /// (adopted; only bodies of a `driven` doctrine with motivation < 0 change: Thermopylae's
+    /// three assault divisions; docs/research/audit/circ_thermopylae_report.md).
+    pub driven_k: f32,
     /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
     /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
     /// by the share of the front it covers, to the body's own in the depth law of the push: Polybius
@@ -2371,6 +2381,7 @@ impl Default for Tuning {
             relief_line_k: 1.0,
             falter_once_k: 1.0,
             unwilling_k: 1.0,
+            driven_k: 1.0,
             support_push_k: 0.0,
             flank_harm: 1.0,
             reserve_cmd_k: 1.0,

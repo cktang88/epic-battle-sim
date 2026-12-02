@@ -74,11 +74,24 @@ when they land work. Keep entries short and link to the audit report.
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.
 - [open] The phase-by-phase pass (queued after Leuctra and Cynoscephalae).
 
-### Thermopylae (78), Pharsalus (82)
-- [wip] Both dropped after `breach_once_k` was adopted.
-- [open] Pharsalus: the frontal exchange. The Pompeian pila outnumber Caesar's 550 to 254, and Caesar's cohorts rout
-  at about 21% loss.
-- [open] Pharsalus: Frontinus' ten-deep lines are verified but left unencoded.
+### Thermopylae (78), Pharsalus (72-74)
+- [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
+  2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
+- [done THERMO] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
+  with `driven_k` (the lash gives the will to close, so they go in and break sooner instead of standing off). 32 seeds
+  78.6 -> 78.2 (noise). circ_thermopylae_report.md.
+- [blocked melee/cohesion owner (co_)] Pharsalus: the frontal exchange. Pompeian pila outnumber Caesar's 550 to 254
+  (900 against 518 files on the same front), and Caesar's cohorts rout at about 21% loss in 20-40 min. The six cohorts'
+  lines are broken through in melee with the horse (they hold in 19-25% of runs). Breach_once_k 0 gives 82 at 8 seeds.
+- [open] Pharsalus: Frontinus' ten-deep lines (verified) and Plutarch's 'close array' (Caes. 44.7, verified) left
+  unencoded. A close formation would double Pompey's files per metre; the frame or the depth stays open.
+- [blocked engine] Pharsalus: the routed horse rallies on the field (it 'made for the highest hills'); no concealment
+  or face thrust for the fourth line.
+- [blocked engine: hoplite against light foot in melee] Thermopylae: the Greek dead are too low (median about 650
+  against 1,700-3,300; Spartans 27-50% killed). Persian foot kill almost no hoplites in melee, so Leonidas' fall in
+  the sortie (7.224) is rare (31-44%).
+- [open, no source for a rate] Thermopylae: spears broken, fighting with swords (Hdt. 7.224.1).
+- [blocked movement] Thermopylae: Hydarnes' column is still on the mountain at 10:30 in most runs.
 
 ### Zama (78)
 - [wip] The returning horse (see the engine-wide item above).

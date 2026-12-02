@@ -801,7 +801,8 @@
      "name": "Persian first division (Medes & Cissians)",
      "echelon": "corps",
      "experience": 0.5,
-     "motivation": 0.25,
+     "motivation": -0.5,
+     "motivation_note": "Motivation -0.5 (was 0.25, a design value [D], conduct 9). Hdt. 7.223.3 [V, Godley on Perseus]: on the last day 'the leaders of the companies beat everyone with whips from behind, urging them ever forward'; 7.103.4 [V]: Xerxes' own account of his men, that under one master they 'might out of fear of him become better than they naturally are, and under compulsion of the lash they might go against greater numbers'; 7.210.2, 7.212.1 [V]: the Medes and Cissians had been 'roughly handled' on the first day and the barbarians 'fought no better' on the second. Men who go forward only under compulsion are the class the library gives -0.5: the Thebans held against their will in this battle (Hdt. 7.222) and the Peloponnesian allies at Leuctra (Xen. Hell. 6.4.15). The lash, not their will, takes them in: the persian_levy_driven doctrine's `driven` (Tuning::driven_k). circ_thermopylae_report.md.",
      "leader": {
       "name": "Median division commander",
       "skill": 0.5,
@@ -842,7 +843,8 @@
      "name": "Persian second division (Persians & Sakae)",
      "echelon": "corps",
      "experience": 0.6,
-     "motivation": 0.3,
+     "motivation": -0.5,
+     "motivation_note": "Motivation -0.5 (was 0.3, a design value [D], conduct 9). Hdt. 7.223.3 [V, Godley on Perseus]: on the last day 'the leaders of the companies beat everyone with whips from behind, urging them ever forward'; 7.103.4 [V]: Xerxes' own account of his men, that under one master they 'might out of fear of him become better than they naturally are, and under compulsion of the lash they might go against greater numbers'; 7.210.2, 7.212.1 [V]: the Medes and Cissians had been 'roughly handled' on the first day and the barbarians 'fought no better' on the second. Men who go forward only under compulsion are the class the library gives -0.5: the Thebans held against their will in this battle (Hdt. 7.222) and the Peloponnesian allies at Leuctra (Xen. Hell. 6.4.15). The lash, not their will, takes them in: the persian_levy_driven doctrine's `driven` (Tuning::driven_k). circ_thermopylae_report.md.",
      "leader": {
       "name": "Persian division commander",
       "skill": 0.5,
@@ -884,7 +886,8 @@
      "name": "Persian third division (Cissians, Hyrcanians)",
      "echelon": "corps",
      "experience": 0.4,
-     "motivation": 0.2,
+     "motivation": -0.5,
+     "motivation_note": "Motivation -0.5 (was 0.2, a design value [D], conduct 9). Hdt. 7.223.3 [V, Godley on Perseus]: on the last day 'the leaders of the companies beat everyone with whips from behind, urging them ever forward'; 7.103.4 [V]: Xerxes' own account of his men, that under one master they 'might out of fear of him become better than they naturally are, and under compulsion of the lash they might go against greater numbers'; 7.210.2, 7.212.1 [V]: the Medes and Cissians had been 'roughly handled' on the first day and the barbarians 'fought no better' on the second. Men who go forward only under compulsion are the class the library gives -0.5: the Thebans held against their will in this battle (Hdt. 7.222) and the Peloponnesian allies at Leuctra (Xen. Hell. 6.4.15). The lash, not their will, takes them in: the persian_levy_driven doctrine's `driven` (Tuning::driven_k). circ_thermopylae_report.md.",
      "leader": {
       "name": "Allied division commander",
       "skill": 0.4,

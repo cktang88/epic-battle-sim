@@ -283,6 +283,10 @@ pub struct Doctrine {
     /// Russian attack column). Unset: the ordered formation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub assault_formation: Option<String>,
+    /// (Tuning::driven_k) The men are driven forward by officers with whips (Hdt. 7.223.3): the
+    /// lash, not their own will, takes them in to close.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub driven: Option<bool>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -1007,6 +1011,9 @@ pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     }
     if o.assault_formation.is_some() {
         d.assault_formation = o.assault_formation.clone();
+    }
+    if o.driven.is_some() {
+        d.driven = o.driven;
     }
 }
 

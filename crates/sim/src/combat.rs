@@ -1011,6 +1011,10 @@ impl World {
         if self.els[t].state != MState::Steady {
             return 1.0;
         }
+        // (driven_k) the lash takes them in (Hdt. 7.223.3, 7.103.4)
+        if self.tun.driven_k > 0.0 && self.cmds[self.els[i].cmd].doctrine.driven == Some(true) {
+            return 1.0;
+        }
         (1.0 + self.tun.unwilling_k * self.els[i].motivation.min(0.0)).clamp(0.0, 1.0)
     }
 

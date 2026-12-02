@@ -1551,7 +1551,8 @@
    "id": "persian_levy_driven",
    "attack_style": "shock",
    "pursuit": "free",
-   "note": "Persian subject levies driven forward by officers with whips (Herodotus 7.223); they press the attack regardless of casualties and pursue loosely."
+   "driven": true,
+   "note": "Persian subject levies driven forward by officers with whips (Herodotus 7.223); they press the attack regardless of casualties and pursue loosely. driven: the lash takes them in to close (Tuning::driven_k; Hdt. 7.223.3, 7.103.4)."
   }
  ]
 }

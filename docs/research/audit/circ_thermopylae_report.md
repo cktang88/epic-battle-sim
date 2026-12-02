@@ -1,0 +1,139 @@
+# Thermopylae (day 3): battle circumstances as sourced inputs
+
+Agent cp2_. Scenario `scenarios/thermopylae.json`. After `breach_once_k` (86a506b), Thermopylae fell about 5 points
+at 4 seeds: the Persian assault columns now hold to about 15% losses where the checkpoints expect quick repulses.
+Which circumstances of the last day do the sources give that the scenario does not encode?
+
+## 1. Where the battle stands
+
+Main eecdf21, 8 seeds, battle fidelity 75.2. With `breach_once_k` 0 it is 76.6, so most of the reported -5.0 was
+seed noise.
+
+The checkpoints that lose the most points:
+
+| Checkpoint | Result | Note |
+|---|---|---|
+| `leonidas_killed` | 38-44% of runs | |
+| `k_hydarnes_rear`, `th_d3/d4_hydarnes` | | The column is still on the mountain at 10:30 in most runs. Movement/pathing, not mine |
+| `spartans_killed` | median 50% of the 300 | |
+| `greek_total` | median about 650 against 1,700-3,300 | |
+| `th_d4_*` | | The hillock survivors |
+
+In seed 1, Persian melee kills only 35 Greeks in 25,500 engaged man-minutes. The Greeks die in the pursuit and to the
+archers.
+
+## 2. Circumstances found
+
+[V] means read this session in Godley's translation (Perseus).
+
+| # | Circumstance | Source | In the scenario? | Action |
+|---|---|---|---|---|
+| 1 | **The assault companies driven forward by whips**: "the leaders of the companies beat everyone with whips from behind, urging them ever forward" | Hdt. 7.223.3 [V] | Partly. The doctrine `persian_levy_driven` (shock, free pursuit) carried it, but the divisions' motivation was a design 0.2-0.3 | **Encoded**: motivation -0.5 and the gated mechanism `driven_k` (section 3) |
+| 2 | Xerxes on his own men: under one master they "might out of fear of him become better than they naturally are, and under compulsion of the lash they might go against greater numbers" | Hdt. 7.103.4 [V] | No | The basis of `driven_k`: the lash, not the men's will, takes them in |
+| 3 | The Medes "roughly handled" on day 1; on day 2 "the barbarians fought no better" | Hdt. 7.210.2, 7.211.1, 7.212.1 [V] | No | Supports item 1's value |
+| 4 | Many pushed into the sea and drowned, "far more trampled alive by each other" | Hdt. 7.223.3 [V] | Yes: compression `crush` kills 600-2,900 Persians a run, the largest Persian cause | Present (engine) |
+| 5 | The Greeks fought "much farther than before into the wider part" | Hdt. 7.223.2 [V] | Yes (the sortie order, the `wide_part` zone, keyframe `th_d2`) | — |
+| 6 | "Fighting recklessly and desperately" | Hdt. 7.223.4 [V] | Spartan motivation 0.95, Thespians 0.9 | — |
+| 7 | **Most of their spears broken; they killed Persians with swords** | Hdt. 7.224.1 [V] | No | Not encoded (section 5): no source gives a breakage rate or the change in a hoplite's killing power with the sword. The reach rule does not move (2.4 to about 1 m against the Persians' 1.8 m is inside `reach_gap_m` 2.0) |
+| 8 | Leonidas' body fought over; the Greeks "routed their enemies four times" | Hdt. 7.225.1 [V] | Checked by k_sortie_fight | The repulses now emerge (section 4) |
+| 9 | Hydarnes' men arrive; the Greeks withdraw within the wall to the hillock and are buried in missiles | Hdt. 7.225.2-3 [V] | Yes (scripted on their arrival) | Hydarnes' path is a movement problem |
+| 10 | The narrowness of the ground | Hdt. 7.176, 7.211.2 [V] | Yes (map) | — |
+| 11 | The Persians' "shorter spears" | Hdt. 7.211.2 [V] | Yes: reach 1.8 against 2.4 | — |
+
+### Value of item 1
+
+Men who go forward only under compulsion fall in the class the library gives -0.5:
+
+- the Thebans held against their will in this battle (Hdt. 7.222);
+- the Peloponnesian allies at Leuctra (Xen. Hell. 6.4.15).
+
+All three assault divisions are set to -0.5, because the whips beat "everyone". The archers and Hydarnes' Immortals
+are unchanged: they are not sent into the press, and the source says nothing of their will. The citation is in
+each division's `motivation_note`.
+
+## 3. Mechanism: `driven_k` (tuning.rs; combat.rs `will_to_close`; scenario.rs `Doctrine::driven`)
+
+Motivation -0.5 alone, through the adopted `unwilling_k`, holds half of each charge short (w = 0.5): the divisions
+falter at the Greek spears and stand off. That contradicts Hdt. 7.223.3, where they are urged "ever forward", fall in
+heaps, and are pushed into the sea.
+
+- **What it does.** A body whose doctrine sets `driven` has will to close w = 1. The lash takes it in, so
+  `unwilling_k` does not hold it short.
+- **What it keeps.** Its own low motivation still lowers its starting morale and its steadiness, so it breaks sooner
+  once in.
+- **Where it applies.** The flag is set in the library doctrine `persian_levy_driven` (ancient.json), whose note
+  already cited Hdt. 7.223.
+- **What changes.** Only bodies with the flag and motivation < 0 change, which today means Thermopylae's three
+  assault divisions.
+- **Default 1** (adopted). Ablation: `BSIM_TUNE='{"driven_k":0}'`.
+
+Persian casualties and routs, seeds 1-4, per seed:
+
+| | Persian killed | Bodies routed before the army break | Loss at rout (p50) | Crush |
+|---|---|---|---|---|
+| Before (design 0.2-0.3) | 2102 / 3699 / 1250 / 1524 | 9 / 22 / 2 / 5 | 17.4 / 12.6 / 22.6 / 14.7% | 1412 / 2938 / 594 / 1001 |
+| -0.5 without `driven_k` | 1001 / 448 / 1362 / 432 | 2 / 2 / 5 / 1 | 17.7 / 13.1 / 10.0 / 5.6% | 701 / 288 / 679 / 262 |
+| -0.5 with `driven_k` (adopted) | 766 / 1635 / 1623 / 1566 | 3 / 12 / 9 / 6 | 13.7 / 9.2 / 11.0 / 13.0% | 559 / 1072 / 967 / 846 |
+
+With `driven_k` the divisions go in, break more often and sooner (9-14% loss at rout against 13-23%), and are still
+trampled. That matches the repeated repulses of 7.225.1. Without it, they hang back at the points.
+
+## 4. Results
+
+Battle fidelity, Thermopylae (`battlesim eval`):
+
+| | Seeds 0-15 | Seeds 16-31 | 32 seeds | Persian wins |
+|---|---|---|---|---|
+| Before | 76.7 | 80.5 | 78.6 | 30/32 |
+| -0.5 without `driven_k` | 79.5 | 81.4 | 80.5 | 29/32 |
+| **-0.5 with `driven_k` (adopted)** | 77.0 | 79.4 | 78.2 | 27/32 |
+
+- **Adoption.** Not WORSE (-0.4, noise). The data-only variant scores about 2 points higher but plays the battle
+  against the source (section 3), so it is not adopted: realism wins over score.
+- **Key checkpoints** (seeds 0-15, before -> adopted):
+
+  | Checkpoint | Before | Adopted |
+  |---|---|---|
+  | persian_total | 75% | 88% |
+  | th_d2_persians | 44% | 56% |
+  | th_d4_spartans | 19% | 44% |
+  | th_d4_thespians | 25% | 38% |
+  | th_d4_archers | 38% | 75% |
+  | wall_falls | 88% | 100% |
+  | leonidas_killed | 44% | 31% |
+  | spartans_killed, median share of the 300 | 0.50 | 0.27 |
+  | kolonos_stand | 19% | 6% |
+
+**Gate (engine change).**
+
+- **A/B, 15 battles x 4 seeds, `driven_k` 0 against 1** (with the new data, run locally): the 14 other battles are
+  byte-identical (fidelity equal to the decimal). Only Thermopylae moves: 80.3 -> 75.2 at 4 seeds, a sum of -5.1
+  against the threshold of 40, so neutral. No other scenario uses a `driven` doctrine.
+- **Invariants:** `battlesim inv` on Thermopylae seeds 1-4 gives 0 in every count (cap, enemy_in, friend overlap, stuck, fug_in, leader, initial). The others cannot change.
+- **Realism audit, Thermopylae seeds 1-4, 300 s snaps, `driven_k` 0 -> 1:**
+
+  | Metric | `driven_k` 0 | `driven_k` 1 |
+  |---|---|---|
+  | drift | 0.04 | 0.01 |
+  | face3 | 0.82 | 0.55 |
+  | face3 rate | 6.4% | 6.8% |
+  | holes | 0.32 | 0.37 |
+  | blob | 10.0 | 10.0 |
+
+  The audit does not get worse.
+- `cargo test --release -p battlesim` passes.
+
+## 5. Still missing
+
+1. **The Greek dead.** Persian foot in melee kill almost no Spartans (0.0008-0.003 per engaged man-minute). The
+   Spartans die only in the pursuit and to arrows, so Leonidas and "other famous Spartans" falling in the sortie
+   (7.224) rarely emerges, and the 300 end at a median 27-50% killed. This is the melee exchange between heavy
+   hoplites and light shield-and-bow foot (protection 0.6 against melee_pen 0.4), an engine question.
+2. **Broken spears (item 7).** A mechanism is easy to write: a share of the front's spears broken per minute of
+   melee, the body then fighting with its secondary weapon. But no source gives a rate, and no source gives the sword
+   hoplite's power against the spear hoplite's. The nearest is Diod. 15.86.2, Mantinea, where most spears broke at
+   the first clash; it was not read here. Not encoded.
+3. **Hydarnes' column** does not reach the Greek rear by 10:30 in most runs (th_d3/d4_hydarnes, k_hydarnes_rear).
+   That is the movement owner's area.
+4. **The `driven` flag is inherited** by the archers and the Immortals through the side's doctrine. It has no effect
+   while their motivation is positive.
