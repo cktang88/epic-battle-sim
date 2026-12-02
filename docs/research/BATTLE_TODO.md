@@ -114,7 +114,7 @@ when they land work. Keep entries short and link to the audit report.
   lines are broken through in melee with the horse (they hold in 19-25% of runs). Breach_once_k 0 gives 82 at 8 seeds.
 - [open] Pharsalus: Frontinus' ten-deep lines (verified) and Plutarch's 'close array' (Caes. 44.7, verified) left
   unencoded. A close formation would double Pompey's files per metre; the frame or the depth stays open.
-- [done REFUGE] Pharsalus: the routed horse rallied on the field and came back (no pursuit by the cohorts, rally after
+- [done 6a94009] Pharsalus: the routed horse rallied on the field and came back (no pursuit by the cohorts, rally after
   300 s). It 'made for the highest hills' (BC 3.93.5): command-level `refuge` for pom_cav. 32 seeds 72.3 -> 81.0,
   Caesar 14 -> 24 of 32.
 - [wip] Pharsalus: concealment of the fourth line from the horse; the pilum used as a thrusting spear against horse.
