@@ -148,7 +148,9 @@ when they land work. Keep entries short and link to the audit report.
   (Houssaye pp. 188-189).
 - [blocked cavalry decision owner + per-place wetness] P7: Bülow's contact at about 18:00, against 16:15-17:15.
   Siborne p. 494 has Domon's chasseurs and the Silesian hussars charging at once.
-- [open] P9: the Young Guard never engages at Plancenoit inside 18:00-19:30.
+- [done this landing] P9 Plancenoit: Hiller's 16th and Ryssel's 14th go round Lobau's right on Plancenoit, Hacke takes
+  the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
+  k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
 ### Cowpens (75)
 - [open, blocked cohesion at low loss] Next divergence after nobay_k: British companies rout one by one under the militia and rifle fire at low loss, so the line breaks before it reaches Howard (k_line_howard 0.62 -> 0.19). A fire-and-retire body stepping back facing while still in contact (nobay_k 2 faces about and is caught) needs a movement change.
 - [done 9e98861] The British stripped of their packs; the 71st 150 yd behind the line.

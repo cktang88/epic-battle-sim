@@ -230,3 +230,38 @@ With the reinforcements, 16 seeds on main 863e298:
 | this landing | 76.4 | al 16 | 0.53 (1 of 16) | 0.16 | 0.29 | 0.52 |
 
 Neutral. inv 0 on seeds 1-4.
+
+## Fourth landing: P9 Plancenoit (data)
+
+**Trace (seed 1, before).**
+- Bülow's four brigades all fought Lobau's line in a fire duel at x ≈ 6100 from 17:00. Hiller's order went straight
+  at Plancenoit through Lobau's front, Hacke's "against Plancenoit" likewise, and Ryssel's "extends the attack on
+  Lobau".
+- By 18:30-19:00 they were broken there.
+- The Young Guard, ordered at 16:40, stood idle in an empty Plancenoit from 17:00. So the 18:00-19:30 fight for the
+  village never happened (k_plancenoit 0.06).
+
+**Sources** (Siborne ch. XIII pp. 495-499 [V]):
+- Blücher "made the Sixteenth Brigade take ground to its left, and brought up the Fourteenth Brigade in its rear, as
+  a Support; whilst ... posting the Thirteenth Brigade on the left of the Fifteenth".
+- "the principal force ... was advancing from the Prussian Left, in the direction of Planchenoit, which then lay in
+  [Lobau's] right rear, unoccupied by any French troops".
+- Lobau withdrew "towards the Charleroi road ... en echiquier".
+- "It was about six o'clock" when Napoleon sent Duhesme with the eight Young Guard battalions, "posted on the
+  plateau on the right of the chaussee close to Rossomme", to Plancenoit.
+
+**Encoded.**
+- Hiller's 16th and Ryssel's 14th go on Plancenoit round Lobau's right, by a waypoint south of it at (6050,4600) [U].
+- Hacke's 13th takes the 16th's place against Lobau.
+- The Young Guard's order moves from 16:40 (unsourced) to 18:00.
+
+**Results.** 16 seeds on main c0ce90b (after af83986 and halt_feed_k):
+
+| | fidelity | winners | k_plancenoit | plancenoit_pruss | Prussian casualties | dp_youngguard_plancenoit | hougoumont_held |
+|---|---|---|---|---|---|---|---|
+| main | 76.9 | al 16 | 0.06 | 0.84 | 0.88 (0 of 16 in band) | 0.93 | 0.62 |
+| this landing | **78.0** | al 16 | **0.66** | **0.97** | 0.97 (11 of 16 in band) | 0.59 | 0.66 |
+
+- The Young Guard's position check falls because it now marches at 18:00 and is still coming up at the check's
+  18:15.
+- inv 0 on seeds 1-4.

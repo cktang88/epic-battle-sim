@@ -8131,7 +8131,7 @@
    "from": "ney"
   },
   {
-   "at": "16:40",
+   "at": "18:00",
    "to": "youngguard",
    "order": {
     "kind": "attack",
@@ -8141,7 +8141,7 @@
     ],
     "formation": "column"
    },
-   "note": "Young Guard sent to hold Plancenoit",
+   "note": "Young Guard sent to hold Plancenoit: 'It was about six o'clock' when Napoleon desired Duhesme to march the eight battalions of the Young Guard 'posted on the plateau on the right of the chaussee close to Rossomme' to Plancenoit and 'place himself on the right of Lobau's Corps' (Siborne ch. XIII pp. 498-499 [V]). Was 16:40, unsourced.",
    "from": "guard"
   },
   {
@@ -8513,12 +8513,18 @@
    "order": {
     "kind": "attack",
     "target": [
-     5600,
-     4350
+     5450,
+     4450
+    ],
+    "via": [
+     [
+      6050,
+      4600
+     ]
     ],
     "pace": "quick"
    },
-   "note": "Hiller advances on Plancenoit",
+   "note": "Hiller's 16th Brigade takes ground to its left and bears down on Plancenoit round Lobau's right. Siborne 1848 ch. XIII pp. 496-499 [V]: Blucher 'made the Sixteenth Brigade take ground to its left, and brought up the Fourteenth Brigade in its rear, as a Support; whilst at the same time he supplied the place of the former in the Line by posting the Thirteenth Brigade on the left of the Fifteenth'; 'the principal force in this well planned attack was advancing from the Prussian Left, in the direction of Planchenoit, which then lay in [Lobau's] right rear, unoccupied by any French troops', so Lobau withdrew 'towards the Charleroi road ... en echiquier'. Was straight at (5600,4350) through Lobau's line. The waypoint south of Lobau's right is [U].",
    "from": "blucher"
   },
   {
@@ -8526,13 +8532,10 @@
    "to": "hacke",
    "order": {
     "kind": "attack",
-    "target": [
-     5500,
-     4250
-    ],
+    "target": "lobau",
     "pace": "quick"
    },
-   "note": "Hacke's brigade supports against Plancenoit",
+   "note": "Hacke's 13th Brigade takes the 16th's place in the line, on the left of the 15th, against Lobau. Siborne 1848 ch. XIII pp. 496-499 [V]: Blucher 'made the Sixteenth Brigade take ground to its left, and brought up the Fourteenth Brigade in its rear, as a Support; whilst at the same time he supplied the place of the former in the Line by posting the Thirteenth Brigade on the left of the Fifteenth'; 'the principal force in this well planned attack was advancing from the Prussian Left, in the direction of Planchenoit, which then lay in [Lobau's] right rear, unoccupied by any French troops', so Lobau withdrew 'towards the Charleroi road ... en echiquier'. Was 'supports against Plancenoit' (5500,4250).",
    "from": "blucher"
   },
   {
@@ -8541,12 +8544,18 @@
    "order": {
     "kind": "attack",
     "target": [
-     5800,
-     4000
+     5450,
+     4450
+    ],
+    "via": [
+     [
+      6050,
+      4600
+     ]
     ],
     "pace": "quick"
    },
-   "note": "Ryssel's brigade extends the attack on Lobau",
+   "note": "Ryssel's 14th Brigade follows the 16th as its support. Siborne 1848 ch. XIII pp. 496-499 [V]: Blucher 'made the Sixteenth Brigade take ground to its left, and brought up the Fourteenth Brigade in its rear, as a Support; whilst at the same time he supplied the place of the former in the Line by posting the Thirteenth Brigade on the left of the Fifteenth'; 'the principal force in this well planned attack was advancing from the Prussian Left, in the direction of Planchenoit, which then lay in [Lobau's] right rear, unoccupied by any French troops', so Lobau withdrew 'towards the Charleroi road ... en echiquier'. Was 'extends the attack on Lobau' (5800,4000).",
    "from": "blucher"
   },
   {
