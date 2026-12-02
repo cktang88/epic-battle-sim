@@ -1288,6 +1288,13 @@ pub struct Tuning {
     /// was only won while that horse was held in a long melee). Adopted (default 1) with cv_halt_k
     /// (horse at the halt gives way to a foot charge) and cv_evade_k: cavalry_decision_report.md.
     pub cav_decide_k: f32,
+    /// (wheel_room_k) 1 = a horse body that would give way in cav_decide's quick rule but has no room
+    /// to wheel and face about (free ground beside it, on either flank, narrower than its own front:
+    /// Polybius 12.18.3 [V]; World::wheel_room) does not turn: the fight is fought out by the drain.
+    /// Cannae, the river flank: "there were none of the normal wheeling evolutions, but having once
+    /// met they dismounted and fought man to man" (Polybius 3.115.2-3 [V]; Livy 22.47.3 [V]). 0 = old. Default 1
+    /// (pod A/B 24 seeds +0.1, thr 16: Cannae +2.4, Pharsalus -2.7; inv 0 on 15 x 1-4; circ_cannae_report.md).
+    pub wheel_room_k: f32,
     /// Mean duration of a horse-against-horse melee, s: cavalry_charges.md 6 (30-90 s), midpoint.
     pub cav_melee_s: f32,
     /// (cv_evade_k) 1 = a mounted skirmisher rides off from enemy horse only if its horses can
@@ -2669,6 +2676,7 @@ impl Default for Tuning {
             pedem_k: 1.0,
             cleft_k: 0.0,
             cav_decide_k: 1.0,
+            wheel_room_k: 1.0,
             cav_melee_s: 60.0,
             eleph_horse_k: 1.0,
             occ_k: 1.0,

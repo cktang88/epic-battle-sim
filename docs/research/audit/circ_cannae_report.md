@@ -182,3 +182,48 @@ primo ... dein plures, postremo omnes" crossed). The old condition, `engaged rom
 for a melee in progress, and after the cohesion fix the Thracian skirmishers evaded until 15:56. 16 seeds on main:
 83.6 -> 87.2, Rome 16 of 16, pd1550_mac_pr/pc/pl 0.77/0.76/0.76 -> 0.96/0.95/0.93, k_phalanx_pael 0.85 -> 1.00;
 inv 0 on seeds 1-4. No other scenario uses the condition.
+
+## P2: the horse fight by the river (`wheel_room_k`; Roman horse 8 deep)
+
+**Why it ended in a minute.** `cav_decide_k` settles any horse-against-horse melee at a rate of 1/60 s: the side
+with less pressure turns and flies. The Roman equites (2,400) against Hasdrubal's Spanish and Gallic horse (6,000)
+always lose that test: seed 1, contact 06:54, all five bodies give way 06:54-06:59 with 3-12 men lost of 480 each.
+Polybius says this fight was the exception to the quick decision: "there were none of the normal wheeling
+evolutions, but having once met they dismounted and fought man to man" (3.115.2-3 [V]); Livy 22.47.3 [V, Latin]:
+"frontibus enim aduersis concurrendum erat, quia nullo circa ad euagandum relicto spatio hinc amnis, hinc peditum
+acies claudebant".
+
+**Geometry.** The horse wings stand in line with their foot (Roman equites y 1390, hastati 1370; Carthaginian horse
+2100, Iberians 2000-2120), as Polybius 3.113 has them. They meet about 350 m ahead of the legions because the Roman
+horse rides out 470 m to the Carthaginians' 190 m. Livy 22.47.1-4 has the order: the light troops first, then the
+horse, and the foot fight "sub equestris finem certaminis" (toward the end of the horse fight), so the horse meeting
+ahead of the foot lines is the sources' order. What confines the horse is beside it, not the foot behind: the river
+and the squadrons abreast.
+
+**The room to wheel, sourced.** "Between each troop there must be a space equal in length to the front of a troop,
+so that there may be no difficulty in wheeling and facing round" (Polybius 12.18.3, Paton [V]). `wheel_room`: a horse
+body has room when, on at least one flank, the free ground beside it (to ground horse cannot cross, or to any formed
+body beside it, overlapping its depth) is as wide as its own front. With `wheel_room_k`, a body that would give way
+under cav_decide but has no room does not turn; the fight is fought out by the drain.
+
+**Roman horse depth.** The equites stood 18 deep (unsourced): 27 m fronts with 36 m intervals, so by Polybius' rule
+they had room. Polybius 12.18.3: "to be really useful cavalry should not be drawn up more than eight deep"; the turma
+of 30 under three decurions (6.25.1-2). At 8 deep the 2,400 fill the 315 m between the Aufidus and the legions'
+right with ~3 m intervals: no room to wheel, as the sources say. The Carthaginian horse (6,000 in two lines of six,
+28 m fronts, 18 m intervals) also has none.
+
+Results, Cannae 16 seeds on the pod (without support_push_k):
+
+| | fidelity | d0700_rom_cav_r | k_cav_river_fight | k_hasdrubal_allied | k_hasdrubal_rear | Roman break | Carth. loss p50 |
+|---|---|---|---|---|---|---|---|
+| main (dca_base) | 63.6 | 0.06 | 0.69 | 0.23 | 0.12 | 07950 s | 9.5% |
+| 8 deep, switch off | 64.7 | 0.06 | 0.71 | 0.31 | 0.13 | 08520 s | 9.0% |
+| 8 deep, `wheel_room_k` 1 | 66.8 | 0.91 | 0.96 | 0.46 | 0.18 | 08220 s | 7.7% |
+
+Seed 1: no quick decision on the river flank; the equites hold to 07:08-07:12 and then lose by the drain (2.5 to 1).
+The horse fight now stands at 07:00 as the keyframe has it. Hasdrubal's rear charge stays early (z 2.5): the
+following steps fire off the rout triggers.
+
+Gate (`wheel_room_k`, both arms with the 8-deep data): pod A/B 4 seeds -2.2, 8 -0.7, 16 -1.1, 24 **+0.1** (thr 16):
+Cannae +2.4, Austerlitz +0.8, Cowpens +0.6; Pharsalus -2.7, Hydaspes -0.8. inv 15 x 1-4: 0. Audit 15 x 4: drift_idle
+0.01 -> 0.03, overlap 0, rout_thru 0.01 -> 0.03, holes 20.3 -> 19.4, idle_off 7.9 -> 7.2. Adopted (default 1).

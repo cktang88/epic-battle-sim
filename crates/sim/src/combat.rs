@@ -3096,6 +3096,64 @@ impl World {
         }
     }
 
+    /// (wheel_room_k) Whether mounted body `i` has room to wheel and face about: free ground beside
+    /// it, on at least one flank, as wide as its own front. "Between each troop there must be a space
+    /// equal in length to the front of a troop, so that there may be no difficulty in wheeling and
+    /// facing round" (Polybius 12.18.3, Paton [V]). What closes a flank: any formed body (either side,
+    /// foot or horse) standing beside it (overlapping its depth), or ground horse cannot cross. At
+    /// Cannae the horse by the river, between the Aufidus and the legions: "there were none of the
+    /// normal wheeling evolutions, but having once met they dismounted and fought man to man"
+    /// (Polybius 3.115.2-3 [V]); "nullo circa ad euagandum relicto spatio hinc amnis, hinc peditum
+    /// acies claudebant" (Livy 22.47.3 [V]).
+    pub fn wheel_room(&self, i: usize) -> bool {
+        let o = self.obb_of(i);
+        let w = self.els[i].width.max(1.0);
+        for dir in [-1.0f32, 1.0] {
+            let edge = o.c + o.right * (dir * o.hw);
+            // ground: probe out to one front's width
+            let mut free = w;
+            let mut d = 2.0;
+            while d <= w {
+                if self.terrain.move_cost(edge + o.right * (dir * d), Kind::Cavalry, false, true, self.env.wet) >= 99.0 {
+                    free = d;
+                    break;
+                }
+                d += 2.0;
+            }
+            // bodies beside it, overlapping its depth band
+            self.grid.query_any(o.c, o.hw + w + 150.0, |k| {
+                let k = k as usize;
+                if k == i {
+                    return false;
+                }
+                let f = &self.els[k];
+                if !f.active() || f.state.fleeing() {
+                    return false;
+                }
+                let fo = self.obb_of(k);
+                let rel = fo.c - o.c;
+                // the other body's half-extents along our right and forward axes
+                let ext_r = fo.hw * fo.right.dot(o.right).abs() + fo.hd * fo.fwd.dot(o.right).abs();
+                let ext_f = fo.hw * fo.right.dot(o.fwd).abs() + fo.hd * fo.fwd.dot(o.fwd).abs();
+                if (rel.dot(o.fwd)).abs() > o.hd + ext_f {
+                    return false;
+                }
+                let lat = rel.dot(o.right) * dir - o.hw - ext_r;
+                if lat > -o.hw && lat < free {
+                    free = lat.max(0.0);
+                }
+                false
+            });
+            if crate::dbg_env("BSIM_DEBUG_CAVDEC").is_some() {
+                eprintln!("wheel t={:.0} {} dir={} w={:.0} free={:.0}", self.t, self.els[i].name, dir, w, free);
+            }
+            if free >= w {
+                return true;
+            }
+        }
+        false
+    }
+
     /// (cav_decide_k) A melee between two mounted bodies is decided at the rate 1/cav_melee_s: the
     /// side with the smaller pressure in this contact (`melee_power`'s second term) turns and flies;
     /// the other may pursue by the ordinary pursuit rule. See Tuning::cav_decide_k for the sources.
@@ -3114,6 +3172,11 @@ impl World {
         // the side with less weight in the contact gives way, as the side behind on pressure loses a
         // bout on foot (bout_luck 0)
         let (l, w) = if wa < wb { (a, b) } else { (b, a) };
+        // (wheel_room_k) the side that would give way cannot wheel and face about with no room on
+        // either flank: it stands and the fight is fought out (Polybius 12.18.3, 3.115.2-3)
+        if self.tun.wheel_room_k > 0.0 && !self.wheel_room(l) {
+            return;
+        }
         if crate::dbg_env("BSIM_DEBUG_CAVDEC").is_some() {
             let (ea, eb) = (&self.els[a], &self.els[b]);
             eprintln!("cavdec t={:.0} {} [m{:.0} M{:.2} C{:.2} q{:.2} w{:.0} {:?}] P={:.1} vs {} [m{:.0} M{:.2} C{:.2} q{:.2} w{:.0} {:?}] P={:.1} -> {} gives", self.t, ea.name, ea.men, ea.morale, ea.cohesion, ea.quality, ea.width, ea.state, wa, eb.name, eb.men, eb.morale, eb.cohesion, eb.quality, eb.width, eb.state, wb, self.els[l].name);

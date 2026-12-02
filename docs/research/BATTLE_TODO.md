@@ -116,6 +116,12 @@ when they land work. Keep entries short and link to the audit report.
   WP Gesta and the Carmen.
 
 ### Cannae (69)
+- [done this commit] P2, the horse fight by the river ended in a minute (cav_decide's quick rule). `wheel_room_k`: a
+  horse body with no free ground beside it as wide as its own front (Polybius 12.18.3) does not turn under the quick
+  rule; the fight is fought out (Polybius 3.115.2-3, Livy 22.47.3 "hinc amnis, hinc peditum acies claudebant"). Roman
+  equites 18 -> 8 deep (Polybius 12.18.3, 6.25), which leaves them ~3 m intervals by the river. Cannae 16 seeds
+  63.6 -> 66.8, d0700_rom_cav_r 0.06 -> 0.91; pod A/B 24 seeds +0.1; inv 0. Hasdrubal's rear charge still early
+  (z 2.5): the steps after the river fight fire off rout triggers; the Roman horse still lose by 07:10 at 2.5 to 1.
 - [open] Deployment geometry (dh_ tested, not landed): the Roman foot narrowed to the gap between the Libyan
   blocks (1,012 m, 37 ranks at the Polybian 1.8 m file; Polybius 3.115.7-9, Livy 22.47.7) is neutral (16 seeds
   75.1 -> 74.8) and does not move the Libyan timings: the geometry is not what makes them early. It also falls

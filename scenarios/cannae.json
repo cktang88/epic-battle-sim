@@ -293,7 +293,8 @@
           ]
          ],
          "formation": "cav_line",
-         "ranks": 18,
+         "ranks": 8,
+         "layout_note": "8 deep: 'to be really useful cavalry should not be drawn up more than eight deep' (Polybius 12.18.3 [V], Paton); the Roman turma of 30 under three decurions (Polybius 6.25.1-2). 2,400 horse 8 deep at the 1 m file fill the 315 m between the Aufidus and the legions' right with intervals of about 3 m, narrower than a troop's front: no room to wheel (12.18.3; 3.115.2-3; Livy 22.47.3 'hinc amnis, hinc peditum acies claudebant'). Was 18 (unsourced)",
          "experience": 0.4,
          "motivation": 0.0,
          "rest": 0.7
