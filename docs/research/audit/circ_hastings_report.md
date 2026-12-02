@@ -90,6 +90,74 @@ pieces are in the engine, not the scenario:
 4. **Leader risk** summed over every body near the leader (deep dive root cause 2): Duke William still dies in
    some seeds.
 
+## Phase pass, the noon collapse (main 356dfb9 / 7d12845, deep_brief.md standard)
+
+Baseline on main: 63.1% (local eval, --seeds 8; winners en 3, nm 13). Medians (s after
+08:45): first contact 3992 (09:51), English army breaks 9810 (11:28; target 16:00-18:30), Harold killed 8650
+(11:09; target 15:30-17:45). Traces: seeds 1-3, `--trace "*"` plus temporary rout and unanswered-drain prints in
+morale.rs (not committed). Columns are the mdrain_acc causes: L loss, S suppression, F flank, U unanswered (fire,
+or `helpless_k` on the packed share), C contagion, A army/leader news, T fatigue, X push+shock+breach.
+
+### Phase table
+
+| Phase | History (sources) | Sim (seeds 1-3) | Verdict |
+|---|---|---|---|
+| P1 08:45-09:50 approach, arrows | Archers first, then foot, then horse (WP); the wall stands on the crest | Arrows first, foot then horse (k_arrows_first 0.89, k_foot_wall 0.95, k_horse_wall 0.97); contact 09:51 | matches |
+| P2 09:50-10:30 first assault on the wall | The wall held "without advancing" (WP *sine procursu*), "as though fixed to the earth"; Bretons give way ~10:00-11:00 | East-wing fyrd body steps ~25 m down the slope in Hold, wheels, is taken in the rear by the Flemish knights, packs and routs at 10:11-10:17 | **first divergence** |
+| P3 10:30-12:00 Breton flight, pursuit | Bretons flee, the English right pursues and is cut down (WP, Carmen) | Bretons rout (breton_rout 0.98), pursuit losses ok; but the English line is rolling up westward from the east end | partly |
+| P4 12:00-16:00 repeated assaults, feigned flights | Fight all day; two feigned flights; wall thinned but intact (WP, Florence "from the third hour until dusk") | English army already broken (10:58-11:41 in the traces) | missing (k_long_assault 0.06) |
+| P5 16:00-dusk Harold falls, collapse | Harold killed near dusk, the English break after (ASC D, WP, Jumieges, Tapestry, Lawson) | Harold killed or army broken by ~11:00-11:30; game over by ~14:50 in 15/16 seeds | consequence of P2 |
+
+### Which body breaks first, when, and why
+
+| Seed | First English rout | Time | Loss at rout | Next routs | Army breaks |
+|---|---|---|---|---|---|
+| 1 | Fyrd (eastern shires) 5 | 10:12 | 16.6% after 16 min melee | E6 10:28, E4 10:41, E3 10:44 | after Leofwine dies 10:29 |
+| 2 | E3 | 10:17 | 19.8%, front only | E6 10:21, E2 10:22, W6 10:37 | 10:58 |
+| 3 | E5 | 10:11 | 16.4% | E6 10:19, E4 10:31, E3 10:37, E2 10:52 | 11:41 |
+
+Drain shares over the eight English routs before the army break (seeds 1-2): L 28%, U 26%, X 16%, F 9%, S 8%,
+C 6%, A 4%, T 4%. Losses at rout 10.7-24.8%. Two of the eight broke by cohesion collapse (coh 0.00 with morale
+above th_rout), the low-loss cohesion item another agent owns.
+
+The answers to the coordinator's list:
+
+- **Arrows: no.** For E5 (seeds 1 and 3) the fire term is 0 and `can_reply` is true throughout. The whole U share
+  is `helpless_k`: `packed` goes 0 -> 0.95-1.0 at about 10:04 and the press books m_unanswered x packed as
+  "unanswered". The U column reads like archery but here it is the press.
+- **Feigned flights: no.** None has happened by 10:12 (the Breton rout is the first Norman flight).
+- **Leader-loss shock: not for the first routs** (A = 0 on E5/E3); it adds to the army break in seed 1 after
+  Leofwine dies at 10:29.
+- **Fatigue: small** (T 4%).
+- **Loss coefficient a1 (L, 28%) and the press (U, 26%)** carry the drain. X (push+shock) is next.
+
+The mechanism in seeds 1 and 3 (E5): at 09:53-09:54, in Hold, the body steps about 25 m forward (y 500 -> 515-525)
+and wheels from facing south (180) to east (88-92 seed 1; -95 then 41 seed 3) against the Franco-Flemish foot at
+the E5/E6 junction. Flemish knights 5 come up from the south ((1340,1010) -> (1265,534), 09:57-10:04) and strike
+E5 in the rear (aspect 2). E5 is now held on two faces, `packed` goes to 1.0, the helpless drain runs, and it routs
+at about 10:12. E6, struck only in front, never packs. The line then rolls up westward. Seed 2's E3 breaks
+differently: no wheel, front only (facing about -165), on L + F + X at 19.8% loss.
+
+### Cause and ownership
+
+1. **The wheel out of the line (P2) is the first divergence.** A shield-wall body in Hold leaves the crest and
+   turns its front; WP's wall did neither. This is the facing / change-of-front mechanism (tactics.rs facing) and
+   possibly the melee closing step (movement), both owned by other agents; nothing landed here. Evidence handed
+   on: seed 1 E5 facing 180 -> 88-92 at 09:53-09:54, pos (1264,500) -> (1272,520).
+2. **Engine-wide, the loss coefficient a1 (`m_loss_k`)** is already documented as unsourced (tuning.rs,
+   morale_cohesion.md). Bodies break at 10.7-24.8% loss after 15-30 min of melee, where the sources' wall lasted
+   about seven hours. A sourced rate law would have to come from engagement-duration data (e.g. Helmbold's
+   attrition/breakpoint tables, the CDB90 set), fitting the loss rate at which a defender breaks, not this
+   battle's score. Proposal only; not done here (no sourced value in hand).
+3. **`helpless_k` on a shield wall held on two faces.** Du Picq's text is about men struck without being able to
+   strike back. A packed body whose front rank still fights back (`can_reply` true, melee nonzero) books the full
+   m_unanswered x packed. A derivation would scale the drain by the share of the packed men exposed to blows
+   (front and rear ranks), not the whole packed share. This touches the press (pursuit and casualties area);
+   proposal only.
+
+No fix is landed: every sourced lever found lies in another agent's area, and a1 has no sourced value. Hastings
+stays at about 63.
+
 ## Sources read for this report
 
 - Florence (John) of Worcester, 1066, translation at saxonhistory.co.uk/Battle_of_Hastings_1066AD_Florence_of_Worcester.php

@@ -176,6 +176,13 @@ when they land work. Keep entries short and link to the audit report.
   the English collapse at dusk; Harold, Gyrth and Leofwine are killed in 0-8% of runs.
 - [open] Hastings face3 16.4 -> 25.1% and Agincourt 8.3 -> 11.6% with the leader switches (audit 4 seeds, 300 s
   snaps): the Normans stand longer on the slope; not traced body by body.
+- [open] Phase pass (circ_hastings_report.md, phase section): the first divergence is P2, 09:50-10:30. An east-wing
+  fyrd body in Hold steps ~25 m down the slope and wheels (facing 180 -> 88-92, seed 1), is taken in the rear by
+  the Flemish knights, packs (`packed` 1.0) and routs at 10:11-10:17 (seeds 1, 3); the line rolls up westward and
+  the army breaks at 10:58-11:41 against 16:00-18:30. Drain shares over 8 routs: L 28%, U 26% (all `helpless_k`,
+  not arrows: fire 0, can_reply true), X 16%, F 9%, S 8%, C 6%, A 4%, T 4%. Owners: facing/change of front (the
+  wheel), the press (helpless_k on a wall still fighting back), a1 (unsourced; needs an engagement-duration
+  breakpoint source). No fix landed.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 
