@@ -149,7 +149,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.
 - [done nobay_k, dm_] Men without bayonets do not stand in a bayonet fight: militia-British contact 17-184 -> 9-58 body-min (seeds 1-8); 16 seeds 72.2 -> 72.5, us 16 of 16 (circ_cowpens_report.md). Was: P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
-### Thermopylae (78), Pharsalus (81)
+### Thermopylae (80.5), Pharsalus (81)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
 - [done e03814a] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
@@ -175,7 +175,10 @@ when they land work. Keep entries short and link to the audit report.
   against 1,700-3,300; Spartans 27-50% killed). Persian foot kill almost no hoplites in melee, so Leonidas' fall in
   the sortie (7.224) is rare (31-44%).
 - [open, no source for a rate] Thermopylae: spears broken, fighting with swords (Hdt. 7.224.1).
-- [blocked movement] Thermopylae: Hydarnes' column is still on the mountain at 10:30 in most runs.
+- [done HYD] Thermopylae: Hydarnes' column reaches the rear. The attack is keyed on half the column arrived (7.225.1),
+  not the first company; the via follows the path road to its end; pace quick (7.218.3). 32 seeds 77.7 -> 80.55,
+  th_d3_hydarnes 19 -> 69%.
+- [wip] Thermopylae: `last_stand` doctrine (no rout, no surrender; Hdt. 7.220-225), and the hillock's missiles (7.225.3).
 
 ### Zama (78; local 8 seeds 81.9 on 2026-12-02 main)
 - [open] P3, the first divergence: Masinissa beats the Numidian allies at 07:12 and is recalled at once to the

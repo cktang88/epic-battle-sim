@@ -171,3 +171,35 @@ what the sim misses:
 
 Herodotus also gives the source for broken spears: at Plataea "the barbarians laid hold of the spears and broke them
 short" (9.62.2 [V]), as at Thermopylae 7.224.1. Neither passage gives a rate, so broken spears stay unencoded.
+
+## 7. Hydarnes' column reaches the rear
+
+**Why it was still on the mountain at 10:30** (seed 1, 300 s snaps):
+1. **The attack was triggered by the first arrival.** The order was keyed on `zone_held greek_rear`. The first company
+   to reach the road (one body of ten, 09:42) satisfied it for the whole column. The nine bodies still up the path were
+   then sent along the attack's single waypoint (2600,385), straight down through the forest at the cliffs. One stood
+   against the cliff tip at (2597,520) from 09:45 to after 11:00. Others reached the road only at 10:50-11:00.
+2. **The move's waypoints stopped short.** They ended at (2650,1050), short of the end of the path road at the coast
+   road, (2800,700) and (2860,420). Bodies cut the corner toward the cliff.
+3. **The pace was `walk`.** Herodotus has the column go "down the mountain as fast as possible" (7.218.3 [V]).
+
+**Fixes (data).**
+- Pace quick.
+- The via follows the path road to its end, east of the pass. The path ends at Alpenus (7.216 [V]).
+- The attack fires when half the column has reached the end of its march: `reached` 0.5. Herodotus has the fight go
+  on "until the men with Epialtes arrived" (7.225.1 [V]).
+- The Greeks' withdrawal to the hillock still keys on the first of them appearing in the rear.
+
+**What was not changed.** The 09:00 departure is a design value [D]. Herodotus has the descent start soon after dawn
+(7.218.3) and Xerxes time his attack to it (7.223.1). But the map's path, about 2.5 km from the Phocian post to the
+coast road, is shorter than the real descent, so a dawn start would bring the column down before the sortie. The
+departure time compensates for the compressed frame.
+
+**Results** (battle fidelity, Thermopylae):
+
+| | Seeds 0-15 | Seeds 16-31 | 32 seeds | th_d3_hydarnes (0-15) | k_hydarnes_rear (0-15) |
+|---|---|---|---|---|---|
+| Before | 77.5 | 77.9 | 77.7 | 19% | 56% |
+| After | 80.8 | 80.3 | **80.55** | **69%** | **75%** |
+
+`battlesim inv`, seeds 1-4: 0 in every count. Data only.

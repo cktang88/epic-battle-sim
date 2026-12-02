@@ -1086,22 +1086,31 @@
      [
       2650,
       1050
+     ],
+     [
+      2800,
+      700
+     ],
+     [
+      2860,
+      420
      ]
     ],
-    "pace": "walk",
+    "pace": "quick",
     "deploy": "column",
     "immediate": true
    },
-   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223). Herodotus 7.225 has his men appear in the Greek rear only after the sortie and the fight over Leonidas' body, so the descent starts with Xerxes' attack; the departure time is [D]. The men march by the path one body behind another (deploy column: the Anopaia is a mountain path, Hdt 7.216), not in the scattered order they stood in round the Phocian post"
+   "note": "Hydarnes, ignoring the Phocians, descends the mountain toward the Greek rear, timed to Xerxes' attack at the filling of the agora (Hdt 7.217, 7.223). Herodotus 7.225 has his men appear in the Greek rear only after the sortie and the fight over Leonidas' body, so the descent starts with Xerxes' attack; the departure time is [D]. The men march by the path one body behind another (deploy column: the Anopaia is a mountain path, Hdt 7.216), not in the scattered order they stood in round the Phocian post. Pace quick: they 'went down the mountain as fast as possible' (Hdt 7.218.3 [V, Godley/Perseus]; was walk). The via follows the map's path road to its end at the coast road east of the pass (2800,700), (2860,420) (Alpenus, 7.216 [V]); it used to stop at (2650,1050), and the column then cut straight down through the forest to the cliff edge, where a body stuck at (2597,520) for over an hour (seed 1). circ_thermopylae_report.md 7."
   },
   {
    "at": "07:45",
    "when": {
-    "zone_held": {
-     "zone": "greek_rear",
-     "side": "persian"
+    "reached": {
+     "command": "hydarnes",
+     "frac": 0.5
     }
    },
+   "trigger_note": "Was zone_held greek_rear: the first company to reach the road (seed 1: one body of ten, 09:42) turned the whole column, and the nine still on the mountain path were sent straight at the Spartans across the cliffs. Herodotus has the attack when 'the men with Epialtes arrived' (7.225.1 [V]): the force, read as half the column at the end of its march (reached, the rule's half). The Greeks' withdrawal to the hillock still keys on the first of them in their rear.",
    "to": "hydarnes",
    "from": "persians",
    "order": {
