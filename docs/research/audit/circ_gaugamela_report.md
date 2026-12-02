@@ -1,0 +1,47 @@
+# Gaugamela: phase-by-phase history match (dpm_, 2026-12-02)
+
+Base: origin/main 746cd04 (8 seeds local, 24 seeds on the pod for the `nerve_once_k` gate). Docs only: no input
+change was found that the sources support without conflict. Sources: Arrian *Anab.* 3.8-15 (Chinnock), Curtius
+4.12-16 (Latin), Diodorus 17.55-61 (Welles), as verified in docs/research/grading/gaugamela.md section 8 and
+docs/research/review/gaugamela_review.md **[V]**; Diodorus 17.57.5-59.2 re-read this session on LacusCurtius
+**[V]**. No source gives a clock time: the times are the scenario's frame (oblique 07:00, flank fight 07:15,
+wedge 07:45).
+
+## Troops' state, ground, arrival
+
+| Item | Source | Encoded | Change |
+|---|---|---|---|
+| Persians stood to arms all night, fearing a night attack; tired at dawn | Arrian 3.11.1-2 (conduct doc) | encoded: Persian rest 0.25-0.3 (per_left 0.3, per_centre 0.25, per_right 0.28) | none |
+| Macedonians rested after Alexander refused the night attack | Arrian 3.10.1-4 (conduct doc) | encoded: rest 0.8-0.9 | none |
+| Ground levelled for the chariots; rough ground beyond Alexander's right | Arrian 3.8.7, 3.13.2 [V] | `levelled` zone x 1700-4900, plough east of 4900 | none |
+| Baggage "haud procul acie" | Curtius 4.13.35 [V via review] | camp 1.2 km behind the second line | none: no distance is given; recorded |
+
+## Phases: history against the sim (8 seeds; seed-1 trace)
+
+| Phase | History | Sim (median; seed 1) | Match |
+|---|---|---|---|
+| P1 06:30 deployment | Macedonian order right to left, second line, angled guards; Persian line overlapping both wings (Arrian 3.11-12) | all d0630 keyframes 0.98-1.00 | yes |
+| P2 07:00 oblique march, Persians parallel | Arrian 3.13.1-2; Curtius 4.15.1-2; Diodorus 17.57.6 | d0700 keyframes 0.94-1.00; `oblique` passes | yes |
+| P3 the chariots and the right-flank cavalry fight | Arrian: the Persian left rides round, the cavalry fight, *then* the chariots (3.13.2-5). Diodorus 17.58.2: "First the scythed chariots swung into action", the cavalry after (59.2). Chariots mostly fail against the javelin-men (Arrian 3.13.5-6, Curtius 4.15.14-17); Diodorus 17.58.3-5 has them kill and maim many | chariots launched 06:42 when the line comes within 220 m, in contact 06:45; flank guard 06:54; chariots refused by the hypaspists and Simmias, rout and rally; only 19% disabled within 25 min (chariots_l 0.36). The Agrianians and javelin-men are Evading, not meeting the chariots | partly: the order (chariots first) is Diodorus' and not a divergence; chariot attrition is lower than Arrian's |
+| P4 07:45 the gap and the wedge at Darius; Simmias halts; Mazaeus round Parmenion's left | Arrian 3.14.1-6; Curtius 4.15.20; Diodorus 17.60.1-7 | wedge first contact 07:24 (k_wedge_darius 0.59) but the Companions fight piecemeal: in seed 1 the eight ilai strike chariots, levy infantry, Indian horse and the Greek mercenaries in turn (07:40-08:00) and one ile pursues off the north edge; mac_comp at 07:45 is 430 m east of Darius' post (0.42). Simmias halts (1.00); Mazaeus contacts Parmenion 07:13 but stands 600-1,000 m west of the flank (d0745_per_right 0.26) | **first divergence**: the wedge's single drive at Darius and Mazaeus' envelopment |
+| P4b the raid on the baggage; the second line faces about | Arrian 3.14.5 | raid reaches the camp in 7 of 8; the rear guard (Thracians) meets it, the second line never does (k_second_baggage 0.06) | no |
+| P5 Darius flees, the centre breaks | Arrian 3.14.3; Curtius 4.15.32 | darius_flees 1.00, per_breaks 1.00, mac_win 8/8 | yes |
+| Losses | Macedonian dead ~100-500; Persian very heavy | Mac dead 1.2% (gau_mac_killed 0.84), fire 1,242 of 1,948 lost in seed 1 (horse archers and archers) | partly |
+
+## Why P4 diverges (not an input)
+- **The wedge comes apart.** A Companion `attack` on `per_royal` with `pursue: true` gives each ile its own
+  nearest enemy: the front-fragmentation item (engine-realism / tactics owners). No sourced input changes it.
+- **Mazaeus stops short** of Parmenion's flank: the cavalry envelopment stopping short (recorded in the review,
+  section 6; engine).
+- **The second line**: Arrian 3.14.5 names the commanders of the reserve phalanx. The review tried an order for it
+  (8 seeds: -4, alexander_survives 8/8 -> 6/8) and reverted it; not retried here.
+- P3's chariot ordering is a source conflict (Arrian vs Diodorus 17.58.2 [V]); the scenario follows Diodorus and
+  the contact keyframe's 07:25 is the scenario frame, so no change.
+
+## Results
+No data change. `nerve_once_k` (landed for Marathon): Gaugamela 24 seeds 82.0 -> 82.2 (noise).
+
+## Still open
+- P4: the Companion wedge as one body at Darius (tactics/front fragmentation); Mazaeus' envelopment (engine).
+- P4b: second line facing about (order; previously tried and reverted).
+- P3: the javelin-men evade the chariots instead of meeting them (Arrian 3.13.5-6).

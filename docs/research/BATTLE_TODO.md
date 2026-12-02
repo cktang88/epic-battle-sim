@@ -155,7 +155,7 @@ when they land work. Keep entries short and link to the audit report.
   the re-form order fires at 09:38, only after the second line is beaten.
 
 ### Marathon (81.4 at 24 seeds; gr 24)
-- [done nerve_once_k, circ_marathon_report.md] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
+- [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
   blocks re-rolled the charge nerve test (~7 tests per run-in, most taxeis faltered short); `nerve_once_k` keeps one
   test per charge run (circ_marathon_report.md).
 - [blocked deep-column push; cohesion] P3, the first divergence: the Persians and Sacae never break the 4-deep
@@ -166,10 +166,25 @@ when they land work. Keep entries short and link to the audit report.
   close-to-melee switch (Hdt. 9.62) was tried, did not move P3, and was not kept.
 
 ### Gaugamela (82)
-- [open] The circumstances pass and the phase-by-phase pass (queued).
+- [done docs] Phase pass (circ_gaugamela_report.md): P1-P2 match; P3 chariots before the cavalry fight is
+  Diodorus 17.58.2's order (Arrian has the reverse), so not a divergence; chariot attrition low (chariots_l 0.36),
+  the javelin-men evade instead of meeting them (Arrian 3.13.5-6).
+- [blocked front fragmentation] P4, the first divergence: the Companion ilai fight piecemeal (chariots, levy foot,
+  Indian horse, mercenaries) instead of one wedge at Darius; one ile pursues off the map.
+- [open] P4: Mazaeus stops 600-1,000 m short of Parmenion's flank (cavalry envelopment).
+- [open] P4b: the second line never faces about on the raiders (Arrian 3.14.5); an order was tried in the realism
+  review and reverted.
 
-### Pydna (86), Agincourt (86)
-- [open] The circumstances pass, to confirm the scores hold for the right reasons.
+### Pydna (86.7 at 24 seeds)
+- [done docs] Phase pass (circ_pydna_report.md): the win, the collapse after the gaps and the picked men's end
+  hold for the sourced reasons.
+- [blocked Pydna mechanisms] P3, the first divergence: the Paelignians lose under 1% against the sarissae and do
+  not fall back toward Olocrus (Livy 44.40.7-8; Plut. Aem. 20.1-5).
+- [blocked pursuit/casualties] Roman dead 1.9% against 0.3% (Roman maniples rout inside the gaps); Macedonian dead
+  half of Livy's.
+
+### Agincourt (86)
+- [open] The circumstances pass, to confirm the score holds for the right reasons.
 
 ## Held-out battles
 These are agent-run only; the main session never reads the held-out files. Scores: Adrianople 89, Carrhae 83,
