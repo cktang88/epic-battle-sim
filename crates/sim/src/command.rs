@@ -1543,6 +1543,7 @@ impl World {
             let q = self.els[e].quality;
             self.els[e].morale -= shock * (1.3 - 0.6 * q);
             self.els[e].cohesion -= shock * 0.4;
+            self.els[e].coh_acc[5] += shock * 0.4;
         }
         let side = self.cmds[c].side as usize;
         // the commander-in-chief's fall shakes the whole army (wherever the scenario puts him)

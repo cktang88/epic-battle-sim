@@ -1295,6 +1295,7 @@ impl World {
                         if self.walk_up_ok(i, ti, horse_vs_elephant, gap) {
                             let e = &mut self.els[i];
                             e.walk_up = mill;
+                            e.coh_acc[6] += e.cohesion.min(0.12);
                             e.cohesion = (e.cohesion - 0.12).max(0.0);
                             e.morale -= 0.04;
                             let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
@@ -1314,6 +1315,7 @@ impl World {
                         e.charge = None;
                         e.act = Act::Milling;
                         e.mill_left = mill;
+                        e.coh_acc[6] += e.cohesion.min(0.12);
                         e.cohesion = (e.cohesion - 0.12).max(0.0);
                         e.morale -= 0.04;
                         e.goal = e.pos + retreat * 300.0;
@@ -1590,6 +1592,7 @@ impl World {
             e.mdrain_acc[7] += hit;
         }
         if kc > 0.0 {
+            e.coh_acc[2] += e.cohesion.min(kc * d * esc);
             e.cohesion = (e.cohesion - kc * d * esc).max(0.0);
         }
     }
@@ -1711,6 +1714,7 @@ impl World {
             let t = &mut self.els[ti];
             t.breach_left = 60.0;
             t.flank_hit_left = 60.0;
+            t.coh_acc[3] += t.cohesion.min(0.2);
             t.cohesion = (t.cohesion - 0.2).max(0.0);
             // (breach_once_k) once per breach, re-armed when the files close (morale.rs)
             let once = self.tun.breach_once_k;
@@ -1903,6 +1907,9 @@ impl World {
                     e.first_melee_t = self.t;
                 }
                 e.melee_s += self.dt;
+                if e.coh_low_s < 0.0 && e.cohesion < 0.35 {
+                    e.coh_low_s = e.melee_s;
+                }
             }
         }
         if self.tun.reserve_shock > 0.0 {
@@ -2566,6 +2573,9 @@ impl World {
             // an obstacle behind them (compression_crush.md). `cramped` is that compression.
             let cramped = l_cramped.max(self.tun.give_ground_disorder);
             let l = &mut self.els[loser];
+            let c0 = l.cohesion;
+            // (push_order_k) foot that cannot give ground is packed (press_k above): that is its disorder
+            let cramped = if self.tun.push_order_k > 0.0 && self.tun.press_k > 0.0 && l.kind == Kind::Infantry { 0.0 } else { cramped };
             if self.tun.push_coh_k > 0.0 {
                 // (push_coh_k) disorder = ground given while cramped / the slack between its ranks
                 let rd = self.reg.formations[l.form].rank_d;
@@ -2575,6 +2585,7 @@ impl World {
             } else {
                 l.cohesion = (l.cohesion - mag * self.tun.push_coh * dt / 60.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
             }
+            l.coh_acc[1] += c0 - l.cohesion;
             // (pedem_k) a body stepping back from the points in its ranks is not being shoved
             let shoved = if pedem { 1.0 - held } else { 1.0 };
             l.push_tick = (l.push_tick + mag * share * shoved).min(1.0);
@@ -2733,6 +2744,7 @@ impl World {
                         e.mode = Mode::Withdraw;
                         e.recoil = true;
                         e.goal = e.pos + retreat * 300.0;
+                        e.coh_acc[6] += e.cohesion.min(0.1);
                         e.cohesion = (e.cohesion - 0.1).max(0.0);
                         // (line_room_k >= 2) not into the ground of its own supports behind it
                         let d = if self.tun.line_room_k >= 2.0 { self.room_step(c, retreat, 10.0) } else { 10.0 };
@@ -3425,9 +3437,11 @@ impl World {
                         touched[j] = true;
                         let v = &mut self.els[j];
                         v.trampled += lost;
+                        v.coh_acc[7] += v.cohesion * lost.min(1.0);
                         v.cohesion = (v.cohesion * (1.0 - lost)).max(0.0);
                     } else {
                         let v = &mut self.els[j];
+                        v.coh_acc[7] += v.cohesion.min(0.03 * self.dt);
                         v.cohesion = (v.cohesion - 0.03 * self.dt).max(0.0);
                     }
                 }

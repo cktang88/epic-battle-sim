@@ -550,7 +550,9 @@ impl World {
                 }
             }
             // cohesion
+            let c0 = e.cohesion;
             e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
+            e.coh_acc[0] += c0 - e.cohesion;
             if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
                 let regen = self.reg.formations[e.form].regen;
                 // (ground_dress_k) files are re-dressed only as well as the ground under them lets:
@@ -567,8 +569,13 @@ impl World {
                     1.0
                 };
                 if e.cohesion < top {
+                    let c0 = e.cohesion;
                     e.cohesion = (e.cohesion + 0.06 * regen * (0.5 + e.drill * 0.5) * dtm).min(top);
+                    e.coh_acc[10] += e.cohesion - c0;
                 }
+            }
+            if e.cohesion >= 0.999 {
+                e.coh_acc = [0.0; 11];
             }
             e.suppression *= (-dt / 30.0).dexp();
             // fatigue recovery
@@ -764,6 +771,20 @@ impl World {
                     self.rout_drain_pre[(side as usize).min(3)][k] += self.els[i].mdrain_acc[k] as f64;
                 }
             }
+            if let Some(n) = crate::dbg_env("BSIM_DEBUG_COHROUT") {
+                let e = &self.els[i];
+                if e.melee_s > 0.0 && e.name.starts_with(&n[..]) {
+                    eprintln!("RT side {} pre {} {} melee_min {:.1} low_min {:.1} loss {:.3} coh {:.2} acc {:?}", side, pre, e.name.replace(' ', "_"), e.melee_s / 60.0, e.coh_low_s / 60.0, e.losses() / e.men0.max(1.0), e.cohesion, e.coh_acc.iter().map(|x| (x * 100.0).round() / 100.0).collect::<Vec<_>>());
+                }
+            }
+            if pre && self.els[i].melee_s > 0.0 {
+                let mut a = self.els[i].coh_acc;
+                // [9]: not attributed (the window starts at full order)
+                a[9] = (1.0 - self.els[i].cohesion + a[10] - a[..9].iter().sum::<f32>()).max(0.0);
+                for k in 0..11 {
+                    self.rout_coh_pre[(side as usize).min(3)][k] += a[k] as f64;
+                }
+            }
             if self.els[i].melee_s > 0.0 {
                 let lf = self.els[i].losses() / self.els[i].men0.max(1.0);
                 self.rout_melee.push((side, self.els[i].melee_s / 60.0, lf, pre));
@@ -893,6 +914,7 @@ impl World {
                     let e = &mut self.els[j];
                     e.morale -= hm;
                     e.cohesion = (e.cohesion - hc).max(0.0);
+                    e.coh_acc[5] += hc;
                 } else {
                     self.news_q.push((self.t + d / courier, j as u32, hm, hc));
                 }
@@ -902,6 +924,7 @@ impl World {
             let w = if d <= r { 1.0 } else { r / d };
             e.morale -= mor * w * (1.3 - 0.6 * e.quality);
             e.cohesion = (e.cohesion - coh * w).max(0.0);
+            e.coh_acc[5] += coh * w;
         }
     }
 
@@ -1035,6 +1058,7 @@ impl World {
                 if e.fighting() {
                     e.morale -= hm;
                     e.cohesion = (e.cohesion - hc).max(0.0);
+                    e.coh_acc[5] += hc;
                 }
             } else {
                 k += 1;

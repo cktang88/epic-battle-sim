@@ -59,7 +59,13 @@ impl World {
         crate::prof::time("melee_phase", || self.melee_phase());
         crate::prof::time("rampage_phase", || self.rampage_phase());
         crate::prof::time("morale_phase", || self.morale_phase());
+        let coh0: Vec<f32> = self.els.iter().map(|e| e.cohesion).collect();
         crate::prof::time("movement_phase", || self.movement_phase());
+        for (e, c0) in self.els.iter_mut().zip(coh0) {
+            if e.cohesion < c0 {
+                e.coh_acc[8] += c0 - e.cohesion;
+            }
+        }
         crate::prof::time("physio_phase", || self.physio_phase());
         crate::prof::time("army_phase", || self.army_phase());
         if self.tun.offmap_pool_k > 0.0 {

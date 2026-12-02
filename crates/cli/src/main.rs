@@ -203,6 +203,15 @@ fn real_main() {
                 }
             }
             for si in 0..w.sides.len() {
+                let d = w.rout_coh_pre[si.min(3)];
+                let tot: f64 = d[..10].iter().sum();
+                if tot > 0.0 {
+                    let n = ["cas", "push", "ground", "breach", "2nd-front", "news", "charge", "trample", "move", "other"];
+                    let parts: Vec<String> = (0..10).map(|k| format!("{} {:.0}%", n[k], 100.0 * d[k] / tot)).collect();
+                    println!("  {} cohesion lost before routs before the army break, by cause: {} (regained {:.0}%)", w.sides[si].id, parts.join(" "), 100.0 * d[10] / tot);
+                }
+            }
+            for si in 0..w.sides.len() {
                 let mut v: Vec<(f32, f32)> = w.rout_melee.iter().filter(|r| r.0 as usize == si).map(|r| (r.1, r.2)).collect();
                 if v.is_empty() {
                     continue;

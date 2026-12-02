@@ -2056,6 +2056,19 @@ pub struct Tuning {
     /// 1-2% losses, breach 55-66% of their pre-break drain, contagion_report.md).
     /// Adopted (default 2): contagion_report.md 4.
     pub breach_once_k: f32,
+    /// (push_order_k) 1 = a body of foot losing the shove while it cannot give ground loses its
+    /// order through its compression alone: the ground it cannot give closes up the slack between
+    /// its ranks (`packed`, press_k; compression_crush.md 4), which already takes the share of men
+    /// able to strike and ward, the wounded's escape and the crush; no further flat cohesion loss
+    /// of push_coh 0.3/min x imbalance (unsourced, rates_audit F7 "PROVISIONAL") is taken for the
+    /// same compression (modeling_principles 3). Close order held for hours under the shove: lines
+    /// stood at a safety distance with brief flurries and stepped back to re-impose it (Sabin, JRS
+    /// 90, 2000, pp. 4-7, 14-15); the break came from a breach, a shock or the accumulation of
+    /// casualties and fatigue, not from order melting in minutes. Horse keeps the old term.
+    /// 0 = old (Cannae s1-2: the maniples' cohesion fell below the breach threshold 0.35 after a
+    /// median 7 minutes of melee, push 41% of the loss; cohesion_report.md). Adopted (default 1):
+    /// 24 seeds -1.4 (neutral, threshold 16), inv 0; cohesion_report.md 5.
+    pub push_order_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2415,6 +2428,7 @@ impl Default for Tuning {
             press_once_k: 1.0,
             rout_shock_k: 1.0,
             breach_once_k: 2.0,
+            push_order_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,

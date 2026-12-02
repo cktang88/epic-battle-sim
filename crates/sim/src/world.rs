@@ -358,6 +358,12 @@ pub struct Element {
     pub mdbg: [f32; 9],
     /// Integral of mdbg (morale drained per cause) since the start (instrumentation).
     pub mdrain_acc: [f32; 9],
+    /// Cohesion lost per cause since the body was last fully dressed (instrumentation):
+    /// [casualties, push, ground given, breach, second front, news/leader, charge/recoil/evade,
+    /// trample, movement phase, -, regained]
+    pub coh_acc: [f32; 11],
+    /// Seconds of melee at which cohesion first fell below the breach threshold 0.35 (-1: not yet; instrumentation)
+    pub coh_low_s: f32,
     // ---- depth bands (docs/design/subunits.md phase 1). A close-order body is a FRONT band (the
     // ranks that strike: formation melee_ranks, at least 1) and a REAR band (the rest). The scalar
     // `morale` and `fatigue` above are the men-weighted means of the bands; each band is stored as
@@ -646,6 +652,8 @@ pub struct World {
     pub rout_drain: [[f64; 9]; 4],
     /// the same, for the routs before the side's army broke
     pub rout_drain_pre: [[f64; 9]; 4],
+    /// Per side: cohesion lost by cause (Element::coh_acc) of bodies routing after melee before the army broke
+    pub rout_coh_pre: [[f64; 11]; 4],
     pub grid: crate::spatial::Grid,
     /// Each element's oriented box as of the last grid rebuild (perceive and fire use it; sin/cos once per tick).
     pub obbs: Vec<crate::geom::Obb>,
@@ -804,6 +812,7 @@ impl World {
             path_cache: Default::default(),
             rout_drain: [[0.0; 9]; 4],
             rout_drain_pre: [[0.0; 9]; 4],
+            rout_coh_pre: [[0.0; 11]; 4],
             grid: crate::spatial::Grid::new(1.0, 1.0, 100.0),
             obbs: vec![],
             obb_keys: vec![],
@@ -1267,6 +1276,8 @@ impl World {
                 rest,
                 mdbg: [0.0; 9],
                 mdrain_acc: [0.0; 9],
+                coh_acc: [0.0; 11],
+                coh_low_s: -1.0,
                 recoil: false,
                 fails: 0.0,
                 fail_tgt: u32::MAX,

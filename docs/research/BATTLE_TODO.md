@@ -14,8 +14,14 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
-- [wip] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae, Pharsalus and
-  Cynoscephalae.
+- [done push_order_k] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae,
+  Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
+  double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
+  maniples reaching cohesion < 0.35: 87/101 -> 49/99 of the routed.
+- [open, movement owner] Router passage disorder (movement.rs `separate`): 0.3/min of cohesion per overlapping fugitive
+  body per tick, summed over routers, unsourced. A router stuck inside a formed friend dissolves its order. It is now
+  the largest cohesion term before routs (29-68% at Cannae, Cynoscephalae, Pharsalus, Hastings; cohesion_report.md,
+  Still open). Should be a per-passage loss (share of files crossed), not per tick of overlap.
 - [wip] Passage of lines: formed archer blocks pin their own infantry and knights behind them (the Hastings stand-off).
   The loose-body overlap at Cannae seeds 2 and 3 blocks `halt_feed_k`.
 - [wip] Ground drying is a flat 1/24 per hour (env.rs). Replace it with a sourced evaporation formula from temperature,
@@ -31,7 +37,7 @@ when they land work. Keep entries short and link to the audit report.
 ## Per battle (weakest first)
 
 ### Leuctra (60)
-- [blocked deep-column push; cohesion at low loss] P4, the fight round the king, is the first divergence (phase pass 2475a16: P1-P3 match; no missing sourced input found; 8 seeds 62.7, B 4 / S 4). The fronts lock and the 12-deep Spartiates are never
+- [blocked deep-column push] (push_order_k landed: foot no longer loses order for losing the shove; the Spartiates' cohesion 0 not re-checked; 24 seeds 67.2 -> 64.9, noise) P4, the fight round the king, is the first divergence (phase pass 2475a16: P1-P3 match; no missing sourced input found; 8 seeds 62.7, B 4 / S 4). The fronts lock and the 12-deep Spartiates are never
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).
 - [open] The mechanism by which a deep column drives back a shallower line (Xen. Hell. 6.4.12-14).
@@ -65,7 +71,7 @@ when they land work. Keep entries short and link to the audit report.
   pocket (Polybius 3.115.8). A zone-only trigger never fires (8 seeds 73.8, k_libyan flanks "no contact"),
   because the Romans never push into the pocket (next item). Needs an enemy-kind filter on `enemy_near`
   (triggers owner).
-- [blocked cohesion] P4: the Roman maniples rout at low loss before the crescent yields, so there is no pocket,
+- [blocked router passage] (push_order_k landed: maniples below cohesion 0.35 87/101 -> 49/99 of routs; the rest is fugitives standing inside the maniples, 68% of their order lost) P4: the Roman maniples rout at low loss before the crescent yields, so there is no pocket,
   the Libyan flank contacts come late or from the wrong side, and Hasdrubal's rear charge is late
   (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.
 
@@ -84,7 +90,7 @@ when they land work. Keep entries short and link to the audit report.
 ### Cynoscephalae (74)
 - [done 402b61d] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
 - [done 1d3d704] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
-- [blocked cohesion at low loss] The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
+- [blocked router passage] (push_order_k landed; Macedonian order now lost to fugitives, 57%, and the breach, 30%) The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
 ### Waterloo (76.0 at 16 seeds; al 16)
@@ -113,7 +119,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done e03814a] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
   with `driven_k` (the lash gives the will to close, so they go in and break sooner instead of standing off). 32 seeds
   78.6 -> 78.2 (noise). circ_thermopylae_report.md.
-- [blocked melee/cohesion owner (co_)] Pharsalus: the frontal exchange. Pompeian pila outnumber Caesar's 550 to 254
+- [open] (push_order_k landed: Caesarian cohorts below cohesion 0.35 26/67 -> 1/63 of routs; they now rout on loss, 82% of their order lost to casualties; 24 seeds 71.0 -> 77.3) Pharsalus: the frontal exchange. Pompeian pila outnumber Caesar's 550 to 254
   (900 against 518 files on the same front), and Caesar's cohorts rout at about 21% loss in 20-40 min. The six cohorts'
   lines are broken through in melee with the horse (they hold in 19-25% of runs). Breach_once_k 0 gives 82 at 8 seeds.
 - [open] Pharsalus: Frontinus' ten-deep lines (verified) and Plutarch's 'close array' (Caes. 44.7, verified) left

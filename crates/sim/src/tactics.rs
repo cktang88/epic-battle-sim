@@ -497,7 +497,9 @@ impl World {
         let d = (g[2] - e.turned_rear).clamp(-rate / 2.0, rate / 2.0);
         e.turned_rear += d;
         if cost > 0.0 {
+            let c0 = e.cohesion;
             e.cohesion = (e.cohesion - self.tun.second_front_cost * cost * (1.3 - 0.6 * q)).max(0.0);
+            e.coh_acc[4] += c0 - e.cohesion;
         }
     }
 
