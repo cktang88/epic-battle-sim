@@ -18,10 +18,17 @@ when they land work. Keep entries short and link to the audit report.
   Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
   double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
   maniples reaching cohesion < 0.35: 87/101 -> 49/99 of the routed.
-- [open, movement owner] Router passage disorder (movement.rs `separate`): 0.3/min of cohesion per overlapping fugitive
-  body per tick, summed over routers, unsourced. A router stuck inside a formed friend dissolves its order. It is now
-  the largest cohesion term before routs (29-68% at Cannae, Cynoscephalae, Pharsalus, Hastings; cohesion_report.md,
-  Still open). Should be a per-passage loss (share of files crossed), not per tick of overlap.
+- [done router_pass_k] Router passage disorder (movement.rs `separate`): was 0.3/min of cohesion per overlapping
+  fugitive body per tick, summed over routers, unsourced. Now a state: the files the fugitives stand among are out of
+  order while they are there (lane x penetration x crowd), once per passage (Polybius 15.13.9, Xen. Hell. 6.4.13,
+  Froissart, Livy 8.8; cohesion_report.md 6). Also breach_coh_k: the breach's -0.2 is now the share of files broken
+  through, once per breach. Cannae Romans' loss at rout before the break 10.4% -> 21.1%.
+- [open] Fugitives enter formed friends instead of seeking the intervals (Livy 8.8) or being refused with levelled
+  spears (Polybius 15.13.9): routing paths (movement).
+- [open] Casualty disorder 1.2 x share lost (morale.rs) has no source; du Picq's rank relay argues it should be small
+  while ranks remain (cohesion_report.md 6).
+- [open, co_] Cowpens: since nobay_k (b686ce8) the British companies break at low loss under militia fire before
+  reaching Howard (k_line_howard 0.62 -> 0.19); trace the breaking term.
 - [done 045b533] Passage of lines: formed light troops before their own line fall back through it when it comes
   up behind them to close (Vegetius 2.17, Polybius 15.9.9-10, WP II.17); Hastings knights stuck 59-64% -> 8-9%
   (passage_report.md).

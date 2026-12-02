@@ -1736,8 +1736,17 @@ impl World {
             let t = &mut self.els[ti];
             t.breach_left = 60.0;
             t.flank_hit_left = 60.0;
-            t.coh_acc[3] += t.cohesion.min(0.2);
-            t.cohesion = (t.cohesion - 0.2).max(0.0);
+            // (breach_coh_k) the files the enemy came through, once per breach (tuning.rs)
+            let dc = if self.tun.breach_coh_k > 0.0 {
+                match (t.breach_shk, hit) {
+                    (false, Some(h)) => h.iter().filter(|&&x| x).count() as f32 / NSEG as f32,
+                    _ => 0.0,
+                }
+            } else {
+                0.2
+            };
+            t.coh_acc[3] += t.cohesion.min(dc);
+            t.cohesion = (t.cohesion - dc).max(0.0);
             // (breach_once_k) once per breach, re-armed when the files close (morale.rs)
             let once = self.tun.breach_once_k;
             if once <= 0.0 || !t.breach_shk {

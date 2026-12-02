@@ -2160,6 +2160,29 @@ pub struct Tuning {
     /// median 7 minutes of melee, push 41% of the loss; cohesion_report.md). Adopted (default 1):
     /// 24 seeds -1.4 (neutral, threshold 16), inv 0; cohesion_report.md 5.
     pub push_order_k: f32,
+    /// (router_pass_k) 1 = fugitives inside a formed friend put out of order the files they stand
+    /// among, while they are there: the body's cohesion is held at or below 1 - share, share = (the
+    /// lane of its files the fugitives cover, min(1, router width / body width)) x (how far in they
+    /// are, min(1, penetration / body depth)) x min(1, router men / the men in those files). A full
+    /// passage costs the lane's share once, and the files re-dress afterwards (morale.rs regen); a
+    /// fugitive standing inside costs no more the longer it stays; passing through the intervals
+    /// (no overlap) costs nothing (Livy 8.8.9-12 [V]: the hastati fall back into the intervals of
+    /// the principes, who then fight). Polybius 15.13.9-10 [V] (Hannibal "did not allow the
+    /// survivors in their flight to mix with his own men", levelling spears to keep them out);
+    /// Xenophon Hell. 6.4.13 [V] (the beaten Spartan horse "fell foul of their own hoplites");
+    /// Froissart (Berners) on Crecy [V] (the French horse among the fleeing Genoese: "the press was
+    /// so thick that one overthrew another"). Adopted (default 1), cohesion_report.md 6. A per-tick
+    /// sweep (cost by ground crossed only) was WORSE (-57.4, 4 seeds): it lets fugitives stand in
+    /// the files at no cost. 0 = old: 0.3/min per overlapping router for every tick of overlap,
+    /// summed over routers (unsourced, rates_audit P15).
+    pub router_pass_k: f32,
+    /// (breach_coh_k) 1 = a line broken through loses the order of the files the enemy came through,
+    /// once per breach (the breach_shk latch of breach_once_k, re-armed when the files close): the
+    /// share of its lateral cells the breaching contact covered. The breach test itself needs the
+    /// order already gone (cohesion < 0.35; through a pike front, 1 - files_intact opening a gap a
+    /// man can enter), so entry through such gaps takes nothing more. 0 = old: -0.2 (unsourced)
+    /// each time the 60 s breach state is opened again. Adopted (default 1), cohesion_report.md 6.
+    pub breach_coh_k: f32,
 
     // ---- misc
     pub perceive_every: u32,
@@ -2527,6 +2550,8 @@ impl Default for Tuning {
             rout_shock_k: 1.0,
             breach_once_k: 2.0,
             push_order_k: 1.0,
+            router_pass_k: 1.0,
+            breach_coh_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
