@@ -206,3 +206,66 @@ C = HA set + ha_bow_only + swarm_front_m 200 + ha_evade_cav + ha_disengage + fei
 | leuthen | 87.0 (8) | 88.2 (7) | +1.2 | 87.0 (8) | 0 |
 Halves (1-4 / 5-8): A10 48.0/52.5, 72.6/73.6, 53.1/55.2, 67.9/54.5, 88.3/85.7; C 84.2/86.0, 82.4/68.1, =, 59.8/58.5, 86.5/89.8; B 78.0/79.7, 57.8/63.2, =, 67.9/54.5, 88.3/85.7 (B bit-identical to A10 on Rocroi, Leuthen, Bannockburn).
 Carrhae loss medians (halves): A10 Romans 2.0/5.9%, Parthians 60/56%; C Romans 26.8/34.3%, Parthians 14.8/11.9%; B Romans 16.2/21.6%, Parthians 31.6/38.7%. Source bands: Romans 15-45%, Parthians <=5%.
+
+## 2026-12-02 — run 11: which of today's adoptions cost the held-out set (RunPod; main 8050d09 = engine of a087603; old = 118189c)
+Seeds 1-16 for every label: four 4-seed jobs (seed offsets 0/4/8/12), and each battle's value is the mean of the four 4-seed fidelities. Each variant turns one switch off on main through BSIM_TUNE. Off is 0 for every switch except nobay_k, which goes 2 -> 1.
+
+**Baseline check**
+| build | adrianople | carrhae | leuthen | rocroi | bannockburn | mean |
+|---|---|---|---|---|---|---|
+| old 118189c, seeds 1-4 | 88.7 | 83.2 | 70.7 | 66.3 | 62.0 | 74.2 |
+| old 118189c, 16 seeds | 85.8 | 79.2 | 71.0 | 60.9 | 58.1 | 71.0 |
+| main, 16 seeds | 87.7 | 75.9 | 72.2 | 58.0 | 51.7 | 69.1 |
+| main − old (16) | +1.9 | −3.3 | +1.2 | −2.9 | −6.4 | −1.9 |
+
+The 74.2 in the README came from a lucky 4-seed draw: the old build at seeds 1-4 reproduces it exactly. At 16 seeds the drop is 1.9, not 5.8. Most of it is Bannockburn (−6.4), which is lower in all four seed groups (old 56.0-62.0, main 50.7-53.2).
+
+**One switch off on main** (delta = off − main; positive means the switch costs the held-out set)
+| switch off | adrianople | carrhae | leuthen | rocroi | bannockburn | mean | training delta at adoption (seeds) |
+|---|---|---|---|---|---|---|---|
+| breach_once_k | +2.7 | +3.1 | +0.8 | +0.3 | +2.2 | +1.9 | −11.3 (4, local) |
+| bend_k | +3.2 | +3.2 | +0.3 | -0.3 | +1.7 | +1.7 | −8.4 (24, with press_wall_k) |
+| fug_interval_k | +2.1 | +1.9 | -1.8 | +3.2 | +0.4 | +1.2 | −2.2 (24) |
+| line_threat_k | +3.0 | -0.8 | +0.5 | +2.5 | -0.2 | +1.0 | −1.4 (24) |
+| wheel_room_k | +2.4 | +0.9 | +0.9 | +0.7 | +0.0 | +1.0 | +0.1 (24) |
+| halt_feed_k | +1.4 | +0.3 | +1.0 | +0.6 | +0.3 | +0.7 | +14.7 (16) |
+| plate_blow_k | +0.0 | +0.4 | +0.0 | +0.0 | +3.1 | +0.7 | +0.7 (24) |
+| wall_walk_k | +1.1 | +2.4 | +0.0 | +0.0 | +0.0 | +0.7 | −2.3 (4, local) |
+| dry_et_k | +0.0 | +0.0 | +0.7 | +2.0 | +0.2 | +0.6 | +2.3 (8) |
+| screen_k | +1.5 | -0.2 | -0.4 | +2.5 | -0.4 | +0.6 | −0.9 (24) |
+| blow_fatigue_k | +1.3 | +3.8 | -3.5 | +1.8 | -0.8 | +0.5 | +12.1 (24) |
+| breach_coh_k | +1.7 | +0.5 | -0.3 | +0.3 | +0.1 | +0.5 | −2.0 (24) |
+| router_pass_k | -0.1 | +0.5 | +0.7 | +0.9 | +0.4 | +0.5 | −9.0 (24) |
+| horse_lane_k | +1.7 | -0.8 | -0.2 | +0.2 | +1.0 | +0.4 | −3.7 (24) |
+| no_pursue_k | +0.0 | +0.2 | +0.7 | +0.5 | +0.7 | +0.4 | +5.2 (24) |
+| sweep_k | +1.1 | +1.7 | -0.7 | +1.3 | -1.4 | +0.4 | +1.1 (24) |
+| nerve_once_k | +1.8 | -2.0 | -0.7 | +1.7 | +0.4 | +0.3 | +10.9 (24) |
+| press_wall_k | +1.6 | -0.8 | +0.7 | -0.1 | +0.0 | +0.3 | −8.4 (24, with bend_k) |
+| push_order_k | +0.4 | +0.3 | +1.5 | -0.5 | -0.3 | +0.3 | −1.4 (24) |
+| helpless_k | +2.2 | -1.3 | -0.6 | +0.0 | +0.5 | +0.2 | +0.5 (24) |
+| horse_doctrine_k | +0.0 | +0.0 | +1.5 | -0.4 | +0.0 | +0.2 | +1.2 (8) |
+| repulse_k | +1.2 | +0.0 | -0.4 | -0.3 | +0.2 | +0.2 | +0.2 (16) |
+| shield_hand_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.2 | +0.1 | −2.4 (24) |
+| arrow_energy_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +2.4 (24) |
+| chariot_wheel_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Hydaspes only |
+| chief_post_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | −0.9 (16, chief set) |
+| chief_rumour_k | +0.0 | +0.0 | +0.0 | -0.2 | +0.0 | -0.0 | −0.9 (16, chief set) |
+| driven_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Thermopylae only, noise |
+| dust_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Cannae only, noise |
+| edge_ground_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Waterloo only, noise |
+| eleph_amok_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Hydaspes only |
+| first_break_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.7 (4, Hydaspes only) |
+| ground_rest_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Hydaspes only |
+| nobay_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Cowpens −1.1 (4) |
+| retire_face_k | +0.0 | +0.0 | +0.0 | +0.1 | +0.0 | +0.0 | −2.2 (24) |
+| screen_pass_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +1.4 (16) |
+| standard_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Pydna only, noise |
+| unwilling_k | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | Leuctra only |
+| chief_shield_k | +0.0 | +0.0 | +0.0 | -0.9 | +0.0 | -0.2 | −0.9 (16, chief set) |
+
+**Conclusions**
+- **No switch costs the held-out mean 3 or more.** The largest costs are breach_once_k (+1.9) and bend_k (+1.7). Both were adopted on a negative but not WORSE training A/B (−11.3 at 4 seeds; −8.4 at 24 seeds with press_wall_k). These are the two adoptions whose generalisation is weakest: they cost the training suite and the held-out set together.
+- **Per battle, a few switches cost 3 or more**: bend_k (adrianople +3.2, carrhae +3.2), breach_once_k (carrhae +3.1), fug_interval_k (rocroi +3.2), plate_blow_k (bannockburn +3.1), line_threat_k (adrianople +3.0). Single-battle moves of about 3 at 16 seeds are near paired noise.
+- **Bannockburn −6.4 has no single-switch culprit.** The biggest single switch is plate_blow_k (+3.1), then breach_once_k (+2.2) and bend_k (+1.7). The rest of the loss comes from changes since 118189c that have no switch (data, library or ungated engine changes), or from switches interacting. Next step: a joint off-variant (plate_blow_k + breach_once_k + bend_k), then bisect 118189c..a087603 on Bannockburn alone.
+- **Big training gains carried no held-out cost**: halt_feed_k (+0.7), blow_fatigue_k (+0.5, though leuthen −3.5 when it is off), nerve_once_k (+0.3), no_pursue_k (+0.4).
+- **Bit-identical on all five held-out battles (0.0)**: arrow_energy_k, chariot_wheel_k, chief_post_k, driven_k, dust_k, edge_ground_k, eleph_amok_k, first_break_k, ground_rest_k, nobay_k, retire_face_k, screen_pass_k, standard_k, unwilling_k. shield_hand_k, chief_rumour_k and chief_shield_k move less than 1.
