@@ -224,10 +224,12 @@ when they land work. Keep entries short and link to the audit report.
   and were in the Persian left foot before the wedge order came. Arrian 3.13.3-4 sends Menidas, then Aristo's
   Paeonians and Cleander's mercenaries; the order now goes to those three. 32 seeds 81.9 -> 81.6 (noise),
   gau_d0745_mac_comp 0.42 -> 0.53, k_flank_guard 0.64 -> 0.65; inv 0 seeds 1-4.
-- [open] P4: the Companions now drive at Darius from the start of the wedge (07:15) but meet the elephants, the
-  Guard and the Indian horse standing before him and charge them in turn (horses refuse the elephants and the deep
-  foot). Arrian's gap was in the Persian left beside the centre, struck obliquely; the deployment of the centre's
-  screen and the gap's place need a source pass.
+- [done this commit] P4 source pass (Arrian 3.11.3-7, 3.14.2 [V]): the centre's screen (elephants and chariots
+  before the royal squadron, the Guard, Indians and Greeks around Darius) stands where Arrian puts it; the gap was
+  where the Persian left's horse rode out. The wedge order now goes via the gap's inner end (4550, 1720) and then at
+  Darius. 32 seeds 77.1 -> 76.6 (noise); k_wedge_darius 0.63 -> 0.67; inv 0 seeds 1-4.
+- [open] P4: an ile is still turned by the Guard's deep foot beside Darius (horses refuse a deep mass); Arrian has
+  the Companions and the Persian horse at close quarters (3.14.3).
 - [open] P4: Mazaeus stops 600-1,000 m short of Parmenion's flank (cavalry envelopment).
 - [open] P4b: the second line never faces about on the raiders (Arrian 3.14.5); an order was tried in the realism
   review and reverted.

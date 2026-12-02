@@ -68,3 +68,24 @@ Still open: the Companions now drive at Darius from 07:15, but the elephants, th
 before him and the horses refuse the elephants and the deep foot, so the ilai charge them in turn. Arrian's gap was
 in the Persian left next to the centre, struck obliquely; where the centre's screen stood and where the gap opened
 need a source pass.
+
+## Source pass: the screen before Darius and the gap (Arrian 3.11, 3.14.2)
+
+Arrian 3.11.3-7 [V], from the order of battle captured afterwards (Aristobulus): the elephants and 50 scythed
+chariots stood in front of Darius' royal squadron; around Darius were the Kinsmen, the apple-bearers, the Indians,
+the Carians and the Mardian archers; the Greek mercenaries in two bodies either side of Darius, opposite the
+phalanx. The scenario's centre (per_royal, per_guard, per_elephants, per_chariots_c, per_greeks, per_indian) has
+these in these places; no deployment change.
+
+Arrian 3.14.2 [V]: when the horse sent to help those riding round the Macedonian right had broken the Persian front,
+"a gap was made"; Alexander "wheeled towards the gap, and forming a wedge ... led them with a quick charge ...
+straight towards Darius himself". The gap is where the Persian left's horse stood before it rode out (per_bact,
+4550-5550 at y 1700 after the parallel shift); its inner end is next to the centre. The wedge order (07:15,
+mac_comp) now goes `via` (4550, 1720), then at per_royal: it comes on Darius from the gap, beside the screen,
+not through the elephants and chariots in front of him.
+
+Results, 32 seeds (two 16-seed blocks, base 0df96fd): fidelity 77.1 / 77.1 -> 76.9 / 76.3 (-0.5, noise);
+Macedonians win 32 of 32 both; first block k_wedge_darius 0.63 -> 0.67, gau_d0745_mac_comp 0.45 -> 0.41,
+k_parmenion_pressed 0.24 -> 0.34, k_second_baggage 0.17 -> 0.06. Seed 1: the first ile through the gap breaks the
+Persian horse beside Darius (07:19); one ile is still turned by the Guard's deep foot at 07:47 (Arrian has the
+Companions and Darius' horse fighting hand to hand, 3.14.3).

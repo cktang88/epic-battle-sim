@@ -2022,11 +2022,17 @@
    "order": {
     "kind": "attack",
     "target": "per_royal",
+    "via": [
+     [
+      4550,
+      1720
+     ]
+    ],
     "pursue": true,
     "pace": "run",
     "style": "shock"
    },
-   "note": "Alexander wheels the Companions into the gap and drives straight at Darius",
+   "note": "Alexander wheels the Companions into the gap and drives straight at Darius: 'a gap was made in the front of the Persian line ... he wheeled towards the gap, and forming a wedge ... led them with a quick charge ... straight towards Darius himself' (Arrian 3.14.2 [V]). The gap is where the Persian left's horse stood before it rode out round the Macedonian right (per_bact, 4550-5550 at y 1700 after the parallel shift; its inner end); the elephants and chariots stood in front of the royal squadron (Arrian 3.11.6 [V]), so the wedge comes on Darius from the gap, not through that screen",
    "when": {
     "engaged": {
      "command": "mac_left"

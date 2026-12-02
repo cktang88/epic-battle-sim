@@ -66,7 +66,7 @@ pub fn plate_defeat(blow: [f32; 2], plate: [f32; 2]) -> f32 {
     let mut acc = 0.0;
     for k in 0..N {
         let t = t0 + (t1 - t0) * (k as f32 + 0.5) / N as f32;
-        let need = 55.0 * t.powf(1.67);
+        let need = 55.0 * t.dpowf(1.67);
         acc += if e1 - e0 < 1e-3 {
             if e0 > need { 1.0 } else { 0.0 }
         } else {
