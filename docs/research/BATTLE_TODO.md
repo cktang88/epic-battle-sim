@@ -14,7 +14,7 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
-- [done push_order_k] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae,
+- [done 9c0deca] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae,
   Pharsalus and Cynoscephalae. Root cause 1 of 2 fixed: the shove's flat 0.3/min disorder (`push_coh`, unsourced)
   double-counted the compression `packed` already carries; foot no longer pays it (cohesion_report.md). Cannae
   maniples reaching cohesion < 0.35: 87/101 -> 49/99 of the routed.
