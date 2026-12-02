@@ -1413,6 +1413,10 @@ pub struct Tuning {
     /// it stands where it was. A body wedged between two friends no longer steps off one and back
     /// off the other every tick (Waterloo s1: a square 0.83 m to and fro for half an hour). 0 = old.
     pub reshape_edge_k: f32,
+    /// (first_break_k) 1 = when both armies have broken by the end, the one that broke first is
+    /// beaten: it left the field to the other, whose own break came later, in the pursuit. 0 = old
+    /// (zones held, then relative losses, as when neither has broken).
+    pub first_break_k: f32,
     /// (army_rule) 1 = the army breaks on the share lost or fleeing of the troops actually
     /// committed (engaged in melee or under fire within army_window_s, or already out), against
     /// theta x resolve x (1 + intact reserve / committed): theta = 0.40 for a fresh line falling to
@@ -2250,6 +2254,7 @@ impl Default for Tuning {
             fire_harm: 0.0,
             fat_target: 2.0,
             reshape_edge_k: 1.0,
+            first_break_k: 1.0,
             army_rule: 1.0,
             safety_k: 0.0,
             fire_ranks_k: 0.0,

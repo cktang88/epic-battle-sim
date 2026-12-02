@@ -250,8 +250,21 @@ impl World {
         self.ended = true;
         let broken: Vec<bool> = self.sides.iter().map(|s| s.broken).collect();
         let unbroken: Vec<usize> = (0..self.sides.len()).filter(|&s| !broken[s]).collect();
+        // (first_break_k) both armies broken: the one that broke first left the field to the other
+        // (the second break is the victor's own disorder in the pursuit, not a defeat)
+        let first_broken = if self.tun.first_break_k > 0.0 && unbroken.is_empty() && self.sides.len() == 2 {
+            match (self.sides[0].broken_t, self.sides[1].broken_t) {
+                (Some(a), Some(b)) if a < b => Some(1u8),
+                (Some(a), Some(b)) if b < a => Some(0u8),
+                _ => None,
+            }
+        } else {
+            None
+        };
         self.winner = if unbroken.len() == 1 {
             Some(unbroken[0] as u8)
+        } else if first_broken.is_some() {
+            first_broken
         } else {
             // neither (or both) broken: compare key zones held, then relative losses
             let mut score = vec![0.0f32; self.sides.len()];
