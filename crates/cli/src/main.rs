@@ -198,7 +198,7 @@ fn real_main() {
                     if tot > 0.0 {
                         let n = ["loss", "supp", "flank", "unans", "contag", "army", "fatigue", "push+shock+breach"];
                         let parts: Vec<String> = (0..8).map(|k| format!("{} {:.0}%", n[k], 100.0 * d[k] / tot)).collect();
-                        println!("  {} morale drained before {what}, by cause: {} (recovered {:.0}% of drain)", w.sides[si].id, parts.join(" "), 100.0 * d[8] / tot);
+                        println!("  {} morale drained while engaged before {what}, by cause: {} (recovered {:.0}% of drain)", w.sides[si].id, parts.join(" "), 100.0 * d[8] / tot);
                     }
                 }
             }

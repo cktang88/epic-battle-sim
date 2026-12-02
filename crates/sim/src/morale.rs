@@ -557,8 +557,16 @@ impl World {
                     shock / dtm + tun.m_push * e.push_tick * sens,
                     rec,
                 ];
-                for k in 0..9 {
-                    e.mdrain_acc[k] += e.mdbg[k] * dtm;
+                // the drain-by-cause tables count the per-minute terms only in the ticks the body is
+                // engaged (in hand contact, shot at, or taking casualties): standing idle, a fatigue
+                // or fear term that recovery cancels is not a cause of what breaks it later (the march
+                // fatigue of a body waiting for hours on the Hastings crest read as a third of the
+                // English drain before routs). Direct hits (ground given, breach, news) come only in
+                // a fight and are logged where they happen.
+                if e.melee_any || e.incoming_tick > 0.0 || e.cas_tick > 0.0 {
+                    for k in 0..9 {
+                        e.mdrain_acc[k] += e.mdbg[k] * dtm;
+                    }
                 }
             }
             if crate::dbg_env("BSIM_DEBUG_MOR").map(|n| n == e.name).unwrap_or(false) && (std::env::var("BSIM_MOR_ALL").is_ok() || (self.t as i64) % 120 == 0) {

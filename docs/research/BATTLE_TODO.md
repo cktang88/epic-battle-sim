@@ -112,9 +112,16 @@ when they land work. Keep entries short and link to the audit report.
   flanked, against an enemy holding its ground, falls back under control to the rally distance, re-forms and comes again
   (WP II.21 'sallies and different movements'; Hdt. 7.210-211). If it is caught, the recoil is a rout. Pod +0.2 at
   16 seeds, inv 0 on 15 x 4, audit unchanged. Hastings seed 1: routs (both sides) 75 -> 24.
+- [done (drain table commit)] The drain-by-cause tables (`battlesim run` summary: "morale drained while engaged
+  before routs") now count the per-minute terms only in ticks the body is in hand contact, shot at or hit. Before,
+  they summed every idle minute: a body waiting on the Hastings crest drained its march fatigue (0.18 x 0.02/min) for
+  hours, cancelled by recovery, and fatigue read as 37% of the English drain before routs (seed 1). It is now 6%.
+  Losses, unanswered fire and the press are what break the fyrd. Diagnostic only; earlier tables in reports overstate
+  fatigue and fear terms for bodies that stood idle.
 - [open] Hastings ends by about 14:50 in 15 of 16 seeds (repulse_report.md section 1). With the repulse, the English
   now break at about noon: the fyrd's front-rank fatigue goes 0.18 -> 0.84 in 20 min of melee and breaks blocks at
-  about 12% loss. Check the melee exertion rate and rank relief in a shield wall. The fyrd surrenders follow those
+  about 12% loss. Correction: fatigue is not the cause (about 0.06 of W1's 0.71 fall; see the drain-table item);
+  losses, the press and direct melee hits are. The fyrd surrenders follow those
   routs (horse near foot fugitives, the east end hemmed); a wall struck only in front is not counted cut off.
 - [open] Hastings fidelity barely moves (+0.3 at 16 seeds on the pod) with William alive: the Norman win still needs
   the English collapse at dusk; Harold, Gyrth and Leofwine are killed in 0-8% of runs.
