@@ -118,7 +118,7 @@ when they land work. Keep entries short and link to the audit report.
   hours, cancelled by recovery, and fatigue read as 37% of the English drain before routs (seed 1). It is now 6%.
   Losses, unanswered fire and the press are what break the fyrd. Diagnostic only; earlier tables in reports overstate
   fatigue and fear terms for bodies that stood idle.
-- [done (drain shocks commit)] The one-tick morale shocks are now in the drain tables: a leader's loss and the news of
+- [done 1d362f6] The one-tick morale shocks are now in the drain tables: a leader's loss and the news of
   it (column "army"), and the reserve/elite-broken shock (column "contag"). W1's -0.15 at Hastings 10:15 was Gyrth's
   death: under army_news 0 every body of his command, at any distance, loses 0.15 x (1.3 - 0.6q). The sizes (0.3
   chief or leader killed, 0.15 subordinate, 0.25 fled, 0.05 wounded) are unsourced; noted in command.rs.
