@@ -1138,6 +1138,21 @@ impl World {
                             if !e.melee_any && e.contacts.is_empty() {
                                 self.sides[s].chief_rumour = false;
                                 self.event("chief_shown", s as i32, c as i32, b as i32, format!("{name} shows himself alive"));
+                                // the news that he lives undoes the news that he fell, for the men still in the
+                                // ranks ('they recovered their courage', WP II.17): the same sizes as
+                                // leader_lost_shock's for the chief's fall (0.3), reversed; he is in command again
+                                if self.tun.army_news <= 0.0 {
+                                    let els = self.cmds[c].all_elements.clone();
+                                    for k in els {
+                                        let e = &mut self.els[k];
+                                        if e.fighting() && !e.state.fleeing() {
+                                            e.morale = (e.morale + 0.3 * (1.3 - 0.6 * e.quality)).min(1.0);
+                                            e.cohesion = (e.cohesion + 0.3 * 0.4).min(1.0);
+                                        }
+                                    }
+                                    self.sides[s].demoralization = (self.sides[s].demoralization - 0.3 * 1.5).max(0.0);
+                                }
+                                self.cmds[c].leaderless_until = self.t;
                             }
                         }
                     }
