@@ -597,3 +597,37 @@ the hollow way, (2990,2545).
   - holes 4.4 -> 3.8;
   - idle_off 0.70 -> 0.23;
   - shape 5.7 -> 7.5 (the garrison lining walls).
+
+## Ney's cavalry on the squares (16:00-18:00): trace and Milhaud's form-up
+
+**Historical.** The charges lasted about two hours and were renewed about a dozen times. The squares held, and the
+gunners ran into the squares and back out to their guns between charges. The cuirassiers rallied in the dip and came
+again, and the French horse was ruined (Siborne pp. 443-470; Houssaye; Adkin; Gronow; Mercer).
+
+**Trace (seed 1, main).** The charge-and-recoil cycle itself works: `charge_refused` events run from 16:35 to 19:46.
+The phase is short and wrong for these reasons:
+- Milhaud was late and too far east. After supporting d'Erlon, Wathier stayed east of the Charleroi road, and Delort
+  was 1 km back after the counter-charge. The first wave reached the squares at about 16:35, not "a little before
+  16:00" (Siborne p. 443).
+- The 1er Cuirassiers broke at the guns of Lloyd's battery (15:53-15:58). Of the 1,890 fire events on that body, most
+  were canister and roundshot from Sandham, Krahmer and Cleeves, whose gunners stood at their pieces as the horse came
+  in. In Siborne the gunners fired a last round at forty yards and ran into the squares (p. 444). That is the
+  gunners' refuge; it is in a separate engine change, `gun_refuge_k`.
+- The Guard light cavalry stood Idle behind Kellermann's 11e Cuirassiers (15:55-16:35, friendly horse in the way),
+  and the Guard heavy cavalry barely moved. Open.
+- Broken horse rallies very slowly (rally_base 0.03 x 0.08), where Siborne has them "instantly reformed" (p. 447)
+  and rallying short of the foot of the slope (p. 466). Open.
+
+**Data fix.** Three 15:10 orders from Ney send Wathier, Delort and the Guard light cavalry to form in the hollow west
+of La Haye Sainte. Siborne pp. 443-444: "formed in successive Lines of Columns in the hollow space on the immediate
+left of La Haye Sainte". The points ((3650,2600), (3850,2600), (3750,2800)) and the hour are [U]; the text gives the
+place and "a little before four o'clock" for the charge.
+
+**Gate (16 seeds, local).**
+- Fidelity 79.4 -> 80.0.
+- dp_milhaud_squares 0.06 -> 0.13.
+- k_cav_squares 0.42 -> 0.65 (in band 31% -> 62.5%).
+- squares_hold_all 0.66 -> 0.69.
+- wellington_casualties 0.59 -> 0.64.
+- Seed 1: contact with the squares at about 15:55.
+- inv 0 on Waterloo seeds 1-4.

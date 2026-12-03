@@ -8041,6 +8041,60 @@
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 21."
   },
   {
+   "at": "15:10",
+   "to": "wathier",
+   "from": "ney",
+   "order": {
+    "kind": "move",
+    "target": [
+     3650,
+     2600
+    ],
+    "facing": 0,
+    "formation": "cav_column",
+    "deploy": "line",
+    "gap": 20,
+    "pace": "quick"
+   },
+   "note": "Siborne 1848 pp. 443-444 [V]: 'He [Ney] first formed for attack, Milhaud's Corps of Cuirassiers, consisting of twenty four Squadrons; and directed Lefebvre Desnouette's Light Cavalry Division of the Guard ... to follow and support ... Though formed in successive Lines of Columns in the hollow space on the immediate left of La Haye Sainte, where they were sheltered in some degree from the cannonade ... the Rear Lines obliqued to the left on the advance'. The spot in the hollow west of the farm, (3750,2600) for the first line and 200 m behind for the Guard light horse, and the hour, 15:10, are [U]; the attack orders at 15:40/15:45 stand. Was: Wathier's cuirassiers stood east of the road where they had supported d'Erlon, and Delort's 1 km back after the counter-charge, so the first wave reached the squares at 16:35, not 'a little before 16:00'."
+  },
+  {
+   "at": "15:10",
+   "to": "delort",
+   "from": "ney",
+   "order": {
+    "kind": "move",
+    "target": [
+     3850,
+     2600
+    ],
+    "facing": 0,
+    "formation": "cav_column",
+    "deploy": "line",
+    "gap": 20,
+    "pace": "quick"
+   },
+   "note": "Siborne 1848 pp. 443-444 [V]: 'He [Ney] first formed for attack, Milhaud's Corps of Cuirassiers, consisting of twenty four Squadrons; and directed Lefebvre Desnouette's Light Cavalry Division of the Guard ... to follow and support ... Though formed in successive Lines of Columns in the hollow space on the immediate left of La Haye Sainte, where they were sheltered in some degree from the cannonade ... the Rear Lines obliqued to the left on the advance'. The spot in the hollow west of the farm, (3750,2600) for the first line and 200 m behind for the Guard light horse, and the hour, 15:10, are [U]; the attack orders at 15:40/15:45 stand. Was: Wathier's cuirassiers stood east of the road where they had supported d'Erlon, and Delort's 1 km back after the counter-charge, so the first wave reached the squares at 16:35, not 'a little before 16:00'."
+  },
+  {
+   "at": "15:10",
+   "to": "guardcav_light",
+   "from": "ney",
+   "order": {
+    "kind": "move",
+    "target": [
+     3750,
+     2800
+    ],
+    "facing": 0,
+    "formation": "cav_column",
+    "deploy": "line",
+    "gap": 20,
+    "pace": "quick"
+   },
+   "note": "Siborne 1848 pp. 443-444 [V]: 'He [Ney] first formed for attack, Milhaud's Corps of Cuirassiers, consisting of twenty four Squadrons; and directed Lefebvre Desnouette's Light Cavalry Division of the Guard ... to follow and support ... Though formed in successive Lines of Columns in the hollow space on the immediate left of La Haye Sainte, where they were sheltered in some degree from the cannonade ... the Rear Lines obliqued to the left on the advance'. The spot in the hollow west of the farm, (3750,2600) for the first line and 200 m behind for the Guard light horse, and the hour, 15:10, are [U]; the attack orders at 15:40/15:45 stand. Was: Wathier's cuirassiers stood east of the road where they had supported d'Erlon, and Delort's 1 km back after the counter-charge, so the first wave reached the squares at 16:35, not 'a little before 16:00'."
+  },
+  {
    "at": "15:40",
    "to": "wathier",
    "order": {
