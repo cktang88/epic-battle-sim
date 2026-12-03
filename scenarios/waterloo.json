@@ -3295,9 +3295,10 @@
        "count": 1,
        "men": 80,
        "name": "I Corps 8-pdr battery 1",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        4150,
-        3340
+        5002,
+        2750
        ],
        "facing": 0,
        "formation": "limbered"
@@ -3307,9 +3308,10 @@
        "count": 1,
        "men": 80,
        "name": "I Corps 8-pdr battery 2",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        4384,
-        3350
+        5147,
+        2750
        ],
        "facing": 0,
        "formation": "limbered",
@@ -3320,9 +3322,10 @@
        "count": 1,
        "men": 80,
        "name": "I Corps 8-pdr battery 3",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        4450,
-        3340
+        5292,
+        2730
        ],
        "facing": 0,
        "formation": "limbered"
@@ -3332,9 +3335,10 @@
        "count": 1,
        "men": 80,
        "name": "I Corps 8-pdr battery 4",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        4518,
-        3350
+        5437,
+        2750
        ],
        "facing": 0,
        "formation": "limbered",
@@ -3345,9 +3349,10 @@
        "count": 1,
        "men": 104,
        "name": "Reserve 12-pdr battery 1",
+       "posting_note": "Posted 'along a ridge that intervened between the French Right and the Allied Left Wing, affording the guns a range of from six hundred to eight hundred yards of the Duke's Line', the 12-pounder batteries 'drawn up with their Left close upon the Charleroi road' (Siborne, The Waterloo Campaign 1848, ch. X p. 384 [V]); 'in front and to the right of La Belle Alliance a formidable battery of eighty guns' (Houssaye, 1815 Waterloo, tr. 1900, pp. 189-190 [V]: the 24 corps 12-pounders, the I Corps 8-pounders and three Guard batteries). Placement: the ten batteries side by side eastward from the road at the battery formation's 18 m a gun, each on the highest ground of this map's DEM between 600 and 800 yards (y 2570-2750) south of the Allied line at y 2020 [D]. Was a row at y 3340-3350, ~1,300 m off, with two batteries west of the road. Adkin's Waterloo Companion was not readable (archive.org lending only).",
        "at": [
-        3700,
-        3340
+        4132,
+        2750
        ],
        "facing": 0,
        "formation": "limbered"
@@ -3357,9 +3362,10 @@
        "count": 1,
        "men": 104,
        "name": "Reserve 12-pdr battery 2",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        3850,
-        3350
+        4277,
+        2700
        ],
        "facing": 0,
        "formation": "limbered"
@@ -3369,9 +3375,10 @@
        "count": 1,
        "men": 104,
        "name": "Reserve 12-pdr battery 3",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        4750,
-        3340
+        4422,
+        2690
        ],
        "facing": 0,
        "formation": "limbered"
@@ -3381,9 +3388,10 @@
        "count": 1,
        "men": 104,
        "name": "Reserve 12-pdr battery 4",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        4835,
-        3350
+        4567,
+        2700
        ],
        "facing": 0,
        "formation": "limbered",
@@ -3394,9 +3402,10 @@
        "count": 1,
        "men": 104,
        "name": "Reserve 12-pdr battery 5",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        5030,
-        3340
+        4712,
+        2610
        ],
        "facing": 0,
        "formation": "limbered"
@@ -3406,9 +3415,10 @@
        "count": 1,
        "men": 104,
        "name": "Reserve 12-pdr battery 6",
+       "posting_note": "See Reserve 12-pdr battery 1 for the source of the Grand Battery's position.",
        "at": [
-        5170,
-        3350
+        4857,
+        2600
        ],
        "facing": 0,
        "formation": "limbered"

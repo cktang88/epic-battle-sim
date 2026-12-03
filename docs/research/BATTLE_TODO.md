@@ -331,6 +331,10 @@ when they land work. Keep entries short and link to the audit report.
     inv 0; audit: facing rates -5 pts, shape +1.81 (French cav_column at full strength, more exposure). [open] the
     battery list against Siborne (Stevenart, Hawker; Kuhlmann, Beane, Sinclair missing; guns per battery).
     art_fire_report.md 11.
+  - [done, data] French grand battery moved to Siborne's intervening ridge, 600-800 yards from the Allied line, left on the
+    Charleroi road (Siborne p. 384; Houssaye pp. 189-190): 24 seeds 79.47 -> 76.08 (not WORSE), inv 0, audit within
+    noise. lhs_holds_midday 1.00 -> 0.41: the guns choose the nearest body and pound La Haye Sainte at 500 m (see
+    the fire_on order, section 13). art_fire_report.md 12.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

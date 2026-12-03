@@ -275,3 +275,33 @@ question, left open.
 
 **Result.** With the guns off its axis, d'Erlon's attack reaches the line. The heavy-cavalry charge is then
 triggered by the sourced event (k_heavies), and Milhaud's counter-charge follows.
+
+## 12. The French grand battery moved to Siborne's intervening ridge (data only)
+
+**Sources.**
+- Siborne 1848 ch. X p. 384 [V]: ten batteries were "posted along a ridge that intervened between the French Right
+  and the Allied Left Wing, affording the guns a range of from six hundred to eight hundred yards of the Duke's
+  Line", the 12-pounders "drawn up with their Left close upon the Charleroi road"; 74 guns.
+- Houssaye, *1815 Waterloo* (tr. 1900) pp. 189-190 [V]: "in front and to the right of La Belle Alliance a
+  formidable battery of eighty guns": the 24 corps 12-pounders, the I Corps 8-pounders and three Guard batteries.
+  The scenario's ten batteries (six 12-pdr, four 8-pdr, about 80 guns) follow Houssaye's composition.
+- Adkin's *Waterloo Companion*: not readable (archive.org lending only).
+
+**Placement.** The batteries now stand side by side from the Charleroi road eastward at the battery formation's
+18 m a gun, about 1.4 km of front. Each sits on the highest ground of this map's DEM between 600 and 800 yards
+south of the Allied line at y 2020 (y 2570-2750, x 4132-5437) [D]. Before, they were in a row at y 3340-3350,
+about 1,300 m off, with two batteries west of the road. No timing is changed: the 11:50 bombard order stands.
+
+**Gate.**
+- Waterloo, 24 seeds: 79.47 -> 76.08 (-3.38; threshold +-16, not WORSE).
+  - Improved: dp_marcognet_ridge 0.46 -> 0.66; dp_quiot_lhs 0.43 -> 0.59; k_derlon_ridge 0.53 -> 0.63;
+    loss_wellington 0.60 -> 0.96; wellington_casualties 0.49 -> 0.81.
+  - Worse: lhs_holds_midday 1.00 -> 0.41; k_heavies 0.76 -> 0.30; k_counter_charge 0.74 -> 0.24.
+- inv 0 on seeds 1-4.
+- Audit, seeds 1-8: the facing rates (face_pct +0.63, se 1.09; face3_pct +0.34, se 1.00), holes, spread and shape
+  are all within noise.
+
+**Why La Haye Sainte falls (seed 1).** The western 12-pdr batteries are now about 500 m from the farm. Choosing the
+nearest target, they bombard the KGL garrison from 12:13: 134 artillery hits, against none before the change. In
+Houssaye the French did not even use shells on the farm (p. 194). Napoleon's order named the troops at
+Mont-Saint-Jean as the guns' target, not the nearest body. Section 13 encodes that.
