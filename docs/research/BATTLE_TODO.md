@@ -344,6 +344,10 @@ when they land work. Keep entries short and link to the audit report.
     13:30 (Houssaye pp. 189-193; Siborne pp. 391-392 has the 74 guns opening with the advance). 24 seeds 79.12 ->
     81.07; inv 0; audit within noise. Bylandt now gives way as the columns arrive (Shaken 13:55-14:05). [open]
     d'Erlon's attack at 13:00 against Siborne 13:30-13:45 and Houssaye ~14:00. art_fire_report.md 14.
+  - [done, adopted sq_gap_k] cav_column drawn with the 12 m between squadrons (French ordonnance 1829 art. 811-818; the 1804
+    text not found; British 1799 close column one horse's length, recorded): the Napoleonic library overrides
+    cav_column with sub_ranks 2 and sub_gap 12. 15 x 24 sum -0.3; inv 0; audit shape Waterloo 5.66 -> 0.00, Austerlitz
+    3.39 -> 0.01. The audit's 1.2 threshold matches the drill book and is kept. art_fire_report.md 15.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

@@ -1,6 +1,30 @@
 {
  "_shot_kg_about": "Roundshot ball weight, kg, for the ball's flight with drag (Tuning graze_k, sim::graze): the nominal calibre in English pounds x 0.4536 (3, 6, 9, 12-pdr; saker 5.5 lb, demi-culverin 9.5 lb, from their names); the 12-pdr Napoleon's solid shot 12.3 lb (US Ordnance Manual 1861 [M]).",
  "shot_kg": {"roundshot_3": 1.36, "roundshot_6": 2.72, "roundshot_9": 4.08, "roundshot_12": 5.44},
+ "_formations_about": "Close column of squadrons (Tuning sq_gap_k): the common cav_column (file_w 1 m, rank_d 3 m, 8 ranks = 4 squadrons of 2 ranks) drawn with the distance between squadrons. Source: Ordonnance sur l'exercice et les evolutions de la cavalerie du 6 decembre 1829, Evolutions de regiment (archive.org bub_gb_5ipItRQhZwgC) art. 811-818 [V]: in close column each squadron halts 'a 12 pas (12 metres) de l'escadron qui precede'; the squadron's complement 48 files (art. 776-777); the rear rank one pace (1 m) from the front, head to croup (Ecole du cavalier, bub_gb_lr-4b7uvn_MC [V]). The 1829 text replaced the provisional ordonnance of 1804, whose text was not found [U for 1815]. British: one horse's length between squadrons in close column (Instructions and Regulations for the Formations and Movements of the Cavalry, 1799, S. 54 [V]), a much shallower column; the library holds one cav_column for both armies and takes the French figure, the column the French cavalry charged in. Squadrons per regiment: 3 at Waterloo (Milhaud's 24 squadrons in 8 regiments, Siborne 1848 p. 443 [V]), 3.5 on average at Austerlitz; the 8 ranks (4 squadrons) of the common formation are kept [U]. Depth of a 350-man regiment: 24 m -> 60 m; width 44 m, unchanged.",
+ "formations": [
+  {
+   "id": "cav_column",
+   "file_w": 1.0,
+   "rank_d": 3.0,
+   "ranks": 8,
+   "sub_ranks": 2,
+   "sub_gap": 12.0,
+   "fire_ranks": 0,
+   "melee_ranks": 1.5,
+   "melee_mult": 0.9,
+   "cav_resist": 0.0,
+   "speed": 1.05,
+   "change_s": 120,
+   "rough_sens": 0.9,
+   "mounted": true,
+   "melee_def": 0.75,
+   "turn": 1.2,
+   "fatigue": 1.1,
+   "regen": 0.5,
+   "morale_bonus": 0.1
+  }
+ ],
  "weapons": [
   {
    "id": "musket",

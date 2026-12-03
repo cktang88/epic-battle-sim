@@ -1471,6 +1471,10 @@ impl World {
         let files = (men / ranks).max(1.0);
         e.width = files * f.file_w;
         e.depth = ranks * f.rank_d;
+        // (sq_gap_k) the distances between the squadrons of a column
+        if self.tun.sq_gap_k > 0.0 {
+            e.depth += f.sub_gaps(ranks);
+        }
         // (swarm_front_m) a loose mounted skirmisher swarm is drawn deeper, not wider, past a frontage
         let cap = self.tun.swarm_front_m;
         if cap > 0.0 && e.kind == Kind::Cavalry && f.mounted && f.file_w >= 2.0 && ut.skirmisher && e.width > cap {

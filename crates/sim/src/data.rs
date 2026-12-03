@@ -229,6 +229,13 @@ pub struct FormationDef {
     pub elem_w: f32,
     #[serde(default)]
     pub elem_d: f32,
+    /// (sq_gap_k) A column of sub-units (a regiment in close column of squadrons): `sub_ranks` ranks
+    /// to each sub-unit and `sub_gap` m of open ground between one sub-unit's rear rank and the next
+    /// one's front, so depth = ranks x rank_d + (sub-units - 1) x sub_gap. 0 = one solid block.
+    #[serde(default)]
+    pub sub_ranks: f32,
+    #[serde(default)]
+    pub sub_gap: f32,
     /// Artillery limbered (cannot fire).
     #[serde(default)]
     pub limbered: bool,
@@ -273,6 +280,14 @@ impl FormationDef {
     /// displacement rules, the physical audit and the depth bands treat as formed.
     pub fn formed_order(&self) -> bool {
         self.file_w < 2.0 && !self.open
+    }
+    /// (sq_gap_k) the open ground between the sub-units of a body `ranks` deep (FormationDef::sub_gap)
+    pub fn sub_gaps(&self, ranks: f32) -> f32 {
+        if self.sub_ranks > 0.0 && self.sub_gap > 0.0 {
+            ((ranks / self.sub_ranks).ceil() - 1.0).max(0.0) * self.sub_gap
+        } else {
+            0.0
+        }
     }
 }
 

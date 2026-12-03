@@ -308,6 +308,9 @@ impl World {
             };
             let melee_r = self.reg.formations[self.els[i].form].melee_ranks.max(1.0);
             let rank_d = self.reg.formations[self.els[i].form].rank_d;
+            // (sq_gap_k) the open ground between sub-units, for a body that loses ranks below
+            let sub_fd = (self.reg.formations[self.els[i].form].sub_ranks, self.reg.formations[self.els[i].form].sub_gap);
+            let sq_gap = tun.sq_gap_k > 0.0 && sub_fd.0 > 0.0 && sub_fd.1 > 0.0;
             let stand = self.last_stand(i);
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
@@ -746,6 +749,9 @@ impl World {
                         if files > 0.0 {
                             e.ranks = (e.ranks - leave / files).max(melee_r.min(e.ranks));
                             e.depth = e.ranks * rank_d;
+                            if sq_gap {
+                                e.depth += ((e.ranks / sub_fd.0).ceil() - 1.0).max(0.0) * sub_fd.1;
+                            }
                         }
                     }
                     // a segment whose own morale is below the rout threshold sheds its files: the

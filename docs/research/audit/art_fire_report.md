@@ -381,3 +381,48 @@ artillery hits (115 before).
 **Bylandt now gives way as the columns come on.** On seeds 1-4 the first column comes within about 165 m of the
 brigade at about 13:40. The battalions turn Shaken from 13:55-14:05, and some rout between 14:05 and 15:10. Before
 this change they broke at 12:10-12:35 under the bombardment alone.
+
+## 15. The close column of squadrons drawn with its distances (`sq_gap_k`, adopted)
+
+**The drill book.**
+- **French:** *Ordonnance sur l'exercice et les évolutions de la cavalerie* of 6 December 1829 (archive.org
+  bub_gb_5ipItRQhZwgC, bub_gb_lr-4b7uvn_MC) [V]:
+  - Squadron complement: 48 files (Évolutions de régiment art. 776-777), in two ranks.
+  - The rear rank stands one pace (1 m) from the front rank, head to croup (École du cavalier).
+  - In close column each squadron halts "à 12 pas (12 mètres) de l'escadron qui précède" (art. 811-818).
+  - This 1829 text replaced the provisional ordonnance of 1804, which was in force in 1815 and whose text was not
+    found. Nafziger and Elting were not readable: Elting is archive.org lending-only, and no Nafziger summary was
+    found.
+- **British:** *Instructions and Regulations for the Formations and Movements of the Cavalry*, 1799, S. 54 [V].
+  - Close column: "one horse's length between squadrons".
+  - A file takes about 34 inches (0.86 m).
+  - Close order between ranks is half a horse's length, "about three and a half feet".
+- **Squadrons per regiment:**
+  - Waterloo: 3. Milhaud's 24 squadrons were in 8 regiments (Siborne p. 443 [V]).
+  - Austerlitz: about 3.5 on average (napoleonistyka summary [S]).
+
+**Engine.** The common `cav_column` was file_w 1 m, rank_d 3 m, 8 ranks (four squadrons of two ranks) drawn as one
+solid block: a 350-man regiment was 44 m wide by 24 m deep. Frontage and rank depth agree with the drill books
+(about 1 m a file; a horse's length plus the 1 m between ranks is about 3 m a rank). What was missing is the 12 m
+between squadrons. So the formation was wrong, not the audit.
+- A close column of 3 or more squadrons of at most 48 files is no more than about 1.2 times as wide as it is deep
+  (48 m by 3 x 6 + 2 x 12 = 42 m). The audit's shape threshold (width > 1.2 x depth) agrees with the drill book.
+  The audit is left as it is.
+
+**Fix.**
+- New FormationDef fields `sub_ranks` and `sub_gap`: depth = ranks x rank_d + (sub-units - 1) x sub_gap. This is
+  applied in `recompute_dims` and where a body loses rear ranks (morale.rs).
+- Tuning `sq_gap_k` (default 1) switches it.
+- The Napoleonic library overrides `cav_column` with `sub_ranks` 2 and `sub_gap` 12 m (the French figure). The
+  common formation used by the other eras is unchanged. One `cav_column` serves both armies; the British
+  1799 close column would be shallower, and that is recorded as open.
+- A 350-man regiment is now 44 m wide by 60 m deep (was 24 m deep).
+
+**Gate.**
+- 15 battles x 24 seeds: sum -0.3 (threshold +-16).
+  - Austerlitz 77.2 -> 77.0; Waterloo 81.1 -> 80.9; the rest identical.
+- inv 0 on 15 battles x seeds 1-4.
+- Audit, seeds 1-8:
+  - Waterloo: shape 5.66 -> 0.00. idle_off +0.24 (se 0.13) and the face rates (+0.5-0.9, se 1.0) are within noise.
+  - Austerlitz: shape 3.39 -> 0.01; face_pct -1.28 (se 0.33); idle_off -0.30 (0.13).
+  - Cowpens: identical.

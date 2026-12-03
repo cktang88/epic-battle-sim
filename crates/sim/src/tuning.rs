@@ -384,6 +384,15 @@ pub struct Tuning {
     /// body closing within 300 m is still met first. Only orders with `fire_on` are affected.
     /// 0 = old (nearest body).
     pub art_objective_k: f32,
+    /// (sq_gap_k) A formation with `sub_ranks`/`sub_gap` (FormationDef) is drawn with the open ground
+    /// between its sub-units: a regiment in close column of squadrons is as deep as its squadrons
+    /// (2 ranks each) plus the distance between them. Source for the Napoleonic cav_column: the French
+    /// cavalry ordonnance of 6 December 1829 (Evolutions de regiment, art. 811-818: in close column
+    /// each squadron halts "a 12 pas (12 metres) de l'escadron qui precede"; squadrons of 48 files in
+    /// two ranks, the rear rank one pace from the front), the regulation that replaced the provisional
+    /// ordonnance of 1804 (its text not found). The British 1799 Instructions and Regulations for the
+    /// Cavalry put one horse's length between squadrons in close column (S. 54, Close Column). 0 = old (a solid block).
+    pub sq_gap_k: f32,
     /// (graze_k) Roundshot meets the real ground (sim::graze): the descent angle by range from the
     /// ball's flight with drag (weapon shot_kg, mv), the first grazes scattered about the target
     /// (sigma 0.075 r, von Decker 1823), the incidence = descent + slope of the ground along the line
@@ -2723,6 +2732,7 @@ impl Default for Tuning {
             art_husband_k: 1.0,
             art_resupply_k: 1.0,
             art_objective_k: 1.0,
+            sq_gap_k: 1.0,
             graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,
