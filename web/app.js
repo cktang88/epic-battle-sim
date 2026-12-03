@@ -3,6 +3,7 @@
 import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
 import { createFx } from './fx.js';
+import { createUI } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT = { Idle: 0, Moving: 1, Firing: 2, Charging: 3, Melee: 4, Pursuing: 5, Evading: 6, Milling: 7, Fleeing: 8, Lull: 9, Rampage: 10 };
@@ -895,3 +896,11 @@ window.__bsim = {
   view: (x, y, s) => { cam.x = x; cam.y = y; cam.s = s; applyCam(); refreshDetail(true); draw(); },
   select: (i) => { selected = i; updateSidePanel(); draw(); },
 };
+// readability layer (ui.js): hover tooltip, selection glow, minimap, eased camera moves
+const ui = createUI(PIXI, {
+  app, world, cam, applyCam, terrainLayer, getMeta: () => meta, getCol: (i) => elCol[i], getSelected: () => selected,
+  select: (i) => { selected = i; updateSidePanel(); draw(); },
+  render: () => { if (!wasm || !meta) return {}; const stride = wasm.render_stride(), n = wasm.render_elements_len() / stride; return { R: f32(wasm.render_elements(), n * stride), n, stride }; },
+});
+app.ticker.add(() => ui.frame());
+window.__bsim.ui = ui;
