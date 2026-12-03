@@ -111,3 +111,31 @@ replaces an unsourced uniform tilt (grade 0.0006 to the north). No correction.
 
 **Results** (16 seeds, same binary): fidelity 86.0 -> 84.4, English 14/16 both; inv 0 on seeds 1-4; audit seeds 1-2
 no worse (face3 8.4 -> 6.5, holes 0.72 -> 0.57, idle_off 0.10 both, edge 0.02 -> 0.04).
+
+### Cowpens (17 January 1781)
+
+**Ground: USGS 3DEP.** In the United States make_dem.py takes the 3D Elevation Program's bare-earth DTM (lidar where
+flown; public domain) from the national 3DEPElevation ImageServer (`dtm_3dep` in sites/<battle>.json: a lat/lon
+raster at ~3 m over the crop, Gaussian pre-filter cell/2, sampled at the cell, Gaussian `smooth_m`). Bare earth, so no
+woods/built-up mask. GLO-30 is not usable here: 81% of the crop is wooded today and its harmonic fill leaves only
+scattered field pixels.
+
+**Frame.** Anchor: 'a low hill as the center of his position' for the Continentals (en.wikipedia Battle of Cowpens
+[S]) on the scenario's `rise` and Howard's line (1200,840). The low hill is located in the lidar [U] as the summit of
+the field's spine nearest the article's battle coordinates (35.136833 N, 81.816 W): 35.133222 N 81.814283 W, 430 m
+SSE of them (what the coordinates mark on the field is not stated; within 1 km the spine is a 3 m plateau with this
+one rise). Bearing: map north = true 340 [U]: the scenario's Green River road (x ~1220) runs map north-south along the
+spine, and the crest of the interfluve between the ravine west of the field and the creek east of it ('a ravine on
+their right flank and a creek on their left flank', ibid. [S]) runs at 340 +- 5 deg through the battle coordinates
+for 1.1 km; roads of the period kept to such crests [U]. Babits' maps (A Devil of a Whipping, 1998), which would
+place the lines on the ground, were not read. Checked on the result: the British start line (y 1460) is 6-15 m below
+Howard's rise (y 850, 296-298 m), the swale behind it (y ~700) and the second rise (y 470-520, ~297 m) where
+Washington waits are in the data, and the American left (x > 1400) falls toward the creek.
+
+**Corrections.** None. Replaces two unsourced 7-8 m ridges and a tilt (kept in `map.heights_note`). The modern SC 11
+embankment and park roads (a metre or two) are in the data and not removed.
+
+**Results** (16 seeds, same binary): fidelity 68.5 -> 69.5, Americans win 12/16 -> 13/16; inv 0 on seeds 1-4; audit
+seeds 1-4 within noise (face3 1.77 -> 1.81, holes 0.42 -> 0.43, idle_off 0.09 -> 0.01, spread 18.0 -> 16.3, edge
+0.02 -> 0.07). A first build anchored on the battle coordinates themselves (Howard's line 430 m NNW of the rise, the
+British then on the highest ground) gave 68.5 -> 65.8 (10/16).

@@ -315,6 +315,35 @@ def main():
         mask = np.zeros(1, bool)
         print(f"  ground from {wcs['name']} ({e1 - e0} x {n1 - n0} m at 1 m)", file=sys.stderr)
 
+    # 4c. United States: USGS 3D Elevation Program (3DEP) bare-earth DTM (lidar where flown; public domain), from the
+    # national ImageServer as a lat/lon raster at ~`res_m` posting
+    t3 = site.get('dtm_3dep')
+    if t3:
+        r3 = float(t3.get('res_m', 3.0))
+        b = (lo_lo, la_lo, lo_hi, la_hi)
+        nxp = int(math.ceil((lo_hi - lo_lo) * 111320 * math.cos(math.radians((la_lo + la_hi) / 2)) / r3))
+        nyp = int(math.ceil((la_hi - la_lo) * 111320 / r3))
+        path = os.path.join(a.cache, f"{a.battle}_3dep_{b[0]:.5f}_{b[1]:.5f}_{b[2]:.5f}_{b[3]:.5f}_{nxp}x{nyp}.tif")
+        url = (t3.get('url', 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage')
+               + f"?bbox={b[0]},{b[1]},{b[2]},{b[3]}&bboxSR=4326&imageSR=4326&size={nxp},{nyp}&format=tiff&pixelType=F32"
+               "&interpolation=RSP_BilinearInterpolation&f=image")
+        fetch(url, path)
+        dtm = tifffile.imread(path).astype(np.float64)
+        if dtm.shape != (nyp, nxp):
+            sys.exit(f'3dep {dtm.shape} is not the {nyp} x {nxp} raster asked for')
+        bad = ~(dtm > -1000)
+        if bad.any():
+            dtm = harmonic_fill(np.where(bad, np.nanmean(np.where(bad, np.nan, dtm)), dtm), bad)
+        dtm = ndimage.gaussian_filter(dtm, max(cell / 2.0 / r3, 0.5), mode='nearest')
+        # pixel-is-area: row 0 at the bbox's north edge
+        fi = (la_hi - lat) / (la_hi - la_lo) * nyp - 0.5
+        fj = (lon - lo_lo) / (lo_hi - lo_lo) * nxp - 0.5
+        z = ndimage.map_coordinates(dtm, [fi, fj], order=1, mode='nearest')
+        if sm > 0:
+            z = ndimage.gaussian_filter(z, sm / cell, mode='nearest')
+        mask = np.zeros(1, bool)
+        print(f"  ground from USGS 3DEP ({nxp} x {nyp} at ~{r3} m)", file=sys.stderr)
+
     # 5. quantise
     off = math.floor(float(z.min())) - 1.0
     scale = max(0.01, math.ceil((float(z.max()) - off + 1.0) / 65000.0 * 1000) / 1000)
@@ -342,6 +371,10 @@ def main():
                                  + site['warp'].get('why', ''))
     dem = {**dem,
     }
+    if t3:
+        dem['source'] = ("USGS 3D Elevation Program (3DEP) bare-earth DTM (public domain; the national 3DEPElevation ImageServer, "
+                         f"sampled at ~{t3.get('res_m', 3.0)} m); Gaussian pre-filter {cell / 2} m, sampled at {cell} m, Gaussian {sm} m. "
+                         f"scripts/terrain/make_dem.py {a.battle}; sites/{a.battle}.json has the landmarks and their sources.")
     if wcs:
         dem['source'] = (f"{wcs['name']}; bare earth (the survey's own filtering removes buildings and vegetation); Gaussian "
                          f"pre-filter {cell / 2} m, sampled at {cell} m, Gaussian {sm} m. scripts/terrain/make_dem.py {a.battle}; "

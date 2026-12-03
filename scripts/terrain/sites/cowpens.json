@@ -1,0 +1,26 @@
+{
+ "scenario": "scenarios/cowpens.json",
+ "dem_cell": 10,
+ "smooth_m": 20,
+ "contour": 0.5,
+ "dtm_3dep": {
+  "res_m": 3.0
+ },
+ "mask_classes": [],
+ "bearing": 340.0,
+ "bearing_note": "anchor pinned; map north = true bearing 340 [U]: the scenario's Green River road (x ~1220) runs map north-south along the field's spine, and in the 3DEP lidar the crest of the interfluve between the ravine west of the field and the creek east of it (the 'ravine on their right flank and a creek on their left flank', en.wikipedia Battle of Cowpens [S]) runs at 340 +- 5 deg for 1.1 km through the battle coordinates (crest offset within 100 m of that line); roads of the period kept to such crests [U]",
+ "landmarks": [
+  {
+   "name": "The low hill at the centre of Morgan's position (Howard's line)",
+   "map": [
+    1200,
+    840
+   ],
+   "ll": [
+    35.133222,
+    -81.814283
+   ],
+   "src": "en.wikipedia Battle of Cowpens [S]: Morgan 'selected a low hill as the center of his position' for the Continentals; the scenario's `rise` zone and Howard's line (1200,840-850) on the road. Located in the 3DEP lidar [U]: the summit (299.7 m) of the field's spine nearest the article's battle coordinates (35.136833 N, 81.816 W), 430 m SSE of them along the spine; the only rise on the spine within 1 km of the coordinates (the ground there is a 3 m plateau)"
+  }
+ ]
+}
