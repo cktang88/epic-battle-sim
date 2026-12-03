@@ -339,6 +339,12 @@ impl World {
                 }
             }
         };
+        // (route_march_k) a column marching by a route halts facing along its last leg
+        let route_col = self.tun.route_march_k > 0.0 && spec.deploy == Some(DeployKind::Column) && !spec.via.is_empty();
+        let facing = match spec.via.last() {
+            Some(l) if route_col && spec.facing.is_none() && (target - V2::new(l[0], l[1])).len() > 1.0 => (target - V2::new(l[0], l[1])).bearing(),
+            _ => facing,
+        };
         {
             let o = self.cmds[c].order.as_mut().unwrap();
             o.distributed = true;
@@ -424,6 +430,50 @@ impl World {
                 let nlines = if deploy == DeployKind::Lines { spec.lines.unwrap_or(2).max(1) as usize } else { 1 };
                 let line_gap = spec.line_gap.unwrap_or(if self.era == Era::Ancient { 60.0 } else { 150.0 });
                 slots = vec![V2::ZERO; kids.len()];
+                if deploy == DeployKind::Column && route_col {
+                    // (route_march_k) the column halts on the route: the head at the destination, the
+                    // bodies behind strung back along the road they came by, in the order they stand
+                    // along it (the body furthest along takes the head)
+                    let mut fw: Vec<V2> = spec.via.iter().map(|p| V2::new(p[0], p[1])).collect();
+                    fw.push(target);
+                    let mut rem = vec![0.0f32; fw.len()];
+                    for k in (0..fw.len() - 1).rev() {
+                        rem[k] = rem[k + 1] + fw[k].dist(fw[k + 1]);
+                    }
+                    let to_go = |p: V2| -> f32 {
+                        let mut best = p.dist(fw[0]) + rem[0];
+                        for k in 0..fw.len() - 1 {
+                            let ab = fw[k + 1] - fw[k];
+                            let t = ((p - fw[k]).dot(ab) / ab.len2().max(1e-9)).clamp(0.0, 1.0);
+                            let q = fw[k] + ab * t;
+                            best = best.min(p.dist(q) + q.dist(fw[k + 1]) + rem[k + 1]);
+                        }
+                        best
+                    };
+                    let mut by_route: Vec<(f32, usize)> = (0..kids.len()).map(|ki| (to_go(kid_pos(self, &kids[ki])), ki)).collect();
+                    by_route.sort_by(|a, b| a.0.total_cmp(&b.0));
+                    let back_pts: Vec<V2> = fw.iter().rev().copied().collect();
+                    let mut back = 0.0f32;
+                    for &(_, ki) in &by_route {
+                        let mut s = back;
+                        let mut at = None;
+                        for k in 0..back_pts.len() - 1 {
+                            let l = back_pts[k].dist(back_pts[k + 1]);
+                            if s <= l {
+                                at = Some(back_pts[k].lerp(back_pts[k + 1], s / l.max(1e-6)));
+                                break;
+                            }
+                            s -= l;
+                        }
+                        // beyond the route's start: on along its first leg
+                        let n = back_pts.len();
+                        slots[ki] = at.unwrap_or_else(|| back_pts[n - 1] + (back_pts[n - 1] - back_pts[n - 2]).norm() * s);
+                        back += match &kids[ki] {
+                            Child::El(e) => self.els[*e].depth + spec.gap.unwrap_or(10.0),
+                            Child::Cmd(_) => line_gap,
+                        };
+                    }
+                } else
                 if deploy == DeployKind::Column {
                     let mut back = 0.0;
                     for &ki in &order {
@@ -575,6 +625,36 @@ impl World {
         e.axis = facing;
         e.slot = slot;
         e.via = spec.via.iter().map(|p| V2::new(p[0], p[1])).collect();
+        // (route_march_k) a body whose slot lies on the route (a column halted on the road) leaves
+        // off the waypoints beyond it; and a body standing beside the route takes it from the
+        // nearest point, not from its start: the waypoints of the legs it is past are dropped when
+        // a later leg of the route is nearer to it than the route's first point. A body that has
+        // gone on ahead (Hydarnes' Immortals round the Phocian peak) does not march back to the
+        // head of the path through the column filing on behind it
+        if self.tun.route_march_k > 0.0 && e.via.len() >= 2 {
+            let v: Vec<V2> = e.via.iter().copied().collect();
+            let on = (0..v.len() - 1).map(|k| (crate::geom::dist_point_segment(slot, v[k], v[k + 1]), k)).min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some((d, k)) = on {
+                if d < 1.0 {
+                    e.via.truncate(k + 1);
+                }
+            }
+        }
+        if self.tun.route_march_k > 0.0 && e.present && e.via.len() >= 2 {
+            // (the route is the waypoints' line: the last leg, from the last waypoint to the body's
+            // place, is its approach, not a leg to join)
+            let pts: Vec<V2> = e.via.iter().copied().collect();
+            let mut best = (e.pos.dist(pts[0]), 0usize);
+            for k in 0..pts.len() - 1 {
+                let d = crate::geom::dist_point_segment(e.pos, pts[k], pts[k + 1]);
+                if d < best.0 - 1.0 {
+                    best = (d, k + 1);
+                }
+            }
+            for _ in 0..best.1 {
+                e.via.pop_front();
+            }
+        }
         e.pace = match spec.pace.as_deref() {
             Some("quick") => 1,
             Some("run") => 2,

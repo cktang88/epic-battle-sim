@@ -519,6 +519,13 @@ when they land work. Keep entries short and link to the audit report.
   (16 seeds, fidelity 77-76 against 80). What is left is the hoplite missile protection (Spartiate 0.8, allied 0.75,
   no source, above melee_armor.md 7.2: bronze 0.6, linothorax 0.4) and the archers' 167 m stand-off on the rear.
   Neither is sourced yet; 0.6 alone gives 8% killed.
+- [done route_march_k] Thermopylae real ground: Hydarnes' jam on the plateau edge was a countermarch to the route's
+  first waypoint and column slots laid off the road, not the frontage (16 m bodies, 34 m path). Bodies now join a route
+  at its nearest leg and a column halts strung back along it. Local 15 x 24 +0.2, inv 0, audit mixed within noise;
+  real-ground Thermopylae 75.5 -> 78.4 (main's ground 80.7: terrain patch still parked). circ_thermopylae_report.md 13.
+- [open] Thermopylae: Hydarnes' departure from the sources (after the Phocians flee, ~06:45; Hdt 7.217-218, 7.223.1)
+  scores 78.4 -> 68.6 on the real ground: the 550 m column arrives ~07:40. Needs the column's real length (a file
+  column at the Anopaia's width; 10,000 men in file make a 3.5-9 h column), which needs a sourced path width.
 - [done own_melee_k] Thermopylae: Persian archers 170-185 m back lobbed over their own engaged divisions and did
   300-600 of the Greek casualties before 10:00. Archers now hold when, by the engine's scatter, more of their arrows
   would fall among their own men locked with the target than strike it (friends ahead, across the line of fire).

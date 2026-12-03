@@ -493,3 +493,63 @@ switch on against off on one binary):
 Invariants (`battlesim inv`, 15 x seeds 1-4): all 0. Realism audit, seeds 1-2, summed over the 15 battles:
 drift 3.52 -> 3.24, idle_off 9.10 -> 6.84, face3 52.8 -> 52.4, holes 22.2 -> 23.1, edge 3.0 -> 3.3; no worse.
 Adopted, default 1. `last_wounded_k` stays parked with the `last_stand_k` flip.
+
+## 13. Hydarnes' descent on the real ground: marching by a route (`route_march_k`)
+
+The terrain agent's real-ground Thermopylae (parked, /tmp/claude-0/dpm/terrain_thermopylae.patch) scored 80.1 -> 75.1
+because Hydarnes' ten 1,000-man bodies jammed on the 40% plateau edge. Traced on seed 2, the jam had two causes, and
+neither was the frontage. The bodies are 16 m wide by 45 m deep, and the map's mountain path is 34 m wide, so they
+already fit on it.
+
+1. **Countermarch.** At 09:00 eight of the ten bodies stood 100-270 m from the path's later legs, after driving the
+   Phocians to the peak. The order's route starts at the plateau, (1450,1500). Each body marched back 220-490 m to that
+   point, against the bodies filing on behind it, up and down the steep edge. Two of them ended side by side at
+   (1785,1400), each unable to wheel past the other, and stood there "Moving" at 0.02 m/s until the end.
+2. **Column slots off the road.** A `deploy: column` order put its slots on a straight line back from the
+   destination, along the bearing from the command's centroid. For Hydarnes that line runs 100-500 m up the cliff band
+   north-west of (2700,380). Once (1) was fixed, the column came down by 09:40 and then jammed at the foot of the path
+   for over an hour, each body trying to reach a slot on the cliff.
+
+**Mechanism** (`route_march_k`, command.rs):
+
+- **(a) Joining the route.** A body ordered along a route joins it at the nearest point when a later leg is nearer to
+  it than the route's first waypoint. The waypoints of the legs it is already past are dropped. Only legs between
+  waypoints count; the last leg, from the final waypoint to the body's place, is its approach and is never joined.
+- **(b) Halting on the route.** A column ordered along a route halts on it. The head stands at the destination,
+  facing along the last leg. The bodies behind are strung back along the road they came by, each its own depth plus
+  the column gap apart. The body furthest along the route takes the head. Each body leaves off the waypoints beyond its
+  own slot.
+
+**Results.**
+
+- **Seed 2, real ground.** All ten bodies are down by 09:50, against two still on the plateau edge at 11:00 before.
+- **Thermopylae on the real ground** (own_melee_k on, 16 seeds): 75.5 -> 78.4. Gains: k_hydarnes_rear 0.19 -> 0.52,
+  th_d4_spartans 0.18 -> 0.41, leonidas_killed 0.44 -> 0.62.
+- **Local gate, main's ground, 15 battles x 24 seeds:** +0.2, neutral (threshold 16).
+  - Hydaspes +0.2, Thermopylae +0.05, Cannae -0.05.
+  - Austerlitz, Cowpens, Cynoscephalae, Gaugamela, Pharsalus, Waterloo and Zama are unchanged.
+  - Agincourt, Hastings, Leuctra, Marathon and Pydna have no `via` and are identical by construction (checked on 4
+    seeds).
+- **Invariants and audit:** inv 0 on 15 x seeds 1-4. Audit seeds 1-2 on the ten battles with a `via`, mixed within noise: drift 2.51 -> 2.56, idle_off 4.20 -> 4.48 (Cannae), holes 16.7 -> 15.8, face3 45.8 -> 45.2. Adopted, default 1.
+
+**Hydarnes' departure (Hdt 7.215-218, 7.223.1).** Tested and not adopted. The sources put the descent under way before
+the frontal attack. Hydarnes set out at lamp-lighting and reached the summit at dawn (7.215, 7.217). He took no
+further account of the Phocians and went down "as fast as possible" (7.218.3). Xerxes waited until market-filling
+time because the descent was shorter than the circuit and ascent (7.223.1). The test keyed the move order on the
+Phocians reaching the peak or routing (about 06:40-06:55) instead of the [D] 09:00.
+
+On the real ground with `route_march_k` (16 seeds), the score fell 78.4 -> 68.6. The column's head reaches the coast
+road about 40 min after setting out, near 07:40, more than two hours before the sortie ends. It closes on the Greeks
+before Leonidas falls: th_d3 is met, but k_hydarnes_rear 0.52 -> 0.06 and kolonos_stand 0.88 -> 0.50.
+
+What reconciles the two is the column's length:
+
+- **On the map.** Ten 16 x 45 m bodies with 10 m gaps make a column of about 550 m, which takes about 10 min to pass
+  a point.
+- **Single file on a footpath.** 10,000 men at 1.5-2 m a man make a column of 15-20 km. That is 7-9 hours at the
+  path's 0.6 m/s, so even two abreast the tail is 3.5-4.5 hours behind the head.
+
+This is also the order of the delay Herodotus implies: dawn to the arrival in the Greek rear after Leonidas' death.
+So a file column at the Anopaia's real width would make the early departure and the late arrival consistent. On the
+map the path is a 34 m road, wider than the bodies, so a file-column rule at the map's width changes nothing at
+Thermopylae. It needs a sourced path width first, and that is a Thermopylae data change (not made here).

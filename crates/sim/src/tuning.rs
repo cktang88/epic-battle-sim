@@ -1462,6 +1462,26 @@ pub struct Tuning {
     /// (Thermopylae seed 2: five Immortal bodies frozen for an hour round (2840, 460)). 0 = old.
     /// Default 1 (A/B within noise: engine_realism_report.md).
     pub via_reach_k: f32,
+    /// (route_march_k) 1 = a body ordered along a route (`via`) marches by the route as a column on
+    /// a road does (command.rs):
+    /// (a) it joins the route at the nearest point when a later leg is nearer to it than the
+    /// route's first waypoint, dropping the waypoints of the legs it is already past;
+    /// (b) a `deploy: column` order along a route halts its column on the route: the head at the
+    /// destination facing along the last leg, the bodies behind it strung back along the road they
+    /// came by (each body's depth and the column gap apart), the head slot going to the body
+    /// furthest along, and each body leaving off the waypoints beyond its own slot.
+    /// 0 = old: every body marches to the route's first waypoint, wherever it stands, and the
+    /// column's slots run straight back from the destination along the bearing from the command's
+    /// centroid, over whatever ground lies there. Thermopylae on the real ground (seed 2): at
+    /// 09:00 eight of Hydarnes' ten bodies stood 100-270 m from the path's later legs after
+    /// driving the Phocians to the peak and countermarched 220-490 m to its head at (1450,1500),
+    /// through the bodies filing on, up and down the 40% plateau edge, two of them locked side by
+    /// side there until the end; with (a) alone the column came down by 09:40 and then stood
+    /// jammed at the foot of the path for over an hour, the slots of the bodies behind the head
+    /// lying 100-500 m up the cliff band north-west of the destination. Default 1 (adopted: local
+    /// 15 x 24 seeds +0.2, neutral; inv 0 on 15 x 1-4; audit seeds 1-2 mixed within noise; real-ground
+    /// Thermopylae 16 seeds 75.5 -> 78.4; circ_thermopylae_report.md 13).
+    pub route_march_k: f32,
     /// (flee_off_k) 1 = fugitives who reach the map edge leave the field (dispersed, not casualties)
     /// instead of standing pressed against it: the edge is not an obstacle to men running away.
     /// Losses to the pursuit beyond the map come from the pursuit model, not from bodies parked at
@@ -2907,6 +2927,7 @@ impl Default for Tuning {
             pursuit_anchor_k: 0.0,
             remnant_k: 1.0,
             via_reach_k: 1.0,
+            route_march_k: 1.0,
             flee_off_k: 1.0,
             close_k: 1.0,
             fire_harm: 0.0,
