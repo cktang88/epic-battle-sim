@@ -1,6 +1,12 @@
 {
  "_note": "First draft. Each battle's parameters and landmarks now live in sites/<battle>.json, which make_dem.py reads in preference to an entry here; a battle with no entry here has an empty stub.",
  "austerlitz": {},
+ "hastings": {},
+ "agincourt": {},
+ "marathon": {},
+ "thermopylae": {},
+ "cowpens": {},
+ "leuctra": {},
  "waterloo": {
   "scenario": "scenarios/waterloo.json",
   "dem_cell": 15,

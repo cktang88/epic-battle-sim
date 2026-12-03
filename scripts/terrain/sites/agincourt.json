@@ -1,0 +1,9 @@
+{
+ "scenario": "scenarios/agincourt.json",
+ "dem_cell": 10, "smooth_m": 20, "mask_classes": [10, 50], "mask_frac": 0.3, "mask_dilate": 1, "contour": 1,
+ "bearing": 0.0,
+ "bearing_note": "anchor pinned; map north = true north [U]: the scenario's field runs north-south between the Azincourt wood (west) and the Tramecourt wood (east), the English facing north toward Ruisseauville",
+ "landmarks": [
+  {"name": "Battlefield (traditional site, the open strip between the woods)", "map": [1000, 1150], "ll": [50.46361, 2.14167], "src": "en.wikipedia Battle of Agincourt (coordinates; 'The precise location of the battle is not known', the traditional site 'the narrow strip of open land formed between the woods of Tramecourt and Azincourt') [S]; the scenario's 'field' zone centre"}
+ ]
+}

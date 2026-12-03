@@ -96,3 +96,18 @@ halts short (Charlet 'halts the costly attack'); with no French foot within 250 
 charge trigger never fires (k_heavies 0.62 -> 0.19, k_quiot_lhs 0.51 -> 0.08). The ground is sourced; the masked
 mechanism is the lethality of roundshot at 1,250 m against a deep column (and where exactly d'Erlon's corps waited
 before 13:30, which the scenario does not source). Not tuned.
+
+### Agincourt (25 October 1415)
+
+**Frame.** "The precise location of the battle is not known"; the traditional site is "the narrow strip of open land
+formed between the woods of Tramecourt and Azincourt" (en.wikipedia Battle of Agincourt [S]). The scenario's field
+is schematic (straight-edged woods 690 m apart). Anchor: the battle's coordinates (50.46361 N, 2.14167 E) on the
+scenario's `field` zone centre (1000,1150); map north = true north [U] (the field runs north-south between the
+Azincourt wood, west, and the Tramecourt wood, east; the English face north toward Ruisseauville).
+
+**Ground.** GLO-30, woods and built-up (36% of the crop) replaced by the harmonic surface. The field lies on the
+plateau, 125-135 m, falling ~10 m to the south behind the English line; the relief over the map is ~30 m. It
+replaces an unsourced uniform tilt (grade 0.0006 to the north). No correction.
+
+**Results** (16 seeds, same binary): fidelity 86.0 -> 84.4, English 14/16 both; inv 0 on seeds 1-4; audit seeds 1-2
+no worse (face3 8.4 -> 6.5, holes 0.72 -> 0.57, idle_off 0.10 both, edge 0.02 -> 0.04).

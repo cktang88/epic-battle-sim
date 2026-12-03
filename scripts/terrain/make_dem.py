@@ -288,6 +288,33 @@ def main():
     if sm > 0:
         z = ndimage.gaussian_filter(z, sm / cell, mode='nearest')
 
+    # 4b. where a national bare-earth lidar DTM exists (England: Environment Agency LIDAR Composite DTM 1 m, Open
+    # Government Licence, WCS), use it instead: buildings and woods are already filtered out by the survey
+    wcs = site.get('dtm_wcs')
+    if wcs:
+        from pyproj import Transformer
+        tr = Transformer.from_crs(4326, wcs['crs'], always_xy=True)
+        ee, nn = tr.transform(lon, lat)
+        e0, e1 = math.floor(ee.min()) - 50, math.ceil(ee.max()) + 50
+        n0, n1 = math.floor(nn.min()) - 50, math.ceil(nn.max()) + 50
+        path = os.path.join(a.cache, f"{a.battle}_dtm_{e0}_{n0}_{e1}_{n1}.tif")
+        url = (f"{wcs['url']}?service=WCS&version=2.0.1&request=GetCoverage&CoverageId={wcs['coverage']}"
+               f"&format=image/tiff&subset=E({e0},{e1})&subset=N({n0},{n1})")
+        fetch(url, path)
+        dtm = tifffile.imread(path).astype(np.float64)
+        if dtm.shape != (n1 - n0, e1 - e0):
+            sys.exit(f'dtm {dtm.shape} is not the {n1 - n0} x {e1 - e0} m subset asked for')
+        bad = ~(dtm > -1000)
+        if bad.any():
+            dtm = harmonic_fill(np.where(bad, np.nanmean(np.where(bad, np.nan, dtm)), dtm), bad)
+        # 1 m pixels, row 0 at the subset's north edge (pixel-is-area): pre-filter to the sample spacing, sample
+        dtm = ndimage.gaussian_filter(dtm, cell / 2.0, mode='nearest')
+        z = ndimage.map_coordinates(dtm, [n1 - nn - 0.5, ee - e0 - 0.5], order=1, mode='nearest')
+        if sm > 0:
+            z = ndimage.gaussian_filter(z, sm / cell, mode='nearest')
+        mask = np.zeros(1, bool)
+        print(f"  ground from {wcs['name']} ({e1 - e0} x {n1 - n0} m at 1 m)", file=sys.stderr)
+
     # 5. quantise
     off = math.floor(float(z.min())) - 1.0
     scale = max(0.01, math.ceil((float(z.max()) - off + 1.0) / 65000.0 * 1000) / 1000)
@@ -315,6 +342,10 @@ def main():
                                  + site['warp'].get('why', ''))
     dem = {**dem,
     }
+    if wcs:
+        dem['source'] = (f"{wcs['name']}; bare earth (the survey's own filtering removes buildings and vegetation); Gaussian "
+                         f"pre-filter {cell / 2} m, sampled at {cell} m, Gaussian {sm} m. scripts/terrain/make_dem.py {a.battle}; "
+                         f"sites/{a.battle}.json has the landmarks and their sources.")
     if os.environ.get('DEM_DUMP'):
         np.save(os.environ['DEM_DUMP'], zq)
     if a.png:

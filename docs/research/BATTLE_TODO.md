@@ -537,6 +537,8 @@ when they land work. Keep entries short and link to the audit report.
   rate on men inside its points (blow 0.015, pen 0.33) is 5-10x short; `rush_k` (latched on a pressed-home charge)
   left off.
 ### Agincourt (86.4; a087603 16 seeds)
+- [done terrain] Real ground (Copernicus GLO-30 on the traditional site; terrain_sources.md): 16 seeds 86.0 -> 84.4,
+  English 14/16 both; inv 0; audit no worse.
 - [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
 - [done 1efc607] P8: the English hold the field once the van and main battle are beaten (Gesta ch. 13;
   Monstrelet): the archers walk back to the line of the press instead of following the fugitives 450 m out

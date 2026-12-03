@@ -14,13 +14,9 @@
   "height": 2400,
   "cell": 10,
   "base": "grass",
-  "heights": [
-   {
-    "type": "tilt",
-    "bearing": 0,
-    "grade": 0.0006
-   }
-  ],
+  "dem": {"file": "terrain/agincourt.u16", "nx": 201, "ny": 241, "cell": 10.0, "scale": 0.01, "offset": 106.0, "source": "Copernicus DEM GLO-30 (ESA/Airbus; produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus 2014-2018 provided under COPERNICUS by the European Union and ESA), EGM2008 heights; woods and built-up (ESA WorldCover 2021 v200 classes [10, 50], >0.3 of a pixel, dilated 1 px) replaced by the harmonic surface over the open ground; cubic-spline resampled to 10.0 m, Gaussian 20 m. scripts/terrain/make_dem.py agincourt; sites.json has the landmarks and their sources.", "georef": {"anchor": {"name": "Battlefield (traditional site, the open strip between the woods)", "map": [1000, 1150], "lat": 50.46361, "lon": 2.14167, "src": "en.wikipedia Battle of Agincourt (coordinates; 'The precise location of the battle is not known', the traditional site 'the narrow strip of open land formed between the woods of Tramecourt and Azincourt') [S]; the scenario's 'field' zone centre"}, "map_north_true_bearing": 0.0, "fit": "anchor pinned; map north = true north [U]: the scenario's field runs north-south between the Azincourt wood (west) and the Tramecourt wood (east), the English facing north toward Ruisseauville", "residuals_m": {"Battlefield (traditional site, the open strip between the woods)": 0.0}}},
+  "heights": [],
+  "heights_note": "Ground: real elevation (map.dem, Copernicus GLO-30 on the traditional site; scripts/terrain/make_dem.py agincourt, sites/agincourt.json; docs/research/terrain_sources.md). Replaces an unsourced uniform tilt (bearing 0, grade 0.0006).",
   "features": [
    {
     "terrain": "plough",
