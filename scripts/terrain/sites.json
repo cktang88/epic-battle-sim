@@ -1,0 +1,91 @@
+{
+ "waterloo": {
+  "scenario": "scenarios/waterloo.json",
+  "dem_cell": 15,
+  "smooth_m": 20,
+  "mask_classes": [
+   10,
+   50
+  ],
+  "mask_frac": 0.3,
+  "mask_dilate": 1,
+  "landmarks": [
+   {
+    "name": "Mont-Saint-Jean crossroads (the Waterloo Elm)",
+    "map": [
+     4000,
+     2005
+    ],
+    "ll": [
+     50.6801611,
+     4.4116889
+    ],
+    "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates); the elm stood at the crossroads of the Brussels road and the Ohain road, the scenario's road vertex (4000, 2000-2015)"
+   },
+   {
+    "name": "La Haye Sainte",
+    "map": [
+     3965,
+     2240
+    ],
+    "ll": [
+     50.67806,
+     4.4118528
+    ],
+    "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates)"
+   },
+   {
+    "name": "Hougoumont",
+    "map": [
+     2680,
+     2650
+    ],
+    "ll": [
+     50.6706306,
+     4.3948
+    ],
+    "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates); the scenario's building rect"
+   },
+   {
+    "name": "Papelotte and La Haye",
+    "map": [
+     5600,
+     2340
+    ],
+    "ll": [
+     50.68036,
+     4.43506
+    ],
+    "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates) (Papelotte 50.68028,4.43389; La Haye 50.6804306,4.4362194: their midpoint, the scenario's papelotte zone holds both farms)"
+   },
+   {
+    "name": "La Belle Alliance",
+    "map": [
+     4045,
+     3400
+    ],
+    "ll": [
+     50.668333,
+     4.413611
+    ],
+    "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates); on the Charleroi road where it crosses the 'La Belle Alliance ridge y ~3400' of docs/research/grading/waterloo.md sec. 8"
+   },
+   {
+    "name": "Plancenoit",
+    "map": [
+     5450,
+     4450
+    ],
+    "ll": [
+     50.6606611,
+     4.4295111
+    ],
+    "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates); the scenario's Plancenoit zone"
+   }
+  ],
+  "warp": {
+   "smoothing": 0.0,
+   "why": "The scenario's map is a 'fair frame' (docs/research/grading/waterloo.md sec. 8): the rigid fit leaves 100-500 m residuals (Plancenoit 16% too far from La Haye Sainte, Hougoumont 400 m too close), so a rigid crop would stand the scripted, sourced deployments on the wrong ground."
+  }
+ }
+}

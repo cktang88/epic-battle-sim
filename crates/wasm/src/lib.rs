@@ -19,6 +19,19 @@ struct State {
 thread_local! {
     static ST: RefCell<Option<State>> = const { RefCell::new(None) };
     static IN: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    static DEM: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Buffer for the scenario's elevation file (`map.dem`), which JS fetches next to the scenario and
+/// writes here before `sim_load`; call with 0 for a scenario without one.
+#[no_mangle]
+pub extern "C" fn dem_alloc(len: usize) -> *mut u8 {
+    DEM.with(|b| {
+        let mut b = b.borrow_mut();
+        b.clear();
+        b.resize(len, 0);
+        b.as_mut_ptr()
+    })
 }
 
 #[no_mangle]
@@ -36,6 +49,12 @@ pub extern "C" fn input_alloc(len: usize) -> *mut u8 {
 pub extern "C" fn sim_load(seed: u32, dot_budget: u32) -> i32 {
     let src = IN.with(|b| String::from_utf8_lossy(&b.borrow()).to_string());
     let sc = battlesim::scenario::Scenario::parse(&src);
+    let sc = sc.and_then(|mut sc| {
+        if let Some(d) = sc.map.dem.as_mut() {
+            DEM.with(|b| d.attach(&b.borrow()))?;
+        }
+        Ok(sc)
+    });
     let res = sc.and_then(|sc| World::new(sc, if seed == 0 { None } else { Some(seed as u64) }));
     match res {
         Ok(w) => {

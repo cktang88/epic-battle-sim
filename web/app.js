@@ -280,6 +280,14 @@ async function loadScenario(path) {
   $('status').textContent = 'loading…';
   const src = await (await fetch(path)).text();
   try { mapSpec = JSON.parse(src).map; } catch (e) { mapSpec = null; }
+  // real elevation (map.dem): a binary file next to the scenario; the engine builds its height grid
+  // from it, and the hillshade below is drawn from that grid
+  let dem = new Uint8Array(0);
+  if (mapSpec && mapSpec.dem && mapSpec.dem.file) {
+    const r = await fetch(new URL(mapSpec.dem.file, new URL(path, location.href)));
+    if (r.ok) dem = new Uint8Array(await r.arrayBuffer());
+  }
+  u8(wasm.dem_alloc(dem.length), dem.length).set(dem);
   const bytes = new TextEncoder().encode(src);
   const ptr = wasm.input_alloc(bytes.length);
   u8(ptr, bytes.length).set(bytes);

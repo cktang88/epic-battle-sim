@@ -69,6 +69,17 @@ impl Scenario {
         Ok(sc)
     }
 }
+impl Scenario {
+    /// Read and parse a scenario file, and the elevation file its map names (`map.dem`), which
+    /// lies relative to the scenario's directory.
+    pub fn load(path: &str) -> Result<Scenario, String> {
+        let src = std::fs::read_to_string(path).map_err(|e| format!("read {path}: {e}"))?;
+        let mut sc = Scenario::parse(&src)?;
+        let dir = std::path::Path::new(path).parent().unwrap_or(std::path::Path::new("."));
+        sc.map.load_dem(dir)?;
+        Ok(sc)
+    }
+}
 fn default_start() -> String {
     "06:00".into()
 }

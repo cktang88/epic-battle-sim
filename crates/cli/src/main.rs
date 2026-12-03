@@ -18,6 +18,9 @@ fn flag(args: &[String], name: &str) -> bool {
 fn load(path: &str, seed: Option<u64>) -> World {
     let src = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
     let sc = battlesim::scenario::Scenario::parse(&src).unwrap_or_else(|e| panic!("parse {path}: {e}"));
+    // the map's elevation file (map.dem) lies relative to the scenario
+    let mut sc = sc;
+    sc.map.load_dem(std::path::Path::new(path).parent().unwrap_or(std::path::Path::new("."))).unwrap_or_else(|e| panic!("load {path}: {e}"));
     World::new(sc, seed).unwrap_or_else(|e| panic!("build {path}: {e}"))
 }
 

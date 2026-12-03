@@ -61,6 +61,7 @@ fn physical_invariants_all_battles() {
                 let Some((p, seed, set)) = jobs.get(k) else { break };
                 let src = std::fs::read_to_string(p).unwrap();
                 let mut sc: battlesim::scenario::Scenario = serde_json::from_str(&src).unwrap();
+                sc.map.load_dem(std::path::Path::new(p).parent().unwrap()).unwrap();
                 if let Some(set) = set {
                     let mut t = sc.tuning.clone().unwrap_or_else(|| serde_json::json!({}));
                     let over: serde_json::Value = serde_json::from_str(set).unwrap();

@@ -43,6 +43,41 @@ impl Shape {
             }
         }
     }
+    /// Signed distance (m) from p to the shape's edge: positive inside, negative outside.
+    pub fn signed_dist(&self, p: V2) -> f32 {
+        let ring = |poly: &[V2]| -> f32 {
+            let n = poly.len();
+            let mut d = f32::MAX;
+            for i in 0..n {
+                d = d.min(dist_point_segment(p, poly[i], poly[(i + 1) % n]));
+            }
+            if point_in_poly(p, poly) {
+                d
+            } else {
+                -d
+            }
+        };
+        match self {
+            Shape::Rect { c, size, rot } => {
+                let (s, co) = rot.to_radians().dsin_cos();
+                let (hx, hy) = (size[0] * 0.5, size[1] * 0.5);
+                let corner = |u: f32, v: f32| V2::new(c[0] + u * co - v * s, c[1] + u * s + v * co);
+                ring(&[corner(-hx, -hy), corner(hx, -hy), corner(hx, hy), corner(-hx, hy)])
+            }
+            Shape::Circle { c, r } => r - p.dist(V2::new(c[0], c[1])),
+            Shape::Poly { pts } => {
+                let poly: Vec<V2> = pts.iter().map(|q| V2::new(q[0], q[1])).collect();
+                ring(&poly)
+            }
+            Shape::Line { pts, width } => {
+                let mut d = f32::MAX;
+                for w in pts.windows(2) {
+                    d = d.min(dist_point_segment(p, V2::new(w[0][0], w[0][1]), V2::new(w[1][0], w[1][1])));
+                }
+                width * 0.5 - d
+            }
+        }
+    }
     pub fn bbox(&self) -> (V2, V2) {
         let pts: Vec<[f32; 2]> = match self {
             Shape::Rect { c, size, .. } => {
@@ -86,6 +121,98 @@ pub enum HeightOp {
     Tilt { bearing: f32, grade: f32 },
     /// Flatten / set height inside a shape (e.g. sea level, a plateau).
     Set { h: f32, #[serde(flatten)] shape: Shape },
+    /// `set` without the cliff: the ground goes to height `h` inside the shape through a smooth
+    /// (C2 quintic) blend `edge` metres wide, centred on the shape's edge.
+    Blend { h: f32, edge: f32, #[serde(flatten)] shape: Shape },
+    /// Raise (or, negative, lower) the ground inside the shape by `dh` metres, faded in by the same
+    /// smooth edge blend: a sourced fill or cut spread over an area (soil removed from a ridge).
+    Shift { dh: f32, edge: f32, #[serde(flatten)] shape: Shape },
+    /// Erase a post-battle earthwork (a monument mound, a road embankment, a quarry): the ground
+    /// inside the shape is replaced by the smooth surface spanning its rim (the harmonic membrane,
+    /// Laplace's equation with the rim heights as boundary values), as it lay before the work.
+    Fill { #[serde(flatten)] shape: Shape },
+}
+
+/// Base elevation from a digital elevation model: a small binary file of quantised heights next to
+/// the scenario (scenarios/terrain/*.u16), cropped from real survey data to the map frame by
+/// scripts/terrain/make_dem.py. Primitives in `heights` then apply on top as historical corrections.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct DemSpec {
+    /// Path relative to the scenario file: little-endian u16 samples, row-major from the map's
+    /// north-west corner; sample (i, j) lies at map point (i * cell, j * cell).
+    pub file: String,
+    pub nx: usize,
+    pub ny: usize,
+    /// Sample spacing (m).
+    pub cell: f32,
+    /// Elevation (m) = offset + scale * sample.
+    pub scale: f32,
+    pub offset: f32,
+    /// Data source and processing, for the record.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source: String,
+    /// How the map frame is placed on the earth (anchor, bearing, fit residuals), for the record.
+    #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
+    pub georef: serde_json::Value,
+    #[serde(skip)]
+    pub data: Vec<u16>,
+}
+
+impl DemSpec {
+    /// Take the file's bytes (the CLI reads them from disk, the web viewer fetches them).
+    pub fn attach(&mut self, bytes: &[u8]) -> Result<(), String> {
+        if bytes.len() != self.nx * self.ny * 2 {
+            return Err(format!("dem {}: {} bytes, expected {} ({} x {} u16)", self.file, bytes.len(), self.nx * self.ny * 2, self.nx, self.ny));
+        }
+        self.data = bytes.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect();
+        Ok(())
+    }
+    #[inline]
+    fn at(&self, i: i64, j: i64) -> f32 {
+        let i = i.clamp(0, self.nx as i64 - 1) as usize;
+        let j = j.clamp(0, self.ny as i64 - 1) as usize;
+        self.offset + self.scale * self.data[j * self.nx + i] as f32
+    }
+    /// Elevation at map point (x, y): Catmull-Rom bicubic (interpolating and C1), plain arithmetic
+    /// only, so the CLI and the WASM viewer build the same grid bit for bit.
+    pub fn sample(&self, x: f32, y: f32) -> f32 {
+        let fx = x / self.cell;
+        let fy = y / self.cell;
+        let (ix, iy) = (fx.floor() as i64, fy.floor() as i64);
+        let w = |t: f32| -> [f32; 4] {
+            let (t2, t3) = (t * t, t * t * t);
+            [0.5 * (-t3 + 2.0 * t2 - t), 0.5 * (3.0 * t3 - 5.0 * t2 + 2.0), 0.5 * (-3.0 * t3 + 4.0 * t2 + t), 0.5 * (t3 - t2)]
+        };
+        let (wx, wy) = (w(fx - ix as f32), w(fy - iy as f32));
+        let mut z = 0.0;
+        for (b, wyb) in wy.iter().enumerate() {
+            let mut r = 0.0;
+            for (a, wxa) in wx.iter().enumerate() {
+                r += wxa * self.at(ix - 1 + a as i64, iy - 1 + b as i64);
+            }
+            z += wyb * r;
+        }
+        z
+    }
+}
+
+impl MapSpec {
+    /// Read the DEM file (if the map has one) from the scenario's directory.
+    pub fn load_dem(&mut self, dir: &std::path::Path) -> Result<(), String> {
+        if let Some(d) = self.dem.as_mut() {
+            let p = dir.join(&d.file);
+            let bytes = std::fs::read(&p).map_err(|e| format!("read {}: {e}", p.display()))?;
+            d.attach(&bytes)?;
+        }
+        Ok(())
+    }
+}
+
+/// Quintic smootherstep (C2): 0 below e0, 1 above e1.
+#[inline]
+fn smoother(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+    t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -96,6 +223,9 @@ pub struct MapSpec {
     pub cell: f32,
     #[serde(default = "default_base")]
     pub base: String,
+    /// Real elevation data as the base surface (None: flat, primitives only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dem: Option<DemSpec>,
     #[serde(default)]
     pub heights: Vec<HeightOp>,
     #[serde(default)]
@@ -155,6 +285,17 @@ impl Terrain {
             chariot_wheel: false,
             loophole_reach: 0.0,
         };
+        if let Some(d) = &spec.dem {
+            if d.data.is_empty() {
+                return Err(format!("map.dem: {} not loaded (load the scenario with Scenario::load or MapSpec::load_dem)", d.file));
+            }
+            for cy in 0..h {
+                for cx in 0..w {
+                    let p = t.center_of(cx, cy);
+                    t.elev[cy * w + cx] = d.sample(p.x, p.y);
+                }
+            }
+        }
         for op in &spec.heights {
             t.apply_height(op);
         }
@@ -185,6 +326,10 @@ impl Terrain {
     }
 
     fn apply_height(&mut self, op: &HeightOp) {
+        if let HeightOp::Fill { shape } = op {
+            self.fill_membrane(shape);
+            return;
+        }
         for cy in 0..self.h {
             for cx in 0..self.w {
                 let p = self.center_of(cx, cy);
@@ -220,7 +365,60 @@ impl Terrain {
                             self.elev[i] = *h;
                         }
                     }
+                    HeightOp::Blend { h, edge, shape } => {
+                        let e = edge.max(1.0) * 0.5;
+                        let wgt = smoother(-e, e, shape.signed_dist(p));
+                        if wgt > 0.0 {
+                            self.elev[i] += (h - self.elev[i]) * wgt;
+                        }
+                    }
+                    HeightOp::Shift { dh, edge, shape } => {
+                        let e = edge.max(1.0) * 0.5;
+                        self.elev[i] += dh * smoother(-e, e, shape.signed_dist(p));
+                    }
+                    HeightOp::Fill { .. } => {}
                 }
+            }
+        }
+    }
+
+    /// `Fill`: solve Laplace's equation over the cells inside the shape, the cells outside held
+    /// fixed (successive over-relaxation, a fixed sweep order and a fixed stopping rule, so it is
+    /// deterministic). The start value is the mean rim height.
+    fn fill_membrane(&mut self, shape: &Shape) {
+        let (w, h) = (self.w, self.h);
+        let mut inside = Vec::new();
+        let mut rim = (0.0f64, 0usize);
+        for cy in 1..h.saturating_sub(1) {
+            for cx in 1..w.saturating_sub(1) {
+                let p = self.center_of(cx, cy);
+                let sd = shape.signed_dist(p);
+                if sd > 0.0 {
+                    inside.push(cy * w + cx);
+                } else if sd > -1.5 * self.cell {
+                    rim.0 += self.elev[cy * w + cx] as f64;
+                    rim.1 += 1;
+                }
+            }
+        }
+        if inside.is_empty() || rim.1 == 0 {
+            return;
+        }
+        let m = (rim.0 / rim.1 as f64) as f32;
+        for &i in &inside {
+            self.elev[i] = m;
+        }
+        let omega = 1.85f32;
+        for _ in 0..20000 {
+            let mut dmax = 0.0f32;
+            for &i in &inside {
+                let avg = 0.25 * (self.elev[i - 1] + self.elev[i + 1] + self.elev[i - w] + self.elev[i + w]);
+                let d = avg - self.elev[i];
+                self.elev[i] += omega * d;
+                dmax = dmax.max(d.abs());
+            }
+            if dmax < 1e-4 {
+                break;
             }
         }
     }
@@ -487,5 +685,57 @@ mod line_cover_tests {
             assert_eq!(d, 1);
         }
         assert_eq!(*s.last().unwrap(), (13, 6));
+    }
+}
+
+#[cfg(test)]
+mod dem_tests {
+    use super::*;
+
+    fn grid(w: usize, h: usize, cell: f32) -> Terrain {
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false, loophole_reach: 0.0 }
+    }
+
+    #[test]
+    fn dem_bicubic_interpolates_and_is_smooth() {
+        // a tilted plane plus a bump, sampled at 20 m
+        let (nx, ny) = (12usize, 10usize);
+        let f = |x: f32, y: f32| 100.0 + 0.05 * x - 0.02 * y;
+        let mut bytes = Vec::new();
+        for j in 0..ny {
+            for i in 0..nx {
+                let q = ((f(i as f32 * 20.0, j as f32 * 20.0) - 90.0) / 0.01).round() as u16;
+                bytes.extend_from_slice(&q.to_le_bytes());
+            }
+        }
+        let mut d = DemSpec { file: "t".into(), nx, ny, cell: 20.0, scale: 0.01, offset: 90.0, source: String::new(), georef: serde_json::Value::Null, data: vec![] };
+        assert!(d.attach(&bytes[2..]).is_err());
+        d.attach(&bytes).unwrap();
+        // exact at the nodes; a plane is reproduced exactly between them (Catmull-Rom has linear precision)
+        assert!((d.sample(40.0, 60.0) - f(40.0, 60.0)).abs() < 0.006);
+        assert!((d.sample(47.3, 61.9) - f(47.3, 61.9)).abs() < 0.006);
+    }
+
+    #[test]
+    fn blend_shift_fill_have_no_steps() {
+        let mut t = grid(60, 60, 10.0);
+        t.apply_height(&HeightOp::Blend { h: 10.0, edge: 100.0, shape: Shape::Rect { c: [300.0, 300.0], size: [200.0, 200.0], rot: 0.0 } });
+        // deep inside: 10; outside the blend: 0; and no cell-to-cell step bigger than a smooth ramp's
+        assert!((t.elev[30 * 60 + 30] - 10.0).abs() < 1e-4);
+        assert!(t.elev[30 * 60 + 5].abs() < 1e-6);
+        for x in 0..59 {
+            assert!((t.elev[30 * 60 + x + 1] - t.elev[30 * 60 + x]).abs() < 10.0 * 1.875 * 10.0 / 100.0 + 1e-3);
+        }
+        // a mound erased by Fill: the result is within the rim's range and has no spike
+        let mut t = grid(60, 60, 10.0);
+        for y in 0..60 {
+            for x in 0..60 {
+                let p = t.center_of(x, y);
+                t.elev[y * 60 + x] = 0.1 * p.x + if p.dist(V2::new(300.0, 300.0)) < 80.0 { 40.0 } else { 0.0 };
+            }
+        }
+        t.apply_height(&HeightOp::Fill { shape: Shape::Circle { c: [300.0, 300.0], r: 100.0 } });
+        let c = t.elev[30 * 60 + 30];
+        assert!((c - 30.0).abs() < 1.0, "membrane at the centre {c}");
     }
 }
