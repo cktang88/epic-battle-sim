@@ -486,6 +486,10 @@ when they land work. Keep entries short and link to the audit report.
   (16 seeds, fidelity 77-76 against 80). What is left is the hoplite missile protection (Spartiate 0.8, allied 0.75,
   no source, above melee_armor.md 7.2: bronze 0.6, linothorax 0.4) and the archers' 167 m stand-off on the rear.
   Neither is sourced yet; 0.6 alone gives 8% killed.
+- [done own_melee_k] Thermopylae: Persian archers 170-185 m back lobbed over their own engaged divisions and did
+  300-600 of the Greek casualties before 10:00. Archers now hold when, by the engine's scatter, more of their arrows
+  would fall among their own men locked with the target than strike it (friends ahead, across the line of fire).
+  Local 15 x 24 +0.3 (Thermopylae +2.6, Agincourt -0.8), inv 0, audit no worse. circ_thermopylae_report.md 12.
 - [done shield_stop_k] Bug in arrow_energy_k (found by the Hastings agent): a unit with no shield_j had its shield
   counted as pierced, so the aspis gave nothing against arrows. Fixed additively; pod 15 x 24 seeds -1.2, neutral
   (Marathon -1.4, Thermopylae +0.2). circ_thermopylae_report.md 11.

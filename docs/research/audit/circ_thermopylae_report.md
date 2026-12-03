@@ -436,3 +436,60 @@ arrow from the front is now 0.29 at 50 m, as the doc's table gives; it was about
 
 **Earlier results.** The section 10 gate results for `arrow_energy_k` and `last_stand_k` were measured with this bug
 in place. Thermopylae with `last_stand_k` on, 16 seeds local: 82.4 with the fix, 81.3 without.
+
+
+## 12. Archers do not shoot over their own men locked hand to hand (`own_melee_k`)
+
+**Root.** In the wide part, Persian archers stood 170-185 m back and lobbed over their own divisions at the Greeks
+those divisions were fighting. Arrows did 300-600 of the Spartiates' and Thespians' casualties before 10:00; melee
+did a few tens. Herodotus gives that phase as hand to hand (7.223.4-7.225.1). The missiles come at the end, on the
+held hillock (7.225.3).
+
+**Sources.** No rule and no number for holding fire was found. The practice they show:
+
+- **Hdt. 9.62** (Macaulay, via Lexundria [V]). At Plataea the Persians "put away their bows and came against them".
+  They fought about the wicker shields, then hand to hand by the temple of Demeter. The bow comes before the lines
+  close; the same men fight with their hands once they do.
+- **Hdt. 7.223-225** [V]. Hand to hand in the wide part. Missiles at the hillock.
+- **Arrian, *Ektaxis* [S].** Horse archers form close behind the line "to shoot over it". In contact only the fourth
+  rank throws javelins overhead, at a few paces.
+- **Issus** (Livius account [S]). The archers fell back through their own lines before contact.
+- **Agincourt.** The archers shot into the flanks of the French press, not over their own men.
+
+**Mechanism.** `World::own_melee_risk` uses the engine's own scatter model:
+- **Aim and spread.** A lobbed shot is aimed at the centre of the target's depth. It falls short with spread
+  sigma_g = `sigma_v_total` / t, the vertical spread at the face over the descent slope.
+- **Share that falls short.** S = Phi(-depth/2 / sigma_g) lands short of the target's front.
+- **Friends hit.** Each short arrow crosses the friend's ranks in the man-height band over h/t of ground. It strikes
+  one of them with 1 - exp(-rho a (h/t + b)), firegeo's crowd law.
+- **Which friends count.** Only a friend of the shooter that is:
+  - in contact with the target;
+  - between shooter and target;
+  - ahead of the shooter, before its own frontage;
+  - crossed by the line of fire.
+
+  So flank archers shooting into the side of a press are not held.
+- **When they hold.** When that share is larger than the shot's chance of striking the enemy, the shooters hold.
+  More of their arrows would fall among their own than strike the enemy. This threshold is derived, not sourced.
+
+**Size of the effect.**
+- With the composite bow at 175 m: t = 0.49 and sigma_g = 18 m, so about 0.4 of the shots fall among a packed
+  friendly division.
+- At 15-25 m (the rear archer bodies of Agincourt's wings behind engaged ones) the trajectory is flat, so the
+  friends stand in the line of fire and the rule holds as well.
+
+**Local gate** (the pod is down; same protocol: 15 battles x 24 seeds through one.sh, seed blocks 1-12 and 13-24,
+switch on against off on one binary):
+
+| | Change |
+|---|---|
+| Real-battle sum | +0.3, neutral (threshold 16) |
+| Thermopylae | 77.8 -> 80.4 (+2.6) |
+| Pharsalus | +0.3 |
+| Agincourt | 86.75 -> 85.95 (-0.8: rear archer bodies 15-26 m behind engaged archer bodies now hold) |
+| Marathon, Hastings, Gaugamela, Hydaspes, Cannae | -0.65, -0.55, -0.3, -0.2, -0.1 |
+| Austerlitz, Cowpens, Cynoscephalae, Leuctra, Pydna, Waterloo, Zama | unchanged |
+
+Invariants (`battlesim inv`, 15 x seeds 1-4): all 0. Realism audit, seeds 1-2, summed over the 15 battles:
+drift 3.52 -> 3.24, idle_off 9.10 -> 6.84, face3 52.8 -> 52.4, holes 22.2 -> 23.1, edge 3.0 -> 3.3; no worse.
+Adopted, default 1. `last_wounded_k` stays parked with the `last_stand_k` flip.

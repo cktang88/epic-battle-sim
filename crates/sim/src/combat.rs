@@ -209,6 +209,45 @@ impl World {
         }
     }
 
+    /// (own_melee_k) Share of the arrows of weapon `w`, loosed by body `i` at body `tj` from range r, that
+    /// would come down among the shooter's own men when `tj` is hand to hand with a body of i's side
+    /// standing between them: ahead of the shooter, before its frontage, across the line of fire (flank
+    /// archers shooting into the side of a press do not shoot over the friends in it); None when no such friend is in contact. The engine's own scatter
+    /// (firegeo): the shot is aimed at the centre of the target's depth; its fall short of that point
+    /// is N(0, sigma_g), sigma_g = sigma_v_total / t (the vertical spread at the face, over the
+    /// descent slope). A shot that comes down short of the target's front, S = Phi(-depth/2 / sigma_g),
+    /// crosses the friend's ranks in the man-height band over h / t of ground and strikes one of
+    /// them with 1 - exp(-rho a (h/t + b)) (firegeo's crowd law).
+    pub fn own_melee_risk(&self, i: usize, tj: usize, w: &crate::data::WeaponDef, r: f32, dz: f32, state: f32) -> Option<f32> {
+        let (e, t) = (&self.els[i], &self.els[tj]);
+        if !t.melee_any {
+            return None;
+        }
+        let d_t = (t.pos - e.pos).len();
+        let mut rho_f: f32 = 0.0;
+        for &(c, _) in &t.contacts {
+            let f = &self.els[c as usize];
+            let rel = f.pos - e.pos;
+            let fwd = V2::from_bearing(e.facing);
+            // ahead of the shooter, before its own frontage: flank archers shooting into the side of a
+            // press do not shoot over the friends in it (Agincourt: into the flanks of the French)
+            let ahead = rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() < 0.5 * (e.width + f.width);
+            if f.side == e.side && f.active() && !f.state.fleeing() && ahead && (f.pos - e.pos).len() < d_t && f.obb().seg_span(e.pos, t.pos).is_some() {
+                rho_f = rho_f.max(f.men / (f.width * f.depth).max(1.0));
+            }
+        }
+        if rho_f <= 0.0 {
+            return None;
+        }
+        let (sv0, _) = crate::firegeo::sigma_of(w, r);
+        let ts = crate::firegeo::descent_slope(w, r, dz).max(1e-3);
+        let sg = crate::firegeo::sigma_v_total(w, r, ts, sv0) * state / ts;
+        let short = 0.5 * (1.0 - crate::firegeo::band(0.5 * t.depth, sg));
+        let m = crate::firegeo::MAN;
+        let hit = 1.0 - (-rho_f * m.a_front * (m.h / ts + m.a_side)).dexp();
+        Some(short * hit)
+    }
+
     /// The share of hand blows by body `x` that defeat body `y`'s protection on face `asp`:
     /// defeat_prob(melee_pen, protection), or (plate_blow_k) Williams' energy rule against plate.
     pub fn blow_pen(&self, x: usize, y: usize, asp: Aspect) -> f32 {
@@ -650,6 +689,15 @@ impl World {
                     let eb = if geo { 1.0 } else { elev_bonus };
                     let p = w.p_at(r) * self.tun.fire_mult * tm * terr_cover_fire * vis * qual * first_mult * acc_ctl * eb / missile_def;
                     let p = if geo { p.min(0.95) } else { p };
+                    // (own_melee_k) arrows arced over one's own men locked hand to hand with the target:
+                    // the shooters hold when more of them would fall among their own than strike the enemy
+                    if self.tun.own_melee_k > 0.0 && w.lob && w.class == DamageClass::Missile {
+                        if let Some(f) = self.own_melee_risk(i, tj, w, r, dz_st, aim_state) {
+                            if f > p {
+                                continue;
+                            }
+                        }
+                    }
                     cas = shots * p * w.lethality * defeat;
                     // (fire_cover / fire_canopy) the hits falling into the ranks behind the front pass
                     // the raised shields (cover) or the raised pikes (canopy) first

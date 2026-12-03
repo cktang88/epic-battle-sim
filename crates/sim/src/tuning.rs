@@ -56,6 +56,14 @@ pub struct Tuning {
     /// Share of the beaten side's wounded (routed/broken bodies) counted dead at the end: left on a
     /// field the enemy holds (Livy 22.51). 0 = off. No sourced fraction yet (docs/research/params/loser_wounded.md).
     pub field_wounded_k: f32,
+    /// (own_melee_k) 1 = archers do not arc their arrows over their own men locked hand to hand with
+    /// the target when, by the engine's scatter (World::own_melee_risk), more of them would fall among
+    /// their own than strike the enemy. The sources show the bow before the lines close and against a
+    /// held position, the same men fighting hand to hand once they close (Hdt 9.61-62 [S]; 7.223-225
+    /// [V]); Arrian's rear ranks throw overhead only at a few paces (Ektaxis [S]). 0 = off.
+    /// Default 1 (adopted: local 15 x 24 seeds +0.3, neutral; Thermopylae +2.6; inv 0 on 15 x 1-4;
+    /// audit seeds 1-2 no worse; circ_thermopylae_report.md 12).
+    pub own_melee_k: f32,
     /// 1 = pre-gunpowder heavy foot without missiles falters short of a charge at the same reduced
     /// rate (0.35) that a heavy defender breaks before contact; 0 = off.
     pub attacker_era_k: f32,
@@ -2622,6 +2630,7 @@ impl Default for Tuning {
             bout_lull_s: 90.0,
             foot_pursuit_k: 0.0,
             field_wounded_k: 0.0,
+            own_melee_k: 1.0,
             attacker_era_k: 1.0,
             chief_leaves: 1.0,
             support_lateral: 1.0,
