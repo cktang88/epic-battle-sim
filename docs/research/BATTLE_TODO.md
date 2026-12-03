@@ -198,6 +198,19 @@ when they land work. Keep entries short and link to the audit report.
   not arrows: fire 0, can_reply true), X 16%, F 9%, S 8%, C 6%, A 4%, T 4%. Owners: facing/change of front (the
   wheel), the press (helpless_k on a wall still fighting back), a1 (unsourced; needs an engagement-duration
   breakpoint source). No fix landed.
+- [parked: pod down] Two switches from the phase pass, both default 0, patches in /tmp/claude-0/dpm/pl_hold_station.patch
+  and pl_helpless_geo.patch, waiting for the pod gate. (1) `hold_station_k`: the code path was barred_k/throw_close_k
+  (tactics.rs bows_barred -> barred_act). The fyrd's thrown axes are barred within close_fire_m, and the closing
+  rule walks a Hold body out of its slot onto the attacker (E5 left at 09:53, 22 m, then front_threat wheeled it,
+  its neighbours no longer screening). With the switch, a Hold body of thrown-weapon foot receives an enemy in
+  Attack mode at its station (WP sine procursu). Hastings seed 1: Hold bodies walking off their slot by 11:00, 13
+  -> 2; Hastings 8 seeds local 63.1 -> 63.3, army break median 9810 -> 11370 s. (2) `helpless_geo_k`: helpless_k on
+  the share of men within reach of blows (contact faces x melee_ranks over files x ranks). Hastings local 4 seeds
+  62.5 (base 63.1 at 8; noise); seed 1 first rout E5 10:12 -> E3 10:41, seed 3 unchanged.
+- [open] a1 against the breakpoint data: a1_breakpoint_report.md. The rate law integrates to a cumulative
+  breakpoint of 21% from the loss term alone, inside the defender data (10-25%). The early Hastings breaks come
+  from the other terms stacking on top and from the casualty rate (0.6-1%/min), not from a1. Helmbold R-772 full
+  text not reachable (DTIC 403).
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 
