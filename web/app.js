@@ -4,6 +4,7 @@ import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
 import { createFx } from './fx.js';
 import { createUI } from './ui.js';
+import { createRanks } from './ranks.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT = { Idle: 0, Moving: 1, Firing: 2, Charging: 3, Melee: 4, Pursuing: 5, Evading: 6, Milling: 7, Fleeing: 8, Lull: 9, Rampage: 10 };
@@ -84,6 +85,9 @@ app.stage.addChild(labels); // labels in screen space
 const fxBelow = new PIXI.Container(), fxAbove = new PIXI.Container();
 world.addChildAt(fxBelow, world.getChildIndex(fallenPC));
 world.addChildAt(fxAbove, world.getChildIndex(arrowG));
+const ranksLayer = new PIXI.Container();
+world.addChildAt(ranksLayer, world.getChildIndex(symG));
+const ranks = createRanks(PIXI, ranksLayer);
 let fx = null, scenWeather = null;
 function fxUpdate() {
   if (!fx || !wasm || !meta) return;
@@ -450,6 +454,8 @@ function draw() {
   drawLabels(R, n, stride, s, close, overview);
   drawDots(close);
   fxUpdate();
+  // mid zoom: blocks carry a thinned sample of their soldiers as ranks of light ticks
+  if (opts.dots && !close && s >= 0.6) { const dp = wasm.render_dots(), dn = wasm.render_dots_len() / 6, ep = wasm.render_dot_els(); ranks.update(true, f32(dp, dn * 6), f32(ep, dn), dn, (i) => elCol[i], s); } else ranks.update(false);
 }
 
 // symbols live in the unit's own frame: u across the front, v toward the front
