@@ -289,6 +289,16 @@ when they land work. Keep entries short and link to the audit report.
   tirailleurs break (11:34, seed 2) the 54e/55e column loses ~1,000 men standing before 13:00, Quiot halts short of La
   Haye Sainte and the heavies' trigger never fires. Check where d'Erlon's corps waited before 13:30 (Siborne,
   Houssaye) and roundshot lethality at 1,200+ m against a deep column; do not move it to recover the score.
+  - [done graze_k, default 0] Roundshot per ball traced (graze_report.md): 3,024 balls on the 54e/55e at 1,000-1,600
+    m in 86 min, 0.31 casualties a ball; von Decker's 1823 trial gives 0.4 a ball on a line on hard ground at
+    1,130 m, so per-ball lethality is not the excess. `graze_k` (descent angle from the ball's flight with drag,
+    von Decker's first-graze scatter, incidence + slope, burial on soft ground beyond the 9.4 deg ricochet angle)
+    replaces the unsourced ricochet_wet_k 0.6 and gives the same 0.31 here. 15 x 24 -1.5 (not WORSE), inv 0, audit
+    worse (idle_off, holes, face3): not adopted.
+  - [open] The excess is volume: ten batteries (~74 guns) fire 1.5 rounds a minute at the one column from the moment
+    it is inside max range (0.47 rounds per gun-minute on this target; the day's ~42,000 rounds by ~540 guns is ~0.16
+    per gun-minute [S, unverified]). Needs sourced long-range rate (deliberate laying on the observed graze), sector
+    fire / target distribution, and Wellington's orders on ammunition.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

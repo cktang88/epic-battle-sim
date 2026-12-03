@@ -73,6 +73,18 @@ Other figures: [S5] gives 800 yd (732 m) for roundshot effective range of a Fren
 - Test of 1823 ([S2], ball-catcher, 40 shots per range): 29/40 (72.5%) into ball-catcher at 2,000 paces; 31/40 (77.5%) at 2,200 paces. Wall: 53% and 62.5% at 1,300 and 1,500 paces. Note the very different target geometry (ball-catcher and wall, not a battalion); only the wall is a plausible analogue for a battalion front.
 - [G] Hughes percentages by range not retrieved.
 
+**Grazing fire, read in full (graze_report.md) [V, von Decker 1823 via the Smoothbore Ordnance Journal 7, pp. 45-53].**
+- First grazes of 40 + 40 direct shots (6-pdr, 3 1/4 and 3 3/4-4 deg, very hard level ground): mean 1,318 and 1,466
+  paces, SD 101 and 107 paces (sigma = 0.075 r).
+- Of 40 shots at 1,300 paces 8 struck at infantry height, 7 of them after a graze short of the wall; at 1,500 paces
+  8, 4 after a graze. Of 15 + 25 balls grazing short, 7 + 4 struck at infantry height.
+- Covered space (lethal length about a graze): infantry 50 paces, cavalry 80 paces on average; "not the distances
+  of the subsequent grazes alone ... but more important the state of the ground" decides it.
+- Men out of action from 40 direct shots, first graze only: 16 infantrymen at 1,300 and at 1,500 paces.
+- Elevation: 3 1/4 deg for 1,300 paces; the Pocket Gunner gives 3 deg for 1,250 paces.
+- Critical ricochet angle of a sphere: 18 deg / sqrt(relative density) (Johnson & Reid 1975, via Physics Today) [S]:
+  ~9.4 deg for an iron ball on saturated soil (1.95 g/cm3).
+
 **Men killed per shot vs depth of target.** [S3] (secondary): one ball fired in enfilade at effective range was estimated to kill 3 men and wound 4-5; larger totals were often recorded. [G] Dupuy's per-round figures not retrieved. [M] Treat as: line, 1 to 2 casualties per effective roundshot; column, 2 to 4 per shot (enfilade or long depth higher); square, 1 per shot except at corners. Confidence low.
 
 ---

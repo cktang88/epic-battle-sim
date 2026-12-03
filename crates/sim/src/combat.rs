@@ -690,6 +690,26 @@ impl World {
                     let files_in_path = (path * density * lane).clamp(0.3, self.tun.roundshot_max_files);
                     let mud = self.env.wet * tterr.mud_sens * self.tun.ricochet_wet_k;
                     let ricochet = (1.0 - mud).clamp(0.3, 1.0);
+                    // (graze_k) the ball's graze and bound on the ground under fire (sim::graze)
+                    let (ricochet, files_in_path) = if self.tun.graze_k > 0.0 && !w.descent.is_empty() {
+                        let el = |p: V2| self.terrain.elev_at(p);
+                        let sigma = (crate::graze::RANGE_SD * r).max(5.0);
+                        let front = t.pos - shot * (0.5 * path);
+                        let slope_t = (el(t.pos + shot * 15.0) - el(t.pos - shot * 15.0)) / 30.0;
+                        let slope_f = (el(front) - el(front - shot * sigma)) / sigma;
+                        let soft_t = (self.env.wet * tterr.mud_sens).clamp(0.0, 1.0);
+                        let soft_f = (self.env.wet * self.terrain.def_at(front - shot * (0.5 * sigma)).mud_sens).clamp(0.0, 1.0);
+                        let h = crate::firegeo::body_of(t.kind, tf.mounted, prone && self.tun.prone_k > 0.0).h;
+                        let desc = |x: f32| crate::data::interp(&w.descent, x).max(if x > w.descent[w.descent.len() - 1][0] { w.descent[w.descent.len() - 1][1] } else { 0.0 });
+                        let (pm, fm) = crate::graze::factors(&desc, r, path, h, slope_t, slope_f, soft_t, soft_f);
+                        if crate::dbg_env("BSIM_DEBUG_FIRE").map(|n| n == "GRAZE" || n == t.name).unwrap_or(false) {
+                            eprintln!("graze t={:.0} {} -> {} r={:.0} desc={:.1}deg path={:.1} slope_t={:.3} slope_f={:.3} soft={:.2}/{:.2} p_mult={:.2} files_mult={:.2} old={:.2}",
+                                self.t, e.name, t.name, r, desc(r).datan().to_degrees(), path, slope_t, slope_f, soft_t, soft_f, pm, fm, ricochet);
+                        }
+                        (pm, (files_in_path * fm).max(0.3))
+                    } else {
+                        (ricochet, files_in_path)
+                    };
                     let mounted = if tf.mounted && !geo { 1.4 } else { 1.0 };
                     let cover = terr_cover_art;
                     // (rev_slope_k) the ball's lethal path through the body: ground falling away

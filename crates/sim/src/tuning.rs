@@ -334,6 +334,17 @@ pub struct Tuning {
     /// artillery maxims that a gun on a height loses its grazing effect (Scharnhorst, Handbuch der
     /// Artillerie 1804-14, via Hughes Firepower 1974 p. 30). 0 = off (old).
     pub rev_slope_k: f32,
+    /// (graze_k) Roundshot meets the real ground (sim::graze): the descent angle by range from the
+    /// ball's flight with drag (weapon shot_kg, mv), the first grazes scattered about the target
+    /// (sigma 0.075 r, von Decker 1823), the incidence = descent + slope of the ground along the line
+    /// of fire at the target and short of it, and on the soft share of the ground (wetness x
+    /// mud_sens) a ball steeper than the critical ricochet angle (18 deg / sqrt(rho ratio), 9.4 deg
+    /// on saturated soil) buries: the hits that came by a bound from a short graze (11 of 16 at a
+    /// man's height on firm ground, von Decker Table 12) are lost and a ball grazing inside the body
+    /// strikes only the files within h / tan(incidence) before it. Replaces the flat
+    /// 1 - wet x mud_sens x ricochet_wet_k for weapons with shot_kg. 0 = old (default: gated 15 x 24 -1.5
+    /// not WORSE, inv 0, but the realism audit worse: idle_off, holes, face3; graze_report.md).
+    pub graze_k: f32,
     /// > 0: foot under a `reverse_slope` doctrine lie down while only enemy guns (no foot or horse
     /// within 250 m) bear on them and they are not moving: incoming roundshot and musketry hit
     /// 1/(1+3k) as often (a prone man is ~1/4 of a standing target; the ball passes over him except
@@ -2638,6 +2649,7 @@ impl Default for Tuning {
             mask_missile: 0.0,
             eff_range_k: 0.0,
             rev_slope_k: 0.0,
+            graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,
             bout_shock_k: 0.0,

@@ -134,6 +134,13 @@ pub struct WeaponDef {
     /// Range (m) at which troops so armed open aimed fire (Tuning eff_range_k); 0 = derive (half max).
     #[serde(default)]
     pub eff_range: f32,
+    /// Roundshot: weight of the ball, kg (Tuning graze_k: its flight with drag gives the descent
+    /// angle by range, sim::graze). 0 = unknown (the flat wet-ground ricochet factor instead).
+    #[serde(default)]
+    pub shot_kg: f32,
+    /// Derived at resolve() from mv and shot_kg: (range m, tan of the descent at the first graze).
+    #[serde(skip)]
+    pub descent: Vec<[f32; 2]>,
 }
 
 impl WeaponDef {
@@ -535,6 +542,9 @@ pub struct Library {
     /// Named doctrine presets (civilisation/era tactics), each with a source note.
     #[serde(default)]
     pub doctrines: Vec<DoctrineDef>,
+    /// Roundshot ball weight by weapon id, kg (sets WeaponDef::shot_kg; Tuning graze_k).
+    #[serde(default)]
+    pub shot_kg: std::collections::BTreeMap<String, f32>,
 }
 
 /// A reusable, documented doctrine: what a given army of a given era was drilled to do.
@@ -581,6 +591,11 @@ impl Registry {
         for w in lib.weapons {
             upsert(&mut self.weapons, &mut self.weapon_ix, w.id.clone(), w);
         }
+        for (id, kg) in &lib.shot_kg {
+            if let Some(&i) = self.weapon_ix.get(id) {
+                self.weapons[i].shot_kg = *kg;
+            }
+        }
         for f in lib.formations {
             upsert(&mut self.formations, &mut self.formation_ix, f.id.clone(), f);
         }
@@ -624,6 +639,11 @@ impl Registry {
         Ok(())
     }
     pub fn resolve(&mut self) -> Result<(), String> {
+        for w in &mut self.weapons {
+            if w.mode == FireMode::Roundshot && w.mv > 0.0 && w.shot_kg > 0.0 && w.descent.is_empty() {
+                w.descent = crate::graze::descent_table(w.mv, w.shot_kg);
+            }
+        }
         self.unit_weapons.clear();
         self.unit_formations.clear();
         for u in &self.unit_types {
