@@ -2442,6 +2442,13 @@ pub struct Tuning {
     /// on a hold order (hold_march_k). 0 = old ('Moving' at 0 m/s behind the friend for hours:
     /// Zama s1, Principes E 3-12, 16% of fighting body-minutes; Idle while still marching 15 m).
     pub sup_hold_k: f32,
+    /// (sup_cycle_k) 1 = a body does not halt behind a friend whose own hold leads, friend behind
+    /// friend, back to itself: each body of a ring of three or more, piled where their ways cross,
+    /// stood 'behind' the next and the ring stood for good (Austerlitz on the real ground, seed 1:
+    /// Azov 2/2 behind Kursk Garrison 1/2 behind Viatka 1/2 behind Azov 2/2, Idle 08:10-09:05
+    /// while their column was ordered on to Sokolnitz). A body cannot be behind a body that is
+    /// behind it; the first of the ring to look marches on and the rest follow. 0 = old.
+    pub sup_cycle_k: f32,
     /// (line_keep_k) 1 = front_threat ignores an enemy that stands across the front of a formed
     /// friend abutting this body (gap < 5 m) and facing as its standing front: the neighbour in
     /// line meets it (Thuc. 5.71.1; Asclepiodotus 10; Strategikon 12.B.16). 0 = old (a block in a
@@ -2930,6 +2937,7 @@ impl Default for Tuning {
             cutoff_k: 1.0,
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
+            sup_cycle_k: 0.0,
             line_keep_k: 1.0,
             press_once_k: 1.0,
             rout_shock_k: 1.0,

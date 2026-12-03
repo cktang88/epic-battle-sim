@@ -3076,10 +3076,21 @@ impl World {
                         // walk, drill_paces.md)
                         let ahead = (to - self.els[i].pos).norm();
                         let standing = self.els[k].vel.dot(ahead) < 0.1;
+                        // (sup_cycle_k) friend behind friend back to itself: a ring, not a queue
+                        let ring = self.tun.sup_cycle_k > 0.0 && {
+                            let (mut c, mut n) = (k, 0);
+                            while c != i && n < 32 && self.els[c].sup_hold && (self.els[c].sup_on as usize) < self.els.len() {
+                                c = self.els[c].sup_on as usize;
+                                n += 1;
+                            }
+                            c == i
+                        };
                         let e = &mut self.els[i];
+                        let standing = standing && !ring;
                         if standing && gap <= e.sup_gap.max(0.0) + 3.0 {
                             e.act = Act::Idle;
                             e.sup_hold = true;
+                            e.sup_on = k as u32;
                             e.charge = None;
                             if self.tun.front_k > 0.0 && !e.melee_any {
                                 e.goal_facing = e.axis;

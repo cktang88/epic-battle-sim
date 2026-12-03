@@ -355,6 +355,8 @@ pub struct Element {
     pub front_hold: bool,
     /// (sup_hold_k) halted this tick at its station behind a formed friend standing across its way
     pub sup_hold: bool,
+    /// (sup_cycle_k) the friend it halted behind (valid while `sup_hold`)
+    pub sup_on: u32,
     /// (barred_k) seconds its charge has been held up by a formed friend across its way (0 = not
     /// held up last tick)
     pub charge_byfr: f32,
@@ -1315,6 +1317,7 @@ impl World {
                 stalled: false,
                 front_hold: false,
                 sup_hold: false,
+                sup_on: u32::MAX,
                 charge_byfr: 0.0,
                 charge_down_t: -1e9,
                 idle_m: 0.0,

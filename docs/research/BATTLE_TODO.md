@@ -238,6 +238,11 @@ when they land work. Keep entries short and link to the audit report.
   (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.
 
 ### Austerlitz (74.8; a087603 16 seeds)
+- [open terrain] Real ground built (GLO-30 on the scenario's own geographic frame, residuals 0-3 m; patch parked in
+  /tmp/claude-0/dpm/terrain_austerlitz.patch): 16 seeds 77.8 -> 72.3, Allies win 2/16. Cause 1 (fixed behind sup_cycle_k):
+  three of Przybyszewski's battalions stood in a sup_hold ring at the via point 08:10-09:05 and the column was caught on
+  the slope (przybyszewski_late 1.00 -> 0.06); with sup_cycle_k 1, 8 seeds 74.8, 2/8 Allied wins. Remaining cause not
+  found (French losses up: loss_french 0.97 -> 0.84; k_friant, dp_vandamme_climbing down).
 - [done 746cd04] Valley fog to 09:00 (Stutterheim pp. 86-87); the 4th Column marches at 08:00 over the 3rd Column's
   night ground and through Pratze (pp. 97-99). Vandamme now meets Miloradovich at about 09:15-09:45 (k_vandamme
   0.18 -> 0.82), the counter-attack fails by 11:13, and the Pratzen is held (circ_austerlitz_report.md).
