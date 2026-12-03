@@ -322,6 +322,10 @@ when they land work. Keep entries short and link to the audit report.
     show none on the field (Rettberg shot out and withdrew, Siborne p. 542; the Guard battery shot out, Houssaye
     p. 234; French Grand Park behind Charleroi; Prussian park at Wavre). Aide-Memoire, Lachouque, Adkin unreachable.
     art_fire_report.md 9.
+  - [done, data] Bylandt's brigade at its post-Quatre Bras strength, per battalion (De Bas & T'Serclaes de Wommersom III
+    p. 96 [S]): 2,850 -> 2,696. 24 seeds 76.25 -> 75.65 (not WORSE), inv 0, audit seeds 1-8 within noise. It still
+    holds: the columns lose ~1,720 to artillery vs ~2 in melee, and the grand battery fires elsewhere. [open] the
+    Allied battery posts (evenly spaced at y 2020, unsourced) against Siborne pp. 351-352 [V]. art_fire_report.md 10.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

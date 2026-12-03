@@ -165,3 +165,63 @@ Waterloo seeds 1-8, both arms (per-seed difference new - base: mean, standard er
 se 0.20), idle_off 3.91 -> 3.17 (-0.09, se 0.11), face3 92.63 -> 87.05 (-0.70, se 1.12), edge 0.05 -> 0.05,
 melee_far, overlap, rout_thru unchanged. The holes difference is a third of its standard error: noise. The re-post
 is sourced and k_derlon_ridge (0.65 -> 0.84) and squares_hold_all (0.79 -> 0.94) improve, so it lands.
+
+## 10. Bylandt's brigade: strength after Quatre Bras encoded; it still holds
+
+**Input changed (data only).** The battalion strengths on the 18th are the Quatre Bras complement less the Quatre
+Bras killed, wounded and missing, officers included. Source: De Bas & T'Serclaes de Wommersom, *La campagne de 1815
+aux Pays-Bas* III, table p. 96, via the en.wikipedia Quatre Bras order of battle [S].
+
+| Battalion | Before (unsourced) | 18 June | Derivation |
+|---|---|---|---|
+| 27th Jagers | 600 | 663 | 762 - 99 |
+| 7th Line | 650 | 615 | 689 - 74 |
+| 5th Militia | 500 | 400 | 476 - 76 |
+| 7th Militia | 500 | 551 | 644 - 93 |
+| 8th Militia | 600 | 467 | 524 - 57 |
+| Brigade | 2,850 | 2,696 | |
+
+Experience, quality and discipline (0.50 / 0.52 / 0.55) are left as they were. Sources read: Siborne pp. 331, 396 and
+400 [V]; De Bas via Wikipedia [S]. Nothing found gives a number for the brigade's experience or fatigue on the 18th
+beyond "the most battered and decimated unit among the Allies" (De Bas, Quatre Bras p. 541 [S]). Hofschröer and the
+published Dutch archives were not reachable. Changing those values would be a tune, not a source. Position: Siborne
+puts the brigade on the exterior slope (p. 331 [V]); De Bas has it moved behind the crest before the attack (Waterloo
+p. 88 [S]). The scenario keeps Siborne's; the dispute is recorded, not settled.
+
+**Gate.**
+- Waterloo, 24 seeds: 76.25 -> 75.65 (-0.6; threshold +-16, not WORSE). No other scenario is touched.
+- inv 0 on seeds 1-4.
+- Audit, seeds 1-8, per-seed difference new - base (se): holes -0.01 (0.16), spread -0.06 (0.63), face3 +0.76
+  (0.97), face_n +1.26 (1.73). All within noise.
+
+**Result: the brigade still holds** (seeds 1 and 2, 12:20-13:30). The 7th Line falls from 615 to about 395-420
+(roughly a third lost). The 5th Militia goes from 400 to about 345-370. Both stay Steady with morale 0.70-0.81, and
+morale returns to the cap (0.81, 0.75) between bouts. The 27th Jagers and the 7th and 8th Militia lose nothing.
+
+**Why: general mechanisms, traced on seed 1.**
+1. **The columns are beaten before they arrive, and artillery does most of it.** French losses in the attack (t
+   9000-10800 s, BSIM_DEBUG_CAS): about 1,720 to artillery, about 540 to small arms, and about 2 to melee. The
+   13e Leger fought the 7th Line hand to hand for about 8 minutes with the melee bar at 0.00, so there was no shock.
+   The Allied battery line in the scenario is evenly spaced at y 2020 and is unsourced. Siborne ch. IX pp. 351-352
+   [V] gives the posts:
+   - Rogers in front of Kempt;
+   - Ross on the height behind La Haye Sainte at the crossroads;
+   - Bijleveld half on the exterior slope above Papelotte and half behind Perponcher;
+   - Rettberg on the knoll in front of Best;
+   - Gardiner with Vivian on the extreme left;
+   - Bull, Webber Smith, Whinyates, Mercer and Ramsay with the cavalry;
+   - Beane, Sinclair and Braun in reserve near Mont St Jean.
+
+   The sim instead puts Sandham, Krahmer, Webber Smith and Gardiner at x 4380-4850, square in front of d'Erlon's
+   axis.
+2. **The grand battery does not prepare the attack on Bylandt.** French guns choose the nearest or most threatening
+   body. In seed 1 they fired at the 12th Light Dragoons (about 1,200 shots), Webber Smith (960), Ramsay (821) and the
+   95th (532). The 7th Line took 428 shots and lost 72 men. Siborne pp. 392-393 [V] says the fire on Picton and
+   Bylandt was "severely felt".
+3. **Morale under a slow loss rate does not run down.** The drain scales with the loss rate over a 5-minute window
+   (`m_loss_k x lr / m_loss_ref`). Recovery (`mor_relax`) closes the gap toward morale0 between bouts. A third lost
+   over an hour (about 0.5%/min) drains less than recovery restores, so the line sits at its cap. In Siborne the
+   brigade "evinced a considerable degree of unsteadiness" (p. 396) as the columns came on. That is the shock of a
+   column's arrival, which point 1 prevents.
+
+Next data fix proposed, not made: re-post the Allied batteries per Siborne pp. 351-352.

@@ -4192,7 +4192,8 @@
           {
            "type": "allied_line",
            "count": 1,
-           "men": 650,
+           "men": 615,
+           "strength_note": "Strength on 18 June = complement at Quatre Bras less its Quatre Bras killed, wounded and missing, officers included (De Bas & T'Serclaes de Wommersom, La campagne de 1815 aux Pays-Bas III, table p. 96, via en.wikipedia Battle of Quatre Bras order of battle [S]): 27th Jagers 762 - 99 = 663; 7th Line 689 - 74 = 615; 5th Militia 476 - 76 = 400; 7th Militia 644 - 93 = 551; 8th Militia 524 - 57 = 467; brigade 2,696 (was 2,850, unsourced split). The brigade 'ended the engagement as the most battered and decimated unit among the Allies' (De Bas, Quatre Bras p. 541, via en.wikipedia Van Bylandt's brigade [S]).",
            "name": "7th Line (Belgian)",
            "at": [
             4440,
@@ -4207,7 +4208,7 @@
           {
            "type": "allied_line",
            "count": 1,
-           "men": 600,
+           "men": 663,
            "name": "27th Jager (Dutch)",
            "at": [
             4600,
@@ -4222,7 +4223,7 @@
           {
            "type": "allied_line",
            "count": 1,
-           "men": 500,
+           "men": 400,
            "name": "5th National Militia",
            "at": [
             4760,
@@ -4237,7 +4238,7 @@
           {
            "type": "allied_line",
            "count": 1,
-           "men": 500,
+           "men": 551,
            "name": "7th National Militia",
            "at": [
             4440,
@@ -4252,7 +4253,7 @@
           {
            "type": "allied_line",
            "count": 1,
-           "men": 600,
+           "men": 467,
            "name": "8th National Militia",
            "at": [
             4760,
