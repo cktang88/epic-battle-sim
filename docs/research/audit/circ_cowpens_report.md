@@ -276,3 +276,23 @@ Seed 1: militia bn 3 now gets round Howard's left (07:09 at 1407, 783) but is ca
 following round and surrenders; bn 1 (the westmost) is still pinned before Howard's right: 300 m of front to
 cross. The cohesion item below is the larger part.
 
+### redress_fire_k (parked: pod down; local gate passed)
+
+Cohesion regenerated only with no incoming fire (morale.rs `quiet`), so a line put out of order (fugitives
+passing through, casualties) stayed out of order for a whole firefight. Filling vacancies and dressing the
+ranks and files was the sergeants' and file-closers' work in action (Spring, With Zeal and with Bayonets Only,
+via warhistory.org 2021 [S]; the dressing commands, Asclepiodotus xii.11 [V], line_dressing.md). With the switch a
+halted formed body out of hand contact re-dresses at the existing rate under fire too; a melee still stops it.
+No new number.
+
+| | redress_fire_k 0 | 1 |
+|---|---|---|
+| Cowpens 16 seeds (with pedem_oblique_k) | 66.6, us 12 / br 4 | 68.5, us 12 / br 4 |
+| Continental routs at cohesion 0.00 (16 seeds) | 7 of 7, at 9-37% loss | 3 of 8 (four at 0.67-0.84) |
+| local A/B, 15 battles x 24 seeds | | +0.6 (threshold 16): Thermopylae +1.8, Pharsalus +1.5, Hydaspes -1.2, Cynoscephalae -1.0, Marathon -0.9, Austerlitz +0.7 |
+| inv / audit | see pedem_oblique_k table (both on) | |
+
+Still open at Cowpens: the westmost militia battalion has 300 m of Howard's front to cross (his bodies abut; the
+grading note's 'battalion intervals' are not in the deployment), and the router pass zeroes the order of a
+2-rank body in one passage (share uses penetration / depth, and a 2-rank line is 2 m deep).
+

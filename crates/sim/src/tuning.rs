@@ -1727,6 +1727,13 @@ pub struct Tuning {
     /// line_room_k 2). Cowpens: the militia retired around the American left (Wikipedia after Babits
     /// [S]; conduct/cowpens.md 4.3) instead of standing pinned before Howard's line. 0 = old.
     pub pedem_oblique_k: f32,
+    /// (redress_fire_k) 1 = a halted formed body out of hand contact re-dresses its files (cohesion
+    /// regen, morale.rs) under fire as well as in quiet: filling vacancies and dressing the ranks and
+    /// files was the sergeants' work in action (Spring, With Zeal and with Bayonets Only, via
+    /// warhistory.org 2021 [S]; Asclepiodotus xii.11 [V]). Same rate; only a melee stops it. 0 = old
+    /// (only with no incoming fire: a line disordered by its own fugitives passing through stayed at
+    /// that order for the rest of a firefight and broke at low loss, Cowpens).
+    pub redress_fire_k: f32,
     /// (bend_k) 1 = a body losing the shove whose step back is blocked by a formed friend abreast
     /// (beside it, not behind) gives ground along that friend's side, the line bending at the
     /// junction (combat.rs bend_step; never onto a friend's ground), and only a friend behind it pins
@@ -2941,6 +2948,7 @@ impl Default for Tuning {
             helpless_k: 1.0,
             retire_face_k: 1.0,
             pedem_oblique_k: 1.0,
+            redress_fire_k: 1.0,
             bend_k: 1.0,
             press_wall_k: 1.0,
             loose_gw_k: 1.0,

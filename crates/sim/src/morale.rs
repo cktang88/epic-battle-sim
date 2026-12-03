@@ -638,7 +638,13 @@ impl World {
             let c0 = e.cohesion;
             e.cohesion = (e.cohesion - e.cas_tick / e.men.max(1.0) * 1.2).max(0.0);
             e.coh_acc[0] += c0 - e.cohesion;
-            if quiet && e.vel.len() < 0.3 && e.form_left <= 0.0 {
+            // (redress_fire_k) the sergeants and file-closers fill the vacancies and dress the ranks
+            // and files under fire too, the men's instinct being to bunch (Spring, With Zeal and with
+            // Bayonets Only, via warhistory.org 2021 [S]; the dressing commands, Asclepiodotus xii.11
+            // [V], line_dressing.md): a halted body out of hand contact re-dresses at the same rate
+            // whether or not it is being shot at -- only the press of a melee stops it
+            let redress = quiet || (tun.redress_fire_k > 0.0 && !e.melee_any && e.contacts.is_empty() && !e.state.fleeing());
+            if redress && e.vel.len() < 0.3 && e.form_left <= 0.0 {
                 let regen = self.reg.formations[e.form].regen;
                 // (ground_dress_k) files are re-dressed only as well as the ground under them lets:
                 // standing on broken ground the order recovers to the ground's cap, not above it --
