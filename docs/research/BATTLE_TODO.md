@@ -314,6 +314,14 @@ when they land work. Keep entries short and link to the audit report.
     the columns stall and rout 40-80 m short of the road against the 1/95th skirmish bodies at y 2060 (seed 1,
     13:50-14:08). Check the 95th's posting against Siborne (sandpit and knoll by La Haye Sainte, not along Kempt's
     whole front). art_fire_report.md 7.
+  - [parked dpm/rs_95th_siborne.patch] 1/95th re-posted to Siborne's sand pit and knoll hedge: 24 seeds 76.30 ->
+    76.25, k_derlon_ridge 0.65 -> 0.84, inv 0, audit worse (holes 12.09 -> 12.55, idle_off 1.14 -> 1.48). The
+    columns then stop at Bylandt's brigade (exterior slope, y 2085), which stays Steady; in Siborne it gives way
+    (pp. 396-400). [open] Bylandt's state / the low-loss break (owned elsewhere). art_fire_report.md 8.
+  - [done, no data] Resupply for KGL, Hanoverian, Dutch-Belgian, Prussian and French batteries: the readable sources
+    show none on the field (Rettberg shot out and withdrew, Siborne p. 542; the Guard battery shot out, Houssaye
+    p. 234; French Grand Park behind Charleroi; Prussian park at Wavre). Aide-Memoire, Lachouque, Adkin unreachable.
+    art_fire_report.md 9.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

@@ -122,3 +122,39 @@ approaching columns (the guns' fire on "bodies of troops approaching" with "the 
 p. 453). The divergence is the columns' halt and break at the Rifles' screen 40-80 m short of the road, not the
 trigger; the 95th's posting (three 100-man skirmish bodies spread along Kempt's whole front at y 2060, where Siborne
 has them at the sandpit by La Haye Sainte and the knoll behind it) is the next thing to check.
+
+## 8. The 1/95th re-posted per Siborne: parked (/tmp/claude-0/dpm/rs_95th_siborne.patch)
+
+Siborne 1848 ch. IX pp. 331-332 and ch. X pp. 399-400 [V]: a knoll ~120 yards in front of the Wavre road before
+Kempt's right, a large sand pit on its right adjoining the Charleroi road, a single hedge on the knoll's Allied side
+~150 yards long from the Charleroi road; two companies (Leach) in the sand pit, one (Johnston) at the knoll hedge,
+the rest lining the Wavre road from the crossroads. The patch moves the three 100-man bodies from Kempt's whole
+front (x 4330-4790, y 2060) to the sand pit (two line2 bodies at 4025/4060, y 2125) and the knoll hedge (skirmish,
+4075, 2097) and draws the hedge (y 2105, x 4000-4137).
+
+Gate (data only, same binary): Waterloo 24 seeds 76.30 -> 76.25 (not WORSE); k_derlon_ridge 0.65 -> 0.84,
+dp_quiot_lhs 0.53 -> 0.66, squares_hold_all 0.79 -> 0.94; dp_donzelot_ridge 0.46 -> 0.19, dp_marcognet_ridge
+0.64 -> 0.32; k_heavies unchanged. inv 0 (Waterloo seeds 1-4). Audit, Waterloo seeds 1-4: holes 12.09 -> 12.55,
+idle_off 1.14 -> 1.48, edge 0.03 -> 0.05 worse, face3 45.41 -> 45.07 better (seeds 1-2: holes 5.29 -> 5.93,
+idle_off 0.47 -> 0.60): audit worse, so parked.
+
+The heavies still do not fire at ~14:00: with the Rifles gone from in front of the road, seed 1's columns come on
+to y 2088-2097 and stop against Bylandt's brigade, posted (Siborne p. 331 [V]: "upon the exterior slope ... deployed
+in Front Line") at y 2085 in front of the road, which stays Steady and firing (13:44-13:50). In Siborne the brigade
+gave way as the columns came on ("The retreat of Bylandt's Brigade having removed all impediment to the advance of
+the central attacking Columns", p. 400; its flight, p. 396). The next divergence is Bylandt's brigade not breaking
+(its state after Quatre Bras; the cohesion collapse at low loss, owned elsewhere), not the trigger.
+
+## 9. Resupply for the other armies: sourced as none in the battle
+
+| Army | Finding | Source | Mark |
+|---|---|---|---|
+| Hanoverian (Rettberg) | "had expended the whole of its ammunition, it withdrew to the rear as the Prussian Horse Battery, No. 7, came up, by which it was then relieved" | Siborne 1848 p. 542 | [V] |
+| Prussian | the Park of Reserve Ammunition Waggons reached Wavre at 17:00 on the 17th and "the Corps and Batteries were furnished with a complete supply" (full stocks at the start, which the engine gives); no resupply on the field on the 18th found | Siborne p. 304 | [V]; on the 18th not found |
+| French | the Grand Park "back of Charleroi" (positions of 15-16 June); the Guard battery at the end "had but one shot left for each gun ... gunners, with their ammunition spent, stood stoically beside their guns" | Houssaye, 1815 Waterloo (tr. 1900) p. 343 note; p. 234 | [V] |
+| French, Grande Batterie's reserve | Aide-Memoire, Lachouque, Adkin's Waterloo Companion: archive.org lending-only (401); no readable source on its resupply on the 18th | -- | searched, not found |
+| KGL, Dutch-Belgian | -- | searched, not found | not found |
+
+So no supply is given to these batteries: the readable sources show batteries shot out and withdrawn or left
+silent (Rettberg, the Guard battery) and parks well behind the field, not waggons coming up during the battle.
+The Royal Artillery's resupply (section 6) is what the sources show; the asymmetry is the sources', recorded here.
