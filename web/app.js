@@ -2,6 +2,7 @@
 // changes the simulation.
 import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
+import { createFx } from './fx.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT = { Idle: 0, Moving: 1, Firing: 2, Charging: 3, Melee: 4, Pursuing: 5, Evading: 6, Milling: 7, Fleeing: 8, Lull: 9, Rampage: 10 };
@@ -10,6 +11,7 @@ const Z_MID = 0.42, Z_CLOSE = 1.3;
 
 const opts = { dots: true, ticks: true, fire: true, fallen: true, labels: true, arrows: true, shade: true, contours: true, budget: 80000, res: 2, seed: 1 };
 try { Object.assign(opts, JSON.parse(localStorage.getItem('bsim-opts') || '{}')); } catch (e) {}
+if (opts.fx === undefined) opts.fx = true; // battlefield effects (smoke, flashes, volleys, dust, trampled ground)
 const saveOpts = () => { try { localStorage.setItem('bsim-opts', JSON.stringify(opts)); } catch (e) {} };
 
 // ---------------- WASM
@@ -77,6 +79,16 @@ const selG = new PIXI.Graphics();
 const labels = new PIXI.Container();
 world.addChild(frameG, terrainLayer, detailLayer, edgeLayer, fallenPC, unitG, fxG, dotsPC, symG, arrowG, selG);
 app.stage.addChild(labels); // labels in screen space
+// effects: trampled ground and dust under the units, smoke and flashes over them
+const fxBelow = new PIXI.Container(), fxAbove = new PIXI.Container();
+world.addChildAt(fxBelow, world.getChildIndex(fallenPC));
+world.addChildAt(fxAbove, world.getChildIndex(arrowG));
+let fx = null, scenWeather = null;
+function fxUpdate() {
+  if (!fx || !wasm || !meta) return;
+  const stride = wasm.render_stride(), n = wasm.render_elements_len() / stride;
+  fx.update(f32(wasm.render_elements(), n * stride), n, stride, wasm.sim_time(), cam, !!opts.fx);
+}
 
 // ---------------- soldier textures: one atlas (a ParticleContainer draws from a single texture source),
 // white shapes tinted per unit, drawn pointing "up" (north), PPM px per metre
@@ -280,6 +292,7 @@ async function loadScenario(path) {
   $('status').textContent = 'loading…';
   const src = await (await fetch(path)).text();
   try { mapSpec = JSON.parse(src).map; } catch (e) { mapSpec = null; }
+  try { scenWeather = JSON.parse(src).weather || null; } catch (e) { scenWeather = null; }
   // real elevation (map.dem): a binary file next to the scenario; the engine builds its height grid
   // from it, and the hillshade below is drawn from that grid
   let dem = new Uint8Array(0);
@@ -304,6 +317,8 @@ async function loadScenario(path) {
   assignColors();
   vel = meta.els.map(() => [NaN, NaN, -1, 0, 0]);
   buildTerrain();
+  if (fx) fx.destroy();
+  fx = createFx(PIXI, { below: fxBelow, above: fxAbove }, meta, scenWeather, meta.els);
   eventsDiv.innerHTML = '';
   fallenPC.removeParticles(); fallenCount = 0;
   fit();
@@ -433,6 +448,7 @@ function draw() {
   if (opts.arrows && !close) drawArrows(R, n, stride, s);
   drawLabels(R, n, stride, s, close, overview);
   drawDots(close);
+  fxUpdate();
 }
 
 // symbols live in the unit's own frame: u across the front, v toward the front
@@ -769,6 +785,7 @@ const bind = (id, key, conv = (x) => x, rebuild) => {
   el.onchange = () => { opts[key] = conv(el.type === 'checkbox' ? el.checked : el.value); saveOpts(); if (rebuild) rebuild(); };
 };
 bind('optDots', 'dots'); bind('optTicks', 'ticks'); bind('optFire', 'fire'); bind('optFallen', 'fallen'); bind('optLabels', 'labels'); bind('optArrows', 'arrows');
+bind('optFx', 'fx');
 bind('optShade', 'shade', (x) => x, () => meta && (buildTerrain(), buildLegend()));
 bind('optContours', 'contours', (x) => x, () => meta && (buildTerrain(), buildLegend()));
 bind('optBudget', 'budget', Number); bind('optSeed', 'seed', Number); bind('optRes', 'res', Number);
@@ -836,6 +853,7 @@ function advance(secs) {
     const st = Math.min(chunk, secs);
     wasm.sim_advance(st); secs -= st;
     if (secs < 60) { const stride = wasm.render_stride(), n = wasm.render_elements_len() / stride; trackVelocities(f32(wasm.render_elements(), n * stride), n, stride); }
+    fxUpdate(); // trampled ground builds up over a jump; recent smoke is aged into place
   }
 }
 
