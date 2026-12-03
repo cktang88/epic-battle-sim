@@ -299,6 +299,14 @@ when they land work. Keep entries short and link to the audit report.
     it is inside max range (0.47 rounds per gun-minute on this target; the day's ~42,000 rounds by ~540 guns is ~0.16
     per gun-minute [S, unverified]). Needs sourced long-range rate (deliberate laying on the observed graze), sector
     fire / target distribution, and Wellington's orders on ammunition.
+  - [done art_husband_k, adopted] Wellington's order "not to engage with artillery, but to fire only when bodies of
+    troops came under their fire" and to economise ammunition (Duncan II App. A pp. 452-461 [V]) as doctrine
+    `guns_on_troops` (british_line_1815): no counter-battery, and beyond effective range on troops not coming on
+    the guns fire no faster than rounds left / daylight left. 54e/55e long-range losses 925 -> 27 (seed 1); Quiot
+    reaches La Haye Sainte (k_quiot_lhs 0.07 -> 0.66); 24 seeds 77.5 -> 76.7 (not WORSE); art_fire_report.md.
+  - [open] With d'Erlon arriving in order the heavies' trigger fires less (k_heavies 0.33 -> 0.08,
+    union_destroyed 0.68 -> 0.27) and Wellington's losses fall (loss_wellington 0.70 -> 0.50): the trigger and the
+    French grand battery's bombardment (no reserve-park resupply for guns in the engine) are next.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

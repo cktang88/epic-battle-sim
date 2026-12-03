@@ -1,0 +1,83 @@
+# Artillery fire control: how much fire is put down (`art_husband_k`, doctrine `guns_on_troops`)
+
+Follow-on to graze_report.md, which found that per-ball roundshot lethality at Waterloo is in line with the
+trials and the excess is volume: ten Allied batteries fire their whole stock at d'Erlon's waiting columns at
+~1,250 m in the first 90 minutes.
+
+## 1. What the sim did (Waterloo seed 1, BSIM_DEBUG_FIRE)
+
+- Guns open at the full battle rate (1.3-1.5 rounds a gun a minute) at any target inside max range, and hold
+  nothing back. Every battery with a stock of 140 (6-pdr) or 120 (9-pdr) rounds a gun fired it out:
+  Sandham 960 roundshot + 200 case, Krahmer 1,120 + 240, Bijleveld 1,110 + 240 (8-gun batteries).
+- The 54e/55e column at ~1,250 m took 3,024 balls between 11:34 and 13:00 (925 casualties).
+- Day total, all batteries, both sides: ~47,300 rounds.
+- Target choice: nearest body in the fire arc (score = distance + 1.5 x lateral excess; cavalry inside 300 m
+  x0.6; artillery x1.3 for non-gun shooters only). Batteries duel batteries freely.
+
+## 2. Sources
+
+| Figure | Value | Source | Mark |
+|---|---|---|---|
+| Wellington's order to the artillery at Waterloo | "not to engage with artillery, but to fire only when bodies of troops came under their fire. It was very difficult to get them to obey this order"; Bloomfield, who carried it to every battery: obeyed but once (the Duke ordered Sandham arrested for a shot at a French gun; the culprit was Mercer); "the order to fire upon bodies of troops approaching was literally obeyed" | Duncan, History of the Royal Regiment of Artillery II (1873), App. A pp. 452-454 | [V] |
+| Economy of ammunition | Frazer to Mercer: "remember the Duke's orders ... and to economise our ammunition" | Duncan II p. 461, quoting Mercer | [V] |
+| Long-range practice | Mercer: "I ventured to disobey orders, and open a slow, deliberate fire at the battery" | Mercer, Journal of the Waterloo Campaign I (1870) pp. 301-302 | [V] |
+| Ammunition with the guns | 9-pdr brigade: 116 rounds a gun (70 round shot, 34 spherical case, 12 case) with gun and waggon; 84 in each of two reserve waggons (Peninsula establishment) | Duncan II ch. XX pp. 343-344 (Cairnes's 9-pdr field brigade, 1813) | [V] |
+| | "only fifty rounds a-gun (the number in the limbers)"; one waggon a piece and one spare a division | Mercer I pp. 160-161, 265 | [V] |
+| | Ammunition waggon loads (light 6-pdr 156, heavy 6-pdr 120 rounds) | Adye, Bombardier and Pocket Gunner (1804), "Ammunition" (OCR) | [V] |
+| Expenditure at Waterloo | British artillery 10,400 rounds; Sandham's brigade 1,100; Whinyates's troop 309 shot, 236 spherical case, 15 case, 52 rockets | Duncan II p. 438 (Wood to Macleod, 3 July 1815) | [V] |
+| | Mercer: "we must have fired nearly 700 rounds per gun" (his own estimate, the night after; most at close range on cavalry) | Mercer I | [V] |
+| | ~42,000 rounds by both sides | ageofrevolution.org (Waterloo cannonball); no method given, no second source found | [S], unverified |
+| Effective range | 6-pdr 550-825 m, 9-pdr 725-825 m, 12-pdr 640-825 m, 3-pdr 400 m | napoleonguide table (artillery.md S1) | [S] |
+| Rate of fire at long range (laying on the observed graze, smoke clearing) | Scharnhorst, Handbuch fuer Officiere I (1787) sec. 136-137: long-range hits assume "one knows the distance or can observe the shots precisely" (Fraktur OCR, rates not legible) | archive.org bub_gb_PaQ6AAAAcAAJ | [V] partial |
+| Hughes, Firepower / Open Fire rates; French Aide-Memoire; Mueller on rate | -- | Firepower on archive.org is lending-only; Gutenberg (Adye, Artillerist's Manual) returned 503 | searched, not found |
+
+The day's expenditure (10,400 rounds from ~78 British guns, ~133 a gun; Sandham ~183 a gun) is about the stock
+carried with the guns: a battery's ammunition had to last the day, and the order was to spend it on troops coming
+under fire, not on guns or distant bodies.
+
+## 3. Mechanism
+
+Doctrine `guns_on_troops` (set in the `british_line_1815` preset, from Wellington's order) with Tuning
+`art_husband_k`:
+
+1. **No counter-battery**: the battery leaves enemy artillery out of its target choice.
+2. **Husbanding**: on a body beyond the piece's effective range that is not coming on toward the guns (closing
+   speed <= 0.3 m/s), roundshot and shell are fired no faster than (rounds left a gun) / (minutes of daylight
+   left, floor 30). On a body approaching, or inside effective range, the full battle rate. Effective range is
+   read off the weapon's own table: where the hit chance falls to half the point-blank chance (6-pdr ~720 m,
+   9-pdr ~800 m, 12-pdr ~900 m, 3-pdr ~550 m; S1: 550-825, 725-825, 640-825, 400 m).
+3. Case shot is never husbanded.
+
+Not done: a general husbanding rule for every army (the French grand battery bombarded the ridge for its
+preparation and drew on the reserve park; tried as a general rule it took the French bombardment away too:
+Wellington's losses 0.154 -> 0.073 at 4 seeds), and a general long-range rate from laying on the observed graze
+(no legible source for the seconds it costs; the time of flight 3-4 s and smoke drifting clear at the wind speed
+add little to a 40 s cycle).
+
+## 4. Result
+
+Waterloo seed 1: the 54e/55e column at ~1,250 m takes 88 balls before 13:00 (was 3,024) and 27 casualties (was
+925); the day's expenditure of all batteries 31,300 rounds (was 47,300; the British, KGL and Hanoverian batteries
+12,400, was 15,600; Duncan: 10,400 for the British alone). Batteries still fire most of their stock, but on troops
+coming on, through the day.
+
+Gate (art_husband_k 1 vs 0, local, same binary):
+- 15 battles x 4 seeds: 14 bit-identical (only the british_line_1815 preset carries the doctrine); Waterloo 24
+  seeds 77.5 -> 76.7 (-0.8, threshold 16): not WORSE.
+- Waterloo checkpoints, 24 seeds (closeness): k_quiot_lhs 0.07 -> 0.66, dp_quiot_lhs 0.08 -> 0.53 (Quiot now
+  reaches La Haye Sainte), hougoumont_held 0.71 -> 0.83, k_cav_squares 0.76 -> 0.88, dp_marcognet_ridge 0.53 ->
+  0.64; worse: k_heavies 0.33 -> 0.08, k_counter_charge 0.46 -> 0.10, union_destroyed 0.68 -> 0.27,
+  dp_donzelot_ridge 0.80 -> 0.46, loss_wellington 0.70 -> 0.50 (Wellington's losses fall: his guns spend their
+  stock on the attacks instead of the French batteries and the waiting columns), dp_middleguard_attack 0.45 ->
+  0.25. The Household/Union charge trigger is the Waterloo scenario's (owned elsewhere): it no longer fires when
+  d'Erlon arrives in better order.
+- inv: 15 x seeds 1-4, 60 runs, 0 violations.
+- Audit seeds 1-2 (only Waterloo differs): holes 41.66 -> 40.65, idle_off 14.78 -> 14.78, face3 111.41 -> 114.24,
+  melee_far 0.02 -> 0.07, overlap/rout_thru unchanged. Waterloo seeds 1-4: holes 15.49 -> 15.54, idle_off 2.57 ->
+  1.67, face3 51.14 -> 51.63, edge 0.03 -> 0.02, melee_far 0 -> 0.05 (one run): within noise. Adopted (default 1).
+
+## 5. Open
+
+- Target distribution by sector (each battery on its own front) has no source read here beyond the order above.
+- The French reserve park and resupply under fire (Sandham 1,100 rounds > his stock): no resupply for guns in the
+  engine; batteries fire out and fall silent.

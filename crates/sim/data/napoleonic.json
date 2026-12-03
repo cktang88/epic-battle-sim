@@ -1416,6 +1416,8 @@
   },
   {
    "id": "british_line_1815",
+   "guns_on_troops": true,
+   "guns_note": "Wellington's order to the artillery at Waterloo: \"not to engage with artillery, but to fire only when bodies of troops came under their fire\", carried to every battery and rigidly obeyed but once; Frazer to Mercer: \"economise our ammunition\" (Duncan, History of the Royal Regiment of Artillery II, 1873, App. A pp. 452-453, 461; Mercer, Journal I p. 301). Read with Tuning art_husband_k.",
    "attack_style": "fire",
    "fire_range": 120,
    "auto_square": true,

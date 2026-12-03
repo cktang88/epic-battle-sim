@@ -704,6 +704,7 @@ impl World {
             let face = V2::from_bearing(self.els[i].facing);
             let all_round = self.reg.formations[self.els[i].form].all_round;
             let is_art = matches!(self.els[i].kind, Kind::Artillery | Kind::Engine);
+            let no_cb = is_art && self.tun.art_husband_k > 0.0 && self.cmds[self.els[i].cmd].doctrine.guns_on_troops == Some(true);
             // flat-trajectory weapons (musket balls, roundshot, canister) cannot fire through their own men
             // (mask_missile) ... nor can crossbows, javelins and bolts; bows and slings can (lobbed,
             // see fire_arc), so a body armed with them still chooses as before
@@ -1065,6 +1066,9 @@ impl World {
                 if rng_max > 0.0 && d <= rng_max {
                     let dir = (o.pos - pos).norm();
                     let in_arc = fire_all_round || dir.dot(face) >= arc_cos;
+                    // (art_husband_k) guns under orders "not to engage with artillery" leave the
+                    // enemy's batteries alone (Duncan II App. A pp. 452-453)
+                    let in_arc = in_arc && !(no_cb && o.kind == Kind::Artillery);
                     if in_arc {
                         // prefer closest; threatening cavalry and close infantry get priority
                         let mut score = d + 1.5 * lat_excess;

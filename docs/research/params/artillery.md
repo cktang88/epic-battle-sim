@@ -85,6 +85,13 @@ Other figures: [S5] gives 800 yd (732 m) for roundshot effective range of a Fren
 - Critical ricochet angle of a sphere: 18 deg / sqrt(relative density) (Johnson & Reid 1975, via Physics Today) [S]:
   ~9.4 deg for an iron ball on saturated soil (1.95 g/cm3).
 
+**Ammunition and expenditure at Waterloo [V] (art_fire_report.md).** British artillery expended 10,400 rounds;
+Sandham's brigade 1,100; Whinyates's troop 309 shot, 236 spherical case, 15 case, 52 rockets (Duncan II p. 438).
+A 9-pdr brigade carried 116 rounds a gun plus 84 in each of two reserve waggons (Duncan II pp. 343-344); 50 rounds a
+gun in the limbers (Mercer I p. 265). Wellington's order: "not to engage with artillery, but to fire only when bodies
+of troops came under their fire" (Duncan II App. A p. 452-453). "About 42,000 rounds by both sides": one museum page,
+no method [S, unverified].
+
 **Men killed per shot vs depth of target.** [S3] (secondary): one ball fired in enfilade at effective range was estimated to kill 3 men and wound 4-5; larger totals were often recorded. [G] Dupuy's per-round figures not retrieved. [M] Treat as: line, 1 to 2 casualties per effective roundshot; column, 2 to 4 per shot (enfilade or long depth higher); square, 1 per shot except at corners. Confidence low.
 
 ---

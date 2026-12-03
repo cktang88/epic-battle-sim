@@ -9,6 +9,13 @@ use crate::geom::{aspect_obb, aspect_of, sigmoid, smoothstep, Aspect, V2};
 use crate::world::*;
 use crate::fmath::DetMath;
 
+/// (art_husband_k) Closing speed (m/s) toward the battery above which a body is coming on (a
+/// column at the ordinary step makes ~1.2 m/s; a body dressing its ranks in place stays under it).
+const HUSBAND_CLOSING_MS: f32 = 0.3;
+/// (art_husband_k) Floor on the daylight left (min) over which the stock is spread: in the last
+/// half hour before dark a battery fires what it has.
+const HUSBAND_MIN_MIN: f32 = 30.0;
+
 /// (refuse_mem / refuse_max) A "hedge" horses learn to shun: a formation whose cav_resist is at
 /// least this -- pike blocks, squares, schiltrons, phalanxes, shield walls (common.json:
 /// square 0.95, sarissa 0.9, shield wall 0.85, hoplite 0.8, battalia 0.8), not a line or manipular
@@ -581,6 +588,29 @@ impl World {
             // hindering the attempt, while they laboured at their shots they were overtaken by the
             // speed of the enemy': shots fall in proportion to the ground's wetness
             let rof = if rest { rof * (1.0 - self.env.wet.clamp(0.0, 1.0)) } else { rof };
+            // (art_husband_k) guns ordered to fire only on troops "come under their fire" and to economise
+            // ammunition: on troops not coming on and beyond effective range a battery fires no faster
+            // than its rounds left over the daylight left
+            let rof = if self.tun.art_husband_k > 0.0 && is_gun && self.cmds[e.cmd].doctrine.guns_on_troops == Some(true) && w.ammo > 0.0 && matches!(w.mode, FireMode::Roundshot | FireMode::Shell) && !canister_in_range {
+                let to_gun = (e.pos - t.pos).norm();
+                let closing = t.vel.dot(to_gun) > HUSBAND_CLOSING_MS;
+                // "came under their fire": inside the piece's effective range, where its chance of a
+                // hit is still half its point-blank chance (6-pdr ~720 m, 9-pdr ~800 m, 3-pdr ~550 m from
+                // the weapon tables; artillery.md: effective 550-825, 725-825, 400 m)
+                let eff = Self::half_hit_range(w);
+                if closing || r <= eff {
+                    rof
+                } else {
+                    let left_min = (self.env.dark_in(self.t) / 60.0).max(HUSBAND_MIN_MIN);
+                    let sustain = e.ammo[k] * w.ammo / left_min;
+                    if crate::dbg_env("BSIM_DEBUG_FIRE").map(|n| n == "HUSBAND").unwrap_or(false) {
+                        eprintln!("husband t={:.0} {} -> {} r={:.0} rof={:.2} sustain={:.3} left={:.0}rds/{:.0}min", self.t, e.name, t.name, r, rof, sustain, e.ammo[k] * w.ammo, left_min);
+                    }
+                    rof.min(sustain)
+                }
+            } else {
+                rof
+            };
             let shots = firing * rof * self.dt / 60.0;
             let first_mult = 1.0 + (w.first_volley - 1.0) * first;
             // (first_care_k) the opening volley's premium comes from the controlled-volley aim and the
@@ -772,6 +802,23 @@ impl World {
         }
         let _ = (cas_dummy(), wet);
         out
+    }
+
+    /// (art_husband_k) The range at which a weapon's hit chance has fallen to half its point-blank
+    /// value (its p_hit table): the "effective range" of the period range tables.
+    pub fn half_hit_range(w: &crate::data::WeaponDef) -> f32 {
+        let t = &w.p_hit;
+        if t.is_empty() {
+            return w.range;
+        }
+        let half = 0.5 * t[0][1];
+        for p in t.windows(2) {
+            if p[1][1] <= half {
+                let f = (p[0][1] - half) / (p[0][1] - p[1][1]).max(1e-6);
+                return p[0][0] + f * (p[1][0] - p[0][0]);
+            }
+        }
+        w.range
     }
 
     /// (prone_k) Foot under a `reverse_slope` doctrine lying down: standing still (holding), not in

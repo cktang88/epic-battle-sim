@@ -334,6 +334,23 @@ pub struct Tuning {
     /// artillery maxims that a gun on a height loses its grazing effect (Scharnhorst, Handbuch der
     /// Artillerie 1804-14, via Hughes Firepower 1974 p. 30). 0 = off (old).
     pub rev_slope_k: f32,
+    /// (art_husband_k) A battery husbands its ammunition to last the day. On a target beyond its
+    /// effective range (where the table's hit chance is half the point-blank one: 6-pdr ~720 m, 9-pdr
+    /// ~800 m; artillery.md S1 gives 550-825 and 725-825 m) that is not coming on toward the guns,
+    /// roundshot and shell are fired no faster than (rounds left per gun) / (minutes of daylight left,
+    /// floor 30); on a body approaching (closing > 0.3 m/s) or within effective range, at the full
+    /// battle rate. Sources: Wellington's order at
+    /// Waterloo, "not to engage with artillery, but to fire only when bodies of troops came under their
+    /// fire", carried to every battery and "literally obeyed" (Duncan, History of the Royal Regiment
+    /// of Artillery II, 1873, App. A pp. 452-453); Frazer's injunction to Mercer "to economise our
+    /// ammunition" (ibid. p. 461; Mercer, Journal, 1870); Mercer's "slow, deliberate fire" at long
+    /// range (Journal I p. 301). Stock: a 9-pdr brigade carried 116 rounds a gun, 84 more in each of
+    /// two reserve waggons (Duncan II ch. XX pp. 343-344, Cairnes's brigade 1813); 50 rounds a gun in the limbers (Mercer
+    /// I p. 265). Check: the British artillery expended 10,400 rounds at Waterloo, Sandham's brigade
+    /// 1,100, Whinyates's troop 612 (Duncan II p. 438) -- about the stock carried, over the whole day.
+    /// Adopted (art_fire_report.md: Waterloo 24 seeds 77.5 -> 76.7, others identical; inv 0; audit
+    /// within noise). 0 = old (full rate at any range, batteries duel batteries).
+    pub art_husband_k: f32,
     /// (graze_k) Roundshot meets the real ground (sim::graze): the descent angle by range from the
     /// ball's flight with drag (weapon shot_kg, mv), the first grazes scattered about the target
     /// (sigma 0.075 r, von Decker 1823), the incidence = descent + slope of the ground along the line
@@ -2649,6 +2666,7 @@ impl Default for Tuning {
             mask_missile: 0.0,
             eff_range_k: 0.0,
             rev_slope_k: 0.0,
+            art_husband_k: 1.0,
             graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,

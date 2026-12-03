@@ -272,6 +272,11 @@ pub struct Doctrine {
     /// Infantry lie down / shelter behind crest when under artillery fire and not engaged.
     #[serde(default)]
     pub reverse_slope: Option<bool>,
+    /// (Tuning art_husband_k) The guns are ordered "not to engage with artillery, but to fire only
+    /// when bodies of troops came under their fire", and to economise ammunition (Wellington at
+    /// Waterloo: Duncan, History of the Royal Regiment of Artillery II, App. A pp. 452-453, 461).
+    #[serde(default)]
+    pub guns_on_troops: Option<bool>,
     /// Pursuit policy ordered by this commander: never (keep ranks), limited (short, then re-form), free (ride them down).
     #[serde(default)]
     pub pursuit: Option<PursuitPolicy>,
@@ -1041,6 +1046,9 @@ pub fn merge_doctrine(d: &mut Doctrine, o: &Doctrine) {
     }
     if o.reverse_slope.is_some() {
         d.reverse_slope = o.reverse_slope;
+    }
+    if o.guns_on_troops.is_some() {
+        d.guns_on_troops = o.guns_on_troops;
     }
     if o.pursuit.is_some() {
         d.pursuit = o.pursuit;
