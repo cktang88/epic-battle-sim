@@ -188,6 +188,10 @@ def main():
     ap.add_argument('--bearing', type=float, help='override sites.json bearing (exploration)')
     a = ap.parse_args()
     site = json.load(open(os.path.join(HERE, 'sites.json')))[a.battle]
+    # one file per battle, sites/<battle>.json, supersedes the battle's draft entry in sites.json
+    one = os.path.join(HERE, 'sites', a.battle + '.json')
+    if os.path.exists(one):
+        site = json.load(open(one))
     scen_path = os.path.join(ROOT, site['scenario'])
     sc = json.load(open(scen_path))
     W, H = float(sc['map']['width']), float(sc['map']['height'])
@@ -351,6 +355,10 @@ def main():
         q.tofile(os.path.join(ROOT, 'scenarios', dem['file']))
         txt = open(scen_path).read()
         line = json.dumps(dem, ensure_ascii=False)
+        m0 = re.search(r'^(\s*)"dem": ', txt, re.M)
+        if m0:  # a dem value laid out over several lines (a json.dump with indent): put it on one line first
+            v, end = json.JSONDecoder().raw_decode(txt, m0.end())
+            txt = txt[:m0.end()] + json.dumps(v, ensure_ascii=False) + txt[end:]
         m = re.search(r'^(\s*)"dem": .*\n', txt, re.M)
         if m:
             txt = txt[:m.start()] + f'{m.group(1)}"dem": {line},\n' + txt[m.end():]

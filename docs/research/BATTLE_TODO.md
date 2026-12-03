@@ -14,6 +14,9 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
+  the real ground so far: Waterloo. Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
+  sup_hold ring deadlock found on it, sup_cycle_k).
 - [done first_care_k, fv_] `first_volley` 2.0 (musket, musket_1750) stacked with the controlled-volley accuracy 1.3 to 2.6x `p_at` on the opening volley. Root cause: `first_volley` ('loaded, aimed, clear air') counted the aim under command (`acc_ctl`) and the clear air (the smoke field) a second time; the hit table is average battle practice (Hughes's 3-5 per 100). Fix: `first_care_k` 1 (adopted) drops the factor, so the premium is what the modelled causes give (1.3 / (0.75 + 0.25 d) = 1.3-1.5x before smoke). Hughes, Nosworthy, Muir, Haythornthwaite: no first-to-later ratio, searched, not found (musket_fire.md 1b). Pod A/B 24 seeds -5.4 (threshold 16, not WORSE): Cowpens 72.0 -> 68.2, Austerlitz 77.6 -> 76.5, Waterloo 79.2 -> 78.7, rest 0; inv 0 on 15 x 1-4; audit no worse. Cowpens militia casualties per shot at 20-60 m 11.2% -> 7.5% (seed 1).
 - [open, fire] The two first-volley causes the engine does not model: the careful first load and the clean piece (no fouling; `misfire` is constant per shot). Each needs a sourced rate (a misfire rise per round, a fouling interval) before it is added; the 'clean every 8-10 shots' figure is a forum attribution (musket_fire.md 2).
 - [done 9c0deca] Cohesion collapses from 1 to 0 within 2-5 min at under 1% loss. It feeds early routs at Cannae,
@@ -270,6 +273,12 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
 ### Waterloo (78.8; a087603 16 seeds)
+- [done terrain] Real ground (Copernicus GLO-30 warped onto the scenario's frame by six surveyed landmarks; Lion's
+  Mound removed, the ridge soil cut for it restored [U]; terrain_sources.md). 16 seeds 79.6 -> 77.0. [open] The drop:
+  d'Erlon's columns waiting at y 3300 stand on the real forward slope ~1,250 m from the Allied guns; once Charlet's
+  tirailleurs break (11:34, seed 2) the 54e/55e column loses ~1,000 men standing before 13:00, Quiot halts short of La
+  Haye Sainte and the heavies' trigger never fires. Check where d'Erlon's corps waited before 13:30 (Siborne,
+  Houssaye) and roundshot lethality at 1,200+ m against a deep column; do not move it to recover the score.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

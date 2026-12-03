@@ -53,3 +53,46 @@ data; neither needs a finer step.
 ## Battles
 
 (One section per battle, added as each is converted.)
+
+### Waterloo (18 June 1815)
+
+**Frame.** The scenario's map is a "fair frame" (docs/research/grading/waterloo.md sec. 8): straight east-west
+ridges, Plancenoit 2.66 km from La Haye Sainte (surveyed 2.29 km), Hougoumont 1.27 km (surveyed 1.51 km). Six
+landmarks (en.wikipedia "List of Waterloo Battlefield locations" [S]): the Mont-Saint-Jean crossroads (the Waterloo
+Elm, anchor), La Haye Sainte, Hougoumont, Papelotte with La Haye, La Belle Alliance (where the Charleroi road crosses
+the scenario's "La Belle Alliance ridge y ~3400") and Plancenoit. The rigid fit puts map north at true bearing 353.3
+and leaves residuals of 54-398 m, so a thin-plate warp carries each landmark onto its surveyed ground; the frame's
+local stretch is 0.79-1.20 (slopes are true to within that factor). Checked on the result: the Lion's Mound, which is
+in the survey and not in the scenario, lands on the scenario's Allied ridge line west of the crossroads (map
+3485,2045), where it stands; the crest runs along the scenario's Ohain road; La Haye Sainte lies in the hollow below
+it and Papelotte in the Smohain valley.
+
+**Ground.** 59% of the DEM pixels in the crop are woods or built-up today (Waterloo, Braine-l'Alleud, Plancenoit,
+Lasne, the Bois de Paris and the Lasne valley woods) and are replaced by the harmonic surface; the fought-over field
+between the ridges is open farmland and stays as surveyed.
+
+**Corrections.**
+- [S] `fill` the Lion's Mound (1823-26, 43 m, 169 m across, 300,000 m3: en.wikipedia Lion's Mound) inside r 140 m of
+  its peak in the data (its skirt widened by the 30 m data, the smoothing and the warp).
+- [U] `shift` +4.8 m over the fields between the sunken lane's south bank and La Haye Sainte, from the mound's foot
+  to the Brussels road (365 x 170 m), faded in over 80 m: the mound's 300,000 m3 put back where it was dug. The
+  earth was "taken from the ridge at the centre of the British line ... effectively removing the fields between La
+  Haye Sainte farm and the southern bank of Wellington's sunken lane" (en.wikipedia Lion's Mound [S], uncited
+  there). Hugo, Les Miserables II.i.7 [V]: the hillock "descended in an easy slope towards the Nivelles road, but
+  was almost an escarpment on the side of the highway to Genappe"; its height is still shown by the knolls of the
+  two monuments by the road; "By taking from this mournful field the wherewithal to make a monument to it, its real
+  relief has been taken away"; Wellington's "They have altered my field of battle!" is undocumented. How far west
+  and how deep the cut ran is not sourced, hence [U].
+- The three primitives this replaces (two straight 14 m Gaussian ridges at y 2000 and 3400 and an 8 m hill by
+  Frischermont) are kept in `map.heights_note` for the record.
+
+**Results** (16 seeds, same binary): fidelity 79.6 -> 77.0, Allies win 16/16 both; inv 0 on seeds 1-4; audit seeds
+1-4 mixed within seed noise (face3 27.1 -> 28.9, holes 4.5 -> 3.9, idle_off 0.57 -> 0.64; seeds 1-2 and 3-4 move
+face3 in opposite directions). Cause of the drop, traced on seed 2: d'Erlon's columns waiting at y 3300 now stand
+on the real forward slope of the La Belle Alliance ridge, ~1,250 m from the Allied batteries; Charlet's tirailleurs
+in front of them break under that fire at 11:34 (on the primitives they screened the column), the batteries shift
+to the 54e/55e column, which loses 1,000 of 1,950 men standing before 13:00, and Quiot's attack on La Haye Sainte
+halts short (Charlet 'halts the costly attack'); with no French foot within 250 m of the Union Brigade, Uxbridge's
+charge trigger never fires (k_heavies 0.62 -> 0.19, k_quiot_lhs 0.51 -> 0.08). The ground is sourced; the masked
+mechanism is the lethality of roundshot at 1,250 m against a deep column (and where exactly d'Erlon's corps waited
+before 13:30, which the scenario does not source). Not tuned.

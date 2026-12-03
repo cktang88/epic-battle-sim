@@ -1,0 +1,206 @@
+{
+ "scenario": "scenarios/austerlitz.json",
+ "dem_cell": 15,
+ "smooth_m": 20,
+ "mask_classes": [
+  10,
+  50
+ ],
+ "mask_frac": 0.3,
+ "mask_dilate": 1,
+ "contour": 5,
+ "landmarks": [
+  {
+   "name": "Sokolnitz (Sokolnice)",
+   "map": [
+    2999,
+    9820
+   ],
+   "ll": [
+    49.1137,
+    16.7211
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Telnitz (Telnice)",
+   "map": [
+    2758,
+    11132
+   ],
+   "ll": [
+    49.1019,
+    16.7178
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Sokolnitz castle",
+   "map": [
+    3400,
+    9208
+   ],
+   "ll": [
+    49.1192,
+    16.7266
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Kobelnitz (Kobylnice)",
+   "map": [
+    3780,
+    7118
+   ],
+   "ll": [
+    49.138,
+    16.7318
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Puntowitz (Ponetovice)",
+   "map": [
+    4546,
+    5538
+   ],
+   "ll": [
+    49.1522,
+    16.7423
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Girzikowitz (Jirikovice)",
+   "map": [
+    5728,
+    3881
+   ],
+   "ll": [
+    49.1671,
+    16.7585
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Pratzeberg",
+   "map": [
+    6093,
+    8241
+   ],
+   "ll": [
+    49.1279,
+    16.7635
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Pratze (Prace)",
+   "map": [
+    6217,
+    6751
+   ],
+   "ll": [
+    49.1413,
+    16.7652
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Stare Vinohrady",
+   "map": [
+    7727,
+    5983
+   ],
+   "ll": [
+    49.1482,
+    16.7859
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Blasowitz (Blazovice)",
+   "map": [
+    7720,
+    4037
+   ],
+   "ll": [
+    49.1657,
+    16.7858
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Holubice",
+   "map": [
+    9639,
+    2725
+   ],
+   "ll": [
+    49.1775,
+    16.8121
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Santon",
+   "map": [
+    6122,
+    1501
+   ],
+   "ll": [
+    49.1885,
+    16.7639
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Bosenitz (Tvarozna)",
+   "map": [
+    6676,
+    1134
+   ],
+   "ll": [
+    49.1918,
+    16.7715
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Zuran",
+   "map": [
+    4261,
+    2469
+   ],
+   "ll": [
+    49.1798,
+    16.7384
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Augezd (Ujezd u Brna)",
+   "map": [
+    5648,
+    10865
+   ],
+   "ll": [
+    49.1043,
+    16.7574
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  },
+  {
+   "name": "Krzenowitz (Krenovice)",
+   "map": [
+    10894,
+    6651
+   ],
+   "ll": [
+    49.1422,
+    16.8293
+   ],
+   "src": "docs/research/grading/austerlitz.md sec. 9 (Nominatim/OSM [S]); the scenario frame is a local metric grid on 49.202 N 16.680 E"
+  }
+ ]
+}

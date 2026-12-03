@@ -15,56 +15,42 @@
   "cell": 10,
   "base": "crops",
   "base_note": "Base and valley crops (were grass, unsourced): tall rye over the whole field. Houssaye, 1815 Waterloo (tr. Willis 1900) bk III ch. II.i, p. 160 [V, archive.org 1815waterloo00hous]: 'The summits of the plateaux, the hillsides, and the valleys, were everywhere covered with tall rye, which had begun to ripen'; bk II ch. V.iv, p. 142, of the night before: 'the rye, which was more than three feet high'; bk III ch. IV.i (Ney's charges): the horses, 'impeded by the tall rye which swept their chests ... mounted at a slow trot'. Two days earlier at Quatre Bras, a few miles south, Siborne, The Waterloo Campaign (1848) ch. V pp. 166-167 [V, archive.org waterloocampaign00sibouoft]: 'remarkably tall rye concealed [the square] in a great measure ... from the view of the French Cavalry until the latter came quite close upon it'; the 30th 'discovered, in sufficient time, the approach of Cavalry (notwithstanding the extraordinary height of the rye, which greatly impeded all observation)'. The library's crops terrain (block_h 1.5 m: chest-high to a horse, over 'three feet'; sight attenuated below that height; foot 1.2, horse 1.15, mud_sens 0.8) carries it. Departure: the rye was trampled flat where the armies stood and fought; the engine keeps no trampling, so the whole field stays standing crop all day.",
+  "dem": {"file": "terrain/waterloo.u16", "nx": 601, "ny": 401, "cell": 15.0, "scale": 0.01, "offset": 66.0, "source": "Copernicus DEM GLO-30 (ESA/Airbus; produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus 2014-2018 provided under COPERNICUS by the European Union and ESA), EGM2008 heights; woods and built-up (ESA WorldCover 2021 v200 classes [10, 50], >0.3 of a pixel, dilated 1 px) replaced by the harmonic surface over the open ground; cubic-spline resampled to 15.0 m, Gaussian 20 m. scripts/terrain/make_dem.py waterloo; sites.json has the landmarks and their sources.", "georef": {"anchor": {"name": "Mont-Saint-Jean crossroads (the Waterloo Elm)", "map": [4000, 2005], "lat": 50.6801611, "lon": 4.4116889, "src": "en.wikipedia List of Waterloo Battlefield locations (coordinates); the elm stood at the crossroads of the Brussels road and the Ohain road, the scenario's road vertex (4000, 2000-2015)"}, "map_north_true_bearing": 353.29, "fit": "least-squares rotation + translation on 6 landmarks", "residuals_m": {"Mont-Saint-Jean crossroads (the Waterloo Elm)": 76.0, "La Haye Sainte": 95.0, "Hougoumont": 299.0, "Papelotte and La Haye": 187.0, "La Belle Alliance": 54.0, "Plancenoit": 398.0}, "warp": "thin-plate spline through the rigid fit's residuals (smoothing 0.0): every landmark lands on its surveyed ground; local stretch of the map frame 0.79..1.20. The scenario's map is a 'fair frame' (docs/research/grading/waterloo.md sec. 8): the rigid fit leaves 100-500 m residuals (Plancenoit 2.66 km from La Haye Sainte on the map against 2.29 km surveyed, Hougoumont 1.27 km against 1.51 km), so a rigid crop would stand the scripted, sourced deployments on the wrong ground."}},
   "heights": [
    {
-    "type": "ridge",
-    "pts": [
-     [
-      1300,
-      2010
-     ],
-     [
-      4000,
-      2000
-     ],
-     [
-      6600,
-      2040
-     ]
-    ],
-    "width": 230,
-    "h": 14
-   },
-   {
-    "type": "ridge",
-    "pts": [
-     [
-      1300,
-      3500
-     ],
-     [
-      4000,
-      3430
-     ],
-     [
-      6600,
-      3380
-     ]
-    ],
-    "width": 300,
-    "h": 14
-   },
-   {
-    "type": "hill",
+    "type": "fill",
+    "shape": "circle",
     "c": [
-     7300,
-     2500
+     3485,
+     2045
     ],
-    "r": [
-     400,
-     500
+    "r": 140,
+    "note": "[S] Remove the Lion's Mound (1823-26), which is in the modern elevation data: a cone 43 m high, 169 m across, of 300,000 m3 of earth (en.wikipedia Lion's Mound [S]); the DEM's peak (map 3485,2045) and its skirt, widened by the 30 m data, its 20 m smoothing and the frame warp, die out by r ~ 130 m. Fill replaces the ground inside with the smooth surface spanning the rim."
+   },
+   {
+    "type": "shift",
+    "dh": 4.8,
+    "edge": 80,
+    "shape": "poly",
+    "pts": [
+     [
+      3625,
+      2030
+     ],
+     [
+      3990,
+      2030
+     ],
+     [
+      3990,
+      2200
+     ],
+     [
+      3625,
+      2200
+     ]
     ],
-    "h": 8
+    "note": "[U] Restore the ridge soil cut away for the mound. The earth was 'taken from the ridge at the centre of the British line ... effectively removing the fields between La Haye Sainte farm and the southern bank of Wellington's sunken lane' (en.wikipedia Lion's Mound [S], uncited there); Hugo, Les Miserables II.i.7 [V, standardebooks Hapgood tr.]: 'By taking from this mournful field the wherewithal to make a monument to it, its real relief has been taken away'; the hillock 'descended in an easy slope towards the Nivelles road, but was almost an escarpment on the side of the highway to Genappe', whose height the knolls of the two monuments by the road (Gordon, Hanoverian) still show; Wellington: 'They have altered my field of battle!' (undocumented). Derivation: the mound's 300,000 m3 [S] spread over the fields from the sunken lane's south bank (y 2030) to La Haye Sainte's north wall (y 2200), from the mound's foot (x 3625) to the Brussels road (x 3990): 365 x 170 m = 62,000 m2, +4.8 m, faded in over 80 m. The spread (how far west, how deep at the road) is not sourced: [U]."
    }
   ],
   "features": [
@@ -627,7 +613,8 @@
     "width": 4,
     "note": "The inclosures on the west side of the buildings, one of them the kitchen garden (Siborne 1848 p. 341 [V]: 'There were two inclosures on the west side, of which one served as a Kitchen Garden'), between the Chateau and the Nivelles road (pp. 381-382). Siborne gives no size: 70 m deep, the buildings' length [U]."
    }
-  ]
+  ],
+  "heights_note": "Ground: real elevation (map.dem, Copernicus GLO-30; scripts/terrain/make_dem.py waterloo, sites/waterloo.json; docs/research/terrain_sources.md). Replaced primitives (unsourced shapes): [{\"type\": \"ridge\", \"pts\": [[1300, 2010], [4000, 2000], [6600, 2040]], \"width\": 230, \"h\": 14}, {\"type\": \"ridge\", \"pts\": [[1300, 3500], [4000, 3430], [6600, 3380]], \"width\": 300, \"h\": 14}, {\"type\": \"hill\", \"c\": [7300, 2500], \"r\": [400, 500], \"h\": 8}]"
  },
  "weather": {
   "ground_wet": 0.8,
