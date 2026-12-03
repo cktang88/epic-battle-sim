@@ -340,6 +340,10 @@ when they land work. Keep entries short and link to the audit report.
     Houssaye p. 185). An order field, not doctrine: no general French target-choice rule found (Aide-Memoire, Adkin
     unreadable). 24 seeds 76.08 -> 79.12; lhs_holds_midday 0.41 -> 1.00; others identical; inv 0; audit within
     noise. art_fire_report.md 13.
+  - [done, data] Grand battery re-timed: the corps 12-pdrs open at 11:50; the Guard 12-pdrs and the I Corps 8-pdrs open at
+    13:30 (Houssaye pp. 189-193; Siborne pp. 391-392 has the 74 guns opening with the advance). 24 seeds 79.12 ->
+    81.07; inv 0; audit within noise. Bylandt now gives way as the columns arrive (Shaken 13:55-14:05). [open]
+    d'Erlon's attack at 13:00 against Siborne 13:30-13:45 and Houssaye ~14:00. art_fire_report.md 14.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

@@ -3343,7 +3343,18 @@
        "facing": 0,
        "formation": "limbered",
        "layout_note": "Limbered in the interval between d'Erlon's columns (was at x 4600, inside a column)."
-      },
+      }
+     ],
+     "experience": 0.7,
+     "motivation": 0.3,
+     "rest": 0.3
+    },
+    {
+     "id": "gb_corps12",
+     "name": "Grand Battery: corps 12-pdrs (I, II, VI Corps)",
+     "echelon": "artillery",
+     "split_note": "Split from the Grand Battery command so its parts can open at their sourced times (art_fire_report.md 14). Houssaye, 1815 Waterloo (tr. 1900) pp. 189-190 [V]: 'He reinforced the twenty-four 12-pounders, by the batteries of 8-pounders, of the 1st Corps and three batteries of the guard, though at the outset of the action, the first had been judged sufficient to cannonade the enemy's centre'; the battery of eighty pieces began at 'about half-past one' (p. 193). These are the 24 corps 12-pounders of Napoleon's 11:00 order (Houssaye p. 185), the three 12-pounder batteries 'with their Left close upon the Charleroi road' (Siborne p. 384 [V]): the three western batteries.",
+     "units": [
       {
        "type": "foot_art_12",
        "count": 1,
@@ -3382,7 +3393,18 @@
        ],
        "facing": 0,
        "formation": "limbered"
-      },
+      }
+     ],
+     "experience": 0.7,
+     "motivation": 0.3,
+     "rest": 0.3
+    },
+    {
+     "id": "gb_guard12",
+     "name": "Grand Battery: Guard 12-pdrs",
+     "echelon": "artillery",
+     "split_note": "Split from the Grand Battery command so its parts can open at their sourced times (art_fire_report.md 14). Houssaye, 1815 Waterloo (tr. 1900) pp. 189-190 [V]: 'He reinforced the twenty-four 12-pounders, by the batteries of 8-pounders, of the 1st Corps and three batteries of the guard, though at the outset of the action, the first had been judged sufficient to cannonade the enemy's centre'; the battery of eighty pieces began at 'about half-past one' (p. 193). The three Guard batteries that reinforced the corps 12-pounders (Houssaye pp. 189-190).",
+     "units": [
       {
        "type": "foot_art_12",
        "count": 1,
@@ -7478,6 +7500,29 @@
   },
   {
    "at": "11:50",
+   "to": "gb_corps12",
+   "order": {
+    "kind": "bombard",
+    "fire_on": [3900, 1400],
+    "formation": "battery"
+   },
+   "note": "The corps 12-pounders unlimber and cannonade the Allied centre (the 24 guns of Napoleon's 11:00 order; fire_on as the Grand Battery entry below)",
+   "timing_note": "Timing: the 24 corps 12-pounders cannonaded the centre from the outset; the full battery of eighty guns opened at about 13:30 (Houssaye pp. 189-190, 193 [V]), and d'Erlon advanced after half an hour's cannonade. Siborne (1848 pp. 391-392 [V]) has the order for the attack sent at 'about half past one, or perhaps a quarter before two o'clock', and the 74 guns discharging over the heads of the columns as they began to descend, i.e. opening with the advance, not half an hour before it; the cannonade before that 'had from the commencement been principally directed against' the Allied right wing. Both put the whole battery's opening at about 13:30; they differ on whether it preceded the advance. The 11:50 time (Lord Hill via en.wikipedia [S]) is kept for the corps 12-pounders' opening.",
+   "from": "napoleon"
+  },
+  {
+   "at": "13:30",
+   "to": "gb_guard12",
+   "order": {
+    "kind": "bombard",
+    "fire_on": [3900, 1400],
+    "formation": "battery"
+   },
+   "note": "The Guard 12-pounders join the Grand Battery (timing: see the corps 12-pounders' entry)",
+   "from": "napoleon"
+  },
+  {
+   "at": "13:30",
    "to": "grandbattery",
    "order": {
     "kind": "bombard",

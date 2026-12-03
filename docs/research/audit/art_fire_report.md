@@ -343,3 +343,41 @@ doctrine flag like `guns_on_troops`, which came from Wellington's standing order
 Seed 1, artillery hits on Allied bodies 11:50-14:00: the 27th Jagers 152 -> 234, the 7th Line 141 -> 227, the
 5th Militia newly in the top twelve, and Picton's battalions still the most hit. La Haye Sainte's garrison takes no
 artillery hits (115 before).
+
+## 14. The grand battery's opening re-timed (data only)
+
+**What the sources say.**
+- Houssaye, *1815 Waterloo* (tr. 1900) pp. 189-190, 193 [V]:
+  - The 24 corps 12-pounders "at the outset of the action ... had been judged sufficient to cannonade the enemy's
+    centre". Napoleon then reinforced them with the I Corps 8-pounders and three Guard batteries.
+  - The battery of eighty pieces began firing at "about half-past one". After half an hour's cannonade, d'Erlon
+    advanced.
+- Siborne 1848 pp. 391-392 [V]:
+  - The order for the attack went out at "about half past one, or perhaps a quarter before two o'clock".
+  - The 74 guns discharged over the heads of the columns "as the masses began to descend the exterior slope".
+  - The cannonade before that "had from the commencement been principally directed against" the Allied right wing.
+- **The disagreement:** both put the whole battery's opening at about 13:30. Houssaye has it half an hour before the
+  advance; Siborne has it with the advance.
+- The scenario's 11:50 (Lord Hill via en.wikipedia [S]) is kept for the corps 12-pounders' opening.
+
+**Data changes.**
+- The Grand Battery command is split, insert-only, into three:
+  - `gb_corps12`: the three western 12-pdr batteries, with their left on the road (Siborne p. 384). These are the
+    "twenty-four guns" of Napoleon's order. They keep the 11:50 bombard, with `fire_on` Mont-Saint-Jean.
+  - `gb_guard12`: the three Guard 12-pdr batteries.
+  - `grandbattery`: the four I Corps 8-pdr batteries.
+- `gb_guard12` and `grandbattery` open at 13:30 (Houssaye's time).
+- d'Erlon's attack order stays at 13:00. Both sources put it later (Siborne about 13:30-13:45, Houssaye about 14:00).
+  That is a separate data question.
+
+**Gate.**
+- Waterloo, 24 seeds: 79.12 -> 81.07 (+1.95).
+  - Improved: k_heavies 0.30 -> 0.79; k_quiot_lhs 0.40 -> 0.81; dp_kempt_hedge 0.34 -> 0.83; dp_household_charge
+    0.22 -> 0.58.
+  - Worse: squares_hold_all 0.81 -> 0.62; dp_donzelot_ridge 0.66 -> 0.27; k_cav_squares 0.76 -> 0.44.
+- inv 0 on seeds 1-4.
+- Audit, seeds 1-8: within noise. holes +0.55 (se 0.31), face_pct +1.31 (1.33), shape -0.49 (0.48).
+
+**Bylandt now gives way as the columns come on.** On seeds 1-4 the first column comes within about 165 m of the
+brigade at about 13:40. The battalions turn Shaken from 13:55-14:05, and some rout between 14:05 and 15:10. Before
+this change they broke at 12:10-12:35 under the bombardment alone.
