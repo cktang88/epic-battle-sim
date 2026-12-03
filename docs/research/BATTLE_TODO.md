@@ -314,7 +314,7 @@ when they land work. Keep entries short and link to the audit report.
     the columns stall and rout 40-80 m short of the road against the 1/95th skirmish bodies at y 2060 (seed 1,
     13:50-14:08). Check the 95th's posting against Siborne (sandpit and knoll by La Haye Sainte, not along Kempt's
     whole front). art_fire_report.md 7.
-  - [parked dpm/rs_95th_siborne.patch] 1/95th re-posted to Siborne's sand pit and knoll hedge: 24 seeds 76.30 ->
+  - [done, landed after 8-seed audit: holes +0.07 +- 0.20 a seed, noise] 1/95th re-posted to Siborne's sand pit and knoll hedge: 24 seeds 76.30 ->
     76.25, k_derlon_ridge 0.65 -> 0.84, inv 0, audit worse (holes 12.09 -> 12.55, idle_off 1.14 -> 1.48). The
     columns then stop at Bylandt's brigade (exterior slope, y 2085), which stays Steady; in Siborne it gives way
     (pp. 396-400). [open] Bylandt's state / the low-loss break (owned elsewhere). art_fire_report.md 8.

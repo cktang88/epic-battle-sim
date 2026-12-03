@@ -393,6 +393,7 @@
     ],
     "width": 8
    },
+   {"terrain": "hedge", "shape": "line", "pts": [[4000, 2105], [4137, 2105]], "width": 4, "note": "The single hedge on the Allied side of the knoll by the sand pit, ~150 yards from the Charleroi road parallel to the Wavre road, about 120 yards in front of it (Siborne 1848 ch. IX pp. 331-332 [V]); on cell centres (y 2105)."},
    {
     "terrain": "hedge",
     "shape": "rect",
@@ -4944,11 +4945,12 @@
          "men": 100,
          "name": "1/95th Rifles (sandpit & hedge) 1",
          "at": [
-          4330,
-          2060
+          4025,
+          2125
          ],
          "facing": 180,
-         "formation": "skirmish"
+         "formation": "line2",
+         "posting_note": "Re-posted per Siborne 1848 ch. IX pp. 331-332 and ch. X pp. 399-400 [V]: 'at a distance from the Wavre road of about 120 yards, there was a Knoll having on its right a large Sand Pit, adjoining the Charleroi road ... On the Allied side of the Knoll was a single hedge, extending about 150 yards from the Charleroi road in a direction parallel to the Wavre road. In the Sand Pit were posted two Companies of the 1st Battalion 95th British Rifles; the Knoll and hedge were occupied by another Company'; 'two Companies, under Major Leach, posted in the Sand Pit adjoining the left of the Charleroi road; and one Company, under Captain Johnston, at the hedge on the Knoll in rear of the Sand Pit'. Was three skirmish bodies strung along Kempt's whole front at y 2060 (x 4330-4790), where d'Erlon's columns stalled against them 40-80 m short of the Wavre road (art_fire_report.md 7). Wavre road y ~2015 at the crossroads, so the knoll at y ~2125; the sand-pit companies close order in the pit (line2, 30 m each) side by side east of the road; Johnston's company along the knoll hedge (y 2105, x 4000-4137) on its Allied side."
         },
         {
          "type": "br_rifles",
@@ -4956,11 +4958,11 @@
          "men": 100,
          "name": "1/95th Rifles (sandpit & hedge) 2",
          "at": [
-          4560,
-          2062
+          4060,
+          2125
          ],
          "facing": 180,
-         "formation": "skirmish"
+         "formation": "line2"
         },
         {
          "type": "br_rifles",
@@ -4968,8 +4970,8 @@
          "men": 100,
          "name": "1/95th Rifles (sandpit & hedge) 3",
          "at": [
-          4790,
-          2062
+          4075,
+          2097
          ],
          "facing": 180,
          "formation": "skirmish"

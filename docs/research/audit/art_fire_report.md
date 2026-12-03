@@ -158,3 +158,10 @@ the central attacking Columns", p. 400; its flight, p. 396). The next divergence
 So no supply is given to these batteries: the readable sources show batteries shot out and withdrawn or left
 silent (Rettberg, the Guard battery) and parks well behind the field, not waggons coming up during the battle.
 The Royal Artillery's resupply (section 6) is what the sources show; the asymmetry is the sources', recorded here.
+
+### 8a. 95th re-post: audit extended to 8 seeds; landed
+
+Waterloo seeds 1-8, both arms (per-seed difference new - base: mean, standard error): holes 25.94 -> 26.48 (+0.07,
+se 0.20), idle_off 3.91 -> 3.17 (-0.09, se 0.11), face3 92.63 -> 87.05 (-0.70, se 1.12), edge 0.05 -> 0.05,
+melee_far, overlap, rout_thru unchanged. The holes difference is a third of its standard error: noise. The re-post
+is sourced and k_derlon_ridge (0.65 -> 0.84) and squares_hold_all (0.79 -> 0.94) improve, so it lands.
