@@ -257,7 +257,7 @@ army check Howard's line has 18 of 278 (value-weighted) lost or fleeing in seeds
    incoming fire, so a line in a firefight stays at 0 until breached: every Continental rout in 16 seeds came at
    cohesion 0.00 at 9-37% loss (`BSIM_DEBUG_COHROUT`), 94-100% of the loss booked to movement (the router pass).
 
-### pedem_oblique_k (parked: pod down; local gate passed)
+### pedem_oblique_k (adopted d8e4571; local 15 x 24 gate)
 
 A body falling back under orders whose way straight back is shut by a formed friend steps back by the 45 deg
 oblique step (the drill's oblique, line_dressing.md; the same 45 deg as line_room_k's going round), whichever side
@@ -276,7 +276,7 @@ Seed 1: militia bn 3 now gets round Howard's left (07:09 at 1407, 783) but is ca
 following round and surrenders; bn 1 (the westmost) is still pinned before Howard's right: 300 m of front to
 cross. The cohesion item below is the larger part.
 
-### redress_fire_k (parked: pod down; local gate passed)
+### redress_fire_k (adopted a7d89e5; local 15 x 24 gate)
 
 Cohesion regenerated only with no incoming fire (morale.rs `quiet`), so a line put out of order (fugitives
 passing through, casualties) stayed out of order for a whole firefight. Filling vacancies and dressing the
