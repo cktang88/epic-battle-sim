@@ -631,3 +631,53 @@ place and "a little before four o'clock" for the charge.
 - wellington_casualties 0.59 -> 0.64.
 - Seed 1: contact with the squares at about 15:55.
 - inv 0 on Waterloo seeds 1-4.
+
+## Ney's cavalry, continued: the Guard heavy cavalry's station, renewed charges, the gunners' refuge
+
+**Guard heavy cavalry (landed).** In seed 1 Guyot's 17:00 attack order moved only one of its four bodies. The
+division stood at y 4150 across the high road, directly behind the Old Guard's battalions. The other three bodies
+closed up behind the standing Guard foot (sup_hold, a formed friend across the way) and stood there until dark.
+Siborne p. 363 [V]: "The Left Wing of the Third Line, or Reserve, consisted of the Heavy Cavalry of the Imperial
+Guard ... It was stationed in rear of the Third Cavalry Corps, and deployed in two Lines, the second at a distance of
+sixty yards in rear of the first."
+- The division now stands behind Kellermann's corps (x 2900-3550): two lines of two bodies at y 4033 and 4088.
+- The distance behind Kellermann is not given. 183 m is taken from the light wing's "about two hundred yards" [U].
+- Seed 1: all four bodies march at 17:00 and are among the squares by 17:45.
+- 16 seeds (base main at c9bbfa2):
+  - fidelity 80.0 -> 79.8 (neutral);
+  - squares_hold_all 0.69 -> 0.78;
+  - dp_middleguard_attack 0.45 -> 0.57;
+  - k_cav_squares 0.65 -> 0.53;
+  - dp_milhaud_squares 0.13 -> 0.15.
+- inv 0 on Waterloo seeds 1-4.
+
+**Guard light cavalry (tried, not landed).** Siborne p. 362 [V]: "posted at a distance of about two hundred yards in
+rear of the Fourth Cavalry Corps [Milhaud] and deployed in two Lines". The scenario has it on the high road in front
+of the Guard foot.
+- Moving it there together with Guyot scored 79.4 at 16 seeds, with k_cav_squares 0.47.
+- It starts 1 km further east and reaches the hollow later. The hour of the 15:10 form-up is [U], so the station
+  and the hour have to be fixed together.
+
+**Renewed charges (tried, not landed).** Rallied horse holds where it re-formed until a fresh order reaches its
+command (rally_recharge). In seed 1, Wathier's 4e and 12e and Delort's 5e Cuirassiers rallied at 16:07-16:54 and stood
+Idle to dark.
+- Siborne has the re-formed cuirassiers come again: p. 466, "re-formed for another attack ... had not retired so far
+  down the hill"; p. 469, "having rallied, renewed their charge".
+- He also has Kellermann's and Guyot's 37 squadrons "combined with the force which had already attacked" (p. 452).
+- A 16:30 renewal order to Milhaud's two divisions and the Guard light cavalry, given with Kellermann's, scored 79.4
+  against 79.8 at 16 seeds. dp_milhaud_squares was unchanged (0.14). Not landed.
+- The sources describe the renewal without a new order. That is a question for rally_recharge (an engine switch),
+  not for the data.
+
+**Gunners' refuge (`gun_refuge_k`, parked until the pod is back).** Siborne p. 444 [V]: the gunners fired a last
+round at about forty yards and "sought shelter either beside, or in rear of, the Infantry Squares".
+- A battery of a command whose doctrine has `gun_refuge` (the Allied 1815 doctrine only) leaves its guns when formed
+  enemy horse comes within 36.6 m and a friendly square is within 150 m [U].
+- It returns when no formed enemy horse is within charging distance and its ground is clear.
+- Local gate (pod down):
+  - 16 seeds with the form-up: fidelity 80.0 -> 80.1, squares_hold_all 0.69 -> 0.75, dp_milhaud_squares
+    0.13 -> 0.14, k_cav_squares 0.65 -> 0.59, wellington_casualties 0.64 -> 0.60;
+  - inv 0 on Waterloo seeds 1-4;
+  - Austerlitz 2 seeds identical;
+  - audit seed 1: face3 14.35 -> 13.66, holes 3.91 -> 4.56, idle_off 0.86 -> 0.73, shape 6.84 -> 6.52.
+- Patch: /tmp/claude-0/dpm/cw_gun_refuge.patch (default 1.0, for one adopted landing after the pod A/B).

@@ -3130,15 +3130,15 @@
          "men": 400,
          "name": "Grenadiers a Cheval 1",
          "at": [
-          3553.3,
-          4150.0
+          3050,
+          4033
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
          "experience": 0.85,
-         "layout_note": "Moved 147 m along the line from 3700,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+         "layout_note": "Siborne 1848 p. 363 [V]: 'The Left Wing of the Third Line, or Reserve, consisted of the Heavy Cavalry of the Imperial Guard ... It was stationed in rear of the Third Cavalry Corps [Kellermann], and deployed in two Lines, the second at a distance of sixty yards in rear of the first.' The distance behind Kellermann's rear line (y 3850) is not given: 183 m as for the light wing [U]; second line 55 m behind; two bodies to a line over Kellermann's frontage (x 2900-3550). Was: (3550-4450, 4150), across the high road behind the Guard infantry, where its attack order at 17:00 stood it behind the Old Guard's battalions (sup_hold) for an hour."
         },
         {
          "type": "cuirassier",
@@ -3146,15 +3146,15 @@
          "men": 400,
          "name": "Grenadiers a Cheval 2",
          "at": [
-          3867.7,
-          4150.0
+          3400,
+          4033
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
          "experience": 0.85,
-         "layout_note": "Moved 49 m along the line from 3917,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+         "layout_note": "Siborne 1848 p. 363 [V]: 'The Left Wing of the Third Line, or Reserve, consisted of the Heavy Cavalry of the Imperial Guard ... It was stationed in rear of the Third Cavalry Corps [Kellermann], and deployed in two Lines, the second at a distance of sixty yards in rear of the first.' The distance behind Kellermann's rear line (y 3850) is not given: 183 m as for the light wing [U]; second line 55 m behind; two bodies to a line over Kellermann's frontage (x 2900-3550). Was: (3550-4450, 4150), across the high road behind the Guard infantry, where its attack order at 17:00 stood it behind the Old Guard's battalions (sup_hold) for an hour."
         },
         {
          "type": "dragoon",
@@ -3162,15 +3162,15 @@
          "men": 350,
          "name": "Empress Dragoons 1",
          "at": [
-          4056.6,
-          4150.0
+          3050,
+          4088
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
          "experience": 0.85,
-         "layout_note": "Moved 76 m along the line from 4133,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+         "layout_note": "Siborne 1848 p. 363 [V]: 'The Left Wing of the Third Line, or Reserve, consisted of the Heavy Cavalry of the Imperial Guard ... It was stationed in rear of the Third Cavalry Corps [Kellermann], and deployed in two Lines, the second at a distance of sixty yards in rear of the first.' The distance behind Kellermann's rear line (y 3850) is not given: 183 m as for the light wing [U]; second line 55 m behind; two bodies to a line over Kellermann's frontage (x 2900-3550). Was: (3550-4450, 4150), across the high road behind the Guard infantry, where its attack order at 17:00 stood it behind the Old Guard's battalions (sup_hold) for an hour."
         },
         {
          "type": "dragoon",
@@ -3178,15 +3178,15 @@
          "men": 350,
          "name": "Empress Dragoons 2",
          "at": [
-          4450.9,
-          4150.0
+          3400,
+          4088
          ],
          "facing": 0,
          "formation": "cav_line",
          "quality": 0.9,
          "discipline": 0.75,
          "experience": 0.85,
-         "layout_note": "Moved 101 m along the line from 4350,4150 so it no longer stands inside its neighbour at its own frontage; interval 5 m (Dundas 1795: 6 paces between battalions without guns)."
+         "layout_note": "Siborne 1848 p. 363 [V]: 'The Left Wing of the Third Line, or Reserve, consisted of the Heavy Cavalry of the Imperial Guard ... It was stationed in rear of the Third Cavalry Corps [Kellermann], and deployed in two Lines, the second at a distance of sixty yards in rear of the first.' The distance behind Kellermann's rear line (y 3850) is not given: 183 m as for the light wing [U]; second line 55 m behind; two bodies to a line over Kellermann's frontage (x 2900-3550). Was: (3550-4450, 4150), across the high road behind the Guard infantry, where its attack order at 17:00 stood it behind the Old Guard's battalions (sup_hold) for an hour."
         }
        ],
        "doctrine": {

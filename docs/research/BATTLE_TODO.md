@@ -342,15 +342,36 @@ when they land work. Keep entries short and link to the audit report.
   Guard advances on his columns) scored 74.5 -> 72.1 at 8 seeds: dp_rguard_counter 0.55 -> 0.09, because the grading
   puts the Guard's counter-attack on Vandamme at the Stare Vinohrady (historyofwar) and Rapp's memoir has it fall on
   Schinner's brigade. The sources disagree on the axis. Not landed (/tmp/claude-0/cw_guard_blasowitz.patch).
-- [done this landing] P6 Milhaud's form-up: Wathier, Delort and the Guard light cavalry are ordered at 15:10 to form
+- [done c9bbfa2] P6 Milhaud's form-up: Wathier, Delort and the Guard light cavalry are ordered at 15:10 to form
   in the hollow west of La Haye Sainte (Siborne pp. 443-444: "formed in successive Lines of Columns in the hollow
   space on the immediate left of La Haye Sainte"; points and hour [U]). Before, Wathier stayed east of the road and
   Delort 1 km back, so the first wave met the squares at 16:35. 16 seeds 79.4 -> 80.0, dp_milhaud_squares
   0.06 -> 0.13, k_cav_squares 0.42 -> 0.65, squares_hold_all 0.66 -> 0.69.
-- [open] P6 Ney's charges, still short (dp_milhaud_squares 0.13). Trace in circ_waterloo_report.md: the gunners
-  stand at their guns and the 1er Cuirassiers break there under canister (Siborne p. 444 has them run into the
-  squares at forty yards: `gun_refuge_k`, gated separately); the Guard light cavalry stands Idle behind Kellermann's
-  horse; broken horse rallies far slower than Siborne's "instantly reformed" (p. 447).
+- [done this landing] P6 Guyot's station: the Guard heavy cavalry stood across the high road behind the Old Guard's
+  battalions, so after its 17:00 attack order three of its four bodies closed up behind the standing Guard foot
+  (sup_hold) and stood there for the rest of the day. Siborne p. 363: it "was stationed in rear of the Third Cavalry
+  Corps" (Kellermann), in two lines sixty yards apart; the distance behind Kellermann is not given (183 m, as for
+  the light wing [U]). 16 seeds 80.0 -> 79.8 (neutral), squares_hold_all 0.69 -> 0.78, dp_middleguard_attack
+  0.45 -> 0.57, k_cav_squares 0.65 -> 0.53.
+- [tried, not landed] P6 the Guard light cavalry's station: Siborne p. 362 puts it "about two hundred yards in rear of
+  the Fourth Cavalry Corps" (Milhaud, east of the road); the scenario has it on the road in front of the Guard foot.
+  Moving it (with Guyot) scored 80.0 -> 79.4 at 16 seeds, k_cav_squares 0.65 -> 0.47: it starts 1 km further east and
+  reaches the hollow later. The 15:10 form-up time is [U], so the start and the hour must be fixed together.
+- [tried, not landed] P6 renewed charges: rallied horse holds where it re-forms until a fresh order (rally_recharge),
+  so Milhaud's rallied regiments stood from 16:50 to dark. A 16:30 renewal order with Kellermann's (Siborne p. 452:
+  the 37 squadrons "combined with the force which had already attacked") scored 79.8 -> 79.4 at 16 seeds,
+  dp_milhaud_squares unchanged (0.14). Siborne pp. 466, 469 have re-formed cuirassiers renew the charge with no
+  order mentioned ("re-formed for another attack"; "having rallied, renewed their charge"): an engine question for
+  rally_recharge (horse that re-forms near the enemy under an officer present), not data.
+- [open] P6 Ney's charges, still short (dp_milhaud_squares 0.13). Trace in circ_waterloo_report.md.
+  - Gunners: they stand at their guns, and the 1er Cuirassiers break there under canister. Siborne p. 444 has them run
+    into the squares at forty yards. `gun_refuge_k` is parked until the pod is back (/tmp/claude-0/dpm/cw_gun_refuge.patch).
+    Local gate: 16 seeds 80.0 -> 80.1, squares_hold_all 0.69 -> 0.75, k_cav_squares 0.65 -> 0.59; inv 0 on Waterloo
+    1-4; Austerlitz identical (only Waterloo has the doctrine flag); audit seed 1 face3 14.35 -> 13.66, holes
+    3.91 -> 4.56, idle_off 0.86 -> 0.73.
+  - The Guard light cavalry is no longer held behind Kellermann since the 15:10 form-up (seed 1: in the hollow at 16:00
+    while Kellermann still stands at y 3720).
+  - Rallied horse holds until a fresh order (rally_recharge; see the renewal entry above).
 - [done this landing] P7 root cause: the Allied doctrine's infantry `fire` style was given to all 32 bodies of
   Allied and Prussian horse, so the hussars sat at 150 m firing carbines and the heavies walked up without charging.
   `horse_doctrine_k`: formed horse keeps its charge (Siborne pp. 466, 494, 551, 637). prussians_arrive 0% -> 100%
