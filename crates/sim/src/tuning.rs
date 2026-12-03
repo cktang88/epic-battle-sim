@@ -1720,6 +1720,13 @@ pub struct Tuning {
     /// 16: Cowpens 73.2 -> 71.3, all else identical; inv 0; Cowpens audit face3 2.04 -> 1.19, holes
     /// 0.54 -> 0.39; circ_cowpens_report.md). 0 = old.
     pub retire_face_k: f32,
+    /// (pedem_oblique_k) 1 = a body falling back under orders (mode withdraw) and stepping back from
+    /// the points (pedem_referre) whose way straight back is shut by a formed friend steps back by the
+    /// 45 deg oblique step toward the side of its retirement point, still facing the enemy, and so
+    /// works along the friend's front to its end (the drill's oblique, line_dressing.md, as
+    /// line_room_k 2). Cowpens: the militia retired around the American left (Wikipedia after Babits
+    /// [S]; conduct/cowpens.md 4.3) instead of standing pinned before Howard's line. 0 = old.
+    pub pedem_oblique_k: f32,
     /// (bend_k) 1 = a body losing the shove whose step back is blocked by a formed friend abreast
     /// (beside it, not behind) gives ground along that friend's side, the line bending at the
     /// junction (combat.rs bend_step; never onto a friend's ground), and only a friend behind it pins
@@ -2933,6 +2940,7 @@ impl Default for Tuning {
             pin_behind_k: 0.0,
             helpless_k: 1.0,
             retire_face_k: 1.0,
+            pedem_oblique_k: 1.0,
             bend_k: 1.0,
             press_wall_k: 1.0,
             loose_gw_k: 1.0,

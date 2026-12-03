@@ -1951,6 +1951,35 @@ impl World {
         let cost = if cost >= 99.0 { 1.0 } else { cost.max(0.3) };
         let v = ut.walk * f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue) / cost;
         let step = self.room_step(l, back, v * self.dt);
+        // (pedem_oblique_k) a body falling back under orders whose way straight back is shut by a
+        // formed friend (the line it is retiring on) steps back by the oblique step instead, still
+        // facing the enemy -- each man half-faces 45 deg and marches on, the drill's oblique
+        // (line_dressing.md; the same 45 deg as line_room_k's going round) -- to the side of the
+        // point it retires to, and so works along the friend's front to its end or an interval:
+        // the Cowpens militia 'retired around the American left' (Wikipedia after Babits [S];
+        // conduct/cowpens.md 4.3), not stood pinned before Howard's front
+        // (pedem_oblique_k) a body falling back under orders whose way straight back is shut by a
+        // formed friend (the line it is retiring on) steps back by the oblique step instead, still
+        // facing the enemy -- each man half-faces 45 deg and marches on, the drill's oblique
+        // (line_dressing.md; the same 45 deg as line_room_k's going round) -- whichever way gains
+        // most ground toward the point it retires to, and so works along the friend's front to its
+        // end or an interval: the Cowpens militia 'retired around the American left' (Wikipedia
+        // after Babits [S]; conduct/cowpens.md 4.3), not stood pinned before Howard's front
+        let (back, step) = if self.tun.pedem_oblique_k > 0.0 && self.els[l].mode == Mode::Withdraw && step < 0.5 * v * self.dt {
+            let g = (self.els[l].goal - self.els[l].pos).norm();
+            let mut best = (back, step, step * back.dot(g).max(0.0));
+            for a in [0.7854f32, -0.7854] {
+                let d2 = V2::from_bearing(back.bearing() + a);
+                let s2 = self.room_step(l, d2, v * self.dt);
+                let p2 = s2 * d2.dot(g).max(0.0);
+                if p2 > best.2 + 1e-3 {
+                    best = (d2, s2, p2);
+                }
+            }
+            (best.0, best.1)
+        } else {
+            (back, step)
+        };
         let d = self.displace(l, back * step, crate::phys::Cause::Push);
         if let Some(n) = crate::dbg_env("BSIM_DEBUG_GIVE") {
             if n == "*" || self.els[l].name.starts_with(&n[..]) {

@@ -239,3 +239,40 @@ morale collapse at low loss (co_ owner): a masked mechanism. Waterloo 79.2 -> 78
 `k_cav_squares` 0.41 -> 0.48, `k_quiot_lhs` 0.55 -> 0.49); Austerlitz 77.6 -> 76.5 (`k_friant` 0.74 -> 0.60,
 `k_rapp` 0.15 -> 0.30, `dp_rguard_counter` 0.39 -> 0.49; one Allied win in 24).
 
+## Phase pass after first_care_k: what loses the battle (fv_, 2026-12-03)
+
+Traced seeds 1, 10 and 13 (the American breaks in 16) with 60 s snapshots on 7d12845. Howard's misread retreat is
+handled correctly: at 07:20 his five bodies go to Moving at morale 0.88-0.93, cohesion 0.99, Steady; they face
+about at 07:22-07:23 and charge at 07:25-07:26, routing 7th Foot 2, Legion 1 and the 17th Dragoons. At the 07:35
+army check Howard's line has 18 of 278 (value-weighted) lost or fleeing in seeds 1 and 13. The break comes from:
+1. **Militia pinned before Howard (P1-P2).** The battalions give way before the bayonets at 07:02 but the
+   western ones must cross Howard's front to `retire_to` (1460, 690) behind his left. Stepping back facing the
+   bayonets (pedem_referre) they meet Howard's line (abutting bodies, no intervals) and the step-back is 0
+   (BSIM_DEBUG_GIVE: bns 2 and 3, 0.00 m a tick from 07:06 to 07:28): 10-20 min of melee 20-25 m before
+   Howard's front, which masks his fire. They rout or surrender there; militia 138-161 of 177 lost or fleeing at
+   07:35 (`BSIM_DEBUG_ARMY=cmd`), and with Washington (40-77 of 77) that crosses the army threshold.
+2. **Cohesion zeroed by fugitives, never re-dressed.** Routing militia running through Howard's 2-rank line
+   (router_pass_k: share 1 for a 2 m-deep body) put Continentals and Virginians at cohesion 0.00-0.12
+   (seed 10, 07:05:56: Virginia left 1.00 -> 0.00, Continentals 3 1.00 -> 0.06). Cohesion regenerates only with no
+   incoming fire, so a line in a firefight stays at 0 until breached: every Continental rout in 16 seeds came at
+   cohesion 0.00 at 9-37% loss (`BSIM_DEBUG_COHROUT`), 94-100% of the loss booked to movement (the router pass).
+
+### pedem_oblique_k (parked: pod down; local gate passed)
+
+A body falling back under orders whose way straight back is shut by a formed friend steps back by the 45 deg
+oblique step (the drill's oblique, line_dressing.md; the same 45 deg as line_room_k's going round), whichever side
+gains most ground toward its retirement point, still facing the enemy. Source for the behaviour: the militia
+'retired around the American left' (Wikipedia after Babits [S]; conduct/cowpens.md 4.3).
+
+| | pedem_oblique_k 0 | 1 |
+|---|---|---|
+| Cowpens 16 seeds (fastrel, local) | 67.7, us 13 / br 3 | 66.6, us 12 / br 4 |
+| `dp_militia_retired_left` / `k_washington_dragoons` | 0.62 / 0.67 | 0.77 / 0.78 |
+| local A/B, 15 battles x 24 seeds (seed0 0-20) | | +1.7 (threshold 16): Cynoscephalae +1.8, Cowpens -0.4, Pydna +0.2, rest within 0.1 |
+| inv 15 x seeds 1-4 (with redress_fire_k) | | 0 |
+| audit seeds 1-2 (with redress_fire_k) | face3 298.2, holes 22.0, idle_off 9.06 | 295.8, 21.2, 7.73 |
+
+Seed 1: militia bn 3 now gets round Howard's left (07:09 at 1407, 783) but is caught there by the light infantry
+following round and surrenders; bn 1 (the westmost) is still pinned before Howard's right: 300 m of front to
+cross. The cohesion item below is the larger part.
+
