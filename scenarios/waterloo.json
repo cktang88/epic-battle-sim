@@ -7732,7 +7732,7 @@
    "from": "lobau"
   },
   {
-   "at": "13:00",
+   "at": "13:45",
    "to": "quiot",
    "order": {
     "kind": "attack",
@@ -7744,10 +7744,11 @@
     "pace": "walk"
    },
    "note": "Quiot: attack La Haye Sainte in deep columns",
+   "timing_note": "Timing: the attack goes in at 13:45. Siborne 1848 pp. 391-392 [V]: the order for the Grand Attack was sent 'about half past one, or perhaps a quarter before two o'clock', and the columns advanced as the 74 guns opened over their heads. Houssaye, 1815 Waterloo (tr. 1900) p. 193 [V]: 'It was now about half-past one. The Emperor gave Ney the orders to attack. The battery of eighty pieces began ... After half an hour's cannonading ... the passage of d'Erlon's infantry', i.e. about 14:00. The two disagree by about 15-30 min; 13:45 is Siborne's later time and the earlier side of Houssaye's. Was 13:00 (unsourced in the script). Jacquinot's cover of the right moves with it (13:00 -> 13:45) and the cuirassiers' advance in support keeps its 45 min after the attack (13:45 -> 14:30) [U].",
    "from": "derlon"
   },
   {
-   "at": "13:00",
+   "at": "13:45",
    "to": "donzelot",
    "order": {
     "kind": "attack",
@@ -7762,7 +7763,7 @@
    "from": "derlon"
   },
   {
-   "at": "13:00",
+   "at": "13:45",
    "to": "marcognet",
    "order": {
     "kind": "attack",
@@ -7777,7 +7778,7 @@
    "from": "derlon"
   },
   {
-   "at": "13:00",
+   "at": "13:45",
    "to": "durutte",
    "order": {
     "kind": "attack",
@@ -7791,7 +7792,7 @@
    "from": "derlon"
   },
   {
-   "at": "13:00",
+   "at": "13:45",
    "to": "jacquinot",
    "order": {
     "kind": "move",
@@ -7805,7 +7806,7 @@
    "from": "derlon"
   },
   {
-   "at": "13:45",
+   "at": "14:30",
    "to": "wathier",
    "order": {
     "kind": "move",

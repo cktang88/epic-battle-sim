@@ -426,3 +426,40 @@ between squadrons. So the formation was wrong, not the audit.
   - Waterloo: shape 5.66 -> 0.00. idle_off +0.24 (se 0.13) and the face rates (+0.5-0.9, se 1.0) are within noise.
   - Austerlitz: shape 3.39 -> 0.01; face_pct -1.28 (se 0.33); idle_off -0.30 (0.13).
   - Cowpens: identical.
+
+## 16. d'Erlon's advance re-timed to 13:45 (data only)
+
+**Sources.**
+- Siborne 1848 pp. 391-392 [V]: the order for the Grand Attack was sent "about half past one, or perhaps a quarter
+  before two o'clock", and the columns advanced as the 74 guns opened over their heads.
+- Houssaye p. 193 [V]: the order went to Ney at "about half-past one"; the battery fired for half an hour, then
+  d'Erlon's infantry passed through it, about 14:00.
+- Wikipedia [S], the source of the scenario's 13:00 and of the grading checkpoints dp_*_ridge at 13:55: "a little
+  after 13:00 ... advancing at about 13:30".
+- 13:45 is Siborne's later time and the earlier side of Houssaye's. The disagreement is recorded in the scenario's
+  `timing_note`.
+
+**Data changes.**
+- The four divisions' attack orders and Jacquinot's cover of the right: 13:00 -> 13:45.
+- Wathier's supporting advance keeps its 45 minutes after the attack: 13:45 -> 14:30 [U].
+
+**Gate.**
+- Waterloo, 24 seeds: 80.92 -> 77.12 (-3.80; threshold +-16, not WORSE).
+- inv 0 on seeds 1-4.
+- Audit, seeds 1-8: spread -1.49 (se 0.33) and idle_off -0.27 (0.14) improve; the rest is within noise.
+
+**Where the points went.** Almost all of the loss is in timing-keyed checks that rest on Wikipedia's earlier timeline:
+- dp_donzelot_ridge, dp_marcognet_ridge and dp_quiot_lhs (sampled at 13:55): about 0.35-0.52 -> 0.06.
+- derlon_repulsed (window 13:15-14:45): 1.00 -> 0.70. The median repulse is now about 15:00, was 14:04.
+- k_counter_charge 0.73 -> 0.14; dp_household_charge 0.50 -> 0.28.
+- Better: k_cav_squares 0.58 -> 0.80.
+
+These checks conflict with Siborne and Houssaye: a column cannot be at the Allied hedge ten minutes after setting
+out 1,300 m away. Reconciling the grading windows with the [V] sources is open for the grading owner; nothing in the
+grading was changed here.
+
+**Knock-on effects (seeds 1-4).**
+- Columns reach Bylandt at about 14:25. The brigade turns Shaken or Wavering at 13:55-14:10 under the full
+  battery's fire (opened 13:30, Houssaye's half hour) and breaks as the columns arrive.
+- The Union Brigade crosses the Ohain road at 14:25-14:40 (was about 13:45). union_destroyed median about 15:00-15:35.
+- Ney's first cavalry contact is unchanged at about 16:00.

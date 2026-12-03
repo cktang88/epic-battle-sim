@@ -348,6 +348,10 @@ when they land work. Keep entries short and link to the audit report.
     text not found; British 1799 close column one horse's length, recorded): the Napoleonic library overrides
     cav_column with sub_ranks 2 and sub_gap 12. 15 x 24 sum -0.3; inv 0; audit shape Waterloo 5.66 -> 0.00, Austerlitz
     3.39 -> 0.01. The audit's 1.2 threshold matches the drill book and is kept. art_fire_report.md 15.
+  - [done, data] d'Erlon's advance re-timed 13:00 -> 13:45 (Siborne pp. 391-392 ~13:30-13:45; Houssaye p. 193 ~14:00;
+    Wikipedia ~13:30). 24 seeds 80.92 -> 77.12 (not WORSE), inv 0, audit better or within noise. The loss is in the
+    Wikipedia-timed checks (dp_*_ridge at 13:55, derlon_repulsed by 14:45). [open, grading owner] reconcile those
+    windows with Siborne and Houssaye. art_fire_report.md 16.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in
