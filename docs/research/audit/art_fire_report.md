@@ -305,3 +305,41 @@ about 1,300 m off, with two batteries west of the road. No timing is changed: th
 nearest target, they bombard the KGL garrison from 12:13: 134 artillery hits, against none before the change. In
 Houssaye the French did not even use shells on the farm (p. 194). Napoleon's order named the troops at
 Mont-Saint-Jean as the guns' target, not the nearest body. Section 13 encodes that.
+
+## 13. The grand battery fires on the troops at Mont-Saint-Jean (`fire_on`, `art_objective_k`, adopted)
+
+**Source: an order, not a doctrine.** Napoleon's order of 11:00 on the 18th, dictated to Soult:
+
+> "the attack will commence by seizing the village of Mont-Saint-Jean, at the intersection of the roads. For this
+> purpose, the batteries of the 2nd Corps and those of the 6th, will unite with those of the 1st. These twenty-four
+> guns will fire on the troops at Mont-Saint-Jean, and Count d'Erlon will commence the attack"
+
+(Houssaye, *1815 Waterloo*, tr. 1900, p. 185 [V].) Siborne pp. 392-393 [V] says the battery's fire on Picton's and
+Bylandt's brigades was "severely felt".
+
+I found no general French rule on choosing targets. The *Aide-Mémoire* and Adkin are not readable, and Adye and
+Scharnhorst have nothing on it. So this is encoded as a field of the order (`fire_on` on a bombard order), not as a
+doctrine flag like `guns_on_troops`, which came from Wellington's standing order to every battery.
+
+**Mechanism** (`tactics.rs`; `Tuning::art_objective_k`, default 1).
+- It applies to guns in Bombard mode whose order names `fire_on`.
+- Among the bodies in range, in the fire arc and in sight, they pick the one with the least sum of (distance from
+  the guns) + (distance from the objective): the body lying most nearly between the guns and the place the attack
+  is to take.
+- A cavalry body within 300 m is still met first.
+- Without `fire_on`, nothing changes. Every other scenario is identical (4 seeds, old vs new binary; output
+  byte-identical).
+- Waterloo data: the 11:50 grand battery order gets `fire_on: [3900, 1400]`, Mont-Saint-Jean at the junction of the
+  Nivelles and Brussels roads on this map.
+
+**Gate.**
+- Waterloo, 24 seeds: 76.08 -> 79.12 (+3.03).
+  - lhs_holds_midday 0.41 -> 1.00; k_cav_squares 0.42 -> 0.72; k_counter_charge 0.24 -> 0.46; picton_killed
+    0.35 -> 0.51; fr_captured 0.31 -> 0.49.
+  - Worse: dp_household_charge 0.25 -> 0.18; dp_marcognet_ridge 0.66 -> 0.60.
+- Other battles: identical. inv 0 on seeds 1-4. Unit tests pass.
+- Audit, seeds 1-8: holes -0.60 (se 0.36), face_pct -1.05 (0.93), spread +0.61 (0.34). All within noise.
+
+Seed 1, artillery hits on Allied bodies 11:50-14:00: the 27th Jagers 152 -> 234, the 7th Line 141 -> 227, the
+5th Militia newly in the top twelve, and Picton's battalions still the most hit. La Haye Sainte's garrison takes no
+artillery hits (115 before).

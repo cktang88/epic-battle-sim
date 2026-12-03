@@ -335,6 +335,11 @@ when they land work. Keep entries short and link to the audit report.
     Charleroi road (Siborne p. 384; Houssaye pp. 189-190): 24 seeds 79.47 -> 76.08 (not WORSE), inv 0, audit within
     noise. lhs_holds_midday 1.00 -> 0.41: the guns choose the nearest body and pound La Haye Sainte at 500 m (see
     the fire_on order, section 13). art_fire_report.md 12.
+  - [done, adopted] art_objective_k + bombard order `fire_on`: the grand battery fires on the troops between it and
+    Mont-Saint-Jean, per Napoleon's 11:00 order ("These twenty-four guns will fire on the troops at Mont-Saint-Jean",
+    Houssaye p. 185). An order field, not doctrine: no general French target-choice rule found (Aide-Memoire, Adkin
+    unreadable). 24 seeds 76.08 -> 79.12; lhs_holds_midday 0.41 -> 1.00; others identical; inv 0; audit within
+    noise. art_fire_report.md 13.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

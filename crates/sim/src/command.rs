@@ -590,6 +590,7 @@ impl World {
         e.seek_flanks = spec.seek_flanks;
         e.volleys_then_retire = spec.volleys_then_retire;
         e.retire_to = spec.retire_to.map(|p| V2::new(p[0], p[1]));
+        e.fire_on = spec.fire_on.map(|p| V2::new(p[0], p[1]));
         e.volleys = 0;
         e.charge = None;
         e.charge_decided = false;

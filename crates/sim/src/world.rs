@@ -202,6 +202,8 @@ pub struct Element {
     pub pursue_ok: bool,
     pub volleys_then_retire: Option<u32>,
     pub retire_to: Option<V2>,
+    /// (art_objective_k) the objective a bombard order names (OrderSpec::fire_on)
+    pub fire_on: Option<V2>,
     pub feint_left: f32,
     pub order_t: f32,
     pub engage_r: f32,
@@ -1241,6 +1243,7 @@ impl World {
                 pursue_ok: false,
                 volleys_then_retire: None,
                 retire_to: None,
+                fire_on: None,
                 feint_left: 0.0,
                 order_t: 0.0,
                 engage_r: 300.0,

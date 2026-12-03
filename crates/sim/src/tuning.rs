@@ -373,6 +373,17 @@ pub struct Tuning {
     /// supply point (resupply_due). Adopted (art_fire_report.md 6). 0 = old (a shot-out battery stays
     /// silent).
     pub art_resupply_k: f32,
+    /// (art_objective_k) Guns under a bombard order that names the place the attack it prepares is to
+    /// take (`fire_on`) choose, among the bodies in range and in sight, the one that lies most nearly
+    /// between them and that place (the least sum of the distance from the guns and the distance from
+    /// the place), not the nearest: they fire on the troops holding the objective. Source: Napoleon's
+    /// order of 11:00 on 18 June 1815, "the attack will commence by seizing the village of
+    /// Mont-Saint-Jean ... These twenty-four guns will fire on the troops at Mont-Saint-Jean, and Count
+    /// d'Erlon will commence the attack" (Houssaye, 1815 Waterloo, tr. 1900, p. 185 [V]); the battery's
+    /// fire on Picton's and Bylandt's brigades "severely felt" (Siborne 1848 pp. 392-393 [V]). A cavalry
+    /// body closing within 300 m is still met first. Only orders with `fire_on` are affected.
+    /// 0 = old (nearest body).
+    pub art_objective_k: f32,
     /// (graze_k) Roundshot meets the real ground (sim::graze): the descent angle by range from the
     /// ball's flight with drag (weapon shot_kg, mv), the first grazes scattered about the target
     /// (sigma 0.075 r, von Decker 1823), the incidence = descent + slope of the ground along the line
@@ -2691,6 +2702,7 @@ impl Default for Tuning {
             rev_slope_k: 0.0,
             art_husband_k: 1.0,
             art_resupply_k: 1.0,
+            art_objective_k: 1.0,
             graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,

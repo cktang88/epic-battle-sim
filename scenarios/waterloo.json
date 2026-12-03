@@ -7481,8 +7481,10 @@
    "to": "grandbattery",
    "order": {
     "kind": "bombard",
+    "fire_on": [3900, 1400],
     "formation": "battery"
    },
+   "fire_on_note": "Napoleon's order of 11:00: 'the attack will commence by seizing the village of Mont-Saint-Jean, at the intersection of the roads. For this purpose, the batteries of the 2nd Corps and those of the 6th, will unite with those of the 1st. These twenty-four guns will fire on the troops at Mont-Saint-Jean, and Count d'Erlon will commence the attack' (Houssaye, 1815 Waterloo, tr. 1900, p. 185 [V]). fire_on: Mont-Saint-Jean at the intersection of the Nivelles and Brussels roads on this map (3900, 1400); the guns choose the body most nearly between themselves and it (Tuning::art_objective_k).",
    "note": "The Grand Battery unlimbers and opens on Wellington's centre-left",
    "from": "napoleon"
   },

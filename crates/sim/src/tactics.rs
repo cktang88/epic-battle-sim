@@ -709,6 +709,8 @@ impl World {
             let all_round = self.reg.formations[self.els[i].form].all_round;
             let is_art = matches!(self.els[i].kind, Kind::Artillery | Kind::Engine);
             let no_cb = is_art && self.tun.art_husband_k > 0.0 && self.cmds[self.els[i].cmd].doctrine.guns_on_troops == Some(true);
+            // (art_objective_k) guns ordered to fire on the troops at the attack's objective
+            let objective = if is_art && self.tun.art_objective_k > 0.0 && self.els[i].mode == Mode::Bombard { self.els[i].fire_on } else { None };
             // flat-trajectory weapons (musket balls, roundshot, canister) cannot fire through their own men
             // (mask_missile) ... nor can crossbows, javelins and bolts; bows and slings can (lobbed,
             // see fire_arc), so a body armed with them still chooses as before
@@ -1078,6 +1080,9 @@ impl World {
                         let mut score = d + 1.5 * lat_excess;
                         if matches!(o.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && d < 300.0 {
                             score *= 0.6;
+                        } else if let Some(p) = objective {
+                            // (art_objective_k) the body most nearly between the guns and the objective
+                            score += o.pos.dist(p);
                         }
                         if o.kind == Kind::Artillery && !is_art {
                             score *= 1.3;

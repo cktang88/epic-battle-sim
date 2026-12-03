@@ -634,6 +634,10 @@ pub struct OrderSpec {
     pub volleys_then_retire: Option<u32>,
     #[serde(default)]
     pub retire_to: Option<[f32; 2]>,
+    /// (art_objective_k) For a bombard order: the place the attack it prepares is to take; the guns
+    /// fire on the troops there (Tuning::art_objective_k).
+    #[serde(default)]
+    pub fire_on: Option<[f32; 2]>,
     /// Feint distance (m); for a shadow order, the distance kept from the shadowed command.
     #[serde(default)]
     pub distance: Option<f32>,
