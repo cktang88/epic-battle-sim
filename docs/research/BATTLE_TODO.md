@@ -16,7 +16,8 @@ when they land work. Keep entries short and link to the audit report.
 ## Engine-wide items that more than one battle depends on
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
   the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra. Thermopylae built and parked (see
-  its section). Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
+  its section). Left on primitives, site or frame too uncertain: Marathon (3 km schematic of a 9 km plain), Pharsalus
+  (site disputed), Pydna and Cynoscephalae (Hammond's maps not read; frames derived from the deployments), Zama. Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
   sup_hold ring deadlock found on it, sup_cycle_k).
 - [done first_care_k, fv_] `first_volley` 2.0 (musket, musket_1750) stacked with the controlled-volley accuracy 1.3 to 2.6x `p_at` on the opening volley. Root cause: `first_volley` ('loaded, aimed, clear air') counted the aim under command (`acc_ctl`) and the clear air (the smoke field) a second time; the hit table is average battle practice (Hughes's 3-5 per 100). Fix: `first_care_k` 1 (adopted) drops the factor, so the premium is what the modelled causes give (1.3 / (0.75 + 0.25 d) = 1.3-1.5x before smoke). Hughes, Nosworthy, Muir, Haythornthwaite: no first-to-later ratio, searched, not found (musket_fire.md 1b). Pod A/B 24 seeds -5.4 (threshold 16, not WORSE): Cowpens 72.0 -> 68.2, Austerlitz 77.6 -> 76.5, Waterloo 79.2 -> 78.7, rest 0; inv 0 on 15 x 1-4; audit no worse. Cowpens militia casualties per shot at 20-60 m 11.2% -> 7.5% (seed 1).
 - [open, fire] The two first-volley causes the engine does not model: the careful first load and the clean piece (no fouling; `misfire` is constant per shot). Each needs a sourced rate (a misfire rise per round, a fouling interval) before it is added; the 'clean every 8-10 shots' figure is a forum attribution (musket_fire.md 2).
@@ -418,6 +419,11 @@ when they land work. Keep entries short and link to the audit report.
 ### Thermopylae (77.1), Pharsalus (85.4) (a087603 16 seeds)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
+- [open terrain] Real ground built and parked (/tmp/claude-0/dpm/terrain_thermopylae.patch; terrain_sources.md):
+  GLO-30 on Kolonos, the pass and the 480 BC sea lowered 20 m, sea at 0 m, the on-map Anopaia descent re-drawn as the
+  walkable line to Alpenoi. 16 seeds 80.1 -> 75.1: Hydarnes leaves at the [D] 09:00 and his ten deep_mass bodies jam on
+  the real 40% plateau edge, so he misses the rear and Leonidas survives. Open: the departure (Hdt 7.223.1: the descent
+  was under way before Xerxes' attack) and a file column on mountain paths (movement).
 - [done e03814a] Thermopylae circumstances: the whip-driven assault divisions (motivation -0.5; Hdt. 7.223.3, 7.103.4)
   with `driven_k` (the lash gives the will to close, so they go in and break sooner instead of standing off). 32 seeds
   78.6 -> 78.2 (noise). circ_thermopylae_report.md.

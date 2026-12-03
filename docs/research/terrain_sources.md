@@ -157,3 +157,79 @@ slopes rise to 340-370 m at the map's north and south edges, where the scenario 
 
 **Results** (16 seeds, same binary): fidelity 68.7 -> 68.5 (within noise), Boeotians 9/16 -> 8/16; inv 0 on seeds 1-4;
 audit seeds 1-4 mixed within noise (face3 0.68 -> 0.74, holes 0.04 -> 0.00, idle_off 0.05 -> 0.07, spread 10.4 -> 7.9).
+
+### Thermopylae (480 BC, day 3) - built, parked
+
+**Frame.** Anchor: Kolonos, the epitaph hill of the last stand (vici.org 26072, 38.795853 N 22.537041 E [S]), on the
+scenario's `kolonos` zone (1950,355.75). Bearing: map north = true 359.4, the bearing that puts Anthela's Demeter
+temple (vici.org 26074 [S]; the West Gate is the cart-way 'at the river Phoenix near the town of Anthela', Hdt 7.176
+[V]) on the scenario's pass axis (y ~355) west of Kolonos; the coast road runs east-west there. Anthela's residual
+along the pass is 1,166 m: the scenario compresses the pass west of the wall (West Gate at map x 800, 1.15 km from
+Kolonos; Anthela is 2.31 km), so it is reported, not warped (a 2x stretch would halve every slope). Checked on the
+result: the foot of Kallidromo (the scenario's cliff band, y 385-520) lands on the break of slope in the data
+(x 1700-1950: the rise starts at y 450-500; x 1300: y ~600), and the Kolonos spur shows ~6 m over the road.
+
+**Ground.** GLO-30, built-up masked (10% of pixels). Tree cover is NOT masked here (`mask_classes [50]`): 94% of the
+crop is wooded mountain, and a harmonic fill over it would erase a 790 m mountain; the canopy (maquis and oak, a few
+metres) stays in the surface [U]. Relief over the map 8-797 m (the schematic primitives had 160 m).
+
+**Corrections.**
+- [S]/[U] `shift` -20 m over the coastal strip north of the cliff (the pass and the 480 BC sea), its 60 m edge along
+  the middle of the cliff band: the battlefield 'is now buried under 20 metres (66 ft) of soil' (en.wikipedia
+  Thermopylae [S], uncited there); the shoreline has advanced 'by as much as 9 km' since 480 BC (ibid.; Kraft, Rapp,
+  Szemler, Tziavos and Kase, J. Field Archaeology 14 (1987) 181-198 [S], not read). Uniform depth [U].
+- [S] `blend` to 0 m (sea level) over the scenario's sea polygon, edge 20 m: the 480 BC shore ran along the foot of the
+  mountain at the pass (en.wikipedia shoreline map after Rapp and Hill, Geoarchaeology (2006) fig. 3.19 [S]); 'On the
+  north side of the roadway was the Malian Gulf' (en.wikipedia Battle of Thermopylae [S]). The water itself (sea,
+  and the hot-spring marsh the Phocians made, Hdt 7.176) is the land-cover features' business, not set here.
+- The three primitives this replaces (a 160 m ridge at y ~1500, a 14 m hill on Kolonos, a 50 m hill at the Phocian
+  post) are kept in `map.heights_note`.
+
+**Path.** The scenario's mountain path road (and Hydarnes' `via`) ran straight from the ridge (1850,1480) to the coast;
+on the real ground its first leg drops 150 m in 200 m (a 75% scarp, x 1700-1850). Its on-map descent is re-drawn as
+the least-walking-time line (Tobler, 16-neighbour Dijkstra on the DEM) from the plateau at (1450,1500) to the East Gate
+(2860,420) [D]: the Anopaia ends 'by the town of Alpenos ... where is the very narrowest part' (Hdt 7.216 [V]); the
+Phocian post was the hill near Nevropolis (Pritchett 1958, 209-210; MacKay 1963, 254-255; Wallace 1980, 18 n. 22, via
+Rop, Historia 68 (2019) 413-435 n. 26 [S]), off this map; the line of the descent is disputed (Wallace, AJA 84 (1980)
+15-23, the spacious Vardates route; Pritchett's Chalkomata variant [S]; 'what route they took to descend' is still
+debated, St Andrews Mountains of Greece, Kallidromos [S]). No surveyed descent line was found, so the on-map leg is
+the walkable line, not a surveyed one. Grades on it: 40% for 160 m at the plateau edge (x 1590-1750), 10-25% below;
+a lone walker takes 37 min from the plateau to the East Gate (the primitives: ~10 min).
+
+**Results** (16 seeds, same binary). First build (old straight path): fidelity 80.1 -> 75.7. With the re-drawn path:
+80.1 -> 75.1, Persians 16/16 -> 15/16; inv 0 on seeds 1-4; audit seeds 1-4 face3 0.34 -> 0.52, holes 0.27 -> 0.33,
+idle_off 0.09 both, spread 14.2 -> 16.4. **Parked** (/tmp/claude-0/dpm/terrain_thermopylae.patch: the scenario, its .u16 and sites/thermopylae.json; this section is on main). Cause, traced on
+seed 2: Hydarnes leaves at 09:00 (the scenario's [D] departure, 'with Xerxes' attack') and needs the real descent of
+~430 m. His ten 1,000-man deep_mass bodies (16 x 45 m; `deploy: column` leaves them in deep_mass) crowd each other on
+the 40% plateau edge at 0.02-0.15 m/s (09:25: all ten Moving within 250 m of (1700,1430)), so the column is still at
+(1915,1271) at the th_d3 time (th_d3_hydarnes 0.16 -> 0.08), the hillock is never surrounded and Leonidas survives in
+most runs (leonidas_killed 0.77 -> 0.58), Phocians and Thebans scatter (th_d1_phocians 0.94 -> 0.26,
+thebans_captured 0.97 -> 0.65), phys_facing 5.7% -> 18.8% (the column on the slope). Two inputs the real ground
+exposes, neither tuned here: (1) the departure time: Hdt 7.223.1 [V] has Xerxes wait until market-filling 'for so
+Ephialtes had instructed him, as the descent from the mountain is more direct and much shorter than the circuit and
+the ascent', i.e. the descent was under way before the attack, not started with it; (2) a 10,000-man column on a
+mountain path in deep_mass blocks rather than a file column (movement).
+
+First build (the old straight path): fidelity 80.1 -> 75.7 (face3 0.34 -> 0.60): the straight line from the ridge
+(1850,1480) to the coast first drops 150 m in 200 m (a 75% scarp, x 1700-1850), which no path takes; the Immortals
+crossed it at 0.05-0.17 m/s and reached the rear after 11:00, and Leonidas survived in 7 of 16 runs. That is what led to
+the re-drawn path above.
+
+### Left on primitives (site or frame too uncertain to place real ground)
+
+- **Marathon.** The site is known (the Soros, Pleiades 38.117935 N 23.978343 E; the Vrana tumulus 38.12349 N
+  23.94903 E [S]), but the scenario's map is a 3 x 3 km schematic of a plain ~9 km long: the camp spur (map 450,2750),
+  the Soros (not in the scenario) and the Great Marsh (map x 1950-2600, y 150-1000) would need 1-3 km residuals or a
+  ~0.5x warp (slopes doubled), and the scenario's orientation (sea on the Greek right, the marsh ahead right) fixes the
+  bearing only to within ~40 deg. The fought ground itself is a gentle seaward slope (GLO-30 along the Vrana-sea
+  line: 38 m at the valley mouth, 17 m at 1 km, 10 m at 2 km, 4 m at 3.5 km, the 490 BC shore further inland than
+  today's [not quantified]), close to the scenario's flat plain. Needs the scenario re-sited on the plain first.
+- **Pharsalus.** The site itself is disputed: south of the Enipeus near Pharsalus (Appian 2.75; Kromayer, Gwatkin) or
+  north of it near Palaepharsalus (Holmes, Lucas, Pelling, Morgan) (docs/research/conduct/pharsalus.md).
+- **Pydna.** Hammond's site between the Aeson and the Leucus below Olocrus is the reference (a 2020 Klio study confirms
+  the place, not the dispositions; conduct/pydna.md), but Hammond's map was not read and the scenario's frame is derived
+  from the deployment lines (grading position weight 1, 'no source gives coordinates or distances'): which river is
+  the map's stream (x ~4950) and where the lines stood are not sourced.
+- **Cynoscephalae.** Hammond (JHS 108, 1988) identifies the hills but was not read; the site is disputed
+  (conduct/cynoscephalae.md 3); the scenario's 7 km straight ridge has no landmark to place on the real range.
+- **Zama.** The battlefield's location is unknown (several candidate plains in Tunisia).
