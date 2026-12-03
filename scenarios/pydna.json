@@ -14,37 +14,9 @@
   "height": 4400,
   "cell": 10,
   "base": "grass",
-  "heights": [
-   {
-    "type": "tilt",
-    "bearing": 180,
-    "grade": 0.008
-   },
-   {
-    "type": "hill",
-    "c": [
-     2300,
-     4200
-    ],
-    "r": [
-     1800,
-     700
-    ],
-    "h": 90
-   },
-   {
-    "type": "hill",
-    "c": [
-     700,
-     3300
-    ],
-    "r": [
-     500,
-     500
-    ],
-    "h": 35
-   }
-  ],
+  "dem": {"file": "terrain/pydna.u16", "nx": 641, "ny": 441, "cell": 10.0, "scale": 0.01, "offset": -2.0, "source": "Copernicus DEM GLO-30 (ESA/Airbus; produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus 2014-2018 provided under COPERNICUS by the European Union and ESA), EGM2008 heights; woods and built-up (ESA WorldCover 2021 v200 classes [10, 50], >0.3 of a pixel, dilated 1 px) replaced by the harmonic surface over the open ground; cubic-spline resampled to 10.0 m, Gaussian 20 m. scripts/terrain/make_dem.py pydna; sites.json has the landmarks and their sources.", "georef": {"anchor": {"name": "North end of the initial front (by Alyki, the Alkovitsa-Leucus)", "map": [940, 2300], "lat": 40.38392, "lon": 22.61838, "src": "Hammond, JHS 104 (1984) 40 fig. 3, as redrawn by Morelli, Klio 103 (2021) fig. 7 'La linea del fronte iniziale della battaglia' [S]: the line's end digitised and the figure registered on Kitros (Pleiades 491704, 40.37441 N 22.57768 E) and Pydna (Pleiades 491703, 40.39757 N 22.61499 E), 76 px/km (its scale bar 78), rotation 2.9 deg; the scenario's front from its north end (rom_cav x 940) at the middle of the gap between the lines (y ~2300) [U]"}, "map_north_true_bearing": 116.6, "fit": "anchor pinned (the front's north end); map north = true bearing 116.6: the scenario's front runs along map x (north end at x ~940, the Aeson end at x ~4730), and Hammond's initial front runs from the Aeson end to the Alyki end at true 26.6 deg (fig. 3 as digitised), so map +x = true 206.6 and map north (the Macedonian rear, toward their camp by the saltpans) = 116.6; Romans west, on the slopes below Kitros, and Macedonians east, fronts north-south (Morelli 2021, 'In definitiva' [S])", "residuals_m": {"North end of the initial front (by Alyki, the Alkovitsa-Leucus)": 0.0, "South end of the initial front (by the Agios Dimitrios-Aeson)": 44.0}}},
+  "heights": [],
+  "heights_note": "Ground: real elevation (map.dem: Copernicus GLO-30 placed by the initial front of Hammond 1984 fig. 3 as redrawn by Morelli 2021 fig. 7, the battle in the plain below Kitros between the Alkovitsa (Leucus) and the Agios Dimitrios (Aeson), Romans west, Macedonians east; scripts/terrain/make_dem.py pydna, sites/pydna.json; docs/research/terrain_sources.md). Replaces three unsourced primitives: a tilt (bearing 180, grade 0.008), a hill (2300,4200) r 1800x700 h 90 and a hill (700,3300) r 500 h 35.",
   "features": [
    {
     "terrain": "stream",

@@ -276,6 +276,9 @@ def main():
                 ok = (fi >= 0) & (fi <= mb.shape[0] - 1) & (fj >= 0) & (fj <= mb.shape[1] - 1)
                 mfrac[ok] = ndimage.map_coordinates(mb, [fi[ok], fj[ok]], order=1)
     mask = mfrac > site.get('mask_frac', 0.3)
+    if site.get('mask_max_z') is not None:
+        # woods on the hills stay in the surface (a harmonic fill there would erase the relief): mask the plain only
+        mask &= dsm < float(site['mask_max_z'])
     if site.get('mask_dilate', 1) > 0:
         mask = ndimage.binary_dilation(mask, iterations=site.get('mask_dilate', 1))
     ground = harmonic_fill(dsm.astype(np.float64), mask)

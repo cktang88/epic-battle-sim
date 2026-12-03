@@ -226,10 +226,33 @@ the re-drawn path above.
   today's [not quantified]), close to the scenario's flat plain. Needs the scenario re-sited on the plain first.
 - **Pharsalus.** The site itself is disputed: south of the Enipeus near Pharsalus (Appian 2.75; Kromayer, Gwatkin) or
   north of it near Palaepharsalus (Holmes, Lucas, Pelling, Morgan) (docs/research/conduct/pharsalus.md).
-- **Pydna.** Hammond's site between the Aeson and the Leucus below Olocrus is the reference (a 2020 Klio study confirms
-  the place, not the dispositions; conduct/pydna.md), but Hammond's map was not read and the scenario's frame is derived
-  from the deployment lines (grading position weight 1, 'no source gives coordinates or distances'): which river is
-  the map's stream (x ~4950) and where the lines stood are not sourced.
 - **Cynoscephalae.** Hammond (JHS 108, 1988) identifies the hills but was not read; the site is disputed
   (conduct/cynoscephalae.md 3); the scenario's 7 km straight ridge has no landmark to place on the real range.
 - **Zama.** The battlefield's location is unknown (several candidate plains in Tunisia).
+
+### Pydna (168 BC)
+
+**Site and frame.** Hammond's site (JHS 104 (1984) 31-47), the plain below Kitros, is confirmed by Morelli (Klio 103
+(2021), 'La battaglia di Pidna. Aspetti topografici e strategici' [S, read]), who puts the battle between the
+Alkovitsa (the Leucus) to the north and the Agios Dimitrios (the Aeson) to the south, the fronts running north-south,
+'the Roman army to the west and the Macedonian to the east', a front of ~3.5 km. The scenario's frame fits that
+reading turned through 116.6 deg: its front runs along map x for 3.7 km (rom_cav x 940 to the Roman river guard x
+4850), the Macedonians face map south (true west, toward the Romans on the slopes below Kitros), the fight begins at
+the stream on the Macedonian left (map x 4950: the Agios Dimitrios-Aeson, by the Roman camp, Morelli), and the
+Olocrus foothills lie behind the Romans. Landmarks: the two ends of Hammond's 'initial front of the battle' (Hammond
+1984, 40 fig. 3, as redrawn by Morelli 2021 fig. 7), digitised from the figure and registered on Kitros (Pleiades
+491704) and Pydna (Pleiades 491703) at 76 px/km (the figure's scale bar: 78) with a 2.9 deg rotation: north end
+40.38392 N 22.61838 E by Alyki, south end 40.35306 N 22.59814 E by the Agios Dimitrios, 3.83 km apart at true 26.6 deg.
+They go on the scenario's front ends (x 940 and 4730) at the middle of the gap between the lines (y 2300) [U]. Map
+north = true 116.6, the anchor pinned on the north end; the south end's residual is 44 m.
+
+**Ground.** GLO-30, woods and built-up masked below 60 m (the Kitros heights' wooded ravines keep their relief [U]).
+The Macedonian line stands on the plain at 7-34 m, the Romans 900 m west on the foothills at 16-45 m: the phalanx
+advances 10-15 m uphill over ground cut by the spurs and ravines that run down from Kitros toward the sea, which the
+scenario's rocky band behind the Roman front stood for. Replaces an unsourced tilt and two hills (kept in
+`map.heights_note`). **Land cover not set here:** 15% of the map (its north-west, true north-east: the sea and the
+Kitros lagoon by the saltpans) is at or below 0.5 m and carries no sea or marsh feature; the scenario's light woods
+(y 0-900) lie partly on it.
+
+**Results** (16 seeds, same binary): fidelity 87.2 -> 87.5, Romans 16/16 both; inv 0 on seeds 1-4; audit seeds 1-4
+mixed (face3 6.33 -> 7.38, idle_off 1.15 -> 1.59 worse; holes 2.40 -> 2.28, edge 0.09 -> 0.06 better).

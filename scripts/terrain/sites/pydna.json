@@ -1,0 +1,42 @@
+{
+ "scenario": "scenarios/pydna.json",
+ "dem_cell": 10,
+ "smooth_m": 20,
+ "mask_classes": [
+  10,
+  50
+ ],
+ "mask_frac": 0.3,
+ "mask_dilate": 1,
+ "mask_max_z": 60,
+ "contour": 2,
+ "mask_note": "woods and built-up masked below 60 m only: the Kitros heights' wooded ravines keep their relief [U]",
+ "bearing": 116.6,
+ "bearing_note": "anchor pinned (the front's north end); map north = true bearing 116.6: the scenario's front runs along map x (north end at x ~940, the Aeson end at x ~4730), and Hammond's initial front runs from the Aeson end to the Alyki end at true 26.6 deg (fig. 3 as digitised), so map +x = true 206.6 and map north (the Macedonian rear, toward their camp by the saltpans) = 116.6; Romans west, on the slopes below Kitros, and Macedonians east, fronts north-south (Morelli 2021, 'In definitiva' [S])",
+ "landmarks": [
+  {
+   "name": "North end of the initial front (by Alyki, the Alkovitsa-Leucus)",
+   "map": [
+    940,
+    2300
+   ],
+   "ll": [
+    40.38392,
+    22.61838
+   ],
+   "src": "Hammond, JHS 104 (1984) 40 fig. 3, as redrawn by Morelli, Klio 103 (2021) fig. 7 'La linea del fronte iniziale della battaglia' [S]: the line's end digitised and the figure registered on Kitros (Pleiades 491704, 40.37441 N 22.57768 E) and Pydna (Pleiades 491703, 40.39757 N 22.61499 E), 76 px/km (its scale bar 78), rotation 2.9 deg; the scenario's front from its north end (rom_cav x 940) at the middle of the gap between the lines (y ~2300) [U]"
+  },
+  {
+   "name": "South end of the initial front (by the Agios Dimitrios-Aeson)",
+   "map": [
+    4730,
+    2300
+   ],
+   "ll": [
+    40.35306,
+    22.59814
+   ],
+   "src": "As the north end; the scenario's south end of the lines (Macedonian horse to x 4610, Roman river guard to x 4850; the stream at x 4950 is the Agios Dimitrios-Aeson, by which the fight began, Morelli 2021 [S])"
+  }
+ ]
+}
