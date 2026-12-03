@@ -583,4 +583,10 @@ These are agent-run only; the main session never reads the held-out files. Score
 - [parked] helpless_geo_k (pl_helpless_geo.patch): 15 x 24 -5.9 (Leuctra -1.7, Zama -1.7, Agincourt -1.3, Thermopylae -1.2); inv fails on Zama seed 1; audit face3 51.7 -> 59.1. Fails.
 - [parked] depth_phys_k (on main at 0): 15 x 24 -7.7, Agincourt collapses 86.6 -> 76.9; spread 272 -> 299. Fails.
 - [parked] rear_hold_k (rear_hold_k.patch), alone and with depth_phys_k: audit face3 51.7 -> 70.3 / 72.6 on seeds 1-2; A/B stopped early on that. Fails.
+- [parked] support_push_k (on main at 0; default flip, rebased by hand, in /tmp/claude-0/dpm/held/support_push_k.patch),
+  re-gated on 32bffa4: 15 x 8 -11.9, x 16 -5.7, x 24 -1.1 (thr 16). Cannae 78.2 -> 79.1 (+0.8; was +2.2 on the pod at
+  60bb85a), Hydaspes +1.3, Cynoscephalae +1.0, Marathon +1.0; Leuctra -2.8, Cowpens -1.4, Pharsalus -1.2. inv 0 on
+  15 x 1-4. Audit seeds 1-2 summed: face3 292.8 -> 288.5, idle_off 7.50 -> 6.95, drift_idle 0 -> 0, but holes 21.40 ->
+  22.42 (Pydna s2 1.72 -> 4.05, Austerlitz s1 1.65 -> 3.23) and rout_thru 0.03 -> 0.09 (the pod gate also saw
+  rout_thru 0.00 -> 0.23). Fails "audit no worse" on holes and rout_thru.
 - [kept at 1] throw_close_k -> 0 re-tested on 7070e87+ (local): 15 x 8 seeds -1.4 (Zama -1.5, Pydna +0.7); audit seeds 1-2 mixed: holes 21.38 -> 19.96 (Cannae -1.35, as expected) but face3 51.72 -> 54.22 and idle_off 7.48 -> 9.54 (Pydna +2.80/+1.93: throwers stand idle again). Neither state passes "audit no worse" against the other, so the default stays 1. The real fix is still a thrower rule that closes as a line and re-forms after the fight (parked dm_redress_wip.patch) and Hold bodies receiving the attack in place (hold_station_k, parked: audit worse on Pydna).
