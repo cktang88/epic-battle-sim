@@ -326,6 +326,11 @@ when they land work. Keep entries short and link to the audit report.
     p. 96 [S]): 2,850 -> 2,696. 24 seeds 76.25 -> 75.65 (not WORSE), inv 0, audit seeds 1-8 within noise. It still
     holds: the columns lose ~1,720 to artillery vs ~2 in melee, and the grand battery fires elsewhere. [open] the
     Allied battery posts (evenly spaced at y 2020, unsourced) against Siborne pp. 351-352 [V]. art_fire_report.md 10.
+  - [done, data] Allied batteries re-posted per Siborne pp. 351-352 (and pp. 377-378, 424; Mercer I pp. 296-297); Bijleveld
+    split into its two 4-gun halves. 24 seeds 75.65 -> 79.47; k_heavies 0.06 -> 0.76, union_destroyed 0.28 -> 0.94;
+    inv 0; audit: facing rates -5 pts, shape +1.81 (French cav_column at full strength, more exposure). [open] the
+    battery list against Siborne (Stevenart, Hawker; Kuhlmann, Beane, Sinclair missing; guns per battery).
+    art_fire_report.md 11.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

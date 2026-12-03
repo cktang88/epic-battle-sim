@@ -225,3 +225,53 @@ morale returns to the cap (0.81, 0.75) between bouts. The 27th Jagers and the 7t
    column's arrival, which point 1 prevents.
 
 Next data fix proposed, not made: re-post the Allied batteries per Siborne pp. 351-352.
+
+## 11. Allied batteries re-posted per Siborne pp. 351-352 (data only)
+
+Before, the batteries stood in one evenly spaced row at y 2020-2060 that had no source. Four of them (Sandham,
+Krahmer, Webber Smith, Gardiner) sat directly on d'Erlon's axis. Each battery is now placed as Siborne gives it
+(*The Waterloo Campaign* 1848, ch. IX pp. 351-352 [V]); where a battery's opening post is described elsewhere,
+the page is cited. Each entry carries a `posting_note`.
+
+| Battery | Post | Source | Map position |
+|---|---|---|---|
+| Gardiner | extreme left, with Vivian | pp. 351-352 | (6425, 2040) |
+| Bijleveld | split into its two halves of 4 guns: exterior slope above Papelotte; crest in rear of Perponcher's division | pp. 351-352 | (5700, 2150); (4500, 2030) [U spot] |
+| Rettberg | highest point of the left wing, in front of the right of Best's brigade | p. 352 | (5400, 2040) |
+| Rogers | in front of Kempt | p. 352 | (4700, 2030) |
+| Ross | height behind La Haye Sainte by the crossroads | p. 352 | (4040, 2025) |
+| Lloyd, Cleeves | with Alten | p. 352 | unchanged (3785, 3636) |
+| Sandham | with Cooke, front line | p. 352 | (3250, 2025) [U spot] |
+| Bolton | extreme right of the second line, overlooking the valley by Hougoumont | p. 378 | (2450, 1880) |
+| Sympher | with Clinton, beside Bolton | pp. 352, 378 | (2650, 1890) |
+| Webber Smith | with Clinton "but lower down the slope" | p. 378 | (2450, 2010) |
+| Bull | main ridge in rear of the Great Orchard of Hougoumont | p. 377 | (3020, 2030) |
+| Mercer | right of the second line (moved there from the hollow behind the centre) | Mercer, *Journal* I pp. 296-297 | (2150, 1820) |
+| Whinyates | in reserve near Mont-Saint-Jean | p. 424 | (3980, 1470) |
+| Braun | in reserve near Mont-Saint-Jean | p. 352 | (3820, 1470) |
+| Ramsay | "with the Cavalry"; which brigade not found | p. 352 | (3125, 1580) [U] |
+| Krahmer | with Chassé's division (Siborne puts the division at Braine l'Alleud, p. 350; this map has it behind the right) | Appendix order of battle | (2280, 1740) [U] |
+
+Not re-posted, with no source found: Stevenart and Hawker. Siborne does not list a Stevenart battery at Waterloo, and
+Hawker commanded the artillery of Colville's division, which was at Hal (Siborne's Appendix). The battery list
+itself also differs from Siborne's: Kuhlmann, Petter, Heinemann, Moll, Beane and Sinclair are missing, and the guns
+per battery do not match his counts (8 here, 6 in his list for most British batteries). That is an order-of-battle
+question, left open.
+
+**Gate.**
+- Waterloo, 24 seeds: 75.65 -> 79.47 (+3.82; threshold +-16).
+  - k_heavies 0.06 -> 0.76; union_destroyed 0.28 -> 0.94; k_counter_charge 0.08 -> 0.74.
+  - dp_marcognet_ridge 0.19 -> 0.46; dp_donzelot_ridge 0.21 -> 0.38.
+  - k_derlon_ridge 0.84 -> 0.53; dp_quiot_lhs 0.66 -> 0.43.
+- inv 0 on seeds 1-4.
+- Audit, seeds 1-8, per-seed difference new - base (se):
+  - The facing error rates fall: face3_pct -5.30 (2.25), face_pct -4.81 (2.10).
+  - holes +0.21 (0.19) and idle_off +0.11 (0.13) are noise; spread +1.34 (0.67) is about 2 se.
+  - shape +1.81 (0.35) is a real rise. Every flagged body is a French cavalry regiment in `cav_column` whose
+    width is more than 1.2x its depth. The flagged bodies are near full strength (mean 0.84-0.92 of their
+    initial men in both arms). With the guns off d'Erlon's axis, the French horse is less worn when it moves in
+    column. The rise is therefore more exposure of the `cav_column` geometry at full strength, which flags in
+    both arms, not a new fault. Open: whether a full-strength column of squadrons should be wider than deep.
+
+**Result.** With the guns off its axis, d'Erlon's attack reaches the line. The heavy-cavalry charge is then
+triggered by the sourced event (k_heavies), and Milhaud's counter-charge follows.

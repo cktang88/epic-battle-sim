@@ -5933,9 +5933,10 @@
        "count": 1,
        "men": 80,
        "name": "Bolton battery",
+       "posting_note": "Attached to Clinton's Division (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); on 'the extreme Right of the Allied Second Line, which afforded a partial view up the valley on that side of Hougomont', whence two guns under Napier opened on Jerome's columns (Siborne p. 378 [V]). Exact spot [U].",
        "at": [
-        2950,
-        2030
+        2450,
+        1880
        ],
        "facing": 180,
        "formation": "battery",
@@ -5947,9 +5948,10 @@
        "count": 1,
        "men": 54,
        "name": "Mercer's G Troop RHA battery",
+       "posting_note": "One of the horse batteries 'with the Cavalry' (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]). Mercer (Journal I pp. 296-297 [V]): after a spell in the hollow behind the centre it was ordered 'to the right of the second line', watching the lancers beyond the ravine. Brought into the front line in front of the Brunswickers in the afternoon (Siborne p. 461 [V]), which is not scripted. Exact spot [U].",
        "at": [
-        3150,
-        2030
+        2150,
+        1820
        ],
        "facing": 180,
        "formation": "battery",
@@ -5960,9 +5962,10 @@
        "count": 1,
        "men": 64,
        "name": "Sympher (KGL horse) battery",
+       "posting_note": "Attached to Clinton's Division (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); in action beside Bolton's against the Hougoumont attack (Siborne p. 378 [V]). Exact spot [U].",
        "at": [
-        3300,
-        2030
+        2650,
+        1890
        ],
        "facing": 180,
        "formation": "battery",
@@ -5974,8 +5977,9 @@
        "count": 1,
        "men": 80,
        "name": "Bull's howitzers battery",
+       "posting_note": "With the Cavalry (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); by ~11:30 'drawn up on that part of the main ridge which was immediately in rear of the Great Orchard of Hougomont' and shelling the inclosures (Siborne pp. 376-377 [V]). Great Orchard on this map x 2890-3090.",
        "at": [
-        3480,
+        3020,
         2030
        ],
        "facing": 180,
@@ -6016,9 +6020,10 @@
        "count": 1,
        "men": 64,
        "name": "Rettberg (Hanoverian) battery",
+       "posting_note": "'On the highest point of the position of the Left Wing, and in front of the Right of Best's Hanoverian Brigade' (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); Best's right is x ~5425 on this map.",
        "at": [
-        3929.5,
-        2020.0
+        5400,
+        2040
        ],
        "facing": 180,
        "formation": "battery",
@@ -6031,9 +6036,10 @@
        "count": 1,
        "men": 80,
        "name": "Ross's RHA battery",
+       "posting_note": "'On the height immediately in rear of La Haye Sainte, and near the intersection of the Wavre road with the Charleroi high road, in which latter two of its guns were stationed' (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]).",
        "at": [
-        4080,
-        2020
+        4040,
+        2025
        ],
        "facing": 180,
        "formation": "battery",
@@ -6045,9 +6051,10 @@
        "count": 1,
        "men": 54,
        "name": "Whinyates (rocket) battery",
+       "posting_note": "With the Cavalry (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); before the Union Brigade's charge it was 'in reserve near Mont St Jean' (Siborne p. 424 [V]). Mont-Saint-Jean: the Nivelles road junction (3900, 1400) on this map.",
        "at": [
-        4220,
-        2020
+        3980,
+        1470
        ],
        "facing": 180,
        "formation": "battery",
@@ -6059,9 +6066,10 @@
        "count": 1,
        "men": 80,
        "name": "Sandham battery",
+       "posting_note": "Attached to Cooke's Division and posted in Front Line (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); Cooke's Guards x 2700-3480 here. Exact spot within the front [U].",
        "at": [
-        4380,
-        2020
+        3250,
+        2025
        ],
        "facing": 180,
        "formation": "battery",
@@ -6072,9 +6080,10 @@
        "count": 1,
        "men": 64,
        "name": "Krahmer de Bichin (Dutch) battery",
+       "posting_note": "Horse battery of Chasse's 3rd Netherlands Division (Siborne, Appendix order of battle [V]). Siborne p. 350 puts the division at Braine l'Alleud; this map has it at x 2425-2875 behind the right, and the battery is placed with it [U].",
        "at": [
-        4530,
-        2020
+        2280,
+        1740
        ],
        "facing": 180,
        "formation": "battery",
@@ -6086,9 +6095,10 @@
        "count": 1,
        "men": 80,
        "name": "Webber Smith battery",
+       "posting_note": "With the Cavalry (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); at the opening 'with Clinton's Division; but lower down the slope', firing up the valley across the Nivelles road at Jerome's columns (Siborne p. 378 [V]). Exact spot [U].",
        "at": [
-        4700,
-        2020
+        2450,
+        2010
        ],
        "facing": 180,
        "formation": "battery",
@@ -6100,9 +6110,10 @@
        "count": 1,
        "men": 54,
        "name": "Gardiner's RHA battery",
+       "posting_note": "'On the extreme Left ... with Vivian's Hussar Brigade' (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); Vivian x 6200-6650 here.",
        "at": [
-        4850,
-        2020
+        6425,
+        2040
        ],
        "facing": 180,
        "formation": "battery",
@@ -6114,9 +6125,10 @@
        "count": 1,
        "men": 80,
        "name": "Rogers battery",
+       "posting_note": "'In front of Kempt's Brigade' and in Front Line (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); Kempt x 4430-4790 here.",
        "at": [
-        5000,
-        2020
+        4700,
+        2030
        ],
        "facing": 180,
        "formation": "battery",
@@ -6128,9 +6140,10 @@
        "count": 1,
        "men": 64,
        "name": "Ramsay's RHA battery",
+       "posting_note": "With the Cavalry (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]); later in the front line on the right with Bull (Siborne p. 461 [V]). Which cavalry brigade at the opening: not found [U]; placed behind the right-centre cavalry.",
        "at": [
-        5150,
-        2020
+        3125,
+        1580
        ],
        "facing": 180,
        "formation": "battery",
@@ -6166,11 +6179,26 @@
       {
        "type": "foot_art_6",
        "count": 1,
-       "men": 64,
+       "men": 32,
        "name": "Bijleveld (Dutch horse) battery",
+       "posting_note": "'Upon the exterior slope of the main ridge, and above the Hamlet of Papelotte, were four guns of Captain Byleveld's Dutch-Belgian Horse Battery ... The remaining four guns of this Battery were on the crest of the main ridge, in rear of that Division' (Perponcher's) (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]). Split into its two halves of 4 guns (crew 8 a gun: 32 men each); was one 8-gun body at (5600, 2060).",
        "at": [
-        5600,
-        2060
+        5700,
+        2150
+       ],
+       "facing": 180,
+       "formation": "battery",
+       "quality": 0.75
+      },
+      {
+       "type": "foot_art_6",
+       "count": 1,
+       "men": 32,
+       "name": "Bijleveld (Dutch horse) battery, crest half",
+       "posting_note": "The four guns on the crest in rear of Perponcher's Division: see the exterior-slope half. Placed behind Bylandt's brigade, the part of the division in the line here; exact spot [U].",
+       "at": [
+        4500,
+        2030
        ],
        "facing": 180,
        "formation": "battery",
@@ -6181,9 +6209,10 @@
        "count": 1,
        "men": 64,
        "name": "Braun (Hanoverian) battery",
+       "posting_note": "'In reserve near Mont St Jean' (Siborne, The Waterloo Campaign 1848, ch. IX pp. 351-352 [V]).",
        "at": [
-        5800,
-        2060
+        3820,
+        1470
        ],
        "facing": 180,
        "formation": "battery",
