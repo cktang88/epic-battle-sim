@@ -11,6 +11,7 @@ struct State {
     rbuf: Vec<f32>,
     dbuf: Vec<f32>,
     fbuf: Vec<f32>,
+    ebuf: Vec<f32>,
     text: Vec<u8>,
     events_sent: usize,
 }
@@ -39,7 +40,7 @@ pub extern "C" fn sim_load(seed: u32, dot_budget: u32) -> i32 {
     match res {
         Ok(w) => {
             let dots = if dot_budget > 0 { Some(Dots::new(&w, dot_budget as usize)) } else { None };
-            ST.with(|s| *s.borrow_mut() = Some(State { w, dots, rbuf: vec![], dbuf: vec![], fbuf: vec![], text: vec![], events_sent: 0 }));
+            ST.with(|s| *s.borrow_mut() = Some(State { w, dots, rbuf: vec![], dbuf: vec![], fbuf: vec![], ebuf: vec![], text: vec![], events_sent: 0 }));
             0
         }
         Err(e) => {
@@ -115,6 +116,22 @@ pub extern "C" fn render_dots() -> *const f32 {
 pub extern "C" fn render_dots_len() -> usize {
     with(|st| st.dbuf.len()).unwrap_or(0)
 }
+/// Element index of each dot in `render_dots` order (same filter), so the viewer can colour dots per unit.
+#[no_mangle]
+pub extern "C" fn render_dot_els() -> *const f32 {
+    with(|st| {
+        st.ebuf.clear();
+        if let Some(d) = &st.dots {
+            for (di, &el) in d.el.iter().enumerate() {
+                if d.alive[di] && st.w.els[el as usize].present {
+                    st.ebuf.push(el as f32);
+                }
+            }
+        }
+        st.ebuf.as_ptr()
+    })
+    .unwrap_or(std::ptr::null())
+}
 #[no_mangle]
 pub extern "C" fn render_fallen() -> *const f32 {
     with(|st| {
@@ -154,7 +171,17 @@ pub extern "C" fn meta_json() -> *const u8 {
             .map(|c| serde_json::json!({"id": c.id, "name": c.name, "echelon": c.echelon, "side": c.side, "parent": c.parent, "depth": c.depth,
                 "leader": c.leader.as_ref().map(|l| l.spec.name.clone())}))
             .collect();
-        let els: Vec<_> = w.els.iter().map(|e| serde_json::json!({"name": e.name, "type": w.reg.unit_types[e.ut].name, "cmd": e.cmd, "men0": e.men0})).collect();
+        // read-only unit-type fields for the viewer's symbols (kind, skirmisher, weapon ids)
+        let els: Vec<_> = w
+            .els
+            .iter()
+            .map(|e| {
+                let ut = &w.reg.unit_types[e.ut];
+                let wpn: Vec<&str> = ut.weapons.iter().map(|s| s.weapon.as_str()).collect();
+                serde_json::json!({"name": e.name, "type": ut.name, "cmd": e.cmd, "men0": e.men0, "ut": ut.id, "kind": format!("{:?}", ut.kind),
+                    "skirm": ut.skirmisher, "wpn": wpn, "reach": ut.reach})
+            })
+            .collect();
         let forms: Vec<_> = w.reg.formations.iter().map(|f| f.id.clone()).collect();
         let terr: Vec<_> = w.terrain.defs.iter().map(|t| serde_json::json!({"id": t.id, "color": t.color})).collect();
         let zones: Vec<_> = w.zones.iter().map(|z| { let (lo, hi) = z.shape.bbox(); serde_json::json!({"id": z.id, "bbox": [lo.x, lo.y, hi.x, hi.y]}) }).collect();

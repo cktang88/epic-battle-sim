@@ -15,24 +15,37 @@ thousands of men with real weapons, armour, formations, fatigue and fear collide
 
 ## Screenshots
 
-Taken in the web viewer (seed 1) at the current engine defaults (main at a087603). The right-hand panel shows live
-losses per side and the historical checkpoints for that battle (pass/fail is final only at battle end). Unit
-fill is the side colour; the outline shows state only when a body is in trouble (amber shaken, orange/red routing, green rallying).
-Overview shots show every unit at its true footprint (a battalion is a few tens of metres wide, a 5-squadron
-cavalry regiment in two-rank line about 350 m). The viewer can instead draw a bounding box per command when
-zoomed out (Settings, "Command boxes"); those boxes enclose a whole column or corps on the march and are not units.
+Taken in the web viewer (seed 1, 1600x1000 at 2x) at the current engine defaults (main at c488e0b). The right-hand
+panel shows live losses per side, the legend, and the historical checkpoints for that battle (pass/fail is final
+only at battle end).
+
+The map is drawn like a historical atlas from the engine's own height grid and the scenario's map features:
+- **Ground:** hill shading lit from the north-west with a light height tint, thin contours (heavier every fifth;
+  none on a plain that is only a uniform tilt), woods as clustered tree crowns, crops and plough as field
+  patchworks, marsh symbols, smooth tapered streams, cased roads, farms such as Hougoumont and La Haye Sainte as
+  building ranges round a walled court, and villages as house clusters.
+- **Units:** each body is a block at its true frontage (and true depth, never drawn thinner than a few pixels), in a
+  period colour (French blue, British red, Prussian dark blue, Austrian white, Russian green, Roman red,
+  Carthaginian purple, Persian ochre). The darker edge is the front. A NATO-style symbol gives the type: X
+  infantry, / cavalry, dot artillery, three dots light troops, a bow for archers, plus elephants and chariots.
+- **State:** amber outline shaken, red outline and grey hatching routing, green rallying. Yellow wedges mark fire,
+  and arrows show commands moving or charging.
+- **Zoom levels:** zoomed out, labels are aggregated by command (corps first, divisions where there is room) and
+  never overlap each other or a unit. Mid zoom adds unit labels. Close in, every body is drawn as its soldiers
+  (tinted figures in ranks, with weapon ticks) inside a crisp outline and front edge; men well outside their
+  body are drawn faint, and the fallen lie on the ground.
 
 ### Formations at a glance
 
 The viewer draws each formation differently:
-- **Fighting line or block:** solid fill with a bright front edge.
-- **Column** (route, attack or limbered): pale fill with forward chevrons.
+- **Fighting line or block:** solid fill with a dark front edge.
+- **Column** (route, attack or limbered): the same block, deeper than it is wide.
 - **Square:** a hollow heavy box.
-- **Skirmish or loose order:** dashed.
+- **Skirmish or loose order:** a pale fill with a dashed outline.
 
 The two shots below are Austerlitz at 09:30 and Waterloo at 15:30.
-- **Austerlitz:** on the Pratzen, Soult's battalions (blue) have deployed from column into line, with columns
-  (chevrons) still coming up behind them, against the 4th Column's lines (red).
+- **Austerlitz:** on the Pratzen, Soult's brigades (blue) are locked with Miloradovich's Russians of the 4th
+  Column (green), with the column's batteries behind them.
 - **Waterloo:** the Allied army (red) stands in battalion lines along the ridge, with the second line and the
   cavalry behind. At the bottom left the French (blue) are fighting round Hougoumont.
 
@@ -51,7 +64,8 @@ has given way and the Romans are packed against it.
 | ![Cannae deployment](docs/img/cannae_000min.png) | ![Cannae 07:30](docs/img/cannae_060min.png) | ![Cannae 08:30](docs/img/cannae_120min.png) |
 
 Close-up at 07:30: the three Roman lines, maniples deeper than wide as Polybius describes (3.113.3), pressing
-into the Gallic and Spanish crescent, with Libyan blocks at both lower corners. Engaged bodies are drawn as dots.
+into the Gallic and Spanish crescent, with Libyan blocks at both lower corners. At this zoom every body is drawn as
+its soldiers.
 At seed 1 the Roman army breaks at 08:52, before the Libyans have closed the pocket, which is early: historically
 the encirclement took most of the day.
 
@@ -79,7 +93,7 @@ the French army breaks before noon.
 |---|---|
 | ![Agincourt 10:30](docs/img/agincourt_000min.png) | ![Agincourt 11:15](docs/img/agincourt_045min.png) |
 
-Close-up at 11:30, where the French van and main battle meet the English line (engaged bodies drawn as dots):
+Close-up at 11:30, where the French van and main battle meet the English line, drawn as soldiers:
 
 ![Agincourt close-up](docs/img/agincourt_closeup.png)
 
@@ -142,8 +156,12 @@ python3 -m http.server 8000            # from the repo root
 Viewer controls:
 - **Navigation:** drag to pan, wheel to zoom. Click a unit to inspect its men, morale, cohesion, fatigue and current order.
 - **Time:** Space plays and pauses, `[` and `]` change speed, and the +10m and +1h buttons jump ahead.
-- **Zoom levels:** zoomed out shows command boxes, mid zoom shows unit rectangles, and zoomed in shows one dot per soldier with weapon ticks.
-- **Settings (gear):** dot budget, fire lines, fallen markers, labels, echelon, hillshade, seed.
+- **Zoom levels:** zoomed out shows formation blocks with type symbols and command labels, mid zoom adds unit
+  labels, and zoomed in draws every soldier (one figure per 1-2 men) with weapon ticks. When zoomed in, the ground in
+  view is re-rendered at screen resolution.
+- **On screen:** a legend, a scale bar and north arrow, and a compact event log (▴ more expands it).
+- **Settings (gear):** figure budget, weapon ticks, fire markers, movement arrows, fallen, labels, hill shading,
+  contours, resolution, seed.
 
 ---
 
