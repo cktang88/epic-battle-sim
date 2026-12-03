@@ -307,6 +307,13 @@ when they land work. Keep entries short and link to the audit report.
   - [open] With d'Erlon arriving in order the heavies' trigger fires less (k_heavies 0.33 -> 0.08,
     union_destroyed 0.68 -> 0.27) and Wellington's losses fall (loss_wellington 0.70 -> 0.50): the trigger and the
     French grand battery's bombardment (no reserve-park resupply for guns in the engine) are next.
+  - [done art_resupply_k, adopted] Royal Artillery reserve: a shot-out battery is resupplied by the reserve waggons
+    coming up from Mont-Saint-Jean (Duncan II pp. 343-344, 435-438; Mercer I p. 265). 24 seeds 76.7 -> 76.3 (not
+    WORSE), inv 0, audit better (holes 15.5 -> 12.1, face3 51.6 -> 45.4). French park: no source read (open).
+  - [open, not re-keyed] Heavies trigger is on the sourced event (columns at the Wavre road hedge, Siborne ch. X):
+    the columns stall and rout 40-80 m short of the road against the 1/95th skirmish bodies at y 2060 (seed 1,
+    13:50-14:08). Check the 95th's posting against Siborne (sandpit and knoll by La Haye Sainte, not along Kempt's
+    whole front). art_fire_report.md 7.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

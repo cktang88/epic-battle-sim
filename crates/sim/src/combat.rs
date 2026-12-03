@@ -976,6 +976,23 @@ impl World {
                 self.els[i].fatigue += self.tun.f_fire * self.dt / 60.0;
             } else {
                 e.idle_fire_s += self.dt;
+                // (art_resupply_k) a battery shot out sends for the reserve: the waggons come up from
+                // the park at the battery's own draught pace and are exchanged at the guns
+                if self.tun.art_resupply_k > 0.0 && matches!(e.kind, Kind::Artillery | Kind::Engine) && e.supply_left > 0.0 && !e.state.fleeing() && !e.ammo.is_empty() && e.ammo.iter().all(|&a| a <= 0.0) {
+                    if let Some(sp) = e.supply_at {
+                        let pace = self.reg.unit_types[e.ut].walk.max(0.5);
+                        let trip = e.pos.dist(sp) / pace + e.supply_handle_s;
+                        e.refill_s += self.dt;
+                        if e.refill_s >= trip {
+                            let take = e.supply_left.min(1.0);
+                            for a in e.ammo.iter_mut() {
+                                *a = take * e.supply_quiver;
+                            }
+                            e.supply_left -= take;
+                            e.refill_s = 0.0;
+                        }
+                    }
+                }
                 // (resupply) at the carts: take up one fresh load (Tuning::resupply)
                 if self.tun.resupply > 0.0 && e.supply_left > 0.0 && !e.state.fleeing() && !e.melee_any && e.ammo.iter().all(|&a| a <= 0.0) {
                     if let Some(sp) = e.supply_at {

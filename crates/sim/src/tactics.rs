@@ -211,6 +211,10 @@ impl World {
     /// (resupply) Body `i` has shot its quivers empty and has a supply point with loads left.
     pub fn resupply_due(&self, i: usize) -> bool {
         let e = &self.els[i];
+        // (art_resupply_k) guns do not go back for ammunition: the waggons come up to them
+        if matches!(e.kind, Kind::Artillery | Kind::Engine) {
+            return false;
+        }
         self.tun.resupply > 0.0 && e.supply_at.is_some() && e.supply_left > 0.0 && !e.ammo.is_empty() && e.ammo.iter().all(|&a| a <= 0.0)
     }
 

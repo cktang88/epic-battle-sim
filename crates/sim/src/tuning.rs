@@ -359,6 +359,20 @@ pub struct Tuning {
     /// Adopted (art_fire_report.md: Waterloo 24 seeds 77.5 -> 76.7, others identical; inv 0; audit
     /// within noise). 0 = old (full rate at any range, batteries duel batteries).
     pub art_husband_k: f32,
+    /// (art_resupply_k) A battery with a `supply` (the army's reserve of gun ammunition: `at` the
+    /// park, `loads` further full stocks a gun, `handle_s` the exchange at the guns) that has shot its
+    /// stock out does not limber up and go back as missile foot do: the reserve waggons come up to it
+    /// at the battery's own draught pace (the unit's `walk`) and are exchanged at the guns, and it
+    /// fires again. Sources: Sandham's brigade fired 1,100 rounds at Waterloo (Duncan, History of the
+    /// RA II p. 438), more than its six guns carried with them (116 a 9-pdr plus two reserve waggons of
+    /// 84: Duncan II pp. 343-344); Mercer: "supplies of ammunition had been sent to us during the
+    /// action" (Journal I, the morning after), and the waggons were to be "supplied by my sending for it"
+    /// to the depot on the Brussels road (I p. 265); Bull's troop "short of ammunition" in the evening
+    /// (Duncan II p. 435); after the battle Wood still had "over 20,000 rounds" for 123 pieces (Duncan
+    /// II p. 436): the reserve held at least a further full stock a gun. Guns never walk back to a
+    /// supply point (resupply_due). Adopted (art_fire_report.md 6). 0 = old (a shot-out battery stays
+    /// silent).
+    pub art_resupply_k: f32,
     /// (graze_k) Roundshot meets the real ground (sim::graze): the descent angle by range from the
     /// ball's flight with drag (weapon shot_kg, mv), the first grazes scattered about the target
     /// (sigma 0.075 r, von Decker 1823), the incidence = descent + slope of the ground along the line
@@ -2676,6 +2690,7 @@ impl Default for Tuning {
             eff_range_k: 0.0,
             rev_slope_k: 0.0,
             art_husband_k: 1.0,
+            art_resupply_k: 1.0,
             graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,

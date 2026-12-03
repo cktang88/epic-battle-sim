@@ -5926,6 +5926,7 @@
      "units": [
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "Royal Artillery reserve (Tuning art_resupply_k): Sandham's brigade fired 1,100 rounds (Duncan, History of the RA II p. 438 [V]), more than the 116 a gun plus reserve waggons a brigade carried (II pp. 343-344 [V]); 'supplies of ammunition had been sent to us during the action', the waggons to be supplied 'by my sending for it' to the depot on the Brussels road (Mercer, Journal I p. 265 [V]); after the battle Wood still had 'over 20,000 rounds' for 123 pieces (Duncan II p. 436 [V]): loads 1 = at least one further full stock a gun. At: the Brussels road where the Nivelles road leaves it at Mont-Saint-Jean, the nearest point of the Brussels road behind the line on this map (Mercer's depot 'Langeveldt' is not on the map) [U]; handle_s the 60 s default [D]."},
        "count": 1,
        "men": 80,
        "name": "Bolton battery",
@@ -5939,6 +5940,7 @@
       },
       {
        "type": "horse_art",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 54,
        "name": "Mercer's G Troop RHA battery",
@@ -5965,6 +5967,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Bull's howitzers battery",
@@ -5992,6 +5995,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Lloyd battery",
@@ -6020,6 +6024,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Ross's RHA battery",
@@ -6033,6 +6038,7 @@
       },
       {
        "type": "horse_art",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 54,
        "name": "Whinyates (rocket) battery",
@@ -6046,6 +6052,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Sandham battery",
@@ -6072,6 +6079,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Webber Smith battery",
@@ -6085,6 +6093,7 @@
       },
       {
        "type": "horse_art",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 54,
        "name": "Gardiner's RHA battery",
@@ -6098,6 +6107,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Rogers battery",
@@ -6111,6 +6121,7 @@
       },
       {
        "type": "foot_art_6",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 64,
        "name": "Ramsay's RHA battery",
@@ -6137,6 +6148,7 @@
       },
       {
        "type": "foot_art_9",
+       "supply": {"at": [3910, 1400], "loads": 1, "note": "As Bolton battery: the Royal Artillery reserve."},
        "count": 1,
        "men": 80,
        "name": "Hawker battery",

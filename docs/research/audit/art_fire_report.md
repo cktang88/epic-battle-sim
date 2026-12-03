@@ -81,3 +81,44 @@ Gate (art_husband_k 1 vs 0, local, same binary):
 - Target distribution by sector (each battery on its own front) has no source read here beyond the order above.
 - The French reserve park and resupply under fire (Sandham 1,100 rounds > his stock): no resupply for guns in the
   engine; batteries fire out and fall silent.
+
+## 6. Resupply from the reserve (`art_resupply_k`, adopted)
+
+Sources [V]: Sandham's brigade fired 1,100 rounds (Duncan II p. 438), more than its guns carried (116 a 9-pdr
+with the brigade plus two reserve waggons of 84: II pp. 343-344); Mercer: "supplies of ammunition had been sent to
+us during the action" (Journal I, 19 June) and the waggons were to be supplied "by my sending for it" to the depot
+on the Brussels road (I p. 265); Bull's troop "short of ammunition" in the evening (Duncan II p. 435); Wood marched
+on Paris with "over 20,000 rounds" for 123 pieces (II p. 436), so the reserve held at least one more full stock a
+gun. French reserve park and the Grande Batterie's resupply (Aide-Memoire, Lachouque): searched, not found in a
+readable copy; the French batteries get no supply (open).
+
+Mechanism: a battery with a `supply` that has shot its stock out stays in place; the reserve waggons come up from
+the park at the battery's own draught pace (unit `walk`) and are exchanged at the guns (handle_s, 60 s default
+[D]); it then has one more full stock (loads 1). Guns never walk back to a supply point as missile foot do.
+Data: the twelve Royal Artillery batteries at Waterloo, park at the Brussels road where the Nivelles road leaves
+it at Mont-Saint-Jean (3910, 1400), the nearest point of the Brussels road behind the line on the map [U]; the
+KGL, Hanoverian, Dutch-Belgian and Prussian batteries: no source read, none.
+
+Gate (art_resupply_k 1 vs 0, the data in both arms; a battery with supply and k 0 behaves as before, silent
+when shot out): 15 x 4 seeds, 14 battles bit-identical; Waterloo 24 seeds 76.7 -> 76.3 (threshold 16, not WORSE);
+loss_wellington 0.50 -> 0.40, wellington_casualties 0.41 -> 0.33, dp_maitland_guard 0.71 -> 0.83. inv 0 on 15 x
+seeds 1-4 (60 runs). Audit, Waterloo seeds 1-4 (the only battle that differs): holes 15.54 -> 12.09, idle_off 1.67
+-> 1.14, face3 51.63 -> 45.41, melee_far 0.05 -> 0.02, edge 0.02 -> 0.03: better. Adopted.
+
+## 7. The heavy-cavalry trigger (script entries 21-22): keyed on the sourced event; not re-keyed
+
+The Union and Household orders fire on `enemy_near {command: union, gap: 250, kind: foot}`: d'Erlon's foot within
+250 m of the Union Brigade's bodies (y 1770), i.e. the columns at the Wavre road and its hedge (y 2015-2040), which
+is Siborne's moment (ch. X pp. 406-412 [V]: the heads of Alix's and Marcognet's brigades "crowned the crest ...
+crossing the Wavre road and the straggling hedge" while Ponsonby waited at the hedge "to ensure the correct timing
+of the charge"). That is the sourced event, so it is not re-keyed.
+
+Why it fires less: in the sim d'Erlon's columns do not reach the road. Seed 1 (snapshots every 2 min): the
+13e Leger & 17e, 19e & 51e, 21e & 46e and 25e & 45e columns come up the slope at ~1 m/s and stop with their centres
+at y 2100-2125 (fronts ~2080-2100, 40-80 m short of the road), Firing and Charging against the three 1/95th Rifles
+detachments posted at y 2060 in front of the road, then waver and rout there 13:50-14:08, ~300 m from the Union's
+bodies. The trigger fired at 14:37 in the old run and at 19:29 with the guns now firing their stock on the
+approaching columns (the guns' fire on "bodies of troops approaching" with "the most marked results": Duncan II
+p. 453). The divergence is the columns' halt and break at the Rifles' screen 40-80 m short of the road, not the
+trigger; the 95th's posting (three 100-man skirmish bodies spread along Kempt's whole front at y 2060, where Siborne
+has them at the sandpit by La Haye Sainte and the knoll behind it) is the next thing to check.
