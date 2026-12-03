@@ -421,6 +421,7 @@ when they land work. Keep entries short and link to the audit report.
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
 ### Cowpens (69.5; a087603 16 seeds)
+- [done land cover] Base open_woods (was grass): the field was open oak-hickory woods with little underbrush (NPS [S]); 32 seeds 68.4 -> 69.5; inv 0; land_cover.md 3.
 - [done terrain] Real ground (USGS 3DEP bare-earth lidar on the low hill of Howard's line, map north = true 340 along
   the field's spine [U]; terrain_sources.md): 16 seeds 68.5 -> 69.5, Americans 12/16 -> 13/16; the British now
   advance 6-15 m uphill to Howard, the swale and Washington's second rise are in the data.
@@ -546,6 +547,7 @@ when they land work. Keep entries short and link to the audit report.
   review and reverted.
 
 ### Pydna (88.6; a087603 16 seeds)
+- [done land cover] Sea, Kitros lagoon, low shore and a wadable sea edge traced from the real ground's contours (Livy 44.42 [S]: the beaten foot fled to the shore and into the water); light woods only on dry ground. 16 seeds 87.5 -> 87.8; inv 0; land_cover.md 3.
 - [done terrain] Real ground (Copernicus GLO-30 placed by Hammond's 1984 initial front as redrawn by Morelli 2021 fig. 7:
   Romans west on the slopes below Kitros, Macedonians east, between the Alkovitsa and the Agios Dimitrios; map north =
   true 116.6; terrain_sources.md): 16 seeds 87.2 -> 87.5, Romans 16/16. [open land cover] the sea and the Kitros

@@ -646,6 +646,22 @@
    "color": "#5b8148"
   },
   {
+   "id": "open_woods",
+   "note": "Open, grazed hardwood woods with no undergrowth: men see and move under the canopy between the trunks. Cowpens 1781: 'the land was thickly covered with red oak and hickory, with little if any underbrush' (veterans' accounts collected by the NPS, Cowpens NB, Battlefield Restoration and Plants pages [S]); the cattle of the cow pens kept the floor clear (NPS tour guide [S]). Sight: the trunks stand from the ground to the canopy (block_h 15 m, a mature oak-hickory canopy [U]) and hide the share of a sight line they cover: n d per metre with n = 100 trees/ha (an open, grazed stand [U]) and d = 0.5 m trunk diameter [U]: 0.005 per m, 0.05 per 10 m. Cover against fire: the same trunks, a man behind one about 1 in 10 [U]: 0.9. Going: no undergrowth, foot 1.05, horse 1.2 (low limbs), wheels 1.5 [U]; disorder 0.005, orchard's [U].",
+   "eta": 1.2,
+   "foot": 1.05,
+   "horse": 1.2,
+   "wheeled": 1.5,
+   "tracked": 1.2,
+   "cover_fire": 0.9,
+   "cover_art": 0.9,
+   "block_h": 15,
+   "los_atten": 0.05,
+   "disorder": 0.005,
+   "mud_sens": 0.4,
+   "color": "#6f9a55"
+  },
+  {
    "id": "orchard",
    "eta": 1.2,
    "foot": 1.15,
