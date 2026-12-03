@@ -576,3 +576,10 @@ when they land work. Keep entries short and link to the audit report.
 ## Held-out battles
 These are agent-run only; the main session never reads the held-out files. Scores at a087603 (8 runs each, mean
 68.4; was 74.2): Adrianople 89.6, Carrhae 73.7, Leuthen 71.1, Rocroi 56.2, Bannockburn 51.5. Do not tune to them; they check generalisation.
+
+## Local gate results, 2026-12-03 (pod down; 15 battles x 24 seeds, inv 15 x 1-4, realism audit)
+- [parked] gun_refuge_k (cw_gun_refuge.patch): Waterloo 24 seeds 79.9 -> 79.6 (-0.2, neutral); inv 0; audit worse on Waterloo seeds 1-4: face3 12.23 -> 13.68, idle_off 0.56 -> 0.81 (holes 4.53 -> 4.48). Fails "audit no worse".
+- [parked] hold_station_k (pl_hold_station.patch): 15 x 24 +0.5 (Hastings +0.6, Zama -0.8); inv 0; audit worse on Pydna seeds 1-4: holes 2.31 -> 2.95, face3 5.97 -> 6.51, idle_off 1.17 -> 1.44. Fails "audit no worse". The Hastings walk-off it fixes comes from throw_close_k; setting throw_close_k to 0 is the simpler root fix.
+- [parked] helpless_geo_k (pl_helpless_geo.patch): 15 x 24 -5.9 (Leuctra -1.7, Zama -1.7, Agincourt -1.3, Thermopylae -1.2); inv fails on Zama seed 1; audit face3 51.7 -> 59.1. Fails.
+- [parked] depth_phys_k (on main at 0): 15 x 24 -7.7, Agincourt collapses 86.6 -> 76.9; spread 272 -> 299. Fails.
+- [parked] rear_hold_k (rear_hold_k.patch), alone and with depth_phys_k: audit face3 51.7 -> 70.3 / 72.6 on seeds 1-2; A/B stopped early on that. Fails.
