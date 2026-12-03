@@ -15,7 +15,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ## Engine-wide items that more than one battle depends on
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
-  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar). Thermopylae built and parked (see
+  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra. Thermopylae built and parked (see
   its section). Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
   sup_hold ring deadlock found on it, sup_cycle_k).
 - [done first_care_k, fv_] `first_volley` 2.0 (musket, musket_1750) stacked with the controlled-volley accuracy 1.3 to 2.6x `p_at` on the opening volley. Root cause: `first_volley` ('loaded, aimed, clear air') counted the aim under command (`acc_ctl`) and the clear air (the smoke field) a second time; the hit table is average battle practice (Hughes's 3-5 per 100). Fix: `first_care_k` 1 (adopted) drops the factor, so the premium is what the modelled causes give (1.3 / (0.75 + 0.25 d) = 1.3-1.5x before smoke). Hughes, Nosworthy, Muir, Haythornthwaite: no first-to-later ratio, searched, not found (musket_fire.md 1b). Pod A/B 24 seeds -5.4 (threshold 16, not WORSE): Cowpens 72.0 -> 68.2, Austerlitz 77.6 -> 76.5, Waterloo 79.2 -> 78.7, rest 0; inv 0 on 15 x 1-4; audit no worse. Cowpens militia casualties per shot at 20-60 m 11.2% -> 7.5% (seed 1).
@@ -74,6 +74,9 @@ when they land work. Keep entries short and link to the audit report.
 ## Per battle (weakest first)
 
 ### Leuctra (70.2; a087603 16 seeds)
+- [done terrain] Real ground (Copernicus GLO-30 anchored on the Theban trophy at the Spartan right, map north = true
+  north [U]; terrain_sources.md): 16 seeds 68.7 -> 68.5 (noise), Boeotians 9/16 -> 8/16. The Boeotians now come down
+  the foot of the northern slope (295-305 m) onto the Spartans on the valley floor (285-290 m).
 - [blocked deep-column push] (push_order_k landed: foot no longer loses order for losing the shove; the Spartiates' cohesion 0 not re-checked; 24 seeds 67.2 -> 64.9, noise) P4, the fight round the king, is the first divergence (phase pass 2475a16: P1-P3 match; no missing sourced input found; 8 seeds 62.7, B 4 / S 4). The fronts lock and the 12-deep Spartiates are never
   pushed back. The Theban Sacred Band routs against the outer mora alone in 7 of 8 seeds. The eastern allies wheel
   onto the column's flank in 8 of 8, where historically they stood idle (circ_leuctra_report.md).

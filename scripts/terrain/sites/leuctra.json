@@ -1,0 +1,9 @@
+{
+ "scenario": "scenarios/leuctra.json",
+ "dem_cell": 10, "smooth_m": 20, "mask_classes": [10, 50], "mask_frac": 0.3, "mask_dilate": 1, "contour": 2,
+ "bearing": 0.0,
+ "bearing_note": "anchor pinned; map north = true north [U]: the armies faced each other across the plain from the hills either side, the Thebans on the hill opposite the Spartan camp (Xen. Hell. 6.4.4 [S]); the scenario has them north (y ~1130-1340) and south (y ~1906), the Spartan camp on the southern ridge. Checked on the result: the valley floor runs east-west across the map (279-291 m along y 1600-2000), the northern and southern slopes rise to 340-370 m at y 200-400 and 2600-3000",
+ "landmarks": [
+  {"name": "Leuctra tropaion (the Theban trophy)", "map": [1614, 1900], "ll": [38.2646791607, 23.174323715], "src": "Pleiades 680601466 'Leuctra Tropaion' [S]; en.wikipedia Lefktra gives the same point (38.2647 N 23.1740 E) for the base of the trophy tower, identified 'with some probability' [S]. A trophy stood where the enemy turned; the Spartan king's wing broke first (Xen. Hell. 6.4.13-14 [V]): the scenario's `spartan_right_ground` (1613.8,1900) [U]"}
+ ]
+}

@@ -139,3 +139,21 @@ embankment and park roads (a metre or two) are in the data and not removed.
 seeds 1-4 within noise (face3 1.77 -> 1.81, holes 0.42 -> 0.43, idle_off 0.09 -> 0.01, spread 18.0 -> 16.3, edge
 0.02 -> 0.07). A first build anchored on the battle coordinates themselves (Howard's line 430 m NNW of the rise, the
 British then on the highest ground) gave 68.5 -> 65.8 (10/16).
+
+### Leuctra (371 BC)
+
+**Frame.** Anchor: the Theban trophy (Pleiades 680601466 'Leuctra Tropaion', 38.26468 N 23.17432 E [S]; en.wikipedia
+Lefktra gives the same point for the base of the trophy tower, identified 'with some probability' [S]; the monument
+there is a 20th-century reconstruction on that base). A trophy stood where the enemy turned, and the Spartan king's
+wing broke first (Xen. Hell. 6.4.13-14 [V]), so it goes on the scenario's `spartan_right_ground` (1613.8,1900) [U].
+Map north = true north [U]: the Thebans on the hill opposite the Spartan camp across the plain (Xen. 6.4.4); the
+scenario has them north and south. Checked on the result: the valley floor runs east-west across the map (279-291 m
+along y 1600-2000) under the Spartan line (y 1906); the Boeotians stand on the foot of the northern slope (295-305 m),
+the trench (y 2230) lies at the foot of the southern slope and the Spartan camp (y 2450) on it (320-335 m); both
+slopes rise to 340-370 m at the map's north and south edges, where the scenario had two 30 m ridges.
+
+**Ground.** GLO-30, woods and built-up (16.5%) masked. No correction. Replaces the two unsourced ridges (kept in
+`map.heights_note`).
+
+**Results** (16 seeds, same binary): fidelity 68.7 -> 68.5 (within noise), Boeotians 9/16 -> 8/16; inv 0 on seeds 1-4;
+audit seeds 1-4 mixed within noise (face3 0.68 -> 0.74, holes 0.04 -> 0.00, idle_off 0.05 -> 0.07, spread 10.4 -> 7.9).
