@@ -122,3 +122,44 @@ Still to land (stacked on footing_k or held: section 4): Waterloo, Hydaspes, The
   load over the foot: Bekker's pressure-sinkage relation), and the knee-deep reports are of men-at-arms in 25-30 kg
   of harness. A sinkage that scales with each man's load is the missing input; until it exists the depth is not
   applied to anyone.
+
+## 5. Parked patches and their gates (December 2026)
+
+The landing guard refuses any patch that adds a field to `Terrain` until loophole_k (8aefbf5, landed 2 Dec 22:46)
+is three days old, because the two terrain.rs test helpers that build a `Terrain` literal must list the new
+fields. These are parked in /tmp/claude-0/dpm/:
+
+| patch | what | gate |
+|---|---|---|
+| lc_footing_k.patch | footing_k (section 2) + the rally fix | A/B 15 x 24 +3.1 (thr 16); inv 0; audit holes/face3/idle_off better, spread 18.0 -> 19.1 |
+| lc_veg_k_on_footing.patch | veg_k: a feature's own cover height `h`; field cover (crops, reeds: a ground type's `field` flag) counted where men stand in it; a loose swarm seen at the height of its men (kneeling 1.2 m halted with firearms: Siborne p. 222 'Skirmishers who lay concealed in the high corn' [V]); field cover trodden down by passing men and horses (25 passes halve it: Cole 1995, J. Appl. Ecol. 32 [S]); crops sight attenuation 0.3 per 10 m [U] | A/B vs footing 15 x 24 +0.7 (Waterloo +0.5, Cowpens +0.1, rest unchanged); inv 0; Waterloo audit seeds 1-6 holes 3.34 -> 3.65, face3 13.29 -> 13.32 (mixed) |
+| lc_waterloo_ground_on_footing.patch | Waterloo `map.ground`: the hollows (3 m below the 300 m mean) 1.25 x the field's wetness, the Lasne-Smohain plateau 0.5 x | 16 seeds 77.3 -> 77.0 (noise); inv 0 |
+| lc_hydaspes_clay.patch | `clay` ground type (grassland wetting like plough, mud_sens 1.0) as Hydaspes' base: Arrian 5.15.2 'useless ... on account of the clayey ground', 5.15.4 'no clay' [V]; Curtius 8.14.4 [V] | with footing 16 seeds 75.6 -> 77.7; on main alone +0.1 and audit seeds 1-2 worse (spread 12-16 -> 22-24): held to go with footing |
+| lc_thermopylae_marsh.patch | marsh between the road and the sea through the pass, 'to the east of the road there is nought but marshes and sea' (Hdt. 7.176, Godley's Loeb p. 493 [V]); a 30 m wadable shore on the sea's edge (7.223: 'thrust into the sea') | 32 seeds 79.35 -> 79.6; inv 0; audit seeds 1-2 mixed (idle_off 0.01/0.15 -> 0.23/0.30, holes s2 0.78 -> 0.15): held |
+
+The Phocians' watercourse ('they then turned the stream from the hot springs into the pass, that it might be a
+watercourse', Hdt. 7.176, p. 495 [V]) was tried as a 50 m marsh band before the wall and left out: Herodotus gives
+it as the Phocians' old work, beside a wall that 'time had by now laid ... in ruins', so there is no source that it
+ran in 480 [U], and with it Leonidas' death time moved off its window (16 seeds 80.1 -> 78.3).
+
+## 6. Sinkage by each man's load (open)
+
+The knee-deep plough (section 4) needs a sinkage that differs between an archer (~80 kg with kit) and a man-at-arms
+(~107 kg with 25-30 kg of harness). Findings so far:
+
+- Bekker's pressure-sinkage law z = (p / (k_c/b + k_phi))^(1/n) with the published soil values (Wong, Theory of
+  Ground Vehicles, table of Bekker parameters: clayey soil at 38% moisture n 0.5, k_c 13.2, k_phi 692; heavy clay
+  at 40% n 0.11 [S]) gives millimetres for a foot at 30-40 kPa: those values are for vehicle-bearing soils, not
+  puddled mud.
+- Undrained bearing (q = N_c s_u, N_c ~ 6 for a footing at the surface, Skempton 1951 [S]) makes the depth follow
+  the pressure through the soft layer's strength profile; no measured s_u profile for a saturated, freshly sown
+  medieval plough layer was found.
+- With either law the depth ratio between the two men is only 0.6-0.8, and both still sink deep. On Agincourt's
+  real ground the English lost because they moved and fought in the same mire (fight effort reads the ground's
+  eta: physio.rs). What separates the two armies in the chronicles is traffic: the French crossed ground churned
+  by their own horse and leading ranks; the English stood on ground they had not trodden. A clay's strength falls
+  by its sensitivity (2-4 for ordinary clays, Skempton & Northey 1952 [S]) as it is remoulded, and veg_k's
+  per-cell passes counter already records the traffic. The proposed mechanism is depth from the man's ground
+  pressure against s_u(passes) = s_u0 x (1/S_t + (1 - 1/S_t) exp(-passes/P)), with s_u0 and P still unsourced.
+  Not implemented.
+
