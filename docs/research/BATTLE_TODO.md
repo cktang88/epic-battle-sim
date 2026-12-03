@@ -515,6 +515,7 @@ when they land work. Keep entries short and link to the audit report.
   the re-form order fires at 09:38, only after the second line is beaten.
 
 ### Marathon (85.8; a087603 16 seeds)
+- [done land cover] The Great Marsh holds an open lagoon behind the beach barrier in 490 BC (Baeteman 1985, Pavlopoulos et al. 2006 [S]; Pausanias 1.32.7 [V]); 16 seeds 84.4 -> 84.3, inv 0; land_cover.md 3.
 - [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
 - [done, dm_, docs] Kill ratio checked (circ_marathon_report.md): the ~17:1 blow ratio is mostly armour against weapon (penetration 0.87 vs 0.18) and agrees with Hdt. 9.62-63 ('light-armed against hoplites'). The low Greek and Persian dead follow from the unbroken centre, not from the exchange.
 - [done barred_k, dm_] Stuck states at a lunge's distance (circ_marathon_report.md P3). Persian blocks stood 'Firing' 3-8 m off with their bows barred (`close_fire_m`), and a taxis stood 25 min 'Charging' 8 m short beside its neighbour. Now line foot with barred bows closes to hand contact (Hdt. 7.61, 9.62; Agincourt archers, Curry [S]), and skirmishers step back to shoot again. Foot whose charge is held up by a neighbour runs at the enemy face before its own front, or stands down for a minute; a friend before its front is pressed on, not shifted from. Pod 24 seeds +0.4; inv 0; Marathon stuck body-minutes 568 -> 110.

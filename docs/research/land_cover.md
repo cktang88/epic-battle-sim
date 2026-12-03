@@ -96,6 +96,7 @@ the change only delays such a rally.
 | Cowpens | base `open_woods` (new type) on the real (3DEP) ground; light woods on both flanks; marsh; stream; road | Base was grass (unsourced). 'The land was thickly covered with red oak and hickory, with little if any underbrush' (1781 accounts, collected by the NPS, Cowpens National Battlefield pages on its plants and battlefield restoration [S]); grazed by the cattle of the cow pens [S]. `open_woods`: men see and move under the canopy between the trunks. Trunk shadow n d = 100 trees/ha x 0.5 m = 0.05 per 10 m of sight line [U: density and diameter]; cover 0.9 [U]; foot 1.05, horse 1.2, wheels 1.5 [U]. | 32 seeds 68.4 -> 69.5 (Americans win 27/32 -> 25/32) |
 | Pydna | sea (Thermaic Gulf), Kitros lagoon (shallows), the low shore round both (marsh, ground <= 0.5 m), a 30 m wadable band on the sea's edge; the light woods stay only on dry ground | On the real ground (783bbfd) about 15% of the map was sea or lagoon at <= 0.5 m with no water on it, and the light woods (y 0-900) lay partly on the water. Traced from the DEM's contours (sea = its 0 m surface, lagoon = -0.2 m and below, shore = 0.5 m and below), simplified to 15 m, painted over the woods. Livy 44.42 [S, via grading/pydna.md]: the beaten foot 'threw away their arms and fled to the shore', some into the water, seeking the fleet. The 168 BC shoreline is taken as the modern one, and whether the lagoon was a lagoon or an open bay then is not known [U]. | 87.5 -> 87.8 |
 
+| Marathon | rocky hills (west), the Great Marsh with an open lagoon inside its fringe (new), the beach barrier, sea, stream | Lagoon added: the Great Marsh's mud was laid in 'a shallow lagoon behind a beach barrier' (Baeteman 1985) and that lagoon phase ended about 2400 cal BP, after 490 BC (Pavlopoulos et al. 2006, J. Coastal Research [S]; dating disputed by Jusseret & Baeteman 2011 [S]); Pausanias 1.32.7 [V]: 'a lake which for the most part is marshy. Into this ignorance of the roads made the foreigners fall in their flight'. Fringe width 100 m and wadable depth [U]. On main's 3 km map; the true-scale map is another agent's parked patch. | 84.4 -> 84.3 (noise); inv 0; audit seeds 1-4 unchanged except spread 13.8 -> 13.4 |
 Still to land (stacked on footing_k or held: section 4): Waterloo, Hydaspes, Thermopylae.
 
 ## 4. Still missing
@@ -122,6 +123,20 @@ Still to land (stacked on footing_k or held: section 4): Waterloo, Hydaspes, The
   load over the foot: Bekker's pressure-sinkage relation), and the knee-deep reports are of men-at-arms in 25-30 kg
   of harness. A sinkage that scales with each man's load is the missing input; until it exists the depth is not
   applied to anyone.
+
+Checked against the sources and left unchanged:
+
+- **Cynoscephalae, the mist.** Polybius 18.20.7 (Shuckburgh tr. p. 219 [V]): after a night of rain and thunder 'the
+  whole atmosphere descended from the clouds to the earth about the time of the morning watch', too dark to see
+  'even those who were quite close'; 18.22.2 [V]: Philip reinforces his covering force 'the mist at the same time
+  beginning to lift', and the main battle follows. Livy 33.7.9 (via circ_cynoscephalae_report.md [V]): the fog had
+  cleared before Philip decided on battle. The scenario starts at 08:30 with the main battle, so `fog: []` is right;
+  the night's rain stays as ground_wet 0.5.
+- **Hastings, the slope.** No primary account read here (William of Poitiers, Carmen, Wace, the Chronicle's 'grey
+  apple-tree') puts scrub on the slope; the flanks' wet ground and woods (Bennett p. 40 [S], conduct 3.1) are on
+  the map. The Malfosse (Orderic) lies on the flight route behind the English and its place is not known: not drawn.
+- **Hedge, orchard and sunken-lane values.** No sourced figures were found for hedge height, orchard density or the
+  Ohain lane's depth beyond Siborne's 'high and compact hedges' (p. 341 [V]); the library values stay [U].
 
 ## 5. Parked patches and their gates (December 2026)
 

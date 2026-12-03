@@ -96,6 +96,7 @@
      ]
     ]
    },
+   {"terrain": "shallows", "note": "The Great Marsh in 490 BC: its mud was laid down in 'a shallow lagoon behind a beach barrier, well protected from the sea' (Baeteman 1985, via Pavlopoulos et al. 2006 [S]), and that lagoon phase ended about 2400 cal BP, after the battle (Pavlopoulos et al. 2006, Journal of Coastal Research; the dating is disputed by Jusseret & Baeteman 2011 [S]). By Pausanias' day it was 'a lake which for the most part is marshy. Into this ignorance of the roads made the foreigners fall in their flight' (1.32.7, Jones tr. [V]). So the open water of the lagoon inside the marsh's fringe, about 100 m in from its edge [U], behind the beach barrier (the beach feature, painted after it). Wadable shallows [U: its depth].", "shape": "poly", "pts": [[2050, 250], [2450, 250], [2490, 820], [2100, 890], [2010, 600]]},
    {
     "terrain": "beach",
     "shape": "poly",
