@@ -1,0 +1,134 @@
+[
+ {
+  "name": "Hougoumont wood",
+  "terrain": "light_woods",
+  "seeds": [
+   [
+    2800,
+    2900
+   ]
+  ],
+  "clip": {
+   "ymin": 2755
+  }
+ },
+ {
+  "name": "Bois de Paris",
+  "terrain": "forest",
+  "seeds": [
+   [
+    7900,
+    3100
+   ]
+  ]
+ },
+ {
+  "name": "Bois du Ranson",
+  "terrain": "forest",
+  "seeds": [
+   [
+    6840,
+    3732
+   ]
+  ]
+ },
+ {
+  "name": "wood south of Smohain (Frischermont)",
+  "terrain": "forest",
+  "seeds": [
+   [
+    6200,
+    2560
+   ]
+  ],
+  "clip": {
+   "xmin": 6115
+  },
+  "exclude": [
+   [
+    6215,
+    2600,
+    6420,
+    2790
+   ]
+  ]
+ },
+ {
+  "name": "wood south of the Smohain brook",
+  "terrain": "forest",
+  "seeds": [
+   [
+    6744,
+    2401
+   ]
+  ]
+ },
+ {
+  "name": "wood west of Ohain",
+  "terrain": "forest",
+  "seeds": [
+   [
+    7395,
+    1106
+   ],
+   [
+    7121,
+    1361
+   ],
+   [
+    7496,
+    1461
+   ]
+  ]
+ },
+ {
+  "name": "wood south-west of Ohain",
+  "terrain": "forest",
+  "seeds": [
+   [
+    7971,
+    1939
+   ]
+  ]
+ },
+ {
+  "name": "wood north of the Lasne (east of Plancenoit)",
+  "terrain": "forest",
+  "seeds": [
+   [
+    6693,
+    4517
+   ]
+  ]
+ },
+ {
+  "name": "wood on the Lasne (east of Plancenoit)",
+  "terrain": "forest",
+  "seeds": [
+   [
+    6687,
+    4886
+   ]
+  ]
+ },
+ {
+  "name": "wood south-west of Rossomme",
+  "terrain": "forest",
+  "seeds": [
+   [
+    2812,
+    4997
+   ]
+  ]
+ },
+ {
+  "name": "wood west of the Bois du Ranson",
+  "terrain": "forest",
+  "seeds": [
+   [
+    6367,
+    3063
+   ]
+  ]
+ }
+]

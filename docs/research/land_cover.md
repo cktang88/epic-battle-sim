@@ -178,3 +178,123 @@ The knee-deep plough (section 4) needs a sinkage that differs between an archer 
   pressure against s_u(passes) = s_u0 x (1/S_t + (1 - 1/S_t) exp(-passes/P)), with s_u0 and P still unsourced.
   Not implemented.
 
+
+## 7. Real outlines from period maps (December 2026)
+
+The maps drew most woods, villages and enclosures as rectangles or four-point quadrilaterals placed by eye. Their
+outlines now come from period or near-period surveys, read in the scenario's own map frame:
+
+1. **Georeference.** `scripts/terrain/map_frame.py <battle>` is the DEM's frame both ways (map <-> lon/lat): the
+   rigid fit or anchor-and-bearing of `sites/<battle>.json`, plus the thin-plate residual warp where the site has one
+   (Waterloo), exactly as make_dem.py builds the ground. `outlines FILE` turns lon/lat outlines into `poly` features.
+   Any battle with a site entry can use it.
+2. **Period maps in the frame.** `scripts/terrain/period_map.py render` resamples a georeferenced historical map
+   into the map frame: an ArcGIS service (Wallonia's Ferraris 1777 and Vandermaelen 1846-54), a WMS layer (IGN's
+   Etat-major 1:40,000, 1820-66, and Cassini) or a scan with a WGS84 world file (archive.org's Digital Map Project).
+3. **Tracing.** `period_map.py woods` masks an engraved plan's tree stamps (dark, brown-grey, textured, at density;
+   saturated troop blocks excluded); `trace` takes the mask components under seed points chosen by eye on the plan,
+   closes them 15 m and simplifies the ring to 6 m, and writes lon/lat. Villages are digitised by hand round the
+   houses (about 15 m out for yards and gardens [U]). The outlines and their sources are kept in
+   `scripts/terrain/outlines/<battle>.json` (the trace seeds in `<battle>_trace.json`).
+4. **Applying.** `scripts/terrain/apply_outlines.py` replaces, deletes or inserts features, keeping each replaced
+   feature's ground kind and other keys (the outline's source goes in `outline_note`) and every other feature's text.
+   Woods go before roads and farms, because a later feature paints over an earlier one.
+
+ESA WorldCover 2021 and OpenStreetMap are modern: they are used only to check a place, never for an outline. Which
+features existed in the battle's year is decided from the sources; a feature with no period source is not drawn.
+
+### 7.1 Waterloo
+
+Source: W. B. Craan, *Plan du champ de bataille de Waterloo dit de la Belle Alliance* (Brussels 1816), surveyed
+after the battle by the verifier of the South Brabant land survey; archive.org `planduchampdebat00craa`, 16,253 x
+13,145 px at 600 dpi with a WGS84 world file [V: the plan read, south at the top]. Plan-to-ground error, measured on
+the overlay at the surveyed landmarks: Hougoumont ~20 m, Plancenoit church 22 m, Papelotte ~95 m [V]. Cross-checks:
+Ferraris' Carte de cabinet (1777) and Vandermaelen (1846-54), both SPW WMS [V]. Between 1777 and 1850 most of the
+woods east and south of the field were cleared, so neither bracket is used for an outline; Craan's is the year's.
+
+| feature | was | now | tag |
+|---|---|---|---|
+| Hougoumont wood (light_woods) | 260 x 320 m rectangle | Craan's wood south of the garden/orchard hedge (y 2755 kept), 10.6 ha; Siborne p. 341 gives 280 x 350 yd (8.2 ha). The wood with its star of rides is on Ferraris too. | [V] |
+| Bois de Paris (forest) | quadrilateral at x 6300-6800, y 3650-4250 | Craan's 'Bois de Paris', 92 ha, x 7400-8400, y 2500-4000. The old place is Craan's 'Landes' (heath): not drawn, there is no heath ground type [U]. Ferraris has the same wood, larger, as 'B. de Clocq'. | [V] |
+| Plancenoit (town) | 300 x 240 m rectangle | round Craan's houses, about 15 m out | [V] outline, [U] margin |
+| Plancenoit churchyard (wall) | 70 x 50 m rectangle 75 m east of the church | Craan's oval churchyard, ~70 x 50 m, 22 m from the surveyed landmark | [V] |
+| Smohain (town) | 110 x 80 m rectangle, 120 m south of the houses | round Craan's 'Smohain H.' houses | [V] outline, [U] margin |
+| ten woods (forest) | absent | Craan's woods inside the plan's sheet: Bois du Ranson (named), the wood south of Smohain by Frischermont (the chateau's walled garden and the hamlet's houses, which the stamp mask also caught, cut out by hand), south of the Smohain brook, west and south-west of Ohain (three), north of and on the Lasne east of Plancenoit, south-west of Rossomme, west of the Ranson. Density not on the plan: forest [U]. | [V] |
+| crops rectangle (1500-6500, 2150-3350) | crops over a crops base | removed: it painted the base's own type (no effect on any cell) | - |
+
+Kept as they are: the farm compounds (Hougoumont's walls, hedges and orchards to Siborne's plan, La Haye Sainte,
+Papelotte, La Haye), which are rectangular yards and were placed from Siborne. Not drawn: woods Craan cuts at the
+sheet's edge or title (south-west of Braine-l'Alleud, south of Plancenoit), the Landes, Frischermont chateau and its
+walled garden (a new strongpoint, for the Waterloo owner), the meadows of the Smohain valley.
+
+Results: section 7.6.
+
+### 7.2 Agincourt (not changed)
+
+Read in the frame (sites/agincourt.json: the traditional site, map north = true north): the Etat-major 1:40,000
+(IGN WMS GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40, surveyed in the 1830s) [V], the Cassini sheet (18th c., IGN WMS) [V]
+and WorldCover 2021 (modern check). The Etat-major shows no wood on the Azincourt side and one strip of wood
+(olive) north-west of Tramecourt (x ~1250-1450, y ~320-1000); the rest of the wooded ground round both villages is
+hedged closes planted with trees (blue-green with tree dots and hedge borders), from x ~700 (Azincourt) and x ~1150
+(Tramecourt), which would leave 450-600 m of open field at y 1200-1500 against Sumption's 750 yd (690 m) between the
+woods, which the scenario and its grading use. Cassini is schematic (two wood symbols). No survey of the woods of 1415
+was found: the chronicles name the woods but give no outline, and the closes of the 1830s are not the woods of 1415.
+The schematic woods stay. Open: the battlefield surveys (Sutherland 2005, the Azincourt 1415 centre) were not
+read here.
+
+### 7.3 Hastings (not changed)
+
+The scenario has no georeference (sites.json `hastings` is an empty stub; no map.dem), so no outline can be placed.
+Open: a site file (Battle Abbey's high altar, the traditional place of Harold's standard, as anchor) first; then the
+Ordnance Survey's first 6-inch sheets (1870s) as the near-period survey, with the marsh and woods judged against
+the sources in conduct/hastings.md.
+
+### 7.4 Cowpens (not changed)
+
+No period survey of the field's woods was found. The flank `light_woods`, the marsh circle and the stream are
+unsourced in shape and place [U] (the base `open_woods` is the sourced cover, section 3). Open: Babits (1998) maps
+the ravines and wet ground on the flanks; with it, the drainage heads of the 3DEP ground could place them.
+
+### 7.5 Austerlitz (not changed)
+
+The 23 villages are rectangles at the surveyed village centres (sites/austerlitz.json). The near-period surveys
+that would give their outlines, the Franciscan stable cadastre (Moravia 1824-1836) and the Second Military Survey
+(1836-1852), were not reachable from here (CUZK's archive WMS and mapire/Arcanum refused or need an account); the
+period battle plans found (David Rumsey: Alison's atlas 1848, a German atlas 'Schlacht bei Austerlitz') draw
+villages as symbols. Not changed; the ponds are already traced polygons.
+
+### 7.6 Waterloo gate
+
+Measured on main 4cc964f (los_own_k on), fastrel binary, seeds 1-16: fidelity 81.75 -> 81.13, Allies 16/16 both
+(single-battle noise at 16 seeds is of order 1 point; the same comparison with the old sight rule, 81.79 -> 80.72).
+inv 0 on seeds 1-4. Realism audit seeds 1-4 (base sd in brackets):
+
+| metric | base | outlines | diff (base sd) |
+|---|---|---|---|
+| face3_pct | 27.62 | 29.25 | +1.62 (4.05) |
+| face2_pct | 34.57 | 37.25 | +2.68 (4.72) |
+| idle_off | 0.24 | 0.19 | -0.04 (0.08) |
+| holes | 3.19 | 2.96 | -0.23 (0.21) |
+| spread | 10.77 | 11.22 | +0.45 (1.16) |
+| drift | 0.16 | 0.19 | +0.03 (0.03) |
+
+All within the seed spread.
+
+Drops traced (counterfactual evals, seeds 1-16, same binary):
+
+- **k_bulow_lobau 0.99 -> 0.61** (first contact 16:34 -> 16:00 in every seed). Bulow's 15th Brigade, cavalry and guns
+  arrive at 16:00 at x 6750-7080 (entry_note: 'the east edge of the Wood of Paris', placed on the old quadrilateral).
+  On Craan's map that ground is open Landes west of the Bois de Paris, with the Bois du Ranson round some arrival
+  points, and Domon's and Subervie's screens stand 500-800 m west at x 6250: the guns open on them at once. On the old
+  sight rule, restoring the old quadrilateral alone (16:00) or removing the woods under the arrival points alone
+  (16:00) did not bring it back; both together did (16:34, 0.99), because a gun standing in any forest saw through
+  every other forest (fixed in 4cc964f, los_own_report.md). With the sight rule fixed the drop is the same (16:00):
+  it is the arrival points, which stand on open heath in sight of the French screen. They are re-placed on Craan's
+  road through the real wood in the next landing (section 7.7).
+- **dp_zieten_left 0.45 -> 0.20** (Zieten's corps at 19:45 at x 6334 -> 6806). Without the two Craan woods on its
+  path from x 8950 (south-west of Ohain, south of the Smohain brook) 0.34: about half. The rest is Vivian's hussars:
+  in the trace (section 7.7, seed 1) the head of Steinmetz's column halts at x 6717 behind the 1st KGL Hussars, who
+  stand on the Allied left all evening; Siborne (p. 508-509 [V]) has Vivian's brigade leave for the centre when his
+  patrols report the Prussians on the Ohain road. Not in the scenario (Waterloo owner).
+- The rest are within two standard errors (derlon_repulsed 0.91 -> 0.78; guard_repulsed 0.89 -> 0.77;
+  dp_donzelot_ridge 0.64 -> 0.81 and dp_marcognet_ridge 0.75 -> 0.90 the other way).

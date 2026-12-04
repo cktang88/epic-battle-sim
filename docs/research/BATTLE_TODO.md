@@ -312,6 +312,17 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
 ### Waterloo (78.8; a087603 16 seeds)
+- [done land cover outlines] Woods, villages and the Plancenoit churchyard traced from Craan's 1816 plan (archive.org scan with
+  a WGS84 world file [V]) and placed by the DEM's own georeference (map_frame.py, outlines/waterloo.json): Hougoumont
+  wood, the Bois de Paris (moved 1.1 km east: the old quadrilateral stood on Craan's 'Landes', heath), ten woods new,
+  Plancenoit, Smohain; the no-op crops rectangle removed. On main 4cc964f seeds 1-16 81.75 -> 81.13 (Allies 16/16
+  both); inv 0 seeds 1-4; audit seeds 1-4 within the spread (land_cover.md 7.6). Drops traced there: k_bulow_lobau
+  16:34 -> 16:00 (Bulow's arrival points on the open Landes in sight of Domon) and dp_zieten_left 0.45 -> 0.20 (two
+  Craan woods on his path, and Vivian's hussars standing in his way).
+  [done 4cc964f] terrain.rs los(): cover of the viewer's ground type was skipped along the whole sight line (los_own_k).
+  [open] heath ground type for the Landes: no sourced footing or sight effect found (Siborne p. 492 has the
+  Lasne-Smohain plateau 'comparatively dry and firm', which is the ground, not the heath); not added. Frischermont
+  chateau and garden (a strongpoint, Siborne p. 497: Hacke's detachment 'occupied Frischermont').
 - [done terrain] Real ground (Copernicus GLO-30 warped onto the scenario's frame by six surveyed landmarks; Lion's
   Mound removed, the ridge soil cut for it restored [U]; terrain_sources.md). 16 seeds 79.6 -> 77.0. [open] The drop:
   d'Erlon's columns waiting at y 3300 stand on the real forward slope ~1,250 m from the Allied guns; once Charlet's
