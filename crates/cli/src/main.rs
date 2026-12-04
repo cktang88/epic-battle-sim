@@ -391,7 +391,12 @@ fn eval_run(path: &str, seed: u64) -> EvalRun {
     let mut w = load(path, Some(seed));
     w.run_to_end();
     let phys = (0..w.cmds.len()).map(|c| (w.cmds[c].id.clone(), w.phys_for_cmd(c))).filter(|x| x.1 .0.iter().any(|&n| n > 0)).collect();
-    EvalRun { res: w.evaluate(), sum: w.summary(), phys }
+    let sum = w.summary();
+    if std::env::var("BSIM_EVAL_RUNS").is_ok() {
+        let b: Vec<_> = sum.sides.iter().map(|x| format!("{}:{}", x.id, x.broken_t.map(|t| format!("{:.0}", t)).unwrap_or("-".into()))).collect();
+        eprintln!("RUN {} seed {} winner {} broke {}", path, seed, sum.winner.clone().unwrap_or("-".into()), b.join(" "));
+    }
+    EvalRun { res: w.evaluate(), sum, phys }
 }
 
 fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {

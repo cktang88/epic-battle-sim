@@ -750,3 +750,24 @@ Report: docs/research/audit/adversarial_regate_report.md.
 - [done] Austerlitz: Vandamme holds the Stare Vinohrady on Stutterheim's condition (the French in possession of the
   heights, zone staro_vinohrady), not 'col4 30% routed' [U] (3dac841). Sweep of the old threshold at 16 seeds:
   0.1/0.3/0.5/0.9 -> 77.06/77.14/77.27/75.23. Zone condition 77.80, fr 16/16; inv 0 on 1-4.
+- [done] Horse-archer set C (9371813) and loose_max_w 250 (938d577) re-gated on the 15 training battles only, 24
+  seeds, one binary: set C off -> +1.7 (threshold 16; Gaugamela +1.3, Cynoscephalae -1.2), loose_max_w 0 -> -0.6.
+  Neither default is worse on training: both kept. Their held-out gains no longer count as evidence.
+- [parked dpm/av_first_break_k0.patch, guard until Dec 5] first_break_k 1 -> 0 (b923a46). 15 x 24: 21 runs end with
+  both armies broken, none at Hydaspes; the old zone/loss rule gives the same victor in 20; in the other (Hastings
+  s19: Normans broke first, held the field) first-break names the English. The 9 unhistorical double-break victors
+  (Agincourt 3, Cynoscephalae 3, Pharsalus 2, Cowpens 1) are sim divergences, not a verdict-rule question.
+- [parked dpm/av_redress_fire_k0.patch, guard until Dec 6] redress_fire_k 1 -> 0 (a7d89e5): compensating and now
+  obsolete. Cowpens 16 seeds 68.3 -> 72.2 with it off (us 12 -> 16 of 16), 15 x 24 +8.4 (threshold 16). Open: the
+  router-pass share zeroes a 2-rank line in one passage (penetration / depth), and no source for a dressing rate
+  under fire was found; needs inv 15 x 1-4 and the audit before landing.
+- [parked dpm/av_own_melee_k2.patch, guard until Dec 6] own_melee_k (6901e55): the inequality never decided
+  (holds in 59,241 of 59,248 tests, f/p > 2 in 97%); the claimed Thermopylae gain is +0.15 at 16 seeds on today's
+  main (table model) and +2.2 under fire_geo + fire_sigma. own_melee_k 2 puts both sides in firegeo (flat shots
+  through the friend's backs counted; enemy share = absolute p_geo of the shots that cleared them): 15 x 24 +0.6 on the 8
+  battles it touches; long-range lobs now sit at the margin and hold about half the time. Adopt with default 2.
+- [open] Unsourced trigger thresholds, sweep 0.1/0.3/0.5/0.9 at 16 seeds (fidelity): Austerlitz col1 at Augezd
+  (a88a630) 77.0/77.1/77.3/77.2, dp_telnitz_held 0.68 at 0.1 else 0.86-0.88; Waterloo Kempt/Pack return (ebe7c9c)
+  79.6/79.3/79.5/79.4, k_cav_squares 0.69-0.76 flat; Thermopylae Hydarnes attack (af83986) 79.2/80.1/80.1/79.5,
+  th_d3_hydarnes 0.26 -> 0.49 monotonic. None sets the score; each is still [U]. Hydarnes' sourced ~06:45
+  departure (b070084) stays open until the column's length on the Anopaia (path width) is sourced.
