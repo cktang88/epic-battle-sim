@@ -1279,6 +1279,18 @@ pub struct Tuning {
     /// crawled at the 15% floor (Thermopylae: Hydarnes' Immortals on the Anopaia path at 0.07 m/s).
     /// Dressing is on the line's neighbours (line_dressing.md). 0 = old.
     pub dress_abreast_k: f32,
+    /// (dress_line_k) 1 = a body dresses its pace only on the bodies drawn up in its own line (neither
+    /// drawn up ahead of the other: Element::deployed_ahead, the relief's own test of which line a
+    /// body stood in), not on a body of the line behind it or ahead of it. The line's window was the
+    /// two bodies' half-depths plus 10 m along the front, so with deep bodies and close lines the
+    /// next line fell inside it: at Cannae (maniples 32 deep, 58 m, the lines 62 m apart, Polybius
+    /// 3.113.3) the hastati counted the principes diagonally behind them as line-mates 62 m back and
+    /// crept at the 15% floor (0.17 m/s) from 06:42 to contact while the principes and triarii, who
+    /// saw the line ahead of them as negative lead, came up into their backs.
+    /// Dressing is on the line's guides and neighbours (line_dressing.md; Asclepiodotus xii.11). The same
+    /// window held Hasdrubal's first line of horse (two lines 60 m apart) at 0.2 m/s. Adopted: 15 battles x
+    /// 16 seeds -5.9 (thr 20), inv 0, audit holes better (cannae_closeup_report.md). 0 = old.
+    pub dress_line_k: f32,
     /// (path_k) 1 = a formed body whose way to its destination crosses impassable ground (cliff,
     /// sea, river) or is much slower straight than round, marches by a route over the ground found
     /// by least-time search on the terrain grid (each cell's movement cost and slope, the same terms
@@ -3060,6 +3072,7 @@ impl Default for Tuning {
             hold_march_k: 1.0,
             aim_k: 1.0,
             dress_abreast_k: 0.0,
+            dress_line_k: 1.0,
             path_k: 1.0,
             unjam_k: 1.0,
             seize_k: 1.0,

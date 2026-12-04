@@ -2283,7 +2283,13 @@
     "deploy": "keep",
     "pace": "walk"
    },
-   "note": "Legions advance in deep order on the Iberians and Celts before them (each legion command on the enemy across its own front; Polybius 3.115.6-7: the wings came into action after the centre, the crescent being convex)"
+   "note": "Legions advance in deep order on the Iberians and Celts before them (each legion command on the enemy across its own front; Polybius 3.115.6-7: the wings came into action after the centre, the crescent being convex) [the legions close when the Roman horse is beaten: Polybius 3.115.5 [V, Shuckburgh] 'when the Carthaginians had got the upper hand in this encounter ... and began chasing the remainder along the river ... then the legionaries took the place of the light-armed and closed with the enemy'; Livy 22.47.4 [V, Roberts] 'about the conclusion of the contest between the cavalry, the battle between the infantry commenced'. 06:40 is only the earliest time [U]; before dress_line_k the legions crept at 0.17 m/s from 06:40 and met the crescent at 07:10-07:40 (cannae_closeup_report.md)]",
+   "when": {
+    "routed": {
+     "command": "rom_cav_r",
+     "frac": 0.5
+    }
+   }
   },
   {
    "at": "06:40",
@@ -2295,7 +2301,13 @@
     "deploy": "keep",
     "pace": "walk"
    },
-   "note": "Legions advance in deep order on the Gallic centre"
+   "note": "Legions advance in deep order on the Gallic centre [the legions close when the Roman horse is beaten: Polybius 3.115.5 [V, Shuckburgh] 'when the Carthaginians had got the upper hand in this encounter ... and began chasing the remainder along the river ... then the legionaries took the place of the light-armed and closed with the enemy'; Livy 22.47.4 [V, Roberts] 'about the conclusion of the contest between the cavalry, the battle between the infantry commenced'. 06:40 is only the earliest time [U]; before dress_line_k the legions crept at 0.17 m/s from 06:40 and met the crescent at 07:10-07:40 (cannae_closeup_report.md)]",
+   "when": {
+    "routed": {
+     "command": "rom_cav_r",
+     "frac": 0.5
+    }
+   }
   },
   {
    "at": "06:40",
@@ -2307,7 +2319,13 @@
     "deploy": "keep",
     "pace": "walk"
    },
-   "note": "Legions advance in deep order on the Iberians and Celts before them (each legion command on the enemy across its own front; Polybius 3.115.6-7: the wings came into action after the centre, the crescent being convex)"
+   "note": "Legions advance in deep order on the Iberians and Celts before them (each legion command on the enemy across its own front; Polybius 3.115.6-7: the wings came into action after the centre, the crescent being convex) [the legions close when the Roman horse is beaten: Polybius 3.115.5 [V, Shuckburgh] 'when the Carthaginians had got the upper hand in this encounter ... and began chasing the remainder along the river ... then the legionaries took the place of the light-armed and closed with the enemy'; Livy 22.47.4 [V, Roberts] 'about the conclusion of the contest between the cavalry, the battle between the infantry commenced'. 06:40 is only the earliest time [U]; before dress_line_k the legions crept at 0.17 m/s from 06:40 and met the crescent at 07:10-07:40 (cannae_closeup_report.md)]",
+   "when": {
+    "routed": {
+     "command": "rom_cav_r",
+     "frac": 0.5
+    }
+   }
   },
   {
    "at": "06:50",

@@ -3660,6 +3660,8 @@ impl World {
                 // only bodies facing the same way share a line to dress on; (dress_abreast_k) and only
                 // those abreast of it, not one of its own file or column, in its rear or ahead
                 let abreast = self.tun.dress_abreast_k <= 0.0 || gap > -0.25 * e.width.min(f.width);
+                // (dress_line_k) and only those drawn up in its own line, not the line behind or ahead
+                let abreast = abreast && (self.tun.dress_line_k <= 0.0 || !(e.deployed_ahead(f) || f.deployed_ahead(e)));
                 if V2::from_bearing(f.facing).dot(face) > 0.9 && abreast {
                     sum += -rel.dot(face);
                     n += 1;

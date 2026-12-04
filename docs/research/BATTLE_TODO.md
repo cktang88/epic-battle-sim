@@ -252,6 +252,21 @@ when they land work. Keep entries short and link to the audit report.
   WP Gesta and the Carmen.
 
 ### Cannae (77.8; eb95df5 16 seeds)
+- [done this landing, cnw_] User: 'maniples lined up front to back, not in contact' (07:30 s1). Root cause found:
+  the dressing window (half-depths + 10 m) took the line behind as line-mates for 58 m-deep maniples 62 m apart, so
+  the hastati crept at the 15% floor (0.17 m/s) for 50 min and the principes/triarii walked into their backs; also
+  Hasdrubal's first line of horse (0.2 -> 1.3 m/s). dress_line_k (default 1): dress only on the body's own drawn-up
+  line (deployed_ahead). Exposed: the legions' 06:40 advance was [U]; now they close when the Roman horse is routed
+  (Polybius 3.115.5, Livy 22.47.4 [V]). 15 x 16 -5.9 (thr 20), Cannae 78.8 -> 76.9 (d0700 horse clocks; battle
+  ~20 min earlier), inv 0, audit holes better. Roman foot in contact 07:00-09:00 (s1-8) 0.219 -> 0.246; the
+  contact-or-closed-behind 'mass' 0.476 -> 0.482. cannae_closeup_report.md
+- [blocked lattice] The rest of the user's report is the rigid box: 54% of Roman foot samples 07:00-08:00 (s1) are
+  marching/charging held by a friend > 30 s (median 378 s), maniples queued nose to tail behind the engaged ones;
+  a 29 x 58 m box can neither compress (Polybius 3.113.3) nor merge into the mass the wings crowd into (3.115.7).
+  Handed to the cell lattice with an acceptance measure (scripts/analysis/mass_contact.py; cannae_closeup_report.md 5).
+- [open, cohesion owners] With the approach fixed the hastati are 'repulsed' at low loss minutes after contact
+  (s1: 8 centre maniples 07:03-07:19) where Polybius has the crescent give way; this now sets how long the front
+  stays in contact.
 - [done (Cannae real-ground commit)] Real ground (GLO-30 on Kromayer's site, Schlachten-Atlas 1922 Blatt 6; terrain_sources.md
   Cannae). The Aufidus on the Roman right (Polybius 3.113.3, Livy 22.47.3) is physically impossible on this ground: the
   flank stands at 33 m, the cavalry ground at 33-42 m, the floodplain at 9-12 m, nearest river-level ground 555 m off.
