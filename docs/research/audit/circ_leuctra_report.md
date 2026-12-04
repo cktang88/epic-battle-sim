@@ -582,3 +582,108 @@ Spartiates forward out of their line (seed 1: the Spartiates' cohesion at the co
   Perseus]: "in one point alone your horsemen have the advantage -- flight is safer for them than it is for us"):
   with move_follow_k it changes no Leuctra run at 8 seeds (the horse is no longer near the foot); its own gate was
   stopped part way to make room for move_follow_k.
+
+## 11. Adversarial review of 86b19ed and 70405d2 (arv_, 2026-12-04; traces on 70405d2, gate on 784f473)
+
+Binary fastrel; exploration at 16 seeds (Leuctra, Agincourt, Cynoscephalae, Pydna), decision at 24. Debug prints
+used for the traces below lived in a scratch worktree only (BSIM_ARV: army_rule's frac, theta, reserve, committed
+strength every 30 s; BSIM_ARVMF: every follow-up roll that move_follow_k turns from 'ordered' to temptation).
+
+### 11.1 reserve_order_k: confirmed
+
+Counterfactual, Leuctra 16 seeds on 784f473, one switch off at a time (army break time, s after 12:59):
+
+| | breaks | seeds that change |
+|---|---|---|
+| all on | 11/16 | |
+| reserve_order_k 0 | 10/16 | s7 2520 -> none, s9 1620 -> 3480, s14 6510 -> 8160 |
+| reserve_will_k 0 | 11/16 | none (bit-identical: the will term is inert at Leuctra on this main) |
+| army_rout_k 0 | 11/16 | s2, s5, s7-s11, s14, s16: 1-15 min later |
+
+Trace s7 with reserve_order_k 0: from 14:12 the Spartan frac stays at 0.437 against rule_theta 0.68-0.69 =
+0.36 x (1 + 1834/2067); 1834 is the seven allied bodies standing at the camp under their withdraw order. With the
+switch the reserve drops to the Lacedaemonian rear bodies and the army breaks at 13:42 (42%). The claim holds: the
+reserve term, and only the allies in it, held the threshold up. Caveats (not refutations): the formula's reserve
+multiplier is uncapped, so 7,000 uncommitted allies against 2,300 committed Lacedaemonians nearly double theta
+before any order; and the allies' withdraw trigger (`routed spartan_army 0.3 or leader_lost`) has a threshold no
+source gives (Xen. 6.4.14 says only "when they saw the right being pushed back") [U]. reserve_will_k is the sourced
+statement of Xen. 6.4.15 but moves no Leuctra run; it extends unwilling_k's w (no parallel rule). reserve_order_k
+extends the reserve definition army_rule already has (free to march where the general sends it); the nearest
+existing notion, `left` (left the field by order), drops a body from the army count altogether, which a withdrawing
+body has not done, so it is not a duplicate.
+
+### 11.2 army_rout_k: confirmed (sourced), the cost is elsewhere
+
+The project's source for the rule, morale_cohesion.md 8, defines the army state as "the fraction of frontline units
+in Routing or Broken, weighted by their combat value": Routing and Broken count alike, whole. Nothing supports 0.5.
+The 25-40% threshold is calibrated on units broken (army_rule 2's count); army_rule 1 mixes it with the casualties
+of standing bodies, which is the open approximation, not the routing weight. Where the -4.7 comes from (16 seeds,
+army_rout_k 1 vs 0, same winners 13:3 and 12:4):
+- Agincourt s15: French break 11:31 (53%) instead of 11:53. Per-command count at 11:30: van_a 1231/1653 vs 960, i.e.
+  the vanguard bodies already in rout; the mounted wings add 273+367 of 780 either way. The break is inside the
+  graded window (11:30-14:30); what is lost is disp_main_1145 (75 -> 44%) and fr_captured_total (38 -> 12%): the
+  general retreat empties the press before the main battle is in it. The divergence underneath is the French
+  vanguard routing as bodies at ~11:10-11:28, where the sources have it packed and unable to fly ("the living fell
+  on top of the dead"); that is the cohesion-collapse / press mechanism others own, which a half count was hiding.
+- Cynoscephalae: the Macedonian army breaks 1-15 min earlier, fewer killed (cyn_mac_killed 19 -> 6%, mac_losses 56 ->
+  44%): the killing after the break, not the break, is short.
+Verdict: the switch is the rule's own definition; the score drop is masked divergences (vanguard rout in the press,
+post-break killing), not a compensation. Minor: the old-rule count above army_rule (sides.bad_frac, read only by
+army_news' rally odds) still uses 0.5; inert while army_news is 0.
+
+### 11.3 move_follow_k: wrong as implemented (keyed on the mode, not the order); fixed
+
+The claim is "a body under a move order". The code tested the body's Mode::Move, which command.rs also sets on a
+relieving line under an attack order while it comes up to the interval (relief_iv_k, relief_line_k >= 2). Every
+roll the switch changed, 15 battles x seeds 1-8 with move_follow_k 0 (MF log, distinct body/foe pairs):
+
+| battle | body (command order) | foe | historical? |
+|---|---|---|---|
+| Leuctra | Boeotian horse (Move: re-form) | Lacedaemonian horse | the intended case |
+| Agincourt | English archers, Camoys (Move: advance to bowshot) | French van/main, army broken | English stood (Gesta 13): consistent with hold |
+| Waterloo | Domon, Subervie chasseurs (Move) | routing Prussian hussars | marginal; no score change |
+| Cynoscephalae | Macedonian left tail (Move: march column) | a routing elephant | correct to suppress |
+| Cynoscephalae | Roman ala sinistra triarii/principes (**Attack**, relief Move) | broken Macedonian right | Romans followed up (conduct P4-P5, Polyb. 18.26 [S]) |
+| Pydna | legio I/II, alae triarii/principes (**Attack**, relief Move) | broken phalanx, army broken | the slaughter of the phalanx (conduct P6, Livy 44.42 [S]) |
+
+So the switch also took the sourced follow-up from the Roman supporting lines at Pydna and Cynoscephalae. Fix: the
+test keys on the command's order being a move order (and the body in Move mode). Counterfactual, 16 seeds (historical
+fidelity score): Pydna
+77.8 (as landed) / 77.7 (switch off) / 77.7 (fixed: same as off); Cynoscephalae 69.9 / 70.7 / 70.3 (half restored:
+the rest is the Macedonian march column, correctly suppressed); Leuctra and Agincourt identical to as-landed (P1
+fix kept: horse broken by foot and Band zeroed unchanged). Gate (battle fidelity): 15 x 8 seeds, 13 battles bit-identical, and
+Cynoscephalae and Pydna to 24 seeds: summed +0.25 (thr 16; Cynoscephalae 77.17 -> 77.32, Pydna 87.82 -> 87.92), same
+winners. Equivalence: the final code at default equals the A/B variant on 15 x seeds 1-4 (identical runs). Inv 0 on 15 x seeds 1-4.
+Audit seeds 1-4 (mean, sd): Pydna face3 7.03 (0.82) -> 6.53 (1.32), idle_off 2.44 -> 2.02, holes 2.23 -> 2.10, drift_idle
+unchanged; Cynoscephalae face3 9.95 -> 9.81, idle_off 1.14 (0.28) -> 1.25 (0.49), edge 0.51 -> 0.43: within the seed sd.
+Written insert-only (a second `holding` line), so the 70405d2 lines stay. The
+principle-3 question: the switch extends the existing hold exemption, it adds no parallel rule.
+
+### 11.4 The pursuit risk: the post-break +0.8 standing demoralization, not army_news as such
+
+Trace, seed 9 (army breaks 13:27): allied hoplites 3 at morale 0.77, Steady, nearest enemy 445 m, marching to the
+camp under its withdraw order. At the break: -0.14 (the one-time 0.15 x (1.3 - 0.6q) shock), then drain column A
+0.04/min with every other column 0 (no loss, no fire, no contagion; recovery +0.01-0.02/min); Shaken 13:32, Wavering
+13:36, Routing 13:40 at the trench, nearest enemy 437 m. The allies are cut down after that (spartan pursuit
+casualties 7,461 in that run). Counterfactuals, Leuctra 16 seeds (allies dead median / pass; army breaks;
+k_no_camp_fight pass):
+
+| | allies dead | army breaks | camp fight check | break times |
+|---|---|---|---|---|
+| base | 0.274 / 44% | 62% | 44% | |
+| army_news 1 | 0.001 / 75% | 38% | 19% | changed (the bundle moves the break too) |
+| m_army_drain 0 | 0.007 / 62% | 44% | 31% | changed (pre-break drain too) |
+| no +0.8 at the break (scratch toggle) | 0.047 / 50% | 62% | 38% | identical, all 16 seeds |
+| demoralization decays (900 s) without army_news | 0.003 / 62% | 56% | 31% | changed |
+| general retreat keeps the allies' camp order | 0.357 / 38% | 62% | 44% | identical: not the cause |
+
+The underlying factor is that the army break adds a permanent, undecaying, distance-free +0.8 to the side's
+demoralization, which m_army_drain turns into -0.048 morale/min on every body for the rest of the day, in or out
+of contact: any formed body in an ordered withdrawal is routed in ~10-15 min. Only the +0.8 counterfactual leaves
+every break time unchanged, so it isolates the factor; army_news (19 read sites, -53.4 suite) removes it along
+with much else. Its proper form already exists in the engine: a one-time, distance-weighted news shock (news_shock,
+the army_news elite shock) with the level decaying over demor_decay_s. Not landed here: it changes every battle's
+post-break phase, so it needs its own suite gate by the morale owners. Note the cost it uncovers: with the allies
+alive, k_no_camp_fight falls (the Boeotian follow-up reaches the camp and fights the standing allies; Xen. 6.4.14:
+the Thebans did not storm it) and the side's dead fall to 0.05-0.06 against Xenophon's ~0.09-0.12, because the
+Lacedaemonian wing dies too little (0.23 against 0.39-0.50) once the allies' deaths no longer fill the total.

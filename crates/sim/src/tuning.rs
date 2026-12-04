@@ -2250,7 +2250,12 @@ pub struct Tuning {
     /// Lacedaemonian horse to the Spartiates' front, was charged there and fled through its own
     /// Sacred Band: circ_leuctra_report.md 10.2). Adopted (default 1): local 15 x 16 seeds -3.0
     /// (thr 20; Agincourt -1.1, Cynoscephalae -1.4, Leuctra -0.4, 10 battles bit-identical); inv 0
-    /// on 15 x 1-4.
+    /// on 15 x 1-4. Keyed on the command's order being a move order, not on the body's Move mode
+    /// alone (adversarial review, circ_leuctra_report.md 11): relief_iv_k / relief_line_k put a
+    /// relieving line under an attack order in Move mode while it comes up to the interval, and the
+    /// mode test had also taken the follow-up from the Roman triarii and principes coming up behind
+    /// a broken phalanx at Pydna and Cynoscephalae (conduct/pydna.md P6, Livy 44.42; conduct/
+    /// cynoscephalae.md P4-P5, Polyb. 18.26 [S]: the Romans followed up the broken phalanx).
     pub move_follow_k: f32,
     /// (plate_blow_k) 1 = a hand blow against a man in plate harness (unit `plate_mm`) defeats it
     /// with the probability that the blow's energy (attacker `blow_j`, default 60-130 J, the

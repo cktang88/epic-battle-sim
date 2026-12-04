@@ -1536,6 +1536,10 @@ impl World {
                     // (move_follow_k) nor does a body marching where it was sent (a move order: to
                     // re-form, change front, take post), which is not its follow-up of a beaten foe
                     let holding = self.els[i].mode == Mode::Hold || (self.tun.move_follow_k > 0.0 && self.els[i].mode == Mode::Move);
+                    // the move is its command's order, not a relieving line under an attack order
+                    // stepping up to the interval in Move mode (command.rs relief), which keeps the
+                    // follow-up of the beaten foe in front of it (circ_leuctra_report.md 11.3)
+                    let holding = holding && !(self.els[i].mode == Mode::Move && self.cmds[self.els[i].cmd].order.as_ref().map_or(true, |o| o.spec.kind != crate::scenario::OrderKind::Move));
                     let ordered = pursue_ok || free || (!told && matches!(policy, Some(crate::scenario::PursuitPolicy::Limited)) && (!holding || my_foe));
                     // veterans keep their ranks (Caesar's cohorts; Cromwell's horse rallied where Rupert's
                     // pursued) and levies break them (the fyrd at Hastings). PROVISIONAL weights: the
