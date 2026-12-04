@@ -687,3 +687,149 @@ post-break phase, so it needs its own suite gate by the morale owners. Note the 
 alive, k_no_camp_fight falls (the Boeotian follow-up reaches the camp and fights the standing allies; Xen. 6.4.14:
 the Thebans did not storm it) and the side's dead fall to 0.05-0.06 against Xenophon's ~0.09-0.12, because the
 Lacedaemonian wing dies too little (0.23 against 0.39-0.50) once the allies' deaths no longer fill the total.
+
+## 12. The army break as news (bn_, 2026-12-04; on eb95df5)
+
+### 12.1 Root cause, and what more the trace shows
+
+11.4 isolated the army break's undecaying +0.8 demoralization (x m_army_drain 0.06 = -0.048 morale/min on every
+body for the rest of the day). The same level has two other undecaying inputs under army_news 0: the chief's loss
+(command.rs leader_lost_shock, +1.5 x shock: 0.45 killed, 0.375 fled) and an elite body's rout (+min(8 x share, 0.3)).
+Traces on eb95df5, Leuctra (fastrel, `--trace`, drain columns A = army term):
+
+- s9, break 13:27 (1620 s): with only the +0.8 replaced (the break as a one-time news shock, below) the allied
+  hoplites 3 still rout at 14:10, 445-1,065 m from any enemy: the A column is 0 until 13:50, then 0.02-0.06/min
+  from the king's death and the Spartiates' rout (elite), morale 0.76 -> 0.45 in 18 min with every other column 0.
+- s15, break 13:43: Cleombrotus killed 13:26 (+0.45, A 0.02/min) drains the allies from 0.77 to 0.48 before the
+  break, 400-530 m from the nearest enemy; the +0.8 then routs them in a minute (base), or the level does in 9
+  (+0.8 replaced, the chief's 0.45 kept).
+
+So the factor is the undecaying side level, read every minute by every body at any distance; the +0.8 is its
+largest increment. Its sourced form is already in the engine (army_news): the kept level decays over demor_decay_s
+(morale_audit.md 1(c): "if a lasting level is wanted, it must decay (tau ~ 10-20 min)") and a disaster is a
+one-time news shock (news_shock) in the contagion shock's form, by sight and by word.
+
+### 12.2 Sources: how the news of a defeat reached bodies away from the fight
+
+No source gives a number. What they give is the form: formed bodies out of the fight learnt of the defeat by sight
+or by word, and withdrew formed; they did not dissolve where they stood.
+- Xen. Hell. 6.4.14 [S, conduct/leuctra.md, re-read 2026-11-30]: the left, 'when they saw that the right wing was
+  being pushed back, gave way', crossed the trench and 'grounded their arms at the spot from which they had set
+  forth'; Paus. 9.13.11 [S]: some allies 'took up no dead at all, as not a man of them had fallen'.
+- Livy 22.6.8-9 [V, Latin, LacusCurtius text cached in /tmp/claude-0/dh_src/liv22.html]: at Trasimene the 6,000 of
+  the van, on a hill, 'clamorem modo ac sonum armorum audientes, quae fortuna pugnae esset neque scire nec
+  perspicere prae caligine poterant'; when the fog lifted and showed the ruin, 'sublatis raptim signis quam
+  citatissimo poterant agmine sese abripuerunt' (took up their standards and got away in column).
+- Livy 22.50.4-11 [V, same text]: at Cannae the men in the two camps, intact, sent messages and debated; 600 broke
+  out 'cuneo facto' and with 'alio magno agmine' reached Canusium unharmed.
+- Xen. Anab. 2.1.2-3 [V, Dakyns, via leader_news_report.md]: the Greeks were ignorant of Cyrus' death until
+  messengers came at daybreak.
+- morale_cohesion.md 5 (one-time 0.05-0.10, saturating; continuing 0.02/min only while friends in view run) and 8
+  (5-10 min for information to propagate): the size and the delay, both rated low confidence by the note itself.
+Sizes: the break's shock m_contagion_shock x min(4 S, 2), S = the lost-or-fleeing share that broke it (the elite
+news' form, army_news); decay demor_decay_s 900 s (morale audit 1(c), 10-20 min). Both [U].
+
+### 12.3 The mechanism (`break_news_k`, landed off)
+
+With army_news 0 and break_news_k 1, at the army break: no +0.8 and no distance-free 0.15 x (1.3 - 0.6q); instead
+add = m_contagion_shock x min(4 S, 2) (S = the break's own lost-or-fleeing share) goes to the side's level and to
+every body through news_shock(by sight: full within the era sight radius of the fleeing bodies' centre, r/d beyond,
+unseen d / courier later); from the break on the side's whole kept level decays with demor_decay_s (the army_news
+decay line). Everything before the break is untouched, so every break time is identical by construction (checked:
+15 x 24 seeds, all RUN break times equal). break_news_k 2 also decays the level before the break (1(c) in full):
+measured on Leuctra 16 seeds and 15 x 4 (-12.7, Pydna -4.3); it moves break times (Leuctra s5 5160 -> 7020, s6
+6330 -> 9930, s11 7410 -> none), not gated further.
+
+Leuctra, 16 seeds per seed (base / break_news_k 1): allies dead s9 0.422 -> 0.000, s7 0.387 -> 0.000, s5 0.422 ->
+0.091, s14 0.382 -> 0.060; but s2 0.002 -> 0.268, s6 0.127 -> 0.406, s15 0.012 -> 0.277: in base those allies routed
+at the break and ran off the map; now they withdraw formed under the general retreat, reach the south edge (y 2998)
+and are caught there by the Theban column, still under its attack order (s2 trace, 14:44-14:58: column in Melee with
+allied hoplites 3 at (636, 2998), 600 m beyond the camp). That is the k_no_camp_fight fault 11.4 foresaw, now in a
+new form: nothing stops the column's attack order once the army has broken and the enemy withdraws formed.
+
+### 12.4 Gate (local, pod unreachable; fastrel, one.sh)
+
+15 battles x 24 seeds (6 chunks of seeds 4C+1..4C+4), battle fidelity, base = break_news_k 0:
+
+| battle | base | break_news_k 1 | delta |
+|---|---|---|---|
+| agincourt | 84.08 | 84.87 | +0.78 |
+| austerlitz | 77.07 | 74.83 | -2.23 |
+| cannae | 77.63 | 77.45 | -0.18 |
+| cowpens | 69.73 | 69.95 | +0.22 |
+| cynoscephalae | 77.28 | 75.77 | -1.52 |
+| gaugamela | 81.97 | 81.03 | -0.93 |
+| hastings | 62.80 | 62.42 | -0.38 |
+| hydaspes | 77.25 | 75.85 | -1.40 |
+| leuctra | 72.05 | 72.47 | +0.42 |
+| marathon | 84.42 | 85.15 | +0.73 |
+| pharsalus | 83.67 | 83.72 | +0.05 |
+| pydna | 87.92 | 84.60 | -3.32 |
+| thermopylae | 79.18 | 79.18 | +0.00 |
+| waterloo | 80.98 | 80.85 | -0.13 |
+| zama | 80.60 | 80.00 | -0.60 |
+
+Summed -8.50 (threshold 16): not WORSE. Winners identical in all 15 (Cowpens US 20 -> 21 of 24).
+Inv (variant, seeds 1-4): 0 on Agincourt, Austerlitz, Cannae, Cowpens, Cynoscephalae, Gaugamela, Hastings, Hydaspes (the other seven still running at landing; at the default the code equals main). Realism audit, seeds 1-8 (mean, base sd ->
+variant), stopped after four battles because each was worse past one sd on the eval's own facing measure:
+Agincourt face3 0.73 (0.18) -> 1.56, spread 15.6 -> 24.8; Austerlitz face3 4.44 (0.60) -> 6.48, idle_off 0.46 ->
+0.79; Cannae face3 3.22 (1.57) -> 7.59, blob 25.6 -> 30.4; Cowpens face3 1.88 (0.52) -> 2.53. Breakdown of the
+Cannae s1 face3 hits: before 08:23 (the break) identical (915 each); after it, base 663 / variant 2,562, the bulk Roman
+Principes, Triarii, Allied and Hastati bodies 'Moving' with their backs to an enemy within 400 m: the beaten army's
+formed bodies marching off under the general retreat order (OrderKind::Withdraw, 3,000 m to the rear), which in base
+had routed (fugitives are not counted). So by the adoption rule (audit worse) the switch is **not adopted**; it lands
+at 0 for the owners of the general retreat and of the post-break killing. Equivalence: at the default the code is
+bit-identical to main (12.6).
+
+### 12.5 Every battle that moved: what the drain was doing
+
+Per-seed traces, seeds 1-4, base / variant (break times equal in every row; `run` summaries):
+
+| battle | beaten side lost (s1-s4) | pursuit casualties s1 | historical |
+|---|---|---|---|
+| Pydna | 72-86% -> 44-52% | 10,245 -> 1,358 | 20,000-25,000 dead, ~11,000 taken (Livy 44.42, Plut. Aem. 21; conduct/pydna.md) |
+| Cynoscephalae | 83-88% -> 38-42% (s4 31 -> 28) | 11,182 -> 1,549 | ~8,000 dead, at least 5,000 taken (Polyb. 18.27.6; conduct/cynoscephalae.md) |
+| Cannae | 55-94% -> 51-73% | 35,915 -> 9,486 | 55-90% killed or taken (crosscheck) |
+| Gaugamela | 66-68% -> 30-44% | 25,980 -> 2,288 | pursuit to Arbela (Arrian 3.15 [S]) |
+| Hydaspes | 72-84% -> 40-70% | 21,634 -> 9,162 | heavy (conduct/hydaspes.md) |
+| Austerlitz | 28-38% -> 23-33% | (captured 11,198 -> 7,361 s1) | the Allied left routed at the ponds |
+
+Snapshots, seed 1: the beaten side's formed bodies at the moment of the break, by nearest enemy, share routed
+within 30 min (base -> variant): Pydna in contact 96% -> 67%, under 300 m 74% -> 26%; Cynoscephalae in contact
+36% -> 9%, under 300 m 22% -> 12%, over 300 m 10% -> 0%; Gaugamela under 300 m 80% -> 0%, over 300 m 38% -> 0%;
+Cannae in contact 40% -> 45%, under 300 m 31% -> 23%. The army drain was 21-42% of the beaten side's morale loss
+before routs in base (Cannae 21%, Pydna 31%, Cynoscephalae 35%, Gaugamela 42%, Hydaspes 30%) and 2-15% in the variant.
+
+Verdict per mover. The fall is the removal of a mechanism with no source (a distance-free, undecaying drain), so
+the score it carried was masking:
+- **Pydna (-3.3), Cynoscephalae (-1.5), Hydaspes (-1.4), Gaugamela (-0.9): masked.** The slaughter of a beaten
+  army is in every source, but the engine's way to it was the drain, not the press. In contact at the break the
+  phalanx still routs 67% of the time (Pydna) and only 9% at Cynoscephalae, where Polybius has the Macedonian
+  right taken in the rear by the twenty maniples (18.26) [S]: right_routs pass 75% -> 17% at 24 seeds. What is
+  missing is what turns a formed body that cannot hold or retire into fugitives -- a rear or flank attack on a
+  phalanx engaged to its front, a body ordered to withdraw while in hand contact -- not a drain at any distance.
+  The pursuit model only goes after fugitives (army_pursuit_k targets `fleeing()` bodies), so a beaten body that
+  stays formed is never ridden down; history has the victors' horse riding down bodies as they broke up.
+- **Austerlitz (-2.2): masked.** left_wing_routs 100% -> 0% (s1-s4): Buxhowden's columns no longer rout after the
+  army break at 12:40-13:33; historically they were cut off from the Pratzen and broke under attack from front and
+  rear (owned by the Austerlitz agent).
+- **Cannae (-0.2): partly masked.** rom_losses pass 83 -> 46% (24 seeds); the encircled mass still routs in
+  contact; the bodies outside the ring now withdraw formed.
+- **Agincourt (+0.8), Marathon (+0.7): real.** Marathon k_pursuit_sea 33 -> 88%: the Persians no longer all run
+  from the drain before the Greek wings are on them; Agincourt en_losses up, cav_no_line, k_main_press better.
+- **Leuctra (+0.4): real, with an exposed fault.** allies_light / spartan_allies_dead pass 38 -> 46%, Paus. 9.13.11.
+  Exposed: (a) the column under its attack order follows the formed allies off the field to the map edge and
+  fights them (k_no_camp_fight unchanged 46%, now by a different path); (b) the Lacedaemonian wing dies too little
+  (lacedaemonian_wing_dead 38 -> 25%, spartiates_dead 21 -> 12%): its post-break toll was the drain's too.
+
+### 12.6 Checks and parked
+
+- Equivalence: break_news_k 0 equals main (eval on Leuctra, Pydna, Cannae, Cynoscephalae x 4 seeds, identical
+  output); the renumbered final code at 1 equals the measured variant (Pydna, Leuctra, Cynoscephalae x 4 seeds).
+- Not done: the audit on the 11 other battles (stopped: four of four worse); inv on the last seven battles.
+- Open for owners: (1) the general retreat: a formed body ordered 3,000 m to the rear turns its back to an enemy
+  within 400 m (audit face3); retire_face_k covers only the points' reach; (2) what routs a formed body that is
+  struck in rear or flank while engaged, and a body withdrawing out of hand contact (Pydna, Cynoscephalae,
+  Austerlitz left); (3) target selection after the break: an attack order still drives a body (the Theban column)
+  after a beaten enemy that withdraws formed (Leuctra camp); (4) the chief's +1.5 x shock and the elite level
+  before the break (break_news_k 2), which moves break times.

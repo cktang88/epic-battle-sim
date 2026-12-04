@@ -1225,6 +1225,10 @@ impl World {
             return;
         }
         for s in 0..self.sides.len() {
+            // (break_news_k 2) the kept demoralization fades before the break too
+            if self.tun.army_news <= 0.0 && self.tun.break_news_k >= 2.0 {
+                self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();
+            }
             // (chief_rumour_k) he shows himself: alive, with a body of his army out of hand contact
             if self.sides[s].chief_rumour {
                 let c = self.sides[s].root_cmd.and_then(|r| self.chief_of(r));
@@ -1257,6 +1261,10 @@ impl World {
                 }
             }
             if self.sides[s].broken {
+                // (break_news_k) once the army has broken, its kept demoralization fades
+                if self.tun.army_news <= 0.0 && self.tun.break_news_k > 0.0 && self.tun.break_news_k < 2.0 {
+                    self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();
+                }
                 continue;
             }
             // (victor_holds) an army breaks in the face of an enemy that still stands; once every
@@ -1455,6 +1463,23 @@ impl World {
             if frac > thr {
                 self.sides[s].broken = true;
                 self.sides[s].broken_t = Some(self.t);
+                // (break_news_k) the break as news: a one-time shock by sight and word from where the
+                // army is seen running, and a level that fades (Tuning::break_news_k)
+                let news = self.tun.army_news <= 0.0 && self.tun.break_news_k > 0.0;
+                if news {
+                    let f = |x: f32| (4.0 * x).min(2.0);
+                    let add = self.tun.m_contagion_shock * f(frac.max(0.0));
+                    self.sides[s].demoralization += add;
+                    let (mut sw, mut sp) = (0.0f32, V2::ZERO);
+                    for e in self.els.iter().filter(|e| e.side as usize == s && e.active() && e.state.fleeing()) {
+                        sw += e.men;
+                        sp = sp + e.pos * e.men;
+                    }
+                    let at = if sw > 0.0 { sp * (1.0 / sw) } else { self.sides[s].root_cmd.and_then(|c| self.cmd_centroid(c)).unwrap_or(V2::ZERO) };
+                    let r = self.era_sight_r();
+                    self.news_shock(s, at, r, add, 0.0, None, true);
+                } else
+                // (break_news_k 0) the old standing level: +0.8, never fading
                 if self.tun.army_news <= 0.0 {
                     self.sides[s].demoralization += 0.8;
                 }
@@ -1469,7 +1494,7 @@ impl World {
                 let name = self.sides[s].name.clone();
                 self.event("army_broken", s as i32, -1, -1, format!("The {name} army breaks! ({:.0}% lost or fleeing)", frac * 100.0));
                 for e in self.els.iter_mut() {
-                    if e.side as usize == s && e.fighting() {
+                    if e.side as usize == s && e.fighting() && !news {
                         e.morale -= 0.15 * (1.3 - 0.6 * e.quality);
                         // logged with the army drain (column 5) so the drain tables show it
                         e.mdrain_acc[5] += 0.15 * (1.3 - 0.6 * e.quality);

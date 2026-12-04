@@ -2049,6 +2049,35 @@ pub struct Tuning {
     /// (Leuctra +1.0, Agincourt +0.1, the other 13 bit-identical), spartan_army_breaks 21 -> 33%;
     /// inv 0 on 15 x 1-4 (circ_leuctra_report.md 10).
     pub reserve_order_k: f32,
+    /// (break_news_k) 1 = (with army_news 0) the army's break is news, in the form of the elite
+    /// news (army_news): a one-time shock m_contagion_shock x min(4 S, 2), S = the lost-or-fleeing
+    /// share that broke it (morale_cohesion.md 5: one-time 0.05-0.10, saturating), delivered by
+    /// news_shock by sight and by word from where the army is seen running (the fleeing bodies'
+    /// centre; full within the sight radius, r/d beyond, unseen d / courier later: morale_cohesion.md
+    /// 8, 5-10 min to propagate), and the same size added to the side's demoralization; from the
+    /// break on, the kept level fades over demor_decay_s (morale_audit.md 1(c): a lasting level must
+    /// decay, 10-20 min), so the chief's loss and the elite's flight stop draining the beaten army's
+    /// bodies for the rest of the day too, and every break time is unchanged. Replaces the
+    /// undecaying, distance-free +0.8 (which m_army_drain turned into -0.048 morale/min on every
+    /// body for the rest of the day, in or out of contact) and the distance-free one-time
+    /// 0.15 x (1.3 - 0.6q). Sources for the form: formed bodies away from the fight learnt of the
+    /// defeat by sight or word and withdrew formed: Xen. Hell. 6.4.14 (the Spartan left, seeing the
+    /// right pushed back, gave way, crossed the trench and grounded arms at the camp) with Paus.
+    /// 9.13.11 (some allies 'took up no dead at all, as not a man of them had fallen'); Livy
+    /// 22.6.8-9 (Trasimene: the 6,000 of the van on a hill heard only the shouting, and when the fog
+    /// lifted and showed the ruin took up their standards and got away 'quam citatissimo poterant
+    /// agmine'); Livy 22.50.4-11 (Cannae: the men in the two camps, intact, debated and broke out to
+    /// Canusium); Xen. Anab. 2.1.2-3 (the Greeks ignorant of Cyrus' death until messengers came).
+    /// The sizes are the elite news' [U]. 2 = the kept level also fades before the break (1(c) in
+    /// full; it moves break times: measured, not gated). Landed off (default 0; circ_leuctra_report.md
+    /// 12): 15 x 24 seeds -8.5 (thr 16, not WORSE; break times identical, winners unchanged; Leuctra
+    /// +0.4, Pydna -3.3, Austerlitz -2.2, Cynoscephalae -1.5, Hydaspes -1.4: the beaten army's
+    /// post-break losses halve -- pursuit casualties Pydna s1 10,245 -> 1,358 -- because the drain
+    /// was what routed its formed bodies, in contact and out of it); but the realism audit is worse
+    /// (face3 +1 sd or more on every battle measured: the beaten army's formed bodies now march off
+    /// under the general retreat order with their backs to an enemy within 400 m instead of routing).
+    /// 0 = old.
+    pub break_news_k: f32,
     /// (driven_k) 1 = men driven on by their officers' whips (a doctrine with `driven`) have the
     /// will to close that the lash gives them: will_to_close is 1, so unwilling_k does not hold
     /// them short, while their own low motivation still sets their morale and how soon they break.
@@ -3071,6 +3100,7 @@ impl Default for Tuning {
             reserve_will_k: 1.0,
             army_rout_k: 1.0,
             reserve_order_k: 1.0,
+            break_news_k: 0.0,
             driven_k: 1.0,
             screen_k: 1.0,
             last_stand_k: 0.0,
