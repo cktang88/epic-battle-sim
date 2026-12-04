@@ -14,7 +14,7 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
-- [wip lattice, phase 1 done] The body model: every element was one rigid box plus 8 cosmetic segments; the viewer drew
+- [wip lattice, phase 1 done 8ef9741; README screenshots retaken on the lattice viewer] The body model: every element was one rigid box plus 8 cosmetic segments; the viewer drew
   the box with its front set back by `seg` (folds: the "X's in lines", audit `xself` 0.04-4.02 a snapshot), and the
   rigid footprints are behind the stuck/friend-held faults (stuck_report.md). Replacing it with a cell lattice as the
   physical model (docs/design/lattice.md). Phase 1 (`lattice_k` 1, engine default 0, viewer always on): cells,

@@ -227,7 +227,7 @@ ordered to withdraw (4: steps back facing); a refused flank and a square forming
 
 ## 6. Status
 
-- 2026-12-04: design written. **Phase 1 implemented** (`lattice_k` 1, default 0 in the engine; the WASM viewer
+- 2026-12-04: design written. **Phase 1 landed (8ef9741)** (`lattice_k` 1, default 0 in the engine; the WASM viewer
   always runs it): crates/sim/src/lattice.rs (cells, slots from the frame + `seg`, PBD bonds with slot-distance rest
   lengths, rectangle contact friend and enemy, ground), dots.rs places each man in his cell, web/app.js draws the
   cells (soft blobs far off, a faint shadow under the men close in, front cue, standard marker; no box outline, no
@@ -238,6 +238,8 @@ ordered to withdraw (4: steps back facing); a refused flank and a square forming
   render step (`sim_advance` of minutes: 8 sub-steps of up to 450 s), flinging men 1-2 km off (Cannae 07:30:
   mean 930-2,100 m off their body -> 13-21 m); loose-order figures were drawn on ruled files and read as lines
   crossing where two screens passed (now scattered over their files).
+- README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
+  DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 
 ## 7. Measurements
 
