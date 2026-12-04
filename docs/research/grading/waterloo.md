@@ -276,7 +276,10 @@ therefore computed from the sourced start, the distance and the sourced pace.
     14:00.
   - The divisions went "in echelons by the left, with intervals of 400 yards": Allix, then Donzelot, then
     Marcognet, then Durutte.
-  - They set out from the corps' position, 1,300-1,400 m from the crest (dp_derlon_deployed).
+  - They set out from the corps' position, 1,300-1,400 m from the crest (dp_derlon_deployed). **Provenance error
+    (corrected in section 10):** Houssaye gives no such distance; 1,300-1,400 m is Wikipedia's morning position. Houssaye
+    has the battery suspend its fire "to permit the infantry of d'Erlon to pass", i.e. the columns started behind the
+    battery line, as in Siborne.
 - **Pace:** *Règlement concernant l'exercice et les manoeuvres de l'infanterie du 1er août 1791* [V] (archive.org
   bub_gb_oVAf_0KIv-gC; 1825 printing bub_gb_E8hRU7bnL4UC, art. 208). The pace is two feet (0.65 m); the pas
   accéléré is 100 a minute; "dans la charge ... ce pas pourra être porté jusqu'à cent vingt par minute". That is
@@ -319,3 +322,63 @@ Houssaye's.
 - Unchanged: dp_donzelot_ridge and dp_marcognet_ridge stay 0.06 and dp_quiot_lhs 0.06. The sim's columns start
   1,300 m out at 13:45 and reach the line at about 14:25, after the dispositions' sampling times (see the note
   above); this is now a scenario question, not a grading one.
+
+## 10. d'Erlon's attack graded on attested events, not on the march model (2026-12-04, adversarial review)
+
+**Why section 9 was circular.** Its windows were computed as *sourced start + distance / drill pace*. The scenario
+uses the same start and the engine marches at about the same pace, so the checks graded the march model against
+itself (hillclimb_review.md, top 10 no. 1). Its Houssaye column also used a 1,300-1,400 m start that is Wikipedia's,
+not Houssaye's (see the note added to section 9). Corrected provenance: both Siborne (p. 385) and Houssaye (bk III
+ch. III.iii) start the columns behind the battery on the intervening ridge, so the "Houssaye" bounds in section 9 were
+40-60 min too late.
+
+**Attested clock times read** [V] (none is derived from a pace):
+- The advance: Uxbridge, "very large masses of the Enemy, both D'Erlon's Cavalry and Infantry (supported, too, by a
+  tremendous discharge of Artillery from all parts of their line), moving upon our left ... at about 1.30 p.m."
+  (Waterloo Letters, ed. Siborne 1891, No. 5 p. 8). Siborne 1848 pp. 391-392: the order "about half past one, or
+  perhaps a quarter before two o'clock". Houssaye bk III ch. III.iii: the battery opens at "nearly half-past one" and
+  the infantry passes it "after a half-hour's cannonade" (~14:00).
+- The repulse: Siborne 1848 p. 435, "the French were repulsed in their grand attack upon the Centre and Left ... It
+  might be about half past two o'clock."
+- The heavy cavalry's charge, by its officers: Lord E. Somerset, "About 1 p.m., simultaneously with the attack on the
+  left of the high road" (Waterloo Letters ~p. 41); Clark Kennedy (Royals), "somewhere about one o'clock or a little
+  sooner, but I cannot be certain as to time" (No. 35 ~p. 67); Tomkinson (16th LD), "being about one o'clock" (No. 59).
+  These are an hour earlier than Uxbridge's own 13:30, who gave the order to charge after seeing the advance, and than
+  Siborne, who had these letters. Watches on the field disagreed by up to an hour (Nofi 1998 p. 182 via Wikipedia);
+  they are recorded, not used.
+- Picton's death: in the bayonet fight at the hedge, before the charge (Houssaye bk III ch. III.iv); no clock time
+  in any source read.
+
+**Envelope.** d'Erlon's attack ran from the advance (~13:30) to the repulse (~14:30). Each check is now graded on it:
+
+| Check | Section 9 (pace-derived) | Now (attested) |
+|---|---|---|
+| k_derlon_ridge | 14:01 sd 25 | 14:00 sd 30 (centre and half-width of 13:30-14:30) |
+| picton_killed | 13:36-14:26 | 13:30-14:30 |
+| derlon_repulsed | 13:33-15:00 | 13:30-14:45 (Siborne's "about half past two" + 15 min) |
+| k_quiot_lhs | 13:33-14:17 | 14:00-14:30 (latest attested start, Houssaye, to the repulse; the farm is ~500 m from the battery line, the first resistance per Siborne p. 393) |
+| dp_donzelot_ridge, dp_marcognet_ridge, dp_quiot_lhs, dp_kempt_hedge | scored at 13:55-14:04 | reported, not scored (aspect `setup`), sampled at 14:15 |
+
+The four dispositions lose their score because no source gives the clock time at which the columns stood there: any
+time chosen inside the envelope is a pace assumption. Their positions are still printed in the eval.
+k_heavies, k_counter_charge, dp_union_charge, dp_household_charge and union_destroyed are unchanged (they follow the
+fight at the hedge; the eyewitness times above conflict and are recorded).
+
+**Test of circularity** (24 seeds, the same sims graded three ways; local regrade of identical runs):
+
+| Sim | Wikipedia windows (pre-69d4d7a) | Section 9 windows (69d4d7a) | Attested envelope (this section) |
+|---|---|---|---|
+| without 97dd4d8 (columns start 1,300 m out) | 77.50 | 78.07 | 80.15 |
+| with 97dd4d8 (start at the inner brow, main) | 79.03 | 79.65 | 81.09 |
+| 97dd4d8's effect | +1.53 | +1.58 | +0.94 |
+
+- 69d4d7a's +0.57 came only from its windows (sims identical): circular, superseded here.
+- 97dd4d8 is **not** circular: its start place is attested by both authors, and its gain holds under the Wikipedia
+  windows (+1.53), which it could not have been tuned to, and under the attested envelope (+0.94). The 12:45 order time
+  and the exact spot stay [U]. With it, contact comes at 14:02 (24-seed median) against 14:14 without it, and the
+  heavies at 14:20 against 14:28.
+- The +1.44 from section 9 to this section on main is the four unscored dispositions (they lost 1.23, 1.09, 0.76 and
+  0.18 points), not a sim change. Their 14:15 sample: Donzelot 0.81, Marcognet 0.85, Quiot 0.77, Kempt 0.73 on main
+  against 0.19, 0.27, 0.51, 0.77 without 97dd4d8.
+- Still failing on history, not on windows: picton_killed (0.34: Picton is killed in the window in 1 of 24 runs), derlon_repulsed
+  (0.77: the rout comes at 14:51, after Siborne's ~14:30), k_counter_charge (0.11), dp_union_charge (0.09).

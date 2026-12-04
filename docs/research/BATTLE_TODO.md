@@ -364,6 +364,14 @@ when they land work. Keep entries short and link to the audit report.
   - [done, data] d'Erlon's divisions move up at 12:45 to the inner brow behind the Grand Battery (Siborne pp. 385,
     391-392; Houssaye pp. 190, 193 agree on the place). 24 seeds 78.07 -> 79.63; inv 0; audit idle_off +0.30 (se 0.10)
     from post-charge cavalry and the LHS garrison facing away, not the moved columns [open]. art_fire_report.md 18.
+  - [done, grading; adversarial review of 69d4d7a/97dd4d8] 69d4d7a's windows were start + distance / pace, the march
+    model graded against itself, and credited Wikipedia's 1,300-1,400 m start to Houssaye. Regraded on attested events
+    only: the advance ~13:30 (Uxbridge, Waterloo Letters No. 5 p. 8; Siborne pp. 391-392; Houssaye) to the repulse ~14:30
+    (Siborne p. 435): k_derlon_ridge 14:00 sd 30, picton_killed 13:30-14:30, derlon_repulsed 13:30-14:45, k_quiot_lhs
+    14:00-14:30; the four d'Erlon dispositions reported, not scored (no attested clock time). Same 24 sims graded three
+    ways: 97dd4d8 is +1.53 (Wikipedia windows), +1.58 (69d4d7a), +0.94 (attested): not circular. Main 79.65 -> 81.09 from
+    the unscored dispositions. [open] picton_killed 0.34 (killed in 1 of 24 runs), derlon_repulsed 0.77 (rout at 14:51),
+    k_counter_charge 0.11, dp_union_charge 0.09. grading/waterloo.md 10.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

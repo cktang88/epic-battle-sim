@@ -9154,21 +9154,21 @@
   {
    "id": "derlon_repulsed",
    "grade": "B",
-   "desc": "d'Erlon's columns are repulsed (rout) between 13:15 and 14:45",
+   "desc": "d'Erlon's columns are repulsed (rout) after the advance (~13:30) and by Siborne's 'about half past two' (p. 435), +15 min for 'about'. Window: the attested envelope of d'Erlon's attack, from the advance (about 13:30: Uxbridge, Waterloo Letters (1891) No. 5 p. 8 [V] 'about 1.30 p.m.'; Siborne 1848 pp. 391-392 [V] 13:30-13:45; Houssaye bk III ch. III.iii [V] the battery opens 'nearly half-past one') to the repulse (Siborne 1848 p. 435 [V] 'about half past two o'clock'). grading/waterloo.md 10.",
    "kind": "routs",
    "command": "derlon",
    "frac": 0.4,
-   "from": "13:33",
-   "to": "15:00"
+   "from": "13:30",
+   "to": "14:45"
   },
   {
    "id": "picton_killed",
    "grade": "C",
-   "desc": "Picton is killed in the d'Erlon fight (13:30-14:30)",
+   "desc": "Picton is killed at the hedge in the bayonet fight with Donzelot's column (Houssaye bk III ch. III.iv [V]), before the heavy cavalry's charge; no source gives the minute. Window: the attested envelope of d'Erlon's attack, from the advance (about 13:30: Uxbridge, Waterloo Letters (1891) No. 5 p. 8 [V] 'about 1.30 p.m.'; Siborne 1848 pp. 391-392 [V] 13:30-13:45; Houssaye bk III ch. III.iii [V] the battery opens 'nearly half-past one') to the repulse (Siborne 1848 p. 435 [V] 'about half past two o'clock'). grading/waterloo.md 10.",
    "kind": "leader_killed",
    "command": "picton",
-   "from": "13:36",
-   "to": "14:26"
+   "from": "13:30",
+   "to": "14:30"
   },
   {
    "id": "union_destroyed",
@@ -9447,9 +9447,10 @@
   {
    "id": "dp_donzelot_ridge",
    "grade": "B",
+   "aspect": "setup",
    "kind": "disposition",
    "command": "donzelot",
-   "at": "14:01",
+   "at": "14:15",
    "pos": [
     4470,
     2120
@@ -9458,14 +9459,15 @@
    "facing": 0,
    "facing_sd": 20,
    "spread_sd": 15,
-   "desc": "Donzelot's division, one deep column of 8-9 battalions with a front of 160-200 files, has come up the slope 'a little after 13:00 ... advancing at about 13:30' and meets Picton's line at the hedge east of La Haye Sainte (Wikipedia [S]): one axis of advance, facing north, bodies on one bearing. Map frame: Mont-St-Jean crest and Ohain road y 2000-2040, Brussels road x ~4000, La Haye Sainte (3965,2240), Hougoumont (2750,2650), Papelotte (5600,2340), La Belle Alliance ridge y ~3400, Plancenoit (5450,4450), Bois de Paris (6300-6800,3650-4250). [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "Donzelot's division, one deep column of 8-9 battalions with a front of 160-200 files, has come up the slope 'a little after 13:00 ... advancing at about 13:30' and meets Picton's line at the hedge east of La Haye Sainte (Wikipedia [S]): one axis of advance, facing north, bodies on one bearing. Map frame: Mont-St-Jean crest and Ohain road y 2000-2040, Brussels road x ~4000, La Haye Sainte (3965,2240), Hougoumont (2750,2650), Papelotte (5600,2340), La Belle Alliance ridge y ~3400, Plancenoit (5450,4450), Bois de Paris (6300-6800,3650-4250). [derivation: docs/research/grading/waterloo.md, section 8] Reported, not scored (aspect setup): no source gives the clock time at which the column stood here, so a timed position would test the march model, not history (grading/waterloo.md 10); sampled at 14:15, inside the attested envelope 13:30-14:30."
   },
   {
    "id": "dp_marcognet_ridge",
    "grade": "B",
+   "aspect": "setup",
    "kind": "disposition",
    "command": "marcognet",
-   "at": "14:04",
+   "at": "14:15",
    "pos": [
     4850,
     2120
@@ -9474,14 +9476,15 @@
    "facing": 0,
    "facing_sd": 20,
    "spread_sd": 15,
-   "desc": "Marcognet's division in deep column on Donzelot's right, echeloned ~400 paces, at the hedge against Pack's brigade (Wikipedia [S]); facing north on one axis. [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "Marcognet's division in deep column on Donzelot's right, echeloned ~400 paces, at the hedge against Pack's brigade (Wikipedia [S]); facing north on one axis. [derivation: docs/research/grading/waterloo.md, section 8] Reported, not scored (aspect setup): no source gives the clock time at which the column stood here, so a timed position would test the march model, not history (grading/waterloo.md 10); sampled at 14:15, inside the attested envelope 13:30-14:30."
   },
   {
    "id": "dp_quiot_lhs",
    "grade": "B",
+   "aspect": "setup",
    "kind": "disposition",
    "command": "quiot",
-   "at": "13:55",
+   "at": "14:15",
    "pos": [
     3990,
     2300
@@ -9489,14 +9492,15 @@
    "pos_sd": 150,
    "facing": 0,
    "facing_sd": 30,
-   "desc": "Quiot's division against La Haye Sainte, one brigade on its south and west sides and one on its east (Wikipedia [S]). [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "Quiot's division against La Haye Sainte, one brigade on its south and west sides and one on its east (Wikipedia [S]). [derivation: docs/research/grading/waterloo.md, section 8] Reported, not scored (aspect setup): no source gives the clock time at which the column stood here, so a timed position would test the march model, not history (grading/waterloo.md 10); sampled at 14:15, inside the attested envelope 13:30-14:30."
   },
   {
    "id": "dp_kempt_hedge",
    "grade": "B",
+   "aspect": "setup",
    "kind": "disposition",
    "command": "kempt",
-   "at": "14:01",
+   "at": "14:15",
    "pos": [
     4600,
     1980
@@ -9504,7 +9508,7 @@
    "pos_sd": 80,
    "facing": 180,
    "facing_sd": 20,
-   "desc": "Kempt's brigade at the hedge of the Ohain road meeting Donzelot's column with a volley and the bayonet (Picton: 'Charge! Hurrah!'; Wikipedia [S]); facing south. [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "Kempt's brigade at the hedge of the Ohain road meeting Donzelot's column with a volley and the bayonet (Picton: 'Charge! Hurrah!'; Wikipedia [S]); facing south. [derivation: docs/research/grading/waterloo.md, section 8] Reported, not scored (aspect setup): no source gives the clock time at which the column stood here, so a timed position would test the march model, not history (grading/waterloo.md 10); sampled at 14:15, inside the attested envelope 13:30-14:30."
   },
   {
    "id": "dp_union_charge",
@@ -9713,8 +9717,8 @@
     "bylandt"
    ],
    "state": "first_contact",
-   "at": "14:01",
-   "sd": 25,
+   "at": "14:00",
+   "sd": 30,
    "mode": "any",
    "desc": "d'Erlon's columns, advancing from ~13:30 over ~1,000 m, reach the ridge and Picton's and Bylandt's brigades (Wikipedia [S]). Missile or melee. Time: disposition dp_*_ridge (13:55)."
   },
@@ -9725,8 +9729,8 @@
    "a": "quiot",
    "b": "baring",
    "state": "engaged",
-   "from": "13:33",
-   "to": "14:17",
+   "from": "14:00",
+   "to": "14:30",
    "sd": 20,
    "mode": "any",
    "desc": "Quiot's brigades attack La Haye Sainte on its south and west and east sides (Wikipedia [S]). Missile or melee."
