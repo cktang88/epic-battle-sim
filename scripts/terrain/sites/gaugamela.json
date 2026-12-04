@@ -1,0 +1,10 @@
+{
+ "scenario": "scenarios/gaugamela.json",
+ "dem_cell": 10, "smooth_m": 20, "mask_classes": [10, 50], "mask_frac": 0.3, "mask_dilate": 1, "contour": 2,
+ "bearing": 90.0,
+ "bearing_note": "anchor pinned; map north = true bearing 90 [S]/[U]: the Macedonians came over the Mahad hills from the west, camped on them and saw the Persians 30 stades (~5.5 km) off on the plain toward Tell Gomel, whose line followed the stream 5-6 km east of the hills (Marciak, Sobiech et al., Remote Sensing 13 (2021) 904, 3-4 and fig. 2 [S, read]; Arrian 3.9.3-4 via them); the stream (OSM, the Gomel/Khazir tributary) runs true north-south at 43.475 E between 36.60 and 36.67 N, so the scenario's Persian line along map x lies along it and the Persians face west (map south)",
+ "landmarks": [
+  {"name": "Rear of the Persian centre on the stream west of Tell Gomel", "map": [3400, 1150], "ll": [36.615, 43.4749],
+   "src": "Marciak, Sobiech et al., Remote Sensing 13 (2021) 904 [S, read]: the Macedonian final camp on the hills west of Mahad, 'about 5-6 km distant from the Al-Khazir River (which must have marked the contour of the Persian line)', with a commanding view of the plain toward Tell Gomel (fig. 2); the stream is the one in the GLO-30 data and OSM 5.5-6 km east of the hills' foot (43.41 E), 43.4749 E at the latitude of the middle of the camp hills (36.615 N, fig. 2) [U]; on the scenario's Persian army axis (x 3400) 130 m behind the levy reserve (y 1280) [U]. Tell Gomel (Gaugamela; Pleiades 874478, Barrington 89 F4, 36.5733 N 43.4943 E [S]) lies 4.7 km south-south-east of this point, behind the Persian left"}
+ ]
+}

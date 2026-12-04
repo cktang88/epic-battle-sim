@@ -339,3 +339,47 @@ idle_off 0.49 -> 0.57, sd 0.24-0.49). Per phase (16-seed medians, base -> ground
   153 min, Carthaginian loss 0.051, k_libyan_w_flank 0.25, d0930_car_lib_w 0.44, i.e. back to base. It is the
   sourced ground acting through general mechanisms; kept.
 
+### Gaugamela (331 BC)
+
+**Site [S].** The plain west of Tell Gomel (Gir-e Gomel) on the Navkur plain, the 'northern hypothesis': Tell Gomel is
+the only site north of Jebel Maqlub associated with the battle, and the scholars who take a side follow it more often
+than the Karamleis region (fifteen works against five in the count of Marciak, Sobiech et al., 'Potentialities and
+limitations of research on VHRS data: Alexander the Great's military camp at Gaugamela on the Navkur Plain', Remote
+Sensing 13 (2021) 904, p. 3 [S, read]); a GIS viewshed study finds it consistent with the sources' visibility (hills
+hiding the armies from each other at ~12 km, full view from hills ~5.5 km off: Arrian 3.9.3-4, Curtius 4.12.15-24),
+the Karamleis and Qaraqosh sites not (Marciak, Szypula, Sobiech and Pirowski, Iraq 83 (2021), abstract [S]).
+Alternatives: Karamleis (Karamlesh), Qaraqosh, Tell Aswad and a mound south of Wardak, all south of Jebel Maqlub
+(ibid.). Note: the brief's 'Stein's identification' is not borne out: 'on the authority of A. Stein, Karamleis, in
+particular, has become the most well-known identification of Gaugamela, south of Jebel Maqlub' (Marciak et al. 2021,
+p. 3); Stein did not propose Tell Gomel.
+
+**Frame [S]/[U].** Marciak et al. put Alexander's final camp on the hills west of Mahad, 'about 5-6 km distant from the
+Al-Khazir River (which must have marked the contour of the Persian line)', overlooking the plain toward Tell Gomel
+(p. 4, fig. 2). The stream in GLO-30 and OSM 5.5-6 km east of the hills' foot (the Gomel, a Khazir tributary) runs true
+north-south at 43.475 E from 36.60 to 36.67 N. The scenario's Persian line runs along map x with the Persians facing
+map south, so map north = true 90 (the Persians face west, toward the hills and the Macedonian approach) and the
+anchor puts the rear of the Persian centre (map 3400,1150, 130 m behind the levy reserve) on the stream at the
+latitude of the middle of the camp hills (36.615 N, fig. 2) [U]. Which way along the stream the lines lay is not in
+any source read. Tell Gomel (Pleiades 874478, Barrington 89 F4 [S]) lies 4.7 km south-south-east of the anchor,
+behind the Persian left. The Macedonian line (y 3000) lands 4.0 km east of the hills' foot; the scenario's baggage
+camp zone (y 4450) 2.5 km from it, on the plain (not the fortified camp on the hills).
+
+**Ground.** GLO-30, woods and built-up masked (2.9%). The plain falls 26 m over the map's 7 km from true north to south
+(map x, 0.4%) and rises 5-20 m westward toward the hills behind the Macedonians: the 'levelled' ground of Arrian 3.13
+is in fact an even plain. Replaces an unsourced 4 m ridge behind the Macedonians (kept in `map.heights_note`). The
+stream itself is not drawn as a feature (no historical channel sourced); it shows in the ground as a 1-5 m dip behind
+the Persian reserve.
+
+**Results** (16 seeds, same binary, origin/main 86b19ed engine; identical on 70405d2). Decomposition: unsourced 4 m ridge (base) 81.0;
+no relief at all (the DEM flattened, ridge gone) 80.5; real ground 81.9. Macedonians 16/16 in all; inv 0 on seeds
+1-4; audit seeds 1-4: holes 2.25 -> 1.20 and idle_off 0.24 -> 0.10 better beyond the seed spread, face3 2.05 -> 2.10
+within it, face3_pct 34.3 -> 38.7 worse (sd 2.2). Gains: k_phalanx_centre 0.84 -> 0.98, gau_d0715_per_left 0.73 ->
+0.84, k_wedge_darius 0.62 -> 0.70, k_flank_fight 0.66 -> 0.73. One drop traced: `gap` (Simmias' taxis first in
+contact 07:15-09:00, Arrian 3.14.4) 0.75 -> 0.58, pass 8/16 -> 1/16. Most of it is the unsourced ridge going
+(flattened counterfactual: pass 3/16, mostly no contact at all); the rest is the real ground: the
+centre scythed chariots, refused by Polyperchon's taxis at 06:52 (seeds 1-3, 5, 6 of 1-6), fall back 300 m and
+re-charge; in seeds 1-3 and 6 they rout at 07:03-07:05. Seed 1 traced: re-charge at 06:59 into the interval at the
+right end of Simmias' taxis (contact at x 3910 against its right end at x 3815), melee 07:01-07:03, rout; so the taxis' first contact is a chariot at 07:00, before the window (base: the same chariots broke at 06:54 or
+kept refusing). Chariots running through the phalanx's intervals are Arrian's (3.13.6), so this is the checkpoint
+taking any first contact, not a wrong halt; not tuned. The refusal draw itself (`refuse_k` x target steadiness x
+aspect) is unchanged: Simmias stands Steady, morale 1, cohesion 1 at 07:00 in both.

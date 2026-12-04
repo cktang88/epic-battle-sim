@@ -15,7 +15,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ## Engine-wide items that more than one battle depends on
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
-  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site). Thermopylae built and parked (see
+  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (Tell Gomel). Thermopylae built and parked (see
   its section). Left on primitives, site or frame too uncertain: Marathon (3 km schematic of a 9 km plain), Pharsalus
   (site disputed), Cynoscephalae (Hammond 1988 not read; frame derived from the deployments), Zama. Pydna on Hammond's site (Morelli 2021). Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
   sup_hold ring deadlock found on it, sup_cycle_k).
@@ -644,7 +644,14 @@ when they land work. Keep entries short and link to the audit report.
 - [open] Persian foot bowmen under an attack order stand "Firing" at 3 m where `close_fire_m` bars their bows; a
   close-to-melee switch (Hdt. 9.62) was tried, did not move P3, and was not kept.
 
-### Gaugamela (80.6; a087603 16 seeds)
+### Gaugamela (81.9; 86b19ed + real ground, 16 seeds)
+- [done (Gaugamela real-ground commit)] Real ground (GLO-30 on the plain west of Tell Gomel, the northern hypothesis,
+  Marciak et al., Remote Sensing 13 (2021) 904; terrain_sources.md Gaugamela). An even plain (26 m fall over 7 km,
+  5-20 m rise toward the hills), replacing an unsourced 4 m ridge. 16 seeds 81.0 -> 81.9 (flattened counterfactual
+  80.5), Macedon 16/16; inv 0; audit holes and idle_off better, face3_pct 34 -> 39 worse (sd 2.2).
+- [open] `gap` 0.75 -> 0.58: mostly the ridge's removal; on the real ground the centre chariots re-charge through the
+  interval at Simmias' right end at ~07:00, so the taxis' first contact falls before 07:15. The checkpoint takes any
+  first contact; it should exclude chariots (grading item, not a sim fault).
 - [done docs] Phase pass (circ_gaugamela_report.md): P1-P2 match; P3 chariots before the cavalry fight is
   Diodorus 17.58.2's order (Arrian has the reverse), so not a divergence; chariot attrition low (chariots_l 0.36),
   the javelin-men evade instead of meeting them (Arrian 3.13.5-6).

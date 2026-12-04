@@ -14,23 +14,9 @@
   "height": 5600,
   "cell": 20,
   "base": "open",
-  "heights": [
-   {
-    "type": "ridge",
-    "pts": [
-     [
-      1500,
-      4800
-     ],
-     [
-      5500,
-      4800
-     ]
-    ],
-    "width": 300,
-    "h": 4
-   }
-  ],
+  "dem": {"file": "terrain/gaugamela.u16", "nx": 701, "ny": 561, "cell": 10.0, "scale": 0.01, "offset": 336.0, "source": "Copernicus DEM GLO-30 (ESA/Airbus; produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus 2014-2018 provided under COPERNICUS by the European Union and ESA), EGM2008 heights; woods and built-up (ESA WorldCover 2021 v200 classes [10, 50], >0.3 of a pixel, dilated 1 px) replaced by the harmonic surface over the open ground; cubic-spline resampled to 10.0 m, Gaussian 20 m. scripts/terrain/make_dem.py gaugamela; sites.json has the landmarks and their sources.", "georef": {"anchor": {"name": "Rear of the Persian centre on the stream west of Tell Gomel", "map": [3400, 1150], "lat": 36.615, "lon": 43.4749, "src": "Marciak, Sobiech et al., Remote Sensing 13 (2021) 904 [S, read]: the Macedonian final camp on the hills west of Mahad, 'about 5-6 km distant from the Al-Khazir River (which must have marked the contour of the Persian line)', with a commanding view of the plain toward Tell Gomel (fig. 2); the stream is the one in the GLO-30 data and OSM 5.5-6 km east of the hills' foot (43.41 E), 43.4749 E at the latitude of the middle of the camp hills (36.615 N, fig. 2) [U]; on the scenario's Persian army axis (x 3400) 130 m behind the levy reserve (y 1280) [U]. Tell Gomel (Gaugamela; Pleiades 874478, Barrington 89 F4, 36.5733 N 43.4943 E [S]) lies 4.7 km south-south-east of this point, behind the Persian left"}, "map_north_true_bearing": 90.0, "fit": "anchor pinned; map north = true bearing 90 [S]/[U]: the Macedonians came over the Mahad hills from the west, camped on them and saw the Persians 30 stades (~5.5 km) off on the plain toward Tell Gomel, whose line followed the stream 5-6 km east of the hills (Marciak, Sobiech et al., Remote Sensing 13 (2021) 904, 3-4 and fig. 2 [S, read]; Arrian 3.9.3-4 via them); the stream (OSM, the Gomel/Khazir tributary) runs true north-south at 43.475 E between 36.60 and 36.67 N, so the scenario's Persian line along map x lies along it and the Persians face west (map south)", "residuals_m": {"Rear of the Persian centre on the stream west of Tell Gomel": 0.0}}},
+  "heights": [],
+  "heights_note": "Ground: real elevation (map.dem: Copernicus GLO-30 on the plain west of Tell Gomel, the Persian line along the stream 5-6 km east of the Mahad hills where the Macedonians camped (Marciak, Sobiech et al., Remote Sensing 13 (2021) 904); map north = true 90, the Persians facing west; scripts/terrain/make_dem.py gaugamela, sites/gaugamela.json; docs/research/terrain_sources.md). Replaces an unsourced 4 m ridge (1500,4800)-(5500,4800) w 300.",
   "features": [
    {
     "terrain": "plough",

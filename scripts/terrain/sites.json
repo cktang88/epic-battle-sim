@@ -9,6 +9,7 @@
  "leuctra": {},
  "pydna": {},
  "cannae": {},
+ "gaugamela": {},
  "waterloo": {
   "scenario": "scenarios/waterloo.json",
   "dem_cell": 15,
