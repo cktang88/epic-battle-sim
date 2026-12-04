@@ -80,7 +80,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ## Per battle (weakest first)
 
-### Leuctra (70.2; a087603 16 seeds)
+### Leuctra (73.2; eb95df5 16 seeds)
 - [done this landing, lx_] Deep phase pass on 97dd4d8 (circ_leuctra_report.md 9): P1 half matches (the Spartan horse runs through its own foot, but the victorious Boeotian horse is broken by the Spartiates in 3/8 and flees through its own Band in 2/8, zeroing the Band's cohesion before its charge); P4 is no longer 'never pushed back' (Spartiates rout in 7/8) but the army never breaks, the routed Spartiates rally and return, and the killing is low. Root cause 1 fixed: the column's and Band's orders carried an unsourced `pursue: false`, binding since no_pursue_k (88d704b); removed, so the side's `limited` doctrine applies (Diod. 15.56.3 [V] 'Epameinondas' corps pursued the fugitives'). 24 seeds 68.8 -> 69.6, B 12 -> 14; inv 0; audit within the seed spread.
 - [done this landing, lx_] P1 (circ_leuctra_report.md 10.2): the Boeotian horse rode on after the beaten Lacedaemonian horse because its scripted re-form (move) order, unlike a hold, licensed the `limited` doctrine's follow-up; it was charged by the Spartiates and fled through its own Sacred Band (s1, s4). move_follow_k (a body under a move order follows up only its own foe) adopted: horse broken by foot 3/8 -> 0/8, Band zeroed 2/8 -> 0/8; 15 x 16 -3.0 (thr 20), Leuctra -0.4, B wins 88 -> 69% (masked: the horse's sacrifice had drawn the Spartiates out of line); inv 0. Parked: no_pursue_bb_k (Cannae loose overlap on inv) and horse_outrun_k (dpm/leuctra_paused_bb_outrun.patch). [done this landing, arv_] Adversarial review (circ_leuctra_report.md 11.3): the switch tested the body's Move mode, which relieving lines under an attack order also have, so it took the sourced follow-up of the broken phalanx from the Roman triarii/principes at Pydna and Cynoscephalae; now keyed on the command's move order. 13 battles bit-identical at 8 seeds, Cynoscephalae + Pydna 24 seeds +0.25; Leuctra P1 unchanged. reserve_order_k and army_rout_k confirmed (11.1, 11.2).
 - [open, lx_] After 86b19ed + dffeaa5 the allies are ridden down after the army break in most runs (spartan_allies_dead pass 25% at 16 seeds; 44% with move_follow_k): see the pursuit item below.
@@ -120,7 +120,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done helpless_k, dm_] A packed body that cannot strike loses morale (du Picq): pod 24 seeds +0.5, Leuctra +1.8, Cannae -2.3; inv 0.
 - [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
-### Hydaspes (77.2; 86b19ed + real ground, 16 seeds)
+### Hydaspes (77.2; eb95df5 16 seeds)
 - [done (Hydaspes real-ground commit)] Real ground (GLO-30 on Stein's open plain south of the left bank between
   Nurpur and Malakwal, GJ 80 (1932) 31-46; terrain_sources.md Hydaspes): flat within 10 m, 1-3 m palaeochannels.
   16 seeds 76.5 -> 77.2, Macedon 16/16; inv 0; audit no worse. Flattened DEM = base bit for bit (relief only).
@@ -154,7 +154,7 @@ when they land work. Keep entries short and link to the audit report.
   ready to adopt once the revert-guard question on flipping its default is settled.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
-### Hastings (64.0; a087603 16 seeds)
+### Hastings (62.6; eb95df5 16 seeds)
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
 - [done c2ad4f6] William's hazard: `chief_shield_k` now by the state of the press (household lets
   s = 0.23 of the blows through while the body holds, rising to 0.47 as it is overwhelmed, by morale band and push
@@ -238,7 +238,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 
-### Cannae (77.6; dffeaa5 + real ground, 24 seeds)
+### Cannae (77.8; eb95df5 16 seeds)
 - [done (Cannae real-ground commit)] Real ground (GLO-30 on Kromayer's site, Schlachten-Atlas 1922 Blatt 6; terrain_sources.md
   Cannae). The Aufidus on the Roman right (Polybius 3.113.3, Livy 22.47.3) is physically impossible on this ground: the
   flank stands at 33 m, the cavalry ground at 33-42 m, the floodplain at 9-12 m, nearest river-level ground 555 m off.
@@ -271,7 +271,7 @@ when they land work. Keep entries short and link to the audit report.
   the Libyan flank contacts come late or from the wrong side, and Hasdrubal's rear charge is late
   (k_hasdrubal_rear 0.06). Carthaginian loss is 3.7-8% against 11.6-16%.
 
-### Austerlitz (74.8; a087603 16 seeds)
+### Austerlitz (77.5; eb95df5 16 seeds)
 - [open terrain] Real ground built (GLO-30 on the scenario's own geographic frame, residuals 0-3 m; patch parked in
   /tmp/claude-0/dpm/terrain_austerlitz.patch): 16 seeds 77.8 -> 72.3, Allies win 2/16. Cause 1 (fixed behind sup_cycle_k):
   three of Przybyszewski's battalions stood in a sup_hold ring at the via point 08:10-09:05 and the column was caught on
@@ -305,13 +305,13 @@ when they land work. Keep entries short and link to the audit report.
   the ice. The map has no pond, only marsh lines. Needed: a pond feature, ice that bears a body only up to a load,
   and drowning losses.
 
-### Cynoscephalae (76.8; a087603 16 seeds)
+### Cynoscephalae (77.0; eb95df5 16 seeds)
 - [done 402b61d] A 670 m gap between the wings: the head of Nicanor's column now forms beside the right as Livy's idle centre (33.9.4); the mercenaries are on the right wing (Polyb. 18.24.8). 16 seeds 68.8 -> 69.9, mac_breaks in window 6% -> 31%.
 - [done 1d3d704] The Aetolian infantry was 7,000; now 6,000. Livy 33.3.9 reads *sex milia* in the Latin and Plut. *Flam.* 7.2 has 6,000; the 600 is a slip in the Roberts English (dp_, circ_cynoscephalae_report.md).
 - [blocked router passage] (push_order_k landed; Macedonian order now lost to fugitives, 57%, and the breach, 30%) The early collapse now has a median of 10:25 (was 10:16; history 10:30-12:30). The remaining driver is P2: the Roman left routs maniple by maniple (08:56-09:48) instead of 'slowly retiring' (Polyb. 18.25.3), and Roman dead are 0.068 against 0.019-0.032.
 - [open] The tribune's rear attack fires late or is declined (`k_tribune_rear` 19%); the Roman elephants rout against the left column (seed 1, 09:24).
 
-### Waterloo (78.8; a087603 16 seeds)
+### Waterloo (81.6; eb95df5 16 seeds)
 - [done land cover outlines] Woods, villages and the Plancenoit churchyard traced from Craan's 1816 plan (archive.org scan with
   a WGS84 world file [V]) and placed by the DEM's own georeference (map_frame.py, outlines/waterloo.json): Hougoumont
   wood, the Bois de Paris (moved 1.1 km east: the old quadrilateral stood on Craan's 'Landes', heath), ten woods new,
@@ -553,7 +553,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done this landing] P9 Plancenoit: Hiller's 16th and Ryssel's 14th go round Lobau's right on Plancenoit, Hacke takes
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
-### Cowpens (69.5; a087603 16 seeds)
+### Cowpens (69.0; eb95df5 16 seeds)
 - [done land cover] Base open_woods (was grass): the field was open oak-hickory woods with little underbrush (NPS [S]); 32 seeds 68.4 -> 69.5; inv 0; land_cover.md 3.
 - [done terrain] Real ground (USGS 3DEP bare-earth lidar on the low hill of Howard's line, map north = true 340 along
   the field's spine [U]; terrain_sources.md): 16 seeds 68.5 -> 69.5, Americans 12/16 -> 13/16; the British now
@@ -568,7 +568,7 @@ when they land work. Keep entries short and link to the audit report.
 - [done, docs only] Phase-by-phase pass (dp_, circ_cowpens_report.md; 16 seeds 67.0, us 16). P1 (the Legion dragoons drive in the screen, Tarleton p. 215) is missing, but an `attack` order destroys the riflemen (63.4), so it is not adopted.
 - [done nobay_k, dm_] Men without bayonets do not stand in a bayonet fight: militia-British contact 17-184 -> 9-58 body-min (seeds 1-8); 16 seeds 72.2 -> 72.5, us 16 of 16 (circ_cowpens_report.md). Was: P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
-### Thermopylae (77.1), Pharsalus (85.4) (a087603 16 seeds)
+### Thermopylae (80.1), Pharsalus (85.1) (eb95df5 16 seeds)
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
 - [open terrain] Real ground built and parked (/tmp/claude-0/dpm/terrain_thermopylae.patch; terrain_sources.md):
@@ -640,7 +640,7 @@ when they land work. Keep entries short and link to the audit report.
   +5.7 (Thermopylae 78.2 -> 83.9). Both adopted. Leonidas killed 94%; Spartans killed still 0.23
   (the 167 m stand-off and the hillock phase in 6% of runs).
 
-### Zama (81.3; a087603 16 seeds)
+### Zama (80.6; eb95df5 16 seeds)
 - [open, dh_ searched] Laelius and Masinissa's return (pursuit ended by rallying the scattered horse): no quantifiable source found. Xenophon's
   Hipparchicus could not be fetched (Gutenberg 503, Perseus 500). Nolan (1853) gives pursuit distances of 5 to 75
   miles but no rally time. rout_pursuit.md already finds no hour-level rally time. Not attempted. The pursuit-return switches (wing/recall_rear/offmap/return_seen, fatigue_pursuit_k)
@@ -654,7 +654,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P6: Scipio's re-forming. The principes and triarii are still at y 1388 at 08:30 (zd0830 z 1.9), because
   the re-form order fires at 09:38, only after the second line is beaten.
 
-### Marathon (85.8; a087603 16 seeds)
+### Marathon (84.3; eb95df5 16 seeds)
 - [done land cover] The Great Marsh holds an open lagoon behind the beach barrier in 490 BC (Baeteman 1985, Pavlopoulos et al. 2006 [S]; Pausanias 1.32.7 [V]); 16 seeds 84.4 -> 84.3, inv 0; land_cover.md 3.
 - [done 8bf1192] P2: the whole line closes (Hdt. 6.112-113). Each flip of a taxis' nearest enemy between two Persian
 - [done, dm_, docs] Kill ratio checked (circ_marathon_report.md): the ~17:1 blow ratio is mostly armour against weapon (penetration 0.87 vs 0.18) and agrees with Hdt. 9.62-63 ('light-armed against hoplites'). The low Greek and Persian dead follow from the unbroken centre, not from the exchange.
@@ -672,7 +672,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] Persian foot bowmen under an attack order stand "Firing" at 3 m where `close_fire_m` bars their bows; a
   close-to-melee switch (Hdt. 9.62) was tried, did not move P3, and was not kept.
 
-### Gaugamela (81.9; 86b19ed + real ground, 16 seeds)
+### Gaugamela (81.9; eb95df5 16 seeds)
 - [done (Gaugamela real-ground commit)] Real ground (GLO-30 on the plain west of Tell Gomel, the northern hypothesis,
   Marciak et al., Remote Sensing 13 (2021) 904; terrain_sources.md Gaugamela). An even plain (26 m fall over 7 km,
   5-20 m rise toward the hills), replacing an unsourced 4 m ridge. 16 seeds 81.0 -> 81.9 (flattened counterfactual
@@ -698,7 +698,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] P4b: the second line never faces about on the raiders (Arrian 3.14.5); an order was tried in the realism
   review and reverted.
 
-### Pydna (88.6; a087603 16 seeds)
+### Pydna (88.1; eb95df5 16 seeds)
 - [done land cover] Sea, Kitros lagoon, low shore and a wadable sea edge traced from the real ground's contours (Livy 44.42 [S]: the beaten foot fled to the shore and into the water); light woods only on dry ground. 16 seeds 87.5 -> 87.8; inv 0; land_cover.md 3.
 - [done terrain] Real ground (Copernicus GLO-30 placed by Hammond's 1984 initial front as redrawn by Morelli 2021 fig. 7:
   Romans west on the slopes below Kitros, Macedonians east, between the Alkovitsa and the Agios Dimitrios; map north =
@@ -730,7 +730,7 @@ when they land work. Keep entries short and link to the audit report.
   Pydna 16 seeds 88.2 -> 87.7 (noise); inv 0. Paelignian dead unchanged (0.4-1.6% against 4-10%): the hedge's kill
   rate on men inside its points (blow 0.015, pen 0.33) is 5-10x short; `rush_k` (latched on a pressed-home charge)
   left off.
-### Agincourt (86.4; a087603 16 seeds)
+### Agincourt (82.6; eb95df5 16 seeds)
 - [done terrain] Real ground (Copernicus GLO-30 on the traditional site; terrain_sources.md): 16 seeds 86.0 -> 84.4,
   English 14/16 both; inv 0; audit no worse.
 - [done docs] Phase pass (circ_agincourt_report.md): P1-P4 and P6 match; mud, stakes and the press carry it.
