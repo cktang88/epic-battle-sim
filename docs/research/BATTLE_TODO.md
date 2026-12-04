@@ -356,6 +356,11 @@ when they land work. Keep entries short and link to the audit report.
     the men spread over the hollow (about 2x for 4 deep). squares_hold_all 0.58 -> 0.81; 15 x 24 sum +0.5; inv 0; audit
     within noise. dp_donzelot_ridge 0.06 is the Wikipedia 13:55 timing against the sourced 13:45 start (grading owner).
     [open] a British close column (no British body uses cav_column; no per-army override). art_fire_report.md 17.
+  - [done, grading] d'Erlon windows re-sourced from Siborne and Houssaye with the 1791 pace (65-78 m/min):
+    dp_donzelot 14:01, dp_marcognet 14:04, dp_kempt 14:01, k_derlon_ridge 14:01 sd 25, k_quiot_lhs 13:33-14:17,
+    picton_killed 13:36-14:26, derlon_repulsed 13:33-15:00. Waterloo 77.50 -> 78.07. [open, scenario] Siborne has the
+    columns at the inner brow of the intervening ridge when the order came (p. 385); the scenario starts them 1,300 m
+    out. grading/waterloo.md 9.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

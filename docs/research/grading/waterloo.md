@@ -257,3 +257,65 @@ Keyframes moved to the `setup` aspect (weight 0: reported, not scored), because 
 
 - `dp_household_charge` moved from 14:15 to 14:30: the sources give the charge only as 14:00-15:00 (`docs/research/battles/waterloo.md`, Brown [S]), so 14:15 was an unsourced point; the contact keyframes `k_heavies` (14:15, sd 20) and `k_counter_charge` (14:35) follow the same window.
 - `lhs_holds_midday` is scored on Baring's KGL garrison not breaking before 17:15 (`routs` never, 11:00-17:15) instead of the zone majority: the zone passes to Quiot's brigades as soon as they surround the farm, as they historically did at ~13:30, while the garrison held until ~18:00.
+
+## 9. d'Erlon's attack: windows re-sourced from Siborne and Houssaye (2026-12-04)
+
+The checks tied to d'Erlon's columns used a Wikipedia timeline ("a little after 13:00 ... advancing at about 13:30").
+Siborne and Houssaye give no clock time for the columns reaching the hedge or the Wavre road. Each window below is
+therefore computed from the sourced start, the distance and the sourced pace.
+
+**Inputs.**
+- **Start, Siborne 1848** [V]:
+  - The order for the attack went at "about half past one, or perhaps a quarter before two o'clock"
+    (pp. 391-392), i.e. 13:30-13:45.
+  - The columns had already "advanced to the inner brow of the intervening ridge" (p. 385), which lies 600-800
+    yards from the Duke's line (p. 384).
+  - The four divisions advanced simultaneously (p. 391).
+- **Start, Houssaye** *1815 Waterloo* (tr. 1900) p. 193 [V]:
+  - The battery opened at "about half-past one", and d'Erlon advanced after half an hour's cannonade, i.e. about
+    14:00.
+  - The divisions went "in echelons by the left, with intervals of 400 yards": Allix, then Donzelot, then
+    Marcognet, then Durutte.
+  - They set out from the corps' position, 1,300-1,400 m from the crest (dp_derlon_deployed).
+- **Pace:** *Règlement concernant l'exercice et les manoeuvres de l'infanterie du 1er août 1791* [V] (archive.org
+  bub_gb_oVAf_0KIv-gC; 1825 printing bub_gb_E8hRU7bnL4UC, art. 208). The pace is two feet (0.65 m); the pas
+  accéléré is 100 a minute; "dans la charge ... ce pas pourra être porté jusqu'à cent vingt par minute". That is
+  65-78 m/min. The same article warns that a troop marching long at that rate comes apart.
+- **Rule:**
+  - Earliest = earliest start + shortest distance at 78 m/min.
+  - Latest = latest start + longest distance (with the echelon interval, for Houssaye) at 65 m/min.
+  - Disposition times take the middle of the window; an engagement `sd` is half its width.
+- **Distances** (map: line y 2020):
+  - The hedge position is 100 m before the line, and Bylandt 65 m before it.
+  - Quiot's attack position at La Haye Sainte is 280 m before the line.
+
+| Check | Old (Wikipedia) | Siborne | Houssaye | New |
+|---|---|---|---|---|
+| dp_quiot_lhs | 13:55 | 13:33-13:52 | 14:13-14:17 (1st echelon) | 13:55 (mid of 13:33-14:17; unchanged) |
+| k_quiot_lhs | 13:45-14:15 | 13:33-13:52 | 14:13-14:17 | 13:33-14:17 |
+| dp_donzelot_ridge | 13:55 | 13:36-13:55 | 14:20-14:26 (2nd echelon) | 14:01 |
+| dp_kempt_hedge | 13:55 | as Donzelot | as Donzelot | 14:01 |
+| dp_marcognet_ridge | 13:55 | 13:36-13:55 | 14:25-14:31 (3rd echelon) | 14:04 |
+| k_derlon_ridge | 13:50 sd 20 | 13:36-13:55 | 14:21-14:26 | 14:01 sd 25 |
+| picton_killed | 13:30-14:30 | 13:36-13:55 | 14:20-14:26 | 13:36-14:26 (Donzelot's arrival at the hedge) |
+| derlon_repulsed | 13:15-14:45 | -- | -- | 13:33-15:00 |
+
+derlon_repulsed:
+- From: the first column's earliest arrival, Quiot at 13:33.
+- To: the end of Houssaye bk III ch. III, "From half-past eleven to three o'clock". That chapter covers d'Erlon's
+  attack, the heavy cavalry's charge and the counter-charge. The next chapter, "From three to seven o'clock", opens
+  with the second attack on La Haye Sainte.
+
+Not changed: k_heavies, k_counter_charge, union_destroyed, dp_union_charge and dp_household_charge. They follow the
+fight at the hedge, not the columns' march, and neither source gives the lag in minutes.
+
+**Note for the scenario owner.** Siborne has the columns already at the inner brow of the intervening ridge when the
+order came. The scenario starts them on the La Belle Alliance ridge (y 3300), about 1,300 m out. That start is
+Houssaye's.
+
+**Effect** (24 seeds, sims identical, scores only): Waterloo fidelity 77.50 -> 78.07.
+- Changed: k_derlon_ridge 0.46 -> 0.85; derlon_repulsed 0.70 -> 0.82; k_quiot_lhs 0.44 -> 0.17; picton_killed
+  0.34 -> 0.32.
+- Unchanged: dp_donzelot_ridge and dp_marcognet_ridge stay 0.06 and dp_quiot_lhs 0.06. The sim's columns start
+  1,300 m out at 13:45 and reach the line at about 14:25, after the dispositions' sampling times (see the note
+  above); this is now a scenario question, not a grading one.
