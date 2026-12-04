@@ -380,6 +380,19 @@ when they land work. Keep entries short and link to the audit report.
     (ch. III.iii) and Siborne (pp. 391-392) agree on ~13:30 for the whole battery; 11:50 is Lord Hill's time for the
     battle's first gun (Hougoumont), misattached by Wikipedia. 24 seeds 81.09 -> 81.31 (noise; adopted on the sources);
     squares_hold_all 0.69 -> 0.81. art_fire_report.md 19.
+  - [verdict, adversarial review] art_objective_k (115d126) is compensating: its lhs_holds_midday 0.41 -> 1.00 was the order
+    diverting the corps 12-pdrs from the farm in the hours they were wrongly in action (11:50); with the 13:30 opening
+    the garrison holds at k 0 / 0.25 / 1 / 4 and with fire_on at the Allied crest (16 seeds 80.4 / 81.6 / 81.2 / 79.1 /
+    82.1). [open] the guns still put ~120-145 casualties on the garrison by 16:00 (seed 1), unsourced; A/B k 0 vs 1 at 24
+    seeds. art_fire_report.md 20.
+  - [parked /tmp/claude-0/dpm/hv_art_*.patch, revert guard] art_husband_k split: ammo_econ_k (all guns, 0) + guns_on_troops
+    as the no-counter-battery filter only; effective_range() merged. 24 seeds with it on: Waterloo 81.31 -> 81.29,
+    Austerlitz 77.15 -> 76.86, Cowpens 69.90 -> 69.09; the French battery fires into 16:00-18:00 instead of falling
+    silent at ~16:00. Not adopted ([U] for non-British armies; daylight horizon wrong for short battles). art_fire_report.md 21.
+  - [parked, revert guard] art_resupply_k: one refill path (refill_wait), early return gated, a round trip, and a battery
+    counts as shot out when its roundshot and shell are spent (with case left it never sent for the reserve: the switch
+    was nearly inert). Consolidation bit-identical; round trip Waterloo 24 seeds 81.31 -> 81.14. Micro test
+    battery_resupply.json in the patch. art_fire_report.md 22.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

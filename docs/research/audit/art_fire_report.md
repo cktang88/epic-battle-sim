@@ -570,3 +570,104 @@ d'Erlon order at 13:45 sits between them. So `gb_corps12` now opens at 13:30 wit
 
 On the old (69d4d7a) grading: 79.65 -> 79.77. inv 0 on seeds 1-4. The change is within seed noise; it is adopted because it is what the
 sources say, not for the score. lhs_holds_midday is 0.96 in both.
+
+## 20. Adversarial review of `art_objective_k` (115d126): the gain came from the unsourced 11:50 opening
+
+Claim tested: Napoleon's order ("these twenty-four guns will fire on the troops at Mont-Saint-Jean") made
+lhs_holds_midday go 0.41 -> 1.00. Test: vary the objective's weight (local build where the term is
+`art_objective_k x distance to the objective`; k = 1 is bit-identical to main), and move `fire_on` to the Allied
+crest on the Charleroi road (3990, 2000), on main after section 19 (all the battery opening at 13:30).
+
+| Variant (16 seeds) | Fidelity | lhs_holds_midday | squares_hold_all |
+|---|---|---|---|
+| k 0 (nearest body, no order) | 80.36 | 0.94 | 0.62 |
+| k 0.25 | 81.57 | 1.00 | 0.75 |
+| k 1 (main) | 81.17 | 1.00 | 0.84 |
+| k 4 | 79.05 | 0.94 | 0.84 |
+| k 1, fire_on at the Allied crest | 82.08 | 1.00 | 0.72 |
+
+Grand-battery rounds on La Haye Sainte's garrison, seed 1 (rounds on the garrison / all rounds; garrison
+casualties), from `BSIM_DEBUG_FIRE` with the time added:
+
+| Variant | 13:00-14:00 | 14:00-15:00 | 15:00-16:00 | garrison cas by 16:00 |
+|---|---|---|---|---|
+| corps 12-pdrs at 11:50 (before section 19), k 1 | 412/2229 | 212/3083 | 557/1505 (to 15:30) | 363 by 15:30 (57 by 14:00) |
+| same, k 0 | 515/2329 | 19/3810 | 305/1794 (to 15:30) | 264 by 15:30 (140 by 14:00, 98 of them 12:00-13:00) |
+| 13:30 opening, k 0 | 296/2116 | 131/5238 | 27/2349 | 120 |
+| 13:30 opening, k 0.25 | 263/2103 | 58/4927 | 130/2647 | 142 |
+| 13:30 opening, k 1 | 43/1968 | 20/5016 | 232/2805 | 145 |
+| 13:30 opening, k 4 | 0/1457 | 294/4795 | 94/2392 | 112 |
+| 13:30 opening, crest | 45/1967 | 53/4639 | 250/2707 | 132 |
+
+**Verdict: compensating, not causal.** The 0.41 -> 1.00 was the order diverting the corps 12-pdrs' fire from the farm
+in the 12:00-13:30 hours they were (wrongly) in action: with k 0 they put 39% of their 12:00-13:00 rounds and ~100
+casualties on the garrison before 13:00 (140 by 14:00, against 57 with k 1). The order did not spare the farm over
+the day (seed 1: 363 garrison casualties by 15:30 with k 1, 264 with k 0); it moved the fire later, past the hour
+the routs check is most sensitive to. With the opening at its sourced 13:30, the garrison holds at every weight and with
+the objective moved; the garrison's artillery casualties by 16:00 (112-145 on seed 1) do not depend on k. No source
+read describes the battery firing on the farm (Siborne pp. 404-406 has Baring's losses to skirmishers and the
+columns), so the ~120-145 garrison casualties from guns are themselves a divergence to trace (target choice on a
+walled post [open]). The fidelity spread (79.1-82.1) is within 16-seed noise except k 4. Recommendation: keep the
+order as data; A/B `art_objective_k` 0 against 1 at 24 seeds once the guard window passes, and fold it into one
+target-priority function with the no-counter-battery filter (hillclimb_review consolidation 4a). The weight change
+is in the parked patch /tmp/claude-0/dpm/hv_art_full_roundtrip.patch (it removes lines added within 3 days).
+
+## 21. Adversarial review of `art_husband_k` (81a2735): the ammunition economy is a property of every gun
+
+The trace: on main, the French grand battery opens at 13:30 and is silent from about 16:00, shot out, all three
+parts (seed 1, rounds per hour: 8-pdrs 724 / 2362 / 1502 / 0 / 51 from 13:00 to 17:00; Guard 12-pdrs 800 / 1232 / 647
+/ 0). Houssaye has the Guard battery still in action at the end with "but one shot left for each gun" (p. 234,
+section 9), so the stock lasted the afternoon. The cap that would make it last, rounds left / daylight left beyond
+effective range, was applied only under the British guns_on_troops order.
+
+Split (parked patch, see below): `ammo_econ_k` (new, 0 until gated) applies the rate cap to every gun whatever its
+orders; guns_on_troops then keeps only the narrow "not to engage with artillery" target filter. The second
+definition of effective range is merged: `WeaponDef::effective_range()` (the weapon's `eff_range` where given, else
+the range at which its p_hit table halves) replaces `World::half_hit_range()` and serves eff_range_k too.
+Bit-identical at defaults (micro tests, Hastings and Waterloo seed 1 byte-identical).
+
+| 24 seeds | ammo_econ_k 0 (main) | 1 (all guns) |
+|---|---|---|
+| Waterloo | 81.31 | 81.29 (squares_hold_all 0.81 -> 0.62, derlon_repulsed 0.77 -> 0.85) |
+| Austerlitz | 77.15 | 76.86 |
+| Cowpens | 69.90 | 69.09 |
+
+With it on, the French battery fires on into 16:00-18:00 (seed 1: 8-pdrs 358 / 145 rounds in 16:00-18:00, Guard
+12-pdrs 199 / 35) as the sources have it. Not adopted: the economy is sourced for the British only (Frazer to
+Mercer "to economise our ammunition", Duncan II p. 461); its extension to every army is the claim under test [U],
+and the daylight-left horizon is wrong for a one-hour battle (Cowpens' 3-pdrs are held to 50 rounds over the
+rest of the day). Constants: HUSBAND_CLOSING_MS 0.3 m/s and HUSBAND_MIN_MIN 30 min remain [U] (no source found; the
+slowest sourced drill step is 0.76 m/s, Steuben's common step, drill_paces.md 1d). Open: a horizon from the
+expected length of the action, not daylight; a source for French and Austrian/Russian practice.
+
+## 22. Adversarial review of `art_resupply_k` (f36da37): one refill path, a round trip, and a battery that never ran dry
+
+Findings:
+- Third copy of the refill code: art_resupply_k's block and the `resupply` block in combat.rs both counted
+  `refill_s`, so a gun within 25 m of its park advanced the timer twice a tick with both switches on. Consolidated
+  into `World::refill_wait()` (tactics.rs): one path that says how long a shot-out body waits (foot at the carts,
+  handle_s; guns where they stand, waggon trip + handle_s); combat.rs takes the load in one place.
+- `resupply_due`'s early return for guns was not gated by the switch; now it is (art_resupply_k 0 gives the
+  pre-f36da37 behaviour: guns go back to the park as foot do).
+- **The switch was almost inert:** "shot out" meant every weapon empty, case included, so a battery that had spent
+  its roundshot but kept its case (never fired beyond ~300 m) never sent for the reserve and stayed silent at range.
+  The new rule counts a battery as shot out when its roundshot and shell are spent.
+- The trip was one-way at draught pace; Mercer sent his waggons back to the depot to be refilled (Journal I p. 265):
+  now two legs (ART_SUPPLY_LEGS 2).
+- British-only park: sourced as the sources' asymmetry (section 9), not a modelling choice.
+
+Micro test scenarios/tests/battery_resupply.json (a 9-pdr battery with 12 rounds a gun, two loads at a park 400 m
+back, a column at 700 m), seed 1: with the old rule the battery never counts as shot out (column loss 18.2%, the
+same with art_resupply_k 0 and 1); with the new rule it fires 0-9 min, waits 14 min (2 x 400 / 0.95 + 60 s = 15.0),
+fires 24-29 min, and the column loses 33.5%. Bit identity of the consolidation alone (one-way, old "shot out"):
+the four resupply micro tests and the new one, with art_resupply_k 1 and 0, and Hastings and Waterloo seed 1,
+byte-identical to main apart from wall time.
+
+Waterloo 24 seeds, round trip + roundshot-spent rule: 81.31 -> 81.14 (noise). Not landed: every line it replaces was
+added within the last 3 days and the landing helper's revert guard refuses it (LAND_ALLOW_REMOVE not used, by
+instruction). Parked:
+- /tmp/claude-0/dpm/hv_art_consolidate_bitid.patch: the consolidation, the effective-range merge, ammo_econ_k (0) and
+  the objective weight; bit-identical to main.
+- /tmp/claude-0/dpm/hv_art_full_roundtrip.patch: the same plus the round trip, the roundshot-spent rule and the micro
+  test (behaviour change on Waterloo only, the one scenario with gun supply). Needs inv 0 on Waterloo 1-4 before
+  landing.
