@@ -250,6 +250,9 @@ impl World {
                         // frontage, as line_charge_k: it does not stand short of the enemy behind a friend
                         // (a friend before its own front is another matter: it presses on its back)
                         let byfr = self.tun.barred_k > 0.0 && e.kind == Kind::Infantry && e.charge_byfr > 0.0 && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() && !self.friend_ahead(i);
+                        // (barred_hold_k) horse as well: a body in close order whose gallop its own
+                        // neighbour holds up, as foot's run
+                        let byfr = byfr || self.tun.barred_hold_k > 0.0 && self.tun.barred_k > 0.0 && e.kind == Kind::Cavalry && e.charge_byfr > 0.0 && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() && !self.friend_ahead(i);
                         let lc = if (self.tun.line_charge_k > 0.0 || byfr) && e.act == Act::Charging && formed_line && !self.els[t as usize].state.fleeing() { self.square_to(i, t as usize) } else { None };
 
                         if let Some((b, u, l)) = lc {
@@ -641,6 +644,35 @@ impl World {
             let _ = next;
             let mut step_dir = step_dir;
             let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
+            // (step_room_k) clear_step looks at the footprint where the step ends; the step itself
+            // (phys.rs displace) is stopped at the first contact along its path (a long stride sliding
+            // past a friend's corner, swept: sweep_k) and held off a wall by the footprint's corners
+            // (edge_ground_k), where the march's own look ahead tests the centre alone. A body whose
+            // last step made no way asks the step's own test: stopped by a formed friend, it is held
+            // up by that friend (the way round, the halt and barred_k below); stopped by a wall, it
+            // goes round it as the centre does at an impassable cell above. Else it stood 'Moving'
+            // at 0 m/s for hours, every path check clear (Austerlitz s1: 5e Chasseurs 3.6 h against
+            // the corner of Walther's dragoons behind it; Waterloo s6: 9e Cuirassiers 3.6 h at La
+            // Haye Sainte's buildings; stuck_report.md)
+            let (mut blk_step, mut blocked_by_friend) = (blk_step, blocked_by_friend);
+            let mut walled = false;
+            if self.tun.step_room_k > 0.0 && !fleeing && !blocked_by_friend && blk_step > 0.0 && self.els[i].vel.len() < 0.1 * speed {
+                let (l, by) = self.step_room(i, step_dir, blk_step);
+                if l < blk_step - 1e-3 {
+                    match by {
+                        Some(true) => {
+                            blk_step = l;
+                            blocked_by_friend = true;
+                        }
+                        None if l < 0.1 * speed * dt => {
+                            blk_step = l;
+                            walled = true;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            let byfr0 = self.els[i].charge_byfr;
             if self.tun.barred_k > 0.0 {
                 let e = &mut self.els[i];
                 e.charge_byfr = if blocked_by_friend && e.act == Act::Charging && blk_step < 0.3 * speed * dt { e.charge_byfr + dt } else { 0.0 };
@@ -671,6 +703,8 @@ impl World {
                 for &ang in tries {
                     let d2 = V2::from_bearing(step_dir.bearing() + ang);
                     let (s2, _) = self.clear_step_nb(i, old, d2, speed * dt, false, false, &nb);
+                    // (step_room_k) a way round the step itself can take
+                    let s2 = self.step_room_min(i, d2, s2);
                     // progress toward the destination
                     if s2 * ang.dcos() > best + 0.1 * speed * dt {
                         best = s2 * ang.dcos();
@@ -690,11 +724,50 @@ impl World {
                 let right = step_dir.perp();
                 for d2 in [right, -right] {
                     let (s2, _) = self.clear_step(i, old, d2, 0.5 * speed * dt, false, false);
+                    let s2 = self.step_room_min(i, d2, s2);
                     if s2 > step + 0.05 {
                         step = s2;
                         step_dir = d2;
                         break;
                     }
+                }
+            }
+            // (step_room_k) held off a wall by its ranks: round it, by the same turns as the centre's
+            // slide round an impassable cell (above), the first that the step's own test lets through
+            if walled {
+                let full = if self.els[i].phs.tail { 0.0 } else { (speed * dt).min(dist) };
+                for ang in [0.6f32, -0.6, 1.2, -1.2, 1.8, -1.8] {
+                    let d2 = V2::from_bearing(step_dir.bearing() + ang);
+                    let (s2, _) = self.clear_step(i, old, d2, full, false, false);
+                    let s2 = self.step_room_min(i, d2, s2);
+                    if s2 > step + 0.1 * speed * dt {
+                        step = s2;
+                        step_dir = d2;
+                        break;
+                    }
+                }
+            }
+            // (barred_hold_k) a charge is held up as a march is (march_hold_k, sup_hold_k's standing):
+            // by a formed friend, the way it has made toward the enemy body it charges since the hold
+            // began under a tenth of its pace, the face before its front, the oblique and the
+            // side-step tried. Over the hold, not tick by tick: a side-step one way and back the next
+            // makes way on one tick and none in all (Waterloo s1, 1er Ligne 1/2 at Hougoumont's wall
+            // 42 min). Measured to the enemy body, not to the point run at: that moves onto the face
+            // before its front once held.
+            if self.tun.barred_hold_k > 0.0 && self.tun.barred_k > 0.0 {
+                let tp = self.els[i].charge.map(|t| self.els[t as usize].pos).unwrap_or(dest);
+                let left = tp.dist(old + step_dir * step);
+                let e = &mut self.els[i];
+                if blocked_by_friend && e.act == Act::Charging {
+                    if byfr0 <= 0.0 {
+                        e.byfr_d = tp.dist(old);
+                    }
+                    e.charge_byfr = byfr0.max(0.0) + dt;
+                    if e.byfr_d - left > 0.1 * speed * e.charge_byfr {
+                        e.charge_byfr = 0.0;
+                    }
+                } else {
+                    e.charge_byfr = 0.0;
                 }
             }
             // (march_hold_k) a march held up by a formed friend after the oblique and the side-step
@@ -1352,6 +1425,16 @@ impl World {
         if at_rest && e.mode == Mode::Hold {
             e.goal += dir * d;
             e.slot += dir * d;
+        }
+    }
+
+    /// (step_room_k) `s`, the room clear_step found along `d`, cut to what the step itself would be
+    /// allowed (phys.rs step_room): the way round a friend or a wall is one the step can take.
+    fn step_room_min(&self, i: usize, d: V2, s: f32) -> f32 {
+        if self.tun.step_room_k > 0.0 && s > 0.0 {
+            s.min(self.step_room(i, d, s).0)
+        } else {
+            s
         }
     }
 

@@ -112,7 +112,14 @@ impl World {
     /// (barred_k) A formed friend close before body `i`'s own front, across its frontage: a body held up
     /// there is pressing on that friend's back (combat.rs press_friend), not stuck beside a neighbour.
     pub fn friend_ahead(&self, i: usize) -> bool {
+        self.friend_ahead_in(i, self.tun.barred_hold_k > 0.0)
+    }
+
+    /// friend_ahead; with `pressed` (barred_hold_k) only a friend body `i` presses on: one in hand
+    /// contact, `i` being close-order foot in attack (combat.rs press_friend).
+    pub fn friend_ahead_in(&self, i: usize, pressed: bool) -> bool {
         let e = &self.els[i];
+        let press = e.kind == Kind::Infantry && self.reg.formations[e.form].file_w < 2.0 && e.mode == Mode::Attack;
         let fwd = V2::from_bearing(e.facing);
         let right = fwd.perp();
         let me = e.obb();
@@ -121,6 +128,11 @@ impl World {
             let k = k as usize;
             let o = &self.els[k];
             if found || k == i || o.side != e.side || !o.fighting() || !self.formed_body(k) {
+                return;
+            }
+            // (barred_hold_k) only a friend in hand contact is pressed on; a friend standing or held
+            // up itself before its front bars it as a neighbour does
+            if pressed && !(press && (o.melee_any || !o.contacts.is_empty() || o.lull_left > 0.0)) {
                 return;
             }
             let rel = o.pos - e.pos;
@@ -3394,6 +3406,19 @@ impl World {
             && !self.els[i].melee_any
             && self.els[i].contacts.is_empty();
         let trigger = stand_down && self.els[i].charge_byfr >= 30.0 && self.els[i].act == Act::Charging && self.square_to(i, j).is_none() && !self.friend_ahead(i);
+        // (barred_hold_k) horse too: its own rules (the refusal, wall_walk_k, the recoil from a static
+        // melee) end only a charge that reaches the enemy, and none a gallop its own squadrons hold
+        // short of it (Waterloo s2 Guard Lancers 1.9 h 'Charging' at 0 m/s; stuck_report.md). And
+        // held counts once the face before its front has been tried (movement.rs), so a face there
+        // is no reason to stay in the charge (Waterloo s6, 2e Ligne 2/2 3.7 h at Hougoumont)
+        let stand_down = stand_down
+            || self.tun.barred_hold_k > 0.0
+                && self.tun.barred_k > 0.0
+                && kind == Kind::Cavalry
+                && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge)
+                && !self.els[i].melee_any
+                && self.els[i].contacts.is_empty();
+        let trigger = trigger || self.tun.barred_hold_k > 0.0 && stand_down && self.els[i].charge_byfr >= 30.0 && self.els[i].act == Act::Charging && !self.friend_ahead(i);
         if trigger || (stand_down && self.t - self.els[i].charge_down_t < 60.0) {
             let t = self.t;
             let e = &mut self.els[i];

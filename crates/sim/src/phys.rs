@@ -800,6 +800,12 @@ impl World {
     /// at a formed enemy body (it barges through friends, disordering them: `separate`). Bodies
     /// passing each other's line in a relief (`passing_lines`) go through each other's intervals.
     pub(crate) fn collide_len(&self, i: usize, dir: V2, len: f32) -> f32 {
+        self.collide_len_by(i, dir, len).0
+    }
+
+    /// collide_len, and the body it stops at (None: the whole `len`, or no stop).
+    pub(crate) fn collide_len_by(&self, i: usize, dir: V2, len: f32) -> (f32, Option<usize>) {
+        let mut by: Option<usize> = None;
         let e = &self.els[i];
         let me_formed = self.formed_body(i);
         let me_flee = e.state.fleeing();
@@ -809,7 +815,7 @@ impl World {
         // (occ_k) an elephant or chariot body: its beasts stop at a friend's ground
         let me_beast = !me_formed && self.tun.occ_k > 0.0 && self.beast_body(i);
         if !me_formed && !me_flee && !loose_k && !me_beast {
-            return len; // loose bodies, batteries: their men filter through
+            return (len, None); // loose bodies, batteries: their men filter through
         }
         let occ_i = if me_beast || self.tun.occ_k > 0.0 { Some(self.occ(i)) } else { None };
         let cur = Obb::new(e.pos, e.facing, e.width, e.depth);
@@ -876,6 +882,7 @@ impl World {
                         }
                     }
                     l = lo;
+                    by = Some(j);
                     hit = true;
                     break;
                 }
@@ -910,13 +917,14 @@ impl World {
                         }
                     }
                     l = lo;
+                    by = Some(j);
                 }
             }
             if l <= 0.0 {
-                return 0.0;
+                return (0.0, Some(j));
             }
         }
-        l
+        (l, by)
     }
 
     /// As `displace`, for a one-off step (a bout's step back, a lull, a recoil): what the body cannot
@@ -950,6 +958,21 @@ impl World {
         let mv = self.displace(i, p, cause);
         let e = &mut self.els[i];
         e.phs.pending = if mv.len() < 1e-3 || !e.active() { V2::ZERO } else { p - mv };
+    }
+
+    /// (step_room_k) How far body i's march step can go along `dir` (up to `len`) by the step's own
+    /// test, `displace`: stopped at contact with a body it may not enter anywhere along the path
+    /// (collide_len, swept), then held off ground its ranks cannot stand on (ground_len,
+    /// edge_ground_k). Also whether a formed friend made the stop (Some(true)), an enemy
+    /// (Some(false)), or the ground (None, when shorter than `len`).
+    pub(crate) fn step_room(&self, i: usize, dir: V2, len: f32) -> (f32, Option<bool>) {
+        let (l, by) = self.collide_len_by(i, dir, len);
+        let g = self.ground_len(i, dir, l);
+        match by {
+            _ if g < l => (g, None),
+            Some(j) => (l, Some(self.els[j].side == self.els[i].side)),
+            None => (l, None),
+        }
     }
 
     /// What is left of body i's displacement budget this tick (m).

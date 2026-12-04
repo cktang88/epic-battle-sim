@@ -2638,6 +2638,29 @@ pub struct Tuning {
     /// 0 m/s, facing the rear, 17:34-19:53 within 80 m of their recoil goal; 2nd Light KGL coys 1/4
     /// side-stepping left and right on the spot for 4 h, 80-120 m short of their station; facing_report.md 8).
     pub march_hold_k: f32,
+    /// (step_room_k) 1 = the march's blocked-step logic uses the step's own room test (phys.rs
+    /// displace: collide_len swept along the path, ground_len at the footprint) where clear_step
+    /// (the footprint at the step's end) and the centre's look ahead found the way clear: a body
+    /// whose last step made no way and is stopped by a formed friend is held up by it (the oblique,
+    /// the side-step, sup_hold_k/march_hold_k, barred_k), and one held off a wall by its ranks
+    /// slides round it as the centre does round an impassable cell; every way round is checked by
+    /// the same test. 0 = old: the step stood at 0 m/s, 'Moving' or 'Charging', every path check
+    /// clear (Austerlitz s1 5e Chasseurs 3.6 h against the corner of Walther's dragoons; Waterloo
+    /// s6 9e Cuirassiers 3.6 h against La Haye Sainte's buildings, 2/2nd Coldstream at
+    /// Hougoumont's wall; stuck_report.md).
+    pub step_room_k: f32,
+    /// (barred_hold_k) 1 = barred_k's (b) as it was meant, for a charge held up by its own side:
+    /// the friend before its front exempts it only when it presses on it (press_friend: close-order
+    /// foot behind a friend in hand contact), not a friend that stands or is held up itself; held
+    /// counts the way made toward the enemy body over the whole hold (under a tenth of its pace,
+    /// sup_hold_k's standing), after the face before its front, the oblique and the side-step were
+    /// tried, so a face there no longer keeps it in the charge; and horse is included, whose own
+    /// rules (refusal, wall_walk_k, the recoil from a static melee) end only a charge that reaches
+    /// the enemy. 0 = old: bodies stood 'Charging' at 0 m/s for hours behind a friend held at
+    /// Hougoumont's wall (Waterloo s6, 2e Ligne 2/2 3.7 h, exempted both by friend_ahead and by the
+    /// face), and horse behind its own squadrons (Waterloo s2 Guard Lancers 1.9 h; stuck_report.md).
+    /// Needs barred_k.
+    pub barred_hold_k: f32,
     /// (cav_about_k) 1 = a ranked body of horse at the halt more than a right angle off its front
     /// faces about by threes (each three of each rank wheels about on its middle man within its own
     /// ground: the squadron is told off "Ranks by three's ... calculated for the retreat of the
@@ -3156,6 +3179,8 @@ impl Default for Tuning {
             sup_hold_k: 1.0,
             sup_cycle_k: 0.0,
             march_hold_k: 1.0,
+            step_room_k: 1.0,
+            barred_hold_k: 1.0,
             cav_about_k: 1.0,
             line_keep_k: 1.0,
             press_once_k: 1.0,
