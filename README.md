@@ -28,24 +28,27 @@ Prussians' roads are traced from Craan's 1816 plan (see The battles):
   edges, crops and plough as a patchwork of parcels whose strips follow the contour, bounded by hedgerows, smooth
   tapered streams, cased roads, farms such as Hougoumont and La Haye Sainte as building ranges round a walled court,
   and villages as house clusters.
-- **Units:** each body is a block at its true frontage (and true depth, never drawn thinner than a few pixels), in a
-  period colour (French blue, British red, Prussian dark blue, Austrian white, Russian green, Roman red,
-  Carthaginian purple, Persian ochre). The darker edge is the front. A NATO-style symbol gives the type: X
-  infantry, / cavalry, dot artillery, three dots light troops, a bow for archers, plus elephants and chariots.
-- **State:** amber outline shaken, red outline and grey hatching routing, green rallying. Yellow wedges mark fire,
-  and arrows show commands moving or charging.
+- **Units:** each body is drawn as its men, placed by the engine's cell lattice (docs/design/lattice.md): a body is
+  a lattice of cells (drill sub-units of about 60 foot or 30 horse) bonded to their neighbours, so a line bends,
+  flows round its friends and never crosses another. Colours are the period's (French blue, British red, Prussian
+  dark blue, Austrian white, Russian green, Roman red, Carthaginian purple, Persian ochre). A thin dark line along
+  the front row of cells marks the front, and a small standard stands at each body's centre; the type shows in the
+  figures (horse as long figures, guns with their teams, skirmishers scattered).
+- **State:** shaken men tinted amber, routing men greyed and scattering, rallying men green. Yellow wedges mark
+  fire, and arrows show commands moving or charging.
 - **Zoom levels:** zoomed out, labels are aggregated by command (corps first, divisions where there is room) and
-  never overlap each other or a unit. Mid zoom adds unit labels. Close in, every body is drawn as its soldiers
-  (tinted figures in ranks, with weapon ticks) inside a crisp outline and front edge; men well outside their
-  body are drawn faint, and the fallen lie on the ground.
+  never overlap each other or a unit. Zoomed out, each cell is a soft patch of its army's colour, so a line reads as
+  a continuous band that follows its cells. Mid zoom adds unit labels and a sample of the men in their ranks. Close
+  in, every body is drawn as its soldiers (figures seen from above, in files and ranks but not ruled, looser and
+  more ragged as order is lost) over a faint shadow, and the fallen lie on the ground.
 
 ### Formations at a glance
 
-The viewer draws each formation differently:
-- **Fighting line or block:** solid fill with a dark front edge.
-- **Column** (route, attack or limbered): the same block, deeper than it is wide.
-- **Square:** a hollow heavy box.
-- **Skirmish or loose order:** a pale fill with a dashed outline.
+Each formation is a layout of the same cells:
+- **Fighting line or block:** cells side by side, the front row with a dark front line.
+- **Column** (route, attack or limbered): the cells re-laid deeper than wide.
+- **Square:** the cells round a hollow perimeter, each facing out.
+- **Skirmish or loose order:** men scattered thinly over their ground, pale.
 
 The two shots below are Austerlitz at 09:30 and Waterloo at 15:30.
 - **Austerlitz:** on the Pratzen, Vandamme's brigades (blue) are locked with the Russian wing of the 4th Column
@@ -72,8 +75,9 @@ ringed by the Iberians, Gauls and Libyans, and Roman fugitives stream away north
 | ![Cannae deployment](docs/img/cannae_000min.png) | ![Cannae 07:30](docs/img/cannae_060min.png) | ![Cannae 08:30](docs/img/cannae_120min.png) |
 
 Close-up at 07:30: the three Roman lines, maniples deeper than wide as Polybius describes (3.113.3), pressing
-into the Gallic and Spanish crescent, with Libyan and Iberian blocks at its western end (lower left) and Balearic
-slingers behind it. At this zoom every body is drawn as its soldiers.
+into the Gallic and Spanish crescent, which bends as a chain of cells, with Libyans and Iberians at its western end
+(lower left) and Balearic slingers scattered behind it. At this zoom every body is drawn as its soldiers, placed by
+its cells.
 At seed 1 the Roman army breaks at 08:23, which is early: historically the encirclement took most of the day.
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
