@@ -361,6 +361,9 @@ when they land work. Keep entries short and link to the audit report.
     picton_killed 13:36-14:26, derlon_repulsed 13:33-15:00. Waterloo 77.50 -> 78.07. [open, scenario] Siborne has the
     columns at the inner brow of the intervening ridge when the order came (p. 385); the scenario starts them 1,300 m
     out. grading/waterloo.md 9.
+  - [done, data] d'Erlon's divisions move up at 12:45 to the inner brow behind the Grand Battery (Siborne pp. 385,
+    391-392; Houssaye pp. 190, 193 agree on the place). 24 seeds 78.07 -> 79.63; inv 0; audit idle_off +0.30 (se 0.10)
+    from post-charge cavalry and the LHS garrison facing away, not the moved columns [open]. art_fire_report.md 18.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

@@ -7732,6 +7732,59 @@
    "from": "lobau"
   },
   {
+   "at": "12:45",
+   "to": "quiot",
+   "order": {
+    "kind": "move",
+    "target": [4290, 2870],
+    "facing": 0,
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "d'Erlon's columns move up to the inner brow of the intervening ridge, behind the Grand Battery",
+   "position_note": "Siborne 1848 p. 385 [V]: 'The Batteries had been regularly posted and fully prepared for action, and the Infantry Columns had advanced to the inner brow of the intervening ridge, when Ney sent word to the Emperor that the preliminary arrangements were completed'; pp. 391-392 [V]: 'As the heads of the Columns cleared their own line of Batteries ranged along the crest of the intervening ridge ... as the masses began to descend the exterior slope'. Houssaye, 1815 Waterloo (tr. 1900) pp. 190, 193 [V]: 'It was now close on one o'clock, Ney despatched one of his aides-de-camp ... to inform the Emperor that all was ready'; 'the main battery suspended its fire for a minute, to allow of the passage of d'Erlon's infantry'. Both put the columns' start immediately behind the battery line on the intervening ridge, which they passed through (Houssaye gives no 1,300-1,400 m figure: that is Wikipedia's for the corps' morning position, kept in dp_derlon_deployed at 11:00). So the four divisions move up, keeping their arrangement, to the inner (French) brow, ~100-150 m behind the battery crest (y 2600-2750 on this map's DEM), to be formed there by 13:00 ('close on one o'clock ... all was ready'). Order time 12:45 and the exact spot [U]. Hamilton-Williams and Barbero: archive.org lending only, not read.",
+   "from": "derlon"
+  },
+  {
+   "at": "12:45",
+   "to": "donzelot",
+   "order": {
+    "kind": "move",
+    "target": [4620, 2830],
+    "facing": 0,
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "d'Erlon's columns move up to the inner brow of the intervening ridge, behind the Grand Battery",
+   "from": "derlon"
+  },
+  {
+   "at": "12:45",
+   "to": "marcognet",
+   "order": {
+    "kind": "move",
+    "target": [4950, 2870],
+    "facing": 0,
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "d'Erlon's columns move up to the inner brow of the intervening ridge, behind the Grand Battery",
+   "from": "derlon"
+  },
+  {
+   "at": "12:45",
+   "to": "durutte",
+   "order": {
+    "kind": "move",
+    "target": [5524, 2900],
+    "facing": 0,
+    "deploy": "keep",
+    "pace": "walk"
+   },
+   "note": "d'Erlon's columns move up to the inner brow of the intervening ridge, behind the Grand Battery",
+   "from": "derlon"
+  },
+  {
    "at": "13:45",
    "to": "quiot",
    "order": {

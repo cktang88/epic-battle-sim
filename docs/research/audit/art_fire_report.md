@@ -504,3 +504,37 @@ that spreads its four faces' men over the hollow. A ball crosses only the two fa
 French at Waterloo and the French, Austrian and Russian horse at Austerlitz), so a British override would change
 nothing that can be measured. The library has no per-army formation override: formations are keyed by id, so a
 British column would be a new id, e.g. `cav_column_br` in br_heavy_cav's list. Recorded as open.
+
+## 18. d'Erlon's columns start from the inner brow of the intervening ridge (data only)
+
+**Weighing the sources.**
+- Siborne 1848 [V]:
+  - p. 385: "the Infantry Columns had advanced to the inner brow of the intervening ridge, when Ney sent word ...
+    that the preliminary arrangements were completed".
+  - pp. 391-392: "As the heads of the Columns cleared their own line of Batteries ranged along the crest of the
+    intervening ridge ... as the masses began to descend the exterior slope".
+- Houssaye pp. 190, 193 [V]:
+  - "close on one o'clock ... all was ready".
+  - "the main battery suspended its fire for a minute, to allow of the passage of d'Erlon's infantry".
+- Both have the columns starting just behind the battery line and passing through it. Houssaye gives no
+  1,300-1,400 m figure: that is Wikipedia's figure for the corps' morning position, which dp_derlon_deployed keeps
+  at 11:00. The disagreement is only in time (13:30-13:45 vs about 14:00, section 16), not in place.
+- Hamilton-Williams and Barbero are archive.org lending only and were not read.
+
+**Data change.** Insert-only script orders at 12:45 [U] move Quiot's, Donzelot's, Marcognet's and Durutte's
+divisions north, keeping their arrangement (`deploy: keep`), to about 100-150 m behind the battery crest (y
+2830-2900). The attack orders at 13:45 are unchanged.
+
+**Gate.**
+- Waterloo, 24 seeds: 78.07 -> 79.63 (+1.57; threshold +-16).
+  - Improved: k_derlon_ridge 0.85 -> 0.99; k_heavies 0.78 -> 0.96; dp_marcognet_ridge 0.06 -> 0.42;
+    dp_donzelot_ridge 0.06 -> 0.17; k_quiot_lhs 0.17 -> 0.35.
+  - Worse: squares_hold_all 0.81 -> 0.69; hougoumont_held 0.75 -> 0.66.
+- inv 0 on seeds 1-4.
+- Audit, seeds 1-8:
+  - holes -0.44 (se 0.23) and face_pct -1.45 (0.96) are within noise or better.
+  - idle_off +0.30 (se 0.10) is a real rise. Seeds 4 and 6 show where it comes from: a few bodies standing turned
+    away for many snapshots. These are a La Haye Sainte KGL company (43 snapshots), the Blues (51), the 3e
+    Cuirassiers (36) and the Guard chasseurs (33), each after the cavalry fight now that the heavies charge more
+    often. None of d'Erlon's moved divisions appears. The rise is knock-on exposure, not the move itself; it is
+    recorded open.
