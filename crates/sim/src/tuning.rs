@@ -2242,6 +2242,16 @@ pub struct Tuning {
     /// remnant (command.rs distribute, tactics.rs ordered_target_el). Default 1 (A/B +5.2 at 24
     /// seeds, thr 16; inv 0 on 15 x 1-4: circ_agincourt_report.md).
     pub no_pursue_k: f32,
+    /// (move_follow_k) 1 = under a 'limited' pursuit doctrine, a body marching under a move order
+    /// (to re-form, change front or take post) follows up only a foe it was itself fighting, as a
+    /// body ordered to hold does: the follow-up secures one's own victory, it is not a licence to
+    /// leave the march after routers passing by. 0 = old (a move order counted as no order: the
+    /// Boeotian horse at Leuctra, sent to re-form on the column's flank, rode on after the beaten
+    /// Lacedaemonian horse to the Spartiates' front, was charged there and fled through its own
+    /// Sacred Band: circ_leuctra_report.md 10.2). Adopted (default 1): local 15 x 16 seeds -3.0
+    /// (thr 20; Agincourt -1.1, Cynoscephalae -1.4, Leuctra -0.4, 10 battles bit-identical); inv 0
+    /// on 15 x 1-4.
+    pub move_follow_k: f32,
     /// (plate_blow_k) 1 = a hand blow against a man in plate harness (unit `plate_mm`) defeats it
     /// with the probability that the blow's energy (attacker `blow_j`, default 60-130 J, the
     /// normal sword or axe blow: Williams 2003 9.4) exceeds the energy needed to defeat the plate,
@@ -3070,6 +3080,7 @@ impl Default for Tuning {
             charge_clear_k: 1.0,
             nerve_once_k: 1.0,
             no_pursue_k: 1.0,
+            move_follow_k: 1.0,
             plate_blow_k: 1.0,
             blow_fatigue_k: 1.0,
             stall_hold_k: 1.0,

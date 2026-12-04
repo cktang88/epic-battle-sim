@@ -534,3 +534,51 @@ of their camp ... the camp ... was not on ground which was altogether level, but
 With it the fugitives stop at the camp 600 m from the line and are ridden down there (allies dead 0.36-0.62 in 6/8);
 the engine's refuge has no notion of a defended camp. The root is the standing army drain turning an ordered
 withdrawal into a rout (`army_news`, the one-time shock, is off), which the cohesion/morale owners hold; open.
+
+### 10.2 Root cause 3: the Boeotian horse's re-form order licensed a follow-up onto the Spartan foot (landed, engine)
+
+**Claim.** In P1 the Boeotian horse rides on after the beaten Lacedaemonian horse to ~60-100 m from the
+Spartiates, is charged by them and breaks, and in seeds 1 and 4 flees north through its own Sacred Band (Band
+cohesion 1.00 -> 0.00 before Pelopidas' charge). The path is not the break-before-contact code alone. Trace
+(seed 1, debug prints since removed): t=96 s, Boeotian horse 2's charge breaks Lacedaemonian horse 1
+(combat.rs break_before, which always sets Pursuing; the attack order says `pursue: false`); t=100 s, both
+Boeotian squadrons take up the pursuit through the follow-up roll (tactics.rs) with ordered=true, told=false,
+p=0.9: the scripted re-form order ("clear the column's front and re-form on its outer flank", [D], triggered by
+the Lacedaemonian horse half routed) has replaced the attack order, says nothing about pursuit, and the side's
+`limited` doctrine exempts only a body ordered to hold, not one under a move order. At t=164 s the Spartiates'
+charge breaks Boeotian horse 1 (cv_halt_k: horse not coming on).
+
+**Fix.** `move_follow_k`: under a limited doctrine a body marching under a move order follows up only a foe it was
+itself fighting, as a holding body already does (the follow-up secures one's own victory; an order to re-form,
+change front or take post is not a licence to leave the march after routers passing by).
+
+**Counterfactuals**, seeds 1-8 on 86b19ed (Boeotian horse broken by the Spartan foot: runs; Band cohesion at its
+first contact; winners):
+
+| | horse broken by foot | Band cohesion 0.00 at contact | winners B:S |
+|---|---|---|---|
+| base | 3 runs (5 squadron breaks) | 2 runs (s1, s4) | 7:1 |
+| move_follow_k | 0 | 0 (0.59-0.98) | 5:3 |
+| diagnostic, data only: re-form order with `pursue: false` (unsourced, not landed) | 0 | 0 | 6:2 |
+| no_pursue_bb_k alone (break_before obeys the ban; on edec7e2, base there 6:2) | 1 run | 0 | 5:3 |
+
+The diagnostic gives the same P1 as the engine rule, which is the check that the re-form order's follow-up is the
+cause. **Gate:** 15 x 16 seeds -3.0 (thr 20): Agincourt -1.1, Cynoscephalae -1.4, Leuctra -0.4 (73.6 -> 73.2), Pydna
+-0.2, the other 11 within 0.05 (10 bit-identical); inv 0 on 15 x 1-4. Leuctra pass rates (16 seeds): boeotian_win
+88 -> 69%, spartan_army_breaks 50 -> 62%, spartan_allies_dead 25 -> 44%, lc_d2_spartiates 50 -> 56%. Audit seeds
+1-8: face3 0.76 (0.40) -> 1.12 (0.46), face2_pct 26.8 (4.9) -> 33.6 (4.5), spread 9.9 (7.9) -> 11.1 (6.2),
+idle_off 0.07 -> 0.09, drift_idle 0 -> 0. The facing rise is the Boeotian horse riding back to its re-form point
+with the enemy behind it, where before it was routed (fugitives are not counted); face3 is within one sd,
+face2_pct ~1.4 sd. **Masked mechanism:** the Boeotian win rate falls because the horse's sacrifice used to draw the
+Spartiates forward out of their line (seed 1: the Spartiates' cohesion at the column's contact 0.66 in the base,
+0.98 now); the column must now beat a formed Spartiate front, which is the open P4 problem (depth, section 6).
+
+**Not landed, parked** (/tmp/claude-0/dpm/leuctra_paused_bb_outrun.patch, on 86b19ed):
+- `no_pursue_bb_k` (break_before obeys a pursuit ban or a 'never' doctrine): with horse_outrun_k 15 x 24 -2.3
+  (thr 16), but inv fails: Cannae seed 1, 45 pair-minutes of loose-body overlap (Velites 1 among the centre
+  maniples, give_way onset, t 2924-2974 s; 0 in base). That overlap class is the loose-body/give_way fault another
+  agent owns; the switch only changes the trajectory that exposes it. Re-gate once that lands.
+- `horse_outrun_k` (horse moving away from charging foot it can outrun draws off, horse_shy; Xen. Anab. 3.2.19 [V,
+  Perseus]: "in one point alone your horsemen have the advantage -- flight is safer for them than it is for us"):
+  with move_follow_k it changes no Leuctra run at 8 seeds (the horse is no longer near the foot); its own gate was
+  stopped part way to make room for move_follow_k.

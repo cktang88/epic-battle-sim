@@ -1533,7 +1533,9 @@ impl World {
                     // while the enemy's main body is still to come (Agincourt: the English line stood
                     // as the French horse fled; conduct/agincourt.md)
                     let my_foe = self.els[i].contacts.iter().any(|c| c.0 == j) || self.els[i].melee_any;
-                    let holding = self.els[i].mode == Mode::Hold;
+                    // (move_follow_k) nor does a body marching where it was sent (a move order: to
+                    // re-form, change front, take post), which is not its follow-up of a beaten foe
+                    let holding = self.els[i].mode == Mode::Hold || (self.tun.move_follow_k > 0.0 && self.els[i].mode == Mode::Move);
                     let ordered = pursue_ok || free || (!told && matches!(policy, Some(crate::scenario::PursuitPolicy::Limited)) && (!holding || my_foe));
                     // veterans keep their ranks (Caesar's cohorts; Cromwell's horse rallied where Rupert's
                     // pursued) and levies break them (the fyrd at Hastings). PROVISIONAL weights: the
