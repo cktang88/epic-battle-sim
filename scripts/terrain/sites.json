@@ -10,6 +10,7 @@
  "pydna": {},
  "cannae": {},
  "gaugamela": {},
+ "hydaspes": {},
  "waterloo": {
   "scenario": "scenarios/waterloo.json",
   "dem_cell": 15,

@@ -1,0 +1,10 @@
+{
+ "scenario": "scenarios/hydaspes.json",
+ "dem_cell": 10, "smooth_m": 20, "mask_classes": [10, 50], "mask_frac": 0.3, "mask_dilate": 1, "contour": 1,
+ "bearing": 59.4,
+ "bearing_note": "anchor pinned; map north = true bearing 59.4: the scenario's Hydaspes runs along its west edge (x ~380-450) with the Macedonians upstream (map north) advancing downstream on the left bank toward the Indians, who face upstream; the Jhelum's channel (OSM) runs at 59.4/239.4 deg over 12 km about the anchor, so map north = upstream and the river lies on the Macedonian right, true north-north-west (Stein, GJ 80 (1932) 42-43 [V]: crossing from Jalalpur, landing on the left bank by Nurpur, the battle on 'this absolutely open and flat ground stretching south of the left bank')",
+ "landmarks": [
+  {"name": "Hydaspes channel abreast of the Indian line (midway between the landing by Nurpur and Porus' camp opposite Haranpur)", "map": [382, 2690], "ll": [32.5774, 73.2701],
+   "src": "Stein, 'The site of Alexander's passage of the Hydaspes and the battle with Poros', Geographical Journal 80 (1932) 31-46 [V] (archive.org dli.pahar.2492): Alexander's camp near Haranpur, his crossing from Jalalpur 17 miles upstream by the island of Admana, the landing on the left bank by Nurpur; 'it is quite impossible to determine the exact position of the battlefield', Poros advancing from 'some point near the present towns of Malakwal and Miani' (p. 43). The Indian line (y 2690) put midway between Nurpur (Noorpur Peeran, OSM 32.5988 N 73.3366 E) and Malakwal (OSM 32.5550 N 73.2124 E) [U]; the scenario's river centre line at that y (x 382) on the nearest point of the Jhelum's OSM channel (490 m from the midpoint)"}
+ ]
+}

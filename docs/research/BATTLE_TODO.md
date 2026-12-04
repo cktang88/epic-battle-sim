@@ -15,7 +15,8 @@ when they land work. Keep entries short and link to the audit report.
 
 ## Engine-wide items that more than one battle depends on
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
-  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (Tell Gomel). Thermopylae built and parked (see
+  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (Tell Gomel),
+  Hydaspes (Stein's plain). Thermopylae built and parked (see
   its section). Left on primitives, site or frame too uncertain: Marathon (3 km schematic of a 9 km plain), Pharsalus
   (site disputed), Cynoscephalae (Hammond 1988 not read; frame derived from the deployments), Zama. Pydna on Hammond's site (Morelli 2021). Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
   sup_hold ring deadlock found on it, sup_cycle_k).
@@ -118,7 +119,11 @@ when they land work. Keep entries short and link to the audit report.
 - [done helpless_k, dm_] A packed body that cannot strike loses morale (du Picq): pod 24 seeds +0.5, Leuctra +1.8, Cannae -2.3; inv 0.
 - [open, dm_ traced] Why the column gains no ground (circ_leuctra_report.md section 6): the depth law gives only ~1.25x the Spartiates' shove; when it wins, the Spartiates' step back is blocked by friends abreast (inner/outer mora, allied block 7) and `room_behind` reads them as pinned, so they pay no ground cost and sit packed at cohesion 0 with morale > 0.8. `pin_behind_k` (only a friend behind pins) landed off: 24-seed pod neutral (-1.1) but Leuctra 66.1 -> 62.3. depth 1.5/16: Leuctra 61, Pydna 86 (8 seeds). Needs: the line bending at a blocked junction (movement), the column's staying power, Spartiate killing at the collapse (melee).
 
-### Hydaspes (76.6; a087603 16 seeds)
+### Hydaspes (77.2; 86b19ed + real ground, 16 seeds)
+- [done (Hydaspes real-ground commit)] Real ground (GLO-30 on Stein's open plain south of the left bank between
+  Nurpur and Malakwal, GJ 80 (1932) 31-46; terrain_sources.md Hydaspes): flat within 10 m, 1-3 m palaeochannels.
+  16 seeds 76.5 -> 77.2, Macedon 16/16; inv 0; audit no worse. Flattened DEM = base bit for bit (relief only).
+  hyd_mac_killed 0.68 -> 0.52 traced to seed noise on a low count (casualties by cause two seeds up, two down).
 - [done 0c37253] P5: the Indian foot left its line on an unsourced 'attack mac_phalanx' and fought 300-1,300 m out;
   it now holds behind the elephants (Arrian 5.15.6, 5.17.3/7; Curtius 8.14.22). mac 14 -> 16 of 16, Mac loss p50
   12.7% -> 2.9% (circ_hydaspes_report.md, deep phase table).

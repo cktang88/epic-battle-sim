@@ -383,3 +383,40 @@ right end of Simmias' taxis (contact at x 3910 against its right end at x 3815),
 kept refusing). Chariots running through the phalanx's intervals are Arrian's (3.13.6), so this is the checkpoint
 taking any first contact, not a wrong halt; not tuned. The refusal draw itself (`refuse_k` x target steadiness x
 aspect) is unchanged: Simmias stands Steady, morale 1, cohesion 1 at 07:00 in both.
+
+### Hydaspes (326 BC)
+
+**Site [S].** Stein's: Alexander's camp near Haranpur, the crossing 17 miles upstream from Jalalpur (the headland, the
+Kandar Kas ravine for Curtius' 'praealta fossa', the island of Admana), the landing on the left bank by Nurpur, and the
+battle on 'this absolutely open and flat ground stretching south of the left bank of the river'; 'it is quite
+impossible to determine the exact position of the battlefield' (Stein, 'The site of Alexander's passage of the
+Hydaspes and the battle with Poros', Geographical Journal 80 (1932) 31-46, pp. 41-43 [V]). Alternatives (ibid. and
+docs/research/conduct/hydaspes.md): Cunningham, camp at Jalalpur and crossing at Dilawar; V. Smith, crossing at Bhuna
+10 miles above Jhelum town; Lendering (Livius), the crossing near the Mangla dam and
+the battle south of Jhelum town, the river then far from Jalalpur and Haranpur [S].
+
+**Frame [U].** The scenario's Hydaspes runs along its west edge with the Macedonians upstream (map north) and the
+Indians downstream facing them; the Jhelum's channel (OSM) runs at 59.4/239.4 deg over 12 km about the anchor, so map
+north = true 59.4 and the river lies true north-north-west of the field, on the Macedonian right, as on Stein's left
+bank. Along the river the lines are placed midway between the landing by Nurpur (Noorpur Peeran, OSM) and Porus' camp,
+'some point near the present towns of Malakwal and Miani' (p. 43) [U]: the scenario's river centre line abreast of
+the Indian line (map 382,2690) on the nearest point of the OSM channel (32.5774 N 73.2701 E, 490 m from the midpoint).
+
+**Ground.** GLO-30, woods and built-up masked (33%: orchards and villages). The plain lies at 207-218 m over the whole
+map: flat within 10 m over 7 km, with 1-3 m palaeochannel scars, the river bed's low ground along the west edge, and a
+gentle rise away from the river. The scenario had no relief; its river, shallows, firm sand and woods are unchanged.
+
+**Results** (16 seeds, same binary, origin/main 86b19ed engine; identical on 70405d2). Base (no relief) 76.5 -> real ground 77.2;
+Macedonians 16/16 both; inv 0 on seeds 1-4; audit seeds 1-4 no worse (idle_off 0.73 -> 0.24, face3_pct 40.3 -> 35.5,
+spread 24.2 -> 18.6, edge 0.08 -> 0.02 better; face3 0.77 -> 0.82 and holes 0.20 -> 0.25 within the seed spread).
+Counterfactual: the same DEM flattened to one height gives runs bit-identical to base (76.5, every checkpoint
+equal), so the absolute height (207-218 m) does nothing and every change is the 1-3 m relief. Gains:
+hyd_d1000_mac_phalanx 0.63 -> 0.77, hyd_cavl_at_elephants 0.67 -> 0.81, k_coenus_rear 0.59 -> 0.71. One drop traced:
+hyd_mac_killed 0.68 -> 0.52 (median 0.008 -> 0.004 of 14,800, i.e. ~120 -> ~60 dead; pass 5/16 -> 4/16; both under
+Arrian's partial 300). Not a slope edge in the fight: in melee the phalanx and light troops stand within 0.2 m of
+the height of the Indian body they fight (mean 1 + 2 dz/dist 0.98-1.02, seeds 1-4). Macedonian casualties by cause,
+seeds 1-4 flat -> real: 1036/226/436/677 -> 545/275/623/250, two seeds up and two down; the 4-seed sum's fall is
+one flat-ground press (seed 1: 412 crushed, `press_k`) that does not recur. On the relief the elephants rout and
+rally more often (rout events 31 -> 52 over seeds 1-4) and the Indian army breaks later in seeds 1-2 (09:09/09:19
+-> 09:46/09:30), toward Arrian's longer elephant fight (BATTLE_TODO). Seed noise on a count that is low before and
+after (the open 'Macedonian dead' item), not a mechanism; not tuned.
