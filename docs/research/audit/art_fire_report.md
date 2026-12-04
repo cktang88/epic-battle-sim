@@ -463,3 +463,44 @@ grading was changed here.
   battery's fire (opened 13:30, Houssaye's half hour) and breaks as the columns arrive.
 - The Union Brigade crosses the Ohain road at 14:25-14:40 (was about 13:45). union_destroyed median about 15:00-15:35.
 - Ney's first cavalry contact is unchanged at about 16:00.
+
+## 17. squares_hold_all and dp_donzelot_ridge after the re-times; roundshot through a hollow square (`hollow_sq_k`, adopted)
+
+**Re-measured on d316142** (24 seeds): squares_hold_all 0.58, dp_donzelot_ridge 0.06.
+
+**dp_donzelot_ridge.** This check samples Donzelot's column at the hedge at 13:55, from Wikipedia's "advancing at
+about 13:30". It fell twice:
+- 0.66 -> 0.27 with the battery re-time (section 14). Until 13:30 the 8-pdrs stood limbered on the ridge across the
+  columns' path at y 2600-2750, so the 13:00 advance had to pass through them.
+- 0.37 -> 0.06 with d'Erlon's sourced 13:45 start (section 16). The columns now reach the line at about 14:25.
+
+A column that sets out 1,300 m away at 13:45 cannot be at the hedge at 13:55. This is the grading conflict recorded in
+section 16, not a mechanism to fix. It is left for the grading owner.
+
+**squares_hold_all.**
+- In seeds 1-6 the squares that broke before French horse were Pack's 42nd and 44th, Best's or Clinton's landwehr,
+  and others, at 15:10-15:50.
+- They broke at low steadiness: s 0.29-0.44, p_break 0.20-0.37 (BSIM_DEBUG_CHARGE).
+- They had been bled by roundshot. Seed 4: the 42nd lost about 310 of 500 and the 44th about 233 of 400 to
+  artillery, most of it from I Corps 8-pdr battery 2 at about 800 m. The 44th lost 145 men in square to 368 shots.
+- With the 8-pdrs opening at 13:30 their stock lasts into the cavalry hour, when the battalions stand in square.
+
+**The engine error.** Roundshot counted the men in the ball's path as path x (men / area) x lane. For a hollow square
+that spreads its four faces' men over the hollow. A ball crosses only the two faces in its path, n ranks each:
+2n x lane / file_w.
+- The square is drawn hollow already (world.rs: side L = men x file_w / 4n + n x rank_d). For the 4-deep square the
+  old count is about double.
+- Fix: `hollow_sq_k` (default 1) takes the smaller of the two counts for all-round formations. It is derived from the
+  geometry, with no constant. Siborne p. 445 [V] describes the 4-deep squares.
+
+**Gate.**
+- 15 battles x 24 seeds: sum +0.5. Waterloo 77.1 -> 77.5, Austerlitz +0.1, the rest identical.
+- squares_hold_all 0.58 -> 0.81 (back to its level before the re-time). k_cav_squares 0.80 -> 0.78; squares_hold
+  0.98 = 0.98.
+- inv 0 on 15 battles x seeds 1-4.
+- Audit, seeds 1-8: Waterloo, Austerlitz and Cowpens all within noise (largest: Waterloo idle_off -0.14, se 0.10).
+
+**The British close column (item 3).** Not done. No British cavalry body uses `cav_column` in any scenario (only the
+French at Waterloo and the French, Austrian and Russian horse at Austerlitz), so a British override would change
+nothing that can be measured. The library has no per-army formation override: formations are keyed by id, so a
+British column would be a new id, e.g. `cav_column_br` in br_heavy_cav's list. Recorded as open.

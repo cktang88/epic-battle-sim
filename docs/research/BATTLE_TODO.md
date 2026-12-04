@@ -352,6 +352,10 @@ when they land work. Keep entries short and link to the audit report.
     Wikipedia ~13:30). 24 seeds 80.92 -> 77.12 (not WORSE), inv 0, audit better or within noise. The loss is in the
     Wikipedia-timed checks (dp_*_ridge at 13:55, derlon_repulsed by 14:45). [open, grading owner] reconcile those
     windows with Siborne and Houssaye. art_fire_report.md 16.
+  - [done, adopted hollow_sq_k] Roundshot through a hollow square counts the two faces crossed (2n x lane / file_w), not
+    the men spread over the hollow (about 2x for 4 deep). squares_hold_all 0.58 -> 0.81; 15 x 24 sum +0.5; inv 0; audit
+    within noise. dp_donzelot_ridge 0.06 is the Wikipedia 13:55 timing against the sourced 13:45 start (grading owner).
+    [open] a British close column (no British body uses cav_column; no per-army override). art_fire_report.md 17.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

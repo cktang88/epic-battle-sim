@@ -766,6 +766,13 @@ impl World {
                         None => 0.7,
                     };
                     let files_in_path = (path * density * lane).clamp(0.3, self.tun.roundshot_max_files);
+                    // (hollow_sq_k) a hollow square: the ball crosses the two faces in its path, n ranks
+                    // each, not the men of all four faces spread over the hollow
+                    let files_in_path = if self.tun.hollow_sq_k > 0.0 && tf.all_round {
+                        files_in_path.min((2.0 * t.ranks.max(1.0) * lane / tf.file_w.max(0.3)).max(0.3))
+                    } else {
+                        files_in_path
+                    };
                     let mud = self.env.wet * tterr.mud_sens * self.tun.ricochet_wet_k;
                     let ricochet = (1.0 - mud).clamp(0.3, 1.0);
                     // (graze_k) the ball's graze and bound on the ground under fire (sim::graze)

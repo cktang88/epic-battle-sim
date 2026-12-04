@@ -393,6 +393,14 @@ pub struct Tuning {
     /// ordonnance of 1804 (its text not found). The British 1799 Instructions and Regulations for the
     /// Cavalry put one horse's length between squadrons in close column (S. 54, Close Column). 0 = old (a solid block).
     pub sq_gap_k: f32,
+    /// (hollow_sq_k) Roundshot through a hollow square counts the men of the two faces the ball
+    /// crosses, 2 x ranks x lane / file_w, not the square's men spread evenly over its whole area
+    /// (path x men / area), which counts the hollow as full and, for the 4-deep square, about doubles
+    /// the men in the ball's path. The square is drawn hollow already (world.rs recompute_dims: n ranks
+    /// round a side L, L = men x file_w / 4n + n x rank_d). Derived from that geometry, no constant.
+    /// Siborne (1848 p. 445 [V]) describes the 4-deep British squares: 'front ranks kneeling, and the
+    /// second at the charge ... over which the rear ranks were ready to fire'. 0 = old (solid block).
+    pub hollow_sq_k: f32,
     /// (graze_k) Roundshot meets the real ground (sim::graze): the descent angle by range from the
     /// ball's flight with drag (weapon shot_kg, mv), the first grazes scattered about the target
     /// (sigma 0.075 r, von Decker 1823), the incidence = descent + slope of the ground along the line
@@ -2733,6 +2741,7 @@ impl Default for Tuning {
             art_resupply_k: 1.0,
             art_objective_k: 1.0,
             sq_gap_k: 1.0,
+            hollow_sq_k: 1.0,
             graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,
