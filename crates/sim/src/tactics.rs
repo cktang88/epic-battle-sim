@@ -384,7 +384,7 @@ impl World {
         let eb = &self.els[b];
         let ha = self.reg.unit_types[ea.ut].eye;
         let hb = self.reg.unit_types[eb.ut].eye;
-        let v = self.terrain.los(ea.pos, ha, eb.pos, hb);
+        let v = self.terrain.los_k(ea.pos, ha, eb.pos, hb, self.tun.los_own_k > 0.0);
         self.los_cache.insert(key, (self.t, v));
         v
     }
@@ -825,7 +825,7 @@ impl World {
                     let e = c.entry(key).or_insert((-1e9, 0.0, -1e9, o.pos));
                     if self.t - e.0 >= 30.0 {
                         e.0 = self.t;
-                        e.1 = self.terrain.los(pos, eye_i, o.pos, self.reg.unit_types[o.ut].eye);
+                        e.1 = self.terrain.los_k(pos, eye_i, o.pos, self.reg.unit_types[o.ut].eye, self.tun.los_own_k > 0.0);
                     }
                     if e.1 >= 0.15 {
                         e.2 = self.t;

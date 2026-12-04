@@ -2541,6 +2541,15 @@ pub struct Tuning {
     /// the eastern Garden Wall' (p. 434). 0 = old: a wall that blocks sight blocks it for its
     /// defenders too. The 15 m reach is [U].
     pub loophole_k: f32,
+    /// (los_own_k) 1 = the line of sight skips the cover of the viewer's or target's own ground type
+    /// only along the run of it next to each end (the wood or village the man stands in); a second
+    /// patch of the same type further along the line screens as any other does. 0 = old: the type
+    /// was skipped along the whole line, so a man in any wood saw through every other wood (and a
+    /// body in a village through every village) of that type: at Waterloo Bulow's men in the Bois de
+    /// Paris saw Lobau's through the Frischermont and Smohain woods. The skip exists so that a man at
+    /// the edge of a wood sees out of it; nothing in it needs the type skipped beyond his own feature.
+    /// Default 1 (los_own_report.md: 15 battles x 24 seeds -0.3, 13 bit-identical; inv 0).
+    pub los_own_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -3104,6 +3113,7 @@ impl Default for Tuning {
             horse_lane_k: 1.0,
             line_cover_k: 1.0,
             loophole_k: 1.0,
+            los_own_k: 1.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

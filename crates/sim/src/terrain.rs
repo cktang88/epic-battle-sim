@@ -584,6 +584,11 @@ impl Terrain {
     /// Line of sight between two points with observer/target heights above ground.
     /// Returns visibility factor 0..1 (attenuated by vegetation/buildings), 0 = blocked.
     pub fn los(&self, a: V2, ha: f32, b: V2, hb: f32) -> f32 {
+        self.los_k(a, ha, b, hb, false)
+    }
+
+    /// `los` with `own_feature` = Tuning::los_own_k > 0: only the viewer's and target's own feature is skipped.
+    pub fn los_k(&self, a: V2, ha: f32, b: V2, hb: f32, own_feature: bool) -> f32 {
         let d = b - a;
         let dist = d.len();
         if dist < self.cell * 1.5 {
@@ -596,6 +601,17 @@ impl Terrain {
         let mut vis = 1.0f32;
         let ka = self.kind_at(a);
         let kb = self.kind_at(b);
+        // (los_own_k) the cover a man stands in is the one feature round him, not every patch of its
+        // type: only the run of his own ground type that the line crosses next to him (from the viewer
+        // out, and in to the target) is skipped. A wood of the same type further along screens as any
+        // other wood does. Off: the type is skipped along the whole line.
+        let mut in_a = true;
+        let mut b_from = n;
+        if own_feature && self.defs[kb as usize].block_h > 0.0 {
+            while b_from > 1 && self.kind_at(a + d * ((b_from - 1) as f32 / n as f32)) == kb {
+                b_from -= 1;
+            }
+        }
         for i in 1..n {
             let t = i as f32 / n as f32;
             let p = a + d * t;
@@ -605,8 +621,10 @@ impl Terrain {
                 return 0.0;
             }
             let ki = self.kind_at(p);
-            // Obstacle cover only counts if it isn't the cell the viewer/target occupies (edge of wood).
-            if ki != ka && ki != kb {
+            in_a = in_a && ki == ka;
+            let own = if own_feature { in_a || (ki == kb && i >= b_from) } else { ki == ka || ki == kb };
+            // Obstacle cover only counts if it isn't the feature the viewer/target occupies (edge of wood).
+            if !own {
                 let td = &self.defs[ki as usize];
                 // (loophole_k) a loopholed wall next to either end: the man at the loophole sees out,
                 // and the enemy sees the loophole
@@ -737,5 +755,45 @@ mod dem_tests {
         t.apply_height(&HeightOp::Fill { shape: Shape::Circle { c: [300.0, 300.0], r: 100.0 } });
         let c = t.elev[30 * 60 + 30];
         assert!((c - 30.0).abs() < 1.0, "membrane at the centre {c}");
+    }
+}
+
+#[cfg(test)]
+mod los_own_tests {
+    use super::*;
+
+    fn def(id: &str, block_h: f32, atten: f32) -> TerrainDef {
+        serde_json::from_value(serde_json::json!({"id": id, "foot": 1.0, "horse": 1.0, "wheeled": 1.0, "tracked": 1.0,
+            "cover_fire": 1.0, "cover_art": 1.0, "block_h": block_h, "los_atten": atten, "disorder": 0.0})).unwrap()
+    }
+
+    /// a 600 m strip: wood A (x 0-100, the viewer's), open, wood B of the same type (x 300-400), open, target at x 550
+    fn strip() -> Terrain {
+        let (w, h, cell) = (60, 3, 10.0);
+        let mut kind = vec![0u8; w * h];
+        for y in 0..h {
+            for x in (0..10).chain(30..40) {
+                kind[y * w + x] = 1;
+            }
+        }
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind, defs: vec![def("open", 0.0, 0.0), def("forest", 15.0, 0.35)], version: 0, chariot_wheel: false, loophole_reach: 0.0 }
+    }
+
+    #[test]
+    fn own_wood_skipped_other_wood_of_its_type_screens() {
+        let (a, b) = (V2::new(55.0, 15.0), V2::new(555.0, 15.0));
+        // old rule: the viewer's ground type is skipped along the whole line, so wood B is transparent
+        assert_eq!(strip().los_k(a, 1.7, b, 1.7, false), 1.0);
+        // own feature only: the viewer sees out of his own wood, but wood B (100 m of forest) blocks
+        assert!(strip().los_k(a, 1.7, b, 1.7, true) < 0.05);
+        // with no second wood the viewer still sees out of his own wood, and the target into it
+        let mut t = strip();
+        for y in 0..3 {
+            for x in 30..40 {
+                t.kind[y * 60 + x] = 0;
+            }
+        }
+        assert_eq!(t.los_k(a, 1.7, b, 1.7, true), 1.0);
+        assert_eq!(t.los_k(b, 1.7, a, 1.7, true), 1.0);
     }
 }

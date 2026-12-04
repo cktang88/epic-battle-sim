@@ -1083,7 +1083,7 @@ impl World {
         let r_eff = r.min(vr).max(1.0);
         let w = if d <= r_eff { 1.0 } else { r_eff / d };
         let eye = self.reg.unit_types[e.ut].eye;
-        let seen = d < 60.0 || (d <= vr && self.terrain.los(e.pos, eye, at, eye) >= 0.15);
+        let seen = d < 60.0 || (d <= vr && self.terrain.los_k(e.pos, eye, at, eye, self.tun.los_own_k > 0.0) >= 0.15);
         (w, seen)
     }
 
