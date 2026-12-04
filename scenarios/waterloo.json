@@ -1379,7 +1379,9 @@
     ],
     "width": 4,
     "note": "The inclosures on the west side of the buildings, one of them the kitchen garden (Siborne 1848 p. 341 [V]: 'There were two inclosures on the west side, of which one served as a Kitchen Garden'), between the Chateau and the Nivelles road (pp. 381-382). Siborne gives no size: 70 m deep, the buildings' length [U]."
-   }
+   },
+   {"terrain": "road", "shape": "line", "pts": [[8500, 2455], [8400, 2490], [8310, 2520], [8200, 2575], [8100, 2610], [7900, 2680], [7750, 2720], [7650, 2770], [7560, 2800], [7480, 2840], [7400, 2885], [7300, 2985], [7230, 3080], [7180, 3170], [7150, 3260]], "width": 6, "outline_note": "New: the road from Lasne and St Lambert through the Bois de Paris to its north-west exit and the crossroads by the Bois du Ranson, as W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V: read on the plan warped into the frame, 100 m grid, about +-20 m]; Bulow's IV Corps stood on it at 16:00 ('Arrivee du 4me Corps Pruss. a 4 heures venant de St Lambert', Craan; Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 492 [V]). East of the plan's sheet edge (x 8310) the last 200 m keep the road's line toward Lasne [U]. Width 6 m [U, as the Nivelles-road branch]."},
+   {"terrain": "road", "shape": "line", "pts": [[8330, 1125], [8100, 1058], [7917, 1008], [7833, 987], [7667, 950], [7500, 908], [7250, 842], [7083, 792], [6950, 830], [6850, 880], [6700, 960], [6550, 1040], [6450, 1100], [6300, 1220], [6200, 1270], [6000, 1380], [5800, 1480], [5600, 1600], [5400, 1730], [5250, 1830]], "width": 6, "outline_note": "New: the 'Chemin de Wavre par Ohain' as W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V: read on the plan warped into the frame, about +-20 m]: from Ohain along the north edge of the Bois d'Ohain to Craan's 'Arrivee du 1er Corps Pruss.' crossroads, then south-west to the ridge on the Allied left (it ends where it meets the plateau at x 5250; the ridge road beyond is the scenario's own). Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 326 [V]: the Allied line 'is more distinctly defined by a road, entering on the east side, from Wavre by Ohain, and winding along the summit of the ridge'; p. 508 [V]: Zieten's corps 'advancing in force along the road from Ohain'. Width 6 m [U]."}
   ],
   "heights_note": "Ground: real elevation (map.dem, Copernicus GLO-30; scripts/terrain/make_dem.py waterloo, sites/waterloo.json; docs/research/terrain_sources.md). Replaced primitives (unsourced shapes): [{\"type\": \"ridge\", \"pts\": [[1300, 2010], [4000, 2000], [6600, 2040]], \"width\": 230, \"h\": 14}, {\"type\": \"ridge\", \"pts\": [[1300, 3500], [4000, 3430], [6600, 3380]], \"width\": 300, \"h\": 14}, {\"type\": \"hill\", \"c\": [7300, 2500], \"r\": [400, 500], \"h\": 8}]"
  },
@@ -7081,10 +7083,10 @@
          "men": 680,
          "name": "18th IR 1/3",
          "at": [
-          6750,
-          3450
+          7611,
+          2725
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7095,10 +7097,10 @@
          "men": 680,
          "name": "18th IR 2/3",
          "at": [
-          6825,
-          3475
+          7672,
+          2698
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7109,10 +7111,10 @@
          "men": 680,
          "name": "18th IR 3/3",
          "at": [
-          6900,
-          3450
+          7750,
+          2663
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7123,10 +7125,10 @@
          "men": 680,
          "name": "1st Silesian Landwehr 1/3",
          "at": [
-          6975,
-          3475
+          7823,
+          2644
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -7138,10 +7140,10 @@
          "men": 680,
          "name": "1st Silesian Landwehr 2/3",
          "at": [
-          7050,
-          3450
+          7891,
+          2625
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -7153,21 +7155,22 @@
          "men": 680,
          "name": "1st Silesian Landwehr 3/3",
          "at": [
-          7125,
-          3475
+          7962,
+          2600
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
          "experience": 0.3
         }
        ],
+       "entry_note_craan": "Supersedes entry_note's place (x 7050, the east edge of the old misplaced wood quadrilateral, open Landes on Craan's plan): the corps on Craan's road through the real Bois de Paris. Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 492 [V]: 'As the troops reached the Wood of Paris, they were disposed, with a considerable front, and in a close compact order, on each side of the road leading from Lasne towards Planchenoit. The Artillery kept the road itself; and the Cavalry was drawn up in rear of the Wood'; p. 493 [V]: 'the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris; the former on the right, the latter on the left'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 4me Corps Pruss. a 4 heures venant de St Lambert', the corps in column on the road through the wood from the sheet's edge (x 8310) to its north-west exit (x 7560); the road is in map.features. The 15th's six battalions 55 m north of the road, the 16th's 55 m south, heads 40 m inside the wood's west edge, 75 m apart [U: spacing as the old layout]; the guns on the road behind them; the cavalry across the road 150-250 m east of the wood [U: 'in rear of the Wood' gives no distance]. Times kept.",
        "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "16:00",
        "entry": [
-        7050,
-        3450
+        7785,
+        2659
        ]
       },
       {
@@ -7191,10 +7194,10 @@
          "men": 680,
          "name": "15th IR 1/3",
          "at": [
-          6750,
-          3750
+          7645,
+          2830
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7205,10 +7208,10 @@
          "men": 680,
          "name": "15th IR 2/3",
          "at": [
-          6825,
-          3775
+          7721,
+          2796
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7219,10 +7222,10 @@
          "men": 680,
          "name": "15th IR 3/3",
          "at": [
-          6900,
-          3750
+          7779,
+          2769
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7233,10 +7236,10 @@
          "men": 680,
          "name": "1st Westphalian Landwehr 1/3",
          "at": [
-          6975,
-          3775
+          7851,
+          2750
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -7248,10 +7251,10 @@
          "men": 680,
          "name": "1st Westphalian Landwehr 2/3",
          "at": [
-          7050,
-          3750
+          7927,
+          2729
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -7263,21 +7266,22 @@
          "men": 680,
          "name": "1st Westphalian Landwehr 3/3",
          "at": [
-          7125,
-          3775
+          7998,
+          2704
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
          "experience": 0.3
         }
        ],
+       "entry_note_craan": "Supersedes entry_note's place (x 7050, the east edge of the old misplaced wood quadrilateral, open Landes on Craan's plan): the corps on Craan's road through the real Bois de Paris. Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 492 [V]: 'As the troops reached the Wood of Paris, they were disposed, with a considerable front, and in a close compact order, on each side of the road leading from Lasne towards Planchenoit. The Artillery kept the road itself; and the Cavalry was drawn up in rear of the Wood'; p. 493 [V]: 'the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris; the former on the right, the latter on the left'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 4me Corps Pruss. a 4 heures venant de St Lambert', the corps in column on the road through the wood from the sheet's edge (x 8310) to its north-west exit (x 7560); the road is in map.features. The 15th's six battalions 55 m north of the road, the 16th's 55 m south, heads 40 m inside the wood's west edge, 75 m apart [U: spacing as the old layout]; the guns on the road behind them; the cavalry across the road 150-250 m east of the wood [U: 'in rear of the Wood' gives no distance]. Times kept.",
        "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "16:00",
        "entry": [
-        7050,
-        3750
+        7820,
+        2763
        ]
       },
       {
@@ -7521,10 +7525,10 @@
          "men": 350,
          "name": "Silesian Hussars",
          "at": [
-          6700,
-          3600
+          8550,
+          2597
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "cav_line",
          "rest": 0.3
         },
@@ -7534,10 +7538,10 @@
          "men": 350,
          "name": "Silesian Uhlans",
          "at": [
-          6800,
-          3600
+          8517,
+          2502
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "cav_line",
          "rest": 0.3
         },
@@ -7547,10 +7551,10 @@
          "men": 330,
          "name": "Silesian Landwehr Cavalry",
          "at": [
-          6900,
-          3600
+          8483,
+          2408
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "cav_line",
          "rest": 0.3,
          "quality": 0.5
@@ -7561,19 +7565,20 @@
          "men": 350,
          "name": "Pomeranian Hussars",
          "at": [
-          7000,
-          3600
+          8450,
+          2313
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "cav_line",
          "rest": 0.3
         }
        ],
+       "entry_note_craan": "Supersedes entry_note's place (x 7050, the east edge of the old misplaced wood quadrilateral, open Landes on Craan's plan): the corps on Craan's road through the real Bois de Paris. Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 492 [V]: 'As the troops reached the Wood of Paris, they were disposed, with a considerable front, and in a close compact order, on each side of the road leading from Lasne towards Planchenoit. The Artillery kept the road itself; and the Cavalry was drawn up in rear of the Wood'; p. 493 [V]: 'the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris; the former on the right, the latter on the left'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 4me Corps Pruss. a 4 heures venant de St Lambert', the corps in column on the road through the wood from the sheet's edge (x 8310) to its north-west exit (x 7560); the road is in map.features. The 15th's six battalions 55 m north of the road, the 16th's 55 m south, heads 40 m inside the wood's west edge, 75 m apart [U: spacing as the old layout]; the guns on the road behind them; the cavalry across the road 150-250 m east of the wood [U: 'in rear of the Wood' gives no distance]. Times kept.",
        "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "16:00",
        "entry": [
-        7050,
-        3600
+        8500,
+        2455
        ]
       },
       {
@@ -7587,10 +7592,10 @@
          "men": 64,
          "name": "IV Corps battery 1",
          "at": [
-          6900,
-          3900
+          8037,
+          2632
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "battery"
         },
         {
@@ -7599,10 +7604,10 @@
          "men": 64,
          "name": "IV Corps battery 2",
          "at": [
-          6960,
-          3940
+          8084,
+          2616
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "battery"
         },
         {
@@ -7611,10 +7616,10 @@
          "men": 64,
          "name": "IV Corps battery 3",
          "at": [
-          7020,
-          3900
+          8131,
+          2599
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "battery"
         },
         {
@@ -7623,10 +7628,10 @@
          "men": 64,
          "name": "IV Corps battery 4",
          "at": [
-          7080,
-          3940
+          8178,
+          2583
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "battery"
         },
         {
@@ -7635,18 +7640,19 @@
          "men": 54,
          "name": "IV Corps horse battery",
          "at": [
-          7000,
-          3700
+          8224,
+          2563
          ],
-         "facing": 270,
+         "facing": 252,
          "formation": "battery"
         }
        ],
+       "entry_note_craan": "Supersedes entry_note's place (x 7050, the east edge of the old misplaced wood quadrilateral, open Landes on Craan's plan): the corps on Craan's road through the real Bois de Paris. Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 492 [V]: 'As the troops reached the Wood of Paris, they were disposed, with a considerable front, and in a close compact order, on each side of the road leading from Lasne towards Planchenoit. The Artillery kept the road itself; and the Cavalry was drawn up in rear of the Wood'; p. 493 [V]: 'the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris; the former on the right, the latter on the left'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 4me Corps Pruss. a 4 heures venant de St Lambert', the corps in column on the road through the wood from the sheet's edge (x 8310) to its north-west exit (x 7560); the road is in map.features. The 15th's six battalions 55 m north of the road, the 16th's 55 m south, heads 40 m inside the wood's west edge, 75 m apart [U: spacing as the old layout]; the guns on the road behind them; the cavalry across the road 150-250 m east of the wood [U: 'in rear of the Wood' gives no distance]. Times kept.",
        "entry_note": "Entry moved from the map edge (x 8950, an unsourced design timetable) to the east edge of the Wood of Paris, 1,900 m west, at the same depth. Siborne, The Waterloo Campaign (1848) ch. XIII pp. 491-493 [V, archive.org waterloocampaign00sibouoft]: after the Defile of St Lambert ('the guns sinking axle deep'), 'by four o'clock these troops [the Fifteenth and Sixteenth Brigades, the Reserve Cavalry and Artillery] had ascended the opposite slope of the valley, and reached the plateau'; 'As the troops reached the Wood of Paris, they were disposed ... on each side of the road leading from Lasne towards Planchenoit ... the Cavalry was drawn up in rear of the Wood'; 'The Thirteenth and Fourteenth Brigades were expected to join in a short time; and Pirch's Corps was following along the same line'; 'It was half past four o'clock when the Fifteenth and Sixteenth Brigades debouched from the Wood of Paris'. So the 15th and 16th Brigades, cavalry and guns arrive at 16:00 and are ordered forward at 16:30; the 13th, 14th and Pirch's brigades keep their times and come by the same road. The march east of the wood (the Lasne defile) is off the map and enters as the corps' rest and fatigue.",
        "arrive": "16:00",
        "entry": [
-        7050,
-        3900
+        8131,
+        2599
        ]
       }
      ],
@@ -7968,10 +7974,10 @@
          "men": 650,
          "name": "12th IR 1/3",
          "at": [
-          8650,
-          1800
+          7930,
+          1012
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7982,10 +7988,10 @@
          "men": 650,
          "name": "12th IR 2/3",
          "at": [
-          8725,
-          1825
+          7998,
+          1030
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -7996,10 +8002,10 @@
          "men": 650,
          "name": "12th IR 3/3",
          "at": [
-          8800,
-          1800
+          8065,
+          1048
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -8010,10 +8016,10 @@
          "men": 650,
          "name": "Westphalian Landwehr 1/3",
          "at": [
-          8875,
-          1825
+          8132,
+          1067
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -8025,10 +8031,10 @@
          "men": 650,
          "name": "Westphalian Landwehr 2/3",
          "at": [
-          8950,
-          1800
+          8200,
+          1087
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -8040,20 +8046,21 @@
          "men": 650,
          "name": "Westphalian Landwehr 3/3",
          "at": [
-          9025,
-          1825
+          8267,
+          1107
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
          "experience": 0.3
         }
        ],
+       "entry_note_craan": "Entry (was x 8650-9025, y 1800-2400, a design place south-east of Ohain) on the road at Ohain: Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 312 [V]: Zieten's corps 'was to commence its march by Fromont and Ohain to join the Left Wing of Wellington's Army near La Haye'; p. 508 [V]: Vivian's patrols reported the Prussians 'advancing in force along the road from Ohain'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 1er Corps Pruss. a 8 hs du soir' on the 'Chemin de Wavre par Ohain', which runs from Ohain along the north edge of the Bois d'Ohain and south-west to the Allied left above Smohain (in map.features). The column stands on the road through Ohain, its head at the village's west end, 70 m apart [U]. Arrival times kept [U, as before]: Craan's 8 pm is the corps at the crossroads 1.1 km west of Ohain; Siborne p. 538 has the advanced guard on 'the Height above Smohain' before the Guard's attack.",
        "arrive": "18:20",
        "entry": [
-        8950,
-        1800
+        8099,
+        1058
        ]
       },
       {
@@ -8077,10 +8084,10 @@
          "men": 650,
          "name": "6th IR 1/3",
          "at": [
-          8650,
-          2100
+          7930,
+          1012
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -8091,10 +8098,10 @@
          "men": 650,
          "name": "6th IR 2/3",
          "at": [
-          8725,
-          2125
+          7998,
+          1030
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -8105,10 +8112,10 @@
          "men": 650,
          "name": "6th IR 3/3",
          "at": [
-          8800,
-          2100
+          8065,
+          1048
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.62,
          "experience": 0.5
@@ -8119,10 +8126,10 @@
          "men": 650,
          "name": "Silesian Landwehr II 1/3",
          "at": [
-          8875,
-          2125
+          8132,
+          1067
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -8134,10 +8141,10 @@
          "men": 650,
          "name": "Silesian Landwehr II 2/3",
          "at": [
-          8950,
-          2100
+          8200,
+          1087
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
@@ -8149,20 +8156,21 @@
          "men": 650,
          "name": "Silesian Landwehr II 3/3",
          "at": [
-          9025,
-          2125
+          8267,
+          1107
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "column",
          "quality": 0.42,
          "discipline": 0.5,
          "experience": 0.3
         }
        ],
+       "entry_note_craan": "Entry (was x 8650-9025, y 1800-2400, a design place south-east of Ohain) on the road at Ohain: Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 312 [V]: Zieten's corps 'was to commence its march by Fromont and Ohain to join the Left Wing of Wellington's Army near La Haye'; p. 508 [V]: Vivian's patrols reported the Prussians 'advancing in force along the road from Ohain'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 1er Corps Pruss. a 8 hs du soir' on the 'Chemin de Wavre par Ohain', which runs from Ohain along the north edge of the Bois d'Ohain and south-west to the Allied left above Smohain (in map.features). The column stands on the road through Ohain, its head at the village's west end, 70 m apart [U]. Arrival times kept [U, as before]: Craan's 8 pm is the corps at the crossroads 1.1 km west of Ohain; Siborne p. 538 has the advanced guard on 'the Height above Smohain' before the Guard's attack.",
        "arrive": "18:50",
        "entry": [
-        8950,
-        2100
+        8099,
+        1058
        ]
       },
       {
@@ -8186,10 +8194,10 @@
          "men": 350,
          "name": "Brandenburg Hussars",
          "at": [
-          8600,
-          2400
+          7930,
+          1012
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "cav_line",
          "rest": 0.3
         },
@@ -8199,10 +8207,10 @@
          "men": 350,
          "name": "Brandenburg Uhlans",
          "at": [
-          8700,
-          2400
+          7998,
+          1030
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "cav_line",
          "rest": 0.3
         },
@@ -8212,10 +8220,10 @@
          "men": 350,
          "name": "West Prussian Dragoons",
          "at": [
-          8800,
-          2400
+          8065,
+          1048
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "cav_line",
          "rest": 0.3
         },
@@ -8225,18 +8233,19 @@
          "men": 330,
          "name": "Silesian Uhlans II",
          "at": [
-          8900,
-          2400
+          8132,
+          1067
          ],
-         "facing": 270,
+         "facing": 285,
          "formation": "cav_line",
          "rest": 0.3
         }
        ],
+       "entry_note_craan": "Entry (was x 8650-9025, y 1800-2400, a design place south-east of Ohain) on the road at Ohain: Siborne, The Waterloo Campaign (5th ed. 1900, archive.org waterloocampaign00sibouoft) p. 312 [V]: Zieten's corps 'was to commence its march by Fromont and Ohain to join the Left Wing of Wellington's Army near La Haye'; p. 508 [V]: Vivian's patrols reported the Prussians 'advancing in force along the road from Ohain'. W. B. Craan, Plan du champ de bataille de Waterloo (Brussels 1816; archive.org planduchampdebat00craa, WGS84 world file) [V]: 'Arrivee du 1er Corps Pruss. a 8 hs du soir' on the 'Chemin de Wavre par Ohain', which runs from Ohain along the north edge of the Bois d'Ohain and south-west to the Allied left above Smohain (in map.features). The column stands on the road through Ohain, its head at the village's west end, 70 m apart [U]. Arrival times kept [U, as before]: Craan's 8 pm is the corps at the crossroads 1.1 km west of Ohain; Siborne p. 538 has the advanced guard on 'the Height above Smohain' before the Guard's attack.",
        "arrive": "18:40",
        "entry": [
-        8950,
-        2400
+        8031,
+        1039
        ]
       }
      ],

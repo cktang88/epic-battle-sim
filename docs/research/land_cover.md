@@ -298,3 +298,66 @@ Drops traced (counterfactual evals, seeds 1-16, same binary):
   patrols report the Prussians on the Ohain road. Not in the scenario (Waterloo owner).
 - The rest are within two standard errors (derlon_repulsed 0.91 -> 0.78; guard_repulsed 0.89 -> 0.77;
   dp_donzelot_ridge 0.64 -> 0.81 and dp_marcognet_ridge 0.75 -> 0.90 the other way).
+
+### 7.7 Waterloo: the Prussian arrivals on Craan's roads
+
+Craan's plan also has the roads and the Prussian columns. Two roads were added to `map.features` (lines in
+outlines/waterloo.json `lines`, read in the frame on the warped plan, about +-20 m):
+
+- the road from Lasne and St Lambert through the Bois de Paris to its north-west exit and the crossroads by the Bois
+  du Ranson, on which Craan draws the IV Corps in column: 'Arrivee du 4me Corps Pruss. a 4 heures venant de St
+  Lambert' [V]. Siborne p. 492 [V]: 'As the troops reached the Wood of Paris, they were disposed, with a considerable
+  front, and in a close compact order, on each side of the road leading from Lasne towards Planchenoit. The Artillery
+  kept the road itself; and the Cavalry was drawn up in rear of the Wood'; p. 493: 'the Fifteenth and Sixteenth
+  Brigades debouched from the Wood of Paris; the former on the right, the latter on the left'.
+- the 'Chemin de Wavre par Ohain' from Ohain along the north edge of the Bois d'Ohain to Craan's 'Arrivee du 1er
+  Corps Pruss. a 8 hs du soir' crossroads and south-west to the ridge on the Allied left [V]. Siborne p. 312 [V]:
+  Zieten 'was to commence its march by Fromont and Ohain to join the Left Wing of Wellington's Army near La Haye';
+  p. 508 [V]: Vivian's patrols found the Prussians 'advancing in force along the road from Ohain'. This is the road
+  the Ohain-Smohain item in BATTLE_TODO meant: Craan's lane down the Smohain brook from Ohain has no source for Zieten.
+
+Re-placed (each group's `entry_note_craan`; the old `entry_note` is kept, superseded):
+
+- the 15th Brigade 55 m north of the road, the 16th 55 m south, heads 40 m inside the wood's west edge, 75 m apart
+  [U: spacing]; the guns on the road behind them; the cavalry across the road 150-250 m east of the wood [U];
+- Zieten's 1st and 2nd Brigades and cavalry in column on the road through Ohain (were x 8650-9025, y 1800-2400, a
+  design place [U]). Arrival times unchanged.
+
+Gate on main e4017b6 (los_own_k on), seeds 1-16: 81.13 -> 81.67, Allies 16/16; inv 0 seeds 1-4; audit seeds 1-4:
+face3_pct 29.25 -> 26.40, face2_pct 37.25 -> 33.90 (better, about 1 sd), idle_off 0.19 -> 0.24 (sd 0.03), blob one
+body in one seed (seed 3, the Silesian Hussars reduced to a 2 m-wide remnant), relief 0.12 -> 0.30 (friend bodies
+passing each other's lines on the road, counted apart from overlap as `inv` does).
+
+Phases (history: Siborne 5th ed. 1900; sim: closeness at 16 seeds, outlines -> this landing):
+
+| phase | history | sim before | sim after |
+|---|---|---|---|
+| P7a 16:00 | 15th, 16th, guns, cavalry in the Bois de Paris astride the road (p. 492; Craan) | on the open Landes 1.1 km west of the wood | in the wood, on the road |
+| P7b 16:30 | debouch; Blucher's cannonade on Domon 'at a considerable distance', Domon's chasseurs charge (pp. 493-494) | first contact 16:00, at arrival (k_bulow_lobau 0.61) | 16:52 (0.72) |
+| P8 ~17:30 | Prussian line from the Frischermont heights to the Lasne ravine; the 13th and 14th come up (pp. 495-496) | prussians_arrive 16:37 (1.00) | 17:20 (0.88) |
+| P9 ~18:00 | 16th and 14th on Plancenoit (p. 499: 'about six o'clock') | dp_bulow_plancenoit 0.87, k_plancenoit 0.67 | 0.74, 0.57 |
+| P10 19:00-19:45 | Zieten on the Ohain road, Vivian leaves the left for the centre (pp. 508-509); the advanced guard on 'the Height above Smohain' (p. 538) | dp_zieten_left 0.20 | 0.13 |
+
+First divergence now: P7b, 22 min late (the brigades leave the wood at forest pace, 16:40-16:50, and meet Domon's
+screen 1.5 km west).
+
+Counterfactuals (seeds 1-16; the first set on the old sight rule, same binary within each set):
+
+- Zieten's place and road alone (v2 80.72 -> 81.17): dp_zieten_left 0.21 -> 0.12. The column from Ohain halts at
+  x 6717 (seed 1, 19:10) behind the 1st KGL Hussars of Vivian's brigade, who stand on the left all evening; the
+  brigades behind it close up and halt (march_hold_k). With Vivian and Vandeleur given Siborne's move to the centre at
+  19:00 (counterfactual only, not landed: no source gives the clock time, and the trigger is Vivian's sight of the
+  Prussians): dp_zieten_left 0.13 -> 0.28 (16 seeds; the score 81.67 -> 81.11, the other moves under two se). So the
+  remaining Zieten drop is the missing Vivian movement, a Waterloo-owner item.
+- The 15th/16th re-placement alone moves k_bulow_lobau 16:00 -> 16:52 and is the cause of the P8-P9 delay listed
+  above (cfc -> outlines+Zieten: 81.06 vs 81.17).
+- **Parked:** the 13th and 14th Brigades and Pirch's corps on the same road ('Pirch's Corps was following along the
+  same line', p. 492) with their design arrival times (16:45, 17:15, 17:45-18:15 [U], made for the old place 1.1 km
+  west): 81.06 -> 77.97 (dp_bulow_plancenoit 0.74 -> 0.22, k_plancenoit 0.58 -> 0.26, plancenoit_pruss 0.97 -> 0.72,
+  fr_breaks 1.00 -> 0.81). Siborne gives no clock time for their arrival at the wood ('expected to join in a short
+  time'; they 'came up' after Lobau's cannonade, p. 496), so the place is sourced and the times are not: the pair is
+  not landed until a source times them (Lettow-Vorbeck 1904, the Prussian General Staff account, Hofschroer 1999 not
+  read). The checkpoint dp_bulow_plancenoit also measures the corps' mean, which includes brigades still on the march.
+  Patch: /tmp/claude-0/dpm/wl_bulow_followers_road.patch.
+- Heath for the Landes: not added. No source gives a footing or sight effect for Craan's 'Landes'; Siborne p. 492
+  has the whole Lasne-Smohain plateau 'comparatively dry and firm'.

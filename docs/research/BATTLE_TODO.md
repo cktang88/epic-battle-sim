@@ -322,7 +322,18 @@ when they land work. Keep entries short and link to the audit report.
   [done 4cc964f] terrain.rs los(): cover of the viewer's ground type was skipped along the whole sight line (los_own_k).
   [open] heath ground type for the Landes: no sourced footing or sight effect found (Siborne p. 492 has the
   Lasne-Smohain plateau 'comparatively dry and firm', which is the ground, not the heath); not added. Frischermont
-  chateau and garden (a strongpoint, Siborne p. 497: Hacke's detachment 'occupied Frischermont').
+  chateau and garden (a strongpoint, Siborne p. 496: Hacke's detachment 'occupied Frischermont').
+- [done Prussian arrivals] Bulow's 15th and 16th Brigades, guns and cavalry re-placed on Craan's road through the real Bois de
+  Paris (Siborne p. 492 [V]: 'on each side of the road leading from Lasne towards Planchenoit ... the Artillery kept the
+  road ... the Cavalry ... in rear of the Wood'; Craan 'Arrivee du 4me Corps Pruss. a 4 heures'); Zieten's corps on the
+  road at Ohain (Siborne pp. 312, 508 [V]; Craan's 'Chemin de Wavre par Ohain'); both roads added. 16 seeds 81.13 ->
+  81.67; inv 0; audit no worse (land_cover.md 7.7). k_bulow_lobau 16:00 -> 16:52 (history ~16:30).
+  [open, Waterloo owner] Vivian's and Vandeleur's move to the centre when the Prussians came along the Ohain road
+  (Siborne pp. 508-509) is not in the scenario: Zieten's column halts behind the 1st KGL Hussars (counterfactual with
+  the move: dp_zieten_left 0.13 -> 0.28). [blocked source] The 13th and 14th Brigades and Pirch's corps on the same road
+  need sourced arrival times (their 16:45-18:15 were made for the old place 1.1 km west; with them on the road 81.1 ->
+  78.0): parked, dpm/wl_bulow_followers_road.patch. [open] P7b: the brigades leave the wood at forest pace and meet
+  Domon 22 min late.
 - [done terrain] Real ground (Copernicus GLO-30 warped onto the scenario's frame by six surveyed landmarks; Lion's
   Mound removed, the ridge soil cut for it restored [U]; terrain_sources.md). 16 seeds 79.6 -> 77.0. [open] The drop:
   d'Erlon's columns waiting at y 3300 stand on the real forward slope ~1,250 m from the Allied guns; once Charlet's
