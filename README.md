@@ -5,7 +5,7 @@ Every soldier is accounted for, every number has a source, and **outcomes are em
 scripts only what the commanders actually ordered, and the engine works out what happens when tens of
 thousands of men with real weapons, armour, formations, fatigue and fear collide on real ground.
 
-- **Engine:** Rust (`crates/sim`, about 26k lines), deterministic per seed, parallel with rayon.
+- **Engine:** Rust (`crates/sim`, about 27k lines), deterministic per seed, parallel with rayon.
 - **Front ends:** a command-line tool (`crates/cli`) and a WebAssembly build (`crates/wasm`) with a PixiJS
   viewer (`web/`).
 - **Validation:** 15 real battles plus 45 micro tests, graded against sourced historical checkpoints by Monte
@@ -15,15 +15,19 @@ thousands of men with real weapons, armour, formations, fatigue and fear collide
 
 ## Screenshots
 
-Taken in the web viewer (seed 1, 1600x1000 at 2x) at the current engine defaults (main at c488e0b). The right-hand
+Taken in the web viewer (seed 1, 1600x1000 at 2x) at the current engine defaults (main at eb95df5). The right-hand
 panel shows live losses per side, the legend, and the historical checkpoints for that battle (pass/fail is final
 only at battle end).
 
-The map is drawn like a historical atlas from the engine's own height grid and the scenario's map features:
-- **Ground:** hill shading lit from the north-west with a light height tint, thin contours (heavier every fifth;
-  none on a plain that is only a uniform tilt), woods as clustered tree crowns, crops and plough as field
-  patchworks, marsh symbols, smooth tapered streams, cased roads, farms such as Hougoumont and La Haye Sainte as
-  building ranges round a walled court, and villages as house clusters.
+The map is drawn in the viewer's natural style (the default; Settings > Natural map off gives the older atlas style)
+from the engine's own height grid and the scenario's map features. Eight battles stand on real elevation
+(Copernicus GLO-30, or USGS lidar at Cowpens), so their relief is the surveyed ground; Waterloo's woods, villages and the
+Prussians' roads are traced from Craan's 1816 plan (see The battles):
+- **Ground:** multi-directional hill shading sampled bicubically, contours (with height labels on real elevation),
+  woods, fields, marsh and water with irregular natural outlines, woods as tree crowns with scattered trees at their
+  edges, crops and plough as a patchwork of parcels whose strips follow the contour, bounded by hedgerows, smooth
+  tapered streams, cased roads, farms such as Hougoumont and La Haye Sainte as building ranges round a walled court,
+  and villages as house clusters.
 - **Units:** each body is a block at its true frontage (and true depth, never drawn thinner than a few pixels), in a
   period colour (French blue, British red, Prussian dark blue, Austrian white, Russian green, Roman red,
   Carthaginian purple, Persian ochre). The darker edge is the front. A NATO-style symbol gives the type: X
@@ -44,10 +48,12 @@ The viewer draws each formation differently:
 - **Skirmish or loose order:** a pale fill with a dashed outline.
 
 The two shots below are Austerlitz at 09:30 and Waterloo at 15:30.
-- **Austerlitz:** on the Pratzen, Soult's brigades (blue) are locked with Miloradovich's Russians of the 4th
-  Column (green), with the column's batteries behind them.
+- **Austerlitz:** on the Pratzen, Vandamme's brigades (blue) are locked with the Russian wing of the 4th Column
+  (green), with its Austrian wing (white) and centre to the south and Saint-Hilaire's division coming up at the
+  bottom.
 - **Waterloo:** the Allied army (red) stands in battalion lines along the ridge, with the second line and the
-  cavalry behind. At the bottom left the French (blue) are fighting round Hougoumont.
+  cavalry behind. At the bottom left the French (blue) are fighting round Hougoumont; at the bottom right the
+  cuirassiers and the Guard light horse are forming for Ney's charges.
 
 | Austerlitz 09:30 | Waterloo 15:30 |
 |---|---|
@@ -55,31 +61,33 @@ The two shots below are Austerlitz at 09:30 and Waterloo at 15:30.
 
 ### Cannae, 216 BC
 
-The Roman legions (red) drive into Hannibal's Gallic and Spanish crescent. By 07:30 Hasdrubal's heavy horse has
-broken the Roman cavalry by the river (left) and the Libyans have closed on the western flank; by 08:30 the crescent
-has given way and the Romans are packed against it.
+The Roman legions (red) drive into Hannibal's Gallic and Spanish crescent on Kromayer's site, on the real ground. The
+Aufidus is drawn where the ground lets it run, 700-800 m west of the Roman right (on the surveyed terrace it cannot
+reach the flank the sources give it). By 07:30 Hasdrubal's Spanish and Gallic horse has broken the Roman horse on the
+right (upper left) and the Libyans stand at both ends of the crescent; by 08:30 the legions are packed in a mass
+ringed by the Iberians, Gauls and Libyans, and Roman fugitives stream away north.
 
 | 06:30, deployment | 07:30, the centre engaged | 08:30, the crescent yields |
 |---|---|---|
 | ![Cannae deployment](docs/img/cannae_000min.png) | ![Cannae 07:30](docs/img/cannae_060min.png) | ![Cannae 08:30](docs/img/cannae_120min.png) |
 
 Close-up at 07:30: the three Roman lines, maniples deeper than wide as Polybius describes (3.113.3), pressing
-into the Gallic and Spanish crescent, with Libyan blocks at both lower corners. At this zoom every body is drawn as
-its soldiers.
-At seed 1 the Roman army breaks at 08:52, before the Libyans have closed the pocket, which is early: historically
-the encirclement took most of the day.
+into the Gallic and Spanish crescent, with Libyan and Iberian blocks at its western end (lower left) and Balearic
+slingers behind it. At this zoom every body is drawn as its soldiers.
+At seed 1 the Roman army breaks at 08:23, which is early: historically the encirclement took most of the day.
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
 ### Waterloo, 1815
 
-| 11:00 | 15:00, d'Erlon's attack thrown back | 18:00, the Prussians coming in on the French right |
+| 11:00 | 15:00, d'Erlon's attack thrown back to the grand battery | 18:00, Bülow's Prussians out of the Bois de Paris against Lobau |
 |---|---|---|
 | ![Waterloo 11:00](docs/img/waterloo_000min.png) | ![Waterloo 15:00](docs/img/waterloo_240min.png) | ![Waterloo 18:00](docs/img/waterloo_420min.png) |
 
-Close-up at 17:00 at Hougoumont: French line and light battalions (the 100e and 108e Ligne, the 4e Léger) are
-at the walls of the château and its garden, held by the Coldstream and the Nassau, with Byng's Guards battalions on
-either side and the cuirassiers, carabiniers and Guard lancers of the cavalry reserve to the east.
+Close-up at 17:00 at Hougoumont: French line and light battalions (the 93e, 108e, 72e and 61e Ligne, the 2e Léger)
+are at the château's south wall and in its garden, with Craan's Hougoumont wood to the south. At seed 1 the garrison
+is down to Byng's 2/2nd Foot Guards at the west end, and the 5e and 9e Cuirassiers have ridden round to the north
+side; historically the Guards held the buildings and the garden all day.
 
 ![Waterloo close-up](docs/img/waterloo_closeup.png)
 
@@ -111,7 +119,8 @@ Close-up at 11:30, where the French van and main battle meet the English line, d
 |---|---|
 | ![Hastings 08:45](docs/img/hastings_000min.png) | ![Hastings 10:45](docs/img/hastings_120min.png) |
 
-At seed 1 the English army breaks at 11:41 and Harold falls at 12:10, hours early (see Known problems).
+At seed 1 the English army breaks at 11:08, hours early (see Known problems); Gyrth and Leofwine fall at 10:11 and
+10:45, and Harold survives.
 
 ---
 
@@ -160,8 +169,8 @@ Viewer controls:
   labels, and zoomed in draws every soldier (one figure per 1-2 men) with weapon ticks. When zoomed in, the ground in
   view is re-rendered at screen resolution.
 - **On screen:** a legend, a scale bar and north arrow, and a compact event log (▴ more expands it).
-- **Settings (gear):** figure budget, weapon ticks, fire markers, movement arrows, fallen, labels, hill shading,
-  contours, resolution, seed.
+- **Settings (gear):** figure budget, weapon ticks, fire markers, movement arrows, effects, fallen, labels, hill
+  shading, contours, natural map (on by default; off gives the older atlas style), resolution, seed.
 
 ---
 
@@ -177,6 +186,15 @@ orders and their timing) and graded checkpoints:
 | Roman Republic | Cannae (216 BC), Zama (202 BC), Cynoscephalae (197 BC), Pydna (168 BC), Pharsalus (48 BC) |
 | Medieval | Hastings (1066), Agincourt (1415) |
 | Gunpowder | Cowpens (1781), Austerlitz (1805), Waterloo (1815) |
+
+**Ground.** Eight battles stand on real elevation, placed on the earth from sourced landmarks
+(`docs/research/terrain_sources.md`): Waterloo, Agincourt, Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (the
+plain west of Tell Gomel) and Hydaspes (Stein's plain) on Copernicus GLO-30, and Cowpens on USGS lidar. Woods and
+buildings are masked out of the surface model; the period woods, farms and villages are the scenario's own features.
+At Waterloo they are traced from Craan's 1816 plan, placed by the elevation's georeference, with the Prussian
+arrival roads (`docs/research/land_cover.md` 7). Thermopylae and Austerlitz have been built on real ground and parked
+(their gates are in terrain_sources.md); Marathon, Pharsalus, Cynoscephalae, Zama and Hastings still use hand-built
+relief, the first four because the site or the scenario's frame is too uncertain to place.
 
 **Held-out set.** Carrhae, Adrianople, Bannockburn, Rocroi and Leuthen are run only by a separate validation
 agent. The engine is never tuned on them, and the main development loop never reads their scenarios. They
@@ -281,25 +299,37 @@ python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-o
 
 The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
 
-Measured values at the current defaults (main at a087603) under the current score, 15 battles x seeds 1-16 on the
-pod; noise is about ±3.5 per battle at 16 seeds. The mean is 78.3. A 16-seed run of fd2255c, before `horse_lane_k`
-and `repulse_k`, gave 77.9; the previous table (118189c, seeds 1-8) gave 75.6, and before that the mean was 72.8
-(before the melee-rate, re-form, arrival and script-trigger fixes) and 69.8 (before the command, line-keeping and
-casualty fixes). Per-aspect points and the worst checkpoints of every battle are in
-`docs/research/audit/fidelity_breakdown.md` (the same 16 seeds).
+Measured values at the current defaults (main at eb95df5) under the current score, 15 battles x seeds 1-16 with one
+local build (bit-identical to the pod's release build); noise is about ±3.5 per battle at 16 seeds. The mean is 78.6,
+against 78.3 in the previous table (a087603, the same seeds). Per-aspect points and the worst checkpoints of every
+battle are in `docs/research/audit/fidelity_breakdown.md` (the same 16 seeds).
+
+What moved since a087603, and why:
+- **Grading, not the sim: Waterloo.** 69d4d7a re-windowed d'Erlon's attack and 64dd90b graded it on attested clock
+  times, leaving the four d'Erlon dispositions reported but unscored (they had no attested time). The same 16 runs
+  score 79.6 under a087603's checkpoints, 80.2 under those before 64dd90b and 81.6 now: +2.0 of Waterloo's +2.8 is
+  grading, +0.8 is the sim. No other battle's scored checkpoints changed, so without it the mean is 78.4.
+- **Sim and scenario changes:** Agincourt 86.4 -> 82.6 (the real ground, 48f4bab, and a routing
+  body counting whole in the army break, `army_rout_k`; the French now win 3 of 16), Leuctra 70.2 -> 73.2 (the army
+  break and pursuit fixes and the real ground, 42ed6fb, 86b19ed, 70405d2, 396ab04), Austerlitz 74.8 -> 77.5 (the 1st
+  Column's march by Augezd from Stutterheim, a88a630, whose 30% trigger is unsourced but scores flat when swept, and
+  Vandamme holding the Stare Vinohrady, 4af4476), Thermopylae 77.1 -> 80.1 (engine changes only: its scenario is
+  unchanged; not traced commit by commit). Every other battle moved by 1.5 or less, inside the noise;
+  Cannae, Gaugamela and Hydaspes now run on their real ground (833d41d, 765a3a2, 784f473) and Waterloo on Craan's
+  woods, villages and roads (e4017b6, 63be84e).
 
 | Battle | Fidelity | | Battle | Fidelity |
 |---|---|---|---|---|
-| Pydna | 88.6 | | Thermopylae | 77.1 |
-| Agincourt | 86.4 | | Cynoscephalae | 76.8 |
-| Marathon | 85.8 | | Hydaspes | 76.6 |
-| Pharsalus | 85.4 | | Austerlitz | 74.8 |
-| Zama | 81.3 | | Leuctra | 70.2 |
-| Gaugamela | 80.6 | | Cowpens | 69.5 |
-| Waterloo | 78.8 | | Hastings | 64.0 |
-| Cannae | 78.3 | | **Mean** | **78.3** |
+| Pydna | 88.1 | | Cannae | 77.8 |
+| Pharsalus | 85.1 | | Austerlitz | 77.5 |
+| Marathon | 84.3 | | Hydaspes | 77.2 |
+| Agincourt | 82.6 | | Cynoscephalae | 77.0 |
+| Gaugamela | 81.9 | | Leuctra | 73.2 |
+| Waterloo | 81.6 | | Cowpens | 69.0 |
+| Zama | 80.6 | | Hastings | 62.6 |
+| Thermopylae | 80.1 | | **Mean** | **78.6** |
 
-Held-out mean is 68.4 at the current defaults (a087603, 8 runs each; Adrianople 89.6, Carrhae 73.7, Leuthen 71.1,
+Held-out mean was 68.4 at a087603 (8 runs each; not re-run for this table; Adrianople 89.6, Carrhae 73.7, Leuthen 71.1,
 Rocroi 56.2, Bannockburn 51.5), down from 74.2 in the previous table (4 runs each). The held-out battles were meant never
 to be tuned on, but Carrhae, Adrianople, Leuthen and Bannockburn are contaminated: engine changes were adopted or
 designed on their scores (9371813, 938d577, 1f99e92, bb2180c) and their scenarios were edited in the main loop
@@ -329,7 +359,8 @@ Leaders are placed physically on the field and can be wounded, killed, captured 
    commander-in-chief rides with his household, which shields him according to the state of the press around
    it; a rumour of his death spreads, and is corrected when he shows himself.
 2. **Perception:** what each body can see is computed from line of sight over terrain, fog, darkness, smoke and
-   dust blown into its face. A body hidden behind its own side's bodies is not seen, and one first seen inside
+   dust blown into its face. A wood or village screens sight, except the patch the viewer or the target stands in
+   (`los_own_k`). A body hidden behind its own side's bodies is not seen, and one first seen inside
    60 m catches its enemy by surprise. Bodies remember the last-seen position of an enemy that has gone out of
    sight. Threats to the flank and rear are evaluated geometrically; an enemy behind a body but still ahead of its
    army's front is the line it was sent against, a flank threat rather than a rear one.
@@ -344,7 +375,8 @@ Leaders are placed physically on the field and can be wounded, killed, captured 
    - Every step goes through `World::displace`, capped at the body's pace and stopped at the first contact
      along its path.
    - Formed bodies dress on their neighbours and wheel at physical rates, and a line bends where a neighbour
-     blocks its step back. Loose bodies turn on their own ground.
+     blocks its step back. Loose bodies turn on their own ground. A march held up by a formed friend halts behind it
+     (`march_hold_k`), and ranked horse at the halt faces about by threes (`cav_about_k`).
    - Passage of lines: light troops fall back through their own line as it closes, reliefs pass through the
      intervals, and formed foot opens lanes for its own horse going in to the charge.
    - Fugitives head for the intervals of a formed friend and look for a way round obstacles. Fugitives inside a
@@ -367,13 +399,15 @@ Leaders are placed physically on the field and can be wounded, killed, captured 
      being pushed back, and a line broken through (once per breach).
    - **Recovery:** helped by leaders and support behind.
    - **Shocks:** news of a disaster, such as the commander killed or an elite corps broken.
-   - **Army break:** an army breaks when too large a share of its committed men are lost or fleeing. If both
-     break, the one that broke first is beaten.
+   - **Army break:** an army breaks when too large a share of its committed men are lost or fleeing (a routing
+     body counts whole; a body under a withdraw order is no reserve). If both break, the one that broke first is
+     beaten.
 8. **Physiology and environment:** fatigue, heat strain, breath, and recovery of energy during lulls (at the
    unfed rate when the enemy is close). Wet ground dries by evaporation (FAO-56, from temperature, humidity, wind
    and sun).
 9. **Surrender and pursuit:** pursuit losses depend on relative speed and armour; quarter is given or
-   refused according to era and culture. An order with `"pursue": false` holds the troops back.
+   refused according to era and culture. An order with `"pursue": false` holds the troops back, and a body under a
+   move order follows up only a foe it was itself fighting (`move_follow_k`).
 
 ### Data
 
@@ -427,6 +461,10 @@ See `docs/design/modeling_principles.md`. In short:
 6. **Inputs before mechanisms.** A divergence from history is first checked against the sourced inputs (troop
    state, ground, arrivals, deployment geometry), then fixed by a general mechanism behind a switch, adopted only
    if the suite, the realism audit and the physical invariants do not get worse.
+7. **Root causes, not outcomes.** No event is made to happen at a set time or in a set way, and no trigger is
+   re-keyed or re-timed because it gives the right result; an unsourced value is marked [U] and counted as debt.
+   Every root-cause claim states its trace, seeds and counterfactual so that an adversarial reviewer can try to
+   refute it (`docs/research/audit/hillclimb_review.md`, `adversarial_regate_report.md`).
 
 ---
 
@@ -439,8 +477,9 @@ See `docs/design/modeling_principles.md`. In short:
 | `docs/research/params/` | Sourced parameter notes, e.g. melee tempo (Sabin, verified), leader risk, compression and crush, armour masses, rout and pursuit, musket fire |
 | `docs/research/conduct/` | How each battle was actually fought, from the primary sources |
 | `docs/research/grading/` | The checkpoint proposals for each battle |
+| `docs/research/terrain_sources.md`, `land_cover.md` | Where each map's elevation comes from (GLO-30, lidar, landmarks, corrections), and the land cover: Craan's Waterloo outlines, footing, parked patches |
 | `docs/research/BATTLE_TODO.md` | The running per-battle list of what still diverges from history, with owners and status |
-| `docs/research/audit/` | Compensation audits (combat, morale, constants), the fix reports (cohesion, passage of lines, repulse, leader post, drying and more) and the phase-by-phase history matches, `circ_<battle>_report.md` |
+| `docs/research/audit/` | Compensation audits (combat, morale, constants), the adversarial review of the hillclimbing (`hillclimb_review.md`) and its re-gates (`adversarial_regate_report.md`), the fix reports (cohesion, passage of lines, repulse, leader post, drying and more) and the phase-by-phase history matches, `circ_<battle>_report.md` |
 | `docs/research/*_report.md` | Battle deep dives: Marathon, Leuctra, Hydaspes, Cannae, Pharsalus, Hastings, Agincourt, Carrhae, and others |
 | `heldout/` | The held-out validation set and its results (maintained by a separate agent) |
 
@@ -588,6 +627,21 @@ heldout/           held-out validation battles and results
 - **Ground and physiology:** ground dries by FAO-56 evaporation (`dry_et_k`, drying_report.md); a halt with the
   enemy close recovers at the unfed rate (`halt_feed_k`, rally_report.md); dust in the face blinds (`dust_k`,
   circ_cannae_report.md).
+- **Real ground:** eight battles on surveyed elevation, most recently Cannae on Kromayer's site (with the Aufidus
+  fitted to where the ground lets it run), Gaugamela west of Tell Gomel and Hydaspes on Stein's plain; Waterloo's
+  woods, villages and the Prussian arrival roads traced from Craan's 1816 plan (terrain_sources.md, land_cover.md 7).
+  A wood or village screens sight except the patch the viewer or target stands in (`los_own_k`, los_own_report.md).
+- **Marches and the army break:** a march held up by a formed friend halts behind it instead of standing 'Moving'
+  for hours, and ranked horse faces about by threes (`march_hold_k`, `cav_about_k`, facing_report.md); a body
+  under a withdraw order is no reserve and a routing body counts whole in the army break (`reserve_order_k`,
+  `army_rout_k`), and a body under a move order follows up only its own foe (`move_follow_k`)
+  (circ_leuctra_report.md 10-11).
+- **Review:** an adversarial review of a week of hillclimbing classified every sim commit and found a circular
+  Waterloo grading chain, held-out battles used to adopt changes and unsourced trigger thresholds
+  (hillclimb_review.md). Since then Waterloo's d'Erlon checks are graded on attested clock times (64dd90b), the
+  held-out battles concerned are marked contaminated, Austerlitz's Vandamme holds the Stare Vinohrady on
+  Stutterheim's words instead of a threshold (4af4476), and the switches it questioned were re-gated
+  (adversarial_regate_report.md).
 - **Sourced circumstances, battle by battle:** the troops' rest, food and wet, the ground, arrival routes and
   strongpoints re-read from the sources with page numbers, among them Hougoumont's walls and Plancenoit at
   Waterloo, the fog and Friant's arrival at Austerlitz, Hydarnes' route at Thermopylae, the routed horse's refuge at
@@ -596,36 +650,40 @@ heldout/           held-out validation battles and results
   battles at seeds 1-4), the scoring breakdown, melee at the sourced rate, script triggers as events.
 
 **Known problems** (current open items per battle from `docs/research/BATTLE_TODO.md`; scores from the table above):
-- **Hastings (64.0):** the English break at about noon (11:41 at seed 1) against the sourced 16:00-18:30: the fyrd's
-  front-rank fatigue rises from 0.18 to 0.84 in 20 min of melee. Harold, Gyrth and Leofwine are killed in only 0-8%
-  of runs, and the feigned flights are not reproduced (repulse_report.md).
-- **Cowpens (69.5):** the British companies rout one by one at low loss under the militia and rifle fire, before
+- **Hastings (62.6):** the English break before noon (11:08 at seed 1) against the sourced 16:00-18:30: the fyrd's
+  front-rank fatigue rises from 0.18 to 0.84 in 20 min of melee. The three leader checks pass in none of the 16 runs
+  (at seed 1 Gyrth and Leofwine fall in the morning and Harold survives), and the feigned flights are not reproduced
+  (repulse_report.md).
+- **Cowpens (69.0):** the British companies rout one by one at low loss under the militia and rifle fire, before
   the line reaches Howard (circ_cowpens_report.md).
-- **Leuctra (70.2):** the deep Theban column gains no ground: the depth law gives it only about 1.25 times the
-  Spartiates' shove, and their step back is blocked by friends abreast. The eastern allies wheel onto the column,
-  where historically they stood idle (circ_leuctra_report.md).
-- **Austerlitz (74.8):** the Russian Guard strikes Vandamme at about 12:00 against 13:00, so Rapp's charge is early;
+- **Leuctra (73.2):** the deep Theban column gains no ground: the depth law gives it only about 1.25 times the
+  Spartiates' shove. The army now breaks when the king's wing is beaten, but the withdrawing allies are then ridden
+  down, where Pausanias has none fall, and a routed Spartiate body can rally and come back (circ_leuctra_report.md).
+- **Austerlitz (77.5):** the Russian Guard strikes Vandamme at about 12:00 against 13:00, so Rapp's charge is early;
   Telnitz contact at 07:33 against 08:00; the Satschan ice is not modelled (circ_austerlitz_report.md).
-- **Hydaspes (76.6):** the elephants are beaten in about 15 min, so neither the rallied Indian horse's second charge
+- **Hydaspes (77.2):** the elephants are beaten in about 15 min, so neither the rallied Indian horse's second charge
   nor the penning is reproduced; Macedonian dead about 90 against Arrian's partial 300 (circ_hydaspes_report.md).
-- **Cynoscephalae (76.8):** the Roman left routs maniple by maniple instead of slowly retiring, and the tribune's
+- **Cynoscephalae (77.0):** the Roman left routs maniple by maniple instead of slowly retiring, and the tribune's
   rear attack is late or declined (circ_cynoscephalae_report.md).
-- **Thermopylae (77.1):** `last_stand_k` is still off; the Spartans lose about a quarter killed, because the archers
+- **Thermopylae (80.1):** `last_stand_k` is still off; the Spartans lose about a quarter killed, because the archers
   stand off at 167 m and the hillock phase occurs in few runs (circ_thermopylae_report.md).
-- **Cannae (78.3):** the maniples rout at low loss before the crescent yields, so the pocket never closes;
-  Hasdrubal's rear charge is mistimed and Carthaginian losses are 4-8% against 12-16% (circ_cannae_report.md).
-- **Waterloo (78.8):** Milhaud's cuirassiers are spent in the counter-charge and do not rally for Ney's later
+- **Cannae (77.8):** the maniples rout at low loss before the crescent yields, so the pocket never closes;
+  Hasdrubal's rear charge is mistimed and Carthaginian losses are 4-8% against 12-16%. On the real ground the river
+  cannot reach the Roman right, so the flank squadron gives way at the first shock instead of fighting it out
+  (circ_cannae_report.md, terrain_sources.md).
+- **Waterloo (81.6):** Milhaud's cuirassiers are spent in the counter-charge and do not rally for Ney's later
   charges; the French get into Hougoumont's garden over the north hedge before Hepburn reaches the orchard
-  (circ_waterloo_report.md). Since a087603, Kempt and Pack go back to the ridge after d'Erlon's repulse (ebe7c9c).
-- **Gaugamela (80.6):** Mazaeus stops short of Parmenion's flank, and the second line never faces about on the
+  (circ_waterloo_report.md). Bülow's attack on Lobau comes at about 16:50 against ~16:30, and Zieten's column halts
+  behind Vivian's hussars, whose sourced move to the centre is not in the scenario (land_cover.md 7.7).
+- **Gaugamela (81.9):** Mazaeus stops short of Parmenion's flank, and the second line never faces about on the
   raiders (circ_gaugamela_report.md).
-- **Zama (81.3):** Masinissa is recalled at once to the nearest fight instead of pursuing, so the horse never
+- **Zama (80.6):** Masinissa is recalled at once to the nearest fight instead of pursuing, so the horse never
   returns on the Carthaginian rear; every commanded-pursuit switch tried scored worse (circ_zama_report.md).
-- **Pharsalus (85.4):** Caesar's cohorts rout at about 21% loss in 20-40 min of the frontal exchange
+- **Pharsalus (85.1):** Caesar's cohorts rout at about 21% loss in 20-40 min of the frontal exchange
   (circ_pharsalus_report.md).
-- **Marathon (85.8), Agincourt (86.4), Pydna (88.6):** the Persians never break the 4-deep Greek centre; French dead
-  14% against 30-50%; the Paelignians lose under 1% against the sarissae (circ_marathon, circ_agincourt and
-  circ_pydna reports).
+- **Marathon (84.3), Agincourt (82.6), Pydna (88.1):** the Persians never break the 4-deep Greek centre; French dead
+  14% against 30-50%, and the French win 3 runs in 16 since the real ground and `army_rout_k`; the Paelignians lose
+  under 1% against the sarissae (circ_marathon, circ_agincourt and circ_pydna reports).
 - **Engine-wide:** wetness is one value for the whole field; thin map lines on cell boundaries paint nothing; the
   casualty disorder (1.2 x share lost) is unsourced; the C-in-C's rally of his own fugitives (`chief_rally_k`) is off
   pending a sourced limit.
