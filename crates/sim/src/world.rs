@@ -726,6 +726,8 @@ pub struct World {
     /// (recall_k) per side: one of its formed bodies is still fighting (in hand contact or in a lull
     /// of it), so the battle is not over for the enemy's pursuers
     pub fight_on: Vec<bool>,
+    /// (lattice_k) the cell lattice (lattice.rs; empty when off)
+    pub lat: crate::lattice::Lattice,
 }
 
 pub fn parse_clock(s: &str) -> Result<f32, String> {
@@ -871,6 +873,7 @@ impl World {
             off_pool: Vec::new(),
             off_pur: Vec::new(),
             fight_on: Vec::new(),
+            lat: Default::default(),
         };
 
         for c in &sc.oob {
@@ -1019,6 +1022,9 @@ impl World {
                     v.iter().sum::<f32>() / v.len() as f32
                 })
                 .collect();
+        }
+        if w.tun.lattice_k > 0.0 {
+            w.lattice_init();
         }
         Ok(w)
     }

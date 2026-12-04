@@ -15,6 +15,7 @@ pub mod firegeo;
 pub mod fmath;
 pub mod geom;
 pub mod graze;
+pub mod lattice;
 pub mod morale;
 pub mod movement;
 pub mod path;

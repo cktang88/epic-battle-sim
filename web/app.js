@@ -74,6 +74,7 @@ const terrainLayer = new PIXI.Container();
 const detailLayer = new PIXI.Container();
 const edgeLayer = new PIXI.Container();
 const fallenPC = new PIXI.ParticleContainer({ dynamicProperties: { position: false, rotation: false, color: false } });
+const blobPC = new PIXI.ParticleContainer({ dynamicProperties: { position: true, rotation: true, color: true, vertex: true } });
 const unitG = new PIXI.Graphics();
 const fxG = new PIXI.Graphics();
 const dotsPC = new PIXI.ParticleContainer({ dynamicProperties: { position: true, rotation: true, color: true, vertex: true, uvs: true } });
@@ -83,6 +84,7 @@ const selG = new PIXI.Graphics();
 const labels = new PIXI.Container();
 world.addChild(frameG, terrainLayer, detailLayer, edgeLayer, fallenPC, unitG, fxG, dotsPC, symG, arrowG, selG);
 app.stage.addChild(labels); // labels in screen space
+world.addChildAt(blobPC, world.getChildIndex(unitG)); // the cells' blobs and shadows, under the front cues and the men
 // effects: trampled ground and dust under the units, smoke and flashes over them
 const fxBelow = new PIXI.Container(), fxAbove = new PIXI.Container();
 world.addChildAt(fxBelow, world.getChildIndex(fallenPC));
@@ -340,6 +342,16 @@ async function loadScenario(path) {
 
 // ---------------- drawing
 const dotPool = [];
+const blobPool = [];
+// a cell's soft blob (docs/design/lattice.md 2.10): a white rounded block blurred at its edge, BLOB_CORE px of solid
+// core in a 64 px sprite
+const BLOB_CORE = 40;
+const blobTex = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.fillStyle = '#fff';
+  g.beginPath(); g.roundRect(12, 12, 40, 40, 10); g.fill();
+  return PIXI.Texture.from(c);
+})();
 const unitBoxes = []; // screen-space boxes of the drawn blocks: labels keep off them
 let fallenCount = 0;
 const STATE_RING = { 1: 0xf0b429, 2: 0xf08a29, 3: 0xd8402c, 4: 0x3fae5a, 5: 0xb02a1e };
@@ -362,7 +374,13 @@ function draw() {
   if (!wasm || !meta) return;
   const stride = wasm.render_stride();
   const n = wasm.render_elements_len() / stride;
+  // the cell lattice (always run by the viewer's build): cells of a body are contiguous
+  const LS = wasm.lattice_stride(), lp = wasm.render_lattice(), ln = wasm.render_lattice_len() / LS;
   const R = f32(wasm.render_elements(), n * stride);
+  const L = f32(lp, ln * LS); // (views made after all calls: a call may grow memory)
+  const cellRange = [];
+  for (let c = 0; c < ln; c++) { const e = L[c * LS + 5] | 0; if (L[c * LS + 7] < 0.5) continue; if (!cellRange[e]) cellRange[e] = [c, c + 1]; else cellRange[e][1] = c + 1; }
+  let nb = 0;
   trackVelocities(R, n, stride);
   const s = cam.s, px = 1 / s;
   const close = opts.dots && s >= Z_CLOSE, overview = s < Z_MID;
@@ -389,6 +407,56 @@ function draw() {
       const sx = world.position.x + x * s, sy = world.position.y + y * s;
       unitBoxes.push([sx - ex, sy - ey, sx + ex, sy + ey]);
     }
+    // the body is its cells (docs/design/lattice.md 2.10): a soft blob per cell far off, a faint
+    // shadow under the men close in; a thin dark cue along the front row's front edge; no box
+    const cr = cellRange[i];
+    let fill = C.fill;
+    if (routing) fill = mix(grey(C.fill), C.fill, 0.35);
+    else if (st === 1 || st === 2) fill = mix(C.fill, 0xf0b429, 0.25);
+    const ba = close ? 0.08 : (fc === 3 ? 0.3 : routing ? 0.4 : 0.62) * (s < Z_MID ? 1.3 : 1);
+    const btint = bgr(close ? mix(fill, 0x2a2620, 0.6) : mix(fill, 0x2a2620, 0.12));
+    const pad = close ? 1.5 : Math.max(1.2, 3 * px);
+    if (cr) {
+      for (let c = cr[0]; c < cr[1]; c++) {
+        const q = c * LS, cx = L[q], cy = L[q + 1], cf = L[q + 2], cw = L[q + 3], cd = L[q + 4];
+        const b = blobPool[nb] || (blobPool[nb] = new PIXI.Particle({ texture: blobTex, anchorX: 0.5, anchorY: 0.5 }));
+        nb++;
+        b.x = cx; b.y = cy; b.rotation = cf;
+        b.scaleX = (cw + pad) / BLOB_CORE; b.scaleY = (Math.max(cd, 2.5 * px) + pad) / BLOB_CORE;
+        b.tint = btint; b.alpha = ba;
+        if (!routing && fc !== 3 && (L[q + 6] & 255) === 0) {
+          // front cue: the front row's front edge
+          const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = Math.max(cd, 2.5 * px) / 2;
+          const fx2 = cx + sf * hd2, fy2 = cy - cf2 * hd2;
+          unitG.moveTo(fx2 - cf2 * hw2, fy2 - sf * hw2).lineTo(fx2 + cf2 * hw2, fy2 + sf * hw2);
+        }
+        if (i === selected) {
+          const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = cd / 2;
+          const Q = (u, v) => [cx + cf2 * u + sf * v, cy + sf * u - cf2 * v];
+          selG.poly([...Q(-hw2, hd2), ...Q(hw2, hd2), ...Q(hw2, -hd2), ...Q(-hw2, -hd2)]).stroke({ width: 2 * px, color: 0xffd34d, alpha: 1 });
+        }
+      }
+      unitG.stroke({ width: (close ? 0.8 : 1.4) * px, color: C.edge, alpha: 0.85 });
+    }
+    // a small standard at the body's centre: its army's colour on a dark pole
+    if (s >= 0.12 && fc !== 3 && !routing) {
+      const [sx0, sy0] = P(0, 0), [sx1, sy1] = P(0, 7 * px);
+      symG.moveTo(sx0, sy0).lineTo(sx1, sy1).stroke({ width: 1 * px, color: C.edge, alpha: 0.9 });
+      const [ax, ay] = P(0, 7 * px), [bx, by] = P(4.5 * px, 5.5 * px), [cx2, cy2] = P(0, 4 * px);
+      symG.poly([ax, ay, bx, by, cx2, cy2]).fill({ color: C.light ?? C.fill, alpha: 0.95 }).stroke({ width: 0.6 * px, color: C.edge, alpha: 0.9 });
+    }
+    if (cellRange[i]) {
+      const tgt = R[o + 25], act = R[o + 12];
+      if (opts.fire && act === ACT.Firing && tgt >= 0 && s > 0.08) {
+        const t = tgt * stride, dx = R[t] - x, dy = R[t + 1] - y, Lt = Math.hypot(dx, dy) || 1, ux = dx / Lt, uy = dy / Lt;
+        const len = Math.min(Lt * 0.45, 30 * px), bw = Math.min(hw * 0.5, 4 * px);
+        const bx = x + fx * hd, by = y + fy * hd;
+        fxG.poly([bx - uy * bw, by + ux * bw, bx + ux * len, by + uy * len, bx + uy * bw, by - ux * bw]).fill({ color: 0xffc95e, alpha: 0.6 });
+      }
+      continue;
+    }
+    // (without a lattice: the box, its front edge bent by the engine's per-segment deformation)
+    if (!cellRange[i]) {
     // outline with the front edge bent by the engine's per-segment deformation
     const sg = (k, cap) => { const v = R[o + 17 + k]; return v > 0 ? Math.min(v, cap) : 0; };
     const front = [P(-hw, hd - sg(0, hd))];
@@ -453,7 +521,10 @@ function draw() {
       fxG.poly([bx - uy * bw, by + ux * bw, bx + ux * len, by + uy * len, bx + uy * bw, by - ux * bw]).fill({ color: 0xffc95e, alpha: 0.6 });
     }
     if (i === selected) selG.poly(poly).stroke({ width: 3 * px, color: 0xffd34d, alpha: 1 });
+    }
   }
+  if (blobPC.particleChildren.length !== nb) { blobPC.particleChildren.length = 0; for (let k = 0; k < nb; k++) blobPC.particleChildren.push(blobPool[k]); }
+  blobPC.update();
   if (opts.arrows && !close) drawArrows(R, n, stride, s);
   drawLabels(R, n, stride, s, close, overview);
   drawDots(close);
@@ -636,6 +707,7 @@ function drawDots(on) {
   }
   // figures never shrink below ~2 px wide, so a body reads as ranks of coloured figures; weapons only once there is room
   // and are squashed front-to-back so the ranks stay apart and read as lines
+  const latticeOn = wasm.render_lattice_len() > 0;
   const grow = Math.max(1, 2.2 / (0.6 * cam.s)), sc = grow / PPM, scy = Math.max(1, grow * 0.55) / PPM, ticks = opts.ticks && grow < 1.35;
   for (let k = 0; k < dn; k++) {
     const o = k * 6, p = dotPool[k];
@@ -661,6 +733,7 @@ function drawDots(on) {
       const out = Math.max(u, v);
       if (out > 3) a = Math.max(0.3, 1 - (out - 3) / 12);
     }
+    if (latticeOn) a = 1; // each man stands where his cell stands (lattice.md 2.10)
     p.alpha = a;
   }
   dotsPC.visible = true;

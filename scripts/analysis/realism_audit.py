@@ -39,6 +39,11 @@ Flags things that cannot happen on a real field, independent of the score:
   idle_off  formed Idle bodies facing > 90 deg from their command's mean facing (stale fronts, backs turned)
   holes     intervals in a command's line of formed bodies (abreast: within 30 m along the mean facing)
             wider than its own interval at the first snapshot plus a body's width (a gap a body could stand in)
+  xcell_f, xcell_e  bodies standing on each other: pairs of formed, non-fleeing bodies (friends / enemies) with
+            a piece of one inside a piece of the other by more than 0.5 m (snapshot key 'cl', BSIM_SNAP_OUTLINE=1:
+            the lattice's cells, or the box without it; lattice.rs `pieces`; rectangles, separating axes)
+  xself     formed, non-fleeing bodies whose box outline as the viewer drew it before the lattice (key 'ol': the
+            front set back by seg) crosses itself (a front folded back through its rear: the V or X)
   edge      fugitives standing (< 0.3 m/s) within 20 m of the map edge (needs --scen=SCENARIO.json)
 Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--scen=SCENARIO.json] [--detail]
 """
@@ -190,6 +195,39 @@ def ground_overlap(a, b, ka, kb, solids):
     return False
 
 
+def _cross(p, q, r, t):
+    def o(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    return o(p, q, r) * o(p, q, t) < 0 and o(r, t, p) * o(r, t, q) < 0
+
+
+def outlines_cross(A, B):
+    pa = list(zip(A[0::2], A[1::2])); pb = list(zip(B[0::2], B[1::2]))
+    if not pa or not pb:
+        return False
+    if max(x for x, _ in pa) < min(x for x, _ in pb) or max(x for x, _ in pb) < min(x for x, _ in pa):
+        return False
+    if max(y for _, y in pa) < min(y for _, y in pb) or max(y for _, y in pb) < min(y for _, y in pa):
+        return False
+    for i in range(len(pa)):
+        p, q = pa[i], pa[(i + 1) % len(pa)]
+        for j in range(len(pb)):
+            if _cross(p, q, pb[j], pb[(j + 1) % len(pb)]):
+                return True
+    return False
+
+
+def pieces_overlap(A, B, tol):
+    for pa in A:
+        ca = box(pa[0], pa[1], pa[2], pa[3], pa[4])
+        for pb in B:
+            if abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) > pa[3] + pa[4] + pb[3] + pb[4]:
+                continue
+            if sgap(ca, box(pb[0], pb[1], pb[2], pb[3], pb[4])) < -tol:
+                return True
+    return False
+
+
 def angdiff(a, b):
     d = (a - b) % 360
     return min(d, 360 - d)
@@ -263,6 +301,19 @@ def main():
                 ex['overlap'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
             elif ka == kb == 'solid' and a['a'] != 'Melee' and b['a'] != 'Melee' and overlap(a, b):
                 tot['enemy_in'] += 1; ex['enemy_in'].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
+        OL = [e for e in E if e.get('ol') and e['fm'] != 'limbered']  # (guns are not counted, as in overlap)
+        for e in OL:
+            P = list(zip(e['ol'][0::2], e['ol'][1::2])); n = len(P)
+            if any(_cross(P[i], P[(i + 1) % n], P[j], P[(j + 1) % n]) for i in range(n) for j in range(i + 2, n) if not (i == 0 and j == n - 1)):
+                tot['xself'] += 1; ex['xself'].append((s['clock'], e['n'], e['a']))
+        for a, b in itertools.combinations(OL, 2):
+            if math.hypot(a['x'] - b['x'], a['y'] - b['y']) > (a['w'] + b['w'] + a['d'] + b['d']) / 2 + 30:
+                continue
+            if a.get('pl') or b.get('pl'):
+                continue
+            if pieces_overlap(a.get('cl', []), b.get('cl', []), 0.5):
+                key = 'xcell_f' if a['s'] == b['s'] else 'xcell_e'
+                tot[key] += 1; ex[key].append((s['clock'], a['n'], b['n'], a['a'], b['a']))
         alive = collections.defaultdict(list)
         for o in s['els']:
             if o['st'] not in FLEE and o['m'] > 0:

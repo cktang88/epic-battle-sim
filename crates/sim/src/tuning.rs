@@ -1863,6 +1863,12 @@ pub struct Tuning {
     /// Adopted (default 1): pod A/B 24 seeds -0.7 (threshold 16; Pharsalus -0.6, the rest within
     /// 0.1); inv 0 on 15 x seeds 1-4.
     pub loose_gw_k: f32,
+    /// (lattice_k) the cell lattice (docs/design/lattice.md). 1 = phase 1: every body is a lattice of
+    /// cells (drill sub-units) held to their slots in the body's frame by bonds, kept apart from other
+    /// bodies' cells by contact (lines touch but never cross) and off impassable ground; the viewer
+    /// draws the men placed by the cells. The engine reads nothing back, so a run is identical with it
+    /// on or off. 0 = no lattice (no cost).
+    pub lattice_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -3204,6 +3210,7 @@ impl Default for Tuning {
             bend_k: 1.0,
             press_wall_k: 1.0,
             loose_gw_k: 1.0,
+            lattice_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

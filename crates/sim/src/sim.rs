@@ -77,6 +77,9 @@ impl World {
                 e.idle_m += e.pos.dist(e.ph.p0);
             }
         }
+        if self.tun.lattice_k > 0.0 {
+            crate::prof::time("lattice", || self.lattice_step());
+        }
         if self.inv.is_some() {
             self.check_invariants();
         }

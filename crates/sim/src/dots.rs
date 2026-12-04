@@ -132,7 +132,10 @@ impl Dots {
                     v = v * (maxv / vl);
                 }
                 vel[di] = vel[di] * 0.3 + v * 0.7;
-                pos[di] += vel[di] * dt;
+                // never past the target: a long render step (the viewer jumping minutes ahead) would
+                // otherwise fling the men kilometres off their places
+                let step = vel[di] * dt;
+                pos[di] += if !fleeing && step.len() > to.len() { to } else { step };
             }
         };
         // per-element slices are contiguous
@@ -205,8 +208,12 @@ pub fn slot_target(w: &World, i: usize, k: u32, alive: u32, _n: u32) -> V2 {
     let seed = (i as u64) << 20 | k as u64;
     let disorder = (1.0 - e.cohesion).clamp(0.0, 1.0);
     let jitter_m = 0.15 + disorder * 3.0 + if e.melee_any { 0.8 } else { 0.0 } + if e.act == Act::Milling { 4.0 } else { 0.0 };
-    let jx = (hash01(seed, 11) - 0.5) * 2.0 * jitter_m;
-    let jy = (hash01(seed, 12) - 0.5) * 2.0 * jitter_m;
+    // men in loose order (skirmishers, loose horse, open order) stand scattered over their files,
+    // not in ruled lines: a loose screen read as lines drew X's where two screens passed
+    let loose = f.elem_w > 0.0 && !matches!(e.kind, Kind::Elephant | Kind::Chariot);
+    let (jmx, jmy) = if loose { (jitter_m.max(0.45 * f.file_w), jitter_m.max(0.45 * f.rank_d)) } else { (jitter_m, jitter_m) };
+    let jx = (hash01(seed, 11) - 0.5) * 2.0 * jmx;
+    let jy = (hash01(seed, 12) - 0.5) * 2.0 * jmy;
     let alive = alive.max(1);
     let (u, v) = if f.all_round {
         // hollow square: distribute along perimeter in ranks
@@ -236,14 +243,16 @@ pub fn slot_target(w: &World, i: usize, k: u32, alive: u32, _n: u32) -> V2 {
         let rank = k / files;
         let u = ((file as f32 + 0.5) / files as f32 - 0.5) * e.width;
         let v = e.depth * 0.5 - (rank as f32 + 0.5) / ranks as f32 * e.depth;
+        // front ranks lean into the melee
+        let lean = if e.melee_any && rank < f.melee_ranks.ceil() as u32 { 0.8 + hash01(seed, 13) * 1.2 } else { 0.0 };
+        // (lattice_k) the man stands where his cell stands (the cells carry the line's bends)
+        if let Some(p) = w.in_cell(i, u, v) {
+            return p + right * jx + fwd * (jy + lean);
+        }
         // bend by segment deformation
         let segw = e.width / NSEG as f32;
         let si = (((u + e.width * 0.5) / segw.max(0.1)) as usize).min(NSEG - 1);
-        let mut v = v - e.seg[si];
-        // front ranks lean into the melee
-        if e.melee_any && rank < f.melee_ranks.ceil() as u32 {
-            v += 0.8 + hash01(seed, 13) * 1.2;
-        }
+        let v = v - e.seg[si] + lean;
         (u, v)
     };
     e.pos + right * (u + jx) + fwd * (v + jy)

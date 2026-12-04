@@ -14,6 +14,16 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [wip lattice, phase 1 done] The body model: every element was one rigid box plus 8 cosmetic segments; the viewer drew
+  the box with its front set back by `seg` (folds: the "X's in lines", audit `xself` 0.04-4.02 a snapshot), and the
+  rigid footprints are behind the stuck/friend-held faults (stuck_report.md). Replacing it with a cell lattice as the
+  physical model (docs/design/lattice.md). Phase 1 (`lattice_k` 1, engine default 0, viewer always on): cells,
+  bonds, contact, ground; the viewer draws men by cells, no boxes; audit `xcell`/`xself`; the sim reads nothing back
+  (15 x 4 identical). Next: phase 2 (frame follows the cells, box collision replaced), phase 3 (contacts, push,
+  covered flanks per cell), phase 4 (per-cell facing and morale: the Pydna about-face in contact, refused flanks),
+  phase 5 (formations as slot layouts; delete seg/turned/box collision). Acceptance cases: Pydna s1 phalanx about-face
+  in contact, Cynoscephalae tribune's maniples straggling, friend-held marches, Cannae's Roman centre pressing and
+  contracting. lattice_report.md
 - [open, bn_] The beaten army's losses after its break come from the undecaying army drain (m_army_drain x the side's demoralization, +0.8 at the break, at any distance), not from the press or the pursuit (circ_leuctra_report.md 12). With it off (break_news_k 1, landed at 0) pursuit casualties fall Pydna s1 10,245 -> 1,358, Cynoscephalae 11,182 -> 1,549, Gaugamela 25,980 -> 2,288, Cannae 35,915 -> 9,486; beaten-side losses roughly halve; Pydna -3.3, Austerlitz -2.2 (left_wing_routs 100 -> 0%), Cynoscephalae -1.5 (right_routs 75 -> 17%), Hydaspes -1.4 at 24 seeds. Missing underneath: (1) what breaks a formed body struck in rear or flank while engaged, or ordered to withdraw from hand contact; (2) the general retreat turns formed bodies' backs to an enemy within 400 m (audit face3); (3) pursuit takes only fugitives, so a beaten body that stays formed is never ridden down; (4) an attack order still drives a body after an enemy that withdraws formed once its army has broken. Owners: morale/pursuit; adopting break_news_k waits on (1)-(3).
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
   the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (Tell Gomel),

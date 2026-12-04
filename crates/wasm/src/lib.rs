@@ -20,6 +20,8 @@ thread_local! {
     static ST: RefCell<Option<State>> = const { RefCell::new(None) };
     static IN: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
     static DEM: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    /// the lattice render buffer (render_lattice)
+    static LBUF: RefCell<Vec<f32>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Buffer for the scenario's elevation file (`map.dem`), which JS fetches next to the scenario and
@@ -57,7 +59,13 @@ pub extern "C" fn sim_load(seed: u32, dot_budget: u32) -> i32 {
     });
     let res = sc.and_then(|sc| World::new(sc, if seed == 0 { None } else { Some(seed as u64) }));
     match res {
-        Ok(w) => {
+        Ok(mut w) => {
+            // the viewer always runs the cell lattice (docs/design/lattice.md phase 1: the sim reads
+            // nothing back from it, so the battle is the CLI's): the men are drawn where their cells are
+            if w.tun.lattice_k <= 0.0 {
+                w.tun.lattice_k = 1.0;
+                w.lattice_init();
+            }
             let dots = if dot_budget > 0 { Some(Dots::new(&w, dot_budget as usize)) } else { None };
             ST.with(|s| *s.borrow_mut() = Some(State { w, dots, rbuf: vec![], dbuf: vec![], fbuf: vec![], ebuf: vec![], text: vec![], events_sent: 0 }));
             0
@@ -119,6 +127,26 @@ pub extern "C" fn render_elements_len() -> usize {
 #[no_mangle]
 pub extern "C" fn render_stride() -> usize {
     battlesim::RENDER_STRIDE
+}
+
+/// The cell lattice: battlesim::lattice::LATTICE_STRIDE floats per cell (x, y, facing, cell front,
+/// cell depth, element, row | col << 8, live).
+#[no_mangle]
+pub extern "C" fn render_lattice() -> *const f32 {
+    with(|st| LBUF.with(|b| {
+        let mut b = b.borrow_mut();
+        st.w.lattice_render(&mut b);
+        b.as_ptr()
+    }))
+    .unwrap_or(std::ptr::null())
+}
+#[no_mangle]
+pub extern "C" fn render_lattice_len() -> usize {
+    with(|_| LBUF.with(|b| b.borrow().len())).unwrap_or(0)
+}
+#[no_mangle]
+pub extern "C" fn lattice_stride() -> usize {
+    battlesim::lattice::LATTICE_STRIDE
 }
 
 #[no_mangle]

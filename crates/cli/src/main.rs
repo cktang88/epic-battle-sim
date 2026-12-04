@@ -301,13 +301,14 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
         return;
     }
     *next = w.t + every;
+    let outline = std::env::var("BSIM_SNAP_OUTLINE").map(|v| v == "1").unwrap_or(false);
     let els: Vec<_> = w
         .els
         .iter()
         .enumerate()
         .filter(|(_, e)| e.present)
         .map(|(i, e)| {
-            serde_json::json!({
+            let mut o = serde_json::json!({
                 "i": i, "n": e.name, "s": w.sides[e.side as usize].id, "c": w.cmds[e.cmd].id,
                 "x": (e.pos.x * 10.0).round() / 10.0, "y": (e.pos.y * 10.0).round() / 10.0, "f": (e.facing.to_degrees() * 10.0).round() / 10.0,
                 // the front of its command's order (degrees): the facing measure's reference for a
@@ -329,7 +330,17 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 "kw": e.contact_w.iter().map(|&(j, a, w)| serde_json::json!([j, a, (w * 10.0).round() / 10.0])).collect::<Vec<_>>(),
                 "am": (e.ammo.iter().sum::<f32>() * 10.0).round() / 10.0,
                 "im": (e.idle_m * 10.0).round() / 10.0,
-            })
+            });
+            // BSIM_SNAP_OUTLINE=1: the body's box outline as drawn before the lattice, inset 0.3 m, and the
+            // pieces it stands on (cells or box) (lattice.rs `outline`, `pieces`; realism_audit.py xself, xcell)
+            if outline {
+                let ol: Vec<f32> = w.outline(i, 0.3).iter().flat_map(|p| [(p.x * 10.0).round() / 10.0, (p.y * 10.0).round() / 10.0]).collect();
+                o["ol"] = serde_json::json!(ol);
+                let r1 = |v: f32| (v * 10.0).round() / 10.0;
+                let cl: Vec<[f32; 5]> = w.pieces(i).iter().map(|p| [r1(p[0]), r1(p[1]), r1(p[2].to_degrees()), r1(p[3]), r1(p[4])]).collect();
+                o["cl"] = serde_json::json!(cl);
+            }
+            o
         })
         .collect();
     writeln!(f, "{}", serde_json::json!({"type": "snap", "t": w.t, "clock": w.clock_str(w.t), "els": els})).unwrap();

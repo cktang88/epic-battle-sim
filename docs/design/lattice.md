@@ -1,0 +1,277 @@
+# The cell lattice: bodies as lattices of sub-units (design)
+
+Supersedes docs/design/subunits.md (its phases 1-2a: depth bands, `seg*`, `turned*`, `second_front_k`).
+
+Marks: [V] read in a source, [S] from a secondary source or the repo's research notes (not re-read here),
+[U] unsourced (debt), [D] derived by stated arithmetic from marked inputs.
+
+## 1. Why
+
+Today an element is one rigid oriented box (`pos`, `facing`, `width`, `depth`, `ranks`) plus semi-physical
+lateral segments (`seg`, `seg_mor`, `seg_gone`, `seg_engaged`: `[f32; NSEG = 8]`), `turned`/`turned_rear` and
+depth bands. The user sees the faults of that model on screen and in the traces:
+
+- **"X's in lines."** A body's outline is the box with its front edge set back by `seg` (web/app.js `draw`:
+  `hd - sg(k, 2*hd)`, capped at twice the half depth). `combat.rs deform` adds the push of a contact to the
+  segments it covers, removes only the common part, and caps at `depth + 10 m`, so one segment can be set back
+  through its own rear edge: the outline folds into a V or an X (docs/img/cannae_closeup.png, the hastati of the
+  Roman left at 07:30). Neighbouring boxes meet at angles, corner to corner, because each box turns about its own
+  centre; nothing ties the end of one maniple's front to the next one's.
+- **Rigid bodies cannot deform round friends and obstacles.** Every stuck/stalled family in
+  docs/research/audit/stuck_report.md is a rigid footprint against something it could have flowed round:
+  a gallop stride cutting a friend's corner (Austerlitz s1 5e Chasseurs), a corner of the footprint on La Haye
+  Sainte's buildings (Waterloo s6 9e Cuirassiers), friend-held marches (~850k body-s, friendheld_paused_notes.md).
+  The rules that answer them (oblique, side-step, march_hold, barred_k, step_room_k, line_room_k, unjam_k,
+  give_way, horse_lanes, screen_pass) are all special cases of "a body of men flows round what it meets".
+- **One facing per body.** A body in hand contact is turned as a unit: the about-face branch in movement.rs runs
+  before the "locked in contact cannot wheel" branch, so a phalanx in melee given the general retreat faces about
+  and walks off unharmed (Pydna s1: 12 of ~55 phalanx bodies, breaknews_paused_notes.md cause 1).
+- **Press and protection are element-level.** `press_friend`, `packed`, the compression crush and the flank threat
+  are computed from whole boxes; a gap in a line is only a gap between boxes, never inside one.
+
+## 2. The model
+
+Each element is a lattice of **cells**. A cell is a drill sub-unit (a file-group of a few files x the ranks of one
+depth band). The element keeps identity, command, orders, type and formation; its `pos`/`facing`/`width`/`depth`
+become **derived aggregates** of the cells (a fitted frame) used by command and tactics.
+
+### 2.1 Cell size (formula, not a constant)
+
+A cell holds about one drill sub-division of the period:
+- foot: `M_foot = 60` men. Roman: a maniple of 120 is two centuries (Polybius 6.24 [S]; close_order_infantry.md
+  section 4 [S]); Napoleonic: the company (120-140 at the 1808 establishment [S]) drills as two sections/pelotons
+  (Reglement 1791 [S]; Dundas 1792 half-companies [S]).
+- horse: `M_horse = 30`: the Roman turma of 30 (Polybius 6.25 [S]); half a Macedonian ile of 64 [S]; a Napoleonic
+  troop is ~half a squadron of 100-150 [S] so 30 is at the low end [U].
+- beasts, cars, guns: one cell per element of the formation's `elem_w` grid row (an elephant, a car, a gun section)
+  grouped to at least 20 m of front [U].
+
+Depth bands: a cell spans `band = max(melee_ranks, 4)` ranks [U on the 4]; `nv = clamp(ceil(ranks / band), 1, 4)`.
+The front band holds the ranks that can strike (`melee_ranks`, Polybius 18.29-30 [S]: five sarissae project beyond
+the front; the rest lean on the men in front), the rear bands are the ranks that press and feel fear without
+fighting (du Picq [S]). Files per cell `f = max(1, round(M / min(ranks, band)))`, cell front `cw = f x file_w`
+(the formation's frontage per man), lateral count `nu = clamp(round(width / cw), 1, 24)`.
+
+Examples (current data): a Napoleonic battalion of 600 in line3 (file_w 0.6 m): f = 20, cw = 12 m, ~10 x 1 cells.
+A manipular maniple of 160 at 8 ranks (file_w 1.8 m): band 4, nv = 2, f = 15, cw = 27 m -> 1 x 2 (the maniple
+IS the sub-unit). A sarissa syntagma 256 at 16 ranks: band 5, nv = 4, f = 12, cw = 12 m -> 1 x 4. A Gallic
+warband of 4,000 in deep_mass (20 ranks, 0.8 m): band 4, nv = 4, f = 15, cw = 12 m -> 24 x 4: a body that can
+take the crescent's curve in itself.
+
+Total cells: Waterloo ~ 3,000, Zama ~ 2,500 [D, from men / M] (section 6).
+
+### 2.2 State (SoA, cache and WASM friendly)
+
+`World.lat: Lattice`, flat arrays indexed by cell, cells of one element contiguous (`el_start[e]`, `el_n[e]`):
+
+| array | type | meaning |
+|---|---|---|
+| `px, py` | f32 | position (m) |
+| `vx, vy` | f32 | velocity (m/s) |
+| `fa` | f32 | own facing (bearing) |
+| `col, row` | u8 | lattice index (u across the front, v from the front) |
+| `men` | f32 | men in the cell (phase 3) |
+| `mor, coh, fat` | f32 | offsets from the element's morale, cohesion, fatigue (phase 3) |
+| `alive` | u8 | 0 = detached / gone (phase 3) |
+| per element: `nu, nv, cw, cd` | | lattice shape, cell front and depth (m) |
+
+No `Vec` per cell, no pointers; the solver walks the arrays in order and the per-element ranges split cleanly
+for rayon (CLI) and run serial in WASM.
+
+### 2.3 Integrator and stability
+
+Position-based dynamics (Muller et al. 2007), unconditionally stable at the engine's dt = 2 s:
+1. **Predict.** Each cell moves toward its **slot** (section 2.4) by at most `v_cell x dt`, a fraction
+   `a = 1 - exp(-dt x drill x cohesion / tau)` of the way: a drilled, ordered body re-takes its slots fast;
+   a disordered one drifts. The slot's own displacement this tick (the ordered move) is carried first, so a
+   marching body's cells do not trail it; the deviation then relaxes by `a`. The step is capped at
+   `v_cell x dt`, `v_cell` = the body's pace bound (phys.rs `speed_bound`, the drill paces of
+   docs/research/params/drill_paces.md) x 1.25 [U]; `tau = 2 s` [U].
+2. **Constraints**, `K = 4` Gauss-Seidel sweeps [U] (each projects positions only):
+   - *lateral bonds* (same row, adjacent columns), rest = `cw`; free between `(1 - c) cw` and `(1 + s) cw`, with
+     `s = 0.1 + 0.6 (1 - cohesion)` [U] (a disordered line stretches and gaps), stiffness `drill x cohesion`;
+   - *depth bonds* (same column, adjacent rows), rest = `cd`, same law; carries the push (2.6);
+   - *contact*: a cell is the rectangle `cw x cd` it is drawn as; two cells
+     of different elements that hold ground against each other (phys.rs `occ_body` + `occ_pair`, not passing in a
+     relief) are pushed apart along their least-overlap axis (separating axis test), split by inverse men. Lines are chains of rectangles,
+     so two lines can touch but **never cross**;
+   - *ground*: a cell on impassable ground for its kind (terrain `move_cost >= 99`) goes back to where it was,
+     before the contact-only sweeps and at the end; off the map is open ground.
+   K = 4 sweeps of bonds + contact, then 6 sweeps of contact alone [U], so the bonds' pull leaves no overlap.
+3. **Velocity** `v = (p - p_prev) / dt` (render; phase 2 uses it for inertia and push).
+
+### 2.4 Slots, formations and facing (formations become slot layouts)
+
+A slot is `frame.pos + R(frame.facing) (u, v)` with the formation's layout:
+- *line, block, column, mass*: a `nu x nv` grid; `nu, nv` re-derived each tick from the current front, so a change
+  of formation re-lays the cells and **the cells walk to their new slots at the drill rate** (2.3), instead of the
+  `form_target`/`form_left` timer (phase 5);
+- *square* (`all_round`): the cells on the perimeter, each facing out; *orbis* (BG 4.37, 5.33 [S]) the same on a
+  circle; *wedge/cuneus* a triangle of slots; *crescent* the line's slots bowed by the order's `bow` (Polybius 3.113
+  [S]); *echelon* the line's slots stepped back per cell; *open order* the grid at the formation's file_w with
+  friends' cells passing (occ_pair); *testudo* a tight grid at elem spacing; *column of attack deploying into line*
+  the column grid re-laid as a line grid with the head cell as pivot.
+- every cell has its own **facing**. Phase 4 turns cells to meet a threat off the front: the cells nearest a flank
+  threat wheel back (refused flank), rear-band cells face about (Caesar's third line, BG 1.25 [S]); the element's
+  facing is the men-weighted mean of the front band. This replaces `turned`, `turned_rear` and `second_front_k`.
+- a cell in hand contact cannot turn its back: its facing is locked to the contact and it can only step back
+  facing (fixes the Pydna about-face; du Picq: "would be killed if he turned his back" [S]).
+
+### 2.5 The frame (derived aggregates)
+
+Command, tactics, orders and morale keep working on the element. Phase 1 keeps the existing box motion as the
+**ordered move** (where the drill would put the body) and lets the cells follow it. Phase 2 inverts it: the frame is
+fitted to the cells each tick (`pos` = men-weighted centroid, `facing` = the front band's mean facing, `width` =
+front-band extent, `depth` = band extent), so a body held by its men is held, and the box collision
+(phys.rs `displace`, `collide_len`, `clear_step`, `ground_len`, `resolve_friend_overlaps`, `separate`) is replaced
+by the cells' contact constraint.
+
+### 2.6 Pushing (othismos, press, crush)
+
+Pressure is force through the lattice. Each cell carries a scalar `push` (N-equivalent, men x lean): the rear bands
+add their men's lean to the cell in front through the depth bond (Thucydides 4.96 [S]; Xenophon Hell. 4.3.19 [S];
+the deep Theban column at Leuctra, Xen. Hell. 6.4.12 [S]); a front cell in contact with an enemy cell pushes it
+along the contact normal with its push minus the enemy's; the net displaces both lines. A cell packed between
+friends and enemies with no free direction (all bonds compressed past `(1 - c) cw` and contacts on its front) is
+**compressed**: the existing compression crush (compression_crush.md [S]) takes its rate from the cell's
+compression instead of the element's `packed` flag (Cannae encirclement; Agincourt press). This replaces
+`press_friend`, `press_recv/press_out` and the element `packed` logic (phase 3b).
+
+### 2.7 Mutual protection, breakthrough, roll-up
+
+A cell's flank is covered when its lateral neighbour is present and the bond holds (stretch < `1 + s`): the shield
+of the man on the right (Thucydides 5.71 [S], the drift to the right). A torn bond (stretch beyond `1 + s` or the
+neighbour detached) exposes the two cells' inner flanks: an enemy cell in contact there strikes a flank
+(combat.rs `Aspect::Flank`) and the flank threat in morale is felt per cell. Support from behind is the depth bond to
+the cell behind (du Picq on support [S]). Breakthrough and roll-up then emerge: a gap tears, the cells beside it
+are flanked, they break, the next bond tears.
+
+### 2.8 Contact, melee, fire, visibility per cell pair (phase 3)
+
+- melee: contacts are capsule-capsule pairs within `reach`; the engaged front of an element is the sum of its cells'
+  contact widths (replacing `seg_engaged`, `contact_w`, the box-edge `face_contact`), the aspect is from the struck
+  cell's facing;
+- fire: targets are cells; the beaten zone covers cells (firegeo.rs uses the cell outline);
+- flank/rear threat, visibility, front_enemy: per cell, aggregated with men weights for element-level decisions.
+
+### 2.9 Morale and detachment (phase 4)
+
+Per-cell offsets `mor, coh, fat` (replacing `seg_mor`, `seg_gone`, depth band morale): fear arrives where it comes
+from and spreads through bonds; a cell whose morale breaks tears its bonds and becomes its own routing body (a new
+element of the command), the element shrinks; when too few cells remain the element routs.
+
+### 2.10 Rendering: an aerial view of men, placed by the cells
+
+No box outlines and no 8-segment polyline (user direction 2026-12-04). The viewer draws men:
+- **near zoom**: one figure per `men_per_dot` men, each in the frame of the cell that holds it (dots.rs), so files
+  and ranks show in close order and loosen and fray with the cell's disorder; where a bond tears the gap shows;
+  fallen men stay where they fell; routers scatter from their cell. Horse are larger elongated figures, guns are a
+  piece with its team, skirmishers stand loose. Colour from the army/uniform, varied per figure (no flat fill).
+- **far zoom**: a soft density blob per cell (a blurred sprite stretched to the cell's capsule), so a line reads
+  as a continuous band that bends with its cells, never a rectangle.
+- **identification without outlines**: a faint shadow under each cell, a thin dark front cue along the front
+  row's front edge, a small standard marker at the frame centre; the label on hover or at the zoom that shows it;
+  the selection highlight (the cells' outline) only for the selected body.
+- **budget**: all figures and blobs are instanced sprites in one ParticleContainer per layer; the lattice render
+  buffer is one flat Float32Array (`lattice_render`: x, y, facing, cw, cd, element, row|col<<8, flags per cell).
+
+## 3. Mapping of the existing code
+
+| subsystem | box today | on the lattice |
+|---|---|---|
+| render (web/app.js `draw`, sim.rs `render_buffer`) | rect + `seg[8]` front | outline through the cells (front row's front corners, rear row's rear corners), phase 1 |
+| figures (dots.rs `slot_target`) | slot in box frame bent by `seg` | slot in the frame of the cell holding it, phase 1 |
+| march (movement.rs `movement_phase` 54-915) | box step + oblique/side-step/hold rules | frame = ordered move (ph. 1); cells flow round (ph. 2); the special cases go (ph. 5) |
+| collision (phys.rs `displace`, `collide_len`, `ground_len`, `clear_step`, `resolve_friend_overlaps`, movement.rs `separate`) | OBB/Occ sweeps | capsule contact + ground constraints (ph. 2) |
+| deformation (combat.rs `deform`, the wrap curl at 3575, movement.rs `relax_segments`) | `seg` | push on the struck cells; `seg` derived from cells (ph. 2), then removed (ph. 5) |
+| contacts (combat.rs `face_contact`, `contact_w`, `seg_engaged`) | box edges | capsule pairs (ph. 3) |
+| press/crush (combat.rs `press_friend`, `packed`) | element flags | force through bonds (ph. 3b) |
+| fire (firegeo.rs) | target box | target cells (ph. 3) |
+| morale bands (`seg_mor`, `seg_gone`, depth bands) | per segment | per cell (ph. 4) |
+| facing (`turned`, `turned_rear`, `second_front_k`, about-face) | element | per cell (ph. 4) |
+| formation change (`form_target`, `form_left`, `reshape_to`) | timer + reshape | re-laid slots (ph. 5) |
+| invariants (phys.rs `check_invariants`), audit | OBB overlap | + cell-outline crossing (`xcell`, ph. 1) |
+
+## 4. Performance budget
+
+Per tick: predict O(cells), K sweeps of O(bonds) + O(contact pairs) through a uniform hash of the cells (bucket
+24 m). ~3,000 cells, ~6,000 bonds, ~10 neighbours each: ~10^5 capsule tests per tick, about 0.3 ms native [U, to be
+measured: section 7]. Eval runs 15 battles x seeds on the CLI: target <= +15% wall time at phase 1; the WASM viewer
+runs at 60x-1200x and must stay real time (at 1200x, 10 ticks a frame: <= 3 ms a frame for the lattice).
+
+## 5. Phased migration (each phase behind `lattice_k`, off = byte-identical, gated)
+
+| phase | switch | content | gate |
+|---|---|---|---|
+| 1 | `lattice_k` 1 | lattice simulated every tick (slots from the box frame + seg, bonds, capsule contact friend and enemy, ground); viewer draws men placed by the cells (2.10), no boxes; dots in cell frames; `xcell` audit metric. The sim reads nothing from it: eval identical by construction | eval identical; perf; audit xcell lattice vs box |
+| 2 | `lattice_k` 2 | frame fitted to the cells (the body is held where its men are held); `deform` pushes cells; `seg` derived from the cells | 15 x 24 A/B, inv, audit |
+| 3 | 3 | contacts, melee, fire, threat, visibility per cell pair; push through bonds; crush from cell compression; covered flanks | same |
+| 4 | 4 | per-cell facing, morale, cohesion, fatigue; detachment of broken cells; cells in contact cannot turn their backs | same |
+| 5 | default | remove `seg*`, `turned*`, `second_front_k`, the box collision and the march special cases it made necessary; formations as slot layouts; `form_left` timers go | same + dead-code delete |
+
+Acceptance cases on the battles (traced per phase, from the paused workstreams' notes):
+- **Pydna s1, the general retreat reaching phalanx bodies in hand contact** (breaknews_paused_notes.md cause 1:
+  12 of ~55 face about at t 8372 and walk off unharmed): phase 4, cells in contact step back facing.
+- **Cynoscephalae, the tribune's 20 maniples** (Polybius 18.26 [S]; breaknews notes cause 3: ordered 10:05, they
+  straggle, stand Idle at the via, one reaches melee at 11:20): phases 2 and 5, a march that flows round friends.
+- **Friend-held marches** (friendheld_paused_notes.md item 1, ~850k body-s): phase 2, a body bends round a friend
+  instead of standing 'Moving' behind it.
+- **Cannae's Roman centre** (Polybius 3.115.5-12 [S]: the mass presses forward and contracts inward toward where the
+  Celts give way): deep bodies pressing on, the rear lines closing up into one mass, the line contracting toward the
+  breach: phases 2-3 (push through depth bonds, cells flowing into gaps). The second agent's rigid-box findings go to
+  /tmp/claude-0/dpm/cannae_for_lattice.md.
+
+Micro tests to add in scenarios/tests with the phases: a line bending round a wood (1-2); two lines meeting obliquely
+(no crossing, 1-2); two columns of different depth pushing (3); a line with a gap exploited (3); a body in contact
+ordered to withdraw (4: steps back facing); a refused flank and a square forming from column (4-5).
+
+## 6. Status
+
+- 2026-12-04: design written. **Phase 1 implemented** (`lattice_k` 1, default 0 in the engine; the WASM viewer
+  always runs it): crates/sim/src/lattice.rs (cells, slots from the frame + `seg`, PBD bonds with slot-distance rest
+  lengths, rectangle contact friend and enemy, ground), dots.rs places each man in his cell, web/app.js draws the
+  cells (soft blobs far off, a faint shadow under the men close in, front cue, standard marker; no box outline, no
+  8-segment polyline), realism audit `xcell_f/xcell_e` (cells or boxes of two bodies on each other by > 0.5 m) and
+  `xself` (the old drawn outline folding through itself), tests/lattice.rs. Next: phase 2 (frame fitted to the
+  cells; `deform` pushes cells; box collision replaced by cell contact), see section 5.
+- Found on the way, fixed in the same landing: the viewer's figures (dots.rs) overshot their places on a long
+  render step (`sim_advance` of minutes: 8 sub-steps of up to 450 s), flinging men 1-2 km off (Cannae 07:30:
+  mean 930-2,100 m off their body -> 13-21 m); loose-order figures were drawn on ruled files and read as lines
+  crossing where two screens passed (now scattered over their files).
+
+## 7. Measurements
+
+Phase 1 (on 1fbe879):
+- **Identity.** `battlesim eval` 15 battles x seeds 1-4: main (1fbe879 release), this build at `lattice_k` 0 and at
+  `lattice_k` 1 give the same output line for line (timings aside). tests/lattice.rs runs four interpenetration
+  micro tests on and off and asserts the same battle bit for bit.
+- **Crossing lines** (realism audit, seeds 1-2, 300 s snapshots, per snapshot; formed non-fleeing bodies, limbered
+  guns not counted):
+
+| battle | box: xcell_f | box: xcell_e | box: xself (drawn X/V) | lattice: xcell_f | lattice: xcell_e | lattice: xself |
+|---|---|---|---|---|---|---|
+| agincourt | 0.00 | 0.00 | 0.29 | 0.00 | 0.00 | 0 |
+| austerlitz | 0.00 | 0.00 | 1.86 | 0.01 | 0.01 | 0 |
+| cannae | 0.00 | 0.00 | 0.57 | 0.26 | 0.00 | 0 |
+| cowpens | 0.00 | 0.00 | 0.45 | 0.00 | 0.00 | 0 |
+| cynoscephalae | 0.52 | 0.00 | 3.56 | 0.08 | 0.04 | 0 |
+| gaugamela | 0.07 | 0.00 | 0.09 | 0.00 | 0.00 | 0 |
+| hastings | 0.00 | 0.00 | 0.61 | 0.01 | 0.00 | 0 |
+| hydaspes | 0.15 | 0.00 | 0.05 | 0.00 | 0.00 | 0 |
+| leuctra | 0.00 | 0.00 | 0.33 | 0.00 | 0.00 | 0 |
+| marathon | 0.00 | 0.00 | 1.98 | 0.00 | 0.00 | 0 |
+| pharsalus | 0.00 | 0.00 | 0.40 | 0.01 | 0.00 | 0 |
+| pydna | 0.00 | 0.00 | 3.22 | 0.04 | 0.00 | 0 |
+| thermopylae | 0.00 | 0.00 | 0.16 | 0.34 | 0.00 | 0 |
+| waterloo | 0.00 | 0.00 | 0.77 | 0.32 | 0.00 | 0 |
+| zama | 0.09 | 0.00 | 1.02 | 0.00 | 0.01 | 0 |
+
+  The drawn folds (`xself`, 0.05-3.56 a snapshot: the "X's in lines"; 15.4 summed over the 15 battles) are gone by construction. Cells of two bodies
+  on each other: the residue is (a) Austerlitz/Waterloo foot lines pressed against a friend's line one behind the
+  other, (b) Thermopylae pursuers in the pass, whose boxes stand on the cliffs (the box's ground test is its corners
+  and edge midpoints) while their cells are held off them, (c) Cannae maniples pressed back onto the line behind in
+  melee. All three are the box frame forcing the cells (phase 2: the frame follows the cells). Summed over the 15
+  battles, crossings a snapshot (xself + xcell) 16.3 (box as drawn) -> 1.1 (lattice).
+- **Cost** (fastrel, one core, `BSIM_PROF`): Cannae 223 bodies / 1,292 cells 249 us a tick (9% of the run);
+  Waterloo 344 / 3,709 cells 528 us (17%). Eval 15 x 4: 182 s off, 296 s on (machine shared). WASM viewer (Chromium,
+  headless): one draw 5-12 ms with 1,292-3,709 cells; the sim's own tick dominates at 1200x.
