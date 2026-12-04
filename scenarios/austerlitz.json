@@ -8631,11 +8631,12 @@
    "to": "vandamme",
    "from": "soult",
    "when": {
-    "routed": {
-     "command": "col4",
-     "frac": 0.3
+    "zone_held": {
+     "zone": "staro_vinohrady",
+     "side": "fr"
     }
    },
+   "trigger_note": "Was routed col4 0.3, a threshold not in Stutterheim p. 107 [U] (adversarial review 2026-12-04: 0.1-0.5 gave 77.1-77.3, 0.9 75.2 at 16 seeds). Now the condition Stutterheim gives: 'The enemy, being once in possession of the heights, did not disturb this retreat' -- the French holding the Stare Vinohrady heights (zone staro_vinohrady), what Vandamme could see from them. 16 seeds 77.14 -> 77.80, fr 16/16.",
    "order": {
     "kind": "move",
     "target": [
