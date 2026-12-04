@@ -225,6 +225,38 @@ Micro tests to add in scenarios/tests with the phases: a line bending round a wo
 (no crossing, 1-2); two columns of different depth pushing (3); a line with a gap exploited (3); a body in contact
 ordered to withdraw (4: steps back facing); a refused flank and a square forming from column (4-5).
 
+## 5a. The inversion (phase 2, after 2a and the 2c prototype were parked)
+
+2a (fit the box to the cells after the march) and the 2c prototype (formed friends not solid to boxes) both failed for
+one reason: two geometries move the same body. The march moves the box with the box's own collision; the cells
+then disagree and the fit fights the march (2a: audit spread/idle_off/holes worse), or, with the box free of friends,
+the march drives the box through them and the fit has no speed budget left to pull it back (2c: 15 x 4 -85, Zama
+physical closeness 97.6 -> 69.4%). /tmp/claude-0/dpm/lattice_phase2_notes.md has the traces.
+
+The inversion: **the cells are the body; the box is only their fit.** Concretely, at lattice_k 3:
+1. **One move API.** Every move of a formed body goes through `displace(i, delta, cause)` already (18 callers:
+   march, give_way, separate, push, bout, lull, recoil, reshape, clear, pivot, displace_defer/apply_pending) except
+   a few direct writes (movement.rs revert of a failed step ~847, phys.rs uncrowd revert ~585, reshape steps ~1317
+   and ~1422, command.rs layout shift ~1232 before arrival). Step (1) routes those through named functions so
+   displace is the only door; pure refactor, bit-identical at 0.
+2. **displace on cells, synchronously.** For a formed body at lattice_k 3, displace(i, delta) keeps today's speed
+   budget, enemy and ground tests on the box for the *allowed* length (enemies are phase 3), then translates the
+   body's cells by it and resolves them in place against the cells of formed friends, which do not move (friends
+   are moved only by the push law of phase 3) and against impassable ground, with the body's own bonds letting it
+   bend (a few PBD sweeps over this body's cells only, its neighbours' cells from the grid). The box is then the fit
+   of the cells (men-weighted centroid; facing kept), and displace returns the fit's move: the *achieved* move.
+   So "held by a friend" is achieved < desired, measured by the same call every caller already reads, and the
+   oblique, side-step, march_hold/sup_hold and barred_k keep firing (step_room_k already asks "did the last step make
+   way"). clear_step's friend test becomes a dry run of the same cell resolve (no write).
+3. **lattice_step** then only re-dresses cells toward slots of the fitted frame, with friend contact symmetric
+   (bodies standing side by side settle), and does not move frames.
+4. **Invariants and audit on cells**: ground_pair / resolve_friend_overlaps / the eval's physical aspect use
+   `lattice_gap` (cell-cell SAT, in the parked 2c patch) for formed friends; the audit's `xcell_f` is already on
+   cells. Gate the whole at lattice_k 3: 15 x 24 A/B, inv 0, audit no worse, plus the acceptance cases (5).
+5. Then phase 3: the push law through depth bonds (rear cells lean on front cells; a friend's cells move when the
+   push exceeds their resistance), compression from packed cells, covered flanks from bonded neighbours; acceptance
+   Cannae mass share (scripts/analysis/mass_contact.py, 0.482 at 86d537e).
+
 ## 6. Status
 
 - 2026-12-04: design written. **Phase 1 landed (8ef9741)** (`lattice_k` 1, default 0 in the engine; the WASM viewer
@@ -245,7 +277,7 @@ ordered to withdraw (4: steps back facing); a refused flank and a square forming
   not marching through each other stand apart in the lattice (they had stood on the same ground in an X); the
   legend describes men and cells (insert-only override of the box legend until the guard window passes).
   docs/img/lattice/cannae_closeup_lattice.png, cannae_near_lattice.png.
-- Phase 2a tried and parked (frame fitted to the cells through displace): 15 x 8 seeds about -1.8 a seed-set, inv 0,
+- Phase 2c prototype parked (15 x 4 -85; see 5a). Phase 2a tried and parked (frame fitted to the cells through displace): 15 x 8 seeds about -1.8 a seed-set, inv 0,
   but the audit's spread, idle_off and holes worse: a tug of war between the box's march and the fit (second lines
   pushed back by the front line's seg-bent cells, then marching forward again). Notes and patch:
   /tmp/claude-0/dpm/lattice_phase2_notes.md, lattice_2a_parked.patch. Phase 2 has to move the march itself onto the
