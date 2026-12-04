@@ -314,6 +314,7 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
       const q = j * LW + i;
       LF[q] = 1 + amp * Math.tanh((0.85 * (L - 1)) / amp) - 0.07 * Math.min(1, slope * 2.5);
       LT[q] = (e - emin) / er; LS[q] = slope / zex; LA[q] = rel[ja * gw + ia];
+      LA[q] = bicubic(rel, gw, gh, fx, fy); // smooth relative-height term (the nearest-cell value above showed cell blocks)
     }
     const field = makeFieldShader(T, px), fc = [0, 0, 0];
     const hedge = makeHedgeShader(T, px), plainK = 1 - smooth(10, 40, er);
