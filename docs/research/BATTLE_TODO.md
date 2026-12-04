@@ -15,7 +15,7 @@ when they land work. Keep entries short and link to the audit report.
 
 ## Engine-wide items that more than one battle depends on
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
-  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna. Thermopylae built and parked (see
+  the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site). Thermopylae built and parked (see
   its section). Left on primitives, site or frame too uncertain: Marathon (3 km schematic of a 9 km plain), Pharsalus
   (site disputed), Cynoscephalae (Hammond 1988 not read; frame derived from the deployments), Zama. Pydna on Hammond's site (Morelli 2021). Austerlitz built and parked (16 seeds 77.8 -> 72.3, 2/16 Allied wins; a
   sup_hold ring deadlock found on it, sup_cycle_k).
@@ -231,7 +231,20 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The feigned flights and the late-afternoon collapse after Harold's death. Check the timing against the
   WP Gesta and the Carmen.
 
-### Cannae (78.3; a087603 16 seeds)
+### Cannae (77.6; dffeaa5 + real ground, 24 seeds)
+- [done (Cannae real-ground commit)] Real ground (GLO-30 on Kromayer's site, Schlachten-Atlas 1922 Blatt 6; terrain_sources.md
+  Cannae). The Aufidus on the Roman right (Polybius 3.113.3, Livy 22.47.3) is physically impossible on this ground: the
+  flank stands at 33 m, the cavalry ground at 33-42 m, the floodplain at 9-12 m, nearest river-level ground 555 m off.
+  The channel is fitted to the 12.5 m contour nearest the Roman right (700-800 m off at the lines). 24 seeds 77.9 ->
+  77.6 (noise; on 86b19ed 16 seeds 77.5 -> 77.8), Carthage 24/24; inv 0; audit no worse. Decomposition (16 seeds): flat+old river 78.1, real+old river
+  77.6, real+Kromayer channel 77.8, real+fitted 77.8.
+- [open, from the real ground] P2: without the river at the flank, `wheel_room_k` no longer holds the Roman flank
+  squadron, which gives way at the first shock (06:55-06:58, seeds 1-3) instead of fighting it out (Livy 22.47.1-3);
+  d0700_rom_cav_r 0.96 -> 0.85. The sources' box-in needs a site/lines placing where the river is at the flank
+  (the Roman-right anchor is [U]; Kromayer puts it 'on the slope', the registered point is on the terrace top).
+- [open] P3-P5: the real 1.2% rise toward the Carthaginians brings the Libyan wheel ~5 min and the Roman collapse
+  ~13 min earlier and Carthaginian loss 0.044 -> 0.038 (history 0.116-0.162); counterfactual with the plane removed
+  restores base. The low Carthaginian loss predates this (P4 item below).
 - [done this commit] P2, the horse fight by the river ended in a minute (cav_decide's quick rule). `wheel_room_k`: a
   horse body with no free ground beside it as wide as its own front (Polybius 12.18.3) does not turn under the quick
   rule; the fight is fought out (Polybius 3.115.2-3, Livy 22.47.3 "hinc amnis, hinc peditum acies claudebant"). Roman

@@ -91,40 +91,16 @@
   "height": 3600,
   "cell": 10,
   "base": "grass",
-  "heights": [
-   {
-    "type": "tilt",
-    "bearing": 180,
-    "grade": 0.002
-   }
-  ],
+  "dem": {"file": "terrain/cannae.u16", "nx": 601, "ny": 361, "cell": 10.0, "scale": 0.01, "offset": 7.0, "source": "Copernicus DEM GLO-30 (ESA/Airbus; produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus 2014-2018 provided under COPERNICUS by the European Union and ESA), EGM2008 heights; woods and built-up (ESA WorldCover 2021 v200 classes [10, 50], >0.3 of a pixel, dilated 1 px) replaced by the harmonic surface over the open ground; cubic-spline resampled to 10.0 m, Gaussian 20 m. scripts/terrain/make_dem.py cannae; sites.json has the landmarks and their sources.", "georef": {"anchor": {"name": "Roman right on Kromayer's line (on the slope down to the Aufidus, by the R. del Carcere)", "map": [1665, 1670], "lat": 41.3033, "lon": 16.170025, "src": "Kromayer and Veith, Schlachten-Atlas zur antiken Kriegsgeschichte (1922) Roem. Abt. Blatt 6 'Schlacht bei Cannae' (1:50,000, J. Kromayer; Heidelberg digi kromayer1922lfg1/0031) [V]: the north-west end of the lines, midway between the Roman horse and Hasdrubal's heavy horse, digitised; the sheet registered on the citadel of Cannae (41.29661 N 16.15128 E, OSM/Nominatim 'Canne della Battaglia' [S]) at its printed scale (1 km = 163.5 px, 6.116 m/px) and rotated -0.8 deg by the best fit of its Aufidus to the modern Ofanto (OSM; median 190 m). Text, p. 22 [V]: the Roman right wing 'not on the river, but on the slope that leads down to the river'. On the scenario's Roman right (rom_cav_r x 1665) between the lines (velites y 1460, slingers y 1880) [U]"}, "map_north_true_bearing": 21.8, "fit": "anchor pinned; map north = true bearing 21.8: the scenario's front runs along map x, Roman right (low x) to left, the Romans facing map south; Kromayer's lines (Kromayer and Veith, Schlachten-Atlas (1922) Roem. Abt. Blatt 6, 1:50,000 [V, digitised]) run from the Roman right on the slope down to the river by the R. del Carcere to the Roman left by the Cas.e Vecchie at true 111.8 deg, so map +x = true 111.8 and the Romans face true 201.8 (SSW), Kromayer's 'Romans facing roughly south-west-by-south' and Polybius' 'the whole army facing south' (3.113.2 [V])", "residuals_m": {"Roman right on Kromayer's line (on the slope down to the Aufidus, by the R. del Carcere)": 0.0}}},
+  "heights": [],
+  "heights_note": "Ground: real elevation (map.dem: Copernicus GLO-30 on Kromayer's site, the right bank of the Aufidus downstream of the hill of Cannae, the Roman right on the slope down to the river (Kromayer and Veith, Schlachten-Atlas (1922) Roem. Abt. Blatt 6); map north = true 21.8; scripts/terrain/make_dem.py cannae, sites/cannae.json; docs/research/terrain_sources.md). Replaces an unsourced uniform tilt (bearing 180, grade 0.002).",
   "features": [
    {
     "terrain": "river",
     "shape": "line",
-    "pts": [
-     [
-      1630,
-      0
-     ],
-     [
-      1640,
-      900
-     ],
-     [
-      1610,
-      1800
-     ],
-     [
-      1630,
-      2700
-     ],
-     [
-      1590,
-      3600
-     ]
-    ],
-    "width": 60
+    "pts": [[1620, 0], [1570, 100], [1550, 200], [1560, 300], [1600, 420], [1590, 520], [1480, 600], [1420, 700], [1310, 800], [1260, 900], [1220, 1000], [1090, 1100], [970, 1200], [940, 1300], [830, 1400], [750, 1500], [720, 1600], [670, 1700], [600, 1800], [520, 1900], [430, 2000], [330, 2100], [218, 2423], [112, 2660], [0, 2679]],
+    "width": 60,
+    "note": "The Aufidus on the lowest ground nearest the Roman right (docs/research/terrain_sources.md, Cannae, River). Polybius 3.113.3 [V] puts the Roman horse 'close to the river' on the right and Livy 22.47.3 [V] has them shut in 'hinc amnis, hinc peditum acies', so the sources want the river on the horse's right flank. On this ground that is physically impossible: the Roman right (map 1665,1390) stands at 33.2 m and the cavalry ground in front of it (x 1600-1950, y 1390-2100) at 33-42 m, on the terrace 20-30 m above the river's own floodplain (9-12 m; Kromayer's 1912 channel 9.3-13.9 m on the DEM), and a channel along the flank would also have to climb from 33 m to 44 m (y 2200) and 70 m (map south edge). The nearest river-level ground (<= 12.5 m) to the Roman right is 555-570 m off, at map (1250-1270, 1000). The channel is fitted 40 m inside the 12.5 m contour nearest the Roman right (the cut bank at the foot of the escarpment, including the meander scallop at x 1430-1650, y 400-700 under the Roman right's rear), and upstream joins Kromayer's channel (Schlachten-Atlas (1922) Roem. Abt. Blatt 6 [V], digitised) at map (330, 2100). At the lines it runs 700-800 m west of the Roman right (Kromayer's sheet: 500-600 m, on the DEM's 15-16 m lower slope, ~100-150 m registration error). [S]/[U]: the 216 BC course is not known (Daly, The Thirsty Gargoyle 2013 [S]). Was a straight line at x 1590-1640 along the Roman right across the whole map (unsourced as a line), and in the paused draft Kromayer's channel."
    },
    {
     "terrain": "stream",
@@ -2704,7 +2680,7 @@
    "facing_sd": 10,
    "front": 360,
    "front_sd": 90,
-   "desc": "Roman horse on the right along the river (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.45.6). Frontage 360 m for 2,400 horse (Goldsworthy, Cannae (2001), Initial deployment [S]). Map frame: Aufidus at x 1590-1640, Romans face south (+y), river on their right (Polybius 3.113.2, 3.114.8; Livy 22.46.8) [V]."
+   "desc": "Roman horse on the right along the river (Polybius 3.113.2-7 [V, Shuckburgh]; Livy 22.45.6). Frontage 360 m for 2,400 horse (Goldsworthy, Cannae (2001), Initial deployment [S]). Map frame: Romans face south (+y), river on their right (on the real ground the Aufidus can lie no nearer than the foot of the slope, 555-800 m west: map.features river note) (Polybius 3.113.2, 3.114.8; Livy 22.46.8) [V]."
   },
   {
    "id": "d0630_rom_inf_r",

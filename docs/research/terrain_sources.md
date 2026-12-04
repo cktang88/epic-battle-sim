@@ -256,3 +256,86 @@ Kitros lagoon by the saltpans) is at or below 0.5 m and carries no sea or marsh 
 
 **Results** (16 seeds, same binary): fidelity 87.2 -> 87.5, Romans 16/16 both; inv 0 on seeds 1-4; audit seeds 1-4
 mixed (face3 6.33 -> 7.38, idle_off 1.15 -> 1.59 worse; holes 2.40 -> 2.28, edge 0.09 -> 0.06 better).
+
+### Cannae (216 BC)
+
+**Site [S].** The right (south-east) bank of the Aufidus (Ofanto), downstream of the hill of Cannae, Kromayer's site
+(Kromayer and Veith, Schlachten-Atlas zur antiken Kriegsgeschichte (1922) Roem. Abt. Blatt 6, text pp. 21-22 [V];
+Antike Schlachtfelder III (1912) 278 ff., not read). It reads Polybius as written: Hannibal's camp on the same bank as
+the larger Roman camp (3.111.11 [V]), the Romans crossing from it with the troops of the larger camp to the bank of the
+smaller camp (east of the ford, 3.110.10 [V]) and forming 'the whole army facing south', the Roman horse 'close to the
+river on the right wing' (3.113.1-3 [V]); Hannibal crosses too and faces north (3.113.6, 3.114.8 [V]). Kromayer's map
+has both camps on the north bank, the battle on the south bank between the hill and the Cas.e Vecchie, the Romans
+facing south-south-west, their right 'not on the river, but on the slope that leads down to the river', their left
+unsupported (p. 22). It 'gained more and more ground, eventually becoming generally accepted' (The Thirsty Gargoyle,
+'Armageddon on the Aufidus: locating the battle of Cannae' (2013), a survey of the theories [S]). Alternatives,
+listed there: the traditional site on the south-east bank near Barletta; Hesselbarth and Arnold south-west of the
+hill; Dodge, Lehmann and Delbrueck, and De Sanctis on the left (north) bank (De Sanctis with the Romans facing
+north-east); Connolly (1981) and Goldsworthy (Cannae, 2001) between the hill and a river that then ran further north,
+on a ~2 km front. The 216 BC course of the river is not known: no geomorphological study of the Ofanto's old
+channels has been made ('until we know exactly what course it took in 216 BC we can never be fully sure where the
+battle was fought', ibid.). Mahaney (Studia Quaternaria 41 (2024) 37-42 [S, read]) puts the field north of the
+escarpment by the museum, the Romans facing west-south-west; not adopted (no lines placed).
+
+**Frame.** Kromayer's sheet (1:50,000; printed scale bar 1 km = 163.5 px of the Heidelberg scan, 6.12 m a pixel) is
+registered on the citadel of Cannae (41.29661 N 16.15128 E, OSM) and turned -0.8 deg by the best rigid fit of its
+Aufidus to the modern Ofanto (OSM; median 190 m off: the river has moved). The north-west end of his lines (midway
+between the Roman horse and Hasdrubal's heavy horse, by the R. del Carcere) goes on the scenario's Roman right
+between the lines (map 1665,1670) [U]; his lines run at true 111.8, so map north = true 21.8 and the Romans face
+true 201.8. The scenario's front (2.1 km, Goldsworthy's) is kept: it covers the north-western half of Kromayer's
+4.4 km line, the Roman left ending near the middle of his. Checked on the result: the citadel lands 1.3 km behind
+the Carthaginian left (map 486,2942) on its 60 m hill, the escarpment runs down from the Roman right to the
+floodplain (map x < 1300 at the lines), and the ground rises gently toward the Carthaginians (Roman line 31-33 m,
+Carthaginian line 39-42 m; Kromayer's spot heights 31 behind the Romans and 38 between the lines).
+
+**Ground.** GLO-30, woods and built-up masked (60% of the DEM pixels are WorldCover tree cover or built-up: the
+terrace is planted with trees, olive groves in Mahaney's description); harmonic fill. Replaces an unsourced uniform tilt (kept in `map.heights_note`).
+
+**River [S]/[U].** Decision (2026-12-04): follow the ancient sources, the Aufidus against the Roman right. Polybius
+puts the Roman horse 'close to the river' on the right (3.113.3 [V]) and Livy has them shut in between the river and
+their own foot, 'hinc amnis, hinc peditum acies claudebant' (22.47.3 [V]); Kromayer instead reads both as the slope
+down to the river (p. 22 [V]). On this ground a river on the Roman right flank is physically impossible. Elevations
+(GLO-30 as built, map frame):
+
+| point | elevation |
+|---|---|
+| Roman right at deployment (map 1665, 1390) | 33.2 m |
+| cavalry ground before it (x 1600-1950, y 1390-2100) | 33-42 m (36.5 m at the 07:00 clash point 1810, 1750) |
+| the flank line further south (x 1650, y 2200 / 3000 / 3600) | 44 / 62 / 72 m |
+| Kromayer's 1912 channel (18 digitised points) | 9.3-13.9 m on the floodplain, 15-16 m on four points of the lower slope |
+| nearest ground at or below 12.5 m to the Roman right | 555-570 m off, at map (1250-1270, 1000) |
+
+A channel along the flank would run 20-30 m above the river's own floodplain on both sides of the field and would have
+to climb 11 m (to y 2200) and then 40 m (to the south map edge) on its way; the escarpment between flank and floodplain
+falls 33 -> 11 m over 700 m at the lines. So the channel is fitted to the lowest ground nearest the Roman right that the
+sources allow (on the Romans' right, not across the field): 40 m inside the 12.5 m contour scanned west from the Roman
+right, row by row (the cut bank at the foot of the escarpment, including the meander scallop at x 1430-1650,
+y 400-700 under the Roman right's rear, 9.4-10 m), and upstream it joins Kromayer's channel at map (330, 2100). At the
+lines it runs 700-800 m west of the Roman right; nearest approach ~600 m at y 1000. That is no nearer than Kromayer's
+channel (500-600 m, partly on the 15-16 m lower slope, i.e. ~100-150 m of registration error). The sources' river at
+the flank cannot be had on Kromayer's site as registered: what would give it is a different site or a different
+placing of the lines on it (the anchor of the Roman right is [U]; Kromayer's own text puts the Roman right 'on the
+slope', and the registered point is on the terrace top 250-700 m from the slope's foot). Not changed here (a site
+decision). The unsourced 12 m stream (x 1500-1550, y 0-1800) is left as it was; it now lies on the slope face.
+
+**Results** (same binary, origin/main dffeaa5 + this data; 24 seeds = 16 + 8 more). Decomposition, 16 seeds:
+flat ground + old river (base) 78.1; real ground + old river 77.6; real ground + Kromayer's channel 77.8; real ground +
+the fitted channel 77.8 (24 seeds: 77.93 -> 77.63, -0.3, noise; re-checked after rebasing on 86b19ed, 16 seeds 77.5 -> 77.8). Carthaginians 16/16 (24/24) in all. inv 0 on seeds
+1-4. Audit seeds 1-4 within the seed spread (holes 3.38 -> 2.43, face3 2.48 -> 2.15, spread 20.8 -> 19.5 better;
+idle_off 0.49 -> 0.57, sd 0.24-0.49). Per phase (16-seed medians, base -> ground+old river -> ground+fitted):
+- P2, the horse fight by the river: Roman right horse broken 38 -> 37 -> 33 min after the start; d0700_rom_cav_r
+  0.92 -> 0.96 -> 0.85 (2 of 16 runs out of band). Cause: the river. With the river 700 m off, the Roman squadron on
+  the flank has free ground beside it as wide as its front, so `wheel_room_k` no longer holds it and cav_decide's
+  quick rule turns it at the first shock: seeds 1, 2, 3, equites 1 'gives way ... and turns' at 06:55-06:58 with 0-5
+  men lost (seed 2: routs at 06:56 at 479 of 480 without a melee), while with the old river on the same ground it
+  fights in melee to 06:58, 07:04 and 07:14. Counterfactual: the old river put back on the real ground (variant
+  ground+old river) restores the fight. This is the sources' box-in lost with the river, not a ground effect.
+- P3-P5, the Libyan wheel and the Roman collapse: Libyans (west) in contact 47.5 -> 43 -> 42 min, Roman army broken
+  152 -> 138 -> 140 min, Carthaginian loss 0.044 -> 0.030 -> 0.038 (history 0.116-0.162: both too low),
+  k_libyan_w_flank 0.27 -> 0.13 -> 0.21. Cause: the ground's grade. The real field rises 1.2% toward the Carthaginians
+  (plane fit over the lines: dz/dy +0.0121, Roman line 31-33 m, Carthaginian 39-42 m; Kromayer's spot heights 31 and
+  38, p. 22 [V]) against the flat map's 0.2%, so the Romans close uphill (melee `slope` 1 + 2 dz/dist, movement
+  slope factor). Counterfactual: the same DEM with the fitted plane removed (old river): Libyans 45 min, army broken
+  153 min, Carthaginian loss 0.051, k_libyan_w_flank 0.25, d0930_car_lib_w 0.44, i.e. back to base. It is the
+  sourced ground acting through general mechanisms; kept.
+

@@ -8,6 +8,7 @@
  "cowpens": {},
  "leuctra": {},
  "pydna": {},
+ "cannae": {},
  "waterloo": {
   "scenario": "scenarios/waterloo.json",
   "dem_cell": 15,

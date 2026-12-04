@@ -1,0 +1,10 @@
+{
+ "scenario": "scenarios/cannae.json",
+ "dem_cell": 10, "smooth_m": 20, "mask_classes": [10, 50], "mask_frac": 0.3, "mask_dilate": 1, "contour": 2,
+ "bearing": 21.8,
+ "bearing_note": "anchor pinned; map north = true bearing 21.8: the scenario's front runs along map x, Roman right (low x) to left, the Romans facing map south; Kromayer's lines (Kromayer and Veith, Schlachten-Atlas (1922) Roem. Abt. Blatt 6, 1:50,000 [V, digitised]) run from the Roman right on the slope down to the river by the R. del Carcere to the Roman left by the Cas.e Vecchie at true 111.8 deg, so map +x = true 111.8 and the Romans face true 201.8 (SSW), Kromayer's 'Romans facing roughly south-west-by-south' and Polybius' 'the whole army facing south' (3.113.2 [V])",
+ "landmarks": [
+  {"name": "Roman right on Kromayer's line (on the slope down to the Aufidus, by the R. del Carcere)", "map": [1665, 1670], "ll": [41.3033, 16.170025],
+   "src": "Kromayer and Veith, Schlachten-Atlas zur antiken Kriegsgeschichte (1922) Roem. Abt. Blatt 6 'Schlacht bei Cannae' (1:50,000, J. Kromayer; Heidelberg digi kromayer1922lfg1/0031) [V]: the north-west end of the lines, midway between the Roman horse and Hasdrubal's heavy horse, digitised; the sheet registered on the citadel of Cannae (41.29661 N 16.15128 E, OSM/Nominatim 'Canne della Battaglia' [S]) at its printed scale (1 km = 163.5 px, 6.116 m/px) and rotated -0.8 deg by the best fit of its Aufidus to the modern Ofanto (OSM; median 190 m). Text, p. 22 [V]: the Roman right wing 'not on the river, but on the slope that leads down to the river'. On the scenario's Roman right (rom_cav_r x 1665) between the lines (velites y 1460, slingers y 1880) [U]"}
+ ]
+}
