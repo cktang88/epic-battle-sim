@@ -459,3 +459,78 @@ Spartan losses are still mostly melee (9.2). Audit, seeds 1-8 (mean, sd over see
 - P1: the Boeotian horse pursuing onto the Spartan foot and breaking through its own Band (3/8 and 2/8).
 - P4/P5: no army-level break once the king's wing is beaten; the routed Spartiates rally and return; low killing
   in the fight round the king; Cleombrotus hit in 2/8 and only after 15:00.
+
+## 10. The army-break judgement and the Boeotian horse (lx_, 2026-12-04, on edec7e2)
+
+Base edec7e2 (fastrel). Local gate, pod down: 15 battles x 24 seeds (lx_tools/lab.sh, chunks of 4 seeds), inv on
+15 x seeds 1-4, realism audit on Leuctra seeds 1-8 (mean, sd over seeds). Threshold on the summed delta at 24 seeds
++-16. No reviewer agent was available in this session: each claim below is written to be refuted, with its trace,
+seeds, numbers and counterfactual, and the checks I ran against it are listed under it.
+
+### 10.1 Root cause 2: the allies withdrawing by order were the army's "intact reserve" (landed, engine)
+
+**Claim.** The Spartan army does not break after the king's wing is beaten because army_rule's threshold
+theta x resolve x (1 + reserve / committed) counts the seven allied bodies as an intact reserve even after their
+sourced order to give way (Xen. 6.4.14, the `withdraw` at the Spartan right's 20% routed). Trace
+(BSIM_DEBUG_ARMY=cmd, seed 2): the Spartiates rout at 13:06 and the allies get the withdraw at 13:07; from 14:20
+the lost-or-fleeing share of the committed line is 0.62 against a threshold of 0.64-0.69, which is 0.448 x (1 + 0.54):
+the 0.54 is the allies, standing at the camp under the withdraw order (mode Hold once arrived), counted as reserve.
+The army never breaks in that run.
+
+**Fix.** `reserve_order_k`: a body whose command is under an order to withdraw (falling back, or halted where it
+was sent) is not in the reserve. The parked `reserve_will_k` (a reserve body counts by its will to fight,
+1 + min(motivation, 0); Xen. 6.4.15 "one and all without heart for fighting") lands with it. `army_rout_k`: the
+committed line's count takes a routing body's men whole, as the rule's own definition ("lost or fleeing") and
+army_rule 2 do; the 0.5 had no source.
+
+**Counterfactuals** (same binary, switch off):
+
+| Leuctra, seeds 1-8 | base | will only | order only | rout only | all three |
+|---|---|---|---|---|---|
+| battle fidelity | 71.0 | 71.0 | (see 24) | 71.0 | 71.8 |
+| Spartan army breaks (runs) | 4 | 4, same times | 6 | 4, times -0 to -3 min | 7 (with 10.2) |
+
+The first version of reserve_order_k required the body to be moving back (mode Withdraw) and changed only seed 3:
+once the allies reach the camp their mode is Hold and they counted again. That is why the rule keys on the order.
+`reserve_will_k` alone changes no Leuctra run: before the right is beaten the break is far off whatever the
+reserve, and after it the allies are under the withdraw order. It is kept because it is the sourced statement of
+the same judgement for unwilling bodies not under such an order (Agincourt's -0.1 levies: +0.1).
+
+**24 seeds, 15 battles:**
+
+| | summed delta | Leuctra | Agincourt | Cynoscephalae | others |
+|---|---|---|---|---|---|
+| will + order vs base | +1.1 | 69.6 -> 70.6 | +0.1 | 0 | 13 battles bit-identical |
+| rout added (all three vs will + order) | -4.7 | -0.3 | -1.9 | -1.1 | each within +-0.5 |
+| all three vs base | -3.6 | +0.75 | -1.8 | -1.1 | |
+
+Re-checked after rebasing onto dffeaa5 (march_hold_k, cav_about_k landed meanwhile), 4 seeds, the three switches
+off vs on: -1.3 summed (thr 40), Leuctra 71.9 -> 73.4, Agincourt -1.5; Leuctra seeds 1-8 on: 73.7 (B 7 / S 1).
+
+Leuctra checkpoints, 24 seeds (pass rate): spartan_army_breaks 21% -> 33% (will + order) -> 38% (all three);
+boeotian_win 58% -> 67% -> 62%; k_no_camp_fight 25% -> 29% -> 38%; spartan_allies_dead 62% -> 54% -> 58%.
+army_rout_k's cost is Agincourt's dispositions at 11:45-12:30 and k_main_press (the French break 1-15 minutes
+earlier, so the main and rear battles are graded after they have gone) and one English break (seed 12) in a run
+where the English line already reached 0.6 lost-or-fleeing; reported as a masked mechanism (the English breaking
+at all is the old Agincourt divergence, not this rule).
+
+**Checks against the claim.** (1) The reserve really was the allies: with reserve_order_k the seed-2 threshold
+drops to 0.45 and the army breaks at 14:54. (2) The break never comes before the allies' withdraw: final set, seeds 1-8,
+withdraw -> break 13:07 -> 14:54, 13:40 -> 15:55, 14:07 -> 15:05, 13:37 -> 14:25, 13:09 -> 13:13, 13:48 -> 13:51,
+13:40 -> 14:43, and seed 1 (13:44) no break (base: 4 breaks, 44-98 minutes after the withdraw). Seeds 6 and 7
+break within 4 minutes: there the committed wing was already past the threshold and only the allies held it up. (3) Inv: 0 on 15 x
+1-4 for the three switches together. (4) Audit (Leuctra 1-8, final set incl. 10.2): face3 0.93 (0.41) -> 0.95
+(0.49), face3_pct 22.5 (8.5) -> 30.1 (9.0), spread 10.9 (7.5) -> 10.5 (9.1), idle_off 0.07 -> 0.06, drift_idle 0
+-> 0, edge 0.01 -> 0.01: within one seed sd.
+
+**The pursuit risk.** When the army does break, the general-retreat Withdraw (3000 m along the retreat bearing)
+replaces the allies' camp order and the standing army drain (m_army_drain x demoralization) takes the allies from
+morale ~0.7 to rout in ~5 minutes without contact (seed 3: allied body 6 Steady 0.67 at 13:44, Wavering 13:50,
+Routing 13:53); they run off the south edge and offmap_pursuit cuts them down (seed 3: pursuit casualties 7,278;
+allies dead 0.33). Paus. 9.13.11 has the allies losing none. This exists in the base (allies_dead > 0.04 in 3/8
+base seeds: 0.46, 0.39, 0.28) and the new breaks add it to more runs (24 seeds: pass 62% -> 58%). Tried and
+dropped: a side `refuge` at the camp (Xen. 6.4.14 [V, Perseus]: "crossed the trench which chanced to be in front
+of their camp ... the camp ... was not on ground which was altogether level, but rather on the slope of a hill").
+With it the fugitives stop at the camp 600 m from the line and are ridden down there (allies dead 0.36-0.62 in 6/8);
+the engine's refuge has no notion of a defended camp. The root is the standing army drain turning an ordered
+withdrawal into a rout (`army_news`, the one-time shock, is off), which the cohesion/morale owners hold; open.

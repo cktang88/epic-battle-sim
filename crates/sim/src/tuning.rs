@@ -2021,6 +2021,34 @@ pub struct Tuning {
     /// 0 = old: it attacks whatever enemy comes within its engagement reach (Leuctra: the allies
     /// sent against the refused Boeotian wing turned onto the Theban column's flank).
     pub unwilling_stick_k: f32,
+    /// (reserve_will_k) 1 = in the army break (army_rule), an intact body counts toward the reserve
+    /// that keeps a beaten line in the field only by its will to fight: its men x value x w, with w
+    /// unwilling_k's will to close, 1 + min(motivation, 0) (1 for a `driven` doctrine, driven_k).
+    /// The rule's reserve term is the commander judging the battle by the fresh troops he can still
+    /// use (Clausewitz IV.4, IV.9); troops that will not fight are not such troops. Xen. Hell. 6.4.15
+    /// [V, Brownson]: the polemarchs, seeing ~1,000 Lacedaemonians dead "and that the allies were one
+    /// and all without heart for fighting, while some of them were not even displeased at what had
+    /// happened", asked for a truce instead of fighting on with them. Only bodies with motivation < 0
+    /// change (Leuctra, Thermopylae, Agincourt). 2 = the same w also weighs the committed line's
+    /// bodies (their share of the lost-or-fleeing count): an unwilling body neither props up nor
+    /// dilutes the judgement on the army's fighting core. 0 = old. Default 1 (with reserve_order_k;
+    /// alone it moves no Leuctra seed at 8 seeds, Agincourt +0.1 at 24); mode 2 not gated.
+    pub reserve_will_k: f32,
+    /// (army_rout_k) 1 = in army_rule 1's lost-or-fleeing count of the committed line, a routing
+    /// body counts all its men as fleeing, as a broken one does (the rule's own definition, "lost
+    /// or fleeing", morale_cohesion.md 8; army_rule 2 already counts such a body whole). 0 = old:
+    /// half its men, a weight with no source. Adopted (default 1): with reserve_will_k and
+    /// reserve_order_k 15 x 24 seeds -3.6 (thr 16; this switch's own share -4.7: Agincourt -1.9,
+    /// Cynoscephalae -1.1, both armies breaking 1-15 min earlier); inv 0 (circ_leuctra_report.md 10).
+    pub army_rout_k: f32,
+    /// (reserve_order_k) 1 = in army_rule, a body whose command is under an order to withdraw
+    /// (falling back, or halted where it was sent) is not counted in the intact reserve: it has
+    /// left the fight, not been held back for it (Clausewitz IV.4: the reserve is the fresh troops
+    /// the general can still put in). Xen. Hell. 6.4.14 [V]: the left, seeing the right pushed
+    /// back, gave way. 0 = old. Adopted with reserve_will_k (default 1): 15 x 24 seeds +1.1
+    /// (Leuctra +1.0, Agincourt +0.1, the other 13 bit-identical), spartan_army_breaks 21 -> 33%;
+    /// inv 0 on 15 x 1-4 (circ_leuctra_report.md 10).
+    pub reserve_order_k: f32,
     /// (driven_k) 1 = men driven on by their officers' whips (a doctrine with `driven`) have the
     /// will to close that the lash gives them: will_to_close is 1, so unwilling_k does not hold
     /// them short, while their own low motivation still sets their morale and how soon they break.
@@ -3016,6 +3044,9 @@ impl Default for Tuning {
             falter_once_k: 1.0,
             unwilling_k: 1.0,
             unwilling_stick_k: 0.0,
+            reserve_will_k: 1.0,
+            army_rout_k: 1.0,
+            reserve_order_k: 1.0,
             driven_k: 1.0,
             screen_k: 1.0,
             last_stand_k: 0.0,

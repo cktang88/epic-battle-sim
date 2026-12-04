@@ -1341,7 +1341,14 @@ impl World {
                     if e.side as usize != s || skip(e) {
                         continue;
                     }
-                    let value = e.quality.clamp(0.05, 1.0).dpowf(1.5);
+                    // (reserve_will_k) a body's worth to the army is also its men's will to fight
+                    // (unwilling_k's w; Xen. Hell. 6.4.15): 1 the reserve only, 2 also the committed line
+                    let will = if self.tun.reserve_will_k > 0.0 && !(self.tun.driven_k > 0.0 && self.cmds[e.cmd].doctrine.driven == Some(true)) {
+                        (1.0 + self.tun.unwilling_k * e.motivation.min(0.0)).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+                    let value = e.quality.clamp(0.05, 1.0).dpowf(1.5) * if self.tun.reserve_will_k >= 2.0 { will } else { 1.0 };
                     let out = e.state.fleeing() || e.state.out() || e.men <= 0.0;
                     // (army_commit_k) the bodies of a command already in the fight are part of its line
                     // (its supports and second echelon, "troops already used", Clausewitz IV.4), counted
@@ -1358,7 +1365,9 @@ impl World {
                             if e.state == MState::Broken {
                                 b += e.men;
                             } else if e.state == MState::Routing && !e.feigning {
-                                b += e.men * 0.5;
+                                // (army_rout_k) the rule counts the men lost or fleeing: a routing
+                                // body's men are all fleeing (0 = half of them, the old count)
+                                b += e.men * if self.tun.army_rout_k > 0.0 { 1.0 } else { 0.5 };
                             }
                             if count_k && e.state.out() {
                                 b = e.men0;
@@ -1374,11 +1383,15 @@ impl World {
                             r[k].1 += b.min(e.men0) * value;
                         }
                         cfat += e.men0 * value * e.fatigue.clamp(0.0, 1.0);
-                    } else if e.fighting() && matches!(e.state, MState::Steady | MState::Shaken) && e.threat_flank == 0 && e.contacts.is_empty() && !cmd_in[e.cmd] {
+                    } else if e.fighting() && matches!(e.state, MState::Steady | MState::Shaken) && e.threat_flank == 0 && e.contacts.is_empty() && !cmd_in[e.cmd]
+                        // (reserve_order_k) a body under its command's order to withdraw, falling back
+                        // or halted where it was sent, has left the fight, not been held for it: no reserve
+                        && !(self.tun.reserve_order_k > 0.0 && self.cmds[e.cmd].order.as_ref().map_or(false, |o| o.spec.kind == OrderKind::Withdraw))
+                    {
                         // a reserve is one free to march where the general sends it: not a body
                         // already threatened in flank or rear or touching the enemy (the packed
                         // inner maniples at Cannae, Polybius 3.116, were no reserve)
-                        res += e.men * value;
+                        res += e.men * value * if self.tun.reserve_will_k >= 2.0 { 1.0 } else { will };
                     }
                 }
                 if let Some(r) = &dbg_cmd {
