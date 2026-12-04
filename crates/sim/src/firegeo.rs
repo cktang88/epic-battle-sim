@@ -83,7 +83,7 @@ pub fn sigma_of(w: &WeaponDef, r: f32) -> (f32, f32) {
     if w.mode == FireMode::Canister {
         return (2.4 + 0.0016 * r, 0.033 * r.max(1.0));
     }
-    let rifled = w.class == DamageClass::Ballistic && (w.id.contains("rifle") || w.id.contains("breech"));
+    let rifled = w.class == DamageClass::Ballistic && w.rifled;
     let s = if rifled { 0.1 + 0.005 * r } else { 0.4 + 0.0127 * r };
     (s, s)
 }

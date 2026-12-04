@@ -1063,7 +1063,7 @@ impl World {
         if cas > 0.0 {
             // aimed rifle fire picks out officers ("aim for the epaulettes")
             let src = &self.els[h.src as usize];
-            let marksmen = self.reg.unit_weapons[src.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].id.contains("rifle") && !self.reg.weapons[wi].id.contains("musket"));
+            let marksmen = self.reg.unit_weapons[src.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].marksman);
             self.officer_bias = if marksmen && h.cause == Cause::Fire { 4.0 } else { 1.0 };
             // (leader_risk_k) the weapon's penetration, for the leader's armour factor
             self.hit_pen = match h.cause {

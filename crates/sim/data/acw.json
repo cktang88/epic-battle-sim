@@ -4,6 +4,7 @@
  "weapons": [
   {
    "id": "rifle_musket",
+   "rifled": true,
    "name": "Springfield/Enfield rifle-musket",
    "mode": "direct",
    "class": "ballistic",
@@ -46,6 +47,7 @@
   },
   {
    "id": "breech_carbine",
+   "rifled": true,
    "name": "Sharps/Burnside breech-loading carbine",
    "mode": "direct",
    "class": "ballistic",

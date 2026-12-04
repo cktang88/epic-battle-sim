@@ -123,6 +123,15 @@ pub struct WeaponDef {
     /// elsewhere (controlled-volley accuracy, smoke), so the adopted engine no longer applies it.
     #[serde(default = "one")]
     pub first_volley: f32,
+    /// Rifled barrel (rifle, rifle-musket, breech-loader): the tighter dispersion of
+    /// firegeo::sigma_of. Was a match on "rifle"/"breech" in the weapon id.
+    #[serde(default)]
+    pub rifled: bool,
+    /// The arm of trained marksmen (the riflemen's rifle, not the line's rifle-musket): their aimed
+    /// fire picks out officers ("aim for the epaulettes"). Was a match on "rifle" and not "musket"
+    /// in the weapon id.
+    #[serde(default)]
+    pub marksman: bool,
     /// Muzzle velocity (m/s), for the arc of the shot over friends (Tuning traj_k). 0 = flat.
     #[serde(default)]
     pub mv: f32,
