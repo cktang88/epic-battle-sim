@@ -243,6 +243,13 @@ pub fn slot_target(w: &World, i: usize, k: u32, alive: u32, _n: u32) -> V2 {
         let rank = k / files;
         let u = ((file as f32 + 0.5) / files as f32 - 0.5) * e.width;
         let v = e.depth * 0.5 - (rank as f32 + 0.5) / ranks as f32 * e.depth;
+        // (lattice) men are not ruled: each stands off his file and rank by up to a quarter of their
+        // spacing (half in loose order: scattered over the ground), so files and ranks show and the
+        // edges of a cell are ragged
+        let (su, sv) = (e.width / files as f32, e.depth / ranks as f32);
+        let k_sp = if loose { 0.5 } else { 0.25 };
+        let jx = jx.signum() * jx.abs().max((hash01(seed, 14) - 0.5).abs() * 2.0 * k_sp * su);
+        let jy = jy.signum() * jy.abs().max((hash01(seed, 15) - 0.5).abs() * 2.0 * k_sp * sv);
         // front ranks lean into the melee
         let lean = if e.melee_any && rank < f.melee_ranks.ceil() as u32 { 0.8 + hash01(seed, 13) * 1.2 } else { 0.0 };
         // (lattice_k) the man stands where his cell stands (the cells carry the line's bends)

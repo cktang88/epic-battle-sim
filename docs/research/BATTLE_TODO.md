@@ -23,7 +23,9 @@ when they land work. Keep entries short and link to the audit report.
   covered flanks per cell), phase 4 (per-cell facing and morale: the Pydna about-face in contact, refused flanks),
   phase 5 (formations as slot layouts; delete seg/turned/box collision). Acceptance cases: Pydna s1 phalanx about-face
   in contact, Cynoscephalae tribune's maniples straggling, friend-held marches, Cannae's Roman centre pressing and
-  contracting. lattice_report.md
+  contracting (acceptance: mass_contact.py Roman mass share 0.482 at 86d537e). Viewer second pass landed (figures, ragged ranks,
+  loose screens apart, legend). Phase 2a (fit the box to the cells afterwards) parked: audit spread/idle_off/holes worse
+  (tug of war with the march); phase 2 must move the march onto the cells. lattice_report.md
 - [open, bn_] The beaten army's losses after its break come from the undecaying army drain (m_army_drain x the side's demoralization, +0.8 at the break, at any distance), not from the press or the pursuit (circ_leuctra_report.md 12). With it off (break_news_k 1, landed at 0) pursuit casualties fall Pydna s1 10,245 -> 1,358, Cynoscephalae 11,182 -> 1,549, Gaugamela 25,980 -> 2,288, Cannae 35,915 -> 9,486; beaten-side losses roughly halve; Pydna -3.3, Austerlitz -2.2 (left_wing_routs 100 -> 0%), Cynoscephalae -1.5 (right_routs 75 -> 17%), Hydaspes -1.4 at 24 seeds. Missing underneath: (1) what breaks a formed body struck in rear or flank while engaged, or ordered to withdraw from hand contact; (2) the general retreat turns formed bodies' backs to an enemy within 400 m (audit face3); (3) pursuit takes only fugitives, so a beaten body that stays formed is never ridden down; (4) an attack order still drives a body after an enemy that withdraws formed once its army has broken. Owners: morale/pursuit; adopting break_news_k waits on (1)-(3).
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
   the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (Tell Gomel),

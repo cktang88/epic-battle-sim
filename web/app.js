@@ -141,6 +141,13 @@ function buildTextures() {
     g.fillStyle = '#3c3c3c'; g.fillRect(-1.25, 0.5, 0.3, 1.0); g.fillRect(0.95, 0.5, 0.3, 1.0);
     g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-0.45, -1.3, 0.3, 1.0, 0, 0, Math.PI * 2); g.ellipse(0.45, -1.3, 0.3, 1.0, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   });
+  // (lattice) a man seen from above: shoulders, a darker head, a small shield or weapon hand toward the front
+  add('fig', 0.7, 0.7, (g) => {
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#6a6a6a'; g.lineWidth = 0.05;
+    g.beginPath(); g.ellipse(0, 0.03, 0.23, 0.15, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#9a9a9a'; g.beginPath(); g.arc(0, 0.0, 0.085, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#d0d0d0'; g.beginPath(); g.ellipse(-0.1, -0.12, 0.09, 0.05, 0, 0, Math.PI * 2); g.fill();
+  });
   add('fallen', 1.1, 1.1, (g) => {
     const gr = g.createRadialGradient(0, 0, 0, 0, 0, 0.55);
     gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -155,7 +162,9 @@ function buildTextures() {
   for (const d of defs) TEX[d.name] = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(d.x, 4, d.w, d.h) });
 }
 buildTextures();
+let latticeFig = false; // (lattice) foot drawn as figures from above, not as rank dashes
 function texFor(kind, reach, ticks) {
+  if (latticeFig && kind === 0 && !ticks) return TEX.fig;
   if (kind === 1) return TEX.horse;
   if (kind === 5) return TEX.eleph;
   if (kind === 4) return TEX.chariot;
@@ -708,10 +717,14 @@ function drawDots(on) {
   // figures never shrink below ~2 px wide, so a body reads as ranks of coloured figures; weapons only once there is room
   // and are squashed front-to-back so the ranks stay apart and read as lines
   const latticeOn = wasm.render_lattice_len() > 0;
+  latticeFig = latticeOn;
+  // (lattice) figures keep their shape (no front-to-back squash) and never grow past about a man and a half
+  const fsc = Math.min(Math.max(1.0, 1.3 / (0.6 * cam.s)), 1.8) / PPM;
   const grow = Math.max(1, 2.2 / (0.6 * cam.s)), sc = grow / PPM, scy = Math.max(1, grow * 0.55) / PPM, ticks = opts.ticks && grow < 1.35;
   for (let k = 0; k < dn; k++) {
     const o = k * 6, p = dotPool[k];
     p.scaleX = sc; p.scaleY = scy;
+    if (latticeOn && ((D[o + 4] | 0) >> 4 & 15) === 0) { p.scaleX = fsc; p.scaleY = fsc; }
     const flags = D[o + 4] | 0;
     const st = flags & 15, kind = (flags >> 4) & 15, melee = (flags >> 8) & 1;
     p.x = D[o]; p.y = D[o + 1]; p.rotation = D[o + 2];
@@ -847,6 +860,29 @@ function buildLegend() {
     <span class="li"><i class="tsw" style="background:#ddd1b8;box-shadow:inset 3px 3px 0 0 #ddd1b8,inset 9px 8px 0 0 #a9583f"></i>Village / farm</span>
     <span class="li"><i class="tsw" style="background:linear-gradient(#c8cd9c 0 42%,#4a6a36 42% 62%,#c8cd9c 62%)"></i>Hedge</span></div>
     <div class="note">${contour}</div>`;
+  latticeLegend();
+}
+
+// (lattice) the formation-and-state key for bodies drawn as their cells and men (lattice.md 2.10)
+function latticeLegend() {
+  const lg = document.querySelectorAll('#legendBody .lg')[2];
+  if (!lg || !wasm || typeof wasm.render_lattice !== 'function') return;
+  const dots = (col, n, scatter, ring) => {
+    let out = '';
+    for (let k = 0; k < n; k++) {
+      const a = (k * 2.39996) % 6.283, r = scatter ? 3 + ((k * 7) % 5) : 0;
+      const x = scatter ? 14 + Math.cos(a) * r * 1.8 : 4 + (k % 8) * 2.9 + ((k * 13) % 5) * 0.12, y = scatter ? 8 + Math.sin(a) * r : 6 + Math.floor(k / 8) * 3 + ((k * 7) % 3) * 0.25;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="${col}"/>`;
+    }
+    return `<svg width="28" height="16"><defs><filter id="lb"><feGaussianBlur stdDeviation="1.2"/></filter></defs>${ring ? '' : `<rect x="3" y="4" width="22" height="9" rx="3" fill="${col}" opacity="0.35" filter="url(#lb)"/>`}${out}</svg>`;
+  };
+  const front = `<svg width="28" height="16"><rect x="3" y="4" width="22" height="9" rx="3" fill="#3459ad" opacity="0.35"/><path d="M3 4.3 H25" stroke="#1a2c56" stroke-width="1.4"/>${[0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => `<circle cx="${5 + c * 3.1 + (r % 2) * 0.4}" cy="${6.5 + r * 2.6}" r="0.95" fill="#3459ad"/>`).join('')).join('')}</svg>`;
+  const square = `<svg width="28" height="16">${Array.from({ length: 16 }, (_, k) => { const t = k / 16 * 4, sd = Math.floor(t), f = t - sd, h = 6; const [x, y] = sd === 0 ? [-h + 2 * h * f, -h] : sd === 1 ? [h, -h + 2 * h * f] : sd === 2 ? [h - 2 * h * f, h] : [-h, h - 2 * h * f]; return `<circle cx="${14 + x}" cy="${8 + y * 0.9}" r="1.1" fill="#3459ad"/>`; }).join('')}</svg>`;
+  lg.innerHTML = `<span class="li">${front}Men in their ranks; dark line = front</span>
+    <span class="li">${dots('#c99a2e', 21, false)}Shaken (amber)</span><span class="li">${dots('#b8574a', 14, true, true)}Routing (scattering)</span><span class="li">${dots('#4f9a60', 21, false)}Rallying (green)</span>
+    <span class="li">${square}Square</span><span class="li">${dots('#3459ad', 12, true, true)}Loose order</span>
+    <span class="li"><svg width="28" height="16"><path d="M3 7 H16 V3.5 L25 8 L16 12.5 V9 H3 Z" fill="#9fb0d4" stroke="#1a2c56" stroke-width="0.9"/></svg>Moving / charging</span>
+    <span class="li"><svg width="28" height="16"><path d="M4 5.5 L22 8 L4 10.5 Z" fill="#ffc95e"/></svg>Firing</span>`;
 }
 
 function setSpeed(v) {

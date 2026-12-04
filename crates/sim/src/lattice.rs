@@ -456,6 +456,11 @@ impl World {
         if self.els[i].side == self.els[j].side {
             let men_lat = |f: u8| f & F_FORMED == 0 && f & F_BEAST == 0;
             let lat = |f: u8| f & F_FORMED == 0;
+            // two loose screens of one side stand apart when neither is marching through the other
+            // (two standing screens crossed in an X, the men of both on the same ground)
+            if men_lat(fi) && men_lat(fj) && !self.transit(i) && !self.transit(j) && fi & fj & F_OCC != 0 && (fi | fj) & F_RELIEF == 0 {
+                return true;
+            }
             fi & fj & F_OCC != 0 && !((men_lat(fi) && lat(fj)) || (lat(fi) && men_lat(fj))) && (fi | fj) & F_RELIEF == 0
         } else {
             fi & fj & F_FORMED != 0

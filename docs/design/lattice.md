@@ -238,6 +238,19 @@ ordered to withdraw (4: steps back facing); a refused flank and a square forming
   render step (`sim_advance` of minutes: 8 sub-steps of up to 450 s), flinging men 1-2 km off (Cannae 07:30:
   mean 930-2,100 m off their body -> 13-21 m); loose-order figures were drawn on ruled files and read as lines
   crossing where two screens passed (now scattered over their files).
+- Viewer, second pass (coordinator review of the phase 1 close-up): men drawn as figures seen from above (an oval,
+  a darker head, a shield toward the front) at their own shape instead of front-to-back squashed dashes (which read
+  as striped cells, a barcode); each man off his file and rank by up to a quarter of their spacing (half in loose
+  order), so files and ranks show but are not ruled and cell edges are ragged; two loose screens of one side that are
+  not marching through each other stand apart in the lattice (they had stood on the same ground in an X); the
+  legend describes men and cells (insert-only override of the box legend until the guard window passes).
+  docs/img/lattice/cannae_closeup_lattice.png, cannae_near_lattice.png.
+- Phase 2a tried and parked (frame fitted to the cells through displace): 15 x 8 seeds about -1.8 a seed-set, inv 0,
+  but the audit's spread, idle_off and holes worse: a tug of war between the box's march and the fit (second lines
+  pushed back by the front line's seg-bent cells, then marching forward again). Notes and patch:
+  /tmp/claude-0/dpm/lattice_phase2_notes.md, lattice_2a_parked.patch. Phase 2 has to move the march itself onto the
+  cells (2c), not fit the box afterwards. Acceptance number for it: scripts/analysis/mass_contact.py Roman "mass"
+  share at Cannae 07:00-09:00, seeds 1-8, 0.482 at 86d537e (sources: near the whole infantry).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 
