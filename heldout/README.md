@@ -14,6 +14,22 @@ when changing the engine; the validator reports only mechanism-level findings.
 | `scenarios/rocroi.json` | Rocroi, 1643 | pike-and-shot era (expected poor library coverage); wing cavalry victory and ride round |
 | `scenarios/leuthen.json` | Leuthen, 1757 | oblique order: flank march round the enemy front, refused wing, cavalry counter-stroke |
 
+## Contamination (adversarial review, 2026-12-04)
+
+Four of the five battles are no longer clean held-out tests. Report their scores with this caveat, and read
+only Rocroi as a held-out measure (its file, like Bannockburn's, was first committed inside a main-loop commit,
+e6af7e8, but no engine change is on record as adopted or designed on its score):
+
+| battle | how it was contaminated |
+|---|---|
+| Carrhae | 9371813 adopted horse-archer set C quoting "Carrhae 50 -> 85"; bb2180c's ha_standoff was designed from a held-out failure; 6439264 edited `scenarios/carrhae.json` in the main loop |
+| Adrianople | 938d577 adopted loose_max_w 250 quoting "held-out Adrianople +15"; e6af7e8 and 6439264 edited `scenarios/adrianople.json` in the main loop |
+| Leuthen | 1f99e92 (named-target cavalry turns to meet horse within 250 m) was designed from a held-out Leuthen regression |
+| Bannockburn | first committed inside a main-loop commit (e6af7e8, with the main loop's own edits); listed as contaminated by the review |
+
+Re-gated on the 15 training battles only (24 seeds, adversarial review 2026-12-04): see
+docs/research/audit/hillclimb_review.md and BATTLE_TODO.md for the horse-archer set C and loose_max_w verdicts.
+
 Rules followed when building them:
 - Shared components first (`libraries`); no inline `library` overrides were needed — every gap was
   filled with the closest shared component and recorded in the research note.

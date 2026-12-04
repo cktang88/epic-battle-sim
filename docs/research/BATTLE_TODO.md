@@ -728,3 +728,12 @@ These are agent-run only; the main session never reads the held-out files. Score
   22.42 (Pydna s2 1.72 -> 4.05, Austerlitz s1 1.65 -> 3.23) and rout_thru 0.03 -> 0.09 (the pod gate also saw
   rout_thru 0.00 -> 0.23). Fails "audit no worse" on holes and rout_thru.
 - [kept at 1] throw_close_k -> 0 re-tested on 7070e87+ (local): 15 x 8 seeds -1.4 (Zama -1.5, Pydna +0.7); audit seeds 1-2 mixed: holes 21.38 -> 19.96 (Cannae -1.35, as expected) but face3 51.72 -> 54.22 and idle_off 7.48 -> 9.54 (Pydna +2.80/+1.93: throwers stand idle again). Neither state passes "audit no worse" against the other, so the default stays 1. The real fix is still a thrower rule that closes as a line and re-forms after the fight (parked dm_redress_wip.patch) and Hold bodies receiving the attack in place (hold_station_k, parked: audit worse on Pydna).
+
+## Adversarial re-gate of hillclimb_review.md items 2, 4, 5, 8, 9 (av_, 2026-12-04; pod down, local one.sh)
+Report: docs/research/audit/adversarial_regate_report.md.
+- [done] Held-out contamination noted in heldout/README.md, heldout/results.md and README: Carrhae, Adrianople,
+  Leuthen and Bannockburn were used to adopt or design changes or edited in the main loop (9371813, 938d577, 1f99e92,
+  bb2180c, e6af7e8, 6439264). Their scores are no longer clean held-out measures.
+- [done] Austerlitz: Vandamme holds the Stare Vinohrady on Stutterheim's condition (the French in possession of the
+  heights, zone staro_vinohrady), not 'col4 30% routed' [U] (3dac841). Sweep of the old threshold at 16 seeds:
+  0.1/0.3/0.5/0.9 -> 77.06/77.14/77.27/75.23. Zone condition 77.80, fr 16/16; inv 0 on 1-4.

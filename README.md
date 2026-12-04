@@ -300,8 +300,10 @@ casualty fixes). Per-aspect points and the worst checkpoints of every battle are
 | Cannae | 78.3 | | **Mean** | **78.3** |
 
 Held-out mean is 68.4 at the current defaults (a087603, 8 runs each; Adrianople 89.6, Carrhae 73.7, Leuthen 71.1,
-Rocroi 56.2, Bannockburn 51.5), down from 74.2 in the previous table (4 runs each). The held-out battles are never
-tuned on; only their scores are reported.
+Rocroi 56.2, Bannockburn 51.5), down from 74.2 in the previous table (4 runs each). The held-out battles were meant never
+to be tuned on, but Carrhae, Adrianople, Leuthen and Bannockburn are contaminated: engine changes were adopted or
+designed on their scores (9371813, 938d577, 1f99e92, bb2180c) and their scenarios were edited in the main loop
+(e6af7e8, 6439264). Read their scores as training-adjacent; see heldout/README.md.
 
 ---
 

@@ -2,6 +2,11 @@
 
 Fidelity = aspect-weighted closeness (as `battlesim eval`), 16 runs each.
 
+
+**Contamination:** Carrhae, Adrianople, Leuthen and Bannockburn have been used to adopt or design engine changes
+or edited in the main loop (9371813, 938d577, 1f99e92, bb2180c, e6af7e8, 6439264). Their scores below are not clean
+held-out measures; see README.md "Contamination".
+
 ## 2026-11-29 — baseline (engine HEAD e6af7e8 + uncommitted working-tree changes present at the time; binary built 19:05)
 
 | battle | fidelity | closeness | pass | winners | weakest aspects |
