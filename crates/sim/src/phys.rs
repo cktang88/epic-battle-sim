@@ -581,6 +581,7 @@ impl World {
                     if got.len() > 1e-3 && self.loose_room_at(i, e.pos, false) >= -0.5 * (e.width + e.depth) {
                         break;
                     }
+                    self.move_undo(i, pos0, Some(c0));
                     let e = &mut self.els[i];
                     e.pos = pos0;
                     e.ph.causes = c0;
@@ -925,6 +926,31 @@ impl World {
             }
         }
         (l, by)
+    }
+
+    /// Take back a move made this tick (a failed step off the map, a give-way step that found no room,
+    /// a reshape edge that freed nothing): body i goes back to `p`, and its tick's causes to `causes`
+    /// when given. With `displace` and the two below, the only doors through which a body's position
+    /// changes (lattice.md 5a step 1), so the cells can follow every move. (The direct writes that
+    /// still follow each call write the same value; they go when the revert guard's 3-day window
+    /// over their lines passes, 2026-12-06.)
+    pub(crate) fn move_undo(&mut self, i: usize, p: V2, causes: Option<u32>) {
+        let e = &mut self.els[i];
+        e.pos = p;
+        if let Some(c) = causes {
+            e.ph.causes = c;
+        }
+    }
+
+    /// A change of formation's step (reshape_step): the centre moves to `p` with the new footprint,
+    /// already tested for room and within the tick's pace by the caller.
+    pub(crate) fn move_reshape(&mut self, i: usize, p: V2) {
+        self.els[i].pos = p;
+    }
+
+    /// A body not yet on the field (a command's layout before it arrives) is placed freely.
+    pub(crate) fn move_unplaced(&mut self, i: usize, delta: V2) {
+        self.els[i].pos += delta;
     }
 
     /// As `displace`, for a one-off step (a bout's step back, a lull, a recoil): what the body cannot
@@ -1313,6 +1339,7 @@ impl World {
                     let room = self.footprint_room(k, p1, f, w1, d1, usize::MAX);
                     if room {
                         // (the near flank's men walk `step`; the centre moves half that)
+                        self.move_reshape(k, p1);
                         let e = &mut self.els[k];
                         e.pos = p1;
                         e.width = w1;
@@ -1418,6 +1445,7 @@ impl World {
             if attempt == 1 {
                 if let Some((p, c, pen0)) = before {
                     if self.tun.reshape_edge_k > 0.0 && pen >= pen0 - 1e-3 {
+                        self.move_undo(i, p, Some(c));
                         let e = &mut self.els[i];
                         e.pos = p;
                         e.ph.causes = c;

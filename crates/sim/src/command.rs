@@ -1229,7 +1229,7 @@ impl World {
                         }
                         for &e in &els {
                             if !self.els[e].present {
-                                self.els[e].pos += shift;
+                                self.move_unplaced(e, shift);
                                 self.els[e].goal += shift;
                                 self.els[e].slot += shift;
                             }

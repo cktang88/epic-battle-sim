@@ -822,7 +822,6 @@ impl World {
             // (phys.rs) the step is a displacement like any other: within the tick's pace, and
             // stopped at contact with a formed body
             let step = self.displace(i, step_dir * step, crate::phys::Cause::March).len();
-            let f = &self.reg.formations[self.els[i].form];
             let e = &mut self.els[i];
             e.vel = step_dir * (step / dt);
             if !self.terrain.in_bounds(e.pos) {
@@ -845,7 +844,10 @@ impl World {
                     continue;
                 }
                 e.pos = old;
+                self.move_undo(i, old, None);
             }
+            let f = &self.reg.formations[self.els[i].form];
+            let e = &mut self.els[i];
 
             // ---- fatigue, cohesion, wind
             let moved = step;

@@ -283,6 +283,11 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   /tmp/claude-0/dpm/lattice_phase2_notes.md, lattice_2a_parked.patch. Phase 2 has to move the march itself onto the
   cells (2c), not fit the box afterwards. Acceptance number for it: scripts/analysis/mass_contact.py Roman "mass"
   share at Cannae 07:00-09:00, seeds 1-8, 0.482 at 86d537e (sources: near the whole infantry).
+- 5a step 1 landed: a body's position changes only through `displace` and three named doors in phys.rs:
+  `move_undo` (a failed step off the map, a give-way step with no room, a reshape edge that freed nothing),
+  `move_reshape` (reshape_step's centre shift) and `move_unplaced` (a command's layout before it arrives). Pure
+  refactor: `battlesim eval` 15 battles x seeds 1-4 --json byte-identical to main (cmp). Insert-only: the old direct
+  writes after each door write the same value and go once the revert guard's window passes (2026-12-06).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 
