@@ -577,10 +577,9 @@
     ],
     "deploy": "keep",
     "pace": "walk",
-    "pursue": false,
     "immediate": true
    },
-   "note": "The Theban column advances on the king's position, drawing the line obliquely to the left (Plut. Pel. 23.1)"
+   "note": "The Theban column advances on the king's position, drawing the line obliquely to the left (Plut. Pel. 23.1) Pursuit: no 'pursue' word in the order, so the side's 'limited' doctrine (a follow-up of the beaten enemy, the engine's 500 m) applies: 'Epameinondas' corps pursued the fugitives' (Diod. 15.56.3 [V, LacusCurtius]) as far as the trench before the Spartan camp, where the Lacedaemonians grounded arms (Xen. Hell. 6.4.14 [V]). The old 'pursue': false had no source and, once no_pursue_k (88d704b) made it bind, forbade that pursuit."
   },
   {
    "at": "13:04",
@@ -601,10 +600,9 @@
     ],
     "deploy": "keep",
     "pace": "run",
-    "pursue": false,
     "immediate": true
    },
-   "note": "The elite wing closes at the double (Diod. 15.55.3)"
+   "note": "The elite wing closes at the double (Diod. 15.55.3) Pursuit: no 'pursue' word in the order, so the side's 'limited' doctrine (a follow-up of the beaten enemy, the engine's 500 m) applies: 'Epameinondas' corps pursued the fugitives' (Diod. 15.56.3 [V, LacusCurtius]) as far as the trench before the Spartan camp, where the Lacedaemonians grounded arms (Xen. Hell. 6.4.14 [V]). The old 'pursue': false had no source and, once no_pursue_k (88d704b) made it bind, forbade that pursuit."
   },
   {
    "at": "13:00",
@@ -615,10 +613,9 @@
     "target": "lac_right",
     "deploy": "keep",
     "pace": "walk",
-    "pursue": false,
     "immediate": true
    },
-   "note": "The Sacred Band advances on the shoulder of the column"
+   "note": "The Sacred Band advances on the shoulder of the column. Pursuit: no 'pursue' word in the order, so the side's 'limited' doctrine (a follow-up of the beaten enemy, the engine's 500 m) applies: 'Epameinondas' corps pursued the fugitives' (Diod. 15.56.3 [V, LacusCurtius]) as far as the trench before the Spartan camp, where the Lacedaemonians grounded arms (Xen. Hell. 6.4.14 [V]). The old 'pursue': false had no source and, once no_pursue_k (88d704b) made it bind, forbade that pursuit."
   },
   {
    "at": "13:00",
@@ -787,10 +784,9 @@
     "kind": "attack",
     "target": "lac_right",
     "pace": "run",
-    "pursue": false,
     "immediate": true
    },
-   "note": "Pelopidas darts out with the 300 at the run before Cleombrotus has extended or closed his line (Plut. Pel. 23.2)"
+   "note": "Pelopidas darts out with the 300 at the run before Cleombrotus has extended or closed his line (Plut. Pel. 23.2) Pursuit: no 'pursue' word in the order, so the side's 'limited' doctrine (a follow-up of the beaten enemy, the engine's 500 m) applies: 'Epameinondas' corps pursued the fugitives' (Diod. 15.56.3 [V, LacusCurtius]) as far as the trench before the Spartan camp, where the Lacedaemonians grounded arms (Xen. Hell. 6.4.14 [V]). The old 'pursue': false had no source and, once no_pursue_k (88d704b) made it bind, forbade that pursuit."
   },
   {
    "at": "13:05",

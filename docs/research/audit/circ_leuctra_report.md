@@ -363,3 +363,99 @@ Seed 1, `BSIM_DEBUG_LEADER`:
   which is the same deep-column problem. A "carried off mortally wounded" (Xen. 6.4.13) is graded as a wound;
   that grading question is not changed here.
 
+
+## 9. Deep phase pass on 97dd4d8 (lx_, 2026-12-04)
+
+Method: the Waterloo one. Write the sourced timeline, trace seeds 1-8 (`battlesim run --snap`, every 30 s), set
+each phase next to history, and find the first term that diverges. Base: origin/main 97dd4d8, fastrel binary.
+8 seeds: battle fidelity 68.9, Boeotian 4 / Spartan 4. 24 seeds: 68.8, 12 / 12.
+
+### 9.1 Sourced timeline
+
+No source gives a clock time except "after the morning meal ... at the middle of the day" (Xen. 6.4.8). The 13:00
+start and the minutes below are [D].
+
+| Phase | History | Source |
+|---|---|---|
+| P0 before | Council after the morning meal, a little wine at midday. Hieron's mercenaries and the Phocian and Heracleot horse drive the departing Boeotian camp followers back into the camp | Xen. 6.4.8-9 [V] |
+| P1 T+0-3 | Both sides post their horse in front of the phalanx. The Lacedaemonian horse is "speedily worsted"; "in their flight they had fallen foul of their own hoplites" | Xen. 6.4.10-11, 6.4.13 [V] |
+| P2 T+0-6 | Epaminondas draws his phalanx obliquely to the left; the weak wing is told to avoid battle and give ground. Cleombrotus "began to lead his army against the enemy". The Spartans start to open out their right to envelop the column | Plut. *Pel.* 23.1 [V]; Diod. 15.55.2 [V]; Xen. 6.4.13 [V]; Plut. 23.1-2 [V] |
+| P3 T+5-10 | Pelopidas with the 300 "on the run" strikes "before Cleombrotus had either extended his wing or brought it back"; the Spartans "moving confusedly about among each other". "The companies of the Thebans were now charging upon them" | Plut. 23.2-3 [V]; Xen. 6.4.13 [V] |
+| P4 T+10-~40 | The fight round the king: "at first" his men have the better of it (they carried him off alive); "evenly poised"; Cleombrotus wounded, a "great mound of corpses" round him; Deinon, Sphodrias and Cleonymus fall; the royal guard and the rest "fell back under the pressure of the Theban mass"; "as they gave ground they would not break their formation", then "utter rout" | Xen. 6.4.13-14 [V]; Diod. 15.55.4-5, 15.56.2 [V] |
+| P5 | The left, seeing the right pushed back, gives way; all cross the trench and ground arms at their camp. "Epameinondas' corps pursued the fugitives" | Xen. 6.4.14 [V]; Diod. 15.56.3 [V] |
+| P6 | "Almost a thousand" Lacedaemonians, about 400 of some 700 Spartiates; allies few or none; Boeotians 47-300 | Xen. 6.4.15 [V]; Paus. 9.13.11-12 [V]; Diod. 15.56.4 [V] |
+
+Moderns (Buckler, Hanson *Cl. Ant.* 7, Tritle, Devine): not read in this pass. Their positions on the Band and the
+oblique are in conduct/leuctra.md section 1 as [SEC].
+
+### 9.2 Phase by phase, seeds 1-8 (base)
+
+| Seed | Winner | Boeotian horse broken by Spartan foot | Band cohesion at contact | Spartiates' cohesion at contact | Spartiates rout | Column routs | King hit | Spartiates lost | Wing lost |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | B | 2 squadrons | 0.00 | 0.66 | 14:23 | - | - | 14% | 11% |
+| 2 | S | - | 0.96 | 0.29 | 13:07 | 14:12 | - | 14% | 13% |
+| 3 | S | 1 | 0.98 | 0.96 | 13:46 | - | - | 16% | 18% |
+| 4 | B | 1 | 0.00 | 0.84 | 13:47 | - | 15:22 | 23% | 16% |
+| 5 | B | - | 0.96 | 0.00 | 13:48 | - | - | 63% | 56% |
+| 6 | S | - | 0.96 | 0.96 | - | 14:16 | - | 3% | 5% |
+| 7 | B | - | 0.97 | 0.98 | 13:44 | - | 15:02 | 44% | 52% |
+| 8 | S | - | 0.97 | 0.96 | 14:40 | - | - | 15% | 13% |
+
+- **P1, half matched.** The Lacedaemonian horse breaks first in 8/8 and runs back through its own foot: the inner
+  mora's cohesion is 0.21-0.52 at contact in 7/8, the Spartiates' 0.29 and 0.00 in seeds 2 and 5 (router passage,
+  movement.rs `separate`). That is Xen. 6.4.13. But the victorious Boeotian horse follows the beaten horse up to the
+  Spartan line, is charged by the Spartiates and breaks in 3/8 (seeds 1, 3, 4). In seeds 1 and 4 it then flees
+  north through its own Sacred Band: the Band's cohesion falls from 1.00 to 0.00 at 13:04-13:05 (seed 1,
+  (1657,1497)), before Pelopidas' charge, and it routs at 13:23 and 13:50. No source has the Boeotian horse
+  beaten; this is the mirror of Xenophon's sentence. Not yet fixed (9.4).
+- **P2, P3 match** (column_contact 1.00, k_band_right 0.65 at 24 seeds).
+- **P4 is not "the Spartiates are never pushed back".** On this base they rout in 7/8 (13:07-14:40). What diverges
+  is what follows: the Spartan army breaks in 0/8 (spartan_army_breaks 0% at 8 seeds); a routed Spartiate body
+  rallies within 10-20 minutes and comes back (seed 2: rout 13:07, morale 0.25 -> 1.00 by 13:26, into the
+  column's rear at 13:30, the column routs at 14:12); and the killing is low: Spartan melee casualties are
+  270-375 men a run on the whole side (`casualties by cause`), Spartiates 3-23% except where they were caught
+  (seeds 5 and 7).
+- **P5, P6.** The column and the Band never pursued (below). When the Spartan army does break later (seed 4 at
+  15:28) the army pursuit cuts down 78% of the side, allies included (pursuit 7,665 men), against Paus. 9.13.11.
+
+### 9.3 Root cause 1: the column and the Band were forbidden to pursue (landed, data)
+
+**Claim.** The orders of the Theban column (13:00, 13:04 run) and the Sacred Band (13:00, 13:05 run) carried
+`"pursue": false`. No source was given for it; the conduct doc (section 4, P5) has "Epameinondas' corps pursued
+the fugitives" (Diod. 15.56.3, re-read on LacusCurtius [V]: "Epameinondas' corps pursued the fugitives ... slew
+many who opposed them") and no storming of the camp (Xen. 6.4.14). When the scenario was written, `pursue: false`
+read as no word. Since no_pursue_k (88d704b) an explicit false binds as the 'never' doctrine (tactics.rs
+`told_not_to_pursue`), so from then on the Thebans could follow a beaten Spartiate body only by disobedience.
+
+**Fix.** The word is removed from those four orders, so the side's sourced `limited` doctrine applies: a follow-up
+of the beaten enemy to the engine's 500 m (tactics.rs `pursuit_limit`), which from the contact line (y ~1650) ends
+short of the trench (y 2230). The Spartan side's `pursue: false` (Spartan practice of short pursuit) and the
+Boeotian horse's (its re-forming order after the horse fight is [D]) are left.
+
+**Evidence and counterfactual** (same binary; the base is the file before the change):
+
+| | base | pursue removed |
+|---|---|---|
+| 24 seeds battle fidelity | 68.8 | 69.6 |
+| winners B:S at 24 | 12:12 | 14:10 |
+| boeotian_army_holds (A) | 70.8% | 79.2% |
+| ratio (B) | 8.3% (median 1.6) | 25.0% (median 3.8) |
+| lacedaemonian_wing_dead median | 0.096 | 0.069 |
+| spartiates_dead median | 0.085 | 0.056 |
+| 8 seeds (1-8) | 68.9, 4:4 | 71.0, 6:2 |
+| inv seeds 1-4 | 0 | 0 |
+
+Seeds 2 and 8 change winner. Seed 2 (trace): the Spartiates still break before the column at 13:07; the column
+and the Band now follow (`Pursui` 13:08-13:12) and the fight moves south; the rallied Spartiates meet the Band
+near the trench (y ~2200, 13:56) instead of the column's rear (base: rear contact from 13:30, column routs 14:12),
+and the column does not rout. The
+losses checks fall: the pursuit breaks contact with bodies that would otherwise have been ground down in place, and
+Spartan losses are still mostly melee (9.2). Audit, seeds 1-8 (mean, sd over seeds): face3 0.76 (0.31) -> 0.93
+(0.41), face3_pct 20.1 (5.9) -> 22.5 (8.5), spread 11.5 (8.8) -> 10.9 (7.5), idle_off 0.07 -> 0.07, drift_idle 0
+-> 0: every change within one seed-to-seed sd.
+
+### 9.4 Still open after this landing
+
+- P1: the Boeotian horse pursuing onto the Spartan foot and breaking through its own Band (3/8 and 2/8).
+- P4/P5: no army-level break once the king's wing is beaten; the routed Spartiates rally and return; low killing
+  in the fight round the king; Cleombrotus hit in 2/8 and only after 15:00.

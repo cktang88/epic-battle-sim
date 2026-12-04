@@ -75,6 +75,9 @@ when they land work. Keep entries short and link to the audit report.
 ## Per battle (weakest first)
 
 ### Leuctra (70.2; a087603 16 seeds)
+- [done this landing, lx_] Deep phase pass on 97dd4d8 (circ_leuctra_report.md 9): P1 half matches (the Spartan horse runs through its own foot, but the victorious Boeotian horse is broken by the Spartiates in 3/8 and flees through its own Band in 2/8, zeroing the Band's cohesion before its charge); P4 is no longer 'never pushed back' (Spartiates rout in 7/8) but the army never breaks, the routed Spartiates rally and return, and the killing is low. Root cause 1 fixed: the column's and Band's orders carried an unsourced `pursue: false`, binding since no_pursue_k (88d704b); removed, so the side's `limited` doctrine applies (Diod. 15.56.3 [V] 'Epameinondas' corps pursued the fugitives'). 24 seeds 68.8 -> 69.6, B 12 -> 14; inv 0; audit within the seed spread.
+- [open, lx_] P1: the Boeotian horse, following the beaten horse, is charged by the Spartiates and breaks through its own Sacred Band (seeds 1, 4).
+- [open, lx_] P4/P5: no army-level break once the king's wing is beaten (spartan_army_breaks 0/8); a routed Spartiate body rallies in 10-20 min and comes back (seed 2); Spartan melee casualties 270-375 a run.
 - [done terrain] Real ground (Copernicus GLO-30 anchored on the Theban trophy at the Spartan right, map north = true
   north [U]; terrain_sources.md): 16 seeds 68.7 -> 68.5 (noise), Boeotians 9/16 -> 8/16. The Boeotians now come down
   the foot of the northern slope (295-305 m) onto the Spartans on the valley floor (285-290 m).
