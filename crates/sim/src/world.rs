@@ -362,6 +362,9 @@ pub struct Element {
     /// (barred_k) seconds its charge has been held up by a formed friend across its way (0 = not
     /// held up last tick)
     pub charge_byfr: f32,
+    /// (march_hold_k) seconds its march has been held up by a formed friend, the way round tried
+    /// and found shut (0 = it made way last tick)
+    pub march_byfr: f32,
     /// (barred_k) when (sim s) its charge last stood down, held up behind a friend with no enemy
     /// face before its own frontage
     pub charge_down_t: f32,
@@ -1322,6 +1325,7 @@ impl World {
                 sup_hold: false,
                 sup_on: u32::MAX,
                 charge_byfr: 0.0,
+                march_byfr: 0.0,
                 charge_down_t: -1e9,
                 idle_m: 0.0,
                 face_saved: None,

@@ -274,6 +274,8 @@ impl World {
                 (_, Act::Idle) if e.front_hold => (None, 0),
                 // (sup_hold_k) halted at its station behind a friend across its way
                 (_, Act::Idle) if e.sup_hold && e.mode == Mode::Attack => (None, 0),
+                // (march_hold_k) ... and on a move, withdraw or hold march
+                (_, Act::Idle) if e.sup_hold && self.tun.march_hold_k > 0.0 => (None, 0),
                 (_, Act::Milling) => (Some(e.goal), 0),
                 (_, Act::Evading) => (Some(e.goal), 2),
                 _ => {
@@ -695,6 +697,13 @@ impl World {
                     }
                 }
             }
+            // (march_hold_k) a march held up by a formed friend after the oblique and the side-step
+            // have been tried: its way made toward its goal under the tenth of a walk that sup_hold_k
+            // counts as standing (a side-step along the friend's front makes none)
+            if self.tun.march_hold_k > 0.0 {
+                let e = &mut self.els[i];
+                e.march_byfr = if blocked_by_friend && !fleeing && step * step_dir.dot(dir) < 0.1 * speed * dt { e.march_byfr + dt } else { 0.0 };
+            }
             // a fugitive held up by a formed body -- its own side's, or an enemy across its line of
             // flight -- looks for a way round it; only one hemmed in on every side is caught where
             // it stands (Cannae, Polybius 3.116)
@@ -1008,6 +1017,16 @@ impl World {
     fn about_face_ok(&self, i: usize, want: f32) -> bool {
         if self.tun.front_k <= 0.0 {
             return false;
+        }
+        // (cav_about_k) ranked horse faces about by threes (or fours), as foot does man by man
+        if self.tun.cav_about_k > 0.0 {
+            let e = &self.els[i];
+            let f = &self.reg.formations[e.form];
+            if e.kind == Kind::Cavalry && f.mounted && !f.all_round && f.file_w < 2.0 && f.id != "mounted_wedge"
+                && !e.melee_any && e.contacts.is_empty() && !e.state.fleeing() && wrap_angle(want - e.facing).abs() > 1.9
+            {
+                return true;
+            }
         }
         let e = &self.els[i];
         let f = &self.reg.formations[e.form];

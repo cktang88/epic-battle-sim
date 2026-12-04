@@ -1726,12 +1726,14 @@ impl World {
                     }
                                     // (barred_k) bows barred at a lunge's distance: close or step back
                     self.barred_act(i);
+                    self.march_hold(i);
 
                 }
                 Mode::Move | Mode::Withdraw | Mode::Leave => {
                     let e = &mut self.els[i];
                     e.act = Act::Moving;
                     e.charge = None;
+                    self.march_hold(i);
                 }
                 Mode::Skirmish => {
                     let e = &mut self.els[i];
@@ -2446,6 +2448,62 @@ impl World {
     /// between them (the segment from i's centre to j's centre crosses the friend's footprint)?
     pub(crate) fn screened(&self, i: usize, j: usize) -> bool {
         self.screening_friend(i, j).is_some()
+    }
+
+    /// (march_hold_k) The sup_hold_k halt for a body marching under a move, withdraw or hold order:
+    /// held up for half a minute by a formed friend standing across its way within its support gap
+    /// (else touching, within the 3 m dressing tolerance), the way round it shut, it halts there, Idle. A recoil after a charge is then
+    /// where it was going (behind its supports) and re-forms there, as on arriving (movement.rs).
+    fn march_hold(&mut self, i: usize) {
+        if self.tun.march_hold_k <= 0.0 || self.tun.sup_hold_k <= 0.0 {
+            return;
+        }
+        let was = self.els[i].sup_hold;
+        self.els[i].sup_hold = false;
+        let e = &self.els[i];
+        // (it halts once its march has stood held for half a minute, the oblique and the side-step
+        // tried, as a charge held up behind its own neighbour stands down (barred_k); halted, it
+        // stands while the friend stands)
+        if !was && e.march_byfr < 30.0 {
+            return;
+        }
+        if e.act != Act::Moving || e.mode == Mode::Leave || e.state.fleeing() || e.melee_any || !self.formed_body(i) || self.passing_lines(i) {
+            return;
+        }
+        let to = e.via.front().copied().unwrap_or(e.goal);
+        if e.pos.dist(to) < 3.0 {
+            return;
+        }
+        let Some((k, gap)) = self.friend_across_way(i, to) else { return };
+        // (as sup_hold_k: it stands only behind a friend that stands; sup_cycle_k: not in a ring)
+        let ahead = (to - self.els[i].pos).norm();
+        let standing = self.els[k].vel.dot(ahead) < 0.1;
+        let ring = self.tun.sup_cycle_k > 0.0 && {
+            let (mut c, mut n) = (k, 0);
+            while c != i && n < 32 && self.els[c].sup_hold && (self.els[c].sup_on as usize) < self.els.len() {
+                c = self.els[c].sup_on as usize;
+                n += 1;
+            }
+            c == i
+        };
+        let t = self.t;
+        let e = &mut self.els[i];
+        if !standing || ring || gap > e.sup_gap.max(0.0) + 3.0 {
+            return;
+        }
+        e.act = Act::Idle;
+        e.sup_hold = true;
+        e.sup_on = k as u32;
+        e.march_byfr = 0.0;
+        if e.mode == Mode::Withdraw && e.recoil {
+            e.mode = Mode::Hold;
+            e.goal = e.pos;
+            e.via.clear();
+            e.route.clear();
+            if e.recoil_t <= 0.0 {
+                e.recoil_t = t + 300.0;
+            }
+        }
     }
 
     /// (sup_hold_k) The nearest formed friend standing across body `i`'s way to `to`, and the gap

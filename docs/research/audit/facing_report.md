@@ -282,3 +282,104 @@ Pod was never WORSE (+28.7 at 4 seeds). Re-test once the movement stall is fixed
    - bodies with an enemy standing off on their flank that they cannot answer (Hastings levy against archers);
    - non-leaf commands whose Hold is cascaded from an Attack parent.
 4. **cof_k:** re-A/B with the return-to-front revision once the movement stall is fixed.
+
+## 8. Turned away after a charge or a rally (`march_hold_k`, `cav_about_k`, default 1)
+
+**Claim.** Two general engine faults leave formed bodies facing away from their command after a charge or a rally.
+Neither is about Waterloo, and both appear at Austerlitz.
+
+1. **(class B above) A march held up by a formed friend never ends.** When the oblique step and the right-hand
+   side-step both fail, the body stays `Moving` at 0 m/s for hours, facing its line of march. That is the rear
+   for a recoil after a charge (combat.rs sends the refused charge 300 m back). The halt behind a standing friend
+   (`sup_hold_k`) existed only for the attack march. The arrival when held (`held_at`, unjam_k) applied only
+   within the body's half-diagonal of its place.
+2. **Horse at the halt cannot face about.** `about_face_ok` (front_k) let only foot face about. Horse more than a
+   right angle off its front had to wheel, and friends at its flanks bar the wheel (`friend_turn_clear`). A body
+   that rallied facing its line of flight or recoil kept that facing.
+
+The audit's `idle_off` flags the *Idle* siblings of these bodies: their command's mean facing is dragged round
+by the stuck ones (case 1), or the stuck body is itself Idle and turned away (case 2).
+
+**Trace** (main 97dd4d8, `BSIM_DEBUG_MV` and a temporary per-300 s print of mode, act, dest, vel, collide_len
+and friend_turn_clear; not committed).
+
+Waterloo, seed 6:
+- *2e Cuirassiers.* Refused at 17:07 (t 22000; t 0 = 11:00) and sent back on Withdraw (recoil). From t 23640 to about 32000 (17:34-19:53) it
+  stands at (3184,2787), 79 m from its recoil goal: `byfr=true`, `step=0.00`, `f=167`, `gf=7`. 1er and 2e
+  Carabiniers are the same, at 39 m and 46 m, with hd 39. The 3e Cuirassiers (Idle at 7 or -9, its front) are
+  flagged 36 times against the Roussel mean of 122-168.
+- *2nd Light KGL coys 1 and 4.* Hold, `act=Moving`, 80-120 m short of their station from 15:55 to 20:20 (coy 4). The
+  side-step alternates right and left (`dir` 53 / -127, `step` 0.7, net way made ~0). Coys 2 and 3 (Idle, -180)
+  are flagged against the skewed mean.
+- *Royal Horse Guards (Blues).* Rallied by 16:30 (t 19800) at (4147,1585), Hold Idle, `gf=-142`, `f=-25`. The first turn
+  step fails `friend_turn_clear` at every sample from 16:30 to the end. The body is flagged 51 times.
+
+Austerlitz, seed 2: Walther dragoon regts 1-4 are flagged 50 times (idle_off detail).
+
+**Fix (extends the existing mechanisms; insert-only).**
+- `march_hold_k`: sup_hold_k's halt now also covers move, withdraw and hold marches. The body must have been
+  held by a friend for 30 s (barred_k's half-minute) and have made less than a tenth of a walk toward its goal
+  (sup_hold_k's 'standing'), after the oblique and the side-step were tried. A recoil halted behind its
+  supports is where it was going, and re-forms as on arrival (recoil_t).
+- `cav_about_k`: ranked horse faces about by threes at the halt, as foot does man by man. *Instructions and
+  Regulations for the Formations and Movements of the Cavalry*, 3rd ed. 1799 (Horse Guards orders of 17 June
+  1796; archive.org instructionsand00conggoog, the 1796 first edition read alongside) [V]: the squadron is told
+  off "Ranks by three's ... calculated for the retreat of the squadron, by each rank independently wheeling to
+  the right about by three's" (p. 3); the word is "Three's about Wheel!" (p. 38); and "the middle man of each
+  three will turn on his horse's fore feet, and of the other two, one will rein back, and the other moves
+  forward" (p. 52), so the three turns within its own ground and the flank friends do not bar it. This
+  replaces Cooper, *Concise System of Instructions* (US, 1830s), Part II, "To Retire in Line" ("FOURS RIGHT
+  ABOUT"), kept as a secondary [S] for the same drill by fours. The French an XIII ordonnance was not read
+  (Gallica behind a challenge page) [U]. A wedge does not.
+
+A first version halted on first touch (no 30 s, no way-made test). It raised holes in 4 of 4 runs because bodies
+stopped before going round. Not kept.
+
+**Counterfactual** (idle_off per snapshot; the other audit columns are in the gate below).
+
+| run | both 0 | march_hold only | cav_about only | both 1 |
+|---|---|---|---|---|
+| Waterloo s6 | 1.11 | 0.39 | 0.61 | 0.26 |
+| Waterloo s4 | 0.85 | | | 0.46 |
+| Austerlitz s2 | 0.94 | 0.94 | 0.39 | 0.35 |
+| Austerlitz s1 | 0.40 | | | 0.41 |
+
+With the fix on, Walther's dragoons drop off the Austerlitz s2 idle_off list (50 -> 0). At Waterloo s6 the
+Blues and the 3e Cuirassiers go 87 -> 0.
+
+Gate (rebased on edec7e2, so after 64dd90b, d98e0a7 and 4af4476; base re-measured there, knobs both 0 vs both 1, same binary):
+- **A/B, 15 battles x 24 seeds (local, seeds 0-23): sum +3.1, threshold +-16, not WORSE.** Waterloo 81.3 -> 81.3,
+  Austerlitz 77.3 -> 76.8, Cowpens 69.9 -> 69.5, Leuctra 69.6 -> 71.3, Thermopylae 80.3 -> 79.2; every battle within +-1.7.
+- **inv: 0** on 15 battles x seeds 1-4 (60 runs: no overlap, crossing, stuck, enemy_in, displacement or leader violation).
+- **Realism audit, seeds 1-8** (8-seed mean off -> on; paired diff, its se; the base's seed sd):
+  - Waterloo: face3 27.0 -> 24.7 % (-2.3, se 1.0; sd 1.5), face2 34.7 -> 32.1 %, spread 12.4 -> 11.1, idle_off 0.39 ->
+    0.23 (-0.16, se 0.06; sd 0.17), holes 3.05 -> 3.49 (+0.44, se 0.32; sd 0.52), relief 0.14 -> 0.23 (sd 0.12).
+  - Austerlitz: face3 28.0 -> 27.8 %, idle_off 0.59 -> 0.47 (sd 0.47), holes 1.32 -> 1.75 (+0.42, se 0.20; sd 0.48), edge 0 -> 0.06.
+  - Cowpens: face3 23.4 -> 23.0 %, face2 30.1 -> 31.9 % (+1.85, se 0.78; sd 3.7), idle_off 0.05 -> 0.07.
+  - Every change is within one seed sd of the base, so the audit is no worse. Holes rise by the same amount at
+    Waterloo and Austerlitz (about +0.43 a snapshot), so it is probably real and is the thing to watch. In the two
+    traced seeds, the new hole pairs were not bodies that march_hold halted short: Waterloo s6, Landwehr Peine holds
+    instead of breaking at 16:00 and its pairs count only then; Austerlitz s2, 21e Ligne 1/2-2/2 and 8e Legere
+    2/2-45e Ligne 2/3 ended at their destinations, byfr=false.
+
+**Adversarial re-check on the rebased main (seeds re-traced; the examples above are from 97dd4d8).**
+- *Claim 1, the held march, holds as the cause.* Over the BSIM_DEBUG_MV trace (every 30 ticks), I counted bodies
+  `Moving` whose position did not change while more than 5 m from their destination, in spells of 10 min or more.
+  In Move, Hold and Withdraw orders: Waterloo s6 153,180 body-s with the knobs off and 36,420 with them on;
+  Austerlitz s2 81,300 off, 50,580 with cav_about only, 1,440 with both on. The march_hold-only arm was not run on
+  current main. The bodies are not the ones named above, because the battle paths changed. 2nd Light KGL no longer
+  sticks. On s6 1st Guards light coy 2 (12,720 s, f -175), 4th Line Bn KGL, 2/2nd Nassau and Landwehr Bremervorde
+  stood with their backs to the enemy. The 2e Cuirassiers now stick in a held *charge* instead, which this switch
+  does not touch (see below).
+- *The idle_off link is weaker than first measured.* Waterloo s6 0.45 -> 0.35 (was 1.11 -> 0.26 on 97dd4d8). Over 8
+  seeds -0.16 (se 0.06), with face3 -2.3 points.
+- *Claim 2, horse unable to face about, holds.* Austerlitz s2: Walther's dragoons give 11 idle_off rows off and
+  0 with cav_about only or both on. The Blues case does not recur on s6. Checked against the switch turning horse
+  away from the enemy: face3 rows for Idle horse do not rise (s6). The rise in mounted face3 rows on s6 (85 -> 183)
+  is 47 rows from one body, 12e Cuirassiers, on a recoil 46-69 m from its goal for 4 h with `byfr=false`. The ground
+  or phys::displace stops its step, not a friend, and nothing stands within 160 m. That fault was there before.
+- *Not fixed here (separate faults, recorded in BATTLE_TODO):* (a) a march stopped by `displace()` while clear_step
+  reports the way clear (byfr=false, blk > 0, position unchanged; Waterloo s6 12e Cuirassiers 16:00-20:00, ground
+  cost 4.5; Attack-mode spells at Austerlitz s2 off 11,340 s, on 20,580 s, mostly byfr=0); (b) a charge held up by a
+  friend that never stands down (`Attack`/`Charging` at 0 m/s, Waterloo s6 off 44,580 body-s: 2e Carabiniers 4,920
+  s, 2e Dragons, 7e Dragons, 8e Cuirassiers, 2e Cuirassiers), which barred_k should end.

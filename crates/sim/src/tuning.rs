@@ -2547,6 +2547,30 @@ pub struct Tuning {
     /// while their column was ordered on to Sokolnitz). A body cannot be behind a body that is
     /// behind it; the first of the ring to look marches on and the rest follow. 0 = old.
     pub sup_cycle_k: f32,
+    /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
+    /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
+    /// after a charge): held up by a formed friend standing across its way, it halts behind it and
+    /// stands, Idle and dressed on its order's front, until the friend goes on or the way is clear.
+    /// A recoil's place is no place on the ground but "back behind the supports" (combat.rs: the
+    /// refused charge falls back 300 m): halted behind a friend it is there, and re-forms as on
+    /// arriving (recoil_t). 0 = old (Waterloo s6: 2e Cuirassiers and 1er/2e Carabiniers 'Moving' at
+    /// 0 m/s, facing the rear, 17:34-19:53 within 80 m of their recoil goal; 2nd Light KGL coys 1/4
+    /// side-stepping left and right on the spot for 4 h, 80-120 m short of their station; facing_report.md 8).
+    pub march_hold_k: f32,
+    /// (cav_about_k) 1 = a ranked body of horse at the halt more than a right angle off its front
+    /// faces about by threes (each three of each rank wheels about on its middle man within its own
+    /// ground: the squadron is told off "Ranks by three's ... calculated for the retreat of the
+    /// squadron, by each rank independently wheeling to the right about by three's", p. 3; the word
+    /// "Three's about Wheel!", p. 38; "the middle man of each three will turn on his horse's fore
+    /// feet, and of the other two, one will rein back, and the other moves forward", p. 52:
+    /// Instructions and Regulations for the Formations and Movements of the Cavalry, 3rd ed. 1799
+    /// (Horse Guards, 17 June 1796) [V]; the same drill by fours in Cooper, Concise System of
+    /// Instructions, Part II [S]; the French an XIII ordonnance's wording not read [U]), as foot
+    /// faces about man by man (front_k). A wedge does not (it has no threes). 0 = old: horse at the halt
+    /// could only wheel, which friends at its flanks bar (line_room_k), and it kept the facing of its
+    /// flight or recoil for hours (Waterloo s6: Royal Horse Guards rallied by 16:30 facing -25 deg,
+    /// its front -142, till the end; facing_report.md 8).
+    pub cav_about_k: f32,
     /// (line_keep_k) 1 = front_threat ignores an enemy that stands across the front of a formed
     /// friend abutting this body (gap < 5 m) and facing as its standing front: the neighbour in
     /// line meets it (Thuc. 5.71.1; Asclepiodotus 10; Strategikon 12.B.16). 0 = old (a block in a
@@ -3044,6 +3068,8 @@ impl Default for Tuning {
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
             sup_cycle_k: 0.0,
+            march_hold_k: 1.0,
+            cav_about_k: 1.0,
             line_keep_k: 1.0,
             press_once_k: 1.0,
             rout_shock_k: 1.0,
