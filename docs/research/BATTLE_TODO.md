@@ -376,6 +376,10 @@ when they land work. Keep entries short and link to the audit report.
     ways: 97dd4d8 is +1.53 (Wikipedia windows), +1.58 (69d4d7a), +0.94 (attested): not circular. Main 79.65 -> 81.09 from
     the unscored dispositions. [open] picton_killed 0.34 (killed in 1 of 24 runs), derlon_repulsed 0.77 (rout at 14:51),
     k_counter_charge 0.11, dp_union_charge 0.09. grading/waterloo.md 10.
+  - [done, data; adversarial review of 6996cae] The corps 12-pdrs open at 13:30 with the rest of the grand battery: Houssaye
+    (ch. III.iii) and Siborne (pp. 391-392) agree on ~13:30 for the whole battery; 11:50 is Lord Hill's time for the
+    battle's first gun (Hougoumont), misattached by Wikipedia. 24 seeds 81.09 -> 81.31 (noise; adopted on the sources);
+    squares_hold_all 0.69 -> 0.81. art_fire_report.md 19.
 - [done efe031d] French rest; the rye crops; Bülow's entry through the Wood of Paris.
 - [done 4c36dd1] Hougoumont's perimeter: the high brick wall and closed gates (Siborne pp.
   340-343). The French no longer walk into the compound (k_hougoumont_day 0.31 -> 0.55), but it still falls late in

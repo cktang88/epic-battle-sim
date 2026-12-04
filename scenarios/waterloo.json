@@ -7499,7 +7499,7 @@
    "from": "reille"
   },
   {
-   "at": "11:50",
+   "at": "13:30",
    "to": "gb_corps12",
    "order": {
     "kind": "bombard",
@@ -7508,6 +7508,7 @@
    },
    "note": "The corps 12-pounders unlimber and cannonade the Allied centre (the 24 guns of Napoleon's 11:00 order; fire_on as the Grand Battery entry below)",
    "timing_note": "Timing: the 24 corps 12-pounders cannonaded the centre from the outset; the full battery of eighty guns opened at about 13:30 (Houssaye pp. 189-190, 193 [V]), and d'Erlon advanced after half an hour's cannonade. Siborne (1848 pp. 391-392 [V]) has the order for the attack sent at 'about half past one, or perhaps a quarter before two o'clock', and the 74 guns discharging over the heads of the columns as they began to descend, i.e. opening with the advance, not half an hour before it; the cannonade before that 'had from the commencement been principally directed against' the Allied right wing. Both put the whole battery's opening at about 13:30; they differ on whether it preceded the advance. The 11:50 time (Lord Hill via en.wikipedia [S]) is kept for the corps 12-pounders' opening.",
+   "retime_note": "Re-timed 11:50 -> 13:30 (adversarial review of 6996cae; art_fire_report.md 19): no source read has these guns open on the centre at 11:50. Both readable authors put the whole battery's opening at about 13:30: Houssaye bk III ch. III.iii [V] ('It was nearly half-past one ... The battery of eighty guns opened'; the 24 twelve-pounders 'at first had been thought sufficient' is the 11:00 plan, ch. III.ii, not a firing time) and Siborne 1848 pp. 391-392 [V] (the 74 guns open as the columns descend; the cannonade before that 'had from the commencement been principally directed against' the Allied right wing). Uxbridge saw the advance 'supported, too, by a tremendous discharge of Artillery from all parts of their line ... at about 1.30 p.m.' (Waterloo Letters 1891 No. 5 p. 8 [V]). 11:50 is Lord Hill's stop-watch time for the first gun of the battle (Fitchett via en.wikipedia [S]), which Houssaye (ch. III.i) gives as a II Corps divisional battery opening on Hougoumont at 11:35; Wikipedia attaches it to the grand battery and adds that other sources put the opening between noon and 13:30 (Barbero p. 131). Napoleon's plan was to bombard from about 13:00 (Wikipedia, Bonaparte 1869 pp. 292-293 [S]).",
    "from": "napoleon"
   },
   {

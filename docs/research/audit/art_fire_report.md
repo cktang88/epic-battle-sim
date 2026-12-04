@@ -538,3 +538,35 @@ divisions north, keeping their arrangement (`deploy: keep`), to about 100-150 m 
     Cuirassiers (36) and the Guard chasseurs (33), each after the cavalry fight now that the heavies charge more
     often. None of d'Erlon's moved divisions appears. The rise is knock-on exposure, not the move itself; it is
     recorded open.
+
+## 19. Adversarial review: the grand battery's source settled on merit; the corps 12-pdrs open at 13:30 (data only)
+
+The review (hillclimb_review.md top 10 no. 7) asked whether 6996cae chose Houssaye over Siborne because it scored
+higher. On re-reading both, they **do not disagree on the opening**:
+- Houssaye bk III ch. III.iii [V]: "It was nearly half-past one. The Emperor sent to Ney the order to attack. The
+  battery of eighty guns opened ... After a half-hour's cannonade the great battery suspended for an instant its fire,
+  in order to permit the infantry of d'Erlon to pass." The line 6996cae quoted for an early opening ("the twenty-four
+  12-pounders which at first had been thought sufficient", ch. III.ii) describes the 11:00 plan, not a firing time.
+- Siborne 1848 pp. 391-392 [V]: the 74 guns discharge over the columns' heads as they descend (13:30-13:45); before
+  that the cannonade "had from the commencement been principally directed against" the Allied right wing.
+- Uxbridge, an eyewitness, saw the advance "supported, too, by a tremendous discharge of Artillery from all parts of
+  their line ... at about 1.30 p.m." (Waterloo Letters 1891 No. 5 p. 8 [V]).
+- The 11:50 kept for the corps 12-pdrs is Lord Hill's stop-watch time for the battle's first gun (Fitchett via
+  en.wikipedia [S]). Houssaye (ch. III.i) gives that first gun as a II Corps divisional battery firing on Hougoumont at
+  11:35. Wikipedia attaches Hill's time to the grand battery and adds that other sources put the opening between noon
+  and 13:30 (Barbero p. 131). No source read has the 12-pdrs on the centre from 11:50.
+
+**On merit:** both authors agree on ~13:30 for all the guns; the only difference is whether a half-hour cannonade
+preceded the advance (Houssaye, French side, written from Reille's and the French reports) or came with it
+(Siborne, who had the letters of the British officers under the fire; Uxbridge's letter supports him). The scenario's
+d'Erlon order at 13:45 sits between them. So `gb_corps12` now opens at 13:30 with the rest.
+
+**Both runs, 24 seeds, reported regardless** (same seeds; graded on main's current grading, grading/waterloo.md 10):
+
+| Battery timing | Fidelity | Notable |
+|---|---|---|
+| 6996cae: corps 12-pdrs 11:50, rest 13:30 | 81.09 | squares_hold_all 0.69, dp_maitland_guard 0.82 |
+| all three parts 13:30 (both sources) | 81.31 | squares_hold_all 0.81, dp_maitland_guard 0.66, union_destroyed 1.00 -> 0.93 |
+
+On the old (69d4d7a) grading: 79.65 -> 79.77. inv 0 on seeds 1-4. The change is within seed noise; it is adopted because it is what the
+sources say, not for the score. lhs_holds_midday is 0.96 in both.
