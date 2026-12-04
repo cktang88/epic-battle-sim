@@ -43,6 +43,7 @@ function ringOf(f) {
 // the feature's outline as a closed natural ring (cached on the feature: world-space, so every tile agrees)
 function naturalRing(f) {
   if (f._ring !== undefined) return f._ring;
+  if (ROUGH) return (f._ring = roughRing(f)); // stronger multi-octave edge (below); the rest of this body is superseded
   const base = NATURAL.has(f.terrain) && f.shape !== 'line' ? ringOf(f) : null;
   if (!base || base.length < 3) return (f._ring = null);
   let per = 0;
@@ -264,6 +265,8 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
   for (const c of [g, m]) c.setTransform(R, 0, 0, R, -x0 * R, -y0 * R);
   g.fillStyle = GROUND[T.base] || GROUND.open; g.fillRect(x0, y0, wm, hm);
   if (T.base === 'crops' || T.base === 'plough') { m.fillStyle = T.base === 'crops' ? '#f00' : '#0f0'; m.fillRect(x0, y0, wm, hm); }
+  const fieldEdges = [];
+  if (T.base !== 'crops' && T.base !== 'plough') faintTracks(g, T, px);
 
   // ---- 1. ground areas in scenario order; anything painted later clears the field mask under it
   for (const f of T.feats) {
@@ -271,6 +274,7 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
     if (!vis(f, 60)) continue;
     if (f.shape === 'line' && LINEAR.has(t)) continue;
     const path = naturalPath(f);
+    if ((t === 'crops' || t === 'plough') && f.shape !== 'line') fieldEdges.push(f);
     if (t === 'crops' || t === 'plough') { m.fillStyle = t === 'crops' ? '#f00' : '#0f0'; m.fill(path); g.fillStyle = GROUND[t]; g.fill(path); continue; }
     m.fillStyle = '#000'; m.fill(path);
     if (AREA_WATER.has(t) || t === 'building' || t === 'town' || t === 'wall' || t === 'high_wall' || t === 'hedge' || t === 'fence') continue;
@@ -312,6 +316,7 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
       LT[q] = (e - emin) / er; LS[q] = slope / zex; LA[q] = rel[ja * gw + ia];
     }
     const field = makeFieldShader(T, px), fc = [0, 0, 0];
+    const hedge = makeHedgeShader(T, px), plainK = 1 - smooth(10, 40, er);
     const grainVis = smooth(0.5, 3, 2.5 / px), fineVis = smooth(1, 4, 0.8 / px);
     for (let q = 0; q < H; q++) {
       const ly = q / step, lj = Math.floor(ly), ty = ly - lj, y = y0 + (q + 0.5) * px;
@@ -328,6 +333,7 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
         const kc = MK[o4] / 255, kp = MK[o4 + 1] / 255;
         if (kc + kp > 0.01) {
           field(x, y, kc >= kp ? 1 : 2, fc);
+          if (kp > kc) { const hz = hedge(x, y); if (hz > 0) { fc[0] += (80 - fc[0]) * hz; fc[1] += (100 - fc[1]) * hz; fc[2] += (60 - fc[2]) * hz; } }
           const k = Math.min(1, kc + kp);
           r += (fc[0] - r) * k; gg += (fc[1] - gg) * k; bb += (fc[2] - bb) * k;
         } else {
@@ -335,6 +341,12 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
           const pt = 0.7 * vn(x / 150 + 5.5, y / 150) + 0.3 * vn(x / 45, y / 45 + 8.1), wet = 0.5 - h;
           const gk = 0.1 * pt + 0.03 * wet;
           r -= 10 * gk * 1.4; gg += 4 * gk; bb -= 6 * gk;
+          // plains: broad patches of drier, sandier soil and lusher hollows, so open ground is not a blank sheet
+          if (plainK > 0) {
+            const so = 0.6 * vn(x / 520 + 1.3, y / 520 - 7.2) + 0.4 * vn(x / 170 - 4.4, y / 170 + 3.3);
+            if (so > 0.12) { const t = Math.min(1, (so - 0.12) * 1.8) * 0.5 * plainK; r += (206 - r) * t; gg += (190 - gg) * t; bb += (144 - bb) * t; }
+            else if (so < -0.28) { const t = Math.min(1, (-0.28 - so) * 1.8) * 0.32 * plainK; r += (140 - r) * t; gg += (174 - gg) * t; bb += (108 - bb) * t; }
+          }
         }
         // world-anchored grain: tussocks (~6 m) and fine texture (~1.5 m), each fading in once it spans pixels
         let n = 0.02 * vn(x / 37, y / 37);
@@ -353,6 +365,9 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
     }
     g.putImageData(img, 0, 0);
   }
+
+  // ---- 2b. hedgerows round crop and plough features (uneven, with gaps and hedgerow trees)
+  hedgerows(g, fieldEdges, px, x0, y0, X1, Y1);
 
   // ---- 3. contours (from the shaded field), with heights along the heavier lines on real elevation
   if (o.contours !== false) {
@@ -398,6 +413,7 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
   // ---- 5. woods (soft margin, crowns inside the natural edge) and orchards
   for (const f of T.feats) {
     if (!vis(f, 40)) continue;
+    if (WOODS[f.terrain]) woodsOutliers(g, f, WOODS[f.terrain], px, x0, y0, X1, Y1);
     if (WOODS[f.terrain]) naturalWoods(g, f, WOODS[f.terrain], px, x0, y0, X1, Y1);
     else if (f.terrain === 'orchard') orchard(g, f, px, x0, y0, X1, Y1);
   }
@@ -485,4 +501,148 @@ function naturalWoods(g, f, W, px, x0, y0, X1, Y1) {
   circles(1.0, 0.34, 0.38); g.fillStyle = 'rgba(28,44,22,0.36)'; g.fill();
   W.crowns.forEach((col, ci) => { circles(1.0, 0, 0, (t) => Math.floor(t[3] * 3) === ci); g.fillStyle = col; g.fill(); });
   circles(0.45, -0.28, -0.3); g.fillStyle = W.hi; g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1;
+}
+
+
+// ---------------------------------------------------------------- stronger natural edges, scattered trees, hedges, tracks
+// (added after the first landing; they supersede the gentler outline above)
+const ROUGH = true;
+function shortSide(f, base) {
+  if (f.shape === 'rect') return Math.min(f.size[0], f.size[1]);
+  if (f.shape === 'circle') return 2 * f.r;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of base) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return Math.min(x1 - x0, y1 - y0);
+}
+// the true outline, densified, corners rounded, then displaced along its normal by four octaves of
+// deterministic zero-mean noise: amplitude ~9% of the short side (water 4.5%), 6..80 m
+function roughRing(f) {
+  const base = NATURAL.has(f.terrain) && f.shape !== 'line' ? ringOf(f) : null;
+  if (!base || base.length < 3) return null;
+  const amp = Math.max(6, Math.min(80, shortSide(f, base) * (AREA_WATER.has(f.terrain) ? 0.045 : 0.09)));
+  f._amp = amp;
+  let per = 0;
+  for (let i = 0; i < base.length; i++) { const a = base[i], b = base[(i + 1) % base.length]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  const step = Math.max(2, Math.min(amp * 0.2, per / 3000));
+  const pts = [];
+  for (let i = 0; i < base.length; i++) {
+    const a = base[i], b = base[(i + 1) % base.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step));
+    for (let k = 0; k < n; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  const N = pts.length, win = Math.max(1, Math.round((amp * 0.9) / step));
+  let cur = pts;
+  for (let pass = 0; pass < 2; pass++) {
+    const out = new Array(N);
+    for (let i = 0; i < N; i++) { let sx = 0, sy = 0; for (let k = -win; k <= win; k++) { const p = cur[(i + k + N) % N]; sx += p[0]; sy += p[1]; } out[i] = [sx / (2 * win + 1), sy / (2 * win + 1)]; }
+    cur = out;
+  }
+  const s = (f.idx || 0) * 53.7 + 11;
+  const ring = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const p = cur[i], a = cur[(i - 1 + N) % N], b = cur[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, x = p[0], y = p[1];
+    const n = 0.5 * vn(x / (amp * 6) + s, y / (amp * 6)) + 0.28 * vn(x / (amp * 2.4), y / (amp * 2.4) + s) + 0.15 * vn(x / amp - s, y / amp) + 0.07 * vn(x / (amp * 0.4), y / (amp * 0.4) - s);
+    const d = 1.7 * amp * n;
+    ring[i] = [x + (dy / l) * d, y - (dx / l) * d];
+  }
+  return ring;
+}
+function offsetRing(ring, D) {
+  let A = 0; const N = ring.length;
+  for (let i = 0; i < N; i++) { const a = ring[i], b = ring[(i + 1) % N]; A += a[0] * b[1] - b[0] * a[1]; }
+  const sg = A > 0 ? 1 : -1;
+  return ring.map((p, i) => { const a = ring[(i - 1 + N) % N], b = ring[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [p[0] + (sg * dy / l) * D, p[1] - (sg * dx / l) * D]; });
+}
+// single trees and clumps scattered outside a wood's edge, thinning with distance
+function woodsOutliers(g, f, W, px, x0, y0, X1, Y1) {
+  const ring = naturalRing(f);
+  if (!ring) return;
+  const amp = f._amp || 10, D = Math.max(14, amp * 1.8);
+  if (!f._outT) f._outT = [ringTester(ring), ringTester(offsetRing(ring, D * 0.45)), ringTester(offsetRing(ring, D))];
+  const [inIn, inMid, inOut] = f._outT;
+  const sp = Math.max(W.sp * 1.25, 5 * px), salt = Math.round(sp * 10) + 7;
+  const bx0 = Math.max(f.bb[0] - D, x0 - 2 * sp), by0 = Math.max(f.bb[1] - D, y0 - 2 * sp), bx1 = Math.min(f.bb[2] + D, X1 + 2 * sp), by1 = Math.min(f.bb[3] + D, Y1 + 2 * sp);
+  const trees = [];
+  for (let j = Math.floor(by0 / sp); j * sp <= by1; j++) for (let i = Math.floor(bx0 / sp); i * sp <= bx1; i++) {
+    const x = (i + 0.1 + 0.8 * hash2(i, j, salt)) * sp, y = (j + 0.1 + 0.8 * hash2(i, j, salt + 1)) * sp;
+    if (!inOut(x, y) || inIn(x, y)) continue;
+    const cl = 0.5 + 0.5 * vn(x / (amp * 1.1) + 3.1, y / (amp * 1.1) - 8.4);
+    const dens = (inMid(x, y) ? 0.5 : 0.14) * (0.15 + 1.6 * cl * cl);
+    if (hash2(i, j, salt + 2) > dens) continue;
+    trees.push([x, y, sp * (0.42 + 0.34 * hash2(i, j, salt + 3)), hash2(i, j, salt + 4)]);
+  }
+  if (!trees.length) return;
+  const circles = (k, dx, dy, filter) => { g.beginPath(); for (const t of trees) { if (filter && !filter(t)) continue; const r = t[2] * k; g.moveTo(t[0] + dx * t[2] + r, t[1] + dy * t[2]); g.arc(t[0] + dx * t[2], t[1] + dy * t[2], r, 0, Math.PI * 2); } };
+  circles(1.0, 0.4, 0.45); g.fillStyle = 'rgba(28,44,22,0.3)'; g.fill();
+  W.crowns.forEach((col, ci) => { circles(1.0, 0, 0, (t) => Math.floor(t[3] * 3) === ci); g.fillStyle = col; g.fill(); });
+  circles(0.45, -0.28, -0.3); g.fillStyle = W.hi; g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1;
+}
+// block boundaries inside plough (same blocks as the patchwork): an uneven hedge with gaps, 0..1
+function makeHedgeShader(T, px) {
+  const B = 420, seeds = new Map();
+  const seed = (i, j) => { const k = i * 65536 + j; let s = seeds.get(k); if (!s) { s = [(i + 0.18 + 0.64 * hash2(i, j, 601)) * B, (j + 0.18 + 0.64 * hash2(i, j, 602)) * B]; seeds.set(k, s); } return s; };
+  return (x, y) => {
+    const wx = x + 45 * vn(x / 230 + 7.7, y / 230), wy = y + 45 * vn(x / 230, y / 230 - 5.1);
+    const ci = Math.floor(wx / B), cj = Math.floor(wy / B);
+    let d1 = Infinity, d2 = Infinity;
+    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const s = seed(i, j), d = Math.hypot(wx - s[0], wy - s[1]); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+    const e = (d2 - d1) * 0.5;
+    const hw = Math.max(1.2 + 1.6 * (0.5 + 0.5 * vn(x / 25, y / 25 + 2.2)), 0.7 * px);
+    if (e > hw * 1.6) return 0;
+    if (vn(x / 70 + 9.9, y / 70 - 1.1) < -0.45) return 0; // gaps
+    return (1 - smooth(hw * 0.5, hw * 1.6, e)) * (0.6 + 0.3 * vn(x / 2.6, y / 2.6)) * 0.9;
+  };
+}
+// hedgerows along the natural outline of crop and plough features: bushes in runs, gaps, the odd tree
+function hedgerows(g, list, px, x0, y0, X1, Y1) {
+  const st = Math.max(3, 2.2 * px), r0 = Math.max(1.5, 1.0 * px);
+  for (const f of list) {
+    if (!overlaps(f.bb, x0 - 30, y0 - 30, X1 + 30, Y1 + 30)) continue;
+    const ring = naturalRing(f);
+    if (!ring) continue;
+    const bush = new Path2D(), trees = new Path2D(), shade = new Path2D();
+    let acc = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (acc += L; acc >= st; acc -= st) {
+        const t = 1 - acc / Math.max(L, 1e-6), x = a[0] + (b[0] - a[0]) * Math.max(0, t), y = a[1] + (b[1] - a[1]) * Math.max(0, t);
+        if (x < x0 - 20 || x > X1 + 20 || y < y0 - 20 || y > Y1 + 20) continue;
+        if (vn(x / 60 + 4.4, y / 60 - 7.7) < -0.4) continue;
+        const h = hash2(Math.round(x * 3), Math.round(y * 3), 77), r = r0 * (0.75 + 0.6 * h);
+        shade.moveTo(x + r * 1.4, y + r * 0.5); shade.arc(x + r * 0.4, y + r * 0.5, r, 0, Math.PI * 2);
+        bush.moveTo(x + r, y); bush.arc(x, y, r, 0, Math.PI * 2);
+        if (h > 0.94) { const R = r * 2.3; trees.moveTo(x + R, y); trees.arc(x, y, R, 0, Math.PI * 2); }
+      }
+    }
+    g.fillStyle = 'rgba(30,44,22,0.3)'; g.fill(shade);
+    g.fillStyle = '#5c7c43'; g.fill(bush);
+    g.fillStyle = '#56763f'; g.fill(trees);
+  }
+}
+// faint tracks across open ground (visual only: worn paths, not roads; they carry no meaning in the sim)
+function faintTracks(g, T, px) {
+  const plainK = 1 - smooth(10, 40, T.emax - T.emin);
+  if (plainK <= 0) return;
+  if (!T._tracks) {
+    const W = T.width, H = T.height, n = Math.max(2, Math.min(5, Math.round((W + H) / 3000))), out = [];
+    for (let k = 0; k < n; k++) {
+      const side = Math.floor(hash2(k, 1, 701) * 4), u = 0.15 + 0.7 * hash2(k, 2, 702);
+      let x = side === 0 ? 0 : side === 1 ? W : u * W, y = side === 2 ? 0 : side === 3 ? H : u * H;
+      let a = Math.atan2(H / 2 - y, W / 2 - x) + (hash2(k, 3, 703) - 0.5) * 1.2;
+      const pts = [[x, y]];
+      for (let s = 0; s < 2000; s++) {
+        a += 0.18 * vn(x / 400 + k * 13.1, y / 400);
+        x += 30 * Math.cos(a); y += 30 * Math.sin(a);
+        pts.push([x, y]);
+        if (x < -50 || y < -50 || x > W + 50 || y > H + 50) break;
+      }
+      out.push(polylinePath(smoothLine(pts, 12)));
+    }
+    T._tracks = out;
+  }
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const p of T._tracks) {
+    g.strokeStyle = `rgba(184,170,124,${0.22 * plainK})`; g.lineWidth = Math.max(7, 2.6 * px); g.stroke(p);
+    g.strokeStyle = `rgba(218,204,160,${0.6 * plainK})`; g.lineWidth = Math.max(2.2, 1.1 * px); g.stroke(p);
+  }
+  g.restore();
 }
