@@ -2,6 +2,7 @@
 // changes the simulation.
 import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
+import { prepareAtlas } from './atlas.js';
 import { createFx } from './fx.js';
 import { createUI } from './ui.js';
 import { createRanks } from './ranks.js';
@@ -13,6 +14,7 @@ const Z_MID = 0.42, Z_CLOSE = 1.3;
 
 const opts = { dots: true, ticks: true, fire: true, fallen: true, labels: true, arrows: true, shade: true, contours: true, budget: 80000, res: 2, seed: 1 };
 try { Object.assign(opts, JSON.parse(localStorage.getItem('bsim-opts') || '{}')); } catch (e) {}
+if (opts.natural === undefined) opts.natural = true; // natural map style (atlas.js)
 if (opts.fx === undefined) opts.fx = true; // battlefield effects (smoke, flashes, volleys, dust, trampled ground)
 const saveOpts = () => { try { localStorage.setItem('bsim-opts', JSON.stringify(opts)); } catch (e) {} };
 
@@ -246,6 +248,8 @@ function buildTerrain() {
   destroyChildren(terrainLayer); destroyChildren(detailLayer);
   const t0 = performance.now();
   terr = prepareTerrain(meta, f32(wasm.terrain_elev(), meta.gw * meta.gh), mapSpec);
+  // natural map style (default): organic feature edges, field patchwork, multi-directional hillshade
+  if (opts.natural !== false) terr = prepareAtlas(terr, meta, f32(wasm.terrain_elev(), meta.gw * meta.gh), mapSpec);
   terrR0 = Math.min(1.5, 4096 / Math.max(meta.width, meta.height));
   const cv = renderTerrain(terr, 0, 0, meta.width, meta.height, terrR0, { shade: opts.shade, contours: opts.contours, relief: 1 });
   const src = new PIXI.CanvasSource({ resource: cv, autoGenerateMipmaps: true, scaleMode: 'linear' });
@@ -795,6 +799,7 @@ bind('optDots', 'dots'); bind('optTicks', 'ticks'); bind('optFire', 'fire'); bin
 bind('optFx', 'fx');
 bind('optShade', 'shade', (x) => x, () => meta && (buildTerrain(), buildLegend()));
 bind('optContours', 'contours', (x) => x, () => meta && (buildTerrain(), buildLegend()));
+bind('optNatural', 'natural', (x) => x, () => meta && (buildTerrain(), buildLegend()));
 bind('optBudget', 'budget', Number); bind('optSeed', 'seed', Number); bind('optRes', 'res', Number);
 $('reload').onclick = () => loadScenario($('scenario').value);
 $('scenario').onchange = () => loadScenario($('scenario').value);

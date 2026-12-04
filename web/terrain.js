@@ -247,6 +247,7 @@ export function prepareTerrain(meta, elevView, mapSpec) {
 
 // ---------------------------------------------------------------- render
 export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
+  if (T.render) return T.render(T, x0, y0, wm, hm, R, o); // a prepared style with its own renderer (atlas.js)
   const W = Math.max(1, Math.ceil(wm * R)), H = Math.max(1, Math.ceil(hm * R));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d', { willReadFrequently: true });
@@ -555,3 +556,6 @@ function town(g, f, px) {
     house(g, x, y, bw, bh, rot + (h < 0.08 ? Math.PI / 2 : 0), px, hash2(i, j, 56));
   }
 }
+
+// shared with the natural-map renderer (atlas.js)
+export { hash2, shapePath, inside, rectCorners, smoothLine, ribbon, polylinePath, overlaps, grain, marsh, speckle, orchard, building, town, GROUND, WATER, WATER_EDGE, AREA_WATER, WOODS, LINEAR };
