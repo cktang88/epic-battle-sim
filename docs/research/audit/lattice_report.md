@@ -184,3 +184,20 @@ nothing held enemies apart after it. Counterfactuals (realism audit seeds 1-4, -
   18.1 (k0 17.7), spread 270 -> 276 (k0 237; see the spread note in lattice.md 6), idle_off 5.95 -> 6.43 (k0 6.1).
 Gate: 15 x 8 at k3 vs main k3 (pre-f8400c5 base) +13.7 (threshold 28; Thermopylae +3.8, Austerlitz +2.7, Cannae
 +2.5, Zama +2.3, Leuctra -1.4). k0 byte-identical (15 x 4 eval --json cmp).
+
+## Phase 3: the mass measured by cells
+
+Claim: at lattice_k 3 the Cannae "mass" share (scripts/analysis/mass_contact.py) was undercounted by the box test.
+Its "closed up behind an engaged friend" was a box-gap test (<= 3 m); at k3 the box is only the cells' fit and two
+fits stand apart where the cells touch. `--cells` reads the least cell-cell separating-axis gap (snapshot `cl`,
+BSIM_SNAP_OUTLINE=1). Roman infantry 07:00-09:00, seeds 1-4, 300 s snapshots (main 3535d1a engine):
+
+| | s1 | s2 | s3 | s4 | mean |
+|---|---|---|---|---|---|
+| k0, boxes | | | | | 0.518 |
+| k0, cells | 0.512 | 0.522 | 0.522 | 0.515 | 0.518 |
+| k3, boxes | 0.439 | 0.413 | 0.495 | 0.481 | 0.457 |
+| k3, cells | 0.562 | 0.549 | 0.698 | 0.694 | 0.626 |
+
+Check: `python3 scripts/analysis/mass_contact.py cannae_S.jsonl [--cells]` on the snapshots of
+`BSIM_SNAP_OUTLINE=1 battlesim run scenarios/cannae.json --seed S --snap F --snap-every 300`.

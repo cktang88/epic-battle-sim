@@ -9,14 +9,36 @@ Each formed, non-fleeing body whose command id starts with PREFIX is put in one 
   no_friend_ahead_<m>    nothing of its own side before it within 80 m (enemy<30: an enemy within 30 m);
 m = moving (over 0.2 m/s since the last snapshot) or still. Shares are of men, over the clock window.
 usage: mass_contact.py F.jsonl [--cmd=rom_inf] [--from=07:00] [--to=09:00] [--list=CLOCK]
+       add --cells to judge by cells:
+--cells: 'closed up' is judged by the two bodies' cells (snapshot key 'cl', BSIM_SNAP_OUTLINE=1; lattice.md 5a)
+where both have them: the least separating-axis gap between a cell of one and a cell of the other. At lattice_k 3
+the box is only the cells' fit, so its edge can stand metres off where the men stand.
 (cannae_closeup_report.md; the gap is realism_audit.gap, the separating-axis distance of the two footprints)"""
 import sys, json, math, collections, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from realism_audit import gap
+from realism_audit import gap as box_gap, sgap, box
 FLEE = {'Routing', 'Broken', 'Surrendered', 'Gone', 'Fleeing'}
 opt = {a.split('=')[0][2:]: a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--') and '=' in a}
 F = next(a for a in sys.argv[1:] if not a.startswith('--'))
 pfx = opt.get('cmd', 'rom_inf'); t0 = opt.get('from', '07:00'); t1 = opt.get('to', '09:00'); lst = opt.get('list')
+
+
+CELLS = '--cells' in sys.argv
+
+
+def gap(a, b):
+    A, B = a.get('cl'), b.get('cl')
+    if not (CELLS and A and B):
+        return box_gap(a, b)
+    g = 1e18
+    for pa in A:
+        ca = box(*pa[:5])
+        for pb in B:
+            if abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) - (pa[3] + pa[4] + pb[3] + pb[4]) > min(g, 80.0):
+                continue
+            g = min(g, sgap(ca, box(*pb[:5])))
+    return max(g, 0.0)
 
 
 def ahead(e, o):

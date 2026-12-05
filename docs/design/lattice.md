@@ -470,6 +470,12 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 
+- Phase 3 baseline re-measured by cells: `mass_contact.py --cells` judges "closed up behind an engaged friend" (gap
+  <= 3 m) by the least separating-axis gap between a cell of each body where both have cells (snapshot `cl`). At k3
+  the box is the cells' fit and stands metres off where the men stand. Cannae Roman mass share, 07:00-09:00, seeds
+  1-4 (300 s snapshots, main 3535d1a engine): k0 0.512/0.522/0.522/0.515 = 0.518 (cells and boxes agree); k3 by
+  boxes 0.439/0.413/0.495/0.481 = 0.457, by cells 0.562/0.549/0.698/0.694 = 0.626.
+
 ## 7. Measurements
 
 Phase 1 (on 1fbe879):
