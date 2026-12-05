@@ -3333,7 +3333,7 @@ impl Default for Tuning {
             sup_line_k: 0.0,
             keep_arr_k: 0.0,
             refuge_safe_k: 0.0,
-            obj_taken_k: 0.0,
+            obj_taken_k: 1.0,
             march_hold_k: 1.0,
             step_room_k: 1.0,
             barred_hold_k: 1.0,
