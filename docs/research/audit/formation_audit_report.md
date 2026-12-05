@@ -231,10 +231,18 @@ Landed in steps (each its own commit): (1) snapshot keys, this audit and report 
 switches in the engine at default 0 (byte-identical); (3) each switch flipped on once its 15 x 24 gate passed.
 - `obj_taken_k` alone vs off (local, the pod down): 15 battles x 24 seeds summed delta -0.7 (threshold +-16):
   not worse. Fires in Austerlitz, Hydaspes and Waterloo only (the other 12 battles identical).
+  Realism effect (both on vs sup_line_k alone, 15 x 4): holes 1.22 -> 1.20, face3 3.18 -> 3.18, drift_idle
+  0.012 -> 0.012, idle_off 0.41 -> 0.42.
 - `sup_line_k`: the first version (halt only behind its own line) 15 x 24: +0.8, but realism holes +13% and
-  'Moving' at 0 m/s (rejected, section 3.1); the final version's gate is recorded in its flip commit.
-- Physical invariants (`battlesim inv`, 15 battles x seeds 1-4): 0 at base and 0 with the first version of both
-  switches; the final version's in its flip commit.
+  'Moving' at 0 m/s (rejected, section 3.1). Final version (landed aface62 at 0) vs off, 15 x 24 local: +0.4
+  (threshold 16; Austerlitz -1.1, Hydaspes +1.0, the rest within +-0.6). Realism (15 x 4) base -> sup_line_k:
+  face3 3.29 -> 3.18, spread 16.1 -> 15.6, idle_off 0.41 -> 0.41, relief 0.054 -> 0.045, holes 1.14 -> 1.22,
+  drift_idle 0.011 -> 0.012, edge 0.12 -> 0.13.
+- Physical invariants (`battlesim inv`, 15 battles x seeds 1-4): 0 at base, 0 with the final version of both on.
+- Flips parked: both switches landed at 0 (aface62, byte-identical 15 x 4 eval --json). Turning them on removes
+  the `: 0.0,` default lines aface62 added, which the landing guard refuses within 3 days without
+  LAND_ALLOW_REMOVE: /tmp/claude-0/dpm/formations_flip_obj_taken.patch and formations_flip_sup_line.patch. Until
+  then run them with BSIM_TUNE='{"sup_line_k":1,"obj_taken_k":1}'.
 - Realism audit (realism_audit.py, 15 x 4, snapshots 120 s), base -> both on: face3 3.29 -> 3.18, spread 16.1 ->
   15.7, idle_off 0.41 -> 0.42, relief 0.054 -> 0.046, holes 1.14 -> 1.20, drift_idle 0.011 -> 0.012 (Austerlitz
   0 -> 0.007: Orel Musketeers 1/2 0.33 m/s Idle once, Bagration's Pavlograd Hussars 10:56-11:00), overlap, xcross,
