@@ -1964,6 +1964,9 @@ pub struct Tuning {
     /// bodies' cells by contact (lines touch but never cross) and off impassable ground; the viewer
     /// draws the men placed by the cells. The engine reads nothing back, so a run is identical with it
     /// on or off. 0 = no lattice (no cost).
+    /// 3 (default) = the cells are the body (lattice.md 5a): a formed body moves by its cells, its box
+    /// is their fit; loose men stand on their own ground among formed friends' cells; friends' and
+    /// enemies' cells are held apart (15 x 24 gate, inv 0, realism audit: lattice.md 6).
     pub lattice_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
@@ -3371,7 +3374,7 @@ impl Default for Tuning {
             bend_k: 1.0,
             press_wall_k: 1.0,
             loose_gw_k: 1.0,
-            lattice_k: 0.0,
+            lattice_k: 3.0,
 
             perceive_every: 3,
             cell_m: 120.0,

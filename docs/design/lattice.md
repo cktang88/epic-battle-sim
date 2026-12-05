@@ -453,6 +453,18 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   Audit k0 -> k3 seeds 1-4: spread 276 -> 251 (disengaged 232 -> 209), idle_off 6.43 -> 5.48 (k0 6.1), holes 18.1 ->
   18.0, xcell_e 0.02 -> 0.005, face 102 -> 99.9. inv k3 15 x 1-4 0. 15 x 8 at k3 vs main k3 -6.8 (threshold 28;
   Cowpens -6.4, Pydna -3.1, Cynoscephalae +3.0). Tried: held only after 30 s without way: 4 seeds -11.0 (v20 -8.1).
+- **lattice_k 3 on by default** (2026-12-05). Gate, 15 battles x 24 seeds, k3 against k0 on the same build (main
+  3535d1a's engine; fastrel, local, wall 3,433 s: k0 chunks 181-236 s, k3 347-417 s): **+9.0** (threshold 16).
+  Thermopylae +8.4, Cynoscephalae +2.6, Austerlitz +1.8, Hydaspes +1.5, Pharsalus +1.4, Hastings +1.2; Pydna -3.8,
+  Cowpens -3.6, Cannae -1.5. Confirmed on main 41a7f3b with sup_line_k and obj_taken_k on: 15 x 8 k3 vs k0 +6.7 (threshold 28; wall 1,606 s). inv at k3
+  on 15 x seeds 1-4: 0. Realism audit k0 -> k3, seeds 1-4 (`--cells`): face 105 -> 99.9, drift_idle 0.18 -> 0.01,
+  idle_off 6.1 -> 5.5, xcell_f 0.79 -> 0.04, xself 17.7 -> 13.5, rout_thru 0.04 -> 0.035 better; spread 237 -> 251,
+  holes 17.7 -> 18.0, xcell_e 0 -> 0.005 a little worse (spread: Hydaspes, Marathon, Agincourt; holes within seed noise).
+  Handoffs read at k3: Hastings s1 Fyrd 4 closes beside Fyrd 3 (cells side by side) rather than 1 m behind it, formation
+  audit CLUTTERED at Hastings 0.193 -> 0.116; the Cannae Libyan wheel is not made by the cells (34.7 -> 33.2 deg against
+  ~90 in the sources, Libyans off the struck front 0.49 -> 0.41): all ten bodies of a wing still take one target
+  (tactics) and nothing pushes through the bonds yet (phase 3). Phase 3 baseline: Cannae Roman mass share
+  (mass_contact.py, 300 s snapshots, s1-4) k0 0.518, k3 0.457.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 
