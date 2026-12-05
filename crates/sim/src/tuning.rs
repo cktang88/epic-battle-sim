@@ -503,6 +503,28 @@ pub struct Tuning {
     /// cut down in the pursuit, if at all; those enclosed are "killed where they stood" (Polyb.
     /// 3.116.5; Livy 22.47-48). 0 = every collapse (collapse_k as before).
     pub collapse_trap_min: f32,
+    /// (collapse_file_k) The killing when a foot body breaks in hand contact, per file, not per man.
+    /// The men who cannot get clear when a front gives way are its fighting ranks, face to face
+    /// with an enemy at a spear's length: the rear ranks, with room behind them, turn first and
+    /// run. So the blow that falls at the break is a number of men per file in contact,
+    /// independent of the body's depth. Krentz ("Casualties in Hoplite Battles", GRBS 26, 1985,
+    /// pp. 18-20 and table p. 19 [V, OCR of the scan]): over eleven set hoplite battles 472-371 BC
+    /// the winners lost on average ~5% dead (typical 3-10%), the losers ~14% (typical 10-20%, W:L
+    /// 1:2.9), and the Greeks "did not usually pursue far once a battle was decided" (Thuc.
+    /// 5.73.4), so the loser's excess of ~9% of the army fell at the break and in a short chase.
+    /// Hoplites stood eight deep as the norm (Thuc. 5.68.3; 6.67.1 the Athenians eight deep), so
+    /// the excess is 0.09 x 8 = 0.72 dead per file of the broken front (`collapse_file_dead`).
+    /// Casualties = collapse_file_dead / 0.45 (the kill share of men cut down from behind, as
+    /// Cause::Pursuit) per file in contact with a formed enemy, at most the fighting ranks
+    /// (melee_ranks) of those files; booked to the front band as Melee casualties killed at 0.45
+    /// (no prisoners are taken in the line of contact while the fight goes on). Foot struck by
+    /// foot only: Krentz's battles are foot against foot; broken horse rides clear (the recoil
+    /// rule), and horse cutting down foot as it runs is pursuit's (pursuit_cas). Contact with an
+    /// intact longer-weapon hedge that holds the loser at its points does not count (held_off:
+    /// Pydna, Livy 44.42.8). x steel_k when both sides carry firearms (steel seldom crossed, see
+    /// steel_k). 0 = off (collapse_k as before).
+    pub collapse_file_k: f32,
+    pub collapse_file_dead: f32,
     /// (leth_k) Killing concentrates where a front is being driven. Stable melee between formed
     /// fronts kills little (Sabin JRS 2000: <=5% before one side broke; Ilerda, five hours, ~70
     /// dead, Caesar BC 1.46): men step back to a safety distance and the wounded are passed to the
@@ -2964,6 +2986,8 @@ impl Default for Tuning {
             order_stick_mode: 1.0,
             collapse_k: 0.0,
             collapse_trap_min: 0.0,
+            collapse_file_k: 0.0,
+            collapse_file_dead: 0.72,
             leth_k: 0.0,
             leth_ground: 1.0,
             leth_dis: 1.0,

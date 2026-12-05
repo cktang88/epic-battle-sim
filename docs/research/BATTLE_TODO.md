@@ -14,6 +14,7 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [wip mc_ 2026-12-05; collapse_file_k in at 0] Killing at the collapse (melee_collapse_report.md): a foot body that breaks in hand contact lost no men at the break (collapse_k 0), so the losers' dead came only from horse pursuit and were short where there was none (Agincourt, Cannae, Marathon, Pharsalus, Pydna, Thermopylae, Hastings below band). Krentz 1985 read (OCR): winners ~5%, losers ~14% dead, little pursuit -> `collapse_file_k`: 0.72 dead per file in contact with formed foot (0.09 x 8 deep). 15 x 4 -7.7 (neutral); gate pending.
 - [wip formations; audit 5d781bf; sup_line_k/obj_taken_k in at 0 (aface62), both gated 15 x 24 (+0.4, -0.7), flips parked on the landing guard] Formation audit (scripts/analysis/formation_audit.py, formation_audit_report.md): of formed men
   out of the fight, faults (far from the fight, queued behind friends, facing off the enemy front) 0.27 of men x
   minutes at main, 15 x 4. Causes: (1) sup_hold behind any friend for good (Austerlitz Perm Musketeers 08:02-13:16

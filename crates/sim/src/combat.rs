@@ -3931,6 +3931,10 @@ impl World {
     /// (collapse_k) The blow that falls on a body at the moment it breaks with an unbroken enemy
     /// at push of spear: see Tuning::collapse_k.
     pub fn collapse_hit(&mut self, i: usize) {
+        if self.tun.collapse_file_k > 0.0 {
+            self.collapse_files(i);
+            return;
+        }
         if self.tun.collapse_k <= 0.0 || !self.els[i].active() {
             return;
         }
@@ -3941,7 +3945,9 @@ impl World {
         let (mut cover, mut faces, mut main) = (0.0f32, 0u8, None::<(usize, f32)>);
         for j in close {
             let o = &self.els[j];
-            if o.side == side || !o.fighting() || o.kind == Kind::Artillery {
+            // the foot in hand contact strike the men who cannot get clear (Krentz's battles are
+            // foot against foot); horse rides fugitives down as they run, which is pursuit's
+            if o.side == side || !o.fighting() || o.kind != Kind::Infantry {
                 continue;
             }
             let ob = self.obb_of(j);
@@ -3985,6 +3991,62 @@ impl World {
         }
         if c > 0.0 {
             self.casualties(i, c, Cause::Pursuit, 1.0);
+        }
+    }
+
+    /// (collapse_file_k) The men cut down where a foot body breaks in hand contact: per file in
+    /// contact with a formed enemy, at most its fighting ranks. See Tuning::collapse_file_k.
+    fn collapse_files(&mut self, i: usize) {
+        let e = &self.els[i];
+        if !e.active() || e.kind != Kind::Infantry || e.men <= 0.0 {
+            return;
+        }
+        let me = e.obb();
+        let (side, width) = (e.side, e.width.max(1.0));
+        let fi = &self.reg.formations[e.form];
+        let (file_w, fr) = (fi.file_w.max(0.3), fi.melee_ranks.min(e.ranks).max(1.0));
+        let mut close: Vec<usize> = Vec::new();
+        self.grid.query(e.pos, me.radius() + 60.0, |j| close.push(j as usize));
+        let gun_i = self.has_firearm(i);
+        let mut cover = 0.0f32;
+        let mut steel = 1.0f32;
+        for j in close {
+            let o = &self.els[j];
+            if o.side == side || !o.fighting() || o.kind == Kind::Artillery {
+                continue;
+            }
+            let ob = self.obb_of(j);
+            if me.gap(&ob) > 5.0 {
+                continue;
+            }
+            // held at the points of an intact longer-weapon hedge, the loser stands beyond the
+            // reach of its own blows and of the hedge's killing: it turns and is out of reach in a
+            // stride (Pydna: "not more than 100" Romans fell, Livy 44.42.8; as held_off for leth_k)
+            let held = self.held_off(j, i, crate::geom::aspect_obb(&ob, &me));
+            cover += o.width * (1.0 - held);
+            // bayonets on both sides: steel seldom crossed (steel_k), the line that broke ran
+            // before the bayonets met
+            if gun_i && self.has_firearm(j) {
+                steel = steel.min(self.tun.steel_k);
+            }
+        }
+        if cover <= 0.0 {
+            return;
+        }
+        let files = (cover.min(width) / file_w).min(e.men / fr.max(1.0));
+        let kill = 0.45;
+        let cas = (self.tun.collapse_file_k * self.tun.collapse_file_dead / kill * files * steel).min(files * fr).min(e.men);
+        let mut rng = self.rng(i as u64, 0xC011F);
+        let c = rng.poisson(cas).min(self.els[i].men);
+        if crate::dbg_env("BSIM_DEBUG_COLLAPSE").is_some() {
+            eprintln!("collapse_files t={:.0} {} men={:.0} files={:.0} steel={:.2} cas={}", self.t, self.els[i].name, self.els[i].men, files, steel, c);
+        }
+        if c > 0.0 {
+            self.kill_over = kill;
+            self.cas_band = 1;
+            self.casualties(i, c, Cause::Melee, 1.0);
+            self.cas_band = 0;
+            self.kill_over = -1.0;
         }
     }
 
