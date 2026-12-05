@@ -140,16 +140,72 @@ Hastings combinations (8 seeds): safety_k + respite_k 1 63.5 (nm 6/8, break 11:5
 + helpless_geo_k 63.4 (12:03). None moves Hastings beyond 8-seed noise: once attrition no longer breaks the wall,
 the army drain, the knights' charges and William's hazard do.
 
-Gate (15 x 24 local, respite_k 1): running at landing time; results in the flip commit.
+### Gate: respite_k 1, 15 battles x 24 seeds (local, seeds 1-24 in six 4-seed chunks, battle fidelity averaged over chunks)
+
+```
+agincourt        82.8 ->   80.7 (-2.1) chunks 6
+austerlitz       76.7 ->   77.4 (+0.7) chunks 6
+cannae           77.1 ->   78.2 (+1.1) chunks 6
+cowpens          71.7 ->   70.7 (-1.0) chunks 6
+cynoscephalae    77.2 ->   77.7 (+0.5) chunks 6
+gaugamela        82.1 ->   82.2 (+0.2) chunks 6
+hastings         62.8 ->   62.2 (-0.6) chunks 6
+hydaspes         74.6 ->   75.9 (+1.4) chunks 6
+leuctra          73.8 ->   72.0 (-1.9) chunks 6
+marathon         84.4 ->   84.9 (+0.5) chunks 6
+pharsalus        82.8 ->   84.3 (+1.5) chunks 6
+pydna            87.2 ->   87.1 (-0.1) chunks 6
+thermopylae      78.6 ->   77.1 (-1.4) chunks 6
+waterloo         80.3 ->   81.0 (+0.8) chunks 6
+zama             80.3 ->   75.3 (-5.0) chunks 6
+sum -5.6
+```
+Not WORSE (threshold +-16). Wall 19:18-19:58 (41 min), each chunk (base + variant, 15 x 4) 357-382 s of run.
+The losses are the mechanism's direct effect: lines hold longer. Zama: the Carthaginian break moves later (09:57 ->
+10:41, chunk 0: car_breaks); Leuctra: the Spartans win more often and the fight reaches the camp (k_no_camp_fight,
+spartan_army_breaks); Agincourt: the French break later (11:59 -> 12:17); Thermopylae: Leonidas is not killed.
+
+Hastings 24 seeds (seeds 1-24, single eval): respite_k 1 + hold_station_k + helpless_geo_k 63.1, English 11 / Normans
+13, English break median **14:57** (base 11:04); hold_station_k + helpless_geo_k alone 63.9, 7/17, 12:31, William lives
+70.8%. With the wall holding into the afternoon, William dies in 14 of 24 (lives 41.7%).
+
+`battlesim inv` with respite_k 1, 15 battles x seeds 1-4: 0 violations in 60 runs.
+
+What the chunk JSONs show (no further runs): Thermopylae's -1.4 is not Leonidas (killed in 1 of 6 chunks' medians in
+the base, 2 of 6 with the switch); the Greeks lose 0.31 against 0.33 and the Persians 0.086 against 0.064 (p50):
+the rearguard recovers between bouts and kills more. Zama: Roman losses p50 0.060 -> 0.104; the hastati stand further
+back at 08:30 (y ~1790-1890 against 1875-1950); the Carthaginian break comes later in 4 of 6 chunks: the
+mercenaries and citizens recover between bouts and the hastati lose more ground. The attackers there charge in again
+at the end of every lull; that is what lull_hold_k addresses.
+
+### William's hazard over a long fight (seed 1, respite_k 1 + hold_station_k + helpless_geo_k)
+
+Killed 12:18 after three horses killed under him (10:40, 10:50, 11:05) and a wound (11:31). The summed hazard
+(BSIM_DEBUG_LEADER) reaches 1.17 by 12:18, ~0.2-0.3 per half hour from 10:00, 95% of it in melee with knight bodies
+in state Steady (the household's s_hold share). Per unit of the loss share of the body he is with, the hazard is
+0.5-0.85, below the law's own calibration (-ln(1 - 4/58) / 0.05 = 1.43 per unit loss share at the winners' 5% dead):
+the per-battle calibration is not too high. What drives it is exposure: chief_post_k puts him with the mounted bodies
+of his post, and he is with six knight bodies in turn (first echelon 5, 1, 2; second echelon 3, 4; one foot body),
+each losing 25-39% by noon (summed loss share 1.27 bodies). So the fault is not taken as a calibration change; the
+open questions are the knights' losses against the wall by noon and whether a commander follows each fresh body into
+contact.
+
+### The stand-off in the lull (`lull_hold_k`)
+
+In a lull the attacker was "Charging" again inside its own lull (decide_attack: d < charge distance), so the lines
+stood 1.5-2.5 m apart. With lull_hold_k 1, foot in its lull and out of hand contact stands (Act::Lull) where its
+step back left it (Sabin p. 14: stepping back "to re-impose the 'safety distance' while brandishing their weapons to
+deter immediate enemy pursuit"): Hastings s1, Breton infantry 2's distance to the enemy in its lulls p50 2.2 -> 7.7 m
+(bout_step_m 8). 4 seeds with respite_k 1: Hastings 63.9 -> 60.2, Zama 71.4 -> 79.6, Thermopylae 75.2 -> 75.8.
+
+Gate for respite_k 1 + lull_hold_k 1 on main 41a7f3b (sup_line_k, obj_taken_k on): running.
 
 ## 7. Open
 
 1. Hastings after the respite: the side's standing army drain before the break (`break_news_k` 2, morale owners),
-   the fyrd breaking before the knights' charges, and William's hazard. The hazard (chief_shield_k) is a per-casualty
-   law from winners' 4/58 C-in-C deaths at ~5% dead; the Normans lose 18-21% here, so his death in 2-3 of 8 seeds is
-   what that law gives a victor of a battle this bloody, not evidence that the per-battle calibration is wrong.
-   Not taken.
-2. The stand-off is not a stand-off: in a lull the lines are 1.5-2.5 m apart and the attacker charges again when it
-   ends. Sabin's "few yards" is bout_step_m 8 m, which the loser's step back does not reach (bend_step / room).
+   the fyrd breaking before the knights' charges, and William's exposure (above: not a calibration fault).
+2. The stand-off: `lull_hold_k` (above) makes it; its gate with respite_k is next.
 3. physio's FIGHT_WORK_SHARE (2/3 of contact time exchanging blows) and the lulls (25-40% of contact time without
    blows) both take pauses out: a consistency item for whoever owns melee_burst_k.
+4. Cowpens is not this cause: its companies spend 4-8 min within 16 m and break under fire at 25-42% loss, in the
+   Napoleonic 25-40% band.

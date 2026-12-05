@@ -3069,6 +3069,13 @@ impl World {
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         let kind = self.els[i].kind;
         let st = self.els[i].state;
+        // (lull_hold_k) in a bout's lull foot keeps the safety distance it stepped back to
+        if self.tun.lull_hold_k > 0.0 && kind == Kind::Infantry && self.els[i].lull_left > 0.0 && !self.els[i].melee_any && !st.fleeing() {
+            let e = &mut self.els[i];
+            e.charge = None;
+            e.act = Act::Lull;
+            return;
+        }
         // (resupply) missile men sent to shoot who have emptied their quivers go back to the carts
         // (camels) for a fresh load, then come on again (Tuning::resupply). Only those ordered to
         // shoot: men sent in to fight hand to hand when their arrows are spent (Agincourt) do not.

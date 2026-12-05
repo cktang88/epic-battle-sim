@@ -1879,6 +1879,14 @@ pub struct Tuning {
     ///     rec_k0): "a lull lets men breathe, not forget"; the fear terms as before.
     /// No new number. respite_report.md. 0 = old (a body at close is pressed whether or not struck).
     pub respite_k: f32,
+    /// (lull_hold_k) 1 = foot in a bout's lull (lull_left > 0) that is not in hand contact stands where
+    /// its step back left it, facing the enemy, until the lull ends: it does not march or charge
+    /// straight back in. Sabin (JRS 90, 2000, p. 14 [V]): the loser of a flurry steps back "to
+    /// re-impose the 'safety distance' while brandishing their weapons to deter immediate enemy
+    /// pursuit", and the stand-off at that distance is the default state (pp. 14-16). Without it the
+    /// attacker is 'Charging' again inside its own lull (Hastings s1, Breton infantry 2: back 2-3 m,
+    /// then forward), so the lines stand 1.5-2.5 m apart through a lull, not bout_step_m. 0 = old.
+    pub lull_hold_k: f32,
     /// (retire_face_k) 1 = a formed foot body falling back under orders (mode withdraw) while an
     /// enemy's points still hold it (pedem, set by combat.rs pedem_referre when a hedge or bayonets
     /// hold it off) steps back facing that enemy at its walk (ut.walk x formation speed x (1 -
@@ -3318,6 +3326,7 @@ impl Default for Tuning {
             throw_close_k: 1.0,
             helpless_geo_k: 0.0,
             respite_k: 0.0,
+            lull_hold_k: 0.0,
             hold_station_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
