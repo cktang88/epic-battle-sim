@@ -706,6 +706,12 @@ heldout/           held-out validation battles and results
    0.456, Marathon Persians 0.065 -> 0.121, Hastings English 0.157 -> 0.223). Not yet on: holes and the formation
    audit's far-from-the-fight share get worse at Waterloo and Austerlitz, untraced (melee_collapse_report.md).
 6. Formation fixes `sup_line_k` and `obj_taken_k` (gates passed): on by default once the revert guard allows.
+6a. Recovery between bouts (`respite_k`, landed at 0): a line face to face with the enemy now gets back nerve in
+   the share of the time no blows reach it (Sabin JRS 2000 p. 16: recovery at the safety distance; du Picq's
+   breathing spells), not only once the enemy is 16 m off; an enemy body taking over without a pause gives none.
+   15 x 24 -5.6 (not worse; Zama -5.0, Leuctra -1.9, Pharsalus +1.5). With `lull_hold_k` (foot keeps the safety
+   distance through its lull instead of charging straight back in) being gated. Flip parked on the revert guard
+   (respite_report.md).
 7. Queued battle work: Hastings, Hydaspes, Cynoscephalae and Cannae deep passes; Leuctra's Spartiate rally; the
    Cannae line resting on the river; Gaugamela's gap check; Waterloo's Vivian/Vandeleur move and Prussian timings;
    Agincourt's vanguard in the press.
@@ -713,9 +719,10 @@ heldout/           held-out validation battles and results
 **Known problems** (current open items per battle from `docs/research/BATTLE_TODO.md`; scores from the table above):
 - **Hastings (62.6):** the English break before noon (median 11:04 over 24 seeds) against the sourced 16:00-18:30.
   The fyrd's front-rank fatigue (0.18 to 0.84 in 20 min) is not the cause: with it removed the wall breaks earlier.
-  What breaks it is the loss drain, never recovered while the Norman bodies take turns against it for 60-90 min,
-  on a crest so flat that the wall gets no slope advantage. With safety_k on the wall holds, but Duke William is
-  then killed in most runs. The leader checks and the feigned flights follow from the early break
+  What broke it was the loss drain, never recovered between bouts; with `respite_k` (off by default) the lulls give
+  nerve back, and with hold_station_k and helpless_geo_k as well the wall breaks at a median 14:57 (24 seeds). Then
+  Duke William dies in 14 of 24 runs: not a calibration fault (his hazard per unit of loss is below the law's), but
+  exposure, riding with six knight bodies in turn as each bleeds 25-39% against the wall by noon. The leader checks and the feigned flights follow from the early break
   (circ_hastings_report.md, Deep pass 2).
 - **Cowpens (71.7, 24 seeds on 4e9700b):** the British army breaks at 07:19-07:54 (median 07:28) against ~07:50-08:00,
   so every keyframe after 07:35 fails: the front-line companies rout one by one at 07:06-07:12 at 25-30% loss. The
