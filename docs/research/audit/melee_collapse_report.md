@@ -62,4 +62,97 @@ Default 0: `battlesim eval` 15 battles x seeds 1-4 `--json` byte-identical to 49
 
 15 x 4 seeds 1-4: sum -7.7 (thr 40), neutral. Per battle: Agincourt -1.5, Austerlitz +1.1, Cannae +1.4, Cowpens -0.8,
 Cynoscephalae -3.9, Gaugamela -0.6, Hastings -1.3, Hydaspes +0.5, Leuctra -3.4 (Spartan win 1/4), Marathon -1.1,
-Pharsalus +0.2, Pydna -0.5, Thermopylae -1.2, Waterloo +1.8, Zama +1.7. Gate (24 seeds, inv, audits): section 5.
+Pharsalus +0.2, Pydna -0.5, Thermopylae -1.2, Waterloo +1.8, Zama +1.7.
+
+## 5. Gate (local, seeds 1-24, base 4950de2 binary vs 067735b binary with `{"collapse_file_k":1}`)
+
+**15 x 24: sum +2.5 (threshold 16), not worse.**
+
+| battle | base | collapse_file_k 1 | delta | winners base -> variant |
+|---|---|---|---|---|
+| Agincourt | 81.3 | 81.2 | -0.1 | en 18 fr 6 -> en 19 fr 5 |
+| Austerlitz | 66.4 | 66.8 | +0.4 | fr 23 -> fr 23 |
+| Cannae | 65.7 | 66.8 | +1.1 | car 24 -> 24 |
+| Cowpens | 63.4 | 62.3 | -1.1 | us 22 -> 22 |
+| Cynoscephalae | 70.5 | 70.2 | -0.3 | rom 17 -> 21 |
+| Gaugamela | 77.4 | 77.5 | +0.1 | mac 24 -> 24 |
+| Hastings | 59.4 | 59.8 | +0.4 | nm 17 -> 21 |
+| Hydaspes | 70.7 | 71.9 | +1.2 | mac 23 -> 24 |
+| Leuctra | 68.6 | 69.5 | +0.8 | boeotian 20 -> 20 |
+| Marathon | 79.5 | 79.5 | +0.0 | greek 24 -> 24 |
+| Pharsalus | 80.6 | 80.0 | -0.6 | cae 22 -> 21 |
+| Pydna | 77.2 | 76.7 | -0.5 | rom 24 -> 24 |
+| Thermopylae | 73.5 | 73.8 | +0.3 | persian 21 -> 22 |
+| Waterloo | 76.2 | 77.5 | +1.4 | al 24 -> 24 |
+| Zama | 77.1 | 76.3 | -0.7 | rom 24 -> 24 |
+
+No battle loses more than seed noise (largest -1.1, Cowpens). The historical winner wins more often at Hastings and
+Cynoscephalae. Leuctra's Spartan wins (4 of 24 in both) come from the Boeotian army breaking after Epaminondas is
+killed in the column's front (s4, 14:32): the leader hazard, present in the base too (seed0 9 chunk).
+
+`battlesim inv` 15 x seeds 1-4 with the switch on: all counts 0 (friend_ovl, xcross, enemy_in, fug_in, stuck,
+teleport/cap, leader).
+
+**Realism audit** (scripts/analysis/realism_audit.py, 120 s snaps, seeds 1-2, sums over 15 battles):
+face3_pct 292.8 -> 285.8, idle_off 6.42 -> 5.20, drift_idle 0.22 -> 0.21, spread 234.8 -> 227.0, rout_thru 0.04 ->
+0.01, overlap/xcross 0 -> 0; **holes 15.29 -> 16.29 (worse)**. The holes rise is at Waterloo (2.40/2.63 ->
+3.86/3.53; seeds 3-4 3.11/3.71 -> 3.84/3.98) and Austerlitz (s2 1.90 -> 2.81; s3-4 1.38/1.41 -> 2.28/2.10), where
+the mechanism adds only 2-11 men a break (steel_k 0.05, ~45 events at Waterloo s3), while the ancient battles
+improve (Pharsalus 3.60 -> 2.17, Hastings 1.38 -> 0.54, Cynoscephalae 3.00 -> 2.77). Not traced further: the small
+musket-era lumps reach the line through the loss and fear terms of morale, not geometry; the mechanism is
+consistent with steel_k but its musket-era share is not separately sourced.
+
+**Formation audit** (formation_audit.py, seeds 1-2): fault share FAR 0.141 -> 0.168, CLUTTERED 0.088 -> 0.093,
+MISFACED 0.034 -> 0.032. Men-weighted; the FAR rise is Austerlitz (0.265 -> 0.340); per battle FAR falls in 8
+(Thermopylae 0.142 -> 0.017, Pydna 0.090 -> 0.017, Leuctra 0.191 -> 0.122, Hastings 0.069 -> 0.035) and rises in 5.
+
+**Not flipped.** The A/B passes, inv is 0, but holes and the formation FAR share are worse (Waterloo, Austerlitz),
+and the default line is less than 3 days old (the landing guard). The flip is parked:
+/tmp/claude-0/dpm/melee_collapse_flip.patch (tuning.rs `collapse_file_k: 0.0` -> `1.0`).
+
+## 6. Casualty bands, 24 seeds (mean of the 4-seed medians; base -> collapse_file_k 1)
+
+| battle | checkpoint | band | base | variant |
+|---|---|---|---|---|
+| Leuctra | spartiates_dead | 0.50-0.65 | 0.375 | 0.456 |
+| Leuctra | lacedaemonian_wing_dead | 0.36-0.50 | 0.368 | 0.437 |
+| Leuctra | spartan_allies_dead | 0-0.04 | 0.193 | 0.212 |
+| Leuctra | boeotian_side_dead | 0.005-0.05 | 0.010 | 0.024 |
+| Marathon | mar_pers_killed | 0.22-0.30 | 0.065 | 0.121 |
+| Marathon | persian_losses | 0.22-0.60 | 0.182 | 0.299 |
+| Hastings | en_losses (killed) | 0.38-0.70 | 0.157 | 0.223 |
+| Hastings | nm_losses (killed) | 0.10-0.30 | 0.049 | 0.069 |
+| Pharsalus | pom_killed | 6,000-15,000 | 4,855 | 5,995 |
+| Cynoscephalae | cyn_mac_killed | 0.25-0.36 | 0.371 | 0.341 |
+| Cynoscephalae | cyn_rom_killed | 0.019-0.032 | 0.106 | 0.093 |
+| Hydaspes | hyd_mac_killed | 0.01-0.07 | 0.007 | 0.013 |
+| Zama | zm_rom_killed | 0.02-0.08 | 0.022 | 0.033 |
+| Pydna | pyd_mac_killed | 0.55-0.85 | 0.367 | 0.357 |
+| Cannae | rom_killed_livy | 0.60-0.85 | 0.400 | 0.397 |
+| Thermopylae | spartans_killed | 0.90-1.00 | 0.429 | 0.395 |
+| Agincourt | fr_killed_total | 0.30-0.50 | 0.136 | 0.130 |
+| Cowpens | cp_br_killed | 0.08-0.11 | 0.108 | 0.142 |
+
+Moved into or toward the band: Spartiates, the Lacedaemonian wing, Marathon's Persians, Hastings both sides,
+Pharsalus, Cynoscephalae Macedonians, Hydaspes Macedonians. Unchanged where the loser's dead are not a break in
+contact: Cannae and Thermopylae (encircled bodies that do not rout but are destroyed where they stand: press_k and
+the surrender/pursuit owners), Agincourt (the French van packed, press_k), Pydna (the phalanx broken by the
+Romans in its gaps, then the off-map pursuit). Cowpens British killed rises above band (horse excluded and steel_k
+between muskets, so through the battle's course, not the lump; not traced).
+
+## 7. The per-engaged-man rate
+
+Krentz's table confirms the 5% winners' figure and its spread (3-10%) used for melee_mult (tuning.rs). The engine's
+hoplite winners lose less than that (Leuctra Boeotians 0.010, Marathon Greeks 0.006 vs 0.012-0.03), which a shorter
+hoplite fight (one rate for 150 min) would explain; Roman and Norman winners are at or above band (Pydna 0.015 vs
+0.002-0.005, Cynoscephalae 0.106 vs 0.019-0.032, Pharsalus 1,510 vs 200-1,200). No single change to the rate moves
+all of these toward their bands, so it is left as it is. The Leuctra Spartiate deficit after this switch (0.456 vs
+0.50-0.65) is the fight about the king before the break (13.5 of circ_leuctra_report.md), not the rate per man.
+
+## 8. Cowpens loss-drain morale (second item of the brief)
+
+Not taken on: the 7th Foot company that breaks first loses 24 of 85 (28%) in about five minutes of fire from front
+and flank (circ_cowpens_report.md, deep pass) and routs; no source read says regulars stood longer under that, so
+the evidence does not show the drain is wrong. American killed 0.029 vs 0.008-0.016 is fire's killed share 0.25
+(Napoleonic aggregate 1:2.5-3, loser_wounded.md 2) against Cowpens' own 25 killed : 124 wounded (0.17) and a total
+loss already near the top of its band (0.12 vs max 0.15): an era/battle killed share, not the morale drain. Open.
