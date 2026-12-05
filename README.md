@@ -370,7 +370,9 @@ collision.
 1. **Command:** script entries fire (on a clock time or a condition; conditions such as `routed` or `fought` are
    latched events), orders are distributed down the hierarchy, and leaders move to their posts. The
    commander-in-chief rides with his household, which shields him according to the state of the press around
-   it; a rumour of his death spreads, and is corrected when he shows himself.
+   it; a rumour of his death spreads, and is corrected when he shows himself. A command whose attack on a place is
+   done, with nothing more for it in the plan, is sent on by its commander (if he is attacking) against the nearest
+   enemy still in the field (`obj_taken_k`; in the engine at 0, gate passed, flip pending).
 2. **Perception:** what each body can see is computed from line of sight over terrain, fog, darkness, smoke and
    dust blown into its face. A wood or village screens sight, except the patch the viewer or the target stands in
    (`los_own_k`). A body hidden behind its own side's bodies is not seen, and one first seen inside
@@ -389,7 +391,9 @@ collision.
      along its path.
    - Formed bodies dress on their neighbours and wheel at physical rates, and a line bends where a neighbour
      blocks its step back. Loose bodies turn on their own ground. A march held up by a formed friend halts behind it
-     (`march_hold_k`), and ranked horse at the halt faces about by threes (`cav_about_k`).
+     (`march_hold_k`), and ranked horse at the halt faces about by threes (`cav_about_k`). Behind a friend that is
+     not its own line (another command's body at its post) it side-steps round that body's nearer open flank after
+     half a minute (`sup_line_k`; in the engine at 0, 24-seed gate neutral, flip pending).
    - Passage of lines: light troops fall back through their own line as it closes, reliefs pass through the
      intervals, and formed foot opens lanes for its own horse going in to the charge.
    - Fugitives head for the intervals of a formed friend and look for a way round obstacles. Fugitives inside a
@@ -502,6 +506,14 @@ See `docs/design/modeling_principles.md`. In short:
 
 When a run diverges from history, the workflow is: trace, find the mechanism, compare it with how real
 troops behaved, and fix the model.
+
+**Formation audit:** `scripts/analysis/formation_audit.py DIR [--battles=..] [--dump=F]` reads `battlesim run --snap`
+records (`<battle>_<seed>.jsonl[.gz]`) and flags every formed body out of the fight that stands far from it, queued
+behind a friend, or facing off the enemy's front, with why (its order, mode, sup_hold, scripted orders still to
+come), separating sourced reserves, stations and exceptions from faults; per side it measures the two fronts
+(parallelism, holes, bodies set back, share of men in the front, second line, queued) at t=0 and through the fight,
+and tests the sourced exceptions (Leuctra's refusal, Cannae's crescent and wheel, Zama's horse, Pharsalus' lines)
+(docs/research/audit/formation_audit_report.md).
 
 **Physical-realism audit:** `scripts/analysis/realism_audit.py F.jsonl --every=SECONDS [--detail]` checks a
 battle record for things that cannot happen on a real field, whatever the score. It runs over all 15 battles in
