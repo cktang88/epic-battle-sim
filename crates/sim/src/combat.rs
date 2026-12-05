@@ -2945,6 +2945,14 @@ impl World {
         } else {
             (cas_a, cas_b)
         };
+        // (respite_k) the share of the tick in which blows reached each body
+        if self.tun.respite_k > 0.0 {
+            for (y, o, asp_y, hit_y) in [(a, b, asp_a, hit_a), (b, a, asp_b, hit_b)] {
+                let d = if self.tun.safety_k > 0.0 { self.standoff_duty(y, o, asp_y, hit_y) } else { 1.0 };
+                let e = &mut self.els[y];
+                e.blow_duty = e.blow_duty.max(d);
+            }
+        }
         if crate::dbg_env("BSIM_DEBUG_MTERMS").is_some() {
             for (y, x, asp_y, asp_x, hit_y, hit_x, p, bdef, cas) in [(b, a, asp_b, asp_a, hit_b, hit_a, pa.0, bdef_b, cas_b), (a, b, asp_a, asp_b, hit_a, hit_b, pb.0, bdef_a, cas_a)] {
                 let tm = self.melee_terms(x, y, w, asp_x, asp_y, hit_x);

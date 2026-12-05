@@ -336,6 +336,14 @@ impl World {
             } else {
                 1.0
             };
+            if let Some(n) = crate::dbg_env("BSIM_DEBUG_LULL") {
+                let e = &self.els[i];
+                if e.name.starts_with(n) && !e.state.fleeing() && e.men > 0.0 {
+                    let (nn, nd) = e.nearest_enemy.map(|(j, d)| (self.els[j as usize].name.as_str(), d)).unwrap_or(("-", -1.0));
+                    let cs: Vec<&str> = e.contacts.iter().map(|c| self.els[c.0 as usize].name.as_str()).collect();
+                    eprintln!("lull\t{:.0}\t{}\t{}\t{:.0}\t{}\t{:.1}\t{}\t{:.4}\t{:.1}\t{:.0}\t{:.3}\t{:.3}\t{:.0}\t{:.3}\t{:.2}\t{:.2}\t{:.1}\t{:.1}\t{:?}", self.t, e.name, e.melee_any as u8, e.lull_left, nn, nd, cs.join("|"), e.morale, e.men, e.men0, e.cas_tick, e.incoming_tick, self.t - e.beaten_t, e.fatigue_front(), e.officers, e.cohesion, e.pos.x, e.pos.y, e.act);
+                }
+            }
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;
@@ -552,6 +560,17 @@ impl World {
             // Picq), but cannot undo the blows themselves: men being cut down and driven back face
             // to face (the loss and push terms) lose heart whatever their officers do
             let blow_only = tun.contact_rec_k >= 3.0 && at_close && !relax;
+            // (respite_k) the share of this tick in which the body exchanged no blows (no melee pair
+            // struck it, or only the flurries' share of the time under safety_k), whoever stands a
+            // few paces off; a body being pushed back is not resting
+            let respite = if tun.respite_k > 0.0 && blow_only && e.push_tick <= 0.0 { (1.0 - e.blow_duty).clamp(0.0, 1.0) } else { 0.0 };
+            // (respite_k 2) in it the blow terms close toward the target at the face-to-face relax rate
+            let rk_resp = if respite > 0.0 && tun.respite_k >= 2.0 {
+                let k = tun.rec_k0 * (0.4 + 0.6 * e.officers) * (0.5 + e.quality) * (1.0 + aura) * if support { 1.0 + tun.rec_support } else { 1.0 } * (1.0 + fb).max(0.5) * tun.rec_contact;
+                (k, (e.morale0 + 0.08 * aura).min(1.0))
+            } else {
+                (0.0, 0.0)
+            };
             let losing = tun.contact_rec_k < 2.0 || self.t - e.beaten_t < 3.0 * tun.bout_lull_s;
             if at_close && losing && tun.contact_rec_k > 0.0 && !blow_only && !relax {
                 rec *= (1.0 - tun.contact_rec_k.min(1.0)).max(0.0);
@@ -613,7 +632,16 @@ impl World {
                     // the leaders' recovery soaks up: the body is being crushed and struck
                     let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick) + wf[b] * m_unans * (unans_share - unans_fire).max(0.0);
                     let other = (drain_b[b] - blow).max(0.0);
-                    m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - wb[b] * shock
+                    let m_bo = m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - wb[b] * shock;
+                    if respite <= 0.0 {
+                        m_bo
+                    } else if tun.respite_k < 2.0 {
+                        // (respite_k 1) in the respite the ordinary recovery offsets the blows too
+                        let m_ord = m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock;
+                        (1.0 - respite) * m_bo + respite * m_ord
+                    } else {
+                        m_bo + respite * rk_resp.0 * (rk_resp.1 - m).max(0.0) * dtm
+                    }
                 } else {
                     m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock
                 };

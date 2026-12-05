@@ -176,6 +176,9 @@ pub struct Element {
     pub push_tick: f32,
     /// Scratch: share of the front already engaged by melee contacts this tick (capped at 1).
     pub engaged_share: f32,
+    /// (respite_k) share of this tick in which blows reached the body (1 = in hand contact, or the
+    /// flurries' share under safety_k; 0 = none)
+    pub blow_duty: f32,
     pub x_eng: [f32; 3],
     /// Scratch (instrumentation): melee contact widths used this tick, (enemy idx, aspect, width m).
     pub contact_w: Vec<(u32, u8, f32)>,
@@ -1245,6 +1248,7 @@ impl World {
                 push_tick: 0.0,
                 seek_flanks: false,
                 engaged_share: 0.0,
+                blow_duty: 0.0,
                 x_eng: [0.0; 3],
                 contact_w: Vec::new(),
                 x_home: None,

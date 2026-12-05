@@ -121,3 +121,28 @@ Zhmodikov (as summarised p. 14): long missile stand-offs, sword play "minutes or
 steps back `bout_step_m` (8 m) and both pause `bout_lull_s` (90 s); chance per minute `bout_end_k` x
 push magnitude. Not available to a body taken in flank or rear or breached. Sim targets from this
 doc: melee before a break of an hour or more; victors <=5% dead; wounded > killed.
+
+## Pass 3: recovery between bouts (lull_, 2026-12-05)
+Question: a line attacked in waves, when does it recover? Read: Sabin pp. 7, 12, 14-16 (same OCR) [V]; du Picq,
+Battle Studies (Gutenberg #7294, local text) [V].
+
+- **Where recovery happens.** Sabin p. 16: when flurries are not decisive, "sheer physical and nervous exhaustion,
+  coupled with the killing or wounding of the key junior leaders ... would lead the two sides to separate back to the
+  default stand-off"; packing and flank or rear attacks removed "their ability to re-establish the 'safety distance'
+  and so to recover their cohesion and fighting effectiveness". The recovery is at the safety distance (a few
+  yards), i.e. as soon as the blows stop, not when the enemy has gone far off.
+- **Mutual pauses.** du Picq I.3: "that mutual weariness which brings about, with tacit accord, falling back for a
+  breathing spell on both sides in order again to take up the battle"; the Combat of the Thirty, "a halt, a rest in
+  the combat, when the two parties became exhausted". Goldsworthy via Sabin p. 12; Appian BC 3.68 (not re-read).
+- **Fresh troops.** Sabin p. 7: the multiple-line system existed "to allow fresh troops to replace or reinforce tired
+  ones in the front line itself"; the advantage of "fresh men fighting tired ones" belongs to the side that rotates.
+- **Rates.** Not found: no source gives a recovery rate in a lull, a lull length, or a stand-off distance in metres.
+
+| Parameter | Value | Confidence | Source |
+|---|---|---|---|
+| Recovery starts | when blows stop (at the safety distance) | Medium (qualitative) | Sabin p. 16 [V] |
+| Mutual pause | both sides exhausted, tacit | Medium (qualitative) | du Picq I.3 [V]; Sabin p. 16 [V] |
+| Defender's rest from enemy rotation | none | Medium (qualitative) | Sabin p. 7 [V] |
+| Recovery rate in a lull | not found | - | - |
+
+Engine use: `respite_k` (tuning.rs; audit/respite_report.md).

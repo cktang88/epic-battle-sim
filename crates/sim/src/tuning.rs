@@ -1853,6 +1853,32 @@ pub struct Tuning {
     /// packed 1.0, took the whole m_unanswered from 10:04 and routed at 10:12 with its front still
     /// fighting (circ_hastings_report.md, phase pass). 0 = old (the whole packed share).
     pub helpless_geo_k: f32,
+    /// (respite_k) When a face-to-face body counts as relieved. Under contact_rec_k 3 a body "at close"
+    /// (in hand contact, in a bout's lull, or with a formed enemy within 2 x bout_step_m) never
+    /// recovers the blow terms (losses, being pushed), so a line that stands through bout after bout
+    /// gets nothing back in the pauses: the loss drain runs on through every lull (Hastings seed 1,
+    /// fyrd W1: -0.47 morale in 51 min of blows and -0.19 more in 21 min of lulls; lulls are 25-40%
+    /// of a fyrd body's contact time). Sabin (JRS 90, 2000, pp. 14-16 [V]): the default state of two
+    /// lines is the stand-off at the 'safety distance' of a few yards, broken by brief flurries; it
+    /// is stepping back to that distance that lets troops "recover their cohesion and fighting
+    /// effectiveness" (p. 16), and what made flank and rear attacks deadly was that they took it
+    /// away. Goldsworthy (Roman Army at War, via Sabin p. 12) and Appian BC 3.68: the lines drew
+    /// apart "to catch their breath"; du Picq (Battle Studies I.3 [V]): "mutual weariness which brings
+    /// about, with tacit accord, falling back for a breathing spell on both sides in order again to
+    /// take up the battle". So the respite is the body's own, measured by the blows it takes, not by
+    /// how far off the enemy stands: the share of a tick in which no melee pair strikes it
+    /// (1 - blow_duty: 0 in hand contact, 1 in a bout's lull or at the safety distance, 1 - the
+    /// flurries' share `standoff_duty` under safety_k), and none while it is being pushed back. A
+    /// fresh enemy body that takes over the same frontage without a pause gives no respite (no tick
+    /// free of blows). In the respite share:
+    /// 1 = the ordinary recovery (officers, leader, support, formation; m_recover quartered while
+    ///     under fire or in contact) offsets the blow terms as it already does the fear terms;
+    /// 2 = the blow terms are recovered only by closing the gap to the target at the face-to-face
+    ///     rate of the gap-closing law, k = rec_k0 (0.4 + 0.6 officers)(0.5 + quality)(1 + aura)
+    ///     (1 + rec_support [support])(1 + fb) x rec_contact (morale_cohesion.md 7 and 9.1, see
+    ///     rec_k0): "a lull lets men breathe, not forget"; the fear terms as before.
+    /// No new number. respite_report.md. 0 = old (a body at close is pressed whether or not struck).
+    pub respite_k: f32,
     /// (retire_face_k) 1 = a formed foot body falling back under orders (mode withdraw) while an
     /// enemy's points still hold it (pedem, set by combat.rs pedem_referre when a hedge or bayonets
     /// hold it off) steps back facing that enemy at its walk (ut.walk x formation speed x (1 -
@@ -3291,6 +3317,7 @@ impl Default for Tuning {
             barred_k: 1.0,
             throw_close_k: 1.0,
             helpless_geo_k: 0.0,
+            respite_k: 0.0,
             hold_station_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,

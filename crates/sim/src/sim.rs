@@ -30,6 +30,7 @@ impl World {
             e.press_out_prev = e.press_out;
             e.press_out = 0.0;
             e.engaged_share = 0.0;
+            e.blow_duty = 0.0;
             e.x_eng = [0.0; 3];
             e.contact_w.clear();
             e.seg_engaged = [0.0; NSEG];
