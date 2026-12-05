@@ -85,3 +85,23 @@ before: docs/img/cannae_closeup.png.
   still blocks: the maniple is the sub-unit. Whether the century (half-maniple, side by side) should be the cell is a
   source question for phase 2.
 - Loose screens crossing each other: the men pass through each other's files (occ_pair); drawn scattered now.
+
+## 5a second pass (lattice_k 3, default 0)
+
+Claims, each checkable (k0 is byte-identical to main: 15 x 4 `eval --json`, timing keys aside):
+
+1. **Thermopylae at k3 lost 6.8 because the dismissed allies could not leave the pass.** Seed 1, `battlesim run
+   scenarios/thermopylae.json --seed 1 --trace peloponnesians`: at k0 Arcadians 1 passes x 2342 at 06:14 and is at
+   x 2843 by 06:20; at k3 (07b38fc) it stops at x 2342 from 06:14 to the end, Mantineans at x 2209. The map's passage
+   at x 2400 is 50 m (sea below y 340, cliff above y 390, scenario features); the Arcadians' front is 63 m. k0's box
+   crosses (ground_len tests only the centre against water and cliff); k3's cells are held off sea and cliff and the
+   frame fit pulls the frame back by what the march carried (BSIM_DEBUG_MV: displace reports 1.75 m a tick, the frame
+   does not advance). Counterfactual: with `defile_deepen` / `defile_restore` / the oblique step all bodies are off
+   the map side by 06:20 (x 2817-3033) and k_allies_gone / allies_dismissed pass. Thermopylae 24 seeds: 78.6 -> 85.5.
+2. **inv residues from pairs found once a tick.** Zama s2 t=4226 Hastati W 5/6: cell overlap 1.08 m after the hard
+   pass, the pair absent from the hard pass's list because Hastati W 6's cells were put back 13 m (to where they stood
+   before the re-dress) after the pairs were found (centroid distance 51.3 > reach 50.1). Re-finding pairs before
+   the contact sweeps and the hard pass (with that reach) clears it; Pydna s1 likewise (t=6312 Ala dextra triarii 5).
+3. **Gate** (local, fastrel): 15 x 24 at k3 vs main +12.6 (threshold 16). Audit seeds 1-2 (`--cells` for k3):
+   drift_idle 0.24 -> 0.70 worse (not adoptable), xcell_f 0.68 -> 0.04, xself 16.7 -> 12.3, face 103 -> 90.5.
+   inv seeds 1-4: residues listed in lattice.md 6.

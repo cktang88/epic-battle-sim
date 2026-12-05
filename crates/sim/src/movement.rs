@@ -159,6 +159,9 @@ impl World {
                 }
             }
             if self.tick % 15 == (i as u64 % 15) && self.els[i].form_left <= 0.0 {
+                if self.lat_body(i) {
+                    self.defile_restore(i);
+                }
                 let mut c = self.els[i].clone();
                 self.recompute_dims(&mut c);
                 let fa = self.formed_body(i);
@@ -821,7 +824,25 @@ impl World {
             let so_on = self.ha_standoff_on(i) || (self.tun.jav_horse > 0.0 && self.jav_horse_kind(i));
             // (phys.rs) the step is a displacement like any other: within the tick's pace, and
             // stopped at contact with a formed body
+            let want = step;
+            // (lattice_k 3) a defile closed on one flank only: the body takes the oblique step
+            // (half-left or half-right, 45 degrees off its front: the drill books' oblique march,
+            // Règlement 1791 [S]) away from that flank toward the open passage
+            if !fleeing && want > 0.0 && self.lat_body(i) {
+                let (a, b) = self.defile_sides(i, self.els[i].pos, step_dir, self.els[i].width, want.max(1.0));
+                if a != b {
+                    let away = if a { step_dir.perp() * -1.0 } else { step_dir.perp() };
+                    let d2 = (step_dir + away) * std::f32::consts::FRAC_1_SQRT_2;
+                    if self.ground_len(i, d2, want) >= want {
+                        step_dir = d2;
+                    }
+                }
+            }
             let step = self.displace(i, step_dir * step, crate::phys::Cause::March).len();
+            // (lattice_k 3) held at a defile: the body doubles into depth to pass it
+            if !fleeing && self.lat_body(i) {
+                self.defile_deepen(i, step_dir, want);
+            }
             let e = &mut self.els[i];
             e.vel = step_dir * (step / dt);
             if !self.terrain.in_bounds(e.pos) {
@@ -1540,6 +1561,12 @@ impl World {
                 && self.formed_body(j)
                 && cur_obb.gap(&self.obb_of(j)) >= 0.0
                 && !self.passing_lines(j);
+            // (lattice_k 3) a formed friend's ground is its cells, its box only their fit
+            let gw_wall = if o.side == side && self.lat_body(j) && !self.lat_body(i) {
+                gw && self.tun.loose_gw_k > 0.0 && loose && !fleeing && !o.state.fleeing() && self.obb_cells_gap(j, &cur_obb) >= 0.0 && !self.passing_lines(j)
+            } else {
+                gw_wall
+            };
             let room = room || press_wall;
             let room = room || gw_wall;
             let occ_pair = room && self.tun.occ_k > 0.0 && (big(e.kind) || big(o.kind)) && (self.beast_body(i) || self.beast_body(j));
@@ -1550,6 +1577,9 @@ impl World {
                     mine.gap(&self.obb_of(j))
                 }
             };
+            let gj0 = gj;
+            let cells_j = !occ_pair && o.side == side && self.lat_body(j) && !self.lat_body(i);
+            let gj = |mine: &crate::geom::Obb| -> f32 { if cells_j { self.obb_cells_gap(j, mine) } else { gj0(mine) } };
             // (lattice_k 3) a formed friend whose cells hold this body's: the dry run of the cells'
             // move below (cell_resolve) says how far the step goes, not the boxes
             if room && o.side == side && self.lat_pair(i, j) {

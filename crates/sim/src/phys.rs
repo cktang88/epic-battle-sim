@@ -103,6 +103,8 @@ pub struct PhysState {
     pub marched: bool,
     /// (occ_k) a loose body crowded onto its friends' ranks, stepping to room (`uncrowd`)
     pub crowded: bool,
+    /// (lattice_k 3) ranks added to pass a defile (`defile_deepen`), given back beyond it
+    pub defile: f32,
 }
 
 /// Counts kept by the invariant checker over a run.
@@ -204,6 +206,9 @@ const RELIEF_KNOT_S: f32 = 300.0;
 
 /// Whether the occupied grounds of a and b overlap by more than the invariants' 0.25 m.
 fn oa_gap_neg(w: &World, a: usize, b: usize) -> bool {
+    if w.loose_on_cells(a, b) {
+        return w.loose_cells_gap(a, b) < -0.25;
+    }
     w.occ_gap_axis(a, b).0 < -0.25
 }
 
@@ -403,6 +408,8 @@ impl World {
             }
         }
         let g = if both_formed { ea.obb().gap(&eb.obb()) } else { self.occ_gap_axis(a, b).0 };
+        // (lattice_k 3) a loose body against a formed friend: against the friend's cells
+        let g = if self.loose_on_cells(a, b) { self.loose_cells_gap(a, b) } else { g };
         // (lattice_k 3) formed friends stand on each other's ground where their cells do
         let g = if both_formed && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };
         if g >= 0.0 {
@@ -450,6 +457,30 @@ impl World {
         }
     }
 
+    /// (lattice_k 3) One of a, b a loose body of men and the other a formed body whose cells are
+    /// its body: the loose men stand on the ground the cells leave free (an elephant or chariot
+    /// body is still held off a formed friend by the boxes, `collide_len`, and judged by them).
+    pub(crate) fn loose_on_cells(&self, a: usize, b: usize) -> bool {
+        (self.loose_men(a) && self.lat_body(b)) || (self.loose_men(b) && self.lat_body(a))
+    }
+
+    /// (lattice_k 3) The gap between the occupied ground of a body and a formed friend's cells
+    /// (one of a, b a `lat_body`): the least over the cells.
+    pub(crate) fn loose_cells_gap(&self, a: usize, b: usize) -> f32 {
+        let (f, o) = if self.lat_body(a) { (a, b) } else { (b, a) };
+        let oo = self.occ(o);
+        let mut cells = Vec::new();
+        self.cell_obbs(f, &mut cells);
+        let mut g = 1e3f32;
+        for c in &cells {
+            if c.c.dist(oo.b.c) > c.hw + c.hd + oo.b.hw + oo.b.hd + 1.0 {
+                continue;
+            }
+            g = g.min(crate::geom::occ_gap_axis(&oo, &crate::geom::Occ::solid(*c)).0);
+        }
+        g
+    }
+
     /// A loose body of men (open order, not beasts or cars) in the ranks.
     pub(crate) fn loose_men(&self, i: usize) -> bool {
         !self.formed_body(i) && !self.beast_body(i) && self.occ_body(i)
@@ -494,6 +525,20 @@ impl World {
                 continue;
             }
             let o = &self.els[j];
+            // (lattice_k 3) a formed friend's ground is its cells, its box only their fit
+            if self.lat_body(j) {
+                let mut cells = Vec::new();
+                self.cell_obbs(j, &mut cells);
+                for c in &cells {
+                    if !me.surely_clear_of(c.c, 2.0 * c.hw, 2.0 * c.hd, 0.0) {
+                        free -= me.overlap_area(c);
+                    }
+                }
+                if free < 0.0 && stop {
+                    return free;
+                }
+                continue;
+            }
             if me.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 continue;
             }
@@ -990,6 +1035,86 @@ impl World {
         e.pos += dir * l;
         e.ph.causes |= Cause::Lattice as u32;
         dir * l
+    }
+
+    /// (lattice_k 3) Body i's way along `dir` at a defile: whether the ground `look` m ahead of
+    /// its front is impassable under its flank file on the side of `perp()` and on the other side
+    /// (its cells are held off it, lattice.rs `lattice_ground_hold`), with the ground ahead of its
+    /// centre passable; (false, false) otherwise. `w` is the front to test.
+    pub(crate) fn defile_sides(&self, i: usize, p: V2, dir: V2, w: f32, look: f32) -> (bool, bool) {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let mounted = f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+        let bad = |q: V2| self.terrain.in_bounds(q) && self.terrain.move_cost(q, e.kind, false, mounted, self.env.wet) >= 99.0;
+        let fwd = V2::from_bearing(e.facing);
+        if dir.dot(fwd) < 0.7 {
+            return (false, false);
+        }
+        let hw = (0.5 * w - 0.5 * f.file_w.max(0.5)).max(0.0);
+        let front = p + fwd * (0.5 * e.depth + look);
+        if bad(front) || bad(p) {
+            return (false, false);
+        }
+        (bad(front + fwd.perp() * hw), bad(front - fwd.perp() * hw))
+    }
+
+    fn defile_at(&self, i: usize, p: V2, dir: V2, w: f32, look: f32) -> bool {
+        let (a, b) = self.defile_sides(i, p, dir, w, look);
+        a || b
+    }
+
+    /// (lattice_k 3) A formed body held at a defile (`defile_at`: the march made under half its
+    /// step and impassable ground ahead of a flank file, none ahead of its centre) doubles files
+    /// into depth a rank at a time, the flank files falling in behind, so its front fits the
+    /// passage (the evolutions of doubling the depth, Asclepiodotus, Tactics 10 [S]; a phalanx
+    /// "forced to break up" at broken ground, Polybius 18.31.5-7 [S]); never narrower than deep
+    /// (a column is another formation). Returns whether it deepened.
+    pub(crate) fn defile_deepen(&mut self, i: usize, dir: V2, want: f32) -> bool {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        if f.files > 0.0 || f.all_round || e.form_left > 0.0 || !self.defile_at(i, e.pos, dir, e.width, want.max(1.0)) {
+            return false;
+        }
+        let mut c = e.clone();
+        c.ranks = e.ranks + 1.0;
+        self.recompute_dims(&mut c);
+        if c.width < c.depth {
+            return false;
+        }
+        let (r0, w1, d1) = (e.ranks, c.width, c.depth);
+        self.els[i].ranks = r0 + 1.0;
+        if self.reshape_to(i, w1, d1, true) {
+            self.els[i].phs.defile += 1.0;
+            true
+        } else {
+            self.els[i].ranks = r0;
+            false
+        }
+    }
+
+    /// (lattice_k 3) A body that doubled its depth at a defile gives the ranks back, one at a time,
+    /// once its wider front would stand clear of the impassable ground for twice its depth ahead.
+    pub(crate) fn defile_restore(&mut self, i: usize) {
+        let e = &self.els[i];
+        if e.phs.defile < 1.0 || e.form_left > 0.0 {
+            return;
+        }
+        let mut c = e.clone();
+        c.ranks = (e.ranks - 1.0).max(1.0);
+        self.recompute_dims(&mut c);
+        let fwd = V2::from_bearing(e.facing);
+        for k in 0..=4 {
+            if self.defile_at(i, e.pos, fwd, c.width, k as f32 * 0.5 * c.depth) {
+                return;
+            }
+        }
+        let (r0, w1, d1) = (e.ranks, c.width, c.depth);
+        self.els[i].ranks = c.ranks;
+        if self.reshape_to(i, w1, d1, true) {
+            self.els[i].phs.defile -= 1.0;
+        } else {
+            self.els[i].ranks = r0;
+        }
     }
 
     /// Take back a move made this tick (a failed step off the map, a give-way step that found no room,

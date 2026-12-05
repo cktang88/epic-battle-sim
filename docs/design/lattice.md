@@ -313,6 +313,31 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   First try for the record (no frame fit, cells not held off ground per sweep): 15 x 4 -79, Waterloo s1 friend
   overlaps 4,029 (contact pairs found before the bonds moved the cells, ground reverts undoing contact, a 180
   degree about-face walking every cell through the body).
+- 5a, second pass at lattice_k 3 (default still 0; 0 byte-identical to main, 15 x 4 `eval --json`):
+  (1) **Thermopylae -6.8 traced and fixed**: s1, the dismissed Peloponnesians (Arcadians, 63 m front; Mantineans)
+  stood at x 2209-2342 for the rest of the battle: the pass at x 2400 is 50 m between sea (y < 340) and cliff
+  (y > 390); the k0 box straddles both (ground_len tests only the centre against water and cliff), the k3 cells are
+  held off them (lattice_ground_hold) and fit_frame pulls the frame back as far as the march carried it (+1.75 m a
+  tick each way). The allies never left and Hydarnes met them (k_allies_gone 1.0 -> 0.06). New, k3 only (lat_body):
+  a body whose flank file would step onto impassable ground ahead while its centre would not doubles into depth a
+  rank at a time (`defile_deepen`, never narrower than deep, `phs.defile`), gives the ranks back when its wider front
+  stands clear for two depths ahead (`defile_restore`, every 15 ticks), and on a one-sided narrowing takes the 45
+  degree oblique step away from it. Thermopylae 8 seeds k0 80.8 / k3 83.7; 24 seeds +6.9.
+  (2) inv: the contact sweeps and the hard pass used body pairs found once after the predict; bonds, or the hard
+  pass's put-back to where a cell stood before the re-dress (13 m at Zama s2 Hastati W 5/6), brought cells into
+  friends never paired. `lattice_bpairs` re-finds them before the contact sweeps and the hard pass (with that reach).
+  (3) a loose body of men against a formed friend at k3 reads the friend's cells: its room (`loose_room_fp`), its
+  overlap (`ground_pair`, `loose_cells_gap`) and its give-way / press-wall steps (`clear_step_in`, `obb_cells_gap`);
+  elephants and chariots stay on boxes (collide_len holds them by boxes).
+  Gate at k3 (24 seeds, local, m5 = (1)+(2)+loose room): **+12.6** vs main (threshold 16: not worse); Thermopylae
+  +6.9, Hastings +3.2, Austerlitz +2.1, Hydaspes +1.8; **Pydna -5.6, Zama -3.1, Cannae -1.4**. Audit seeds 1-2 k0 ->
+  k3: face 103 -> 90.5, xcell_f 0.68 -> 0.04, xself 16.7 -> 12.3, idle_off 6.28 -> 5.41; worse: **drift_idle 0.24 ->
+  0.70** (Waterloo 0.22, Austerlitz 0.16, Pydna 0.12: the fit moving idle frames after their cells), spread 231 ->
+  256, holes 15.9 -> 19.4, xcell_e 0 -> 0.05. inv seeds 1-4 at k3: friend overlaps left Cannae 9/14/6/21 (loose
+  velites among the hastati's cells, onsets give_way / none), Hastings s2 7, Austerlitz s1 2, Waterloo s1 2, Pydna
+  s3 1 / s4 2. Pydna: first divergence s1 15:03 (allied cavalry +1.4 m, the Thracians attack a tick earlier); the river
+  fight drifts west onto the Macedonian cavalry (k_cav_never 0.91 -> 0.25) and the agema routs at 16:10
+  (pd1615_mac_agema 0.92 -> 0.12); mechanism not isolated. Not adopted (audit drift_idle, inv).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

@@ -431,6 +431,9 @@ impl World {
                 // (lattice_k 3) the cells' pairs again, from where the bonds have put them (a cell
                 // pushed through a press can end several metres from where the pairs were found)
                 if k3 {
+                    // (and the bodies: a body's cells drawn together by its bonds can reach a friend
+                    // they were too far from to be paired when found)
+                    bpairs = self.lattice_bpairs(&l, &solid_any, &flags, false);
                     l.pairs.clear();
                     for &(i, j) in &bpairs {
                         let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 1.0;
@@ -518,6 +521,9 @@ impl World {
         // leave in a friend's cell (a press from both sides the projections cannot settle) goes
         // back to where it stood before the re-dress, with the friend's, until none is left
         if k3 {
+            // (the bodies paired again, within reach of where their cells stood before the re-dress
+            // too: a cell put back there can land in a friend never paired, Zama s2 Hastati W 5/6)
+            bpairs = self.lattice_bpairs(&l, &solid_any, &flags, true);
             for _ in 0..16 {
                 let mut any = false;
                 for &(i, j) in &bpairs {
@@ -845,6 +851,83 @@ impl World {
         l.fpx[i] = pos.x + m.x;
         l.fpy[i] = pos.y + m.y;
         m
+    }
+
+    /// (lattice_k 3) The bodies whose cells may touch, found again from where the cells stand (as in
+    /// lattice_step's contact candidates: by their cells' centres and reach, from the engine's body
+    /// grid, solid to each other by `lattice_solid`); with `back`, within reach of where the cells
+    /// stood before the re-dress too (the hard pass may put a cell back there).
+    fn lattice_bpairs(&self, l: &Lattice, solid_any: &[bool], flags: &[u8], back: bool) -> Vec<(usize, usize)> {
+        let nb = self.els.len();
+        let mut cen = vec![(V2::ZERO, 0.0f32); nb];
+        for i in 0..nb {
+            if !solid_any[i] || !l.live[i] {
+                continue;
+            }
+            let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+            if n == 0 {
+                continue;
+            }
+            let mut c = V2::ZERO;
+            for k in s0..s0 + n {
+                c += V2::new(l.px[k], l.py[k]);
+            }
+            c = c * (1.0 / n as f32);
+            let mut r = 0.0f32;
+            for k in s0..s0 + n {
+                r = r.max(c.dist(V2::new(l.px[k], l.py[k])));
+                if back {
+                    r = r.max(c.dist(V2::new(l.ox[k], l.oy[k])));
+                }
+            }
+            cen[i] = (c, r + 0.5 * (l.cw[i] + l.cd[i]));
+        }
+        let mut out = Vec::new();
+        let mut near: Vec<u32> = Vec::new();
+        for i in 0..nb {
+            if !solid_any[i] || !l.live[i] || l.n[i] == 0 {
+                continue;
+            }
+            near.clear();
+            self.grid.query(cen[i].0, cen[i].1 + 40.0, |j| near.push(j));
+            for &j in &near {
+                let j = j as usize;
+                if j <= i || !solid_any[j] || !l.live[j] || l.n[j] == 0 || cen[i].0.dist(cen[j].0) > cen[i].1 + cen[j].1 + 3.0 {
+                    continue;
+                }
+                if self.lattice_solid(i, j, flags[i], flags[j]) {
+                    out.push((i, j));
+                }
+            }
+        }
+        out
+    }
+
+    /// (lattice_k 3) The gap between the rectangle `b` and body j's cells (the least over them).
+    pub(crate) fn obb_cells_gap(&self, j: usize, b: &crate::geom::Obb) -> f32 {
+        let mut cells = Vec::new();
+        self.cell_obbs(j, &mut cells);
+        let mut g = 1e3f32;
+        for c in &cells {
+            if c.c.dist(b.c) > c.hw + c.hd + b.hw + b.hd + 1.0 {
+                continue;
+            }
+            g = g.min(b.gap(c));
+        }
+        g
+    }
+
+    /// (lattice_k 3) Body j's cells as rectangles where they stand (its frame's move since they
+    /// were last moved carried), for the ground tests that read a formed friend's ground (the loose
+    /// body's room, `loose_room_fp`; its overlap, `ground_pair`): at lattice_k 3 a formed body's
+    /// box is only its cells' fit.
+    pub(crate) fn cell_obbs(&self, j: usize, out: &mut Vec<crate::geom::Obb>) {
+        out.clear();
+        let l = &self.lat;
+        let u = self.els[j].pos - V2::new(l.fpx[j], l.fpy[j]);
+        for c in l.start[j] as usize..(l.start[j] + l.n[j] as u32) as usize {
+            out.push(crate::geom::Obb::new(V2::new(l.px[c], l.py[c]) + u, l.fa[c], l.cw[j], l.cd[j]));
+        }
     }
 
     /// (lattice_k 3) The gap (m; negative = the overlap's depth) between bodies a and b by their
