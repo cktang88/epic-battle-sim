@@ -711,10 +711,12 @@ heldout/           held-out validation battles and results
    Agincourt's vanguard in the press.
 
 **Known problems** (current open items per battle from `docs/research/BATTLE_TODO.md`; scores from the table above):
-- **Hastings (62.6):** the English break before noon (11:08 at seed 1) against the sourced 16:00-18:30: the fyrd's
-  front-rank fatigue rises from 0.18 to 0.84 in 20 min of melee. The three leader checks pass in none of the 16 runs
-  (at seed 1 Gyrth and Leofwine fall in the morning and Harold survives), and the feigned flights are not reproduced
-  (repulse_report.md).
+- **Hastings (62.6):** the English break before noon (median 11:04 over 24 seeds) against the sourced 16:00-18:30.
+  The fyrd's front-rank fatigue (0.18 to 0.84 in 20 min) is not the cause: with it removed the wall breaks earlier.
+  What breaks it is the loss drain, never recovered while the Norman bodies take turns against it for 60-90 min,
+  on a crest so flat that the wall gets no slope advantage. With safety_k on the wall holds, but Duke William is
+  then killed in most runs. The leader checks and the feigned flights follow from the early break
+  (circ_hastings_report.md, Deep pass 2).
 - **Cowpens (71.7, 24 seeds on 4e9700b):** the British army breaks at 07:19-07:54 (median 07:28) against ~07:50-08:00,
   so every keyframe after 07:35 fails: the front-line companies rout one by one at 07:06-07:12 at 25-30% loss. The
   charge loop behind part of it (a company crashing 25 times in 4 min into a militia battalion stepping back facing
