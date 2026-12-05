@@ -102,6 +102,14 @@ XTEST = {
 }
 
 
+# (wheel workstream, formation_audit_report.md 5) Leuctra: the refusal is formed in the advance (Diod. 15.55.2,
+# Plut. Pel. 23.1 [V]), so the line is straight at t0. Cannae: the wheel per wing, signed inward (the two wings'
+# facings averaged together cancel), and where the Libyans strike the legions.
+XTEST['leuctra'][0] = ('refused right', 'boeotian_right', 'theban_column', 'setback', 'formed in the advance, not drawn up: the weak wing told to "avoid battle and withdraw gradually during the enemy\'s attack" (Diod. 15.55.2 [V]), the phalanx "drawn obliquely" as it was led on (Plut. Pel. 23.1 [V]); Xen. Hell. 6.4.12 gives no refusal: t0 ~0, fight > 0')
+XTEST['cannae'][1] = ('Libyan wheel', 'car_lib', None, 'inward', 'each wing faced inward, to the flank (Polyb. 3.115.9-10): ~90 in the fight; per wing, signed toward the army\'s centre (the two wings\' facings, averaged together, cancel)')
+XTEST['cannae'].append(('Libyans on the Roman flank', 'car_lib', 'rom_inf', 'flankhit', 'charged the flank (Polyb. 3.115.9-11): share of Libyan-legion contacts with the Libyans standing off the struck body\'s front (> 45 deg): high in the fight'))
+
+
 def xtest_snap(battle, mine_all, en, ax, out, key):
     for lab, a, b, metric, src in XTEST.get(battle, []):
         A = [e for e in mine_all if e['c'].startswith(a)]
@@ -118,6 +126,34 @@ def xtest_snap(battle, mine_all, en, ax, out, key):
             val = uB - uA
         elif metric == 'angle':
             val = abs((cmean([e['f'] for e in A], [e['m'] for e in A]) - bearing(ux, uy) + 180) % 360 - 180)
+        elif metric == 'inward':
+            # per command under the prefix: its men-weighted facing off the army axis, + when turned
+            # toward the side's own centre line (a wing facing in), - when turned outward
+            cx = sum((e['x'] * -uy + e['y'] * ux) * e['m'] for e in mine_all) / max(sum(e['m'] for e in mine_all), 1)
+            tot = 0.0
+            for c in sorted({e['c'] for e in A}):
+                C = [e for e in A if e['c'] == c]
+                mc = sum(e['m'] for e in C)
+                vc = sum((e['x'] * -uy + e['y'] * ux) * e['m'] for e in C) / mc
+                d = (cmean([e['f'] for e in C], [e['m'] for e in C]) - bearing(ux, uy) + 180) % 360 - 180
+                # lateral axis (-uy, ux) is the axis bearing + 90: a wing left of the centre (vc < cx)
+                # faces in when turned toward + 90
+                tot += (d if vc < cx else -d) * mc
+            val = tot / mA
+        elif metric == 'flankhit':
+            ei = {o['i']: o for o in en if o['c'].startswith(b)}
+            n = fl = 0
+            for e in A:
+                for j, _ in e['k']:
+                    o = ei.get(j)
+                    if o is None:
+                        continue
+                    rel = abs((bearing(e['x'] - o['x'], e['y'] - o['y']) - o['f'] + 180) % 360 - 180)
+                    n += 1
+                    fl += rel > 45
+            if not n:
+                continue
+            val = fl / n
         else:
             val = sum(e['m'] for e in A if min((gap(e, o) for o in en), default=1e9) > 500) / mA
         o = out.setdefault((lab, src, key), [0.0, 0])
@@ -513,6 +549,9 @@ def main():
         print(f'{b:13s} {sd:4s} t0: {f(a0)}\n{"":18s} fight: {f(av)}')
     print('\n# sourced exceptions tested (battle, test | source and expectation | t0/fight: mean over seeds)')
     for (b, k), v in sorted(xts.items()):
+        if abs(sum(v) / len(v)) < 2:   # shares: two decimals
+            print(f'{b:10s} {k}: {sum(v) / len(v):.2f}')
+            continue
         print(f'{b:10s} {k}: {sum(v) / len(v):.1f}')
     N = int(opt.get('examples', 3))
     if N:

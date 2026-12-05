@@ -174,6 +174,9 @@ Sourced exceptions tested (base, mean over seeds 1-4; `XTEST`):
 Leuctra's refusal is not drawn up at t=0 (6 m) but appears in the fight (250 m); the Cannae crescent is drawn
 convex (Libyans 99 m back) and goes concave (-24 m) as sources say, but the Libyan wheel reaches only 18 deg on
 average where Polybius has them face to the flank (~90): the wheel is weak (Cannae deep pass, other owner).
+Both re-examined in section 5: the 18 deg was the two wings averaged together (their inward facings cancel; per
+wing 34.5 deg, and 0.51 of the Libyans' contacts with the legions come in off the struck body's front), and the
+Leuctra refusal is formed in the advance in all three sources, so 6 m at t=0 is right and the test was wrong.
 
 ## 3. Causes and fixes
 
@@ -247,3 +250,63 @@ switches in the engine at default 0 (byte-identical); (3) each switch flipped on
   15.7, idle_off 0.41 -> 0.42, relief 0.054 -> 0.046, holes 1.14 -> 1.20, drift_idle 0.011 -> 0.012 (Austerlitz
   0 -> 0.007: Orel Musketeers 1/2 0.33 m/s Idle once, Bagration's Pavlograd Hussars 10:56-11:00), overlap, xcross,
   teleport, enemy_in 0 both.
+
+## 5. The two sourced exceptions re-examined (wheel workstream, 2026-12-05)
+
+Tools: scripts/analysis/formation_audit.py (tests changed as below); scratch /tmp/claude-0/dpm/wheel/ (wheelm.py
+per-wing inward facing after the order, relf.py contact geometry, stall.py what holds a Libyan body, beside.py,
+flankt.py, plot.py). Main fce110c, Cannae seeds 1-4, snapshots every 120 s.
+
+### 5.1 Leuctra: the refusal is formed in the advance; the test was wrong
+
+The three accounts: Xenophon (Hell. 6.4.12 [V]) gives the 50-deep Theban column and nothing on a refused wing.
+Diodorus 15.55.2 [V, Oldfather, LacusCurtius]: the bravest on one wing, "the weakest he placed on the other wing"
+with orders "to avoid battle and withdraw gradually during the enemy's attack"; "by forming his phalanx in oblique
+formation" he meant to decide it with the elite wing. Plutarch Pel. 23.1 [V, Perrin, LacusCurtius]: "while
+Epaminondas was drawing his phalanx obliquely towards the left" -- a phalanx led on obliquely, to which the
+Spartans reacted by "opening up their right wing" (23.2). In both the obliquity comes from the left leading and
+the right holding back and giving ground as the enemy comes on, not from a line drawn up at an angle. So the
+sim's straight line at t=0 (the right 6 m behind the column) is what the sources support, and the 250 m in the
+fight is the refusal. The XTEST now states the expectation as "t0 ~0, fight > 0"; no scenario or engine change.
+Base (seeds 1-4): t0 6.2 m, fight 249.6 m: passes.
+
+### 5.2 Cannae: why the Libyan wheel looked stalled, and what really holds it
+
+1. **The measure.** The old test took the circular mean of both wings' facings off the army axis. Libyans W turn
+   east (+), Libyans E west (-): averaged together they cancel (seed 1, 07:30: W +50, E -62, mean of the two ~-6).
+   New test `inward`: per wing, its men-weighted facing off the axis signed toward the army's own centre line,
+   then men-weighted over the wings. Base, fight window, seeds 1-4: **34.5 deg** (was reported 18). From each
+   wing's wheel order to +90 min: W 26-60, E 4-65 by 30-min block, mean ~40. A second new test `flankhit`: share
+   of Libyan-legion contact pairs in which the Libyan body stands more than 45 deg off the struck Roman body's
+   front (geometry of the snapshot): **0.51** (W 0.39-0.59, E 0.42-0.77 by seed). The engine labels only ~0.2 of
+   these contacts flank or rear: the Roman maniples have turned files to meet them (`turned_covers`) or a
+   friend covers the junction (`line_aspect`), which is the drill (Polybius 3.115.12, maniples faced about).
+2. **The order is not early.** The wheel fires 07:11-07:33 on `enemy_near` (Roman foot within 200 m). Read
+   literally, Polybius 3.115.8 is "the Romans had the Libyans on both flanks": the first time any Roman foot
+   body within 200 m lies 45-135 deg off a Libyan body's front is 07:10/07:18 (seed 1 W/E) and 07:22/07:32
+   (seed 2) -- the same minutes. With the `enemy_near` alternative removed (pocket only, counterfactual) the
+   Libyans stand on Hold until 09:42 (the pocket zone is never 75% Roman: the Gauls stand in it); the legions
+   then do close in to a 720 m mass with the Libyans 170 m off each flank (seed 1, 08:20), but nobody turns.
+3. **What holds it: the friend-held advance with a target.** Once ordered, all ten bodies of a wing take the
+   same nearest Roman maniple as their front enemy (seed 1: Hastati R 1, the end maniple that drifted into the
+   crescent's end and set the order off) and close on it. From the order to +90 min, 47% of the Libyans'
+   body-snapshots (seed 1; 43% seed 3) are bodies standing (< 0.1 m/s) 'Charging', 'Moving' or 'Idle' with a
+   friend within 2 m: their own second line (~60% of those; the block is two lines of five), the crescent's end
+   (Gauls, Iberians) and the slingers. Only 24% are in melee. This is the open friend-held advance (a body with a
+   target in reach has no halt-and-support rule, only relief_k's covering_friend for relief doctrines;
+   friendheld_paused_notes.md item 1), which the cell-lattice body model is to subsume (a body closed up behind
+   an engaged friend becomes the rear ranks of that mass: cannae_for_lattice.md). Not changed here: lattice owner.
+4. **Tried and dropped: `flank_aim_k`.** The attack order aims (aim_k) at the point of the enemy's front opposite
+   the attacker, at the enemy centroid's depth: for the Libyans' east-facing attack on rom_inf_r that put their
+   slots 450 m north, alongside the Roman centroid (seed 1, 07:12: target (2057,1672) from (2004,2140)). Aiming
+   at the nearest stretch of the enemy's flank instead changes nothing: once an enemy is within engagement reach,
+   decide_attack's approach to the front enemy overwrites the slot (seed 1 goals identical at 07:14), and the
+   measures moved within noise (seeds 1-4, inward over the fight W 31 -> 25, E 32 -> 30; flank share W 0.50 ->
+   0.51, E 0.59 -> 0.54; seed 1 stall share unchanged).
+   Not landed.
+5. **Not the cause:** QUEUE item 13 (the Roman right on the river) is the horse's room to wheel (wheel_room_k),
+   not the Libyans'; the room the Libyans lack is their own crescent end and second line (item 3).
+
+Remaining for the wheel, by owner: the queue of the Libyans' own second line and of the crescent's ends
+(lattice); the Roman mass not entering the pocket deep enough to pass between the Libyans (crescent recoil
+d0815_car_centre and the Roman wings closing to the centre, Polybius 3.115.6 -- lattice and Cannae owners).
