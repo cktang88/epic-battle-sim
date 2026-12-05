@@ -1420,13 +1420,23 @@ impl World {
             if g >= 0.0 {
                 continue;
             }
+            // (lattice_k 3) formed friends stand on each other's ground where their cells do: the
+            // boxes are only the cells' fit, and the boxes' overlap would walk a body clear of its
+            // friend's box long after its men stood clear of his (Waterloo s1: 18,700 idle steps)
+            // (shallower than CELL_SETTLE the lattice step parts their cells itself; deeper, they
+            // step out to touching)
+            let lp = self.lat_pair(i, j);
+            let (g, clear) = if lp { (self.lattice_gap(i, j, V2::ZERO) + crate::lattice::CELL_SETTLE, crate::lattice::CELL_SETTLE + 0.02) } else { (g, 0.5) };
+            if g >= 0.0 {
+                continue;
+            }
             let share = match (li, locked(o)) {
                 (true, false) => 0.0,
                 (false, true) => 1.0,
                 _ => 0.5,
             };
             // out to the contact clearance clear_step keeps (0.5 m)
-            mv += ax * ((0.5 - g) * share);
+            mv += ax * ((clear - g) * share);
         }
         let want = mv.len();
 

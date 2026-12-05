@@ -105,3 +105,24 @@ Claims, each checkable (k0 is byte-identical to main: 15 x 4 `eval --json`, timi
 3. **Gate** (local, fastrel): 15 x 24 at k3 vs main +12.6 (threshold 16). Audit seeds 1-2 (`--cells` for k3):
    drift_idle 0.24 -> 0.70 worse (not adoptable), xcell_f 0.68 -> 0.04, xself 16.7 -> 12.3, face 103 -> 90.5.
    inv seeds 1-4: residues listed in lattice.md 6.
+
+## 5a third pass: drift_idle (lattice_k 3, default 0)
+
+Claim (refutable): **at k3 idle frames slid because the body-level give-way measured two formed friends by their
+boxes, which at k3 are only the cells' fit.** Evidence, Waterloo s1, every idle move over 0.2 m in a tick tallied
+by its Cause bits (temporary eprintln at sim.rs idle_m, displace tagged with its caller line):
+- k0: 805 idle moves, 89 of them give-way. k3 (98dafa4): 17,350, of which 16,573 give-way; by caller 18,688
+  movement.rs `give_way` (box `gap_axis`, step out to 0.5 m) and 4,609 phys.rs `resolve_friend_overlaps` (the pair was
+  chosen by `lattice_gap`, but its inner loop's `gap` closure was the boxes', so it walked on until the boxes cleared).
+- Not the fit: `fit_frame` runs in lattice_step after `idle_m` is summed for the tick, and `ph.p0` is reset at the
+  next tick's start, so the fit's moves never reach `idle_m`.
+- Counterfactual: judge a lat pair by `lattice_gap` (box axis as the way out), step out to touching: 17,350 -> 3,139;
+  also only past 0.02 m (`CELL_SETTLE`, the invariant's deadlock tolerance; the hard pass leaves <= 0.01 m): 740.
+  Austerlitz s1 535 -> 258 (k0 185), Pydna s1 854 -> 314 (k0 37; the rest are bouts while Idle in a different fight).
+- Audit seeds 1-2 (`--cells`): drift_idle 0.24 (k0) / 0.70 (98dafa4 k3) -> 0.005.
+- Rejected variant: settle 0.25 m (ground_viol's allowance). The hard pass then has to settle squeezes between
+  closed-up maniples itself and does not: Cannae s4, 2,293 body-pair ticks end the tick at -0.02..-0.1 m, all after
+  the 16th round (debug at the end of lattice_step); inv Cannae s2 1,903 overlaps + 758 stuck.
+Gate: 15 x 24 at k3 vs main +7.5 (threshold 16); per battle Thermopylae +8.7, Leuctra +3.7, Hastings +1.9; Pydna
+-2.9, Cannae -2.6, Zama -2.2. inv seeds 1-4: 60 (lattice.md 6). Audit worse: spread 231 -> 279, holes 15.9 -> 19.7,
+xcell_e 0 -> 0.21 (open).

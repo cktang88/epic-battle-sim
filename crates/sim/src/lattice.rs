@@ -28,6 +28,13 @@ pub const MAX_NV: usize = 4;
 const SWEEPS: usize = 4;
 const CONTACT_SWEEPS: usize = 6;
 const TAU_S: f32 = 2.0;
+/// (lattice_k 3) Formed friends' cells overlapping by less than this are left to the lattice step,
+/// whose contact sweeps and hard pass part them within the tick (to 0.01 m) without moving the
+/// frames; deeper, the cells are squeezed between bodies (a line of maniples closed up, Cannae s4:
+/// the hard pass's 16 rounds end with 0.02-0.1 m left) and the bodies give way, to touching
+/// (movement.rs give_way, phys.rs resolve_friend_overlaps). It is the invariant's deadlock
+/// tolerance (phys.rs `check_invariants`, g < -0.02 held for STUCK_S) [U, numerical].
+pub const CELL_SETTLE: f32 = 0.02;
 const F_FORMED: u8 = 1;
 const F_BEAST: u8 = 2;
 const F_OCC: u8 = 4;
@@ -905,6 +912,11 @@ impl World {
 
     /// (lattice_k 3) The gap between the rectangle `b` and body j's cells (the least over them).
     pub(crate) fn obb_cells_gap(&self, j: usize, b: &crate::geom::Obb) -> f32 {
+        // (none of the cells near: as the per-cell test below finds)
+        let (cc, r) = self.cells_circle(j);
+        if cc.dist(b.c) > r + b.hw + b.hd + 1.0 {
+            return 1e3;
+        }
         let mut cells = Vec::new();
         self.cell_obbs(j, &mut cells);
         let mut g = 1e3f32;
@@ -921,6 +933,28 @@ impl World {
     /// were last moved carried), for the ground tests that read a formed friend's ground (the loose
     /// body's room, `loose_room_fp`; its overlap, `ground_pair`): at lattice_k 3 a formed body's
     /// box is only its cells' fit.
+    /// (lattice_k 3) A circle holding all of body j's cells where they stand (`cell_obbs`): its
+    /// centre and radius, each cell counted out to its half front plus half depth (at least its
+    /// half diagonal), so a rectangle clear of the circle is clear of every cell. No trigonometry:
+    /// the cheap test before the cells' rectangles are built.
+    pub(crate) fn cells_circle(&self, j: usize) -> (V2, f32) {
+        let l = &self.lat;
+        let (s0, n) = (l.start[j] as usize, l.n[j] as usize);
+        if n == 0 {
+            return (self.els[j].pos, 0.0);
+        }
+        let u = self.els[j].pos - V2::new(l.fpx[j], l.fpy[j]);
+        let (mut lo, mut hi) = (V2::new(f32::MAX, f32::MAX), V2::new(f32::MIN, f32::MIN));
+        for c in s0..s0 + n {
+            lo = V2::new(lo.x.min(l.px[c]), lo.y.min(l.py[c]));
+            hi = V2::new(hi.x.max(l.px[c]), hi.y.max(l.py[c]));
+        }
+        let cc = (lo + hi) * 0.5;
+        // (a millimetre over, for rounding)
+        let r = 0.5 * (hi - lo).len() + 0.5 * (l.cw[j] + l.cd[j]) + 1e-3;
+        (cc + u, r)
+    }
+
     pub(crate) fn cell_obbs(&self, j: usize, out: &mut Vec<crate::geom::Obb>) {
         out.clear();
         let l = &self.lat;

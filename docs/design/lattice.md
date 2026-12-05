@@ -338,6 +338,23 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   s3 1 / s4 2. Pydna: first divergence s1 15:03 (allied cavalry +1.4 m, the Thracians attack a tick earlier); the river
   fight drifts west onto the Macedonian cavalry (k_cav_never 0.91 -> 0.25) and the agema routs at 16:10
   (pd1615_mac_agema 0.92 -> 0.12); mechanism not isolated. Not adopted (audit drift_idle, inv).
+- 5a third pass, drift_idle (lattice_k 3, default 0; 0 byte-identical to main, 15 x 4 `eval --json`): the idle
+  frames slid because the body-level give-way judged two formed friends by their **boxes** (movement.rs `give_way`,
+  and resolve_friend_overlaps' inner loop, which walked a pair chosen by `lattice_gap` until its boxes cleared),
+  which at k3 are only the cells' fit, and stepped out to 0.5 m. Waterloo s1, idle moves over 0.2 m a tick by cause:
+  k0 805 (89 give-way), k3 17,350 (16,573 give-way: 18,688 calls from give_way, 4,609 from the resolve). Now a lat
+  pair is judged by `lattice_gap` and steps out to touching, and only past `CELL_SETTLE` 0.02 m (the invariant's
+  deadlock tolerance; shallower the lattice's hard pass parts the cells itself). Not the fit: `fit_frame` moves the
+  frame after idle_m is summed. Waterloo s1 idle moves 17,350 -> 740. Tried and dropped: CELL_SETTLE 0.25
+  (ground_viol's allowance): the hard pass's 16 rounds do not settle a squeeze between closed-up maniples (Cannae s4:
+  2,293 body-pair ticks left at -0.02..-0.1 m, every one at the 16th round), inv Cannae s2 1,903 + 758 stuck.
+  Cheap circle test (`cells_circle`) before the loose-room / cell-gap rectangles are built (k3 identical).
+  Gate at k3: 15 x 24 vs main **+7.5** (threshold 16); audit seeds 1-2 k0 -> k3: **drift_idle 0.24 -> 0.005**,
+  xcell_f 0.68 -> 0.06, xself 16.7 -> 14.9, idle_off 6.28 -> 5.55; worse spread 231 -> 279 (2-seed noise is large:
+  k3 m5 -> d3 per battle -7 to +11), holes 15.9 -> 19.7, xcell_e 0 -> 0.21. inv seeds 1-4 at k3: 60 (was ~66):
+  Cannae s3 29 (Velites 5 evading inside the hastati line), Waterloo s2 11 / s4 3 / s1 1, Thermopylae s4 7,
+  Hastings s4 4 / s3 2 / s1 1, Austerlitz s2 1 / s4 1. Cost (Waterloo s1, fastrel, one core): 43.2 s k0, 80.6 s k3
+  (movement 10.5 -> 28.2 s).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

@@ -469,6 +469,11 @@ impl World {
     pub(crate) fn loose_cells_gap(&self, a: usize, b: usize) -> f32 {
         let (f, o) = if self.lat_body(a) { (a, b) } else { (b, a) };
         let oo = self.occ(o);
+        // (none of the cells near: as the per-cell test below finds)
+        let (cc, r) = self.cells_circle(f);
+        if cc.dist(oo.b.c) > r + oo.b.hw + oo.b.hd + 1.0 {
+            return 1e3;
+        }
         let mut cells = Vec::new();
         self.cell_obbs(f, &mut cells);
         let mut g = 1e3f32;
@@ -527,6 +532,11 @@ impl World {
             let o = &self.els[j];
             // (lattice_k 3) a formed friend's ground is its cells, its box only their fit
             if self.lat_body(j) {
+                // (clear of all its cells: nothing to take off)
+                let (cc, r) = self.cells_circle(j);
+                if me.surely_clear_of(cc, 2.0 * r, 0.0, 0.0) {
+                    continue;
+                }
                 let mut cells = Vec::new();
                 self.cell_obbs(j, &mut cells);
                 for c in &cells {
@@ -1330,6 +1340,8 @@ impl World {
                 let g = if lat(self, a) || lat(self, b) { self.occ_gap_axis(a, b).0 } else { oa.gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth)) };
                 // (lattice_k 3) two formed friends are apart where their cells are
                 let g = if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };
+                // (shallower than CELL_SETTLE the lattice step parts their cells itself)
+                let g = if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) { g + crate::lattice::CELL_SETTLE } else { g };
                 if g < 0.0 {
                     pairs.push((a, b));
                 }
@@ -1402,7 +1414,11 @@ impl World {
                     return w.occ_gap_axis(a, b);
                 }
                 let (ea, eb) = (&w.els[a], &w.els[b]);
-                Obb::new(ea.pos, ea.facing, ea.width, ea.depth).gap_axis(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth))
+                let (g, ax) = Obb::new(ea.pos, ea.facing, ea.width, ea.depth).gap_axis(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth));
+                // (lattice_k 3) formed friends are apart where their cells are: the boxes' axis is
+                // the way out, the cells' overlap how far (the boxes' would walk them on after
+                // their men stand clear)
+                if w.lat_pair(a, b) { (w.lattice_gap(a, b, V2::ZERO) + crate::lattice::CELL_SETTLE, ax) } else { (g, ax) }
             };
             let (g, ax) = gap(self);
             if g >= 0.0 {
