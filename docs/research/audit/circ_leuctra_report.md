@@ -833,3 +833,77 @@ the score it carried was masking:
   Austerlitz left); (3) target selection after the break: an attack order still drives a body (the Theban column)
   after a beaten enemy that withdraws formed (Leuctra camp); (4) the chief's +1.5 x shock and the elite level
   before the break (break_news_k 2), which moves break times.
+
+## 13. Deep pass on 0a27861 (lv_, 2026-12-05)
+
+Base origin/main 0a27861 (fastrel, local, pod down). 8 seeds (1-8): battle fidelity 76.6, Boeotian 8 / 8.
+Points lost (eval WORST CHECKPOINTS, median run): cleombrotus_falls 4.2 (12.5%), lc_d4_spartans 2.2, k_refused_wing
+1.5, k_column_spartiates 1.2, phys_facing 1.2, lc_d4_allies 1.1; by aspect: disposition 7.0, losses 4.9, contact 4.7,
+leaders 4.2.
+
+### 13.1 Where the Spartan dead come from (traces, seeds 1-8)
+
+| | history | sim (8 seeds) |
+|---|---|---|
+| Spartan side dead | ~1,000 Lacedaemonians, allies few or none (Xen. 6.4.15; Paus. 9.13.11-12) | median 33% of 10,300 (3,400); side lost 69-90% |
+| by cause (s1) | | melee 271, pursuit 8,311 |
+| who kills (s1, BSIM_DEBUG_PURSUIT) | | on the map 15 (column 12); off the map: Boeotian horse 1 and 2, 0.96 men/s each for 22,096 s (until dark), on the side's stream of fugitives (offmap_pool) |
+| allies | stood at their camp | s1: at the camp, Idle, (785,2398) and (1515,2398) at 14:50; army break 14:51; general retreat (3,000 m on bearing 180, off the map) 14:55; morale 0.66 -> 0.14 under the standing +0.8 drain; all seven allied bodies rout at 14:59 and leave the map |
+| Spartiates killed on the map | ~400 of 700, in the fight round the king (Xen. 6.4.13-15) | 10-98 (BSIM_DEBUG_CAS, killed share x casualties, seeds 1-8); spartiates_dead median 0.39 is reached only by the off-map pursuit |
+
+So the losses block (4.9 points: spartan_losses, spartan_side_dead, allies_light, spartan_allies_dead) is the
+post-break chain of section 12: the undecaying +0.8 routs the allies at their camp and the army pursuit takes them
+off the map. With break_news_k 1 (same binary, 8 seeds) the score is 76.7 (allies dead 0.369 -> 0.115, but the
+Lacedaemonian wing 0.375 -> 0.265 and spartiates 0.388 -> 0.378): the Lacedaemonian toll was also the drain's.
+
+**A camp refuge is a trap (data test, not landed).** The Spartan side given its camp as refuge (Xen. 6.4.14 [V]:
+'crossed the trench ... grounded their arms at the spot from which they had set forth'; (1300,2450), r 200):
+8 seeds 75.7, with break_news_k 1 75.5; Spartan side lost median 98% / 91%. Trace s6 (break_news_k 1): the column
+and the Band follow the fugitives into the camp (14:32-14:47), the fugitives circle the refuge point unable to rally
+(enemy within reach), and twelve bodies 'lay down their arms' at 14:40-14:53 (morale.rs surrender_phase,
+BSIM_DEBUG_SURRENDER: blocked and/or cut off with enemy horse within 100 m), ancient quarter 0.35 spared. A refuge
+has no defence in the engine: men at their own camp count as cut off, and pursuit does not stop at a camp held by
+formed friends. Not landed; the side refuge stays out.
+
+### 13.2 Cleombrotus' hazard
+
+BSIM_DEBUG_LEADER, seeds 1-8: his summed hit chance over the battle is 0.05-0.50 (median ~0.2): 196-3,428 rolls
+while he stands with the Spartiates (Melee), the front band's loss rate x chief_shield_k's household share. The
+Spartiates' melee casualties are 68-155 a run (s1, s3, s5, s8) over 40-130 min: the front takes few blows, as in
+section 8. Killed: s2 13:26 only; wounded s4 15:22, s8 15:16. The hazard is consistent with the killing round him;
+the killing is the P4 problem (sections 6-8), not a fault of the leader model.
+
+### 13.3 Root cause found: a 'keep' attack re-read its arrangement at every retarget (engine, landed at 0)
+
+**Claim.** command.rs `distribute`, deploy 'keep': each body's station is the target plus its offset from the
+command's centroid, re-read from where the bodies stand at every retarget of an attack on a named enemy (every 90 s).
+While part of the command is held in a fight short of the target, the centroid lags, and every free body's station
+moves on by the whole lag, again at each retarget, without bound.
+
+**Trace (s1).** spartan_allies attack boeotian_right (13:02, sourced Diod. 15.55.3). Allied hoplites 6 and 7 are held
+on the column's flank at y 1655; 3-5 reach the refused wing at y ~1000; the allied centroid stays at y 1130-1210,
+170-220 m short of the target (the wing's centroid, y 982). Allied hoplites 1: position / station
+
+| t | pos | station |
+|---|---|---|
+| 13:30 | (852,1022) | (825,975) |
+| 13:36 | (668,798) | (647,767) |
+| 13:39 | (605,682) | (583,656) |
+| 13:42 | (558,585) | (538,562) |
+| 13:44 | (543,535) | (555,445) |
+
+450 m beyond the wing it was sent against, until the withdraw order at 13:48 brings it back facing away from the
+enemy (13:50-14:00). In an approximate recount of phys_facing from the s1 snapshots (formed, out of melee, more than
+60 deg off the nearest free enemy within 400 m), allied hoplite bodies are 73 of the 788 body-minutes counted.
+
+**Fix (`keep_arr_k`, default 0).** The arrangement is fixed when the order is first given (each body's place across
+and along the order's front, relative to the aim point) and carried to the new aim point at each retarget, as aim_k
+already fixes the aim offset. 0 = old. Byte-identical at 0: battlesim eval 15 battles x seeds 1-4 --json, cmp.
+With it, s1: allied hoplites 1 stops at the refused wing ((1048,905) at 13:30, station (1310,983)).
+
+**Effect, not adopted.** Leuctra 8 seeds 76.6 -> 74.5 (one Spartan win); 15 x 4 (seeds 1-4) summed -8.1 (threshold
+40): Leuctra -6.9, Cynoscephalae -3.3, Cannae -2.1, Agincourt -1.3; Thermopylae +2.4, Pharsalus +2.0, Gaugamela +1.8,
+Austerlitz +1.4. At Leuctra the runaway body had been out of the fight: with the fix all the western allies close on
+the refused wing and the fight goes on longer (lc_d4_spartans better, k_no_camp_fight and ratio worse). The fault is
+real; what it masked is the allies pressing an attack they had no heart for (Xen. 6.4.15), the unwilling_stick_k
+question of section 7. The gate stops at 4 seeds because the flip would lower the battle it is for.

@@ -158,7 +158,7 @@ impl World {
         }
         self.order_seq += 1;
         let origin = self.cascade_origin.unwrap_or(self.order_seq);
-        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, origin });
+        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, keep_arr: None, origin });
     }
 
     pub fn resolve_target(&self, c: usize, t: &Option<Target>) -> Option<V2> {
@@ -414,9 +414,41 @@ impl World {
                         head = 0.0;
                     }
                 }
-                for k in &kids {
-                    let r = rotv(kid_pos(self, k) - centroid);
-                    slots.push(target + r - fwd * head);
+                if self.tun.keep_arr_k > 0.0 {
+                    // (keep_arr_k) the arrangement is the one the bodies stood in when the order was
+                    // given, carried to each new aim point as a whole; re-reading it from where the
+                    // bodies stand at every retarget sends a free body on by the whole gap between
+                    // the target and a centroid held back by its engaged fellows, again at each
+                    // retarget, without bound (Leuctra s1: allied hoplites 1, 13:30-13:46, from
+                    // y 1022 to 509, 450 m beyond the Boeotian wing it was sent against)
+                    let key = |k: &Child| -> i64 {
+                        match k {
+                            Child::El(e) => *e as i64,
+                            Child::Cmd(ch) => -1 - *ch as i64,
+                        }
+                    };
+                    let mut arr: Vec<(i64, V2)> = if retarget { self.cmds[c].order.as_ref().and_then(|o| o.keep_arr.clone()).unwrap_or_default() } else { Vec::new() };
+                    for k in &kids {
+                        let kk = key(k);
+                        let local = match arr.iter().find(|x| x.0 == kk) {
+                            Some(x) => x.1,
+                            None => {
+                                let r = rotv(kid_pos(self, k) - centroid);
+                                let l = V2::new(r.dot(right), r.dot(fwd) - head);
+                                arr.push((kk, l));
+                                l
+                            }
+                        };
+                        slots.push(target + right * local.x + fwd * local.y);
+                    }
+                    if let Some(o) = self.cmds[c].order.as_mut() {
+                        o.keep_arr = Some(arr);
+                    }
+                } else {
+                    for k in &kids {
+                        let r = rotv(kid_pos(self, k) - centroid);
+                        slots.push(target + r - fwd * head);
+                    }
                 }
             }
             DeployKind::Line | DeployKind::Echelon | DeployKind::Lines | DeployKind::Column => {

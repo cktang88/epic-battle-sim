@@ -2673,6 +2673,17 @@ pub struct Tuning {
     /// the Pavlograd Hussars, Idle 08:02-13:16; Waterloo s1, 1er Leger 1/2 behind the 6e Lanciers,
     /// 11:42-14:28; formation_audit_report.md).
     pub sup_line_k: f32,
+    /// (keep_arr_k) 1 = a command's order with deploy 'keep' (keep the current arrangement, moved and
+    /// turned as a whole) keeps the arrangement its bodies stood in when the order was given: each
+    /// body's place across and along the order's front is fixed at the first issue and carried to the
+    /// new aim point at every retarget of an attack on a named enemy (command.rs distribute), as the
+    /// aim offset already is (aim_k). 0 = old: the arrangement was re-read from where the bodies stood
+    /// at each retarget (every 90 s), so while part of the command was held in a fight short of the
+    /// target the centroid lagged and each free body's station moved on by the whole lag, again at
+    /// each retarget, without bound (Leuctra s1: allied hoplites 1 sent against the refused Boeotian
+    /// wing marched from y 1022 to 509, 450 m beyond that wing, 13:30-13:46, while allied hoplites
+    /// 6-7 were held on the Theban column's flank; circ_leuctra_report.md 13).
+    pub keep_arr_k: f32,
     /// (obj_taken_k) 1 = a command whose attack on a place is done (every fighting body on its goal,
     /// standing, no enemy within its engagement reach), the plan having nothing more for it, is sent on
     /// by its commander -- when his own order is to attack -- against the nearest enemy still in the
@@ -3233,6 +3244,7 @@ impl Default for Tuning {
             sup_hold_k: 1.0,
             sup_cycle_k: 0.0,
             sup_line_k: 0.0,
+            keep_arr_k: 0.0,
             obj_taken_k: 0.0,
             march_hold_k: 1.0,
             step_room_k: 1.0,

@@ -508,6 +508,10 @@ pub struct ActiveOrder {
     /// (aim_k) where on the enemy command's front this order strikes, as an offset from its
     /// centroid fixed when the order is first given (kept on retargets)
     pub aim_off: Option<V2>,
+    /// (keep_arr_k) a 'keep' order's arrangement, fixed when the order is first given: each body's
+    /// (or child command's) place across and along the order's front, relative to its target
+    /// (key: element index, or -1 - command index). Kept on retargets.
+    pub keep_arr: Option<Vec<(i64, V2)>>,
     /// (cascade_k) issue number of the order this one comes from (a parent's, for a cascaded one)
     pub origin: u64,
 }
