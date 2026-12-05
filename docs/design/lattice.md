@@ -374,6 +374,15 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   BSIM_DEBUG_COHROUT=Agema) and it routs at 16:10 (pd1615_mac_agema 24-seed mean 0.95 -> 0.27). The phalanx
   following onto uneven ground and losing its order is Plutarch's account (Aem. 20 [S]); whether the hastati should
   give that ground is the push law of phase 3 (the rear lines' lean). No change.
+- 5a cost at lattice_k 3 (BSIM_PROF with timers on the lattice calls, seed 1, fastrel, one core): Waterloo 114.6 s
+  in phases: movement 31.8 s, of it resolve_friend_overlaps 13.8 s (12%: `lattice_gap` for every pair of
+  overlapping boxes, twice a tick, with four sines and cosines per cell pair), cell_move 4.7 s, clear_step's dry
+  run 4.6 s; lattice_step 18.2 s, of it the body pairs 2.4 s (3 finds a tick), the extra hard-pass rounds 1.6 s;
+  fit 0.7 s; loose room 0.4 s (after the cells_circle test). Cannae 49.2 s: resolve 5.4, cell_move 3.5, dry run 3.0,
+  lattice 7.4. Cut: `lattice_gap` reads the fronts lattice_step computed (`fx_ok`) and returns the cells' circles'
+  separation when they are apart (every caller reads only the sign of the gap within centimetres): k3
+  `eval --json` identical (Cannae, Zama, Waterloo, Austerlitz x 2), 142.7 -> 130.6 s for those 8 runs (loaded
+  machine). Left: the RFO pre-filter on boxes, cell_move/dry run (8-14%), three pair finds a tick.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

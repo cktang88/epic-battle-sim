@@ -73,6 +73,9 @@ pub struct Lattice {
     sy: Vec<f32>,
     fx: Vec<f32>,
     fy: Vec<f32>,
+    /// fx, fy are from_bearing(fa) of the cells as they stand (set in lattice_step after the
+    /// slots; cleared whenever the slots set fa)
+    fx_ok: bool,
     qx: Vec<f32>,
     qy: Vec<f32>,
     ox: Vec<f32>,
@@ -164,6 +167,7 @@ impl World {
     /// from the current front, or the perimeter of a square; the front row bent by `seg`.
     fn lattice_slots(&mut self) {
         let l = &mut self.lat;
+        l.fx_ok = false;
         for i in 0..self.els.len() {
             let e = &self.els[i];
             let s0 = l.start[i] as usize;
@@ -423,6 +427,7 @@ impl World {
             l.fx[c] = f.x;
             l.fy[c] = f.y;
         }
+        l.fx_ok = l.fx.len() == l.fa.len();
         // (the last sweeps project contact alone, so the bonds' pull leaves no overlap behind)
         let mut held = if k3 { vec![false; l.px.len()] } else { Vec::new() };
         let (mut rx, mut ry): (Vec<f32>, Vec<f32>) = (Vec::new(), Vec::new());
@@ -1072,6 +1077,9 @@ impl World {
     /// has no live lattice.
     pub fn lattice_gap(&self, a: usize, b: usize, shift: V2) -> f32 {
         let l = &self.lat;
+        if l.fx.len() == l.fa.len() && l.fx_ok {
+            return self.lattice_gap_fx(a, b, shift);
+        }
         if l.start.len() != self.els.len() || !l.live[a] || !l.live[b] {
             let ea = &self.els[a];
             return crate::geom::Obb::new(ea.pos + shift, ea.facing, ea.width, ea.depth).gap(&self.els[b].obb());
@@ -1087,6 +1095,48 @@ impl World {
                     continue;
                 }
                 let (fa, fb) = (V2::from_bearing(l.fa[x]), V2::from_bearing(l.fa[y]));
+                let (ra, rb) = (fa.perp(), fb.perp());
+                let mut ov = f32::MAX;
+                for ax in [ra, fa, rb, fb] {
+                    let ext = 0.5 * (l.cw[a] * ax.dot(ra).abs() + l.cd[a] * ax.dot(fa).abs() + l.cw[b] * ax.dot(rb).abs() + l.cd[b] * ax.dot(fb).abs());
+                    ov = ov.min(ext - d.dot(ax).abs());
+                }
+                worst = worst.max(ov);
+            }
+        }
+        -worst
+    }
+
+    /// `lattice_gap` with the cells' fronts as lattice_step left them (`fx`, `fy` = from_bearing(`fa`),
+    /// computed there): the same values without trigonometry per cell pair (the gap of formed friends
+    /// is asked for every pair of boxes in contact, twice a tick: resolve_friend_overlaps was 12% of a
+    /// Waterloo run at lattice_k 3).
+    fn lattice_gap_fx(&self, a: usize, b: usize, shift: V2) -> f32 {
+        let l = &self.lat;
+        // (cells of the two in circles apart: the bodies are apart, by at least that; every caller
+        // reads only whether the gap is under a few centimetres, so the bound stands for the gap)
+        if l.live[a] && l.live[b] {
+            let ((ca, ra), (cb, rb)) = (self.cells_circle(a), self.cells_circle(b));
+            let sep = (ca + shift).dist(cb) - ra - rb;
+            if sep > 0.0 {
+                return sep;
+            }
+        }
+        if l.start.len() != self.els.len() || !l.live[a] || !l.live[b] {
+            let ea = &self.els[a];
+            return crate::geom::Obb::new(ea.pos + shift, ea.facing, ea.width, ea.depth).gap(&self.els[b].obb());
+        }
+        let ua = self.els[a].pos - V2::new(l.fpx[a], l.fpy[a]) + shift;
+        let ub = self.els[b].pos - V2::new(l.fpx[b], l.fpy[b]);
+        let mut worst = -1e3f32;
+        let lim = 0.5 * (l.cw[a] + l.cd[a] + l.cw[b] + l.cd[b]);
+        for x in l.start[a] as usize..(l.start[a] + l.n[a] as u32) as usize {
+            for y in l.start[b] as usize..(l.start[b] + l.n[b] as u32) as usize {
+                let d = V2::new(l.px[y], l.py[y]) + ub - V2::new(l.px[x], l.py[x]) - ua;
+                if d.x.abs() > lim - worst || d.y.abs() > lim - worst {
+                    continue;
+                }
+                let (fa, fb) = (V2::new(l.fx[x], l.fy[x]), V2::new(l.fx[y], l.fy[y]));
                 let (ra, rb) = (fa.perp(), fb.perp());
                 let mut ov = f32::MAX;
                 for ax in [ra, fa, rb, fb] {
