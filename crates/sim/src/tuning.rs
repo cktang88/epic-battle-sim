@@ -3330,7 +3330,7 @@ impl Default for Tuning {
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
             sup_cycle_k: 0.0,
-            sup_line_k: 0.0,
+            sup_line_k: 1.0,
             keep_arr_k: 0.0,
             refuge_safe_k: 0.0,
             obj_taken_k: 1.0,
