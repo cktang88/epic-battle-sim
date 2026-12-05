@@ -713,9 +713,11 @@ heldout/           held-out validation battles and results
   company still follows the militia across Howard's front and is shot in flank, and Washington's horse loses the
   horse fight to the 17th Light Dragoons in 6 of 24 seeds because a horse fight counts only the men in the contact
   width (circ_cowpens_report.md, Deep pass).
-- **Leuctra (73.2):** the deep Theban column gains no ground: the depth law gives it only about 1.25 times the
-  Spartiates' shove. The army now breaks when the king's wing is beaten, but the withdrawing allies are then ridden
-  down, where Pausanias has none fall, and a routed Spartiate body can rally and come back (circ_leuctra_report.md).
+- **Leuctra (73.8 at 24 seeds):** the fight round the king kills too few: the column's blows give the Spartiates
+  about 1-1.5 casualties a minute (51 in the whole fight against Xenophon's ~400), so Cleombrotus is rarely struck
+  and the Lacedaemonian toll comes from the allies' rout at their camp and the horse's pursuit off the map until
+  dark. A camp that protects (`refuge_safe_k`) and a keep attack that holds its arrangement (`keep_arr_k`) are in
+  the engine at 0: both are right but lower Leuctra until that killing is modelled (circ_leuctra_report.md 13).
 - **Austerlitz (77.5):** the Russian Guard strikes Vandamme at about 12:00 against 13:00, so Rapp's charge is early;
   Telnitz contact at 07:33 against 08:00; the Satschan ice is not modelled (circ_austerlitz_report.md).
 - **Hydaspes (77.2):** the elephants are beaten in about 15 min, so neither the rallied Indian horse's second charge
