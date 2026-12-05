@@ -435,6 +435,9 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   cells it froze (-0.3..-1.2 m, the free-ground search found no ground within 61 m). Landed (a) + (b) + the loose men's
   search going on to three times its reach in 32 ways when the least overlap left would still count (> 0.25 m):
   xcell_e 0.22 -> 0.02, inv 0, audit overlap 0.015 -> 0, holes 17.7 -> 18.1 (k0 17.7), spread 270 -> 276.
+- realism_audit.py `--cells` judges loose men against a formed friend as `inv` does since f8400c5: the loose cells at
+  their men's own ground (men x elem_w x elem_d a cell) against the friend's cells (the room test on boxes counted the
+  velites among the maniples, Cannae k3 seeds 1-4 overlap 0.025 / xcross 0.0175 a snapshot -> 0 / 0).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

@@ -294,7 +294,20 @@ def main():
                 # cells do, as `inv` and the eval count them there; the boxes are only the cells' fit)
                 if CELLS and ka == kb == 'solid' and a.get('cl') and b.get('cl') and not pieces_overlap(a['cl'], b['cl'], 0.25):
                     continue
-                if not ground_overlap(a, b, ka, kb, solids):
+                # (--cells, lattice_k 3: loose men and a formed friend, by the loose cells at their men's
+                # own ground, men x elem_w x elem_d a cell (lattice.rs loose_core), against the friend's
+                # cells, as `inv` counts them there)
+                if CELLS and {ka, kb} == {'solid', 'loose'} and a.get('cl') and b.get('cl') and len(a['cl']) * len(b['cl']) > 1:
+                    lo, so = (a, b) if ka == 'loose' else (b, a)
+                    f = FORMS.get(lo['fm'], {})
+                    need = lo['m'] / len(lo['cl']) * f.get('elem_w', 0) * f.get('elem_d', 0)
+                    cores = []
+                    for p in lo['cl']:
+                        k = min(1.0, max(0.05, math.sqrt(need / max(p[3] * p[4], 1e-3))))
+                        cores.append([p[0], p[1], p[2], p[3] * k, p[4] * k])
+                    if not pieces_overlap(cores, so['cl'], 0.25):
+                        continue
+                elif not ground_overlap(a, b, ka, kb, solids):
                     continue
                 # (a relief passing a line: the passage, counted apart as `inv` and the eval do)
                 if a.get('pl') or b.get('pl'):
