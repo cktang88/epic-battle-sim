@@ -345,3 +345,36 @@ sturdier line wins, so the break is not simply a weak line); the 7th and Legion 
 unit strengths, 48 seeds 72.1); light infantry at Babits' 42 + 31 (70.1; with single bodies 71.9); the Legion
 dragoons sent at the rifle screen at 06:46 (69.9, the rifles evade and stop firing); Howard's misread order keyed to
 the 71st's approach as well (71.0-71.6). None moves the score past seed noise (about +-1 at 48 seeds).
+
+### Gates (cd_, local; the pod is down)
+
+- **`recharge_k` 1**, 15 battles x 24 seeds (seed0 0-20, bs at 5536105): sum **+2.6** (threshold 16, not WORSE):
+  Cynoscephalae +1.5, Austerlitz +0.9, Cannae +0.7, Hastings +0.5, Thermopylae +0.5, Zama +0.4; **Cowpens 71.7 ->
+  70.4 (-1.3)**, Pharsalus -0.8, Pydna -0.2. `battlesim inv` 15 x seeds 1-4: all 0. Realism audit seeds 1-2 (120 s
+  snaps, 15 battles): face3 3.27 -> 3.35, holes 1.02 -> 1.20, idle_off 0.42 -> 0.41, edge 0.16 -> 0.24 (Cowpens
+  itself better: face3 2.33 -> 1.11 on s2; Waterloo, Pydna s2 and Pharsalus s2 worse, trajectory changes).
+  Formation audit FAR fault share 0.141 -> 0.157. Cowpens at 96 seeds: 70.0 -> 70.5. **Not flipped**: the battle's
+  own 24-seed score falls and the audit is mixed; it stays at 0.
+- `impact_rel_k`: Cowpens 24 seeds 71.7 -> 71.0, not gated.
+
+### Washington's charge on the 17th Light Dragoons (open)
+
+`cav_gives_way` events over 24 base seeds: Washington's horse turns before the 17th in 6 (s2, s4, s5, s8, s13, s15),
+and in s8 that loses the battle (the 17th then breaks militia bns 1-2 at 07:23-07:24 and the American army breaks
+at 07:41). `cav_decide` gives way the side with the smaller contact pressure, and the pressure counts the men in the
+contact width only: s5, 3rd Continental Light Dragoons 81 men, 41 m front, cohesion 0.80, P 44.1, against the 17th
+47 men, 24 m front, 0.84, P 47.1. The 34 Continental files beyond the 17th's front count for nothing. In s8 the
+mounted militia turned first and its fugitives passing through the Continentals cut their cohesion 0.76 -> 0.12
+(router pass) before they met the 17th. Tested and not adopted: Washington's horse at Babits' strength (82 + 30 NC/Va
++ 25 SC state + 45 militia dragoons = 182, conduct/cowpens.md 2.1; 96 seeds 70.0 -> 69.6, size does not enter the
+decision); Washington's charge keyed to the 17th being engaged (the source's condition; 96 seeds 69.4: the 17th
+seldom reaches the militia, so Washington seldom charges). The missing mechanism is the overlap of a wider horse
+line onto a narrower one's flank; Nolan (1853, archive.org text, searched for 'outflank'/'overlap') gives only the
+Gaugamela narrative, no rule, so no switch was written.
+
+### Parked
+
+- `/tmp/claude-0/dpm/cowpens_repulse_wd_parked.patch` (`repulse_wd_k`): for `repulse_k`, a foe retiring under
+  orders counts as not coming on, as a holding one does (Brandon: the militia 'drove them back a hundred yards',
+  JAR [S]). It seldom fires (0-1 repulses a run: the British companies have a flank threat or have lost more than
+  a quarter when they break); 48 seeds 71.3 with recharge_k (noise). Not landed.
