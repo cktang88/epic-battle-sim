@@ -1,0 +1,241 @@
+# Formation audit: bodies far from the fight, queued behind friends, or facing off the enemy front
+
+User report: "There's somehow always a bunch of formations that are super far from the enemy front lines or
+cluttered behind friendly forces or just not facing parallel to enemy front lines." Follow-up: "isn't battles
+usually two long fronts of formations facing off mostly parallel".
+
+## 1. The audit
+
+`scripts/analysis/formation_audit.py DIR` reads `battlesim run --snap F --snap-every 120` records (gzipped or not)
+named `<battle>_<seed>.jsonl[.gz]`. The snapshot now carries why a body stands where it does
+(crates/cli/src/main.rs `write_snap`, output only, no effect on the run): `md` mode, `gx/gy` goal, `sh` sup_hold,
+`rp` relief/screen passage, `ot` order time, `dx/dy` where it was drawn up, and per snapshot `cmds`: each command's
+order kind `k`, target `tg`, ready time `rd`, parent `p`, arrived `ar`, and `pe` = scripted orders still to come to
+it or a command above it.
+
+Per body, over the fighting period (first to last snapshot with a formed body in hand contact), for every formed,
+non-fleeing close-order body not itself in contact or firing (loose skirmishers, loose horse and guns excluded):
+
+- **FAR**: not in its side's fighting line (bodies within 250 m of a formed enemy, plus every friend joined to them
+  by intervals under 60 m), its nearest formed enemy and its own nearest engaged body both over 250 m away (plus its
+  t=0 distance behind a friend, for a body drawn up as a second line), and over 250 m further back than its side's
+  nearest body to the enemy (a whole line at its post while the enemy has drawn off is not "far").
+- **CLUTTERED**: behind a formed friend (ahead along its facing, across half its frontage) at a gap under two of
+  its own depths + 5 m, not in a passage of lines, unless drawn up behind a friend at t=0 and still at half that
+  distance or more.
+- **MISFACED**: within 500 m of a formed enemy, Idle, facing more than 30 deg off both the local enemy front's
+  normal (the nearest three formed enemies within 600 m not fighting someone else, mean facing turned about) and
+  the bearing to the nearest of them. Squares excluded; a support standing within 300 m behind a friend on its
+  command's front passes (as realism_audit face3).
+
+The thresholds (250 m, 60 m, 2 depths, 30 deg, 500/600 m) are the audit's own judgement [U], not engine inputs.
+
+Each flag records why: `act|md=<body mode>|cmd=<command order>|pend/nopend`. Classes:
+- **fault**: everything below not explained;
+- **script**: FAR, idle, its command has scripted (sourced) orders still to come: a reserve waiting for its order;
+- **post**: FAR, idle within 100 m of where the scenario drew it up with no order beyond a hold, or idle on the
+  station a move order sent it to: where the sources' layout or plan put it;
+- **info**: FAR or CLUTTERED while Moving (marching up, or following a friend on its road);
+- **legit**: inside a sourced exception (`EXC` in the script: Leuctra's refused right and 50-deep column, Cannae's
+  crescent, Libyan wheel and deepened maniples, Gaugamela's oblique, Zama's horse off the field and third line,
+  Coenus, Pharsalus' fourth and third lines; each with its citation from docs/research/conduct/).
+
+Army level (the follow-up), per side, at t=0 and through the fight: share of formed men in the front line (no
+formed friend ahead across its frontage along the army axis), in a second line at its t=0 distance, queued closer
+than that, or far behind; **parallelism** of the two fronts (axial difference of the two sides' local front facings
+within 250 m laterally, for front bodies with an enemy front body within 600 m; men-weighted mean and share within
+30 deg); **holes** in the front (lateral gaps wider than twice the t=0 median interval + 30 m, share of the front's
+span); **setback** (front-line men over max(2 depths, 50 m) behind the median of their neighbours within 300 m).
+Sourced exceptions are tested as such (`XTEST`): Leuctra's refused right and leading left, Cannae's convex crescent
+and the Libyan wheel, Zama's horse off the field and the third line a stade back, Pharsalus' oblique fourth line and
+held-back third line, Gaugamela's oblique, Coenus.
+
+Shares below are of the audited (formed, not engaged) men x minutes, 15 battles x seeds 1-4, snapshots every
+120 s.
+
+## 2. Results: main 98dafa4 (base) and with the two fixes below on (variant)
+
+Base = main 98dafa4 (lattice_k default 0), seeds 1-4. Variant = the same with `sup_line_k` 1 and `obj_taken_k` 1
+(section 3). Snapshots: /dev/shm/fa/{base,v9} at the time of writing; regenerate with
+`battlesim run scenarios/<b>.json --seed N --snap <b>_N.jsonl --snap-every 120`.
+
+| flag | class | base | variant |
+|---|---|---|---|
+| FAR | fault | 0.151 | 0.120 |
+| FAR | script | 0.262 | 0.268 |
+| FAR | post | 0.139 | 0.136 |
+| FAR | info | 0.103 | 0.116 |
+| FAR | legit | 0.013 | 0.013 |
+| CLUTTERED | fault | 0.086 | 0.069 |
+| CLUTTERED | info | 0.036 | 0.042 |
+| CLUTTERED | legit | 0.019 | 0.019 |
+| MISFACED | fault | 0.035 | 0.029 |
+| MISFACED | legit | 0.003 | 0.004 |
+| all | fault | 0.273 | 0.218 |
+
+| rank | fault class (flag, act/why, body mode, command order, scripted orders pending) | base | variant |
+|---|---|---|---|
+| 1 | FAR idle_at_goal|md=Attack|cmd=Attack|nopend | 0.061 | 0.056 |
+| 2 | FAR sup_hold|md=Attack|cmd=Attack|nopend | 0.046 | 0.023 |
+| 3 | CLUTTERED sup_hold|md=Attack|cmd=Attack|nopend | 0.038 | 0.022 |
+| 4 | FAR idle_at_goal|md=Hold|cmd=Attack|nopend | 0.017 | 0.015 |
+| 5 | FAR idle_at_goal|md=Hold|cmd=Hold|nopend | 0.010 | 0.011 |
+| 6 | MISFACED idle_at_goal|md=Attack|cmd=Attack|nopend | 0.009 | 0.005 |
+| 7 | CLUTTERED idle_at_goal|md=Hold|cmd=Hold|nopend | 0.009 | 0.007 |
+| 8 | CLUTTERED idle_at_goal|md=Attack|cmd=Attack|nopend | 0.008 | 0.010 |
+| 9 | MISFACED idle_at_goal|md=Hold|cmd=Hold|nopend | 0.008 | 0.006 |
+| 10 | CLUTTERED idle_at_goal|md=Hold|cmd=Move|nopend | 0.008 | 0.011 |
+| 11 | CLUTTERED sup_hold|md=Move|cmd=Move|pend | 0.005 | 0.001 |
+| 12 | FAR sup_hold|md=Move|cmd=Move|pend | 0.004 | 0.001 |
+| 13 | MISFACED idle_at_goal|md=Hold|cmd=Hold|pend | 0.004 | 0.003 |
+| 14 | MISFACED idle_at_goal|md=Hold|cmd=Move|nopend | 0.003 | 0.003 |
+
+| battle | FAR base | FAR var | CLUTTERED base | CLUTTERED var | MISFACED base | MISFACED var |
+|---|---|---|---|---|---|---|
+| agincourt | 0.039 | 0.038 | 0.068 | 0.074 | 0.031 | 0.027 |
+| austerlitz | 0.289 | 0.214 | 0.109 | 0.076 | 0.045 | 0.033 |
+| cannae | 0.046 | 0.045 | 0.006 | 0.006 | 0.010 | 0.010 |
+| cowpens | 0.085 | 0.079 | 0.069 | 0.072 | 0.065 | 0.054 |
+| cynoscephalae | 0.163 | 0.128 | 0.087 | 0.081 | 0.041 | 0.044 |
+| gaugamela | 0.154 | 0.150 | 0.091 | 0.078 | 0.019 | 0.022 |
+| hastings | 0.029 | 0.015 | 0.188 | 0.199 | 0.083 | 0.078 |
+| hydaspes | 0.066 | 0.056 | 0.038 | 0.031 | 0.056 | 0.042 |
+| leuctra | 0.239 | 0.234 | 0.023 | 0.019 | 0.020 | 0.020 |
+| marathon | 0.010 | 0.002 | 0.034 | 0.028 | 0.015 | 0.015 |
+| pharsalus | 0.010 | 0.009 | 0.074 | 0.074 | 0.028 | 0.029 |
+| pydna | 0.091 | 0.009 | 0.088 | 0.049 | 0.037 | 0.029 |
+| thermopylae | 0.179 | 0.171 | 0.002 | 0.002 | 0.034 | 0.034 |
+| waterloo | 0.088 | 0.081 | 0.093 | 0.081 | 0.026 | 0.022 |
+| zama | 0.014 | 0.012 | 0.026 | 0.026 | 0.079 | 0.077 |
+
+| battle, side | t0 front/2nd, parallel deg | fight front/2nd/queued/far | parallel deg (ok<=30) fight | holes fight | setback fight |
+|---|---|---|---|---|---|
+| agincourt, en | 1.00/0.00, 0 | 0.78/0.00/0.21/0.01 -> 0.80/0.00/0.19/0.01 | 10 (0.91) -> 13 (0.85) | 0.12 -> 0.09 | 0.03 -> 0.03 |
+| agincourt, fr | 0.41/0.59, 0 | 0.55/0.13/0.13/0.19 -> 0.54/0.13/0.14/0.20 | 10 (0.92) -> 13 (0.87) | 0.25 -> 0.23 | 0.25 -> 0.25 |
+| austerlitz, al | 0.57/0.43, 44 | 0.59/0.07/0.22/0.11 -> 0.56/0.06/0.22/0.16 | 40 (0.45) -> 39 (0.44) | 0.65 -> 0.60 | 0.41 -> 0.40 |
+| austerlitz, fr | 0.63/0.37, 37 | 0.57/0.07/0.21/0.15 -> 0.57/0.06/0.17/0.20 | 37 (0.47) -> 39 (0.43) | 0.58 -> 0.51 | 0.41 -> 0.42 |
+| cannae, car | 0.82/0.18, 9 | 0.49/0.02/0.42/0.06 -> 0.50/0.02/0.42/0.06 | 10 (0.95) -> 10 (0.94) | 0.33 -> 0.32 | 0.18 -> 0.18 |
+| cannae, rom | 0.46/0.54, 8 | 0.33/0.08/0.49/0.10 -> 0.32/0.08/0.49/0.10 | 10 (0.95) -> 10 (0.94) | 0.46 -> 0.49 | 0.12 -> 0.12 |
+| cowpens, br | 0.62/0.38, 0 | 0.87/0.00/0.06/0.07 -> 0.87/0.00/0.06/0.06 | 21 (0.78) -> 22 (0.80) | 0.45 -> 0.43 | 0.44 -> 0.45 |
+| cowpens, us | 0.68/0.32, 0 | 0.67/0.07/0.25/0.01 -> 0.67/0.07/0.26/0.01 | 33 (0.55) -> 33 (0.57) | 0.30 -> 0.29 | 0.17 -> 0.18 |
+| cynoscephalae, mac | 0.96/0.04, 0 | 0.47/0.00/0.52/0.01 -> 0.46/0.00/0.52/0.01 | 30 (0.60) -> 30 (0.60) | 0.77 -> 0.78 | 0.26 -> 0.26 |
+| cynoscephalae, rom | 0.44/0.56, 0 | 0.40/0.11/0.40/0.08 -> 0.40/0.11/0.40/0.09 | 29 (0.61) -> 29 (0.61) | 0.58 -> 0.57 | 0.35 -> 0.34 |
+| gaugamela, mac | 0.62/0.38, 1 | 0.73/0.11/0.10/0.07 -> 0.72/0.11/0.10/0.08 | 21 (0.73) -> 23 (0.71) | 0.45 -> 0.44 | 0.15 -> 0.16 |
+| gaugamela, per | 0.38/0.62, 4 | 0.47/0.32/0.11/0.09 -> 0.48/0.32/0.10/0.10 | 26 (0.68) -> 23 (0.73) | 0.50 -> 0.51 | 0.31 -> 0.30 |
+| hastings, en | 0.90/0.10, 0 | 0.74/0.12/0.13/0.01 -> 0.72/0.11/0.16/0.01 | 19 (0.80) -> 15 (0.87) | 0.23 -> 0.21 | 0.14 -> 0.13 |
+| hastings, nm | 0.22/0.78, 0 | 0.48/0.06/0.36/0.10 -> 0.48/0.07/0.34/0.10 | 23 (0.74) -> 18 (0.82) | 0.40 -> 0.33 | 0.25 -> 0.24 |
+| hydaspes, ind | 0.55/0.45, 0 | 0.70/0.06/0.16/0.08 -> 0.68/0.06/0.16/0.10 | 31 (0.56) -> 39 (0.45) | 0.34 -> 0.33 | 0.16 -> 0.19 |
+| hydaspes, mac | 1.00/0.00, 0 | 0.81/0.00/0.13/0.07 -> 0.82/0.00/0.13/0.06 | 35 (0.52) -> 42 (0.42) | 0.68 -> 0.67 | 0.20 -> 0.19 |
+| leuctra, boeotian | 0.45/0.55, 0 | 0.84/0.00/0.16/0.01 -> 0.84/0.00/0.16/0.01 | 31 (0.61) -> 31 (0.61) | 0.58 -> 0.58 | 0.09 -> 0.09 |
+| leuctra, spartan | 0.68/0.32, 0 | 0.70/0.01/0.24/0.06 -> 0.70/0.01/0.23/0.06 | 17 (0.81) -> 17 (0.81) | 0.56 -> 0.56 | 0.22 -> 0.21 |
+| marathon, greek | 1.00/0.00, 0 | 0.79/0.00/0.21/0.00 -> 0.79/0.00/0.21/0.00 | 8 (0.92) -> 8 (0.92) | 0.05 -> 0.05 | 0.13 -> 0.13 |
+| marathon, persian | 1.00/0.00, 0 | 0.72/0.00/0.28/0.00 -> 0.72/0.00/0.28/0.00 | 4 (0.97) -> 4 (0.97) | 0.08 -> 0.08 | 0.22 -> 0.22 |
+| pharsalus, cae | 0.44/0.56, 1 | 0.52/0.09/0.24/0.15 -> 0.52/0.09/0.24/0.15 | 12 (0.92) -> 12 (0.92) | 0.35 -> 0.35 | 0.14 -> 0.14 |
+| pharsalus, pom | 0.42/0.58, 1 | 0.34/0.42/0.20/0.04 -> 0.34/0.42/0.20/0.04 | 12 (0.92) -> 12 (0.92) | 0.36 -> 0.36 | 0.05 -> 0.05 |
+| pydna, mac | 1.00/0.00, 0 | 0.50/0.00/0.43/0.07 -> 0.50/0.00/0.44/0.06 | 7 (0.96) -> 7 (0.96) | 0.26 -> 0.20 | 0.20 -> 0.18 |
+| pydna, rom | 0.45/0.55, 0 | 0.32/0.21/0.40/0.08 -> 0.32/0.23/0.38/0.08 | 9 (0.93) -> 10 (0.92) | 0.35 -> 0.33 | 0.30 -> 0.28 |
+| thermopylae, greek | 0.49/0.51, 0 | 0.82/0.02/0.15/0.01 -> 0.82/0.02/0.15/0.01 | 19 (0.73) -> 22 (0.72) | 0.86 -> 0.86 | 0.10 -> 0.10 |
+| thermopylae, persian | 0.12/0.88, 0 | 0.50/0.09/0.33/0.07 -> 0.50/0.09/0.34/0.07 | 20 (0.72) -> 20 (0.72) | 0.00 -> 0.00 | 0.18 -> 0.19 |
+| waterloo, al | 0.29/0.71, 1 | 0.36/0.26/0.25/0.13 -> 0.37/0.26/0.23/0.13 | 28 (0.63) -> 29 (0.62) | 0.25 -> 0.23 | 0.30 -> 0.30 |
+| waterloo, fr | 0.39/0.61, 2 | 0.45/0.25/0.17/0.13 -> 0.45/0.25/0.17/0.13 | 33 (0.54) -> 33 (0.55) | 0.26 -> 0.25 | 0.31 -> 0.31 |
+| zama, car | 0.02/0.98, 0 | 0.45/0.39/0.01/0.14 -> 0.45/0.39/0.02/0.14 | 19 (0.79) -> 18 (0.81) | 0.16 -> 0.16 | 0.18 -> 0.19 |
+| zama, rom | 0.44/0.56, 0 | 0.47/0.20/0.11/0.22 -> 0.47/0.20/0.11/0.22 | 20 (0.78) -> 18 (0.80) | 0.06 -> 0.05 | 0.21 -> 0.21 |
+
+
+Reading the tables:
+- Of the formed men standing out of the fight, most are where the sources put them: 26% are reserves whose
+  scripted order has not come yet ('script': Waterloo's Guard and Lobau, Austerlitz's Bagration and Guard before
+  their hour), 14% stand at the place the scenario drew them up or on the station a move sent them to with no
+  further order ('post': Gaugamela's Persian line infantry, Wellington's reserve cavalry, the Old Guard). Whether
+  the sources leave each of those idle all day is a per-battle question for the battle owners; the audit lists
+  them by command (`--dump`).
+- The faults (27% of the audited men x minutes at base) were dominated by two decision faults, both fixed here
+  as general mechanisms (section 3), and one geometry fault handed to the lattice workstream (section 4).
+- Army level: at t=0 every battle's two fronts are within 10 deg of parallel except Austerlitz (44/37 deg; the
+  armies on the real ground: the Allied columns already on their march off the Pratzen, the French facing east:
+  for the Austerlitz owner). Through the fight the fronts are within 30 deg for 85-95% of front men in the ancient
+  and medieval battles, 55-80% at Cowpens, Cynoscephalae (the broken-ground fight), Gaugamela and Hydaspes, and
+  45-60% at Austerlitz and Waterloo, where the front is several separate fights (Hougoumont, La Haye Sainte,
+  Plancenoit; Telnitz-Sokolnitz and the Pratzen) rather than one line.
+
+Sourced exceptions tested (base, mean over seeds 1-4; `XTEST`):
+
+| battle | test (source) | t0 | fight |
+|---|---|---|---|
+| Leuctra | Boeotian right refused, m behind the Theban column (Diod. 15.55.2) | 6 | 250 |
+| Cannae | Libyans drawn back at the crescent's ends, m (Polyb. 3.113.7-8) | 99 | -24 |
+| Cannae | Libyan wheel, deg off the army axis (Polyb. 3.115.9-10: faced to the flank) | 10 | 18 |
+| Zama | Roman horse off the field, share > 500 m from any enemy (Polyb. 15.12.5-6, 15.14.7-8) | 0 | 0.8 |
+| Zama | Carthaginian third line behind the first, m ("more than a stade", Polyb. 15.11.2) | 390 | 609 |
+| Pharsalus | fourth line angle off the axis, deg (Caes. BC 3.89) | 35 | 54 |
+| Pharsalus | third line behind the first, m (Caes. BC 3.89) | 152 | 451 |
+| Hydaspes | Coenus' angle off the axis, deg (Arr. 5.16-17) | 9 | 71 |
+
+Leuctra's refusal is not drawn up at t=0 (6 m) but appears in the fight (250 m); the Cannae crescent is drawn
+convex (Libyans 99 m back) and goes concave (-24 m) as sources say, but the Libyan wheel reaches only 18 deg on
+average where Polybius has them face to the flank (~90): the wheel is weak (Cannae deep pass, other owner).
+
+## 3. Causes and fixes
+
+### 3.1 Halted behind any friend for good (`sup_line_k`)
+Fault classes 2 and 3 at base: FAR and CLUTTERED `sup_hold|md=Attack|cmd=Attack` (0.046 + 0.041 of audited
+men x minutes). Cause: `sup_hold_k` (tactics.rs decide_attack) halts a body marching on its objective at its
+station behind **any** formed friend standing across its way and keeps it there while that friend stands. It is
+sourced for a support behind its own front line (Livy 8.8.9-10, Polyb. 15.13.7), but nothing limited it to that.
+Examples (base): Austerlitz s1 `Perm Musketeers 1/2` (col1_a) Idle sup_hold at (4141,10788) 08:02-13:16 behind the
+`Russian Pavlograd Hussars` (kien_cav, Hold at its post, drawn up 1 km to the side); Austerlitz s1 Debilly's five
+battalions (10e/21e Ligne) Idle at x 6680 09:28-12:00 behind d'Hautpoul's cuirassier line (drawn up 1 km behind
+them). Counterfactual: with the halt limited to its own line (first version, `bs_v`), Perm stayed held by
+march_hold after 30 s, the way round shut by the side-step (it looks only one step ahead).
+Fix (`sup_line_k`): the halt is unchanged (it still stops at its station, as before); but behind a friend that is
+not its line (not its own command, and not drawn up before it within the two bodies' widths, the quincunx
+offset), after half a minute (march_hold_k's own wait) it side-steps beyond that friend's nearer flank (a waypoint
+level with it, out by both bodies' extents and the 3 m dressing tolerance, plus its own extent so via_reach_k
+passes it with the body clear) if its own footprint swept to that point meets no impassable ground and no formed
+friend; else it goes on standing. Same in march_hold for move orders (not for hold/withdraw re-dressing on a
+station). With it: Perm freed by 09:00 and in melee at Telnitz; sup_hold FAR 0.046 -> 0.023, CLUTTERED 0.041 ->
+0.025. Two earlier versions were rejected: marching instead of halting (`Moving` at 0 m/s for hours, Debilly s1,
+holes in Austerlitz 1.49 -> 2.85) and a detour to a point level with the friend's centre (passed at once under the
+footprint, via_reach_k; Perm still held).
+
+### 3.2 An attack on an empty place never ends (`obj_taken_k`)
+Fault class 1 at base: FAR `idle_at_goal|md=Attack|cmd=Attack|nopend` 0.061, mostly Austerlitz (0.165 of its
+audited men x minutes). Cause: an attack ordered on a place (Target::Pos) ends when its bodies stand on it
+(decide_attack: no enemy within engage reach, back to its slot, Idle); the leader's initiative (command.rs
+leader_ai) only looks at commands on a hold or a finished move, and is zero for obedience 1.0 leaders anyway.
+Example: Austerlitz s1 Valhubert's and Beker's brigades on their objective (7248,1513)/(7481,1656) Idle
+09:32-14:00, the enemy 1.5 km off, no scripted order left for them. Fix (`obj_taken_k`, command.rs leader_ai): a
+command whose attack on a place is done (its standing bodies on their goals, the greater part of its men [U: half],
+no enemy within engage reach), with no scripted order still to come and a commander whose own order is to attack,
+is sent on by him, by courier (send_order), against the nearest enemy command within the 1500 m the initiative
+rule already looks. Austerlitz s1: Suchet sends Beker on at 09:45, Valhubert at 09:53, Caffarelli Demont at 09:52;
+23 such orders over the day. Class 1 0.061 -> 0.056 overall (Austerlitz FAR 0.289 -> 0.214 with both fixes, Pydna
+0.091 -> 0.009). What remains is mostly commands whose parent has no attack order (Oudinot under Napoleon's HQ with
+no order).
+
+### 3.3 Not fixed here
+- Thermopylae's queue in the narrows and the Immortals' column on the path, Cynoscephalae's Macedonian left in
+  march column: sourced (Hdt. 7.210-212, 7.215-218; Polyb. 18.25.3-6) and counted legit.
+- Hastings CLUTTERED idle Hold (0.12 of Hastings): a fyrd body closing its interval (close_interval) toward a
+  neighbour that melee has pushed forward ends up 1 m behind it; box geometry, handed to the lattice
+  (/tmp/claude-0/dpm/formations_for_lattice.md).
+- Waterloo `1er Leger 1/2` (Soye) held 11:42-14:30 behind `6e Lanciers` (Pire), drawn up 50 m in front of it at
+  t=0 (2260,3250) vs (2200,3300): by deployment its line, so it waits for a passage of lines (other workstream) or a
+  layout check (Waterloo owner).
+- MISFACED (0.035 -> 0.029) is spread thin: Zama's second line during the cavalry fight on its flank, Hastings'
+  line after the pushes. No single cause above 0.01.
+
+## 4. Gate
+
+Landed in steps (each its own commit): (1) snapshot keys, this audit and report (no engine change); (2) both
+switches in the engine at default 0 (byte-identical); (3) each switch flipped on once its 15 x 24 gate passed.
+- `obj_taken_k` alone vs off (local, the pod down): 15 battles x 24 seeds summed delta -0.7 (threshold +-16):
+  not worse. Fires in Austerlitz, Hydaspes and Waterloo only (the other 12 battles identical).
+- `sup_line_k`: the first version (halt only behind its own line) 15 x 24: +0.8, but realism holes +13% and
+  'Moving' at 0 m/s (rejected, section 3.1); the final version's gate is recorded in its flip commit.
+- Physical invariants (`battlesim inv`, 15 battles x seeds 1-4): 0 at base and 0 with the first version of both
+  switches; the final version's in its flip commit.
+- Realism audit (realism_audit.py, 15 x 4, snapshots 120 s), base -> both on: face3 3.29 -> 3.18, spread 16.1 ->
+  15.7, idle_off 0.41 -> 0.42, relief 0.054 -> 0.046, holes 1.14 -> 1.20, drift_idle 0.011 -> 0.012 (Austerlitz
+  0 -> 0.007: Orel Musketeers 1/2 0.33 m/s Idle once, Bagration's Pavlograd Hussars 10:56-11:00), overlap, xcross,
+  teleport, enemy_in 0 both.

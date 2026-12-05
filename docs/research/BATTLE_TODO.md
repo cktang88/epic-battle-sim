@@ -14,6 +14,13 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [wip formations] Formation audit (scripts/analysis/formation_audit.py, formation_audit_report.md): of formed men
+  out of the fight, faults (far from the fight, queued behind friends, facing off the enemy front) 0.27 of men x
+  minutes at main, 15 x 4. Causes: (1) sup_hold behind any friend for good (Austerlitz Perm Musketeers 08:02-13:16
+  behind Kienmayer's hussars) -> `sup_line_k`; (2) an attack on an empty place never ends (Austerlitz Valhubert and
+  Beker idle 09:32-14:00) -> `obj_taken_k`. Open: Cannae Libyan wheel 18 deg (sources ~90); Leuctra refusal not drawn
+  at t=0 (6 m); Austerlitz fronts 44/37 deg off parallel at t=0; Hastings fyrd closing behind a pushed neighbour
+  (lattice); Waterloo 1er Leger behind Pire's lancers drawn up 50 m before it (layout/passage of lines).
 - [wip lattice, phase 1 done 8ef9741; README screenshots retaken on the lattice viewer] The body model: every element was one rigid box plus 8 cosmetic segments; the viewer drew
   the box with its front set back by `seg` (folds: the "X's in lines", audit `xself` 0.04-4.02 a snapshot), and the
   rigid footprints are behind the stuck/friend-held faults (stuck_report.md). Replacing it with a cell lattice as the

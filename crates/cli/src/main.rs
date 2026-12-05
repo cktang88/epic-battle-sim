@@ -330,6 +330,15 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 "kw": e.contact_w.iter().map(|&(j, a, w)| serde_json::json!([j, a, (w * 10.0).round() / 10.0])).collect::<Vec<_>>(),
                 "am": (e.ammo.iter().sum::<f32>() * 10.0).round() / 10.0,
                 "im": (e.idle_m * 10.0).round() / 10.0,
+                // the body's own order state (formation_audit.py: why a body stands where it does):
+                // mode, goal, sup_hold (halted behind a friend across its way), relief/screen
+                // passage, order time, and where it was drawn up
+                "md": format!("{:?}", e.mode),
+                "gx": e.goal.x.round(), "gy": e.goal.y.round(),
+                "sh": e.sup_hold,
+                "rp": if e.relief_back.is_some() { "back" } else if e.relief_for.is_some() { "for" } else if e.screen_back.is_some() { "screen" } else { "" },
+                "ot": e.order_t.round(),
+                "dx": e.dpos.x.round(), "dy": e.dpos.y.round(),
             });
             // BSIM_SNAP_OUTLINE=1: the body's box outline as drawn before the lattice, inset 0.3 m, and the
             // pieces it stands on (cells or box) (lattice.rs `outline`, `pieces`; realism_audit.py xself, xcell)
@@ -343,7 +352,30 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
             o
         })
         .collect();
-    writeln!(f, "{}", serde_json::json!({"type": "snap", "t": w.t, "clock": w.clock_str(w.t), "els": els})).unwrap();
+    // each command's standing order (formation_audit.py): kind, target, ready time, arrived
+    let cmds: serde_json::Map<String, serde_json::Value> = w
+        .cmds
+        .iter()
+        .enumerate()
+        .map(|(ci, c)| {
+            let o = c.order.as_ref();
+            (c.id.clone(), serde_json::json!({
+                "k": o.map(|o| format!("{:?}", o.spec.kind)),
+                "tg": o.and_then(|o| o.spec.target.as_ref()).map(|t| match t { battlesim::scenario::Target::Pos(p) => format!("{:.0},{:.0}", p[0], p[1]), battlesim::scenario::Target::Named(n) => n.clone() }),
+                "rd": o.map(|o| o.ready_t.round()),
+                "p": c.parent.map(|p| w.cmds[p].id.clone()),
+                "ar": c.arrived,
+                // scripted orders still to come to it or a command above it (a sourced reserve waiting)
+                "pe": w.script.iter().filter(|sc| !sc.fired && {
+                    let mut k = Some(ci);
+                    let mut hit = false;
+                    while let Some(x) = k { if w.cmds[x].id == sc.entry.to { hit = true; break; } k = w.cmds[x].parent; }
+                    hit
+                }).count(),
+            }))
+        })
+        .collect();
+    writeln!(f, "{}", serde_json::json!({"type": "snap", "t": w.t, "clock": w.clock_str(w.t), "els": els, "cmds": cmds})).unwrap();
 }
 
 /// One run's results for the breakdown.
