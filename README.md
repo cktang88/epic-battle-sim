@@ -687,9 +687,12 @@ heldout/           held-out validation battles and results
 **In progress, in order** (one workstream at a time; BATTLE_TODO has the detail):
 1. Cell lattice (above): `lattice_k` 3 is 15 x 24 +7.5 against main (not worse); idle drift fixed (0.24 -> 0.005),
    Thermopylae fixed (+8.7), Pydna traced (-2.9: the Romans give more ground through the principes' intervals and the
-   phalanx follows onto rough ground). Left before it goes on by default: a velites screen caught inside the Roman
-   lines at Cannae (invariant failures on 2 of 4 seeds), the realism audit's facing spread, holes and enemy cells
-   overlapping (worse than the box), and its cost (about 1.8x the box at Waterloo).
+   phalanx follows onto rough ground). A maniple's cells no longer stand 40 m behind its box when one stretch of its
+   front is driven in (the cell gives ground by the mean bend along its own front): Cannae's invariant failures fell
+   from 170 / 69 to 0 on seeds 2 / 4. Left before it goes on by default: 13 invariant failures over 15 battles x 4
+   seeds (velites screens still crowded among the three Roman lines at Cannae; three Waterloo reshapes), enemy cells
+   overlapping in the press (0.24 a run, the box has none; a hard pass for enemies removes it but crowds the velites
+   more), the facing spread and holes of the realism audit, and its cost (about 1.8x the box at Waterloo).
 2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (0.48 of
    the foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing).
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
