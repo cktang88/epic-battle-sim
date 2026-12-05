@@ -288,6 +288,31 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   `move_reshape` (reshape_step's centre shift) and `move_unplaced` (a command's layout before it arrives). Pure
   refactor: `battlesim eval` 15 battles x seeds 1-4 --json byte-identical to main (cmp). Insert-only: the old direct
   writes after each door write the same value and go once the revert guard's window passes (2026-12-06).
+- 5a steps 2-4 landed behind `lattice_k` 3 (default 0; 0 byte-identical to main, 15 x 4 `eval --json` cmp):
+  displace moves a formed body's cells (`cell_move`: translated, resolved against formed friends' cells with the
+  body's own bonds, off impassable ground; a move that would leave its cells deeper in a friend's is cut to half,
+  a quarter, none) and the frame takes the achieved move along the step; collide_len no longer stops a step at a
+  formed friend's box (turn_room and footprint_room still do); clear_step's friend test is a dry run of the same
+  resolve (`cell_resolve`), so oblique / side-step / march_hold / barred_k keep firing; lattice_step carries the
+  cells only by the part of the frame's move they did not already make (wheel, reshape), turns a body that faces
+  about by reversing its cells (rear rank becomes the front), re-finds contact pairs before the contact-only sweeps,
+  holds cells off impassable ground per sweep (a held cell does not give way), and a last hard pass puts back (or,
+  when both stood there, steps apart) friends' cells still inside each other; then `fit_frame` moves the frame by
+  its cells' mean offset from their slots as far as its box may go (enemies, ground, pace). ground_pair,
+  resolve_friend_overlaps, the friendly-overlap checkpoint and the eval's physical aspect judge formed friends by
+  `lattice_gap` (cell-cell SAT); realism_audit.py `--cells` does the same.
+  Gate at lattice_k 3 (fastrel, local, 2026-12-05): 15 battles x 24 seeds vs main **-2.2** (threshold 16: not worse);
+  Hastings +3.2, Austerlitz +1.8, Leuctra +1.6, Hydaspes +1.6; **Pydna -5.9, Thermopylae -6.8** (consistent at 4,
+  12 and 24 seeds: masked or missing mechanism, not yet traced; Thermopylae s1: the first Median assault loses 606
+  men by 09:20 against 320 and its fugitives stand at x 817 instead of leaving the pass). Physical aspect: overlap
+  0 on 15 x 4 except Gaugamela 0.5 / Hastings 0.75 a run (was 4-182 a run in the first try). inv seeds 1-2: 0 on
+  13 of 15 battles; left: Cannae s1 6 (Velites 4 inside the Hastati boxes, gap -15: the loose-room test still reads
+  formed friends' boxes, which at k3 are only the cells' fit), Pydna s1 2 (two Ala dextra bodies at box gap -11.5:
+  a lat pair that stops being one leaves its boxes overlapping), Austerlitz s1 1, Waterloo s1 3 / s2 7. Not yet
+  adopted: inv must be 0 and the audit (`--cells`) run. Cost: 15 x 4 eval 4m39 against 3m00.
+  First try for the record (no frame fit, cells not held off ground per sweep): 15 x 4 -79, Waterloo s1 friend
+  overlaps 4,029 (contact pairs found before the bonds moved the cells, ground reverts undoing contact, a 180
+  degree about-face walking every cell through the body).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

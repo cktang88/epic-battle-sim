@@ -53,6 +53,14 @@ pub struct Lattice {
     pub cd: Vec<f32>,
     pub cw0: Vec<f32>,
     pub live: Vec<bool>,
+    /// (lattice_k 3) per body: the frame position the cells' translation stands for (moves made
+    /// on the cells by `cell_move` advance it; a move of the frame made any other way is the
+    /// difference to `pos`, carried to the cells at the next cell move or tick), and the frame
+    /// position at the last lattice tick
+    pub fpx: Vec<f32>,
+    pub fpy: Vec<f32>,
+    pub lpx: Vec<f32>,
+    pub lpy: Vec<f32>,
     /// scratch: slot targets, previous positions, cell -> body, contact pairs, hash
     sx: Vec<f32>,
     sy: Vec<f32>,
@@ -92,6 +100,11 @@ impl World {
             l.cd.push(1.0);
             l.cw0.push(cw);
             l.live.push(false);
+            let p0 = self.els[i].pos;
+            l.fpx.push(p0.x);
+            l.fpy.push(p0.y);
+            l.lpx.push(p0.x);
+            l.lpy.push(p0.y);
             for _ in 0..n {
                 l.px.push(0.0);
                 l.py.push(0.0);
@@ -225,6 +238,33 @@ impl World {
         l.qy.clone_from(&l.sy);
         self.lattice_slots();
         let nb = self.els.len();
+        // a body that faces about turns its men where they stand: the rear rank becomes the front and
+        // the left file the right (Caesar's third line facing about, BG 1.25 [S]), so its cells
+        // take the slots of the turned frame in reverse order instead of walking through each
+        // other to the far side
+        {
+            let l = &mut self.lat;
+            for i in 0..nb {
+                let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+                if !l.live[i] || n < 2 || (l.nu[i] as usize) * (l.nv[i] as usize) != n {
+                    continue;
+                }
+                let (mut d_id, mut d_rev) = (0.0f32, 0.0f32);
+                for k in 0..n {
+                    let (c, r) = (s0 + k, s0 + n - 1 - k);
+                    d_id += V2::new(l.px[c] - l.sx[c], l.py[c] - l.sy[c]).len();
+                    d_rev += V2::new(l.px[r] - l.sx[c], l.py[r] - l.sy[c]).len();
+                }
+                if d_rev < 0.5 * d_id {
+                    l.px[s0..s0 + n].reverse();
+                    l.py[s0..s0 + n].reverse();
+                    l.vx[s0..s0 + n].reverse();
+                    l.vy[s0..s0 + n].reverse();
+                    l.qx[s0..s0 + n].reverse();
+                    l.qy[s0..s0 + n].reverse();
+                }
+            }
+        }
         // per body: how fast its cells may go, how firmly they keep their slots, inverse mass
         let mut vmax = vec![0.0f32; nb];
         let mut grip = vec![0.0f32; nb];
@@ -249,6 +289,8 @@ impl World {
             ground_k[i] = (e.kind, f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot));
         }
         let wet = self.env.wet;
+        let k3 = self.tun.lattice_k >= 3.0;
+        let latb: Vec<bool> = (0..nb).map(|i| k3 && self.lat_body(i)).collect();
         let mut l = std::mem::take(&mut self.lat);
         // 1. predict
         for i in 0..nb {
@@ -274,6 +316,9 @@ impl World {
                 }
                 // carried by the ordered move, then re-dressing toward the slot
                 let mv = V2::new(l.sx[c] - l.qx[c], l.sy[c] - l.qy[c]);
+                // (lattice_k 3) less the frame's move the cells already made through cell_move
+                // (displace): the wheel and the change of shape are still carried
+                let mv = if k3 { mv - V2::new(l.fpx[i] - l.lpx[i], l.fpy[i] - l.lpy[i]) } else { mv };
                 let mut d = mv + (to - mv) * grip[i];
                 let dl = d.len();
                 let cap = vmax[i] * dt;
@@ -306,6 +351,7 @@ impl World {
             cen[i] = (c, r + 0.5 * (l.cw[i] + l.cd[i]));
         }
         l.pairs.clear();
+        let mut bpairs: Vec<(usize, usize)> = Vec::new();
         let mut near: Vec<u32> = Vec::new();
         for i in 0..nb {
             if !solid_any[i] || !l.live[i] {
@@ -322,6 +368,7 @@ impl World {
                 if !sol {
                     continue;
                 }
+                bpairs.push((i, j));
                 let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 3.0;
                 let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
                 for c in si..si + l.n[i] as usize {
@@ -370,10 +417,34 @@ impl World {
             l.fy[c] = f.y;
         }
         // (the last sweeps project contact alone, so the bonds' pull leaves no overlap behind)
+        let mut held = if k3 { vec![false; l.px.len()] } else { Vec::new() };
+        let (mut rx, mut ry): (Vec<f32>, Vec<f32>) = (Vec::new(), Vec::new());
         for sweep in 0..SWEEPS + CONTACT_SWEEPS {
             if sweep == SWEEPS {
                 // off impassable ground before contact alone settles the cells
+                if k3 {
+                    let (ox, oy) = (l.ox.clone(), l.oy.clone());
+                    self.lattice_ground_hold(&mut l, &ground_k, wet, &ox, &oy, &mut held);
+                } else {
                 self.lattice_ground(&mut l, &ground_k, wet);
+                }
+                // (lattice_k 3) the cells' pairs again, from where the bonds have put them (a cell
+                // pushed through a press can end several metres from where the pairs were found)
+                if k3 {
+                    l.pairs.clear();
+                    for &(i, j) in &bpairs {
+                        let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 1.0;
+                        let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                        for c in si..si + l.n[i] as usize {
+                            for o in sj..sj + l.n[j] as usize {
+                                let (dx, dy) = (l.px[o] - l.px[c], l.py[o] - l.py[c]);
+                                if dx * dx + dy * dy <= lim * lim {
+                                    l.pairs.push((c as u32, o as u32));
+                                }
+                            }
+                        }
+                    }
+                }
             }
             // bonds: lateral (same row, next column) and depth (to the cell in front)
             if sweep < SWEEPS {
@@ -393,6 +464,10 @@ impl World {
                     l.px[oc] -= corr.x;
                     l.py[oc] -= corr.y;
                 }
+            }
+            if k3 && sweep >= SWEEPS {
+                rx.clone_from(&l.px);
+                ry.clone_from(&l.py);
             }
             // contact: the cells' rectangles held apart along their least-overlap axis (SAT), split
             // by inverse mass, so lines touch but never cross
@@ -422,15 +497,98 @@ impl World {
                     continue;
                 }
                 let (wa, wb) = (imass[i], imass[j]);
+                // (lattice_k 3) a cell held off impassable ground does not give way: the other does
+                let (wa, wb) = if k3 { (if held[a] { 0.0 } else { wa }, if held[b] { 0.0 } else { wb }) } else { (wa, wb) };
+                if k3 && wa + wb <= 0.0 {
+                    continue;
+                }
                 let ws = (wa + wb).max(1e-9);
                 l.px[a] -= axis.x * best * wa / ws;
                 l.py[a] -= axis.y * best * wa / ws;
                 l.px[b] += axis.x * best * wb / ws;
                 l.py[b] += axis.y * best * wb / ws;
             }
+            // (lattice_k 3) a cell the contact pushed onto impassable ground goes back to where this
+            // sweep found it, and holds there
+            if k3 && sweep >= SWEEPS {
+                self.lattice_ground_hold(&mut l, &ground_k, wet, &rx, &ry, &mut held);
+            }
+        }
+        // (lattice_k 3) formed friends' men never stand in each other's ranks: a cell the sweeps
+        // leave in a friend's cell (a press from both sides the projections cannot settle) goes
+        // back to where it stood before the re-dress, with the friend's, until none is left
+        if k3 {
+            for _ in 0..16 {
+                let mut any = false;
+                for &(i, j) in &bpairs {
+                    if !latb[i] || !latb[j] || self.els[i].side != self.els[j].side {
+                        continue;
+                    }
+                    let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
+                    let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                    for a in si..si + l.n[i] as usize {
+                        for b in sj..sj + l.n[j] as usize {
+                            let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
+                            if d.x.abs() > lim || d.y.abs() > lim {
+                                continue;
+                            }
+                            let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+                            let (ra, rb) = (fa.perp(), fb.perp());
+                            let mut ov = f32::MAX;
+                            let mut axis = V2::ZERO;
+                            for ax in [ra, fa, rb, fb] {
+                                let ext = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                                let dd = d.dot(ax);
+                                if ext - dd.abs() < ov {
+                                    ov = ext - dd.abs();
+                                    axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                                }
+                            }
+                            if ov > 0.01 {
+                                let mut back = false;
+                                for c in [a, b] {
+                                    if l.px[c] != l.ox[c] || l.py[c] != l.oy[c] {
+                                        l.px[c] = l.ox[c];
+                                        l.py[c] = l.oy[c];
+                                        back = true;
+                                    }
+                                }
+                                // (both already where they stood: a cell grown with its body's change
+                                // of formation; the two step apart)
+                                if !back {
+                                    let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                                    // (both held off impassable ground: the two step apart all the same,
+                                    // a man's breadth onto the edge of a building rather than into a friend)
+                                    let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
+                                    let ws = wa + wb;
+                                    if ws > 0.0 {
+                                        let sh = axis * (ov + 0.005);
+                                        l.px[a] -= sh.x * wa / ws;
+                                        l.py[a] -= sh.y * wa / ws;
+                                        l.px[b] += sh.x * wb / ws;
+                                        l.py[b] += sh.y * wb / ws;
+                                        l.ox[a] = l.px[a];
+                                        l.oy[a] = l.py[a];
+                                        l.ox[b] = l.px[b];
+                                        l.oy[b] = l.py[b];
+                                        any = true;
+                                    }
+                                } else {
+                                    any = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                if !any {
+                    break;
+                }
+            }
         }
         // 4. ground and velocity
+        if !k3 {
         self.lattice_ground(&mut l, &ground_k, wet);
+        }
         let inv_dt = 1.0 / dt.max(1e-3);
         for i in 0..nb {
             if !l.live[i] {
@@ -443,6 +601,283 @@ impl World {
             }
         }
         self.lat = l;
+        if k3 {
+            // (lattice_k 3) the frame is the fit of the cells: a formed body's frame moves by its
+            // cells' mean offset from their slots (cells held off a friend, the ground or an enemy
+            // in the re-dress are the body held), as far as its box may go (fit_frame: enemies,
+            // ground, the tick's pace), and its slots with it, so the next tick does not carry the
+            // cells by it again
+            for i in 0..nb {
+                if !latb[i] || !self.lat.live[i] {
+                    continue;
+                }
+                let (s0, n) = (self.lat.start[i] as usize, self.lat.n[i] as usize);
+                let mut d = V2::ZERO;
+                {
+                    let l = &self.lat;
+                    for c in s0..s0 + n {
+                        d += V2::new(l.px[c] - l.sx[c], l.py[c] - l.sy[c]);
+                    }
+                }
+                let d = d * (1.0 / n as f32);
+                if d.len() < 0.05 {
+                    continue;
+                }
+                let m = self.fit_frame(i, d);
+                let l = &mut self.lat;
+                for c in s0..s0 + n {
+                    l.sx[c] += m.x;
+                    l.sy[c] += m.y;
+                }
+            }
+            let l = &mut self.lat;
+            for i in 0..nb {
+                let p = self.els[i].pos;
+                l.fpx[i] = p.x;
+                l.fpy[i] = p.y;
+                l.lpx[i] = p.x;
+                l.lpy[i] = p.y;
+            }
+        }
+    }
+
+    /// (lattice_k 3) Body i's cells are its body (lattice.md 5a): a formed body (close order, not a
+    /// square) whose cells stood last tick.
+    pub(crate) fn lat_body(&self, i: usize) -> bool {
+        self.tun.lattice_k >= 3.0 && self.lat.start.len() == self.els.len() && self.lat.live[i] && self.lat.n[i] > 0 && self.formed_body(i) && !self.reg.formations[self.els[i].form].all_round
+    }
+
+    /// (lattice_k 3) Bodies i and j are formed friends whose cells hold each other off (the
+    /// friends' rule of `lattice_solid`): their boxes do not (phys.rs solid_for, clear_step).
+    pub(crate) fn lat_pair(&self, i: usize, j: usize) -> bool {
+        i != j && self.els[i].side == self.els[j].side && self.lat_body(i) && self.lat_body(j) && self.lattice_solid(i, j, self.lattice_flags(i), self.lattice_flags(j))
+    }
+
+    /// (lattice_k 3) Move body i's cells by `delta` and resolve them in place (lattice.md 5a step
+    /// 2): against the cells of its formed friends (`lat_pair`), which do not move (a friend is moved
+    /// only by its own moves and the push of phase 3), with the body's own bonds letting it bend
+    /// round them, and off impassable ground. Returns the cells' mean displacement (the achieved
+    /// move: "held by a friend" is achieved < delta) and the cells' new positions. A move of the
+    /// frame made outside the cells since they were last moved is carried first. Writes nothing.
+    pub(crate) fn cell_resolve(&self, i: usize, delta: V2) -> (V2, Vec<V2>) {
+        let l = &self.lat;
+        let e = &self.els[i];
+        let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+        let un = e.pos - V2::new(l.fpx[i], l.fpy[i]);
+        let p0: Vec<V2> = (s0..s0 + n).map(|c| V2::new(l.px[c], l.py[c]) + un).collect();
+        let p: Vec<V2> = p0.iter().map(|&q| q + delta).chain(p0.iter().copied()).collect();
+        let (hu, hv) = (0.5 * l.cw[i], 0.5 * l.cd[i]);
+        // friends' cells within reach of the moved cells (body grid built before the march: + 40 m)
+        let (mut lo, mut hi) = (V2::new(f32::MAX, f32::MAX), V2::new(f32::MIN, f32::MIN));
+        for q in &p {
+            lo = V2::new(lo.x.min(q.x), lo.y.min(q.y));
+            hi = V2::new(hi.x.max(q.x), hi.y.max(q.y));
+        }
+        let reach = hu + hv + 1.0;
+        let mid = (lo + hi) * 0.5;
+        let rad = 0.5 * (hi - lo).len() + reach;
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        self.grid.query(mid, rad + 40.0, |j| nb.push(j));
+        nb.sort_unstable();
+        nb.dedup();
+        // friend cell: centre, front, half front, half depth
+        let mut fr: Vec<(V2, V2, f32, f32)> = Vec::new();
+        for &j in &nb {
+            let j = j as usize;
+            if !self.lat_pair(i, j) {
+                continue;
+            }
+            let uj = self.els[j].pos - V2::new(l.fpx[j], l.fpy[j]);
+            let (hj, vj) = (0.5 * l.cw[j], 0.5 * l.cd[j]);
+            let rj = hj + vj;
+            for c in l.start[j] as usize..l.start[j] as usize + l.n[j] as usize {
+                let q = V2::new(l.px[c], l.py[c]) + uj;
+                if q.x < lo.x - reach - rj || q.x > hi.x + reach + rj || q.y < lo.y - reach - rj || q.y > hi.y + reach + rj {
+                    continue;
+                }
+                fr.push((q, V2::from_bearing(l.fa[c]), hj, vj));
+            }
+        }
+        // the body's bonds: lateral and to the cell in front, rest = the slots' distance
+        let nu = (l.nu[i] as usize).max(1);
+        let nv = n.div_ceil(nu);
+        let off_last = (nu * nv - n) as f32 * 0.5;
+        let mut bonds: Vec<(usize, usize, f32)> = Vec::with_capacity(2 * n);
+        for k in 0..n {
+            let (row, col) = (k / nu, k % nu);
+            let lat = if col + 1 < nu && k + 1 < n { Some(k + 1) } else { None };
+            let dep = if row > 0 {
+                let off = if row + 1 == nv { off_last } else { 0.0 };
+                Some(((row - 1) * nu + ((col as f32 + off).round() as usize).min(nu - 1)).min(n - 1))
+            } else {
+                None
+            };
+            for o in [lat, dep].into_iter().flatten() {
+                let rest = V2::new(l.sx[s0 + o] - l.sx[s0 + k], l.sy[s0 + o] - l.sy[s0 + k]).len().max(0.1);
+                bonds.push((k, o, rest));
+            }
+        }
+        let order = (e.drill.max(0.2) * e.cohesion.clamp(0.05, 1.0)).min(1.5);
+        let stiff = (1.0 - (-self.dt * order / TAU_S).dexp()).max(0.3);
+        let sl = 0.1 + 0.6 * (1.0 - e.cohesion.clamp(0.0, 1.0));
+        let fa: Vec<V2> = (s0..s0 + n).map(|c| V2::from_bearing(l.fa[c])).collect();
+        let f = &self.reg.formations[e.form];
+        let (kind, mounted) = (e.kind, f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot));
+        let wet = self.env.wet;
+        let (mw, mh) = (self.terrain.width, self.terrain.height);
+        let bad = |q: V2| q.x >= 0.0 && q.y >= 0.0 && q.x <= mw && q.y <= mh && self.terrain.move_cost(q, kind, false, mounted, wet) >= 99.0;
+        let ground = |p: &mut Vec<V2>| {
+            for k in 0..n {
+                if bad(p[k]) && !bad(p0[k]) {
+                    p[k] = p0[k];
+                }
+            }
+        };
+        // the deepest overlap of a cell of this body with a friend's cell
+        let ovl = |p: &[V2]| -> f32 {
+            let mut worst = 0.0f32;
+            for k in 0..n {
+                let (fa_k, ra_k) = (fa[k], fa[k].perp());
+                for &(q, fb, hub, hvb) in &fr {
+                    let d = q - p[k];
+                    let lim = hu + hv + hub + hvb;
+                    if d.x.abs() > lim || d.y.abs() > lim {
+                        continue;
+                    }
+                    let rb = fb.perp();
+                    let mut ov = f32::MAX;
+                    for ax in [ra_k, fa_k, rb, fb] {
+                        let ext = hu * ax.dot(ra_k).abs() + hv * ax.dot(fa_k).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                        ov = ov.min(ext - d.dot(ax).abs());
+                    }
+                    worst = worst.max(ov);
+                }
+            }
+            worst
+        };
+        let solve = |delta: V2| -> Vec<V2> {
+            let mut p: Vec<V2> = p0.iter().map(|&q| q + delta).collect();
+            if fr.is_empty() && bonds.is_empty() {
+                return p;
+            }
+            for sweep in 0..SWEEPS + CONTACT_SWEEPS {
+                if sweep == SWEEPS {
+                    ground(&mut p);
+                }
+                if sweep < SWEEPS {
+                    for &(a, b, rest) in &bonds {
+                        let d = p[b] - p[a];
+                        let dl = d.len().max(1e-4);
+                        let tgt = dl.clamp(rest * (1.0 - 0.5 * sl), rest * (1.0 + sl));
+                        if (tgt - dl).abs() < 1e-4 {
+                            continue;
+                        }
+                        let corr = d * ((dl - tgt) / dl * 0.5 * stiff);
+                        p[a] += corr;
+                        p[b] = p[b] - corr;
+                    }
+                }
+                // contact: the friend's cell stands; this body's cell takes the whole correction
+                for k in 0..n {
+                    let (fa_k, ra_k) = (fa[k], fa[k].perp());
+                    for &(q, fb, hub, hvb) in &fr {
+                        let d = q - p[k];
+                        let lim = hu + hv + hub + hvb;
+                        if d.x.abs() > lim || d.y.abs() > lim {
+                            continue;
+                        }
+                        let rb = fb.perp();
+                        let mut best = f32::MAX;
+                        let mut axis = V2::ZERO;
+                        for ax in [ra_k, fa_k, rb, fb] {
+                            let ext = hu * ax.dot(ra_k).abs() + hv * ax.dot(fa_k).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                            let dd = d.dot(ax);
+                            let ov = ext - dd.abs();
+                            if ov <= 0.0 {
+                                best = 0.0;
+                                break;
+                            }
+                            if ov < best {
+                                best = ov;
+                                axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                            }
+                        }
+                        if best > 0.0 && best < f32::MAX {
+                            p[k] = p[k] - axis * best;
+                        }
+                    }
+                }
+            }
+            ground(&mut p);
+            p
+        };
+        // a move that would leave the body's cells deeper in a friend's than they stand (a press the
+        // bonds and contact cannot resolve) is cut short: half, a quarter, none (men do not walk
+        // into the ranks of a friend)
+        let allow = if fr.is_empty() { f32::MAX } else { ovl(&p0).max(0.01) };
+        let mut p = p0.clone();
+        for sc in [1.0f32, 0.5, 0.25] {
+            let q = solve(delta * sc);
+            if fr.is_empty() || ovl(&q) <= allow + 1e-3 {
+                p = q;
+                break;
+            }
+        }
+        let mut m = V2::ZERO;
+        for k in 0..n {
+            m += p[k] - p0[k];
+        }
+        let m = m * (1.0 / n as f32);
+        (m, p)
+    }
+
+    /// (lattice_k 3) `cell_resolve` and write: the cells stand where they were resolved and the
+    /// frame position they stand for moves by the achieved move (the caller moves `pos` by it).
+    pub(crate) fn cell_move(&mut self, i: usize, delta: V2) -> V2 {
+        let (m, p) = self.cell_resolve(i, delta);
+        let pos = self.els[i].pos;
+        let l = &mut self.lat;
+        let s0 = l.start[i] as usize;
+        for (k, q) in p.iter().enumerate() {
+            l.px[s0 + k] = q.x;
+            l.py[s0 + k] = q.y;
+        }
+        l.fpx[i] = pos.x + m.x;
+        l.fpy[i] = pos.y + m.y;
+        m
+    }
+
+    /// (lattice_k 3) The gap (m; negative = the overlap's depth) between bodies a and b by their
+    /// cells, a's cells shifted by `shift`: the least separation, along the separating axes, of a
+    /// cell of one from a cell of the other; 1e3 when no cells are near; the box gap when either
+    /// has no live lattice.
+    pub fn lattice_gap(&self, a: usize, b: usize, shift: V2) -> f32 {
+        let l = &self.lat;
+        if l.start.len() != self.els.len() || !l.live[a] || !l.live[b] {
+            let ea = &self.els[a];
+            return crate::geom::Obb::new(ea.pos + shift, ea.facing, ea.width, ea.depth).gap(&self.els[b].obb());
+        }
+        let ua = self.els[a].pos - V2::new(l.fpx[a], l.fpy[a]) + shift;
+        let ub = self.els[b].pos - V2::new(l.fpx[b], l.fpy[b]);
+        let mut worst = -1e3f32;
+        let lim = 0.5 * (l.cw[a] + l.cd[a] + l.cw[b] + l.cd[b]);
+        for x in l.start[a] as usize..(l.start[a] + l.n[a] as u32) as usize {
+            for y in l.start[b] as usize..(l.start[b] + l.n[b] as u32) as usize {
+                let d = V2::new(l.px[y], l.py[y]) + ub - V2::new(l.px[x], l.py[x]) - ua;
+                if d.x.abs() > lim - worst || d.y.abs() > lim - worst {
+                    continue;
+                }
+                let (fa, fb) = (V2::from_bearing(l.fa[x]), V2::from_bearing(l.fa[y]));
+                let (ra, rb) = (fa.perp(), fb.perp());
+                let mut ov = f32::MAX;
+                for ax in [ra, fa, rb, fb] {
+                    let ext = 0.5 * (l.cw[a] * ax.dot(ra).abs() + l.cd[a] * ax.dot(fa).abs() + l.cw[b] * ax.dot(rb).abs() + l.cd[b] * ax.dot(fb).abs());
+                    ov = ov.min(ext - d.dot(ax).abs());
+                }
+                worst = worst.max(ov);
+            }
+        }
+        -worst
     }
 
     fn lattice_flags(&self, i: usize) -> u8 {
@@ -519,6 +954,36 @@ impl World {
                     if !on_map(o) || self.terrain.move_cost(o, kind, false, mounted, wet) < 99.0 {
                         l.px[c] = o.x;
                         l.py[c] = o.y;
+                    }
+                }
+            }
+        }
+    }
+
+    /// (lattice_k 3) As `lattice_ground`, against reference positions (rx, ry): a cell on ground its
+    /// men cannot stand on goes back to its reference unless that is such ground too, and is
+    /// marked held (it does not give way in the contact sweeps that follow).
+    #[allow(clippy::too_many_arguments)]
+    fn lattice_ground_hold(&self, l: &mut Lattice, ground_k: &[(Kind, bool)], wet: f32, rx: &[f32], ry: &[f32], held: &mut [bool]) {
+        let (mw, mh) = (self.terrain.width, self.terrain.height);
+        let on_map = |p: V2| p.x >= 0.0 && p.y >= 0.0 && p.x <= mw && p.y <= mh;
+        for i in 0..self.els.len() {
+            if !l.live[i] {
+                continue;
+            }
+            let s0 = l.start[i] as usize;
+            let (kind, mounted) = ground_k[i];
+            for c in s0..s0 + l.n[i] as usize {
+                let p = V2::new(l.px[c], l.py[c]);
+                if (p.x - rx[c]).abs() + (p.y - ry[c]).abs() < 1e-6 {
+                    continue;
+                }
+                if on_map(p) && self.terrain.move_cost(p, kind, false, mounted, wet) >= 99.0 {
+                    let o = V2::new(rx[c], ry[c]);
+                    if !on_map(o) || self.terrain.move_cost(o, kind, false, mounted, wet) < 99.0 {
+                        l.px[c] = o.x;
+                        l.py[c] = o.y;
+                        held[c] = true;
                     }
                 }
             }

@@ -42,6 +42,8 @@ pub enum Cause {
     Clear = 256,
     /// a body changing formation edging away from a body its new footprint would enter
     Reshape = 512,
+    /// (lattice_k 3) the frame fitted to where its cells stand (lattice.rs, `fit_frame`)
+    Lattice = 1024,
 }
 
 pub const CAUSES: [(u32, &str); 10] = [(1, "march"), (2, "give_way"), (4, "separate"), (8, "pivot"), (16, "push"), (32, "bout"), (64, "lull"), (128, "recoil"), (256, "clear"), (512, "reshape_step")];
@@ -401,6 +403,8 @@ impl World {
             }
         }
         let g = if both_formed { ea.obb().gap(&eb.obb()) } else { self.occ_gap_axis(a, b).0 };
+        // (lattice_k 3) formed friends stand on each other's ground where their cells do
+        let g = if both_formed && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };
         if g >= 0.0 {
             return GroundPair::Clear;
         }
@@ -735,6 +739,31 @@ impl World {
         if l <= 0.0 {
             return V2::ZERO;
         }
+        // (lattice_k 3) a formed body moves by its cells: they are moved and resolved against its
+        // formed friends' cells and the ground, and the frame follows them by the achieved move
+        // (lattice.md 5a step 2)
+        if self.lat_body(i) {
+            let got = self.cell_move(i, dir * l);
+            // (the frame makes the cells' way along the step; where they bent round a friend the
+            // frame follows them at the tick's end, as far as its box may go: lattice.rs fit_frame)
+            let got = dir * got.dot(dir).clamp(0.0, l);
+            // (the cells' move may turn off the step's line: still within the tick's pace)
+            let r = self.els[i].pos - self.els[i].ph.p0;
+            let got = if (r + got).len() > budget && got.len2() > 1e-12 {
+                let (a, b, c) = (got.len2(), 2.0 * r.dot(got), r.len2() - budget * budget);
+                let s = if c > 0.0 { if b < 0.0 { ((-b) / a).min(1.0) * 0.5 } else { 0.0 } } else { ((-b + (b * b - 4.0 * a * c).max(0.0).sqrt()) / (2.0 * a)).clamp(0.0, 1.0) };
+                got * s
+            } else {
+                got
+            };
+            if got.len() < 1e-6 {
+                return V2::ZERO;
+            }
+            let e = &mut self.els[i];
+            e.pos += got;
+            e.ph.causes |= cause as u32;
+            return got;
+        }
         let e = &mut self.els[i];
         e.pos += dir * l;
         e.ph.causes |= cause as u32;
@@ -830,6 +859,12 @@ impl World {
         let at = |m: f32| Obb::new(e.pos + dir * m, e.facing, e.width, e.depth);
         for &j in &nb {
             let j = j as usize;
+            // (lattice_k 3) a step is held by formed friends' cells (cell_move), not by their boxes:
+            // the body bends round a friend where its men do (a wheel and a change of formation
+            // still keep off the friend's box: turn_room, footprint_room)
+            if self.lat_pair(i, j) {
+                continue;
+            }
             if !self.solid_for(i, j, passing_i) {
                 continue;
             }
@@ -926,6 +961,35 @@ impl World {
             }
         }
         (l, by)
+    }
+
+    /// (lattice_k 3) Move body i's frame (not its cells) by `d`, toward where its cells stand: as
+    /// far as `displace` would let the box go (the tick's pace, a body it may not enter, ground),
+    /// formed friends excepted (their cells already hold this body's). Returns the move made.
+    pub(crate) fn fit_frame(&mut self, i: usize, d: V2) -> V2 {
+        let len = d.len();
+        if len < 1e-6 || !self.els[i].present {
+            return V2::ZERO;
+        }
+        let budget = self.tick_cap(i) * self.dt;
+        let e = &self.els[i];
+        let r = e.pos - e.ph.p0;
+        let (a, b, c) = (d.len2(), 2.0 * r.dot(d), r.len2() - budget * budget);
+        let s = if c > 0.0 {
+            if b < 0.0 { ((-b) / a).min(1.0) * 0.5 } else { 0.0 }
+        } else {
+            ((-b + (b * b - 4.0 * a * c).max(0.0).sqrt()) / (2.0 * a)).clamp(0.0, 1.0)
+        };
+        let dir = d * (1.0 / len);
+        let l = self.collide_len(i, dir, len * s);
+        let l = self.ground_len(i, dir, l);
+        if l <= 0.0 {
+            return V2::ZERO;
+        }
+        let e = &mut self.els[i];
+        e.pos += dir * l;
+        e.ph.causes |= Cause::Lattice as u32;
+        dir * l
     }
 
     /// Take back a move made this tick (a failed step off the map, a give-way step that found no room,
@@ -1139,6 +1203,8 @@ impl World {
                     continue;
                 }
                 let g = if lat(self, a) || lat(self, b) { self.occ_gap_axis(a, b).0 } else { oa.gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth)) };
+                // (lattice_k 3) two formed friends are apart where their cells are
+                let g = if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };
                 if g < 0.0 {
                     pairs.push((a, b));
                 }

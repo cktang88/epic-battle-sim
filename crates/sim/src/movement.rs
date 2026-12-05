@@ -1478,6 +1478,7 @@ impl World {
         let cur_obb = crate::geom::Obb::new(old, e.facing, e.width, e.depth);
         let mut step = step;
         let mut by_friend = false;
+        let mut lat_room = false;
         for &j in nb {
             let j = j as usize;
             if j == i {
@@ -1549,6 +1550,12 @@ impl World {
                     mine.gap(&self.obb_of(j))
                 }
             };
+            // (lattice_k 3) a formed friend whose cells hold this body's: the dry run of the cells'
+            // move below (cell_resolve) says how far the step goes, not the boxes
+            if room && o.side == side && self.lat_pair(i, j) {
+                lat_room = true;
+                continue;
+            }
             if o.side == side {
                 let solid = (fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0) || room;
                 // only when running into it (bodies already overlapping may separate). (line_room_k
@@ -1602,6 +1609,17 @@ impl World {
                     step = s2;
                     by_friend = o.side == side;
                 }
+            }
+        }
+        // (lattice_k 3) the step's cells are moved (dry run) against the formed friends' cells: the
+        // body goes as far as its cells make way along the step, bending round what holds them
+        if lat_room && step > 1e-3 {
+            let pre = old - e.pos;
+            let (m, _) = self.cell_resolve(i, pre + dir * step);
+            let s2 = (m - pre).dot(dir).max(0.0);
+            if s2 < step - 0.05 {
+                step = s2;
+                by_friend = true;
             }
         }
         (step, by_friend)

@@ -264,7 +264,12 @@ def screened(e, o, E):
     return False
 
 
+CELLS = False
+
+
 def main():
+    global CELLS
+    CELLS = '--cells' in sys.argv
     path = sys.argv[1]; detail = '--detail' in sys.argv
     every = float(next((a.split('=')[1] for a in sys.argv if a.startswith('--every=')), 300))
     snaps = [json.loads(l) for l in open(path) if '"els"' in l]
@@ -285,6 +290,10 @@ def main():
             if math.hypot(a['x'] - b['x'], a['y'] - b['y']) > (a['w'] + b['w'] + a['d'] + b['d']) / 2:
                 continue
             if a['s'] == b['s']:
+                # (--cells, for lattice_k 3: two formed friends stand on each other's ground where their
+                # cells do, as `inv` and the eval count them there; the boxes are only the cells' fit)
+                if CELLS and ka == kb == 'solid' and a.get('cl') and b.get('cl') and not pieces_overlap(a['cl'], b['cl'], 0.25):
+                    continue
                 if not ground_overlap(a, b, ka, kb, solids):
                     continue
                 # (a relief passing a line: the passage, counted apart as `inv` and the eval do)

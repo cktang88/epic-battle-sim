@@ -174,6 +174,14 @@ impl World {
                 if b.side != a.side || !formed(b) || a.pos.dist(b.pos) > 0.5 * (a.width + b.width + a.depth + b.depth) {
                     continue;
                 }
+                // (lattice_k 3) two formed friends overlap where their cells do (by more than the
+                // audit's 0.5 m, as the 0.9 box allows for men not drawn to the centimetre)
+                if self.lat_pair(i, j) {
+                    if self.lattice_gap(i, j, crate::geom::V2::ZERO) < -0.5 {
+                        n[(a.side as usize).min(3)] += 1;
+                    }
+                    continue;
+                }
                 if ob(a).gap(&ob(b)) < 0.0 {
                     n[(a.side as usize).min(3)] += 1;
                 }
