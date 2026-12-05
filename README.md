@@ -372,7 +372,7 @@ collision.
    commander-in-chief rides with his household, which shields him according to the state of the press around
    it; a rumour of his death spreads, and is corrected when he shows himself. A command whose attack on a place is
    done, with nothing more for it in the plan, is sent on by its commander (if he is attacking) against the nearest
-   enemy still in the field (`obj_taken_k`; in the engine at 0, gate passed, flip pending).
+   enemy still in the field (`obj_taken_k`, on: 15 x 24 -0.7, not worse).
 2. **Perception:** what each body can see is computed from line of sight over terrain, fog, darkness, smoke and
    dust blown into its face. A wood or village screens sight, except the patch the viewer or the target stands in
    (`los_own_k`). A body hidden behind its own side's bodies is not seen, and one first seen inside
@@ -393,7 +393,7 @@ collision.
      blocks its step back. Loose bodies turn on their own ground. A march held up by a formed friend halts behind it
      (`march_hold_k`), and ranked horse at the halt faces about by threes (`cav_about_k`). Behind a friend that is
      not its own line (another command's body at its post) it side-steps round that body's nearer open flank after
-     half a minute (`sup_line_k`; in the engine at 0, 24-seed gate neutral, flip pending).
+     half a minute (`sup_line_k`, on: 15 x 24 +0.4, not worse).
    - Passage of lines: light troops fall back through their own line as it closes, reliefs pass through the
      intervals, and formed foot opens lanes for its own horse going in to the charge.
    - Fugitives head for the intervals of a formed friend and look for a way round obstacles. Fugitives inside a
@@ -705,7 +705,7 @@ heldout/           held-out validation battles and results
    5.68.3 for depth). 15 x 24 +2.5 (not worse), inv 0; losers' dead move toward their bands (Spartiates 0.375 ->
    0.456, Marathon Persians 0.065 -> 0.121, Hastings English 0.157 -> 0.223). Not yet on: holes and the formation
    audit's far-from-the-fight share get worse at Waterloo and Austerlitz, untraced (melee_collapse_report.md).
-6. Formation fixes `sup_line_k` and `obj_taken_k` (gates passed): on by default once the revert guard allows.
+6. Formation fixes `sup_line_k` and `obj_taken_k`: on by default (formation faults 0.273 -> 0.218 of formed men out of the fight, Pydna far-from-the-fight 0.091 -> 0.009).
 6a. Recovery between bouts (`respite_k`, landed at 0): a line face to face with the enemy now gets back nerve in
    the share of the time no blows reach it (Sabin JRS 2000 p. 16: recovery at the safety distance; du Picq's
    breathing spells), not only once the enemy is 16 m off; an enemy body taking over without a pause gives none.
