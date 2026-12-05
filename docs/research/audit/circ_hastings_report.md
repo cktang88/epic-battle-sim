@@ -165,3 +165,121 @@ stays at about 63.
 - WP density passage: penelope.uchicago.edu/~grout/encyclopaedia_romana/Britannia/anglo-saxon/hastings/shieldwall.html
 - Historic England, Battlefield Report: Hastings 1066 (1995), via search extract; English Heritage battlefield
   description page (no flank detail)
+
+## Deep pass 2 (tag hs_, main 8cc26ca, 2026-12-05)
+
+Baseline, local `battlesim eval --runs 24` (seeds 1-24): battle fidelity **62.8**, Normans 17/24, the English army
+breaks at a median **11:04** (target 16:00-18:30). Seeds 1-8: 63.2, median 11:17.
+
+### History as phases
+
+| Phase | Time | What happens | Source |
+|---|---|---|---|
+| P1 | 09:00-09:45 | Three divisions (Bretons left, Normans centre, French/Flemish right), each archers and crossbowmen, then mailed foot, then horse; the archers come close and shoot up the slope | WP II.17 [V, Latin, Davis & Chibnall]; Jumieges "third hour" [V, extract]; Carmen ll.411-412 [S] |
+| P2 | 09:45-10:30 | The foot reach the wall; the English answer with javelins, axes and stones from where they stand ("sine procursu", "maxime conferti"); the horse fight with swords "for some time" (aliquandiu) | WP II.17 [V] |
+| P3 | ~10:30-11:30 | The Bretons and the left wing turn, nearly the whole line gives way, William is believed dead and rallies them bareheaded; "aliquot millia" of English pursuers cut down | WP II.17-18 [V]; Carmen [S]; Tapestry [S] |
+| P4 | ~11:30-15:00 | Renewed assaults; two feigned flights ("bis eo dolo") each followed by the killing of pursuers; the line stays "very difficult to encircle" | WP II.19-21 [V] |
+| P5 | ~15:00-17:00 | The English flag ("Languent Angli"); the archers shoot (high: Henry of Huntingdon VI.30, c. 1130, late); Gyrth and Leofwine fall before Harold (Tapestry); Harold falls "iam inclinato die", at twilight | WP II.23 [V]; Florence [V, translation]; ASC D [S]; Tapestry [S]; Wace (c. 1160-74, late, not used for any number) |
+| P6 | dusk | The rest, "prope viribus exhausti", break; the housecarls fight on by the standard; the Malfosse | WP II.23-24 [V]; Carmen "It was evening" [V, extract] |
+
+Lawson, Bradbury, Morillo and Gravett were not re-read in this pass; the phase order is the primary sources'.
+
+### Sim against history (base, seeds 1-8, `run --events`; snapshots every 60 s at seeds 1 and 8)
+
+| Phase | History | Sim | Verdict |
+|---|---|---|---|
+| P1 | archers, then foot, then horse | k_arrows_first 0.89, k_foot_wall 0.95, k_horse_wall 0.97; first contact 09:51 | match |
+| P2 | the wall stands where it is | an east-wing fyrd body in Hold steps ~24 m forward at 09:53 and turns its front (s8: Fyrd E5 (1264,500) -> (1270,524), facing 180 -> 90; its goal (1279,506) set by the thrown-weapon closing, tactics.rs barred_act, nearest enemy Franco-Flemish infantry 3 at 16 m); 475 -> 327 men by 10:14; routs | **first divergence** (as found in the phase pass above) |
+| P3 | Bretons give way 10:00-11:00 | breton_rout passes; but the first English routs come 10:08-10:47 in all 8 seeds, mostly E5/E6 (`broke_before_contact` before Flemish knights, "cut off and spent" surrenders) | partly |
+| P4 | the wall holds all afternoon | English army broken 10:44-11:55 in 5/8; Normans broken by William's death in 3/8 (10:32, 10:41, 11:33); k_long_assault engaged 67/241 min of 11:30-15:30 | missing |
+| P5-P6 | the brothers, then Harold; collapse at dusk | Gyrth and Leofwine die in the morning or not at all; Harold not at the median | consequence |
+
+Worst checkpoints (8 seeds, points lost): en_breaks 6.2, k_long_assault 3.8, harold_killed 3.1, gyrth_killed 3.0,
+k_standard 2.5, leofwine_killed 2.1, then the 12:00 and 15:30 dispositions (~0.9 each). All follow the collapse
+before noon.
+
+### The fatigue rate
+
+**Formula and sources** (physio.rs, `melee_burst_k` 1): a man exchanging blows spends (10 - 1.5) / (2/3) =
+12.75 W/kg above standing (Compendium of Physical Activities 2024; combat_exertion.md 5) for FIGHT_WORK_SHARE 2/3
+of his body's contact time (judo effort:pause 2:1; HEMA in armour 90 s : 45 s, Mohammadalizadeh et al. 2024).
+Above critical power (0.75 VO2max, Poole 2016) this drains W' (~80 kJ metabolic, Black 2016), refilled in the pauses
+(Skiba 2012). Only the front band fights and it is not relieved by the rear (band_relief_s 0). An unarmoured man
+fighting without relief is spent in ~6-8 min. So a fyrd front goes 0.17 -> 0.7-0.85 in ~20 min of contact and
+stays there (seed 1, W1: 0.52 at 10:00, 0.71 at 10:13, 0.75-0.88 to the rout).
+
+**It is not what breaks the wall.**
+1. Counterfactual `melee_burst_k` 0 (front fatigue stays ~0.2-0.3), 8 seeds: 62.9 (base 63.2); the English break
+   **earlier** (median 10:52 against 11:17). Tired fronts weaken both sides, and the exhaustion lull (both fronts
+   above lull_fatigue 0.75, push magnitude < 0.3) is the only pause an even fight gets.
+2. Morale terms (BSIM_DEBUG_MOR, W1 seed 1, 09:52-11:07): under contact_rec_k 3 (blow_only) the fatigue term
+   (0.02 x 0.25 in contact x fatigue = 0.003-0.004/min) is in the share the recovery (0.034/min) cancels. What is
+   never recovered at close is the loss term, 0.003-0.011/min: about **0.03 of morale per 1% of the body lost**
+   (m_loss_k / m_loss_ref x sens 0.91). W1: 0.90 -> 0.57 at 11% loss over 60 min of contact; routed 11:07.
+3. Drain table (seed 1, before the army break): fatigue 7%, loss 34%, unanswered (the press) 23%.
+
+**How long can a wall fight by the engine's numbers?** It breaks at ~20% loss in contact (0.03 per 1% from 0.9) and
+loses ~0.17-0.2% of its men a minute against one attacker (W1 s1: 462 -> 410 in 59 min against Breton infantry 2,
+200 -> 167). So 60-90 min of contact, against the sources' seven to eight hours.
+
+**Sabin's bouts and lulls on a defensive wall.** Sabin (JRS 90, 2000, pp. 6-7, 14-15): formed lines stood a few
+yards apart and met in brief, localized flurries; an hour of continuous contact "would surely produce grossly
+ahistorical mutual casualties". The engine has the bout end (the loser of the push steps back bout_step_m, both
+pause bout_lull_s 90 s, at a rate bout_end_k x push magnitude, so an even fight seldom ends a bout), the exhaustion
+lull, and `safety_k` (default 0: blows reach men at the safety distance in safety_duty 0.35 of the time). All three
+apply to a wall as to any foot (none is about attack or defence; the wall has room behind, the levy is 95 m back).
+But in a lull or at the safety distance a body is still "at close" (lull_left > 0, or an enemy within
+2 x bout_step_m), so the loss drain is never offset. W1 was in contact, in a lull or at the safety distance from
+09:52 to 11:05 with gaps of 1-3 min: Breton infantry 2 (09:55-10:49), then Breton infantry 3 (from 10:55).
+
+**The ground gives the wall nothing where it fights.** The ridge is a Gaussian of width 290 m, flat at the crest,
+so at the line of contact (y 500-515) the slope factor is 1.015 for the English and 0.985 for the Normans (seed 8,
+E2 against Norman infantry 8, 09:53). The parked lidar ground (terrain_hastings.patch) is worse with the line where
+it is: the summit (abbey terrace) lies south of y 500 at x 1050-1300 (y 500: 82 m, y 550: 85 m at x 1150), so the
+Normans fight downhill; it cannot land without re-placing the line on the brow from a source.
+
+When safety_k is on, physio and combat disagree on the time structure (blows in 35% of contact time, exchange work
+in 2/3 of all of it). A consistency item for whoever flips safety_k; no effect on the default engine.
+
+### Levers tried
+
+8 seeds (noise about +-2):
+
+| Variant | Fidelity | Winners en/nm | en_breaks median |
+|---|---|---|---|
+| base | 63.2 | 3/5 | 11:17 |
+| melee_burst_k 0 | 62.9 | 3/5 | 10:52 |
+| band_relief_s 240 | 62.8 | 2/6 | 11:28 |
+| safety_k 1 | 62.8 | 5/3 | never |
+| hold_station_k 1 | 64.1 | 2/6 | 11:46 |
+| hold_station_k + safety_k | 61.8 | 7/1 | never |
+| hold_station_k + safety_k + helpless_geo_k | 63.2 | 4/4 | 11:14 |
+| throw_close_k 0 + safety_k | 63.7 | 2/6 | 12:19 |
+
+24 seeds (1-24):
+
+| Variant | Fidelity | Winners en/nm | en_breaks median | disposition |
+|---|---|---|---|---|
+| base | 62.8 | 7/17 | 11:04 | 44.3 |
+| hold_station_k 1 | 63.3 | 8/16 | 11:18 | |
+| hold_station_k + helpless_geo_k | 63.9 | 7/17 | 11:46 | 47.8 |
+
+With safety_k the wall holds (dispositions 45.9 -> 52.2% at 8 seeds) but the Normans lose: William is killed in 3
+of seeds 2-5 (10:23-11:40) and his army breaks within minutes. His hazard (chief_shield_k) is a per-battle law
+(winners 4/58 C-in-Cs killed against ~5% of the men dead); in a fight that lasts all day it accumulates past it
+(seed 3: ~0.11 by 10:23, mostly in melee beside Norman infantry 8). That is the next fault once the wall holds.
+
+### Landed in this pass
+
+`hold_station_k` and `helpless_geo_k` (the earlier phase pass's two switches, tuning.rs) in the engine at 0,
+byte-identical (15 battles x seeds 1-4, `eval --json` cmp). Their flip waits for the full gate and the 3-day guard.
+
+### Open, in order
+
+1. The wall's contact never pauses long enough to recover: the Norman bodies take turns against one English body.
+   Either the loss drain's breakpoint (a1, unsourced) or a sourced rule for when an assault wave draws off and the
+   attacked line recovers is needed; safety_k alone makes the wall hold but exposes 2.
+2. William's hazard over an all-day fight (chief_shield_k per-battle law applied per casualty).
+3. The ground: the line on a flat crest; the lidar needs the line re-placed on the brow from a source.
+4. The feigned flights (scripted 12:30, 14:30, 14:45) fire after the English have broken; they can only be judged
+   once the wall lasts to the afternoon.

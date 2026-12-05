@@ -194,7 +194,18 @@ when they land work. Keep entries short and link to the audit report.
   ready to adopt once the revert-guard question on flipping its default is settled.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
-### Hastings (62.6; eb95df5 16 seeds)
+### Hastings (62.8; 8cc26ca 24 seeds local, Normans 17/24, English break median 11:04)
+- [done hs_ 2026-12-05] Deep pass 2 (circ_hastings_report.md, Deep pass 2): the front-rank fatigue (0.17 -> 0.7-0.85
+  in ~20 min, melee_burst_k, sourced) is NOT what breaks the wall: with melee_burst_k 0 the English break earlier
+  (10:52 vs 11:17, 8 seeds). The unrecovered loss drain at close (~0.03 morale per 1% lost; contact_rec_k 3) over
+  60-90 min of near-continuous contact with Norman bodies taking turns is. The flat Gaussian crest gives the wall no
+  slope factor where it fights (1.015/0.985). hold_station_k and helpless_geo_k landed at 0 (byte-identical); 24 seeds
+  hold_station_k + helpless_geo_k 63.9 (break 11:46); flip waits for the full gate and the 3-day guard.
+- [open] With safety_k the wall holds but William dies in 3 of 4 seeds (chief_shield_k is a per-battle law; an
+  all-day fight accumulates past it). Fix this before flipping safety_k for Hastings.
+- [open] The lidar ground (dpm/terrain_hastings.patch) puts the summit south of the line (y 500) at x 1050-1300:
+  the Normans would fight downhill. Re-place the line on the brow from a source first.
+- [open] No pause long enough for the wall to recover: assault waves draw off only by repulse/rout of each body.
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
 - [done c2ad4f6] William's hazard: `chief_shield_k` now by the state of the press (household lets
   s = 0.23 of the blows through while the body holds, rising to 0.47 as it is overwhelmed, by morale band and push

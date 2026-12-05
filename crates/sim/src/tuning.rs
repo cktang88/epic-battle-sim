@@ -1842,6 +1842,17 @@ pub struct Tuning {
     /// 15 battles x seeds 1-4; audit (Leuctra, Cannae, seeds 1-4) face3 2.30 -> 1.76, holes 0.99 ->
     /// 0.85, drift_idle 0.
     pub helpless_k: f32,
+    /// (helpless_geo_k) 1 = helpless_k's drain falls on the packed men within reach of the enemy's
+    /// blows, not on every packed man: du Picq's helpless man is the one 'exposed ... to injury without
+    /// being able to return blow for blow' (lines 7340-7343). The share exposed is geometric: on each
+    /// face in contact, the files (front, rear) or ranks (flank) that the enemy frontage covers
+    /// (min(enemy width, own face) / file_w or / rank_d), to the depth the body fights hand to hand
+    /// (its formation's melee_ranks, the engine's own engaged depth: combat.rs engaged = files x
+    /// melee_ranks), over all its men (files x ranks). The ranks between the faces are neither
+    /// striking nor struck. Hastings seed 1: Fyrd (eastern shires) 5, 7 ranks, held front and rear,
+    /// packed 1.0, took the whole m_unanswered from 10:04 and routed at 10:12 with its front still
+    /// fighting (circ_hastings_report.md, phase pass). 0 = old (the whole packed share).
+    pub helpless_geo_k: f32,
     /// (retire_face_k) 1 = a formed foot body falling back under orders (mode withdraw) while an
     /// enemy's points still hold it (pedem, set by combat.rs pedem_referre when a hedge or bayonets
     /// hold it off) steps back facing that enemy at its walk (ut.walk x formation speed x (1 -
@@ -2594,6 +2605,17 @@ pub struct Tuning {
     /// body-minutes within 10 m of an enemy (seeds 1-4) Cannae 1715 -> 385, Pharsalus 1732 -> 628,
     /// Zama 743 -> 302; drift_idle 0. 0 = old.
     pub throw_close_k: f32,
+    /// (hold_station_k) 1 = throw_close_k's closing is the attacker's: line foot on a hold order whose
+    /// missiles are all thrown weapons does not leave its station to close with a formed enemy that is
+    /// itself on the attack (mode Attack). It throws from where it stands and receives the enemy
+    /// there. William of Poitiers, Gesta Guillelmi II: the English held the higher ground "sine
+    /// procursu" (without advancing), answered the Norman foot with javelins, axes and stones from
+    /// the wall, and later endured "as though fixed to the earth" (hastings_review.md, grading
+    /// hastings.md 136-141). Caesar BG 1.25.2-3 (throw_close_k's source) is the attacker's rush.
+    /// Hastings seed 1 before: Fyrd (eastern shires) 5 left its slot at 09:53 for the Franco-Flemish
+    /// foot 16 m off, 22 m down the slope, wheeled after it and was taken in the rear
+    /// (circ_hastings_report.md, phase pass). 0 = old.
+    pub hold_station_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -3268,6 +3290,8 @@ impl Default for Tuning {
             sweep_k: 1.0,
             barred_k: 1.0,
             throw_close_k: 1.0,
+            helpless_geo_k: 0.0,
+            hold_station_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,

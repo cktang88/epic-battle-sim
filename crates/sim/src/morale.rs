@@ -314,6 +314,28 @@ impl World {
             let sub_fd = (self.reg.formations[self.els[i].form].sub_ranks, self.reg.formations[self.els[i].form].sub_gap);
             let sq_gap = tun.sq_gap_k > 0.0 && sub_fd.0 > 0.0 && sub_fd.1 > 0.0;
             let stand = self.last_stand(i);
+            // (helpless_geo_k) the share of the body's men within reach of an enemy's blows: on each
+            // face in contact, the files (front, rear) or ranks (flank) the enemy frontage covers, to
+            // the depth the body itself fights (melee_ranks), over all its men (files x ranks)
+            let exposed = if tun.helpless_geo_k > 0.0 {
+                let e = &self.els[i];
+                let f = &self.reg.formations[e.form];
+                let mut len = [0.0f32; 3];
+                for c in e.contacts.iter() {
+                    let o = &self.els[c.0 as usize];
+                    if !o.state.fleeing() {
+                        len[(c.1 as usize).min(2)] += o.width;
+                    }
+                }
+                let (fw, rd) = (f.file_w.max(0.1), f.rank_d.max(0.1));
+                let files = (e.width / fw).max(1.0);
+                let ranks = e.ranks.max(1.0);
+                let mr = melee_r.min(ranks);
+                let men = len[0].min(e.width) / fw * mr + len[2].min(e.width) / fw * mr + len[1].min(e.depth) / rd * mr.min(files);
+                (men / (files * ranks)).clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
             let e = &mut self.els[i];
             // loss rate (fraction of initial strength per minute), ~5 min window
             let inst = e.cas_tick / e.men0.max(1.0) / dtm;
@@ -437,7 +459,7 @@ impl World {
             // instinct of man is not to let himself be killed without defending himself' -- past a
             // point he 'will go either forward or back'. Tuning::helpless_k.
             let unans_fire: f32 = if e.incoming_tick > 0.0 && !e.can_reply && tun.fire_harm <= 0.0 { 1.0 } else { 0.0 };
-            let helpless = if tun.helpless_k > 0.0 && e.melee_any && e.kind == Kind::Infantry { e.packed.clamp(0.0, 1.0) } else { 0.0 };
+            let helpless = if tun.helpless_k > 0.0 && e.melee_any && e.kind == Kind::Infantry { e.packed.clamp(0.0, 1.0) * exposed } else { 0.0 };
             let unans_share = unans_fire.max(helpless);
             if unans_share > 0.0 {
                 drain += m_unans * unans_share;

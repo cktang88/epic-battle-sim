@@ -161,6 +161,7 @@ impl World {
         // own stand-off (jav_hover and the light troops' rules).
         let throw_close = self.tun.throw_close_k > 0.0 && !self.reg.unit_types[e.ut].skirmisher;
         let mut any = false;
+        let mut thrown_only = true;
         for (k, &(wi, _)) in self.reg.unit_weapons[e.ut].iter().enumerate() {
             if e.ammo[k] <= 0.0 {
                 continue;
@@ -169,6 +170,7 @@ impl World {
             if w.class != crate::data::DamageClass::Missile || (w.range <= 60.0 && !throw_close) {
                 return None;
             }
+            thrown_only &= w.range <= 60.0;
             any = true;
         }
         if !any {
@@ -180,6 +182,10 @@ impl World {
             return None;
         }
         if e.obb().gap(&t.obb()) >= self.tun.close_fire_m || (e.pos - t.pos).dot(V2::from_bearing(t.facing)) <= 0.0 {
+            return None;
+        }
+        // (hold_station_k) a wall on a hold order throws from its station and receives the attack
+        if self.tun.hold_station_k > 0.0 && thrown_only && e.mode == Mode::Hold && t.mode == Mode::Attack {
             return None;
         }
         Some(j)
