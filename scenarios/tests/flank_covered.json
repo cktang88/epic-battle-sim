@@ -1,0 +1,145 @@
+{
+ "name": "Micro: a flank covered by a neighbour",
+ "description": "Covered flank (lattice.md 2.7). Two hoplite blocks stand side by side (A, B; fronts touching at the joint); an enemy column attacks A off its right end, its front over the joint. Where B covers A's right flank the column meets two fronts (combat.rs line_aspect; Thucydides 5.71, the shield of the man on the right); without B the same column takes A in the flank.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.25,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "a",
+   "name": "Block A",
+   "side": "gr",
+   "leader": {
+    "name": "Block A leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 800,
+     "name": "Block A",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       945,
+       1000
+      ],
+      [
+       955,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "b",
+   "name": "Block B",
+   "side": "gr",
+   "leader": {
+    "name": "Block B leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 800,
+     "name": "Block B",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       1035,
+       1000
+      ],
+      [
+       1045,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "enemy",
+   "name": "Enemy column",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy column leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "persian_levy",
+     "count": 1,
+     "men": 600,
+     "name": "Enemy column",
+     "facing": 0,
+     "formation": "deep_mass",
+     "ranks": 15,
+     "line": [
+      [
+       995,
+       1060
+      ],
+      [
+       1005,
+       1060
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "a",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": []
+}

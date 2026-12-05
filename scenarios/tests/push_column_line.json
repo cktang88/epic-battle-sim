@@ -1,0 +1,108 @@
+{
+ "name": "Micro: a deep column pushes a shallow line (othismos on the cells)",
+ "description": "Phase 3 acceptance (lattice.md 5, 'two columns of different depth pushing'). A 16-rank hoplite column (800 men, 50 files) attacks a 4-rank hoplite line of the same frontage (200 men, 50 files) standing 100 m off. The deep files' weight (Polybius 18.30.4; Thebans at Delium 25 deep, Thuc. 4.93.4; Leuctra 50, Xen. Hell. 6.4.12) drives the shallow line back: it gives ground before it breaks, and the two bodies' cells never stand in each other.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "col",
+   "name": "Column",
+   "side": "gr",
+   "leader": {
+    "name": "Column leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 800,
+     "name": "Column",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 16,
+     "line": [
+      [
+       995,
+       1000
+      ],
+      [
+       1005,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "line",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  },
+  {
+   "id": "line",
+   "name": "Line",
+   "side": "opp",
+   "leader": {
+    "name": "Line leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 200,
+     "name": "Line",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 4,
+     "line": [
+      [
+       995,
+       1100
+      ],
+      [
+       1005,
+       1100
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": []
+}

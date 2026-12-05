@@ -201,3 +201,18 @@ BSIM_SNAP_OUTLINE=1). Roman infantry 07:00-09:00, seeds 1-4, 300 s snapshots (ma
 
 Check: `python3 scripts/analysis/mass_contact.py cannae_S.jsonl [--cells]` on the snapshots of
 `BSIM_SNAP_OUTLINE=1 battlesim run scenarios/cannae.json --seed S --snap F --snap-every 300`.
+
+## Phase 3: the push through the bonds (`lat_push_k`, in at 0)
+
+Claim: a push of a friend's cells by the march step does not make the Cannae mass; the rear lines outside it are held
+by the tactics support rule. Evidence (k3, main ac9e27d engine + this switch, fastrel, local):
+- Cannae s1 with a debug counter: 163,203 march steps of lat bodies held by a friend's cells, 105,624 pushes in the
+  first version (any friend the step entered), mostly sideways between neighbours of one line (Hastati R 8 -> R 9).
+- Mass share (mass_contact.py --cells, 07:00-09:00, seeds 1-4): push 0: 0.563/0.509/0.698/0.694 = 0.616; any friend:
+  0.573/0.489/0.601/0.628 = 0.573; same file only (landed form): 0.592/0.566/0.624/0.556 = 0.585.
+- 8 seeds, push 0 -> 1 (same file): Cannae 75.2 -> 75.4, Leuctra 73.6 -> 77.3, Pydna 82.7 -> 82.6, Zama 80.9 -> 79.3.
+  15 x 4: -10.9 (threshold 40; Leuctra +6.5, Cowpens -8.9, Thermopylae -3.8, Zama -2.5, Agincourt -1.8).
+- Counterfactual for the cause: scenarios/tests/push_column_line.json's first form (a 16-rank column sent to attack
+  behind its own 4-rank line standing) leaves the column Idle at its start for 15 minutes with the push on or off:
+  tactics.rs stands a body attacking behind a standing friend in support (sup_hold within sup_gap + 3 m) before any
+  march step. Removing the line, the column marches 58 m a minute.

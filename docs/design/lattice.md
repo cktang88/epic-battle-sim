@@ -476,6 +476,26 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   1-4 (300 s snapshots, main 3535d1a engine): k0 0.512/0.522/0.522/0.515 = 0.518 (cells and boxes agree); k3 by
   boxes 0.439/0.413/0.495/0.481 = 0.457, by cells 0.562/0.549/0.698/0.694 = 0.626.
 
+- Phase 3, first try: `lat_push_k` (engine default 0; 0 byte-identical, 15 x 4 `eval --json`). A formed foot body
+  driving on the enemy (attack, charging or marching on along its step) whose march step a formed friend's cells hold
+  up (clear_step's dry run of the cells) leans on that friend: its files' weight, the men's pushes adding down the
+  file to what a chest bears (Fruin: ~457 N a man, 4,000 N: 8.75 ranks; the law of combat.rs depth_phys_k), x its
+  cohesion (closed files, Polybius 18.31), x the share of its men facing along the step; the friend, ahead of it in
+  the same file and facing the same way, gives way when that lean exceeds its own against it (none when it drives the
+  same way, else its braced files): it is moved by `displace` (its own cells, pace, enemies, ground) and the step is
+  asked again. First version also pushed neighbours along the line (any friend whose cells the step entered):
+  Cannae s1 163k held march steps, 105k pushes, mostly Hastati R 8 -> R 9 sideways in the contraction; mass share
+  (cells, s1-4) 0.616 -> 0.573. Same-file only: 0.585, contact 0.259 -> 0.267, closed-up behind 0.357 -> 0.317, front
+  bodies with no friend ahead moving 0.068 -> 0.110 (shoved out ahead of their line). 15 x 4 at k3, push 0 -> 1 (same
+  build): -10.9 (threshold 40): Leuctra +6.5, Cowpens -8.9, Thermopylae -3.8, Zama -2.5. Not adopted. Why it does
+  not make the mass: a body attacking behind a friend that stands is stood in support by tactics (tactics.rs, sup_hold:
+  Idle within sup_gap + 3 m, Polybius 15.13-14) before it takes a march step, so it never leans; the push fires only
+  where the friend ahead is itself moving and slower. The Cannae rear lines that are not in the mass stand 3-30 m back
+  (0.10 of the men) or behind a friend whose file does not reach the fight (0.09): their distance is the support rule's
+  sup_gap, not the bonds. Micro tests (tests/lattice.rs, k3): a 16-rank column drives a 4-rank line of the same
+  frontage back (~40 m in 20 min, cells never in each other); a column striking the joint of two blocks side by side
+  meets fronts only; a column ordered through an 80 m interval passes between the blocks' cells.
+
 ## 7. Measurements
 
 Phase 1 (on 1fbe879):

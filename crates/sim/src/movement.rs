@@ -669,6 +669,26 @@ impl World {
             let _ = next;
             let mut step_dir = step_dir;
             let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
+            // (lat_push_k, lattice_k 3) a body driving on the enemy whose step a formed friend's cells
+            // hold up leans on it through its files, and the friend gives way when the lean exceeds
+            // its own against it (lattice.md 2.6; Livy 22.47.4, the rear urging the front forward):
+            // the friend is moved by its own cells, pace, enemies and ground, then the step is asked
+            // again
+            let (blk_step, blocked_by_friend) = if blocked_by_friend && blk_step < step - 0.05 && !fleeing && !loose {
+                match self.lat_push_target(i, old, step_dir, step) {
+                    Some(j) => {
+                        let got = self.displace(j, step_dir * (step - blk_step), crate::phys::Cause::Push);
+                        if got.len() > 1e-3 {
+                            self.clear_step(i, old, step_dir, step, fleeing, loose)
+                        } else {
+                            (blk_step, blocked_by_friend)
+                        }
+                    }
+                    None => (blk_step, blocked_by_friend),
+                }
+            } else {
+                (blk_step, blocked_by_friend)
+            };
             // (step_room_k) clear_step looks at the footprint where the step ends; the step itself
             // (phys.rs displace) is stopped at the first contact along its path (a long stride sliding
             // past a friend's corner, swept: sweep_k) and held off a wall by the footprint's corners

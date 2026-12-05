@@ -1,0 +1,148 @@
+{
+ "name": "Micro: breakthrough through an open interval",
+ "description": "Breakthrough (lattice.md 2.7). Two hoplite blocks stand holding with an 80 m interval between them; an enemy column 32 m wide is ordered to march through the interval to a point 300 m behind the line. Its cells pass between the blocks' cells and never stand in them; the blocks, holding, may turn on it as it passes.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "a",
+   "name": "Block A",
+   "side": "gr",
+   "leader": {
+    "name": "Block A leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 800,
+     "name": "Block A",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       910,
+       1000
+      ],
+      [
+       920,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "b",
+   "name": "Block B",
+   "side": "gr",
+   "leader": {
+    "name": "Block B leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 800,
+     "name": "Block B",
+     "facing": 180,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "line": [
+      [
+       1080,
+       1000
+      ],
+      [
+       1090,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "enemy",
+   "name": "Enemy column",
+   "side": "opp",
+   "leader": {
+    "name": "Enemy column leader",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "persian_levy",
+     "count": 1,
+     "men": 600,
+     "name": "Enemy column",
+     "facing": 0,
+     "formation": "deep_mass",
+     "ranks": 15,
+     "line": [
+      [
+       995,
+       1150
+      ],
+      [
+       1005,
+       1150
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     1000,
+     700
+    ],
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": []
+}

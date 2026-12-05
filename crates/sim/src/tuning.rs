@@ -1968,6 +1968,16 @@ pub struct Tuning {
     /// is their fit; loose men stand on their own ground among formed friends' cells; friends' and
     /// enemies' cells are held apart (15 x 24 gate, inv 0, realism audit: lattice.md 6).
     pub lattice_k: f32,
+    /// (lat_push_k, lattice_k 3) phase 3, the push through the bonds (lattice.md 2.6): a formed foot
+    /// body driving on the enemy (attack, charging or marching on) whose step its formed friend's cells
+    /// hold up leans on that friend with its files' weight, the men's pushes adding down the file
+    /// (Fruin: ~457 N a man leaning, to a chest's ~4,000 N: 8.75 ranks; Polybius 18.30.4 "by the
+    /// sheer pressure of their bodily weight"; Livy 22.47.4 "those who formed the rear urging
+    /// forward"; Polybius 3.115.5 "overpowered by the weight of the heavy-armed lines"). The friend's
+    /// cells give way (it is moved by `displace`, its own cells, pace, enemies and ground) when that
+    /// lean exceeds its own against it: none when it drives the same way, else its own braced files.
+    /// 0 = old: a friend's cells never move for another body's step.
+    pub lat_push_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -3375,6 +3385,7 @@ impl Default for Tuning {
             press_wall_k: 1.0,
             loose_gw_k: 1.0,
             lattice_k: 3.0,
+            lat_push_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,
