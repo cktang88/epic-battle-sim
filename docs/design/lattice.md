@@ -465,6 +465,8 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   ~90 in the sources, Libyans off the struck front 0.49 -> 0.41): all ten bodies of a wing still take one target
   (tactics) and nothing pushes through the bonds yet (phase 3). Phase 3 baseline: Cannae Roman mass share
   (mass_contact.py, 300 s snapshots, s1-4) k0 0.518, k3 0.457.
+- README screenshots (docs/img/*.png, 19) retaken with lattice_k 3 on by default (2493b17; the viewer runs the
+  engine's default): same views and sim times (seed 1, 1600x1000 at DPR 2, 256-colour PNG), scratchpad readme_shots.js.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 
