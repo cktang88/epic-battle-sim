@@ -700,7 +700,13 @@ heldout/           held-out validation battles and results
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
    that drain was hiding: retreating bodies turning their backs within 400 m, and pursuit that ignores beaten formed
    bodies (circ_leuctra_report.md 12).
-5. Queued battle work: Hastings, Hydaspes, Cynoscephalae and Cannae deep passes; Leuctra's Spartiate rally; the
+5. Killing at the collapse (`collapse_file_k`, landed at 0): a foot body that breaks in hand contact with formed foot
+   loses 0.72 dead per file in contact (Krentz, GRBS 1985: winners ~5% dead, losers ~14%, little pursuit; Thuc.
+   5.68.3 for depth). 15 x 24 +2.5 (not worse), inv 0; losers' dead move toward their bands (Spartiates 0.375 ->
+   0.456, Marathon Persians 0.065 -> 0.121, Hastings English 0.157 -> 0.223). Not yet on: holes and the formation
+   audit's far-from-the-fight share get worse at Waterloo and Austerlitz, untraced (melee_collapse_report.md).
+6. Formation fixes `sup_line_k` and `obj_taken_k` (gates passed): on by default once the revert guard allows.
+7. Queued battle work: Hastings, Hydaspes, Cynoscephalae and Cannae deep passes; Leuctra's Spartiate rally; the
    Cannae line resting on the river; Gaugamela's gap check; Waterloo's Vivian/Vandeleur move and Prussian timings;
    Agincourt's vanguard in the press.
 
