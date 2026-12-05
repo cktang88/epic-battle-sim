@@ -478,6 +478,7 @@ impl World {
                     // (and the bodies: a body's cells drawn together by its bonds can reach a friend
                     // they were too far from to be paired when found)
                     bpairs = self.lattice_bpairs(&l, &solid_any, &flags, false);
+                    self.lattice_bpairs_more(&l, &solid_any, &flags, false, &mut bpairs);
                     l.pairs.clear();
                     for &(i, j) in &bpairs {
                         let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 1.0;
@@ -582,6 +583,7 @@ impl World {
             // (the bodies paired again, within reach of where their cells stood before the re-dress
             // too: a cell put back there can land in a friend never paired, Zama s2 Hastati W 5/6)
             bpairs = self.lattice_bpairs(&l, &solid_any, &flags, true);
+            self.lattice_bpairs_more(&l, &solid_any, &flags, true, &mut bpairs);
             for _ in 0..16 {
                 let mut any = false;
                 for &(i, j) in &bpairs {
@@ -651,6 +653,9 @@ impl World {
             // (a squeeze of several bodies the 16 rounds leave unsettled, Cannae s4 / Thermopylae s4:
             // more rounds, on the bodies the last round moved and their pairs only)
             self.lattice_hard_more(&mut l, &bpairs, &latb, &held, &imass, 64);
+            // (a cell wedged between two cells of a friend that both stand held, stepping out of one
+            // into the other round after round, Waterloo s3 2nd / 1st Life Guards: the nearest free ground)
+            self.lattice_hard_free(&mut l, &bpairs, &latb, &held, &imass, &ground_k, wet);
             self.lattice_loose_hard(&mut l, &bpairs, &lcore, &flags, &ground_k, wet, 32);
         }
         // 4. ground and velocity
@@ -785,6 +790,95 @@ impl World {
         }
     }
 
+    /// (lattice_k 3) After the hard pass's rounds: a cell still in a formed friend's cell by more than
+    /// 0.01 m (wedged, so that stepping out of one friend's cell along the least overlap steps it into
+    /// another) goes to the nearest ground free of every formed friend's cell near it, searched in 16
+    /// ways out to its own front plus depth twice over (as `lattice_loose_hard`); the cell held off
+    /// impassable ground stays and the other moves (both free: the one of fewer men).
+    #[allow(clippy::too_many_arguments)]
+    fn lattice_hard_free(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], ground_k: &[(Kind, bool)], wet: f32) {
+        let (mw, mh) = (self.terrain.width, self.terrain.height);
+        let bad = |p: V2, k: (Kind, bool)| p.x >= 0.0 && p.y >= 0.0 && p.x <= mw && p.y <= mh && self.terrain.move_cost(p, k.0, false, k.1, wet) >= 99.0;
+        let fp: Vec<(usize, usize)> = bpairs.iter().copied().filter(|&(i, j)| latb[i] && latb[j] && self.els[i].side == self.els[j].side).collect();
+        let ov_of = |l: &Lattice, a: usize, i: usize, p: V2, b: usize, j: usize| -> f32 {
+            let d = V2::new(l.px[b], l.py[b]) - p;
+            let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
+            if d.x.abs() > lim || d.y.abs() > lim {
+                return -1.0;
+            }
+            let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+            let (ra, rb) = (fa.perp(), fb.perp());
+            let mut ov = f32::MAX;
+            for ax in [ra, fa, rb, fb] {
+                let ext = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                ov = ov.min(ext - d.dot(ax).abs());
+            }
+            ov
+        };
+        for &(i, j) in &fp {
+            let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+            for a in si..si + l.n[i] as usize {
+                for b in sj..sj + l.n[j] as usize {
+                    if ov_of(l, a, i, V2::new(l.px[a], l.py[a]), b, j) <= 0.01 {
+                        continue;
+                    }
+                    // the mover: not held; both free, the cell of fewer men
+                    let (c, k) = match (held[a], held[b]) {
+                        (true, true) => continue,
+                        (true, false) => (b, j),
+                        (false, true) => (a, i),
+                        _ => if imass[i] >= imass[j] { (a, i) } else { (b, j) },
+                    };
+                    // every formed friend's cell near it
+                    let mut obs: Vec<(usize, usize)> = Vec::new();
+                    for &(x, y) in &fp {
+                        let o = if x == k { y } else if y == k { x } else { continue };
+                        for q in l.start[o] as usize..(l.start[o] + l.n[o] as u32) as usize {
+                            obs.push((q, o));
+                        }
+                    }
+                    // (and every formed friend near it whose cells are its body, paired or not)
+                    {
+                        let mut nbs: Vec<u32> = Vec::new();
+                        self.grid.query(V2::new(l.px[c], l.py[c]), 4.0 * (l.cw[k] + l.cd[k]) + 120.0, |o| nbs.push(o));
+                        nbs.sort_unstable();
+                        nbs.dedup();
+                        for &o in &nbs {
+                            let o = o as usize;
+                            if o == k || !latb[o] || self.els[o].side != self.els[k].side || obs.iter().any(|&(_, x)| x == o) || !self.lattice_solid(k, o, self.lattice_flags(k), self.lattice_flags(o)) {
+                                continue;
+                            }
+                            for q in l.start[o] as usize..(l.start[o] + l.n[o] as u32) as usize {
+                                obs.push((q, o));
+                            }
+                        }
+                    }
+                    let worst = |l: &Lattice, p: V2| obs.iter().fold(0.0f32, |m, &(q, o)| m.max(ov_of(l, c, k, p, q, o)));
+                    let p0 = V2::new(l.px[c], l.py[c]);
+                    let far = 2.0 * (l.cw[k] + l.cd[k]);
+                    let mut s = 0.25f32;
+                    let mut best: Option<V2> = None;
+                    while s <= far && best.is_none() {
+                        for d in 0..16 {
+                            let q = p0 + V2::from_bearing(d as f32 * std::f32::consts::PI / 8.0) * s;
+                            if worst(l, q) <= 0.005 && !bad(q, ground_k[k]) {
+                                best = Some(q);
+                                break;
+                            }
+                        }
+                        s += 0.25;
+                    }
+                    if let Some(q) = best {
+                        l.px[c] = q.x;
+                        l.py[c] = q.y;
+                        l.ox[c] = q.x;
+                        l.oy[c] = q.y;
+                    }
+                }
+            }
+        }
+    }
+
     /// (lattice_k 3) The share of a loose body's cell, front and depth alike, its men stand on when
     /// pressed among formed friends: men in loose order stand in files three or four times their own
     /// breadth and close into their own intervals to let others through (phys.rs `occ_pair`,
@@ -873,6 +967,31 @@ impl World {
             for &(_, j) in lp.iter().filter(|p| p.0 == i) {
                 for b in l.start[j] as usize..(l.start[j] + l.n[j] as u32) as usize {
                     fr.push((V2::new(l.px[b], l.py[b]), V2::new(l.fx[b], l.fy[b]), 0.5 * l.cw[j], 0.5 * l.cd[j]));
+                }
+            }
+            // (and every formed friend's cells within the search's reach, paired or not: a cell sent to
+            // free ground must not land in an unpaired friend, Cannae s4 t 2396 Numidian horse 1 /
+            // Libyans E 10)
+            {
+                let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+                let mut c = V2::ZERO;
+                for k in s0..s0 + n {
+                    c += V2::new(l.px[k], l.py[k]);
+                }
+                let c = c * (1.0 / n.max(1) as f32);
+                let r = (s0..s0 + n).fold(0.0f32, |m, k| m.max(c.dist(V2::new(l.px[k], l.py[k]))));
+                let mut nbs: Vec<u32> = Vec::new();
+                self.grid.query(c, r + 2.0 * (l.cw[i] + l.cd[i]) + 120.0, |j| nbs.push(j));
+                nbs.sort_unstable();
+                nbs.dedup();
+                for &j in &nbs {
+                    let j = j as usize;
+                    if j == i || !l.live[j] || flags[j] & F_FORMED == 0 || self.els[j].side != self.els[i].side || lp.contains(&(i, j)) || !self.lattice_solid(i, j, flags[i], flags[j]) {
+                        continue;
+                    }
+                    for b in l.start[j] as usize..(l.start[j] + l.n[j] as u32) as usize {
+                        fr.push((V2::new(l.px[b], l.py[b]), V2::new(l.fx[b], l.fy[b]), 0.5 * l.cw[j], 0.5 * l.cd[j]));
+                    }
                 }
             }
             let (hu, hv) = (0.5 * l.cw[i] * lcore[i], 0.5 * l.cd[i] * lcore[i]);
@@ -1324,6 +1443,56 @@ impl World {
             }
         }
         out
+    }
+
+    /// (lattice_k 3) The pairs `lattice_bpairs` misses: it looks for each body's partners from that
+    /// body's cells within its reach plus 40 m by the partners' frame positions, and only for partners
+    /// after it in order, so a body whose cells lie far from its frame (a deep body; a loose body whose
+    /// cells were held back while its frame went on) was found from neither side (Cannae s4 t 2396:
+    /// Numidian horse 1's cells walked into Libyans E 10's, the pair never found). Looked for from the
+    /// later body's side too; appended.
+    fn lattice_bpairs_more(&self, l: &Lattice, solid_any: &[bool], flags: &[u8], back: bool, out: &mut Vec<(usize, usize)>) {
+        let nb = self.els.len();
+        let mut cen = vec![(V2::ZERO, 0.0f32); nb];
+        for i in 0..nb {
+            let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+            if !solid_any[i] || !l.live[i] || n == 0 {
+                continue;
+            }
+            let mut c = V2::ZERO;
+            for k in s0..s0 + n {
+                c += V2::new(l.px[k], l.py[k]);
+            }
+            c = c * (1.0 / n as f32);
+            let mut r = 0.0f32;
+            for k in s0..s0 + n {
+                r = r.max(c.dist(V2::new(l.px[k], l.py[k])));
+                if back {
+                    r = r.max(c.dist(V2::new(l.ox[k], l.oy[k])));
+                }
+            }
+            cen[i] = (c, r + 0.5 * (l.cw[i] + l.cd[i]));
+        }
+        let have: std::collections::HashSet<(usize, usize)> = out.iter().copied().collect();
+        let mut near: Vec<u32> = Vec::new();
+        for i in 0..nb {
+            if !solid_any[i] || !l.live[i] || l.n[i] == 0 {
+                continue;
+            }
+            near.clear();
+            self.grid.query(cen[i].0, cen[i].1 + 40.0, |j| near.push(j));
+            near.sort_unstable();
+            near.dedup();
+            for &j in &near {
+                let j = j as usize;
+                if j >= i || !solid_any[j] || !l.live[j] || l.n[j] == 0 || have.contains(&(j, i)) || cen[i].0.dist(cen[j].0) > cen[i].1 + cen[j].1 + 3.0 {
+                    continue;
+                }
+                if self.lattice_solid(j, i, flags[j], flags[i]) && !out.contains(&(j, i)) {
+                    out.push((j, i));
+                }
+            }
+        }
     }
 
     /// (lattice_k 3) The gap between the rectangle `b` and body j's cells (the least over them).

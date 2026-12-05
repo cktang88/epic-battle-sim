@@ -413,6 +413,18 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   1, a reshape). 15 x 8 at k3 vs main k3 +6.0 (threshold 28). rout_thru (audit 0.04 -> 0.17 at k3, seeds 1-4) is all
   Gaugamela: Macedonian horse fugitives inside the Persian scythed chariots' boxes (beasts, not cells), the same pairs
   at k0 s4: not a lattice crossing.
+- 5a inv to 0 at lattice_k 3 (default 0; k0 byte-identical). (1) Waterloo s3 t 16466 (debug in the hard pass):
+  a cell of the 2nd Life Guards stood between two cells of the 1st Life Guards, both held off impassable ground, after
+  its body's reshape grew its cells (depth 5.5 -> 6.0 m); the hard pass stepped it out of one along their least overlap
+  into the other, 80 rounds at 0.546 m. `lattice_hard_free`: a cell still in a formed friend's cell after the rounds
+  goes to the nearest ground free of every formed friend's cell (16 ways, 0.25 m steps, out to twice its front plus
+  depth); the held cell stays. (Tried first and dropped: turn_room / footprint_room judging a lat friend by the new
+  box against its cells: inv 15 x 4 1 -> 126, Cannae s2 114, and Waterloo s3 still 1.) (2) Cannae s4 t 2396: Numidian
+  horse 1 (loose, evading) walked a cell into Libyans E 10, a pair `lattice_bpairs` never found: it looks for each
+  body's partners only after it in order, from its cells, by the partners' frame positions, and the horse's frame had
+  gone on far from its held-back cells. `lattice_bpairs_more` looks from the later body's side too; and the
+  free-ground searches (`lattice_loose_hard`, `lattice_hard_free`) avoid every formed friend's cells within reach,
+  paired or not. inv k3 15 x seeds 1-4: 1 -> 0.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

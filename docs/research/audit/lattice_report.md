@@ -154,3 +154,20 @@ against the friends' cells. Counterfactuals (Cannae s1-4, inv friend_ovl): cores
 fallback 0 / 0 / 0 / 0.
 Gate: inv k3 15 x 1-4: 13 -> 1 (Waterloo s3: 1st / 2nd Life Guards, reshape, -0.5 m). 15 x 8 at k3 vs main k3
 +6.0 (threshold 28; Austerlitz +1.9, Hydaspes +1.7, Gaugamela -1.2). k0 byte-identical (15 x 4 eval --json cmp).
+
+## 5a invariants to 0 (lattice_k 3)
+
+Claims (refutable), with the debug that shows each:
+1. **Waterloo s3: a wedged cell.** t 16466, 2nd Life Guards cell 2408 between 1st Life Guards cells 2389 and 2390,
+   both held off impassable ground; the hard pass's put-back / step-apart moved it out of one into the other on every
+   round (0.546 m left after 16 + 64 rounds). The 2nd Life Guards' reshape had grown its cells 5.5 -> 6.0 m deep.
+   `lattice_hard_free` (nearest ground free of all formed friends' cells) clears it. Counterfactual tried: judging
+   turn_room / footprint_room by the friend's cells against the new box: inv 15 x 4 126 (Cannae s2 114), Waterloo
+   s3 still 1.
+2. **Cannae s4: an unfound pair.** t 2396, Numidian horse 1 / Libyans E 10 absent from the hard pass's body pairs
+   (debug: in bpairs false), its cells sent by the loose free-ground search into Libyans E 10 (gap -1.3).
+   `lattice_bpairs` looks for a body's partners only after it in order, from its cells' centre within their reach
+   + 40 m by the partners' frame positions; the horse's frame had evaded far from its cells. `lattice_bpairs_more`
+   looks from the later body's side; the free-ground searches avoid unpaired friends' cells too.
+Gate: inv k3 15 x seeds 1-4: 1 -> 0 (v7 hard_free alone: 1, the Cannae s4 pair). 15 x 8 at k3 vs main k3 (before
+f8400c5) +5.1 (threshold 28). k0 byte-identical (15 x 4 eval --json cmp).
