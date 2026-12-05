@@ -2505,9 +2505,29 @@ impl World {
             c == i
         };
         let t = self.t;
+        // (sup_line_k) halted behind a friend that is not its line (another command's body at its own
+        // post), half a minute more and it marches round that body's nearer open flank, as it would
+        // round any obstacle on its road: a waypoint beside the friend, then on to its goal
+        // (a body re-dressing on its own station under a hold or a withdrawal is not marching on an
+        // objective: it stands behind the friend as before)
+        let off_line = self.tun.sup_line_k > 0.0 && matches!(self.els[i].mode, Mode::Attack | Mode::Move) && !self.line_ahead(i, k);
+        if off_line && standing && !ring && was && self.els[i].hold_off_t >= 0.0 && t - self.els[i].hold_off_t >= 30.0 {
+            if let Some(p) = self.round_flank(i, k, to).filter(|p| self.els[i].via.front().map(|f| f.dist(*p) > 5.0).unwrap_or(true)) {
+                let e = &mut self.els[i];
+                e.via.push_front(p);
+                e.hold_off_t = -1.0;
+                return;
+            }
+        }
         let e = &mut self.els[i];
         if !standing || ring || gap > e.sup_gap.max(0.0) + 3.0 {
+            e.hold_off_t = -1.0;
             return;
+        }
+        if !off_line {
+            e.hold_off_t = -1.0;
+        } else if !was || e.hold_off_t < 0.0 {
+            e.hold_off_t = t;
         }
         e.act = Act::Idle;
         e.sup_hold = true;
@@ -2522,6 +2542,75 @@ impl World {
                 e.recoil_t = t + 300.0;
             }
         }
+    }
+
+    /// (sup_line_k) Friend `k` is the line body `i` supports: of its own command, or drawn up ahead of
+    /// it before its own frontage (deployed_ahead, and where they were drawn up no further apart across
+    /// the front than the two bodies' widths: the line before it, offset by an interval as the lines of a
+    /// quincunx are -- the principes behind the hastati's intervals, Livy 8.8.9-10 -- not a body drawn up
+    /// ahead somewhere else)
+    fn line_ahead(&self, i: usize, k: usize) -> bool {
+        let (e, o) = (&self.els[i], &self.els[k]);
+        if o.cmd == e.cmd {
+            return true;
+        }
+        let across = V2::from_bearing(e.dface).perp();
+        e.deployed_ahead(o) && (o.dpos - e.dpos).dot(across).abs() < e.width + o.width
+    }
+
+    /// (sup_line_k) A point beside formed friend `k`'s flank, level with body `i` (a side-step), from which body
+    /// `i` can march on to `to` past it: the friend's extent across the way plus `i`'s own and the 3 m
+    /// dressing tolerance (line_dressing.md). The nearer flank first, then the other; a point on
+    /// impassable ground or on a formed friend's footprint is no way round.
+    fn round_flank(&self, i: usize, k: usize, to: V2) -> Option<V2> {
+        let e = &self.els[i];
+        let d = to - e.pos;
+        if d.len() < 1e-3 {
+            return None;
+        }
+        let dir = d.norm();
+        let n = dir.perp();
+        let (oa, ob) = (&self.obbs[i], &self.obbs[k]);
+        let ext = |o: &crate::geom::Obb| o.right.dot(n).abs() * o.hw + o.fwd.dot(n).abs() * o.hd;
+        let off = ext(ob) + ext(oa) + 3.0;
+        let near = if (e.pos - ob.c).dot(n) >= 0.0 { 1.0f32 } else { -1.0 };
+        let mounted = matches!(e.kind, Kind::Cavalry);
+        // the way there and the point itself, its own footprint swept at quarter steps, must be free of
+        // impassable ground and of formed friends (else it stands behind the friend, as before)
+        for s in [near, -near] {
+            // sideways first, level with where it stands, out beyond the friend's flank: from there its
+            // road to its goal runs past the friend
+            // (the waypoint set out by its own extent beyond that: a waypoint is passed once it lies
+            // under the footprint, via_reach_k, so the centre comes to rest where the body is clear)
+            let lat = (e.pos - ob.c).dot(n);
+            let p = e.pos + n * (s * (off + ext(oa)) - lat);
+            let leg = p - e.pos;
+            let mut clear = true;
+            for q in [0.25f32, 0.5, 0.75, 1.0] {
+                let c = e.pos + leg * q;
+                if self.terrain.move_cost(c, e.kind, false, mounted, self.env.wet) >= 99.0 {
+                    clear = false;
+                    break;
+                }
+                // (it side-steps as it stands, without turning: movement.rs's side-step)
+                let bx = crate::geom::Obb::new(c, e.facing, e.width, e.depth);
+                self.grid.query(c, oa.radius() + 60.0, |j| {
+                    let j = j as usize;
+                    // (along the friend it goes round it brushes past its rear rank: that friend
+                    // counts only at the point beyond its flank)
+                    if j != i && (j != k || q >= 1.0) && self.els[j].side == e.side && self.formed_body(j) && bx.gap(&self.obbs[j]) < 0.0 {
+                        clear = false;
+                    }
+                });
+                if !clear {
+                    break;
+                }
+            }
+            if clear {
+                return Some(p);
+            }
+        }
+        None
     }
 
     /// (sup_hold_k) The nearest formed friend standing across body `i`'s way to `to`, and the gap
@@ -3144,6 +3233,7 @@ impl World {
         if let Some(ss) = seized {
             self.els[i].seize_slot = ss;
         }
+        let was_held = self.els[i].sup_hold;
         self.els[i].sup_hold = false;
         let Some((j, d)) = tgt else {
             // nobody within reach: resume the advance on the ordered objective (a firefight or
@@ -3165,6 +3255,11 @@ impl World {
                         // walk, drill_paces.md)
                         let ahead = (to - self.els[i].pos).norm();
                         let standing = self.els[k].vel.dot(ahead) < 0.1;
+                        // (sup_line_k) the line it supports -- its own command's body, or one drawn
+                        // up before it -- it stands behind; any other friend, once it has stood behind
+                        // it half a minute, it marches round by that body's nearer open flank if the
+                        // way there is free (round_flank), else it goes on standing
+                        let off_line = self.tun.sup_line_k > 0.0 && !self.line_ahead(i, k);
                         // (sup_cycle_k) friend behind friend back to itself: a ring, not a queue
                         let ring = self.tun.sup_cycle_k > 0.0 && {
                             let (mut c, mut n) = (k, 0);
@@ -3174,9 +3269,25 @@ impl World {
                             }
                             c == i
                         };
-                        let e = &mut self.els[i];
                         let standing = standing && !ring;
+                        if off_line && standing && was_held && self.els[i].sup_on == k as u32 && self.els[i].hold_off_t >= 0.0 && self.t - self.els[i].hold_off_t >= 30.0 {
+                            if let Some(p) = self.round_flank(i, k, to).filter(|p| self.els[i].via.front().map(|f| f.dist(*p) > 5.0).unwrap_or(true)) {
+                                let e = &mut self.els[i];
+                                e.via.push_front(p);
+                                e.hold_off_t = -1.0;
+                                e.act = Act::Moving;
+                                e.charge = None;
+                                return;
+                            }
+                        }
+                        let t = self.t;
+                        let e = &mut self.els[i];
                         if standing && gap <= e.sup_gap.max(0.0) + 3.0 {
+                            if !off_line {
+                                e.hold_off_t = -1.0;
+                            } else if !was_held || e.sup_on != k as u32 || e.hold_off_t < 0.0 {
+                                e.hold_off_t = t;
+                            }
                             e.act = Act::Idle;
                             e.sup_hold = true;
                             e.sup_on = k as u32;

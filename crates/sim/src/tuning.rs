@@ -2646,6 +2646,24 @@ pub struct Tuning {
     /// while their column was ordered on to Sokolnitz). A body cannot be behind a body that is
     /// behind it; the first of the ring to look marches on and the rest follow. 0 = old.
     pub sup_cycle_k: f32,
+    /// (sup_line_k) 1 = sup_hold_k's halt on the attack march only behind the line it supports: a
+    /// formed friend of its own command, or one drawn up ahead of it (deployed_ahead: the line in
+    /// front, Livy 8.8.9-10). Any other formed friend standing across its way -- another command's
+    /// body at its own post -- is a body to march round, as a marching column does (the oblique and
+    /// the side-step, movement.rs), and only once the way round has been tried and found shut for
+    /// half a minute does it halt behind it (march_hold_k). 0 = old: it halted at once behind any
+    /// friend and stood there while that friend stood (Austerlitz s1, Perm Musketeers 1/2 behind
+    /// the Pavlograd Hussars, Idle 08:02-13:16; Waterloo s1, 1er Leger 1/2 behind the 6e Lanciers,
+    /// 11:42-14:28; formation_audit_report.md).
+    pub sup_line_k: f32,
+    /// (obj_taken_k) 1 = a command whose attack on a place is done (every fighting body on its goal,
+    /// standing, no enemy within its engagement reach), the plan having nothing more for it, is sent on
+    /// by its commander -- when his own order is to attack -- against the nearest enemy still in the
+    /// field within the 1500 m the leader's initiative looks, by courier (command.rs leader_ai). An
+    /// attack is "advance on target and engage until it breaks" (OrderKind::Attack). 0 = old: it stood
+    /// on the empty objective (Austerlitz s1, Valhubert's and Beker's brigades 09:32-14:00 with the
+    /// fight 1.5 km off; formation_audit_report.md).
+    pub obj_taken_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
     /// after a charge): held up by a formed friend standing across its way, it halts behind it and
@@ -3197,6 +3215,8 @@ impl Default for Tuning {
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
             sup_cycle_k: 0.0,
+            sup_line_k: 0.0,
+            obj_taken_k: 0.0,
             march_hold_k: 1.0,
             step_room_k: 1.0,
             barred_hold_k: 1.0,

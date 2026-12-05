@@ -14,7 +14,7 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
-- [wip formations] Formation audit (scripts/analysis/formation_audit.py, formation_audit_report.md): of formed men
+- [wip formations; audit 5d781bf; sup_line_k/obj_taken_k in, default 0] Formation audit (scripts/analysis/formation_audit.py, formation_audit_report.md): of formed men
   out of the fight, faults (far from the fight, queued behind friends, facing off the enemy front) 0.27 of men x
   minutes at main, 15 x 4. Causes: (1) sup_hold behind any friend for good (Austerlitz Perm Musketeers 08:02-13:16
   behind Kienmayer's hussars) -> `sup_line_k`; (2) an attack on an empty place never ends (Austerlitz Valhubert and

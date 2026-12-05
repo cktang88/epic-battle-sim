@@ -1613,6 +1613,65 @@ impl World {
                             }))
                 })
             };
+            // (obj_taken_k) its attack on a place done -- every fighting body on its goal, standing, no
+            // enemy within its engagement reach -- while its commander's own order is to attack and the
+            // plan has nothing more for it: the commander sends it on against the nearest enemy still in
+            // the field within the reach the leader's own initiative looks (1500 m), by courier from
+            // his post. An attack order is "advance on target and engage until it breaks"
+            // (OrderKind::Attack); a place with no enemy left on it is no end to the attack the
+            // commander ordered (the brigade stood on its objective for hours with the fight 1.5 km
+            // off: Austerlitz s1, Valhubert's and Beker's brigades 09:32-14:00, formation_audit_report.md)
+            if self.tun.obj_taken_k > 0.0 && !planned && self.cmds[c].inbox.is_empty() && self.t - self.cmds[c].last_initiative_t > 600.0 {
+                let done = self.cmds[c].order.as_ref().map(|o| o.distributed && o.ready_t <= self.t && o.spec.kind == OrderKind::Attack && matches!(o.spec.target, Some(Target::Pos(_)))).unwrap_or(false);
+                let par = self.cmds[c].parent.filter(|&p| {
+                    self.lead(p).map(|pl| pl.alive && !pl.fled).unwrap_or(false) && self.cmds[p].order.as_ref().map(|o| o.spec.kind == OrderKind::Attack).unwrap_or(false)
+                });
+                if done && par.is_some() {
+                    let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
+                    // (a body still marching up does not hold the others: every body that stands is on
+                    // its goal with no enemy in reach, and they are the greater part of its men [U: half])
+                    let mut on = 0.0f32;
+                    let mut all = 0.0f32;
+                    let mut ok = !els.is_empty();
+                    for &e in &els {
+                        let b = &self.els[e];
+                        all += b.men;
+                        if b.nearest_enemy.map(|(_, d)| d < b.engage_r).unwrap_or(false) || !matches!(b.act, Act::Idle | Act::Moving) {
+                            ok = false;
+                        } else if b.act == Act::Idle {
+                            if b.pos.dist(b.goal) < 60.0 && b.via.is_empty() {
+                                on += b.men;
+                            } else {
+                                ok = false;
+                            }
+                        }
+                    }
+                    let taken = ok && on > 0.5 * all;
+                    if taken {
+                        let at = self.cmd_centroid(c).unwrap_or(l.pos);
+                        let mut best = (1500.0f32, usize::MAX);
+                        for (j, o) in self.els.iter().enumerate() {
+                            if o.side != side && o.fighting() && self.cmds[o.cmd].arrived {
+                                let d = o.pos.dist(at);
+                                if d < best.0 {
+                                    best = (d, j);
+                                }
+                            }
+                        }
+                        if best.1 != usize::MAX {
+                            let p = par.unwrap();
+                            let ecmd = self.els[best.1].cmd;
+                            self.cmds[c].last_initiative_t = self.t;
+                            let pursue = self.cmds[p].order.as_ref().and_then(|o| o.spec.pursue);
+                            let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[ecmd].id.clone())), pursue, ..Default::default() };
+                            let note = format!("objective taken: on against {}", self.cmds[ecmd].name);
+                            self.event("objective", side as i32, c as i32, -1, format!("{} sends {} on against {}", self.leader_name(p), self.cmds[c].name, self.cmds[ecmd].name));
+                            self.send_order(Some(p), c, spec, note);
+                            continue;
+                        }
+                    }
+                }
+            }
             if idle && !(planned && self.tun.plan_waits > 0.0) && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let enemy = &self.els[near.1];
                 let enemy_vulnerable = matches!(enemy.state, MState::Shaken | MState::Wavering) || enemy.cohesion < 0.6 || enemy.act == Act::Pursuing;
