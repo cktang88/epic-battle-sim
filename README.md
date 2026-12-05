@@ -706,8 +706,13 @@ heldout/           held-out validation battles and results
   front-rank fatigue rises from 0.18 to 0.84 in 20 min of melee. The three leader checks pass in none of the 16 runs
   (at seed 1 Gyrth and Leofwine fall in the morning and Harold survives), and the feigned flights are not reproduced
   (repulse_report.md).
-- **Cowpens (69.0):** the British companies rout one by one at low loss under the militia and rifle fire, before
-  the line reaches Howard (circ_cowpens_report.md).
+- **Cowpens (71.7, 24 seeds on 4e9700b):** the British army breaks at 07:19-07:54 (median 07:28) against ~07:50-08:00,
+  so every keyframe after 07:35 fails: the front-line companies rout one by one at 07:06-07:12 at 25-30% loss. The
+  charge loop behind part of it (a company crashing 25 times in 4 min into a militia battalion stepping back facing
+  it) is fixed by `recharge_k` (landed at 0; suite +2.6 at 24 seeds, Cowpens itself -1.3, so not flipped); the
+  company still follows the militia across Howard's front and is shot in flank, and Washington's horse loses the
+  horse fight to the 17th Light Dragoons in 6 of 24 seeds because a horse fight counts only the men in the contact
+  width (circ_cowpens_report.md, Deep pass).
 - **Leuctra (73.2):** the deep Theban column gains no ground: the depth law gives it only about 1.25 times the
   Spartiates' shove. The army now breaks when the king's wing is beaten, but the withdrawing allies are then ridden
   down, where Pausanias has none fall, and a routed Spartiate body can rally and come back (circ_leuctra_report.md).
