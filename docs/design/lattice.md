@@ -355,6 +355,25 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   Cannae s3 29 (Velites 5 evading inside the hastati line), Waterloo s2 11 / s4 3 / s1 1, Thermopylae s4 7,
   Hastings s4 4 / s3 2 / s1 1, Austerlitz s2 1 / s4 1. Cost (Waterloo s1, fastrel, one core): 43.2 s k0, 80.6 s k3
   (movement 10.5 -> 28.2 s).
+- 5a, inv residues at lattice_k 3 (default 0; 0 byte-identical, 15 x 4 `eval --json`): (1) the hard pass's 16
+  rounds leave squeezes of several bodies unsettled (Thermopylae s4 hazarabams in the pass, Hastings knights'
+  echelons: -0.3 m): `lattice_hard_more` runs up to 64 more rounds on the bodies the last round moved and their
+  pairs. (2) a lat body and a formed friend that is not one (a square) were judged by the two boxes: Waterloo s2,
+  Dutch Carabiniers (a 236 m line) and Landwehr Hildesheim forming square, boxes 14.8 m into each other, cells clear.
+  `lat_mixed` pairs are judged (ground_pair, give_way, resolve_friend_overlaps) and held (hard pass) by their cells;
+  cells against the square's box was tried first: Waterloo s1/s2/s4 533/989/378 (the cells are not held off a box).
+  (3) a lat body whose cells moved this tick onto ground loose friends stand on is moving there as its box marching
+  is (`lattice_cells_moving`, the loose_transit exemption). inv at k3 seeds 1-4 (formed residues): Hastings,
+  Thermopylae, Austerlitz, Pydna 0; Waterloo s1 3, s3 2, s4 1; Cynoscephalae 0. Cannae velites left (a velites
+  body inside all three Roman lines, Velites 6 s4 t 3182-3264, gaps -7 m): s1 0, s2 170, s3 4, s4 69. 15 x 8 at k3 vs
+  main +3.1 (threshold 28).
+  Pydna traced (s1): the Roman hastati give ~50 m more ground before the agema at k3 (hastati 7 y 2829 -> 2884 at
+  15:52; principes in melee by then), their cells bending into the principes' intervals where the boxes stopped them;
+  the agema follow onto ground of disorder 0.02, where the phalanx's rough-ground cap 0.43 (movement.rs, Polybius
+  18.31) drains its cohesion while it moves (coh_acc movement 0.25-0.36 at rout against ~0 at k0,
+  BSIM_DEBUG_COHROUT=Agema) and it routs at 16:10 (pd1615_mac_agema 24-seed mean 0.95 -> 0.27). The phalanx
+  following onto uneven ground and losing its order is Plutarch's account (Aem. 20 [S]); whether the hastati should
+  give that ground is the push law of phase 3 (the rear lines' lean). No change.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

@@ -1427,6 +1427,8 @@ impl World {
             // step out to touching)
             let lp = self.lat_pair(i, j);
             let (g, clear) = if lp { (self.lattice_gap(i, j, V2::ZERO) + crate::lattice::CELL_SETTLE, crate::lattice::CELL_SETTLE + 0.02) } else { (g, 0.5) };
+            // (and a formed body whose cells are its body with a square: the cells against the box)
+            let (g, clear) = if !lp && self.lat_mixed(i, j) { (self.mixed_gap(i, j) + crate::lattice::CELL_SETTLE, crate::lattice::CELL_SETTLE + 0.02) } else { (g, clear) };
             if g >= 0.0 {
                 continue;
             }

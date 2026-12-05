@@ -597,6 +597,9 @@ impl World {
                     break;
                 }
             }
+            // (a squeeze of several bodies the 16 rounds leave unsettled, Cannae s4 / Thermopylae s4:
+            // more rounds, on the bodies the last round moved and their pairs only)
+            self.lattice_hard_more(&mut l, &bpairs, &latb, &held, &imass, 64);
         }
         // 4. ground and velocity
         if !k3 {
@@ -654,6 +657,82 @@ impl World {
         }
     }
 
+    /// (lattice_k 3) More rounds of the hard pass (lattice_step) over the body pairs `bpairs` whose
+    /// bodies a round moved: a cell left in a formed friend's cell goes back to where it stood before
+    /// the re-dress, or, both standing there, the two step apart (by inverse men, a cell held off
+    /// impassable ground not moving). Up to `rounds`, until no cell of two friends overlaps by more
+    /// than 0.01 m.
+    fn lattice_hard_more(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], rounds: usize) {
+        let nb = self.els.len();
+        let mut hot = vec![true; nb];
+        for _ in 0..rounds {
+            let mut moved = vec![false; nb];
+            let mut any = false;
+            for &(i, j) in bpairs {
+                // (with a square formed beside a body whose cells are its body: `lat_mixed`)
+                if !(hot[i] || hot[j]) || !(latb[i] || latb[j]) || !(self.formed_body(i) && self.formed_body(j)) || self.beast_body(i) || self.beast_body(j) || self.els[i].side != self.els[j].side {
+                    continue;
+                }
+                let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
+                let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                for a in si..si + l.n[i] as usize {
+                    for b in sj..sj + l.n[j] as usize {
+                        let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
+                        if d.x.abs() > lim || d.y.abs() > lim {
+                            continue;
+                        }
+                        let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+                        let (ra, rb) = (fa.perp(), fb.perp());
+                        let mut ov = f32::MAX;
+                        let mut axis = V2::ZERO;
+                        for ax in [ra, fa, rb, fb] {
+                            let ext = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                            let dd = d.dot(ax);
+                            if ext - dd.abs() < ov {
+                                ov = ext - dd.abs();
+                                axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                            }
+                        }
+                        if ov <= 0.01 {
+                            continue;
+                        }
+                        any = true;
+                        moved[i] = true;
+                        moved[j] = true;
+                        let mut back = false;
+                        for c in [a, b] {
+                            if l.px[c] != l.ox[c] || l.py[c] != l.oy[c] {
+                                l.px[c] = l.ox[c];
+                                l.py[c] = l.oy[c];
+                                back = true;
+                            }
+                        }
+                        if !back {
+                            let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                            let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
+                            let ws = wa + wb;
+                            if ws > 0.0 {
+                                let sh = axis * (ov + 0.005);
+                                l.px[a] -= sh.x * wa / ws;
+                                l.py[a] -= sh.y * wa / ws;
+                                l.px[b] += sh.x * wb / ws;
+                                l.py[b] += sh.y * wb / ws;
+                                l.ox[a] = l.px[a];
+                                l.oy[a] = l.py[a];
+                                l.ox[b] = l.px[b];
+                                l.oy[b] = l.py[b];
+                            }
+                        }
+                    }
+                }
+            }
+            if !any {
+                break;
+            }
+            hot = moved;
+        }
+    }
+
     /// (lattice_k 3) Body i's cells are its body (lattice.md 5a): a formed body (close order, not a
     /// square) whose cells stood last tick.
     pub(crate) fn lat_body(&self, i: usize) -> bool {
@@ -664,6 +743,29 @@ impl World {
     /// friends' rule of `lattice_solid`): their boxes do not (phys.rs solid_for, clear_step).
     pub(crate) fn lat_pair(&self, i: usize, j: usize) -> bool {
         i != j && self.els[i].side == self.els[j].side && self.lat_body(i) && self.lat_body(j) && self.lattice_solid(i, j, self.lattice_flags(i), self.lattice_flags(j))
+    }
+
+    /// (lattice_k 3) Whether any of body i's cells moved in the last lattice step (its velocity:
+    /// the step from where it stood before the re-dress, over the tick), by more than a centimetre.
+    pub(crate) fn lattice_cells_moving(&self, i: usize) -> bool {
+        let l = &self.lat;
+        let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+        let v = 0.01 / self.dt.max(1e-3);
+        (s0..s0 + n).any(|c| l.vx[c] * l.vx[c] + l.vy[c] * l.vy[c] > v * v)
+    }
+
+    /// (lattice_k 3) Bodies i and j are formed friends, one a `lat_body` (its cells are its body) and
+    /// the other not (a square, all round): their ground is their cells (`mixed_gap`), which the
+    /// lattice holds apart (contact sweeps, hard pass). A body that forms square leaves the cells' pairs, and judged by the two boxes
+    /// the pair would overlap by what the boxes do (Waterloo s2: Dutch Carabiniers, a 236 m line,
+    /// and Landwehr Hildesheim forming square, boxes 14.8 m into each other, cells clear).
+    pub(crate) fn lat_mixed(&self, i: usize, j: usize) -> bool {
+        i != j && self.els[i].side == self.els[j].side && self.lat_body(i) != self.lat_body(j) && self.formed_body(i) && self.formed_body(j) && !self.beast_body(i) && !self.beast_body(j)
+    }
+
+    /// (lattice_k 3) The gap between a `lat_mixed` pair: by their cells.
+    pub(crate) fn mixed_gap(&self, i: usize, j: usize) -> f32 {
+        self.lattice_gap(i, j, V2::ZERO)
     }
 
     /// (lattice_k 3) Move body i's cells by `delta` and resolve them in place (lattice.md 5a step

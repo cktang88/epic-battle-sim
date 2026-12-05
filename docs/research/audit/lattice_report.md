@@ -126,3 +126,14 @@ by its Cause bits (temporary eprintln at sim.rs idle_m, displace tagged with its
 Gate: 15 x 24 at k3 vs main +7.5 (threshold 16); per battle Thermopylae +8.7, Leuctra +3.7, Hastings +1.9; Pydna
 -2.9, Cannae -2.6, Zama -2.2. inv seeds 1-4: 60 (lattice.md 6). Audit worse: spread 231 -> 279, holes 15.9 -> 19.7,
 xcell_e 0 -> 0.21 (open).
+
+## 5a inv residues (lattice_k 3)
+
+- Squeezes: Cannae s4, debug at the end of lattice_step, 2,293 body-pair ticks left at -0.02..-0.1 m after the hard
+  pass, every one at its 16th round (non-convergence, not a missed pair). `lattice_hard_more`: Thermopylae s4 7 -> 0,
+  Hastings s4 4 -> 0, s3 2 -> 0.
+- Square beside a lat body: Waterloo s2 t 17786 (BSIM_DEBUG_OCC onset): Dutch Carabiniers w 236.5, Landwehr
+  Hildesheim w 27.5 -> 26.5, causes give_way / march+give_way, box sep -14.79. Judged by cells: Waterloo s2 11 -> 0.
+- Moving cells onto loose friends (transit): Cannae s2 462 -> 170, s4 112 -> 69, s3 9 -> 4. Left: a velites body
+  standing inside all three lines (open).
+- Pydna: see lattice.md 6 (traced, no change). Gate: k0 identical; 15 x 8 at k3 +3.1 (threshold 28).

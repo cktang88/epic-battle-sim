@@ -391,6 +391,10 @@ impl World {
             let e = &self.els[k];
             e.pos.dist(e.ph.p0) > 1e-3 || e.width > e.ph.w0 + 1e-3 || e.depth > e.ph.d0 + 1e-3 || e.facing != e.ph.f0
         };
+        // (lattice_k 3) a formed body whose cells are its body moves where its men move: its cells
+        // walked this tick (re-dressing toward their places, pressed by a friend or the enemy) onto
+        // ground its loose friends stand on, which they leave as it comes, as its box marching does
+        let marching = |k: usize| marching(k) || (self.lat_body(k) && self.lattice_cells_moving(k));
         if self.loose_men(a) || self.loose_men(b) {
             let l = if self.loose_men(a) { a } else { b };
             if !oa_gap_neg(self, a, b) {
@@ -412,6 +416,9 @@ impl World {
         let g = if self.loose_on_cells(a, b) { self.loose_cells_gap(a, b) } else { g };
         // (lattice_k 3) formed friends stand on each other's ground where their cells do
         let g = if both_formed && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };
+        // (lattice_k 3) a formed body whose cells are its body and a formed friend that is not (a
+        // square): the one's cells against the other's box (the box is only the cells' fit)
+        let g = if both_formed && self.lat_mixed(a, b) { self.mixed_gap(a, b) } else { g };
         if g >= 0.0 {
             return GroundPair::Clear;
         }
@@ -1342,6 +1349,7 @@ impl World {
                 let g = if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };
                 // (shallower than CELL_SETTLE the lattice step parts their cells itself)
                 let g = if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) { g + crate::lattice::CELL_SETTLE } else { g };
+                let g = if !lat(self, a) && !lat(self, b) && self.lat_mixed(a, b) { self.mixed_gap(a, b) + crate::lattice::CELL_SETTLE } else { g };
                 if g < 0.0 {
                     pairs.push((a, b));
                 }
@@ -1419,6 +1427,11 @@ impl World {
                 // the way out, the cells' overlap how far (the boxes' would walk them on after
                 // their men stand clear)
                 if w.lat_pair(a, b) { (w.lattice_gap(a, b, V2::ZERO) + crate::lattice::CELL_SETTLE, ax) } else { (g, ax) }
+            };
+            // (lattice_k 3) a formed body whose cells are its body and a square: the cells against the box
+            let gap = |w: &World| {
+                let (g, ax) = gap(w);
+                if !beasts && w.lat_mixed(a, b) { (w.mixed_gap(a, b) + crate::lattice::CELL_SETTLE, ax) } else { (g, ax) }
             };
             let (g, ax) = gap(self);
             if g >= 0.0 {
