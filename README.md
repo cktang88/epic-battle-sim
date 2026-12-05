@@ -356,6 +356,15 @@ It has:
 
 Leaders are placed physically on the field and can be wounded, killed, captured or flee.
 
+**The cell lattice (in progress, docs/design/lattice.md).** A body is being rebuilt as a lattice of cells (drill
+sub-units of about 60 foot or 30 horse, sized from frontage per man and ranks) bonded to their neighbours, in place
+of one rigid box with eight front segments. The viewer already draws every body from its cells. Inside the engine,
+`lattice_k` 3 moves a body by moving its cells: they bend round friends, the box is only their fit, and "held by a
+friend" is how far the cells got against the step asked for. It is off by default until it passes the full gate.
+Still to come: pushing through the bonds (rear ranks on the front, crush from packed cells), flanks covered by
+bonded neighbours, per-cell facing and morale, formations as cell layouts, and removal of the segments and box
+collision.
+
 ### One tick (dt = 2 s by default)
 
 1. **Command:** script entries fire (on a clock time or a condition; conditions such as `routed` or `fought` are
@@ -650,8 +659,28 @@ heldout/           held-out validation battles and results
   strongpoints re-read from the sources with page numbers, among them Hougoumont's walls and Plancenoit at
   Waterloo, the fog and Friant's arrival at Austerlitz, Hydarnes' route at Thermopylae, the routed horse's refuge at
   Pharsalus and Hydaspes, and Cynoscephalae's deployment (`circ_<battle>_report.md`).
+- **Stuck bodies and the Roman approach:** a body whose step makes no way asks the step's own test and slides round
+  a wall or waits on the friend it meets (`step_room_k`); a charge held by a friend that is not itself fighting
+  stands down (`barred_hold_k`), together cutting the time bodies stood still while 'Moving' or 'Charging' by about
+  98% (stuck_report.md); a body dresses its pace only on its own line, not the line behind it, so Cannae's first
+  line no longer creeps at 0.17 m/s, and the legions advance once the Roman horse is beaten (Polybius 3.115.5)
+  (`dress_line_k`, cannae_closeup_report.md).
 - **Earlier:** the physical invariants (every move through `World::displace`; `battlesim inv` is zero on all 15
   battles at seeds 1-4), the scoring breakdown, melee at the sourced rate, script triggers as events.
+
+**In progress, in order** (one workstream at a time; BATTLE_TODO has the detail):
+1. Cell lattice (above): `lattice_k` 3 to zero invariant failures, the realism audit, Pydna (-5.9) and Thermopylae
+   (-6.8) traced, its cost cut (4m39 against 3m00 for 15 battles x 4 seeds), then on by default.
+2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (0.48 of
+   the foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing).
+3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
+   formations as cell layouts, and deletion of the eight segments and box collision.
+4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
+   that drain was hiding: retreating bodies turning their backs within 400 m, and pursuit that ignores beaten formed
+   bodies (circ_leuctra_report.md 12).
+5. Queued battle work: Hastings, Hydaspes, Cynoscephalae and Cannae deep passes; Leuctra's Spartiate rally; the
+   Cannae line resting on the river; Gaugamela's gap check; Waterloo's Vivian/Vandeleur move and Prussian timings;
+   Agincourt's vanguard in the press.
 
 **Known problems** (current open items per battle from `docs/research/BATTLE_TODO.md`; scores from the table above):
 - **Hastings (62.6):** the English break before noon (11:08 at seed 1) against the sourced 16:00-18:30: the fyrd's
@@ -671,7 +700,9 @@ heldout/           held-out validation battles and results
   rear attack is late or declined (circ_cynoscephalae_report.md).
 - **Thermopylae (80.1):** `last_stand_k` is still off; the Spartans lose about a quarter killed, because the archers
   stand off at 167 m and the hillock phase occurs in few runs (circ_thermopylae_report.md).
-- **Cannae (77.8):** the maniples rout at low loss before the crescent yields, so the pocket never closes;
+- **Cannae (77.8):** the Roman foot stands queued nose to tail behind maniples in melee instead of pressing as one
+  mass (a rigid box cannot compress; waits on the lattice), and the maniples rout at low loss before the crescent
+  yields, so the pocket never closes;
   Hasdrubal's rear charge is mistimed and Carthaginian losses are 4-8% against 12-16%. On the real ground the river
   cannot reach the Roman right, so the flank squadron gives way at the first shock instead of fighting it out
   (circ_cannae_report.md, terrain_sources.md).
@@ -688,6 +719,6 @@ heldout/           held-out validation battles and results
 - **Marathon (84.3), Agincourt (82.6), Pydna (88.1):** the Persians never break the 4-deep Greek centre; French dead
   14% against 30-50%, and the French win 3 runs in 16 since the real ground and `army_rout_k`; the Paelignians lose
   under 1% against the sarissae (circ_marathon, circ_agincourt and circ_pydna reports).
-- **Engine-wide:** wetness is one value for the whole field; thin map lines on cell boundaries paint nothing; the
+- **Engine-wide:** an advance on a target that a friend holds up never halts, about 850k body-seconds over 15 battles x 4 seeds (stuck_report.md; the lattice should remove it); wetness is one value for the whole field; thin map lines on cell boundaries paint nothing; the
   casualty disorder (1.2 x share lost) is unsourced; the C-in-C's rally of his own fugitives (`chief_rally_k`) is off
   pending a sourced limit.
