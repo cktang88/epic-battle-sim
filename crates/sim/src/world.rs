@@ -342,6 +342,9 @@ pub struct Element {
     /// (falter_once_k) The enemy body this one last faltered short of, and when.
     pub falter_tgt: u32,
     pub falter_t: f32,
+    /// (recharge_k) The enemy body this one last struck in a charge (impact), and when.
+    pub impact_tgt: u32,
+    pub impact_t: f32,
     /// Total pressure all enemies in contact put on this body (this tick / last tick): the weight of
     /// several bodies pressing one front adds up (Polybius 3.113-115, the deepened legions at Cannae).
     pub press_recv: f32,
@@ -1358,6 +1361,8 @@ impl World {
                 fail_t: 0.0,
                 falter_tgt: u32::MAX,
                 falter_t: 0.0,
+                impact_tgt: u32::MAX,
+                impact_t: 0.0,
                 press_recv: 0.0,
                 press_recv_prev: 0.0,
                 press_out: 0.0,

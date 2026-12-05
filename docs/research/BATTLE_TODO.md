@@ -599,6 +599,7 @@ when they land work. Keep entries short and link to the audit report.
   the 16th's place against Lobau, and the Young Guard is sent at "about six o'clock" (Siborne pp. 495-499).
   k_plancenoit 0.06 -> 0.66; Prussian casualties into their band; 16 seeds 76.9 -> 78.0.
 ### Cowpens (69.0; eb95df5 16 seeds)
+- [wip cd_, switches at 0] Deep pass 2026-12-05 (circ_cowpens_report.md, Deep pass): 24 seeds 71.7 on 4e9700b; the British army breaks at 07:19-07:54 (median 07:28, history ~07:50-08:00), so every keyframe after 07:35 fails. First divergence: British companies rout 07:06-07:12. Charge loop found: a company crashes 25 times in 4 min into a militia battalion stepping back facing it (38-120 impacts a run). `recharge_k` (no new charge at the run on the body just struck within bout_lull_s; impacts 38-120 -> 6-14) and `impact_rel_k` (impact by closing speed) landed at 0; Cowpens neutral at 48 seeds. Open: the company still follows the militia east across Howard's front and is shot in flank (axis_keep_k's case).
 - [done land cover] Base open_woods (was grass): the field was open oak-hickory woods with little underbrush (NPS [S]); 32 seeds 68.4 -> 69.5; inv 0; land_cover.md 3.
 - [done terrain] Real ground (USGS 3DEP bare-earth lidar on the low hill of Howard's line, map north = true 340 along
   the field's spine [U]; terrain_sources.md): 16 seeds 68.5 -> 69.5, Americans 12/16 -> 13/16; the British now

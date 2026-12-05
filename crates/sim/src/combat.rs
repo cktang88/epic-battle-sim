@@ -1935,6 +1935,16 @@ impl World {
                 let resist = if matches!(self.els[ti].kind, Kind::Cavalry | Kind::Chariot) { 0.0 } else { tf.cav_resist };
                 let aut = self.reg.unit_types[self.els[i].ut].clone();
                 let speed = self.els[i].vel.len();
+                // (impact_rel_k) the closing speed: the attacker's velocity less the target's along
+                // the line between them (capped at its own speed: a foe coming on meets the charge
+                // with its own impact)
+                let (speed, close_share) = if self.tun.impact_rel_k > 0.0 {
+                    let u = (self.els[ti].pos - self.els[i].pos).norm();
+                    let close = (self.els[i].vel - self.els[ti].vel).dot(u).max(0.0).min(speed);
+                    (close, if speed > 0.1 { (close / speed).min(1.0) } else { 1.0 })
+                } else {
+                    (speed, 1.0)
+                };
                 let speed_f = (speed / aut.run.max(1.0)).clamp(0.2, 1.2);
                 let blown_f = 1.0 - 0.5 * self.els[i].blown;
                 let af = &self.reg.formations[self.els[i].form];
@@ -1943,7 +1953,7 @@ impl World {
                 let held = if mounted { resist * s } else { 0.0 };
                 let prot = self.protection(ti, DamageClass::Missile, asp, true);
                 let impact = self.tun.impact_k * files * 0.04 * aut.shock * speed_f * blown_f * (1.0 - held).max(0.05) * defeat_prob(aut.melee_pen, prot) * self.els[i].cohesion.max(0.3);
-                let recoil = if mounted { files * 0.03 * held * (1.0 + resist) } else { files * 0.005 };
+                let recoil = if mounted { files * 0.03 * held * (1.0 + resist) } else { files * 0.005 * close_share };
                 let mut rng = self.rng(i as u64, 0x1A9AC7);
                 let ci = rng.poisson(impact);
                 let cr = rng.poisson(recoil);
@@ -1952,7 +1962,10 @@ impl World {
                 // deform defender's line at the point of impact
                 let push = aut.shock * 3.0 * speed_f * (1.0 - held).max(0.1);
                 self.deform(ti, self.els[i].pos, self.els[i].width, push);
+                let t_now = self.t;
                 let e = &mut self.els[i];
+                e.impact_tgt = ti as u32;
+                e.impact_t = t_now;
                 e.charge_bonus = aut.shock * speed_f * blown_f * 0.6;
                 e.rushed = Some(ti as u32);
                 e.charge = None;

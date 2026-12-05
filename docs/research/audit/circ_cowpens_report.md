@@ -296,3 +296,52 @@ Still open at Cowpens: the westmost militia battalion has 300 m of Howard's fron
 grading note's 'battalion intervals' are not in the deployment), and the router pass zeroes the order of a
 2-rank body in one passage (share uses penetration / depth, and a 2-rank line is 2 m deep).
 
+
+## Deep pass (cd_, 2026-12-05): the charge loop
+
+Base origin/main 0a34f0c/4e9700b. 24 seeds: battle fidelity 71.7, us 22 / br 2; 8 seeds 71.0. Points lost: disposition
+12.7, contact 8.1, losses 4.5 (8 seeds). The four late keyframes (`dp_brline_on_howard` 07:35, `dp_71st_on_right`
+07:45, `dp_washington_br_right` and `dp_militia_br_left` 07:55) and the late contacts (`k_71st_right`, `k_line_howard`,
+`k_bayonet`) fail for one reason: the British army breaks at 07:19-07:54 (24-seed median 07:28; history ~07:50-08:00,
+Wikipedia/NPS [S]), so the 71st is already going back (s1 07:42 at y 2398, facing west) and Washington's command has
+nothing standing at 07:55.
+
+**First divergence, all 8 seeds:** the British front-line companies rout one by one at 07:06-07:12, the 7th Foot's
+left company first (s1-s8: 07:06-07:10). Seed 1, 7th Foot coy 1 (85 men, morale 0.74): it charges militia bn 1 at
+07:02 from 88 m, then **crashes into it 25 times in 4 min (07:04-07:07)**: the battalion steps back facing the
+bayonets (nobay_k 2, retire_face_k) at its walk, and every time the gap opens the company starts a new charge at the
+run (tactics.rs decide_attack: d < charge distance -> Charging) and strikes a fresh impact at its own ground speed
+(1.6-1.8 m/s). Each impact costs the militia men (US impact casualties 30-55 a run, ~20% of the American loss) and
+the company a recoil (files x 0.005, ~0.28 a crash, ~7 men in all) and a shock; and the chase at the run pulls it
+110 m east, facing 60 deg, across the front of Howard's right-hand Virginians, who shoot it in the flank (flank drain
+0.1/min from 07:07). It routs at 07:08 with 24 of 85 lost (fire on it to 07:09: militia 6.9, Virginians 5.7, rifle
+coy 1 3.9). 38-120 impact events a run against ~11 British foot bodies (base, seeds 1-8).
+
+Two mechanisms, both general, behind switches at 0 (byte-identical: `battlesim eval` 15 battles x seeds 1-4
+`--json` cmp against 4e9700b):
+
+- **`recharge_k`** (tactics.rs decide_attack): foot that has struck a body in a charge does not charge that same
+  body again at the run within a bout's lull (`bout_lull_s`, 90 s, the engine's own lull): it follows it up at its
+  marching pace. A charge is one rush whose effect is moral at the onset (du Picq); a body giving ground is followed,
+  not charged anew at every step back. No new number.
+- **`impact_rel_k`** (combat.rs impact): the impact is driven by the closing speed (the attacker's velocity less
+  the target's along the line between them, capped at the attacker's own), not the attacker's ground speed; the
+  foot's recoil is scaled by the same closing share. Elementary mechanics: the momentum exchanged in a collision is
+  set by the relative velocity.
+
+| Cowpens | base | recharge_k 1 | recharge_k + impact_rel_k |
+|---|---|---|---|
+| 48 seeds battle fidelity (bs_v2, on 0a34f0c) | 70.9, us 43 / br 5 | 70.9, us 44 / br 4 | 71.9, us 46 / br 2 |
+| impact events a run (seeds 1-4) | 85, 38, 73, 65 | 10, 8, 6, 14 | |
+| army break (seeds 1-4) | 07:19, 07:42, 07:54, 07:20 | 07:30, 07:26, 07:35, 07:43 | |
+
+`impact_rel_k` alone, 24 seeds: 71.7 -> 71.0 (noise); impacts per run unchanged (the loop stays, each crash costs
+less). With the loop gone the 7th Foot's company still routs at 07:06-07:09: it follows the militia battalion at the
+walk 1-3 m off, east across Howard's front (facing 60), and the Virginians' fire breaks it (24 of 84 lost). The
+off-axis follow is `axis_keep_k`'s case (c7feaf5, not adopted); with recharge_k it is 71.8 at 48 seeds (noise).
+
+Inputs tried as diagnostics (not adopted, no source change): British line morale 0.95 (24 seeds 65.3, br 8: a
+sturdier line wins, so the break is not simply a weak line); the 7th and Legion infantry as one body each (Babits'
+unit strengths, 48 seeds 72.1); light infantry at Babits' 42 + 31 (70.1; with single bodies 71.9); the Legion
+dragoons sent at the rifle screen at 06:46 (69.9, the rifles evade and stop firing); Howard's misread order keyed to
+the 71st's approach as well (71.0-71.6). None moves the score past seed noise (about +-1 at 48 seeds).

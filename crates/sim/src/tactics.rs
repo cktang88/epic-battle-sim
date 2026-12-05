@@ -3544,7 +3544,20 @@ impl World {
             e.goal_facing = e.axis;
             return;
         }
+        // (recharge_k) foot that has struck this body in a charge within a bout's lull has spent its
+        // rush: it follows it up at its marching pace, and runs in again only after the lull
+        let rush_spent = self.tun.recharge_k > 0.0
+            && kind == Kind::Infantry
+            && self.els[i].impact_tgt == j as u32
+            && self.t - self.els[i].impact_t < self.tun.bout_lull_s
+            && self.els[i].act != Act::Charging;
         let e = &mut self.els[i];
+        if rush_spent && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) && d < charge_d * 1.5 {
+            e.charge = None;
+            e.act = Act::Moving;
+            e.goal = opos;
+            return;
+        }
         match style {
             AttackStyle::Shock => {
                 if e.charge == Some(j as u32) && d > charge_d * 2.0 {

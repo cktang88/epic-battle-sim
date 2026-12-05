@@ -1837,6 +1837,23 @@ pub struct Tuning {
     /// line_room_k 2). Cowpens: the militia retired around the American left (Wikipedia after Babits
     /// [S]; conduct/cowpens.md 4.3) instead of standing pinned before Howard's line. 0 = old.
     pub pedem_oblique_k: f32,
+    /// (impact_rel_k) 1 = a charge's impact is driven by the closing speed, the attacker's velocity
+    /// less the target's along the line between them, not by the attacker's ground speed: the
+    /// momentum exchanged in a collision is set by the relative velocity (elementary mechanics), so a
+    /// body that comes up at 1.7 m/s on a foe stepping back facing at 1 m/s strikes at 0.7 m/s. The
+    /// foot's recoil (files x 0.005, a charge into a standing line) is scaled by the same share of its
+    /// speed that closes. 0 = old: every re-closing on a foe stepping back after a bout was a fresh
+    /// crash at the attacker's own speed (Cowpens s1: the 7th Foot's company 'crashes into' a
+    /// retiring militia battalion 25 times in 4 min, 07:04-07:07, each impact costing both sides men
+    /// and the attacker a shock; 38-120 impacts a run against ~11 British foot bodies).
+    pub impact_rel_k: f32,
+    /// (recharge_k) 1 = foot that has struck an enemy body in a charge (impact) does not charge that
+    /// body again at the run within a bout's lull (bout_lull_s): it follows it up at its marching
+    /// pace and closes at the walk. A charge is one rush (du Picq: its effect is moral, at the moment
+    /// of the onset); a body giving ground before it is followed, not charged anew each time it steps
+    /// back. 0 = old: re-closing on a foe stepping back after a bout was a fresh charge at the run
+    /// (Cowpens s1, the 7th Foot's company: 25 impacts on a retiring militia battalion in 4 min).
+    pub recharge_k: f32,
     /// (redress_fire_k) 1 = a halted formed body out of hand contact re-dresses its files (cohesion
     /// regen, morale.rs) under fire as well as in quiet: filling vacancies and dressing the ranks and
     /// files was the sergeants' work in action (Spring, With Zeal and with Bayonets Only, via
@@ -3239,6 +3256,8 @@ impl Default for Tuning {
             helpless_k: 1.0,
             retire_face_k: 1.0,
             pedem_oblique_k: 1.0,
+            impact_rel_k: 0.0,
+            recharge_k: 0.0,
             redress_fire_k: 1.0,
             bend_k: 1.0,
             press_wall_k: 1.0,
