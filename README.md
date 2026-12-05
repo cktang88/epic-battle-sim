@@ -360,7 +360,9 @@ Leaders are placed physically on the field and can be wounded, killed, captured 
 sub-units of about 60 foot or 30 horse, sized from frontage per man and ranks) bonded to their neighbours, in place
 of one rigid box with eight front segments. The viewer already draws every body from its cells. Inside the engine,
 `lattice_k` 3 moves a body by moving its cells: they bend round friends, the box is only their fit, and "held by a
-friend" is how far the cells got against the step asked for. It is off by default until it passes the full gate.
+friend" is how far the cells got against the step asked for. It is on by default (15 battles x 24 seeds +9.0
+against the box, no invariant failures): loose men stand on their own ground among formed friends' cells and go back
+through their intervals, and the cells of friends and of enemies are held apart, so lines touch but never cross.
 Still to come: pushing through the bonds (rear ranks on the front, crush from packed cells), flanks covered by
 bonded neighbours, per-cell facing and morale, formations as cell layouts, and removal of the segments and box
 collision.
@@ -685,14 +687,11 @@ heldout/           held-out validation battles and results
   battles at seeds 1-4), the scoring breakdown, melee at the sourced rate, script triggers as events.
 
 **In progress, in order** (one workstream at a time; BATTLE_TODO has the detail):
-1. Cell lattice (above): `lattice_k` 3 is 15 x 24 +7.5 against main (not worse); idle drift fixed (0.24 -> 0.005),
-   Thermopylae fixed (+8.7), Pydna traced (-2.9: the Romans give more ground through the principes' intervals and the
-   phalanx follows onto rough ground). A maniple's cells no longer stand 40 m behind its box when one stretch of its
-   front is driven in (the cell gives ground by the mean bend along its own front): Cannae's invariant failures fell
-   from 170 / 69 to 0 on seeds 2 / 4. Left before it goes on by default: 13 invariant failures over 15 battles x 4
-   seeds (velites screens still crowded among the three Roman lines at Cannae; three Waterloo reshapes), enemy cells
-   overlapping in the press (0.24 a run, the box has none; a hard pass for enemies removes it but crowds the velites
-   more), the facing spread and holes of the realism audit, and its cost (about 1.8x the box at Waterloo).
+1. Cell lattice (above): `lattice_k` 3 is on by default (15 x 24 +9.0 against the box; Thermopylae +8.4, Pydna -3.8,
+   Cowpens -3.6). Light troops are cells of men too (the velites go back through the maniples' intervals, Polybius
+   3.113, Livy 30.33); invariant failures 13 -> 0 over 15 battles x 4 seeds; enemy cells no longer stand in each other
+   in the press; a body coming up behind a standing friend no longer shoves it. Left: Pydna and Cowpens deficits, the
+   realism audit's facing spread (237 -> 251) and holes (17.7 -> 18.0), and its cost (about 1.8x the box).
 2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (0.48 of
    the foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing).
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
