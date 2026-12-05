@@ -129,6 +129,8 @@ impl World {
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         // (phys.rs) fugitives standing on a formed body's ground cannot re-form there
         let no_room: Vec<bool> = (0..n).map(|i| self.els[i].state.fleeing() && self.on_ground_of(i, true).is_some()).collect();
+        // (refuge_safe_k) bodies inside their own camp
+        let in_refuge: Vec<bool> = if tun.refuge_safe_k > 0.0 { (0..n).map(|i| self.in_own_refuge(i)).collect() } else { Vec::new() };
         // (chief_rally_k) the routing body the commander-in-chief is with, on each side
         let mut chief_with: Vec<bool> = vec![false; n];
         if tun.chief_rally_k > 0.0 {
@@ -799,6 +801,9 @@ impl World {
                     e.state = MState::Broken;
                 }
                 let enemy_near = e.nearest_enemy.map(|x| x.1 < tun.rally_clear_m).unwrap_or(false) || e.melee_any;
+                // (refuge_safe_k) inside its own camp a body re-forms behind its defences while the
+                // enemy is not on it (Xen. Hell. 6.4.14: they grounded arms at the camp)
+                let enemy_near = enemy_near && !(tun.refuge_safe_k > 0.0 && in_refuge[i] && !e.melee_any);
                 // with a refuge, fugitives rally only once there (Pharsalus: to the camp, BC 3.95;
                 // Marathon: to the ships, Hdt 6.113); at an embarkation refuge they board and go
                 let refuge = self.cmds[e.cmd].refuge.or(self.sides[e.side as usize].refuge);
@@ -1505,6 +1510,12 @@ impl World {
                 for c in 0..self.cmds.len() {
                     if self.cmds[c].side as usize == s && self.cmds[c].depth <= 1 {
                         let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
+                        // (refuge_safe_k) a beaten army that has a camp falls back on it (Xen. Hell.
+                        // 6.4.14: over the trench to the camp; Caesar BC 3.94-95: into the camp)
+                        let p = match self.cmds[c].refuge.or(self.sides[s].refuge) {
+                            Some((rp, _, false)) if self.tun.refuge_safe_k > 0.0 => rp,
+                            _ => p,
+                        };
                         let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
                         self.set_order(c, spec, true);
                     }
@@ -1517,6 +1528,16 @@ impl World {
     /// surrenders when the enemy is on it, its line of retreat is blocked or enemy horse is
     /// at hand (infantry cannot outrun cavalry), scaled by exhaustion and by whether quarter
     /// is customarily given in this era.
+    /// (refuge_safe_k) Body `i` stands inside its own side's (or command's) refuge that is a place
+    /// to hold, not ships to board: its camp.
+    pub(crate) fn in_own_refuge(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        match self.cmds[e.cmd].refuge.or(self.sides[e.side as usize].refuge) {
+            Some((p, r, false)) => e.pos.dist(p) <= r,
+            _ => false,
+        }
+    }
+
     pub fn surrender_phase(&mut self) {
         use crate::scenario::Era;
         let dtm = self.dt / 60.0;
@@ -1530,6 +1551,10 @@ impl World {
         for i in 0..n {
             // (last_stand_k) men resolved to die do not give themselves up
             if self.last_stand(i) {
+                continue;
+            }
+            // (refuge_safe_k) men who have reached their own camp are among their own, not cut off
+            if self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(i) {
                 continue;
             }
             let e = &self.els[i];

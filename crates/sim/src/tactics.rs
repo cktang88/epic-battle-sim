@@ -1489,7 +1489,8 @@ impl World {
                     let vis = self.env.vis_range(self.terrain.elev_at(pos));
                     let mut best: Option<(u32, f32)> = None;
                     for (k, o) in self.els.iter().enumerate() {
-                        if o.side != side && o.active() && o.state.fleeing() && !o.feigning && self.sides[o.side as usize].broken {
+                        // (refuge_safe_k) not into the beaten army's camp (Xen. Hell. 6.4.14)
+                        if o.side != side && o.active() && o.state.fleeing() && !o.feigning && self.sides[o.side as usize].broken && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(k)) {
                             let d = o.pos.dist(pos);
                             if d < vis && best.map(|b| d < b.1).unwrap_or(true) {
                                 best = Some((k as u32, d));
@@ -1521,6 +1522,8 @@ impl World {
                 // of one run out to its limit before the body is back on its station (`far` sets
                 // pursue_spent, arrival clears it): a new start would reset pursue_origin and lift the limit
                 let gated = self.tun.pursuit_gate_k > 0.0 && o.state.fleeing() && (self.els[i].pursue_spent || self.pursuit_halted(i));
+                // (refuge_safe_k) fugitives inside their own camp are not followed into it
+                let gated = gated || (self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize));
                 if o.state.fleeing() && d < 120.0 && !spent && !gated && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
@@ -1584,7 +1587,10 @@ impl World {
                 let e = &self.els[i];
                 let keep = e.charge.map(|t| {
                     let o = &self.els[t as usize];
-                    o.active() && o.state.fleeing()
+                    // (refuge_safe_k) a pursuit ends where the fugitives reach their camp: the
+                    // victors do not go in after them unless sent (Xen. Hell. 6.4.14; Caesar BC 3.95,
+                    // the Pompeian camp taken only when Caesar urged his men on)
+                    o.active() && o.state.fleeing() && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(t as usize))
                 }).unwrap_or(false);
                 let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
                 let far = e.pos.dist(e.pursue_origin) > self.pursuit_limit(i) || (e.army_pursuit && self.env.light <= 0.0);
@@ -1610,7 +1616,7 @@ impl World {
                 if !keep && self.tun.pursuit_gate_k > 0.0 {
                     if let Some((j, d)) = e.nearest_enemy {
                         let o = &self.els[j as usize];
-                        if d < 120.0 && o.active() && o.state.fleeing() && !o.feigning {
+                        if d < 120.0 && o.active() && o.state.fleeing() && !o.feigning && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize)) {
                             keep = true;
                         }
                     }

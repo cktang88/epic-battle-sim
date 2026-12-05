@@ -2684,6 +2684,18 @@ pub struct Tuning {
     /// wing marched from y 1022 to 509, 450 m beyond that wing, 13:30-13:46, while allied hoplites
     /// 6-7 were held on the Theban column's flank; circ_leuctra_report.md 13).
     pub keep_arr_k: f32,
+    /// (refuge_safe_k) 1 = a side's (or command's) refuge that is a camp to hold (not ships to board)
+    /// protects those who reach it: fugitives inside it stop there, re-form while the enemy is not
+    /// on them, and do not give themselves up as cut off (morale.rs surrender_phase); pursuers,
+    /// following up or riding down a broken army, do not go in after them; and a broken army's
+    /// general retreat falls back on it instead of 3,000 m along the retreat bearing. Xen. Hell.
+    /// 6.4.14 [V]: the Lacedaemonians crossed the trench before their camp and grounded arms at the
+    /// spot from which they had set forth, and the Thebans did not attack it (6.4.15: the truce);
+    /// Caesar BC 3.94-95 [S]: Pompey's men fled into their camp, taken only when Caesar urged his
+    /// men on (a new order). 0 = old: a refuge was only where fugitives ran (Leuctra with the camp
+    /// as refuge: column and Band followed into it and twelve bodies surrendered as cut off at
+    /// 14:40-14:53, s6; circ_leuctra_report.md 13.4).
+    pub refuge_safe_k: f32,
     /// (obj_taken_k) 1 = a command whose attack on a place is done (every fighting body on its goal,
     /// standing, no enemy within its engagement reach), the plan having nothing more for it, is sent on
     /// by its commander -- when his own order is to attack -- against the nearest enemy still in the
@@ -3245,6 +3257,7 @@ impl Default for Tuning {
             sup_cycle_k: 0.0,
             sup_line_k: 0.0,
             keep_arr_k: 0.0,
+            refuge_safe_k: 0.0,
             obj_taken_k: 0.0,
             march_hold_k: 1.0,
             step_room_k: 1.0,

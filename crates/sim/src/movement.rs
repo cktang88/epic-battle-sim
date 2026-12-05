@@ -211,7 +211,11 @@ impl World {
                     let since = self.t - e.rout_t;
                     // (fug_interval_k) round a formed friend in the way, into the interval (tactics.rs)
                     let away = if self.tun.fug_interval_k > 0.0 { self.interval_heading(i, away) } else { away };
-                    if to_refuge {
+                    let at_camp = self.tun.refuge_safe_k > 0.0 && !to_refuge && matches!(refuge, Some((_, _, false))) && !e.melee_any;
+                    if at_camp {
+                        // (refuge_safe_k) in the camp: they stop among their own (Xen. Hell. 6.4.14)
+                        (None, 0)
+                    } else if to_refuge {
                         // still short of the camp / ships: keep going, at a walk once out of reach
                         (Some(e.pos + away * 200.0), if near_d > 450.0 && since > 120.0 { 0 } else { 2 })
                     } else if near_d > 900.0 && since > 180.0 {

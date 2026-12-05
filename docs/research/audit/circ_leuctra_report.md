@@ -907,3 +907,40 @@ Austerlitz +1.4. At Leuctra the runaway body had been out of the fight: with the
 the refused wing and the fight goes on longer (lc_d4_spartans better, k_no_camp_fight and ratio worse). The fault is
 real; what it masked is the allies pressing an attack they had no heart for (Xen. 6.4.15), the unwilling_stick_k
 question of section 7. The gate stops at 4 seeds because the flip would lower the battle it is for.
+
+### 13.4 A camp that protects (`refuge_safe_k`, engine, landed at 0)
+
+**Claim.** The engine's refuge is only where fugitives run (movement.rs) and where they may rally. Nothing in it
+is a camp: men inside their own camp count as cut off (surrender_phase: blocked, enemy horse within 100 m), they
+keep running away from any enemy within 450 m and circle the refuge point, and pursuers (the follow-up and the army
+pursuit) go in after them. A broken army's general retreat also ignores the camp (3,000 m on the retreat bearing).
+That is why the sourced camp (Xen. Hell. 6.4.14 [V]) made Leuctra worse (13.1).
+
+**Mechanism (`refuge_safe_k`, default 0).** For a refuge that is a camp (not ships to board): fugitives inside it
+stop there, re-form while the enemy is not in hand contact with them, and are never taken as cut off; the follow-up,
+the pursuit's 'next fugitive at hand' and the army pursuit do not take a fugitive inside its own camp, and a pursuit
+ends when its quarry reaches it; the general retreat of a broken army falls back on its camp. Sources: Xen. Hell.
+6.4.14-15 [V] (the Lacedaemonians crossed the trench, grounded arms at the camp; the Thebans did not attack it, and a
+truce followed); Caesar BC 3.94-95 [S] (Pompey's men fled into their camp, which was taken only when Caesar urged
+his men on: a new order, not the pursuit). Byte-identical at 0 (battlesim eval 15 battles x seeds 1-4 --json, cmp).
+Only Marathon has a side refuge today and it is an embarkation refuge (unchanged); Hydaspes' and Pharsalus' are
+command refuges that are not ships (the elephants as a 'friendly wall', the hills), so the switch moves those two
+(not measured).
+
+**Leuctra, 8 seeds, the camp as the Spartan side's refuge ((1300,2450), r 200; data not landed):**
+
+| | base (no refuge) | refuge | refuge + refuge_safe_k | + break_news_k |
+|---|---|---|---|---|
+| battle fidelity | 76.6 | 75.7 | 75.1 | 75.3 |
+| Spartan side lost p50 | 80.6% | 98.3% | 20.7% | 12.1% |
+| allies dead (median) | 0.369 | 0.570 | 0.096 | 0.014 |
+| Lacedaemonian wing dead | 0.375 | 0.523 | 0.203 | 0.196 |
+| Spartiates dead | 0.388 | 0.577 | 0.303 | 0.142 |
+| k_no_camp_fight close | 0.61 | 0.49 | 0.16 | 0.06 |
+
+The massacre at the camp is gone and the allies' toll is Pausanias' (9.13.11), but the Lacedaemonian wing's toll
+falls below Xenophon's ~1,000 and the battle scores lower: the base's Lacedaemonian dead were the pursuit's and the
+surrender's, not the fight's. k_no_camp_fight is the P4 fight itself still going at 14:30-16:00 (spartan_right_routs
+median 14:33-14:40), not a fight at the camp. Every correct change at P5 so far (break_news_k, the camp, a camp that
+protects) exposes the same deficit: the killing round the king in P4 (sections 6-8, 13.2). Not adopted; the camp
+refuge stays out of the scenario until P4's killing is modelled.
