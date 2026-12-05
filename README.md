@@ -513,7 +513,11 @@ behind a friend, or facing off the enemy's front, with why (its order, mode, sup
 come), separating sourced reserves, stations and exceptions from faults; per side it measures the two fronts
 (parallelism, holes, bodies set back, share of men in the front, second line, queued) at t=0 and through the fight,
 and tests the sourced exceptions (Leuctra's refusal, Cannae's crescent and wheel, Zama's horse, Pharsalus' lines)
-(docs/research/audit/formation_audit_report.md).
+(docs/research/audit/formation_audit_report.md). A wheel is tested per wing, signed inward (two wings turning toward
+each other cancel in a single mean), with the share of the wheeling body's contacts that strike the enemy off his
+front (Cannae base: 34.5 deg, 0.51; held by the friend-held advance, report 5.2). Leuctra's refusal is formed in the
+advance (Diod. 15.55.2, Plut. Pel. 23.1), so the test expects a straight line at t=0 and the right held back in the
+fight (6 m / 250 m).
 
 **Physical-realism audit:** `scripts/analysis/realism_audit.py F.jsonl --every=SECONDS [--detail]` checks a
 battle record for things that cannot happen on a real field, whatever the score. It runs over all 15 battles in
