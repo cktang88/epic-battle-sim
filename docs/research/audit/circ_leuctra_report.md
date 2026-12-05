@@ -836,7 +836,9 @@ the score it carried was masking:
 
 ## 13. Deep pass on 0a27861 (lv_, 2026-12-05)
 
-Base origin/main 0a27861 (fastrel, local, pod down). 8 seeds (1-8): battle fidelity 76.6, Boeotian 8 / 8.
+Base origin/main 0a27861 (fastrel, local, pod down). 8 seeds (1-8): battle fidelity 76.6, Boeotian 8 / 8. 24 seeds:
+73.8, Boeotian 20 / 24 (per 4-seed chunk 78.1, 75.1, 68.5, 76.9, 76.5, 67.8). Both switches below land at 0, so main's
+score is unchanged by this pass (byte-identical evals).
 Points lost (eval WORST CHECKPOINTS, median run): cleombrotus_falls 4.2 (12.5%), lc_d4_spartans 2.2, k_refused_wing
 1.5, k_column_spartiates 1.2, phys_facing 1.2, lc_d4_allies 1.1; by aspect: disposition 7.0, losses 4.9, contact 4.7,
 leaders 4.2.
@@ -944,3 +946,28 @@ surrender's, not the fight's. k_no_camp_fight is the P4 fight itself still going
 median 14:33-14:40), not a fight at the camp. Every correct change at P5 so far (break_news_k, the camp, a camp that
 protects) exposes the same deficit: the killing round the king in P4 (sections 6-8, 13.2). Not adopted; the camp
 refuge stays out of the scenario until P4's killing is modelled.
+
+### 13.5 P4: the killing round the king, in numbers (s1, BSIM_DEBUG_MTERMS)
+
+Per tick (dt 2 s) the column's blows on the Spartiates are engaged men (86-132 of the column's front, x 2 fighting
+ranks over the contact width) x hoplite melee 0.014 x quality 1.33 x the global melee_mult 1.95 x penetration
+0.27-0.38 (blow_pen on the Spartiates' armour) x small terms near 1: about 1.0-1.5 casualties a minute. Over the
+whole fight (13:06-14:35) the Spartiates take 51 melee casualties from all the bodies in hand contact with them
+(killed share 0.11-0.3), the column 76. The duty (safety_k standoff) term is 1.0 and the column's crowd 0.9-1.0: nothing
+Leuctra-specific holds the rate down. The Spartiates' own blows fall to crowd 0.0-0.6 at 13:20-13:50 (packed).
+Xenophon's ~400 of 700 Spartiates in the fight round the king (6.4.13-15) is about ten times this rate over the
+same hour, or a collapse in which most of them die where they stand. Both are owned elsewhere: the hoplite melee
+rate and penetration are the global melee calibration (melee_kill, Ilerda), and the collapse killing is press_k /
+collapse_k (the Spartiates rout late, 14:35 in s1, and run; foot chasing foot catches few). The leader hazard
+(13.2), the losses block (13.1, 13.4) and k_no_camp_fight / lc_d4_spartans (the fight still going at 14:30) all
+follow from this. Not changed here.
+
+### 13.6 Parked from the earlier session and what remains
+
+- `no_pursue_bb_k` and `horse_outrun_k` (dpm/leuctra_paused_bb_outrun.patch, re-applied on 0a27861 without the
+  landed move_follow_k hunk): byte-identical at 0; Leuctra 8 seeds 76.6 -> 76.3 / 76.6 / 76.3 (both). The Boeotian
+  horse fault they were written for is gone since move_follow_k; horse_outrun_k does not fire. Not landed.
+- Open, in order: (1) P4 killing (13.5, melee/collapse owners); (2) the allies' attack on the refused wing pressed
+  without heart (k_refused_wing 1.5 points, contact in half the seeds; keep_arr_k exposes it, unwilling_stick_k of
+  section 7 is the candidate); (3) section 12's Open 2-3 (the general retreat's facing, an attack order chasing a
+  formed beaten enemy); then the camp refuge data with refuge_safe_k and break_news_k together.
