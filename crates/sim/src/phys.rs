@@ -395,6 +395,16 @@ impl World {
         // walked this tick (re-dressing toward their places, pressed by a friend or the enemy) onto
         // ground its loose friends stand on, which they leave as it comes, as its box marching does
         let marching = |k: usize| marching(k) || (self.lat_body(k) && self.lattice_cells_moving(k));
+        // (lattice_k 3) loose men and a formed friend whose cells are its body: by the loose cells, at
+        // their men's own ground, against the friend's cells (the men pass through the intervals,
+        // `lattice_loose_hard`), with no allowance for room or a march through
+        if self.loose_on_cells(a, b) && self.lat.start.len() == self.els.len() {
+            let (lo, f) = if self.loose_men(a) { (a, b) } else { (b, a) };
+            if self.lat.live[lo] && self.lat.n[lo] > 0 {
+                let g = self.loose_cores_gap(lo, f);
+                return if g >= 0.0 { GroundPair::Clear } else { GroundPair::Ovl { g, both_formed } };
+            }
+        }
         if self.loose_men(a) || self.loose_men(b) {
             let l = if self.loose_men(a) { a } else { b };
             if !oa_gap_neg(self, a, b) {

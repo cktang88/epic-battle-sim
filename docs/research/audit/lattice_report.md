@@ -137,3 +137,20 @@ xcell_e 0 -> 0.21 (open).
 - Moving cells onto loose friends (transit): Cannae s2 462 -> 170, s4 112 -> 69, s3 9 -> 4. Left: a velites body
   standing inside all three lines (open).
 - Pydna: see lattice.md 6 (traced, no change). Gate: k0 identical; 15 x 8 at k3 +3.1 (threshold 28).
+
+## 5a loose cells (lattice_k 3)
+
+Claim (refutable): **the Cannae velites' inv residue at k3 was the loose body judged as one rectangle.** A loose body
+was crowded only when its formed friends' cells covered all of its 150 x 60 m footprint but its men's own ground
+(`loose_room_fp`: 750 men x 0.9 x 1.0 m = 675 of 9,000 m^2), and the lattice split the push between its cells and
+the maniples' by inverse men, so the maniples' cells gave way into the intervals. Evidence: inv k3 bee632f seeds 1-4
+Cannae 2/0/6/2 (velites among Principes/Hastati, gaps -4 to -7 m).
+Change (k3 only, insert-only): each loose cell's ground among formed friends is its men's own ground (`loose_core`,
+0.27 of the cell: 13 x 4 m for the velites), the friends' cells do not give way to it, it walks round them
+(`lattice_loose_walk`), steps out of any left (`lattice_loose_hard`), and the invariants judge it by those cores
+against the friends' cells. Counterfactuals (Cannae s1-4, inv friend_ovl): cores + no-yield + hard step-out only
+38,330 / 35,360 / 18,994 / 28,292 (cores tunnel 15 m a predict into the closed lines; debug: no free spot within
+61 m in 16 ways); + walk in parts 0 / 0 / 1 / 14 (pockets closing on cores at 0.05-0.3 m); + least-overlap
+fallback 0 / 0 / 0 / 0.
+Gate: inv k3 15 x 1-4: 13 -> 1 (Waterloo s3: 1st / 2nd Life Guards, reshape, -0.5 m). 15 x 8 at k3 vs main k3
++6.0 (threshold 28; Austerlitz +1.9, Hydaspes +1.7, Gaugamela -1.2). k0 byte-identical (15 x 4 eval --json cmp).

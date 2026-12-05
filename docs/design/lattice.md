@@ -391,6 +391,28 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   could then not step back through them (clear_step `press_wall` against Hastati C 9's cells, gap -24 m) and stood
   evading at (2627,1872) 07:23-07:25. At k3 a cell gives ground by the mean bend along its own front. Cannae inv
   seeds 1-4 at k3: 2 / 0 / 6 / 2. k0 byte-identical (15 x 4 eval --json); k3 15 x 8 vs main k3 -6.0 (thr 28).
+- 5a loose cells (lattice_k 3, default 0; k0 byte-identical, 15 x 4 `eval --json` cmp). Loose bodies always had
+  cells (lattice_shape cuts every body: the Cannae velites, 150 x 60 m, are 12 cells of ~45 x 15 m), and their cells
+  were already solid against formed friends' (`lattice_solid`), but each pair split the push by inverse men and the
+  invariants read the loose body's **box**: crowded only when the friends' cells covered all but its men's ground
+  (`loose_room_fp`), never while it marched (`transit`). A 150 x 60 m velites body among three closing lines never
+  found that room (Cannae inv at k3 s1-4 2/0/6/2 on bee632f). Now, at k3:
+  (1) `loose_core`: a loose cell pressed among formed friends stands on its men's own ground, men x elem_w x elem_d
+  (the need of `loose_room_fp`; open_order_footprint.md), as a rectangle of the cell's shape: 0.27 of the velites'
+  cell, 13 x 4 m. Men in loose order close into their own intervals to let others through (phys.rs `occ_pair`,
+  Polybius 15.12.4 [S]); the maniples at Cannae stood closer than usual and many times deeper than wide (Polybius
+  3.113.3 [V]), and the velites went back through the intervals as small groups (Livy 30.33.3, 30.34.6 [S]).
+  (2) Contact loose cell / formed friend's cell: the core against the cell, and the formed cell does not give way
+  (a formed body's intervals stay open while its light troops pass them). (3) `lattice_loose_walk`: a loose cell's
+  predicted step is walked in parts no longer than its core is deep, each held off the friends' cells, and its bonds
+  pull it no further than that a sweep: without it the cores tunnelled into the Roman mass (inv 18,994-38,330 a
+  seed). (4) `lattice_loose_hard`: a core still in a friend's cell steps out (32 rounds), else to the nearest free
+  ground in 16 ways out to two cells' reach, else to the least overlap (a pocket closing on it). (5) `ground_pair`:
+  a loose body against a formed friend whose cells are its body is judged by its cores against the friend's cells
+  (`loose_cores_gap`), with no room or march allowance. inv k3 15 x seeds 1-4: 13 -> 1 (Cannae 10 -> 0; Waterloo s3
+  1, a reshape). 15 x 8 at k3 vs main k3 +6.0 (threshold 28). rout_thru (audit 0.04 -> 0.17 at k3, seeds 1-4) is all
+  Gaugamela: Macedonian horse fugitives inside the Persian scythed chariots' boxes (beasts, not cells), the same pairs
+  at k0 s4: not a lattice crossing.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

@@ -321,6 +321,9 @@ impl World {
         let wet = self.env.wet;
         let k3 = self.tun.lattice_k >= 3.0;
         let latb: Vec<bool> = (0..nb).map(|i| k3 && self.lat_body(i)).collect();
+        // (lattice_k 3) a loose body's cell against a formed friend's: its men stand on their own
+        // ground only (`loose_core`), and the formed friend's ranks do not give way to them
+        let lcore: Vec<f32> = (0..nb).map(|i| if k3 && self.els[i].present && self.loose_men(i) { self.loose_core(i) } else { 0.0 }).collect();
         let mut l = std::mem::take(&mut self.lat);
         // 1. predict
         for i in 0..nb {
@@ -359,6 +362,16 @@ impl World {
                 l.py[c] += d.y;
             }
             l.live[i] = true;
+        }
+        // (lattice_k 3) loose men walk to their places round their formed friends' ranks, not
+        // through them: the step in parts no longer than the men's own ground is deep, each held
+        // off the friends' cells (a cell does not tunnel through a maniple into the line behind)
+        if k3 {
+            for i in 0..nb {
+                if lcore[i] > 0.0 && l.live[i] {
+                    self.lattice_loose_walk(&mut l, i, lcore[i], &flags);
+                }
+            }
         }
         // 2. contact candidates: bodies near each other (the engine's body grid, built this tick
         // before the march: + 40 m for the march and the cells' lag), then their cells
@@ -493,6 +506,15 @@ impl World {
                         continue;
                     }
                     let corr = d * ((dl - tgt) / dl * 0.5 * stiff);
+                    // (lattice_k 3) loose men are drawn by their files no faster than the walk in
+                    // parts: no deeper than their own ground a sweep
+                    let corr = if lcore[i] > 0.0 {
+                        let cap = 0.5 * l.cw[i].min(l.cd[i]) * lcore[i];
+                        let cl = corr.len();
+                        if cl > cap { corr * (cap / cl) } else { corr }
+                    } else {
+                        corr
+                    };
                     l.px[c] += corr.x;
                     l.py[c] += corr.y;
                     l.px[oc] -= corr.x;
@@ -511,6 +533,10 @@ impl World {
                 let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
                 let (ra, rb) = (fa.perp(), fb.perp());
                 let (hua, hva, hub, hvb) = (0.5 * l.cw[i], 0.5 * l.cd[i], 0.5 * l.cw[j], 0.5 * l.cd[j]);
+                // (lattice_k 3) loose men against a formed friend: their own ground, and they give way
+                let (li, lj) = (k3 && lcore[i] > 0.0 && flags[j] & F_FORMED != 0, k3 && lcore[j] > 0.0 && flags[i] & F_FORMED != 0);
+                let (hua, hva) = if li { (hua * lcore[i], hva * lcore[i]) } else { (hua, hva) };
+                let (hub, hvb) = if lj { (hub * lcore[j], hvb * lcore[j]) } else { (hub, hvb) };
                 let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
                 let mut best = f32::MAX;
                 let mut axis = V2::ZERO;
@@ -531,6 +557,7 @@ impl World {
                     continue;
                 }
                 let (wa, wb) = (imass[i], imass[j]);
+                let (wa, wb) = if li { (wa, 0.0) } else if lj { (0.0, wb) } else { (wa, wb) };
                 // (lattice_k 3) a cell held off impassable ground does not give way: the other does
                 let (wa, wb) = if k3 { (if held[a] { 0.0 } else { wa }, if held[b] { 0.0 } else { wb }) } else { (wa, wb) };
                 if k3 && wa + wb <= 0.0 {
@@ -624,6 +651,7 @@ impl World {
             // (a squeeze of several bodies the 16 rounds leave unsettled, Cannae s4 / Thermopylae s4:
             // more rounds, on the bodies the last round moved and their pairs only)
             self.lattice_hard_more(&mut l, &bpairs, &latb, &held, &imass, 64);
+            self.lattice_loose_hard(&mut l, &bpairs, &lcore, &flags, &ground_k, wet, 32);
         }
         // 4. ground and velocity
         if !k3 {
@@ -755,6 +783,268 @@ impl World {
             }
             hot = moved;
         }
+    }
+
+    /// (lattice_k 3) The share of a loose body's cell, front and depth alike, its men stand on when
+    /// pressed among formed friends: men in loose order stand in files three or four times their own
+    /// breadth and close into their own intervals to let others through (phys.rs `occ_pair`,
+    /// Polybius 15.12.4), so a cell of them needs only its men's own ground, men x elem_w x elem_d
+    /// (the need of `loose_room_fp`; docs/research/params/open_order_footprint.md), not its
+    /// rectangle. The velites go back through the intervals of the maniples as such small groups
+    /// (Polybius 3.113.1-2 [S]; Livy 30.33.3, 30.34.6 [S]).
+    pub(crate) fn loose_core(&self, i: usize) -> f32 {
+        let l = &self.lat;
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let need = e.men.max(0.0) / l.n[i].max(1) as f32 * f.elem_w * f.elem_d;
+        (need / (l.cw[i] * l.cd[i]).max(1e-3)).sqrt().clamp(0.05, 1.0)
+    }
+
+    /// (lattice_k 3) Loose men's cells left in a formed friend's cells after the sweeps (pressed from
+    /// both sides) step out along the least overlap, the friend's ranks standing, round by round
+    /// until none overlaps by more than 0.01 m; a step onto ground its men cannot stand on is not made.
+    #[allow(clippy::too_many_arguments)]
+    fn lattice_loose_hard(&self, l: &mut Lattice, bpairs: &[(usize, usize)], lcore: &[f32], flags: &[u8], ground_k: &[(Kind, bool)], wet: f32, rounds: usize) {
+        let (mw, mh) = (self.terrain.width, self.terrain.height);
+        let bad = |p: V2, k: (Kind, bool)| p.x >= 0.0 && p.y >= 0.0 && p.x <= mw && p.y <= mh && self.terrain.move_cost(p, k.0, false, k.1, wet) >= 99.0;
+        let lp: Vec<(usize, usize)> = bpairs
+            .iter()
+            .filter_map(|&(i, j)| {
+                if lcore[i] > 0.0 && flags[j] & F_FORMED != 0 {
+                    Some((i, j))
+                } else if lcore[j] > 0.0 && flags[i] & F_FORMED != 0 {
+                    Some((j, i))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        if lp.is_empty() {
+            return;
+        }
+        for _ in 0..rounds {
+            let mut any = false;
+            for &(i, j) in &lp {
+                let (hu, hv) = (0.5 * l.cw[i] * lcore[i], 0.5 * l.cd[i] * lcore[i]);
+                let (hub, hvb) = (0.5 * l.cw[j], 0.5 * l.cd[j]);
+                let lim = hu + hv + hub + hvb;
+                let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                for a in si..si + l.n[i] as usize {
+                    for b in sj..sj + l.n[j] as usize {
+                        let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
+                        if d.x.abs() > lim || d.y.abs() > lim {
+                            continue;
+                        }
+                        let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+                        let (ra, rb) = (fa.perp(), fb.perp());
+                        let mut ov = f32::MAX;
+                        let mut axis = V2::ZERO;
+                        for ax in [ra, fa, rb, fb] {
+                            let ext = hu * ax.dot(ra).abs() + hv * ax.dot(fa).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                            let dd = d.dot(ax);
+                            if ext - dd.abs() < ov {
+                                ov = ext - dd.abs();
+                                axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                            }
+                        }
+                        if ov > 0.01 {
+                            let q = V2::new(l.px[a], l.py[a]) - axis * (ov + 0.005);
+                            if !bad(q, ground_k[i]) {
+                                l.px[a] = q.x;
+                                l.py[a] = q.y;
+                                any = true;
+                            }
+                        }
+                    }
+                }
+            }
+            if !any {
+                break;
+            }
+        }
+        // (a cell the steps leave inside, among several friends' ranks closed up: the nearest ground
+        // free of them, searched in 16 ways out to the reach of two cells, as `uncrowd` searches for
+        // a body)
+        let mut lbs: Vec<usize> = lp.iter().map(|p| p.0).collect();
+        lbs.sort_unstable();
+        lbs.dedup();
+        for &i in &lbs {
+            let mut fr: Vec<(V2, V2, f32, f32)> = Vec::new();
+            for &(_, j) in lp.iter().filter(|p| p.0 == i) {
+                for b in l.start[j] as usize..(l.start[j] + l.n[j] as u32) as usize {
+                    fr.push((V2::new(l.px[b], l.py[b]), V2::new(l.fx[b], l.fy[b]), 0.5 * l.cw[j], 0.5 * l.cd[j]));
+                }
+            }
+            let (hu, hv) = (0.5 * l.cw[i] * lcore[i], 0.5 * l.cd[i] * lcore[i]);
+            for a in l.start[i] as usize..(l.start[i] + l.n[i] as u32) as usize {
+                let (fa, ra) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[a], l.fy[a]).perp());
+                let ovl = |p: V2| -> f32 {
+                    let mut worst = 0.0f32;
+                    for &(q, fb, hub, hvb) in &fr {
+                        let d = q - p;
+                        let lim = hu + hv + hub + hvb;
+                        if d.x.abs() > lim || d.y.abs() > lim {
+                            continue;
+                        }
+                        let rb = fb.perp();
+                        let mut ov = f32::MAX;
+                        for ax in [ra, fa, rb, fb] {
+                            let ext = hu * ax.dot(ra).abs() + hv * ax.dot(fa).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                            ov = ov.min(ext - d.dot(ax).abs());
+                        }
+                        worst = worst.max(ov);
+                    }
+                    worst
+                };
+                let p0 = V2::new(l.px[a], l.py[a]);
+                if ovl(p0) <= 0.01 {
+                    continue;
+                }
+                let far = 2.0 * (hu + hv) + fr.iter().fold(0.0f32, |m, f| m.max(2.0 * (f.2 + f.3)));
+                let mut best: Option<V2> = None;
+                // (none free: the least overlap found, a squeeze the men stand in as best they can)
+                let (mut least, mut at) = (ovl(p0), p0);
+                let mut s = 0.5f32;
+                while s <= far && best.is_none() {
+                    for k in 0..16 {
+                        let dir = V2::from_bearing(k as f32 * std::f32::consts::PI / 8.0);
+                        let q = p0 + dir * s;
+                        let o = ovl(q);
+                        if bad(q, ground_k[i]) {
+                            continue;
+                        }
+                        if o <= 0.005 {
+                            best = Some(q);
+                            break;
+                        }
+                        if o < least - 1e-3 {
+                            (least, at) = (o, q);
+                        }
+                    }
+                    s += 0.5;
+                }
+                let best = best.or(if at != p0 { Some(at) } else { None });
+                if let Some(q) = best {
+                    l.px[a] = q.x;
+                    l.py[a] = q.y;
+                }
+            }
+        }
+    }
+
+    /// (lattice_k 3) Loose body i's cells from where they stood (ox, oy) to where the predict put
+    /// them, in steps no longer than half the men's own ground is deep (`loose_core`), each step held
+    /// off the cells of the formed friends they hold ground against (along the least overlap; the
+    /// friends' ranks stand).
+    fn lattice_loose_walk(&self, l: &mut Lattice, i: usize, core: f32, flags: &[u8]) {
+        let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+        if n == 0 {
+            return;
+        }
+        let (mut lo, mut hi) = (V2::new(f32::MAX, f32::MAX), V2::new(f32::MIN, f32::MIN));
+        for c in s0..s0 + n {
+            for q in [V2::new(l.px[c], l.py[c]), V2::new(l.ox[c], l.oy[c])] {
+                lo = V2::new(lo.x.min(q.x), lo.y.min(q.y));
+                hi = V2::new(hi.x.max(q.x), hi.y.max(q.y));
+            }
+        }
+        let (hu, hv) = (0.5 * l.cw[i] * core, 0.5 * l.cd[i] * core);
+        let mid = (lo + hi) * 0.5;
+        let rad = 0.5 * (hi - lo).len() + hu + hv;
+        let mut nbs: Vec<u32> = Vec::with_capacity(32);
+        self.grid.query(mid, rad + 40.0, |j| nbs.push(j));
+        nbs.sort_unstable();
+        nbs.dedup();
+        let fi = flags[i];
+        let mut fr: Vec<(V2, V2, f32, f32)> = Vec::new();
+        for &j in &nbs {
+            let j = j as usize;
+            if j == i || !l.live[j] || flags[j] & F_FORMED == 0 || self.els[j].side != self.els[i].side || !self.lattice_solid(i, j, fi, flags[j]) {
+                continue;
+            }
+            let (hj, vj) = (0.5 * l.cw[j], 0.5 * l.cd[j]);
+            for c in l.start[j] as usize..(l.start[j] + l.n[j] as u32) as usize {
+                let q = V2::new(l.px[c], l.py[c]);
+                let r = hj + vj + hu + hv;
+                if q.x < lo.x - r || q.x > hi.x + r || q.y < lo.y - r || q.y > hi.y + r {
+                    continue;
+                }
+                fr.push((q, V2::from_bearing(l.fa[c]), hj, vj));
+            }
+        }
+        if fr.is_empty() {
+            return;
+        }
+        let stepl = hu.min(hv).max(0.25);
+        for c in s0..s0 + n {
+            let (fa, ra) = (V2::from_bearing(l.fa[c]), V2::from_bearing(l.fa[c]).perp());
+            let t = V2::new(l.px[c], l.py[c]);
+            let mut p = V2::new(l.ox[c], l.oy[c]);
+            let dl = t.dist(p);
+            let m = ((dl / stepl).ceil() as usize).clamp(1, 64);
+            let st = (t - p) * (1.0 / m as f32);
+            for _ in 0..m {
+                p += st;
+                for _ in 0..2 {
+                    for &(q, fb, hub, hvb) in &fr {
+                        let d = q - p;
+                        let lim = hu + hv + hub + hvb;
+                        if d.x.abs() > lim || d.y.abs() > lim {
+                            continue;
+                        }
+                        let rb = fb.perp();
+                        let mut best = f32::MAX;
+                        let mut axis = V2::ZERO;
+                        for ax in [ra, fa, rb, fb] {
+                            let ext = hu * ax.dot(ra).abs() + hv * ax.dot(fa).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                            let dd = d.dot(ax);
+                            let ov = ext - dd.abs();
+                            if ov <= 0.0 {
+                                best = 0.0;
+                                break;
+                            }
+                            if ov < best {
+                                best = ov;
+                                axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                            }
+                        }
+                        if best > 0.0 && best < f32::MAX {
+                            p = p - axis * best;
+                        }
+                    }
+                }
+            }
+            l.px[c] = p.x;
+            l.py[c] = p.y;
+        }
+    }
+
+    /// (lattice_k 3) The gap between loose body `lo`'s cells, at their men's own ground
+    /// (`loose_core`), and formed body `f`'s cells: the least over them (1e3 when none are near).
+    pub(crate) fn loose_cores_gap(&self, lo: usize, f: usize) -> f32 {
+        let l = &self.lat;
+        let ((ca, ra), (cb, rb)) = (self.cells_circle(lo), self.cells_circle(f));
+        if ca.dist(cb) > ra + rb + 1.0 {
+            return 1e3;
+        }
+        let s = self.loose_core(lo);
+        let u = self.els[lo].pos - V2::new(l.fpx[lo], l.fpy[lo]);
+        let mut cells = Vec::new();
+        self.cell_obbs(f, &mut cells);
+        let mut g = 1e3f32;
+        for c in l.start[lo] as usize..(l.start[lo] + l.n[lo] as u32) as usize {
+            let o = crate::geom::Obb::new(V2::new(l.px[c], l.py[c]) + u, l.fa[c], l.cw[lo] * s, l.cd[lo] * s);
+            if o.c.dist(cb) > o.hw + o.hd + rb + 1.0 {
+                continue;
+            }
+            for b in &cells {
+                if b.c.dist(o.c) > b.hw + b.hd + o.hw + o.hd + 1.0 {
+                    continue;
+                }
+                g = g.min(o.gap(b));
+            }
+        }
+        g
     }
 
     /// (lattice_k 3) Body i's cells are its body (lattice.md 5a): a formed body (close order, not a
