@@ -425,6 +425,16 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   gone on far from its held-back cells. `lattice_bpairs_more` looks from the later body's side too; and the
   free-ground searches (`lattice_loose_hard`, `lattice_hard_free`) avoid every formed friend's cells within reach,
   paired or not. inv k3 15 x seeds 1-4: 1 -> 0.
+- 5a enemy cells at lattice_k 3 (default 0; k0 byte-identical). The realism audit's xcell_e (cells of two formed
+  enemy bodies on each other by > 0.5 m, per snapshot) was 0.22 at k3 on cdcdeb6 against 0 for the box: enemies in
+  melee and lull pressed together (Cannae hastati / Libyans, Waterloo attackers on the Coldstream remainder, KGL,
+  Nassau at Papelotte). The contact sweeps project enemy pairs like any pair, but the friends' hard pass then puts
+  cells back to where they stood before the re-dress, into the enemy. Tried alone: (a) 8 more contact sweeps on enemy
+  pairs only, past 0.25 m (half the audit's margin), before the hard pass: xcell_e 0.22 -> 0.20; (b) the hard pass over
+  enemies too (`lattice_hard_all`, parked from session 4): inv 15 x 4 0 -> 68, all loose velites cores in pockets of
+  cells it froze (-0.3..-1.2 m, the free-ground search found no ground within 61 m). Landed (a) + (b) + the loose men's
+  search going on to three times its reach in 32 ways when the least overlap left would still count (> 0.25 m):
+  xcell_e 0.22 -> 0.02, inv 0, audit overlap 0.015 -> 0, holes 17.7 -> 18.1 (k0 17.7), spread 270 -> 276.
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

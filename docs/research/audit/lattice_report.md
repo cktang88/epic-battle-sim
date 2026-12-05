@@ -171,3 +171,16 @@ Claims (refutable), with the debug that shows each:
    looks from the later body's side; the free-ground searches avoid unpaired friends' cells too.
 Gate: inv k3 15 x seeds 1-4: 1 -> 0 (v7 hard_free alone: 1, the Cannae s4 pair). 15 x 8 at k3 vs main k3 (before
 f8400c5) +5.1 (threshold 28). k0 byte-identical (15 x 4 eval --json cmp).
+
+## 5a enemy cells (lattice_k 3)
+
+Claim (refutable): **enemy cells stood in each other at k3 (audit xcell_e 0.22 a snapshot, seeds 1-4, cdcdeb6) because
+the friends' hard pass puts a cell back where it stood before the re-dress, which can be inside an enemy's cell**, and
+nothing held enemies apart after it. Counterfactuals (realism audit seeds 1-4, --cells, SUM over 15 battles):
+- 8 more contact sweeps on enemy pairs only, before the hard pass: xcell_e 0.22 -> 0.20 (the put-back undoes them);
+- the hard pass over enemies too (`lattice_hard_all`): xcell_e -> ~0 but inv 15 x 4 0 -> 68 (Cannae, loose
+  velites cores in pockets of frozen cells; the free-ground search found none within 61 m);
+- both + the loose search on to 3 x its reach in 32 ways: xcell_e 0.02, inv 0, overlap 0.015 -> 0, holes 17.7 ->
+  18.1 (k0 17.7), spread 270 -> 276 (k0 237; see the spread note in lattice.md 6), idle_off 5.95 -> 6.43 (k0 6.1).
+Gate: 15 x 8 at k3 vs main k3 (pre-f8400c5 base) +13.7 (threshold 28; Thermopylae +3.8, Austerlitz +2.7, Cannae
++2.5, Zama +2.3, Leuctra -1.4). k0 byte-identical (15 x 4 eval --json cmp).

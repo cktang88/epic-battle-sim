@@ -579,6 +579,52 @@ impl World {
         // (lattice_k 3) formed friends' men never stand in each other's ranks: a cell the sweeps
         // leave in a friend's cell (a press from both sides the projections cannot settle) goes
         // back to where it stood before the re-dress, with the friend's, until none is left
+        // (lattice_k 3) formed enemies pressed together: their cells' contact projected again on its own
+        // (the bonds' pull and the friends' contact leave enemy cells in each other, realism audit
+        // xcell_e), as the contact sweeps do, until no two enemy cells overlap by more than a quarter
+        // metre (half the audit's 0.5 m) or 8 more sweeps
+        if k3 {
+            for _ in 0..8 {
+                let mut any = false;
+                for &(a, b) in &l.pairs {
+                    let (a, b) = (a as usize, b as usize);
+                    let (i, j) = (l.el[a] as usize, l.el[b] as usize);
+                    if self.els[i].side == self.els[j].side {
+                        continue;
+                    }
+                    let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+                    let (ra, rb) = (fa.perp(), fb.perp());
+                    let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
+                    let mut best = f32::MAX;
+                    let mut axis = V2::ZERO;
+                    for ax in [ra, fa, rb, fb] {
+                        let ext = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                        let dd = d.dot(ax);
+                        let ov = ext - dd.abs();
+                        if ov < best {
+                            best = ov;
+                            axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                        }
+                    }
+                    if best <= 0.25 {
+                        continue;
+                    }
+                    let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                    if wa + wb <= 0.0 {
+                        continue;
+                    }
+                    let ws = wa + wb;
+                    l.px[a] -= axis.x * best * wa / ws;
+                    l.py[a] -= axis.y * best * wa / ws;
+                    l.px[b] += axis.x * best * wb / ws;
+                    l.py[b] += axis.y * best * wb / ws;
+                    any = true;
+                }
+                if !any {
+                    break;
+                }
+            }
+        }
         if k3 {
             // (the bodies paired again, within reach of where their cells stood before the re-dress
             // too: a cell put back there can land in a friend never paired, Zama s2 Hastati W 5/6)
@@ -653,6 +699,8 @@ impl World {
             // (a squeeze of several bodies the 16 rounds leave unsettled, Cannae s4 / Thermopylae s4:
             // more rounds, on the bodies the last round moved and their pairs only)
             self.lattice_hard_more(&mut l, &bpairs, &latb, &held, &imass, 64);
+            // (enemies too: their cells touch, never cross)
+            self.lattice_hard_all(&mut l, &bpairs, &latb, &held, &imass, 32);
             // (a cell wedged between two cells of a friend that both stand held, stepping out of one
             // into the other round after round, Waterloo s3 2nd / 1st Life Guards: the nearest free ground)
             self.lattice_hard_free(&mut l, &bpairs, &latb, &held, &imass, &ground_k, wet);
@@ -879,6 +927,81 @@ impl World {
         }
     }
 
+    /// (lattice_k 3) The hard pass of `lattice_hard_more` over formed enemies as well as friends: a
+    /// cell the contact sweeps leave inside an enemy cell (the bonds' pull or a friend's put-back
+    /// carrying it there: realism audit xcell_e 0 -> 0.24 a run at k3) goes back to where it stood
+    /// before the re-dress, or, both standing there, the two step apart. Up to `rounds`.
+    fn lattice_hard_all(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], rounds: usize) {
+        let nb = self.els.len();
+        let mut hot = vec![true; nb];
+        for _ in 0..rounds {
+            let mut moved = vec![false; nb];
+            let mut any = false;
+            for &(i, j) in bpairs {
+                // (friends as `lattice_hard_more`; and enemies, both formed: men of one side are not
+                // in the other's ranks; locked in the press their fronts touch, Polyb. 18.30.4)
+                if !(hot[i] || hot[j]) || !(latb[i] || latb[j]) || !(self.formed_body(i) && self.formed_body(j)) || self.beast_body(i) || self.beast_body(j) {
+                    continue;
+                }
+                let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
+                let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                for a in si..si + l.n[i] as usize {
+                    for b in sj..sj + l.n[j] as usize {
+                        let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
+                        if d.x.abs() > lim || d.y.abs() > lim {
+                            continue;
+                        }
+                        let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+                        let (ra, rb) = (fa.perp(), fb.perp());
+                        let mut ov = f32::MAX;
+                        let mut axis = V2::ZERO;
+                        for ax in [ra, fa, rb, fb] {
+                            let ext = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                            let dd = d.dot(ax);
+                            if ext - dd.abs() < ov {
+                                ov = ext - dd.abs();
+                                axis = if dd >= 0.0 { ax } else { ax * -1.0 };
+                            }
+                        }
+                        if ov <= 0.01 {
+                            continue;
+                        }
+                        any = true;
+                        moved[i] = true;
+                        moved[j] = true;
+                        let mut back = false;
+                        for c in [a, b] {
+                            if l.px[c] != l.ox[c] || l.py[c] != l.oy[c] {
+                                l.px[c] = l.ox[c];
+                                l.py[c] = l.oy[c];
+                                back = true;
+                            }
+                        }
+                        if !back {
+                            let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                            let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
+                            let ws = wa + wb;
+                            if ws > 0.0 {
+                                let sh = axis * (ov + 0.005);
+                                l.px[a] -= sh.x * wa / ws;
+                                l.py[a] -= sh.y * wa / ws;
+                                l.px[b] += sh.x * wb / ws;
+                                l.py[b] += sh.y * wb / ws;
+                                l.ox[a] = l.px[a];
+                                l.oy[a] = l.py[a];
+                                l.ox[b] = l.px[b];
+                                l.oy[b] = l.py[b];
+                            }
+                        }
+                    }
+                }
+            }
+            if !any {
+                break;
+            }
+            hot = moved;
+        }
+    }
     /// (lattice_k 3) The share of a loose body's cell, front and depth alike, its men stand on when
     /// pressed among formed friends: men in loose order stand in files three or four times their own
     /// breadth and close into their own intervals to let others through (phys.rs `occ_pair`,
@@ -1041,6 +1164,21 @@ impl World {
                         }
                     }
                     s += 0.5;
+                }
+                // (a pocket closed on it out to that reach, Cannae s2 t 4622 / 4672, 0.4 m left: on out
+                // to three times as far, in 32 ways, before standing in the squeeze)
+                if best.is_none() && least > 0.25 {
+                    let mut s = far + 1.0;
+                    while s <= 3.0 * far && best.is_none() {
+                        for k in 0..32 {
+                            let q = p0 + V2::from_bearing(k as f32 * std::f32::consts::PI / 16.0) * s;
+                            if !bad(q, ground_k[i]) && ovl(q) <= 0.005 {
+                                best = Some(q);
+                                break;
+                            }
+                        }
+                        s += 1.0;
+                    }
                 }
                 let best = best.or(if at != p0 { Some(at) } else { None });
                 if let Some(q) = best {
