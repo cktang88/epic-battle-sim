@@ -383,6 +383,14 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   separation when they are apart (every caller reads only the sign of the gap within centimetres): k3
   `eval --json` identical (Cannae, Zama, Waterloo, Austerlitz x 2), 142.7 -> 130.6 s for those 8 runs (loaded
   machine). Left: the RFO pre-filter on boxes, cell_move/dry run (8-14%), three pair finds a tick.
+- 5a Cannae velites at lattice_k 3 (inv s2 170, s4 69): not the evade goal. s4: Hastati C 9 (one cell wide, four
+  rank cells) in melee had its slots 41 m behind its box: `lattice_slots` bent every cell by `seg` at the stretch
+  under the cell's centre (one of 8, 3.5 m of a 28 m front; combat.rs `deform` had driven it in 41 m), so the whole
+  column of cells stood behind the box, its rear cell passing between the principes' cells behind (t 2930, y 1858),
+  and on the ground the velites were crossing; the velites (150 x 60 m loose, room needed = the whole footprint)
+  could then not step back through them (clear_step `press_wall` against Hastati C 9's cells, gap -24 m) and stood
+  evading at (2627,1872) 07:23-07:25. At k3 a cell gives ground by the mean bend along its own front. Cannae inv
+  seeds 1-4 at k3: 2 / 0 / 6 / 2. k0 byte-identical (15 x 4 eval --json); k3 15 x 8 vs main k3 -6.0 (thr 28).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

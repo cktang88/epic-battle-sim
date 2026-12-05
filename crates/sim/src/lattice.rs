@@ -166,6 +166,7 @@ impl World {
     /// Slot of every cell in its body's frame this tick (lattice.md 2.4): a grid of nu x nv re-laid
     /// from the current front, or the perimeter of a square; the front row bent by `seg`.
     fn lattice_slots(&mut self) {
+        let k3 = self.tun.lattice_k >= 3.0;
         let l = &mut self.lat;
         l.fx_ok = false;
         for i in 0..self.els.len() {
@@ -225,6 +226,24 @@ impl World {
                 let u = (col as f32 + 0.5 + (nu - in_row) as f32 * 0.5) * cw - e.width * 0.5;
                 let si = (((u + e.width * 0.5) / segw) as usize).min(NSEG - 1);
                 let bend = e.seg[si].clamp(-e.depth - 15.0, e.depth);
+                // (lattice_k 3) a cell is a block of files: it gives ground by the mean of the bend
+                // along its own front, not by the stretch at its centre (the 3.5 m stretch at the centre of a
+                // maniple's front driven in 41 m drew its whole column of cells 41 m behind its box,
+                // Cannae s4 Hastati C 9, and through the principes' cells behind it)
+                let bend = if k3 {
+                    let (a, b) = (u - 0.5 * cw + e.width * 0.5, u + 0.5 * cw + e.width * 0.5);
+                    let (mut sum, mut wt) = (0.0f32, 0.0f32);
+                    for (k, v) in e.seg.iter().enumerate() {
+                        let ov = ((k as f32 + 1.0) * segw).min(b) - (k as f32 * segw).max(a);
+                        if ov > 0.0 {
+                            sum += v * ov;
+                            wt += ov;
+                        }
+                    }
+                    if wt > 0.0 { (sum / wt).clamp(-e.depth - 15.0, e.depth) } else { bend }
+                } else {
+                    bend
+                };
                 let v = e.depth * 0.5 - (row as f32 + 0.5) * cd - bend;
                 let p = e.pos + right * u + fwd * v;
                 let c = s0 + k;
