@@ -437,6 +437,24 @@ impl World {
                 && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt()
                 && self.formed_body(i)
                 && self.collide_len(i, to * (1.0 / dist), 0.5) < 0.05;
+            // (lattice_k 3) a formed friend holds the ground by its cells, which collide_len does not
+            // read: the body made no way toward its place over the last tick, its cells' fit included
+            // (the march step's cells walk and the fit draws the frame back as far). Gaugamela s1, the
+            // Peloponnesian hoplites set 5 m off their place stood 'Moving' toward it, faced about
+            // (-151 deg), 06:45 to the end, 0.15 m a step made and given back each tick.
+            let held_at = held_at || {
+                let e = &self.els[i];
+                self.tun.via_reach_k > 0.0
+                    && self.tun.unjam_k > 0.0
+                    && self.lat_body(i)
+                    && dist >= 3.0
+                    && e.via.is_empty()
+                    && e.route.is_empty()
+                    && !e.state.fleeing()
+                    && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt()
+                    && (e.phs.last_march || e.phs.last_moving)
+                    && e.phs.last_net.dot(to * (1.0 / dist)) < 0.05
+            };
             if dist < 3.0 || held_at {
                 let e = &mut self.els[i];
                 e.vel = V2::ZERO;

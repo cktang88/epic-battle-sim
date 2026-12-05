@@ -438,6 +438,21 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
 - realism_audit.py `--cells` judges loose men against a formed friend as `inv` does since f8400c5: the loose cells at
   their men's own ground (men x elem_w x elem_d a cell) against the friend's cells (the room test on boxes counted the
   velites among the maniples, Cannae k3 seeds 1-4 overlap 0.025 / xcross 0.0175 a snapshot -> 0 / 0).
+- 5a standing friends at lattice_k 3 (default 0; k0 byte-identical). The audit's facing spread at k3 (237 -> 276 a
+  snapshot summed, seeds 1-4) was not only bodies in contact facing their attackers: for bodies not engaged (not in
+  melee, lull or charging, no enemy within 150 m) it rose 189 -> 232 (scratchpad spr2.py). Largest, Gaugamela 12.7 ->
+  21.2: s1, the allied hoplites' first line (Peloponnesian 1 / 2, 169 m fronts) was shoved forward by its second line
+  standing right behind it (the layout has them touching; debug: fit_frame moved Peloponnesian 1 forward 0.1-0.3 m a
+  tick, its cells pushed by the second line's in the symmetric contact), then marched back toward its place facing
+  about (-151 deg) from 06:45 to the end, its march step's way given back by the fit each tick. Two rules:
+  (1) `lat_marching` (a lat body whose march moved it this tick, or moving to a place): against a formed friend that is
+  not, its cells take the whole of the contact and the hard passes' step-out (the standing friend stands); (2)
+  movement.rs `held_at` at k3: a lat body within its half-diagonal of its place that was moving to it last tick and
+  made under 5 cm of way toward it, its cells' fit included (`phs.last_net`), is at its place and dresses to its front
+  (as the box rule does when collide_len holds the step). Gaugamela s1: the hoplites stand Idle at their places.
+  Audit k0 -> k3 seeds 1-4: spread 276 -> 251 (disengaged 232 -> 209), idle_off 6.43 -> 5.48 (k0 6.1), holes 18.1 ->
+  18.0, xcell_e 0.02 -> 0.005, face 102 -> 99.9. inv k3 15 x 1-4 0. 15 x 8 at k3 vs main k3 -6.8 (threshold 28;
+  Cowpens -6.4, Pydna -3.1, Cynoscephalae +3.0). Tried: held only after 30 s without way: 4 seeds -11.0 (v20 -8.1).
 - README screenshots (docs/img/*.png, 18 changed) retaken on the lattice viewer at the same views (seed 1, 1600x1000,
   DPR 2, 256 colours). The README text's captions still describe blocks: the helper does not stage README.md.
 

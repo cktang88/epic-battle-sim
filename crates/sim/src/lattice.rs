@@ -324,6 +324,11 @@ impl World {
         // (lattice_k 3) a loose body's cell against a formed friend's: its men stand on their own
         // ground only (`loose_core`), and the formed friend's ranks do not give way to them
         let lcore: Vec<f32> = (0..nb).map(|i| if k3 && self.els[i].present && self.loose_men(i) { self.loose_core(i) } else { 0.0 }).collect();
+        // (lattice_k 3) a formed body whose march step moved it this tick: against a formed friend that
+        // did not march, its cells take the whole of the contact (a column coming up does not shove a
+        // standing line forward: Gaugamela s1, the allied hoplites' second line marched onto the first
+        // line's ground and the first line, standing, was pushed 30 m by it in five minutes)
+        let marching: Vec<bool> = (0..nb).map(|i| k3 && self.lat_marching(i)).collect();
         let mut l = std::mem::take(&mut self.lat);
         // 1. predict
         for i in 0..nb {
@@ -559,6 +564,11 @@ impl World {
                 }
                 let (wa, wb) = (imass[i], imass[j]);
                 let (wa, wb) = if li { (wa, 0.0) } else if lj { (0.0, wb) } else { (wa, wb) };
+                let (wa, wb) = if k3 && self.els[i].side == self.els[j].side && marching[i] != marching[j] {
+                    if marching[i] { (wa, 0.0) } else { (0.0, wb) }
+                } else {
+                    (wa, wb)
+                };
                 // (lattice_k 3) a cell held off impassable ground does not give way: the other does
                 let (wa, wb) = if k3 { (if held[a] { 0.0 } else { wa }, if held[b] { 0.0 } else { wb }) } else { (wa, wb) };
                 if k3 && wa + wb <= 0.0 {
@@ -669,6 +679,8 @@ impl World {
                                 // of formation; the two step apart)
                                 if !back {
                                     let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                                    // (lattice_k 3) the marching one of the two steps out, the standing one stands
+                                    let (wa, wb) = if self.lat_marching(i) != self.lat_marching(j) { if self.lat_marching(i) { (wa.max(imass[i]), 0.0) } else { (0.0, wb.max(imass[j])) } } else { (wa, wb) };
                                     // (both held off impassable ground: the two step apart all the same,
                                     // a man's breadth onto the edge of a building rather than into a friend)
                                     let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
@@ -814,6 +826,8 @@ impl World {
                         }
                         if !back {
                             let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                            // (lattice_k 3) the marching one of the two steps out, the standing one stands
+                            let (wa, wb) = if self.lat_marching(i) != self.lat_marching(j) { if self.lat_marching(i) { (wa.max(imass[i]), 0.0) } else { (0.0, wb.max(imass[j])) } } else { (wa, wb) };
                             let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
                             let ws = wa + wb;
                             if ws > 0.0 {
@@ -875,6 +889,7 @@ impl World {
                         (true, true) => continue,
                         (true, false) => (b, j),
                         (false, true) => (a, i),
+                        (false, false) if self.lat_marching(i) != self.lat_marching(j) => if self.lat_marching(i) { (a, i) } else { (b, j) },
                         _ => if imass[i] >= imass[j] { (a, i) } else { (b, j) },
                     };
                     // every formed friend's cell near it
@@ -1302,6 +1317,13 @@ impl World {
             }
         }
         g
+    }
+
+    /// (lattice_k 3) Body i is a `lat_body` its march step moved this tick: against a formed friend
+    /// that did not march, its cells give way in the lattice's contact and hard passes, the standing
+    /// friend's stand (lattice_step).
+    pub(crate) fn lat_marching(&self, i: usize) -> bool {
+        self.lat_body(i) && ((self.els[i].ph.causes & crate::phys::Cause::March as u32 != 0 && self.els[i].pos.dist(self.els[i].ph.p0) > 1e-3) || self.els[i].act == crate::world::Act::Moving)
     }
 
     /// (lattice_k 3) Body i's cells are its body (lattice.md 5a): a formed body (close order, not a

@@ -105,6 +105,12 @@ pub struct PhysState {
     pub crowded: bool,
     /// (lattice_k 3) ranks added to pass a defile (`defile_deepen`), given back beyond it
     pub defile: f32,
+    /// (lattice_k 3) its whole move over the last tick, the cells' fit included (movement.rs held_at)
+    pub last_net: V2,
+    /// (lattice_k 3) its march step tried to move it last tick (movement.rs held_at)
+    pub last_march: bool,
+    /// (lattice_k 3) it was moving to a place last tick (act Moving; movement.rs held_at)
+    pub last_moving: bool,
 }
 
 /// Counts kept by the invariant checker over a run.
@@ -768,6 +774,9 @@ impl World {
             }
             let occ0 = formed || self.occ_body(i);
             let e = &mut self.els[i];
+            e.phs.last_net = e.pos - e.ph.p0;
+            e.phs.last_march = e.ph.causes & Cause::March as u32 != 0;
+            e.phs.last_moving = e.act == crate::world::Act::Moving;
             e.phs.marched = e.ph.causes & Cause::March as u32 != 0 && e.pos.dist(e.ph.p0) > 1e-3;
             e.ph = crate::phys::PhysTick { p0: e.pos, cap: -1.0, causes: 0, present0: e.present, formed0: occ0, fleeing0: e.state.fleeing(), w0: e.width, d0: e.depth, f0: e.facing, passing0 };
         }
