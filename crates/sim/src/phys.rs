@@ -1363,6 +1363,15 @@ impl World {
                 if oa.surely_clear_of(eb.pos, eb.width, eb.depth, 0.0) {
                     continue;
                 }
+                // (lattice_k 3) two formed friends whose cells are their bodies: only whether their cells
+                // overlap by more than CELL_SETTLE is asked, and the first cell pair that does answers it
+                // (lattice.rs lattice_gap_below; the same answer as the gap below)
+                if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) {
+                    if self.lattice_gap_below(a, b, crate::lattice::CELL_SETTLE) {
+                        pairs.push((a, b));
+                    }
+                    continue;
+                }
                 let g = if lat(self, a) || lat(self, b) { self.occ_gap_axis(a, b).0 } else { oa.gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth)) };
                 // (lattice_k 3) two formed friends are apart where their cells are
                 let g = if !lat(self, a) && !lat(self, b) && self.lat_pair(a, b) { self.lattice_gap(a, b, V2::ZERO) } else { g };

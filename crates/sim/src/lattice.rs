@@ -2068,6 +2068,52 @@ impl World {
         -worst
     }
 
+    /// Whether `lattice_gap(a, b, 0) + settle < 0` (the cells of a and b overlap by more than
+    /// `settle`), answered by the first cell pair that does: the same value as the full gap's, without
+    /// the walk through every other pair (resolve_friend_overlaps asks it of every pair of formed
+    /// friends whose boxes are not surely apart, twice a tick: 8 s of a Waterloo run at lattice_k 3).
+    /// Exact: a pair of rectangles overlapping by `ov` along every separating axis overlaps by at least
+    /// `ov` along x and y too, so `lattice_gap_fx`'s skip by the x and y offsets never passes it over.
+    pub(crate) fn lattice_gap_below(&self, a: usize, b: usize, settle: f32) -> bool {
+        let l = &self.lat;
+        if !(l.fx.len() == l.fa.len() && l.fx_ok) || l.start.len() != self.els.len() || !l.live[a] || !l.live[b] {
+            return self.lattice_gap(a, b, V2::ZERO) + settle < 0.0;
+        }
+        let ((ca, ra), (cb, rb)) = (self.cells_circle(a), self.cells_circle(b));
+        let sep = ca.dist(cb) - ra - rb;
+        if sep > 0.0 {
+            return sep + settle < 0.0;
+        }
+        let ua = self.els[a].pos - V2::new(l.fpx[a], l.fpy[a]);
+        let ub = self.els[b].pos - V2::new(l.fpx[b], l.fpy[b]);
+        let lim = 0.5 * (l.cw[a] + l.cd[a] + l.cw[b] + l.cd[b]);
+        let mut bx = cells_box(l, b);
+        bx = [bx[0] + ub.x, bx[1] + ub.y, bx[2] + ub.x, bx[3] + ub.y];
+        for x in l.start[a] as usize..(l.start[a] + l.n[a] as u32) as usize {
+            let px = V2::new(l.px[x], l.py[x]) + ua;
+            if far_box(&bx, px.x, px.y, lim + 0.01) {
+                continue;
+            }
+            for y in l.start[b] as usize..(l.start[b] + l.n[b] as u32) as usize {
+                let d = V2::new(l.px[y], l.py[y]) + ub - V2::new(l.px[x], l.py[x]) - ua;
+                if d.x.abs() > lim || d.y.abs() > lim {
+                    continue;
+                }
+                let (fa, fb) = (V2::new(l.fx[x], l.fy[x]), V2::new(l.fx[y], l.fy[y]));
+                let (ra, rb) = (fa.perp(), fb.perp());
+                let mut ov = f32::MAX;
+                for ax in [ra, fa, rb, fb] {
+                    let ext = 0.5 * (l.cw[a] * ax.dot(ra).abs() + l.cd[a] * ax.dot(fa).abs() + l.cw[b] * ax.dot(rb).abs() + l.cd[b] * ax.dot(fb).abs());
+                    ov = ov.min(ext - d.dot(ax).abs());
+                }
+                if -ov + settle < 0.0 {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
     fn lattice_flags(&self, i: usize) -> u8 {
         (self.formed_body(i) as u8 * F_FORMED) | (self.beast_body(i) as u8 * F_BEAST) | (self.occ_body(i) as u8 * F_OCC) | (self.relief_passing(i) as u8 * F_RELIEF)
     }

@@ -234,3 +234,10 @@ ranks enter the depth law, without a march step. Evidence: 15 x 4 at k3 (fastrel
 scratchpad lat/id15_lean0.json, id15_lean1.json): lean 0 eval identical to main; lean 0 -> 1 -2.9 (threshold 40),
 Cannae 75.4 -> 77.0, Pharsalus 86.5 -> 87.9, Cynoscephalae 80.5 -> 81.8; Thermopylae 88.1 -> 85.0, Marathon 85.4 ->
 82.8, Agincourt 85.3 -> 83.9 (one of four seeds' winner English -> French). Counterfactual: the switch off is main.
+
+## Cost: the overlap question in resolve_friend_overlaps (2026-12-06)
+
+Claim: rfo's pair search at k3 needs only whether two formed friends' cells overlap past CELL_SETTLE, and the first
+cell pair that does answers it. Evidence: Waterloo s1 profile (scratchpad lat/prof7d_waterloo.txt): rfo 10.4 s, of
+which the pair search 8.1 s, the resolution 1.7 s. With lattice_gap_below: eval 15 x 4 --json identical to main
+2e50635 (id15_es5.json); Waterloo s1 single run 92.3 -> 85.9 s (cuts a-d, one core, sequential under the lock).

@@ -511,6 +511,13 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   machine shared): 351 -> 344 s: the lattice step is a fifth of a k3 run; movement (cell_resolve, give-way, 29 s)
   and the k0 phases are the rest.
 
+- Cost, cut (d) (2026-12-06; eval 15 x 4 `--json` identical to main 2e50635): resolve_friend_overlaps' pair search
+  was 8.1 s of its 10.4 s at Waterloo s1 (k3, timers): for every pair of formed friends whose boxes are not surely
+  apart it took the full gap of their cells, twice a tick, to ask only whether it is under -CELL_SETTLE.
+  `lattice_gap_below` answers that by the first cell pair that overlaps by more (exact: rectangles overlapping by `ov`
+  on every separating axis overlap by at least `ov` along x and y, so lattice_gap's x/y skip never passes that pair).
+  Waterloo s1 single run (fastrel, one core, lock held, sequential): 92.3 s (main 2e50635) -> 85.9 s with cuts a-d.
+
 - Phase 3, the lean in the push contest: `lat_lean_k` (engine default 0; 0 byte-identical, eval 15 x 4 `--json` vs
   main 2e50635). In the push of a body x in front contact with y (combat.rs, the depth law), the friend on x's back
   is found by the cells instead of combat.rs press_friend's box probe (support_push_k, parked): a formed foot friend on
