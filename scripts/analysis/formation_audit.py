@@ -24,6 +24,9 @@ whole line at its post while the enemy has drawn off is not far from its own fro
 100 m of where it was drawn up, its command never ordered beyond a hold, or standing on the station its command's
 move order sent it to, is counted apart as 'post' (where the sources' layout or plan put it); one whose
 command has scripted orders still to come as 'script' (a reserve waiting for its sourced order).
+A FAR body standing Idle under a Hold or Attack order once the enemy army has broken (the engine's army_broken
+event for the other side, in the same snapshot file) is counted apart as 'won': victors standing on their ground
+after the enemy army's rout is historical, not a formation fault (coordinator decision, lattice session 12).
 A FAR or CLUTTERED body that is Moving (marching up, or following a friend on its road) is counted apart as
 'info', not as a fault: the complaint is about bodies that stand there.
 Each flag records why the body is there: its act, mode, sup_hold, the command's standing order and its goal state.
@@ -333,12 +336,15 @@ def front_measures(mine, en, cls, P, efront, Pe, iv0, reach=600):
 
 def audit(path, battle):
     snaps = []
+    evs = []   # army_broken events, and events naming a body (to map the event's side index to the snapshot's side id)
     op = __import__('gzip').open if path.endswith('.gz') else open
     for L in op(path, 'rt'):
         if L.startswith('{"clock"') or '"snap"' in L[:60] or '"type":"snap"' in L:
             r = json.loads(L)
             if r.get('type') == 'snap':
                 snaps.append(r)
+            elif r.get('type') == 'event' and (r.get('kind') == 'army_broken' or r.get('el', -1) >= 0):
+                evs.append(r)
     if not snaps:
         return None
     dt_min = (snaps[1]['t'] - snaps[0]['t']) / 60 if len(snaps) > 1 else 2
@@ -348,6 +354,16 @@ def audit(path, battle):
         return None
     ta, tb = min(ct), max(ct)
     s0 = snaps[0]
+    # (won) the time each side's army broke (engine army_broken event), keyed by snapshot side id
+    i2s = {e['i']: e['s'] for e in s0['els']}
+    k2s = {}
+    for v in evs:
+        if v.get('el', -1) in i2s:
+            k2s.setdefault(v['side'], i2s[v['el']])
+    broke = {}
+    for v in evs:
+        if v.get('kind') == 'army_broken' and v['side'] in k2s:
+            broke[k2s[v['side']]] = min(broke.get(k2s[v['side']], 1e18), v['t'])
     sides = sorted({e['s'] for e in s0['els']})
     # t=0 roles: gap behind the friend ahead along the army axis
     t0role = {}; iv0 = {}
@@ -463,6 +479,11 @@ def audit(path, battle):
                     # ...or on the station a move order sent it to, with nothing more for it in the plan
                     if lg == 'fault' and fl == 'FAR' and rs.startswith('idle_at_goal') and cmds.get(e['c'], {}).get('k') == 'Move':
                         lg = 'post'
+                    # ...or standing under a hold or attack order once the enemy army has broken: the victors on
+                    # their ground after the rout ('won') is historical, not a formation fault
+                    if lg == 'fault' and fl == 'FAR' and e['a'] == 'Idle' and cmds.get(e['c'], {}).get('k') in ('Hold', 'Attack') \
+                            and any(sd != e['s'] and tb_ <= r['t'] for sd, tb_ in broke.items()):
+                        lg = 'won'
                     # on the march: a body following a friend on its road, or marching up from afar, is
                     # counted apart ('info'): the complaint is about bodies that stand there
                     if lg == 'fault' and fl in ('FAR', 'CLUTTERED') and rs.startswith('moving'):
@@ -528,6 +549,7 @@ def main():
     print('info (on the march) share: ' + ', '.join(f"{fl} {sum(v for (f2, lg, _), v in agg.items() if f2 == fl and lg == 'info') / max(tot, 1):.3f}"
                                              for fl in ('FAR', 'CLUTTERED')))
     print('post (drawn-up place or move station, no further order) share: FAR ' + f"{sum(v for (f2, lg, _), v in agg.items() if f2 == 'FAR' and lg == 'post') / max(tot, 1):.3f}")
+    print('won (Idle under hold/attack after the enemy army broke) share: FAR ' + f"{sum(v for (f2, lg, _), v in agg.items() if f2 == 'FAR' and lg == 'won') / max(tot, 1):.3f}")
     print('legit share by flag: ' + ', '.join(f"{fl} {sum(v for (f2, lg, _), v in agg.items() if f2 == fl and lg == 'legit') / max(tot, 1):.3f}"
                                              for fl in ('FAR', 'CLUTTERED', 'MISFACED')))
     print('\n# ranked classes (men-min, share of audited)')
