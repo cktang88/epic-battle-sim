@@ -1680,6 +1680,20 @@ impl World {
                 });
                 // (obj_taken_k >= 2) the commander who gave the attack order sends it on though he holds himself
                 let par = if self.tun.obj_taken_k >= 2.0 && par.is_none() { self.cmds[c].parent.filter(|&p| self.lead(p).map(|pl| pl.alive && !pl.fled).unwrap_or(false)) } else { par };
+                // (obj_done_k) a parent with no commander of its own (a grouping of commands, as Pydna's
+                // 'rom_main' under Paullus) is commanded by the nearest above it who has one
+                let par = if self.tun.obj_done_k > 0.0 && self.tun.obj_taken_k >= 2.0 && par.is_none() {
+                    let mut k = self.cmds[c].parent;
+                    while let Some(x) = k {
+                        if self.lead(x).is_some() {
+                            break;
+                        }
+                        k = self.cmds[x].parent;
+                    }
+                    k.filter(|&x| self.lead(x).map(|pl| pl.alive && !pl.fled).unwrap_or(false))
+                } else {
+                    par
+                };
                 if done && par.is_some() {
                     let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
                     // (a body still marching up does not hold the others: every body that stands is on
@@ -1689,6 +1703,21 @@ impl World {
                     let mut ok = !els.is_empty();
                     for &e in &els {
                         let b = &self.els[e];
+                        // (obj_done_k) a body gone off from the place -- pursuing, or charging or fighting
+                        // farther than its engagement reach from its own place on the objective -- neither
+                        // holds the others nor counts among them; one stood behind a friend on its way
+                        // (sup_hold) with no enemy in reach stands where its place lets it, as on its goal
+                        if self.tun.obj_done_k > 0.0 {
+                            // (whatever it has near it out there: fugitives and the surrendered are nearest enemies too)
+                            if b.act == Act::Pursuing || (!matches!(b.act, Act::Idle | Act::Moving) && b.pos.dist(b.slot) > b.engage_r) {
+                                continue;
+                            }
+                            if b.act == Act::Idle && b.sup_hold && b.via.is_empty() && !b.nearest_enemy.map(|(_, d)| d < b.engage_r).unwrap_or(false) {
+                                all += b.men;
+                                on += b.men;
+                                continue;
+                            }
+                        }
                         all += b.men;
                         if b.nearest_enemy.map(|(_, d)| d < b.engage_r).unwrap_or(false) || !matches!(b.act, Act::Idle | Act::Moving) {
                             ok = false;

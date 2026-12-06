@@ -2852,6 +2852,17 @@ pub struct Tuning {
     /// stood 430-510 m from the Greeks still fighting, 10:12-11:32 s1, because the root command's
     /// own order is Hold; respite_report.md).
     pub obj_taken_k: f32,
+    /// (obj_done_k) 1 = obj_taken_k's test of a place taken, for a command whose bodies went on after
+    /// the enemy broke: a body gone off from the place (pursuing, or charging or fighting farther than its
+    /// engagement reach from its own place) neither holds the rest nor counts among them, and one standing
+    /// behind a friend on its way (sup_hold) with no enemy in reach counts as on its goal. 0 = old: one
+    /// skirmisher chasing fugitives 1.7 km off, or a maniple halted behind another, kept a whole command on
+    /// an empty objective (Pydna s1 with footing_k: Ala dextra and Legio I, 16:20-17:00, every standing body
+    /// on its place or behind one, 0.5-1.1 km from the last formed phalanx bodies; formation FAR .025 -> .162).
+    /// With obj_taken_k 2, a parent command with no commander of its own (a grouping, as Pydna's
+    /// 'rom_main') is commanded by the nearest command above it that has one (there Paullus): 0 = old,
+    /// such a command was never sent on (no leader to send it).
+    pub obj_done_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
     /// after a charge): held up by a formed friend standing across its way, it halts behind it and
@@ -3415,6 +3426,7 @@ impl Default for Tuning {
             keep_dress_k: 0.0,
             refuge_safe_k: 0.0,
             obj_taken_k: 2.0,
+            obj_done_k: 0.0,
             march_hold_k: 1.0,
             step_room_k: 1.0,
             barred_hold_k: 1.0,
