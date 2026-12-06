@@ -156,3 +156,39 @@ and flank (circ_cowpens_report.md, deep pass) and routs; no source read says reg
 the evidence does not show the drain is wrong. American killed 0.029 vs 0.008-0.016 is fire's killed share 0.25
 (Napoleonic aggregate 1:2.5-3, loser_wounded.md 2) against Cowpens' own 25 killed : 124 wounded (0.17) and a total
 loss already near the top of its band (0.12 vs max 0.15): an era/battle killed share, not the morale drain. Open.
+
+## Re-test on the lattice engine (lull_, 2026-12-06)
+
+On main 2493b17/bca0414 (lattice_k 3 on) Hastings' wall no longer breaks in the median; its points are lost because
+the Normans do not win and both sides' dead are far below their bands. collapse_file_k 1, 8 seeds (bca0414): Hastings
+66.5 -> 68.8 (Normans 4 -> 5/8), Waterloo 82.4 -> 82.9, Austerlitz 76.7 -> 77.5, Leuctra 73.6 -> 77.3, Marathon 84.5 ->
+84.8. Audits s1-2 on 326322f: holes 18.57 -> 18.89, FAR 0.124 -> 0.133, the rise in FAR mostly Thermopylae (0.158 ->
+0.326): Persian archers on an attack order on a place (1450,356) standing idle 430-510 m from Greeks still in melee,
+because obj_taken_k required the parent's own order to be Attack and their parent, the army root, holds. Fixed as
+obj_taken_k 2 (6cca774, at 1).
+
+Gate, collapse_file_k 1 + obj_taken_k 2 against base, frozen 6cca774, 15 x 24 local (six 4-seed chunks):
+
+```
+agincourt        83.3 ->   81.1 (-2.2) chunks 6
+austerlitz       76.9 ->   77.8 (+0.9) chunks 6
+cannae           75.3 ->   76.2 (+0.9) chunks 6
+cowpens          68.2 ->   67.2 (-1.0) chunks 6
+cynoscephalae    79.5 ->   78.3 (-1.2) chunks 6
+gaugamela        83.0 ->   82.3 (-0.7) chunks 6
+hastings         66.4 ->   66.8 (+0.4) chunks 6
+hydaspes         75.3 ->   74.8 (-0.5) chunks 6
+leuctra          74.0 ->   76.3 (+2.3) chunks 6
+marathon         84.3 ->   85.2 (+0.9) chunks 6
+pharsalus        84.4 ->   81.2 (-3.1) chunks 6
+pydna            83.2 ->   83.3 (+0.1) chunks 6
+thermopylae      86.0 ->   88.2 (+2.2) chunks 6
+waterloo         81.9 ->   81.9 (+0.0) chunks 6
+zama             80.0 ->   80.4 (+0.5) chunks 6
+sum -0.5
+```
+Not WORSE (threshold 16). inv 0 on 15 x 1-4. Realism audit (s1-2) better: overlap 151 -> 145, holes 18.57 -> 18.46,
+rout_thru 0.35 -> 0.09 (face3 293 -> 298). Formation FAR 0.124 -> 0.130: Thermopylae 0.158 -> 0.062, Waterloo, Pydna,
+Hydaspes down; Marathon 0.031 -> 0.162 (sup_hold, taxeis halted behind friends), Cynoscephalae 0.108 -> 0.140
+(sup_hold), Austerlitz 0.229 -> 0.257, Hastings 0.015 -> 0.069 (Hold-order bodies). Not flipped; flip parked
+(/tmp/claude-0/dpm/lull_flip_collapse_objtaken.patch).
