@@ -733,6 +733,13 @@ heldout/           held-out validation battles and results
    It is not worse over 24 seeds (-1.0), but it does not shorten the tail on its own: at Pydna the Romans are
    then sent against phalanx commands that have already all fled, and they stand there until dark. The realism
    audit no longer counts squares as stale facings.
+   Level 2 of the same switch ends an attack on an enemy command with no body left in the field (the command is
+   sent on, or holds its ground). Tried together with the two support-halt fixes (`sup_mutual_k`, `sup_cycle_k`):
+   24 seeds -0.9, invariants clean, the formation audit better (bodies out of the fight 0.106 -> 0.084 of formed
+   men, crowded 0.050 -> 0.038), but the realism audit is mixed (facing 101 -> 104, stale fronts 4.12 -> 4.56)
+   and Pydna (-0.4) and Cynoscephalae (-1.5) go down, so it stays off. At Pydna the Romans stand on a place they
+   were sent to after the enemy is gone: the place-taken test is held back by a few bodies standing just off
+   their goals, and an attack on a place has no 'hold' when no enemy is left.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
