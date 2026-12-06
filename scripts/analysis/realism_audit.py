@@ -36,7 +36,9 @@ Flags things that cannot happen on a real field, independent of the score:
             passes if it faces within 60 deg of its command's front ('cf', a support line)
   spread    per-command facing spread: circular standard deviation (deg) of the facings of a command's
             formed, non-fleeing bodies (commands with >= 3), averaged over commands and snapshots
-  idle_off  formed Idle bodies facing > 90 deg from their command's mean facing (stale fronts, backs turned)
+  idle_off  formed Idle bodies facing > 90 deg from their command's mean facing (stale fronts, backs turned);
+            not an all-round body (a square: its nominal facing means nothing, as the eval's physical aspect,
+            fidelity.rs fid_sample, skips all_round formations)
   holes     intervals in a command's line of formed bodies (abreast: within 30 m along the mean facing)
             wider than its own interval at the first snapshot plus a body's width (a gap a body could stand in)
   xcell_f, xcell_e  bodies standing on each other: pairs of formed, non-fleeing bodies (friends / enemies) with
@@ -62,6 +64,7 @@ BEAST = {'elephant_line', 'chariot_line'}
 FLEE = {'Routing', 'Broken', 'Surrendered', 'Gone', 'Fleeing'}
 COLUMN = {'column', 'march', 'mass_column', 'cav_column', 'limbered'}
 LOOSE = {'skirmish', 'cav_loose', 'open_order'}
+ALL_ROUND = {'square'}  # formations with all_round true in crates/sim/data/common.json
 HORSE = ('cav', 'horse', 'chariot', 'eleph')
 
 
@@ -390,7 +393,7 @@ def main():
             tot['spread'] += math.degrees(math.sqrt(-2 * math.log(max(R, 1e-6)))); tot['spread_n'] += 1
             mf = math.degrees(math.atan2(sx, cx))
             for e in L:
-                if e['a'] == 'Idle' and angdiff(e['f'], mf) > 90:
+                if e['a'] == 'Idle' and e['fm'] not in ALL_ROUND and angdiff(e['f'], mf) > 90:
                     tot['idle_off'] += 1; ex['idle_off'].append((s['clock'], e['n'], round(e['f']), round(mf)))
             fw = (math.sin(math.radians(mf)), -math.cos(math.radians(mf))); rt = (-fw[1], fw[0])
             P = sorted(L, key=lambda e: e['x'] * rt[0] + e['y'] * rt[1])
