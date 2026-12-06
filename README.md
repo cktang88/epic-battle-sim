@@ -625,6 +625,13 @@ heldout/           held-out validation battles and results
 
 **Recently adopted** (all now defaults; reports in `docs/research/audit/` unless noted, open items in
 `docs/research/BATTLE_TODO.md`):
+- **Cell lattice and killing at the break (2026-12-06):** formed bodies move as cells with bonds (`lattice_k` 3,
+  15 x 24 +9.0); a foot body breaking in hand contact with formed foot loses 0.72 dead per file in contact
+  (`collapse_file_k`; Krentz, GRBS 1985: winners ~5% dead, losers ~14%; Thuc. 5.68.3), and the commander who gave an
+  attack order on a place sends it on once the place is taken, though he holds himself (`obj_taken_k` 2; Hdt.
+  7.212). Together 15 x 24 -0.5 (not worse): Leuctra 74.0 -> 76.3, Thermopylae 86.0 -> 88.2, Marathon 84.3 -> 85.2;
+  Pharsalus 84.4 -> 81.2 and Agincourt -2.2 (open). Formation fixes `sup_line_k` and `obj_taken_k` also on
+  (melee_collapse_report.md, formation_audit_report.md).
 - **Order in the press:** foot losing the shove loses order through its compression alone (`push_order_k`);
   fugitives inside a friend disorder only the files they stand among, once per passage (`router_pass_k`), and a
   breach costs the share of files broken through (`breach_coh_k`); packed men who cannot strike lose heart
@@ -712,11 +719,6 @@ heldout/           held-out validation battles and results
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
    that drain was hiding: retreating bodies turning their backs within 400 m, and pursuit that ignores beaten formed
    bodies (circ_leuctra_report.md 12).
-5. Killing at the collapse (`collapse_file_k`, landed at 0): a foot body that breaks in hand contact with formed foot
-   loses 0.72 dead per file in contact (Krentz, GRBS 1985: winners ~5% dead, losers ~14%, little pursuit; Thuc.
-   5.68.3 for depth). 15 x 24 +2.5 (not worse), inv 0; losers' dead move toward their bands (Spartiates 0.375 ->
-   0.456, Marathon Persians 0.065 -> 0.121, Hastings English 0.157 -> 0.223). Not yet on: holes and the formation
-   audit's far-from-the-fight share get worse at Waterloo and Austerlitz, untraced (melee_collapse_report.md).
 6. Formation fixes `sup_line_k` and `obj_taken_k`: on by default (formation faults 0.273 -> 0.218 of formed men out of the fight, Pydna far-from-the-fight 0.091 -> 0.009).
 6a. Recovery between bouts (`respite_k`, landed at 0): a line face to face with the enemy now gets back nerve in
    the share of the time no blows reach it (Sabin JRS 2000 p. 16: recovery at the safety distance; du Picq's
