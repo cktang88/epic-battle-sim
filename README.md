@@ -691,7 +691,8 @@ heldout/           held-out validation battles and results
    Cowpens -3.6). Light troops are cells of men too (the velites go back through the maniples' intervals, Polybius
    3.113, Livy 30.33); invariant failures 13 -> 0 over 15 battles x 4 seeds; enemy cells no longer stand in each other
    in the press; a body coming up behind a standing friend no longer shoves it. Left: Pydna and Cowpens deficits, the
-   realism audit's facing spread (237 -> 251) and holes (17.7 -> 18.0), and its cost (about 1.8x the box).
+   realism audit's facing spread (237 -> 251) and holes (17.7 -> 18.0), and its cost (about 2x the box; exact cuts
+   to the cells' pair loops and the friends' overlap search took a Waterloo run from 92 to 86 s, results unchanged).
 2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (the
    foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing). Measured
    by the cells it is 0.63 at k3 against 0.52 for the box (the box test had read 0.46). A first push law (`lat_push_k`,
@@ -699,6 +700,10 @@ heldout/           held-out validation battles and results
    15 x 4 -10.9, Leuctra +6.5): the rear lines outside the mass are stood in support by the tactics rule before they
    take a step. Micro tests at k3: a deep column drives a shallow line back, a column striking the joint of two blocks
    meets fronts only, a column passes an interval between the blocks' cells.
+   A second law (`lat_lean_k`, in at 0) puts the lean where the push is fought: a formed friend on the attack whose
+   cells stand within one rank interval of a fighting body's rear cells adds its ranks to that body's weight in the
+   push, found by the cells instead of the old box probe (15 x 4 -2.9: Cannae +1.6, Pharsalus +1.4, Thermopylae -3.0;
+   the 24-seed gate is next).
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
