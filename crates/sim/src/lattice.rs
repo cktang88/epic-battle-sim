@@ -214,6 +214,50 @@ impl World {
             let f = &self.reg.formations[e.form];
             let fwd = V2::from_bearing(e.facing);
             let right = fwd.perp();
+            // (sq_rect_k, lattice_k 3) a square's cells round the perimeter of its box as it stands (w x
+            // d): in the change of formation the box is a long rectangle for minutes (Waterloo s2, 73rd
+            // Foot 'square' 87 x 10 m) and the cells laid on a square of side w stood far outside it
+            if f.all_round && k3 && self.tun.sq_rect_k > 0.0 {
+                let (w, d) = (e.width.max(1.0), e.depth.max(1.0));
+                let per = 2.0 * (w + d);
+                let cw = per / n as f32;
+                l.nu[i] = n as u8;
+                l.nv[i] = 1;
+                l.cd[i] = (w.min(d) * 0.5).max(1.0).min(f.rank_d * e.ranks.max(1.0));
+                let cd = l.cd[i];
+                // a box shallower than a cell's front has no flank a cell could stand on: its cells
+                // stand along the front and the rear only, closed along the whole width, those of
+                // the rear facing out as the perimeter's do (capped at the shorter side instead, the
+                // cells stood a few metres wide with the front's gaps between them)
+                let two = d < cw && n >= 2;
+                let nf = n.div_ceil(2);
+                l.cw[i] = if two { w / nf as f32 } else { cw.min(w.min(d)) };
+                for k in 0..n {
+                    let s = (k as f32 + 0.5) * cw;
+                    // front (w), right flank (d), rear (w), left flank (d)
+                    let (u, v, fa) = if two {
+                        let (kk, m) = if k < nf { (k, nf) } else { (k - nf, n - nf) };
+                        let t = (kk as f32 + 0.5) * w / m as f32 - 0.5 * w;
+                        if k < nf { (t, 0.5 * d - 0.5 * cd, e.facing) } else { (-t, -0.5 * d + 0.5 * cd, e.facing + std::f32::consts::PI) }
+                    } else if s < w {
+                        (s - 0.5 * w, 0.5 * d - 0.5 * cd, e.facing)
+                    } else if s < w + d {
+                        (0.5 * w - 0.5 * cd, 0.5 * d - (s - w), e.facing + std::f32::consts::FRAC_PI_2)
+                    } else if s < 2.0 * w + d {
+                        (0.5 * w - (s - w - d), -0.5 * d + 0.5 * cd, e.facing + std::f32::consts::PI)
+                    } else {
+                        (-0.5 * w + 0.5 * cd, -0.5 * d + (s - 2.0 * w - d), e.facing - std::f32::consts::FRAC_PI_2)
+                    };
+                    let p = e.pos + right * u + fwd * v;
+                    let c = s0 + k;
+                    l.sx[c] = p.x;
+                    l.sy[c] = p.y;
+                    l.fa[c] = fa;
+                    l.col[c] = k as u8;
+                    l.row[c] = 0;
+                }
+                continue;
+            }
             if f.all_round {
                 // square: the cells round the perimeter, each facing out
                 let side = e.width.max(1.0);

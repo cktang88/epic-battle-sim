@@ -2000,6 +2000,10 @@ pub struct Tuning {
     /// blocks (Polybius 3.115.9-10). 0 = old: such a body wheels about its centre, which the line's
     /// room (friend_turn_clear) refuses within a block of bodies standing close.
     pub klisis_k: f32,
+    /// (sq_rect_k, lattice_k 3) 1 = a square's cells stand round the perimeter of its box as it is
+    /// (width x depth), not of a square of side = width: a body changing into square keeps a long
+    /// rectangular box for minutes and its cells stood far outside it. 0 = old.
+    pub sq_rect_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -3444,6 +3448,7 @@ impl Default for Tuning {
             lat_lean_k: 0.0,
             lat_mixed_k: 1.0,
             klisis_k: 0.0,
+            sq_rect_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

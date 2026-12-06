@@ -262,3 +262,10 @@ beyond; W wing 07:14-07:19 1,494 of 1,500 body-ticks refused; contact lock ('blk
 What remains: the legions stay ahead of the Libyans (73-115 m at the order, s1), so the Libyans then turn onto the
 Roman front (-20..-90 deg by 07:45-08:10, s1). Sources: Polybius 3.115.8-10; Asclepiodotus 10.2 [V, LacusCurtius].
 Identity at 0: eval 15 x 4 --json identical to main 130a268.
+## A square's cells on its own box (`sq_rect_k`, in at 0)
+
+Claim: under lat_mixed_k a forming square's cells stood far outside its box (lattice_slots: a square of side = width),
+which raised Waterloo's xcell_f. At 1 they stand on the box's perimeter (front and rear only when the box is shallower
+than a cell's front). Evidence: Waterloo s1-4 xcell_f .04/.07/.02/.06 (lat_mixed_k 1) -> 0/0/0/0 (sq_rect_k 1, earlier
+form). The face/idle_off rise first read was a base confound (two different mains). Identity at 0: eval 15 x 4 --json
+identical to main 130a268. Gate at 1 pending (audit 15 x s1-4, inv, 24 seeds).

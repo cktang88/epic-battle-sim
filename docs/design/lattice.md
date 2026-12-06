@@ -560,6 +560,16 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   of the Libyans' front at the order (enemy_near 250 m fires on any bearing) and never pass between the blocks, so the
   Libyans close on the Roman front, not its flank (Polybius 3.115.8: the Romans 'had the Libyans on both flanks').
   That depth of the Roman advance is the next limit (the Celtic centre's give), not the turn. Not gated.
+- A square's cells on its own box: `sq_rect_k` (engine default 0; 0 byte-identical, eval 15 x 4 `--json` vs main
+  130a268). `lattice_slots` laid an all-round body's cells on a square of side = its width, but a body changing into
+  square keeps a long box for minutes (Waterloo s2: 73rd Foot 87 x 10 m), so with `lat_mixed_k` judging a lattice
+  body against the square's cells, those cells stood tens of metres outside the box (Waterloo audit xcell_f s1-4
+  .01/.02/0/0 -> .04/.07/.02/.06 under lat_mixed_k). At 1 the cells go round the perimeter of the box as it is
+  (w x d); a box shallower than one cell's front (d < 2(w + d)/n) has no flank a cell could stand on and its cells
+  stand closed along front and rear only (the rear facing out). Waterloo s1-4 with an earlier form: xcell_f 0/0/0/0.
+  The 'face and idle_off worse' read then compared builds on two different mains (collapse_file_k and obj_taken_k 2
+  had landed between): face_pct 23.3 -> 25.1, face3_pct 20.0 -> 19.3, the count rising with the bodies within 400 m
+  of an enemy (s3 41 -> 59), and the idle_off examples are not squares. Audit at 1 on one binary pending.
 
 ## 7. Measurements
 
