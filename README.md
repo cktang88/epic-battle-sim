@@ -740,6 +740,17 @@ heldout/           held-out validation battles and results
    and Pydna (-0.4) and Cynoscephalae (-1.5) go down, so it stays off. At Pydna the Romans stand on a place they
    were sent to after the enemy is gone: the place-taken test is held back by a few bodies standing just off
    their goals, and an attack on a place has no 'hold' when no enemy is left.
+   Level 3 (in at 0) closes that: an attack on a place with no enemy still fighting within the commander's
+   1500 m look ends with the command holding the ground it took. What held the test back was not distance but
+   the surrendered and fleeing Macedonians standing within each maniple's reach; at level 3 they no longer
+   count, and a body is on its goal within its own footprint's diagonal rather than a fixed 60 m. At Pydna the
+   Romans now hold their ground from 16:31. The formation audit now counts winners standing idle under a hold
+   or attack order after the enemy army has broken as 'won', not as out of the fight (bodies out of the fight:
+   0.106 -> 0.054 on the current engine). With the two support-halt fixes: 24 seeds -0.9, formation better
+   (0.054 -> 0.034, crowded 0.050 -> 0.040), but the realism audit is still worse (facing 101 -> 104, stale
+   fronts 4.12 -> 4.40, gaps 20.8 -> 21.8) and Pydna (-0.5) and Cynoscephalae (-1.5) go down, so it stays off.
+   Level 3 alone worsens facing more (101 -> 108, at Austerlitz and Waterloo), while the support-halt fixes own
+   the extra gaps (Cannae) and Cynoscephalae's loss.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
@@ -777,13 +788,14 @@ heldout/           held-out validation battles and results
    Agincourt's vanguard in the press.
 
 **Known problems** (current open items per battle from `docs/research/BATTLE_TODO.md`; scores from the table above):
-- **Hastings (62.6):** the English break before noon (median 11:04 over 24 seeds) against the sourced 16:00-18:30.
-  The fyrd's front-rank fatigue (0.18 to 0.84 in 20 min) is not the cause: with it removed the wall breaks earlier.
-  What broke it was the loss drain, never recovered between bouts; with `respite_k` (off by default) the lulls give
-  nerve back, and with hold_station_k and helpless_geo_k as well the wall breaks at a median 14:57 (24 seeds). Then
-  Duke William dies in 14 of 24 runs: not a calibration fault (his hazard per unit of loss is below the law's), but
-  exposure, riding with six knight bodies in turn as each bleeds 25-39% against the wall by noon. The leader checks and the feigned flights follow from the early break
-  (circ_hastings_report.md, Deep pass 2).
+- **Hastings (62.6; 70.0 at 24 seeds with post_stay_k on):** on the lattice the Norman army broke after
+  Duke William's death (the English wins were the seeds where he died). He was moved every tick to whichever of his 12
+  knight bodies stood nearest the enemy, so he took the summed front-band losses of all of them, against a hazard law
+  calibrated on one front-rank file. `post_stay_k` (passed its gate, +2.9; held at 0 pending a call on the audit rule) keeps a leader with his own body while it fights:
+  William lives in 24/24 runs, Normans win 17/24. The English still break too early (2/24 in 16:00-18:30, median
+  about 13:20): the east wing goes first, breaking before the Flemish knights' charges, and the Norman foot lose the
+  melee exchange about 2.2:1. Gyrth and Leofwine fall in the morning, and Harold not in his window
+  (circ_hastings_report.md, Deep pass 3).
 - **Cowpens (67.1 at 24 seeds on 4d200dd, lattice):** the militia's ordered retirement ran straight at Howard's line
   and its cells bent through a 17 m interval with a British company 1 m off it (seed 1, routing 07:14); the drill
   passes a line only through openings it makes (Reglement 1791, Dundas 1788). `retire_round_k` (round the end of a
