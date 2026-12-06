@@ -1284,6 +1284,10 @@ impl World {
             if j == skip || !self.solid_for(i, j, passing_i) {
                 return false;
             }
+            // (lat_mixed_k, lattice_k 3) a friend whose cells are its body: by its cells
+            if self.tun.lat_mixed_k > 0.0 && self.lat_mixed(i, j) && self.lat_body(j) {
+                return self.obb_cells_gap(j, &new) < self.obb_cells_gap(j, &cur).min(0.0) - 1e-4;
+            }
             let o = &self.els[j];
             if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                 return false;
@@ -1669,6 +1673,22 @@ impl World {
                     self.solid_for(i, j, passing_i)
                 };
                 if !solid {
+                    continue;
+                }
+                // (lat_mixed_k, lattice_k 3) a friend whose cells are its body: this body's new
+                // footprint against those cells, not the friend's box (its fit); the way out is the
+                // boxes' axis (a square widening onto a horse remnant whose cells stood 4-12 m before
+                // its box, Waterloo s1 Brunswick Leib Bn / 1st Life Guards t 18390)
+                if self.tun.lat_mixed_k > 0.0 && self.lat_mixed(i, j) && self.lat_body(j) {
+                    let gn = self.obb_cells_gap(j, &new);
+                    let floor = if closing_up { 0.0 } else { self.obb_cells_gap(j, &cur).min(0.0) };
+                    if gn < floor - 1e-4 {
+                        let o = &self.els[j];
+                        let (_, ax) = new.gap_axis(&Obb::new(o.pos, o.facing, o.width, o.depth));
+                        blocked = true;
+                        out += ax * (0.5 - gn);
+                        pen += floor - gn;
+                    }
                     continue;
                 }
                 let o = &self.els[j];

@@ -1985,6 +1985,12 @@ pub struct Tuning {
     /// add down the file; Polybius 18.30.4; Livy 22.47.4), in place of combat.rs press_friend's box
     /// probe (support_push_k). 0 = old.
     pub lat_lean_k: f32,
+    /// (lat_mixed_k, lattice_k 3) 1 = a formed body whose cells are its body and a formed friend whose
+    /// are not (a square, `lat_mixed`) are judged by cells in the march step (clear_step: the body's
+    /// cells moved by the step against the friend's cells, as inv and resolve_friend_overlaps judge
+    /// the pair) and in a change of footprint (reshape_to, footprint_room: the new box against the
+    /// friend's cells). 0 = old: boxes (a body's cells can stand metres off its box).
+    pub lat_mixed_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -3399,6 +3405,7 @@ impl Default for Tuning {
             lattice_k: 3.0,
             lat_push_k: 0.0,
             lat_lean_k: 0.0,
+            lat_mixed_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

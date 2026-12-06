@@ -1634,6 +1634,39 @@ impl World {
             let gj0 = gj;
             let cells_j = !occ_pair && o.side == side && self.lat_body(j) && !self.lat_body(i);
             let gj = |mine: &crate::geom::Obb| -> f32 { if cells_j { self.obb_cells_gap(j, mine) } else { gj0(mine) } };
+            // (lat_mixed_k, lattice_k 3) this body's cells are its body and the friend is formed but
+            // not (a square): the step is judged by this body's cells moved by it against the friend's
+            // cells, as the invariant and resolve_friend_overlaps judge the pair (mixed_gap), not by
+            // the boxes (a 1 m wide remnant of horse whose cells stood 4-12 m before its box walked
+            // them into a square, Waterloo s1 1st Life Guards / Brunswick Leib Bn t 18390); the
+            // rules are the box rules below
+            if self.tun.lat_mixed_k > 0.0 && !occ_pair && o.side == side && self.lat_body(i) && self.lat_mixed(i, j) {
+                let solid = (fleeing && !loose && !o.state.fleeing() && o.fighting() && self.reg.formations[o.form].file_w < 2.0) || room;
+                if !solid {
+                    continue;
+                }
+                let gc = |mine: &crate::geom::Obb| self.lattice_gap(i, j, mine.c - e.pos);
+                let (cur, g) = (gc(&cur_obb), gc(&me_obb));
+                if (o.pos - old).dot(dir) <= 0.0 {
+                    if room && self.tun.line_room_k >= 2.0 && o.act != Act::Firing && g < 0.0 && g < cur - 0.01 {
+                        let s2 = (step * cur.max(0.0) / (cur - g)).min(step);
+                        if s2 < step {
+                            step = s2;
+                            by_friend = true;
+                        }
+                    }
+                    continue;
+                }
+                if g >= 0.5 || (room && g >= cur - 0.1) {
+                    continue;
+                }
+                let s2 = (cur - 0.5).max(0.0).min(step);
+                if s2 < step {
+                    step = s2;
+                    by_friend = true;
+                }
+                continue;
+            }
             // (lattice_k 3) a formed friend whose cells hold this body's: the dry run of the cells'
             // move below (cell_resolve) says how far the step goes, not the boxes
             if room && o.side == side && self.lat_pair(i, j) {

@@ -529,6 +529,18 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   (same build): -2.9 (threshold 40): Cannae +1.6, Pharsalus +1.4, Cynoscephalae +1.3, Austerlitz +0.8; Thermopylae
   -3.0, Marathon -2.6, Agincourt -1.4, Zama -0.9, Waterloo -0.7. Not yet gated (24 seeds, inv, audits).
 
+- Mixed pairs judged by cells: `lat_mixed_k` (engine default 0; 0 byte-identical, eval 15 x 4 `--json` vs main). A
+  formed body whose cells are its body and a formed friend whose cells are not (a square, `lat_mixed`) were judged by
+  boxes in the march step (clear_step: only the reverse case, a loose or square body against a lat friend's cells,
+  read cells) and in a change of footprint (reshape_to, footprint_room), while the invariant and
+  resolve_friend_overlaps judge them by cells (mixed_gap). Waterloo s1 with footing_k (branch lp_footing): the 1st
+  Life Guards, a remnant in cav_line 1 m wide and 6 m deep whose cells stood 4-12 m before its box (mixed gap 32.3 m
+  against a box gap of 44.2 m at t 18340), marched 1.6 m a tick at the Brunswick Leib Bn's square (Idle, widening
+  26.5 -> 39.4 m) and at t 18390 its cells stood 1.0 m in the square's while the boxes were 4.4 m apart: inv
+  friend_ovl 3. With `lat_mixed_k` 1 the step is judged by this body's cells shifted by it against the friend's cells
+  (lattice_gap with the step's shift, the box rules otherwise) and a new footprint by the box against the lat
+  friend's cells: that run's friend_ovl 3 -> 0. Not yet gated.
+
 ## 7. Measurements
 
 Phase 1 (on 1fbe879):

@@ -241,3 +241,12 @@ Claim: rfo's pair search at k3 needs only whether two formed friends' cells over
 cell pair that does answers it. Evidence: Waterloo s1 profile (scratchpad lat/prof7d_waterloo.txt): rfo 10.4 s, of
 which the pair search 8.1 s, the resolution 1.7 s. With lattice_gap_below: eval 15 x 4 --json identical to main
 2e50635 (id15_es5.json); Waterloo s1 single run 92.3 -> 85.9 s (cuts a-d, one core, sequential under the lock).
+
+## Mixed pairs (a lat body and a square) judged by cells (`lat_mixed_k`, in at 0)
+
+Claim: the march step and the change of footprint judged a lat body against a square by boxes while inv judges the
+pair by cells; a body whose cells stand metres off its box walks them into the square. Evidence: Waterloo s1 on
+branch lp_footing (dcb5ab6) with a per-tick print of the pair (scratchpad lat/fdbg.err): 1st Life Guards cav_line
+w 1.00 d 6.00, cells 4-12 m before the box (mixed gap 32.3 vs box gap 44.2 at t 18340); at t 18390 after the march
+mixed -1.01 m, box gap 4.37 m; the Brunswick Leib Bn square widening 0.76 m a tick. Counterfactual: lat_mixed_k 1 on
+the same branch: inv friend_ovl 3 -> 0 (lat/fdbg2_inv.txt). Identity at 0: eval 15 x 4 --json identical to main.
