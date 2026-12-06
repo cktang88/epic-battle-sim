@@ -358,3 +358,11 @@ Marathon seeds 1-4, formation fault shares FAR / CLUTTERED:
 What still stands after the battle: in s4 every Persian body is gone by 08:58 and the Greeks wait near their
 points, which the script spaces 200 m apart for commands 400 m wide (athens_left 4 x 100 m): scenario data
 [U], for the Marathon owner.
+
+**Gate 1 stopped, keep_dress_k narrowed.** The first gate (frozen a3230a8, base vs keep_dress_k + sup_mutual_k +
+sup_cycle_k) stood at -11.2 after chunk 0 (4 seeds), Cynoscephalae 81.5 -> 72.3 (Romans 4/4 -> 2/4). Isolated on
+those seeds: keep_dress_k alone 73.7, sup_mutual_k + sup_cycle_k 79.0. The dressing ran at every 90 s retarget of an
+attack on a named command ('keep' is the default deploy) and on fighting bodies, so a line pressed together in a
+fight was re-spread every 90 s, and its rank band (two depths + 5 m) caught bodies queued one behind another. Now:
+only on the order's issue, only bodies not fighting, only footprints overlapping along the front as well as across
+it. Cynoscephalae seeds 0-3: 80.8 (base 81.5); Marathon s1-4 FAR / CLUTTERED 0.096 / 0.069 with all three on.

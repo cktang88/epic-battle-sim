@@ -2810,6 +2810,9 @@ pub struct Tuning {
     /// the pile was carried as the arrangement, so its slots lay within metres of one another and the
     /// bodies queued behind each other in sup_hold (Marathon s1 08:46-09:46: Plataeans and Athenian
     /// left 2-4 Idle behind friends with slots 2567-2588,840-867; formation FAR 0.162).
+    /// Only on the order's issue (not at its retargets: a line pressed together in a fight re-dressed
+    /// every 90 s turned Cynoscephalae, 4 seeds 81.5 -> 73.7), among bodies not fighting, and only
+    /// footprints that overlap along the front as well as across it (a march column is kept).
     pub keep_dress_k: f32,
     /// (refuge_safe_k) 1 = a side's (or command's) refuge that is a camp to hold (not ships to board)
     /// protects those who reach it: fugitives inside it stop there, re-form while the enemy is not

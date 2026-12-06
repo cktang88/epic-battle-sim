@@ -455,6 +455,10 @@ impl World {
                         let mut ix: Vec<usize> = Vec::new();
                         for (n, k) in kids.iter().enumerate() {
                             if let Child::El(e) = k {
+                                // on the order's issue only, and among the bodies not fighting
+                                if retarget || self.els[*e].melee_any || !self.els[*e].contacts.is_empty() || !self.els[*e].fighting() {
+                                    continue;
+                                }
                                 let r = slots[n] - target;
                                 ls.push((r.dot(right), r.dot(fwd), kid_w(self, k), self.els[*e].depth));
                                 ix.push(n);
@@ -2327,6 +2331,8 @@ fn dress_pile(b: &[(f32, f32, f32, f32)], interval: f32) -> Vec<f32> {
     for (n, &q) in ord.iter().enumerate() {
         for &p in &ord[..n] {
             let rank = (b[q].1 - b[p].1).abs() < 0.5 * (b[p].3 + b[q].3) + 2.0 * b[p].3.max(b[q].3) + 5.0;
+            // ... and footprints that overlap along it too: in one another's ranks, not a column
+            let rank = rank && (b[q].1 - b[p].1).abs() < 0.5 * (b[p].3 + b[q].3);
             let need = out[p] + 0.5 * (b[p].2 + b[q].2) + interval;
             if rank && out[q] < need - interval {
                 out[q] = need;
