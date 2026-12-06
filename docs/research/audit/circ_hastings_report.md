@@ -283,3 +283,94 @@ byte-identical (15 battles x seeds 1-4, `eval --json` cmp). Their flip waits for
 3. The ground: the line on a flat crest; the lidar needs the line re-placed on the brow from a source.
 4. The feigned flights (scripted 12:30, 14:30, 14:45) fire after the English have broken; they can only be judged
    once the wall lasts to the afternoon.
+
+## Deep pass 3 (tag h3_, main 6b2794d, lattice body model default, 2026-12-06)
+
+Baseline, local `battlesim eval --runs 24` (seeds 1-24) on 6b2794d: battle fidelity **66.8** (historical fidelity score
+62.4), Normans 14/24, English army breaks in 2/24 inside 16:00-18:30 (median of the breaking seeds 11:52), William
+killed in 8/24.
+
+### What ends the battle on the lattice
+
+The wall does break, but early, and in about half the seeds it is the Norman army that breaks first.
+
+- **The Norman army breaks after William's death.** Seeds 1-8: the three English wins (s1, s6, s7) are exactly the three
+  seeds where William is killed (10:47, 12:11, 11:38). In each, the Norman army breaks 3-35 min later (11:22, 12:14,
+  11:41). `BSIM_DEBUG_ARMY`: the army's resolve falls from 1.13 to 0.6 when the chief falls, and the break threshold
+  falls with it from 0.52 to 0.31, against a lost-or-fleeing share of 0.29-0.31 at that hour.
+- **Why William dies.** `update_leaders` puts a leader who leads from the front with the body of his post that is
+  **nearest the enemy**, and it does this every tick. William is posted with the centre's horse, which is 12 knight
+  bodies. Each time a body draws off, he moves to the next one in contact. In seed 1 he was with 13 bodies by 10:47.
+  His hazard per blow is the front-band loss share of the body he is with (`BSIM_DEBUG_LEADER`: p is about the loss
+  fraction), so it adds up the front-band losses of every body he passes through. The cumulative shielded hazard
+  was **0.70** by 10:47, and the unshielded hazard about 2.2. `chief_shield_k`'s share s = ln(1 - P_w) / ln(1 - P_f)
+  is calibrated against P_f, the per-battle death chance of **one front-rank file**: about 20% of a winning front
+  band dead (Krentz, GRBS 26, 1985; leader_risk.md 2-3), so P_f = 0.27 and -ln(0.73) = 0.31 for a whole battle.
+  A file belongs to one body, so the law does not hold for a man who moves into the front of each body in turn.
+  The earlier note that "per unit loss share of his body 0.5-0.85, below the law's 1.43" was right per body; the
+  fault is the sum over bodies.
+- **Melee exchange at the wall** (seed 1, `BSIM_DEBUG_MTERMS`, Steady front contacts): the Norman foot lose about
+  2.2x as many men per engaged man-minute as the English (0.017-0.022 against 0.008-0.012 in seeds 1-4). The
+  factors are the Normans' `deep_mass` (melee_mult 0.80 against the wall's 1.05, and melee_def 1.0 against 1.4),
+  their packing (crowd 0.80), their lower cohesion and morale, and the slope (1.07 against 0.95). The casualty
+  multiplier on the wall is 0.72 and on the Normans 1.00. In seed 1, ~490 of the 1,211 Norman melee casualties fell
+  while the bodies were routing. The scenario plans 6 ranks of `deep_mass` for the Norman foot (conduct/hastings.md
+  8.2); this was not changed.
+- **The English break early on the east wing.** Seed 3, ps: E5 broke at 10:14 before a frontal charge by the Flemish
+  knights 4 (`BSIM_DEBUG_CHARGE` p_break 0.107, s 0.56 after 25 min fighting the FF infantry). E3 broke at 10:18 to a
+  flank charge (p 0.092). The rest of the east wing went at 10:34-10:49 and the west at 11:06-11:23. Army broken
+  11:26. `broke_before_contact` against knights is a main English break mode: 2, 11, 6 and 4 events in base seeds
+  1-4.
+
+### Fix: `post_stay_k` (landed at 0, 131599e)
+
+A leader who leads from the front stays with the body of his post he is with while it is still in the fight. "In the
+fight" means not fleeing; for a mounted chief posted with horse, it also means horse. He picks the nearest body again
+only when his own is out of the fight. A lord fought among his own household: WP II.17-18 has William among his
+knights, with three horses killed under him. Stated this way, his hazard is the front-band loss of one body, which
+is the quantity the chief_shield law is calibrated on. No new number.
+
+| Hastings | base | post_stay_k 1 |
+|---|---|---|
+| 8 seeds (1-8) | 68.8, Normans 5/8, William lives 5/8 | 71.5, Normans 5/8, William lives 8/8 |
+| 24 seeds (1-24) | 66.8 (hist 62.4), Normans 14/24, William lives 16/24 | 70.0 (hist 63.1), Normans 17/24, William lives 24/24 |
+
+Levers re-tested on the lattice (8 seeds, base 68.8): recharge_k 64.9 (English 7/8), impact_rel_k 65.1, both 67.3,
+hold_station_k + helpless_geo_k 63.5, safety_k 67.3. With post_stay_k (71.5): + cav_era_k 0.35 71.1,
++ safety_k 69.8, + respite_k 1 68.2, + recharge_k + impact_rel_k 69.1. None is better than post_stay_k alone.
+All are inside 8-seed noise. The parked hold_station_k + helpless_geo_k flip is not worth gating on the lattice.
+
+### Gate and flip (1bbe65d, post_stay_k 1)
+
+The gate ran on 6b2794d with post_stay_k, local, seeds 1-24, paired.
+- **15 x 24:** sum of per-battle deltas **+2.9** (threshold 16); suite mean 78.63 -> 78.83.
+- **Per battle:** Hastings +3.2, Cowpens +2.1, Cynoscephalae -2.2, Thermopylae -0.8, Hydaspes -0.6, Cannae -0.4. The
+  rest are within +-0.8, and Pharsalus, Pydna, Zama, Leuctra and Austerlitz are unchanged.
+- **inv:** 0 on 15 x 1-4.
+- **Realism audit** (`--cells`, 15 x 1-4): every paired suite delta is inside 2 se.
+  - overlap +4.1 +- 9.9
+  - xcross +1.6 +- 2.8
+  - face +3.0 +- 8.6
+  - face3_pct -2.9
+  - holes -0.4
+  - idle_off +0.25 +- 0.73
+  - rout_thru 0.19 -> 0.06
+- **Formation audit** (e398fd3 rules):
+  - FAR 0.052 -> 0.052
+  - CLUTTERED 0.051 -> 0.054; Hastings 0.082 -> 0.105, because the fight lasts longer
+  - MISFACED 0.025 -> 0.025
+- Flipped with a value-line-only tuning.rs patch.
+
+### Open, in order
+
+1. **The English still break too early.** With post_stay_k, the 24-seed English breaks are 2/24 in the window, with
+   a median at about 13:20 and 7 seeds that never break. The east wing goes first, to the Franco-Flemish foot and
+   then to `broke_before_contact` from the Flemish knights, both frontal (p 0.107 at s 0.56) and on the flank.
+   `cav_era_k` 0.35 does not help (71.1 against 71.5 at 8 seeds). The levers are the wall's steadiness after 25 min
+   of contact and the eastern overlap, which is deep pass 2's claim 2 (deployment frontage, not sourced).
+2. **The Norman foot lose the exchange about 2.2:1** (see above). Check whether `deep_mass` (20 ranks, melee_mult 0.8)
+   is the right formation for the Norman foot against a source; conduct/hastings.md 8.2 plans 6 ranks.
+3. **Gyrth and Leofwine die in the morning.** They are leaders from the front of fyrd bodies with no household
+   shield. Harold is not killed in any seed in his window.
+4. The Norman army often breaks 20-70 min after the English army (victor_holds 0); this is harmless to the grade so
+   far.

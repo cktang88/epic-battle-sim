@@ -2724,6 +2724,8 @@ pub struct Tuning {
     /// -ln(1 - 0.27) = 0.31 for a whole battle; killed in 8 of 24 seeds, the Norman army breaking
     /// within 35 min each time. He goes to the nearest body again once his is out of the fight
     /// (routing, broken, gone). 0 = old.
+    /// Default 1 (gate on 6b2794d, seeds 1-24: 15 x 24 +2.9, thr 16; Hastings 66.8 -> 70.0, William lives
+    /// 16 -> 24 of 24; inv 0 on 15 x 1-4; realism and formation audits within noise; circ_hastings_report.md).
     pub post_stay_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a

@@ -210,7 +210,19 @@ when they land work. Keep entries short and link to the audit report.
   ready to adopt once the revert-guard question on flipping its default is settled.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
-### Hastings (62.8; 8cc26ca 24 seeds local, Normans 17/24, English break median 11:04)
+### Hastings (70.0; 1bbe65d 24 seeds local, Normans 17/24, William lives 24/24, English break median ~13:20)
+- [done h3_ 2026-12-06, 131599e + flip 1bbe65d] Deep pass 3 (circ_hastings_report.md, Deep pass 3): on the lattice
+  the three English wins of seeds 1-8 were the three William deaths; the Norman army broke 3-35 min after each
+  (resolve 1.13 -> 0.6). A front leader was moved every tick to the body of his post nearest the enemy, so William
+  (12 knight bodies) summed every front band's losses: shielded hazard 0.70 by 10:47 in s1 against the chief_shield
+  law's per-file battle value 0.31. `post_stay_k` 1: he stays with his body while it fights. Hastings 66.8 -> 70.0;
+  gate 15 x 24 +2.9 (thr 16), inv 0, realism inside 2 se, formation FAR/MISFACED equal, CLUTTERED +0.003. Flipped.
+- [open h3_] The English still break early (2/24 in 16:00-18:30): east wing first, `broke_before_contact` before the
+  Flemish knights (frontal p 0.107 at steadiness 0.56 after 25 min of contact, and on the flank); cav_era_k 0.35 no
+  help (8 seeds 71.1 vs 71.5). Norman foot lose the exchange ~2.2:1 per engaged man-min (deep_mass melee_mult 0.8,
+  packed crowd 0.80, cohesion/morale; wall casualty mult 0.72): check the Norman foot formation against a source.
+  Gyrth/Leofwine die in the morning; Harold never in his window.
+- [h3_ note] hold_station_k + helpless_geo_k on the lattice: 8 seeds 63.5 vs base 68.8 -- do not flip the parked patch.
 - [done hs_ 2026-12-05] Deep pass 2 (circ_hastings_report.md, Deep pass 2): the front-rank fatigue (0.17 -> 0.7-0.85
   in ~20 min, melee_burst_k, sourced) is NOT what breaks the wall: with melee_burst_k 0 the English break earlier
   (10:52 vs 11:17, 8 seeds). The unrecovered loss drain at close (~0.03 morale per 1% lost; contact_rec_k 3) over
@@ -222,7 +234,7 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The lidar ground (dpm/terrain_hastings.patch) puts the summit south of the line (y 500) at x 1050-1300:
   the Normans would fight downhill. Re-place the line on the brow from a source first.
 - [wip lull_ 2026-12-05] No pause long enough for the wall to recover: the pauses exist (lulls 25-40% of a fyrd body's contact time, seed 1) but gave nothing back; `respite_k` (engine-wide item above). With it the wall bodies hold at their cap to ~11:20 with safety_k, then break on the side's standing army drain (m_army_drain x demoralization), the loss of their leader's aura and the Flemish knights' charges (broke_before_contact): Hastings 8 seeds 63.2 -> 62.7 (respite_k 1), 63.5 (+ safety_k), 62.0-63.6 in combination with hold_station_k/helpless_geo_k. Assault waves still draw off only by repulse/rout of each body.
-- [open lull_] William's hazard over the long fight (seed 1, respite_k + hold_station_k + helpless_geo_k: killed 12:18, summed hazard 1.17): per unit loss share of his body 0.5-0.85, below the law's 1.43, so not a calibration fault; he rides with six knight bodies in turn, each losing 25-39% against the wall by noon. 24 seeds with those three switches: English break median 14:57, William lives 41.7% (respite_report.md).
+- [done h3_ 1bbe65d: post_stay_k, the sum over bodies was the fault] [was open lull_] William's hazard over the long fight (seed 1, respite_k + hold_station_k + helpless_geo_k: killed 12:18, summed hazard 1.17): per unit loss share of his body 0.5-0.85, below the law's 1.43, so not a calibration fault; he rides with six knight bodies in turn, each losing 25-39% against the wall by noon. 24 seeds with those three switches: English break median 14:57, William lives 41.7% (respite_report.md).
 - [done 045b533] The archer-block jam (see the passage-of-lines item above).
 - [done c2ad4f6] William's hazard: `chief_shield_k` now by the state of the press (household lets
   s = 0.23 of the blows through while the body holds, rising to 0.47 as it is overwhelmed, by morale band and push
