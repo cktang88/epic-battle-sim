@@ -705,6 +705,9 @@ heldout/           held-out validation battles and results
    a square at Waterloo while the boxes stood apart, an invariant failure that blocked four ground patches.
    A square's cells can stand on its own box while it forms from line (`sq_rect_k`, in at 0): Waterloo's friend-cell
    crossings go to 0, but Austerlitz's facing audit gets a little worse, so it stays off for now.
+   The cells' resolve now stops its bond sweeps once a sweep changes nothing (results unchanged; about half the
+   solves go quiet on Waterloo, but the run is only about 1% faster: the cost is the contact loop against friends'
+   cells).
 2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (the
    foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing). Measured
    by the cells it is 0.63 at k3 against 0.52 for the box (the box test had read 0.46). A first push law (`lat_push_k`,
@@ -723,6 +726,13 @@ heldout/           held-out validation battles and results
    gap is that the legions never get in between the Libyan blocks. Not landed yet: a second level of the same turn
    that lets near-square maniples turn back to their front. In two Pydna runs it removed the stale sideways facings
    that `lat_lean_k` showed.
+   The common blocker for these switches is what happens after a side breaks: the winners stand where their last
+   order put them, facing whatever they last faced. A fix for orders on a place (`obj_done_k`, in at 0) sends a
+   command on once its place is taken even while some of its bodies are off pursuing, and lets a leaderless
+   grouping (Pydna's main line under Paullus) be sent on by the commander above it. It fires at Pydna in every run.
+   It is not worse over 24 seeds (-1.0), but it does not shorten the tail on its own: at Pydna the Romans are
+   then sent against phalanx commands that have already all fled, and they stand there until dark. The realism
+   audit no longer counts squares as stale facings.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
