@@ -198,7 +198,50 @@ step back left it (Sabin p. 14: stepping back "to re-impose the 'safety distance
 deter immediate enemy pursuit"): Hastings s1, Breton infantry 2's distance to the enemy in its lulls p50 2.2 -> 7.7 m
 (bout_step_m 8). 4 seeds with respite_k 1: Hastings 63.9 -> 60.2, Zama 71.4 -> 79.6, Thermopylae 75.2 -> 75.8.
 
-Gate for respite_k 1 + lull_hold_k 1 on main 41a7f3b (sup_line_k, obj_taken_k on): running.
+### respite_k 1 + lull_hold_k 1 on main 2493b17 (lattice_k 3, sup_line_k, obj_taken_k on)
+
+`battlesim inv` 15 battles x seeds 1-4: 0 violations (60 runs).
+
+Formation audit (seeds 1-2, 120 s snaps): FAR fault share 0.123 -> 0.121, CLUTTERED 0.060 -> 0.057, MISFACED 0.023
+-> 0.025: no worse. Realism audit (same snaps; `--cells` gives the same totals): face3 293 -> 285 and rout_thru
+0.17 -> 0.04 better; overlap 152 -> 162, all of it Cannae (25.0 / 18.3 -> 30.4 / 35.7 by seed; the Roman mass holds
+longer; inv by cells is 0 in both, and Cannae's holes fall 6.7 / 2.1 -> 3.9 / 3.8); xcross 30 -> 35 (Pydna +1.7,
+Cannae +1.2); holes 18.7 -> 20.1 (Hastings, Pharsalus, Zama ~+0.7 each, with seed-to-seed swings as large);
+idle_off 4.6 -> 6.2.
+
+Gate, 15 battles x 24 seeds (local, six 4-seed chunks, base and variant each one lock hold per 15-battle chunk;
+battle fidelity averaged over chunks):
+
+```
+agincourt        83.3 ->   76.9 (-6.4) chunks 6
+austerlitz       76.9 ->   77.3 (+0.4) chunks 6
+cannae           75.3 ->   76.9 (+1.6) chunks 6
+cowpens          68.2 ->   73.4 (+5.2) chunks 6
+cynoscephalae    79.5 ->   81.0 (+1.5) chunks 6
+gaugamela        83.0 ->   82.4 (-0.6) chunks 6
+hastings         66.4 ->   66.2 (-0.2) chunks 6
+hydaspes         75.3 ->   73.5 (-1.8) chunks 6
+leuctra          74.0 ->   71.4 (-2.5) chunks 6
+marathon         84.3 ->   85.5 (+1.2) chunks 6
+pharsalus        84.4 ->   85.5 (+1.2) chunks 6
+pydna            83.2 ->   83.8 (+0.6) chunks 6
+thermopylae      86.6 ->   86.8 (+0.2) chunks 6
+waterloo         81.9 ->   81.9 (-0.1) chunks 6
+zama             80.0 ->   78.0 (-2.0) chunks 6
+sum -1.7
+```
+Not WORSE (threshold +-16). Wall 22:02-00:20, chunk holds 325-400 s (lattice on). **Not flipped**: the realism
+audit is mixed (above), Agincourt falls 6.4 (the French break later: 12:08-13:32 against 11:31-12:32 in the chunk
+medians; English losses up), and Hastings, the target, does not rise (-0.2). Flip parked:
+/tmp/claude-0/dpm/lull_flip_respite_lullhold.patch.
+
+Why Hastings does not rise on this main: in the base the wall already holds (en_breaks "never" in all six chunk
+medians, after sup_line_k, obj_taken_k and the lattice). What loses its points now is the Norman side: the Normans win
+the chunk medians 5/6 in the base and 2/6 with the switches, the dead are far below the bands on both sides (Normans
+5-7% against 10-30%, English 3-31% against 38-70%), and Harold is never killed. The knights' fight at the wall is a
+cycle of refusals and short melees (133 refusals by 12:18 in seed 1: 96 swirl and fall back, 37 come on at a walk;
+a horse body in a static melee with formed foot recoils at 0.25 per 10 s), so little killing either way.
+
 
 ## 7. Open
 
