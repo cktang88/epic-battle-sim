@@ -150,6 +150,12 @@ against a unit with `plate_mm`, by a measured energy rule:
   three points: E(t) = 55 t^1.67 J (Wierzbicki's exponent, quoted there, is 1.6).
 - Breastplates 1.5-3 mm, the maximum around 2 mm in the 15th century and rising to ~6 mm by the late 16th; limbs
   thinner (same page [V]). A 1415 harness: `plate_mm` [1.5, 2.0].
+- Dating: `plate_mm` sits only on dated types (`english_man_at_arms_1415`, `french_man_at_arms_1415`,
+  `french_knight_mounted_1415`, used by Agincourt). Full plate enclosing the body was complete by about 1420
+  (Metropolitan Museum, "Fashion in European Armor, 1400-1500" [S]; Blair, *European Armour c. 1066-c. 1700*, 1958,
+  ch. 3 [S, not seen]); Williams' thickness figures are for armour from the 15th century on (p. 172 [V]). Earlier
+  14th-century men-at-arms wore mail with plate reinforcement and coats of plates, so the generic types carry no
+  `plate_mm` and keep the protection table.
 - A normal sword or axe blow delivers 60-130 J; a particularly strong man with a two-handed axe or sword a little
   over 200 J (Williams 2003 section 9.4, as reported by Devereaux, "Punching Through Some Armor Myths", A
   Collection of Unmitigated Pedantry, 2019 [S]; the 60-130 J range is attributed to the same section by several

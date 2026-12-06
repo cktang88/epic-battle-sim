@@ -180,7 +180,7 @@
      "echelon": "battalion",
      "units": [
       {
-       "type": "english_man_at_arms",
+       "type": "english_man_at_arms_1415",
        "count": 2,
        "men": 150,
        "name": "Lord Camoys' battle (left)",
@@ -261,7 +261,7 @@
      "echelon": "battalion",
      "units": [
       {
-       "type": "english_man_at_arms",
+       "type": "english_man_at_arms_1415",
        "count": 2,
        "men": 200,
        "name": "King's battle (centre)",
@@ -342,7 +342,7 @@
      "echelon": "battalion",
      "units": [
       {
-       "type": "english_man_at_arms",
+       "type": "english_man_at_arms_1415",
        "count": 2,
        "men": 150,
        "name": "Duke of York's battle (right)",
@@ -447,7 +447,7 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms",
+         "type": "french_man_at_arms_1415",
          "count": 6,
          "men": 400,
          "name": "Vanguard (Constable's battle)",
@@ -489,7 +489,7 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms",
+         "type": "french_man_at_arms_1415",
          "count": 6,
          "men": 400,
          "name": "Vanguard (Bourbon & Orleans)",
@@ -537,7 +537,7 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms",
+         "type": "french_man_at_arms_1415",
          "count": 4,
          "men": 400,
          "name": "Main battle (Alencon)",
@@ -578,7 +578,7 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms",
+         "type": "french_man_at_arms_1415",
          "count": 4,
          "men": 400,
          "name": "Main battle (Bar & Nevers)",
@@ -621,7 +621,7 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms",
+         "type": "french_man_at_arms_1415",
          "count": 2,
          "men": 350,
          "name": "Rearguard foot (Marle, Fauquembergues)",
@@ -664,7 +664,7 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms",
+         "type": "french_man_at_arms_1415",
          "count": 2,
          "men": 350,
          "name": "Rearguard foot (the rest)",
@@ -717,7 +717,7 @@
        },
        "units": [
         {
-         "type": "french_knight_mounted",
+         "type": "french_knight_mounted_1415",
          "count": 1,
          "men": 200,
          "name": "Rear mounted",
@@ -761,7 +761,7 @@
      },
      "units": [
       {
-       "type": "french_knight_mounted",
+       "type": "french_knight_mounted_1415",
        "count": 8,
        "men": 75,
        "name": "Mounted men-at-arms (west wing)",
@@ -806,7 +806,7 @@
      },
      "units": [
       {
-       "type": "french_knight_mounted",
+       "type": "french_knight_mounted_1415",
        "count": 8,
        "men": 75,
        "name": "Mounted men-at-arms (east wing)",
