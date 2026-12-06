@@ -226,3 +226,11 @@ scratchpad lat/prof7b_waterloo.txt, prof7c_waterloo.txt): lattice 29.9 -> 23.9 s
 0.71, first pairs 2.52 -> 2.07). The contact-only sweeps (1.9 s) rarely settle before the sixth: somewhere on the field
 a pair always still moves. Identity: `battlesim eval scenarios/*.json --runs 4 --json` base vs cuts identical (timing
 keys aside). Wall 15 x 4 (lock held, shared machine): 351 -> 344 s.
+
+## Phase 3: the lean in the push contest by the cells (`lat_lean_k`, in at 0)
+
+Claim: the friend on a fighting body's back is found by the cells (within one rank interval of its rear cells) and its
+ranks enter the depth law, without a march step. Evidence: 15 x 4 at k3 (fastrel, main 2e50635 engine + the switch;
+scratchpad lat/id15_lean0.json, id15_lean1.json): lean 0 eval identical to main; lean 0 -> 1 -2.9 (threshold 40),
+Cannae 75.4 -> 77.0, Pharsalus 86.5 -> 87.9, Cynoscephalae 80.5 -> 81.8; Thermopylae 88.1 -> 85.0, Marathon 85.4 ->
+82.8, Agincourt 85.3 -> 83.9 (one of four seeds' winner English -> French). Counterfactual: the switch off is main.

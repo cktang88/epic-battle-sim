@@ -1484,6 +1484,75 @@ impl World {
         }
     }
 
+    /// (lat_lean_k, lattice_k 3) Ranks a formed foot friend standing closed up on body x's back
+    /// adds to x's weight in the push against enemy y (lattice.md 2.6, phase 3): a friend whose cells
+    /// stand within one rank interval of x's rear cells (its front rank where x's next rank would
+    /// stand, so its men lean on x's rear rank as x's own ranks lean down the file: Fruin, the
+    /// pushes add down the file; Polybius 18.30.4; Livy 22.47.4 "those who formed the rear urging
+    /// forward"), facing within 60 degrees of the way to y and on the attack, not fighting itself,
+    /// adds its ranks x its cohesion (closed files carry the weight, Polybius 18.31) x the share of
+    /// x's rear cells it touches. Replaces the box probe of combat.rs press_friend (support_push_k).
+    pub(crate) fn lat_lean_ranks(&self, x: usize, y: usize) -> f32 {
+        use crate::world::Mode;
+        if !self.lat_body(x) || self.reg.formations[self.els[x].form].file_w >= 2.0 {
+            return 0.0;
+        }
+        let l = &self.lat;
+        let ex = &self.els[x];
+        let to = (self.els[y].pos - ex.pos).norm();
+        let (s0, n, nu) = (l.start[x] as usize, l.n[x] as usize, (l.nu[x] as usize).max(1));
+        let nv = n.div_ceil(nu);
+        let rear: Vec<usize> = (s0 + (nv - 1) * nu..s0 + n).collect();
+        let reach = self.reg.formations[ex.form].rank_d;
+        let fx = |c: usize| if l.fx_ok && l.fx.len() == l.fa.len() { V2::new(l.fx[c], l.fy[c]) } else { V2::from_bearing(l.fa[c]) };
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(ex.pos, ex.width + ex.depth + 40.0, |j| nb.push(j));
+        nb.sort_unstable();
+        nb.dedup();
+        let mut used = vec![false; rear.len()];
+        let mut ranks = 0.0f32;
+        let ux = ex.pos - V2::new(l.fpx[x], l.fpy[x]);
+        for j in nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if !self.lat_pair(x, j) || o.kind != Kind::Infantry || o.mode != Mode::Attack || o.state.fleeing() || o.melee_any || self.reg.formations[o.form].file_w >= 2.0 || V2::from_bearing(o.facing).dot(to) < 0.5 || (o.pos - ex.pos).dot(to) >= 0.0 {
+                continue;
+            }
+            let uo = o.pos - V2::new(l.fpx[j], l.fpy[j]);
+            let lim = 0.5 * (l.cw[x] + l.cd[x] + l.cw[j] + l.cd[j]) + reach;
+            let mut touch = 0usize;
+            for (k, &a) in rear.iter().enumerate() {
+                if used[k] {
+                    continue;
+                }
+                let pa = V2::new(l.px[a], l.py[a]) + ux;
+                let (fa, ra) = (fx(a), fx(a).perp());
+                let hit = (l.start[j] as usize..(l.start[j] + l.n[j] as u32) as usize).any(|b| {
+                    let d = V2::new(l.px[b], l.py[b]) + uo - pa;
+                    if d.x.abs() > lim || d.y.abs() > lim {
+                        return false;
+                    }
+                    let (fb, rb) = (fx(b), fx(b).perp());
+                    let mut gap = f32::MIN;
+                    for ax in [ra, fa, rb, fb] {
+                        let ext = 0.5 * (l.cw[x] * ax.dot(ra).abs() + l.cd[x] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                        gap = gap.max(d.dot(ax).abs() - ext);
+                    }
+                    gap <= reach
+                });
+                if hit {
+                    used[k] = true;
+                    touch += 1;
+                }
+            }
+            if touch > 0 {
+                let share = (touch as f32 * l.cw[x] / ex.width.max(1.0)).min(1.0);
+                ranks += o.ranks.max(1.0) * o.cohesion.clamp(0.0, 1.0) * share;
+            }
+        }
+        ranks
+    }
+
     /// (lattice_k 3) Body i is a `lat_body` its march step moved this tick: against a formed friend
     /// that did not march, its cells give way in the lattice's contact and hard passes, the standing
     /// friend's stand (lattice_step).

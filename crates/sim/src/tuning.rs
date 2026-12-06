@@ -1978,6 +1978,13 @@ pub struct Tuning {
     /// lean exceeds its own against it: none when it drives the same way, else its own braced files.
     /// 0 = old: a friend's cells never move for another body's step.
     pub lat_push_k: f32,
+    /// (lat_lean_k, lattice_k 3) phase 3, the lean in the push contest by the cells (lattice.md 2.6):
+    /// a formed foot friend on the attack whose cells stand within one rank interval of a fighting
+    /// body's rear cells, facing the enemy, adds its ranks x cohesion x the share of the rear it
+    /// covers to the body's weight in the depth law (lattice.rs lat_lean_ranks; Fruin, the pushes
+    /// add down the file; Polybius 18.30.4; Livy 22.47.4), in place of combat.rs press_friend's box
+    /// probe (support_push_k). 0 = old.
+    pub lat_lean_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -3386,6 +3393,7 @@ impl Default for Tuning {
             loose_gw_k: 1.0,
             lattice_k: 3.0,
             lat_push_k: 0.0,
+            lat_lean_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

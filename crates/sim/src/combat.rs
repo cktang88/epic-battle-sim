@@ -3721,6 +3721,9 @@ impl World {
         } else {
             0.0
         };
+        // (lat_lean_k, lattice_k 3) the friend on its back found by the cells, not the box probe:
+        // one whose cells stand closed up on this body's rear cells (lattice.rs lat_lean_ranks)
+        let sup_ranks = if self.tun.lat_lean_k > 0.0 && fx.push_depth && asp_x == Aspect::Front && ex.kind == Kind::Infantry && self.lat_body(x) { self.lat_lean_ranks(x, y) } else { sup_ranks };
         let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + (ex.ranks + sup_ranks).min(50.0) / self.tun.depth_n0).dln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
         // (depth_phys_k) the shove as the files' summed leaning force: each man leans on the back of
         // the man before him and the pushes add down the file ("the domino effect of people leaning

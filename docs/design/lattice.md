@@ -511,6 +511,17 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   machine shared): 351 -> 344 s: the lattice step is a fifth of a k3 run; movement (cell_resolve, give-way, 29 s)
   and the k0 phases are the rest.
 
+- Phase 3, the lean in the push contest: `lat_lean_k` (engine default 0; 0 byte-identical, eval 15 x 4 `--json` vs
+  main 2e50635). In the push of a body x in front contact with y (combat.rs, the depth law), the friend on x's back
+  is found by the cells instead of combat.rs press_friend's box probe (support_push_k, parked): a formed foot friend on
+  the attack, not fighting itself, facing within 60 deg of the way to y, whose cells stand within one rank interval
+  (its formation's rank_d) of x's rear-row cells (its front rank where x's next rank would stand, so its men lean as
+  x's own ranks do: Fruin, the pushes add down the file; Polybius 18.30.4; Livy 22.47.4), adds its ranks x its
+  cohesion (closed files, Polybius 18.31) x the share of x's rear cells it touches to x's ranks in the law. It needs
+  no march step (unlike `lat_push_k`): a support stood closed up by sup_hold leans too. 15 x 4 at k3, lean 0 -> 1
+  (same build): -2.9 (threshold 40): Cannae +1.6, Pharsalus +1.4, Cynoscephalae +1.3, Austerlitz +0.8; Thermopylae
+  -3.0, Marathon -2.6, Agincourt -1.4, Zama -0.9, Waterloo -0.7. Not yet gated (24 seeds, inv, audits).
+
 ## 7. Measurements
 
 Phase 1 (on 1fbe879):
