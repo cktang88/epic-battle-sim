@@ -1440,6 +1440,21 @@ impl World {
                         best = Some((el.pos, d));
                     }
                 }
+                // (post_stay_k) he stays with the body of his post he is with while it is in the fight
+                if self.tun.post_stay_k > 0.0 && best.is_some() && l.pos != V2::ZERO {
+                    if let Some(b) = self.leader_with(l.pos, side) {
+                        let eb = &self.els[b];
+                        let ut = &self.reg.unit_types[eb.ut];
+                        let ok = eb.fighting()
+                            && self.cmds[post].all_elements.contains(&b)
+                            && !ut.skirmisher
+                            && !matches!(eb.kind, Kind::Chariot | Kind::Artillery | Kind::Engine | Kind::Elephant)
+                            && (!horse_only || eb.kind == Kind::Cavalry);
+                        if ok {
+                            best = Some((eb.pos, eb.nearest_enemy.map(|x| x.1).unwrap_or(1e9)));
+                        }
+                    }
+                }
             }
             // a commander's post is behind the bulk of his command: use the median position, so a
             // detached column far away does not drag him (Hydarnes' column at Thermopylae)

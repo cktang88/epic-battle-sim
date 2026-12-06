@@ -2711,6 +2711,20 @@ pub struct Tuning {
     /// foot 16 m off, 22 m down the slope, wheeled after it and was taken in the rear
     /// (circ_hastings_report.md, phase pass). 0 = old.
     pub hold_station_k: f32,
+    /// (post_stay_k) 1 = a leader who leads from the front stays with the body he is with while it is
+    /// still in the fight (of his post, not fleeing, and for a mounted commander posted with horse,
+    /// horse): he does not ride over to whichever body of his post is nearest the enemy each time
+    /// that changes. A lord fought among his own household (WP II.17-18: William with his own
+    /// knights, three horses killed under him), and chief_shield_k's share s = ln(1 - P_w) /
+    /// ln(1 - P_f) is calibrated against P_f, the per-battle death chance of one front-rank file
+    /// (one body's front band, ~20% dead in a winning army: Krentz, GRBS 26, 1985; leader_risk.md 2-3).
+    /// Moving to the body nearest the enemy every tick summed the front-band losses of every body
+    /// he passed through: Hastings seed 1, William was with 13 knight bodies by 10:47 and his
+    /// unshielded hazard (sum of their front-band loss fractions) reached ~2.2 against the law's
+    /// -ln(1 - 0.27) = 0.31 for a whole battle; killed in 8 of 24 seeds, the Norman army breaking
+    /// within 35 min each time. He goes to the nearest body again once his is out of the fight
+    /// (routing, broken, gone). 0 = old.
+    pub post_stay_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -3443,6 +3457,7 @@ impl Default for Tuning {
             respite_k: 0.0,
             lull_hold_k: 0.0,
             hold_station_k: 0.0,
+            post_stay_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,
