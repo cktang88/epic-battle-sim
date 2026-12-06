@@ -3433,7 +3433,7 @@ impl Default for Tuning {
             lattice_k: 3.0,
             lat_push_k: 0.0,
             lat_lean_k: 0.0,
-            lat_mixed_k: 0.0,
+            lat_mixed_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
