@@ -366,3 +366,14 @@ attack on a named command ('keep' is the default deploy) and on fighting bodies,
 fight was re-spread every 90 s, and its rank band (two depths + 5 m) caught bodies queued one behind another. Now:
 only on the order's issue, only bodies not fighting, only footprints overlapping along the front as well as across
 it. Cynoscephalae seeds 0-3: 80.8 (base 81.5); Marathon s1-4 FAR / CLUTTERED 0.096 / 0.069 with all three on.
+
+**Gate 2** (frozen d131853; base vs keep_dress_k 1 + sup_mutual_k 1 + sup_cycle_k 1; 15 x 24 local, six 4-seed
+chunks): **+4.6** (threshold 16): Pharsalus 81.2 -> 84.2, Leuctra 76.3 -> 78.8, Thermopylae 88.2 -> 89.9, Hydaspes
++1.1, Gaugamela +1.0, Marathon 85.2 -> 85.3; Austerlitz -1.7, Hastings -1.5, Pydna -0.7, Zama -0.7. `inv` 15 x 1-4:
+0 (60 runs). Formation audit s1-2: FAR 0.130 -> 0.112, CLUTTERED 0.058 -> 0.047, MISFACED 0.024 -> 0.026 (Marathon
+0.162 / 0.139 -> 0.087 / 0.031, Cynoscephalae FAR 0.140 -> 0.051, Leuctra 0.315 -> 0.078; Hydaspes 0.037 -> 0.095 and
+Pydna 0.009 -> 0.053 up). Realism audit s1-2 (--cells): overlap 0 / 0, rout_thru 0.09 -> 0.06 better; holes 18.46 ->
+20.01, spread 242 -> 254, idle_off 4.38 -> 4.60, face3 298.3 -> 299.8 worse, per battle mixed at two seeds (holes up
+at Cannae, Waterloo, Pydna, Hydaspes; down at Austerlitz, Hastings, Cynoscephalae). **Not flipped**: the rule asks the
+realism audit no worse. Flip patches parked (/tmp/claude-0/dpm/mpa/flip_keep_dress_k.patch, flip_sup_mutual_k.patch,
+flip_sup_cycle_k.patch, each a value line on main); until then BSIM_TUNE='{"keep_dress_k":1,"sup_mutual_k":1,"sup_cycle_k":1}'.
