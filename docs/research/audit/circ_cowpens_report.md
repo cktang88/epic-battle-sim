@@ -441,3 +441,36 @@ or a friend of the outflanked body stands within 30 m of that flank (overhang_wr
 Cowpens 24 seeds (0-23): base 67.1 (us 19 of 24 over the two runs), cav_overlap_k alone 70.0 (us 21; drag_r_routed
 0.95 -> 0.97, k_washington_dragoons 0.48-0.75 -> 0.57); with retire_round_k + recharge_k + impact_rel_k 72.7 (us 23,
 br_breaks 0.97, k_dragoons_militia 0.24, dp_washington_br_right 0.12). Not gated yet.
+
+### Gate: retire_round_k + recharge_k + impact_rel_k (cow2_, local, frozen 5ea7310 = 4d200dd + retire_round_k)
+
+| | base | all three at 1 |
+|---|---|---|
+| Cowpens 24 seeds (gate chunks, seed0 0-20) | 67.2 | **71.4** (+4.2) |
+| Cowpens 24 seeds (single-battle evals, seeds 0-23) | 67.1, us 18 | 71.4, us 22 |
+| 15 battles x 24 seeds, summed delta | | **+2.7** (threshold 16): Waterloo +1.3, Leuctra +1.2, Gaugamela +0.6, Marathon +0.5; Hastings -3.0, Austerlitz -0.6 |
+| `battlesim inv` 15 x seeds 1-4 | | 0 everywhere |
+| eval 15 x 4 --json at 0 vs main 4d200dd | identical | |
+| Realism audit (--cells, seeds 1-4, 300 s snaps, sum over 15) | | holes 20.8 -> 17.9, rout_thru 0.045 -> 0.018, spread 240 -> 237, drift_idle 29.7 -> 29.3, xcell_f 0.060 -> 0.043, xself 15.3 -> 14.7, face 101 -> 101; **idle_off 4.12 -> 5.44** (Pydna 0.36 -> 0.80, Zama 0.26 -> 0.64, Agincourt 0.10 -> 0.29), melee_far 0.020 -> 0.035 |
+| Formation audit (seeds 1-4), fault share | | **FAR 0.106 -> 0.121**, CLUTTERED 0.050 -> 0.053, MISFACED 0.025 -> 0.026 (Cowpens FAR 0.045 -> 0.077, CLUTTERED 0.054 -> 0.017; Marathon FAR 0.193 -> 0.009, Thermopylae 0.062 -> 0.123: four seeds swing whole trajectories) |
+
+Phase effect at Cowpens (24 seeds, base -> all three): British army break median 07:25 -> 07:36-07:40 (br_breaks
+0.85 -> 0.86-1.00; history ~07:50-08:00), howard_contact 0.86 -> 0.95, k_line_howard 0.38 -> 0.46, k_bayonet 0.36 ->
+0.56, k_dragoons_militia 0.09 -> 0.46 (the 17th now reaches the retiring militia), k_washington_dragoons 0.48 -> 0.63.
+With cav_overlap_k as well, 72.7 (us 23).
+
+**Not flipped.** The score gate passes and inv is 0, but the user's flip rule needs the realism and formation audits
+no worse, and idle_off and the formation FAR share rise (whether that is the four-seed trajectory noise visible at
+Marathon or a real cost is not settled at 4 seeds). Flip patch kept: /tmp/claude-0/dpm/cow2_flip_rci_parked.patch
+(three value lines in tuning.rs).
+
+### Still open
+
+- **British break timing.** The companies still rout one by one at 07:06-07:20 with all four switches (seeds 1-4: the
+  7th Foot's left company at 07:06-07:08 in three of four). Seed 1 (retire_round_k): it starts at morale 0.74, loses
+  14 of 85 (16%) at 07:03-07:07 to the militia's fire and a bout, loss drain 0.03-0.06/min, Wavering at 07:08 (0.38).
+  That is the loss drain at low loss (the cohesion-collapse owner), not the militia's route.
+- **The militia's flank.** By the shorter-way rule, the battalion before Howard's right (bn 1, x 945) goes round
+  Howard's right end and behind the line to its point; Morgan's plan sent all of it round the left. Both are the same
+  rule; the sources do not say which way bn 1 went, and the retirement point is behind the left.
+- **cav_overlap_k** is not gated (only one gate at a time on the shared machine).
