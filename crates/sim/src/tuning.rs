@@ -2884,6 +2884,10 @@ pub struct Tuning {
     /// With obj_taken_k 2, a parent command with no commander of its own (a grouping, as Pydna's
     /// 'rom_main') is commanded by the nearest command above it that has one (there Paullus): 0 = old,
     /// such a command was never sent on (no leader to send it).
+    /// 2 = also: an attack on an enemy command none of whose bodies still stands in the field (all
+    /// broken, fled or gone) is done as a place taken is: sent on against the nearest enemy within the
+    /// commander's 1500 m look, or, with none, holds its ground (Pydna s3, footing_k: Ala dextra Idle
+    /// under 'Attack Agema' 16:45 to dark with every Macedonian foot body broken).
     pub obj_done_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil

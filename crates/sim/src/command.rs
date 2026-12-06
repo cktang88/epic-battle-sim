@@ -1694,6 +1694,18 @@ impl World {
                 } else {
                     par
                 };
+                // (obj_done_k >= 2) an attack on an enemy command none of whose bodies still stands in the
+                // field (every one broken, fled or gone) has ended as an attack on a place taken does: there
+                // is no "until it breaks" left in it (Pydna s3 with footing_k: Ala dextra stood 26-29 bodies
+                // Idle under 'Attack Agema' from 16:45 to dark, every Macedonian foot body broken by then)
+                let gone_foe = self.tun.obj_done_k >= 2.0
+                    && self.cmds[c].order.as_ref().map(|o| {
+                        o.distributed && o.ready_t <= self.t && o.spec.kind == OrderKind::Attack && match &o.spec.target {
+                            Some(Target::Named(n)) => self.cmd_ix.get(n).map(|&tc| self.cmds[tc].side != side && !self.cmds[tc].all_elements.iter().any(|&e| self.els[e].fighting())).unwrap_or(false),
+                            _ => false,
+                        }
+                    }).unwrap_or(false);
+                let done = done || gone_foe;
                 if done && par.is_some() {
                     let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
                     // (a body still marching up does not hold the others: every body that stands is on
@@ -1750,6 +1762,16 @@ impl World {
                             let note = format!("objective taken: on against {}", self.cmds[ecmd].name);
                             self.event("objective", side as i32, c as i32, -1, format!("{} sends {} on against {}", self.leader_name(p), self.cmds[c].name, self.cmds[ecmd].name));
                             self.send_order(Some(p), c, spec, note);
+                            continue;
+                        }
+                        // (obj_done_k >= 2) the enemy it was sent against is gone and none stands within the
+                        // reach the commander looks: the attack is over, the command holds its ground
+                        if gone_foe {
+                            let p = par.unwrap();
+                            self.cmds[c].last_initiative_t = self.t;
+                            let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
+                            self.event("objective", side as i32, c as i32, -1, format!("{}: the enemy before {} is gone; it holds its ground", self.leader_name(p), self.cmds[c].name));
+                            self.send_order(Some(p), c, spec, "the enemy before it gone: hold".to_string());
                             continue;
                         }
                     }
