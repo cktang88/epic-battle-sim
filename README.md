@@ -746,6 +746,15 @@ heldout/           held-out validation battles and results
    frontal fight (8-12 of 32 before 08:30; none did, BC 3.93-94) and now pay for it at the break; Agincourt's outcome
    is bimodal by seed, and under `respite_k` the King's battle can break before a charge in a lull whose timer has run
    out (circ_pharsalus_report.md, circ_agincourt_report.md).
+6d. Followed up: the 4-seed audit puts the holes rise of 6b down to seed noise (base / pair / all three 20.3 / 20.5 /
+   19.9). What stays worse is idle bodies facing away from their command (idle_off 4.1 / 5.0 / 5.2, the pair up in all
+   four seeds), so none of the three is on yet (formation_audit_report.md 6). Caesar's first line at Pharsalus is
+   never relieved: each of his lines is its own command, so the line behind is not a reliever, and the cohorts break
+   on the loss drain of the frontal fight. Letting the sibling line relieve (and cover the relieved body), or
+   counting a line in the intervals as a support, leaves the number of routs unchanged (56 / 53 / 56 in 8 seeds), so
+   the open question is the exchange rate itself. Under `respite_k`, the French win at Agincourt (3 of 8 seeds)
+   because their deep columns recover face to face while the English archers they push back do not
+   (circ_pharsalus_report.md, circ_agincourt_report.md).
 7. Queued battle work: Hastings, Hydaspes, Cynoscephalae and Cannae deep passes; Leuctra's Spartiate rally; the
    Cannae line resting on the river; Gaugamela's gap check; Waterloo's Vivian/Vandeleur move and Prussian timings;
    Agincourt's vanguard in the press.
