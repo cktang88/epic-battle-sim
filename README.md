@@ -777,13 +777,14 @@ heldout/           held-out validation battles and results
   Duke William dies in 14 of 24 runs: not a calibration fault (his hazard per unit of loss is below the law's), but
   exposure, riding with six knight bodies in turn as each bleeds 25-39% against the wall by noon. The leader checks and the feigned flights follow from the early break
   (circ_hastings_report.md, Deep pass 2).
-- **Cowpens (71.7, 24 seeds on 4e9700b):** the British army breaks at 07:19-07:54 (median 07:28) against ~07:50-08:00,
-  so every keyframe after 07:35 fails: the front-line companies rout one by one at 07:06-07:12 at 25-30% loss. The
-  charge loop behind part of it (a company crashing 25 times in 4 min into a militia battalion stepping back facing
-  it) is fixed by `recharge_k` (landed at 0; suite +2.6 at 24 seeds, Cowpens itself -1.3, so not flipped); the
-  company still follows the militia across Howard's front and is shot in flank, and Washington's horse loses the
-  horse fight to the 17th Light Dragoons in 6 of 24 seeds because a horse fight counts only the men in the contact
-  width (circ_cowpens_report.md, Deep pass).
+- **Cowpens (67.1 at 24 seeds on 4d200dd, lattice):** the militia's ordered retirement ran straight at Howard's line
+  and its cells bent through a 17 m interval with a British company 1 m off it (seed 1, routing 07:14); the drill
+  passes a line only through openings it makes (Reglement 1791, Dundas 1788). `retire_round_k` (round the end of a
+  standing friendly line) and `cav_overlap_k` (the wider horse line's overlapping files count in the horse fight,
+  Warnery 1798) are in at 0. With `recharge_k` and `impact_rel_k` the three gate +2.7 (15 x 24) and lift Cowpens to
+  71.4, inv 0, but idle_off and the formation FAR share rise, so they are not flipped. The British companies still
+  rout one by one at 07:06-07:20 on the loss drain, so the army breaks at ~07:36-07:40 against ~07:50-08:00
+  (circ_cowpens_report.md, Deep pass 2).
 - **Leuctra (73.8 at 24 seeds):** the fight round the king kills too few: the column's blows give the Spartiates
   about 1-1.5 casualties a minute (51 in the whole fight against Xenophon's ~400), so Cleombrotus is rarely struck
   and the Lacedaemonian toll comes from the allies' rout at their camp and the horse's pursuit off the map until
