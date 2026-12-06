@@ -1413,6 +1413,13 @@ pub struct Tuning {
     /// was only won while that horse was held in a long melee). Adopted (default 1) with cv_halt_k
     /// (horse at the halt gives way to a foot charge) and cv_evade_k: cavalry_decision_report.md.
     pub cav_decide_k: f32,
+    /// (cav_overlap_k) 1 = in cav_decide's horse fight the wider line's files beyond the other's front,
+    /// up to the other's depth, wheel onto its flank at the shock and add their weight (the side's
+    /// pressure per engaged metre of front): a 41 m line of 81 Continental dragoons against 47 of the
+    /// 17th on 24 m (Cowpens s5) no longer loses on the 24 m in contact alone. Warnery, Remarks on
+    /// Cavalry (1798) [V]: outflanking, 'extending the front, until it exceeds the length of that
+    /// occupied by them', and a wing outflanked overthrows the best horse. combat.rs cav_overlap. 0 = old.
+    pub cav_overlap_k: f32,
     /// (wheel_room_k) 1 = a horse body that would give way in cav_decide's quick rule but has no room
     /// to wheel and face about (free ground beside it, on either flank, narrower than its own front:
     /// Polybius 12.18.3 [V]; World::wheel_room) does not turn: the fight is fought out by the drain.
@@ -3320,6 +3327,7 @@ impl Default for Tuning {
             cav_decide_k: 1.0,
             wheel_room_k: 1.0,
             cav_melee_s: 60.0,
+            cav_overlap_k: 0.0,
             eleph_horse_k: 1.0,
             occ_k: 1.0,
             push_files_k: 1.0,

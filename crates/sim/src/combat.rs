@@ -3427,6 +3427,9 @@ impl World {
             return;
         }
         let (wa, wb) = (p_a.max(1e-3), p_b.max(1e-3));
+        // (cav_overlap_k) the files of the wider line beyond the other's front wheel onto its flank at the
+        // shock and fight there as well (Warnery, Remarks on Cavalry, 1798)
+        let (wa, wb) = if self.tun.cav_overlap_k > 0.0 { (wa + self.cav_overlap(a, b, wa), wb + self.cav_overlap(b, a, wb)) } else { (wa, wb) };
         // the side with less weight in the contact gives way, as the side behind on pressure loses a
         // bout on foot (bout_luck 0)
         let (l, w) = if wa < wb { (a, b) } else { (b, a) };
@@ -3483,6 +3486,51 @@ impl World {
             }
         }
         true
+    }
+
+    /// (cav_overlap_k) The weight horse body `x` (weight `p` in the contact) adds in a horse fight with `y`
+    /// by outflanking it: its files beyond y's front on either side, up to y's depth (the length of the
+    /// flank they wheel onto), fighting as its engaged files do -- `p` per engaged metre of front.
+    /// A side is not overlapped where x's own front there is held by another enemy, or where a friend of
+    /// y stands within 30 m of its flank (overhang_wrap's tests). Warnery, Remarks on Cavalry (1798,
+    /// archive.org remarks-on-cavalry-1798) [V]: 'The most simple manner of gaining an enemy's flank,
+    /// is by extending the front, until it exceeds the length of that occupied by them, which is called
+    /// outflanking'; Haddick's hussars 'outflanked ... at length by half a squadron', were 'fronted,
+    /// charged, and dispersed'; 'a wing out flanked' among the accidents that overthrow the best horse.
+    fn cav_overlap(&self, x: usize, y: usize, p: f32) -> f32 {
+        let (ex, ey) = (&self.els[x], &self.els[y]);
+        let xo = self.obb_of(x);
+        let (u, v) = xo.local(ey.pos);
+        if v <= 0.0 {
+            return 0.0;
+        }
+        let (hw, half_y) = (0.5 * ex.width, 0.5 * ey.width);
+        let mut left = (u - half_y + hw).max(0.0);
+        let mut right = (hw - (u + half_y)).max(0.0);
+        for &(j, _) in &ex.contacts {
+            let j = j as usize;
+            if j == y || self.els[j].state.fleeing() {
+                continue;
+            }
+            if xo.local(self.els[j].pos).0 < u {
+                left = 0.0;
+            } else {
+                right = 0.0;
+            }
+        }
+        let yo = self.obb_of(y);
+        for (k, f) in self.els.iter().enumerate() {
+            if k == y || f.side != ey.side || !f.active() || f.state.fleeing() || self.obb_of(k).gap(&yo) > 30.0 {
+                continue;
+            }
+            if xo.local(f.pos).0 < u {
+                left = 0.0;
+            } else {
+                right = 0.0;
+            }
+        }
+        let eng = (ex.width - left - right).max(1.0);
+        p * (left.min(ey.depth) + right.min(ey.depth)) / eng
     }
 
     /// If x's frontage overlaps y's beyond the engaged width, x's free wing files curl around y's flank.

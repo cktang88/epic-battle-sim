@@ -422,3 +422,22 @@ Seed 1 with it: bn 1 goes round Howard's right (the shorter way from x 945) and 
 07:21; bn 3 goes round the left; bn 2 now works east along Howard's front, but a British company re-charges it at the
 run every time the gap opens (7th Foot coy 2 and Legion infantry 1 'Charging' at 07:10-07:11), so it stays in contact
 for 25 min and routs at 07:28. That is the charge loop of Deep pass 1 (`recharge_k`, `impact_rel_k`).
+
+### Washington's horse against the 17th: outflanking (cow2_)
+
+Deep pass 1 found the missing rule (a horse fight weighs only the men in the contact width) but no source. Warnery,
+*Remarks on Cavalry* (1798; archive.org remarks-on-cavalry-1798, OCR read) [V]: 'The most simple manner of gaining an
+enemy's flank, is by extending the front, until it exceeds the length of that occupied by them, which is called
+outflanking'; at the pond (Haddick's hussars) 'our squadrons ... outflanked them, at length by half a squadron;
+fronted, charged, and dispersed them'; and among the accidents that throw even the best horse back, 'a wing out
+flanked'. The engine has the foot form of this (`overhang_wrap`: free wing files curl round the flank over ~3 min of
+contact), which a horse fight decided in about a minute (cav_decide, cav_melee_s 60) never reaches.
+
+**`cav_overlap_k`** (combat.rs cav_overlap; in the engine at 0): in cav_decide each side adds the weight of its files
+beyond the other's front on either side, up to the other's depth (the length of the flank they wheel onto), at its
+own pressure per engaged metre of front; a side is not overlapped where its own front there is held by another enemy
+or a friend of the outflanked body stands within 30 m of that flank (overhang_wrap's tests). No new number.
+
+Cowpens 24 seeds (0-23): base 67.1 (us 19 of 24 over the two runs), cav_overlap_k alone 70.0 (us 21; drag_r_routed
+0.95 -> 0.97, k_washington_dragoons 0.48-0.75 -> 0.57); with retire_round_k + recharge_k + impact_rel_k 72.7 (us 23,
+br_breaks 0.97, k_dragoons_militia 0.24, dp_washington_br_right 0.12). Not gated yet.
