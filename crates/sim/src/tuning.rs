@@ -3457,7 +3457,7 @@ impl Default for Tuning {
             respite_k: 0.0,
             lull_hold_k: 0.0,
             hold_station_k: 0.0,
-            post_stay_k: 0.0,
+            post_stay_k: 1.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,
