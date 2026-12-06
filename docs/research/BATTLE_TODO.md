@@ -646,6 +646,11 @@ when they land work. Keep entries short and link to the audit report.
 - [done nobay_k, dm_] Men without bayonets do not stand in a bayonet fight: militia-British contact 17-184 -> 9-58 body-min (seeds 1-8); 16 seeds 72.2 -> 72.5, us 16 of 16 (circ_cowpens_report.md). Was: P3 is the first divergence that matters. The British charge the militia at 07:03, and battalions that have not yet fired both volleys are held in a bayonet melee for up to 20 min (60-250 body-minutes in 7 of 8 seeds) instead of Tarleton's 'after a short contest, were dislodged'. Needs: fire-and-fall-back bodies giving way before a charge, and foot without bayonets not standing in a bayonet fight.
 
 ### Thermopylae (80.1), Pharsalus (85.1) (eb95df5 16 seeds)
+- [done marsh] Thermopylae land cover: the marsh between the road and the sea through the pass ('to the east of the road
+  there is nought but marshes and sea', Hdt. 7.176, Godley's Loeb p. 493 [V]) and a 30 m wadable shore on the sea's edge
+  (7.223: 'thrust into the sea'). Re-gated at the lattice default (main 2e50635): 8 seeds 86.13 -> 87.99 (Persians
+  win 7/8 -> 8/8); inv 0 on 15 x 1-4; realism audit --cells seeds 1-2 Thermopylae no worse (holes 0.155 -> 0.04,
+  spread 8.35 -> 7.15, xself 0.47 -> 0.41, face3 5.70 -> 5.75 within the seed spread 4.9-6.6). land_cover.md 5.
 - [done eecdf21] Pharsalus circumstances: Pompey's horse raw (experience 0.06; Plut. Pomp. 71.5, Caes. 45.3, Appian
   2.76); the 600 horse by the Enipeus cited to Frontinus 2.3.22. 32 seeds 74.0 -> 72.3 (noise). circ_pharsalus_report.md.
 - [open terrain] Real ground built and parked (/tmp/claude-0/dpm/terrain_thermopylae.patch; terrain_sources.md):

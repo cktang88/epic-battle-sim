@@ -336,6 +336,8 @@
      ]
     ]
    },
+   {"terrain": "shallows", "note": "The shelving, soft shore of the Malian Gulf along the 480 BC shoreline: 'to the east of the road there is nought but marshes and sea' (Herodotus 7.176, Godley's Loeb vol. III p. 493 [V]); in the last fight 'many of them were thrust into the sea and there drowned' (7.223 [V]). A 30 m band on the sea polygon's edge, half on the land and half in the water, where men can wade [U: the width].", "shape": "line", "pts": [[0, 100], [800, 320], [1000, 265], [1300, 235], [1600, 290], [1700, 295], [1900, 300], [2200, 325], [2400, 340], [2600, 300], [2900, 200], [3500, 150]], "width": 30},
+   {"terrain": "marsh", "note": "Herodotus 7.176 (Godley, Loeb vol. III p. 493 [V]): 'To the west of Thermopylae rises a high mountain inaccessible and precipitous, a spur of Oeta; to the east of the road there is nought but marshes and sea. In this pass are warm springs for bathing'. Godley's note: the road runs east-west, so Herodotus' 'east' is the seaward side. The ground between the road's seaward edge and the shore is marsh from the West Gate (x 800) to the East Gate (x 2600); 7.223 [V]: in the last fight 'many of them were thrust into the sea and there drowned'. The pass's firm ground at the wall is now the road and the strip to the cliff (~60 m of the 120 m between sea and cliff).", "shape": "poly", "pts": [[800, 320], [1000, 265], [1300, 235], [1600, 290], [1700, 295], [1900, 300], [2200, 325], [2400, 340], [2600, 300], [2600, 376], [2200, 361], [1700, 351], [1300, 336], [800, 348]]},
    {
     "terrain": "road",
     "shape": "line",
