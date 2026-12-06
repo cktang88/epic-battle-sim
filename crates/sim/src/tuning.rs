@@ -2767,6 +2767,15 @@ pub struct Tuning {
     /// while their column was ordered on to Sokolnitz). A body cannot be behind a body that is
     /// behind it; the first of the ring to look marches on and the rest follow. 0 = old.
     pub sup_cycle_k: f32,
+    /// (sup_mutual_k) 1 = a body does not halt behind a friend (sup_hold_k, march_hold_k) when that
+    /// friend is itself marching and the body stands across the friend's own way (to the next point
+    /// of its route, else its waypoint, else its goal): it is before that friend, not behind it, and
+    /// "a body cannot be behind a body that is behind it" (sup_cycle_k) holds for a friend held by
+    /// its march as for one held by a halt. It marches on and the march's own side-step and oblique
+    /// take it past. 0 = old: the pair stood for good (Marathon s1 with keep_dress_k 1: Athenian
+    /// left 1-2 Idle behind the centre's taxis 1 at (2035,915) 08:46-09:58 while that taxis, routed
+    /// round the marsh by path_k through (2070,1010), stood 'Moving' blocked by them).
+    pub sup_mutual_k: f32,
     /// (sup_line_k) 1 = sup_hold_k's halt on the attack march only behind the line it supports: a
     /// formed friend of its own command, or one drawn up ahead of it (deployed_ahead: the line in
     /// front, Livy 8.8.9-10). Any other formed friend standing across its way -- another command's
@@ -2788,6 +2797,20 @@ pub struct Tuning {
     /// wing marched from y 1022 to 509, 450 m beyond that wing, 13:30-13:46, while allied hoplites
     /// 6-7 were held on the Theban column's flank; circ_leuctra_report.md 13).
     pub keep_arr_k: f32,
+    /// (keep_dress_k) 1 = a command's order with deploy 'keep' does not keep a pile: bodies of the
+    /// command that stand across one another (their fronts overlapping across the order's front, and
+    /// within two of their own depths + 5 m of each other along it: in each other's ranks, not a
+    /// second line at a support gap) are dressed out side by side into line, each beside the one
+    /// before it at the 3 m dressing tolerance (line_dressing.md), the line's centre kept, before the
+    /// arrangement is carried to the aim point (command.rs distribute). Taxeis that have converged on
+    /// one enemy in the pursuit and the wheel re-form their line before going on: after the wings won,
+    /// the Athenians "drew the two wings together" and then fought the centre (Hdt 6.113 [S],
+    /// synagagontes ta kerea); a phalanx re-forms its ranks before it advances again (Xen. Anab.
+    /// 1.10.10 [S]: the Greeks re-formed their line, "anaptyxantes", before the second advance). 0 = old:
+    /// the pile was carried as the arrangement, so its slots lay within metres of one another and the
+    /// bodies queued behind each other in sup_hold (Marathon s1 08:46-09:46: Plataeans and Athenian
+    /// left 2-4 Idle behind friends with slots 2567-2588,840-867; formation FAR 0.162).
+    pub keep_dress_k: f32,
     /// (refuge_safe_k) 1 = a side's (or command's) refuge that is a camp to hold (not ships to board)
     /// protects those who reach it: fugitives inside it stop there, re-form while the enemy is not
     /// on them, and do not give themselves up as cut off (morale.rs surrender_phase); pursuers,
@@ -3370,8 +3393,10 @@ impl Default for Tuning {
             close_fix_k: 1.0,
             sup_hold_k: 1.0,
             sup_cycle_k: 0.0,
+            sup_mutual_k: 0.0,
             sup_line_k: 1.0,
             keep_arr_k: 0.0,
+            keep_dress_k: 0.0,
             refuge_safe_k: 0.0,
             obj_taken_k: 2.0,
             march_hold_k: 1.0,

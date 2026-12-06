@@ -449,6 +449,22 @@ impl World {
                         let r = rotv(kid_pos(self, k) - centroid);
                         slots.push(target + r - fwd * head);
                     }
+                    if self.tun.keep_dress_k > 0.0 {
+                        // (keep_dress_k) a pile is dressed into line, not kept
+                        let mut ls: Vec<(f32, f32, f32, f32)> = Vec::new();
+                        let mut ix: Vec<usize> = Vec::new();
+                        for (n, k) in kids.iter().enumerate() {
+                            if let Child::El(e) = k {
+                                let r = slots[n] - target;
+                                ls.push((r.dot(right), r.dot(fwd), kid_w(self, k), self.els[*e].depth));
+                                ix.push(n);
+                            }
+                        }
+                        let lat = dress_pile(&ls, 3.0);
+                        for (m, &n) in ix.iter().enumerate() {
+                            slots[n] = slots[n] + right * (lat[m] - ls[m].0);
+                        }
+                    }
                 }
             }
             DeployKind::Line | DeployKind::Echelon | DeployKind::Lines | DeployKind::Column => {
@@ -2297,6 +2313,36 @@ impl World {
 }
 
 /// (plan_transit) a scripted order for c, or (plan_waits 2) for a command under it, is with the courier
+/// (keep_dress_k) Bodies given as (across, along, width, depth) on an order's front: those whose
+/// fronts overlap across it and that stand within two of their own depths + 5 m of one another
+/// along it (the same rank, not a second line) are dressed out side by side, each beside the one
+/// before it at `interval`, taken left to right; the shift is then re-centred so the line keeps its
+/// centre. Returns the new across positions; bodies that overlap nothing are moved only by the
+/// re-centring, and nothing at all when no body overlaps.
+fn dress_pile(b: &[(f32, f32, f32, f32)], interval: f32) -> Vec<f32> {
+    let mut out: Vec<f32> = b.iter().map(|x| x.0).collect();
+    let mut ord: Vec<usize> = (0..b.len()).collect();
+    ord.sort_by(|&p, &q| b[p].0.partial_cmp(&b[q].0).unwrap_or(std::cmp::Ordering::Equal).then(p.cmp(&q)));
+    let mut moved = false;
+    for (n, &q) in ord.iter().enumerate() {
+        for &p in &ord[..n] {
+            let rank = (b[q].1 - b[p].1).abs() < 0.5 * (b[p].3 + b[q].3) + 2.0 * b[p].3.max(b[q].3) + 5.0;
+            let need = out[p] + 0.5 * (b[p].2 + b[q].2) + interval;
+            if rank && out[q] < need - interval {
+                out[q] = need;
+                moved = true;
+            }
+        }
+    }
+    if moved {
+        let shift = (0..b.len()).map(|n| out[n] - b[n].0).sum::<f32>() / b.len() as f32;
+        for o in out.iter_mut() {
+            *o -= shift;
+        }
+    }
+    out
+}
+
 fn chain_has_mail(w: &World, c: usize) -> bool {
     let mut st = vec![c];
     while let Some(x) = st.pop() {

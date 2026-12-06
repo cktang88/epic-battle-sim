@@ -2516,6 +2516,8 @@ impl World {
             }
             c == i
         };
+        // (sup_mutual_k) nor behind a friend held up by itself
+        let ring = ring || self.mutual_block(i, k);
         let t = self.t;
         // (sup_line_k) halted behind a friend that is not its line (another command's body at its own
         // post), half a minute more and it marches round that body's nearer open flank, as it would
@@ -2623,6 +2625,22 @@ impl World {
             }
         }
         None
+    }
+
+    /// (sup_mutual_k) Friend `k`, marching, has body `i` standing across its own way (to the next
+    /// point of its route, else its waypoint, else its goal): `i` is not behind `k` but before it,
+    /// and halting there holds both for good. The two-body case of sup_cycle_k's ring, with the
+    /// friend held by the march's own block rather than by a halt.
+    pub(crate) fn mutual_block(&self, i: usize, k: usize) -> bool {
+        if self.tun.sup_mutual_k <= 0.0 {
+            return false;
+        }
+        let ek = &self.els[k];
+        if ek.act != Act::Moving || ek.sup_hold || ek.state.fleeing() {
+            return false;
+        }
+        let tk = ek.route.front().or(ek.via.front()).copied().unwrap_or(ek.goal);
+        self.friend_across_way(k, tk).map(|(m, _)| m == i).unwrap_or(false)
     }
 
     /// (sup_hold_k) The nearest formed friend standing across body `i`'s way to `to`, and the gap
@@ -3289,6 +3307,8 @@ impl World {
                             c == i
                         };
                         let standing = standing && !ring;
+                        // (sup_mutual_k) nor behind a friend held up by itself
+                        let standing = standing && !self.mutual_block(i, k);
                         if off_line && standing && was_held && self.els[i].sup_on == k as u32 && self.els[i].hold_off_t >= 0.0 && self.t - self.els[i].hold_off_t >= 30.0 {
                             if let Some(p) = self.round_flank(i, k, to).filter(|p| self.els[i].via.front().map(|f| f.dist(*p) > 5.0).unwrap_or(true)) {
                                 let e = &mut self.els[i];
@@ -3300,6 +3320,10 @@ impl World {
                             }
                         }
                         let t = self.t;
+                        if crate::dbg_env("BSIM_DEBUG_EL").map(|n| self.els[i].name.contains(n)).unwrap_or(false) {
+                            let e = &self.els[i];
+                            eprintln!("suphold t={:.0} {} to=({:.0},{:.0}) via={} k={} gap={:.1} sup_gap={:.1} standing={} off_line={} held={}", t, e.name, to.x, to.y, e.via.len(), self.els[k].name, gap, e.sup_gap, standing, off_line, was_held);
+                        }
                         let e = &mut self.els[i];
                         if standing && gap <= e.sup_gap.max(0.0) + 3.0 {
                             if !off_line {

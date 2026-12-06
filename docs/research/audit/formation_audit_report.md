@@ -310,3 +310,51 @@ Base (seeds 1-4): t0 6.2 m, fight 249.6 m: passes.
 Remaining for the wheel, by owner: the queue of the Libyans' own second line and of the crescent's ends
 (lattice); the Roman mass not entering the pocket deep enough to pass between the Libyans (crescent recoil
 d0815_car_centre and the Roman wings closing to the centre, Polybius 3.115.6 -- lattice and Cannae owners).
+
+## 6. Marathon's sup_hold rise under collapse_file_k (mpa_, 2026-12-06)
+
+Formation FAR at Marathon rose 0.031 -> 0.162 when collapse_file_k 1 and obj_taken_k 2 were adopted (8b3e9fe), all
+`sup_hold|md=Attack|cmd=Attack`. Queued as "the Greek wings halt behind friends instead of wheeling on the Persian
+centre". Traced on main ac11408, seeds 1-4, 120 s snapshots (scratch /tmp/claude-0/dpm/mpa/: s0, b0, v1-v3;
+shq.py, who.py, tl.py).
+
+**Not the wheel.** Of the Greek men x snapshots held in sup_hold, none falls while any Persian body is in hand
+contact (s1-2): 48-56% while one Shaken/Wavering hazarabam withdraws to the ships, the rest with no formed Persian
+left. The base (collapse_file_k 0, obj_taken_k 1) holds as many (s1 74k vs 79k men x snapshots); the FAR share rose
+because the fight ends sooner and the fighting window (to the last contact: one taxis at the shore with a broken
+body, 09:14-09:58 s1) covers more of the march to the ships. The scripted wheel (Hdt 6.113) fires and the wings
+fight the centre in every seed.
+
+**What holds them: two faults in the march to the ships** (the scripted attack on the points x 2580, Hdt 6.113,
+deploy 'keep', given when the Persian centre is half routed, ~08:24):
+1. *The pile carried as the arrangement.* The wheel's attack on the named command persian_centre sends every body of
+   the wing at the same enemy, and by 08:22 Plataeans and Athenian left 1-4 stand within 50 m across (s1: y 740-799,
+   six bodies of 100-188 m frontage). The 'keep' order rotates and carries that pile: athens_left's four slots lie
+   within 27 m of each other (2567-2588, 840-867). The bodies then queue behind each other.
+2. *sup_hold rings.* s1 with the slots dressed: Athenian left 2, side-stepping round left 1 by round_flank
+   (waypoint 2019,1084), halts behind left 1, which is halted behind left 2 (a two-body ring; sup_cycle_k is 0);
+   and the centre's taxis 1, routed round the marsh by path_k through (2070,1010), stands 'Moving' blocked by left
+   1-2, which are halted behind it (BSIM_DEBUG_EL trace, `suphold` lines; 08:46-09:58).
+
+**Fixes, at 0** (byte-identical: eval 15 x 4 --json vs ac11408):
+- `keep_dress_k` (command.rs distribute, dress_pile): a 'keep' order does not keep a pile. Bodies whose fronts
+  overlap across the order's front and that stand within two of their own depths + 5 m along it (the same rank;
+  a second line at its support gap is untouched) are dressed out side by side at the 3 m dressing tolerance
+  (line_dressing.md), the line's centre kept. Hdt 6.113 [S]: the victorious wings "drew together" before they fought
+  the centre; Xen. Anab. 1.10.10 [S]: the Greeks re-formed their line before the second advance.
+- `sup_mutual_k` (tactics.rs mutual_block): a body does not halt behind a marching friend whose own way (route
+  point, waypoint, else goal) it stands across. The two-body case of sup_cycle_k's ring with the friend held by the
+  march's own block; hillclimb_review.md item for sup_cycle_k: "a deadlock is a bug, not a modelling choice".
+
+Marathon seeds 1-4, formation fault shares FAR / CLUTTERED:
+
+| variant | FAR | CLUTTERED |
+|---|---|---|
+| main ac11408 | 0.194 | 0.117 |
+| sup_cycle_k 1 | 0.173 | 0.120 |
+| keep_dress_k 1 + sup_mutual_k 1 | 0.105 | 0.072 |
+| + sup_cycle_k 1 | 0.102 | 0.063 |
+
+What still stands after the battle: in s4 every Persian body is gone by 08:58 and the Greeks wait near their
+points, which the script spaces 200 m apart for commands 400 m wide (athens_left 4 x 100 m): scenario data
+[U], for the Marathon owner.
