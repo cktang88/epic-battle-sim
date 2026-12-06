@@ -735,6 +735,17 @@ heldout/           held-out validation battles and results
    15 x 24 -5.6 (not worse; Zama -5.0, Leuctra -1.9, Pharsalus +1.5). With `lull_hold_k` (foot keeps the safety
    distance through its lull instead of charging straight back in) being gated. Flip parked on the revert guard
    (respite_report.md).
+6b. The march after a won fight (`keep_dress_k`, `sup_mutual_k`, with `sup_cycle_k`; landed at 0, gated, not yet
+   on): an order that keeps the bodies' arrangement no longer keeps a pile (bodies converged on one enemy are dressed
+   out side by side when the order is given, Hdt 6.113), and a body no longer halts behind a friend that is itself
+   held up by it. Marathon's taxeis had queued for an hour on the march to the ships. 15 x 24 +4.6 (Pharsalus 81.2 ->
+   84.2, Leuctra +2.5; Austerlitz -1.7, Hastings -1.5), inv 0, formation faults far-from-the-fight 0.130 -> 0.112
+   (Marathon 0.162 -> 0.087); waiting on the realism audit's holes (18.5 -> 20.0, mixed by battle)
+   (formation_audit_report.md 6).
+6c. Traced, open: Pharsalus loses points under `collapse_file_k` because Caesar's first-line cohorts rout in the
+   frontal fight (8-12 of 32 before 08:30; none did, BC 3.93-94) and now pay for it at the break; Agincourt's outcome
+   is bimodal by seed, and under `respite_k` the King's battle can break before a charge in a lull whose timer has run
+   out (circ_pharsalus_report.md, circ_agincourt_report.md).
 7. Queued battle work: Hastings, Hydaspes, Cynoscephalae and Cannae deep passes; Leuctra's Spartiate rally; the
    Cannae line resting on the river; Gaugamela's gap check; Waterloo's Vivian/Vandeleur move and Prussian timings;
    Agincourt's vanguard in the press.
