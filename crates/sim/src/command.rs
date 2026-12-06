@@ -1705,6 +1705,15 @@ impl World {
                             _ => false,
                         }
                     }).unwrap_or(false);
+                // (obj_done_k >= 3) an attack on a place with no enemy still fighting within the commander's
+                // 1500 m look (the same look he sends it on by) is over as well: what is left near it are
+                // fugitives and the surrendered, who hold no ground (Pydna s1, obj_done_k 2 with sup_mutual_k and
+                // sup_cycle_k: Legio I on 'Attack 2133,2795' 16:15-17:15 with no Macedonian body unbroken from
+                // 16:35, every standing maniple with a surrendered or fleeing body within its 300 m reach)
+                let clear = self.tun.obj_done_k >= 3.0 && done && {
+                    let at = self.cmd_centroid(c).unwrap_or(l.pos);
+                    !self.els.iter().any(|o| o.side != side && o.fighting() && self.cmds[o.cmd].arrived && o.pos.dist(at) < 1500.0)
+                };
                 let done = done || gone_foe;
                 if done && par.is_some() {
                     let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
@@ -1729,6 +1738,30 @@ impl World {
                                 on += b.men;
                                 continue;
                             }
+                        }
+                        // (obj_done_k >= 3) a body Idle within its own reach of its goal stands on it: the diagonal
+                        // of its own footprint (front by depth), so that its ground where it stands and its ground
+                        // on the place overlap -- not a fixed 60 m, which is three maniple fronts and a fifth of a
+                        // battalion's. With the attack clear (above) no enemy in reach is a foe who holds ground,
+                        // and a body still at blows near its place is cutting down fugitives: it neither holds the
+                        // others nor counts among them
+                        if self.tun.obj_done_k >= 3.0 {
+                            let foe_near = !clear && b.nearest_enemy.map(|(_, d)| d < b.engage_r).unwrap_or(false);
+                            if foe_near {
+                                ok = false;
+                            } else if b.act == Act::Idle {
+                                all += b.men;
+                                if b.via.is_empty() && (b.pos.dist(b.goal) < b.width.hypot(b.depth) || clear && b.sup_hold) {
+                                    on += b.men;
+                                } else {
+                                    ok = false;
+                                }
+                            } else if b.act == Act::Moving {
+                                all += b.men;
+                            } else if !clear {
+                                ok = false;
+                            }
+                            continue;
                         }
                         all += b.men;
                         if b.nearest_enemy.map(|(_, d)| d < b.engage_r).unwrap_or(false) || !matches!(b.act, Act::Idle | Act::Moving) {
@@ -1772,6 +1805,16 @@ impl World {
                             let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
                             self.event("objective", side as i32, c as i32, -1, format!("{}: the enemy before {} is gone; it holds its ground", self.leader_name(p), self.cmds[c].name));
                             self.send_order(Some(p), c, spec, "the enemy before it gone: hold".to_string());
+                            continue;
+                        }
+                        // (obj_done_k >= 3) the place taken and no enemy still fighting within his look: the attack
+                        // is over and the command holds the ground it took
+                        if clear {
+                            let p = par.unwrap();
+                            self.cmds[c].last_initiative_t = self.t;
+                            let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
+                            self.event("objective", side as i32, c as i32, -1, format!("{}: no enemy stands before {}; it holds the ground it took", self.leader_name(p), self.cmds[c].name));
+                            self.send_order(Some(p), c, spec, "no enemy left before it: hold".to_string());
                             continue;
                         }
                     }

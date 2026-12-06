@@ -2888,6 +2888,13 @@ pub struct Tuning {
     /// broken, fled or gone) is done as a place taken is: sent on against the nearest enemy within the
     /// commander's 1500 m look, or, with none, holds its ground (Pydna s3, footing_k: Ala dextra Idle
     /// under 'Attack Agema' 16:45 to dark with every Macedonian foot body broken).
+    /// 3 = also: an attack on a place with no enemy still fighting within the commander's 1500 m look
+    /// ends the same way (taken, it holds its ground); then fugitives and the surrendered within a body's
+    /// reach do not veto the place taken, and a body still at blows near its place neither holds the rest
+    /// nor counts. At 3 the test counts an Idle body as on its goal within the diagonal of its own
+    /// footprint (front by depth), not a fixed 60 m (Pydna s1 with sup_mutual_k + sup_cycle_k: Legio I on
+    /// 'Attack 2133,2795' 16:15-17:15, no Macedonian body unbroken from 16:35, every standing maniple
+    /// with a surrendered body within its 300 m reach).
     pub obj_done_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
