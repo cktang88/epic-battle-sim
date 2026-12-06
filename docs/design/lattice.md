@@ -496,6 +496,21 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   frontage back (~40 m in 20 min, cells never in each other); a column striking the joint of two blocks side by side
   meets fronts only; a column ordered through an 80 m interval passes between the blocks' cells.
 
+- Cost, exact cuts (2026-12-06; eval 15 x 4 `--json` identical to main 2e50635, timing keys aside). Profile of
+  Waterloo s1 at k3 with timers inside lattice_step (fastrel, one job): lattice 29.9 s of 134 s in phases; its parts
+  `lattice_bpairs_more` 2.0 + 2.0 (two call sites), `lattice_bpairs` 1.24 x 2, hard_free 2.78, hard pass 2.72, first
+  pairs 2.52, `lattice_slots` 2.52, contact-only sweeps 1.91, hard_all 1.72, hard_more 1.64. Cuts: (a) the contact-only
+  sweeps (lattice_step, cell_resolve) stop at the first that moves no cell (the ground hold leaves unmoved cells, so
+  every later sweep would do the same); (b) in the six all-cells-of-a-body-pair loops (first pairs, re-pair, hard
+  pass, hard_more, hard_all, hard_free) a cell farther than the reach outside the box of the other body's cells is
+  skipped (the box recomputed after a move there, so it stays a superset); (c) `lattice_bpairs_more` reuses
+  `lattice_bpairs`'s centres and partner lists: the pairs it adds are those that hold where the later body was not
+  among the earlier one's partners (same pairs, same order). Lattice 29.9 -> 23.9 s (hard_free 2.78 -> 1.11, hard
+  pass 2.72 -> 2.00, bpairs_more 4.0 -> 1.6, hard_all 1.72 -> 1.22, hard_more 1.64 -> 1.12); the contact-only sweeps
+  rarely settle before the sixth somewhere on the field (1.91 -> 2.01, noise). 15 x 4 eval wall (fastrel, lock held,
+  machine shared): 351 -> 344 s: the lattice step is a fifth of a k3 run; movement (cell_resolve, give-way, 29 s)
+  and the k0 phases are the rest.
+
 ## 7. Measurements
 
 Phase 1 (on 1fbe879):

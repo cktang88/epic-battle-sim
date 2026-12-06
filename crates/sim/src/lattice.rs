@@ -95,6 +95,41 @@ impl Lattice {
     }
 }
 
+/// `lattice_bpairs`'s bodies' centres and reach and each body's partners as found (`off` into
+/// `flat`), for the `lattice_bpairs_more` that follows it.
+#[derive(Default)]
+struct BpScratch {
+    valid: bool,
+    back: bool,
+    cen: Vec<(V2, f32)>,
+    flat: Vec<u32>,
+    off: Vec<(u32, u32)>,
+}
+
+thread_local! {
+    static BP_SCRATCH: std::cell::RefCell<BpScratch> = std::cell::RefCell::new(BpScratch::default());
+}
+
+/// The box (min x, min y, max x, max y) of body j's cells where they stand.
+#[inline]
+fn cells_box(l: &Lattice, j: usize) -> [f32; 4] {
+    let s0 = l.start[j] as usize;
+    let mut b = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    for c in s0..s0 + l.n[j] as usize {
+        b[0] = b[0].min(l.px[c]);
+        b[1] = b[1].min(l.py[c]);
+        b[2] = b[2].max(l.px[c]);
+        b[3] = b[3].max(l.py[c]);
+    }
+    b
+}
+
+/// Whether (x, y) stands farther than m outside the box b on x or on y.
+#[inline]
+fn far_box(b: &[f32; 4], x: f32, y: f32, m: f32) -> bool {
+    x < b[0] - m || x > b[2] + m || y < b[1] - m || y > b[3] + m
+}
+
 impl World {
     /// Cut every body into its cells (lattice.md 2.1) and stand them on their slots.
     pub fn lattice_init(&mut self) {
@@ -419,7 +454,13 @@ impl World {
                 bpairs.push((i, j));
                 let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 3.0;
                 let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                // (a cell farther than the reach on x or y outside the box of the other body's cells meets
+                // none of them: skipped; the box is kept a superset as those cells move; exact)
+                let bx = cells_box(&l, j);
                 for c in si..si + l.n[i] as usize {
+                    if far_box(&bx, l.px[c], l.py[c], lim + 0.01) {
+                        continue;
+                    }
                     for o in sj..sj + l.n[j] as usize {
                         let dx = l.px[o] - l.px[c];
                         let dy = l.py[o] - l.py[c];
@@ -469,6 +510,10 @@ impl World {
         let mut held = if k3 { vec![false; l.px.len()] } else { Vec::new() };
         let (mut rx, mut ry): (Vec<f32>, Vec<f32>) = (Vec::new(), Vec::new());
         for sweep in 0..SWEEPS + CONTACT_SWEEPS {
+            // (a contact-only sweep that moved no cell leaves the cells as it found them, and the
+            // ground hold does nothing to unmoved cells: every later sweep would do the same, so the
+            // contact alone has settled; exact)
+            let mut moved = false;
             if sweep == SWEEPS {
                 // off impassable ground before contact alone settles the cells
                 if k3 {
@@ -488,7 +533,13 @@ impl World {
                     for &(i, j) in &bpairs {
                         let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 1.0;
                         let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                        // (a cell farther than the reach on x or y outside the box of the other body's cells meets
+                        // none of them: skipped; the box is kept a superset as those cells move; exact)
+                        let bx = cells_box(&l, j);
                         for c in si..si + l.n[i] as usize {
+                            if far_box(&bx, l.px[c], l.py[c], lim + 0.01) {
+                                continue;
+                            }
                             for o in sj..sj + l.n[j] as usize {
                                 let (dx, dy) = (l.px[o] - l.px[c], l.py[o] - l.py[c]);
                                 if dx * dx + dy * dy <= lim * lim {
@@ -579,11 +630,15 @@ impl World {
                 l.py[a] -= axis.y * best * wa / ws;
                 l.px[b] += axis.x * best * wb / ws;
                 l.py[b] += axis.y * best * wb / ws;
+                moved = true;
             }
             // (lattice_k 3) a cell the contact pushed onto impassable ground goes back to where this
             // sweep found it, and holds there
             if k3 && sweep >= SWEEPS {
                 self.lattice_ground_hold(&mut l, &ground_k, wet, &rx, &ry, &mut held);
+            }
+            if sweep >= SWEEPS && !moved {
+                break;
             }
         }
         // (lattice_k 3) formed friends' men never stand in each other's ranks: a cell the sweeps
@@ -648,7 +703,14 @@ impl World {
                     }
                     let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
                     let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                    // (a cell farther than the reach on x or y outside the box of the other body's cells meets
+                    // none of them: skipped; the box is kept a superset as those cells move; exact)
+                    let mut bx = cells_box(&l, j);
                     for a in si..si + l.n[i] as usize {
+                        if far_box(&bx, l.px[a], l.py[a], lim + 0.01) {
+                            continue;
+                        }
+                        let mut dirty = false;
                         for b in sj..sj + l.n[j] as usize {
                             let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
                             if d.x.abs() > lim || d.y.abs() > lim {
@@ -667,6 +729,7 @@ impl World {
                                 }
                             }
                             if ov > 0.01 {
+                                dirty = true;
                                 let mut back = false;
                                 for c in [a, b] {
                                     if l.px[c] != l.ox[c] || l.py[c] != l.oy[c] {
@@ -701,6 +764,9 @@ impl World {
                                     any = true;
                                 }
                             }
+                        }
+                        if dirty {
+                            bx = cells_box(&l, j);
                         }
                     }
                 }
@@ -792,7 +858,14 @@ impl World {
                 }
                 let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
                 let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                // (a cell farther than the reach on x or y outside the box of the other body's cells meets
+                // none of them: skipped; the box is kept a superset as those cells move; exact)
+                let mut bx = cells_box(l, j);
                 for a in si..si + l.n[i] as usize {
+                    if far_box(&bx, l.px[a], l.py[a], lim + 0.01) {
+                        continue;
+                    }
+                    let mut dirty = false;
                     for b in sj..sj + l.n[j] as usize {
                         let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
                         if d.x.abs() > lim || d.y.abs() > lim {
@@ -813,6 +886,7 @@ impl World {
                         if ov <= 0.01 {
                             continue;
                         }
+                        dirty = true;
                         any = true;
                         moved[i] = true;
                         moved[j] = true;
@@ -842,6 +916,9 @@ impl World {
                                 l.oy[b] = l.py[b];
                             }
                         }
+                    }
+                    if dirty {
+                        bx = cells_box(l, j);
                     }
                 }
             }
@@ -879,11 +956,20 @@ impl World {
         };
         for &(i, j) in &fp {
             let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+            let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
+            // (a cell farther than the reach on x or y outside the box of the other body's cells meets
+            // none of them: skipped; the box is kept a superset as those cells move; exact)
+            let mut bx = cells_box(l, j);
             for a in si..si + l.n[i] as usize {
+                if far_box(&bx, l.px[a], l.py[a], lim + 0.01) {
+                    continue;
+                }
+                let mut dirty = false;
                 for b in sj..sj + l.n[j] as usize {
                     if ov_of(l, a, i, V2::new(l.px[a], l.py[a]), b, j) <= 0.01 {
                         continue;
                     }
+                    dirty = true;
                     // the mover: not held; both free, the cell of fewer men
                     let (c, k) = match (held[a], held[b]) {
                         (true, true) => continue,
@@ -938,6 +1024,9 @@ impl World {
                         l.oy[c] = q.y;
                     }
                 }
+                if dirty {
+                    bx = cells_box(l, j);
+                }
             }
         }
     }
@@ -960,7 +1049,14 @@ impl World {
                 }
                 let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]);
                 let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
+                // (a cell farther than the reach on x or y outside the box of the other body's cells meets
+                // none of them: skipped; the box is kept a superset as those cells move; exact)
+                let mut bx = cells_box(l, j);
                 for a in si..si + l.n[i] as usize {
+                    if far_box(&bx, l.px[a], l.py[a], lim + 0.01) {
+                        continue;
+                    }
+                    let mut dirty = false;
                     for b in sj..sj + l.n[j] as usize {
                         let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
                         if d.x.abs() > lim || d.y.abs() > lim {
@@ -981,6 +1077,7 @@ impl World {
                         if ov <= 0.01 {
                             continue;
                         }
+                        dirty = true;
                         any = true;
                         moved[i] = true;
                         moved[j] = true;
@@ -1008,6 +1105,9 @@ impl World {
                                 l.oy[b] = l.py[b];
                             }
                         }
+                    }
+                    if dirty {
+                        bx = cells_box(l, j);
                     }
                 }
             }
@@ -1551,6 +1651,7 @@ impl World {
                     }
                 }
                 // contact: the friend's cell stands; this body's cell takes the whole correction
+                let mut moved = false;
                 for k in 0..n {
                     let (fa_k, ra_k) = (fa[k], fa[k].perp());
                     for &(q, fb, hub, hvb) in &fr {
@@ -1577,8 +1678,13 @@ impl World {
                         }
                         if best > 0.0 && best < f32::MAX {
                             p[k] = p[k] - axis * best;
+                            moved = true;
                         }
                     }
+                }
+                // (a contact-only sweep that moved no cell: the later ones would not either; exact)
+                if sweep >= SWEEPS && !moved {
+                    break;
                 }
             }
             ground(&mut p);
@@ -1650,6 +1756,8 @@ impl World {
             cen[i] = (c, r + 0.5 * (l.cw[i] + l.cd[i]));
         }
         let mut out = Vec::new();
+        // (each body's partners as found, kept for `lattice_bpairs_more` right after: BP_SCRATCH)
+        let (mut flat, mut off): (Vec<u32>, Vec<(u32, u32)>) = (Vec::new(), vec![(0, 0); nb]);
         let mut near: Vec<u32> = Vec::new();
         for i in 0..nb {
             if !solid_any[i] || !l.live[i] || l.n[i] == 0 {
@@ -1657,6 +1765,8 @@ impl World {
             }
             near.clear();
             self.grid.query(cen[i].0, cen[i].1 + 40.0, |j| near.push(j));
+            off[i] = (flat.len() as u32, (flat.len() + near.len()) as u32);
+            flat.extend_from_slice(&near);
             for &j in &near {
                 let j = j as usize;
                 if j <= i || !solid_any[j] || !l.live[j] || l.n[j] == 0 || cen[i].0.dist(cen[j].0) > cen[i].1 + cen[j].1 + 3.0 {
@@ -1667,6 +1777,7 @@ impl World {
                 }
             }
         }
+        BP_SCRATCH.with(|c| *c.borrow_mut() = BpScratch { valid: true, back, cen, flat, off });
         out
     }
 
@@ -1678,6 +1789,42 @@ impl World {
     /// later body's side too; appended.
     fn lattice_bpairs_more(&self, l: &Lattice, solid_any: &[bool], flags: &[u8], back: bool, out: &mut Vec<(usize, usize)>) {
         let nb = self.els.len();
+        // (right after `lattice_bpairs` on the same cells: its centres and partner lists. A pair (j, i),
+        // j < i, is in its list iff i was among j's partners found and the pair holds, the same tests
+        // as here; so the pairs to add are those that hold where i was not among j's partners; the
+        // same pairs in the same order, without the set and the second search)
+        let sc = BP_SCRATCH.with(|c| std::mem::take(&mut *c.borrow_mut()));
+        if sc.valid && sc.back == back && sc.cen.len() == nb && sc.off.len() == nb {
+            let mut sorted = sc.flat;
+            for &(a, b) in &sc.off {
+                sorted[a as usize..b as usize].sort_unstable();
+            }
+            for i in 0..nb {
+                if !solid_any[i] || !l.live[i] || l.n[i] == 0 {
+                    continue;
+                }
+                let (a, b) = sc.off[i];
+                let mut prev = u32::MAX;
+                for &j in &sorted[a as usize..b as usize] {
+                    if j == prev {
+                        continue;
+                    }
+                    prev = j;
+                    let j = j as usize;
+                    if j >= i || !solid_any[j] || !l.live[j] || l.n[j] == 0 {
+                        continue;
+                    }
+                    let (c, d) = sc.off[j];
+                    if sorted[c as usize..d as usize].binary_search(&(i as u32)).is_ok() || sc.cen[i].0.dist(sc.cen[j].0) > sc.cen[i].1 + sc.cen[j].1 + 3.0 {
+                        continue;
+                    }
+                    if self.lattice_solid(j, i, flags[j], flags[i]) {
+                        out.push((j, i));
+                    }
+                }
+            }
+            return;
+        }
         let mut cen = vec![(V2::ZERO, 0.0f32); nb];
         for i in 0..nb {
             let (s0, n) = (l.start[i] as usize, l.n[i] as usize);

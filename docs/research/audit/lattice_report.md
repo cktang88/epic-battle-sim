@@ -216,3 +216,13 @@ by the tactics support rule. Evidence (k3, main ac9e27d engine + this switch, fa
   behind its own 4-rank line standing) leaves the column Idle at its start for 15 minutes with the push on or off:
   tactics.rs stands a body attacking behind a standing friend in support (sup_hold within sup_gap + 3 m) before any
   march step. Removing the line, the column marches 58 m a minute.
+
+## Cost: exact cuts in lattice_step (2026-12-06)
+
+Claim: the k3 lattice step's cost is in the loops over every cell pair of two bodies, not in the contact sweeps, and
+three exact cuts take a fifth of it. Evidence: Waterloo s1 profile (timers inside lattice_step, fastrel, one job;
+scratchpad lat/prof7b_waterloo.txt, prof7c_waterloo.txt): lattice 29.9 -> 23.9 s (hard_free 2.78 -> 1.11, hard pass
+2.72 -> 2.00, bpairs_more 2 x 2.0 -> 0.82 + 0.77, hard_all 1.72 -> 1.22, hard_more 1.64 -> 1.12, re-pair cells 1.19 ->
+0.71, first pairs 2.52 -> 2.07). The contact-only sweeps (1.9 s) rarely settle before the sixth: somewhere on the field
+a pair always still moves. Identity: `battlesim eval scenarios/*.json --runs 4 --json` base vs cuts identical (timing
+keys aside). Wall 15 x 4 (lock held, shared machine): 351 -> 344 s.
