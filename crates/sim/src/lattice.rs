@@ -1746,7 +1746,14 @@ impl World {
             if fr.is_empty() && bonds.is_empty() {
                 return p;
             }
+            // (a bond sweep in which no bond pulled and no contact moved a cell leaves every cell where
+            // it stood: the bond sweeps after it would repeat it, so they are skipped; exact)
+            let mut quiet = false;
             for sweep in 0..SWEEPS + CONTACT_SWEEPS {
+                if quiet && sweep < SWEEPS {
+                    continue;
+                }
+                let mut pulled = false;
                 if sweep == SWEEPS {
                     ground(&mut p);
                 }
@@ -1761,6 +1768,7 @@ impl World {
                         let corr = d * ((dl - tgt) / dl * 0.5 * stiff);
                         p[a] += corr;
                         p[b] = p[b] - corr;
+                        pulled = true;
                     }
                 }
                 // contact: the friend's cell stands; this body's cell takes the whole correction
@@ -1794,6 +1802,9 @@ impl World {
                             moved = true;
                         }
                     }
+                }
+                if sweep < SWEEPS && !moved && !pulled {
+                    quiet = true;
                 }
                 // (a contact-only sweep that moved no cell: the later ones would not either; exact)
                 if sweep >= SWEEPS && !moved {
