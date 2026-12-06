@@ -703,6 +703,8 @@ heldout/           held-out validation battles and results
    A body whose cells are its body and a square beside it are now judged by cells in the march step and in a change of
    footprint as well (`lat_mixed_k`, in at 0): a horse remnant whose cells stood metres before its box walked them into
    a square at Waterloo while the boxes stood apart, an invariant failure that blocked four ground patches.
+   A square's cells can stand on its own box while it forms from line (`sq_rect_k`, in at 0): Waterloo's friend-cell
+   crossings go to 0, but Austerlitz's facing audit gets a little worse, so it stays off for now.
 2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (the
    foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing). Measured
    by the cells it is 0.63 at k3 against 0.52 for the box (the box test had read 0.46). A first push law (`lat_push_k`,
@@ -714,6 +716,13 @@ heldout/           held-out validation battles and results
    cells stand within one rank interval of a fighting body's rear cells adds its ranks to that body's weight in the
    push, found by the cells instead of the old box probe (15 x 4 -2.9: Cannae +1.6, Pharsalus +1.4, Thermopylae -3.0;
    the 24-seed gate is next).
+   The Libyans at Cannae turned only about 45 degrees after the order to wheel (the sources give 90): each deep block
+   pivoted about its own centre, and its corners would have cut into the next block, so the turn was refused. The men
+   actually faced to the flank where they stood (Polybius 3.115.10; Asclepiodotus 10.2). That is now a quarter turn
+   by files (`klisis_k`, in at 0), which needs no room. The wing's facing goes from 29 to 40 degrees. The rest of the
+   gap is that the legions never get in between the Libyan blocks. Not landed yet: a second level of the same turn
+   that lets near-square maniples turn back to their front. In two Pydna runs it removed the stale sideways facings
+   that `lat_lean_k` showed.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
