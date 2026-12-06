@@ -2801,6 +2801,11 @@ pub struct Tuning {
     /// attack is "advance on target and engage until it breaks" (OrderKind::Attack). 0 = old: it stood
     /// on the empty objective (Austerlitz s1, Valhubert's and Beker's brigades 09:32-14:00 with the
     /// fight 1.5 km off; formation_audit_report.md).
+    /// 2 = also when the commander who gave that attack order holds himself: the attack is his
+    /// order to engage, not his own posture (Xerxes watched from his seat and sent division after
+    /// division in, Hdt 7.212 [S]; the Persian archers' attack on the place 1450,356 at Thermopylae
+    /// stood 430-510 m from the Greeks still fighting, 10:12-11:32 s1, because the root command's
+    /// own order is Hold; respite_report.md).
     pub obj_taken_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil

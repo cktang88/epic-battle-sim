@@ -1658,6 +1658,8 @@ impl World {
                 let par = self.cmds[c].parent.filter(|&p| {
                     self.lead(p).map(|pl| pl.alive && !pl.fled).unwrap_or(false) && self.cmds[p].order.as_ref().map(|o| o.spec.kind == OrderKind::Attack).unwrap_or(false)
                 });
+                // (obj_taken_k >= 2) the commander who gave the attack order sends it on though he holds himself
+                let par = if self.tun.obj_taken_k >= 2.0 && par.is_none() { self.cmds[c].parent.filter(|&p| self.lead(p).map(|pl| pl.alive && !pl.fled).unwrap_or(false)) } else { par };
                 if done && par.is_some() {
                     let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
                     // (a body still marching up does not hold the others: every body that stands is on
