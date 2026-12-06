@@ -377,3 +377,36 @@ Pydna 0.009 -> 0.053 up). Realism audit s1-2 (--cells): overlap 0 / 0, rout_thru
 at Cannae, Waterloo, Pydna, Hydaspes; down at Austerlitz, Hastings, Cynoscephalae). **Not flipped**: the rule asks the
 realism audit no worse. Flip patches parked (/tmp/claude-0/dpm/mpa/flip_keep_dress_k.patch, flip_sup_mutual_k.patch,
 flip_sup_cycle_k.patch, each a value line on main); until then BSIM_TUNE='{"keep_dress_k":1,"sup_mutual_k":1,"sup_cycle_k":1}'.
+
+**Four-seed audit (phr_, 2026-12-06).** The two-seed audit was the only thing that held the flips back, so it was
+extended to seeds 1-4. Setup: frozen d131853, realism `--cells` at 120 s snapshots, and the formation audit on the
+same runs. Scratch: /tmp/claude-0/dpm/phr/run.
+
+| metric (sum of 15 battles, mean of s1-4) | base | sup_mutual_k + sup_cycle_k | all three (+ keep_dress_k) |
+|---|---|---|---|
+| holes | 20.32 | 20.48 | 19.94 |
+| idle_off | 4.14 | 5.01 | 5.21 |
+| drift_idle | 16.57 | 17.37 | 16.50 |
+| spread | 243.7 | 250.4 | 245.6 |
+| face3 | 301.0 | 300.8 | 305.9 |
+| rout_thru | 0.09 | 0.09 | 0.06 |
+| overlap | 0 | 0 | 0 |
+| formation FAR | 0.127 | 0.103 | 0.113 |
+| CLUTTERED | 0.055 | 0.044 | 0.045 |
+| MISFACED | 0.024 | 0.026 | 0.025 |
+
+- **Holes are seed noise.** The two-seed rise in holes (18.46 -> 20.01) does not hold at four seeds.
+  - Per seed, base / pair / all three: s1 19.39 / 18.74 / 20.44; s2 17.34 / 18.11 / 19.54;
+    s3 22.07 / 22.52 / 22.36; s4 21.89 / 22.45 / 17.30.
+  - The seed-to-seed spread (about 2) is larger than any arm's difference. keep_dress_k is not shown to open holes.
+  - Spread is also noise: the per-seed deltas run from -24 to +34.
+- **What is worse is idle_off.**
+  - The pair raises it in all four seeds (+0.43 / +0.50 / +2.61 / +0.05), most at Cannae (+0.29), Pydna (+0.28)
+    and Hastings (+0.19).
+  - All three raise it in three of four seeds.
+  - drift_idle is +0.80 with the pair (3 of 4 seeds). face3 is +5 with all three.
+  - The Cannae s3 examples under the pair are mostly fugitives rallying with their commands under the general
+    withdrawal (the Roman army broke earlier in that run), so part of the rise is a different course of battle,
+    not a halt fault. It was not traced further.
+- **Decision: not flipped.** The pair is not no-worse (idle_off, drift_idle), so its 24-seed gate was not run. For
+  all three, the open audit items are idle_off and face3, not holes.
