@@ -1991,6 +1991,15 @@ pub struct Tuning {
     /// the pair) and in a change of footprint (reshape_to, footprint_room: the new box against the
     /// friend's cells). 0 = old: boxes (a body's cells can stand metres off its box).
     pub lat_mixed_k: f32,
+    /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
+    /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the
+    /// flank man by man where it stands, 'by spear' or 'by shield' (Asclepiodotus 10.2 klisis [V]:
+    /// 'the movement of the individual men'): its files become its ranks on the same ground, so,
+    /// as the about-face (front_k), it needs no room; the formation's own spacing is re-taken by
+    /// the usual re-dress (reshape_to). The Libyans at Cannae 'faced to the right' from their deep
+    /// blocks (Polybius 3.115.9-10). 0 = old: such a body wheels about its centre, which the line's
+    /// room (friend_turn_clear) refuses within a block of bodies standing close.
+    pub klisis_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
@@ -3434,6 +3443,7 @@ impl Default for Tuning {
             lat_push_k: 0.0,
             lat_lean_k: 0.0,
             lat_mixed_k: 1.0,
+            klisis_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

@@ -250,3 +250,15 @@ branch lp_footing (dcb5ab6) with a per-tick print of the pair (scratchpad lat/fd
 w 1.00 d 6.00, cells 4-12 m before the box (mixed gap 32.3 vs box gap 44.2 at t 18340); at t 18390 after the march
 mixed -1.01 m, box gap 4.37 m; the Brunswick Leib Bn square widening 0.76 m a tick. Counterfactual: lat_mixed_k 1 on
 the same branch: inv friend_ovl 3 -> 0 (lat/fdbg2_inv.txt). Identity at 0: eval 15 x 4 --json identical to main.
+
+## The Libyan wheel's turn cap; quarter turn by files (`klisis_k`, in at 0)
+
+Claim: the Libyans' turn after the wheel order stops at ~45 deg because the box rule `friend_turn_clear` refuses a
+turn about the body's centre that cuts a neighbour's box; the drill turn the sources give (klisis, each man turning
+in place) needs no room. Evidence: Cannae s1, debug print in movement.rs (branch-only build, scratchpad
+lat/whd_s1.err): Libyans W 1 facing 15/30/45 at t 2692/2694/2696, then 'blk 1' (refused) every tick to t 2770 and
+beyond; W wing 07:14-07:19 1,494 of 1,500 body-ticks refused; contact lock ('blk 2') < 1%. Counterfactual: klisis_k 1
+(same binary, Cannae s1-4 snapshots): inward 28.8 -> 39.5 deg; the W wing faces 72-90 deg 07:15-07:30 (gm1 base: 45).
+What remains: the legions stay ahead of the Libyans (73-115 m at the order, s1), so the Libyans then turn onto the
+Roman front (-20..-90 deg by 07:45-08:10, s1). Sources: Polybius 3.115.8-10; Asclepiodotus 10.2 [V, LacusCurtius].
+Identity at 0: eval 15 x 4 --json identical to main 130a268.

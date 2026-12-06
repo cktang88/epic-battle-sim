@@ -22,7 +22,7 @@ when they land work. Keep entries short and link to the audit report.
   behind Kienmayer's hussars) -> `sup_line_k`; (2) an attack on an empty place never ends (Austerlitz Valhubert and
   Beker idle 09:32-14:00) -> `obj_taken_k`. Open: Cannae Libyan wheel (was 18 deg: both wings averaged, they cancel; per
   wing 34.5 deg, 0.51 of contacts on the Roman flank; held by the friend-held advance with a target -- its own
-  second line and crescent end -- lattice owner, formation_audit_report.md 5.2); [done] Leuctra refusal 6 m at t=0
+  second line and crescent end -- lattice owner, formation_audit_report.md 5.2); [wip lattice: turn cap measured = friend_turn_clear on 16 x 36 m columns at ~45 deg; `klisis_k` (quarter turn by files, Asclepiodotus 10.2) in at 0, inward 28.8 -> 39.5 at 1; left: the legions never pass between the Libyan blocks, lattice.md 6] [done] Leuctra refusal 6 m at t=0
   is right (formed in the advance: Diod. 15.55.2, Plut. Pel. 23.1 [V]; test changed, 5.1); Austerlitz fronts 44/37 deg off parallel at t=0; Hastings fyrd closing behind a pushed neighbour
   (lattice); Waterloo 1er Leger behind Pire's lancers drawn up 50 m before it (layout/passage of lines).
 - [wip lattice, phase 1 done 8ef9741; README screenshots retaken on the lattice viewer] The body model: every element was one rigid box plus 8 cosmetic segments; the viewer drew

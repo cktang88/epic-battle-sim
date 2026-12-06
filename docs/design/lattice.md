@@ -541,6 +541,26 @@ The inversion: **the cells are the body; the box is only their fit.** Concretely
   (lattice_gap with the step's shift, the box rules otherwise) and a new footprint by the box against the lat
   friend's cells: that run's friend_ovl 3 -> 0. Not yet gated.
 
+- The Cannae Libyan wheel's cap measured, and a quarter turn by files: `klisis_k` (engine default 0; 0 byte-identical,
+  eval 15 x 4 `--json` vs main 130a268). Cannae s1 with a per-tick print of each Libyan body's turn (wanted facing,
+  facing, whether the turn was refused): after the wheel order (07:14, axis 90 deg) Libyans W 1 turns 15 -> 30 -> 45
+  deg in three ticks and every further step is refused by `friend_turn_clear` (line_room_k): W wing 07:14-07:19, 1,494 of
+  1,500 body-ticks refused; to ~08:15 55-95% of W and 40-95% of E body-ticks, mean |wanted - facing| 20-50 deg. Not the
+  order's facing (the axis is 90/270), not the press (refused for being in hand contact < 1%), not the bonds: a 2 x 5
+  block of 16 x 36 m columns at 24 m centres cannot pivot about the centres past ~45 deg without the corners cutting
+  the neighbours. The men did not pivot: they 'faced to the right' (Polybius 3.115.10), the klisis, 'the movement of
+  the individual men, by spear to the right, and by shield to the left' (Asclepiodotus 10.2 [V]), which needs no
+  room, as the about-face (front_k, 10.3) does not. `klisis_k`: a formed foot body deeper than its front, out of
+  contact, wanting a facing more than 45 deg and at most the about-face's 1.9 rad off its own and within 22.5 deg of the
+  front its order gave (a facing is a word of command, 10.1; not a step of a march round a friend), faces a right angle
+  where it stands: width and depth swap on the same ground, its files become its ranks, cohesion -0.01 as the
+  about-face; the 15-tick re-dress (reshape_to) re-takes the formation's spacing where there is room. Cannae s1-4 at 1:
+  'Libyan wheel' inward 28.8 -> 39.5 deg (sources ~90), flankhit 0.46 -> 0.45, 8 seeds 76.7 -> 75.4 (same binary;
+  Carthage 8/8 both). The W wing faces 72-90 at 07:15-07:30, then charges the hastati: the legions stand 73-115 m ahead
+  of the Libyans' front at the order (enemy_near 250 m fires on any bearing) and never pass between the blocks, so the
+  Libyans close on the Roman front, not its flank (Polybius 3.115.8: the Romans 'had the Libyans on both flanks').
+  That depth of the Roman advance is the next limit (the Celtic centre's give), not the turn. Not gated.
+
 ## 7. Measurements
 
 Phase 1 (on 1fbe879):

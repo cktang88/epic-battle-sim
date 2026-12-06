@@ -386,12 +386,16 @@ impl World {
                 let turn = self.turn_rate(i);
                 let all_round = f.all_round;
                 let about = self.about_face_ok(i, face_to);
+                let kl = self.klisis_ok(i, face_to);
                 let e = &mut self.els[i];
                 // locked in hand contact a close-order body cannot wheel (see below)
                 let locked = e.act == Act::Melee || e.melee_any || (!e.contacts.is_empty() && f.file_w < 2.0);
                 if !all_round && !locked {
                     if f.file_w >= 2.0 && self.tun.loose_turn_clear > 0.0 && self.tun.ltc_pivot > 0.0 {
                         self.loose_turn(i, face_to, turn, dt);
+                    } else if let Some(sg) = kl {
+                        // (klisis_k) a deep body faces to the flank by files where it stands
+                        self.klisis(i, sg);
                     } else if about {
                         // (front_k) more than a right angle off: the men face about where they stand
                         let e = &mut self.els[i];
@@ -493,7 +497,10 @@ impl World {
                 let free = f.all_round || f.file_w >= 2.0 || !locked;
                 let turn = self.turn_rate(i);
                 // locked in hand contact a close-order body cannot wheel (see below)
-                if free && self.about_face_ok(i, gf) {
+                if let Some(sg) = self.klisis_ok(i, gf).filter(|_| free) {
+                    // (klisis_k) a deep body faces to the flank by files where it stands
+                    self.klisis(i, sg);
+                } else if free && self.about_face_ok(i, gf) {
                     let e = &mut self.els[i];
                     e.facing = wrap_angle(e.facing + std::f32::consts::PI);
                 } else if free {
@@ -627,6 +634,7 @@ impl World {
             // Regiments retreating'; Livy 8.8.9 'pedem referentes'.
             let backstep = self.tun.retire_face_k > 0.0 && !fleeing && !loose && !all_round && e.pedem.is_some() && e.mode == Mode::Withdraw;
             let back_v = ut.walk * f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
+            let kl = if backstep || fleeing || loose || all_round { None } else { self.klisis_ok(i, want) };
             let e = &mut self.els[i];
             if backstep {
                 speed = speed.min(back_v);
@@ -635,6 +643,10 @@ impl World {
                 if loose_turn_ok {
                     e.turn_toward(want, 1.2, dt);
                 }
+            } else if let Some(sg) = kl {
+                // (klisis_k) a deep body faces to the flank by files where it stands
+                self.klisis(i, sg);
+                speed *= 0.3;
             } else if diff > 1.9 && !all_round {
                 // formed body: about-face (each man turns in place) costs a moment, not a wheel
                 if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == e.name).unwrap_or(false) {
@@ -1176,6 +1188,45 @@ impl World {
             && e.contacts.is_empty()
             && !e.state.fleeing()
             && wrap_angle(want - e.facing).abs() > 1.9
+    }
+
+    /// (klisis_k) Does formed foot body i, deeper than its front and out of contact, face to the
+    /// flank man by man toward `want` (more than half a right angle, at most the about-face's 1.9
+    /// rad off, and within 22.5 deg of the front its order gave)? Returns the quarter turn's sign.
+    fn klisis_ok(&self, i: usize, want: f32) -> Option<f32> {
+        if self.tun.klisis_k <= 0.0 {
+            return None;
+        }
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let d = wrap_angle(want - e.facing);
+        let ok = e.kind == Kind::Infantry
+            && !f.all_round
+            && f.file_w < 2.0
+            && e.depth > e.width
+            && !e.melee_any
+            && e.contacts.is_empty()
+            && !e.state.fleeing()
+            && e.form_left <= 0.0
+            && d.abs() > std::f32::consts::FRAC_PI_4
+            && d.abs() <= 1.9
+            // a facing is a word of command (Asclepiodotus 10.1): toward the front its order gave
+            // (the axis), not a step of its march round a friend or onto one enemy body
+            && wrap_angle(want - e.axis).abs() < std::f32::consts::FRAC_PI_8;
+        if ok { Some(d.signum()) } else { None }
+    }
+
+    /// (klisis_k) The quarter turn by files: the facing turns a right angle, the files become the
+    /// ranks and the front the old depth, on the same ground.
+    fn klisis(&mut self, i: usize, sign: f32) {
+        let fw = self.reg.formations[self.els[i].form].file_w.max(0.1);
+        let e = &mut self.els[i];
+        let files = (e.width / fw).round().max(1.0);
+        e.facing = wrap_angle(e.facing + sign * std::f32::consts::FRAC_PI_2);
+        std::mem::swap(&mut e.width, &mut e.depth);
+        e.ranks = files;
+        e.seg = [0.0; NSEG];
+        e.cohesion = (e.cohesion - 0.01).max(0.0);
     }
 
     /// (line_room_k) May formed body i turn from facing f0 to f1? Not if the turned footprint would
