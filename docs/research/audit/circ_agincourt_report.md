@@ -114,3 +114,26 @@ the lulls.
   rout_thru 0.02 -> 0.05, holes 20.8 -> 17.9, idle_off 7.9 -> 9.3.
 - Agincourt loses 2: the French men-at-arms, spent by the advance through the mud, now strike almost as hard as
   fresh men. The sources' "could scarcely lift their weapons" is not a measured loss of force.
+
+## Collapse and respite drops (mpa_, 2026-12-06)
+
+Gate JSONs: collapse_file_k 1 + obj_taken_k 2 (lull_run/cgot, 15 x 24 on 6cca774) Agincourt 83.3 -> 81.1;
+respite_k 1 + lull_hold_k 1 (lull_run/cg5, on 2493b17) 83.3 -> 76.9. Runs on d131853 / a3230a8, seeds 1-4, 120 s
+snapshots (scratch /tmp/claude-0/dpm/mpa/ag).
+
+- **Bimodal outcome.** Where the French break early (~11:35) English losses are 0.07-0.10; where they break late
+  (~12:20) they are 0.20-0.28 and the flank archers and wedges rout 11:46-12:20. collapse_file_k moves seeds between
+  the two modes (s1 early -> late with it on); the points it costs are fr_breaks +0.68 and en_win +0.39 (the French
+  breaking late or not at all in some seeds), dalbret_killed -0.51 better. No single new mechanism.
+- **Respite, seed 3 (French win, English 0.89 lost).** The King's battle (centre) 1 leaves its melee with the
+  Constable's vanguard 6 for a lull at 11:04 and stands Idle 2-9 m from it with its lull timer run out, its facing
+  swinging -12 -> -60 -> +108 -> -66 deg; at 11:13 Alencon's main battle 3 charges it, the aspect reads Rear, and the
+  pre-contact test (p_break 0.08) breaks it at morale 1.00 with 5% lost (roll 0.07). In the base the body stays in
+  melee 10:58-11:20 and is never tested. English bodies take 101 pre-contact tests in s3 with the respite against 50
+  without. combat.rs exempts "one standing a few yards off in a lull between bouts", but judges the lull by its
+  timer (lull_left).
+- **Tried, not landed: lull_lock_k** (the lull judged by the ground: formed enemy foot within bout_step_m of foot
+  that has fought). Seeds 0-7: base 82.1 (English win 7/8), lull_lock 81.5 (7/8), respite + lull_hold 78.6 (5/8),
+  + lull_lock 79.8 (5/8). It does not stop the French wins, so the s3 path is one of several; parked
+  (/tmp/claude-0/dpm/mpa/lull_lock_parked.patch). The rest of the respite drop is open: the next trace is the
+  other two French-win seeds of 0-7 under respite.

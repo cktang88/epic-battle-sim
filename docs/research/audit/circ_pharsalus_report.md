@@ -187,3 +187,17 @@ q = (0.5 + 0.7 quality + 0.2 experience) x leadership (combat.rs `melee_power`),
   bodies with closed intervals are a frame choice (section 4, item 2).
 - Since the horse refuge (section 5), Caesar wins 24-26 of 32, and the frontal fight now holds until the fourth line
   and the third line decide it.
+
+## Collapse drop (mpa_, 2026-12-06)
+
+collapse_file_k 1 + obj_taken_k 2 gate (lull_run/cgot, 15 x 24): Pharsalus 84.4 -> 81.2. Points lost: pom_army_breaks
++0.75, cae_wins +0.50, pom_killed +0.28, pom_left_routs +0.26; Caesarian loss p50 0.19 -> 0.30.
+
+First divergence, collapse_file_k 0 vs 1 on a3230a8, seeds 1-4 (scratch /tmp/claude-0/dpm/mpa/ph): the frontal
+fight, 07:36-07:38 in every seed. A Caesarian **first-line** cohort routing in hand contact loses more men at the
+break (s1 Centre 1st line 16: 219 -> 202; s2 VII/X 1st line 8: 190 -> 177; s3: 175 -> 156). In both arms 8-12 of
+Caesar's 32 first-line cohorts rout before 08:30 (losses at rout p50 25.5%), with the horse and 1-3 fourth-line
+cohorts. Caesar BC 3.93.1-3 and 3.94.1 [V]: the first line sustained the fight and the third line came up to relieve
+the tired men; no Caesarian foot line broke. So collapse_file_k bills correctly for a rout that should not happen:
+the fault is section 1's frontal fight (the cohorts' loss drain at 0.015-0.026/min against the 10-deep Pompeian line)
+and the relief by the second and third lines, not the switch. Not changed here.
