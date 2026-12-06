@@ -378,3 +378,47 @@ Gaugamela narrative, no rule, so no switch was written.
   orders counts as not coming on, as a holding one does (Brandon: the militia 'drove them back a hundred yards',
   JAR [S]). It seldom fires (0-1 repulses a run: the British companies have a flank threat or have lost more than
   a quarter when they break); 48 seeds 71.3 with recharge_k (noise). Not landed.
+
+## Deep pass 2 (cow2_, 2026-12-06): the militia's way back, on the cell lattice
+
+Base main 4d200dd (lattice_k 3 by default). 8 seeds (0-7) 67.6, us 7 / br 1; seeds 8-23 66.9, us 11 / br 5
+(24 seeds 67.1).
+
+**History.** Morgan's plan and the event: the militia fired its volleys and retired 'around the American left to the
+rear', behind Howard's Continentals, and re-formed behind the second rise (Wikipedia after Babits 1998 [S];
+conduct/cowpens.md 4.3); the 17th Light Dragoons, on the British right, pursued it there and Washington's horse
+struck them (NPS brochure [V]). It did not pass through Howard's line.
+
+**Drill.** A line is passed only through openings the line being passed makes for it. Reglement 1791 [V] (archive.org
+bub_gb_oVAf_0KIv-gC OCR), Ecole de bataillon V, art. 583-594: the first line, 'a environ vingt pas de la seconde
+ligne', goes 'par le flanc ... par peloton, par file', each platoon 'vers l'ouverture de la seconde ligne qui leur
+correspondra', while the second line 'devant doubler les sections de pied ferme pour donner passage a la premiere
+ligne' (art. 593); Evolutions de ligne art. 548-554 the same for the whole line. Dundas 1788, *Principles of Military
+Movements*, 'Passage of lines', p. 134 [V] (archive.org OCR): 'the officers of the second line cause four files of
+their platoons to fall back, and again to resume their places when the others have passed'. With no opening made the
+line is an obstacle, gone round as any other.
+
+**First divergence (seed 1, trace every 10 s).** The four battalions give way before the bayonets at 07:03-07:04
+(nobay_k 2) and retire as ordered on (1460, 690), behind Howard's left. Howard's line stands at y 850: Virginians
+1033-1124, Continentals 1-3 at 1163/1208/1253 (44 m fronts, so intervals of 1 m), Virginians (left) 1292-1336; the
+widest interval is 17 m, between Continentals 3 and the left Virginians, against the militia's 88-110 m front.
+- Militia bn 2 marches straight for its point: at 07:09 its centre is at (1276, 844), its box over both
+  Continentals 3 and the left Virginians: its cells bent through the 17 m interval (clear_step on the lattice lets
+  the step go as far as the cells make way, 'bending round what holds them'). A British company stays 1 m off it
+  all the way, the body widens 88 -> 164 m in the interval and routs at 07:14 (189 of 245).
+- Militia bn 3 (in front of Howard's left) goes round the left end by itself but is in hand contact the whole way
+  and routs at 07:11 at (1405, 755); its fugitives cut bn 4's cohesion 1.00 -> 0.01.
+- On the box engine (lattice_k 0) bn 2's box stopped against Continentals 3's and stood: neither is the history.
+
+**`retire_round_k`** (tactics.rs retire_round / line_round; in the engine at 0): a formed body falling back under
+orders whose way to its point is crossed by a formed friendly line standing at its posts, with no interval as wide
+as its front, takes the way round the end of that line: two waypoints beside the end, one before the line's front and
+one past its rear, each its own extent plus the 3 m dressing tolerance (line_dressing.md) clear, on the end that
+makes the shorter whole way to its point. The line is the friend across the way (friend_across_way) and every
+standing formed friend closer than the body's front to it or to another of the line (a friend itself marching or
+falling back is not a line). No new number.
+
+Seed 1 with it: bn 1 goes round Howard's right (the shorter way from x 945) and stands re-formed at (1457, 689) at
+07:21; bn 3 goes round the left; bn 2 now works east along Howard's front, but a British company re-charges it at the
+run every time the gap opens (7th Foot coy 2 and Legion infantry 1 'Charging' at 07:10-07:11), so it stays in contact
+for 25 min and routs at 07:28. That is the charge loop of Deep pass 1 (`recharge_k`, `impact_rel_k`).

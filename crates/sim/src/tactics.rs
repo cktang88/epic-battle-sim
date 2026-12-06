@@ -1763,6 +1763,7 @@ impl World {
                     let e = &mut self.els[i];
                     e.act = Act::Moving;
                     e.charge = None;
+                    self.retire_round(i);
                     self.march_hold(i);
                 }
                 Mode::Skirmish => {
@@ -2625,6 +2626,121 @@ impl World {
             }
         }
         None
+    }
+
+    /// (retire_round_k) A body falling back under orders whose way to its retirement point is crossed
+    /// by a formed friendly line without an interval as wide as its front takes the way round the
+    /// end of that line (Tuning::retire_round_k): two waypoints beside the end, before the line's
+    /// front and past its rear.
+    fn retire_round(&mut self, i: usize) {
+        if self.tun.retire_round_k <= 0.0 {
+            return;
+        }
+        let e = &self.els[i];
+        if e.mode != Mode::Withdraw || e.state.fleeing() || !e.via.is_empty() || !self.formed_body(i) || self.passing_lines(i) || e.pos.dist(e.goal) < 3.0 {
+            return;
+        }
+        let to = e.goal;
+        if let Some((a, b)) = self.line_round(i, to) {
+            let e = &mut self.els[i];
+            e.via.push_back(a);
+            e.via.push_back(b);
+            let name = e.name.clone();
+            self.event("retire_round", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name} retires round the end of its own line"));
+        }
+    }
+
+    /// (retire_round_k) The two waypoints round the nearer end (by the whole way to `to`) of the
+    /// formed friendly line across body `i`'s way to `to`, or None (no line across, the point not
+    /// beyond the line, or neither end passable).
+    pub(crate) fn line_round(&self, i: usize, to: V2) -> Option<(V2, V2)> {
+        // the line is friends standing at their posts: a friend itself marching or falling back is
+        // not a line to go round (the march's own rules keep the two apart)
+        let standing = |j: usize| {
+            let o = &self.els[j];
+            !matches!(o.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) && o.act != Act::Moving && !o.state.fleeing()
+        };
+        let (k, _) = self.friend_across_way(i, to)?;
+        if !standing(k) {
+            return None;
+        }
+        let e = &self.els[i];
+        let d = to - e.pos;
+        let len = d.len();
+        let dir = d * (1.0 / len);
+        let n = dir.perp();
+        let ext = |o: &crate::geom::Obb, u: V2| o.right.dot(u).abs() * o.hw + o.fwd.dot(u).abs() * o.hd;
+        let oa = self.obbs[i];
+        let (ra, rd) = (ext(&oa, n), ext(&oa, dir));
+        // an interval narrower than the body's front is no way through (the drill passes a line only
+        // through openings as wide as the passing body's front)
+        let front = e.width;
+        let side = e.side;
+        let mut cand: Vec<usize> = Vec::new();
+        self.grid.query(e.pos, oa.radius() + len + 300.0, |j| {
+            let j = j as usize;
+            if j != i && self.els[j].side == side && self.formed_body(j) && !self.passing_lines(j) && standing(j) && (self.obbs[j].c - e.pos).dot(dir) > 0.0 {
+                cand.push(j);
+            }
+        });
+        let mut line = vec![k];
+        let mut grew = true;
+        while grew {
+            grew = false;
+            for &j in &cand {
+                if !line.contains(&j) && line.iter().any(|&m| self.obbs[m].gap(&self.obbs[j]) < front) {
+                    line.push(j);
+                    grew = true;
+                }
+            }
+        }
+        let (mut lo, mut hi, mut a0, mut a1) = (f32::INFINITY, f32::NEG_INFINITY, f32::INFINITY, f32::NEG_INFINITY);
+        for &m in &line {
+            let o = &self.obbs[m];
+            let rel = o.c - e.pos;
+            let (cl, ca) = (rel.dot(n), rel.dot(dir));
+            let (xl, xa) = (ext(o, n), ext(o, dir));
+            lo = lo.min(cl - xl);
+            hi = hi.max(cl + xl);
+            a0 = a0.min(ca - xa);
+            a1 = a1.max(ca + xa);
+        }
+        // the point must lie beyond the line (a place in the line itself is not gone round to)
+        if len < a1 + rd {
+            return None;
+        }
+        let mounted = matches!(e.kind, Kind::Cavalry);
+        let mut best: Option<(f32, V2, V2)> = None;
+        for lat in [hi + ra + 3.0, lo - ra - 3.0] {
+            let a = e.pos + n * lat + dir * (a0 - rd - 3.0).max(0.0);
+            let b = e.pos + n * lat + dir * (a1 + rd + 3.0);
+            let mut ok = true;
+            for p in [(e.pos + a) * 0.5, a, (a + b) * 0.5, b] {
+                if self.terrain.move_cost(p, e.kind, false, mounted, self.env.wet) >= 99.0 {
+                    ok = false;
+                    break;
+                }
+            }
+            if ok {
+                for p in [a, b] {
+                    let bx = crate::geom::Obb::new(p, e.facing, e.width, e.depth);
+                    self.grid.query(p, oa.radius() + 60.0, |j| {
+                        let j = j as usize;
+                        if j != i && self.els[j].side == side && self.formed_body(j) && !self.passing_lines(j) && bx.gap(&self.obbs[j]) < 0.0 {
+                            ok = false;
+                        }
+                    });
+                }
+            }
+            if !ok {
+                continue;
+            }
+            let l = e.pos.dist(a) + a.dist(b) + b.dist(to);
+            if best.map(|x| l < x.0).unwrap_or(true) {
+                best = Some((l, a, b));
+            }
+        }
+        best.map(|x| (x.1, x.2))
     }
 
     /// (sup_mutual_k) Friend `k`, marching, has body `i` standing across its own way (to the next

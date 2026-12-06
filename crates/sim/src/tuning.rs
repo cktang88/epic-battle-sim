@@ -1904,6 +1904,21 @@ pub struct Tuning {
     /// line_room_k 2). Cowpens: the militia retired around the American left (Wikipedia after Babits
     /// [S]; conduct/cowpens.md 4.3) instead of standing pinned before Howard's line. 0 = old.
     pub pedem_oblique_k: f32,
+    /// (retire_round_k) 1 = a formed body falling back under orders (mode withdraw) whose way to its
+    /// retirement point is crossed by a formed friendly line with no interval as wide as its own front
+    /// goes round the end of that line, not through it: two waypoints beside the line's end, one
+    /// before its front and one past its rear, each the body's own extent plus the 3 m dressing
+    /// tolerance (line_dressing.md) clear of it, on the end that makes the shorter way to the point.
+    /// The line is the friend across the way (friend_across_way) and every formed friend standing
+    /// closer to it, or to another of the line, than the retiring body's front. Drill: a first line
+    /// passes the second only through openings the second makes for it -- its platoons double their
+    /// sections, or 'cause four files ... to fall back', and the first passes by platoons in file
+    /// (Reglement 1791, Ecole de bataillon V art. 583-594, Evolutions de ligne art. 548-554 [V];
+    /// Dundas 1788, Principles, 'Passage of lines', p. 134 [V]); with no openings made the line is
+    /// an obstacle to go round. Cowpens: the militia 'retired around the American left' behind
+    /// Howard's Continentals and re-formed behind the hill (Morgan to Greene; Babits 1998 via
+    /// conduct/cowpens.md 4.3 [S]), not through Howard's 17 m interval. 0 = old.
+    pub retire_round_k: f32,
     /// (impact_rel_k) 1 = a charge's impact is driven by the closing speed, the attacker's velocity
     /// less the target's along the line between them, not by the attacker's ground speed: the
     /// momentum exchanged in a collision is set by the relative velocity (elementary mechanics), so a
@@ -3449,6 +3464,7 @@ impl Default for Tuning {
             helpless_k: 1.0,
             retire_face_k: 1.0,
             pedem_oblique_k: 1.0,
+            retire_round_k: 0.0,
             impact_rel_k: 0.0,
             recharge_k: 0.0,
             redress_fire_k: 1.0,
