@@ -693,6 +693,9 @@ heldout/           held-out validation battles and results
    in the press; a body coming up behind a standing friend no longer shoves it. Left: Pydna and Cowpens deficits, the
    realism audit's facing spread (237 -> 251) and holes (17.7 -> 18.0), and its cost (about 2x the box; exact cuts
    to the cells' pair loops and the friends' overlap search took a Waterloo run from 92 to 86 s, results unchanged).
+   A body whose cells are its body and a square beside it are now judged by cells in the march step and in a change of
+   footprint as well (`lat_mixed_k`, in at 0): a horse remnant whose cells stood metres before its box walked them into
+   a square at Waterloo while the boxes stood apart, an invariant failure that blocked four ground patches.
 2. Lattice phase 3: push through the bonds, covered flanks and breakthrough; the test is Cannae's Roman mass (the
    foot in contact or closed up behind an engaged friend, where the sources have nearly all of it pressing). Measured
    by the cells it is 0.63 at k3 against 0.52 for the box (the box test had read 0.46). A first push law (`lat_push_k`,
