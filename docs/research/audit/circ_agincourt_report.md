@@ -137,3 +137,32 @@ snapshots (scratch /tmp/claude-0/dpm/mpa/ag).
   + lull_lock 79.8 (5/8). It does not stop the French wins, so the s3 path is one of several; parked
   (/tmp/claude-0/dpm/mpa/lull_lock_parked.patch). The rest of the respite drop is open: the next trace is the
   other two French-win seeds of 0-7 under respite.
+
+## Respite: the three French-win seeds (phr_, 2026-12-06)
+
+Setup: `respite_k` 1 + `lull_hold_k` 1 on d131853, with `--events` and 120 s snapshots (scratch
+/tmp/claude-0/dpm/phr/ag). The eval's seeds are 1-8 (`seed0 + k + 1`). The French win seeds **3, 5 and 8**; the
+English win 1, 2, 4, 6 and 7. In the base, the English win all three, and the French army breaks at 11:31-11:37
+(29-44% lost).
+
+**The common mechanism.**
+- In all three seeds, the mean morale of the French vanguard and main battle bottoms out at 0.61-0.64 at 11:40.
+  It then rises to 0.79-0.86 by 12:40, while 10-14 of their 20 bodies are still in melee or a lull.
+  - In the base, the same mean is 0.28 at 11:40 and the French army has broken.
+  - Seed 5: 0.63 at 11:40, 0.77 at 12:00, 0.86 at 12:40.
+- Meanwhile the English wedge archers go down: from 0.75 to 0.44 between 11:40 and 12:40 in seed 5.
+- Seed 5, Archers (left wedge) 3: in hand contact from 10:56, morale falls from 0.93 to 0.27 (loss term
+  0.004-0.009/min), and it routs at 12:31. In the base it is never engaged after 11:37 (morale 0.95).
+- The English army breaks at 12:35 (s3), 12:57 (s5) and 13:13 (s8), each at 44-45% lost.
+
+**Why the French recover.**
+- `respite_k` (morale.rs, `respite`) gives the share of a tick with no blows the ordinary recovery, but only when
+  `push_tick` <= 0. That is the side that is not being pushed back.
+- The deep French columns win the shove, so they recover face to face. The archers are pushed, so they do not.
+- Sabin p. 7 [V]: rotation is the attacker's advantage, and the defender gets no rest. At Agincourt, though, the
+  French were pressed from behind (compression_crush.md) and could not step back to a safety distance.
+- The seed 3 route (the King's battle broken before contact in a lull whose timer had run out; `lull_lock_k`) is
+  one way the same long fight ends.
+- Next mechanism, as the BATTLE_TODO respite line already names it: **no respite for packed men** (Sabin p. 16).
+  Recovery would be withheld from a body pressed from behind (`packed`), and the lull would give nothing back to a
+  front that cannot fall back.

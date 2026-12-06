@@ -201,3 +201,65 @@ cohorts. Caesar BC 3.93.1-3 and 3.94.1 [V]: the first line sustained the fight a
 the tired men; no Caesarian foot line broke. So collapse_file_k bills correctly for a rout that should not happen:
 the fault is section 1's frontal fight (the cohorts' loss drain at 0.015-0.026/min against the 10-deep Pompeian line)
 and the relief by the second and third lines, not the switch. Not changed here.
+
+## Why Caesar's first line routs unrelieved (phr_, 2026-12-06)
+
+History: no Caesarian foot line broke. The first line sustained the fight (BC 3.93.1-3 [V]), and Caesar's third
+line, "undisturbed and up to that time had retained its position", came up "fresh and vigorous in place of the
+exhausted troops" (BC 3.94.1 [V], LacusCurtius). Caesar does not describe a relief by the second line at
+Pharsalus (line_relief.md 1.2). In the sim, 8-12 of the 32 first-line cohorts rout before 08:30.
+
+Traces: frozen d131853 (Pharsalus is identical on main bee5a69); dev builds on bee5a69. Seeds are the eval's
+seeds 1-8. Scratch is in /tmp/claude-0/dpm/phr/ph.
+
+**1. The relief never reaches the first line.**
+- Seed 1, `BSIM_DEBUG_RELIEF='Centre 1st line'`, 07:07-08:36: 650 relief checks. 626 end "no reliever behind" and
+  21 "no free interval beside F". The run has 0 relief events.
+- Each of Caesar's lines is its own command (cae_c1, cae_c2, cae_c3). Under `relief_line_k` 1, `relieve_lines`
+  looks for relievers only in F's own command, which is one row with nobody behind it.
+- The second line's scripted attack fires only at 20% of the first line routed. That order is not a relief.
+- The third line's ordered relief (07:40-07:44) goes through `relief_iv_k`. That needs a free interval beside F
+  of at least the reliever's front plus 1.5 m (1 m offset, 0.5 m clearance). The cohorts are deployed with
+  intervals equal to their front (29.1 m at a 58.2 m pitch, the Polybian order in the layout_note), so the
+  nominal interval is always short.
+- The trigger is not the blocker. While the cohort is Steady, its push share s_F stays at 0.50-0.52, so it does
+  not ask for relief. Once it is Shaken, s_F is 0.44-0.46, and it asks for relief for up to 18 minutes before it
+  routs (Centre 1st line 1, 08:15-08:33).
+
+**2. What breaks them is the loss drain of an unrelieved frontal fight.**
+- `BSIM_DEBUG_MOR`, Centre 1st line 16 (routs 07:36): morale falls from 0.86 to 0.35 between 07:14 and 07:34.
+  - The loss term is 0.012-0.018/min against recovery of 0.005-0.009.
+  - Front-band fatigue is 0.86 from 07:14.
+  - The flank term (0.015) and the unanswered term (0.022) appear only in the last four minutes.
+- Cohort 13 (routs 08:15) shows the same pattern over 70 minutes in contact, with the loss term at
+  0.006-0.011/min.
+
+**3. Counterfactuals.** Seeds 1-8. "Routs" counts Caesar's first-line cohorts that rout before 08:30.
+
+| arm | fidelity | Caesar wins | routs | note |
+|---|---|---|---|---|
+| base | 86.1 | 8/8 | 56 (4/7/5/6/12/15/4/3) | |
+| `relief_line_k` 2 (sibling lines relieve) | 82.6 | 7/8 | | s1: 6 reliefs (Caesar 5, from 07:13; Pompey 1); 121 "no free interval" for the second line |
+| `relief_line_k` 2 + `relief_cover_k` 1 | 79.5 | 6/8 | 53 | Caesarian dead 1,215 -> 1,524; pom_army_breaks 1.51 pts |
+| `sup_quincunx_k` 1 | 85.5 | 8/8 | 56 | |
+
+- **`relief_cover_k`** fixes a fault in sibling relief. `covering_friend` (tactics.rs) searches only the relieved
+  body's own command, so a first-line cohort relieved by the second line is covered by nobody. Its attack order
+  sends it straight back in: with `relief_line_k` 2, seed 1, VII/X 1st line 1 is relieved at 07:13 and is back in
+  melee by 07:22. Under the switch, its parent's sibling lines cover it too: "hastati sequebantur", Livy 8.8.10.
+- **`sup_quincunx_k`** fixes a fault in the morale support test. Under `support_lateral` it needs the friend behind
+  within half the sum of the two fronts. Caesar's second line stands behind the first line's intervals at exactly
+  that offset (29.1 = 0.5 x (29.1 + 29.1)), so it never counts as a support. `covering_friend` already counts the
+  same pair as covered (offset < 0.5 w_R + w_F, Polybius 15.9.7). Under the switch, the support test uses that rule.
+
+**Result.**
+- Neither the relief's reach nor the line support changes the number of first-line routs (56 / 53 / 56).
+- Sibling relief lowers the pressure Caesar's army puts on Pompey's line, and Pompey's army then fails to break in
+  1-2 of 8 seeds.
+- The routs come from the frontal exchange itself: 900 Pompeian files to 518, and pila 550 to 254 (section 1 and
+  section 4 item 1).
+- Both switches are parked, not landed (/tmp/claude-0/dpm/phr/relief_cover_sup_quincunx_parked.patch). They are
+  correct as rules, but they do not move this battle.
+- Open, for the frontal-exchange and casualty owners: the casualty rate of the first-line fight (Caesar's dead
+  p50 1,215 against BC 3.99's 200 soldiers and 30 centurions), and Pompey's depth and closed intervals (section 4
+  item 2).
