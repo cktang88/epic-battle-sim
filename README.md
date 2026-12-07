@@ -777,6 +777,23 @@ heldout/           held-out validation battles and results
    neighbour's front): 24 seeds -1.4, gaps 20.8 -> 19.2, but facing (101 -> 106) and stale fronts
    (4.12 -> 4.90) are still worse, Cynoscephalae -6.0, so it stays off. The remaining stale fronts are
    wide lines that a melee turned about and that have no room to wheel back to their front.
+   Level 5 (in at 0) keeps that near-part aim only for a command its commander sent on after it took its
+   objective: at level 4 it had also re-aimed the attacks the script orders on a whole command (at
+   Cynoscephalae Philip's phalanx on the Roman left, by about 300 m from the start, and the tribune's circuit
+   onto the phalanx's rear, by about 600 m; the Roman army broke in three of four seeds). Two more fixes, both
+   in at 0: a battalion that deployed out of its column to fire and then stands, with the fight over, on a
+   station laid out for the column, with no room to wheel to its front among its neighbours, folds back
+   into its column (the 1791 Reglement's "ployer en colonne"; Austerlitz: three battalions of the 28e Ligne
+   stood half-turned from their front all afternoon), and a pike phalanx, whose men cannot face about one
+   by one, reverses its front by the countermarch (Asclepiodotus 10; Hydaspes: one taxis faced away from its
+   line all day). And a body queued behind friends short of a waypoint that friends already stand on now
+   passes it (Thermopylae: two Immortal columns stood 550 m from their places facing away from their line).
+   All four together over 24 seeds: -0.4 (Cynoscephalae -0.5 instead of -6.0, Austerlitz -2.2, Leuctra
+   +3.0), no physical violations, formation faults down (far .054 -> .036, cluttered .050 -> .036, misfaced
+   flat), facing 101 -> 96, stale fronts 4.12 -> 3.85, gaps 20.8 -> 20.3, spread 240 -> 236. It stays off:
+   two realism counters are still up (idle bodies drifting 29.7 -> 30.0, enemy bodies standing on each
+   other .0075 -> .015, at Hydaspes) and Austerlitz and Cynoscephalae go down. Austerlitz loses the French
+   turn south (.60 -> .24).
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
