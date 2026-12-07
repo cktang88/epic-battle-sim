@@ -156,6 +156,10 @@ impl World {
             let prev = self.cmds[c].order.as_ref().map(|o| format!("{:?}/dist={}/ready={:.0}/tgt={:?}", o.spec.kind, o.distributed, o.ready_t, o.spec.target)).unwrap_or("-".into());
             eprintln!("ORD set t={:.0} cmd={} kind={:?} tgt={:?} imm={} from_parent={} ready={:.0} prev={}", self.t, self.cmds[c].id, spec.kind, spec.target, immediate, spec.from_parent, self.t + delay, prev);
         }
+        // (obj_done_k >= 5) an order other than the attack it was sent on with ends its sent-on mark
+        if self.tun.obj_done_k >= 5.0 && self.sent_on.get(&c).map(|n| spec.kind != OrderKind::Attack || !matches!(&spec.target, Some(Target::Named(x)) if x == n)).unwrap_or(false) {
+            self.sent_on.remove(&c);
+        }
         self.order_seq += 1;
         let origin = self.cascade_origin.unwrap_or(self.order_seq);
         self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, keep_arr: None, origin });
@@ -289,6 +293,7 @@ impl World {
             return;
         }
         let tgt = self.resolve_target(c, &spec.target);
+        let tgt_whole = tgt;
         // (obj_done_k >= 4) a command attacking an enemy command goes at the part of it before it: the
         // centre of that command's bodies within the reach of its body nearest to us, not the centre of
         // the whole, which for a command scattered over the field (some fighting another of ours, some
@@ -321,6 +326,19 @@ impl World {
                 }
             }
             (_, t) => t,
+        };
+        // (obj_done_k >= 5) the part before it only for a command its commander sent on after it took its
+        // objective, against the enemy he sent it against: an attack ordered on a whole enemy command (a
+        // wing against the phalanx, a tribune's circuit onto its rear) goes at that command's centre as
+        // before (Cynoscephalae, obj_done_k 4 vs 3, seeds 0-3: 81.5 -> 68.0; mac_breaks .97 -> .44)
+        let tgt = match (&spec.target, tgt_whole) {
+            (Some(Target::Named(n)), Some(p)) if self.tun.obj_done_k >= 5.0 && spec.kind == OrderKind::Attack => {
+                if std::env::var("BSIM_ORDLOG").is_ok() {
+                    eprintln!("AIM t={:.0} cmd={} tgt={} whole={:.0},{:.0} near={:?} sent_on={}", self.t, self.cmds[c].id, n, p.x, p.y, tgt.map(|q| (q.x as i32, q.y as i32)), self.sent_on.get(&c) == Some(n));
+                }
+                if self.sent_on.get(&c) == Some(n) { tgt } else { Some(p) }
+            }
+            _ => tgt,
         };
         // (shadow) the station is short of the shadowed command, on our side of it
         let tgt = match (spec.kind, tgt) {
@@ -1892,6 +1910,10 @@ impl World {
                             let pursue = self.cmds[p].order.as_ref().and_then(|o| o.spec.pursue);
                             let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[ecmd].id.clone())), pursue, ..Default::default() };
                             let note = format!("objective taken: on against {}", self.cmds[ecmd].name);
+                            if self.tun.obj_done_k >= 5.0 {
+                                let eid = self.cmds[ecmd].id.clone();
+                                self.sent_on.insert(c, eid);
+                            }
                             self.event("objective", side as i32, c as i32, -1, format!("{} sends {} on against {}", self.leader_name(p), self.cmds[c].name, self.cmds[ecmd].name));
                             self.send_order(Some(p), c, spec, note);
                             continue;

@@ -716,6 +716,9 @@ pub struct World {
     /// (screen_k) per (watcher, enemy) pair: the gap at which the enemy was first seen (negative once
     /// the pair has come to hand strokes and its surprise, if any, was taken)
     pub first_seen: std::sync::Mutex<HashMap<(u32, u32), f32>>,
+    /// (obj_done_k >= 5) commands their commander sent on after taking their objective, with the id of
+    /// the enemy command they were sent against (the near-part aim is for these orders only)
+    pub sent_on: HashMap<usize, String>,
     pub ended: bool,
     pub winner: Option<u8>,
     /// Casualties by [side][cause: fire, artillery, melee, impact, pursuit, trample].
@@ -875,6 +878,7 @@ impl World {
             cascade_origin: None,
             seen_cache: std::sync::Mutex::new(HashMap::new()),
             first_seen: std::sync::Mutex::new(HashMap::new()),
+            sent_on: HashMap::new(),
             ended: false,
             winner: None,
             cas_cause: vec![],

@@ -2931,6 +2931,10 @@ pub struct Tuning {
     /// past the fights of others: Austerlitz s1, Valhubert's and Beker's brigades at 10:05).
     /// And with the attack on a place clear, a body halted behind a friend (sup_hold) counts as on its
     /// goal though a waypoint of its way is still ahead (Cannae s1 with the sup pair: Gauls E front 9).
+    /// 5 = as 4, but the near-part aim only for a command its commander sent on after it took its
+    /// objective, against the enemy he sent it against (a side table of such marks, cleared by any other
+    /// order): an attack ordered on a whole enemy command goes at its centre as at 3 (Cynoscephalae,
+    /// obj_done_k 4 vs 3, seeds 0-3: 81.5 -> 68.0, mac_breaks .97 -> .44, the Roman army broke in 3 of 4).
     /// 3 = old: the nearest enemy body, engaged or not, so a command sent on marched across the field
     /// past the fights of others to join one (obj_done_k 3, Austerlitz s1-4: face body-snapshots of
     /// commands sent on 990 -> 2239 of a 4008 -> 5429 total vs 0; 'Moving under Attack, nearest enemy
