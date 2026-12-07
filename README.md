@@ -85,6 +85,14 @@ manipular 1.8 m file of Polybius 18.30.6-9), so a maniple takes about five times
 beaten off at ~19% loss within ten minutes; the crescent then moves toward the Romans instead of giving. The Libyan
 wheel's trigger now has a bearing (`enemy_level`, `near_level_k` at 0: the Romans level with or past the Libyan front,
 Polybius 3.115.8), which brings the flank charges later but cannot help while there is no pocket (24 seeds, within noise).
+Room to strike (`strike_room_k`, at 0): the men who can strike along a metre are limited by the room their weapon
+needs, not only by the file. The Roman needs 3 ft for himself and 3 ft to the next man to cut and thrust with sword and
+scutum (Polybius 18.30.6-8); the Spanish sword cuts and thrusts the same way and the Gallic sword only slashes,
+'requiring a long sweep' (3.114.2-3), so a Gaul packed at 0.8 m a file strikes no more often a metre than a hastatus.
+With it Cannae gains 0.6 (24 seeds; Carthaginian losses 4% -> 8%, the centre gives back by 08:15 more often), but
+Zama loses 3.9 (Hannibal's sword-armed lines at 1.0 m a file now strike with 1/1.8 of their men) and bodies overlap
+more in both battles, so it is not on.
+Next: draw sword infantry at the room it needs.
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
