@@ -1248,6 +1248,18 @@ pub struct Tuning {
     ///   withdrawal goes round them.
     /// The crowding consequences (packing, lost weapon use, no step back, crush) are press_k's.
     pub line_room_k: f32,
+    /// (line_change_k) 1 = a body deployed out of its ordered column into a line to fire, standing on
+    /// its station with the fight over (no enemy still standing within twice its fire reach) and its
+    /// wheel to its front refused for want of room among its friends, ploys back into its column on the
+    /// same centre (Règlement du 1er août 1791, École de bataillon art. 71-85, 'ployer le bataillon en
+    /// colonne'); and a pike phalanx (sarissa_phalanx, which does not face about man by man) more than
+    /// 1.9 rad off its front reverses it by the countermarch (Asclepiodotus, Tactics 10, the exeligmoi;
+    /// Hydaspes s3: Antigenes' taxis 1 faced -11 vs its line's 180 from 10:20 to dark). 2 = also a wide line (front >= 4 x depth) changes front by subdivisions wherever the
+    /// line at the new front on the same centre is clear of formed friends (1791 art. 619-620,
+    /// 'changement de front' by platoon wheel). 0 = old: the line keeps the wrong front for good
+    /// (Austerlitz s2, obj_done_k 5 + sup pair: 28e Ligne 1/3-3/3, 97 m lines on stations 40-53 m apart,
+    /// 43-68 deg off their front 12:30 to dark).
+    pub line_change_k: f32,
     /// (reserve_shock) 1 = a fresh body thrown in where the enemy line is already engaged delivers
     /// a one-time morale shock to the enemy bodies it strikes and to those that see it strike
     /// (collapse_triggers.md implication 6; Caesar BC 3.94: the third line, "fresh and unhurt",
@@ -3370,6 +3382,7 @@ impl Default for Tuning {
             slot_width_k: 0.0,
             line_charge_k: 0.0,
             line_room_k: 2.0,
+            line_change_k: 0.0,
             reserve_shock: 0.0,
             front_k: 1.0,
             hold_march_k: 1.0,

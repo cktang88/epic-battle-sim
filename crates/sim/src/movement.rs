@@ -407,6 +407,10 @@ impl World {
                         if (f.file_w >= 2.0 && !self.turn_clear(i, f0, f1)) || !self.friend_turn_clear(i, f0, f1) {
                             self.els[i].facing = f0;
                         }
+                        // (line_change_k) a line with no room to wheel to its front ploys into its column
+                        if self.els[i].facing == f0 && self.els[i].facing != face_to {
+                            self.line_change(i, f0, face_to, turn, dt);
+                        }
                     }
                 }
                 let e = &mut self.els[i];
@@ -508,6 +512,10 @@ impl World {
                     self.els[i].turn_toward(gf, turn, dt);
                     if !self.friend_turn_clear(i, f0, self.els[i].facing) {
                         self.els[i].facing = f0;
+                    }
+                    // (line_change_k) a line with no room to wheel to its front ploys into its column
+                    if self.els[i].facing == f0 && self.els[i].facing != gf {
+                        self.line_change(i, f0, gf, turn, dt);
                     }
                 }
                 self.relax_segments(i);
@@ -1227,6 +1235,58 @@ impl World {
         e.ranks = files;
         e.seg = [0.0; NSEG];
         e.cohesion = (e.cohesion - 0.01).max(0.0);
+    }
+
+    /// (line_change_k) Body i, standing, has had its wheel from f0 toward `want` refused for want of
+    /// room among its friends (friend_turn_clear). A battalion that deployed out of its column to fire
+    /// and now stands in that line on a station laid out for the column (the columns of a division at
+    /// deploying distance, a battalion front or less apart), with the fire fight over (no enemy still
+    /// standing within twice its fire reach), ploys back into the column it was ordered in, on the same
+    /// centre ('ployer le bataillon en colonne serrée', Règlement du 1er août 1791, École de bataillon
+    /// art. 71-85; the column of manoeuvre, the line for fire: drill_manuals_1791_1792.md 2.3); the
+    /// column then wheels on its own short front. Austerlitz s2 (obj_done_k 5 + sup_mutual_k 2 +
+    /// sup_cycle_k 1): 28e Ligne 1/3-3/3, 97 m lines in 3 ranks on stations 40-53 m apart, faced -38,
+    /// 73 and 95 vs their front 30 from 12:30 to dark, each one's wheel refused by the others.
+    /// And a pike phalanx more than the about-face's 1.9 rad off its front countermarches (below).
+    /// At 2 also: a wide line (front at least four times its depth) changes front by subdivisions
+    /// where the line at the new front on the same centre cuts no deeper into a formed friend than it
+    /// does now -- the platoons wheel each on its own short front and march into the new line, so the
+    /// room it needs is that of the new line, not the sweep of the whole front about its centre
+    /// ('changement de front', 1791 art. 619-620, by platoon wheel; drill_manuals_1791_1792.md 2.4).
+    fn line_change(&mut self, i: usize, f0: f32, want: f32, turn: f32, dt: f32) {
+        if self.tun.line_change_k <= 0.0 {
+            return;
+        }
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        if e.kind != Kind::Infantry || f.all_round || f.file_w >= 2.0 || e.act != Act::Idle || e.melee_any || !e.contacts.is_empty() || e.state.fleeing() || e.form_left > 0.0 {
+            return;
+        }
+        let base = e.base_form;
+        let reach = 2.0 * self.effective_range(i);
+        let fight_over = e.nearest_enemy.map(|(j, d)| d > reach || self.els[j as usize].state.fleeing()).unwrap_or(true);
+        if base != e.form && e.form_target != base && fight_over && !self.reg.formations[base].all_round && self.reg.unit_formations[e.ut].contains(&base) && self.width_in_k(i, Some(base), true) < e.width - 0.5 {
+            let e = &mut self.els[i];
+            e.form_target = base;
+            e.form_left = -1.0;
+            return;
+        }
+        // a phalanx of pikes, whose men do not face about one by one (the file leaders would stand at
+        // the rear, the sarissas of the rear ranks over the front), reverses its front by the
+        // countermarch: each file leader turns and leads his file back through its own ground, so the
+        // front comes about with its leaders still in front (Asclepiodotus, Tactics 10, the exeligmoi:
+        // Macedonian, Laconian and Cretan or Persian, this last on the same ground; Aelian, Tactica 27).
+        // Hydaspes s3 (obj_done_k 5 + sup_mutual_k 2 + sup_cycle_k 1): Antigenes' taxis 1 halted 26 m
+        // short of its place beside taxis 2 facing -11 from 10:20 to dark, its line facing 180; its
+        // wheel through 169 deg refused by the hypaspists and taxis 2 beside it
+        if f.id == "sarissa_phalanx" && wrap_angle(want - f0).abs() > 1.9 {
+            let e = &mut self.els[i];
+            e.facing = wrap_angle(e.facing + std::f32::consts::PI);
+            return;
+        }
+        if self.tun.line_change_k >= 2.0 && e.width >= 4.0 * e.depth && self.friend_turn_clear(i, f0, want) {
+            self.els[i].turn_toward(want, turn, dt);
+        }
     }
 
     /// (line_room_k) May formed body i turn from facing f0 to f1? Not if the turned footprint would
