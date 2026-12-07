@@ -223,6 +223,14 @@ when they land work. Keep entries short and link to the audit report.
   packed crowd 0.80, cohesion/morale; wall casualty mult 0.72): check the Norman foot formation against a source.
   Gyrth/Leofwine die in the morning; Harold never in his window.
 - [h3_ note] hold_station_k + helpless_geo_k on the lattice: 8 seeds 63.5 vs base 68.8 -- do not flip the parked patch.
+- [open h4_ 2026-12-07] Deep pass 4 (circ_hastings_report.md, Deep pass 4). Nothing landed. Break-before is the last
+  straw, not the cause: frontal tests at s >= .7 give about 1% a test, and most English break-befores fall on worn
+  bodies or on interior bodies taken in flank through gaps. Seed 4 cascade: E5 walks 49 m east along the line
+  (barred_act `dir = to` off the front), Leofwine's 0.15 shock, then E5's rout puts E6's cohesion from 0.96 to 0.58
+  in one tick (router_pass_k). Drafts with ps, 24 seeds: charge_lock_k 69.9, hold_fwd_k 68.1, close_reply_k 69.9,
+  fug_room_k 69.1 (ps 70.0). Diagnostic sensitivities: router_pass_k 0 72.8, m_unanswered 0.015 72.5. A no-overlap Norman
+  deployment gives 68.8, with the English winning 14/24. Next: what lets a
+  sim wall endure for hours (the unanswered-fire drain's inputs; the 0.15 leader shock), not the break-before test.
 - [done hs_ 2026-12-05] Deep pass 2 (circ_hastings_report.md, Deep pass 2): the front-rank fatigue (0.17 -> 0.7-0.85
   in ~20 min, melee_burst_k, sourced) is NOT what breaks the wall: with melee_burst_k 0 the English break earlier
   (10:52 vs 11:17, 8 seeds). The unrecovered loss drain at close (~0.03 morale per 1% lost; contact_rec_k 3) over

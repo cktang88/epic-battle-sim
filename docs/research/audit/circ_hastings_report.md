@@ -374,3 +374,91 @@ The gate ran on 6b2794d with post_stay_k, local, seeds 1-24, paired.
    shield. Harold is not killed in any seed in his window.
 4. The Norman army often breaks 20-70 min after the English army (victor_holds 0); this is harmless to the grade so
    far.
+
+## Deep pass 4 (2026-12-07, main 40e127d; variants with BSIM_TUNE post_stay_k 1)
+
+Nothing landed in the engine. Every number below is Hastings, seeds 1-24, local `eval --runs 24`. The reference
+is post_stay_k 1 (ps): 70.0, hist 63.1, Normans 17/24, English break median 16350 s (about 13:17), 2/24 in
+16:00-18:30. Neutral variants spread about 66.5-71.5, so only changes beyond about +2 are worth a gate.
+
+### How the English bodies leave the line (ps, 24 seeds, `--events`)
+
+- 123 `broke_before_contact` and 143 `rout` events for English bodies. Break-before is close to half of all exits.
+- `BSIM_DEBUG_CHARGE`, 24 seeds (ps + charge_lock_k, below). The 102 English break-befores were 51 frontal, 25 flank
+  and 26 rear. The 726 frontal tests at steadiness >= 0.7 give 7.3 expected breaks over 24 seeds, about 1% a test.
+  Most break-befores fall on bodies already worn below s 0.55, or on bodies taken in flank or rear. **The knights'
+  test is the last straw, not the cause.**
+- The first flank or rear charge on the English in each seed hits an **interior** body (E3, E4, W2, W3 or the
+  housecarls), not an end body. So a gap has opened in the line.
+- With hold_fwd_k (below), the east-end bodies E6 and E5 rout first, by morale, at 10:40-11:45 in 18 of 24 seeds.
+
+### Traced cascade (seed 4, ps + charge_lock_k)
+
+1. **E5 walks off its station.** From 09:53 to 10:53, Fyrd (eastern shires) 5 moves from (1264,500) to (1303,522).
+   That is 49 m east and 19 m down the slope, all in movement_phase while its act is Moving. A temporary per-phase
+   position probe gave lattice -17 m and melee -12 m against movement +49 m. The `BSIM_DEBUG_MV` destinations lie
+   1-5 m ahead along its facing (118-124 deg). This is `barred_act` closing (deep pass 2 claim 1), with
+   `dir = to` when the foe is more than 60 deg off its front: the body walks along the line toward the
+   Franco-Flemish foot. The move opens the gap at E4, which takes the first flank charge at 10:28, and leaves E5
+   standing 18 m in front of E6.
+2. **Leofwine dies at 10:28.** The subordinate shock takes E6 from morale 0.76 to 0.60 in one tick. The 0.15 is
+   unsourced (BATTLE_TODO).
+3. **E5 routs at 10:55.** Its flight starts 4 m inside E6's ranks. `router_pass_k` (share 0.43) holds E6's
+   cohesion at 0.58, down from 0.96, in one tick, and E6 routs at 11:07.
+- Over 24 seeds, fugitives passing through cost English bodies 59 cohesion units (88 hits above 0.2). 55% of that
+  falls within 90 s of the fugitive body's own rout.
+
+### Draft mechanisms (not landed; saved in /tmp/claude-0/h4_run/drafts_with_debug.patch)
+
+| Variant (with post_stay_k 1) | Fidelity | Normans | English break median |
+|---|---|---|---|
+| ps | 70.0 | 17 | 16350 s |
+| + charge_lock_k 1 (a body face to face with a formed enemy within 2 x bout_step_m is 'locked' at the break-before test; charge_nerve.md R8, Sabin JRS 90 stand-off) | 69.9 | 16 | 15060 s |
+| charge_lock_k 1 alone (base 66.8) | 66.6 | 12 | 11520 s |
+| + hold_fwd_k 1 (a Hold shield body closes only on a foe within 60 deg of its front) | 68.1 | 19 | 12990 s |
+| + charge_lock_k + hold_fwd_k | 69.9 | 21 | 17940 s |
+| + close_reply_k 1 (a body at close counts as replying for the unanswered-fire term) | 69.9 | 20 | 17040 s |
+| + hold_station_k 1 (parked) | 65.0 | 19 | 14700 s |
+| + fug_room_k 1 (a fugitive body's turn does not swing its footprint into a formed friend; draft_fug_room.patch) | 69.1 | 15 | 12870 s |
+| fug_room_k 1 alone (base 66.8) | 65.8 | 16 | 12810 s |
+
+- charge_lock_k cut English break-befores only from 123 to 102.
+- Keeping the wall on station (hold_station_k, hold_fwd_k) makes the Normans win more but does not make the
+  English last. The east end then routs by morale instead.
+
+### Sensitivities (diagnostic only; these are not fixes and must not be flipped)
+
+| ps + charge_lock_k, plus | Fidelity | English break |
+|---|---|---|
+| break_before_k 0 | 69.3 | English win 17/24 |
+| router_pass_k 0 | 72.8 | 5/24 in window, median 14:19, Normans 12 |
+| m_loss_k 0.02 | 70.4 | |
+| m_unanswered 0.015 | 72.5 | 3/24 in window |
+| m_contagion_shock 0 | 71.3 | |
+| m_flank and m_rear halved | 69.9 | |
+| Norman lines rescaled onto 673-1331 (no overlap; a DIAGNOSTIC scenario) | 68.8 | English win 14/24 |
+
+- The east-end overlap is not the cause. Without it the English win more, and they still do not break in the
+  window.
+
+### Lead 2 (Norman foot formation)
+
+No source gives the Norman foot's order. WP II.17 (secondary line "pedites ... firmiores et loricatos") and
+popular summaries (English Heritage, warfarehistorynetwork) give only the three lines: archers, mailed foot,
+horse. `deep_mass` at 4 ranks against `shield_wall` is a scenario choice the sources do not decide, so it was not
+changed.
+
+### Open, in order
+
+1. The long fight lacks the historical asymmetry: the English should endure attack after attack with slow losses
+   and break late, all at once. In the sim both sides' morale wears down at a similar rate, and the result is
+   either an early English break or a Norman defeat. The two strongest levers are pass-through disorder at a
+   fugitive's rout onset and the unanswered-fire drain on the wall. Both are adopted, sourced mechanisms, so the
+   next step is to check their geometry and inputs, not their size:
+   - a fugitive body turned as a rigid 35 x 7 m bar sweeps into its neighbours (fug_room_k, which stops the
+     swing, was 69.1, so the onset hits are mostly real passage);
+   - `can_reply` is false for an axe-less fyrd body under arrows.
+2. The barred_act walk along the line (`dir = to` off the front) opens interior gaps. Stopping it alone does not
+   help.
+3. Leaders: the 0.15 subordinate death shock (unsourced) drives wing cascades. Harold is never killed in his window
+   because the housecarls are rarely worn by 15:30.
