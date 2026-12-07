@@ -100,7 +100,14 @@ counts more overlap and, at Cannae, 500-man bodies deeper than twice their front
 front rank only (level 3; 18.30.10, 'the rear ranks can be of no help ... in the use of the sword') lifts Cannae, Pydna
 and Pharsalus by 2-3 but costs Cynoscephalae 4.3. The extra overlap is the Roman support lines closing onto the line in
 contact, which the law exposes.
-Next: the frontal sword exchange's lethality at Zama against the sourced Roman dead.
+The extra overlap turned out to be the boxes drawn round the bodies, not men standing on men: counted by the bodies'
+cells, as the engine's own check counts them, there is none with or without the law. Too few Romans die at Zama
+(634 against Polybius' 1,500) because Hannibal's army breaks with its two beaten lines before his veterans have
+their long, even fight with Scipio's principes and triarii (Polybius 15.14.5-6); the veterans also stopped counting
+as a reserve once their own stampeding elephants trod on a few of them (fixed behind `reserve_foe_k`, at 0, no effect
+on the score). Striking with the front rank only costs Cynoscephalae because the Romans then strike with one rank
+everywhere, even into the phalanx's unguarded rear.
+Next: when a beaten army's untouched last line should still fight (Zama), then the room law again.
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
