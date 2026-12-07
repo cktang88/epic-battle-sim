@@ -841,6 +841,7 @@
    "melee": 0.016,
    "melee_pen": 0.6,
    "reach": 1.0,
+   "strike_w": 1.8,
    "protection": {
     "missile": 0.55,
     "melee": 0.55,
@@ -986,6 +987,7 @@
    "melee": 0.017,
    "melee_pen": 0.55,
    "reach": 1.2,
+   "strike_w": 1.8,
    "protection": {
     "missile": 0.25,
     "melee": 0.25,
@@ -1022,6 +1024,7 @@
    "melee": 0.017,
    "melee_pen": 0.55,
    "reach": 1.0,
+   "strike_w": 1.8,
    "protection": {
     "missile": 0.4,
     "melee": 0.35,
@@ -1049,6 +1052,7 @@
    "melee": 0.017,
    "melee_pen": 0.6,
    "reach": 2.0,
+   "strike_w": 1.8,
    "protection": {
     "missile": 0.55,
     "melee": 0.55,

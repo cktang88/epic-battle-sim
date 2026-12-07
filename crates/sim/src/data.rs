@@ -421,6 +421,18 @@ pub struct UnitTypeDef {
     /// Weapon reach in metres (sarissa 5.5, hoplite spear 2.4, sword 1, lance 3).
     #[serde(default = "one")]
     pub reach: f32,
+    /// (strike_room_k) Lateral metres one man needs to use his weapon in the press: the room his
+    /// fighting style takes, whatever the file he is drawn up at. A body drawn closer than this
+    /// strikes with only file_w / strike_w of its files (the men between stand). Sword and long
+    /// shield, cutting and thrusting: 3 ft for the man and his arms plus 3 ft to the next man, 1.8 m
+    /// (Polybius 18.30.6-8 [V]); the Spanish sword cuts and thrusts as the Roman (3.114.2-3 [V]); the
+    /// Gallic sword only slashes, 'requiring a long sweep to do so' (3.114.3 [V]; 2.33.5: raising the
+    /// arm to cut is its only stroke), so at least the Roman's room. Thrusting spear and pike in close
+    /// order need only the man's own 3 ft (Polybius 18.29.2; Vegetius 3.14-15 'ut ... spatium sit
+    /// arma tractandi'), which every close-order file already gives. None = the file width.
+    /// docs/research/params/formations_spacing.md 'Room to strike'.
+    #[serde(default)]
+    pub strike_w: Option<f32>,
     #[serde(default)]
     pub protection: Protection,
     /// Kg carried (armour + kit). Drives fatigue.

@@ -2019,6 +2019,13 @@ pub struct Tuning {
     /// as `enemy_near` (Cannae s1: the wheel fired at 07:14 with the legions 73-115 m ahead of the
     /// Libyan front, QUEUE 18).
     pub near_level_k: f32,
+    /// (strike_room_k) 1 = the men of a body who can strike along a metre of contact are limited by
+    /// the room their weapon needs (UnitTypeDef::strike_w), not only by the file width: striking files
+    /// = width / max(file_w, strike_w) (engaged_men, the overlap's wrap). Polybius 18.30.6-8, 3.114.2-3
+    /// [V]. Cannae s1 07:10-07:20: Gauls in deep_mass struck 2.5 men a metre (0.8 m file) against the
+    /// hastati's 1.1 (1.8 m), and the hastati took ~5x the casualties they gave (BATTLE_TODO Cannae).
+    /// 0 = old: file width only.
+    pub strike_room_k: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
     /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the
     /// flank man by man where it stands, 'by spear' or 'by shield' (Asclepiodotus 10.2 klisis [V]:
@@ -3541,6 +3548,7 @@ impl Default for Tuning {
             lat_mixed_k: 1.0,
             klisis_k: 0.0,
             near_level_k: 0.0,
+            strike_room_k: 0.0,
             sq_rect_k: 0.0,
 
             perceive_every: 3,

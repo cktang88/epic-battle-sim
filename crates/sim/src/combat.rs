@@ -2845,22 +2845,37 @@ impl World {
         let ranks = e.ranks.max(1.0);
         let fr = f.melee_ranks.min(ranks);
         let men = e.men;
+        // (strike_room_k) the files that can strike: one per the room the weapon needs, where the
+        // body is drawn closer than that (Polybius 18.30.6-8, 3.114.3)
+        let sw = self.strike_file_w(ei);
         let v = match (asp, f.all_round) {
-            (_, true) => (w / f.file_w) * fr.min(2.0),
+            (_, true) => (w / sw) * fr.min(2.0),
             // gaps in the front band not yet filled from the rear do not strike
             // the segments wheeled back to a flank no longer fight to the front (second front)
-            (Aspect::Front, _) => (w / f.file_w) * fr * self.front_fill(ei) * (1.0 - (e.turned[0] + e.turned[1]) / NSEG as f32).max(0.0),
+            (Aspect::Front, _) => (w / sw) * fr * self.front_fill(ei) * (1.0 - (e.turned[0] + e.turned[1]) / NSEG as f32).max(0.0),
             // (flank_once_k) the one term for "fewer defenders can face the threat": the men along the
             // threatened side, fewer still in a formation that cannot turn (Polybius 18.26.4, 18.30.4:
             // the phalanx cannot face about) and more in one that can split (BG 1.25: legions faced
             // about in two divisions) -- the formation's flank/rear exposure, which used to scale
             // the casualties as flank_mult/rear_mult instead
             (Aspect::Flank, _) if self.tun.flank_once_k > 0.0 => (w / f.rank_d.max(0.5)).min(ranks) * 1.5 / f.flank_exposure.max(0.5),
-            (Aspect::Rear, _) if self.tun.flank_once_k > 0.0 => (w / f.file_w) * 0.5 / f.rear_exposure.max(0.5),
+            (Aspect::Rear, _) if self.tun.flank_once_k > 0.0 => (w / sw) * 0.5 / f.rear_exposure.max(0.5),
             (Aspect::Flank, _) => (w / f.rank_d.max(0.5)).min(ranks) * 1.5,
-            (Aspect::Rear, _) => (w / f.file_w) * 0.5,
+            (Aspect::Rear, _) => (w / sw) * 0.5,
         };
         v.min(men)
+    }
+
+    /// (strike_room_k) Lateral metres per striking file of body `ei`: its formation's file width, or
+    /// the room its men's weapon needs (UnitTypeDef::strike_w) where that is wider. At 0, file_w.
+    fn strike_file_w(&self, ei: usize) -> f32 {
+        let e = &self.els[ei];
+        let fw = self.reg.formations[e.form].file_w;
+        if self.tun.strike_room_k > 0.0 {
+            fw.max(self.reg.unit_types[e.ut].strike_w.unwrap_or(0.0))
+        } else {
+            fw
+        }
     }
 
     fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8, w_face: Option<f32>) {
@@ -3626,7 +3641,7 @@ impl World {
         let ux = &self.reg.unit_types[ex.ut];
         let fr = fx.melee_ranks.min(ex.ranks).max(1.0);
         let wrap_len = overhang.min(ey.depth + 20.0) * wrap;
-        let men = (wrap_len / fx.file_w * fr * 0.6).min(ex.men * 0.4);
+        let men = (wrap_len / self.strike_file_w(x) * fr * 0.6).min(ex.men * 0.4);
         let q = 0.5 + 0.7 * ex.quality;
         let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue_front()) * Self::morale_factor(ex.state) * self.tun.melee_mult;
         // (blow_fatigue_k) the measured fatigue factor in place of the design 1 - 0.6 x fatigue

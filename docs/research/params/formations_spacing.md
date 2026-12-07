@@ -58,9 +58,23 @@ Modern readings:
 - M. J. Taylor (Historia 63, 2014, "Roman infantry tactics in the mid-Republic: a reassessment"; and "Visual evidence for Roman infantry tactics", MAAR 2014): Polybius means two distinct three-foot spaces, the man and the interval (Taylor's own summary, secondary via romanarmytalk; the articles were not read). He puts the visible gap between men in Roman art at 65-75 cm and the gaps between maniples at 10-20 m (Wikipedia, Triplex acies, citing Taylor). Confidence: **Medium** (secondary).
 - The minority reading in which "three feet" is the gap alone (9 ft per man) is noted on Wikipedia (Triplex acies) without a source; 18.30.9 rules it out (it would put one Roman against three phalangites).
 - Sabin (JRS 90, 2000) and Goldsworthy (Cannae, 2001) use the open Polybian file for the legion in their battle models (from memory, not re-read). Confidence: **Low**.
-- Vegetius 3.14-15 (late Roman, 3 ft a man) is still unread.
+- Vegetius 3.14-15 (Latin Library text, read 2026-12-07) [V]: 'singuli autem armati in directum ternos pedes inter se occupare consueuerunt ... ut nec acies interluceat et spatium sit arma tractandi' (3.14: each armed man takes 3 ft in line, so that the line shows no daylight and there is room to handle arms); 3.15: 1,666 men to a mile of front 'quia singuli pugnatores ternos occupant pedes', 6 ft between ranks. His front ranks carry 'spiculis uel lanceis' (3.14): the 3 ft is a spear-armed close order, the phalanx's 3 ft of Polybius 18.29.2, not the Republican swordsman's 6 ft of 18.30.
 
 **Model:** `manipular` file_w **1.8 m** (6 ft). Rank spacing stays 1.2 m in the model (18.30.8 would give 1.8 m in depth too; not changed, open item). The open file applies to the Roman legionary in maniples and in cohorts (the cohort legion fought with the same pilum, scutum and gladius). Non-Roman close-order sword infantry (Iberian scutarii, Libyans, Gauls drawn in line) now use the formation `sword_order`, the old manipular geometry at 1.0 m: no source read gives their file. Polybius' reason in 18.30.7 (cut and thrust with a long shield) may apply to the Iberians (3.114.3) and to the Libyans in Roman arms (3.114.1): open item.
+
+### Room to strike (strike_room_k, UnitTypeDef::strike_w)
+
+The file a body is drawn up at and the room its men need to use their weapons are different things. A body drawn closer than its weapon allows does not get more blows a metre: the men between have no room to swing and only stand (Cannae, 2026-12-07 deep pass: Gauls in `deep_mass` at 0.8 m a file struck 2.5 men a metre of contact, the hastati at 1.8 m 1.1, and the hastati took ~5x the losses they gave).
+
+| Weapon and style | Room a striker needs | Source | Confidence |
+|---|---|---|---|
+| Thrusting spear or pike in close order | 3 ft (0.9 m), the man and his arms | Polybius 18.29.2 [V]; Vegetius 3.14-15 [V] 'spatium sit arma tractandi' | High |
+| Sword and long shield, cut and thrust (Roman) | 3 ft + 3 ft to the next man = 1.8 m | Polybius 18.30.6-8 [V], 18.30.9 (one Roman to two phalangites) | High |
+| Spanish sword (cuts and thrusts like the Roman) | 1.8 m | Polybius 3.114.2-3 [V]: 'those of the Spaniards thrusting with as deadly effect as they cut'; same reason as 18.30.7 [I] | Medium |
+| Gallic long sword (slash only) | >= 1.8 m; the model takes 1.8 (the lower bound) | Polybius 3.114.3 [V]: 'only able to slash and requiring a long sweep to do so'; 2.33.5 [V]: 'raising their hands and cutting, which is the peculiar and only stroke of the Gauls' | Medium (the bound), Low (the value) |
+| Libyans in Roman arms | 1.8 m | Polybius 3.114.1 [V]: 'armed in the Roman fashion' with the captured arms | Medium |
+
+Model: striking files = contact width / max(file_w, strike_w) (combat.rs engaged_men, front, all-round and rear faces; the overhang's wrap). Spear and pike types carry no `strike_w`: the phalanx and hoplite files (0.9-1.0 m) already give the 3 ft, and for the closer spear files (shield_wall 0.75 m, deep_mass 0.8 m) no source read says a spearman so drawn cannot thrust past his neighbour's shield, so they stay at the file width. Not set (no source read): the two-handed Danish axe (Hastings huscarls), the medieval poleaxe and sword, the Indian two-handed sword (Arrian, Indica 16). The ranks that strike (melee_ranks) are unchanged: Polybius 18.30.9 says the rear ranks of a sword line cannot help the front 'in the use of the sword', which would make it 1 for every sword formation, but it is 2 on both sides of every sword fight in the model now, so it does not move the exchange (open item).
 
 ### Manipular intervals and depth
 
