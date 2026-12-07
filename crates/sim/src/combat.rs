@@ -4247,6 +4247,10 @@ impl World {
                     let mut rng = self.rng(i as u64, j as u64 + 0xE1E);
                     let c = rng.poisson(cas);
                     self.casualties(j, c, Cause::Trample, 3.0);
+                    // (reserve_foe_k) trampled by its own side's beast: no engagement with the enemy
+                    if self.tun.reserve_foe_k > 0.0 && self.els[j].side == self.els[i].side {
+                        self.els[j].cas_friend_tick += c;
+                    }
                     if self.tun.eleph_amok_k > 0.0 {
                         let lost = self.amok_disorder(i, j, beasts);
                         touched[j] = true;

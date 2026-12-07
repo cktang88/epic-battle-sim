@@ -2046,6 +2046,16 @@ pub struct Tuning {
     /// (Polybius 18.30.10 [V]). Spears and pikes keep theirs (18.29.2-30.2: five pikes reach past the
     /// front rank).
     pub strike_room_k: f32,
+    /// (reserve_foe_k) 1 = a body is engaged (`engaged_t`: the army rule's committed line, its
+    /// command's `cmd_in`) by the enemy's action only: men trampled by a rampaging beast of their own
+    /// side do not commit it (rampage_phase `cas_friend_tick`). A reserve is the troops not yet used
+    /// against the enemy (Clausewitz IV.4); at Zama the army of Italy 'remained in its original
+    /// position' (Polybius 15.12.7 [V]) while the elephants stampeded back on their own side
+    /// (15.12.2-4), and it stood as Hannibal's reserve until the hastati reached it (15.13.9-15.14.5).
+    /// Zama s1, defaults: 15 veterans lost under their own elephants 07:12-07:22 committed the whole
+    /// third line, the army rule's reserve went to 0 (thr 1.105 -> 0.406 at 07:20) and the army broke
+    /// at 09:05 with the beaten first two lines, before the veterans' fight. 0 = old: any casualty.
+    pub reserve_foe_k: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
     /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the
     /// flank man by man where it stands, 'by spear' or 'by shield' (Asclepiodotus 10.2 klisis [V]:
@@ -3588,6 +3598,7 @@ impl Default for Tuning {
             klisis_k: 0.0,
             near_level_k: 0.0,
             strike_room_k: 0.0,
+            reserve_foe_k: 0.0,
             sq_rect_k: 0.0,
 
             perceive_every: 3,

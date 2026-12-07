@@ -289,6 +289,8 @@ pub struct Element {
     pub elite_given: f32,
     // per-tick scratch
     pub cas_tick: f32,
+    /// (reserve_foe_k) of `cas_tick`, the men trampled by a beast of their own side this tick
+    pub cas_friend_tick: f32,
     pub incoming_tick: f32,
     pub fear_tick: f32,
     pub can_reply: bool,
@@ -1325,6 +1327,7 @@ impl World {
                 first_melee_t: -1.0,
                 elite_given: 0.0,
                 cas_tick: 0.0,
+                cas_friend_tick: 0.0,
                 incoming_tick: 0.0,
                 fear_tick: 0.0,
                 can_reply: true,

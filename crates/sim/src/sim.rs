@@ -22,6 +22,7 @@ impl World {
         self.tick += 1;
         for e in self.els.iter_mut() {
             e.cas_tick = 0.0;
+            e.cas_friend_tick = 0.0;
             e.incoming_tick = 0.0;
             e.fear_tick = 0.0;
             e.push_tick = 0.0;

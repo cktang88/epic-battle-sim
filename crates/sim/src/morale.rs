@@ -350,8 +350,13 @@ impl World {
             let alpha = (dt / 300.0).min(1.0);
             e.loss_rate = e.loss_rate * (1.0 - alpha) + inst * alpha;
             let lr = e.loss_rate;
+            // (reserve_foe_k) only its own side's beasts touched it this tick: not engaged
+            let (eng0, by_friend) = (e.engaged_t, self.tun.reserve_foe_k > 0.0 && !e.melee_any && e.incoming_tick <= 0.0 && e.cas_tick > 0.0 && e.cas_tick <= e.cas_friend_tick);
             if e.melee_any || e.cas_tick > 0.0 || e.incoming_tick > 0.0 {
                 e.engaged_t = self.t;
+            }
+            if by_friend {
+                e.engaged_t = eng0;
             }
             // (breach_once_k) the files have closed again: a new breach is a new shock
             if e.cohesion >= 0.35 {
