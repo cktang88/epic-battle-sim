@@ -360,6 +360,24 @@ when they land work. Keep entries short and link to the audit report.
   says the Roman stands 3 ft from the next man 'if they are to be of proper use', and 15.14.6 has Hannibal's veterans
   'equal ... in arms' to Scipio's: draw sword_order at the strike room (1.8 m) so these bodies keep their strikers by
   a wider front (moves deployments: Cannae, Zama).
+- [open, frontage workstream 2026-12-07 pass 2; `strike_room_k` 2 and 3 landed at 0 (390461c), NOT flipped] The packing
+  half of the room law: 2 = a strike_w type takes each formed close-order formation at file = max(file_w, strike_w)
+  (Registry::pack_strike_room; Polybius 18.30.8 [V] 'at least three feet from the man next him ... if they are to be of
+  proper use'); spawn_fit_k deepens a body where its ground is shorter. t = 0: Zama's three Carthaginian lines close
+  their intervals (veterans 33 -> 53 m bodies, 12 -> 13.5 ranks), Cannae's crescent keeps its ~1,010 m chord and stands
+  ~48 deep (Gauls 45 m, Iberians 54 m deep on 18 m fronts); no t = 0 overlap. Gate (15 x 24 paired vs defaults): sum
+  -0.0 (thr 16), Cannae 76.2 -> 78.3, Zama 80.4 -> 78.3, 13 identical; inv 0 (15 x s1-4); Cannae+Zama s1-4 realism
+  --cells: overlap 22.4 -> 26.7 a battle (sum +8.7, 2se 7.5), blob at Cannae 27.1 -> 57.0 (500-man bodies 10 files by
+  ~48 ranks), others noise; formation audit MISFACED .037 -> .025, FAR .015 -> .016. Not flipped: Zama down, overlap
+  and blob worse. 3 = also one striking rank for those types (18.30.10 [V] 'the rear ranks can be of no help to the
+  front rank ... in the use of the sword'); 24 seeds: Cannae 79.4, Pydna 85.4 (+2.1), Pharsalus 83.4 (+2.2),
+  Cynoscephalae 74.0 (-4.3: Macedonians win 11/24), Zama 78.2; not flipped. Overlap rise found to be the Roman
+  support lines' own pairs (Hastati-Principes, Principes-Triarii at Cannae; Principes/Triarii W-W, E-E at Zama, flat
+  after the fight), exposed when the Carthaginian front strikes less, not the room law's geometry
+  (formations_spacing.md 'Room to strike'). Next: (a) Zama's Roman dead (sourced ~1,500, Polybius 15.14.9; base 634,
+  room+packing 403): the frontal sword exchange's lethality against sourced rates, not the frontage; (b) the Roman
+  support lines closing onto the line in contact (Cannae) and the wing lines standing overlapped after the fight
+  (Zama); (c) the blob test on a continuous crescent split into 500-man bodies.
 - [done this landing, cnw_] User: 'maniples lined up front to back, not in contact' (07:30 s1). Root cause found:
   the dressing window (half-depths + 10 m) took the line behind as line-mates for 58 m-deep maniples 62 m apart, so
   the hastati crept at the 15% floor (0.17 m/s) for 50 min and the principes/triarii walked into their backs; also
