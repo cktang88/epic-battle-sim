@@ -793,9 +793,11 @@ heldout/           held-out validation battles and results
   knight bodies stood nearest the enemy, so he took the summed front-band losses of all of them, against a hazard law
   calibrated on one front-rank file. `post_stay_k` (passed its gate, +2.9; held at 0 pending a call on the audit rule) keeps a leader with his own body while it fights:
   William lives in 24/24 runs, Normans win 17/24. The English still break too early (2/24 in 16:00-18:30, median
-  about 13:20): the east wing goes first, breaking before the Flemish knights' charges, and the Norman foot lose the
-  melee exchange about 2.2:1. Gyrth and Leofwine fall in the morning, and Harold not in his window
-  (circ_hastings_report.md, Deep pass 3).
+  about 13:20). Deep pass 4 found the knights' break-before charges are the last straw, not the cause: they fall
+  on bodies already worn, or on interior bodies taken in flank through gaps that open when a wall body walks along
+  the line toward a foe off its front. A leader's death shock (0.15, unsourced) and fugitives passing through
+  their neighbours spread the break. Four drafts gave no gain (69.1-69.9 against 70.0), and a deployment with no
+  Norman overlap gave 68.8. Nothing landed (circ_hastings_report.md, Deep passes 3-4).
 - **Cowpens (67.1 at 24 seeds on 4d200dd, lattice):** the militia's ordered retirement ran straight at Howard's line
   and its cells bent through a 17 m interval with a British company 1 m off it (seed 1, routing 07:14); the drill
   passes a line only through openings it makes (Reglement 1791, Dundas 1788). `retire_round_k` (round the end of a
