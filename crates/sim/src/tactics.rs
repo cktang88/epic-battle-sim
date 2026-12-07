@@ -3449,6 +3449,36 @@ impl World {
                             let e = &self.els[i];
                             eprintln!("suphold t={:.0} {} to=({:.0},{:.0}) via={} k={} gap={:.1} sup_gap={:.1} standing={} off_line={} held={}", t, e.name, to.x, to.y, e.via.len(), self.els[k].name, gap, e.sup_gap, standing, off_line, was_held);
                         }
+                        // (sup_cycle_k >= 2) the waypoint it is held short of is held by friends: the friend
+                        // across its way, or one it stands behind in turn, stands on it (within its own
+                        // half-diagonal). A turning point of the road taken up by the column's head is
+                        // passed by the files behind from where they stand, as a waypoint held up by
+                        // friends is passed within the body's own half-diagonal (via_reach_k): the march
+                        // goes on to its next leg (Thermopylae s3, obj_done_k 5 + sup pair: Immortals 2 and
+                        // 3 stood 11:10 to dark short of the waypoint (2600,385) that Immortals 4 and 8
+                        // stood on at their own goals, facing away from their line)
+                        if self.tun.sup_cycle_k >= 2.0 && standing && gap <= self.els[i].sup_gap.max(0.0) + 3.0 && self.els[i].via.front().map(|v| v.dist(to) < 0.01).unwrap_or(false) {
+                            let (mut c, mut n, mut held) = (k, 0, false);
+                            loop {
+                                let o = &self.els[c];
+                                if o.pos.dist(to) < 0.5 * o.width.hypot(o.depth) {
+                                    held = true;
+                                    break;
+                                }
+                                if !o.sup_hold || n >= 32 || (o.sup_on as usize) >= self.els.len() || o.sup_on as usize == i {
+                                    break;
+                                }
+                                c = o.sup_on as usize;
+                                n += 1;
+                            }
+                            if held {
+                                let e = &mut self.els[i];
+                                e.via.pop_front();
+                                e.act = Act::Moving;
+                                e.charge = None;
+                                return;
+                            }
+                        }
                         let e = &mut self.els[i];
                         if standing && gap <= e.sup_gap.max(0.0) + 3.0 {
                             if !off_line {

@@ -2842,6 +2842,12 @@ pub struct Tuning {
     /// Azov 2/2 behind Kursk Garrison 1/2 behind Viatka 1/2 behind Azov 2/2, Idle 08:10-09:05
     /// while their column was ordered on to Sokolnitz). A body cannot be behind a body that is
     /// behind it; the first of the ring to look marches on and the rest follow. 0 = old.
+    /// 2 = also: a body advancing on its objective held behind a standing friend short of a waypoint
+    /// that friend, or one it in turn stands behind, stands on (within its own half-diagonal) passes
+    /// the waypoint where it stands and marches on its next leg, as a waypoint held up by friends is
+    /// passed within its own half-diagonal (via_reach_k) (Thermopylae s3, obj_done_k 5 + sup pair:
+    /// Immortals (flank column) 2 and 3 stood 11:10 to dark short of a waypoint Immortals 4 and 8
+    /// stood on at their own goals, 550 m from their own goals, facing away from their line).
     pub sup_cycle_k: f32,
     /// (sup_mutual_k) 1 = a body does not halt behind a friend (sup_hold_k, march_hold_k) when that
     /// friend is itself marching and the body stands across the friend's own way (to the next point
