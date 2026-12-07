@@ -92,7 +92,15 @@ scutum (Polybius 18.30.6-8); the Spanish sword cuts and thrusts the same way and
 With it Cannae gains 0.6 (24 seeds; Carthaginian losses 4% -> 8%, the centre gives back by 08:15 more often), but
 Zama loses 3.9 (Hannibal's sword-armed lines at 1.0 m a file now strike with 1/1.8 of their men) and bodies overlap
 more in both battles, so it is not on.
-Next: draw sword infantry at the room it needs.
+Drawing sword infantry at the room it needs (`strike_room_k` 2, at 0; Polybius 18.30.8: three feet from the next man
+'if they are to be of proper use') closes the intervals in Hannibal's lines at Zama and stands the Cannae crescent ~48
+deep on its 1 km chord. Cannae gains 2.1 and Zama gives back 2.1 (24 seeds): with Hannibal's lines no longer striking
+1.8 times as densely a metre, too few Romans fall at Zama (403 dead against Polybius' 1,500), and the realism audit
+counts more overlap and, at Cannae, 500-man bodies deeper than twice their front, so it is not on. Striking with the
+front rank only (level 3; 18.30.10, 'the rear ranks can be of no help ... in the use of the sword') lifts Cannae, Pydna
+and Pharsalus by 2-3 but costs Cynoscephalae 4.3. The extra overlap is the Roman support lines closing onto the line in
+contact, which the law exposes.
+Next: the frontal sword exchange's lethality at Zama against the sourced Roman dead.
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
