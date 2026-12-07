@@ -2972,6 +2972,11 @@ pub struct Tuning {
     /// past the fights of others to join one (obj_done_k 3, Austerlitz s1-4: face body-snapshots of
     /// commands sent on 990 -> 2239 of a 4008 -> 5429 total vs 0; 'Moving under Attack, nearest enemy
     /// at blows with someone else' 343 -> 676).
+    /// 6 = as 5, and a command whose place is taken does not hold (no enemy left before it, the enemy it
+    /// was sent against gone, or every enemy near engaged with friends) while a beaten enemy body still
+    /// in flight (routing or broken, not surrendered) is within 120 m of one of its bodies (the reach at
+    /// which a body is tempted after routers): it takes the fugitives at hand first (Austerlitz s1-4 at 5:
+    /// St-Hilaire's brigades held 12:28-13:10 beside the broken 3rd Column and stood to dark).
     pub obj_done_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
@@ -2982,6 +2987,13 @@ pub struct Tuning {
     /// arriving (recoil_t). 0 = old (Waterloo s6: 2e Cuirassiers and 1er/2e Carabiniers 'Moving' at
     /// 0 m/s, facing the rear, 17:34-19:53 within 80 m of their recoil goal; 2nd Light KGL coys 1/4
     /// side-stepping left and right on the spot for 4 h, 80-120 m short of their station; facing_report.md 8).
+    /// 2 = also: the hold is timed by the way the body actually made toward its destination since it was
+    /// first held (a tenth of its pace over the hold), not by the step it proposed in a tick, which the
+    /// overlap resolve can undo after the move; and halted behind a friend of its own command standing on
+    /// its own place, with its own place within the two bodies' half-diagonals of that friend, it takes its
+    /// station where it stands and faces as the friend faces (Agincourt s4 with obj_done_k 5 + sup pair: the
+    /// right wedge's 1 and 3, sent by a 'keep' move to places 21-31 m behind wedge 2's, pushed 0.54 m a tick
+    /// into wedge 2 and were put back each tick, 'Moving' 31-46 m short facing about from 12:40 to dark).
     pub march_hold_k: f32,
     /// (step_room_k) 1 = the march's blocked-step logic uses the step's own room test (phys.rs
     /// displace: collide_len swept along the path, ground_len at the footprint) where clear_step

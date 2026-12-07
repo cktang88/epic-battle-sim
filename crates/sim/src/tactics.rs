@@ -2535,6 +2535,10 @@ impl World {
                 return;
             }
         }
+        // (march_hold_k >= 2) the friend it halts behind is of its own command and stands on its own place
+        let k_placed = self.els[k].cmd == self.els[i].cmd && self.els[k].act == Act::Idle && self.els[k].pos.dist(self.els[k].goal) < 0.5 * self.els[k].width.hypot(self.els[k].depth);
+        let k_reach = 0.5 * (self.els[k].width.hypot(self.els[k].depth) + self.els[i].width.hypot(self.els[i].depth));
+        let k_pos = self.els[k].pos;
         let e = &mut self.els[i];
         if !standing || ring || gap > e.sup_gap.max(0.0) + 3.0 {
             e.hold_off_t = -1.0;
@@ -2554,6 +2558,15 @@ impl World {
         // friend faces, not along the way it came (Hydaspes s3 with sup_cycle_k: Antigenes' taxis 1 stood
         // 26 m short of its place beside taxis 2 from 10:20 to dark facing -11 while its line faced 180)
         if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.hypot(e.depth) {
+            e.goal_facing = kf;
+        }
+        // (march_hold_k >= 2) halted behind a friend of its own command that stands on its own place, its
+        // own place lying just beyond that friend (within the two bodies' half-diagonals of it): it is on its
+        // station in the command's array as far as the ground lets it, takes it where it stands and faces as
+        // that friend faces, not along its way (Agincourt s4: the right wedge's 1 and 3, sent by a 'keep'
+        // move to places 21-31 m behind wedge 2's, stood 'Moving' 31-46 m short facing about to dark)
+        if self.tun.march_hold_k >= 2.0 && k_placed && e.via.is_empty() && e.goal.dist(k_pos) < k_reach {
+            e.goal = e.pos;
             e.goal_facing = kf;
         }
         if e.mode == Mode::Withdraw && e.recoil {

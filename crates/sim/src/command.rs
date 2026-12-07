@@ -1920,6 +1920,18 @@ impl World {
                             self.send_order(Some(p), c, spec, note);
                             continue;
                         }
+                        // (obj_done_k >= 6) nor does it hold while a beaten enemy body still in flight (routing
+                        // or broken, not yet surrendered) is within the follow-up reach of one of its bodies
+                        // (120 m, the reach at which a body is tempted after routers, tactics.rs): the victors
+                        // take the fugitives at hand before they stand (Austerlitz s1-4, obj_done_k 5: St-Hilaire's
+                        // brigades held at 12:28-13:10 with broken and routing bodies of the 3rd Column 100-500 m
+                        // off; Przybyszewski's column was taken almost whole about Sokolnitz)
+                        if self.tun.obj_done_k >= 6.0 && (gone_foe || busy_near || clear) && els.iter().any(|&e| {
+                            let b = &self.els[e];
+                            self.els.iter().any(|o| o.side != side && o.present && o.men > 0.0 && o.state.fleeing() && !o.feigning && o.pos.dist(b.pos) < 120.0 + 0.5 * (b.width + o.width))
+                        }) {
+                            continue;
+                        }
                         // (obj_done_k >= 2) the enemy it was sent against is gone and none stands within the
                         // reach the commander looks: the attack is over, the command holds its ground
                         if gone_foe {

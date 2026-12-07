@@ -838,9 +838,29 @@ impl World {
             // (march_hold_k) a march held up by a formed friend after the oblique and the side-step
             // have been tried: its way made toward its goal under the tenth of a walk that sup_hold_k
             // counts as standing (a side-step along the friend's front makes none)
+            let byfr_prev = self.els[i].march_byfr;
             if self.tun.march_hold_k > 0.0 {
                 let e = &mut self.els[i];
                 e.march_byfr = if blocked_by_friend && !fleeing && step * step_dir.dot(dir) < 0.1 * speed * dt { e.march_byfr + dt } else { 0.0 };
+                // (march_hold_k >= 2) the way made over the hold, measured from where the body stood at the
+                // start of each tick to its destination, not the step proposed this tick: a step that the
+                // friends' ground undoes after the move (the overlap resolve) makes none (Agincourt s4 with
+                // obj_done_k 5 + sup pair: the right wedge's 1 'Moving' 0.54 m a tick into wedge 2 and put
+                // back each tick, 12:40 to dark, the hold never counted)
+                if self.tun.march_hold_k >= 2.0 {
+                    if blocked_by_friend && !fleeing {
+                        if e.march_d < 0.0 {
+                            e.march_d = dist;
+                        }
+                        e.march_byfr = byfr_prev + dt;
+                        if e.march_d - dist > 0.1 * speed * e.march_byfr {
+                            e.march_byfr = 0.0;
+                            e.march_d = dist;
+                        }
+                    } else {
+                        e.march_d = -1.0;
+                    }
+                }
             }
             // a fugitive held up by a formed body -- its own side's, or an enemy across its line of
             // flight -- looks for a way round it; only one hemmed in on every side is caught where
