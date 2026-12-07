@@ -340,6 +340,26 @@ when they land work. Keep entries short and link to the audit report.
   1.1/m at the manipular 1.8 m file), front-band fatigue 0.10 -> 0.86 in 7 min (Gauls -> 0.58); it routs at 19% loss
   at 07:21 and the crescent centroid moves 170 m TOWARD the Romans by 08:13 instead of giving. Crescent depth and the
   Libyan set-back: no source gives either in metres (params/ground_given.md; Livy 22.47.7 'a little'), left unchanged.
+- [open, frontage workstream 2026-12-07; `strike_room_k` landed at 0 (721116d), NOT flipped] The men who can strike
+  along a metre of contact are limited by the room their weapon needs, not only by the file: striking files = width /
+  max(file_w, strike_w) (UnitTypeDef::strike_w; formations_spacing.md 'Room to strike'). strike_w 1.8 m: sword and
+  scutum (Polybius 18.30.6-8 [V]), the Spanish sword (3.114.2-3 [V]), the Gallic slashing sword 'requiring a long
+  sweep' (3.114.3, 2.33.5 [V]; lower bound), the Libyans in Roman arms (3.114.1 [V]); spears keep their file (18.29.2;
+  Vegetius 3.14-15 [V] 3 ft). Fatigue was checked: physio charges the fighting work per man in the front band
+  (engaged_share x duty), not per striker; the Roman front tires faster than the Gauls through the load (28 kg vs 12 kg
+  naked). Gate (15 x 24 paired): sum -3.3 (thr 16); Cannae 76.2 -> 76.8 (pass 64.9 -> 67.6: car_losses .042 -> .075,
+  disposition 38 -> 47%, d0815_car_centre .66 -> .76; but Romans win 4/24, crescent_holds 1.00 -> .93, rom_losses .82 -> .61); Zama
+  80.4 -> 76.5 (Roman losses 6.2% -> 2.7%, k_vets_fight .57 -> .28: every Carthaginian foot type at Zama is a sword type
+  drawn at sword_order 1.0 m and now strikes with 1/1.8 of its files); the other 13 battles identical (no strike_w
+  type); Hastings unchanged (no Hastings type has a sourced room; its 2.2:1 is per engaged man, not frontage).
+  inv 0 on 15 x seeds 1-4. Realism --cells (Cannae, Zama s1-4, 120 s): overlap WORSE, Cannae 23.8 -> 36.7, Zama 20.9 ->
+  26.1 (sum +18.1, 2se 8.6); face3, holes, xcross within noise; formation audit faults FAR .015 -> .020, MISFACED
+  .037 -> .032. Three checks fail (Zama, the overlap audit, Hastings not up): not flipped.
+  Sensitivity only (Polybius gives the Libyans Roman arms, so not a candidate): Libyans without strike_w, Cannae 78.2,
+  Zama 79.0. Next: the packing half of the law. A sword body drawn closer than its room wastes men; Polybius 18.30.8
+  says the Roman stands 3 ft from the next man 'if they are to be of proper use', and 15.14.6 has Hannibal's veterans
+  'equal ... in arms' to Scipio's: draw sword_order at the strike room (1.8 m) so these bodies keep their strikers by
+  a wider front (moves deployments: Cannae, Zama).
 - [done this landing, cnw_] User: 'maniples lined up front to back, not in contact' (07:30 s1). Root cause found:
   the dressing window (half-depths + 10 m) took the line behind as line-mates for 58 m-deep maniples 62 m apart, so
   the hastati crept at the 15% floor (0.17 m/s) for 50 min and the principes/triarii walked into their backs; also
