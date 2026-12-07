@@ -705,6 +705,20 @@ pub enum Condition {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         kind: Option<String>,
     },
+    /// (Tuning::near_level_k) `enemy_near` with a bearing: an enemy body of arm `kind` (as in
+    /// `enemy_near`) within `gap` of one of the command's fighting bodies AND level with or past that
+    /// body's front, measured along the command's front axis (the mean facing of its fighting bodies):
+    /// some part of the enemy's rectangle at or behind the line of that body's front.
+    /// For a source whose condition is that the enemy has come up beside the command, not merely
+    /// near it: Polybius 3.115.8 [V] the Romans 'had the Libyans on both flanks', Livy 22.47.7 [V]
+    /// 'ad subsidia Afrorum peruenerunt'. At near_level_k 0 it reads exactly as
+    /// `enemy_near { command, dist: gap, gap, kind }` under near_gap (the bearing is ignored).
+    EnemyLevel {
+        command: String,
+        gap: f32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        kind: Option<String>,
+    },
     /// Command's leader killed.
     LeaderLost { command: String },
     /// Command's elements are engaged in melee (any).

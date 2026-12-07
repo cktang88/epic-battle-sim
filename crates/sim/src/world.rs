@@ -935,6 +935,7 @@ impl World {
                 use crate::scenario::Condition as C;
                 match c {
                     C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                    C::EnemyLevel { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_level kind '{k}' is not foot, horse, chariot, elephant or artillery")),
                     C::All(v) | C::Any(v) => v.iter().try_for_each(arms_ok),
                     _ => Ok(()),
                 }

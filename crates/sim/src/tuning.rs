@@ -2013,6 +2013,12 @@ pub struct Tuning {
     /// the pair) and in a change of footprint (reshape_to, footprint_room: the new box against the
     /// friend's cells). 0 = old: boxes (a body's cells can stand metres off its box).
     pub lat_mixed_k: f32,
+    /// (near_level_k) 1 = the `enemy_level` script condition counts an enemy body only when it
+    /// stands level with or past the front of the command's body it is near (Polybius 3.115.8 [V]:
+    /// the Libyans wheeled when the Romans 'had the Libyans on both flanks'); 0 = old: any bearing,
+    /// as `enemy_near` (Cannae s1: the wheel fired at 07:14 with the legions 73-115 m ahead of the
+    /// Libyan front, QUEUE 18).
+    pub near_level_k: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
     /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the
     /// flank man by man where it stands, 'by spear' or 'by shield' (Asclepiodotus 10.2 klisis [V]:
@@ -3530,6 +3536,7 @@ impl Default for Tuning {
             lat_lean_k: 0.0,
             lat_mixed_k: 1.0,
             klisis_k: 0.0,
+            near_level_k: 0.0,
             sq_rect_k: 0.0,
 
             perceive_every: 3,

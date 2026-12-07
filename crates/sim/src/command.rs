@@ -954,6 +954,24 @@ impl World {
                     self.els.iter().any(|e| e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && e.pos.dist(p) < *dist)
                 })
                 .unwrap_or(false),
+            // (near_level_k) enemy_near with a bearing: the enemy level with or past the body's front
+            Condition::EnemyLevel { command, gap, kind } => ci(command)
+                .map(|c| {
+                    let level = self.tun.near_level_k > 0.0;
+                    let side = self.cmds[c].side;
+                    let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
+                    // the command's front axis: the mean of its bodies' facings (a body turned to meet
+                    // horsemen on its outer flank does not turn the line's front)
+                    let u = mine.iter().fold(crate::geom::V2::new(0.0, 0.0), |a, m| a + m.fwd).norm();
+                    self.els.iter().enumerate().any(|(j, e)| {
+                        e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && {
+                            let (w, d) = (e.width, e.depth);
+                            let o = self.obb_of(j);
+                            mine.iter().any(|m| !m.surely_clear_of(e.pos, w, d, *gap) && m.gap(&o) < *gap && (!level || o.corners().iter().map(|&p| (p - m.c).dot(u)).fold(f32::MAX, f32::min) <= m.proj_extent(u)))
+                        }
+                    })
+                })
+                .unwrap_or(false),
             Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || (l.fled && !l.promoted)).unwrap_or(false),
             Condition::Engaged { command } => ci(command).map(|c| self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any)).unwrap_or(false),
             Condition::Fought { command } => ci(command).map(|c| self.cmds[c].fought).unwrap_or(false),

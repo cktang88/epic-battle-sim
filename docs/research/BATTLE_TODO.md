@@ -327,6 +327,19 @@ when they land work. Keep entries short and link to the audit report.
   WP Gesta and the Carmen.
 
 ### Cannae (77.8; eb95df5 16 seeds)
+- [open, cannae deep pass 2026-12-07; `near_level_k` landed at 0] QUEUE 18. The Libyan wheel's trigger had no bearing
+  (`enemy_near` 200 m fired while the legions stood short of the Libyan front: s1 07:13, inner Roman lead edge 40 m
+  short). `enemy_level` (new condition, read with near_level_k): Roman foot within 200 m AND level with or past the
+  Libyan front, measured along the command's mean facing (Polybius 3.115.8 [V] 'had the Libyans on both flanks'; Livy
+  22.47.7 [V]). Cannae's sourced_when uses it; at 0 it reads as the old enemy_near (eval --json Cannae s1-4 and three
+  other battles byte-identical). 24 seeds fidelity / pass: base 76.2 / 64.9; near_level_k 1 76.4 / 64.2; klisis_k 1
+  75.3 / 63.6; both 76.6 / 65.2: within noise, not flipped. With it k_libyan_w .28 -> .38, k_libyan_e .19 -> .34, but
+  d0815_car_lib_w/e .44 -> .26/.32 (the wheel waits for a pocket that does not form). Root cause of the missing pocket
+  is the frontal fight, not the geometry: s1 07:10-07:20 (BSIM_DEBUG_MTERMS) Hastati C 6 takes ~5x the casualty rate it
+  gives (engaged strikers on the same contact width: Gauls 2.5/m in deep_mass at 0.8 m a file, Iberians 2.0/m, hastati
+  1.1/m at the manipular 1.8 m file), front-band fatigue 0.10 -> 0.86 in 7 min (Gauls -> 0.58); it routs at 19% loss
+  at 07:21 and the crescent centroid moves 170 m TOWARD the Romans by 08:13 instead of giving. Crescent depth and the
+  Libyan set-back: no source gives either in metres (params/ground_given.md; Livy 22.47.7 'a little'), left unchanged.
 - [done this landing, cnw_] User: 'maniples lined up front to back, not in contact' (07:30 s1). Root cause found:
   the dressing window (half-depths + 10 m) took the line behind as line-mates for 58 m-deep maniples 62 m apart, so
   the hastati crept at the 15% floor (0.17 m/s) for 50 min and the principes/triarii walked into their backs; also

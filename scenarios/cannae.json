@@ -2399,16 +2399,15 @@
       }
      },
      {
-      "enemy_near": {
+      "enemy_level": {
        "command": "car_lib_w",
-       "dist": 250,
        "gap": 200,
        "kind": "foot"
       }
      }
     ]
    },
-   "sourced_note": "Polybius 3.115.8-9: the Romans, following the yielding Celts into the centre, came so far that they had the Libyans on both flanks; then the Libyans faced inward and charged. Read as Roman foot within 250 m of the Libyan block (its half-depth plus a charge run of ~200 m [D]); foot only (enemy_near kind, dh_ 2026-12-02): Polybius' condition is the legions following the Celts in, 'the Romans ... had the Libyans on both flanks' (3.115.8 [V]), Livy 22.47.7 [V] 'ad subsidia Afrorum peruenerunt'; any body used to count, and the Roman allied horse fighting the Numidians beside Libyans E set the wheel off at 06:57 in every seed. Replaces centre fatigue > 0.5, which the engine never reaches (bug hunt morale.md 4).",
+   "sourced_note": "Polybius 3.115.8-9: the Romans, following the yielding Celts into the centre, came so far that they had the Libyans on both flanks; then the Libyans faced inward and charged. Read as Roman foot within 250 m of the Libyan block (its half-depth plus a charge run of ~200 m [D]); foot only (enemy_near kind, dh_ 2026-12-02): Polybius' condition is the legions following the Celts in, 'the Romans ... had the Libyans on both flanks' (3.115.8 [V]), Livy 22.47.7 [V] 'ad subsidia Afrorum peruenerunt'; any body used to count, and the Roman allied horse fighting the Numidians beside Libyans E set the wheel off at 06:57 in every seed. Replaces centre fatigue > 0.5, which the engine never reaches (bug hunt morale.md 4). enemy_level (near_level_k): the Roman foot must also be level with or past the Libyan block's front rank, the bearing Polybius gives ('had the Libyans on both flanks', 3.115.8 [V]; Livy 22.47.7 [V] 'ad subsidia Afrorum peruenerunt'); within 250 m on any bearing fired at 07:14 (s1) with the legions 73-115 m ahead of the Libyan front (QUEUE 18). gap 200 as before.",
    "when": {
     "any": [
      {
@@ -2446,9 +2445,8 @@
       }
      },
      {
-      "enemy_near": {
+      "enemy_level": {
        "command": "car_lib_e",
-       "dist": 250,
        "gap": 200,
        "kind": "foot"
       }
