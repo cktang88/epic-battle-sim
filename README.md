@@ -332,35 +332,27 @@ python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-o
 
 The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
 
-Measured values at the current defaults (main at eb95df5) under the current score, 15 battles x seeds 1-16 with one
-local build (bit-identical to the pod's release build); noise is about ±3.5 per battle at 16 seeds. The mean is 78.6,
-against 78.3 in the previous table (a087603, the same seeds). Per-aspect points and the worst checkpoints of every
-battle are in `docs/research/audit/fidelity_breakdown.md` (the same 16 seeds).
-
-What moved since a087603, and why:
-- **Grading, not the sim: Waterloo.** 69d4d7a re-windowed d'Erlon's attack and 64dd90b graded it on attested clock
-  times, leaving the four d'Erlon dispositions reported but unscored (they had no attested time). The same 16 runs
-  score 79.6 under a087603's checkpoints, 80.2 under those before 64dd90b and 81.6 now: +2.0 of Waterloo's +2.8 is
-  grading, +0.8 is the sim. No other battle's scored checkpoints changed, so without it the mean is 78.4.
-- **Sim and scenario changes:** Agincourt 86.4 -> 82.6 (the real ground, 48f4bab, and a routing
-  body counting whole in the army break, `army_rout_k`; the French now win 3 of 16), Leuctra 70.2 -> 73.2 (the army
-  break and pursuit fixes and the real ground, 42ed6fb, 86b19ed, 70405d2, 396ab04), Austerlitz 74.8 -> 77.5 (the 1st
-  Column's march by Augezd from Stutterheim, a88a630, whose 30% trigger is unsourced but scores flat when swept, and
-  Vandamme holding the Stare Vinohrady, 4af4476), Thermopylae 77.1 -> 80.1 (engine changes only: its scenario is
-  unchanged; not traced commit by commit). Every other battle moved by 1.5 or less, inside the noise;
-  Cannae, Gaugamela and Hydaspes now run on their real ground (833d41d, 765a3a2, 784f473) and Waterloo on Craan's
-  woods, villages and roads (e4017b6, 63be84e).
+Measured values at the current defaults (main at 3427178; the engine's defaults have not changed since the cell
+lattice, collapse and objective switches went on on 2026-12-06), 15 battles x seeds 1-24, one local build. Noise is
+about ±2.5 per battle at 24 seeds. The mean is 78.6, the same as the previous table (16 seeds at eb95df5), but the
+battles moved: the cell lattice (+9.0 against the box over 15 x 24) and the collapse and objective switches lifted
+Thermopylae, Leuctra and Marathon and cost Pydna, Pharsalus and Cowpens.
 
 | Battle | Fidelity | | Battle | Fidelity |
 |---|---|---|---|---|
-| Pydna | 88.1 | | Cannae | 77.8 |
-| Pharsalus | 85.1 | | Austerlitz | 77.5 |
-| Marathon | 84.3 | | Hydaspes | 77.2 |
-| Agincourt | 82.6 | | Cynoscephalae | 77.0 |
-| Gaugamela | 81.9 | | Leuctra | 73.2 |
-| Waterloo | 81.6 | | Cowpens | 69.0 |
-| Zama | 80.6 | | Hastings | 62.6 |
-| Thermopylae | 80.1 | | **Mean** | **78.6** |
+| Thermopylae | 88.2 | | Cynoscephalae | 78.3 |
+| Marathon | 85.2 | | Austerlitz | 77.1 |
+| Pydna | 83.3 | | Leuctra | 76.3 |
+| Gaugamela | 82.3 | | Cannae | 76.2 |
+| Pharsalus | 81.2 | | Hydaspes | 74.8 |
+| Agincourt | 81.1 | | Cowpens | 67.2 |
+| Waterloo | 81.1 | | Hastings | 66.8 |
+| Zama | 80.4 | | **Mean** | **78.6** |
+
+By aspect (suite means): setup 97.0, event 93.1, physical 92.5, objective 92.1, losses 77.0, position 75.3,
+leaders 74.9, contact 67.1, disposition 59.8. The worst single checkpoints are Hastings' English break (never in its
+16:00-18:30 window: 5.4 points of that battle), Cleombrotus falling at Leuctra (3.4), Hydaspes' Indian foot at 09:00
+(3.2), Hastings' long assault (3.2) and the tribune's position at Cynoscephalae (3.0).
 
 Held-out mean was 68.4 at a087603 (8 runs each; not re-run for this table; Adrianople 89.6, Carrhae 73.7, Leuthen 71.1,
 Rocroi 56.2, Bannockburn 51.5), down from 74.2 in the previous table (4 runs each). The held-out battles were meant never
@@ -651,6 +643,56 @@ heldout/           held-out validation battles and results
 ```
 
 ## Status
+
+### Where things stand (2026-12-07)
+
+Mean battle fidelity 78.6 over 15 battles x 24 seeds (table above). Two battles are at 85 or above (Thermopylae
+88.2, Marathon 85.2); the goal is all fifteen. The lowest are Hastings (66.8), Cowpens (67.2), Hydaspes (74.8),
+Cannae (76.2) and Leuctra (76.3).
+
+**Ready but held at 0.** Each of these passed the 15 x 24 score gate (threshold ±16) with zero invariant failures,
+but one or more realism or formation audit counters rose by an amount inside 4-seed noise. The flip rule asks
+"no worse" on every counter, so they stay off until the rule is settled (an open question to the owner: count a
+counter as worse only past twice its seed spread, on 8 audit seeds):
+- `post_stay_k` (a front-fighting leader stays with his own body): +2.9; Hastings 66.8 -> 70.0, William lives
+  24/24 instead of 16/24 (circ_hastings_report.md, Deep pass 3).
+- `retire_round_k` + `recharge_k` + `impact_rel_k` (militia retire round the end of a line; no re-charge at the run
+  of a body falling back): +2.7; Cowpens 67.1 -> 71.4, US wins 22/24 (circ_cowpens_report.md, Deep pass 2).
+- The post-break set `obj_done_k` 6 + `sup_mutual_k` 2 + `sup_cycle_k` 2 + `line_change_k` 1 (winners stop standing
+  on a taken place or a fled enemy; halted bodies take their neighbour's front; lines change front by
+  subdivisions, the phalanx countermarches): +0.4; formation faults down a third, realism better on six counters
+  and worse on three by 1-3 events in 60 runs; Leuctra +3.0, Austerlitz -1.6, Hastings -1.7.
+
+**Found this round, not yet scoring:**
+- **Room to strike** (`strike_room_k` 1-3, Polybius 18.30, 3.114): the men who can strike along a metre of front are
+  limited by their weapon's room, sword bodies deploy at it, and only a sword line's front rank fights. Cannae up
+  (76.2 -> 78.3 at level 2, 79.4 at 3), Pydna 85.4 and Pharsalus 83.4 at level 3, but Zama down at every level and
+  Cynoscephalae down at level 3. The overlap rise first blamed on it was a harness artefact (snapshots without cell
+  outlines).
+- **Zama's army break:** Hannibal's army breaks when his first two lines are beaten while the veterans stand
+  untouched (Polybius 15.13-14 has them fight on). The score at defaults leans on an unsourced 'elite' rating of
+  the second line; with it removed the veterans fight as Polybius has them and Roman dead double toward his 1,500,
+  but the Carthaginian army rarely breaks. A fresh-reserves hold (`last_line_k`, Clausewitz IV.9) is drafted.
+- **Hastings' wall:** it breaks early from gaps opening inside it (a holding body creeps toward foes off its front),
+  fugitives passing through formed friends, and the unanswered-fire drain (81% of it archery at range). Fugitives'
+  route (`router_geo_k`) and a leader-death shock scaled by his following (`lead_size_k`) are in at 0, gate pending.
+- **Cannae:** the Romans lose the frontal exchange against the crescent, so no pocket forms; a wheel trigger that
+  waits until the Romans are level with the Libyans (`near_level_k`) is in at 0.
+- **Audit fixes:** realism_audit's idle-drift rates were divided by about zero (863f215); the formation audit
+  counts winners standing on their ground after the enemy army broke as 'won' (e398fd3).
+
+**Next, in order:**
+1. Settle the audit noise rule, then flip the three ready sets above and re-run the table.
+2. Zama: an army-break rule that holds while a formed, fresh line stands (with Pharsalus, Gaugamela and
+   Austerlitz still breaking), then remove the second line's unsourced elite rating; then re-gate room to strike.
+3. Hastings: the wall's endurance (gap creep, fugitives' route, what counts as answering fire), the brothers'
+   and Harold's deaths in their windows.
+4. Cowpens: British companies breaking one by one at low loss (07:06-07:20).
+5. Cannae: the frontal exchange and the crescent's give; room to strike at level 2 with Zama fixed.
+6. Austerlitz: the scripted 12:00 turn against the 13:30-14:15 contact checkpoint (scenario timing).
+7. Hydaspes and Leuctra deep passes; Cleombrotus' death; elephants' cells inside infantry in melee.
+8. Held-out re-run, and the performance of the cell lattice (about 2x the box).
+
 
 **Recently adopted** (all now defaults; reports in `docs/research/audit/` unless noted, open items in
 `docs/research/BATTLE_TODO.md`):
