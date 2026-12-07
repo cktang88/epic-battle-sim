@@ -809,6 +809,22 @@ heldout/           held-out validation battles and results
    two realism counters are still up (idle bodies drifting 29.7 -> 30.0, enemy bodies standing on each
    other .0075 -> .015, at Hydaspes) and Austerlitz and Cynoscephalae go down. Austerlitz loses the French
    turn south (.60 -> .24).
+   A later look: most of the drifting count was the audit's own error (it measured some idle bodies' speed
+   over no time at all); fixed, it is 3 bodies against 3. The French turn south does happen with the four
+   switches on, at 12:00-12:40, and the Allied columns break by 13:00 with or without them. The
+   checkpoint wants a first contact after 13:30, and without the switches that comes only from bodies that
+   keep charging the broken columns' fugitives (every contact after 13:25 in four seeds). With the switches
+   the brigades are told to hold as soon as no enemy stands near them. A further level (in at 0) makes a
+   command take the fugitives within 120 m of it before it holds: Austerlitz 75.0 -> 75.5 against 77.1
+   without the switches. Each switch alone costs Austerlitz 0 to 0.7; together they cost more. At Hastings
+   the switches do not put William in more danger (his summed risk in the melee is the same over 24 seeds);
+   the runs part and his death draws fall differently (8 to 14 of 24). A last fix (in at 0) times a held
+   march by the ground it really made, and lets a body halted just behind a friend on its own place take
+   its station there (Agincourt: two archer wedges stood "Moving" into a third one until dark). It raised
+   stale fronts at Gaugamela, Pydna, Zama and Pharsalus, so it is left out of the candidate.
+   The candidate with the fugitives level instead of level 5: 24 seeds +0.4 (Austerlitz -1.6, Hastings -1.7,
+   Leuctra +3.0), no physical violations, formation faults down as before, but gaps 20.8 -> 21.1 and the two
+   small counters (3 against 3 drifting bodies, elephants inside the phalanx at Hydaspes) are up. It stays off.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
