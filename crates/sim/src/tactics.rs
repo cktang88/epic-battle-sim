@@ -2509,6 +2509,7 @@ impl World {
         // (as sup_hold_k: it stands only behind a friend that stands; sup_cycle_k: not in a ring)
         let ahead = (to - self.els[i].pos).norm();
         let standing = self.els[k].vel.dot(ahead) < 0.1;
+        let kf = self.els[k].facing;
         let ring = self.tun.sup_cycle_k > 0.0 && {
             let (mut c, mut n) = (k, 0);
             while c != i && n < 32 && self.els[c].sup_hold && (self.els[c].sup_on as usize) < self.els.len() {
@@ -2548,6 +2549,13 @@ impl World {
         e.sup_hold = true;
         e.sup_on = k as u32;
         e.march_byfr = 0.0;
+        // (sup_mutual_k >= 2) halted within half its own diagonal of its goal it is on its station, as a
+        // march held there arrives (movement.rs): it dresses on the friend it stands by and faces as that
+        // friend faces, not along the way it came (Hydaspes s3 with sup_cycle_k: Antigenes' taxis 1 stood
+        // 26 m short of its place beside taxis 2 from 10:20 to dark facing -11 while its line faced 180)
+        if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.hypot(e.depth) {
+            e.goal_facing = kf;
+        }
         if e.mode == Mode::Withdraw && e.recoil {
             e.mode = Mode::Hold;
             e.goal = e.pos;
@@ -3408,6 +3416,7 @@ impl World {
                         // walk, drill_paces.md)
                         let ahead = (to - self.els[i].pos).norm();
                         let standing = self.els[k].vel.dot(ahead) < 0.1;
+                        let kf = self.els[k].facing;
                         // (sup_line_k) the line it supports -- its own command's body, or one drawn
                         // up before it -- it stands behind; any other friend, once it has stood behind
                         // it half a minute, it marches round by that body's nearer open flank if the
@@ -3453,6 +3462,10 @@ impl World {
                             e.charge = None;
                             if self.tun.front_k > 0.0 && !e.melee_any {
                                 e.goal_facing = e.axis;
+                            }
+                            // (sup_mutual_k >= 2) within half its own diagonal of its goal: on its station (above)
+                            if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.hypot(e.depth) {
+                                e.goal_facing = kf;
                             }
                             return;
                         }

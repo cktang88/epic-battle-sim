@@ -289,6 +289,39 @@ impl World {
             return;
         }
         let tgt = self.resolve_target(c, &spec.target);
+        // (obj_done_k >= 4) a command attacking an enemy command goes at the part of it before it: the
+        // centre of that command's bodies within the reach of its body nearest to us, not the centre of
+        // the whole, which for a command scattered over the field (some fighting another of ours, some
+        // rallying a kilometre off) is empty ground across the others' fights (Austerlitz s1, obj_done_k
+        // 3: Valhubert's and Beker's brigades sent on against Liechtenstein's cuirassiers marched east
+        // past the Nassau cuirassiers' melee, 250-400 m behind them, at 10:05, for the centre the
+        // Lothringen and dragoon regiments drew 600-2000 m off)
+        let tgt = match (&spec.target, tgt) {
+            (Some(Target::Named(n)), Some(p)) if self.tun.obj_done_k >= 4.0 && spec.kind == OrderKind::Attack => {
+                match self.cmd_ix.get(n).copied().filter(|&ci| self.cmds[ci].side != self.cmds[c].side) {
+                    Some(ci) => {
+                        let near = self.cmds[ci].all_elements.iter().copied().filter(|&e| self.els[e].fighting()).min_by(|&a, &b| self.els[a].pos.dist(centroid).total_cmp(&self.els[b].pos.dist(centroid)));
+                        match near {
+                            Some(k) => {
+                                let (kp, kr) = (self.els[k].pos, self.els[k].engage_r);
+                                let (mut s, mut m) = (V2::ZERO, 0.0f32);
+                                for &e in &self.cmds[ci].all_elements {
+                                    let el = &self.els[e];
+                                    if el.fighting() && el.pos.dist(kp) <= kr {
+                                        s += el.pos * el.men;
+                                        m += el.men;
+                                    }
+                                }
+                                Some(if m > 0.0 { s * (1.0 / m) } else { kp })
+                            }
+                            None => Some(p),
+                        }
+                    }
+                    None => Some(p),
+                }
+            }
+            (_, t) => t,
+        };
         // (shadow) the station is short of the shadowed command, on our side of it
         let tgt = match (spec.kind, tgt) {
             (OrderKind::Shadow, Some(p)) => {
@@ -1760,6 +1793,16 @@ impl World {
                         // battalion's. With the attack clear (above) no enemy in reach is a foe who holds ground,
                         // and a body still at blows near its place is cutting down fugitives: it neither holds the
                         // others nor counts among them
+                        // (obj_done_k >= 4) with the attack clear, a body halted behind a friend of its side stands
+                        // where its place lets it whether or not a waypoint of its way there is still ahead of it
+                        // (Cannae s1, sup_mutual_k + sup_cycle_k: Gauls E front 9, halted behind front 8 with one
+                        // waypoint left, kept the whole of Gauls (east of centre) on 'Attack 2841,1849' from the
+                        // Roman army's break at 08:16 to dark; holes 1 -> 179 snapshot-pairs vs obj_done_k 3 alone)
+                        if self.tun.obj_done_k >= 4.0 && clear && b.act == Act::Idle && b.sup_hold {
+                            all += b.men;
+                            on += b.men;
+                            continue;
+                        }
                         if self.tun.obj_done_k >= 3.0 {
                             let foe_near = !clear && b.nearest_enemy.map(|(_, d)| d < b.engage_r).unwrap_or(false);
                             if foe_near {
@@ -1793,7 +1836,30 @@ impl World {
                     if taken {
                         let at = self.cmd_centroid(c).unwrap_or(l.pos);
                         let mut best = (1500.0f32, usize::MAX);
+                        // (obj_done_k >= 4) the commander sends it on against an enemy no friend is already
+                        // fighting -- one at blows, firing or in a lull is engaged with someone of his, as is one a
+                        // friend is charging or fighting -- not across the field into another's fight
+                        let mut busy = vec![false; if self.tun.obj_done_k >= 4.0 { self.els.len() } else { 0 }];
+                        if self.tun.obj_done_k >= 4.0 {
+                            for (j, f) in self.els.iter().enumerate() {
+                                if f.side != side && matches!(f.act, Act::Melee | Act::Lull | Act::Firing) {
+                                    busy[j] = true;
+                                }
+                                if f.side == side && f.fighting() && matches!(f.act, Act::Melee | Act::Lull | Act::Firing | Act::Charging) {
+                                    for t in [f.target, f.charge].into_iter().flatten() {
+                                        if (t as usize) < busy.len() {
+                                            busy[t as usize] = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        let mut busy_near = false;
                         for (j, o) in self.els.iter().enumerate() {
+                            if self.tun.obj_done_k >= 4.0 && o.side != side && o.fighting() && self.cmds[o.cmd].arrived && busy[j] {
+                                busy_near |= o.pos.dist(at) < 1500.0;
+                                continue;
+                            }
                             if o.side != side && o.fighting() && self.cmds[o.cmd].arrived {
                                 let d = o.pos.dist(at);
                                 if d < best.0 {
@@ -1820,6 +1886,16 @@ impl World {
                             let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
                             self.event("objective", side as i32, c as i32, -1, format!("{}: the enemy before {} is gone; it holds its ground", self.leader_name(p), self.cmds[c].name));
                             self.send_order(Some(p), c, spec, "the enemy before it gone: hold".to_string());
+                            continue;
+                        }
+                        // (obj_done_k >= 4) every enemy within his look is already engaged with friends: it holds
+                        // the ground it took rather than march across the field into another's fight
+                        if busy_near && !clear {
+                            let p = par.unwrap();
+                            self.cmds[c].last_initiative_t = self.t;
+                            let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
+                            self.event("objective", side as i32, c as i32, -1, format!("{}: every enemy near {} is engaged with friends; it holds the ground it took", self.leader_name(p), self.cmds[c].name));
+                            self.send_order(Some(p), c, spec, "the enemy near it engaged: hold".to_string());
                             continue;
                         }
                         // (obj_done_k >= 3) the place taken and no enemy still fighting within his look: the attack

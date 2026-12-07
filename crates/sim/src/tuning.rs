@@ -2826,6 +2826,11 @@ pub struct Tuning {
     /// take it past. 0 = old: the pair stood for good (Marathon s1 with keep_dress_k 1: Athenian
     /// left 1-2 Idle behind the centre's taxis 1 at (2035,915) 08:46-09:58 while that taxis, routed
     /// round the marsh by path_k through (2070,1010), stood 'Moving' blocked by them).
+    /// 2 = also: a body halted behind a friend (sup_hold_k, march_hold_k) within half its own diagonal
+    /// of its goal, its way there done, is on its station, as a march held there arrives (movement.rs
+    /// held_at): it faces as the friend it stands by faces, not along the way it came. 1 = old: it kept
+    /// its march axis for good (Hydaspes s3, sup pair: Antigenes' taxis 1, 26 m short of its place
+    /// beside taxis 2, faced -11 from 10:20 to dark while its line faced 180; realism idle_off).
     pub sup_mutual_k: f32,
     /// (sup_line_k) 1 = sup_hold_k's halt on the attack march only behind the line it supports: a
     /// formed friend of its own command, or one drawn up ahead of it (deployed_ahead: the line in
@@ -2911,6 +2916,19 @@ pub struct Tuning {
     /// footprint (front by depth), not a fixed 60 m (Pydna s1 with sup_mutual_k + sup_cycle_k: Legio I on
     /// 'Attack 2133,2795' 16:15-17:15, no Macedonian body unbroken from 16:35, every standing maniple
     /// with a surrendered body within its 300 m reach).
+    /// 4 = also: the commander sends a command on only against an enemy body no friend is already
+    /// fighting (not itself at blows, firing or in a lull, and no friend charging, firing at or fighting
+    /// it); with every enemy within his 1500 m look so engaged, the command holds the ground it took.
+    /// And any attack on an enemy command goes at the part of it before the attacker: the centre of
+    /// that command's fighting bodies within the engagement reach of its body nearest the attacker's
+    /// centre, not the centre of the whole command (for one scattered over the field, empty ground
+    /// past the fights of others: Austerlitz s1, Valhubert's and Beker's brigades at 10:05).
+    /// And with the attack on a place clear, a body halted behind a friend (sup_hold) counts as on its
+    /// goal though a waypoint of its way is still ahead (Cannae s1 with the sup pair: Gauls E front 9).
+    /// 3 = old: the nearest enemy body, engaged or not, so a command sent on marched across the field
+    /// past the fights of others to join one (obj_done_k 3, Austerlitz s1-4: face body-snapshots of
+    /// commands sent on 990 -> 2239 of a 4008 -> 5429 total vs 0; 'Moving under Attack, nearest enemy
+    /// at blows with someone else' 343 -> 676).
     pub obj_done_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
