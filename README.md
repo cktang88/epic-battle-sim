@@ -79,6 +79,12 @@ into the Gallic and Spanish crescent, which bends as a chain of cells, with Liby
 (lower left) and Balearic slingers scattered behind it. At this zoom every body is drawn as its soldiers, placed by
 its cells.
 At seed 1 the Roman army breaks at 08:23, which is early: historically the encirclement took most of the day.
+Why the pocket does not form (Cannae deep pass, 2026-12-07): the hastati lose the frontal fight with the crescent.
+On the same contact width the Gauls bring 2.5 strikers a metre (`deep_mass`, 0.8 m a file) and the hastati 1.1 (the
+manipular 1.8 m file of Polybius 18.30.6-9), so a maniple takes about five times the casualty rate it gives and is
+beaten off at ~19% loss within ten minutes; the crescent then moves toward the Romans instead of giving. The Libyan
+wheel's trigger now has a bearing (`enemy_level`, `near_level_k` at 0: the Romans level with or past the Libyan front,
+Polybius 3.115.8), which brings the flank charges later but cannot help while there is no pocket (24 seeds, within noise).
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
