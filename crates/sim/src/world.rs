@@ -793,6 +793,10 @@ impl World {
             }
         }
         let tun: Tuning = serde_json::from_value(tv).map_err(|e| format!("tuning: {e}"))?;
+        // (strike_room_k 2) sword bodies drawn at the room their weapon needs (Registry::pack_strike_room)
+        if tun.strike_room_k >= 2.0 {
+            reg.pack_strike_room(tun.strike_room_k >= 3.0);
+        }
         let mut terrain = Terrain::build_with(&sc.map, &reg, tun.line_cover_k > 0.0)?;
         terrain.chariot_wheel = tun.chariot_wheel_k > 0.0;
         terrain.loophole_reach = 15.0 * tun.loophole_k.max(0.0);
@@ -1144,6 +1148,7 @@ impl World {
         let udef = self.reg.unit_types[ut].clone();
         let fname = g.formation.clone().unwrap_or(udef.default_formation.clone());
         let form = self.reg.formation(&fname).ok_or_else(|| format!("unknown formation {fname}"))?;
+        let form = self.reg.type_form(ut, form);
         let facing = g.facing.to_radians();
         let n = g.count.max(1) as usize;
         let per_line = g.per_line.unwrap_or(g.count).max(1) as usize;

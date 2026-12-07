@@ -2122,7 +2122,7 @@ impl World {
             return;
         }
         let doc = &self.cmds[e.cmd].doctrine;
-        let ok = |n: &Option<String>| n.as_deref().and_then(|n| self.reg.formation(n)).filter(|f| self.reg.unit_formations[e.ut].contains(f));
+        let ok = |n: &Option<String>| n.as_deref().and_then(|n| self.reg.formation(n)).map(|f| self.reg.type_form(e.ut, f)).filter(|f| self.reg.unit_formations[e.ut].contains(f));
         let (fire_f, mut ass_f) = (ok(&doc.fire_formation), ok(&doc.assault_formation));
         // a body ordered into a column of attack of its own (d'Erlon's columns by battalion at
         // Waterloo) assaults in that column, not in the doctrine's default one

@@ -239,6 +239,7 @@ impl World {
     /// (slot_width_k) Frontage element e will have in formation `fid` (the formation the order puts
     /// it in), when its unit type may take it; else its present frontage.
     pub(crate) fn width_in_k(&self, e: usize, fid: Option<usize>, on: bool) -> f32 {
+        let fid = fid.map(|f| self.reg.type_form(self.els[e].ut, f));
         match fid {
             Some(f) if on && f != self.els[e].form && self.reg.unit_formations[self.els[e].ut].contains(&f) => {
                 let mut c = self.els[e].clone();
@@ -716,6 +717,7 @@ impl World {
         }
         let fid = spec.formation.as_ref().and_then(|f| self.reg.formation(f));
         let ut = self.els[ei].ut;
+        let fid = fid.map(|f| self.reg.type_form(ut, f));
         let allowed = fid.map(|f| self.reg.unit_formations[ut].contains(&f)).unwrap_or(false);
         let retreat = self.sides[self.els[ei].side as usize].retreat;
         let e = &mut self.els[ei];

@@ -2037,6 +2037,14 @@ pub struct Tuning {
     /// [V]. Cannae s1 07:10-07:20: Gauls in deep_mass struck 2.5 men a metre (0.8 m file) against the
     /// hastati's 1.1 (1.8 m), and the hastati took ~5x the casualties they gave (BATTLE_TODO Cannae).
     /// 0 = old: file width only.
+    /// 2 = also the packing half: a sword body is drawn up at its weapon's room, its formation's file
+    /// = max(file_w, strike_w) (Registry::pack_strike_room), so it keeps its strikers by a wider front
+    /// (Polybius 18.30.8 [V] 'at least three feet from the man next him ... if they are to be of proper
+    /// use'); spawn_fit_k deepens it where its neighbours stand closer than that front.
+    /// 3 = also only the front rank of such a body strikes (melee_ranks 1 in its copy of the
+    /// formation): 'the rear ranks can be of no help to the front rank ... in the use of the sword'
+    /// (Polybius 18.30.10 [V]). Spears and pikes keep theirs (18.29.2-30.2: five pikes reach past the
+    /// front rank).
     pub strike_room_k: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
     /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the

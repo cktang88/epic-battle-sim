@@ -711,6 +711,55 @@ impl Registry {
     pub fn formation(&self, id: &str) -> Option<usize> {
         self.formation_ix.get(id).copied()
     }
+    /// (strike_room_k 2) A sword body is drawn up at the room its weapon needs: each formed
+    /// close-order formation (file_w < 2, not a square, not mounted, no fixed files) that a unit type
+    /// with a `strike_w` may take, with a file closer than that room, is replaced in the type's list
+    /// by a copy whose file is the room (same id, not in `formation_ix`; one copy per formation and
+    /// room). Polybius 18.30.8 [V]: each man 'must be at a distance of at least three feet from the
+    /// man next him ... if they are to be of proper use'; a body drawn closer than its room only
+    /// stands the men between (strike_room_k 1). The body's ranks stay as ordered, so it takes the
+    /// wider front its files need, and World::fit_spawn_frontage deepens it where its neighbours
+    /// stand closer than that. formations_spacing.md 'Room to strike'.
+    /// `one_rank` (strike_room_k 3): the copy also strikes with its front rank only, and a type
+    /// whose formation already gives the room gets such a copy too: Polybius 18.30.10 [V], of the
+    /// Roman swordsman, 'the rear ranks can be of no help to the front rank either in thus forcing
+    /// the pikes away or in the use of the sword'.
+    pub fn pack_strike_room(&mut self, one_rank: bool) {
+        let mut made: Vec<(usize, u32, usize)> = Vec::new();
+        for ut in 0..self.unit_types.len() {
+            let Some(sw) = self.unit_types[ut].strike_w else { continue };
+            for k in 0..self.unit_formations[ut].len() {
+                let f = self.unit_formations[ut][k];
+                let fd = &self.formations[f];
+                if (fd.file_w >= sw && !(one_rank && fd.melee_ranks > 1.0)) || !fd.formed_order() || fd.all_round || fd.mounted || fd.files > 0.0 || fd.limbered {
+                    continue;
+                }
+                let g = match made.iter().find(|m| m.0 == f && m.1 == sw.to_bits()) {
+                    Some(m) => m.2,
+                    None => {
+                        let mut c = fd.clone();
+                        c.file_w = fd.file_w.max(sw);
+                        if one_rank {
+                            c.melee_ranks = c.melee_ranks.min(1.0);
+                        }
+                        self.formations.push(c);
+                        made.push((f, sw.to_bits(), self.formations.len() - 1));
+                        self.formations.len() - 1
+                    }
+                };
+                self.unit_formations[ut][k] = g;
+            }
+        }
+    }
+    /// (strike_room_k 2) The formation unit type `ut` takes for formation `f` (looked up by name):
+    /// its own copy drawn at its weapon's room where Registry::pack_strike_room made one, else `f`.
+    pub fn type_form(&self, ut: usize, f: usize) -> usize {
+        if self.unit_formations[ut].contains(&f) {
+            return f;
+        }
+        let id = &self.formations[f].id;
+        self.unit_formations[ut].iter().copied().find(|&g| &self.formations[g].id == id).unwrap_or(f)
+    }
     pub fn terrain_id(&self, id: &str) -> Option<usize> {
         self.terrain_ix.get(id).copied()
     }
