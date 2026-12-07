@@ -284,6 +284,7 @@ def main():
     tot = collections.Counter(); ex = collections.defaultdict(list); nsnap = 0
     prev = None; prev_t = None
     for k, s in enumerate(snaps):
+        k_snap = k  # (the loose-core scale below reuses the name k: the snapshot index is kept here)
         E = [e for e in s['els'] if formed(e)]
         nsnap += 1
         G = [(e, kind(e)) for e in s['els']]
@@ -412,6 +413,7 @@ def main():
             for e in s['els']:
                 if e['st'] in ('Routing', 'Broken') and e['m'] > 0 and min(e['x'], e['y'], mapwh[0] - e['x'], mapwh[1] - e['y']) < 20:
                     tot['edge'] += 1; ex['edge'].append((s['clock'], e['n'], round(e['m'])))
+        k = k_snap
         if prev is not None:
             dt = k * every
             pm = {e['i']: e for e in prev}
