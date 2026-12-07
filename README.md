@@ -751,6 +751,18 @@ heldout/           held-out validation battles and results
    fronts 4.12 -> 4.40, gaps 20.8 -> 21.8) and Pydna (-0.5) and Cynoscephalae (-1.5) go down, so it stays off.
    Level 3 alone worsens facing more (101 -> 108, at Austerlitz and Waterloo), while the support-halt fixes own
    the extra gaps (Cannae) and Cynoscephalae's loss.
+   Level 4 (in at 0) traces the facing rise to commands sent on that marched to the centre of a scattered
+   enemy command, past fights that were not theirs (Austerlitz: two French brigades sent at Liechtenstein's
+   cuirassiers marched past one regiment's melee toward a centre the others, a kilometre or two off, made).
+   At level 4 an attack on an enemy command goes at the part of it nearest the attacker, a command sent on
+   picks an enemy no friend is already fighting, and with the place clear a body halted behind a friend
+   counts as arrived (this ended the extra gaps at Cannae, where one such body kept a whole Gallic command
+   on its attack all day). Facing at Austerlitz and Waterloo falls back near the base, but going at the
+   nearest part of a phalanx that stands together costs Cynoscephalae badly (81.5 -> 68 over four seeds).
+   With the support-halt fixes (the second now also turns a body halted beside its place to its
+   neighbour's front): 24 seeds -1.4, gaps 20.8 -> 19.2, but facing (101 -> 106) and stale fronts
+   (4.12 -> 4.90) are still worse, Cynoscephalae -6.0, so it stays off. The remaining stale fronts are
+   wide lines that a melee turned about and that have no room to wheel back to their front.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
 4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
