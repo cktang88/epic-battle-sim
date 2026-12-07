@@ -92,6 +92,10 @@
   "name": "Micro: 8-gun 6-pdr battery vs a battalion column at ~800 m for 10 minutes (Hughes, Firepower: ~0.5-1 casualty per round)"
  },
  {
+  "path": "../scenarios/tests/breakthrough_gap.json",
+  "name": "Micro: breakthrough through an open interval"
+ },
+ {
   "path": "../scenarios/tests/canister_ranges.json",
   "name": "Micro: a 6-pdr battery's canister on a column at 150 m and at 350 m (5 minutes)"
  },
@@ -106,6 +110,10 @@
  {
   "path": "../scenarios/tests/enfilade_vs_frontal.json",
   "name": "Micro: 200 muskets at 70 m into a three-rank line from its front and from its flank (5 minutes)"
+ },
+ {
+  "path": "../scenarios/tests/flank_covered.json",
+  "name": "Micro: a flank covered by a neighbour"
  },
  {
   "path": "../scenarios/tests/flee_off_map.json",
@@ -190,6 +198,10 @@
  {
   "path": "../scenarios/tests/pike_vs_horse.json",
   "name": "Micro: a pike-and-shot regiment in battalia attacked by three regiments of horse (c. 1643)"
+ },
+ {
+  "path": "../scenarios/tests/push_column_line.json",
+  "name": "Micro: a deep column pushes a shallow line (othismos on the cells)"
  },
  {
   "path": "../scenarios/tests/rear_dissolves.json",
