@@ -2060,7 +2060,13 @@ impl World {
                 None => (self.cmd_centroid(c).unwrap_or(V2::ZERO), self.era_sight_r()),
             };
             let side = self.cmds[c].side as usize;
+            // (lead_size_k) a subordinate's loss: morale_cohesion.md 9.1's size (see Tuning)
+            let chief = self.sides[side].root_cmd.and_then(|rc| self.chief_of(rc)) == Some(c);
+            if self.tun.lead_size_k > 0.0 && !chief {
+                self.news_shock(side, at, r, 0.05, 0.10, Some(&els), true);
+            } else {
             self.news_shock(side, at, r, shock, shock * 0.4, Some(&els), true);
+            }
         } else {
             for e in els {
                 let q = self.els[e].quality;

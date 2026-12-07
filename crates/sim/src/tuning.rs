@@ -2770,6 +2770,29 @@ pub struct Tuning {
     /// Default 1 (gate on 6b2794d, seeds 1-24: 15 x 24 +2.9, thr 16; Hastings 66.8 -> 70.0, William lives
     /// 16 -> 24 of 24; inv 0 on 15 x 1-4; realism and formation audits within noise; circ_hastings_report.md).
     pub post_stay_k: f32,
+    /// (router_geo_k) 1 = router_pass_k's share is the part of the friend's ground the fugitives
+    /// stand on: the area common to the two footprints over the friend's footprint (Obb overlap_area),
+    /// x the same crowd factor. The old share, (router width / friend width) x (overlap depth / friend
+    /// depth), assumes fugitives entering through the front or rear across the whole lane of their own
+    /// width; a body that breaks beside a friend in a continuous line and swings or drifts a few
+    /// metres into its END was counted as if it had crossed every file of the friend to that depth.
+    /// Hastings (post_stay_k 1, seed 4): Fyrd (eastern shires) 5 routed 4 m inside the flank of its
+    /// neighbour E6 (44.5 m wide, 8 ranks); the old share 0.43 held E6's cohesion at 0.58 from 0.96
+    /// in one tick, where the files so entered are 4 m of 44.5 (share ~0.09). Same sources as
+    /// router_pass_k: fugitives disorder the files they stand among (Xen. Hell. 6.4.13, Froissart on
+    /// Crecy). Over Hastings seeds 1-8 (post_stay_k 1) the old share took 56.7 cohesion units in pass-through
+    /// hits, the area share 4.0. Hastings 24 seeds: 66.8 -> 66.0 (post_stay_k 1: 70.0 -> 69.6), within
+    /// noise (circ_hastings_report.md, Deep pass 5). 0 = old.
+    pub router_geo_k: f32,
+    /// (lead_size_k) 1 = a subordinate leader's loss (killed, fled or wounded; not the
+    /// commander-in-chief) takes the size morale_cohesion.md 9.1 gives, under the leader_news_k
+    /// delivery: "Leader killed or wounded: cohesion drop 0.10, and an immediate morale loss of 0.05"
+    /// (to which news_shock applies x (1.3 - 0.6 q) as before). The old size, the caller's shock
+    /// (0.15 killed, 0.25 fled, 0.05 wounded) on morale and 0.4 x that on cohesion, carries no source
+    /// (leader_lost_shock's own note; BATTLE_TODO). Hastings: Leofwine's death took E6 from morale
+    /// 0.76 to 0.60 in one tick (deep pass 4). Hastings 24 seeds: 66.8 -> 64.4 (post_stay_k 1: 70.0 ->
+    /// 68.8; with router_geo_k 67.2 and 70.4), within noise (circ_hastings_report.md, Deep pass 5). 0 = old.
+    pub lead_size_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -3544,6 +3567,8 @@ impl Default for Tuning {
             lull_hold_k: 0.0,
             hold_station_k: 0.0,
             post_stay_k: 0.0,
+            router_geo_k: 0.0,
+            lead_size_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,

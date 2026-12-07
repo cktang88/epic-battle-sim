@@ -2200,6 +2200,8 @@ impl World {
                     let f = (r.width / o.width.max(1.0)).min(1.0);
                     let crowd = (r.men / (o.men * f).max(1.0)).min(1.0);
                     let share = f * (-g / o.depth.max(1.0)).min(1.0) * crowd;
+                    // (router_geo_k) the share of the friend's ground the fugitives stand on
+                    let share = if self.tun.router_geo_k > 0.0 { (obb.overlap_area(&self.obb_of(j)) / (o.width * o.depth).max(1.0)).min(1.0) * crowd } else { share };
                     Some((o.cohesion - (1.0 - share)).max(0.0))
                 } else {
                     None
