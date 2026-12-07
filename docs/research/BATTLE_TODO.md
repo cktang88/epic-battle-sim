@@ -378,6 +378,29 @@ when they land work. Keep entries short and link to the audit report.
   room+packing 403): the frontal sword exchange's lethality against sourced rates, not the frontage; (b) the Roman
   support lines closing onto the line in contact (Cannae) and the wing lines standing overlapped after the fight
   (Zama); (c) the blob test on a continuous crescent split into 500-man bodies.
+- [open, frontage workstream 2026-12-07 pass 3; `reserve_foe_k` landed at 0 (90da1f7); no level flipped] The four
+  blockers of pass 2, traced. (1) The support-line overlap was a harness artefact: snapshots without
+  BSIM_SNAP_OUTLINE=1 left `realism_audit.py --cells` on box fits. With cells, Cannae+Zama s1-4, defaults vs level 2:
+  overlap 0 -> 0, xcross 0 -> 0 (boxes 22.4 -> 26.7); inv agrees (friend_ovl 0). At Cannae the principes stand ~2 m
+  behind the hastati, halted by them (no relief station by design: intervals closed, Polybius 3.113.3). (2) Zama's
+  Roman dead (p50 634 at defaults, 403 at level 2, sourced ~1,500, Polybius 15.14.9) are short because the
+  veterans' fight with the principes and triarii (15.14.5-6, 'for long doubtful') mostly does not happen:
+  s1 at defaults, principes and triarii lose 0-13 men, the army rule breaks Hannibal's army at 09:05 (bad_frac .40,
+  threshold .403) with the mercenaries and second line beaten, and the veterans rout with it; the principes' order
+  waits on car_second 50% routed and fires at 09:08 (zd0830 principes/triarii positions 0/24 seeds). Also found: 15
+  veterans trampled by their own elephants 07:12-07:22 committed the whole third line and zeroed the army rule's
+  reserve; `reserve_foe_k` 1 (engaged by the enemy only) keeps it to 08:20, but Zama 24 seeds is identical to
+  defaults (80.4). Polybius 15.13.7 [V]: when the second line threw the hastati into confusion 'the officers of the
+  principes ... brought up their ranks to assist'; the principes are separate commands holding a move station, and
+  the existing sibling relief (`relief_line_k` 2) gives Zama 81.1 (k_vets_clash .43 -> .64) but Roman dead 526,
+  Cannae 76.2; with level 2: Zama 78.3, Cannae 78.3 (= level 2); with level 1: Zama 75.9 (dead 202), Cannae 76.8. The per-exchange inputs are not the gap: Roman
+  casualties ~3x the dead (melee_kill with armour), so ~1,500 dead needs the veterans' fight. (3) Cynoscephalae
+  under level 3: the Roman manipular copy strikes with one rank (2 at base) while the phalanx keeps its ranks, in
+  every fight including the tribune's rear attack (18.26), where 18.30.10's reason (ten pike points in front) does
+  not hold: Macedonian loss p50 78.9% -> 59.6%, Roman 13.7% -> 16.2%, wins 4 -> 11/24. (4) The Cannae blob at level 2
+  is real (the ~48-deep packed crescent against Livy 22.47.5's thin centre), not an audit artefact. Next: the army
+  rule's break of an army whose beaten lines stood before an intact, unengaged third line (Zama, Polybius
+  15.13.9-15.14.6; morale workstream 2b), then re-gate level 2.
 - [done this landing, cnw_] User: 'maniples lined up front to back, not in contact' (07:30 s1). Root cause found:
   the dressing window (half-depths + 10 m) took the line behind as line-mates for 58 m-deep maniples 62 m apart, so
   the hastati crept at the 15% floor (0.17 m/s) for 50 min and the principes/triarii walked into their backs; also
