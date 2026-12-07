@@ -681,6 +681,83 @@ counter as worse only past twice its seed spread, on 8 audit seeds):
 - **Audit fixes:** realism_audit's idle-drift rates were divided by about zero (863f215); the formation audit
   counts winners standing on their ground after the enemy army broke as 'won' (e398fd3).
 
+### Switches that are off, and why
+
+81 switches in `crates/sim/src/tuning.rs` default to 0 (off). Each was landed off so that the default engine is
+byte-identical until a gate says otherwise. They fall into five groups. The adoption rule for all of them: 15 x 24
+score gate within ±16, zero invariant failures, realism and formation audits no worse, target battle up.
+
+**1. Passed the score gate; held only by the audit rule.** Each is waiting on the open question of whether an
+audit counter that rises within seed noise counts as worse.
+- `post_stay_k` (a leader stays with his own body while it fights): +2.9, Hastings 66.8 -> 70.0. Realism counters
+  inside two standard errors; formation crowding .051 -> .054. It was flipped on (1bbe65d) and turned back off
+  (ec2f3c5) to keep the rule the same for every switch. Its tuning.rs comment still says "Default 1"; the value is 0.
+- `retire_round_k` + `recharge_k` + `impact_rel_k` (Cowpens militia go round the end of Howard's line; a body
+  giving ground is followed, not re-charged at the run; a charge's impact uses the closing speed): +2.7, Cowpens
+  +4.2. Realism idle_off 4.12 -> 5.44 and melee_far up; formation FAR .106 -> .121 (Marathon alone swings .19 to
+  .01 between seed sets).
+- The post-break set `obj_done_k` 6 + `sup_mutual_k` 2 + `sup_cycle_k` 2 + `line_change_k` 1: +0.4, formation
+  faults down a third, realism better on six counters, worse on three by 1-3 events in 60 runs (holes at Cannae
+  and Pharsalus, three idle horse bodies drifting, elephants' cells inside hypaspists at Hydaspes). Austerlitz
+  -1.6 (no single switch owns it; the scenario's scripted 12:00 turn conflicts with its 13:30 contact
+  checkpoint) and Hastings -1.7 (William's death falls on other seeds; his exposure is unchanged).
+
+**2. Tested and worse, or the target battle went down.** Kept for the trace they record; most name what would
+have to change first.
+
+| Switch | What it does | Why it is off |
+|---|---|---|
+| `strike_room_k` 1-3 | men who can strike limited by their weapon's room; sword bodies deploy at it; one striking rank | Zama down at every level (Hannibal's sword lines no longer out-strike the Romans, too few Roman dead); level 3 costs Cynoscephalae (-4.3: it also halves the Roman rear attack on the phalanx). Cannae +2 to +3, Pydna 85.4 at 3. Waits on Zama's army break |
+| `near_level_k` | Cannae's Libyan wheel fires only when the Romans are level with them | Cannae 76.2 -> 76.4, inside noise: the pocket fails on the frontal exchange, not the trigger |
+| `klisis_k` | deep blocks face to the flank man by man (the Libyans at Cannae) | fixes the turn (29 -> 40 deg) but Cannae 75.3; the legions never get between the Libyans |
+| `cav_overlap_k` | the wider horse line wraps the narrower's flank | Cowpens 67.1 -> 70.0 alone, but its first gate chunk was -17.6 at 4 seeds (Hastings, Agincourt, Cynoscephalae); never gated in full |
+| `sq_rect_k` | a square's cells stand round its own box while it forms | gate +0.7, but the facing audit at Austerlitz and Waterloo got worse |
+| `lat_push_k` | a body driving on leans its weight on the friend ahead | 15 x 4 -10.9; does not raise Cannae's pressing mass |
+| `lat_lean_k` | a friend's ranks behind add to the push, found by cells | 15 x 4 -2.9; its 24-seed gate never ran; stale sideways facings at Pydna |
+| `router_geo_k`, `lead_size_k` | fugitives disorder only the files they stand on; a subordinate leader's death shock from morale_cohesion.md 9.1 | Hastings 66.8 -> 66.0 and 64.4 alone, inside noise; full gate stopped unfinished |
+| `reserve_foe_k` | men trampled by their own elephants do not commit a reserve | correct, but changes no score (Zama identical); never gated |
+| `hold_station_k`, `helpless_geo_k` | shield-wall foot receives the attack in place; only men in reach of blows feel helpless | on the cell lattice Hastings 63.5 against 68.8; Pydna audit worse |
+| `respite_k`, `lull_hold_k`, `safety_k` | recovery in the lulls of a fight; stand-off at the safety distance | no gain at Hastings on the lattice (68.2, 67.3 against 68.8); respite gives recovery to the side winning the shove, so the French recover face to face at Agincourt |
+| `graze_k` | roundshot grazing on the real ground (von Decker) | gate -1.5, not worse, but realism idle_off, holes and face3 worse |
+| `break_news_k` | the army's break is news that decays, not a permanent drain | gate -8.5 (Pydna -3.3, Austerlitz -2.2): the beaten army's formed bodies march off with their backs to the enemy; face3 worse everywhere |
+| `frame_k` | a body picks its foe by its own front, not its order's axis | +1.7 at 4 seeds, but facing spread, face_pct and crossings worse |
+| `charge_screen_k` | a charge waits behind a friend standing across its way | facing and idle audits worse; exposed a movement stall at Cannae |
+| `wing_pursuit_k`, `recall_rear_k` | victorious horse pursues while its horses last; comes back onto the enemy's rear | Gaugamela face3 34.6 -> 39.5; Zama -4.8; a line does not turn on horse behind it that is not coming at it |
+| `axis_keep_k` | close-order foot lets a foe drawing off its axis go | neutral (-0.5) but Cowpens face3 20 -> 25% and Howard engaged too early |
+| `pin_behind_k` | only a friend truly behind pins a body losing the shove | neutral (-1.1) but Leuctra 66.1 -> 62.3 |
+| `chief_rally_k` | the C-in-C rides to his fugitives and rallies them where they run | -50 at 4 seeds before limits; still Cynoscephalae -8.3, Leuctra -3.9 |
+| `face_k` | a formed body changes front to a threat | gate WORSE, -24 |
+| `second_front_k` | cells re-face to meet flank and rear threats | hands Cannae to the Romans; with a turning cost Pharsalus and Leuctra fail |
+| `cleft_k` | a pike front is entered where its line has clefts | breaks Philip's winning right at Cynoscephalae (its syntagmata arrive 9-35 m out of line) |
+| `rush_k` | shorter weapons that rushed the pikes are struck at the full rate | no effect at Pydna; the hedge's kill rate is the limit |
+| `last_stand_k` | Leonidas' men neither rout nor surrender | its note records +5.7 at Thermopylae (78.2 -> 83.9) "to be adopted", but it was never flipped; needs re-gating on the lattice |
+| `keep_dress_k`, `keep_arr_k`, `refuge_safe_k` | a 'keep' order re-dresses a pile into line / keeps its arrangement; a camp refuge protects | keep_dress opens holes (with keep_arr the pair is hole-neutral); not gated as a set |
+| `unwilling_stick_k`, `eleph_crew_k` | reluctant troops go only where sent; elephant riders hit by presented area | not adopted; their own commits put the cause elsewhere |
+
+**3. Superseded or dead.** An adversarial review (docs/research/audit/hillclimb_review.md) recommends deleting
+them; at 0 they change nothing.
+- Superseded by adopted laws (melee_mult, push_order_k, breach_once_k, collapse_file_k, press_k): `melee_kill_k`,
+  `push_coh_k`, `melee_class_k`, `flight_physio_k`, `pursuit_enc_k`, `pursuit_armour_k`, `pursuit_catch_k`,
+  `impact_once_k`, `push_once_k`, `collapse_k`, `crush_k`, `support_push_k` (replaced by `lat_lean_k`).
+- Half-built families: `leth_k`, `leth_lead_k`; `contact_face_k`, `flank_once_k`; `seg_fear_k`.
+- Duplicates or diagnostics: `bow_empty_k` (a third ammunition-refill path), `hold_line_k`, `router_mor_k` (the
+  review says turn it on: neutral and correct), `army_break_k` (an A/B probe, not a model).
+- Unsourced or untested: `field_wounded_k` (no sourced fraction), `foot_pursuit_k`, `unans_harm_k`,
+  `bout_shock_k`, `elite_rally_k`.
+- Older geometry and movement fixes never re-tested on the cell lattice: `cof_k`, `fire_ranks_k`,
+  `offmap_pursuit_k`, `line_face_k`, `line_charge_k`, `slot_width_k`, `pursuit_anchor_k`, `dress_abreast_k`,
+  `relief_pass_k`. The review's advice: remove unless an open BATTLE_TODO item depends on one.
+
+**4. Sourced physics waiting for one decision.**
+- `depth_phys_k`: the depth law of the shove from Fruin's measured pushes. It would replace `depth_k`, and two
+  depth laws must not both survive.
+- `rev_slope_k`, `prone_k`, `eff_range_k`: reverse slopes, men lying down under roundshot, rifles' own range.
+  Merge `rev_slope_k` into `graze_k` and `eff_range_k` with the half-hit range before gating.
+
+**5. Not on main at all.** `footing_k` (mud and wet ground underfoot) passed its 24-seed gate at +6.2 with inv 0,
+but formation crowding rises at Hastings and Marathon (bodies halting touching a mud-slowed body ahead). It lives only on a local
+branch (`p10ft`, worktree /tmp/claude-0/lat10f), not pushed. Waterloo's ground, Hydaspes' clay and vegetation patches queue behind it.
+
 **Next, in order:**
 1. Settle the audit noise rule, then flip the three ready sets above and re-run the table.
 2. Zama: an army-break rule that holds while a formed, fresh line stands (with Pharsalus, Gaugamela and
