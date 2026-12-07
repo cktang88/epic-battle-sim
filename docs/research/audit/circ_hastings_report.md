@@ -462,3 +462,114 @@ changed.
    help.
 3. Leaders: the 0.15 subordinate death shock (unsourced) drives wing cascades. Harold is never killed in his window
    because the housecarls are rarely worn by 15:30.
+
+## Deep pass 5 (2026-12-07, main 52dd9f0; variants with BSIM_TUNE post_stay_k 1 unless marked "defaults")
+
+The question was why the English shield wall does not stand from about 09:00 to dusk (William of Poitiers: the
+English stood "uelut humo affixa", and "Languent Angli" only late; Florence: from the third hour until nightfall).
+Hastings, seeds 1-24, local `eval --runs 24`. Reference ps (post_stay_k 1): 70.0, hist 63.1, Normans 17/24, English
+break in 16:00-18:30 in 2/24, 7 seeds never.
+
+### What drains the English bodies (ps)
+
+- Drain table before routs (24 seeds, `--events`): loss 32%, unanswered fire 28%, push/shock/breach 14%,
+  supp 7%, fatigue 7%, flank 6%, army 4%, contagion 2%.
+- Unanswered fire, split by cause (temporary `BSIM_DBG_UN` probe, seeds 1-8). The unanswered share counts the
+  body-ticks in which `incoming_tick > 0 && !can_reply`, or the `helpless_k` packed share:
+
+  | Situation | Share |
+  |---|---|
+  | Under fire, nearest enemy 60 m or more off | 51% |
+  | Under fire, nearest enemy 20-60 m | 30% |
+  | Under fire, nearest enemy 5-20 m | 8% |
+  | Under fire, nearest enemy under 5 m (a lull) | 3% |
+  | Helpless (packed in melee) | 9% |
+
+  So the term is the Norman archery at range with no one near. The fyrd's thrown axes (range 20 m, 2 each for 0.2 of
+  the men) and the stones and javelins William of Poitiers lists ("iaciunt cuspides ac diversi generis tela,
+  saevissimas quasque secures et lignis imposita saxa") are thrown at men who come close. They cannot answer bows at
+  60-150 m, and the sources give the English hardly any archers. **`can_reply` is right for this fire; the input
+  is not the bug.** `close_reply_k` (pass 4) could not help: lulls are 3% of it.
+- The fire is light. The median `incoming_tick` is 0.038 expected casualties a tick per body, about 1 man a minute
+  from 475 (0.2%/min). It still draws the full flat `m_unanswered` (0.03/min, the loss drain at 1%/min), and the
+  recovery under fire is a quarter of `m_recover`. The archers shoot all day (resupply, 9 loads a man [D] in the
+  scenario): unanswered body-ticks per hour over 8 seeds are 12.0k at 09h, then 5-9k each hour to 16h.
+- Morale traces (`BSIM_DEBUG_MOR`, ps). Seed 2, Fyrd (eastern shires) 6, in contact with the Franco-Flemish foot:
+  morale goes from 0.894 at 09:57 to 0.23 at 10:55, about 0.011 a minute. That is the loss term alone (loss rate
+  about 0.4%/min), with nothing recovered at close (`contact_rec_k` 3). The body routs at about 22% down. Seed 1,
+  Fyrd (western shires) 5, out of contact and quiet: 0.69 to 0.90 in 4 minutes.
+- **Result.** A fyrd body in one continuous contact breaks after it loses about 20-25%. Across the army the English
+  dead are about 10-12% (history: 39-65%). The wall does not wear down evenly. It peels from the bodies with the
+  most contact, often the east end against the Franco-Flemish overlap.
+
+### Fugitives passing through friends: a bug in router_pass_k's share
+
+A temporary `BSIM_DBG_RP` probe (ps, seeds 1-8) logged every pass-through hit above 0.02. It compares the cohesion
+taken with what the area the two footprints share would give (`Obb::overlap_area` / friend area x crowd):
+
+| Bodies hit | Old share (cohesion units) | Area share | Hits > 0.2 (old) |
+|---|---|---|---|
+| English foot | 18.9 | 0.9 | 35 |
+| Norman foot | 24.1 | 2.7 | 41 |
+| Norman horse | 13.7 | 0.4 | 18 |
+
+- The old share is (router width / friend width) x (SAT overlap / friend depth). When a body routs beside a friend
+  in a continuous line, the separating axis of the overlap is the LATERAL one. So lateral metres are divided by the
+  friend's depth (7 m for 8 ranks).
+- Example (seed 2): Fyrd (eastern shires) 3 (35.8 m wide) routs beside E4 (41.7 m). The old share is 0.86, which
+  puts E4's cohesion at 0.14. The two footprints share 13% of E4's ground.
+- **router_geo_k** (landed at 0): the share is the area common to the two footprints over the friend's footprint,
+  x the same crowd factor. A front or rear passage across the friend's whole width gives the old value.
+
+### The subordinate leader's shock
+
+- **lead_size_k** (landed at 0): a subordinate leader's loss (killed, fled or wounded; not the chief) takes the size
+  in morale_cohesion.md 9.1: "Leader killed or wounded: cohesion drop 0.10, and an immediate morale loss of 0.05".
+  news_shock applies its x (1.3 - 0.6q) and the sight weighting as before.
+- The old size is the caller's 0.15, 0.25 or 0.05 on morale and 0.4 x that on cohesion, with no source.
+- For a fyrd body (q 0.5), morale goes from -0.15 to -0.05 and cohesion from -0.06 to -0.10.
+
+### Results (24 seeds)
+
+| Variant | Fidelity | Hist | English win | In window | Break median | Never |
+|---|---|---|---|---|---|---|
+| ps | 70.0 | 63.1 | 7 | 2 | 13:46 | 7 |
+| ps + router_geo_k | 69.6 | 62.9 | 8 | 1 | 14:46 | 8 |
+| ps + lead_size_k | 68.8 | 62.9 | 8 | 1 | 13:21 | 8 |
+| ps + both | 70.4 | 64.1 | 10 | 3 | 14:40 | 9 |
+| ps + hold_fwd_k (pass-4 draft) | 68.1 | 62.7 | 5 | 2 | 13:12 | 5 |
+| ps + both + hold_fwd_k | 68.9 | 63.0 | 6 | 0 | 13:55 | 6 |
+| defaults (base 66.8) + router_geo_k | 66.0 | 60.6 | 11 | 0 | 13:00 | 10 |
+| defaults + lead_size_k | 64.4 | 59.9 | 13 | 0 | 12:43 | 13 |
+| defaults + both | 67.2 | 62.7 | 14 | 3 | 13:23 | 14 |
+
+(Break median and window are counted over the seeds that break; clock from the 08:45 start.)
+
+- All of these lie inside the spread of neutral variants (about +-2.5).
+- router_geo_k moves the English breaks later: under ps none comes before 12:57, against 11:26 under ps alone. More
+  seeds then never break.
+- Fixing the pass-through bug does not make the wall endure. Pass 4's router_pass_k 0 (72.8) was within the same
+  spread.
+- hold_fwd_k was not landed: it was worse again.
+
+### Landed
+
+- 9b71e33: `router_geo_k` and `lead_size_k` in the engine at 0. Insert-only; `eval --json` over 15 battles x 4
+  seeds is byte-identical to main.
+- A gate of both together at defaults (15 x 24 paired, inv, audits) is running. Its results will be added here.
+
+### Open, in order
+
+1. **Endurance is the loss drain at close.** Under `contact_rec_k` 3 a body at close recovers nothing of its
+   losses. So a fyrd body in one continuous contact breaks at about a fifth down. The English then break at a
+   tenth of the army dead, against the 39-65% the sources give.
+   - What the sources describe is attacks "with sallies and different movements" against men who endured.
+   - Next, measure per English body the share of 09:40-16:00 spent at close, and the spells between contacts. Then
+     check whether the Norman bodies pull back between assaults (`repulse_k` re-forming) often enough to give the
+     wall the quiet in which its morale comes back. The quiet recovery is fast (0.69 to 0.90 in 4 min), but the
+     archery that goes on all day keeps the wall "under fire" and holds that recovery to a quarter.
+   - `respite_k` 1 was 68.2 (pass 3). `respite_k` 2 has not been run at Hastings.
+2. The archers' day: 24 arrows carried and 9 loads more in the carts [D] let the Norman archers shoot in every
+   hour. The scenario note means them to shoot again "in the last phase" (WP II.21-22, Wace). Whether the fire
+   between the assaults is sourced is a scenario question, not an engine one.
+3. Leaders, as before: Gyrth and Leofwine die in the morning, and Harold not in his window.

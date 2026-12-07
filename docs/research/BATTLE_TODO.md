@@ -231,6 +231,16 @@ when they land work. Keep entries short and link to the audit report.
   fug_room_k 69.1 (ps 70.0). Diagnostic sensitivities: router_pass_k 0 72.8, m_unanswered 0.015 72.5. A no-overlap Norman
   deployment gives 68.8, with the English winning 14/24. Next: what lets a
   sim wall endure for hours (the unanswered-fire drain's inputs; the 0.15 leader shock), not the break-before test.
+- [open h5_ 2026-12-07] Deep pass 5 (circ_hastings_report.md, Deep pass 5). The English drain before routs is loss
+  32% and unanswered fire 28%. The unanswered term is archery at range: 81% of it with the nearest enemy 20 m or more
+  off, and only 3% in lulls. `can_reply` is right for that fire (the English throw axes, javelins and stones at men
+  who come close; they have no bows). Bug: router_pass_k's share divided the lateral overlap of a body routing beside
+  its neighbour by the neighbour's depth, 5-20x too much (seeds 1-8: 56.7 vs 4.0 cohesion units). Fixed as
+  `router_geo_k`. The 0.15 subordinate shock was given its source as `lead_size_k` (morale_cohesion.md 9.1: 0.05
+  morale, 0.10 cohesion). Both landed at 0 (9b71e33). Neither lifts Hastings beyond noise (24 seeds, with
+  post_stay_k: 70.0 / 69.6 / 68.8 / both 70.4). Endurance is the loss drain at close (contact_rec_k 3): a fyrd body in
+  one continuous contact breaks at about a fifth down, so the English break at a tenth of the army dead. Next:
+  measure the contact duty and the quiet spells per English body.
 - [done hs_ 2026-12-05] Deep pass 2 (circ_hastings_report.md, Deep pass 2): the front-rank fatigue (0.17 -> 0.7-0.85
   in ~20 min, melee_burst_k, sourced) is NOT what breaks the wall: with melee_burst_k 0 the English break earlier
   (10:52 vs 11:17, 8 seeds). The unrecovered loss drain at close (~0.03 morale per 1% lost; contact_rec_k 3) over
