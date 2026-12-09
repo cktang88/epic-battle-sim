@@ -642,6 +642,26 @@ heldout/           held-out validation battles and results
 
 ## Status
 
+### Course correction (2026-12-09): where the points actually go
+
+Mean fidelity rose only +1.2 in the week to 2026-12-09 (78.3 -> 79.5), against a lot of combat-engine work. The
+eval's own breakdown shows why (docs/research/audit/where_points_go.md): of the points lost per battle,
+**disposition is 37% and contact timing 29%** (where armies stand and face, who meets whom and when). Losses
+are 12%, objective 6% and leaders 6%. Push, crush, recovery and army-break work only moves that last quarter. The
+largest single errors:
+- first contact 25-90 min early (approach runs too fast);
+- reserve and flank strokes that never land (Coenus at Hydaspes, the fourth line at Pharsalus, the Russian Guard at
+  Austerlitz, Agincourt's rear charge);
+- facings near 180 deg wrong at disposition checks.
+
+Three sessions are now on exactly these:
+- disposition audit (S1);
+- detached manoeuvres (S5);
+- approach tempo (S6).
+
+Hastings (S2), Zama (S3) and Cannae (S4) keep their battle passes, re-pointed at their disposition and contact
+checks.
+
 ### Where things stand (2026-12-07)
 
 Mean battle fidelity 79.5 over 15 battles x 24 seeds (table above). Three battles are at 85 or above
