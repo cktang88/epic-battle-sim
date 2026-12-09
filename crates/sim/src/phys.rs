@@ -1595,7 +1595,9 @@ impl World {
                     (e.width * e.depth / d1.max(1e-3), d1, out * (0.5 * step))
                 };
                 // (no narrower than deep -- a column is another formation -- nor under a rank)
-                if (along_front && w1 < d1) || (!along_front && d1 < 1.0) {
+                // (... nor to no width at all: a remnant narrower than the step went negative, both
+                // w1 and d1 below zero passing the w1 < d1 test -- Pharsalus s2, a 4-man horse body)
+                if w1 < 1.0 || (along_front && w1 < d1) || (!along_front && d1 < 1.0) {
                     continue;
                 }
                 {

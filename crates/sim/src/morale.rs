@@ -780,7 +780,17 @@ impl World {
                 // the rout threshold, a body whose rear band holds (above it, not melted away) does
                 // not break; it fights on at that heart until the rear goes (rear-first dissolution
                 // below), so a deeper rear holds it longer.
-                let front_pinned = tun.rear_hold_k > 0.0 && e.band && e.rear_men > 0.0 && e.morale_rear() >= th_rout && !rear_gone && e.cohesion >= 0.1;
+                // (close-order foot with a real rear: at least as many men behind the fighting ranks as
+                // in them; not horse, whose files do not press on one another -- Pharsalus s2, a
+                // 4-man horse remnant kept from breaking)
+                let front_pinned = tun.rear_hold_k > 0.0
+                    && e.band
+                    && e.kind == Kind::Infantry
+                    && self.reg.formations[e.form].file_w < 2.0
+                    && e.rear_men >= e.front_men.max(1.0)
+                    && e.morale_rear() >= th_rout
+                    && !rear_gone
+                    && e.cohesion >= 0.1;
                 // (last_stand_k) men resolved to die stand, however low their heart (Hdt. 7.225.3)
                 if !stand && mf < th_rout && !front_pinned && e.cohesion >= 0.1 && !rear_gone && repulse_goal[i].is_some() {
                     // (repulse_k) the assault is beaten off: back under control to re-form
