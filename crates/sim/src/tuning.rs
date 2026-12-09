@@ -3500,7 +3500,7 @@ impl Default for Tuning {
             router_geo_k: 0.0,
             lead_size_k: 0.0,
             lead_harness_k: 0.0,
-            slope_phys_k: 0.0,
+            slope_phys_k: 1.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,
