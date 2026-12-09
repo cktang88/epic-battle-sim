@@ -8,6 +8,7 @@ table); update them when the table is refreshed.
 when they land work. Keep entries short and link to the audit report.
 
 **Status tags:**
+- [open, S4 push and melee] depth_phys_k (Fruin, flat beyond 8.75 ranks) is to replace depth_k (unsourced log law), but on its own it flips Leuctra (2 seeds: Spartans win 1 of 2, 81.8 -> 73.6): the 50-deep column gets no more push than 12 ranks. Depth's staying power beyond the push ceiling (rear ranks filling the front band; a file that cannot run) is not modelled; depth_k's log is standing in for it. Model that, then flip depth_phys_k and delete depth_k. cannae_exchange_report.md 9.
 - `[open]`: not started.
 - `[wip]`: someone owns it.
 - `[done <commit>]`: landed.

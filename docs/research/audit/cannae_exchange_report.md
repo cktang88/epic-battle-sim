@@ -154,3 +154,23 @@ seeds 1-16 on 70fa4d7: sum -14.2 (Cowpens -4.9, Agincourt -3.8, Leuctra -3.8, Ha
   friend 3x wider, enemy 40 m off), the march goes round the friend, halts behind it (`sup_hold`) or passes its
   line as a relief before a blocked step reaches `lat_push_target`. It fires in battle (Waterloo s3: 2nd Light
   KGL coy 1 leaning coy 4 forward 0.06-0.47 m a tick).
+
+## 9. depth_phys_k vs depth_k (not decided)
+
+Two laws for the weight of depth in the shove: `depth_k` (default, 1 + 0.5 ln(1 + n/4): unsourced constants; its
+own comment proposes 1.5 / 16) and `depth_phys_k` (Fruin: each rank adds ~457 N down the file until the front man
+bears ~4,000 N, so flat beyond 8.75 ranks). On main 45d6686 (pack_push_k on), 2 seeds:
+
+| | Leuctra | winners | Cannae |
+|---|---|---|---|
+| depth_k (default) | 81.8 | Boeotian 2 | 76.1 |
+| depth_phys_k 1 | 73.6 | Boeotian 1, Spartan 1 | 76.5 |
+
+Micro (push_column_line, 16 vs 4 ranks): the line gives 52 m under depth_k, 127 m under depth_phys_k (2.2x against
+1.24x). Beyond ~9 ranks the physical law gives no weight: the Theban 50-deep column (Xen. Hell. 6.4.12) pushes no
+harder than the Spartans' 12, and Leuctra's winner flips, against the source (6.4.14, the Spartans "pushed back by
+the mass"; Diod. 15.55.4). Fruin's ceiling is right for what the front man can bear; what the deep files gave
+beyond it is the staying power of the files behind (Krentz; Goldsworthy; Matthew, A Storm of Spears ch. 10:
+replacements for the fallen, a front that cannot run). The engine has no such term, and depth_k's log law is
+standing in for it. Not flipped and depth_k not deleted: depth_phys_k can replace depth_k once depth's staying
+power (rear ranks filling the front band, morale of a file that cannot run) is modelled. Open in BATTLE_TODO.
