@@ -349,3 +349,20 @@ was 81.4 earlier today, from other sessions' changes).
 - **Leuctra 81.4 -> 77.5 today, bisected (4 seeds):** before 2b50f88 81.4; the one effective-range law (2b50f88,
   C6) 79.6; graze, prone, foot_pursuit 79.8; **line_face_k + line_charge_k on (ef1352f, C6) 76.0**; elite_rally
   77.5; relief_pass, slot_width 77.5. Handed to C6.
+
+## 20. Depth as behaviour: rear_hold_k (at 0)
+
+Sources give no number for depth's staying power, only a mechanism: unless the rear ranks turned, the front could
+not escape (Goldsworthy, 'The Othismos, Myths and Heresies', War in History 4, 1997; du Picq: flight begins in the
+rear; Polybius 18.30.4). `rear_hold_k` (at 0): a body whose front band breaks does not rout while its rear band
+holds; the existing rear-first dissolution decides when it goes, so a deeper rear holds longer. No new constants.
+
+| 4 seeds | defaults | rear_hold_k | rear_hold_k + depth_phys_k |
+|---|---|---|---|
+| Leuctra | 77.5 | 76.6 (Spartans win 1) | 71.4 (Spartans win 1) |
+| Cannae | 78.5 | 77.6 | 79.6 |
+
+It does not carry Leuctra: there the sources' depth effect is on who gives ground (Xen. Hell. 6.4.14, 'pushed back by
+the mass'), which in the engine is the push contest, not the rout. The behavioural reading of the push contest
+(the front's willingness to stand or step back, held by the files behind) is the open item; depth_k's log stays as
+its stand-in until that has a sourced form. Searched (Goldsworthy 1997; Krentz; Matthew): no quantitative source.
