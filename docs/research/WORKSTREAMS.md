@@ -36,6 +36,17 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- From S1 (disposition_audit_report.md), for S5: `order_face_k` (at 0) makes a command's order front the men-weighted
+  facing of its formed bodies, not an unweighted mean with fugitives (Waterloo: a Hold faced east, side-on to
+  the Allies). Needs a micro test, then a flip.
+- From S1, for S3: the army breaks before the checkpoint in 9 of 25 big disposition misses (Agincourt 11:34-11:44 vs
+  rear/main at 11:45; Cowpens 07:30; Cynoscephalae 10:10; Pydna agema withdrawing with the army though Plutarch has it
+  stand).
+- From S1, for S5: detached strokes late or loose (Cynoscephalae tribune 1 km short at 10:15; Pharsalus 4th line chasing
+  skirmishers one cohort each); Waterloo cuirassiers charge once and never again; Austerlitz Lannes sent south by
+  obj_taken after taking its road objective (S6's battle).
+- From S1, unowned: Marathon's wings still in melee at 08:05 (Persian wings never break first); Pydna legions 400 m off
+  every seed and Waterloo dp_union_charge 14:15 vs its 14:18 order (possible grading frame or clock errors).
 - (from S4 to S5) The Waterloo s3 friend overlap blamed on `lat_push_k` (combined_switches_report.md) is `sq_rect_k`'s:
   2/3rd Foot Guards forming square (w 37.2 x d 26.8 -> 32.0 x 32.0 over 20 s, 'Moving') next to 3rd Line Bn KGL
   (Hold); inv reads -2.32 m on the tick the square completes (t 17774, onset 'reshape'). All-on minus sq_rect_k: 0;

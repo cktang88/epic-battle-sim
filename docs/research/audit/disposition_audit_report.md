@@ -104,4 +104,17 @@ the same bodies its centroid (`World::cmd_centroid`) and the scorer's dispositio
 count only when none is formed. No new number: it makes the order's front agree with the centroid it is issued at.
 Default 0.
 
-Results: see below.
+Status: landed at 0. Byte-identical at defaults (eval waterloo, marathon, cowpens x 2 runs --json, `cmp`
+equal; the code is behind the switch). One trace with it on (Waterloo s1) diverged early: Wathier's whole division
+is in flight by 16:30, so the switch falls back to all bodies and the trace neither shows nor refutes the fix. Not
+screened further: the coordinator re-aimed this session (fudges) before the 15 x 4 run finished.
+**Handed to S5 (movement, facing):** write a micro test (a command of two formed bodies facing north and one routed
+body facing south; a Hold with no facing should face north), then flip it under the new adoption rule. Open
+question for the fallback: with no formed body, the fugitives' mean facing is still the order's front; the nearest
+enemy's bearing may be the better default.
+
+## Stopped
+
+Re-aimed by the coordinator to the fudge inventory (fudge_inventory.md) before any (b) fix was flipped. The
+classification above is complete for the 25 checks outside Hastings, Zama and Cannae. Handoffs are in
+WORKSTREAMS.md.

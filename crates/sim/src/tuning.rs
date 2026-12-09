@@ -3286,6 +3286,17 @@ pub struct Tuning {
     /// audit face3 18.7 -> 17.8%, inv 0; cohesion_report.md 9.
     pub fug_interval_k: f32,
 
+    /// (order_face_k) 1 = a command's own facing, which an order with no facing of its own takes as the
+    /// front to hold on (a Hold or Rally where it stands, a Withdraw or Feint going off at its front,
+    /// the stretch of its front an attack aims at), is the men-weighted mean facing of its fighting,
+    /// unrouted bodies, as its centroid (World::cmd_centroid) and the scorer's disposition
+    /// (Sim::cmd_disposition) already count it; all active bodies only when none is formed. 0 = old (an
+    /// unweighted mean over every active body, fugitives running to the rear included). Traced case:
+    /// Waterloo s1 16:15, Wathier halts the costly attack with two of four regiments in flight
+    /// (facing 180): the Hold took facing 103 (east) instead of the formed regiments' 19, and the
+    /// rallied cuirassiers stood the rest of the afternoon side-on to the Allied line 620 m north
+    /// (disposition_audit_report.md).
+    pub order_face_k: f32,
     // ---- misc
     pub perceive_every: u32,
     pub cell_m: f32,
@@ -3757,6 +3768,7 @@ impl Default for Tuning {
             last_line_fresh: 0.10,
             elite_src_k: 0.0,
             sq_rect_k: 0.0,
+            order_face_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

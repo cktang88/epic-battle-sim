@@ -204,6 +204,19 @@ impl World {
     }
 
     fn mean_facing(&self, c: usize) -> f32 {
+        // (order_face_k) the front of its formed bodies, men-weighted; fugitives face their flight
+        if self.tun.order_face_k > 0.0 {
+            let mut v = V2::ZERO;
+            for &e in &self.cmds[c].all_elements {
+                let el = &self.els[e];
+                if el.fighting() && el.men > 0.0 {
+                    v += V2::from_bearing(el.facing) * el.men;
+                }
+            }
+            if v.len2() >= 1e-6 {
+                return v.bearing();
+            }
+        }
         let mut v = V2::ZERO;
         for &e in &self.cmds[c].all_elements {
             if self.els[e].active() {
