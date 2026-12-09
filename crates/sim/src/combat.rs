@@ -1210,27 +1210,7 @@ impl World {
                         // (lead_harness_k) the hand-to-hand paths apply their losses without a hit's
                         // penetration (hit_pen -1, set only for apply_hit): the blows are those of the
                         // formed enemies in contact with the body, the hardest-hitting of them
-                        let hit_pen = if self.hit_pen < 0.0 && self.tun.lead_harness_k > 0.0 && matches!(cause, Cause::Melee | Cause::Impact) {
-                            self.els[ti].contacts.iter().map(|c| &self.els[c.0 as usize]).filter(|o| !o.state.fleeing()).map(|o| self.reg.unit_types[o.ut].melee_pen).fold(-1.0f32, f32::max)
-                        } else {
-                            self.hit_pen
-                        };
-                        let armour = if hit_pen >= 0.0 && matches!(cause, Cause::Melee | Cause::Impact | Cause::Fire) {
-                            let melee = cause != Cause::Fire;
-                            let pr = |p: &crate::data::Protection| if melee { (p.melee + 0.5 * p.shield).min(0.97) } else { (p.missile + p.shield).min(0.97) };
-                            let mine = if self.tun.lead_harness_k >= 2.0 {
-                                // (lead_harness_k 2) the best harness of his army, not only of his own command
-                                let sd = self.cmds[ci].side;
-                                self.els.iter().filter(|e| e.side == sd).map(|e| pr(&self.reg.unit_types[e.ut].protection)).fold(0.0f32, f32::max)
-                            } else {
-                                self.cmds[ci].all_elements.iter().map(|&e| pr(&self.reg.unit_types[self.els[e].ut].protection)).fold(0.0f32, f32::max)
-                            };
-                            let theirs = pr(&self.reg.unit_types[self.els[ti].ut].protection);
-                            let dt = defeat_prob(hit_pen, theirs);
-                            if dt > 1e-4 && mine > theirs { (defeat_prob(hit_pen, mine) / dt).min(1.0) } else { 1.0 }
-                        } else {
-                            1.0
-                        };
+                        let armour = self.leader_armour(ci, ti, cause);
                         // his mount: a commander rides unless he fights on foot in the front rank of a
                         // foot body; a rider among foot stands above their ranks and their shields and is
                         // the target of a mounted man (the formation target size of a cavalry line, 1.0
@@ -3692,9 +3672,7 @@ impl World {
             reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
         }
         // slope: fighting uphill is hard
-        let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);
-        let dist = ex.pos.dist(ey.pos).max(5.0);
-        let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
+        let (slope, slope_p) = self.melee_slope(x, y);
         let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
         let charge = 1.0 + ex.charge_bonus;
         // (steel_k) foot with firearms against foot: steel seldom crosses (du Picq; Muir)
@@ -3776,11 +3754,71 @@ impl World {
         // its files are broken
         let nobay = 1.0 - self.nobay_held(x, y, asp_y);
         let pressure = nobay * if self.tun.press_once_k > 0.0 {
-            push_men * q * (coh + (depth_f - 1.0)) * fatigue * morale * mass * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()
+            push_men * q * (coh + (depth_f - 1.0)) * fatigue * morale * mass * armour * charge * crowd_p * slope_p * terr * fx.melee_mult.sqrt()
         } else {
-            push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope * terr * fx.melee_mult.sqrt()
+            push_men * q * coh * fatigue * morale * mass * depth_f * armour * charge * crowd_p * slope_p * terr * fx.melee_mult.sqrt()
         };
         (power * pen, pressure)
+    }
+
+    /// The leader-risk rule's armour factor for a leader of command `ci` standing with body `ti` when
+    /// it takes a loss of `cause`: defeat_prob(pen, his protection) / defeat_prob(pen, the body's)
+    /// (<= 1), pen the penetration of the blow (`hit_pen`, set by apply_hit; with lead_harness_k the
+    /// hardest-hitting formed enemy in contact for hand-to-hand losses). 1 when no pen is known.
+    pub fn leader_armour(&self, ci: usize, ti: usize, cause: Cause) -> f32 {
+        let hit_pen = if self.hit_pen < 0.0 && self.tun.lead_harness_k > 0.0 && matches!(cause, Cause::Melee | Cause::Impact) {
+            self.els[ti].contacts.iter().map(|c| &self.els[c.0 as usize]).filter(|o| !o.state.fleeing()).map(|o| self.reg.unit_types[o.ut].melee_pen).fold(-1.0f32, f32::max)
+        } else {
+            self.hit_pen
+        };
+        if hit_pen >= 0.0 && matches!(cause, Cause::Melee | Cause::Impact | Cause::Fire) {
+            let melee = cause != Cause::Fire;
+            let pr = |p: &crate::data::Protection| if melee { (p.melee + 0.5 * p.shield).min(0.97) } else { (p.missile + p.shield).min(0.97) };
+            let mine = if self.tun.lead_harness_k >= 2.0 {
+                // (lead_harness_k 2) the best harness of his army, not only of his own command
+                let sd = self.cmds[ci].side;
+                self.els.iter().filter(|e| e.side == sd).map(|e| pr(&self.reg.unit_types[e.ut].protection)).fold(0.0f32, f32::max)
+            } else {
+                self.cmds[ci].all_elements.iter().map(|&e| pr(&self.reg.unit_types[self.els[e].ut].protection)).fold(0.0f32, f32::max)
+            };
+            let theirs = pr(&self.reg.unit_types[self.els[ti].ut].protection);
+            let dt = defeat_prob(hit_pen, theirs);
+            if dt > 1e-4 && mine > theirs { (defeat_prob(hit_pen, mine) / dt).min(1.0) } else { 1.0 }
+        } else {
+            1.0
+        }
+    }
+
+    /// The ground's slope in the melee of striker x on y: (factor on x's blows, factor on x's shove).
+    /// Old (slope_phys_k 0): both 1 + 2 dz/dist between the two bodies' centres, clamped 0.7-1.3 (no
+    /// source; constants_audit X-14, rates_audit X16).
+    /// (slope_phys_k) 1 = the shove of a file of men on a grade is its leaning push plus or minus the
+    /// share of their weight along the ground: each man leans ~457 N into the man before him (Fruin
+    /// 1993: three men leaning and pushing 1,370 N; the depth_phys_k figure) and carries his body
+    /// (physio MAN_KG 65 kg) and his load (the type's load_kg) of which m g sin(theta) acts down the
+    /// slope, so pushing uphill takes that much off each man's push and downhill adds it: shove x
+    /// max(0, 1 + (MAN_KG + load) g sin(theta) / 457 N), theta the grade between the two bodies'
+    /// centres. A file's push and its weight both add rank by rank, so the factor holds for any depth.
+    /// Foot only: no figure for a horse's push on a grade, so horse keeps 1. The blows are not scaled:
+    /// the sources say only that the higher side has the advantage (Vegetius 3.13), and give no size;
+    /// the run-in down a slope goes through the charge. constants_audit.md X-14.
+    pub fn melee_slope(&self, x: usize, y: usize) -> (f32, f32) {
+        let (ex, ey) = (&self.els[x], &self.els[y]);
+        let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);
+        if self.tun.slope_phys_k <= 0.0 {
+            let dist = ex.pos.dist(ey.pos).max(5.0);
+            let s = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
+            return (s, s);
+        }
+        if ex.kind != Kind::Infantry || self.reg.formations[ex.form].mounted {
+            return (1.0, 1.0);
+        }
+        const LEAN_N: f32 = 1370.0 / 3.0;
+        const G: f32 = 9.81;
+        let run = ex.pos.dist(ey.pos);
+        let sin_t = dz / (run * run + dz * dz).sqrt().max(1e-3);
+        let kg = crate::physio::MAN_KG + self.reg.unit_types[ex.ut].load_kg;
+        (1.0, (1.0 + kg * G * sin_t / LEAN_N).max(0.0))
     }
 
     /// (BSIM_DEBUG_MTERMS) The factors of `melee_power`'s blow term for striker x on y, in order:
@@ -3824,9 +3862,7 @@ impl World {
         if ux.reach - uy.reach > self.tun.reach_gap_m && (ex.cohesion < 0.5 || ex.breach_left > 0.0 || asp_x != Aspect::Front) {
             reach *= 0.45 + 0.55 * files_intact(ex.cohesion) * if ex.breach_left > 0.0 { 0.6 } else { 1.0 };
         }
-        let dz = self.terrain.elev_at(ex.pos) - self.terrain.elev_at(ey.pos);
-        let dist = ex.pos.dist(ey.pos).max(5.0);
-        let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
+        let slope = self.melee_slope(x, y).0;
         let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
         let charge = 1.0 + ex.charge_bonus;
         let steel = if self.tun.steel_k < 1.0 && ex.kind == Kind::Infantry && ey.kind == Kind::Infantry && self.has_firearm(x) { self.tun.steel_k } else { 1.0 };

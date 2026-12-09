@@ -2662,6 +2662,13 @@ pub struct Tuning {
     /// Crecy). Over Hastings seeds 1-8 (post_stay_k 1) the old share took 56.7 cohesion units in pass-through
     /// hits, the area share 4.0. Hastings 24 seeds: 66.8 -> 66.0 (post_stay_k 1: 70.0 -> 69.6), within
     /// noise (circ_hastings_report.md, Deep pass 5). 0 = old.
+    /// 2 = also the ground newly entered each tick (the router's box swept back over its step, less the
+    /// ground it stood on at the start) comes off the friend's cohesion: a crowd on the move breaks up
+    /// every file it runs through, not only those it stands among at the end of the tick, so a passage
+    /// disorders the files crossed over the whole passage (subtractive; recovery acts between). Leuctra
+    /// seed 1: the beaten Lacedaemonian horse (124 x 12 m) ran along through the Spartiates' 52 m front
+    /// (Xen. Hell. 6.4.13); level 1 counted only the 12 m slab it stood on each tick (share 0.16-0.19,
+    /// cohesion floor 0.81) where the old share had 0.71 (circ_hastings_report.md, Build-it-right pass).
     pub router_geo_k: f32,
     /// (lead_size_k) 1 = a subordinate leader's loss (killed, fled or wounded; not the
     /// commander-in-chief) takes the size morale_cohesion.md 9.1 gives, under the leader_news_k
@@ -2691,6 +2698,14 @@ pub struct Tuning {
     /// 10:26, in the first half hour of his wing's contact; the window is 13:00-17:30
     /// (circ_hastings_report.md, Deep pass 6). 0 = old.
     pub lead_harness_k: f32,
+    /// (slope_phys_k) 1 = the ground's slope acts on the melee as the physics of a file pushing on a
+    /// grade: the shove x max(0, 1 + (65 kg + load) g sin(theta) / 457 N) for foot (Fruin's leaning
+    /// push a man, the depth_phys_k figure), the blows unscaled (no source sizes them). Old: blows and
+    /// shove both x (1 + 2 dz/dist) clamped 0.7-1.3, no source (constants_audit X-14). Hastings on the
+    /// lidar ground, seed 1: the first contacts on the west wing struck at the clamp, fyrd 1.3 against
+    /// Bretons 0.7 (a 1.86 ratio in kills), where a 10% grade moves a 80 kg man's push by 17%
+    /// (combat.rs melee_slope; circ_hastings_report.md, Build-it-right pass). 0 = old.
+    pub slope_phys_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -3470,6 +3485,7 @@ impl Default for Tuning {
             router_geo_k: 0.0,
             lead_size_k: 0.0,
             lead_harness_k: 0.0,
+            slope_phys_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,

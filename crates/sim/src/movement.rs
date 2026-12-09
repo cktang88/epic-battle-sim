@@ -2134,7 +2134,27 @@ impl World {
                     let share = f * (-g / o.depth.max(1.0)).min(1.0) * crowd;
                     // (router_geo_k) the share of the friend's ground the fugitives stand on
                     let share = if self.tun.router_geo_k > 0.0 { (obb.overlap_area(&self.obb_of(j)) / (o.width * o.depth).max(1.0)).min(1.0) * crowd } else { share };
-                    Some((o.cohesion - (1.0 - share)).max(0.0))
+                    // (router_geo_k 2) a crowd on the move breaks up every file it runs through, not
+                    // only those it stands among at the end of the tick: the friend's ground newly
+                    // entered this tick (the router's box swept back over its step, less the ground
+                    // it already stood on at the start) comes off the friend's cohesion, so a
+                    // passage through or along a body disorders the files crossed in the whole passage
+                    let swept = if self.tun.router_geo_k >= 2.0 {
+                        let ob = self.obb_of(j);
+                        let disp = r.vel * self.dt;
+                        let start = crate::geom::Obb { c: obb.c - disp, ..obb };
+                        let (df, dr) = (disp.dot(obb.fwd).abs(), disp.dot(obb.right).abs());
+                        let sw = crate::geom::Obb { c: obb.c - disp * 0.5, hd: obb.hd + 0.5 * df, hw: obb.hw + 0.5 * dr, ..obb };
+                        ((sw.overlap_area(&ob) - start.overlap_area(&ob)).max(0.0) / (o.width * o.depth).max(1.0)).min(1.0) * crowd
+                    } else {
+                        0.0
+                    };
+                    if crate::dbg_env("BSIM_DEBUG_ROUTPASS").is_some() {
+                        let ga = (obb.overlap_area(&self.obb_of(j)) / (o.width * o.depth).max(1.0)).min(1.0) * crowd;
+                        let old = f * (-g / o.depth.max(1.0)).min(1.0) * crowd;
+                        eprintln!("routpass t={:.0} {} [w {:.0} d {:.0} men {:.0} v {:.1}] in {} [w {:.0} d {:.0} men {:.0} coh {:.2}] gap {:.1} crowd {:.2} share old {:.3} area {:.3} swept {:.3}", self.t, r.name, r.width, r.depth, r.men, r.vel.len(), o.name, o.width, o.depth, o.men, o.cohesion, g, crowd, old, ga, swept);
+                    }
+                    Some((o.cohesion - (1.0 - share)).max(swept).max(0.0))
                 } else {
                     None
                 };

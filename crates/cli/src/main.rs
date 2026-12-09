@@ -1,5 +1,5 @@
 //! battlesim CLI
-//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM]
+//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM] [--inv]
 //!   battlesim eval <scenario.json> [--runs N]      Monte Carlo vs historical checkpoints
 //!   battlesim timeline <scenario.json> [--seed N]  key events only
 //!   battlesim bench [--elements N] [--minutes M]
@@ -105,6 +105,10 @@ fn real_main() {
             let path = args.get(2).expect("scenario path");
             let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());
             let mut w = load(path, seed);
+            // --inv: also log the physical invariants of this run (as `battlesim inv`) and print them at the end
+            if flag(&args, "--inv") {
+                w.inv = Some(Default::default());
+            }
             let t0 = Instant::now();
             let all = flag(&args, "--events") || cmd == "run" && flag(&args, "--all");
             let filter: Vec<&str> = match arg(&args, "--only") {
@@ -241,6 +245,9 @@ fn real_main() {
                     100.0 * g[0] / tot, 100.0 * g[1] / tot, 100.0 * g[2] / tot, 100.0 * g[3] / tot, 100.0 * g[4] / tot, 100.0 * g[5] / tot, g[6] / g[5].max(1.0));
             }
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
+            if let Some(log) = w.inv.as_ref() {
+                println!("  inv: {}", log.summary());
+            }
             let res = w.evaluate();
             if !res.is_empty() {
                 println!("\n  checkpoints:");
