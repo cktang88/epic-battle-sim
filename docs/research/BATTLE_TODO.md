@@ -1017,6 +1017,14 @@ These are agent-run only; the main session never reads the held-out files. Score
   15 x 1-4. Audit seeds 1-2 summed: face3 292.8 -> 288.5, idle_off 7.50 -> 6.95, drift_idle 0 -> 0, but holes 21.40 ->
   22.42 (Pydna s2 1.72 -> 4.05, Austerlitz s1 1.65 -> 3.23) and rout_thru 0.03 -> 0.09 (the pod gate also saw
   rout_thru 0.00 -> 0.23). Fails "audit no worse" on holes and rout_thru.
+- [parked] eleph_crew_k (on main at 0; default flip in /tmp/claude-0/dpm/held/eleph_crew_k.patch), re-gated on 32bffa4 with
+  loose_gw_k on: 15 x 24 +1.4 (8 seeds -1.0; Cynoscephalae +0.6, Hydaspes +0.5, Zama +0.3, Gaugamela +0.1, rest 0); inv 0
+  on 15 x 1-4; audit seeds 1-2 summed: face3 292.8 -> 284.2, drift_idle 0 -> 0, overlap 0, but holes 21.40 -> 22.21
+  (Gaugamela s2 2.03 -> 3.29, Zama s2 0.54 -> 1.69) and idle_off 7.50 -> 8.93. Most of the idle_off rise is Hydaspes s2
+  (0.28 -> 1.69): the elephants hold, the fight runs to 16:00 instead of ending about 09:35, and the Hypaspists and
+  Companion ile 7 stand idle facing away from their command's mean facing for six hours after it (73 and 67 of 184
+  samples). Fails "audit no worse", as gun_refuge_k did. Next: why the Macedonian bodies stand stale-faced once the
+  Indian army is gone, and why the fight runs on to 16:00 in s2.
 - [kept at 1] throw_close_k -> 0 re-tested on 7070e87+ (local): 15 x 8 seeds -1.4 (Zama -1.5, Pydna +0.7); audit seeds 1-2 mixed: holes 21.38 -> 19.96 (Cannae -1.35, as expected) but face3 51.72 -> 54.22 and idle_off 7.48 -> 9.54 (Pydna +2.80/+1.93: throwers stand idle again). Neither state passes "audit no worse" against the other, so the default stays 1. The real fix is still a thrower rule that closes as a line and re-forms after the fight (parked dm_redress_wip.patch) and Hold bodies receiving the attack in place (hold_station_k, parked: audit worse on Pydna).
 
 ## Adversarial re-gate of hillclimb_review.md items 2, 4, 5, 8, 9 (av_, 2026-12-04; pod down, local one.sh)

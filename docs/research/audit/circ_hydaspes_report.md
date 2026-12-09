@@ -270,3 +270,20 @@ also had no check against formed friends at all, because `collide_len` lets loos
 - Adopted (default 1).
 - With it, eleph_crew_k is inv 0 on Zama seeds 1-8.
 
+
+## eleph_crew_k re-gate (parked)
+
+Local re-gate on 32bffa4 with loose_gw_k on (pod down), eleph_crew_k on against off:
+
+| | Change |
+|---|---|
+| Real-battle sum, 15 x 24 seeds | +1.4 (threshold 16); 8 seeds -1.0 |
+| Cynoscephalae / Hydaspes / Zama / Gaugamela | 77.5 -> 78.1 / 75.9 -> 76.4 / 81.1 -> 81.5 / 81.0 -> 81.1 |
+| inv, 15 battles x seeds 1-4 | 0 on every count |
+| Audit seeds 1-2, 15 battles summed | drift_idle 0 -> 0, overlap 0, face3 292.8 -> 284.2, holes 21.40 -> 22.21, idle_off 7.50 -> 8.93, spread 272 -> 291 |
+
+Hydaspes seed 2 trace (idle_off 0.28 -> 1.69): with the switch on, the elephants hold and the fight runs to 16:00
+instead of ending about 09:35. The Hypaspists (73 samples, facing 180 against the command's -30, 10:00-16:00) and
+Companion ile 7 (67 samples, 10:30-16:00) stand idle facing away from their command for six hours after the fight. Holes
+also rise at Gaugamela s2 (2.03 -> 3.29) and Zama s2 (0.54 -> 1.69). Parked: the audit is worse on holes and idle_off,
+the same standard that parked gun_refuge_k.
