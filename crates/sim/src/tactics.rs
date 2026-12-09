@@ -2240,6 +2240,11 @@ impl World {
             && e.charge.is_none()
             && matches!(e.act, Act::Idle | Act::Moving)
             && !matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint | Mode::Skirmish)
+            // (front_k) a body on a standing order (hold, bombard, rally) meets threats from its
+            // standing front by front_k; judged here from its last facing as well, the front
+            // ratcheted round with each enemy (Hastings s1: the English wall's bodies wheeling to
+            // each Norman division in turn, hundreds of ticks each)
+            && !(self.tun.front_k > 0.0 && matches!(e.mode, Mode::Hold | Mode::Bombard | Mode::Rally))
             && e.style != AttackStyle::Skirmish;
         if !eligible {
             return;
@@ -2328,7 +2333,7 @@ impl World {
         // (b) on a side covered by a neighbour in line (interval no wider than own width)
         let mut covered = false;
         if lat.abs() > 0.5 * e.width {
-            let (w, dep, kind) = (e.width, e.depth, e.kind);
+            let (w, dep, kind, my_axis) = (e.width, e.depth, e.kind, e.axis);
             self.grid.query(pos, w * 2.0 + 60.0, |k| {
                 let k = k as usize;
                 let n = &self.els[k];
@@ -2336,7 +2341,11 @@ impl World {
                     return;
                 }
                 let fnb = &self.reg.formations[n.form];
-                if fnb.file_w >= 2.0 || fnb.all_round || V2::from_bearing(n.facing).dot(fwd) < 0.866 {
+                // a neighbour in the same line: the same order front (axis), whatever way it has
+                // turned to meet its own enemy. By its facing, one body wheeling uncovered its
+                // neighbours and the wheel ran down the line (Hastings s1: the English wall's
+                // bodies wheeling piecemeal toward each Norman division, hundreds of ticks each)
+                if fnb.file_w >= 2.0 || fnb.all_round || V2::from_bearing(n.axis).dot(V2::from_bearing(my_axis)) < 0.866 {
                     return;
                 }
                 let r = n.pos - pos;
