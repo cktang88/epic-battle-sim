@@ -403,6 +403,11 @@ pub struct CommandSpec {
     /// Arrives on map at this clock time (reinforcement) at `entry` point.
     #[serde(default)]
     pub arrive: Option<String>,
+    /// Arrives on map once this condition holds (and not before `arrive`, when both are given): for a
+    /// body the sources bring on by an event, not an hour (Arrian 5.18.1: Craterus crossed when he
+    /// saw Alexander winning). Absent = by `arrive` alone, as before.
+    #[serde(default)]
+    pub arrive_when: Option<Condition>,
     #[serde(default)]
     pub entry: Option<[f32; 2]>,
     /// Doctrine overrides for this command.

@@ -1357,7 +1357,7 @@ impl World {
                 continue;
             }
             if let Some(at) = self.cmds[c].arrive_t {
-                if self.t >= at {
+                if self.t >= at && self.cmds[c].arrive_when.as_ref().map_or(true, |w| self.eval_cond(w)) {
                     self.cmds[c].arrived = true;
                     // a command with an entry point marches onto the field there, keeping its layout
                     if let Some(entry) = self.cmds[c].entry {

@@ -555,6 +555,8 @@ pub struct Command {
     pub order: Option<ActiveOrder>,
     pub inbox: Vec<Message>,
     pub arrive_t: Option<f32>,
+    /// Arrival also waits for this condition (CommandSpec::arrive_when).
+    pub arrive_when: Option<Condition>,
     pub entry: Option<V2>,
     pub arrived: bool,
     pub men0: f32,
@@ -1079,6 +1081,11 @@ impl World {
             Some(a) => Some(parse_clock(a)? - self.start_clock_s),
             None => None,
         };
+        // a command brought on by a condition is off the field at the start even with no clock time
+        let arrive_t = match (arrive_t, &c.arrive_when) {
+            (None, Some(_)) => Some(1.0),
+            (t, _) => t,
+        };
         self.cmds.push(Command {
             beaten_peak: 0.0,
             fought: false,
@@ -1098,6 +1105,7 @@ impl World {
             order: None,
             inbox: vec![],
             arrive_t,
+            arrive_when: c.arrive_when.clone(),
             entry: c.entry.map(|e| V2::new(e[0], e[1])),
             arrived: arrive_t.map(|t| t <= 0.0).unwrap_or(true),
             men0: 0.0,
@@ -1124,6 +1132,7 @@ impl World {
             for d in desc {
                 if self.cmds[d].arrive_t.is_none() {
                     self.cmds[d].arrive_t = arrive_t;
+                    self.cmds[d].arrive_when = self.cmds[idx].arrive_when.clone();
                     self.cmds[d].arrived = self.cmds[idx].arrived;
                     for &e in &self.cmds[d].elements.clone() {
                         self.els[e].present = self.cmds[idx].arrived;
