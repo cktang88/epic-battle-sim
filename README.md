@@ -788,7 +788,8 @@ them; at 0 they change nothing.
   `melee_class_k`, `flight_physio_k`, `pursuit_enc_k`, `pursuit_armour_k`, `pursuit_catch_k`, `impact_once_k`,
   `push_once_k`, `collapse_k`, `crush_k`, `support_push_k`; the half-built `leth_k`, `leth_lead_k`, `contact_face_k`,
   `flank_once_k`, `seg_fear_k`; the duplicates and probes `bow_empty_k`, `hold_line_k`, `army_break_k`.
-- Duplicates or diagnostics: `router_mor_k` (the review says turn it on: neutral and correct).
+- Deleted 2026-12-09 (C2): `router_mor_k`, the old direct morale write of fugitives passing through a friend (its
+  default 0 was already the corrected form, cohesion only; the fear is the contagion term's).
 - Deleted 2026-12-09 (C6, report 4): `field_wounded_k` (no sourced fraction), `unans_harm_k` (the harm is
   m_loss_k's), `bout_shock_k` (the bout's step back is ground given, push_ground_k's). Still to decide:
   `foot_pursuit_k`, `elite_rally_k`.

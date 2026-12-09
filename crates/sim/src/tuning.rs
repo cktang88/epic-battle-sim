@@ -881,13 +881,6 @@ pub struct Tuning {
     pub army_news: f32,
     /// (army_news) decay time of the kept demoralization level, s (morale audit #1(c): 10-20 min).
     pub demor_decay_s: f32,
-    /// (router_mor_k) share of the old direct morale write (0.06/min per overlapping router) on a
-    /// formed body that fugitives pass through; the cohesion loss (the crowd breaking the ranks,
-    /// Agincourt, Waterloo) is kept. The fear of seeing friends run is the contagion term, which
-    /// already counts every fleeing friend within m_contagion_r, the overlapping one at the highest
-    /// weight; this write had no sensitivity, leader steadying or fort damping and was not logged
-    /// (morale audit #4). 1 = old, 0 = cohesion only.
-    pub router_mor_k: f32,
     /// (flank_union) 1 = the weight of a flank threat is the union over enemy bodies: each enemy
     /// counts once, by the largest of its perceived threat (threat_men), its overhang wheeling in
     /// (wrap_men) and its flank contact, instead of the sum of the three, which counts an enemy in
@@ -3332,7 +3325,6 @@ impl Default for Tuning {
             rec_support: 0.3,
             army_news: 0.0,
             demor_decay_s: 900.0,
-            router_mor_k: 0.0,
             flank_union: 0.0,
             melee_kill: 0.11,
             steel_k: 0.05,

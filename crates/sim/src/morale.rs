@@ -58,6 +58,27 @@ impl World {
     }
 
     /// The shallowest command under (and including) `root` that has a leader (breadth-first).
+    /// (helpless_geo_k) The share of body i's men within reach of an enemy's blows: on each face in
+    /// contact, the files (front, rear) or ranks (flank) the enemy frontage covers, to the depth the
+    /// body itself fights (its formation's melee_ranks), over all its men (files x ranks).
+    pub fn helpless_exposed(&self, i: usize) -> f32 {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let mut len = [0.0f32; 3];
+        for c in e.contacts.iter() {
+            let o = &self.els[c.0 as usize];
+            if !o.state.fleeing() {
+                len[(c.1 as usize).min(2)] += o.width;
+            }
+        }
+        let (fw, rd) = (f.file_w.max(0.1), f.rank_d.max(0.1));
+        let files = (e.width / fw).max(1.0);
+        let ranks = e.ranks.max(1.0);
+        let mr = f.melee_ranks.max(1.0).min(ranks);
+        let men = len[0].min(e.width) / fw * mr + len[2].min(e.width) / fw * mr + len[1].min(e.depth) / rd * mr.min(files);
+        (men / (files * ranks)).clamp(0.0, 1.0)
+    }
+
     pub fn chief_of(&self, root: usize) -> Option<usize> {
         // (chief_k) the commander-in-chief named by the scenario, from the sources
         if self.tun.chief_k > 0.0 {
@@ -331,25 +352,7 @@ impl World {
             // (helpless_geo_k) the share of the body's men within reach of an enemy's blows: on each
             // face in contact, the files (front, rear) or ranks (flank) the enemy frontage covers, to
             // the depth the body itself fights (melee_ranks), over all its men (files x ranks)
-            let exposed = if tun.helpless_geo_k > 0.0 {
-                let e = &self.els[i];
-                let f = &self.reg.formations[e.form];
-                let mut len = [0.0f32; 3];
-                for c in e.contacts.iter() {
-                    let o = &self.els[c.0 as usize];
-                    if !o.state.fleeing() {
-                        len[(c.1 as usize).min(2)] += o.width;
-                    }
-                }
-                let (fw, rd) = (f.file_w.max(0.1), f.rank_d.max(0.1));
-                let files = (e.width / fw).max(1.0);
-                let ranks = e.ranks.max(1.0);
-                let mr = melee_r.min(ranks);
-                let men = len[0].min(e.width) / fw * mr + len[2].min(e.width) / fw * mr + len[1].min(e.depth) / rd * mr.min(files);
-                (men / (files * ranks)).clamp(0.0, 1.0)
-            } else {
-                1.0
-            };
+            let exposed = if tun.helpless_geo_k > 0.0 { self.helpless_exposed(i) } else { 1.0 };
             if let Some(n) = crate::dbg_env("BSIM_DEBUG_LULL") {
                 let e = &self.els[i];
                 if e.name.starts_with(n) && !e.state.fleeing() && e.men > 0.0 {

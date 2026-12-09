@@ -2160,9 +2160,9 @@ impl World {
                 };
                 let o = &mut self.els[j];
                 o.cohesion = (o.cohesion - pass.unwrap_or(0.15 * dtm * 2.0)).max(0.0);
-                // (router_mor_k) the fear is the contagion term's (morale.rs): an overlapping
-                // router is the nearest fleeing friend it counts; only the disorder is extra
-                o.morale -= 0.03 * dtm * 2.0 * self.tun.router_mor_k;
+                // the fear of seeing friends run is the contagion term's (morale.rs): an overlapping
+                // router is the nearest fleeing friend it counts; only the disorder is extra (the old
+                // direct morale write, 0.06/min per router, morale audit #4, was deleted with router_mor_k)
                 continue;
             }
             // push i out along centre difference, gently
