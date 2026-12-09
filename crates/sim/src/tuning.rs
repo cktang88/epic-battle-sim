@@ -1249,7 +1249,9 @@ pub struct Tuning {
     /// by that body's box, which spans the intervals between the beasts. 0 = old (box): a body
     /// narrowing and deepening could step onto a beast while staying no deeper in the box
     /// (Gaugamela s1 with axis_keep_k, t 5680, Immortals/Guard 2 onto Indian elephants (15), -2.1 m;
-    /// switch_debug_movement_report.md).
+    /// switch_debug_movement_report.md). Default 1 (2026-12-09) with axis_keep_k: 15 x 2 seeds -0.56
+    /// together, inv 0; alone +0.07 but it moved Gaugamela s2 onto a routed horse body held in melee
+    /// inside the Companions (fug_in 253, a rout/melee fault handed off).
     pub reshape_occ_k: f32,
     /// (wheel_room_k) 1 = a horse body that would give way in cav_decide's quick rule but has no room
     /// to wheel and face about (free ground beside it, on either flank, narrower than its own front:
@@ -2422,8 +2424,11 @@ pub struct Tuning {
     /// realism audit is worse on the facing measures (spread 17.0 -> 18.1, face_pct 23.8 -> 24.3,
     /// xcross 1.25 -> 1.50), likely because a body that picks its foe by its present front keeps
     /// a stale front; the corridor may want the command's front instead (tactics_fix_report.md).
-    /// 2 = across the command's front: the facing of the order its command stands in, which the
-    /// command-level change of front (cof_k) turns with the line (facing_report.md).
+    /// Level 2 (across the command's order facing) deleted 2026-12-09: the rejected alternative frame
+    /// (facing_report.md 4: -6.7, more friend overlaps). Default 1 (2026-12-09): micro test frame.rs
+    /// (a body wheeled east, axis north: front enemy east, not the one on its flank); 15 x 2 seeds
+    /// +0.16 (Leuctra +10.8, Hydaspes +4.3, Waterloo -5.7, Pydna -4.1, Cowpens -3.3), inv 0. The
+    /// facing-audit rise recorded above was not re-measured (switch_debug_movement_report.md).
     pub frame_k: f32,
     /// (cof_k) 1 = command-level change of front. A command standing on a Hold order whose line is
     /// threatened off its front (an enemy body, seen and not screened by friends, outside the 60 deg
@@ -2453,8 +2458,10 @@ pub struct Tuning {
     /// body's front; troops do not charge through their own ranks (charge_nerve.md). While waiting
     /// it keeps its own front and closes up behind the friend (Moving) to its support gap + 3 m,
     /// Idle only once up to it. Not for relief-doctrine lines (covering_friend, relieve_lines).
-    /// Not adopted: audit xcross/drift/idle_off/face3 worse and invariants exposed the movement
-    /// stall (Cannae s2) (facing_report.md 5b).
+    /// Not adopted then: audit xcross/drift/idle_off/face3 worse and invariants exposed the movement
+    /// stall (Cannae s2) (facing_report.md 5b). Default 1 (2026-12-09): micro test charge_screen.rs (0
+    /// ticks Charging into the friend vs 22 at 0); 15 x 2 seeds -0.16 (Hastings +9.7, Marathon +3.4;
+    /// Cynoscephalae -5.7, Thermopylae -4.3, Zama -4.1), inv 0 (the Cannae stall no longer occurs).
     pub charge_screen_k: f32,
     /// (relief_beaten_k) 1 = a supporting line of a relief doctrine no longer keeps station behind
     /// a front body of its command that has failed out of hand contact -- Wavering (it will not
@@ -3090,6 +3097,9 @@ pub struct Tuning {
     /// follows a giving foe breaks up and leaves the rest of the army behind (Polybius 18.32.3-4
     /// [V]). Not against a foe charging it or in contact with it. 0 = old. Not adopted: neutral
     /// (16 seeds -0.5) but face3 at Cowpens 20 -> 25% and Howard reached too early (cohesion_report.md 8).
+    /// Default 1 (2026-12-09, with reshape_occ_k): micro test axis_keep.rs; Cowpens face3 22.9/28.2 ->
+    /// 23.3/22.6 on today's engine (the old rise is gone); 15 x 2 seeds with reshape_occ_k -0.56, inv 0
+    /// (switch_debug_movement_report.md).
     pub axis_keep_k: f32,
     /// (fug_interval_k) 1 = fugitives make for the interval beside a formed friend across their line
     /// of flight, round its nearer flank, instead of running into its ranks (World::interval_heading;
@@ -3401,7 +3411,7 @@ impl Default for Tuning {
             wheel_room_k: 1.0,
             cav_melee_s: 60.0,
             cav_overlap_k: 1.0,
-            reshape_occ_k: 0.0,
+            reshape_occ_k: 1.0,
             eleph_horse_k: 1.0,
             occ_k: 1.0,
             push_files_k: 1.0,
@@ -3484,9 +3494,9 @@ impl Default for Tuning {
             plate_blow_k: 1.0,
             blow_fatigue_k: 1.0,
             stall_hold_k: 1.0,
-            frame_k: 0.0,
+            frame_k: 1.0,
             cof_k: 0.0,
-            charge_screen_k: 0.0,
+            charge_screen_k: 1.0,
             relief_beaten_k: 1.0,
             melee_burst_k: 1.0,
             recall_k: 1.0,
@@ -3542,7 +3552,7 @@ impl Default for Tuning {
             router_pass_k: 1.0,
             breach_coh_k: 1.0,
             line_threat_k: 1.0,
-            axis_keep_k: 0.0,
+            axis_keep_k: 1.0,
             fug_interval_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,

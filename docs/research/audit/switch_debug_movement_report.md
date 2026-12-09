@@ -138,3 +138,62 @@ with lat_push_k 1 on top: 0. On fbe727d with sq_rect_k alone: 0. The S4 case nee
 combined_switches_report.md and does not occur with sq_rect_k on today's defaults. The suspected mechanism (a
 body completing a change into square goes from lattice body to `lat_mixed` in one tick, and its box was checked
 against the friend's box, not its cells, while it changed) is written up above as an open item.
+
+## Austerlitz: the French turn on the Allied left (coordinator's item), traced, not fixed
+
+Seed 1, defaults plus the four flips below (bs_m5), snapshots every 300 s (scratchpad aus.py: each brigade's
+centroid, goal, acts, states and the commands it is in contact with, 12:30-15:30). `left_wing_routs` fails
+(never). What happens:
+- The turn orders come at 12:38 (St-Hilaire, wheel on Sokolnitz) and 12:47 (Vandamme, onto the 1st Column at
+  Augezd).
+- The Allied left is far off by then: the 1st and 3rd Columns, Kienmayer and Langeron's 3rd brigade march on
+  south-west to x 2400-3000, y 12600-13700 (13:00-14:30). Only col2_a, col2_b and col3_b fight
+  (Legrand at Sokolnitz, Friant's Lochet and Gudin, Thiebault). At 15:00 the columns go to Hold and at 15:30
+  Withdraw east (Buxhoeveden's 15:00 retreat) in order: nothing has reached their flank or rear.
+- St-Hilaire: Morand's brigade gets an `obj_taken` order at 12:38 itself ("on against Miloradovich's 1st
+  brigade", north), the same minute as the division's turn order, and fights kol_a/milo_a on the plateau until
+  13:46, when obj_taken sends it on against the 3rd Column's guns; it is at x 4300-5800, y 8900 (east of
+  Sokolnitz) to 15:30. Thiebault reaches Sokolnitz (3700-3900, 8800-9100) at 13:30 and fights col3_b, the only
+  Allied body it meets. leader_ai's obj_taken does not look at whether the parent has just given a newer order
+  that has not reached the brigade (command.rs ~1794): a candidate bug (the brigade is sent elsewhere for a few
+  minutes before the division's order arrives).
+- Vandamme: Schiner's goal goes south at 13:00 ((6228,9320)) and back to the plateau by 13:30 ((7469,6912)):
+  both brigades stay at x 6500-8000, y 6000-7600 in contact with kol_b, milo_a, milo_b and the Russian Guard
+  infantry until 15:30. decide_attack keeps a body on the enemy fighting it, which is right; the cause is that
+  the 4th Column and the Guard are still in the field at 14:30 (historically beaten by about 11:00-13:00,
+  Stutterheim pp. 111-112), so Vandamme is never free to turn.
+So the left wing is not reached because (1) the centre fight lasts two hours too long and holds Vandamme, and
+(2) the Allied columns march 4-5 km beyond Sokolnitz/Telnitz to the south-west instead of being held in the
+villages (Stutterheim p. 117: the 2nd and 3rd Columns surrounded in Sokolnitz). Neither is a movement or
+target-choice fault of the turn itself. Next: the 4th Column's endurance on the plateau (melee/morale), and
+why col1/col3_a/kien march past Telnitz to y 13700 (their order's objective, or obj_taken sending them on).
+
+## Flipped together: axis_keep_k, reshape_occ_k, charge_screen_k, frame_k (level 2 deleted)
+
+Each smoked alone first (15 x 2, invariants in the same runs):
+- charge_screen_k (bs_m3, base 78.85): 78.69 (-0.16); Hastings +9.7, Marathon +3.4, Leuctra +2.2;
+  Cynoscephalae -5.7, Thermopylae -4.3, Zama -4.1. inv 0/30: the Cannae s2 movement stall that held it in
+  facing_report.md 5b no longer occurs. Micro test charge_screen.rs.
+- frame_k 1 (bs_m3): 79.01 (+0.16); Leuctra +10.8, Hydaspes +4.3; Waterloo -5.7, Pydna -4.1, Cowpens -3.3.
+  inv 0/30. Micro test frame.rs: at 0 a body wheeled to face east takes the enemy on its flank (on its order's
+  axis) for its front enemy while `behind` and the fire arc use its facing; at 1 one frame. Level 2 (the
+  command's order facing, facing_report.md 4: -6.7 and more friend overlaps) is the rejected alternative frame
+  and is deleted: two frames for one corridor must not both survive. The facing-audit rise recorded in
+  tactics_fix_report.md (spread 17.0 -> 18.1) was not re-measured: open.
+- axis_keep_k + reshape_occ_k (bs_m4, base 78.23): 77.67 (-0.56); Thermopylae -4.8, Cynoscephalae -3.4,
+  Hastings -3.0; Pharsalus +1.9, Cowpens +1.6. inv 0/30 (axis_keep_k alone: the Gaugamela s1 beast overlap,
+  fixed by reshape_occ_k; reshape_occ_k alone: Gaugamela s2 fug_in, see below).
+- All four on, on main 5201001 (bs_m5): inv 0/30; cargo test passes. Mean 75.93 (main had moved: other
+  sessions' flips).
+
+Handed off (unowned, horse/foot melee and fugitives): a routed body held in melee inside a formed enemy's box
+('routed_formed_deep g0in'), two repros: Gaugamela s2 with reshape_occ_k alone (Parthian/Sacian horse archers 2
+inside Companion ile 4, t 10216, 253 ticks) and Cynoscephalae s1 with keep_dress_k alone (Aetolian foot 4 inside
+Right phalanx 7, t 9666, 76 ticks). Neither switch moves fugitives; both only change the trajectory.
+
+## keep_dress_k alone and refuge_safe_k
+
+- keep_dress_k (bs_m4): 78.13 (-0.1), inv 1/30 (the Cynoscephalae s1 fug_in above). Held at 0 until that fault is
+  fixed; its micro test passes.
+- refuge_safe_k (bs_m3): 79.03 (+0.17), only Hydaspes changes (+2.6; the Indian left horse's refuge at its own
+  elephants); inv 0/30.

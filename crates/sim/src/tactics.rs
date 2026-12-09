@@ -729,16 +729,7 @@ impl World {
             let mut front: Option<(u32, f32)> = None;
             // (frame_k) the frontal corridor is measured across the body's own front, the frame
             // `behind` and the fire arc already use; 0 = across its order's axis of advance
-            // (frame_k 2) ... across its command's front, the front of the order it stands in (which
-            // the command's change of front, cof_k, turns): a line engages what is before the line
-            let axis_r = if self.tun.frame_k >= 2.0 {
-                let ax = self.cmds[self.els[i].cmd].order.as_ref().map(|o| o.facing).unwrap_or(self.els[i].axis);
-                V2::from_bearing(ax).perp()
-            } else if self.tun.frame_k > 0.0 {
-                V2::from_bearing(self.els[i].facing).perp()
-            } else {
-                V2::from_bearing(self.els[i].axis).perp()
-            };
+            let axis_r = if self.tun.frame_k > 0.0 { V2::from_bearing(self.els[i].facing).perp() } else { V2::from_bearing(self.els[i].axis).perp() };
             let my_half_w = self.els[i].width * 0.5;
             let my_depth = self.els[i].depth;
             let rng_max = self.max_range(i);

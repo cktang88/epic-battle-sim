@@ -482,7 +482,7 @@ BSIM_TUNE='{"repulse_k":0,"screen_k":0}' ./target/release/battlesim eval scenari
 ```
 
 A scenario can also carry its own `"tuning"` block. Switches still off by default (for example `last_stand_k`,
-`chief_rally_k`, `axis_keep_k`) are built and documented, but were not adopted; their reports say why.
+`chief_rally_k`, `keep_arr_k`) are built and documented, but were not adopted; their reports say why.
 
 ---
 
@@ -769,10 +769,7 @@ have to change first.
 | `hold_station_k`, `helpless_geo_k` | shield-wall foot receives the attack in place; only men in reach of blows feel helpless | on the cell lattice Hastings 63.5 against 68.8; Pydna audit worse |
 | `respite_k`, `lull_hold_k`, `safety_k` | recovery in the lulls of a fight; stand-off at the safety distance | no gain at Hastings on the lattice (68.2, 67.3 against 68.8); respite gives recovery to the side winning the shove, so the French recover face to face at Agincourt |
 | `graze_k` | roundshot grazing on the real ground (von Decker) | gate -1.5, not worse, but realism idle_off, holes and face3 worse |
-| `frame_k` | a body picks its foe by its own front, not its order's axis | +1.7 at 4 seeds, but facing spread, face_pct and crossings worse |
-| `charge_screen_k` | a charge waits behind a friend standing across its way | facing and idle audits worse; exposed a movement stall at Cannae |
 | `wing_pursuit_k`, `recall_rear_k` | victorious horse pursues while its horses last; comes back onto the enemy's rear | Gaugamela face3 34.6 -> 39.5; Zama -4.8; a line does not turn on horse behind it that is not coming at it |
-| `axis_keep_k` | close-order foot lets a foe drawing off its axis go | neutral (-0.5) but Cowpens face3 20 -> 25% and Howard engaged too early |
 | `chief_rally_k` | the C-in-C rides to his fugitives and rallies them where they run | -50 at 4 seeds before limits; still Cynoscephalae -8.3, Leuctra -3.9 |
 | `face_k` | a formed body changes front to a threat | gate WORSE, -24 |
 | `second_front_k` | cells re-face to meet flank and rear threats | hands Cannae to the Romans; with a turning cost Pharsalus and Leuctra fail |
