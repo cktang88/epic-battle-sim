@@ -259,6 +259,14 @@ when they land work. Keep entries short and link to the audit report.
   post_stay_k: 70.0 / 69.6 / 68.8 / both 70.4). Endurance is the loss drain at close (contact_rec_k 3): a fyrd body in
   one continuous contact breaks at about a fifth down, so the English break at a tenth of the army dead. Next:
   measure the contact duty and the quiet spells per English body.
+- [open h6_ 2026-12-09] Deep pass 6 (circ_hastings_report.md, Deep pass 6). Bug: the leader-risk armour factor
+  never applied to hand-to-hand losses (only apply_hit sets hit_pen), and a leader's armour was his own command's
+  best, not his army's (Hastings' earls armoured as unmailed fyrd): `lead_harness_k` 1/2 landed at 0 (3182683),
+  Hastings 68.6 -> 68.9 / 69.2 (noise). Gate of `router_geo_k` 1 + `lead_size_k` 1 on the new defaults: 15 x 24
+  -5.6 (Hastings +2.6, Cowpens +2.0, Pharsalus +2.0; Leuctra -5.2, Agincourt -3.3), inv 0, realism `xself` +1.9
+  (2se 1.5; Austerlitz, Leuctra) and face counts beyond noise (longer battles; shares flat): not flipped. Screens
+  (unans_harm_k, fire_harm, respite_k 1/2) inside noise. Open: the wall still breaks ~14:30 at best; the
+  brothers die before 13:00; the contact duty per English body is still unmeasured.
 - [done hs_ 2026-12-05] Deep pass 2 (circ_hastings_report.md, Deep pass 2): the front-rank fatigue (0.17 -> 0.7-0.85
   in ~20 min, melee_burst_k, sourced) is NOT what breaks the wall: with melee_burst_k 0 the English break earlier
   (10:52 vs 11:17, 8 seeds). The unrecovered loss drain at close (~0.03 morale per 1% lost; contact_rec_k 3) over

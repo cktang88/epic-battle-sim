@@ -41,6 +41,10 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
   0.6), it is recalled in hand and Jacquinot's counter-charge rarely catches it (k_counter_charge closeness .16 -> .06).
   The runaway should come from `wing_pursuit_k` (victorious horse pursues while its horses last; Wellington to Hill
   18.6.1812, 'galloping at everything'), which S3 owns. Check it at Waterloo when debugging that switch.
+- (from S2) Agincourt: with `router_geo_k` 1 + `lead_size_k` 1 the French win 4 of 8 seeds (86.8 -> 78.8; either
+  alone -2.1 / -0.3). The French divisions are held to defeat partly by the two oversized shocks those switches size
+  down (pass-through disorder 5-20x, a lord's death 0.15 morale). What should break them instead: unowned
+  (circ_hastings_report.md, Deep pass 6). Leuctra -5.2 and `xself` +0.7 under the same pair: S6.
 - From S1 (disposition_audit_report.md), for S5: `order_face_k` (at 0) makes a command's order front the men-weighted
   facing of its formed bodies, not an unweighted mean with fugitives (Waterloo: a Hold faced east, side-on to
   the Allies). Needs a micro test, then a flip.

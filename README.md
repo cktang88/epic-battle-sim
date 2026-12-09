@@ -762,7 +762,7 @@ have to change first.
 | `sq_rect_k` | a square's cells stand round its own box while it forms | gate +0.7, but the facing audit at Austerlitz and Waterloo got worse |
 | `lat_push_k` | a body driving on leans its weight on the friend ahead | 15 x 4 -10.9; does not raise Cannae's pressing mass |
 | `lat_lean_k` | a friend's ranks behind add to the push, found by cells | 15 x 4 -2.9; its 24-seed gate never ran; stale sideways facings at Pydna |
-| `router_geo_k`, `lead_size_k` | fugitives disorder only the files they stand on; a subordinate leader's death shock from morale_cohesion.md 9.1 | Hastings 66.8 -> 66.0 and 64.4 alone, inside noise; full gate stopped unfinished |
+| `router_geo_k`, `lead_size_k` | fugitives disorder only the files they stand on; a subordinate leader's death shock from morale_cohesion.md 9.1 | together, gate on the 70fa4d7 defaults: 15 x 24 -5.6 (Hastings 68.6 -> 71.2; Leuctra -5.2, Agincourt -3.3, where the French then win 4/8), inv 0, but realism `xself` and the facing counts worse beyond noise (circ_hastings_report.md, Deep pass 6) |
 | `reserve_foe_k` | men trampled by their own elephants do not commit a reserve | correct, but changes no score (Zama identical); never gated |
 | `hold_station_k`, `helpless_geo_k` | shield-wall foot receives the attack in place; only men in reach of blows feel helpless | on the cell lattice Hastings 63.5 against 68.8; Pydna audit worse |
 | `respite_k`, `lull_hold_k`, `safety_k` | recovery in the lulls of a fight; stand-off at the safety distance | no gain at Hastings on the lattice (68.2, 67.3 against 68.8); respite gives recovery to the side winning the shove, so the French recover face to face at Agincourt |

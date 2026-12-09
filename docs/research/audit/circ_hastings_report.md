@@ -659,4 +659,69 @@ defaults 66.8 (hist 62.4, English win 10/24), cand 68.6 (hist 63.6, English win 
 
 ### Gate (router_geo_k 1 + lead_size_k 1, on the new defaults)
 
-Running (scripts/gate/gate.sh, frozen worktree at 3182683). Results below when done.
+`scripts/gate/gate.sh` from a frozen worktree at 3182683 (main with 70fa4d7's defaults), variant
+`{"router_geo_k":1,"lead_size_k":1}` against the defaults on the same seeds, 15 battles x seeds 1-24:
+
+```
+  leuctra         79.1 ->  73.9   -5.2
+  agincourt       84.4 ->  81.0   -3.3
+  cynoscephalae   79.5 ->  77.7   -1.8
+  zama            80.9 ->  79.6   -1.3
+  marathon        86.0 ->  85.4   -0.6
+  thermopylae     89.1 ->  88.7   -0.4
+  austerlitz      75.6 ->  75.2   -0.4
+  waterloo        81.5 ->  81.3   -0.2
+  pydna           82.8 ->  82.8   +0.0
+  cannae          75.5 ->  75.7   +0.2
+  gaugamela       83.5 ->  83.7   +0.2
+  hydaspes        75.5 ->  76.0   +0.5
+  pharsalus       81.1 ->  83.1   +2.0
+  cowpens         69.9 ->  72.0   +2.0
+  hastings        68.6 ->  71.2   +2.6
+  SUM -5.6   mean 79.5 -> 79.2
+```
+
+- Score: passes (sum -5.6 inside +-16; the target, Hastings, up 2.6).
+- The running sum was -21.5 after seeds 1-4, -13.9 after 8, -8.4 after 16: Agincourt and Leuctra, the two battles
+  that flip winners by seed, carry most of it.
+- Agincourt, 8 seeds (frozen binary): defaults 86.8 (English 8/8), router_geo_k alone 84.7 (French 1/8),
+  lead_size_k alone 86.5, both 78.8 (French 4/8). The French there are held to defeat partly by the two oversized
+  shocks: fugitives disordering a whole neighbour beside them (the 5-20x share pass 5 found) and a lord's death
+  taking 0.15 morale. With both at their sourced size the French battles hold longer. Agincourt has no owner in
+  WORKSTREAMS.md; it is a handoff (what should break the French divisions, if not these).
+- Invariants (`battlesim inv`, 15 x seeds 1-4): 0 runs with violations.
+- Realism audit (`--cells`, outlines on, 15 x seeds 1-4; change, then 2 standard errors): beyond noise are
+  `xself` +1.92 (2se 1.46) and the raw facing counts `face_n` +29.7 (23.3), `face2_n` +28.6 (22.3), `face3_n`
+  +19.7 (18.2). The facing shares are flat (`face_pct` +1.1, 2se 13.6; `face2_pct` +1.6; `face3_pct` +0.3), and
+  the count rises are spread over the battles that ran longer under the variant (Zama +7.5, Leuctra +5.9,
+  Austerlitz +5.7, Agincourt +5.1, Cannae +4.4): more body-snapshots, not a larger share facing wrong. `xself`
+  rises at Austerlitz (2.71 -> 3.48) and Leuctra (0.47 -> 1.18); not traced. Everything else inside noise
+  (holes +2.1, 2se 3.2; spread -8.6).
+- Formation audit, fault shares: FAR 0.037 -> 0.042, CLUTTERED 0.039 -> 0.042, MISFACED 0.022 -> 0.025
+  (Hastings MISFACED 0.110 -> 0.137: the wall stands longer, so more Hold minutes are counted).
+- **Not flipped.** Score and invariants pass; the realism audit has `xself` and three count counters worse beyond
+  twice their seed error, so under the rule ("no counter worse beyond its noise") the two switches stay at 0.
+
+### Open, in order
+
+1. **The wall still breaks too early.** The best set (router_geo_k + lead_size_k) moves the break from about
+   12:30 to 14:30, not to 16:00. No screen here put more than 13% of English breaks in the window. Every lever on
+   the English (drain sizes, leader armour, respite) also makes the Normans lose in some seeds: on the old
+   defaults the same switches give the English 14-18 wins of 24. The historical asymmetry (the attackers come on
+   all day; the wall wears slowly and breaks at once) is not a single term. Pass 5's measurement is still owed:
+   the contact duty per English body and the length of the quiet spells between Norman assaults.
+2. **The brothers' deaths.** `lead_harness_k` halves the earls' melee hazard (their own armour now counts), but
+   Gyrth in window stays 4-17% and Leofwine 0-25% over all variants: they are mostly killed before 13:00 because
+   their wings are in contact from 09:50. The window (13:00-17:30) assumes they fell in the long middle of the
+   fight; whether the Tapestry's order supports that is a grading question.
+3. **The barred_act closing step** (lead 1 of the brief) was not re-run: pass 4's `hold_fwd_k` was worse
+   (68.1 against 70.0), and its effect sits inside the same spread.
+4. **The Norman foot's melee exchange** (2.2:1 per engaged man) is S4's area (melee exchange inputs): not touched.
+5. Handoffs: Agincourt (French held to defeat by the oversized pass-through and leader shocks); Leuctra -5.2 and
+   its `xself` rise (S6).
+
+### Landed in this pass
+
+- 3182683: `lead_harness_k` at 0 (the leader armour factor in melee; an army's best harness). Byte-identical at 0.
+- Gate run for `router_geo_k` 1 + `lead_size_k` 1 (pass 5's unfinished gate): passes score and invariants, held
+  by the realism audit. Raw outputs not in the repo (session scratch).
