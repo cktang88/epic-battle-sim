@@ -654,13 +654,28 @@ largest single errors:
   Austerlitz, Agincourt's rear charge);
 - facings near 180 deg wrong at disposition checks.
 
-Three sessions are now on exactly these:
-- disposition audit (S1);
-- detached manoeuvres (S5);
-- approach tempo (S6).
+**New program (user, 2026-12-09): build it right, accept a temporary fidelity loss.** Score gates no longer
+decide adoption (docs/research/WORKFLOW.md):
+- Every off switch that is a correct, sourced mechanism is debugged and switched on: it does what it says, every
+  battle it moves is traced, inv is 0 and tests pass.
+- Wrong and dead switches are deleted.
+- Unsourced multipliers, per-unit and per-scenario compensations and timing crutches are removed
+  (docs/research/audit/fudge_inventory.md).
+- A mechanism that really applies only to some armies is scoped by a sourced era, culture, troop or weapon
+  attribute in the data, never by battle.
 
-Hastings (S2), Zama (S3) and Cannae (S4) keep their battle passes, re-pointed at their disposition and contact
-checks.
+The six sessions split the switches between them (docs/research/WORKSTREAMS.md):
+
+| Session | Area |
+|---|---|
+| S1 | fudges |
+| S2 | holding and fugitives |
+| S3 | morale and the army break |
+| S4 | push and melee |
+| S5 | movement and facing |
+| S6 | fire, ground and dead switches |
+
+Expect the fidelity table to dip before it rises. It is re-measured as the program lands.
 
 ### Where things stand (2026-12-07)
 
