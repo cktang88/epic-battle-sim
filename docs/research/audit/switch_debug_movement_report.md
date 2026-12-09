@@ -109,3 +109,32 @@ between the beasts; the narrower, deeper box was no deeper in that box but stood
 2140-2200 s, hoplites letting horse archers go, far from there); the switch moved the trajectory onto it.
 Fix: `reshape_occ_k` (phys.rs reshape_to): a friendly beast body is judged by its occ. Landed at 0. Gaugamela s1
 with axis_keep_k: friend_ovl 11 -> 0 with reshape_occ_k 1.
+
+## keep_arr_k + keep_dress_k smoke (pair)
+
+15 x 2 on bs_m3: 78.85 -> 78.79 (-0.1), inv 0/30. Agincourt +8.6, Leuctra +5.0 (keep_arr_k's old -6.9 there is
+gone), Hastings +2.8, Cannae +2.0; Thermopylae -6.8, Cynoscephalae -5.8, Pydna -5.3. Split at Cynoscephalae
+(seeds 1-2): base 78.0, keep_arr_k alone 69.7, keep_dress_k alone 81.1. The loss is keep_arr_k's, all in seed
+2: the Romans break at 09:48 (base: Macedonians at 10:12). Legio II routs 09:01-09:22 in both (the beaten
+Roman left, Polybius 18.24-25), but with keep_arr_k the rout spreads to Ala sinistra, Legio I and Ala dextra
+(the tribune's maniples among them), and the Macedonian left's tail never routs (15 rout events in base). The
+Roman right's 09:10 attack on mac_left is a 'keep' order on sub-commands (leg1, alaD, elephants, horse) whose
+arrangement is now fixed at issue. Not traced further: why the fixed arrangement loses the right wing's
+attack. keep_arr_k stays at 0 until that is explained; keep_dress_k gets its own smoke.
+
+## reshape_occ_k smoke (alone, on main f727e53-era build bs_m4, base 78.23, inv 0/30)
+
+78.23 -> 78.30 (+0.1): Hydaspes +2.8, Gaugamela -1.8, the rest identical. inv: Gaugamela s2 fug_in 253 ticks,
+one onset 'routed_formed_deep g0in', t 10216: Parthian/Sacian horse archers 2 [Routing, Melee] inside Companion
+ile 4 [Attack, Melee]. A routed body held in melee inside the enemy's box for 8 minutes is a rout/melee
+disengagement fault (the fugitive neither gets out nor is ridden down), not a footprint one; reshape_occ_k only
+moves the trajectory onto it. Handed off (unowned: horse melee and fugitives). reshape_occ_k stays at 0 until
+that is fixed, and with it axis_keep_k, whose Gaugamela s1 overlap needs reshape_occ_k.
+
+## Waterloo s3 (coordinator's question)
+
+With sq_rect_k on by default (bs_m4, current main defaults): `battlesim inv waterloo --seed 3` friend_ovl 0;
+with lat_push_k 1 on top: 0. On fbe727d with sq_rect_k alone: 0. The S4 case needs the whole all-on set of
+combined_switches_report.md and does not occur with sq_rect_k on today's defaults. The suspected mechanism (a
+body completing a change into square goes from lattice body to `lat_mixed` in one tick, and its box was checked
+against the friend's box, not its cells, while it changed) is written up above as an open item.
