@@ -682,6 +682,12 @@ The six sessions split the switches between them (docs/research/WORKSTREAMS.md):
 
 Expect the fidelity table to dip before it rises. It is re-measured as the program lands.
 
+**Switched on under the new rule:**
+- `pack_push_k` (S4, 7b0cd9a): packing takes a foot body's blows, not its weight in the shove (Fruin; Polybius
+  3.115.5). At Cannae the hastati's push had fallen 46 -> 2 in 7 minutes under the packing its own loss caused.
+  Smoke 15 x 2 mean 81.0 -> 79.9 (Thermopylae -7.1, traced). docs/research/audit/cannae_exchange_report.md 7.
+- Bug fix with it (7008baa): a change of formation reads an elephant or chariot body by its beasts, as inv does.
+
 ### Where things stand (2026-12-07)
 
 Mean battle fidelity 79.5 over 15 battles x 24 seeds (table above). Three battles are at 85 or above

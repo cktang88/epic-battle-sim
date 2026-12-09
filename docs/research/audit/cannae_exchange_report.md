@@ -121,3 +121,36 @@ Full gate on `pack_push_k` 1 running (section 7).
   at their weapon's room) answers it for the blows and the packing, and is held by Zama (S3).
 - The principes' weight: `lat_lean_k` adds it (section 4: +0.4 at 8 seeds on top of pack_push_k), not gated.
 - `fmath_guard` fails on main (hypot in command.rs/tactics.rs): the owners of those lines.
+
+## 7. Flip under the new adoption rule (WORKFLOW.md, 2026-12-09)
+
+The score gate (section 5's runs) was stopped after 4 of 6 chunks when the rule changed. As information, 15 battles x
+seeds 1-16 on 70fa4d7: sum -14.2 (Cowpens -4.9, Agincourt -3.8, Leuctra -3.8, Hastings +2.5, Pharsalus +1.5, Cannae +0.8).
+
+- **Does what it says:** `crates/sim/tests/pack_push.rs`. Two identical worlds, one body packed 0.8 for one tick:
+  push 159.7 against 159.7 at 1, 31.9 (x0.2) at 0.
+- **Where it acts** (seed 1, share of foot melee pair-ticks whose striker is packed above 0.1): Thermopylae
+  Persians 0.67, Leuctra Spartans 0.46, Waterloo 0.22-0.42, Austerlitz 0.31-0.38, Agincourt French 0.32, Cowpens
+  Americans 0.29, Cannae Romans 0.61 (pre-flip); Pharsalus, Zama, Hydaspes, Pydna under 0.15.
+- **Inv:** the first run (15 x 1-4) found 41 pair-minutes at Gaugamela s4, which defaults do not show: Immortals/Guard
+  2 re-forming 0.31 m onto the Indian elephants. Cause: `footprint_room` judged an elephant body by its box (450 m,
+  spanning the intervals), so a body already inside that box was "no worse" re-forming onto a beast; inv judges
+  the beasts (`occ`). Fixed unswitched (7008baa): the room test reads the beasts. Inv with the fix and pack_push_k
+  1: 0 on 15 x 1-4. The fix alone moves only the two elephant battles (2 seeds: Gaugamela +1.5, Hydaspes -3.0).
+- **Smoke, 15 x 2 seeds, fix vs fix + pack_push_k:** mean 81.0 -> 79.9. Thermopylae 91.8 -> 84.7, traced on s1:
+  packed Persians keep their weight, are driven back into their own ranks less, so less packing and fewer crushed
+  (Persian dead 2,160 -> 1,504); Leonidas survives that seed. Herodotus 7.223 has the Persians driven on from
+  behind; the remaining shortfall in Persian dead is a crush/pursuit question for the Thermopylae owner, not this
+  switch. Waterloo -4.8, Hastings -3.5, Marathon -3.0 (2-seed noise is 3-9 a battle); Zama +2.6, Pydna +1.9,
+  Cannae +0.7.
+- Flipped on: 7b0cd9a.
+
+## 8. lat_push_k (in progress)
+
+- The Waterloo s3 friend overlap blamed on it (combined_switches_report.md) is `sq_rect_k`'s (S5 handoff, 3c1ea8c):
+  2/3rd Foot Guards completing a square beside 3rd Line Bn KGL; all-on minus sq_rect_k 0; no lat_push displacement
+  touches either body after t 17500. `lat_push_k` alone: inv 0 on 15 x 1-4.
+- Micro test not yet: in each setup tried (a 16-rank column ordered on an enemy behind a 4-rank friend: 300 m off,
+  friend 3x wider, enemy 40 m off), the march goes round the friend, halts behind it (`sup_hold`) or passes its
+  line as a relief before a blocked step reaches `lat_push_target`. It fires in battle (Waterloo s3: 2nd Light
+  KGL coy 1 leaning coy 4 forward 0.06-0.47 m a tick).
