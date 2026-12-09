@@ -359,6 +359,8 @@ pub struct Element {
     /// Total pressure this body puts on all the enemies it is in contact with (this tick / last
     /// tick): the other half of the balance of its front (`push_bal_k`).
     pub press_out: f32,
+    /// (elite_src_k) the scenario took the type's elite tag off this body (UnitGroupSpec::not_elite).
+    pub not_elite: bool,
     pub press_out_prev: f32,
     /// Time at which a recoiled body has re-formed and resumes its order.
     pub recoil_t: f32,
@@ -1426,6 +1428,7 @@ impl World {
                 press_recv: 0.0,
                 press_recv_prev: 0.0,
                 press_out: 0.0,
+                not_elite: self.tun.elite_src_k > 0.0 && g.not_elite,
                 press_out_prev: 0.0,
                 recoil_t: 0.0,
                 band: false,

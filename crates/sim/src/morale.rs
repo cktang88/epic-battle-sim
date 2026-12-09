@@ -971,7 +971,7 @@ impl World {
             let side = self.els[i].side;
             let pos = self.els[i].pos;
             let name = self.els[i].name.clone();
-            let elite = self.reg.unit_types[self.els[i].ut].tags.iter().any(|t| t == "guard" || t == "elite");
+            let elite = self.reg.unit_types[self.els[i].ut].tags.iter().any(|t| t == "guard" || t == "elite") && !self.els[i].not_elite;
             self.event("rout", side as i32, self.els[i].cmd as i32, i as i32, format!("{name} routs!"));
             let pre = self.sides.get(side as usize).map(|sd| sd.broken_t.is_none()).unwrap_or(true);
             for k in 0..9 {
@@ -1378,6 +1378,32 @@ impl World {
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
             return;
         }
+        // (last_line_k) each side's fresh strength: formed, steady bodies with under
+        // `last_line_fresh` of their men gone, value-weighted as the army rule's count
+        let fresh: Vec<f32> = if self.tun.last_line_k > 0.0 {
+            let mut f = vec![0.0f32; self.sides.len()];
+            for e in &self.els {
+                // 1: steady only; 2: shaken too (fresh is the men not used up, not the news they heard);
+                // 3: as 2, close-order foot and horse only (skirmishers screen, they hold no line), and
+                // not threatened in flank or rear (the army rule's reserve test: the packed maniples at
+                // Cannae, Polybius 3.116, were no reserve; at Zama the horse's return on the veterans'
+                // rear, 15.14.7-8, ends their hold)
+                let lv = self.tun.last_line_k;
+                let formed = if lv >= 2.0 { matches!(e.state, MState::Steady | MState::Shaken) } else { e.state == MState::Steady };
+                let line = lv < 3.0 || (matches!(e.kind, Kind::Infantry | Kind::Cavalry) && !self.reg.unit_types[e.ut].skirmisher && e.threat_flank == 0);
+                if (e.side as usize) < f.len() && e.fighting() && formed && line && e.men0 > 0.0
+                    && (e.men0 - e.men) / e.men0 < self.tun.last_line_fresh
+                {
+                    f[e.side as usize] += e.men * e.quality.clamp(0.05, 1.0).dpowf(1.5);
+                    if crate::dbg_env("BSIM_DEBUG_ARMY") == Some("fresh") && (self.t as i64) % 600 == 0 {
+                        eprintln!("fresh t={:.0} side={} cmd={} {} men={:.0} v={:.0}", self.t, e.side, self.cmds[e.cmd].id, e.name, e.men, e.men * e.quality.clamp(0.05, 1.0).dpowf(1.5));
+                    }
+                }
+            }
+            f
+        } else {
+            vec![]
+        };
         for s in 0..self.sides.len() {
             // (break_news_k 2) the kept demoralization fades before the break too
             if self.tun.army_news <= 0.0 && self.tun.break_news_k >= 2.0 {
@@ -1484,6 +1510,7 @@ impl World {
             // or already lost or fleeing; the rest that stand formed and unshaken are the intact
             // reserve. Same value weighting and lost-or-fleeing count as above.
             let mut rule_theta = 0.0f32;
+            let mut rule_c0 = 0.0f32;
             if self.tun.army_rule > 0.0 {
                 let (mut c0, mut cb, mut cfat, mut res) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
                 // (reserve_cmd_k) commands with a body already in the fight: their idle bodies are its
@@ -1573,6 +1600,7 @@ impl World {
                     rule_theta = 1.0;
                 } else {
                     frac = cb / c0;
+                    rule_c0 = c0;
                     let fat = cfat / c0;
                     // morale_cohesion.md 8: 25-40% of the front line, lower when exhausted
                     let theta = 0.40 - 0.15 * fat;
@@ -1607,6 +1635,23 @@ impl World {
             // (army_rule) a force resolved not to retreat orders no general retreat (scenario no_retreat)
             // (noret_all) and under the old rule too: the scenario field is sourced, not a rule detail
             let thr = if (self.tun.army_rule > 0.0 || self.tun.noret_all > 0.0) && self.sides[s].no_retreat { f32::MAX } else { thr };
+            // (last_line_k) a fresh line still standing, as strong as the enemy's fresh troops, and the
+            // chief there to hold the battle on it: no general retreat yet (Clausewitz IV.9)
+            let thr = if self.tun.last_line_k > 0.0 && self.tun.army_rule > 0.0 && !root_gone && !fresh.is_empty() {
+                let own = fresh[s];
+                let foe: f32 = (0..fresh.len()).filter(|&o| o != s).map(|o| fresh[o]).sum();
+                let hold = own >= foe && own >= 0.25 * rule_c0;
+                if crate::dbg_env("BSIM_DEBUG_ARMY").map_or(false, |v| v == "ll" || (self.t as i64) % 600 == 0) {
+                    eprintln!("last_line t={:.0} side={} fresh={:.0} foe_fresh={:.0} c0={:.0} frac={:.3} thr={:.3} hold={}", self.t, s, own, foe, rule_c0, frac, thr, hold);
+                }
+                if hold {
+                    f32::MAX
+                } else {
+                    thr
+                }
+            } else {
+                thr
+            };
             // the break must persist (~3 min) — momentary panics that rally do not end a battle
             if frac > thr {
                 self.sides[s].break_pressure_s += 30.0;

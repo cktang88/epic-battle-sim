@@ -2083,6 +2083,32 @@ pub struct Tuning {
     /// third line, the army rule's reserve went to 0 (thr 1.105 -> 0.406 at 07:20) and the army broke
     /// at 09:05 with the beaten first two lines, before the veterans' fight. 0 = old: any casualty.
     pub reserve_foe_k: f32,
+    /// (last_line_k) the army holds while a fresh line stands. Clausewitz, On War IV.9 (Graham, "The Battle:
+    /// its decision"): "the final decision is ruled mostly by the relative number of the fresh reserves
+    /// remaining at the last"; "From the moment that his reserves begin to become weaker than his
+    /// enemy's, the decision may be regarded as settled". A fresh body
+    /// is one not yet used up, whether or not it is in contact: formed and steady, with under 10% of
+    /// its men gone (a convention, tested at 5% and 15%: see army_break_report.md). Fresh strength is
+    /// value-weighted as the army rule's count (quality^1.5). 1 = while the chief stands (alive, not
+    /// fled, not believed dead) and the side's fresh strength is at least the enemy's fresh strength
+    /// and at least a quarter of its committed line (c0: a line, not a few stray bodies), the army
+    /// rule's break does not start (the break pressure falls as below threshold). Zama s1 at
+    /// defaults: the mercenaries and second line beaten, the army broke at 09:05 (bad_frac .40, thr
+    /// .403) while the veterans of Italy (lost 0-13 men) stood before the Roman principes and
+    /// triarii, both fresh; Polybius 15.13.9-15.14.6 has the veterans hold and fight a long, even
+    /// fight with Scipio's re-formed line until Masinissa and Laelius returned on the rear.
+    /// Levels: 1 = steady bodies only; 2 = shaken ones too (fresh is the men not used up, not the
+    /// news they heard); 3 = as 2, close-order foot and horse only, not threatened in flank or rear
+    /// (skirmishers hold no line; a surrounded body is no reserve, the army rule's own test). 0 = old.
+    pub last_line_k: f32,
+    /// (last_line_k) the share of its men a body may have lost and still count as fresh (0.10).
+    pub last_line_fresh: f32,
+    /// (elite_src_k) 1 = a scenario group's `not_elite` takes the unit type's "elite"/"guard" tag off
+    /// its bodies (no doubled rout contagion, no "La Garde recule" army shock when they run). Zama's
+    /// second line (Libyans and Carthaginians, Polybius 15.11.1; 'behaved like cowards', 15.13.3) shares the type
+    /// `libyan_heavy` with the veterans of Italy; no source rates it an élite, and its rout shock
+    /// was what broke the veterans at 09:05-09:08 (s1, army_break_report.md). 0 = old.
+    pub elite_src_k: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
     /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the
     /// flank man by man where it stands, 'by spear' or 'by shield' (Asclepiodotus 10.2 klisis [V]:
@@ -3682,6 +3708,9 @@ impl Default for Tuning {
             strike_room_k: 0.0,
             pack_push_k: 0.0,
             reserve_foe_k: 0.0,
+            last_line_k: 0.0,
+            last_line_fresh: 0.10,
+            elite_src_k: 0.0,
             sq_rect_k: 0.0,
 
             perceive_every: 3,
