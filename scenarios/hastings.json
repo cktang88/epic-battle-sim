@@ -44,50 +44,9 @@
   "height": 1500,
   "cell": 10,
   "base": "grass",
-  "heights": [
-   {
-    "type": "ridge",
-    "pts": [
-     [
-      673,
-      500
-     ],
-     [
-      1331,
-      500
-     ]
-    ],
-    "width": 290,
-    "h": 32,
-    "note": "The crest ends where the English line ends (x 673 and 1331): Harold's line was stretched to the tips of the ridge (Freeman, Norman Conquest III, as summarised in the battlefield literature [S]) and 'the flanks [were] guarded by sharply falling ground' (Historic England Battlefield Report: Hastings 1066, 1995 [S]); William of Poitiers calls the line 'very difficult to encircle' (Gesta II [V]). Was x 450-1600, which left 220 m and 270 m of level crest beyond the line's ends, round which the Norman wings walked behind the English flanks in every seed (Fyrd E6 taken in flank and rear 10:15-10:40, seeds 1-8). docs/research/audit/circ_hastings_report.md."
-   },
-   {
-    "type": "hill",
-    "c": [
-     641,
-     500
-    ],
-    "r": [
-     45,
-     220
-    ],
-    "h": -32,
-    "note": "The sharply falling ground at the west end of the line (Historic England 1995 [S]; Freeman: a ravine on the west flank [S]). Depth 32 m = the ridge's own relief (heights[0].h; conduct 3.1: 30-40 m [L]) so the ground falls to the valley floor; centre r/sqrt(2) = 32 m beyond the line's end so the steepest fall (a gaussian's inflection) is at the end of the line [D]; r 45 m across (a fall of the full relief within ~60 m, 'sharply') and 220 m along, from the forest edge (y 300) down to the valley (y 720) [X: no survey gives the ravine's plan]."
-   },
-   {
-    "type": "hill",
-    "c": [
-     1363,
-     500
-    ],
-    "r": [
-     45,
-     220
-    ],
-    "h": -32,
-    "note": "The sharply falling ground at the east end of the line (Historic England 1995 [S]; Freeman: a boggy stream confluence on the east flank [S]); dimensions derived as for the west end."
-   }
-  ],
+  "dem": {"file": "terrain/hastings.u16", "nx": 201, "ny": 151, "cell": 10.0, "scale": 0.01, "offset": 29.0, "source": "Environment Agency LIDAR Composite DTM 1 m (Open Government Licence v3.0); bare earth (the survey's own filtering removes buildings and vegetation); Gaussian pre-filter 5.0 m, sampled at 10.0 m, Gaussian 10 m. scripts/terrain/make_dem.py hastings; sites/hastings.json has the landmarks and their sources.", "georef": {"anchor": {"name": "Battle Abbey high altar (where Harold fell)", "map": [1000, 500], "lat": 50.915, "lon": 0.4858, "src": "en.wikipedia Battle Abbey (coordinates, 3 decimals: +-50 m); 'The church's high altar reportedly stood on the spot where Harold died' [S]; the scenario's crest zone centre"}, "map_north_true_bearing": 0.0, "fit": "anchor pinned; map north = true north (the scenario's English face south, the Normans come up from the south: Historic England Battlefield Report Hastings 1066 (1995) [S])", "residuals_m": {"Battle Abbey high altar (where Harold fell)": 0.0}}},
+  "heights": [],
+  "heights_note": "Ground: bare-earth lidar (map.dem, Environment Agency LIDAR Composite DTM 1 m, anchored on Battle Abbey's high altar, where Harold fell; scripts/terrain/make_dem.py hastings, sites/hastings.json; docs/research/terrain_sources.md). The monks' terracing of the hilltop for the abbey is in the survey and not removed (its extent is not sourced). Replaced primitives: [{\"type\": \"ridge\", \"pts\": [[673, 500], [1331, 500]], \"width\": 290, \"h\": 32, \"note\": \"The crest ends where the English line ends (x 673 and 1331): Harold's line was stretched to the tips of the ridge (Freeman, Norman Conquest III, as summarised in the battlefield literature [S]) and 'the flanks [were] guarded by sharply falling ground' (Historic England Battlefield Report: Hastings 1066, 1995 [S]); William of Poitiers calls the line 'very difficult to encircle' (Gesta II [V]). Was x 450-1600, which left 220 m and 270 m of level crest beyond the line's ends, round which the Norman wings walked behind the English flanks in every seed (Fyrd E6 taken in flank and rear 10:15-10:40, seeds 1-8). docs/research/audit/circ_hastings_report.md.\"}, {\"type\": \"hill\", \"c\": [641, 500], \"r\": [45, 220], \"h\": -32, \"note\": \"The sharply falling ground at the west end of the line (Historic England 1995 [S]; Freeman: a ravine on the west flank [S]). Depth 32 m = the ridge's own relief (heights[0].h; conduct 3.1: 30-40 m [L]) so the ground falls to the valley floor; centre r/sqrt(2) = 32 m beyond the line's end so the steepest fall (a gaussian's inflection) is at the end of the line [D]; r 45 m across (a fall of the full relief within ~60 m, 'sharply') and 220 m along, from the forest edge (y 300) down to the valley (y 720) [X: no survey gives the ravine's plan].\"}, {\"type\": \"hill\", \"c\": [1363, 500], \"r\": [45, 220], \"h\": -32, \"note\": \"The sharply falling ground at the east end of the line (Historic England 1995 [S]; Freeman: a boggy stream confluence on the east flank [S]); dimensions derived as for the west end.\"}]",
   "features": [
    {
     "terrain": "forest",

@@ -224,6 +224,10 @@ when they land work. Keep entries short and link to the audit report.
 - [open] The elephant count: 85 kept here, against the 130-200 the conduct rule gives; recorded as a departure.
 
 ### Hastings (70.0; 1bbe65d 24 seeds local, Normans 17/24, William lives 24/24, English break median ~13:20)
+- [done terrain, landed under the 2026-12-09 adoption rule] Real ground (EA lidar DTM 1 m, anchored on Battle Abbey;
+  terrain_sources.md). On a087603 16 seeds 62.2 -> 63.5. On the current defaults, seeds 1-2: inv 0; battle fidelity
+  70.6 -> 70.0, but the winner flips: the English hold both seeds and the Norman army breaks ~18:00 (flat ground: the
+  English break 14:05 in s1). [open] Trace why the wall holds on the surveyed slope (8+ seeds), and audit face3.
 - [done h3_ 2026-12-06, 131599e + flip 1bbe65d] Deep pass 3 (circ_hastings_report.md, Deep pass 3): on the lattice
   the three English wins of seeds 1-8 were the three William deaths; the Norman army broke 3-35 min after each
   (resolve 1.13 -> 0.6). A front leader was moved every tick to the body of his post nearest the enemy, so William

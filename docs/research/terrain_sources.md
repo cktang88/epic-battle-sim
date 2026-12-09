@@ -215,6 +215,30 @@ First build (the old straight path): fidelity 80.1 -> 75.7 (face3 0.34 -> 0.60):
 crossed it at 0.05-0.17 m/s and reached the rear after 11:00, and Leonidas survived in 7 of 16 runs. That is what led to
 the re-drawn path above.
 
+### Hastings (14 October 1066)
+
+**Frame.** One landmark: Battle Abbey's high altar, which "reportedly stood on the spot where Harold died"
+(en.wikipedia Battle Abbey, 50.915 N 0.4858 E, 3 decimals, +-50 m [S]), on the scenario's crest zone centre
+(1000,500); map north = true north (the English face south, the Normans come up from the south; Historic England
+Battlefield Report 1995 [S]).
+
+**Ground.** Not GLO-30: the town of Battle and the abbey cover the ridge, and with them masked 55-82% of the crop was
+interpolation, while unmasked roofs left a 10 m knob at the altar. England has a bare-earth survey: the Environment
+Agency LIDAR Composite DTM 1 m (Open Government Licence v3.0, WCS), whose processing already removes buildings and
+vegetation. Pre-filtered to 5 m, sampled at 10 m, Gaussian 10 m. The hilltop terracing the monks made for the abbey
+is in the survey and is not removed (its extent is not sourced). It replaces a straight 32 m Gaussian ridge cut at
+the line's ends and two hills.
+
+**Results** (measured on a087603, before the lattice and the current defaults; 16 seeds, same binary): fidelity 62.2
+-> 63.5, Normans 10/16 -> 12/16; inv 0 on seeds 1-4; audit: seeds 1-2 face3 17.7 -> 31.4 and blob 0 -> 0.12 (worse),
+idle_off 2.33 -> 1.41 and spread 32.9 -> 24.0 (better); seeds 3-4 face3 25.2 -> 24.9, blob 0 both, idle_off 0.61 ->
+1.00. Over the four seeds face3 21.4 -> 28.1: open.
+
+**On the current defaults** (6abc4ae, seeds 1-2): inv 0 on both; battle fidelity 70.6 -> 70.0; the winner flips from
+the Normans (2/2) to the English (2/2), the Norman army breaking at 17:57 and 18:04 where on the flat ground the English
+broke at 14:05 (s1). Landed as a sourced data correction (WORKFLOW adoption rule of 2026-12-09); why the wall holds on
+the surveyed slope is open (BATTLE_TODO, Hastings).
+
 ### Left on primitives (site or frame too uncertain to place real ground)
 
 - **Marathon.** The site is known (the Soros, Pleiades 38.117935 N 23.978343 E; the Vrana tumulus 38.12349 N

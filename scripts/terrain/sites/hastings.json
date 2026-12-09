@@ -1,0 +1,34 @@
+{
+ "scenario": "scenarios/hastings.json",
+ "dem_cell": 10,
+ "smooth_m": 10,
+ "mask_classes": [
+  10,
+  50
+ ],
+ "mask_frac": 0.3,
+ "mask_dilate": 1,
+ "contour": 2,
+ "bearing": 0.0,
+ "bearing_note": "anchor pinned; map north = true north (the scenario's English face south, the Normans come up from the south: Historic England Battlefield Report Hastings 1066 (1995) [S])",
+ "landmarks": [
+  {
+   "name": "Battle Abbey high altar (where Harold fell)",
+   "map": [
+    1000,
+    500
+   ],
+   "ll": [
+    50.915,
+    0.4858
+   ],
+   "src": "en.wikipedia Battle Abbey (coordinates, 3 decimals: +-50 m); 'The church's high altar reportedly stood on the spot where Harold died' [S]; the scenario's crest zone centre"
+  }
+ ],
+ "dtm_wcs": {
+  "name": "Environment Agency LIDAR Composite DTM 1 m (Open Government Licence v3.0)",
+  "url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs",
+  "coverage": "13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m",
+  "crs": 27700
+ }
+}
