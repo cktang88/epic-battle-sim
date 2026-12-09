@@ -3579,7 +3579,7 @@ impl Default for Tuning {
             strike_room_k: 0.0,
             pack_push_k: 1.0,
             sf_locked_k: 0.0,
-            rear_hold_k: 0.0,
+            rear_hold_k: 1.0,
             reserve_foe_k: 0.0,
             last_line_k: 0.0,
             last_line_fresh: 0.10,
