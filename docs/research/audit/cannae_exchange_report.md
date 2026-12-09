@@ -290,3 +290,21 @@ re-forming, then land the countermarch time. The derived time (~6-10 s) is short
 approach, so it may not by itself give Plutarch's 'caught while changing formation' (Pel. 23); that needs the
 Spartan line's extension to the right to be a change of formation in the scenario (Xen. Hell. 6.4.12-13), which it
 is not.
+
+## 16. face_k fixed in the micro test; the Spartan extension tried (not landed)
+
+- **The halt released mid-threat (af7b0e6):** a per-phase act trace on face_flank showed decide releasing the halt
+  at t 194 because the column, swinging round to the flank, stopped closing for a tick (gap 157 -> 167 m). A halted
+  body now keeps its threat while that enemy is no farther off than at the halt plus its charge run (face_gap), and
+  a foot body on the march facing about countermarches by files for depth / walk seconds (Lak. Pol. 11.8), holding
+  the halt through it. face.rs passes; Leuctra under face_k 76.5 -> 76.8 (defaults 81.4).
+- **The Spartan extension as a change of formation:** an order field `ranks` (re-form to a new depth in the same
+  formation over its change time) and leuctra.json's 13:05 'open out the right' given ranks 6 (12 deep, Xen. Hell.
+  6.4.12, doubled front). Leuctra 4 seeds at defaults 81.4 -> 77.1 (the opened mora holds better: Spartan army
+  break 5,640 -> 7,350 s, Cleombrotus survives, Lacedaemonian losses 0.41 -> 0.21); under face_k 78.6. The
+  opening-out is sourced (Plut. Pel. 23.1-2), the depth it reached is not (the doubling is an inference from the
+  named evolution, Asclepiodotus 10.17-18). Not landed: fitting the depth to the score would be a fudge. What is
+  sourced is that Pelopidas struck while they were extending; the formation change's own vulnerability (form_left
+  x 1.4) did not outweigh the wider front's extra strikers.
+- face_k stays off: its Leuctra cost (-4.6 at 4 seeds) is the early horse halts and the mora's countermarch timing;
+  neither has a fix that the sources pin down yet.
