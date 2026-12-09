@@ -2268,6 +2268,10 @@ impl World {
             && !(self.tun.front_k > 0.0 && matches!(e.mode, Mode::Hold | Mode::Bombard | Mode::Rally))
             && e.style != AttackStyle::Skirmish;
         if !eligible {
+            // (countermarching for the threat it halted for: the halt holds through it)
+            if held && self.els[i].form_left > 0.0 && !self.els[i].state.fleeing() {
+                self.keep_front_hold(i, held);
+            }
             return;
         }
         let (pos, side, facing) = (e.pos, e.side, e.facing);
@@ -2282,6 +2286,7 @@ impl World {
         let mut best: Option<(f32, usize, f32, f32, f32)> = None; // (score, j, bearing, gap, v_close)
         let mut pinned = false;
         let ref_f = if held { self.els[i].face_saved.unwrap_or(facing) } else { facing };
+        let face_gap = self.els[i].face_gap;
         for &j in &nb {
             let j = j as usize;
             let o = &self.els[j];
@@ -2319,6 +2324,10 @@ impl World {
             let closing = if self.tun.front_k > 0.0 && horse { v_close > self.reg.unit_types[o.ut].walk } else { v_close > 0.3 };
             let reach = if closing { reach } else if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
             let score = gap - reach - v_close * t_turn;
+            // (a body halted for a threat keeps it while that enemy is no farther off than when it
+            // halted plus its charge run, from where it can still come home: one swinging round to its flank stops closing for a moment, and the march
+            // resumed with its back to it, then halted again the next tick)
+            let score = if held && gap <= face_gap + charge_r { score.min(-1e-3) } else { score };
             if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
                 best = Some((score, j, b, gap, v_close));
             }
@@ -2400,6 +2409,24 @@ impl World {
         if moving {
             e.front_hold = true;
             e.act = Act::Idle;
+            e.face_gap = gap;
+            // a foot body on the march facing about more than a right angle countermarches by files
+            // (Xen. Lak. Pol. 11.8, the best men kept to the enemy; Asclepiodotus 10, exeligmos):
+            // each file leader walks back the length of his file, so it is re-forming for depth /
+            // walk seconds (form_left: halted, struck at the forming rate), faced the new way once
+            // the files have walked through
+            if e.kind == Kind::Infantry && wrap_angle(b - facing).abs() > std::f32::consts::FRAC_PI_2 && e.form_left <= 0.0 {
+                let t = e.depth / self.reg.unit_types[e.ut].walk.max(0.5);
+                e.facing = b;
+                e.form_target = e.form;
+                e.form_left = t;
+                e.phs.fw0 = e.width;
+                e.phs.fd0 = e.depth;
+                e.phs.fwt = e.width;
+                e.phs.fdt = e.depth;
+                e.phs.ft = t;
+                e.phs.fwait = 0.0;
+            }
         } else if held {
             // still wheeling to the threat it halted for
             e.front_hold = true;

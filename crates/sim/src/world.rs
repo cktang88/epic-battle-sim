@@ -369,6 +369,9 @@ pub struct Element {
     pub stalled: bool,
     /// (face_k) halted this tick to form front against a threat on its march
     pub front_hold: bool,
+    /// (face_k) the gap to the threat when it halted to form front: it keeps the halt while that
+    /// enemy is no farther off
+    pub face_gap: f32,
     /// (sup_hold_k) halted this tick at its station behind a formed friend standing across its way
     pub sup_hold: bool,
     /// (sup_cycle_k) the friend it halted behind (valid while `sup_hold`)
@@ -1397,6 +1400,7 @@ impl World {
                 repulsed: false,
                 stalled: false,
                 front_hold: false,
+                face_gap: 0.0,
                 sup_hold: false,
                 sup_on: u32::MAX,
                 charge_byfr: 0.0,
