@@ -350,9 +350,10 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
           }
         }
         // world-anchored grain: tussocks (~6 m) and fine texture (~1.5 m), each fading in once it spans pixels
-        let n = 0.02 * vn(x / 37, y / 37);
-        if (grainVis > 0) n += 0.035 * grainVis * vn(x / 6.3, y / 6.3);
-        if (fineVis > 0) n += 0.025 * fineVis * vn(x / 1.6 + 40, y / 1.6);
+        let n = 0.02 * vn((0.5 * x + 0.866 * y) / 37, (-0.866 * x + 0.5 * y) / 37);
+        // grain octaves on rotated, offset lattices (an axis-aligned value-noise lattice reads as pixel blocks)
+        if (grainVis > 0) n += 0.03 * grainVis * vn((0.8 * x - 0.6 * y) / 6.3, (0.6 * x + 0.8 * y) / 6.3 + 17.3);
+        if (fineVis > 0) n += 0.022 * fineVis * vn((0.28 * x + 0.96 * y) / 1.6 + 40, (-0.96 * x + 0.28 * y) / 1.6);
         f *= (1 + n) * (1 + ao * ra);
         // steep ground drifts toward bare earth, high ground toward a pale ochre
         const sk = Math.min(1, sl / 0.14) * 0.2;
