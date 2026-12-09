@@ -150,6 +150,9 @@ export function prepareTerrain(meta, elevView, mapSpec) {
   // display-only smoothing (the engine's heights are untouched): three passes of a separable box blur, about a
   // gaussian of ~1/160 of the map. Scenario relief is built from gaussian hills and ridges swept along
   // polylines (capsules with round ends); smoothed, they shade as natural ground instead of a racetrack.
+  // (the smoothing stays the same on a real DEM: the natural-map renderer, atlas.js, reads es, zex and rstd from here
+  // and shades map.dem ground from the raw grid itself)
+  const isDem = !!(mapSpec && mapSpec.dem);
   const sigma = Math.max(15, Math.min(70, Math.max(meta.width, meta.height) / 160));
   const rad = Math.max(1, Math.round(sigma / c));
   const blur = (src, rad) => {
@@ -223,8 +226,8 @@ export function prepareTerrain(meta, elevView, mapSpec) {
   for (let y = 0; y < gh; y += 2) for (let x = 0; x < gw; x += 2) { const r = es[y * gw + x] - (mz + ax * (x - mx) + ay * (y - my)); rmin = Math.min(rmin, r); rmax = Math.max(rmax, r); }
   const shaped = rmax - rmin >= 1.5;
   const ivs = [1, 2, 2.5, 5, 10, 20, 25, 50, 100];
-  const iv = ivs.find((v) => relief / v <= 6) || 100;
-  const minor = [], major = [];
+  const iv = ivs.find((v) => relief / v <= (isDem ? 24 : 6)) || 100;
+  const minor = [], major = [], majorL = [];
   if (shaped && relief >= iv) {
     for (let y = 0; y + 1 < gh; y++) for (let x = 0; x + 1 < gw; x++) {
       const a = es[y * gw + x], b = es[y * gw + x + 1], d = es[(y + 1) * gw + x + 1], e = es[(y + 1) * gw + x];
@@ -235,13 +238,13 @@ export function prepareTerrain(meta, elevView, mapSpec) {
         const pts = [];
         const edge = (va, vb, ax, ay, bx, by) => { if ((va < L) !== (vb < L)) { const t = (L - va) / (vb - va); pts.push(ax + (bx - ax) * t, ay + (by - ay) * t); } };
         edge(a, b, x0, y0, x0 + c, y0); edge(b, d, x0 + c, y0, x0 + c, y0 + c); edge(d, e, x0 + c, y0 + c, x0, y0 + c); edge(e, a, x0, y0 + c, x0, y0);
-        const arr = Math.round(L / iv) % 5 === 0 ? major : minor;
-        for (let q = 0; q + 3 < pts.length; q += 4) arr.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]);
+        const isMajor = Math.round(L / iv) % 5 === 0, arr = isMajor ? major : minor;
+        for (let q = 0; q + 3 < pts.length; q += 4) { arr.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]); if (isMajor) majorL.push(L); }
       }
     }
   }
   const feats = (mapSpec?.features || []).map((f, i) => ({ ...f, idx: i, bb: bbox(f) })).filter((f) => f.shape);
-  return { gw, gh, c, es, gx, gy, mottle, rel, rstd, emin, emax, zex, iv, minor: Float32Array.from(minor), major: Float32Array.from(major),
+  return { isDem, majorL: Float32Array.from(majorL), gw, gh, c, es, gx, gy, mottle, rel, rstd, emin, emax, zex, iv, minor: Float32Array.from(minor), major: Float32Array.from(major),
     feats, base: mapSpec?.base || 'open', width: meta.width, height: meta.height };
 }
 
@@ -286,6 +289,10 @@ export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
     const hyp = Math.min(0.32, (emax - emin) / 120 + 0.14 * rk * Math.min(1, (emax - emin) / 8)); // tint only where there is real relief
     const amp = 0.22 + 0.1 * rk, ao = T.rstd > 0.3 ? 0.035 + 0.03 * rk : 0;
     const alt = (42 * Math.PI) / 180, ca = Math.cos(alt), sa = Math.sin(alt), lx = -ca * Math.SQRT1_2, ly = -ca * Math.SQRT1_2;
+    // multi-directional light (azimuths 315, 270, 0, 225 deg, weights 0.4/0.2/0.2/0.2), as in USGS
+    // multidirectional hillshade: relief reads in every direction, with no flat-lit side
+    const MD = [[315, 0.4], [270, 0.2], [0, 0.2], [225, 0.2]].map(([az, w]) => [ca * Math.sin((az * Math.PI) / 180), -ca * Math.cos((az * Math.PI) / 180), w]);
+    const multi = T.isDem;
     const ixs = new Int32Array(W), txs = new Float32Array(W);
     for (let p = 0; p < W; p++) { let fx = (x0 + (p + 0.5) * px) / c - 0.5; fx = Math.max(0, Math.min(gw - 1.001, fx)); ixs[p] = fx | 0; txs[p] = fx - (fx | 0); }
     for (let q = 0; q < H; q++) {
@@ -304,7 +311,9 @@ export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
         const nz = 1 / Math.sqrt(dx * dx + dy * dy + 1);
         // half classic hillshade, half aspect shading (slopes across the light stay neutral, so a deep
         // notch does not turn into a black band); 1 on the flat
-        const L = 0.5 * (-dx * lx - dy * ly + sa) * nz / sa + 0.5 * (1 + (dx + dy) * Math.SQRT1_2 * nz * 0.9);
+        let L;
+        if (multi) { L = 0; for (let k = 0; k < 4; k++) L += MD[k][2] * (-dx * MD[k][0] - dy * MD[k][1] + sa) * nz / sa; }
+        else L = 0.5 * (-dx * lx - dy * ly + sa) * nz / sa + 0.5 * (1 + (dx + dy) * Math.SQRT1_2 * nz * 0.9);
         const h = (e - emin) / er;
         // soft-clipped so steep scarps shade firmly without going black
         // soft-clipped directional light plus a gentle darkening with slope, so relief reads as shading
@@ -315,6 +324,10 @@ export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
         // hypsometric tint: high ground drifts toward a warm, pale ochre, low ground stays green
         const ht = hyp * h;
         let r = D[o4] + (226 - D[o4]) * ht, gg = D[o4 + 1] + (214 - D[o4 + 1]) * ht, bb = D[o4 + 2] + (170 - D[o4 + 2]) * ht;
+        if (multi) { // steeper ground drifts toward bare earth
+          const sk = Math.min(1, slope / zex / 0.12) * 0.22;
+          r += (150 - r) * sk; gg += (132 - gg) * sk; bb += (98 - bb) * sk;
+        }
         if (f <= 1) { r *= f; gg *= f; bb *= f; }
         else { const k = f - 1; r += (255 - r) * k * 0.9; gg += (252 - gg) * k * 0.9; bb += (235 - bb) * k * 0.7; }
         D[o4] = r; D[o4 + 1] = gg; D[o4 + 2] = bb;
@@ -325,7 +338,7 @@ export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
 
   // ---- 3. contours
   if (o.contours !== false) {
-    const lw = Math.max(px * 0.8, 0.6);
+    const lw = Math.max(px * (T.isDem ? 1.1 : 0.8), 0.6);
     const strokeSegs = (S, width, col) => {
       g.beginPath();
       for (let i = 0; i < S.length; i += 4) {
@@ -335,8 +348,30 @@ export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
       }
       g.lineWidth = width; g.strokeStyle = col; g.lineCap = 'round'; g.stroke();
     };
-    strokeSegs(T.minor, lw, 'rgba(120,92,52,0.2)');
-    strokeSegs(T.major, lw * 1.5, 'rgba(110,80,44,0.34)');
+    strokeSegs(T.minor, lw, T.isDem ? 'rgba(112,84,46,0.3)' : 'rgba(120,92,52,0.2)');
+    strokeSegs(T.major, lw * 1.5, T.isDem ? 'rgba(100,70,38,0.5)' : 'rgba(110,80,44,0.34)');
+    // height labels on the heavier contours, along the line, at most one per ~(9 label heights)^2 of map
+    if (T.isDem && T.majorL.length) {
+      const fs = o.labelPx || (o.relief ? 15 : 10.5 * Math.min(2, globalThis.devicePixelRatio || 1)), cellM = (fs * 22) / R, seen = new Set();
+      g.font = `600 ${(fs / R).toFixed(3)}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineJoin = 'round'; g.lineWidth = (fs * 0.28) / R; g.strokeStyle = 'rgba(244,238,215,0.85)'; g.fillStyle = 'rgba(100,72,40,0.85)';
+      const S = T.major;
+      for (let i = 0; i < S.length; i += 4) {
+        const mx = (S[i] + S[i + 2]) / 2, my = (S[i + 1] + S[i + 3]) / 2;
+        if (mx < x0 + cellM * 0.3 || mx > X1 - cellM * 0.3 || my < y0 + cellM * 0.3 || my > Y1 - cellM * 0.3) continue;
+        const key = Math.floor(mx / cellM) + ',' + Math.floor(my / cellM) + ',' + T.majorL[i / 4];
+        const cellKey = Math.floor(mx / cellM) + ',' + Math.floor(my / cellM);
+        if (seen.has(cellKey) || seen.has(key)) continue;
+        // only well-centred segments in their cell, so labels do not crowd the cell edges
+        const fx = mx / cellM - Math.floor(mx / cellM), fy = my / cellM - Math.floor(my / cellM);
+        if (Math.abs(fx - 0.5) > 0.2 || Math.abs(fy - 0.5) > 0.2) continue;
+        seen.add(cellKey);
+        let ang = Math.atan2(S[i + 3] - S[i + 1], S[i + 2] - S[i]);
+        if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+        const txt = String(Math.round(T.majorL[i / 4]));
+        g.save(); g.translate(mx, my); g.rotate(ang); g.strokeText(txt, 0, 0); g.fillText(txt, 0, 0); g.restore();
+      }
+    }
   }
 
   // ---- 4. water areas (after shading: water lies flat)

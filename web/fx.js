@@ -31,7 +31,7 @@ export function createFx(PIXI, layers, meta, weather, els) {
   const tg = tc.getContext('2d');
   const trampleSrc = new PIXI.CanvasSource({ resource: tc, scaleMode: 'linear' });
   const trample = new PIXI.Sprite(new PIXI.Texture({ source: trampleSrc }));
-  trample.scale.set(tm); trample.alpha = 0.7;
+  trample.scale.set(tm); trample.alpha = 0.55;
   below.addChild(trample, dustPC);
   above.addChild(smokePC, flashG);
 
@@ -168,8 +168,9 @@ export function createFx(PIXI, layers, meta, weather, els) {
             gr.addColorStop(0, `rgba(90,68,40,${a})`); gr.addColorStop(1, 'rgba(90,68,40,0)');
             tg.fillStyle = gr; tg.fillRect(x / tm - r, y / tm - r, 2 * r, 2 * r); trampleDirty++;
           }
-          if (moved > Math.max(8, tm * 2)) {
-            tg.lineCap = 'round'; tg.strokeStyle = `rgba(110,88,58,${cav[i] ? 0.08 : 0.035})`; tg.lineWidth = Math.max(1, (Math.min(w, 120) * 0.8) / tm);
+          // only horse churns a visible track; marching foot leaves none at this scale
+          if (cav[i] && moved > Math.max(8, tm * 2)) {
+            tg.lineCap = 'round'; tg.strokeStyle = `rgba(110,88,58,${cav[i] ? 0.055 : 0.02})`; tg.lineWidth = Math.max(1, (Math.min(w, 120) * 0.8) / tm);
             tg.beginPath(); tg.moveTo(ls[0] / tm, ls[1] / tm); tg.lineTo(x / tm, y / tm); tg.stroke();
             ls[0] = x; ls[1] = y; trampleDirty++;
           }

@@ -34,6 +34,9 @@ Prussians' roads are traced from Craan's 1816 plan (see The battles):
   dark blue, Austrian white, Russian green, Roman red, Carthaginian purple, Persian ochre). A thin dark line along
   the front row of cells marks the front, and a small standard stands at each body's centre; the type shows in the
   figures (horse as long figures, guns with their teams, skirmishers scattered).
+- **Battlefield effects:** powder smoke from muskets and guns drifts with the scenario's wind and thins out,
+  muzzle flashes flicker along firing lines, arrow, sling and javelin volleys fly along shallow arcs, and moving
+  horse and melee raise dust. Horse leaves churned tracks and close fighting darkens the ground.
 - **State:** shaken men tinted amber, routing men greyed and scattering, rallying men green. Yellow wedges mark
   fire, and arrows show commands moving or charging.
 - **Zoom levels:** zoomed out, labels are aggregated by command (corps first, divisions where there is room) and
@@ -201,7 +204,9 @@ Viewer controls:
 - **Zoom levels:** zoomed out shows formation blocks with type symbols and command labels, mid zoom adds unit
   labels, and zoomed in draws every soldier (one figure per 1-2 men) with weapon ticks. When zoomed in, the ground in
   view is re-rendered at screen resolution.
-- **On screen:** a legend, a scale bar and north arrow, and a compact event log (▴ more expands it).
+- **On screen:** a legend, a scale bar and north arrow, a compact event log (▴ more expands it), and a minimap
+  (click or drag to move the view). Hover a unit for its strength, state, morale and cohesion; the selected unit
+  glows. Double-click eases the camera in. Settings has a switch for the smoke and other effects.
 - **Settings (gear):** figure budget, weapon ticks, fire markers, movement arrows, effects, fallen, labels, hill
   shading, contours, natural map (on by default; off gives the older atlas style), resolution, seed.
 
