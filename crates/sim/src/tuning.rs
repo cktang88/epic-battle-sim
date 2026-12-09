@@ -2300,6 +2300,24 @@ pub struct Tuning {
     /// under the general retreat order with their backs to an enemy within 400 m instead of routing).
     /// 0 = old.
     pub break_news_k: f32,
+    /// (break_word_k) 1 = the army break reaches a body when it learns of it: at once if it can see
+    /// where the army is running (sight_weight from the fugitives' centre, the era's sight radius),
+    /// otherwise when the chief's word reaches its top command (a depth-1 command): the chief's staff
+    /// time and courier ride from his position (era_courier), as send_order times any order. Until
+    /// then the break's one-time morale shock (0.15 x (1.3 - 0.6 q)) and the +0.8 of standing
+    /// demoralization it adds (m_army_drain) do not act on it, and the general retreat comes to each
+    /// depth-1 command by that courier (then its leader's processing time, as any order), not
+    /// instantly to all. Sources: Stutterheim, Detailed Account of the Battle of Austerlitz (1806,
+    /// tr. 1807) pp. 115, 118 [V]: the first three columns marched 'without thinking of the enemy's
+    /// movements'; the 1st was 'informed, when too late, of the attack made by the French upon the
+    /// centre'; Buxhowden's report to Kutuzov (RGVIA f. 26 op. 152 sv. 563 d. 1, tr. Mikaberidze)
+    /// [S]: at 2:00 p.m. 'I received news from Your Excellency that all other columns were routed',
+    /// and he ordered the retreat 'at around 3:00 p.m.'; Xen. Anab. 1.10, 2.1.2-3 (the Greeks on the
+    /// far wing ignorant of Cyrus' death). Traced case: Austerlitz s1, the Allied army breaks at
+    /// 12:35 on the centre's rout and the 1st-3rd Columns, 4-6 km away and still attacking, get the
+    /// retreat order and the shock that tick and are all in flight by 12:50 (the left wing broke
+    /// 14:00-16:30, conduct CA-10). Byte-identical at 0.
+    pub break_word_k: f32,
     /// (driven_k) 1 = men driven on by their officers' whips (a doctrine with `driven`) have the
     /// will to close that the lash gives them: will_to_close is 1, so unwilling_k does not hold
     /// them short, while their own low motivation still sets their morale and how soon they break.
@@ -3544,6 +3562,7 @@ impl Default for Tuning {
             army_rout_k: 1.0,
             reserve_order_k: 1.0,
             break_news_k: 0.0,
+            break_word_k: 0.0,
             driven_k: 1.0,
             screen_k: 1.0,
             last_stand_k: 0.0,

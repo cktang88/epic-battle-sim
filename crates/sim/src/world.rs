@@ -387,6 +387,8 @@ pub struct Element {
     /// Metres the body has moved in ticks it ended Idle (cumulative; the snapshot's `im`, the
     /// realism audit's drift_idle: idle bodies sliding, apart from marches between two idle spells)
     pub idle_m: f32,
+    /// (break_word_k) when (sim s) the news of its army's break reached it (INFINITY = not yet)
+    pub brk_heard_t: f32,
     /// (face_k) the ordered facing, kept while the body has changed front to a threat
     pub face_saved: Option<f32>,
     /// Carries stakes to plant when halted (UnitGroupSpec.stakes or the unit type).
@@ -1400,6 +1402,7 @@ impl World {
                 byfr_d: 0.0,
                 charge_down_t: -1e9,
                 idle_m: 0.0,
+                brk_heard_t: f32::INFINITY,
                 face_saved: None,
                 stakes: g.stakes || udef.stakes,
                 first_left: 0.0,

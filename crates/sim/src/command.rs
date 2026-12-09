@@ -41,7 +41,7 @@ impl World {
         }) * self.tun.staff_min
     }
 
-    fn leader_pos(&self, c: usize) -> V2 {
+    pub(crate) fn leader_pos(&self, c: usize) -> V2 {
         if let Some(l) = self.lead(c) {
             if l.alive && !l.fled && l.pos != V2::ZERO {
                 return l.pos;

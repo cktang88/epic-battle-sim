@@ -201,6 +201,8 @@ impl World {
             let aura = self.leader_aura(i);
             let side = self.els[i].side;
             let demor = self.sides[side as usize].demoralization;
+            // (break_word_k) the +0.8 the break added acts on a body only once the news reached it
+            let demor = if tun.break_word_k > 0.0 && self.sides[side as usize].broken && self.t < self.els[i].brk_heard_t { (demor - 0.8).max(0.0) } else { demor };
             let side_bad = self.sides[side as usize].bad_frac;
             // supports: a fighting friendly behind us, not in contact
             let mut support = false;
@@ -1256,6 +1258,90 @@ impl World {
         }
     }
 
+    /// (break_word_k) Side `s`'s army has just broken: its standing +0.8 demoralization is added; the
+    /// one-time shock reaches the bodies that see the fugitives' centre now and the rest when the
+    /// chief's word reaches their depth-1 command, which then gets the general retreat as an order
+    /// (its leader's processing time follows, as for any order). Tuning::break_word_k.
+    fn break_by_word(&mut self, s: usize) {
+        use crate::world::Message;
+        self.sides[s].demoralization += 0.8;
+        let (mut sw, mut sp) = (0.0f32, V2::ZERO);
+        for e in self.els.iter().filter(|e| e.side as usize == s && e.active() && e.state.fleeing()) {
+            sw += e.men;
+            sp = sp + e.pos * e.men;
+        }
+        let root = self.sides[s].root_cmd;
+        let chief = root.map(|c| self.leader_pos(c));
+        let at = if sw > 0.0 { sp * (1.0 / sw) } else { chief.unwrap_or(V2::ZERO) };
+        let courier = self.era_courier(s as u8).max(0.5);
+        let skill = root.and_then(|c| self.lead(c).map(|l| l.spec.skill)).unwrap_or(0.5);
+        let staff = self.base_processing_min(0) * 0.5 * (1.5 - skill) * 60.0;
+        let retreat = self.sides[s].retreat;
+        // when the word reaches each command: that of its depth-1 ancestor (the root's own bodies: now)
+        let mut heard = vec![self.t; self.cmds.len()];
+        for c in 0..self.cmds.len() {
+            if self.cmds[c].side as usize != s || self.cmds[c].depth != 1 {
+                continue;
+            }
+            let eta = match chief {
+                Some(p) => {
+                    let d = p.dist(self.leader_pos(c));
+                    self.t + staff + if d < 250.0 { d / 30.0 } else { d / courier }
+                }
+                None => self.t,
+            };
+            heard[c] = eta;
+            let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
+            let p = match self.cmds[c].refuge.or(self.sides[s].refuge) {
+                Some((rp, _, false)) if self.tun.refuge_safe_k > 0.0 => rp,
+                _ => p,
+            };
+            let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), ..Default::default() };
+            self.cmds[c].inbox.push(Message { order: spec, eta, lost: false, misread: false, note: "the army is beaten: general retreat (the chief's word)".into() });
+        }
+        for c in 0..self.cmds.len() {
+            if self.cmds[c].side as usize == s && self.cmds[c].depth > 1 {
+                let mut k = c;
+                while self.cmds[k].depth > 1 {
+                    match self.cmds[k].parent {
+                        Some(p) => k = p,
+                        None => break,
+                    }
+                }
+                heard[c] = heard[k];
+            }
+        }
+        let r = self.era_sight_r();
+        for j in 0..self.els.len() {
+            if self.els[j].side as usize != s || !self.els[j].fighting() {
+                continue;
+            }
+            let (_, seen) = self.sight_weight(j, at, r);
+            let hm = 0.15 * (1.3 - 0.6 * self.els[j].quality);
+            let ht = if seen { self.t } else { heard[self.els[j].cmd] };
+            self.els[j].brk_heard_t = ht;
+            if ht <= self.t {
+                let e = &mut self.els[j];
+                e.morale -= hm;
+                e.mdrain_acc[5] += hm;
+            } else {
+                self.news_q.push((ht, j as u32, hm, 0.0));
+            }
+        }
+        // the chief's own order lapses (its re-aim must not re-issue an attack down the tree over the
+        // retreat on its way); a root with no sub-commands has its bodies with the chief: at once
+        for c in 0..self.cmds.len() {
+            if self.cmds[c].side as usize == s && self.cmds[c].depth == 0 && !self.cmds[c].children.is_empty() {
+                self.cmds[c].order = None;
+            }
+            if self.cmds[c].side as usize == s && self.cmds[c].depth == 0 && self.cmds[c].children.is_empty() {
+                let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
+                let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
+                self.set_order(c, spec, true);
+            }
+        }
+    }
+
     /// (news_vis) deliver news that has reached the bodies it was carried to.
     fn deliver_news(&mut self) {
         if self.news_q.is_empty() {
@@ -1561,6 +1647,11 @@ impl World {
                 }
                 let name = self.sides[s].name.clone();
                 self.event("army_broken", s as i32, -1, -1, format!("The {name} army breaks! ({:.0}% lost or fleeing)", frac * 100.0));
+                // (break_word_k) the break and the general retreat go by sight and by the chief's word
+                if self.tun.break_word_k > 0.0 && !news && self.tun.army_news <= 0.0 {
+                    self.break_by_word(s);
+                    continue;
+                }
                 for e in self.els.iter_mut() {
                     if e.side as usize == s && e.fighting() && !news {
                         e.morale -= 0.15 * (1.3 - 0.6 * e.quality);
