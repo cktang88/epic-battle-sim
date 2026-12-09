@@ -36,6 +36,7 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- (from S4, unowned: elephant physics) Gaugamela s1 under `face_k` 1 (main 823c175): Immortals/Guard 2 and the Indian elephants (15) overlap 15 pair-minutes from t 5680 (onset: both moved by give_way the same tick, the elephants 1.6 m onto the Immortals, the Immortals' width 131 -> 109 in that tick by march + reshape_step). Defaults 0. The same pair under pack_push_k at s4 was a footprint_room box test (fixed 7008baa); this one is in give_way or a large re-form beside beasts. Blocks the face_k flip (S4). cannae_exchange_report.md 11.
 - (from S4 to S3) Zama s1 under `lat_lean_k`: the Roman principes and triarii, ordered at 07:40 to attack the veterans via the flanks (Polybius 15.14.3-4: they come up on either flank of the hastati into one line), instead stand closed up behind the hastati (Hastati W leaned on for 6,496 ticks from 08:01, Hastati E 1,732, ~16 ranks). lat_lean_k counts that weight, correctly; the passage round the flanks is what fails. With it the Carthaginian break moves 09:19 -> 11:14 and the veterans never clash (2-seed smoke -5.7). cannae_exchange_report.md 11.
 - From S1 (fudge_inventory.md removal 3), for S3: with the Union Brigade's unsourced discipline 0.22 gone (now the dragoon
   0.6), it is recalled in hand and Jacquinot's counter-charge rarely catches it (k_counter_charge closeness .16 -> .06).
