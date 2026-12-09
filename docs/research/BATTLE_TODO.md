@@ -15,6 +15,11 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [open, from C6 2026-12-09] Arrow lethality against armoured, shielded foot is calibrated on the old firing count.
+  fire_ranks_k 2 (every rank of loose or lobbing archers shoots: Hdt 7.61, 9.61-62) turns Marathon seed 1 into a
+  Persian win: Greek casualties to arrows 337 -> 2,455, the Athenians break at 07:28 before contact (Hdt 6.117: 192
+  dead all day); 15 x 2 -3.4 (Zama -13.7, Thermopylae -9.8). Re-derive p_hit x lethality x defeat for arrows on
+  hoplite armour and aspis from a source, then flip fire_ranks_k. audit/switch_debug_fire_dead_report.md 2.
 - [open, from C6 2026-12-09, unowned] A body under a Withdraw/Move order caught in full hand contact cannot break off:
   tactics.rs keeps any body with melee_any fighting (only remnant_k's all-fugitive case lets it go). Exposed by
   line_face_k + line_charge_k at Cowpens (seeds 1-2): the British line now meets the militia square on at 07:04,

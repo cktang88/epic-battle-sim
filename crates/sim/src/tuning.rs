@@ -1018,6 +1018,7 @@ pub struct Tuning {
     /// have in the formation the order gives them, not the one they are in when it arrives
     /// (Austerlitz: Kister's and Lochet's battalions, arriving in march column 4 m wide, were given
     /// slots 34 m apart for a line of 36 m battalion columns). 0 = old.
+    /// Default 1 (C6, 2026-12-09): 15 x 2 78.8 -> 78.9; inv 0 (switch_debug_fire_dead_report.md 2).
     pub slot_width_k: f32,
     /// (line_charge_k) 1 = a formed body charging (or closing within charge distance of) an enemy
     /// whose face lies across its own frontage runs straight at that face, square to it, inclining
@@ -3376,7 +3377,7 @@ impl Default for Tuning {
             arrive_inside_k: 1.0,
             spawn_fit_k: 1.0,
             square_side_k: 1.0,
-            slot_width_k: 0.0,
+            slot_width_k: 1.0,
             line_charge_k: 1.0,
             line_room_k: 2.0,
             line_change_k: 1.0,

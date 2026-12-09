@@ -166,3 +166,22 @@ elephants (15) and Immortals/Guard 2 overlapping 1.3-1.5 m for 248 ticks from t 
 elephants locked in melee). Each of dress_abreast_k and line_face/line_charge alone is clean there. Since the
 overlap is a reshaping body not kept off a locked beast body (phys.rs, not this switch's code), dress_abreast_k
 waits on that fix (BATTLE_TODO handoff) and stays 0.
+
+### fire_ranks_k: correct in form, held on a bug it exposes (arrow lethality)
+
+Level 2: foot in loose order and lobbed missiles shoot from every rank (Hdt 7.61, 9.61-62; Strategikon II.6), and
+a thrown weapon is the thrower's own (Polybius 6.23.8-11). 15 x 2: 78.8 -> 75.4 (-3.4). Over 5: Marathon -32.7,
+Zama -13.7, Thermopylae -9.8, Hastings -6.0, Agincourt +8.0.
+Marathon traced (seed 1): Greek dead and wounded to arrows 337 -> 2,455 and the Athenian army breaks at 07:28
+before contact (Persians win). Herodotus 6.117 gives 192 Athenian dead for the whole day. Shooting from every rank
+is what the sources say the Persian shield-and-bow block did; what cannot be right is ~2,500 hoplite casualties to
+arrows in the advance. The per-arrow effect against hoplites (p_hit x lethality x armour defeat) was calibrated on
+the old firing count (front ranks only, 1/5-1/10 of the archers), so restricting the count was compensating for it.
+Not flipped: the arrow lethality against armoured, shielded foot has to be re-derived first (BATTLE_TODO handoff).
+
+### slot_width_k
+
+An order that draws bodies up in line spaces them by the frontage they will have in the formation the order
+gives them, not the one they arrive in (Austerlitz: battalions arriving 4 m wide in march column given 34 m slots
+for 36 m columns). 15 x 2: 78.8 -> 78.9 (+0.1): Austerlitz -1.0, Cynoscephalae -0.9, Waterloo +3.2, the rest
+identical.
