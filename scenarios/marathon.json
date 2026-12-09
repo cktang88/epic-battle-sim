@@ -474,9 +474,7 @@
        ],
        "facing": 180,
        "formation": "deep_mass",
-       "ranks": 15,
-       "quality": 0.62,
-       "discipline": 0.65
+       "ranks": 15
       }
      ]
     },
