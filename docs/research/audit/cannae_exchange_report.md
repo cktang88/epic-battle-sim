@@ -174,3 +174,14 @@ beyond it is the staying power of the files behind (Krentz; Goldsworthy; Matthew
 replacements for the fallen, a front that cannot run). The engine has no such term, and depth_k's log law is
 standing in for it. Not flipped and depth_k not deleted: depth_phys_k can replace depth_k once depth's staying
 power (rear ranks filling the front band, morale of a file that cannot run) is modelled. Open in BATTLE_TODO.
+
+## 10. The other S4 switches (debug-then-flip, WORKFLOW.md 2026-12-09)
+
+| switch | micro test | state |
+|---|---|---|
+| `near_level_k` | trace: Cannae's Libyan wheel s1 07:12/07:14 -> 07:31/07:23, s2 07:15/07:21 -> 07:38/08:33 (keyframe 08:15); only cannae.json reads `enemy_level`; inv Cannae s1-4 0; Cannae 4 seeds 76.1 -> 76.6 | **on** (bc22195) |
+| `second_front_k` | `second_front.rs`: flanked legion (BG 1.25-26) routs at 2878 s with it, 1536 s without; the phalanx (Polybius 18.26.4) identical either way | smoke below |
+| `klisis_k` | `klisis.rs` (klisis_block.json): a 30-rank block between neighbours 1 m off faces 90 deg on its own ground with it, never without | scope bug fixed (56a9944): it fired on bodies on the march, at the charge or held up (Cynoscephalae s1 peltasts mid-charge, a 32-deep syntagma pair on the march turned into a line facing off its way; Cannae s1 hastati held up in their attack), smoke -10.2 at Cynoscephalae; now only a body standing in its order. Re-smoke pending |
+| `face_k` | `face.rs` (face_flank.json): a line on the march attacked from its flank halts, faces about, wheels to 132 deg and stays faced; without it marches on | three bugs fixed (55a8e1a): the halt was dropped by the 'already faced' exits, re-set only for a moving body, and the threat judged from the facing already turned to, so the line flipped between its march and the threat each tick and took the charge in the rear. Re-smoke pending |
+| `cleft_k`, `rush_k` | not yet: in a two-pike-block scenario the legionaries' pila broke the pikes before contact (unanswered fire 45% of their drain, no Roman loss: worth its own look), and triarii stood off at the points with no fight; a setting with blades at the hedge is needed | 2-seed smoke: cleft -0.9 (Cynoscephalae -4.7), rush +1.6 |
+| `lat_push_k`, `lat_lean_k` | see 8 | smoke below |
