@@ -36,6 +36,15 @@
 //!    balls plough in rather than bound (Roberts 2005; erenow battlefield guide ch. 6: three or
 //!    four bounds before coming to rest; artillery.md).
 //!
+//! 5. Reverse slope: where the ground at the target falls away from the gun faster than the ball
+//!    comes down (descent + slope < 0), the ball that clears the crest never grazes among the men
+//!    behind it: it is within a man's height of the falling ground only for h / tan(-(descent +
+//!    slope)) beyond the crest, and passes over the files beyond; and a ball that grazed short, on
+//!    the crest's face, bounds over them (the share by bound, B_SHORT, is lost) (Wellington's reverse slopes:
+//!    Hughes, Open Fire; Muir 1998 pp. 30-32; Scharnhorst's maxim that a gun on a height loses its
+//!    grazing effect, via Hughes, Firepower 1974 p. 30). A gun above its target sees the ball come
+//!    down steeper by the height difference over the range (the caller adds dz / r to the descent).
+//!
 //! The practice-range p_hit tables (Mueller 1811, the Leitfaden) were shot on firm ground and count
 //! the hits by bound; this module returns the factors that turn them into the ground under fire.
 
@@ -141,6 +150,9 @@ pub fn factors(tan_desc: &dyn Fn(f32) -> f32, r: f32, depth: f32, h: f32, slope_
     let bury_f = if rc_f < r { ((0.5 - z(rc_f)) / 0.5).clamp(0.0, 1.0) } else { 0.0 };
     let dry = p_dir + p_sh;
     let sh = p_sh * (1.0 - soft_f.clamp(0.0, 1.0) * bury_f);
+    // reverse slope (5): a ball that grazes short, on the face of the crest, bounds over the men on
+    // ground falling away behind it faster than the ball comes down
+    let sh = if a_t < 0.0 { 0.0 } else { sh };
     let wet = p_dir + sh;
     // a ball buried at its graze in the body struck only the files within the covered space before
     // it: mean overlap depth * cover / (depth + cover) of the depth
@@ -148,6 +160,8 @@ pub fn factors(tan_desc: &dyn Fn(f32) -> f32, r: f32, depth: f32, h: f32, slope_
     let dir_files = p_dir * (1.0 - soft_t.clamp(0.0, 1.0) * bury_t * (1.0 - keep));
     let p_mult = if dry > 0.0 { wet / dry } else { 1.0 };
     let files_mult = if wet > 0.0 { (dir_files + sh) / wet } else { 1.0 };
+    // reverse slope (5): the ball runs above head height beyond h / tan(-a_t) of the crest
+    let files_mult = if a_t < 0.0 { files_mult * (h / (-a_t).dtan().max(1e-4) / depth.max(1e-3)).min(1.0) } else { files_mult };
     (p_mult, files_mult)
 }
 
@@ -181,5 +195,23 @@ mod tests {
         let (p_far, _) = factors(&f, 1250.0, 10.0, 1.7, 0.05, 0.05, 1.0, 1.0);
         let (p_near, _) = factors(&f, 500.0, 10.0, 1.7, 0.0, 0.0, 1.0, 1.0);
         assert!(p_far < 0.7 && p_near > 0.95, "{p_far} {p_near}");
+    }
+    #[test]
+    fn reverse_slope_passes_over_the_files_behind_the_crest() {
+        let t = descent_table(439.0, 2.72);
+        let f = |x: f32| interp(&t, x);
+        // 6-pdr at 600 m comes down at ~2.3 deg (drag); a 1:10 reverse slope (5.7 deg) falls away
+        // faster: the ball is under 1.7 m for 1.7 / tan(3.4 deg) ~ 29 m of a 40 m deep body
+        let (pf, flat) = factors(&f, 600.0, 40.0, 1.7, 0.0, 0.0, 0.0, 0.0);
+        let (pr, rev) = factors(&f, 600.0, 40.0, 1.7, -0.1, 0.0, 0.0, 0.0);
+        assert!((flat - 1.0).abs() < 1e-6 && (pf - 1.0).abs() < 1e-6);
+        // the bounds from short grazes (B_SHORT of the short half) go over: p falls to p_dir / (p_dir + p_sh)
+        assert!(pr > 0.7 && pr < 0.85, "{pr}");
+        let a = (f(600.0).datan() - 0.1f32.datan()).abs();
+        assert!((rev - 1.7 / a.dtan() / 40.0).abs() < 1e-3 && rev > 0.6 && rev < 0.8, "{rev}");
+        // a forward slope, or a gentle reverse slope the ball still meets, changes nothing on firm ground
+        let (_, fwd) = factors(&f, 600.0, 40.0, 1.7, 0.1, 0.0, 0.0, 0.0);
+        let (_, gentle) = factors(&f, 1200.0, 40.0, 1.7, -0.05, 0.0, 0.0, 0.0);
+        assert!((fwd - 1.0).abs() < 1e-6 && (gentle - 1.0).abs() < 1e-6, "{fwd} {gentle}");
     }
 }

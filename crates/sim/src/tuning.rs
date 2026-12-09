@@ -337,14 +337,6 @@ pub struct Tuning {
     /// rifle: Haythornthwaite, Weapons & Equipment of the Napoleonic Wars 1979; Hughes, Firepower
     /// p. 31 [M]; jaeger: Duffy, Army of Frederick). 0 = old: half the max range (150 m) / doctrine.
     pub eff_range_k: f32,
-    /// > 0: roundshot's bounding (ricochet) path through a body is lost where the ground falls away
-    /// behind the crest faster than the ball descends: files struck = 1 + (files - 1) f,
-    /// f = 1 / (1 + k * reverse slope / descent angle); and a plunging ball (gun far above the
-    /// target) only kills along the length where it is below head height (2 m / descent angle).
-    /// Wellington's reverse slopes (Hughes, Open Fire, on Waterloo; Muir 1998 pp. 30-32); the
-    /// artillery maxims that a gun on a height loses its grazing effect (Scharnhorst, Handbuch der
-    /// Artillerie 1804-14, via Hughes Firepower 1974 p. 30). 0 = off (old).
-    pub rev_slope_k: f32,
     /// (art_husband_k) A battery husbands its ammunition to last the day. On a target beyond its
     /// effective range (where the table's hit chance is half the point-blank one: 6-pdr ~720 m, 9-pdr
     /// ~800 m; artillery.md S1 gives 550-825 and 725-825 m) that is not coming on toward the guns,
@@ -411,7 +403,11 @@ pub struct Tuning {
     /// mud_sens) a ball steeper than the critical ricochet angle (18 deg / sqrt(rho ratio), 9.4 deg
     /// on saturated soil) buries: the hits that came by a bound from a short graze (11 of 16 at a
     /// man's height on firm ground, von Decker Table 12) are lost and a ball grazing inside the body
-    /// strikes only the files within h / tan(incidence) before it. Replaces the flat
+    /// strikes only the files within h / tan(incidence) before it. Where the ground at the target
+    /// falls away faster than the ball comes down (a reverse slope; the descent counts the gun's
+    /// height above the target, dz / r) the bounds from short grazes go over the men and the ball is
+    /// under head height for only h / tan(-incidence) of the body (graze.rs 5; the old rev_slope_k,
+    /// merged here: Hughes, Open Fire; Muir 1998 pp. 30-32). Replaces the flat
     /// 1 - wet x mud_sens x ricochet_wet_k for weapons with shot_kg. 0 = old (default: gated 15 x 24 -1.5
     /// not WORSE, inv 0, but the realism audit worse: idle_off, holes, face3; graze_report.md).
     pub graze_k: f32,
@@ -3178,7 +3174,6 @@ impl Default for Tuning {
             mask_exact: 1.0,
             mask_missile: 0.0,
             eff_range_k: 0.0,
-            rev_slope_k: 0.0,
             art_husband_k: 1.0,
             art_resupply_k: 1.0,
             art_objective_k: 1.0,

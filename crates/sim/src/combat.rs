@@ -784,8 +784,11 @@ impl World {
                         let slope_f = (el(front) - el(front - shot * sigma)) / sigma;
                         let soft_t = (self.env.wet * tterr.mud_sens).clamp(0.0, 1.0);
                         let soft_f = (self.env.wet * self.terrain.def_at(front - shot * (0.5 * sigma)).mud_sens).clamp(0.0, 1.0);
-                        let h = crate::firegeo::body_of(t.kind, tf.mounted, prone && self.tun.prone_k > 0.0).h;
-                        let desc = |x: f32| crate::data::interp(&w.descent, x).max(if x > w.descent[w.descent.len() - 1][0] { w.descent[w.descent.len() - 1][1] } else { 0.0 });
+                        // the standing man's height: men lying down are the prone_k factor below
+                        let h = crate::firegeo::body_of(t.kind, tf.mounted, false).h;
+                        // a gun above its target: the ball comes down steeper by dz / r (graze.rs 5)
+                        let rise = (el(e.pos) - el(t.pos)) / r.max(1.0);
+                        let desc = |x: f32| (crate::data::interp(&w.descent, x).max(if x > w.descent[w.descent.len() - 1][0] { w.descent[w.descent.len() - 1][1] } else { 0.0 }) + rise).max(0.0);
                         let (pm, fm) = crate::graze::factors(&desc, r, path, h, slope_t, slope_f, soft_t, soft_f);
                         if crate::dbg_env("BSIM_DEBUG_FIRE").map(|n| n == "GRAZE" || n == t.name).unwrap_or(false) {
                             eprintln!("graze t={:.0} {} -> {} r={:.0} desc={:.1}deg path={:.1} slope_t={:.3} slope_f={:.3} soft={:.2}/{:.2} p_mult={:.2} files_mult={:.2} old={:.2}",
@@ -797,21 +800,6 @@ impl World {
                     };
                     let mounted = if tf.mounted && !geo { 1.4 } else { 1.0 };
                     let cover = terr_cover_art;
-                    // (rev_slope_k) the ball's lethal path through the body: ground falling away
-                    // behind the crest lets the bounding ball pass over the files beyond the first,
-                    // and a ball plunging from far above is under head height only so long
-                    let files_in_path = if self.tun.rev_slope_k > 0.0 {
-                        let dz = self.terrain.elev_at(e.pos) - self.terrain.elev_at(t.pos);
-                        let h = if w.mv > 0.0 { Self::arc_height(w.mv, r) } else { 0.0 };
-                        let desc = (4.0 * h / r + dz / r).max(0.004);
-                        let slope = (self.terrain.elev_at(t.pos + shot * 15.0) - self.terrain.elev_at(t.pos - shot * 15.0)) / 30.0;
-                        let f = 1.0 / (1.0 + self.tun.rev_slope_k * (-slope).max(0.0) / desc);
-                        let plunge_len = 2.0 / desc;
-                        let len_files = (plunge_len * density * lane).max(1.0);
-                        if files_in_path <= 1.0 { files_in_path } else { (1.0 + (files_in_path - 1.0) * f).min(len_files) }
-                    } else {
-                        files_in_path
-                    };
                     // (prone_k) men lying down: the ball strikes only where it grazes among them
                     let files_in_path = if prone { files_in_path / (1.0 + 3.0 * self.tun.prone_k) } else { files_in_path };
                     cas = shots * p * w.lethality * files_in_path.dpowf(0.85) * ricochet * mounted * cover * if geo { 1.0 } else { tf.target_mult.sqrt() };
