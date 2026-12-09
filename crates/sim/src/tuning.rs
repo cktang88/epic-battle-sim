@@ -1883,6 +1883,17 @@ pub struct Tuning {
     /// packed to 1 and lost its blows and 96 men (half of them crushed) for 2 of the enemy's.
     /// 0 = old: push x (1 - packed).
     pub pack_push_k: f32,
+    /// (sf_locked_k) 1 = under second_front_k a segment locked in hand contact to its front does not
+    /// wheel to a flank: only the uncommitted part of the line turns, from each end up to the first
+    /// engaged segment (Caesar BG 1.25, the third line faced about while the first two fought on;
+    /// Polybius 18.30.4, the files behind 'render it impossible for the front ranks to face about';
+    /// Thuc. 5.71-72, Mantinea; params/second_front.md: no source gives a time or an order cost for
+    /// an engaged line re-facing, so it is not done, not done at a provisional cost). Traced: Leuctra
+    /// s1, the Spartiates' engaged files re-faced to the column's flank stroke (losses 0.45 -> 0.16
+    /// of the expected); Pharsalus s1, Pompey's engaged left re-faced to Caesar's fourth line, which
+    /// then never struck its rear (Caesar BC 3.93-94). 0 = old (engaged segments turn at
+    /// second_front_cost).
+    pub sf_locked_k: f32,
     /// (reserve_foe_k) 1 = a body is engaged (`engaged_t`: the army rule's committed line, its
     /// command's `cmd_in`) by the enemy's action only: men trampled by a rampaging beast of their own
     /// side do not commit it (rampage_phase `cas_friend_tick`). A reserve is the troops not yet used
@@ -3533,6 +3544,7 @@ impl Default for Tuning {
             near_level_k: 1.0,
             strike_room_k: 0.0,
             pack_push_k: 1.0,
+            sf_locked_k: 0.0,
             reserve_foe_k: 0.0,
             last_line_k: 0.0,
             last_line_fresh: 0.10,

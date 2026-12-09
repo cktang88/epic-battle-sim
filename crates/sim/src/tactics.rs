@@ -626,6 +626,25 @@ impl World {
             if e.threat_w[2] > 0.0 {
                 g[2] = 1.0;
             }
+            // (sf_locked_k) a segment locked with the enemy to its front does not wheel: only the
+            // part of the line not committed turns, counted from each end up to the first engaged
+            // segment (Caesar BG 1.25: the third line faced about while the first two fought on;
+            // Polybius 18.30.4: the files pressing from behind 'render it impossible for the front
+            // ranks to face about'; Thuc. 5.71-72, Mantinea: the engaged line's ordered shift failed;
+            // second_front.md). The rear ranks may still face about (g[2]).
+            if self.tun.sf_locked_k > 0.0 {
+                for k in 0..2 {
+                    let mut free = 0.0f32;
+                    for s in 0..NSEG {
+                        let idx = if k == 0 { s } else { NSEG - 1 - s };
+                        if e.seg_engaged_prev[idx] > 0.5 {
+                            break;
+                        }
+                        free += 1.0;
+                    }
+                    g[k] = g[k].min(free);
+                }
+            }
         }
         // a segment wheels a quarter-turn on its inner end: the outer file walks pi/2 x its width at
         // the wheeling pace, 120 paces of 30 in a minute (Dundas 1788 [V-OCR]: "the pace in all
@@ -640,7 +659,9 @@ impl World {
         // the line, BG 1.25). Rear ranks are not in the fight and face about without the cost.
         // PROVISIONAL magnitude (second_front_cost per engaged segment turned), less for better troops.
         let q = e.quality;
-        let eng = e.seg_engaged;
+        // (the last tick's: this one's melee has not run yet, and seg_engaged is cleared at the
+        // tick's start, so the engaged-segment cost never applied)
+        let eng = e.seg_engaged_prev;
         // ... and turning under fire costs order too: at Leuthen the Austrian lines turned 90 degrees
         // under fire and the flank collapsed (flanking_dynamics.md 2)
         let under_fire = e.incoming_tick > 0.0;

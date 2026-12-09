@@ -124,6 +124,8 @@ pub struct Element {
     /// Fraction of each lateral segment in frontal contact with an enemy this tick (per-cell
     /// contacts: only the cells touching an enemy fight).
     pub seg_engaged: [f32; NSEG],
+    /// The last tick's `seg_engaged` (second front: decided before this tick's melee fills it).
+    pub seg_engaged_prev: [f32; NSEG],
     /// Seconds spent boarding at an embarkation refuge.
     pub embark_s: f32,
     /// Seconds standing still out of contact (for planting carried stakes); <0 once planted here.
@@ -1259,6 +1261,7 @@ impl World {
                 seg_mor: [0.0; NSEG],
                 seg_gone: [0.0; NSEG],
                 seg_engaged: [0.0; NSEG],
+                seg_engaged_prev: [0.0; NSEG],
                 embark_s: 0.0,
                 halt_s: 0.0,
                 threat_w: [0.0; 3],
