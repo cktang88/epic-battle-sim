@@ -458,6 +458,25 @@ impl World {
                 Child::Cmd(ch) => w.natural_width_in(*ch, spec_form),
             }
         };
+        // (keep_dress_k) the across-front shifts (slot index, metres along `right`) that dress a pile
+        // among a 'keep' order's bodies into line (dress_pile at the 3 m dressing tolerance): on the
+        // order's issue only, among bodies not fighting; nothing on a retarget
+        let dress_shift = |w: &World, kids: &[Child], slots: &[V2]| -> Vec<(usize, f32)> {
+            let mut ls: Vec<(f32, f32, f32, f32)> = Vec::new();
+            let mut ix: Vec<usize> = Vec::new();
+            for (n, k) in kids.iter().enumerate() {
+                if let Child::El(e) = k {
+                    if retarget || w.els[*e].melee_any || !w.els[*e].contacts.is_empty() || !w.els[*e].fighting() {
+                        continue;
+                    }
+                    let r = slots[n] - target;
+                    ls.push((r.dot(right), r.dot(fwd), kid_w(w, k), w.els[*e].depth));
+                    ix.push(n);
+                }
+            }
+            let lat = dress_pile(&ls, 3.0);
+            ix.iter().enumerate().map(|(m, &n)| (n, lat[m] - ls[m].0)).collect()
+        };
         let mut slots: Vec<V2> = Vec::with_capacity(kids.len());
         match deploy {
             DeployKind::Keep => {
@@ -506,6 +525,19 @@ impl World {
                         };
                         slots.push(target + right * local.x + fwd * local.y);
                     }
+                    // (keep_dress_k) ... and a pile is dressed into line when the arrangement is fixed, on
+                    // the order's issue, so the arrangement kept is the dressed one (before 2026-12-09
+                    // keep_dress_k never acted under keep_arr_k: the dressing sat in the other branch)
+                    if self.tun.keep_dress_k > 0.0 && !retarget {
+                        for (n, dx) in dress_shift(self, &kids, &slots) {
+                            slots[n] = slots[n] + right * dx;
+                            if let Child::El(e) = kids[n] {
+                                if let Some(x) = arr.iter_mut().find(|x| x.0 == e as i64) {
+                                    x.1.x += dx;
+                                }
+                            }
+                        }
+                    }
                     if let Some(o) = self.cmds[c].order.as_mut() {
                         o.keep_arr = Some(arr);
                     }
@@ -516,22 +548,8 @@ impl World {
                     }
                     if self.tun.keep_dress_k > 0.0 {
                         // (keep_dress_k) a pile is dressed into line, not kept
-                        let mut ls: Vec<(f32, f32, f32, f32)> = Vec::new();
-                        let mut ix: Vec<usize> = Vec::new();
-                        for (n, k) in kids.iter().enumerate() {
-                            if let Child::El(e) = k {
-                                // on the order's issue only, and among the bodies not fighting
-                                if retarget || self.els[*e].melee_any || !self.els[*e].contacts.is_empty() || !self.els[*e].fighting() {
-                                    continue;
-                                }
-                                let r = slots[n] - target;
-                                ls.push((r.dot(right), r.dot(fwd), kid_w(self, k), self.els[*e].depth));
-                                ix.push(n);
-                            }
-                        }
-                        let lat = dress_pile(&ls, 3.0);
-                        for (m, &n) in ix.iter().enumerate() {
-                            slots[n] = slots[n] + right * (lat[m] - ls[m].0);
+                        for (n, dx) in dress_shift(self, &kids, &slots) {
+                            slots[n] = slots[n] + right * dx;
                         }
                     }
                 }

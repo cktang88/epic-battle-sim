@@ -37,3 +37,28 @@ while giving ground (Asclepiodotus 10.1-4, Arrian Tactica 21, Polybius 18.32.3-4
   today's engine (retire_face_k and nobay_k 2 since, 31f67d2). `howard_contact` comes earlier (median 2792 ->
   1332 s): the British companies no longer wheel after the retiring militia and march on along their axis to
   Howard. That is the mechanism doing what it claims; the old later contact was the companies' chase.
+
+## keep_arr_k and keep_dress_k: a composition bug
+
+- keep_arr.rs: two hoplite blocks abreast attack a foe 600 m north, deploy keep; the west block is held on its
+  start line every tick. The east block's northmost station over 8 min: keep_arr_k 1 y 1200 (the foe's front),
+  0 y 992 (200 m past the foe, carried on by the held body's lag at each 90 s retarget). The switch does what
+  it claims.
+- keep_dress.rs: two blocks with 20 m fronts stand 10 m apart, half in each other's ranks, and are ordered to
+  attack, deploy keep. Gap between their stations: keep_dress_k 1 -> 3.2 m (the 3 m dressing tolerance), 0 ->
+  -10 m (the pile kept).
+- **Bug found:** command.rs distribute ran the dressing only in the `else` branch of `keep_arr_k`, so with
+  keep_arr_k on, keep_dress_k never acted (the README's "with keep_arr the pair is hole-neutral" was the
+  dressing not running). Fixed directly (both switches were off, so byte-identical at defaults): the dressing
+  is a closure used in both branches; under keep_arr_k it runs on the order's issue, where the arrangement is
+  fixed, and the stored arrangement takes the dressed across positions. keep_dress.rs checks both: 3.2 m with
+  keep_arr_k 0 and 1.
+
+## refuge_safe_k
+
+refuge_safe.rs: a routed block stands in its side's camp (radius 250 m), a formed enemy 300 m off. After 180 s:
+refuge_safe_k 1 0 m from where it stood (it stops among its own), 0 122 m (it keeps running from the enemy near
+the camp); with the refuge marked `embark` (ships to board, not a camp) the switch changes nothing (122 m).
+Scenarios with a non-ship refuge: Hydaspes (the Indian left horse's refuge at its own elephants, Arrian 5.17.2)
+and Pharsalus (Labienus' horse, off the map). No battle has a side camp as refuge today, so the switch acts at
+Hydaspes only, where Arrian has the horse rally at the elephants (5.17.4).
