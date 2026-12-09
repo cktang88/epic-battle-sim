@@ -573,3 +573,90 @@ taken with what the area the two footprints share would give (`Obb::overlap_area
    hour. The scenario note means them to shoot again "in the last phase" (WP II.21-22, Wace). Whether the fire
    between the assaults is sourced is a scenario question, not an engine one.
 3. Leaders, as before: Gyrth and Leofwine die in the morning, and Harold not in his window.
+
+## Deep pass 6 (2026-12-09, main d10f1a1 -> 3182683; "defaults" = the engine before 70fa4d7, "cand" = with `scripts/gate/candidate_g1ft.json`, which 70fa4d7 made the defaults)
+
+The question, as in passes 4-5: why the English wall breaks at a median of about 13:20 when the sources have it
+standing from the third hour to dusk (William of Poitiers, Gesta Guillelmi II.17-25; Florence of Worcester,
+"from the third hour until nightfall"). Hastings, seeds 1-24, local `eval --runs 24` unless marked. References:
+defaults 66.8 (hist 62.4, English win 10/24), cand 68.6 (hist 63.6, English win 6/24, English break in the
+16:00-18:30 window 2/24). Neutral variants spread about +-2.5, as in pass 5.
+
+### Trace: what takes a fyrd body down (cand, seed 1)
+
+- English side, drain while engaged before routs (`--events` summary): loss 27%, unanswered fire 21%, army 24%,
+  push/shock/breach 9%, supp 7%, fatigue 5%, flank 4%, contagion 3%.
+- The "army" column is not the side's demoralization: `BSIM_DEBUG_ARMY` shows the English `demor` at 0.000 all
+  day under the current army rule. It is the leader-loss news (`leader_lost_shock` logs into column 5).
+- `BSIM_DEBUG_MOR` on Fyrd (eastern shires) 2 (Leofwine's wing): morale 0.894 at 09:43 falls by the loss term at
+  about 0.005/min once the Franco-Flemish foot close (contact_rec_k 3: nothing recovered at close), to 0.74 at
+  10:21. Then two steps that are not attrition: -0.055 at 10:23 (Leofwine wounded, 10:22) and -0.157 at 10:27
+  (Leofwine killed, 10:26). The body is at 0.52 by 10:27 and routs at 10:44. E5 and E6 rout at 10:58 and 11:12.
+- So in this seed half the east wing's morale loss before its first rout is its earl's wounding and death, and
+  the earl dies within half an hour of his wing's first contact. The scenario's window for Leofwine is 13:00-17:30.
+
+### Why the earls die so early: the leader's armour factor never applied in melee (bug)
+
+- The leader-risk rule (combat.rs, `leader_risk_k`) scales the hazard of a front-rank leader by his own armour
+  against the blow that wounds his men: `defeat_prob(pen, his) / defeat_prob(pen, theirs)`. It reads `hit_pen`,
+  the penetration of the hit being applied.
+- Only `apply_hit` (missiles, artillery) sets `hit_pen`. Every hand-to-hand loss (the melee pair, the press, the
+  impact, the pursuit cut-down) calls `casualties()` with `hit_pen` -1, so the factor was 1 for every melee loss:
+  a leader in the front rank died at his front-rank men's rate whatever his harness.
+- Second, `mine` (the leader's protection) is the best protection of the unit types **in his own command**. The
+  rule's note says "A commander wore the best harness his army had" (Plut. Alex. 32; Henry V and his lords at
+  Agincourt). For an earl commanding only shire fyrd that is the fyrd's (no mail: `fyrd_shire` armour_cover 0).
+  The mailed English were the household men (Abels [V]: "only men of substance would have been able to afford
+  mail shirts"), and the Bayeux Tapestry shows Gyrth and Leofwine in hauberks where they fall ("Hic ceciderunt
+  Lewine et Gyrd fratres Haroldi regis" [S]).
+- **`lead_harness_k`** (landed at 0, 3182683): 1 = the hand-to-hand losses carry the `melee_pen` of the
+  hardest-hitting formed enemy in contact with the body (the same `unit_types` field `apply_hit` reads for
+  melee); 2 = also the leader's protection is the best in his army. No new number.
+- Effect (`BSIM_DEBUG_LEADER`, cand seed 1): Leofwine's hazard per man lost in the front band 0.0123 -> 0.0057
+  (Franco-Flemish melee_pen against fyrd vs huscarl protection), and per arrow hit 0.0029 -> 0.0014. In seed 1 he
+  still falls at 10:26: the same random draw lies under both hazards.
+- Default 0: `eval scenarios/*.json --runs 4 --json` byte-identical to main (cmp). `cargo test --release`: all
+  pass except the known `fmath_guard` failure (six `hypot` lines of obj_done_k/sup_mutual_k/sup_cycle_k, a handoff
+  in WORKSTREAMS.md; none of them mine).
+
+### Screens (24 seeds)
+
+| Variant | Fidelity | Hist | English win | Break in window | Gyrth in window | Leofwine in window | k_long_assault |
+|---|---|---|---|---|---|---|---|
+| defaults | 66.8 | 62.4 | 10 | 8% | 4% | 8% | 17% |
+| cand | 68.6 | 63.6 | 6 | 8% | 13% | 0% | 33% |
+| cand + unans_harm_k 1 | 68.4 | 63.1 | 9 | 4% | | | 33% |
+| cand + fire_harm 1 | 68.7 | 63.6 | 7 | 13% | 8% | 4% | 29% |
+| defaults + unans_harm_k 1 | 64.3 | 60.8 | 16 | 0% | | | 8% |
+| defaults + fire_harm 1 | 64.4 | 61.3 | 13 | 0% | | | 4% |
+| cand + lead_size_k 1 | 67.6 | 62.7 | 9 | 4% | 13% | 0% | 29% |
+| cand + router_geo_k 1 | 70.1 | 64.2 | 3 | 13% | 17% | 8% | 38% |
+| **cand + router_geo_k + lead_size_k** | **71.2** | **64.2** | **4** | **13%** | **17%** | **0%** | **46%** |
+| defaults + router_geo_k + lead_size_k | 67.2 | 62.7 | 14 | 13% | 13% | 13% | 29% |
+| cand + lead_harness_k 1 | 68.9 | 63.9 | 7 | 13% | 13% | 0% | 38% |
+| cand + lead_harness_k 2 | 69.2 | 64.5 | 7 | 13% | 4% | 4% | 38% |
+| defaults + lead_harness_k 2 | 66.8 | 62.4 | 12 | 4% | 4% | 8% | 25% |
+| cand + lead_harness_k 2 + lead_size_k | 69.4 | 63.5 | 7 | 13% | 4% | 4% | 38% |
+| cand + lead_harness_k 2 + lead_size_k + router_geo_k | 69.7 | 63.7 | 3 | 8% | 17% | 4% | 33% |
+| defaults + the same three | 64.9 | 61.4 | 18 | 0% | 0% | 8% | 29% |
+| cand + respite_k 1 | 69.1 | 63.5 | 9 | 8% | 8% | 25% | 50% |
+| cand + respite_k 2 | 66.8 | 61.7 | 6 | 8% | 0% | 0% | 17% |
+| cand + respite_k 2 + router_geo_k + lead_size_k | 70.4 | 63.4 | 6 | 0% | 13% | 13% | 63% |
+
+(Blank: not printed by that run's summary. "In window" = the share of the 24 runs passing that checkpoint.)
+
+- Only `router_geo_k` + `lead_size_k` on the candidate set is beyond the neutral spread (+2.6); the median
+  `en_breaks` value (army-break time over the 24 runs) moves from 13650 s to 20580 s, 12:32 -> 14:28 on the clock. On the old defaults the same pair is +0.4, with the English winning
+  14/24 (William still dies there without `post_stay_k`).
+- Scaling the unanswered-fire drain by its harm (`unans_harm_k`, `fire_harm`) changes nothing on cand and costs
+  2.5 points on the old defaults, where the Normans already lose: making the wall harder to wear only moves the
+  win to the English. Pass 5's reading stands: `can_reply` is right for archery at range, and the term is not
+  what decides the break time.
+- `lead_harness_k` alone is inside the noise. It halves the earls' hazard, but the brothers still fall outside
+  their window in most seeds: Gyrth in window 4-17% across all variants, Leofwine 0-25%.
+- `respite_k` 2 is worse (-1.8), level 1 neutral. With router_geo_k + lead_size_k, level 2 keeps the fight going
+  (k_long_assault 63%) but no English break falls in the window.
+
+### Gate (router_geo_k 1 + lead_size_k 1, on the new defaults)
+
+Running (scripts/gate/gate.sh, frozen worktree at 3182683). Results below when done.
