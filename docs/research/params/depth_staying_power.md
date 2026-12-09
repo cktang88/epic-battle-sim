@@ -39,3 +39,25 @@ pushed body's braced files: the static friction of every man standing on his fee
 through closed files only (files_intact). That needs a sourced foot-ground friction coefficient for men in kit on
 grass or earth (biomechanics or slip-resistance literature, not yet found) and the original Fruin / Hopkins test
 setups (rows, posture). Without them the law would be fitted. depth_k stays until then; BATTLE_TODO S4 item.
+
+## Friction figures and what they imply (2026-12-09, second search)
+
+- Natural turf, flat-soled shoes: traction coefficient ~0.66-0.88; spiked golf shoes 0.97-1.01 (golf-shoe traction
+  study on natural grass). https://www.researchgate.net/publication/231588836_MODERN_GOLF_SHOE_TRACTION_PROPERTIES_ON_GRASS
+- Artificial turf, cleats, 529 N load: static 0.8-1.3 (McNitt et al., via Boise State).
+  https://scholarworks.boisestate.edu/cgi/viewcontent.cgi?article=1013&context=mecheng_facpubs
+- Kroemer: extreme leaning push postures need mu > 0.8; raising mu 0.3 -> 0.6 raised push force 50% (cited in an
+  industrial-health review). https://www.jniosh.johas.go.jp/en/indu_hel/doc/IH_49_6_696.pdf
+
+Statics with mu ~0.77 (flat sole on grass, mid-range) and 80-100 kg a man in kit: a braced man holds ~600-750 N
+against sliding; a 12-deep file ~7,000-9,000 N; a 6-deep file ~3,600-4,400 N. The force the opposing front can put
+through a file is capped near 3,600-4,000 N (Fruin; reenactor file). So by the sourced figures no file deeper than
+about 6 can be slid back by force at all, and a 50-deep column cannot drive a 12-deep one back by its weight.
+A friction resistance law built from these numbers would deadlock every deep fight; it would not produce
+Leuctra.
+
+Reading: ground is given because the men at the front step back (or are cut down and not replaced), not because
+the file slides. Depth works on that behaviour: the files behind keep the front from stepping back or running
+(Krentz; Goldsworthy; Matthew's figurative othismos; Xen. Mem. 3.1.8, the best men in front and rear). The
+quantity to source next is behavioural: how the pressure from behind, and the depth of a file, changes the rate at
+which a front gives ground or breaks. Not built; depth_k stays.
