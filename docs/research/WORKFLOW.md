@@ -30,22 +30,57 @@ inside your own area, and put anything you find in another's area under its Hand
 5. Commit to `main` (pull with rebase first), small and often. Commit messages say what changed and the
    measured effect; no model names in commits.
 
-## The adoption gate (to switch a default on)
+## The adoption rule (changed 2026-12-09 by the user: build it right, accept a temporary fidelity loss)
 
-`scripts/gate/gate.sh OUT TUNE.json` (resumable) runs, against the defaults on the same seeds:
-- score: 15 battles x seeds 1-24, paired in chunks of 4. The sum of per-battle changes must stay within ±16;
-  the target battle must go up.
-- invariants: `battlesim inv`, 15 battles x seeds 1-4: zero runs with violations.
-- audits: snapshots with cell outlines (`BSIM_SNAP_OUTLINE=1`; without it the realism audit falls back to
-  boxes and reports false overlaps), `scripts/analysis/realism_audit.py --cells` and
-  `scripts/analysis/formation_audit.py`: no counter worse beyond its noise (the script prints 2 standard
-  errors next to each).
+The fidelity score is no longer the gate. A week of per-switch score gates moved the mean +1.2: correct mechanisms
+were held off because they lowered a battle that an existing fudge or compensation had tuned to the old engine.
+Now:
 
-Flip a default only when all of that passes: change the value line in `tuning.rs` alone, with the gate's
-numbers in the commit message.
+**A switch goes on when it is right, not when it scores.** A sourced or derived mechanism is switched on by default
+once all of these hold:
+1. It does what its doc comment says. Prove this with a micro test (`crates/sim/tests/`) or a trace in the battle
+   where it acts.
+2. It has no bug. Every battle whose score moves by more than noise (about 3 points at 8 seeds) is traced until
+   the change is explained. If it exposes a bug elsewhere, fix that bug (its own switch, or directly). If it
+   exposes a fudge, remove the fudge (below). Do not keep a correct mechanism off because it scores worse.
+3. Invariants: `battlesim inv` 15 x seeds 1-4, zero violations.
+4. `cargo test --release` passes.
+5. Audits (`scripts/gate/gate.sh` still runs them, along with the score): a counter that gets worse must be
+   explained as correct behaviour or fixed.
 
-Noise: at 4 seeds one battle moves 3-9 points between equivalent runs (Agincourt and Leuctra flip winners by
-seed) and the 15-battle sum about ±15-20. Decide on 24 seeds.
+Record the score change, all 15 battles at 8+ seeds, in the commit message and the report. It is information,
+not a veto.
+
+**Mixed effect: check the scope before anything else.** When a mechanism gains a lot in some battles and loses in
+others, ask whether it really applies only to some armies. Sourced distinctions that justify a narrower scope:
+- era;
+- culture or drill (Greek hoplite othismos versus Roman manipular relief, Napoleonic squares);
+- troop type, weapon or armour;
+- formation (close order versus loose).
+
+If a source draws the line, scope the mechanism by that attribute in the unit or era data. Examples: a `drill`,
+`weapon_reach` or `era` field the mechanism reads, set in `crates/sim/data/*.json` with a citation. Never scope by
+battle or scenario name, and never with a per-scenario flag. If no source draws the line, the mechanism is general.
+Then look for the bug or fudge that makes it lose.
+
+Tweaking is allowed only within the source's range. A parameter may move inside the band its source gives, or be
+re-derived with a better formula. It may not be fitted to the score.
+
+**Fudges come out.** Remove the following, even if fidelity drops:
+- unsourced multipliers and calibration constants;
+- per-battle or per-unit compensations (stats raised or lowered to get an outcome);
+- scenario-level timing crutches;
+- "era" or "class" factors fitted to scores.
+
+Replace each with a sourced number or a stated derivation, or delete it. Each removal is its own commit, citing
+what the factor was compensating for. The inventory is `docs/research/audit/fudge_inventory.md`.
+
+**Superseded or dead switches are deleted** from the code, not kept at 0.
+
+Two mechanisms that model the same thing must not both survive. Pick the sourced one and delete the other (for
+example depth_phys_k vs depth_k).
+
+Noise is unchanged: at 4 seeds one battle moves 3-9 points, so describe score effects from 8-24 seeds.
 
 ## Writing it up
 

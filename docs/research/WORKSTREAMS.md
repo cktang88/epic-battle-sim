@@ -5,16 +5,26 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
-## Active (2026-12-09, re-aimed 07:20 UTC at disposition and contact: audit/where_points_go.md)
+## Active (2026-12-09 07:45 UTC: "build it right" program, see WORKFLOW.md adoption rule)
+
+The user's direction:
+- switch on every off switch that is a correct mechanism, debugged rather than score-gated;
+- remove fudges and compensations, accepting a temporary fidelity loss;
+- scope a mechanism by a sourced era, culture or troop attribute where it really applies only to some armies.
+
+Each session owns the switches listed below. When it flips one on, it pushes to main promptly; the others rebase
+and measure against the new main.
 
 | Session | Workstream | Owns (do not touch elsewhere) | Report |
 |---|---|---|---|
-| S1 disposition audit (was forward selection; screen stopped 2026-12-09) | Suite-wide: every disposition check with facing or position z > 2 classified (fugitives sampled as the command / engine facing at the halt or in contact / grading frame), then general fixes. See audit/where_points_go.md A | Disposition sampling in the scorer; engine facing when halted or out of contact; grading-frame corrections (sourced) outside Hastings, Zama, Cannae (hand those off) | audit/disposition_audit_report.md |
-| S2 Hastings | Shield wall endurance: gap creep, fugitives' route, answering fire, leader deaths | Hastings scenario; router_geo_k, lead_size_k, hold_station_k, helpless_geo_k, barred_act closing | audit/circ_hastings_report.md (Deep pass 6) |
-| S3 Zama / army break | The army-break rule with an untouched reserve; the second line's elite rating; then strike_room_k | Army-break rule (morale.rs army terms); Zama scenario; strike_room_k | audit/army_break_report.md |
-| S4 Cannae | The frontal exchange, the crescent's give, the pocket | Cannae scenario; melee exchange inputs (fatigue per striker, crush, depth); near_level_k, klisis_k | audit/cannae_exchange_report.md |
-| S5 detached manoeuvres | Reserve and flank strokes that never land or land early (Hydaspes Coenus, Cannae Hasdrubal, Pharsalus fourth line, Gaugamela baggage, Austerlitz guard, Agincourt rear, Cynoscephalae tribune): hold, release, route, speed. where_points_go.md C | Trigger/release of reserve and flanking orders; route-finding and march of detached commands; those checkpoints (Cannae and Zama scenario files: coordinate with S3/S4) | audit/detached_manoeuvre_report.md |
-| S6 approach tempo | Why first contact comes 25-90 min early across the suite: deployment time, dressing halts, skirmish screens, march rate in battle order (sourced). where_points_go.md B | Approach and deployment pace (movement.rs advance speeds, dressing halts, skirmish-screen phase); first-contact checks | audit/approach_tempo_report.md |
+| S1 fudges | Inventory every unsourced multiplier, calibration constant, era or class factor, per-unit or per-scenario stat compensation and timing crutch now ON. Then remove or re-derive each, one commit per item | Non-switch constants in tuning.rs, data/*.json and scenarios/*.json that are compensations; the inventory file | audit/fudge_inventory.md |
+| S2 hold and fugitives (Hastings) | Debug, then flip: hold_station_k, helpless_geo_k, router_geo_k, lead_size_k, lead_harness_k, respite_k, lull_hold_k, safety_k, unwilling_stick_k, router_mor_k | Those switches; Hastings scenario | audit/circ_hastings_report.md |
+| S3 morale and the army break (Zama) | Debug, then flip: strike_room_k, break_news_k, break_word_k, reserve_foe_k, eleph_crew_k, chief_rally_k, wing_pursuit_k, recall_rear_k, last_stand_k, elite_src_k, last_line_k, win_rec_k | Those switches; the army-break rule; Zama scenario | audit/army_break_report.md |
+| S4 push and melee (Cannae) | Debug, then flip: pack_push_k (gate running), lat_push_k (overlap bug), lat_lean_k, depth_phys_k (replaces depth_k, delete the loser), near_level_k, klisis_k, cleft_k, rush_k, second_front_k, face_k | Those switches; melee exchange inputs; Cannae scenario | audit/cannae_exchange_report.md |
+| S5 movement, facing, formation | Debug, then flip: frame_k, charge_screen_k, axis_keep_k, pin_behind_k, keep_dress_k, keep_arr_k, refuge_safe_k, cav_overlap_k, sq_rect_k | Those switches; Cowpens scenario | audit/switch_debug_movement_report.md |
+| S6 fire, ground, and the dead switches | Merge rev_slope_k into graze_k, merge eff_range_k with the half-hit range, then debug and flip with prone_k. Re-test the old geometry fixes on the lattice (cof_k, fire_ranks_k, offmap_pursuit_k, line_face_k, line_charge_k, slot_width_k, pursuit_anchor_k, dress_abreast_k, relief_pass_k): flip the right ones, delete the rest. Delete the superseded and half-built switches (README group 3). Decide field_wounded_k, foot_pursuit_k, unans_harm_k, bout_shock_k, elite_rally_k | Those switches | audit/switch_debug_fire_dead_report.md |
+
+Earlier aims, now context rather than workstreams: the disposition and contact analysis (audit/where_points_go.md).
 
 ## Done
 
