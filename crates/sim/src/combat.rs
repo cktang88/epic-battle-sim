@@ -3799,7 +3799,9 @@ impl World {
     /// slope, so pushing uphill takes that much off each man's push and downhill adds it: shove x
     /// max(0, 1 + (MAN_KG + load) g sin(theta) / 457 N), theta the grade between the two bodies'
     /// centres. A file's push and its weight both add rank by rank, so the factor holds for any depth.
-    /// Foot only: no figure for a horse's push on a grade, so horse keeps 1. The blows are not scaled:
+    /// No figure gives a horse's push on a grade: horse, beasts and cars are taken to push with the same
+    /// share of their weight as the man (the factor reads the man's 65 kg + load, i.e. 1.4-2 x sin theta
+    /// for 15-40 kg), as the old law also treated every kind alike. The blows are not scaled:
     /// the sources say only that the higher side has the advantage (Vegetius 3.13), and give no size;
     /// the run-in down a slope goes through the charge. constants_audit.md X-14.
     pub fn melee_slope(&self, x: usize, y: usize) -> (f32, f32) {
@@ -3809,9 +3811,6 @@ impl World {
             let dist = ex.pos.dist(ey.pos).max(5.0);
             let s = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
             return (s, s);
-        }
-        if ex.kind != Kind::Infantry || self.reg.formations[ex.form].mounted {
-            return (1.0, 1.0);
         }
         const LEAN_N: f32 = 1370.0 / 3.0;
         const G: f32 = 9.81;

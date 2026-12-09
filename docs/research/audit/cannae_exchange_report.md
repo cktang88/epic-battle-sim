@@ -202,3 +202,58 @@ power (rear ranks filling the front band, morale of a file that cannot run) is m
 | `depth_phys_k` | - | Leuctra (2 seeds 81.8 -> 73.6, winner flips once) | section 9 | - | off; depth_k kept until depth's staying power is modelled |
 
 On: `pack_push_k` (7b0cd9a), `near_level_k` (bc22195), `klisis_k` (5d4421e). Bugs fixed on the way: elephant room in `footprint_room` (7008baa, default engine), `face_k`'s halt (55a8e1a), `klisis_k`'s scope (56a9944).
+
+## 12. Second round (coordinator's list, 2026-12-09 evening)
+
+Smokes: 15 battles x 2 seeds with `BSIM_EVAL_INV=1`, against the same binary's defaults.
+
+- **`lat_lean_k` on** (6750187). Leuctra s1 traced: without it the Spartan army broke at a median 1,710 s, before
+  the Theban column struck; with the files behind leaning the Lacedaemonian line holds, the column strikes,
+  Cleombrotus falls, break at 8,130 s (Leuctra 73.0 -> 84.3, lc_d3_column 0.45 -> 0.89). Inv 0 in 30 runs, sum
+  +0.4. Zama -8.1 is the principes' passage (coordinator's C3).
+- **`face_k`:** the Gaugamela beast overlap is gone on current main (another session's beast room tests). Two
+  more faults fixed (e65c041): it re-turned bodies on standing orders that `front_k` (on) already handles, so the
+  English wall at Hastings ratcheted toward each Norman division (Housecarls 3: 1,042 wheel ticks; now 1 change of
+  front in the battle); and flank cover is by the line's order front (axis). Smoke after: sum +8.2 (Zama +6.5,
+  Hastings +5.2) but Leuctra -9.4 (-4.9 at 4 seeds): early halts on the march (Boeotian horse facing Lacedaemonian
+  horse 5-7 m off; the outer-right mora facing the Sacred Band's charge) put the column and the Spartiates out of
+  place by lc_d2 (0.97 -> 0.68). Whether a body on a Move order halts for horse it is about to fight needs a
+  source-level look. Also 1 inv run (Pydna s1, below). **Off.**
+- **`lat_push_k`:** bug fixed (73d8460): it shoved friends not in the fight (Agincourt s1: Crossbowmen (east) 4
+  shoved Crossbowmen (east) 1 311 m with no contact; the English archers shoved each other 87 m on their advance;
+  France won both seeds). Now only a friend in hand contact is leaned on. Smoke after: sum -4.7, Leuctra -13.0
+  (s1: the Sacred Band leans on the column 19.6 m, allied hoplites on the inner mora; Lacedaemonian losses 8.7%,
+  break 15:21; not yet explained), Zama +6.1. Cowpens no longer moves. 1 inv run (Pydna s1). **Off.**
+- **Pydna s1 `fug_in` 46-48** under either face_k or lat_push_k (defaults 0): onset class `routed_formed_deep g0in
+  fug:turn`, a body routing while deep in a formed enemy's box from the melee, 48 ticks to get out. Rout-from-melee
+  geometry, not either switch; handed off.
+- **`second_front_k`:** `sf_locked_k` at 0 (76232dd): a segment locked in hand contact to its front does not wheel;
+  only the uncommitted part turns (BG 1.25; Polybius 18.30.4; Thuc. 5.71-72; second_front.md finds no time or
+  order-cost figure for an engaged line re-facing, so it is not done, rather than done at the PROVISIONAL cost).
+  And a bug: `seg_engaged` is cleared at the tick's start and filled in melee, after decide's
+  `update_second_front`, so the engaged test always read 0 and the provisional cost never applied; it reads the
+  last tick's now. Seed 1, second_front_k 1, sf_locked_k 0 -> 1: Pharsalus fourth line holds (fail -> pass) and
+  strikes Pompey's left in rear (0.03 -> 0.60). Smoke of the pair next.
+- **`cleft_k`, `rush_k`:** no foot charge reaches an intact pike hedge (falter 0.75-0.87; the attackers stand off
+  6-20 m), so neither can act in a frontal micro test; a test needs a disordered hedge. Side finding: legionaries
+  standing off throw their pila a tenth at a time for 16 min and the pikes break on unanswered-fire drain with no
+  Roman loss (pike_pila scenario; fire/morale owner).
+- **Depth's staying power:** not modelled yet. The push already loses ranks with losses (a 12-deep file below ~9
+  ranks loses push, a 50-deep one never), which is part of staying power. What the sources have is depth beyond 9
+  ranks winning the shove from the first contact (Xen. Hell. 6.4.14); Fruin's chest ceiling bounds what one man
+  bears, and hoplites pushed shield on back, which may spread the load. A friction-of-braced-files model gives the
+  wrong sign at Leuctra. Needs sourced othismos load figures (Matthew, A Storm of Spears ch. 10; Krentz), not a
+  fitted law. depth_k stays.
+
+## 13. State at the end of the second round
+
+- **`second_front_k` + `sf_locked_k`**, smoke 15 x 2 with inv: inv 0 in 30 runs, sum -12.3; Leuctra -8.2 (one seed
+  goes to the Spartans, Spartan army break 8,130 -> 4,890 s, loss ratio 34 -> 93), Hydaspes +2.5, Pharsalus,
+  Thermopylae, Waterloo about -2. Leuctra not yet traced. **Off.**
+- **`cleft_k` prototype** (a Rust test holding the pikes' cohesion at 1.0 / 0.6 / 0.4 for the first 10 min, so the
+  hedge is disordered): the triarii are in contact with the right block from 18 s at every cohesion (a standoff at
+  the points; breaches at 0.6 and 0.4), but the left block is never engaged, and `cleft` needs the neighbour held
+  by its own enemy, so cleft 0 and 1 run identically. Next: put the left legion squarely on the left block.
+- Off with blockers named: `face_k` (Leuctra early march halts; Pydna s1 rout-from-melee `fug_in`), `lat_push_k`
+  (Leuctra -13.0 untraced; Pydna s1), `depth_phys_k` (section 12), `rush_k` (as cleft).
+- On from S4: `pack_push_k`, `near_level_k`, `klisis_k`, `lat_lean_k`.
