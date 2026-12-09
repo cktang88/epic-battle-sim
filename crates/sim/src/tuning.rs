@@ -2878,6 +2878,25 @@ pub struct Tuning {
     /// 0.76 to 0.60 in one tick (deep pass 4). Hastings 24 seeds: 66.8 -> 64.4 (post_stay_k 1: 70.0 ->
     /// 68.8; with router_geo_k 67.2 and 70.4), within noise (circ_hastings_report.md, Deep pass 5). 0 = old.
     pub lead_size_k: f32,
+    /// (lead_harness_k) The leader-risk rule's armour factor (his own armour against the blow that
+    /// would wound a man of his body, by the engine's penetration law) is read only when the hit
+    /// carries a penetration, and only apply_hit sets one: every hand-to-hand loss (the melee pair,
+    /// the press, the impact) reached the rule with none, so a leader in the front rank died at the
+    /// rate of his front-rank men whatever his harness.
+    /// 1 = those losses carry the melee penetration of the hardest-hitting formed enemy in contact
+    /// with the body (the same unit_types melee_pen apply_hit reads).
+    /// 2 = also, his own armour is the best protection of any unit type in his army, not only of
+    /// the bodies he commands. The rule's own note: "A commander wore the best harness his army
+    /// had" (Plut. Alex. 32; Henry V and his lords in the men-at-arms' plate at Agincourt). Read over
+    /// his own command, a subordinate leading levy was armoured as his levy: Hastings' earls Gyrth
+    /// and Leofwine, commanding only the shire fyrd, stood in the front rank with no mail
+    /// (fyrd_shire armour_cover 0), where the mailed English were the household men (Abels [V]:
+    /// 'only men of substance would have been able to afford mail shirts'), and the Bayeux Tapestry
+    /// shows both brothers in hauberks at their death ('Hic ceciderunt Lewine et Gyrd fratres
+    /// Haroldi regis' [S]). Hastings (candidate set, seed 1): Leofwine wounded 10:22 and killed
+    /// 10:26, in the first half hour of his wing's contact; the window is 13:00-17:30
+    /// (circ_hastings_report.md, Deep pass 6). 0 = old.
+    pub lead_harness_k: f32,
     /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
     /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
     /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
@@ -3666,6 +3685,7 @@ impl Default for Tuning {
             post_stay_k: 1.0,
             router_geo_k: 0.0,
             lead_size_k: 0.0,
+            lead_harness_k: 0.0,
             horse_doctrine_k: 1.0,
             horse_lane_k: 1.0,
             line_cover_k: 1.0,

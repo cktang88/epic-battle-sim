@@ -1237,13 +1237,27 @@ impl World {
                         // double linen corselet; the men-at-arms' plate of Henry V and his lords at
                         // Agincourt), so his protection is the best of the unit types he commands.
                         // Factor = defeat_prob(pen, his) / defeat_prob(pen, theirs) <= 1.
-                        let armour = if self.hit_pen >= 0.0 && matches!(cause, Cause::Melee | Cause::Impact | Cause::Fire) {
+                        // (lead_harness_k) the hand-to-hand paths apply their losses without a hit's
+                        // penetration (hit_pen -1, set only for apply_hit): the blows are those of the
+                        // formed enemies in contact with the body, the hardest-hitting of them
+                        let hit_pen = if self.hit_pen < 0.0 && self.tun.lead_harness_k > 0.0 && matches!(cause, Cause::Melee | Cause::Impact) {
+                            self.els[ti].contacts.iter().map(|c| &self.els[c.0 as usize]).filter(|o| !o.state.fleeing()).map(|o| self.reg.unit_types[o.ut].melee_pen).fold(-1.0f32, f32::max)
+                        } else {
+                            self.hit_pen
+                        };
+                        let armour = if hit_pen >= 0.0 && matches!(cause, Cause::Melee | Cause::Impact | Cause::Fire) {
                             let melee = cause != Cause::Fire;
                             let pr = |p: &crate::data::Protection| if melee { (p.melee + 0.5 * p.shield).min(0.97) } else { (p.missile + p.shield).min(0.97) };
-                            let mine = self.cmds[ci].all_elements.iter().map(|&e| pr(&self.reg.unit_types[self.els[e].ut].protection)).fold(0.0f32, f32::max);
+                            let mine = if self.tun.lead_harness_k >= 2.0 {
+                                // (lead_harness_k 2) the best harness of his army, not only of his own command
+                                let sd = self.cmds[ci].side;
+                                self.els.iter().filter(|e| e.side == sd).map(|e| pr(&self.reg.unit_types[e.ut].protection)).fold(0.0f32, f32::max)
+                            } else {
+                                self.cmds[ci].all_elements.iter().map(|&e| pr(&self.reg.unit_types[self.els[e].ut].protection)).fold(0.0f32, f32::max)
+                            };
                             let theirs = pr(&self.reg.unit_types[self.els[ti].ut].protection);
-                            let dt = defeat_prob(self.hit_pen, theirs);
-                            if dt > 1e-4 && mine > theirs { (defeat_prob(self.hit_pen, mine) / dt).min(1.0) } else { 1.0 }
+                            let dt = defeat_prob(hit_pen, theirs);
+                            if dt > 1e-4 && mine > theirs { (defeat_prob(hit_pen, mine) / dt).min(1.0) } else { 1.0 }
                         } else {
                             1.0
                         };
