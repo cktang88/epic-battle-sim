@@ -1933,7 +1933,10 @@ pub struct Tuning {
     pub klisis_k: f32,
     /// (sq_rect_k, lattice_k 3) 1 = a square's cells stand round the perimeter of its box as it is
     /// (width x depth), not of a square of side = width: a body changing into square keeps a long
-    /// rectangular box for minutes and its cells stood far outside it. 0 = old.
+    /// rectangular box for minutes and its cells stood far outside it. 0 = old. Default 1
+    /// (2026-12-09): micro test sq_rect.rs (87 x 10 m box: cells 0.0 m outside vs 36.5 m at 0); 15 x 2
+    /// seeds 78.85 -> 78.45 (Austerlitz -3.4, Waterloo -2.7, the only battles with squares); inv 0
+    /// (switch_debug_movement_report.md).
     pub sq_rect_k: f32,
     /// (relief_pass_k) 1 = in a relief by passage of lines the relieving body R is not counted as an
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
@@ -3522,7 +3525,7 @@ impl Default for Tuning {
             last_line_k: 0.0,
             last_line_fresh: 0.10,
             elite_src_k: 0.0,
-            sq_rect_k: 0.0,
+            sq_rect_k: 1.0,
             order_face_k: 0.0,
             nerve_state_k: 0.0,
             press_order_k: 0.0,

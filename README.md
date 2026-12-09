@@ -763,7 +763,6 @@ have to change first.
 | `near_level_k` | Cannae's Libyan wheel fires only when the Romans are level with them | Cannae 76.2 -> 76.4, inside noise: the pocket fails on the frontal exchange, not the trigger |
 | `klisis_k` | deep blocks face to the flank man by man (the Libyans at Cannae) | fixes the turn (29 -> 40 deg) but Cannae 75.3; the legions never get between the Libyans |
 | `cav_overlap_k` | the wider horse line wraps the narrower's flank | Cowpens 67.1 -> 70.0 alone, but its first gate chunk was -17.6 at 4 seeds (Hastings, Agincourt, Cynoscephalae); never gated in full |
-| `sq_rect_k` | a square's cells stand round its own box while it forms | gate +0.7, but the facing audit at Austerlitz and Waterloo got worse |
 | `lat_push_k` | a body driving on leans its weight on the friend ahead | 15 x 4 -10.9; does not raise Cannae's pressing mass |
 | `lat_lean_k` | a friend's ranks behind add to the push, found by cells | 15 x 4 -2.9; its 24-seed gate never ran; stale sideways facings at Pydna |
 | `router_geo_k`, `lead_size_k` | fugitives disorder only the files they stand on; a subordinate leader's death shock from morale_cohesion.md 9.1 | together, gate on the 70fa4d7 defaults: 15 x 24 -5.6 (Hastings 68.6 -> 71.2; Leuctra -5.2, Agincourt -3.3, where the French then win 4/8), inv 0, but realism `xself` and the facing counts worse beyond noise (circ_hastings_report.md, Deep pass 6) |
@@ -776,7 +775,6 @@ have to change first.
 | `charge_screen_k` | a charge waits behind a friend standing across its way | facing and idle audits worse; exposed a movement stall at Cannae |
 | `wing_pursuit_k`, `recall_rear_k` | victorious horse pursues while its horses last; comes back onto the enemy's rear | Gaugamela face3 34.6 -> 39.5; Zama -4.8; a line does not turn on horse behind it that is not coming at it |
 | `axis_keep_k` | close-order foot lets a foe drawing off its axis go | neutral (-0.5) but Cowpens face3 20 -> 25% and Howard engaged too early |
-| `pin_behind_k` | only a friend truly behind pins a body losing the shove | neutral (-1.1) but Leuctra 66.1 -> 62.3 |
 | `chief_rally_k` | the C-in-C rides to his fugitives and rallies them where they run | -50 at 4 seeds before limits; still Cynoscephalae -8.3, Leuctra -3.9 |
 | `face_k` | a formed body changes front to a threat | gate WORSE, -24 |
 | `second_front_k` | cells re-face to meet flank and rear threats | hands Cannae to the Romans; with a turning cost Pharsalus and Leuctra fail |

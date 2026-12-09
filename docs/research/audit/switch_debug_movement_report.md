@@ -37,6 +37,12 @@ while giving ground (Asclepiodotus 10.1-4, Arrian Tactica 21, Polybius 18.32.3-4
   today's engine (retire_face_k and nobay_k 2 since, 31f67d2). `howard_contact` comes earlier (median 2792 ->
   1332 s): the British companies no longer wheel after the retiring militia and march on along their axis to
   Howard. That is the mechanism doing what it claims; the old later contact was the companies' chase.
+- 15 x 2 (bs on fbe727d): mean 79.91 -> 79.81 (-0.1). Hastings +7.2, Waterloo +2.6, Thermopylae +1.5;
+  Leuctra -4.0, Austerlitz -2.2, Cowpens -2.2 (2-seed noise is 3-9 a battle). BSIM_DEBUG_AXISKEEP (added) counts
+  the firings: Leuctra s1 0, s2 16 (allied hoplites letting the refused Boeotian wing draw off at 46-93 deg, the
+  column letting Lacedaemonian horse go, the Sacred Band letting a mora behind it go); Hastings s2 16
+  (Franco-Flemish infantry letting the fyrd go). Leuctra's -4.0 is a trajectory change from a handful of
+  decisions, not a pattern.
 
 ## keep_arr_k and keep_dress_k: a composition bug
 
@@ -62,3 +68,20 @@ the camp); with the refuge marked `embark` (ships to board, not a camp) the swit
 Scenarios with a non-ship refuge: Hydaspes (the Indian left horse's refuge at its own elephants, Arrian 5.17.2)
 and Pharsalus (Labienus' horse, off the map). No battle has a side camp as refuge today, so the switch acts at
 Hydaspes only, where Arrian has the horse rally at the elephants (5.17.4).
+
+## Smoke runs (15 battles x seeds 1-2, invariants in the same runs: BSIM_EVAL_INV)
+
+Base: main 3251bed + df236bf (bs_m3; main had moved: era_k removed, near_level_k on). Base mean 78.85, inv 0/30.
+
+## sq_rect_k: flipped on
+
+Micro test sq_rect.rs: cells of a square with an 87 x 10 m box stand 0.0 m outside it (36.5 m at 0). 15 x 2:
+78.85 -> 78.45; only Austerlitz (-3.4) and Waterloo (-2.7) change, the two battles with squares (the others
+byte-identical). inv 0/30. The handoff from S4 (Waterloo s3 friend overlap with the all-on set) does not occur
+with sq_rect_k alone: Waterloo s3 inv 0. Reading the code, the likely mechanism is elsewhere: while a body
+changes into square it is still a lattice body (its old formation), so reshape_to checks its growing box
+against a lattice friend's box, but the moment it completes it is all-round, the pair becomes `lat_mixed` and
+inv measures it by cells; a friend's cells standing outside its box then overlap the new square. Open item
+(not reproduced alone): check reshape_to against the friend's cells when the target formation is all-round.
+The README's "facing audit at Austerlitz and Waterloo worse" was a comparison of two different mains (d1d5051
+note in the originating commit).
