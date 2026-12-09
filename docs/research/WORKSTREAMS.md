@@ -36,6 +36,11 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- (from S4 to S5) The Waterloo s3 friend overlap blamed on `lat_push_k` (combined_switches_report.md) is `sq_rect_k`'s:
+  2/3rd Foot Guards forming square (w 37.2 x d 26.8 -> 32.0 x 32.0 over 20 s, 'Moving') next to 3rd Line Bn KGL
+  (Hold); inv reads -2.32 m on the tick the square completes (t 17774, onset 'reshape'). All-on minus sq_rect_k: 0;
+  `lat_push_k` alone, 15 x seeds 1-4: 0 (it only shifts the run onto this path; no lat_push displacement touches
+  either body after t 17500). Reproduce: all-on set of that report on main 603cab8, `battlesim inv` Waterloo s3.
 - (from S6, for S3) Austerlitz: the standing army drain (m_army_drain x side demoralization, ~1.0 before the break
   and ~1.8 after) routs the Allied left 4-6 km from the centre within 5-15 min, out of contact (Rjazan Musketeers
   0.62 -> 0 in 7 min); with break_news_k the left is never beaten (Austerlitz 72.6). `break_word_k` (landed at 0,
