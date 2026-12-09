@@ -1845,17 +1845,6 @@ pub struct Tuning {
     /// retire_face_k, which steps the retiring body back facing the bayonets until clear (alone, 2
     /// faced about in contact and was caught from behind).
     pub nobay_k: f32,
-    /// (pin_behind_k) 1 = a body losing the shove counts as pinned by its own ranks (room_behind:
-    /// no step back, no ground cost under push_ground_room) only when the pressing friend stands
-    /// behind it -- centre more than half its depth behind, within its frontage, its front toward
-    /// the enemy -- as the rule's sources describe: the rear ranks pressing on the front (Polybius
-    /// 18.30.4), the Persians driven on from behind (Hdt. 7.223), the following French battles at
-    /// Agincourt (compression_crush.md). A neighbour abreast in the line whose corner the probe
-    /// touches, or a friend charging across its back, is not that press: the body is being driven
-    /// back ('pushed back', Xen. Hell. 6.4.14) and pays for the ground as any other. 0 = old. Not
-    /// adopted: pod A/B neutral at 24 seeds (sum -1.1, threshold 16) but Leuctra 66.1 -> 62.3
-    /// (circ_leuctra_report.md, dm_ section).
-    pub pin_behind_k: f32,
     /// (helpless_k) 1 = foot in melee packed by the press (press_k `packed`, the share of its men with
     /// no room to strike) takes the unanswered-harm drain m_unanswered on that share, as under fire
     /// it cannot answer, counted once with the fire term (the larger). Du Picq, Battle Studies (lines
@@ -2001,7 +1990,8 @@ pub struct Tuning {
     /// (bend_k) 1 = a body losing the shove whose step back is blocked by a formed friend abreast
     /// (beside it, not behind) gives ground along that friend's side, the line bending at the
     /// junction (combat.rs bend_step; never onto a friend's ground), and only a friend behind it pins
-    /// it (room_behind, as pin_behind_k). Plut. Aem. 20.4, Livy 44.41.6-7 (parts of a line pushed
+    /// it (room_behind: the friend's centre more than half this body's depth behind, within its
+    /// frontage, its front toward the enemy; this replaced the earlier pin_behind_k, deleted 2026-12-09). Plut. Aem. 20.4, Livy 44.41.6-7 (parts of a line pushed
     /// back while others press on); Polybius 18.30.4 and Hdt. 7.223 for the pin from behind.
     /// Leuctra: the Spartiates' step back was blocked by the morae beside them 1,190-2,597 times a
     /// run (circ_leuctra_report.md 6). Default 1 with press_wall_k, which removes the Zama seed 1
@@ -3744,7 +3734,6 @@ impl Default for Tuning {
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,
             nobay_k: 2.0,
-            pin_behind_k: 0.0,
             helpless_k: 1.0,
             retire_face_k: 1.0,
             pedem_oblique_k: 1.0,
