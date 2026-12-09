@@ -824,6 +824,7 @@ pub struct Tuning {
     /// Hipparchicus 8.23-25; Arrian 5.17.1-2 the Indian horse rallied and charged again; Polybius
     /// 3.115 / Livy 22.47 the Roman and Carthaginian horse at Cannae). Unlike elite_demor_cap, a body
     /// that breaks for good (Zama's Carthaginian lines, the Guard at Waterloo) still counts in full.
+    /// Default 1 (C6, 2026-12-09): 15 x 2 78.8 -> 79.1 (only Austerlitz +1.0, Waterloo +3.4 move); inv 0.
     pub elite_rally_k: f32,
     /// (refuse_fire_fix) 1 = the +0.05 refusal chance for "a volley at close range staggers the
     /// charge" is triggered by fire the CHARGING horse is receiving (its own incoming_tick), as the
@@ -3345,7 +3346,7 @@ impl Default for Tuning {
             elite_demor_cap: 0.3,
             elite_cap_mode: 1.0,
             cav_shun_eleph: 100.0,
-            elite_rally_k: 0.0,
+            elite_rally_k: 1.0,
             refuse_fire_fix: 0.0,
             mor_cap_fix: 0.0,
             mor_relax: 0.0,
