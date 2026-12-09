@@ -1864,16 +1864,10 @@ impl World {
                     };
                     let d = s * (0.8 + 0.4 * fired) * tdef * hedge * t_imp;
                     let r = a / (a + d).max(1e-3);
-                    // Before firearms there is no killing volley at the moment of contact: close-order
-                    // shielded bodies were built to receive a charge and usually did collide (Hanson,
-                    // Sabin); breaking before contact was the exception, mostly of loose or light troops.
-                    let tf = &self.reg.formations[self.els[ti].form];
-                    let pre_gunpowder = matches!(self.era, crate::scenario::Era::Ancient | crate::scenario::Era::Medieval);
-                    let tu = &self.reg.unit_types[self.els[ti].ut];
-                    let heavy = tu.protection.melee >= 0.4 || tu.protection.shield >= 0.15;
-                    let _ = tf;
-                    let era_k = if pre_gunpowder && heavy && !horse_t { 0.35 } else { 1.0 };
-                    let mut p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k * era_k).clamp(0.0, 0.9);
+                    // (fudge removed 2026-12-09, fudge_inventory.md B: an unsourced era_k 0.35 cut this for
+                    // pre-gunpowder heavy foot. That no volley kills at contact before firearms is already
+                    // in `d` through `fired`; the size 0.35 had no source.)
+                    let mut p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k).clamp(0.0, 0.9);
                     // (ha_disengage) horse archers charged by foot ride off, they are not routed by it
                     if self.tun.ha_disengage > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(ti, false) {
                         p_break = 0.0;
@@ -1882,16 +1876,8 @@ impl World {
                     // came to grips (Hdt 6.112: the Athenians "charged the barbarians at a run" and
                     // fought hand to hand, 6.113). Faltering short to trade fire is the musket age's
                     // (du Picq); a body with no missiles has no fire to halt and open.
-                    let au = &self.reg.unit_types[self.els[i].ut];
-                    let a_heavy = au.protection.melee >= 0.4 || au.protection.shield >= 0.15;
-                    let falter_k = if !pre_gunpowder || self.tun.attacker_era_k <= 0.0 {
-                        1.0
-                    } else if self.max_range(i) <= 0.0 && a_heavy {
-                        0.35 * self.tun.attacker_era_k + (1.0 - self.tun.attacker_era_k)
-                    } else {
-                        1.0
-                    };
-                    let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9) * falter_k;
+                    // (fudge removed: the same 0.35 cut the falter of such an attacker, attacker_era_k)
+                    let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
                     // (unwilling_k) the share of the men without the will to close halts short: a
                     // charge not pressed home neither goes in nor breaks the enemy (Hdt. 9.67)
                     let will = self.will_to_close(i, ti);
@@ -1904,8 +1890,8 @@ impl World {
                     let (p_break, p_falter) = if will < 1.0 { (p_break * will, 1.0 - (1.0 - p_falter) * will) } else { (p_break, p_falter) };
                     let roll = rng.f32();
                     if crate::dbg_env("BSIM_DEBUG_CHARGE").is_some() {
-                        eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} t_imp={:.2} | r={:.2} era_k={} p_break={:.2} p_falter={:.2} roll={:.2}",
-                            self.t, self.els[i].name, self.els[ti].name, asp, sa, shock, terror, self.els[i].cohesion, a, s, fired, tdef, hedge, d, t_imp, r, era_k, p_break, p_falter, roll);
+                        eprintln!("charge t={:.0} {} -> {} asp={:?} sa={:.2} shock={:.2} terror={:.2} coh={:.2} a={:.2} | s={:.2} fired={} tdef={:.2} hedge={:.2} d={:.2} t_imp={:.2} | r={:.2} p_break={:.2} p_falter={:.2} roll={:.2}",
+                            self.t, self.els[i].name, self.els[ti].name, asp, sa, shock, terror, self.els[i].cohesion, a, s, fired, tdef, hedge, d, t_imp, r, p_break, p_falter, roll);
                     }
                     if roll < p_break {
                         self.break_before(i, ti, false);

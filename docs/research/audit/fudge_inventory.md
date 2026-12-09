@@ -170,3 +170,4 @@ clocks (S2); Cowpens data and clocks (S5).
 
 | # | Commit | Item | 8-seed sum (15 battles) | Battles moved > 3 | Notes |
 |---|---|---|---|---|---|
+| 1 | (this commit) | `era_k` 0.35 (combat.rs) and its reuse `attacker_era_k` (tuning.rs, deleted) | **-9.3** (mean 80.1 -> 79.5; 15 x seeds 1-8 against main f3015e7) | Leuctra 80.6 -> 75.0, Thermopylae 89.5 -> 86.5 | inv 0/60, cargo test ok. Trace (Leuctra s1): the Spartiates' p_break before contact against the Theban column 0.08 -> 0.24, the allied hoplites' 0.26 -> 0.59. Xenophon (Hell. 6.4.13-14) has the Spartans meet the charge hand to hand, so the loss shows what era_k was patching: the unsourced break-before-contact law itself (r thresholds 0.45/0.55, slope x2, cap 0.9; table B row 2). That law is next to be re-derived. |

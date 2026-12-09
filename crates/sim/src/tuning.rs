@@ -70,9 +70,6 @@ pub struct Tuning {
     /// Default 1 (adopted: local 15 x 24 seeds +0.3, neutral; Thermopylae +2.6; inv 0 on 15 x 1-4;
     /// audit seeds 1-2 no worse; circ_thermopylae_report.md 12).
     pub own_melee_k: f32,
-    /// 1 = pre-gunpowder heavy foot without missiles falters short of a charge at the same reduced
-    /// rate (0.35) that a heavy defender breaks before contact; 0 = off.
-    pub attacker_era_k: f32,
     /// (chief_leaves) 1 = a `leave_field` order marked `with_chief` takes the side's commander-in-chief
     /// off the field with that command: he counts as fled (the army's resolve to stand is no longer
     /// his, and his flight shakes it as a coward general's does). Pompey, seeing his horse routed,
@@ -3335,7 +3332,6 @@ impl Default for Tuning {
             field_wounded_k: 0.0,
             last_wounded_k: 0.0,
             own_melee_k: 1.0,
-            attacker_era_k: 1.0,
             chief_leaves: 1.0,
             support_lateral: 1.0,
             plan_waits: 2.0,
