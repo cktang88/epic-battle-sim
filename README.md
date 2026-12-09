@@ -791,11 +791,12 @@ them; at 0 they change nothing.
 - Deleted 2026-12-09 (C2): `router_mor_k`, the old direct morale write of fugitives passing through a friend (its
   default 0 was already the corrected form, cohesion only; the fear is the contagion term's).
 - Deleted 2026-12-09 (C6, report 4): `field_wounded_k` (no sourced fraction), `unans_harm_k` (the harm is
-  m_loss_k's), `bout_shock_k` (the bout's step back is ground given, push_ground_k's). Still to decide:
-  `foot_pursuit_k`, `elite_rally_k`.
-- Older geometry and movement fixes never re-tested on the cell lattice: `cof_k`, `fire_ranks_k`,
-  `offmap_pursuit_k`, `line_face_k`, `line_charge_k`, `slot_width_k`, `pursuit_anchor_k`, `dress_abreast_k`,
-  `relief_pass_k`. The review's advice: remove unless an open BATTLE_TODO item depends on one.
+  m_loss_k's), `bout_shock_k` (the bout's step back is ground given, push_ground_k's). On since 2026-12-09
+  (C6): `foot_pursuit_k`, `elite_rally_k`.
+- Older geometry and movement fixes, re-tested on the cell lattice 2026-12-09 (C6, report 2): on `line_face_k`,
+  `line_charge_k`, `relief_pass_k`; deleted `offmap_pursuit_k`; held `dress_abreast_k` (a Gaugamela inv overlap
+  with line_face/line_charge, handed off); `cof_k`, `fire_ranks_k`, `slot_width_k`, `pursuit_anchor_k` see the
+  report.
 
 **4. Sourced physics waiting for one decision.**
 - `depth_phys_k`: the depth law of the shove from Fruin's measured pushes. It would replace `depth_k`, and two

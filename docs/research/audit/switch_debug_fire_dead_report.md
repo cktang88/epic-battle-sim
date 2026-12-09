@@ -145,3 +145,24 @@ inv 15 x seeds 1-2 with eff merge + graze + prone: 0 violations.
 
 Open: the reverse_slope micro still loses 16% in 30 minutes behind a crest (expected a few %); half of it is the
 howitzer shell, which neither graze nor prone touches. Handed on (BATTLE_TODO).
+
+### relief_pass_k: flipped (a bug fix with no number)
+
+R, the relieving body, was counted as an obstacle in F's way back, though F is not counted in R's way forward
+(Livy 8.8.9-10; Polybius 18.30.6-8). 15 x 2: every battle identical (no relief decision turned on it at seeds
+1-2). On.
+
+### elite_rally_k (step 4): flipped
+
+With elite_cap_mode 1 (on) the elite cap is for horse only, and an elite foot body adds the "La Garde recule"
+shock on every rout. elite_rally_k counts it once while the body is out and withdraws it when it rallies: a
+double count removed. 15 x 2: 78.8 -> 79.1; only Austerlitz (+1.0) and Waterloo (+3.4) move. inv 0.
+
+### Inv and the dress_abreast_k hold
+
+inv 15 x 1-2: foot_pursuit_k + line_face_k + line_charge_k 0 violations; eff merge + graze_k + prone_k 0;
+elite_rally_k (Austerlitz, Waterloo) 0. Adding dress_abreast_k to the first set gives one: Gaugamela s1, Indian
+elephants (15) and Immortals/Guard 2 overlapping 1.3-1.5 m for 248 ticks from t 4570 (onset reshape; the
+elephants locked in melee). Each of dress_abreast_k and line_face/line_charge alone is clean there. Since the
+overlap is a reshaping body not kept off a locked beast body (phys.rs, not this switch's code), dress_abreast_k
+waits on that fix (BATTLE_TODO handoff) and stays 0.
