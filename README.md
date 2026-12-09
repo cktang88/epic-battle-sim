@@ -332,24 +332,22 @@ python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-o
 
 The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
 
-Measured values at the current defaults (main at 3427178; the engine's defaults have not changed since the cell
-lattice, collapse and objective switches went on on 2026-12-06), 15 battles x seeds 1-24, one local build. Noise is
-about ±2.5 per battle at 24 seeds. The mean is 78.6, the same as the previous table (16 seeds at eb95df5), but the
-battles moved: the cell lattice (+9.0 against the box over 15 x 24) and the collapse and objective switches lifted
-Thermopylae, Leuctra and Marathon and cost Pydna, Pharsalus and Cowpens.
+Measured values at the current defaults (main at 70fa4d7, which switched on group 1 of the off switches and
+footing; docs/research/audit/combined_switches_report.md), 15 battles x seeds 1-24, paired chunk by chunk with the
+previous defaults. Noise is about ±2.5 per battle at 24 seeds. The mean is 79.5, up from 78.6.
 
-| Battle | Fidelity | | Battle | Fidelity |
-|---|---|---|---|---|
-| Thermopylae | 88.2 | | Cynoscephalae | 78.3 |
-| Marathon | 85.2 | | Austerlitz | 77.1 |
-| Pydna | 83.3 | | Leuctra | 76.3 |
-| Gaugamela | 82.3 | | Cannae | 76.2 |
-| Pharsalus | 81.2 | | Hydaspes | 74.8 |
-| Agincourt | 81.1 | | Cowpens | 67.2 |
-| Waterloo | 81.1 | | Hastings | 66.8 |
-| Zama | 80.4 | | **Mean** | **78.6** |
+| Battle | Fidelity | Change | | Battle | Fidelity | Change |
+|---|---|---|---|---|---|---|
+| Thermopylae | 89.1 | +0.9 | | Cynoscephalae | 79.5 | +1.1 |
+| Marathon | 86.0 | +0.8 | | Leuctra | 79.1 | +2.9 |
+| Agincourt | 84.4 | +3.3 | | Cannae | 75.5 | -0.7 |
+| Gaugamela | 83.5 | +1.2 | | Hydaspes | 75.5 | +0.7 |
+| Pydna | 82.8 | -0.5 | | Austerlitz | 74.6 | -2.5 |
+| Waterloo | 81.5 | +0.4 | | Cowpens | 69.9 | +2.7 |
+| Pharsalus | 81.1 | -0.1 | | Hastings | 68.6 | +1.8 |
+| Zama | 80.9 | +0.5 | | **Mean** | **79.5** | **+0.9** |
 
-By aspect (suite means): setup 97.0, event 93.1, physical 92.5, objective 92.1, losses 77.0, position 75.3,
+Under the previous defaults (3427178, the same seeds): By aspect (suite means): setup 97.0, event 93.1, physical 92.5, objective 92.1, losses 77.0, position 75.3,
 leaders 74.9, contact 67.1, disposition 59.8. The worst single checkpoints are Hastings' English break (never in its
 16:00-18:30 window: 5.4 points of that battle), Cleombrotus falling at Leuctra (3.4), Hydaspes' Indian foot at 09:00
 (3.2), Hastings' long assault (3.2) and the tribune's position at Cynoscephalae (3.0).
@@ -646,22 +644,28 @@ heldout/           held-out validation battles and results
 
 ### Where things stand (2026-12-07)
 
-Mean battle fidelity 78.6 over 15 battles x 24 seeds (table above). Two battles are at 85 or above (Thermopylae
-88.2, Marathon 85.2); the goal is all fifteen. The lowest are Hastings (66.8), Cowpens (67.2), Hydaspes (74.8),
-Cannae (76.2) and Leuctra (76.3).
+Mean battle fidelity 79.5 over 15 battles x 24 seeds (table above). Three battles are at 85 or above
+(Thermopylae 89.1, Marathon 86.0, and Agincourt is close at 84.4); the goal is all fifteen. The lowest are Hastings
+(68.6), Cowpens (69.9), Austerlitz (74.6), Cannae (75.5) and Hydaspes (75.5).
 
-**Ready but held at 0.** Each of these passed the 15 x 24 score gate (threshold ±16) with zero invariant failures,
-but one or more realism or formation audit counters rose by an amount inside 4-seed noise. The flip rule asks
-"no worse" on every counter, so they stay off until the rule is settled (an open question to the owner: count a
-counter as worse only past twice its seed spread, on 8 audit seeds):
-- `post_stay_k` (a front-fighting leader stays with his own body): +2.9; Hastings 66.8 -> 70.0, William lives
-  24/24 instead of 16/24 (circ_hastings_report.md, Deep pass 3).
-- `retire_round_k` + `recharge_k` + `impact_rel_k` (militia retire round the end of a line; no re-charge at the run
-  of a body falling back): +2.7; Cowpens 67.1 -> 71.4, US wins 22/24 (circ_cowpens_report.md, Deep pass 2).
-- The post-break set `obj_done_k` 6 + `sup_mutual_k` 2 + `sup_cycle_k` 2 + `line_change_k` 1 (winners stop standing
-  on a taken place or a fled enemy; halted bodies take their neighbour's front; lines change front by
-  subdivisions, the phalanx countermarches): +0.4; formation faults down a third, realism better on six counters
-  and worse on three by 1-3 events in 60 runs; Leuctra +3.0, Austerlitz -1.6, Hastings -1.7.
+**Switched on 2026-12-09 (70fa4d7).** The sets that had passed the score gate alone but were held by the audit
+rule, together with footing, were gated as one set: +12.5 over 15 x 24, zero invariant violations, formation
+faults down (FAR .052 -> .034), and no realism counter worse beyond its noise
+(docs/research/audit/combined_switches_report.md). They are now defaults:
+- `post_stay_k` (a front-fighting leader stays with his own body: William no longer dies riding between
+  twelve knight bodies).
+- `retire_round_k`, `recharge_k`, `impact_rel_k` (Cowpens' militia go round the end of Howard's line; a body
+  giving ground is followed, not re-charged at the run; a charge's impact uses the closing speed).
+- `obj_done_k` 6, `sup_mutual_k` 2, `sup_cycle_k` 2, `line_change_k` 1 (winners stop standing on a taken place
+  or before a fled enemy; halted bodies take their neighbour's front; lines change front by subdivisions and the
+  phalanx countermarches).
+- `footing_k` (the footing of wet, soft ground).
+Turning on every off switch at once was also tried and is clearly worse (-41 at four seeds; the same report).
+
+**Six parallel sessions** now work on separate machines (docs/research/WORKFLOW.md has the shared rules and
+the gate script): forward selection of the remaining off switches on top of the new defaults; Hastings' wall;
+Zama's army break; Cannae's frontal exchange; Cowpens' low-loss British collapse; Austerlitz's timing with
+Hydaspes and Leuctra.
 
 **Found this round, not yet scoring:**
 - **Room to strike** (`strike_room_k` 1-3, Polybius 18.30, 3.114): the men who can strike along a metre of front are
@@ -683,7 +687,7 @@ counter as worse only past twice its seed spread, on 8 audit seeds):
 
 ### Switches that are off, and why
 
-81 switches in `crates/sim/src/tuning.rs` default to 0 (off). Each was landed off so that the default engine is
+72 switches in `crates/sim/src/tuning.rs` default to 0 (off) since 70fa4d7. Each was landed off so that the default engine is
 byte-identical until a gate says otherwise. They fall into five groups. The adoption rule for all of them: 15 x 24
 score gate within ±16, zero invariant failures, realism and formation audits no worse, target battle up.
 
@@ -693,20 +697,8 @@ at once score clearly worse than the defaults (-41 summed over 15 battles at see
 for its two halves on top of group 1). Group 1 + footing reads +4.6 at 4 seeds, the only positive combination;
 its 24-seed run is next.
 
-**1. Passed the score gate; held only by the audit rule.** Each is waiting on the open question of whether an
-audit counter that rises within seed noise counts as worse.
-- `post_stay_k` (a leader stays with his own body while it fights): +2.9, Hastings 66.8 -> 70.0. Realism counters
-  inside two standard errors; formation crowding .051 -> .054. It was flipped on (1bbe65d) and turned back off
-  (ec2f3c5) to keep the rule the same for every switch. Its tuning.rs comment still says "Default 1"; the value is 0.
-- `retire_round_k` + `recharge_k` + `impact_rel_k` (Cowpens militia go round the end of Howard's line; a body
-  giving ground is followed, not re-charged at the run; a charge's impact uses the closing speed): +2.7, Cowpens
-  +4.2. Realism idle_off 4.12 -> 5.44 and melee_far up; formation FAR .106 -> .121 (Marathon alone swings .19 to
-  .01 between seed sets).
-- The post-break set `obj_done_k` 6 + `sup_mutual_k` 2 + `sup_cycle_k` 2 + `line_change_k` 1: +0.4, formation
-  faults down a third, realism better on six counters, worse on three by 1-3 events in 60 runs (holes at Cannae
-  and Pharsalus, three idle horse bodies drifting, elephants' cells inside hypaspists at Hydaspes). Austerlitz
-  -1.6 (no single switch owns it; the scenario's scripted 12:00 turn conflicts with its 13:30 contact
-  checkpoint) and Hastings -1.7 (William's death falls on other seeds; his exposure is unchanged).
+**1. Passed the score gate; held only by the audit rule.** All of this group, with footing, is now on by
+default (70fa4d7, see above).
 
 **2. Tested and worse, or the target battle went down.** Kept for the trace they record; most name what would
 have to change first.
@@ -760,12 +752,10 @@ them; at 0 they change nothing.
 - `rev_slope_k`, `prone_k`, `eff_range_k`: reverse slopes, men lying down under roundshot, rifles' own range.
   Merge `rev_slope_k` into `graze_k` and `eff_range_k` with the half-hit range before gating.
 
-**5. Not on main at all.** `footing_k` (mud and wet ground underfoot) passed its 24-seed gate at +6.2 with inv 0,
-but formation crowding rises at Hastings and Marathon (bodies halting touching a mud-slowed body ahead). It lives only on a local
-branch (`p10ft`, worktree /tmp/claude-0/lat10f), not pushed. Waterloo's ground, Hydaspes' clay and vegetation patches queue behind it.
+**5. Footing** (`footing_k`) is on main and, since 70fa4d7, on by default.
 
 **Next, in order:**
-1. Settle the audit noise rule, then flip the three ready sets above and re-run the table.
+1. Done 2026-12-09: the three ready sets and footing are on (70fa4d7). Items 2-7 are now each a parallel session.
 2. Zama: an army-break rule that holds while a formed, fresh line stands (with Pharsalus, Gaugamela and
    Austerlitz still breaking), then remove the second line's unsourced elite rating; then re-gate room to strike.
 3. Hastings: the wall's endurance (gap creep, fugitives' route, what counts as answering fire), the brothers'
@@ -775,6 +765,8 @@ branch (`p10ft`, worktree /tmp/claude-0/lat10f), not pushed. Waterloo's ground, 
 6. Austerlitz: the scripted 12:00 turn against the 13:30-14:15 contact checkpoint (scenario timing).
 7. Hydaspes and Leuctra deep passes; Cleombrotus' death; elephants' cells inside infantry in melee.
 8. Held-out re-run, and the performance of the cell lattice (about 2x the box).
+9. Land the `.dhypot` fix: six lines of the now-default switches call the platform `hypot`, which can differ
+   between the native and WASM builds (`fmath_guard` test fails on main).
 
 
 **Recently adopted** (all now defaults; reports in `docs/research/audit/` unless noted, open items in

@@ -5,7 +5,7 @@ did not pass alone. Would they, switched on together, make the battles better or
 Groups as in the README's "Switches that are off, and why": 1 (passed the gate, held by the audit rule),
 2 (tested and worse), 4 (sourced fire physics), 5 (footing). Group 3 (superseded or dead) was left out.
 
-**Answer so far: no.** Together they are worse than the default engine, and worse than group 1 alone. The
+**Answer: no for everything at once; yes for group 1 with footing, now the defaults (70fa4d7).** Together they are worse than the default engine, and worse than group 1 alone. The
 losses of the group 2 switches add up rather than cancel. Footing is the one addition that does not hurt.
 
 ## Setup
@@ -121,7 +121,10 @@ gains +3.3. Its invariants and realism and formation audits are running next.
 
 ## Next
 
-- Running: g1ft's invariants (15 x seeds 1-4) and audits (realism --cells with outlines, formation).
+- g1ft passed the whole gate: invariants 0 of 60 runs; formation FAR .052 -> .034, CLUTTERED .051 -> .043,
+  MISFACED .025 -> .023; realism --cells (outlines), sum over battles with 2 se: holes -3.0 (2.1, better),
+  spread +18.1 (19.2), face +2.9 (8.5), face3 +4.1 (6.0), idle_off +0.35 (0.97), xcell_f +0.025 (0.048): none
+  worse beyond its noise. **Switched on as the defaults in 70fa4d7.**
 - Not worth more runs: the full set and the group 2 switches. To use any of them, fix the fault each one's
   entry in the README names, then gate it alone.
 

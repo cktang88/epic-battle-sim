@@ -51,9 +51,6 @@ why; update it when a default changes.
 
 ## Current state (2026-12-09)
 
-- Defaults: mean battle fidelity 78.6 over 15 x 24 seeds (README table).
-- Group 1 of the README's off switches (`post_stay_k` 1, `retire_round_k` 1, `recharge_k` 1, `impact_rel_k` 1,
-  `obj_done_k` 6, `sup_mutual_k` 2, `sup_cycle_k` 2, `line_change_k` 1) plus `footing_k` 1 scores +12.5 over
-  15 x 24 (mean 79.5), with 0 invariant violations; its audits are in
-  `docs/research/audit/combined_switches_report.md`. Measure new switches on top of it as well as on the
-  defaults until it is adopted.
+- Defaults since 70fa4d7: group 1 of the README's off switches plus `footing_k` are on. Mean battle fidelity 79.5
+  over 15 x 24 seeds (README table). `scripts/gate/candidate_g1ft.json` is now redundant: measure against plain
+  defaults.
