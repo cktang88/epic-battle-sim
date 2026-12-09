@@ -3,6 +3,11 @@
 Several Claude Code sessions work on this repository in parallel, each on its own machine. Follow this so
 their work lands cleanly and stays comparable.
 
+## Who works on what
+
+`docs/research/WORKSTREAMS.md` lists each session's workstream and what it owns. Read it before starting, stay
+inside your own area, and put anything you find in another's area under its Handoffs list.
+
 ## Goal and principles
 
 - Goal: every one of the 15 training battles at 85 or above on battle fidelity (`battlesim eval`), with the

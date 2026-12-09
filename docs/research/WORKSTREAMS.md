@@ -1,0 +1,29 @@
+# Workstreams: who is on what (read before starting work)
+
+Parallel sessions each own one workstream. Before starting something new, check this list: do not take up a
+battle, mechanism or switch another session owns. If your work turns up something in another session's area,
+write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
+workstream when one finishes.
+
+## Active (2026-12-09)
+
+| Session | Workstream | Owns (do not touch elsewhere) | Report |
+|---|---|---|---|
+| S1 forward selection | Screen the remaining off switches (README groups 2 and 4) one at a time on top of the defaults; confirm at 24 seeds; greedy set | Flipping group 2/4 switches; the combined-switch measurements | audit/forward_selection_report.md |
+| S2 Hastings | Shield wall endurance: gap creep, fugitives' route, answering fire, leader deaths | Hastings scenario; router_geo_k, lead_size_k, hold_station_k, helpless_geo_k, barred_act closing | audit/circ_hastings_report.md (Deep pass 6) |
+| S3 Zama / army break | The army-break rule with an untouched reserve; the second line's elite rating; then strike_room_k | Army-break rule (morale.rs army terms); Zama scenario; strike_room_k | audit/army_break_report.md |
+| S4 Cannae | The frontal exchange, the crescent's give, the pocket | Cannae scenario; melee exchange inputs (fatigue per striker, crush, depth); near_level_k, klisis_k | audit/cannae_exchange_report.md |
+| S5 Cowpens | British companies breaking at low loss (musket-era morale and cohesion) | Cowpens scenario; morale/cohesion drain at low loss | audit/circ_cowpens_report.md (Deep pass 3) |
+| S6 Austerlitz, Hydaspes, Leuctra | Austerlitz's turn timing (the one battle the new defaults lowered); Hydaspes' foot and first contact; Cleombrotus' death | Those three scenarios | audit/austerlitz_hydaspes_leuctra_report.md |
+
+## Done
+
+| Workstream | Result |
+|---|---|
+| Combined switches (coordinator) | Group 1 + footing on by default (70fa4d7): mean 78.6 -> 79.5. Everything on at once: -41. audit/combined_switches_report.md |
+
+## Handoffs (found by one session, belongs to another or to nobody yet)
+
+- `.dhypot` determinism fix for six lines of obj_done_k / sup_mutual_k / sup_cycle_k (coordinator; awaiting the
+  owner's go-ahead).
+- `lat_push_k` breaks a friend-overlap invariant (Waterloo s3, `give_way`): unowned.
