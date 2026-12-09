@@ -3125,6 +3125,15 @@ pub struct Tuning {
     /// min inside Legio I hastati 7 at the north map edge, 249 fug_in ticks). Friends already had this.
     pub sep_out_k: f32,
 
+    /// (return_fix_k) 1 = a body riding back onto the field from off the map (a pursuit that went off
+    /// it) comes on wholly inside the map, as an arriving reinforcement does (arrive_inside_k), and a
+    /// body's step check (clear_step) sees the bodies that came on this tick, which the neighbour grid
+    /// (built at the tick's start) does not hold (collide_len already added them). 0 = old: it came
+    /// back where it rode off, straddling the edge; its cells were held on the field while its box was
+    /// not, and two such bodies' cells closed on each other (Austerlitz s2 t 35194, 21e Ligne 1/3 and
+    /// 13e Legere 3/3 at x ~13,190 of 13,200: box gap +2.4 m, cell gap -1.4 m).
+    pub return_fix_k: f32,
+
     // ---- misc
     pub perceive_every: u32,
     pub cell_m: f32,
@@ -3561,6 +3570,7 @@ impl Default for Tuning {
             nerve_state_k: 0.0,
             press_order_k: 0.0,
             sep_out_k: 0.0,
+            return_fix_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,

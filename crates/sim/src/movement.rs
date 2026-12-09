@@ -70,10 +70,26 @@ impl World {
         for i in 0..n {
             // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
             // (phys.rs) ... when the ground where it rides back on is clear
+            // (return_fix_k) it comes back wholly on the map, as an arriving reinforcement does
+            // (arrive_inside_k): left where it rode off, straddling the edge, its cells were held on
+            // the field while its box was not, and two such bodies' cells closed on each other
+            // (Austerlitz s2 t 35194, 21e Ligne 1/3 and 13e Legere 3/3 at x ~13,190 of 13,200)
+            if self.tun.return_fix_k > 0.0 && self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present {
+                let e = &self.els[i];
+                let r = 0.5 * e.width.max(e.depth) + 1.0;
+                let (w, h) = (self.terrain.width, self.terrain.height);
+                let p = V2::new(e.pos.x.clamp(r, (w - r).max(r)), e.pos.y.clamp(r, (h - r).max(r)));
+                let shift = p - e.pos;
+                if shift.len2() > 1e-6 {
+                    self.move_unplaced(i, shift);
+                    self.els[i].goal += shift;
+                }
+            }
             if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present && self.arrival_clear(i) {
                 if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
                     let e = &self.els[i];
-                    eprintln!("offmap_return t={:.0} {} st={:?} mode={:?} pos ({:.1},{:.1})", self.t, e.name, e.state, e.mode, e.pos.x, e.pos.y);
+                    eprintln!("offmap_return t={:.0} {} st={:?} mode={:?} pos ({:.1},{:.1}) f {:.0} w {:.1} d {:.1} new {:?}", self.t, e.name, e.state, e.mode, e.pos.x, e.pos.y, e.facing.to_degrees(), e.width, e.depth,
+                        self.arrive_new.iter().map(|&j| (self.els[j].name.clone(), self.obbs_gap_dbg(i, j))).collect::<Vec<_>>());
                 }
                 let e = &mut self.els[i];
                 e.off_until = 0.0;
@@ -1636,11 +1652,20 @@ impl World {
         }
     }
 
+    fn obbs_gap_dbg(&self, i: usize, j: usize) -> f32 {
+        let (a, b) = (&self.els[i], &self.els[j]);
+        crate::geom::Obb::new(a.pos, a.facing, a.width, a.depth).gap(&crate::geom::Obb::new(b.pos, b.facing, b.width, b.depth))
+    }
+
     pub(crate) fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
         let e = &self.els[i];
         let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
         let mut nb: Vec<u32> = Vec::with_capacity(64);
         self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
+        // (return_fix_k) bodies come onto the field this tick are not in the grid yet (as collide_len)
+        if self.tun.return_fix_k > 0.0 {
+            nb.extend(self.arrive_new.iter().map(|&j| j as u32).filter(|&j| j as usize != i));
+        }
         self.clear_step_nb(i, old, dir, step, fleeing, loose, &nb)
     }
 

@@ -2010,6 +2010,10 @@ impl World {
                                 eprintln!("onset t={:.0} {} p0 ({:.2},{:.2}) -> ({:.2},{:.2}) f {:.2}->{:.2} w {:.1}->{:.1} causes {} sep0 {:.2}", self.t, e.name, e.ph.p0.x, e.ph.p0.y, e.pos.x, e.pos.y, e.ph.f0.to_degrees(), e.facing.to_degrees(), e.ph.w0, e.width, cause_names(e.ph.causes), g);
                             }
                         }
+                        if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+                            let bg = Obb::new(ea.pos, ea.facing, ea.width, ea.depth).gap(&Obb::new(eb.pos, eb.facing, eb.width, eb.depth));
+                            eprintln!("friend_gap t={:.0} {} / {} gap {:.2} box {:.2} lat_pair {}", self.t, ea.name, eb.name, g, bg, self.lat_pair(a, b));
+                        }
                         let s = format!("friend t={:.0} {} / {} by {} gap {:.1}", self.t, ea.name, eb.name, why, g);
                         *log.friend_onset.entry(why.clone()).or_default() += 1;
                         log.note(s);
