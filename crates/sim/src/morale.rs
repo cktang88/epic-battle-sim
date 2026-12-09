@@ -391,7 +391,8 @@ impl World {
                 0.0
             } else if tun.fat_target >= 2.0 {
                 // (engage_k) contacts all at standoff are quiet: men recover at the safety distance
-                let quiet = e.incoming_tick <= 0.0 && !e.clash_any;
+                // (engage_k 2, diagnostic: they are not)
+                let quiet = e.incoming_tick <= 0.0 && !if tun.engage_k >= 2.0 { e.melee_any } else { e.clash_any };
                 tun.m_fatigue * if quiet { 1.0 } else { 0.25 } * (0.4 + 0.6 * e.officers)
             } else {
                 tun.m_fatigue
@@ -517,7 +518,8 @@ impl World {
             }
             let mut rec = 0.0;
             // (engage_k) contacts all at standoff are quiet: men recover at the safety distance
-            let quiet = e.incoming_tick <= 0.0 && !e.clash_any;
+            // (engage_k 2, diagnostic: they are not)
+            let quiet = e.incoming_tick <= 0.0 && !if tun.engage_k >= 2.0 { e.melee_any } else { e.clash_any };
             // men who went back with wounded drift back to the colours once things are quiet
             if quiet && !e.state.fleeing() && e.absent > 0.0 {
                 let back = e.absent * (dtm / 25.0).min(1.0);

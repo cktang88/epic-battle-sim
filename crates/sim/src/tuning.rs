@@ -1919,7 +1919,8 @@ pub struct Tuning {
     /// 60/bout_lull_s x max over the two sides of (1 - front fatigue) x (1 with an attack order,
     /// 0.5 without); the surging side closes the gap. Replaces the per-body lull_left gate (a body
     /// resting from one fight can be struck by another). bout_lull_s and the 0.5 are PROVISIONAL
-    /// (melee_bouts_lulls.md: no lull length found). 0 = off (the per-body lull, bit-identical).
+    /// (melee_bouts_lulls.md: no lull length found). 2 = diagnostic: as 1, but standoff is not
+    /// quiet for morale. 0 = off (the per-body lull, bit-identical).
     pub engage_k: f32,
     /// (retire_face_k) 1 = a formed foot body falling back under orders (mode withdraw) while an
     /// enemy's points still hold it (pedem, set by combat.rs pedem_referre when a hedge or bayonets

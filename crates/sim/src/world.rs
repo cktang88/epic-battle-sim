@@ -746,6 +746,8 @@ pub struct World {
     /// (engage_k) totals: pair-seconds in clash (infantry pairs), pair-seconds at standoff,
     /// surges, clash -> standoff transitions
     pub eng_stats: [f64; 4],
+    /// (engage_k) clash pair-seconds by what keeps a bout from ending in a step back (combat.rs)
+    pub eng_gate: [f64; 7],
     /// (obj_done_k >= 5) commands their commander sent on after taking their objective, with the id of
     /// the enemy command they were sent against (the near-part aim is for these orders only)
     pub sent_on: HashMap<usize, String>,
@@ -914,6 +916,7 @@ impl World {
             first_seen: std::sync::Mutex::new(HashMap::new()),
             engagements: std::collections::BTreeMap::new(),
             eng_stats: [0.0; 4],
+            eng_gate: [0.0; 7],
             sent_on: HashMap::new(),
             ended: false,
             winner: None,

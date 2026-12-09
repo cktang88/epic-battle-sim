@@ -3342,6 +3342,28 @@ impl World {
             // lift their arms" (compression_crush.md); Hdt 7.223 the Persians driven on from behind
             // a body holding behind its stakes keeps its place: the stakes are its safety distance
             // (both probes only when the rest allows a step back)
+            if self.tun.engage_k > 0.0 {
+                // (engage_k) instrumentation: clash pair-seconds by what keeps the bout from ending
+                // in a step back [not foot on foot, loser not struck on its front, loser flanked or
+                // breached, no room behind, behind a barrier, free to step back; sum of mag x dt]
+                let r = if !foot {
+                    0
+                } else if asp_l != Aspect::Front {
+                    1
+                } else if !free {
+                    2
+                } else if !self.room_behind(loser, winner) {
+                    3
+                } else if self.behind_barrier(loser, winner).0 > 0.0 {
+                    4
+                } else {
+                    5
+                };
+                self.eng_gate[r] += dt as f64;
+                if r == 5 {
+                    self.eng_gate[6] += (mag * dt) as f64;
+                }
+            }
             if foot && free && le.lull_left <= 0.0 && we.lull_left <= 0.0 && self.room_behind(loser, winner) && !(self.behind_barrier(loser, winner).0 > 0.0) {
                 // the worse the exchange goes, the sooner it ends: mean bout ~1/(k*mag) min
                 let p = (mag * self.tun.bout_end_k * dt / 60.0).min(0.9);

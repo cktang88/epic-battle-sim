@@ -235,6 +235,10 @@ fn real_main() {
             if w.tun.engage_k > 0.0 {
                 let [c, o, sg, tr] = w.eng_stats;
                 println!("  engagements: foot pair-min in clash {:.0}, pair-min at standoff {:.0} (clash share {:.0}%), clash->standoff {:.0}, surges {:.0}", c / 60.0, o / 60.0, 100.0 * c / (c + o).max(1.0), tr, sg);
+                let g = w.eng_gate;
+                let tot: f64 = g[..6].iter().sum::<f64>().max(1.0);
+                println!("  clash pair-min by bout-end gate: not foot-on-foot {:.0}%, loser not on its front {:.0}%, flanked/breached {:.0}%, no room behind {:.0}%, barrier {:.0}%, free to step back {:.0}% (mean push mag there {:.2})",
+                    100.0 * g[0] / tot, 100.0 * g[1] / tot, 100.0 * g[2] / tot, 100.0 * g[3] / tot, 100.0 * g[4] / tot, 100.0 * g[5] / tot, g[6] / g[5].max(1.0));
             }
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
             let res = w.evaluate();
