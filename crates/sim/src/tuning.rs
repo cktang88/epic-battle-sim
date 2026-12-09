@@ -3535,7 +3535,7 @@ impl Default for Tuning {
             loose_gw_k: 1.0,
             lattice_k: 3.0,
             lat_push_k: 0.0,
-            lat_lean_k: 0.0,
+            lat_lean_k: 1.0,
             lat_mixed_k: 1.0,
             klisis_k: 1.0,
             near_level_k: 1.0,
