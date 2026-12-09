@@ -24,6 +24,14 @@ workstream when one finishes.
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- (from S6, for S3) Austerlitz: the standing army drain (m_army_drain x side demoralization, ~1.0 before the break
+  and ~1.8 after) routs the Allied left 4-6 km from the centre within 5-15 min, out of contact (Rjazan Musketeers
+  0.62 -> 0 in 7 min); with break_news_k the left is never beaten (Austerlitz 72.6). `break_word_k` (landed at 0,
+  a863293: the break's shock, drain and retreat go by sight or the chief's courier) is yours to measure or drop
+  (austerlitz_hydaspes_leuctra_report.md 1.4).
+- (from S6, unowned) Leuctra: heavy hoplites disordered by their own fugitives break before a frontal charge
+  (combat.rs era_k 0.35 on p_break; s from steadiness incl. cohesion); 3 of 5 Cleombrotus misses.
+
 - `.dhypot` determinism fix for six lines of obj_done_k / sup_mutual_k / sup_cycle_k (coordinator; awaiting the
   owner's go-ahead).
 - `lat_push_k` breaks a friend-overlap invariant (Waterloo s3, `give_way`): unowned.
