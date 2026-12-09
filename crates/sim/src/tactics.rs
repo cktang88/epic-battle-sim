@@ -2222,6 +2222,12 @@ impl World {
     /// within it while the wheel is made -- unless that enemy is already across its own frontage
     /// or on a side a neighbour in line covers (see Tuning::face_k).
     fn change_front(&mut self, i: usize) {
+        // a body halted to form front stays halted while the threat it faced is still there: the
+        // exits below that find it already faced (or pinned by that enemy before its frontage)
+        // keep the halt; only the threat gone (or no longer one) lets the march go on. Else it
+        // marched off with its back to the enemy it had just faced and wheeled again the next tick
+        // (micro test face_k.rs: struck in the rear mid-turn)
+        let held = self.els[i].front_hold;
         self.els[i].front_hold = false;
         let e = &self.els[i];
         let f = &self.reg.formations[e.form];
@@ -2248,6 +2254,8 @@ impl World {
         let mut nb: Vec<u32> = Vec::new();
         self.grid.query(pos, 700.0, |j| nb.push(j));
         let mut best: Option<(f32, usize, f32, f32, f32)> = None; // (score, j, bearing, gap, v_close)
+        let mut pinned = false;
+        let ref_f = if held { self.els[i].face_saved.unwrap_or(facing) } else { facing };
         for &j in &nb {
             let j = j as usize;
             let o = &self.els[j];
@@ -2267,13 +2275,18 @@ impl World {
             let walking_horse = self.tun.front_k > 0.0 && horse && v_close <= self.reg.unit_types[o.ut].walk;
             let (reach_p, v_pin) = if walking_horse { (if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 }, 0.0) } else { (reach, v_close) };
             if gap < reach_p + v_pin * (std::f32::consts::FRAC_PI_2 / turn) && rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() <= 0.5 * (my_w + o.width) {
-                return;
+                pinned = true;
+                break;
             }
             let b = match self.square_to(i, j) {
                 Some((sb, _, _)) if self.tun.line_face_k > 0.0 => sb,
                 _ => (o.pos - pos).bearing(),
             };
-            let t_turn = wrap_angle(b - facing).abs() / turn;
+            // a body halted for a threat judges it from the facing it would march off on again
+            // (its order's, saved when it halted): judged from the facing it has turned to, the
+            // turn it no longer needs takes the enemy out of reach, the march resumes, and it
+            // faces about again the next tick (micro test face.rs)
+            let t_turn = wrap_angle(b - ref_f).abs() / turn;
             // a body standing off is a threat only by its fire, and only to men who can answer it;
             // its charge threatens once it comes on (observable closing, not guessed intent)
             // (front_k) horse threatens only when it comes on faster than its own walk (a trot)
@@ -2283,6 +2296,10 @@ impl World {
             if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
                 best = Some((score, j, b, gap, v_close));
             }
+        }
+        if pinned {
+            self.keep_front_hold(i, held);
+            return;
         }
         let Some((_, j, b, gap, v_close)) = best else {
             // threat gone: back to the ordered facing
@@ -2296,6 +2313,7 @@ impl World {
             return;
         };
         if wrap_angle(b - facing).abs() < 30f32.to_radians() {
+            self.keep_front_hold(i, held);
             return;
         }
         let e = &self.els[i];
@@ -2304,6 +2322,7 @@ impl World {
         let lat = rel.dot(fwd.perp());
         // (a) already before its own frontage: the line's to fight, to its front
         if rel.dot(fwd) > 0.0 && lat.abs() <= 0.5 * (e.width + o.width) {
+            self.keep_front_hold(i, held);
             return;
         }
         // (b) on a side covered by a neighbour in line (interval no wider than own width)
@@ -2351,6 +2370,22 @@ impl World {
         if moving {
             e.front_hold = true;
             e.act = Act::Idle;
+        } else if held {
+            // still wheeling to the threat it halted for
+            e.front_hold = true;
+            e.act = Act::Idle;
+        }
+    }
+
+    /// (face_k) Keep the halt of a body that halted to form front (`held`): the order's march
+    /// (decide) would set it moving again this tick.
+    fn keep_front_hold(&mut self, i: usize, held: bool) {
+        if held {
+            let e = &mut self.els[i];
+            e.front_hold = true;
+            if e.act == Act::Moving {
+                e.act = Act::Idle;
+            }
         }
     }
 
