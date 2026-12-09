@@ -99,3 +99,9 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
   interp_cannae_crush cells overlap 4.7 m (limit 0.6) with S1's nerve_state_k / sep_out_k / return_fix_k all off, so it
   came in with one of today's flips by other sessions (candidates: slope_phys_k 9d201c3, slot_width_k 480c4e6,
   relief_pass_k 585cd55, line_face_k/line_charge_k ef1352f, klisis_k). With S1's three on it is 3.6 m.
+- From S1, for S4: `press_order_k` (at 0; the press from behind by orders instead of 1 - discipline; scoped by the relief
+  doctrine and firearms). 15 x 2 on 3dce0d8: -6.4 (Leuctra +12.9, Agincourt +5.9; Cannae -11.2, Cynoscephalae -10.2).
+  Cannae turns over because the relief scope stops the Roman press, though Varro had closed the intervals (Polyb.
+  3.113.3); Cynoscephalae's Macedonian loss doubles from the phalanx's own rear pressing. It is the crush input you
+  own; fudge_inventory.md 7d has the traces.
+
