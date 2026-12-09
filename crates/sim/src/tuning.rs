@@ -3749,7 +3749,7 @@ impl Default for Tuning {
             lat_lean_k: 0.0,
             lat_mixed_k: 1.0,
             klisis_k: 0.0,
-            near_level_k: 0.0,
+            near_level_k: 1.0,
             strike_room_k: 0.0,
             pack_push_k: 1.0,
             reserve_foe_k: 0.0,
