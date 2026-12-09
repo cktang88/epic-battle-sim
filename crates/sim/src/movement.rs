@@ -1225,6 +1225,13 @@ impl World {
             && e.contacts.is_empty()
             && !e.state.fleeing()
             && e.form_left <= 0.0
+            // a word of command given at the halt (Asclepiodotus 10.1-2: the men face where they
+            // stand; the Libyans faced, then charged, Polybius 3.115.9): not a column on the march
+            // or at the charge changing its way, nor one held up on it (Cynoscephalae s1: peltasts mid-charge and a
+            // 32-deep syntagma pair on the march turned a quarter at a stroke, into lines facing
+            // off their way)
+            && e.vel.len() < 0.2
+            && !matches!(e.act, Act::Moving | Act::Charging)
             && d.abs() > std::f32::consts::FRAC_PI_4
             && d.abs() <= 1.9
             // a facing is a word of command (Asclepiodotus 10.1): toward the front its order gave
