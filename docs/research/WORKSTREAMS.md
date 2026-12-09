@@ -20,6 +20,8 @@ workstream when one finishes.
 
 | Workstream | Result |
 |---|---|
+| S6 Austerlitz, Hydaspes, Leuctra | Austerlitz turn now waits for the centre to be won (a816a73): 24 seeds 74.6 -> 75.6. Left wing melted by the army drain (handed to S3). Hydaspes' worst checkpoints are grading clock/frame mismatches. Leuctra: own-fugitive disorder breaks heavy foot before contact (unowned). audit/austerlitz_hydaspes_leuctra_report.md |
+| S5 Cowpens (Deep pass 3) | British companies break at ~18% loss in contact because contact withholds all recovery even from winners. `win_rec_k` (at 0) fixes that: +2.4 at old defaults, -2.7 at current (Americans then break at ~20%). BSIM_DEBUG_ROUTLOSS added. audit/circ_cowpens_report.md |
 | Combined switches (coordinator) | Group 1 + footing on by default (70fa4d7): mean 78.6 -> 79.5. Everything on at once: -41. audit/combined_switches_report.md |
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
@@ -32,8 +34,6 @@ workstream when one finishes.
 - (from S6, unowned) Leuctra: heavy hoplites disordered by their own fugitives break before a frontal charge
   (combat.rs era_k 0.35 on p_break; s from steadiness incl. cohesion); 3 of 5 Cleombrotus misses.
 
-- `.dhypot` determinism fix for six lines of obj_done_k / sup_mutual_k / sup_cycle_k (coordinator; awaiting the
-  owner's go-ahead).
 - `lat_push_k` breaks a friend-overlap invariant (Waterloo s3, `give_way`): unowned.
 - (from S4) Cannae's hastati lose the shove on striker density: `push_men` takes `engaged_men`, so Gauls at a 0.8 m
   file push with 2.5 men a metre against the hastati's 1.1 (cannae_exchange_report.md 2-3). With `pack_push_k` 1 the
