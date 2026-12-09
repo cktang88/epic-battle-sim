@@ -1,0 +1,145 @@
+{
+ "name": "Micro: a deep block faces to the flank by files between its neighbours (klisis_k)",
+ "description": "klisis_k micro test (Asclepiodotus 10.2 klisis [V]: 'the movement of the individual men'; Polybius 3.115.9-10, the Libyans at Cannae 'faced to the right' from their deep blocks). Three deep blocks (480 men, 30 ranks, 1 m apart) stand side by side; the middle one is ordered to face 90 deg to its right. With klisis_k its men face to the flank where they stand (files become ranks, same ground) within a tick or two; without it the block can only wheel about its centre, which its neighbours' ground refuses (friend_turn_clear).",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.1,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "gr",
+   "name": "Hoplites",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "opp",
+   "name": "Enemy",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "b0",
+   "name": "Block 0",
+   "side": "gr",
+   "leader": {
+    "name": "Leader 0",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 480,
+     "name": "Block 0",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 30,
+     "line": [
+      [
+       977.4,
+       1000
+      ],
+      [
+       991.8000000000001,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true,
+    "facing": 0
+   }
+  },
+  {
+   "id": "b1",
+   "name": "Block 1",
+   "side": "gr",
+   "leader": {
+    "name": "Leader 1",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 480,
+     "name": "Block 1",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 30,
+     "line": [
+      [
+       992.8,
+       1000
+      ],
+      [
+       1007.2,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true,
+    "facing": 90
+   }
+  },
+  {
+   "id": "b2",
+   "name": "Block 2",
+   "side": "gr",
+   "leader": {
+    "name": "Leader 2",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.3,
+   "rest": 0.9,
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 480,
+     "name": "Block 2",
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 30,
+     "line": [
+      [
+       1008.1999999999999,
+       1000
+      ],
+      [
+       1022.6,
+       1000
+      ]
+     ]
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true,
+    "facing": 0
+   }
+  }
+ ],
+ "checkpoints": []
+}
