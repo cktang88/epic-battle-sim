@@ -996,7 +996,8 @@
    "shock": 1.9,
    "terror": 1.3,
    "quality": 0.72,
-   "discipline": 0.22,
+   "discipline": 0.6,
+   "discipline_note": "Class value of the dragoon type (0.6): the British heavy regiments were Dragoon Guards and Dragoons. Was 0.22, unsourced, set so the Union Brigade could not be recalled (command2_report.md:47; fudge_inventory.md C). Wellington complained of British cavalry galloping at everything (to Hill, 18 June 1812) [S], but no source gives a size, so no separate value.",
    "pursuit": 0.1,
    "eye": 2.6,
    "tags": [
