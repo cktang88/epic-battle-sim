@@ -196,9 +196,9 @@ power (rear ranks filling the front band, morale of a file that cannot run) is m
 | `lat_push_k` | +6.6 | Waterloo +4.5, Cowpens -3.4, Thermopylae +3.2 | fires in battle (Waterloo s3 KGL light coys); no micro test (section 8) | 0 (earlier main) | off: micro test and Cowpens trace pending |
 | `lat_lean_k` | +4.8 | Hastings +9.4, Zama -5.7, Leuctra -4.7 | Hastings s1: the Normans hold to 16:36 instead of 14:41, the long assault passes. Zama s1: the Roman principes and triarii, ordered round the hastati's flanks (Polybius 15.14.3-4), stand behind them instead and their weight is (rightly) counted; the Carthaginian break 09:19 -> 11:14 (handed to S3) | 0 | off: Leuctra untraced; the Zama passage first |
 | `second_front_k` | -13.0 | Leuctra -8.7, Pharsalus -6.0, Waterloo +4.9, Thermopylae +4.1 | micro test second_front.rs. Leuctra s1: Spartiate losses 0.45 -> 0.16 of the expected (the flank files re-face when the column strikes); Pharsalus s1: Pompey's left re-faces to Caesar's fourth line, the blow is never in the rear (Caesar BC 3.93-94), break 08:07 -> 08:40 | - | off: the re-facing is instant and free while held in front; it needs a sourced cost of turning in contact (`second_front_cost` is PROVISIONAL) |
-| `klisis_k` (before 56a9944) | -13.0 | Cynoscephalae -10.2, Zama -5.9 | scope bug fixed (section 10); re-smoke on the fixed engine not yet read | - | off |
+| `klisis_k` | before 56a9944: -13.0 (Cynoscephalae -10.2, Zama -5.9); after: -0.5 | none beyond 1.4 | scope bug fixed (section 10); micro test klisis.rs | 0 | **on** (5d4421e) |
 | `cleft_k` | -5.5 | Cynoscephalae -4.7 | no micro test yet (section 10) | - | off |
 | `rush_k` | -3.0 | - | no micro test yet | - | off |
 | `depth_phys_k` | - | Leuctra (2 seeds 81.8 -> 73.6, winner flips once) | section 9 | - | off; depth_k kept until depth's staying power is modelled |
 
-On: `pack_push_k` (7b0cd9a), `near_level_k` (bc22195). Bugs fixed on the way: elephant room in `footprint_room` (7008baa, default engine), `face_k`'s halt (55a8e1a), `klisis_k`'s scope (56a9944).
+On: `pack_push_k` (7b0cd9a), `near_level_k` (bc22195), `klisis_k` (5d4421e). Bugs fixed on the way: elephant room in `footprint_room` (7008baa, default engine), `face_k`'s halt (55a8e1a), `klisis_k`'s scope (56a9944).

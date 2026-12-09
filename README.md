@@ -687,6 +687,10 @@ Expect the fidelity table to dip before it rises. It is re-measured as the progr
   3.115.5). At Cannae the hastati's push had fallen 46 -> 2 in 7 minutes under the packing its own loss caused.
   Smoke 15 x 2 mean 81.0 -> 79.9 (Thermopylae -7.1, traced). docs/research/audit/cannae_exchange_report.md 7.
 - Bug fix with it (7008baa): a change of formation reads an elephant or chariot body by its beasts, as inv does.
+- `near_level_k` (S4, bc22195): Cannae's Libyans wheel only once the Roman foot stand level with them (Polybius
+  3.115.8); only Cannae reads it.
+- `klisis_k` (S4, 5d4421e): a deep block standing in its order faces to the flank man by man on its own ground
+  (Asclepiodotus 10.2); its scope bug (it fired on columns on the march and at the charge) fixed first (56a9944).
 
 ### Where things stand (2026-12-07)
 
