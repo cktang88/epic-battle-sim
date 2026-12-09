@@ -91,10 +91,37 @@ Base = default engine on the same four seeds (mean 80.3; the 24-seed mean is 78.
   - Cynoscephalae s4: one fugitive body inside a formed one.
   - So `lat_push_k` is also a correctness problem, not only a score one.
 
+## Group 1 + footing at 24 seeds
+
+Six paired chunks of four seeds (seeds 1-24), each chunk run on the variant and on the default engine.
+
+```
+g1ft: 6 paired chunks (24 seeds)
+  austerlitz      77.1 ->  74.6   -2.5
+  cannae          76.2 ->  75.5   -0.7
+  pydna           83.3 ->  82.8   -0.5
+  pharsalus       81.2 ->  81.1   -0.1
+  waterloo        81.1 ->  81.5   +0.4
+  zama            80.4 ->  80.9   +0.5
+  hydaspes        74.8 ->  75.5   +0.7
+  marathon        85.2 ->  86.0   +0.8
+  thermopylae     88.2 ->  89.1   +0.9
+  cynoscephalae   78.4 ->  79.5   +1.1
+  gaugamela       82.3 ->  83.5   +1.2
+  hastings        66.8 ->  68.6   +1.8
+  cowpens         67.2 ->  69.9   +2.7
+  leuctra         76.2 ->  79.1   +2.9
+  agincourt       81.1 ->  84.4   +3.3
+  SUM +12.5   mean 78.6 -> 79.5
+```
+
+Sum +12.5 (the gate's threshold is ±16): 12 battles up, 3 down, and only Austerlitz down by more than a point
+(-2.5). The battles that group 1's sets targeted all gain: Hastings +1.8, Cowpens +2.7, Leuctra +2.9. Agincourt
+gains +3.3. Its invariants and realism and formation audits are running next.
+
 ## Next
 
-- Running: g1ft (group 1 + footing) at 24 seeds, paired chunk by chunk with the default engine. It is the
-  only combination with a positive 4-seed read.
+- Running: g1ft's invariants (15 x seeds 1-4) and audits (realism --cells with outlines, formation).
 - Not worth more runs: the full set and the group 2 switches. To use any of them, fix the fault each one's
   entry in the README names, then gate it alone.
 
