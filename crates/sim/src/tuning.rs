@@ -3562,10 +3562,10 @@ impl Default for Tuning {
             elite_src_k: 0.0,
             sq_rect_k: 1.0,
             order_face_k: 0.0,
-            nerve_state_k: 0.0,
+            nerve_state_k: 1.0,
             press_order_k: 0.0,
-            sep_out_k: 0.0,
-            return_fix_k: 0.0,
+            sep_out_k: 1.0,
+            return_fix_k: 1.0,
 
             perceive_every: 3,
             cell_m: 120.0,
