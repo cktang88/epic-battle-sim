@@ -1240,6 +1240,10 @@ pub struct Tuning {
     /// 17th on 24 m (Cowpens s5) no longer loses on the 24 m in contact alone. Warnery, Remarks on
     /// Cavalry (1798) [V]: outflanking, 'extending the front, until it exceeds the length of that
     /// occupied by them', and a wing outflanked overthrows the best horse. combat.rs cav_overlap. 0 = old.
+    /// Default 1 (2026-12-09): micro test cav_overlap.rs (80 on ~40 m vs 40 on ~20 m: the narrow line
+    /// gives way 11 of 12 seeds, 7 at 0); 15 x 2 seeds 78.85 -> 79.09 (Zama +2.3, Austerlitz +1.5,
+    /// Cannae +1.1, Waterloo -2.2; Hastings, Agincourt and Cynoscephalae identical: the earlier
+    /// first-chunk -17.6 there was noise), inv 0 (switch_debug_movement_report.md).
     pub cav_overlap_k: f32,
     /// (wheel_room_k) 1 = a horse body that would give way in cav_decide's quick rule but has no room
     /// to wheel and face about (free ground beside it, on either flank, narrower than its own front:
@@ -3348,7 +3352,7 @@ impl Default for Tuning {
             cav_decide_k: 1.0,
             wheel_room_k: 1.0,
             cav_melee_s: 60.0,
-            cav_overlap_k: 0.0,
+            cav_overlap_k: 1.0,
             eleph_horse_k: 1.0,
             occ_k: 1.0,
             push_files_k: 1.0,

@@ -85,3 +85,14 @@ inv measures it by cells; a friend's cells standing outside its box then overlap
 (not reproduced alone): check reshape_to against the friend's cells when the target formation is all-round.
 The README's "facing audit at Austerlitz and Waterloo worse" was a comparison of two different mains (d1d5051
 note in the originating commit).
+
+## cav_overlap_k: flipped on
+
+Micro test cav_overlap.rs: 80 light dragoons on ~40 m against 40 on ~20 m, head on, 12 seeds: with the switch
+the narrow line gives way 11 times (the wide never); without, the wide 4 and the narrow 7 (decided on the 20 m
+in contact). 15 x 2: 78.85 -> 79.09 (+0.2): Zama +2.3, Austerlitz +1.5, Cannae +1.1, Hydaspes +0.8, Waterloo
+-2.2; the other ten identical, among them Hastings, Agincourt and Cynoscephalae, whose -17.6 in the first gate
+chunk was blamed on it (a mounted-against-mounted fight decides cav_decide, which Hastings and Agincourt do not
+have, so that chunk read noise). Cowpens is identical at seeds 1-2 today. inv 0/30. Noted, not changed: the
+overlap takes the other body's `width` as its front along this body's line, which is right head on and
+overstates the overlap for an oblique contact.
