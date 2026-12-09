@@ -1955,6 +1955,8 @@ pub struct Tuning {
     /// obstacle in the relieved body F's way back (F is already not counted in R's way forward): the
     /// two bodies exchanging places are the passage (Livy 8.8.9-10; Polybius 18.30.6-8). 0 = old (R
     /// standing at F's back, as the commander's relief requires, blocked the relief it was sent to make).
+    /// Default 1 (C6, 2026-12-09): a bug fix, R was counted in its own relief's way; 15 x 2 identical on every
+    /// battle (no relief decision turned on it at seeds 1-2).
     pub relief_pass_k: f32,
     /// (offmap_pool_k) 1 = fugitives who run off the map join their side's off-map stream, and a body
     /// that follows fugitives off the map (flee_off_pursuit) rides down that whole stream -- the
@@ -3433,7 +3435,7 @@ impl Default for Tuning {
             first_volley_k: 1.0,
             first_care_k: 1.0,
             flee_round_k: 1.0,
-            relief_pass_k: 0.0,
+            relief_pass_k: 1.0,
             offmap_pool_k: 1.0,
             safety_duty: 0.35,
             army_window_s: 3600.0,
