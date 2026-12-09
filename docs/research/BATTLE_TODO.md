@@ -1048,3 +1048,15 @@ Report: docs/research/audit/adversarial_regate_report.md.
   79.6/79.3/79.5/79.4, k_cav_squares 0.69-0.76 flat; Thermopylae Hydarnes attack (af83986) 79.2/80.1/80.1/79.5,
   th_d3_hydarnes 0.26 -> 0.49 monotonic. None sets the score; each is still [U]. Hydarnes' sourced ~06:45
   departure (b070084) stays open until the column's length on the Anopaia (path width) is sourced.
+- [open, army-break workstream S3 2026-12-09; `last_line_k` 1-3 and `elite_src_k` landed at 0 (709b503), NOT
+  flipped; audit/army_break_report.md] Zama's 09:05 break is the veterans routing body by body under the elite
+  second line's rout shock, not the army rule. The fresh-reserves hold (Clausewitz IV.9) keeps Pharsalus,
+  Gaugamela and Austerlitz identical but costs Cynoscephalae -11.1 (15 x 8 sum -14.2): the "spectatrix" head of
+  Nicanor's column (Livy 33.9.4) stands fresh and holds Philip's army in the field. Elite off (Polybius 15.13.3,
+  15.16.4): Roman dead 1,138 (~1,500 sourced) but the army breaks 1/8, Zama 81.5 -> 71.2. Next, in order:
+  (a) Zama's horse: Laelius gives way to the Carthaginian horse 07:10-07:15 (Polybius 15.12.5 has him drive it
+  off) and Masinissa is recalled at 07:17 onto the mercenaries (15.14.7 'a long time'); k_cav_rear 3/8 at
+  defaults, 0/8 elite off. (b) Scipio's re-form waits on `routed car_second 0.5`, not reached once the second
+  line no longer runs from the elite shock. (c) a hold that includes the commander's own position (Philip with
+  his destroyed right; IV.9 'the danger of retreat'), then re-test with Cynoscephalae. (d) elite off +
+  strike_room_k 2 (Zama 80.1 at 8 seeds; Cannae -1.2 at level 2 on the new defaults).

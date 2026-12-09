@@ -48,3 +48,6 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 - (from S4) Cannae's hastati lose the shove on striker density: `push_men` takes `engaged_men`, so Gauls at a 0.8 m
   file push with 2.5 men a metre against the hastati's 1.1 (cannae_exchange_report.md 2-3). With `pack_push_k` 1 the
   hastati hold but stay ~16% short, so the crescent never gives. `strike_room_k` (S3) is the lever; Cannae wants it.
+- (from S3, for S4) `strike_room_k` 2 on the new defaults, 15 x 8: Cannae 75.0 -> 73.8 (-1.2; it was +2.1 on the
+  old defaults), Zama -2.4, the other 13 identical (army_break_report.md). Combine with `pack_push_k` there.
+- (S3, received) Austerlitz `break_word_k` from S6: queued as S3's next item after Zama's cavalry return.

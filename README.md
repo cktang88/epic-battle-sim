@@ -711,7 +711,11 @@ Hydaspes and Leuctra.
 - **Zama's army break:** Hannibal's army breaks when his first two lines are beaten while the veterans stand
   untouched (Polybius 15.13-14 has them fight on). The score at defaults leans on an unsourced 'elite' rating of
   the second line; with it removed the veterans fight as Polybius has them and Roman dead double toward his 1,500,
-  but the Carthaginian army rarely breaks. A fresh-reserves hold (`last_line_k`, Clausewitz IV.9) is drafted.
+  but the Carthaginian army rarely breaks. The fresh-reserves hold (`last_line_k`, Clausewitz IV.9) and the
+  elite removal (`elite_src_k`) are in at 0 (army_break_report.md): the 09:05 break is the veterans routing
+  under the second line's elite rout shock, not the army rule; the hold costs Cynoscephalae -11 (an onlooking
+  fresh column keeps Philip's army in the field). What Zama lacks is the horse's return on the rear (0/8 with
+  the rating off).
 - **Hastings' wall:** it breaks early from gaps opening inside it (a holding body creeps toward foes off its front),
   fugitives passing through formed friends, and the unanswered-fire drain (81% of it archery at range). Fugitives'
   route (`router_geo_k`) and a leader-death shock scaled by his following (`lead_size_k`) are in at 0, gate pending.
@@ -740,7 +744,7 @@ have to change first.
 
 | Switch | What it does | Why it is off |
 |---|---|---|
-| `strike_room_k` 1-3 | men who can strike limited by their weapon's room; sword bodies deploy at it; one striking rank | Zama down at every level (Hannibal's sword lines no longer out-strike the Romans, too few Roman dead); level 3 costs Cynoscephalae (-4.3: it also halves the Roman rear attack on the phalanx). Cannae +2 to +3, Pydna 85.4 at 3. Waits on Zama's army break |
+| `strike_room_k` 1-3 | men who can strike limited by their weapon's room; sword bodies deploy at it; one striking rank | Zama down at every level (Hannibal's sword lines no longer out-strike the Romans, too few Roman dead); level 3 costs Cynoscephalae (-4.3: it also halves the Roman rear attack on the phalanx). Cannae +2 to +3, Pydna 85.4 at 3 (old defaults). On the new defaults, 15 x 8 at level 2: Cannae -1.2, Zama -2.4 (80.1 with the elite rating off). Waits on Zama's cavalry return |
 | `near_level_k` | Cannae's Libyan wheel fires only when the Romans are level with them | Cannae 76.2 -> 76.4, inside noise: the pocket fails on the frontal exchange, not the trigger |
 | `klisis_k` | deep blocks face to the flank man by man (the Libyans at Cannae) | fixes the turn (29 -> 40 deg) but Cannae 75.3; the legions never get between the Libyans |
 | `cav_overlap_k` | the wider horse line wraps the narrower's flank | Cowpens 67.1 -> 70.0 alone, but its first gate chunk was -17.6 at 4 seeds (Hastings, Agincourt, Cynoscephalae); never gated in full |
