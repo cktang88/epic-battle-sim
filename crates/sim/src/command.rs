@@ -2464,6 +2464,8 @@ impl World {
             }
             // the passage, in this lull
             let lull = self.els[f].lull_left;
+            // (engage_k) a front standing off every enemy it touches is in a lull of its fight
+            let lull = if self.tun.engage_k > 0.0 && self.els[f].melee_any && !self.els[f].clash_any { lull.max(self.tun.bout_lull_s) } else { lull };
             // (relief_line_k) a line already up at F's back makes the pause itself: the front ranks
             // step back through it as a bout's step back (Livy 8.8.9-10, the hastati "withdrew
             // slowly" through the principes), so it need not wait for a lull of the fight

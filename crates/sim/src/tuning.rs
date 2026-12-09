@@ -1906,6 +1906,21 @@ pub struct Tuning {
     /// attacker is 'Charging' again inside its own lull (Hastings s1, Breton infantry 2: back 2-3 m,
     /// then forward), so the lines stand 1.5-2.5 m apart through a lull, not bout_step_m. 0 = old.
     pub lull_hold_k: f32,
+    /// (engage_k) 1 = a lasting per-pair engagement (World::engagements, keyed by the two bodies'
+    /// ids, many to many) with two states. Clash: melee_pair runs as before. Standoff: the two
+    /// lines stand at the safety distance (up to 2 x bout_step_m apart, held there as contacts so
+    /// neither marches or charges), no blows, no push, and the pair does not count against the
+    /// morale `quiet` test (a body whose contacts are all at standoff and that is not under fire
+    /// recovers as a quiet one; Sabin JRS 90, 2000, p. 16 [V]: recovery happens at the safety
+    /// distance). A pair is created in Clash on first hand contact and dropped once the bodies
+    /// are no longer in contact (or either flees, or either is ordered off at standoff). Clash ->
+    /// Standoff: a bout lost face to face (the loser steps back bout_step_m) or mutual exhaustion
+    /// (both step back bout_step_m / 2). Standoff -> Clash: a surge, hazard per minute
+    /// 60/bout_lull_s x max over the two sides of (1 - front fatigue) x (1 with an attack order,
+    /// 0.5 without); the surging side closes the gap. Replaces the per-body lull_left gate (a body
+    /// resting from one fight can be struck by another). bout_lull_s and the 0.5 are PROVISIONAL
+    /// (melee_bouts_lulls.md: no lull length found). 0 = off (the per-body lull, bit-identical).
+    pub engage_k: f32,
     /// (retire_face_k) 1 = a formed foot body falling back under orders (mode withdraw) while an
     /// enemy's points still hold it (pedem, set by combat.rs pedem_referre when a hedge or bayonets
     /// hold it off) steps back facing that enemy at its walk (ut.walk x formation speed x (1 -
@@ -3565,6 +3580,7 @@ impl Default for Tuning {
             helpless_geo_k: 0.0,
             respite_k: 0.0,
             lull_hold_k: 0.0,
+            engage_k: 0.0,
             hold_station_k: 0.0,
             post_stay_k: 0.0,
             router_geo_k: 0.0,

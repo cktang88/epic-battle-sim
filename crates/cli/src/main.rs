@@ -232,6 +232,10 @@ fn real_main() {
                 }
             }
             println!("  infantry bouts ended by a step back: {}", w.bouts);
+            if w.tun.engage_k > 0.0 {
+                let [c, o, sg, tr] = w.eng_stats;
+                println!("  engagements: foot pair-min in clash {:.0}, pair-min at standoff {:.0} (clash share {:.0}%), clash->standoff {:.0}, surges {:.0}", c / 60.0, o / 60.0, 100.0 * c / (c + o).max(1.0), tr, sg);
+            }
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
             let res = w.evaluate();
             if !res.is_empty() {

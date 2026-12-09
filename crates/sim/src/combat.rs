@@ -2360,6 +2360,88 @@ impl World {
     }
 
     /// Melee and pursuit for all contacting pairs.
+    /// (engage_k) Is the pair (i, j) standing off at the safety distance?
+    pub fn standoff_pair(&self, i: usize, j: usize) -> bool {
+        let k = if i < j { (i as u32, j as u32) } else { (j as u32, i as u32) };
+        self.engagements.get(&k).map(|g| g.state == EngState::Standoff).unwrap_or(false)
+    }
+
+    /// (engage_k) Put the engagement of pair (x, y) in state `st`.
+    fn engage_set(&mut self, x: usize, y: usize, st: EngState) {
+        let k = if x < y { (x as u32, y as u32) } else { (y as u32, x as u32) };
+        if let Some(g) = self.engagements.get_mut(&k) {
+            if g.state != st && st == EngState::Standoff {
+                self.eng_stats[3] += 1.0;
+            }
+            g.state = st;
+        }
+    }
+
+    /// (engage_k) Keep the engagement of every pair in contact this tick (new ones start in
+    /// Clash) and drop the rest: pairs no longer in contact, pairs where either body flees, and
+    /// pairs at standoff where either body is ordered off (it may walk away from the safety
+    /// distance; from hand strokes it cannot). Returns the pairs that were at standoff.
+    fn engage_update(&mut self, pairs: &[(usize, usize, Aspect, Aspect)]) -> std::collections::BTreeSet<(u32, u32)> {
+        let mut keep = std::collections::BTreeMap::new();
+        let mut was_off = std::collections::BTreeSet::new();
+        let going = |e: &crate::world::Element| matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Move);
+        for &(i, j, _, _) in pairs {
+            let k = (i as u32, j as u32);
+            let prev = self.engagements.get(&k).copied();
+            if prev.map(|g| g.state == EngState::Standoff).unwrap_or(false) {
+                was_off.insert(k);
+            }
+            let (ei, ej) = (&self.els[i], &self.els[j]);
+            if !ei.active() || !ej.active() || ei.state.fleeing() || ej.state.fleeing() {
+                continue;
+            }
+            let g = prev.unwrap_or(Engagement { state: EngState::Clash, clash_s: 0.0, standoff_s: 0.0, surges: 0 });
+            if g.state == EngState::Standoff && (going(ei) || going(ej)) {
+                continue;
+            }
+            keep.insert(k, g);
+        }
+        self.engagements = keep;
+        was_off
+    }
+
+    /// (engage_k) A pair standing off: no blows; the next surge is random, likelier the fresher
+    /// the front ranks of the side that would surge and if it has an attack order. The surging
+    /// side closes the gap and the pair is in Clash again.
+    fn engage_standoff(&mut self, i: usize, j: usize) {
+        let dt = self.dt;
+        let key = (i as u32, j as u32);
+        if let Some(g) = self.engagements.get_mut(&key) {
+            g.standoff_s += dt;
+        }
+        if self.els[i].kind == Kind::Infantry && self.els[j].kind == Kind::Infantry {
+            self.eng_stats[1] += dt as f64;
+        }
+        let will = |e: &crate::world::Element| (1.0 - e.fatigue_front()).max(0.0) * if e.mode == Mode::Attack { 1.0 } else { 0.5 };
+        let (wi, wj) = (will(&self.els[i]), will(&self.els[j]));
+        let per_min = 60.0 / self.tun.bout_lull_s.max(1.0) * wi.max(wj);
+        let mut rng = self.rng(i as u64 * 131 + j as u64, 0xE16A6E);
+        if !rng.chance((per_min * dt / 60.0).min(0.9)) {
+            return;
+        }
+        let (s, o) = if wi >= wj { (i, j) } else { (j, i) };
+        let gap = self.els[s].obb().gap(&self.els[o].obb());
+        if gap > 0.5 {
+            let to = (self.els[o].pos - self.els[s].pos).norm();
+            let face = V2::from_bearing(self.els[s].facing);
+            let dir = if to.dot(face) > 0.3 { face } else { to };
+            self.displace_defer(s, dir * (gap - 0.5), crate::phys::Cause::Bout);
+        }
+        if let Some(g) = self.engagements.get_mut(&key) {
+            g.state = EngState::Clash;
+            g.surges += 1;
+        }
+        self.eng_stats[2] += 1.0;
+        for x in [i, j] {
+            self.els[x].act = Act::Melee;
+        }
+    }
+
     pub fn melee_phase(&mut self) {
         let n = self.els.len();
         let mut pairs: Vec<(usize, usize, Aspect, Aspect)> = vec![];
@@ -2376,9 +2458,16 @@ impl World {
                 pairs.push((i, j, aspect_from(asp_i), aspect_from(asp_j)));
             }
         }
+        // (engage_k) the lasting per-pair engagements: created on contact, dropped when it ends
+        let engage = self.tun.engage_k > 0.0;
+        let was_off = if engage { self.engage_update(&pairs) } else { Default::default() };
         // contact count for crowding (multi-sided pressure: Cannae)
         let mut sides_hit: Vec<u8> = vec![0; n];
         for &(i, j, ai, aj) in &pairs {
+            // (engage_k) an enemy standing off at the safety distance presses no face
+            if engage && was_off.contains(&(i as u32, j as u32)) {
+                continue;
+            }
             sides_hit[i] |= 1 << (ai as u8);
             sides_hit[j] |= 1 << (aj as u8);
         }
@@ -2393,11 +2482,35 @@ impl World {
                 continue;
             }
             if fi || fj {
+                // (engage_k) a body that runs from the safety distance is not yet caught
+                if engage && was_off.contains(&(i as u32, j as u32)) {
+                    continue;
+                }
                 let (p, r) = if fi { (j, i) } else { (i, j) };
                 self.pursuit_hit(p, r, sides_hit[r], purs_scale[r]);
                 continue;
             }
-            if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
+            if engage {
+                // (engage_k) the pair's own state, not either body's: a body standing off one
+                // enemy can still be struck by another
+                let key = (i as u32, j as u32);
+                match self.engagements.get(&key).map(|g| g.state) {
+                    Some(EngState::Standoff) => {
+                        self.engage_standoff(i, j);
+                        continue;
+                    }
+                    Some(EngState::Clash) => {
+                        let dt = self.dt;
+                        if let Some(g) = self.engagements.get_mut(&key) {
+                            g.clash_s += dt;
+                        }
+                        if self.els[i].kind == Kind::Infantry && self.els[j].kind == Kind::Infantry {
+                            self.eng_stats[0] += dt as f64;
+                        }
+                    }
+                    None => {}
+                }
+            } else if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
                 if crate::dbg_env("BSIM_DEBUG_MTERMS").is_some() {
                     for y in [i, j] {
                         let e = &self.els[y];
@@ -2470,7 +2583,7 @@ impl World {
                 purs_sum[r] += self.els[p].width.min(self.els[r].width);
                 continue;
             }
-            if ei.lull_left > 0.0 || ej.lull_left > 0.0 {
+            if ei.lull_left > 0.0 || ej.lull_left > 0.0 || (cf > 0.0 && self.tun.engage_k > 0.0 && self.standoff_pair(i, j)) {
                 continue;
             }
             let (oi, oj) = (ei.obb(), ej.obb());
@@ -3255,7 +3368,9 @@ impl World {
                         let (dir, d) = if x == loser { self.bend_step(x, back, d) } else { (back, self.room_step(x, back, d)) };
                         self.displace_defer(x, dir * d, crate::phys::Cause::Bout);
                         let e = &mut self.els[x];
-                        e.lull_left = self.tun.bout_lull_s;
+                        if self.tun.engage_k <= 0.0 {
+                            e.lull_left = self.tun.bout_lull_s;
+                        }
                         e.act = Act::Lull;
                         if e.mode == Mode::Hold && !anchor {
                             e.goal += back * d;
@@ -3263,6 +3378,10 @@ impl World {
                         }
                     }
                     self.bouts += 1;
+                    // (engage_k) the bout's end is the pair's step to the safety distance
+                    if self.tun.engage_k > 0.0 {
+                        self.engage_set(loser, winner, EngState::Standoff);
+                    }
                 }
             }
         }
@@ -3270,12 +3389,20 @@ impl World {
         let lf = self.tun.lull_fatigue;
         if self.els[a].fatigue_front() > lf && self.els[b].fatigue_front() > lf && mag < 0.3 {
             let away = axis;
+            let engage = self.tun.engage_k > 0.0;
+            // (engage_k) both step back to the same safety distance a lost bout re-imposes
+            let step = if engage { 0.5 * self.tun.bout_step_m } else { 12.0 };
             for (x, dir) in [(a, -away), (b, away)] {
-                let d = self.room_step(x, dir, 12.0);
+                let d = self.room_step(x, dir, step);
                 self.displace_defer(x, dir * d, crate::phys::Cause::Lull);
                 let e = &mut self.els[x];
-                e.lull_left = 90.0;
+                if !engage {
+                    e.lull_left = 90.0;
+                }
                 e.act = Act::Lull;
+            }
+            if engage {
+                self.engage_set(a, b, EngState::Standoff);
             }
             if self.tick % 20 == 0 {
                 let (an, bn) = (self.els[a].name.clone(), self.els[b].name.clone());
