@@ -308,3 +308,17 @@ is not.
   x 1.4) did not outweigh the wider front's extra strikers.
 - face_k stays off: its Leuctra cost (-4.6 at 4 seeds) is the early horse halts and the mora's countermarch timing;
   neither has a fix that the sources pin down yet.
+
+## 17. lat_push_k deleted; second_front at Leuctra traced
+
+- **lat_push_k deleted (be95a3e):** restricted to its sources (a friend locked in the press), it moved that front
+  body a second time outside the push contest, which lat_lean_k (on) already feeds with the files behind: at
+  Leuctra the inner mora carried the Spartiates into contact early (break window 5,520 -> 1,980 s at low loss).
+  Unrestricted it shoved friends out of the fight. Two mechanisms for one thing; the one in the contest stays.
+- **second_front_k + sf_locked_k at Leuctra s1:** the Theban column faces its rear ranks about from t 460, almost at
+  once (turned_rear 1.0 for 1,923 ticks), which halves the column's depth in the push (depth_f x (1 - 0.5
+  turned_rear)); Boeotian hoplites 1 and allied hoplites 2/6 turn flank segments later. The early rear threat is
+  most likely the Lacedaemonian horse beaten in front of the armies and riding back through (Xen. Hell. 6.4.10-13),
+  not an attack on the column's rear. Next: the second front's rear (and flank) threat should be a real, closing
+  one, as front_k already rules for a standing body's front (horse at a walk pins only by its fire; closing
+  observed, not guessed); then re-smoke.
