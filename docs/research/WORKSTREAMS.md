@@ -27,3 +27,6 @@ workstream when one finishes.
 - `.dhypot` determinism fix for six lines of obj_done_k / sup_mutual_k / sup_cycle_k (coordinator; awaiting the
   owner's go-ahead).
 - `lat_push_k` breaks a friend-overlap invariant (Waterloo s3, `give_way`): unowned.
+- (from S4) Cannae's hastati lose the shove on striker density: `push_men` takes `engaged_men`, so Gauls at a 0.8 m
+  file push with 2.5 men a metre against the hastati's 1.1 (cannae_exchange_report.md 2-3). With `pack_push_k` 1 the
+  hastati hold but stay ~16% short, so the crescent never gives. `strike_room_k` (S3) is the lever; Cannae wants it.
