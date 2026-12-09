@@ -71,6 +71,10 @@ impl World {
             // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
             // (phys.rs) ... when the ground where it rides back on is clear
             if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present && self.arrival_clear(i) {
+                if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+                    let e = &self.els[i];
+                    eprintln!("offmap_return t={:.0} {} st={:?} mode={:?} pos ({:.1},{:.1})", self.t, e.name, e.state, e.mode, e.pos.x, e.pos.y);
+                }
                 let e = &mut self.els[i];
                 e.off_until = 0.0;
                 e.present = true;

@@ -2738,8 +2738,14 @@ impl World {
                         // together at Agincourt, compression_crush.md 1; Scipio's lines held back out of
                         // the fight, Polyb. 15.13-14). 0 = old: 1 - discipline, which made the crush a
                         // matter of one nation's stat (fudge_inventory.md, removal 5).
+                        // Scope (sourced attributes): lines drilled to relieve the front ('relief'
+                        // doctrine: the Roman manipular lines, Polyb. 6.23, Livy 8.8; the Greek contingents
+                        // fighting in turn at Thermopylae, Hdt 7.212) wait to relieve it and do not press;
+                        // foot that fights by fire does not shove into its own front (steel seldom crossed,
+                        // steel_k).
+                        let relief = self.cmds[fe.cmd].doctrine.relief == Some(true);
                         let eager = if self.tun.press_order_k > 0.0 {
-                            if fe.mode == Mode::Attack { 1.0 } else { 0.0 }
+                            if fe.mode == Mode::Attack && !relief && !self.has_firearm(f) { 1.0 } else { 0.0 }
                         } else {
                             (1.0 - fe.discipline).clamp(0.0, 1.0)
                         };
