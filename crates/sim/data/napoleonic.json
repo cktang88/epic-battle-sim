@@ -932,11 +932,7 @@
     "light_cav",
     "lancer"
    ],
-   "bonus_vs": {
-    "infantry": 1.4,
-    "cavalry": 1.15,
-    "broken": 1.4
-   }
+   "bonus_note": "No bonus_vs: the infantry 1.4 / cavalry 1.15 / broken 1.4 multipliers were unsourced (fudge_inventory.md C) and stacked on the lance reach (3.0 m), which the engine already weighs against shorter weapons."
   },
   {
    "id": "light_cav", "clo": 1.15,
