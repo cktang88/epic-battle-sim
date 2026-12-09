@@ -440,7 +440,16 @@ fn mean(v: &[f32]) -> f32 {
 
 fn eval_run(path: &str, seed: u64) -> EvalRun {
     let mut w = load(path, Some(seed));
+    // BSIM_EVAL_INV=1: also check the physical invariants of every run (as `battlesim inv`, which
+    // only observes) and print one line per run to stderr: "INV s<seed> <path> <summary>"
+    let inv = std::env::var("BSIM_EVAL_INV").is_ok();
+    if inv {
+        w.inv = Some(Default::default());
+    }
     w.run_to_end();
+    if inv {
+        eprintln!("INV s{} {} {}", seed, path, w.inv.as_ref().unwrap().summary());
+    }
     let phys = (0..w.cmds.len()).map(|c| (w.cmds[c].id.clone(), w.phys_for_cmd(c))).filter(|x| x.1 .0.iter().any(|&n| n > 0)).collect();
     let sum = w.summary();
     if std::env::var("BSIM_EVAL_RUNS").is_ok() {
