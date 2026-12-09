@@ -772,8 +772,17 @@ impl World {
                 // the front, left without supports or replacements, wavers
                 let mf = e.morale_front();
                 let rear_gone = e.band && e.rear_fled > 0.0 && e.rear_men < 0.1 * (e.rear_men + e.rear_fled);
+                // (rear_hold_k) the front cannot run while the ranks behind it stand: 'unless the rear
+                // ranks themselves turned to flee, the rest of the formation could not escape'
+                // (Goldsworthy, The Othismos, Myths and Heresies, War in History 4, 1997); du Picq:
+                // flight begins in the rear ranks; Polybius 18.30.4: the files pressing from behind
+                // 'render it impossible for the front ranks to face about'. Its front band below
+                // the rout threshold, a body whose rear band holds (above it, not melted away) does
+                // not break; it fights on at that heart until the rear goes (rear-first dissolution
+                // below), so a deeper rear holds it longer.
+                let front_pinned = tun.rear_hold_k > 0.0 && e.band && e.rear_men > 0.0 && e.morale_rear() >= th_rout && !rear_gone && e.cohesion >= 0.1;
                 // (last_stand_k) men resolved to die stand, however low their heart (Hdt. 7.225.3)
-                if !stand && mf < th_rout && e.cohesion >= 0.1 && !rear_gone && repulse_goal[i].is_some() {
+                if !stand && mf < th_rout && !front_pinned && e.cohesion >= 0.1 && !rear_gone && repulse_goal[i].is_some() {
                     // (repulse_k) the assault is beaten off: back under control to re-form
                     e.state = MState::Routing;
                     e.feigning = true;
@@ -788,7 +797,7 @@ impl World {
                     let name = e.name.clone();
                     let (s, c) = (e.side as i32, e.cmd as i32);
                     self.events.push(Event { t: self.t, kind: "repulsed".into(), side: s, cmd: c, el: i as i32, text: format!("{name} is beaten off and falls back to re-form") });
-                } else if !stand && (mf < th_rout || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver)) {
+                } else if !stand && ((mf < th_rout && !front_pinned) || (e.cohesion < 0.1 && mf < tun.th_waver) || (rear_gone && mf < tun.th_waver)) {
                     e.state = MState::Routing;
                     e.rout_t = self.t;
                     e.routs += 1;

@@ -1889,6 +1889,16 @@ pub struct Tuning {
     /// then never struck its rear (Caesar BC 3.93-94). 0 = old (engaged segments turn at
     /// second_front_cost).
     pub sf_locked_k: f32,
+    /// (rear_hold_k) 1 = depth's staying power as behaviour: a body whose front band's morale is
+    /// below the rout threshold does not break while its rear band holds (rear morale above the
+    /// threshold, the rear not melted away, cohesion >= 0.1); the front fights on until the rear
+    /// goes by the rear-first dissolution. Goldsworthy (War in History 4, 1997): unless the rear
+    /// ranks turned, the front could not escape; du Picq: flight begins in the rear; Polybius
+    /// 18.30.4. No new constants. Depth acts through the size of the rear band (a deep body's rear
+    /// takes longer to dissolve), not through the shove: the sourced crowd forces cap the shove
+    /// near 4 kN a file and make a file deeper than ~6 immovable by weight (params/
+    /// depth_staying_power.md). 0 = old: the body breaks when its front band does.
+    pub rear_hold_k: f32,
     /// (reserve_foe_k) 1 = a body is engaged (`engaged_t`: the army rule's committed line, its
     /// command's `cmd_in`) by the enemy's action only: men trampled by a rampaging beast of their own
     /// side do not commit it (rampage_phase `cas_friend_tick`). A reserve is the troops not yet used
@@ -3556,6 +3566,7 @@ impl Default for Tuning {
             strike_room_k: 0.0,
             pack_push_k: 1.0,
             sf_locked_k: 0.0,
+            rear_hold_k: 0.0,
             reserve_foe_k: 0.0,
             last_line_k: 0.0,
             last_line_fresh: 0.10,
