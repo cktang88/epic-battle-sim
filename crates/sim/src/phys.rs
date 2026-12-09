@@ -321,14 +321,18 @@ impl World {
     /// file; the interval between is ground friends pass through (Polybius 15.9.7-10, 15.12.4;
     /// Livy 30.33.1-3; docs/research/params/open_order_footprint.md).
     pub fn occ(&self, i: usize) -> crate::geom::Occ {
+        self.occ_on(i, self.els[i].obb())
+    }
+
+    /// `occ` of body i drawn on footprint `b` (a change of formation's new ground: footprint_room).
+    pub(crate) fn occ_on(&self, i: usize, b: Obb) -> crate::geom::Occ {
         let e = &self.els[i];
-        let b = e.obb();
         let f = &self.reg.formations[e.form];
         if f.elem_w <= 0.0 || f.elem_d <= 0.0 || f.all_round {
             return crate::geom::Occ::solid(b);
         }
-        let nu = (e.width / f.file_w.max(0.1)).round().max(1.0) as u32;
-        let nv = (e.depth / f.rank_d.max(0.1)).round().max(1.0) as u32;
+        let nu = (2.0 * b.hw / f.file_w.max(0.1)).round().max(1.0) as u32;
+        let nv = (2.0 * b.hd / f.rank_d.max(0.1)).round().max(1.0) as u32;
         crate::geom::Occ { b, nu, nv, ew: f.elem_w, ed: f.elem_d }
     }
 
@@ -1287,6 +1291,16 @@ impl World {
             // (lat_mixed_k, lattice_k 3) a friend whose cells are its body: by its cells
             if self.tun.lat_mixed_k > 0.0 && self.lat_mixed(i, j) && self.lat_body(j) {
                 return self.obb_cells_gap(j, &new) < self.obb_cells_gap(j, &cur).min(0.0) - 1e-4;
+            }
+            // a body of beasts or cars (elephants, chariots) by the ground its beasts stand on, as
+            // the invariants judge it (`occ`): its box spans the intervals between them, so a body
+            // inside that box re-forming onto a beast was 'no worse' by boxes (Gaugamela s4 under
+            // pack_push_k: Immortals/Guard 2 reshaping 0.31 m onto the Indian elephants, 41 min)
+            if self.beast_body(j) {
+                let oj = self.occ(j);
+                let g_new = crate::geom::occ_gap_axis(&self.occ_on(i, new), &oj).0;
+                let g_cur = crate::geom::occ_gap_axis(&self.occ_on(i, cur), &oj).0;
+                return g_new < g_cur.min(0.0) - 1e-4;
             }
             let o = &self.els[j];
             if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
