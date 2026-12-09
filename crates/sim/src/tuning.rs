@@ -325,12 +325,6 @@ pub struct Tuning {
     /// Debug: BSIM_DEBUG_FIRE=MASK prints every masked missile shot.
     /// 0 = old: missiles shoot through their own lines.
     pub mask_missile: f32,
-    /// 1 = a weapon's own `eff_range` (rifles: 230-250 m) sets where its bearers open fire, and a
-    /// commander's volley range (doctrine fire_range, meant for the musket line) does not hold
-    /// riflemen's fire inside it. Riflemen engaged at 200-300 yd where musketry was useless (Baker
-    /// rifle: Haythornthwaite, Weapons & Equipment of the Napoleonic Wars 1979; Hughes, Firepower
-    /// p. 31 [M]; jaeger: Duffy, Army of Frederick). 0 = old: half the max range (150 m) / doctrine.
-    pub eff_range_k: f32,
     /// (art_husband_k) A battery husbands its ammunition to last the day. On a target beyond its
     /// effective range (where the table's hit chance is half the point-blank one: 6-pdr ~720 m, 9-pdr
     /// ~800 m; artillery.md S1 gives 550-825 and 725-825 m) that is not coming on toward the guns,
@@ -3221,7 +3215,6 @@ impl Default for Tuning {
             traj_k: 1.0,
             mask_exact: 1.0,
             mask_missile: 0.0,
-            eff_range_k: 0.0,
             art_husband_k: 1.0,
             art_resupply_k: 1.0,
             art_objective_k: 1.0,

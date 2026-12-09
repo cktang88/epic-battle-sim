@@ -434,8 +434,8 @@ impl World {
                 Some(fr) => fr * (1.0 + (0.5 - e.discipline).max(0.0)),
                 None => self.effective_range(i),
             };
-            // (eff_range_k) riflemen open at their own aimed range, not the line's volley range
-            let fr = if self.tun.eff_range_k > 0.0 && self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].eff_range > 0.0) {
+            // riflemen open at their own aimed range, not the line's volley range (half_hit_range)
+            let fr = if self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].eff_range > 0.0) {
                 fr.max(self.effective_range(i))
             } else {
                 fr
@@ -847,9 +847,17 @@ impl World {
         out
     }
 
-    /// (art_husband_k) The range at which a weapon's hit chance has fallen to half its point-blank
-    /// value (its p_hit table): the "effective range" of the period range tables.
+    /// A weapon's effective range, the one range law for where troops open fire (tactics.rs
+    /// effective_range) and where guns come to husband their rounds (art_husband_k): the range at
+    /// which its hit chance has fallen to half its point-blank value (its p_hit table), the
+    /// "effective range" of the period range tables (artillery.md: 6-pdr ~720 m, 9-pdr ~800 m, 3-pdr
+    /// ~550 m against effective 550-825, 725-825, 400 m). A weapon whose data give a sourced
+    /// `eff_range` (rifles: aimed fire opened at 200-300 yd, Haythornthwaite 1979; Hughes, Firepower
+    /// p. 31) uses that: the men aimed, their range is not where the table's chance halves.
     pub fn half_hit_range(w: &crate::data::WeaponDef) -> f32 {
+        if w.eff_range > 0.0 {
+            return w.eff_range;
+        }
         let t = &w.p_hit;
         if t.is_empty() {
             return w.range;

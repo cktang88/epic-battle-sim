@@ -4112,8 +4112,7 @@ impl World {
             }
             let w = &self.reg.weapons[wi];
             let eff = match w.mode {
-                FireMode::Direct if self.tun.eff_range_k > 0.0 && w.eff_range > 0.0 => w.eff_range,
-                FireMode::Direct => w.range * 0.5,
+                FireMode::Direct => Self::half_hit_range(w),
                 _ => w.range * 0.8,
             };
             r = r.max(eff);

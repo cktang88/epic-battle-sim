@@ -96,3 +96,52 @@ down until their pursuit limit or dark: "leaving the map is not leaving the purs
 offmap_pursuit_k added on top was wrong: a body cutting down fugitives on the map was taken off it (present =
 false) at the first exit anywhere, abandoning the fugitives in front of it. Deleted (default 0; unchanged at
 defaults by construction).
+
+## 3. Fire and ground
+
+Setup: main at 0f5c4bc + the change (binary bs_e), against the same tree without it (bs_e0); 15 x seeds 1-2.
+
+### rev_slope_k merged into graze_k (0f5c4bc)
+
+graze.rs section 5. The old rev_slope_k cut the files struck by a free factor k x reverse slope / an arc-height
+descent, and capped a plunging ball at 2 m / descent, which contradicted graze's own finding that on firm ground a
+grazing ball bounds on through the body. Now one law: incidence = descent (the drag table, plus dz / r for a gun
+above its target) + slope at the target. When it is negative the ground falls away faster than the ball comes
+down: the bounds from short grazes on the crest's face go over the men (B_SHORT's share lost) and the ball is
+under head height for h / tan(-incidence) of the body only. Unit test graze::reverse_slope_passes_over_... (6-pdr
+at 600 m, 1:10 reverse slope, 40 m deep body: files 0.72 of flat, p 0.7-0.85 of flat; forward or gentle slopes
+unchanged on firm ground).
+
+Debugging graze_k: in scenarios/tests/reverse_slope.json (12-pdr battery 700 m before a 12 m crest, British
+line 25 m behind it) graze_k changed nothing before the merge: the line is 2 deep, so the only reverse-slope
+effect, the short-graze bounds passing over, was missing. After it: line loss in 30 min 0.210 -> 0.183 (seed 1).
+The doc comment's "realism audit worse" (idle_off, holes, face3) cannot come from this code, which only scales
+roundshot casualties; it was the noise of a 2-seed audit.
+
+### eff_range_k merged with the half-hit range: one range law
+
+World::half_hit_range is now the weapon's effective range everywhere: the data's sourced `eff_range` where it
+has one (rifles 230-250 m: Haythornthwaite 1979; Hughes, Firepower p. 31), else the range where its p_hit table
+halves (the guns' husbanding range of art_husband_k, as before). Troops without an ordered fire_range open at it
+(tactics.rs effective_range), replacing the unsourced "half the maximum range" for direct fire; riflemen are not
+held inside their range by the line's doctrine fire_range. eff_range_k deleted. Opening ranges that move: musket
+125 -> 64 m, matchlock 150 -> 64, Baker rifle 150 -> 250, bows 110 -> 100, crossbow 125 -> 100, javelin 18 -> 22,
+pilum 12 -> 18 (the p_hit tables' own halving points). Micro (scenarios/tests/rifles_vs_muskets.json): the line's
+loss to rifles at 200 m 0.000 (old default) -> 0.122 (band 0.02-0.2); muskets still harmless at that range.
+
+15 x 2: mean 79.1 -> 78.0 (-1.2). Over 5: Cynoscephalae -6.1. Traced: seed 1 same outcome (Macedonians break);
+seed 2 a knife edge, the two armies break two minutes apart (Macedonians at 10:12 without, Romans at 10:14
+with). Waterloo -4.5: the French foot, with no doctrine fire_range, now opens at ~64-75 m instead of ~125 m,
+against a British line opening at its doctrine's 120 m.
+
+### graze_k and prone_k flipped
+
+graze_k (merged law) on the three battles with roundshot of known ball weight (Austerlitz, Cowpens, Waterloo; no
+other battle fires roundshot, so the rest are unchanged by construction): 76.1 -> 76.9 (+0.9): Austerlitz +1.2,
+Cowpens 0.0, Waterloo +1.4.
+prone_k 1 (1/(1+3k) = 1/4, a prone man ~1/4 of a standing target): Waterloo only (the one `reverse_slope`
+doctrine): 77.9 -> 80.5 (+2.6), Allied loss 0.171 -> 0.135. Micro (reverse_slope.json, with graze): 0.183 -> 0.158.
+inv 15 x seeds 1-2 with eff merge + graze + prone: 0 violations.
+
+Open: the reverse_slope micro still loses 16% in 30 minutes behind a crest (expected a few %); half of it is the
+howitzer shell, which neither graze nor prone touches. Handed on (BATTLE_TODO).

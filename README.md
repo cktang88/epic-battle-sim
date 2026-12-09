@@ -800,8 +800,8 @@ them; at 0 they change nothing.
 **4. Sourced physics waiting for one decision.**
 - `depth_phys_k`: the depth law of the shove from Fruin's measured pushes. It would replace `depth_k`, and two
   depth laws must not both survive.
-- `rev_slope_k`, `prone_k`, `eff_range_k`: reverse slopes, men lying down under roundshot, rifles' own range.
-  Merge `rev_slope_k` into `graze_k` and `eff_range_k` with the half-hit range before gating.
+- Done 2026-12-09 (C6): `rev_slope_k` merged into `graze_k`; `eff_range_k` merged with the half-hit range
+  (World::half_hit_range, one effective-range law); `graze_k` and `prone_k` on (audit/switch_debug_fire_dead_report.md 3).
 
 **5. Footing** (`footing_k`) is on main and, since 70fa4d7, on by default.
 

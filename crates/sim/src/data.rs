@@ -140,7 +140,7 @@ pub struct WeaponDef {
     /// javelin, pilum, thrown axe, bolt engine) is blocked by friends on its line instead.
     #[serde(default)]
     pub lob: bool,
-    /// Range (m) at which troops so armed open aimed fire (Tuning eff_range_k); 0 = derive (half max).
+    /// Range (m) at which troops so armed open aimed fire (World::half_hit_range); 0 = derive (where p_hit halves).
     #[serde(default)]
     pub eff_range: f32,
     /// Roundshot: weight of the ball, kg (Tuning graze_k: its flight with drag gives the descent
