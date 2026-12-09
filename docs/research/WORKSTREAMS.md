@@ -36,6 +36,8 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- (from S4 to C2) unwilling_stick_k at Leuctra: it does its job (the unwilling allies' rear attack on the Theban column, 396 -> 34 rear-threat ticks s1), and Leuctra 4 seeds 77.5 -> 73.5 because the battle's timing leaned on that attack (Spartan army break 6,420 -> 3,900 s, Cleombrotus survives). It unblocks second_front_k (S4). cannae_exchange_report.md 19.
+- (from S4 to C6) Leuctra 81.4 -> 77.5 today: the effective-range merge 2b50f88 -1.8, line_face_k + line_charge_k on (ef1352f) -3.8, elite_rally_k +1.5 (4 seeds, bisected). cannae_exchange_report.md 19.
 - (from S4) Leuctra s1: Peloponnesian allied hoplites 6 (Spartan left wing, ordered to attack boeotian_right) reach the Theban column's rear from t 1,038 and fight it there most of the battle; Xenophon's allies gave way without fighting once the right was beaten (Hell. 6.4.14). Under second_front_k the column faces its rear about to meet them and loses half its push; it blocks the second_front_k flip. cannae_exchange_report.md 18.
 - (from S4, unowned) Pydna s1 under face_k 1 or lat_push_k 1 (defaults 0): `fug_in` 46-48, onset `routed_formed_deep g0in fug:turn`: a body that routs while deep in a formed enemy's box from the melee takes 48 ticks to get out. Blocks the face_k and lat_push_k flips. cannae_exchange_report.md 12.
 - (from S4) crates/sim/tests/horse_return.rs recall_comes_on_the_rear fails on main (since 226a31f), so cargo test is red.

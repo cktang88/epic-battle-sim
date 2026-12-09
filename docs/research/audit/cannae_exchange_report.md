@@ -336,3 +336,16 @@ allied order was already re-aimed once for this (it used to take them 650 m forw
 flank_closing 1 does not change it (the allies are closing). Handed off (Leuctra scenario / allied movement).
 second_front_k stays off until that is fixed; then re-smoke. Leuctra at defaults on today's main: 77.5 (4 seeds;
 was 81.4 earlier today, from other sessions' changes).
+
+## 19. Leuctra: the allies' conduct, and today's drop bisected
+
+- **The allies:** already marked unwilling in leuctra.json (motivation -0.5, Xen. Hell. 6.4.15, Paus. 9.13.9);
+  unwilling_k (on) applies it to their charges. `unwilling_stick_k` (C2, off) is the mechanism for exactly this
+  ('the allies sent against the refused Boeotian wing turned onto the Theban column's flank'). With it, Leuctra
+  s1: rear-threat ticks on the column 396 -> 34. Leuctra 4 seeds 77.5 -> 73.5 (Spartans win 1 of 4): the Spartan army
+  breaks earlier (6,420 -> 3,900 s), the Spartan right routs earlier (5,100 -> 3,600 s), Cleombrotus survives, and
+  the allies end farther from their keyframe (lc_d4_allies 0.26 -> 0.08). The run's timing had leaned on the allies'
+  unhistorical attack on the column. No scenario change needed; the switch is C2's (handoff).
+- **Leuctra 81.4 -> 77.5 today, bisected (4 seeds):** before 2b50f88 81.4; the one effective-range law (2b50f88,
+  C6) 79.6; graze, prone, foot_pursuit 79.8; **line_face_k + line_charge_k on (ef1352f, C6) 76.0**; elite_rally
+  77.5; relief_pass, slot_width 77.5. Handed to C6.
