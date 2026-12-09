@@ -494,7 +494,7 @@ pub struct Leader {
     pub fled: bool,
     pub pos: V2,
     pub killed_t: Option<f32>,
-    /// (leth_lead_k) when he was last wounded
+    /// when he was last wounded
     pub wounded_t: Option<f32>,
     /// (succ_k) he moved up to succeed a fallen superior (his own command passed to his next):
     /// he is off this command's post (`fled` is set) but was not lost
@@ -699,8 +699,6 @@ pub struct World {
     /// melee lethality instrumentation per side: [engaged man-minutes, melee casualties, of which
     /// while that side was formed (cohesion > 0.5)]
     pub melee_stat: [[f64; 4]; 4],
-    /// (melee_class_k) per unit type: the mean `melee` of its weapon class
-    pub melee_class: Vec<f32>,
     /// Per rout of a body that had fought hand to hand: (side, melee minutes, loss fraction).
     /// (side, minutes in melee, loss fraction, side's army not yet broken) of each body routing
     /// after melee (diagnostic: the losses at rout before and after the army break)
@@ -766,7 +764,7 @@ pub struct World {
     /// Scratch: which depth band the casualties being applied fall on (0 by cause, 1 front,
     /// 2 rear, 3 spread over both).
     pub cas_band: u8,
-    /// (leth_kill) kill fraction override for the casualties being applied (<0 = cause default)
+    /// kill fraction override for the casualties being applied (<0 = cause default)
     pub kill_over: f32,
     /// (offmap_pool_k) fugitives who have run off the map, still in flight: (body, side, men, their
     /// sustained pace over the ground they left by, m/s)
@@ -851,8 +849,7 @@ impl World {
                 color: s.color.clone(),
                 retreat: V2::from_bearing(s.retreat_bearing.to_radians()),
                 refuge: s.refuge.as_ref().map(|r| (V2::new(r.at[0], r.at[1]), r.radius, r.embark)),
-                // (army_break_k) diagnostic: the schema default for every side
-                army_break: if tun.army_break_k > 0.0 { crate::scenario::default_army_break() } else { s.army_break },
+                army_break: s.army_break,
                 no_retreat: s.no_retreat,
                 chief: None,
                 reserve_men: s.reserve_men,
@@ -898,7 +895,6 @@ impl World {
             events: vec![],
             hist: History::default(),
             melee_stat: [[0.0; 4]; 4],
-            melee_class: vec![],
             rout_melee: vec![],
             bouts: 0,
             ovl_max: [0; 4],
@@ -1060,30 +1056,6 @@ impl World {
         }
         w.update_leaders();
         w.update_zones();
-        // (melee_class_k) weapon class of each unit type and the class mean blow rate
-        {
-            let class = |k: usize| -> (u8, u8) {
-                let u = &w.reg.unit_types[k];
-                let tag = |t: &str| u.tags.iter().any(|x| x == t);
-                let fire = w.reg.unit_weapons[k].iter().any(|&(wi, _)| w.reg.weapons[wi].class == crate::data::DamageClass::Ballistic);
-                match u.kind {
-                    Kind::Infantry => (0, if tag("pike") && !fire { 1 } else if fire { 2 } else if tag("spear") { 3 } else if tag("archer") || tag("light_inf") || tag("levy") || tag("shot") { 4 } else { 5 }),
-                    Kind::Cavalry => (1, if tag("lancer") { 1 } else if tag("heavy_cav") { 2 } else if tag("light_cav") || tag("horse_archer") { 3 } else { 4 }),
-                    _ => (2, k as u8),
-                }
-            };
-            let n = w.reg.unit_types.len();
-            let keys: Vec<(u8, u8)> = (0..n).map(class).collect();
-            w.melee_class = (0..n)
-                .map(|k| {
-                    if keys[k].0 == 2 {
-                        return w.reg.unit_types[k].melee;
-                    }
-                    let v: Vec<f32> = (0..n).filter(|&j| keys[j] == keys[k]).map(|j| w.reg.unit_types[j].melee).collect();
-                    v.iter().sum::<f32>() / v.len() as f32
-                })
-                .collect();
-        }
         if w.tun.lattice_k > 0.0 {
             w.lattice_init();
         }

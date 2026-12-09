@@ -1021,17 +1021,6 @@ impl World {
                         }
                     }
                 }
-                // (bow_empty_k >= 2) bowmen out of arrows and out of action draw a fresh load
-                if self.tun.bow_empty_k >= 2.0 && e.idle_fire_s > self.tun.bow_empty_k * 60.0 && e.ammo.iter().all(|&a| a <= 0.0) && !e.state.fleeing() {
-                    let far = e.nearest_enemy.map(|(_, d)| d > 100.0).unwrap_or(true);
-                    if far && self.foot_bowman(i) {
-                        let e = &mut self.els[i];
-                        for a in e.ammo.iter_mut() {
-                            *a = 1.0;
-                        }
-                        e.idle_fire_s = 0.0;
-                    }
-                }
                 let e = &mut self.els[i];
                 if e.idle_fire_s > 90.0 {
                     e.first_left = 0.0;
@@ -1112,13 +1101,6 @@ impl World {
             // (press_k) the asphyxia hazard is a death hazard (Hopkins et al. 1993 death estimates,
             // armour_breathing_press.md 2a); none is taken prisoner out of the press
             Cause::Crush => (1.0, 0.0),
-        };
-        // (melee_kill_k) armour guards the vitals: the kill share falls with the victim's armour
-        let kill_frac = if cause == Cause::Melee && self.tun.melee_kill_k > 0.0 {
-            let pm = self.reg.unit_types[self.els[ti].ut].protection.melee;
-            (self.tun.melee_kill_bare * (1.0 - self.tun.melee_kill_arm * pm)).clamp(0.03, self.tun.melee_kill_bare)
-        } else {
-            kill_frac
         };
         // (press_k) a man struck down in a packed press cannot be passed to the rear: he falls under
         // the feet of the men pressed over him and is smothered (Agincourt, the heaps of the fallen:
@@ -2471,8 +2453,7 @@ impl World {
             sides_hit[i] |= 1 << (ai as u8);
             sides_hit[j] |= 1 << (aj as u8);
         }
-        let (pair_w, purs_scale) = self.contact_widths(&pairs);
-        for (k, (i, j, asp_i, asp_j)) in pairs.into_iter().enumerate() {
+        for (i, j, asp_i, asp_j) in pairs.into_iter() {
             if !self.els[i].active() || !self.els[j].active() {
                 continue;
             }
@@ -2487,7 +2468,7 @@ impl World {
                     continue;
                 }
                 let (p, r) = if fi { (j, i) } else { (i, j) };
-                self.pursuit_hit(p, r, sides_hit[r], purs_scale[r]);
+                self.pursuit_hit(p, r, sides_hit[r]);
                 continue;
             }
             if engage {
@@ -2519,7 +2500,7 @@ impl World {
                 }
                 continue;
             }
-            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], pair_w[k]);
+            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j]);
         }
         self.press_phase(&sides_hit);
         // record melee time
@@ -2541,89 +2522,6 @@ impl World {
                 self.reserve_shock(i);
             }
         }
-    }
-
-    /// (contact_face_k) Width of each melee contact, and per fugitive body the share of its frontage
-    /// each pursuer gets. None / 1.0 = old behaviour (projection across the centre line, per pair).
-    ///
-    /// The width of a contact is the stretch of each body's face along which the other body lies
-    /// within reach (`Obb::face_contact`: from 4 m inside the face line, where interpenetrating boxes
-    /// still stand face to face, to 3 m in front of it, a little beyond the 2.5 m contact gap of
-    /// tactics.rs), the shorter of the two bodies' measures. Then (contact_face_k >= 2) every face
-    /// is a budget: a body's front of W m holds W/file_w files, and a front-rank man fights the enemy
-    /// in front of him, not every enemy body that touches his line. Where several contacts claim more
-    /// than the face is long (stacked enemy bodies, two blocks against one, rotated boxes) the face
-    /// is shared out in proportion to each contact's raw width; each pair then takes the smaller of
-    /// its two sides' allocations. Proportional, so the result does not depend on the order in
-    /// which pairs are processed (x_contact_cap gave the whole face to the first pair).
-    fn contact_widths(&self, pairs: &[(usize, usize, Aspect, Aspect)]) -> (Vec<Option<f32>>, Vec<f32>) {
-        let n = self.els.len();
-        let cf = self.tun.contact_face_k;
-        let mut pair_w: Vec<Option<f32>> = vec![None; pairs.len()];
-        let mut purs_scale = vec![1.0f32; n];
-        if cf <= 0.0 {
-            return (pair_w, purs_scale);
-        }
-        let (tol, inner) = (3.0f32, 4.0f32);
-        let mut face_sum = vec![[0.0f32; 4]; n];
-        let mut raw: Vec<Option<(f32, u8, u8)>> = vec![None; pairs.len()];
-        let mut purs_sum = vec![0.0f32; n];
-        for (k, &(i, j, ai, aj)) in pairs.iter().enumerate() {
-            let (ei, ej) = (&self.els[i], &self.els[j]);
-            if !ei.active() || !ej.active() {
-                continue;
-            }
-            let fi = ei.state.fleeing() && !ei.feigning;
-            let fj = ej.state.fleeing() && !ej.feigning;
-            if fi && fj {
-                continue;
-            }
-            if fi || fj {
-                let (p, r) = if fi { (j, i) } else { (i, j) };
-                purs_sum[r] += self.els[p].width.min(self.els[r].width);
-                continue;
-            }
-            if ei.lull_left > 0.0 || ej.lull_left > 0.0 || (cf > 0.0 && self.tun.engage_k > 0.0 && self.standoff_pair(i, j)) {
-                continue;
-            }
-            let (oi, oj) = (ei.obb(), ej.obb());
-            let (fa, fb) = (oi.face_of(ai as u8, &oj), oj.face_of(aj as u8, &oi));
-            let len_on = |o: &crate::geom::Obb, f: u8, other: &crate::geom::Obb| {
-                let l = o.face_contact(f, other, tol, inner);
-                if l >= 1.0 {
-                    return l;
-                }
-                // the other body lies wholly inside or beyond the band (deep interpenetration, or a
-                // label from line_aspect that is not this face): its lateral overlap with the face
-                o.overlap_on(other, o.face(f).1).min(2.0 * o.face(f).3)
-            };
-            let la = 2.0 * oi.face(fa).3;
-            let lb = 2.0 * oj.face(fb).3;
-            let w = len_on(&oi, fa, &oj).min(len_on(&oj, fb, &oi)).max(2.0).min(la).min(lb);
-            face_sum[i][fa as usize] += w;
-            face_sum[j][fb as usize] += w;
-            raw[k] = Some((w, fa, fb));
-        }
-        for (k, &(i, j, _, _)) in pairs.iter().enumerate() {
-            let Some((w, fa, fb)) = raw[k] else { continue };
-            if cf < 2.0 {
-                pair_w[k] = Some(w);
-                continue;
-            }
-            let cap = |x: usize, f: u8| {
-                let len = 2.0 * self.els[x].obb().face(f).3;
-                (len / face_sum[x][f as usize].max(1e-3)).min(1.0)
-            };
-            pair_w[k] = Some(w * cap(i, fa).min(cap(j, fb)));
-        }
-        if cf >= 3.0 {
-            for r in 0..n {
-                if purs_sum[r] > 0.0 {
-                    purs_scale[r] = (self.els[r].width / purs_sum[r]).min(1.0);
-                }
-            }
-        }
-        (pair_w, purs_scale)
     }
 
     /// Can body `l` give ground away from `w`? Not if a formed friendly body stands close behind it
@@ -2765,25 +2663,8 @@ impl World {
         (0.0, 1.0)
     }
 
-    /// A formed friend attacking forward stands close at `l`'s back (the press of following ranks).
-    fn pressed_from_behind(&self, l: usize, w: usize) -> bool {
-        let (le, we) = (&self.els[l], &self.els[w]);
-        let back = (le.pos - we.pos).norm();
-        let step = self.tun.bout_step_m;
-        let probe = crate::geom::Obb::new(le.pos + back * (le.depth * 0.5 + step), le.facing, le.width * 0.8, step * 2.0);
-        self.grid.query_any(probe.c, le.width + 40.0, |j| {
-            let o = &self.els[j as usize];
-            if j as usize == l || o.side != le.side || !o.active() || o.state.fleeing() || o.mode != Mode::Attack || probe.surely_clear_of(o.pos, o.width, o.depth, 1.0) {
-                return false;
-            }
-            // attacking toward the enemy: moving that way, or halted against our back while facing it
-            let pressing = o.mode == Mode::Attack && (o.vel.dot(-back) > 0.1 || self.obb_of(j as usize).fwd.dot(-back) > 0.5);
-            j as usize != l && o.side == le.side && o.active() && !o.state.fleeing() && pressing && self.obb_of(j as usize).gap(&probe) < 1.0
-        })
-    }
-
     /// (press_k) The slack between the ranks of body `i`, m: how far its files can close up before
-    /// the men stand chest to back, (ranks - 1) x (rank_d - push_rank_min) (as push_coh_k).
+    /// the men stand chest to back, (ranks - 1) x (rank_d - push_rank_min).
     pub(crate) fn press_slack(&self, i: usize) -> f32 {
         let e = &self.els[i];
         let rd = self.reg.formations[e.form].rank_d;
@@ -2966,13 +2847,6 @@ impl World {
             // gaps in the front band not yet filled from the rear do not strike
             // the segments wheeled back to a flank no longer fight to the front (second front)
             (Aspect::Front, _) => (w / sw) * fr * self.front_fill(ei) * (1.0 - (e.turned[0] + e.turned[1]) / NSEG as f32).max(0.0),
-            // (flank_once_k) the one term for "fewer defenders can face the threat": the men along the
-            // threatened side, fewer still in a formation that cannot turn (Polybius 18.26.4, 18.30.4:
-            // the phalanx cannot face about) and more in one that can split (BG 1.25: legions faced
-            // about in two divisions) -- the formation's flank/rear exposure, which used to scale
-            // the casualties as flank_mult/rear_mult instead
-            (Aspect::Flank, _) if self.tun.flank_once_k > 0.0 => (w / f.rank_d.max(0.5)).min(ranks) * 1.5 / f.flank_exposure.max(0.5),
-            (Aspect::Rear, _) if self.tun.flank_once_k > 0.0 => (w / sw) * 0.5 / f.rear_exposure.max(0.5),
             (Aspect::Flank, _) => (w / f.rank_d.max(0.5)).min(ranks) * 1.5,
             (Aspect::Rear, _) => (w / sw) * 0.5,
         };
@@ -2991,7 +2865,7 @@ impl World {
         }
     }
 
-    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8, w_face: Option<f32>) {
+    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8) {
         let dt = self.dt;
         let ea = self.els[a].obb();
         let eb = self.els[b].obb();
@@ -2999,20 +2873,14 @@ impl World {
         let perp = axis.perp();
         let w = ea.overlap_on(&eb, perp).min(self.els[a].width).min(self.els[b].width).max(2.0);
         // breach makes the broken side fight as if flanked
-        // (flank_once_k: no. The relabel cut the whole front's fighters ~20x (flank formula of
-        // engaged_men) and raised its losses by flank_mult, for 60 s, on top of the breach's own
-        // cohesion and morale blow; the men where the line is torn are already disordered there.)
-        let relabel = self.tun.flank_once_k <= 0.0;
-        let asp_a = if relabel && self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
-        let asp_b = if relabel && self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
+        let asp_a = if self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
+        let asp_b = if self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
         // share of each body's front this contact engages; overlapping contacts cannot engage
         // more than the whole front (a maniple pressed by several syntagmata is one front)
         let mut shares = [0.0f32; 2];
         // experiment: a contact cannot be wider than the free front left on either body
         let fi = |x: Aspect| match x { Aspect::Front => 0usize, Aspect::Flank => 1, Aspect::Rear => 2 };
-        let w = if let Some(wf) = w_face {
-            wf
-        } else if self.tun.x_contact_cap > 0.0 {
+        let w = if self.tun.x_contact_cap > 0.0 {
             let face_w = |e: &Element, x: Aspect| if x == Aspect::Flank { e.depth.max(2.0) * 2.0 } else { e.width };
             let (ea_, eb_) = (&self.els[a], &self.els[b]);
             let fa = if self.tun.x_contact_cap >= 2.0 { (1.0 - ea_.x_eng[fi(asp_a)]).max(0.0) * face_w(ea_, asp_a) } else { (1.0 - ea_.engaged_share).max(0.0) * ea_.width };
@@ -3025,7 +2893,7 @@ impl World {
             }
             wc
         } else { w };
-        if self.tun.x_contact_cap > 0.0 && w_face.is_none() && w < 1.0 {
+        if self.tun.x_contact_cap > 0.0 && w < 1.0 {
             return;
         }
         self.els[a].contact_w.push((b as u32, asp_a as u8, w));
@@ -3043,21 +2911,6 @@ impl World {
                 self.mark_engaged(x, self.els[y].pos, w);
             }
         }
-        // The crush: a body whose own following ranks press up close behind it (room_behind false
-        // because a friend attacking forward stands at its back) is squeezed between that friend
-        // and the enemy -- pressed front and rear. The French at Agincourt were so packed "they
-        // could barely lift their arms" (Wavrin), "pressed forward by eager soldiers behind them";
-        // compression_crush.md section 4: pressed front and rear, fewer men can strike or ward.
-        // Counted as a pressed side in the crowding terms of melee_power and casualty_mult.
-        // (press_k) the press from behind is the compression state `packed` instead
-        let (hit_a, hit_b) = if self.tun.crush_k > 0.0 && self.tun.press_k <= 0.0 {
-            let rear = 1u8 << (Aspect::Rear as u8);
-            let ca = if self.pressed_from_behind(a, b) { rear } else { 0 };
-            let cb = if self.pressed_from_behind(b, a) { rear } else { 0 };
-            (hit_a | ca, hit_b | cb)
-        } else {
-            (hit_a, hit_b)
-        };
         self.pike_gap(a, b, asp_a, w);
         self.pike_gap(b, a, asp_b, w);
         let pa = self.melee_power(a, b, w, asp_a, asp_b, hit_a);
@@ -3199,8 +3052,7 @@ impl World {
         let mag = mag * (1.0 - bar);
         let push = mag * self.tun.push_speed * dt;
         let wpos = self.els[winner].pos;
-        // (push_once_k) one displacement: the line bends where it is pushed by what the body gives
-        self.deform(loser, wpos, w, push * if self.tun.push_once_k > 0.0 { 0.5 } else { 0.6 });
+        self.deform(loser, wpos, w, push * 0.6);
         {
             // each contact acts on the share of the body's front it engages: four narrow enemy
             // blocks against one wide line are one push spread along it, not four whole-body pushes
@@ -3286,15 +3138,7 @@ impl World {
             let c0 = l.cohesion;
             // (push_order_k) foot that cannot give ground is packed (press_k above): that is its disorder
             let cramped = if self.tun.push_order_k > 0.0 && self.tun.press_k > 0.0 && l.kind == Kind::Infantry { 0.0 } else { cramped };
-            if self.tun.push_coh_k > 0.0 {
-                // (push_coh_k) disorder = ground given while cramped / the slack between its ranks
-                let rd = self.reg.formations[l.form].rank_d;
-                let slack = ((l.ranks - 1.0).max(1.0) * (rd - self.tun.push_rank_min).max(0.1)).max(0.5);
-                let given = push * 0.5 * share;
-                l.cohesion = (l.cohesion - given / slack * (1.0 - 0.8 * held) * cramped).max(0.0);
-            } else {
-                l.cohesion = (l.cohesion - mag * self.tun.push_coh * dt / 60.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
-            }
+            l.cohesion = (l.cohesion - mag * self.tun.push_coh * dt / 60.0 * share * (1.0 - 0.8 * held) * cramped).max(0.0);
             l.coh_acc[1] += c0 - l.cohesion;
             // (pedem_k) a body stepping back from the points in its ranks is not being shoved
             let shoved = if pedem { 1.0 - held } else { 1.0 };
@@ -3303,7 +3147,7 @@ impl World {
                 l.beaten_t = self.t;
             }
         }
-        if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 || self.tun.leth_k > 0.0 {
+        if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
             // the ground this body has just given (its whole body moved back by push*0.5*share)
             let share = shares[if loser == a { 0 } else { 1 }] * (1.0 - 0.85 * self.terrain.fortified_at(self.els[loser].pos));
             let all_round = self.reg.formations[self.els[loser].form].all_round;
@@ -3381,7 +3225,7 @@ impl World {
                         l.morale -= hit;
                         l.mdrain_acc[7] += hit;
                     }
-                    if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 || self.tun.leth_k > 0.0 {
+                    if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
                         let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
                         self.give_ground(loser, self.tun.bout_step_m, held);
                     }
@@ -3429,49 +3273,6 @@ impl World {
             if self.tick % 20 == 0 {
                 let (an, bn) = (self.els[a].name.clone(), self.els[b].name.clone());
                 self.event("lull", -1, -1, a as i32, format!("{an} and {bn} draw apart, exhausted"));
-            }
-        }
-        // (leth_k, leth_lead_k) killing concentrates on the driven front and about a commander
-        if (self.tun.leth_k > 0.0 || self.tun.leth_lead_k > 0.0) && self.els[a].active() && self.els[b].active() {
-            // driven back by an intact pike hedge is not being cut down in the press: the points hold
-            // the loser at arm's length and it falls back in order (Pydna: "not more than 100" Romans
-            // fell, Livy 44.42.8; Plut. Aem. 20) -- as for disorder from pressure above
-            let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
-            let sl = mag * (1.0 - 0.8 * held);
-            let s_ab = [if loser == a { sl } else { 0.0 }, if loser == b { sl } else { 0.0 }];
-            let base = [cas_a, cas_b];
-            let hits = [hit_a, hit_b];
-            let lead = self.tun.leth_lead_k > 0.0 && (self.lead_fight(a) || self.lead_fight(b));
-            for (k, (y, o)) in [(a, b), (b, a)].into_iter().enumerate() {
-                // (press_k) the killing of men with no room to give ground is the press's
-                let room = self.tun.press_k > 0.0 || (self.tun.leth_free < 1.0 && self.room_behind(y, o));
-                let m = self.leth_mult(y, s_ab[k], hits[k], room) * if lead { 1.0 + self.tun.leth_lead_k } else { 1.0 };
-                if m <= 1.0 || !self.els[y].active() {
-                    continue;
-                }
-                let mut rng = self.rng(y as u64 * 977 + o as u64, 0x1E7A1);
-                let c = rng.poisson(base[k] * (m - 1.0));
-                if c > 0.0 {
-                    let side = (self.els[y].side as usize).min(3);
-                    self.melee_stat[side][1] += c as f64;
-                    if self.els[y].cohesion > 0.5 {
-                        self.melee_stat[side][3] += c as f64;
-                    }
-                    if let Some(n) = crate::dbg_env("BSIM_DEBUG_LETH") {
-                        if self.els[y].name == n || n == "*" {
-                            eprintln!("leth t={:.0} {} m={:.2} s={:.2} G={:.0} coh={:.2} faces={} lead={} base={:.3} extra={}", self.t, self.els[y].name, m, s_ab[k], self.els[y].ground_given, self.els[y].cohesion, hits[k].count_ones(), lead, base[k], c);
-                        }
-                    }
-                    let fear = self.reg.unit_types[self.els[o].ut].terror;
-                    self.kill_over = self.tun.leth_kill;
-                    self.cas_band = 1;
-                    self.casualties(y, c, Cause::Melee, fear);
-                    self.cas_band = 0;
-                    self.kill_over = -1.0;
-                }
-            }
-            if !self.els[a].active() || !self.els[b].active() {
-                return;
             }
         }
         // cavalry does not stay in a static melee against formed infantry: recoil
@@ -3795,12 +3596,10 @@ impl World {
         let power = men * ux.melee * q * (1.0 - 0.6 * ex.fatigue_front()) * Self::morale_factor(ex.state) * self.tun.melee_mult;
         // (blow_fatigue_k) the measured fatigue factor in place of the design 1 - 0.6 x fatigue
         let power = if self.tun.blow_fatigue_k > 0.0 { power / (1.0 - 0.6 * ex.fatigue_front()).max(1e-3) * self.blow_fatigue(x) } else { power };
-        let once = self.tun.flank_once_k > 0.0;
-        let mult = if once { 1.0 } else { 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure };
+        let mult = 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure;
         let pen = self.blow_pen(x, y, Aspect::Flank);
         let cas = rng.poisson(power * mult * pen * self.dt / 60.0);
-        // (flank_once_k) the fear of being taken in flank is morale.rs m_flank (fed by wrap_men below)
-        let terror = if once { ux.terror } else { ux.terror * 1.3 };
+        let terror = ux.terror * 1.3;
         let (ey_depth, ey_width) = (ey.depth, ey.width);
         // curl the wings forward for visuals / geometry
         {
@@ -3847,15 +3646,11 @@ impl World {
         let q = (0.5 + 0.7 * ex.quality + 0.2 * ex.experience) * self.leadership(x);
         // crowding: pressed from several sides -> men can't use weapons
         let sides = hit_x.count_ones() as f32;
-        // (flank_once_k 1 keeps this: compression is the defender's kill-back falling, compression_crush.md
-        // 4, Ammianus 31.13 "could scarcely draw his sword"; 2 drops it for the A/B)
         // (press_k) the share of its fighting men with room between the ranks to strike, 1 - packed
         // (Tuning::press_k), instead of a constant per extra face: being taken on two faces crowds
         // men only as far as it closes up their ranks
         let crowd = if self.tun.press_k > 0.0 {
             if ex.kind == Kind::Infantry { 1.0 - ex.packed.clamp(0.0, 1.0) } else { 1.0 }
-        } else if self.tun.flank_once_k >= 2.0 {
-            1.0
         } else {
             1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0))
         };
@@ -3891,14 +3686,13 @@ impl World {
         let dist = ex.pos.dist(ey.pos).max(5.0);
         let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
         let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
-        // (impact_once_k) the charge's shock is resolved by the impact itself (casualties + deform)
-        let charge = if self.tun.impact_once_k > 0.0 { 1.0 } else { 1.0 + ex.charge_bonus };
+        let charge = 1.0 + ex.charge_bonus;
         // (steel_k) foot with firearms against foot: steel seldom crosses (du Picq; Muir)
         let steel = if self.tun.steel_k < 1.0 && ex.kind == Kind::Infantry && ey.kind == Kind::Infantry && self.has_firearm(x) { self.tun.steel_k } else { 1.0 };
         let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
         // (cav_cav_k) horse against horse swirls rather than standing locked
         let steel = if mounted(ex.kind) && mounted(ey.kind) { steel * self.tun.cav_cav_k } else { steel };
-        let blow = if self.tun.melee_class_k > 0.0 { self.melee_class.get(ex.ut).copied().unwrap_or(ux.melee) } else { ux.melee };
+        let blow = ux.melee;
         let power = steel * engaged * blow * q * coh * fatigue * morale * fx.melee_mult * bonus * charge * reach * slope * crowd * self.tun.melee_mult;
         let pen = self.blow_pen(x, y, asp_y);
         // pressure: depth matters for push formations; mass for horses/elephants
@@ -3924,18 +3718,9 @@ impl World {
         // Matthew, A Storm of Spears ch. 10, a compacted shove at the climax) the effect on who gives
         // ground is the same, so the saturation depth is set at the 16-rank standard of the tacticians
         // (Asclepiodotus 2; Polybius 18.30) instead of 4.
-        // (support_push_k) a formed friend pressing on this body's back from behind (press_friend)
-        // adds its ranks to the weight on the front, as the body's own rear ranks do: "overpowered
-        // by the weight of the heavy-armed lines" (Polybius 3.115.5), "those who formed the rear
-        // urging forward" (Livy 22.47.4); the pushes add down the file (Fruin, compression_crush.md)
-        let sup_ranks = if self.tun.support_push_k > 0.0 && fx.push_depth && asp_x == Aspect::Front && ex.kind == Kind::Infantry {
-            self.press_friend(x, y).map(|f| self.els[f].ranks * (self.els[f].width / ex.width.max(1.0)).min(1.0)).unwrap_or(0.0)
-        } else {
-            0.0
-        };
         // (lat_lean_k, lattice_k 3) the friend on its back found by the cells, not the box probe:
         // one whose cells stand closed up on this body's rear cells (lattice.rs lat_lean_ranks)
-        let sup_ranks = if self.tun.lat_lean_k > 0.0 && fx.push_depth && asp_x == Aspect::Front && ex.kind == Kind::Infantry && self.lat_body(x) { self.lat_lean_ranks(x, y) } else { sup_ranks };
+        let sup_ranks = if self.tun.lat_lean_k > 0.0 && fx.push_depth && asp_x == Aspect::Front && ex.kind == Kind::Infantry && self.lat_body(x) { self.lat_lean_ranks(x, y) } else { 0.0 };
         let depth_f = if fx.push_depth { 1.0 + self.tun.depth_k * (1.0 + (ex.ranks + sup_ranks).min(50.0) / self.tun.depth_n0).dln() * files_intact(ex.cohesion) * (1.0 - 0.5 * ex.turned_rear) } else { 1.0 };
         // (depth_phys_k) the shove as the files' summed leaning force: each man leans on the back of
         // the man before him and the pushes add down the file ("the domino effect of people leaning
@@ -3956,10 +3741,10 @@ impl World {
         // big shields and body armour are what let a front rank lean into the enemy and hold
         // (hoplite aspis vs wicker spara; Hanson, Krentz): protection weighs in the shoving match
         let armour = 0.6 + ux.protection.melee + 0.5 * ux.protection.shield;
-        // (support_push_k) packing takes the men's arm room (their blows, `power`), not their weight:
+        // (pack_push_k) packing takes the men's arm room (their blows, `power`), not their weight:
         // a front pressed from behind leans on the enemy all the harder (compression_crush.md 4: the
         // packed defender's kill-back falls; Fruin: the forces add down the file)
-        let crowd_p = if self.tun.support_push_k > 0.0 || self.tun.pack_push_k > 0.0 { 1.0 } else { crowd };
+        let crowd_p = if self.tun.pack_push_k > 0.0 { 1.0 } else { crowd };
         // (push_files_k) in the shove the ranks behind the two in contact count once, by the depth
         // law: a pike phalanx's 3rd-5th ranks strike with their projecting points (Polybius
         // 18.29.2-30.1), so they are in `engaged` for the blows, but in the push they are part of
@@ -4006,8 +3791,6 @@ impl World {
         let sides = hit_x.count_ones() as f32;
         let crowd = if self.tun.press_k > 0.0 {
             if ex.kind == Kind::Infantry { 1.0 - ex.packed.clamp(0.0, 1.0) } else { 1.0 }
-        } else if self.tun.flank_once_k >= 2.0 {
-            1.0
         } else {
             1.0 / (1.0 + 0.6 * (sides - 1.0).max(0.0))
         };
@@ -4035,11 +3818,11 @@ impl World {
         let dist = ex.pos.dist(ey.pos).max(5.0);
         let slope = (1.0 + 2.0 * (dz / dist)).clamp(0.7, 1.3);
         let bonus = self.tag_bonus(ex.ut, ey.ut, ey.state);
-        let charge = if self.tun.impact_once_k > 0.0 { 1.0 } else { 1.0 + ex.charge_bonus };
+        let charge = 1.0 + ex.charge_bonus;
         let steel = if self.tun.steel_k < 1.0 && ex.kind == Kind::Infantry && ey.kind == Kind::Infantry && self.has_firearm(x) { self.tun.steel_k } else { 1.0 };
         let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
         let steel = if mounted(ex.kind) && mounted(ey.kind) { steel * self.tun.cav_cav_k } else { steel };
-        let blow = if self.tun.melee_class_k > 0.0 { self.melee_class.get(ex.ut).copied().unwrap_or(ux.melee) } else { ux.melee };
+        let blow = ux.melee;
         let pen = self.blow_pen(x, y, asp_y);
         [engaged, blow, q, coh, fatigue, morale, fx.melee_mult, bonus, charge, reach, slope, crowd, steel, self.tun.melee_mult, pen]
     }
@@ -4065,71 +3848,12 @@ impl World {
         f + (1.0 - f) * (1.0 - safe)
     }
 
-    /// (leth_k) Lethality multiplier on the casualties body `y` suffers in a pair where the push
-    /// imbalance against it is `s` and it is struck on the faces in `hit_y`: see Tuning::leth_k.
-    /// Foot only: beaten horse rides out of the press (the recoil rule) instead of being held in it.
-    /// `room`: it has room behind to give ground in order (the shove term is scaled by leth_free).
-    fn leth_mult(&self, y: usize, s: f32, hit_y: u8, room: bool) -> f32 {
-        let t = &self.tun;
-        let e = &self.els[y];
-        if t.leth_k <= 0.0 || e.kind != Kind::Infantry {
-            return 1.0;
-        }
-        // (press_k) being taken on two faces kills through the press (packed), not here
-        let faces = if t.press_k > 0.0 { 1.0 } else { hit_y.count_ones().max(1) as f32 };
-        let trapped = faces >= 2.0;
-        let g = (e.ground_given / 100.0).min(3.0);
-        // disorder of the losing front: 1 - cohesion, or (leth_dis_mode 1) only order actually broken
-        // up, 1 - files_intact (a line still closed above cohesion 0.8 counts as in order)
-        let order = if t.leth_dis_mode >= 0.5 { files_intact(e.cohesion) } else { e.cohesion.clamp(0.0, 1.0) };
-        let dis = if s > 0.05 || trapped { 1.0 - order } else { 0.0 };
-        // ground given with room behind is given in order, men stepping back still facing the enemy
-        // (Polybius 2.68-9 via Sabin p. 7; the Helvetii fell back a mile and fought on, BG 1.25;
-        // Hannibal's centre bent back at Cannae, Polyb. 3.115): the press that cuts men down is the
-        // loser jammed against its own ranks or an obstacle (compression_crush.md)
-        let s = if room { s * t.leth_free } else { s };
-        let drive = s * (1.0 + t.leth_ground * g) + t.leth_dis * dis + t.leth_trap * (faces - 1.0);
-        (1.0 + t.leth_k * drive).min(t.leth_cap.max(1.0))
-    }
-
-    /// (leth_lead_k) Whether body `i` is the scene of a fight about a commander: a leader of its
-    /// command chain who fights in the front rank stands with it, or one fell with it within
-    /// leth_lead_s seconds.
-    fn lead_fight(&self, i: usize) -> bool {
-        let e = &self.els[i];
-        let rad = self.obbs.get(i).map(|o| o.radius()).unwrap_or(e.width * 0.5) + 10.0;
-        let mut c = Some(e.cmd);
-        while let Some(ci) = c {
-            if let Some(l) = &self.cmds[ci].leader {
-                if l.pos.dist(e.pos) < rad {
-                    // mode 0: any leader fighting in the front rank draws the fight on himself
-                    if self.tun.leth_lead_mode < 0.5 && l.alive && !l.fled && l.spec.leads_from_front {
-                        return true;
-                    }
-                    // stricken: wounded or killed here within leth_lead_s (Xen. Hell. 6.4.13, the king
-                    // carried off wounded; Diod. 15.55.5-56.1, the fight for his body)
-                    let recent = |t: Option<f32>| t.map(|k| self.t - k < self.tun.leth_lead_s).unwrap_or(false);
-                    if recent(l.killed_t) || (!l.fled && recent(l.wounded_t)) {
-                        return true;
-                    }
-                }
-            }
-            c = self.cmds[ci].parent;
-        }
-        false
-    }
-
     fn casualty_mult(&self, y: usize, asp_y: Aspect, hit_y: u8) -> f32 {
         let ey = &self.els[y];
         let fy = &self.reg.formations[ey.form];
         let terr = self.ground_melee_def(ey.pos);
         let mut m = 1.0 / (fy.melee_def.max(0.2) * terr);
-        // (flank_once_k) none of these: the exposed side is the shield term of `protection` (Plutarch
-        // Aem. 20, the flank "where their armour gave no protection"); fewer men able to face is in
-        // engaged_men; the attacker's own blows add up per pair. compression_crush.md 4: the kill rate
-        // per attacker against a pressed body is unchanged, only its kill-back falls (crowd).
-        let once = self.tun.flank_once_k > 0.0;
-        if !fy.all_round && !once {
+        if !fy.all_round {
             m *= match asp_y {
                 Aspect::Front => 1.0,
                 Aspect::Flank => 1.0 + (self.tun.flank_mult - 1.0) * fy.flank_exposure,
@@ -4142,78 +3866,17 @@ impl World {
         }
         // surrounded men cannot defend themselves (Cannae)
         let sides = hit_y.count_ones() as f32;
-        if !once {
-            m *= 1.0 + 0.5 * (sides - 1.0).max(0.0);
-        }
+        m *= 1.0 + 0.5 * (sides - 1.0).max(0.0);
         if ey.form_left > 0.0 {
             m *= 1.4;
         }
         m
     }
 
-    /// (collapse_k) The blow that falls on a body at the moment it breaks with an unbroken enemy
-    /// at push of spear: see Tuning::collapse_k.
+    /// The blow that falls on a foot body at the moment it breaks in hand contact (collapse_file_k).
     pub fn collapse_hit(&mut self, i: usize) {
         if self.tun.collapse_file_k > 0.0 {
             self.collapse_files(i);
-            return;
-        }
-        if self.tun.collapse_k <= 0.0 || !self.els[i].active() {
-            return;
-        }
-        let me = self.els[i].obb();
-        let (side, width, men) = (self.els[i].side, self.els[i].width.max(1.0), self.els[i].men);
-        let mut close: Vec<usize> = Vec::new();
-        self.grid.query(self.els[i].pos, me.radius() + 60.0, |j| close.push(j as usize));
-        let (mut cover, mut faces, mut main) = (0.0f32, 0u8, None::<(usize, f32)>);
-        for j in close {
-            let o = &self.els[j];
-            // the foot in hand contact strike the men who cannot get clear (Krentz's battles are
-            // foot against foot); horse rides fugitives down as they run, which is pursuit's
-            if o.side == side || !o.fighting() || o.kind != Kind::Infantry {
-                continue;
-            }
-            let ob = self.obb_of(j);
-            if me.gap(&ob) > 5.0 {
-                continue;
-            }
-            let asp = crate::geom::aspect_obb(&me, &ob);
-            faces |= 1 << (asp as u8);
-            cover += o.width;
-            if main.map(|m| o.men > m.1).unwrap_or(true) {
-                main = Some((j, o.men));
-            }
-        }
-        let Some((w, _)) = main else { return };
-        let mut trap = 1.0;
-        // (press_k) the men who cannot get away -- enclosed, or jammed against their own ranks or
-        // impassable ground -- are killed where they stand by the press, not by this blow; what is
-        // left here is the stroke in the back of the men who turn
-        let press = self.tun.press_k > 0.0;
-        if press && self.tun.collapse_trap_min > 1.0 {
-            return;
-        }
-        if faces.count_ones() >= 2 && !press {
-            trap += 1.0;
-        }
-        if !press && !self.room_behind(i, w) {
-            trap += 1.0;
-        }
-        if trap < self.tun.collapse_trap_min {
-            return;
-        }
-        if matches!(self.els[i].kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
-            trap *= 0.3;
-        }
-        let share = (cover / width).min(1.0);
-        let cas = (self.tun.collapse_k * trap * share * men).min(0.6 * men);
-        let mut rng = self.rng(i as u64, 0xC011A);
-        let c = rng.poisson(cas);
-        if crate::dbg_env("BSIM_DEBUG_COLLAPSE").is_some() {
-            eprintln!("collapse t={:.0} {} men={:.0} share={:.2} faces={} trap={:.1} cas={}", self.t, self.els[i].name, men, share, faces.count_ones(), trap, c);
-        }
-        if c > 0.0 {
-            self.casualties(i, c, Cause::Pursuit, 1.0);
         }
     }
 
@@ -4244,7 +3907,7 @@ impl World {
             }
             // held at the points of an intact longer-weapon hedge, the loser stands beyond the
             // reach of its own blows and of the hedge's killing: it turns and is out of reach in a
-            // stride (Pydna: "not more than 100" Romans fell, Livy 44.42.8; as held_off for leth_k)
+            // stride (Pydna: "not more than 100" Romans fell, Livy 44.42.8)
             let held = self.held_off(j, i, crate::geom::aspect_obb(&ob, &me));
             cover += o.width * (1.0 - held);
             // bayonets on both sides: steel seldom crossed (steel_k), the line that broke ran
@@ -4273,44 +3936,21 @@ impl World {
         }
     }
 
-    fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8, scale: f32) {
-        let cas = self.pursuit_cas(p, r, hit_r, scale);
+    fn pursuit_hit(&mut self, p: usize, r: usize, hit_r: u8) {
+        let cas = self.pursuit_cas(p, r, hit_r);
         self.pursuit_kill(p, r, cas);
     }
 
     /// Expected fugitives of body `r` cut down by pursuer `p` in one tick (see pursuit_hit).
-    pub(crate) fn pursuit_cas(&self, p: usize, r: usize, hit_r: u8, scale: f32) -> f32 {
+    pub(crate) fn pursuit_cas(&self, p: usize, r: usize, hit_r: u8) -> f32 {
         let pe = &self.els[p];
         let pu = &self.reg.unit_types[pe.ut];
         let pf = &self.reg.formations[pe.form];
-        // (contact_face_k 3) the fugitives' frontage is shared among the bodies pursuing them (scale)
-        let files = (pe.width.min(self.els[r].width) * scale / pf.file_w).max(1.0);
+        let files = (pe.width.min(self.els[r].width) / pf.file_w).max(1.0);
         let engaged = (files * pf.melee_ranks.min(pe.ranks)).min(pe.men);
-        // (flank_once_k) no surrounded multiplier: each pursuer pair already adds its own kills
-        let surrounded = if self.tun.flank_once_k > 0.0 { 1.0 } else { 1.0 + 0.7 * (hit_r.count_ones() as f32 - 1.0).max(0.0) };
+        let surrounded = 1.0 + 0.7 * (hit_r.count_ones() as f32 - 1.0).max(0.0);
         let blown = 1.0 - 0.4 * pe.blown;
-        // (pursuit_armour_k) body armour still turns blows; the shield is gone (as from behind)
-        let armour = if self.tun.pursuit_armour_k > 0.0 {
-            self.blow_pen(p, r, Aspect::Rear)
-        } else {
-            1.0
-        };
-        // (pursuit_catch_k) only the fugitives the pursuer can overtake are cut down
-        let catch = if self.tun.pursuit_catch_k > 0.0 { self.pursuit_catch(p, r) } else { 1.0 };
-        let cas = if self.tun.pursuit_enc_k > 0.0 {
-            // (pursuit_enc_k) fugitives reached per minute: density x shared front x closing speed
-            let re = &self.els[r];
-            let rho = re.men / (re.width * re.depth).max(1.0);
-            let w_sh = pe.width.min(re.width) * scale;
-            let dv = (self.pursuer_speed(p) - re.vel.len()).max(0.0);
-            let enc = rho * w_sh * dv * 60.0;
-            let cap = engaged * self.tun.pursuit_blows;
-            let armour = self.blow_pen(p, r, Aspect::Rear);
-            enc.min(cap) * armour * self.env.light * self.tun.pursuit_mult * self.dt / 60.0
-        } else {
-            engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * armour * catch * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * self.tun.pursuit_rate
-        };
-        cas
+        engaged * pu.pursuit * self.tun.pursuit_mult * surrounded * blown * self.tag_bonus(pe.ut, self.els[r].ut, self.els[r].state) * self.dt / 60.0 * self.tun.pursuit_rate
     }
 
     /// Cut down a Poisson draw of `cas` expected fugitives of body `r` by pursuer `p`.
@@ -4335,7 +3975,7 @@ impl World {
         }
     }
 
-    /// (pursuit_catch_k) Share of the fugitives in contact that pursuer `p` can overtake:
+    /// Share of the fugitives in contact that pursuer `p` can overtake:
     /// 1 - (fugitives' actual speed) / (pursuer's top speed). Top speed as in movement.rs: run, a
     /// mounted body at a walk once blown, foot pursuing at the fugitives' pace (foot_pursuit_k, 0.85
     /// run), slowed by fatigue. Fugitives pinned against an obstacle or enemy have speed ~0: all caught.
@@ -4352,20 +3992,6 @@ impl World {
         }
         let vr = self.els[r].vel.len();
         (1.0 - vr / vmax.max(0.3)).clamp(0.0, 1.0)
-    }
-
-    /// (pursuit_enc_k) Top speed of pursuer `p`: a horse at the run (a walk once blown); foot at the
-    /// speed its physiology gives at charge effort under its full load (physio::effort_speed).
-    pub fn pursuer_speed(&self, p: usize) -> f32 {
-        let pe = &self.els[p];
-        let ut = &self.reg.unit_types[pe.ut];
-        if matches!(pe.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
-            return if pe.blown > 0.8 { ut.walk * 1.6 } else { ut.run };
-        }
-        // charge effort while W' lasts, critical power (0.75 VO2max) once it is spent (physio.rs)
-        let effort = 0.75 + (crate::physio::EFFORT_CHARGE - 0.75) * (1.0 - pe.fat_fast).clamp(0.0, 1.0);
-        let target = effort * crate::physio::man_p_max(pe.quality) * crate::physio::capacity(pe.core, pe.dehyd);
-        crate::physio::effort_speed(crate::physio::MAN_KG, ut.load_kg, ut.limb_load_kg, 0.0, 1.0, 0.0, target, ut.run)
     }
 
     /// Whether body `i`'s men carry a firearm (steel_k).

@@ -1535,7 +1535,7 @@ impl World {
     /// pushes add down the file; Polybius 18.30.4; Livy 22.47.4 "those who formed the rear urging
     /// forward"), facing within 60 degrees of the way to y and on the attack, not fighting itself,
     /// adds its ranks x its cohesion (closed files carry the weight, Polybius 18.31) x the share of
-    /// x's rear cells it touches. Replaces the box probe of combat.rs press_friend (support_push_k).
+    /// x's rear cells it touches. Replaces the box probe of combat.rs press_friend.
     pub(crate) fn lat_lean_ranks(&self, x: usize, y: usize) -> f32 {
         use crate::world::Mode;
         if !self.lat_body(x) || self.reg.formations[self.els[x].form].file_w >= 2.0 {

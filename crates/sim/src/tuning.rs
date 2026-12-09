@@ -487,25 +487,6 @@ pub struct Tuning {
     /// named command always seek it out unless an enemy is within order_stick m. Default 1 (2 and 4
     /// were measured worse on the suite).
     pub order_stick_mode: f32,
-    /// (collapse_k) Killing at the collapse. When a body breaks while an unbroken enemy is at
-    /// push of spear against it, the men who turn are struck in the back before they can get clear;
-    /// those who cannot get away -- encircled, or jammed against their own ranks or impassable
-    /// ground behind -- are cut down where they stand. Casualties (as pursuit: killed 45%) =
-    /// collapse_k * trap * men * share of its front in contact, trap = 1 + 1 if hit on two or more
-    /// faces + 1 if no room behind; horse x0.3 (it rides clear). Stable melee kills little
-    /// (Sabin JRS 2000: <=5% before one side broke); the loser's dead come at and after the break
-    /// (Krentz GRBS 1985: victors ~5%, vanquished ~14% dead; du Picq: "the conquered alone loses
-    /// men"); Leuctra: the Spartiates fought over the king and lost ~400 of 700 as the hippeis gave
-    /// way "under the pressure of the mass" (Xen. Hell. 6.4.13-15; Diod. 15.55.5-56.2); Cannae: the
-    /// encircled legions "killed where they stood" (Polyb. 3.116.5). docs/research/params/
-    /// melee_dynamics.md puts collapse lethality ~10x stable melee. 0 = off.
-    pub collapse_k: f32,
-    /// (collapse_trap_min) collapse_k strikes only a body whose trap factor (before the horse
-    /// discount) is at least this: 2 = taken on two or more faces, or with no room behind; 3 = both.
-    /// The killing at the break is the trapped men's: those who can turn and get clear run and are
-    /// cut down in the pursuit, if at all; those enclosed are "killed where they stood" (Polyb.
-    /// 3.116.5; Livy 22.47-48). 0 = every collapse (collapse_k as before).
-    pub collapse_trap_min: f32,
     /// (collapse_file_k) The killing when a foot body breaks in hand contact, per file, not per man.
     /// The men who cannot get clear when a front gives way are its fighting ranks, face to face
     /// with an enemy at a spear's length: the rear ranks, with room behind them, turn first and
@@ -525,49 +506,9 @@ pub struct Tuning {
     /// rule), and horse cutting down foot as it runs is pursuit's (pursuit_cas). Contact with an
     /// intact longer-weapon hedge that holds the loser at its points does not count (held_off:
     /// Pydna, Livy 44.42.8). x steel_k when both sides carry firearms (steel seldom crossed, see
-    /// steel_k). 0 = off (collapse_k as before).
+    /// steel_k). 0 = off.
     pub collapse_file_k: f32,
     pub collapse_file_dead: f32,
-    /// (leth_k) Killing concentrates where a front is being driven. Stable melee between formed
-    /// fronts kills little (Sabin JRS 2000: <=5% before one side broke; Ilerda, five hours, ~70
-    /// dead, Caesar BC 1.46): men step back to a safety distance and the wounded are passed to the
-    /// rear. Where one side is being driven -- losing the shove, giving ground step by step, its
-    /// front ranks disordered, or pressed on two faces -- its men are cut down in the press and its
-    /// fallen are left under the enemy's feet: the Thespians at Delium "hewed down in the very
-    /// fight" as the Athenians "continually won ground" (Thuc. 4.96.3, 4.96.7); the Spartiates at
-    /// Leuctra "taking all the blows in front" with a mound of corpses about the king before the
-    /// wing broke (Diod. 15.55.4-5; Xen. Hell. 6.4.13-15, ~400 of 700); the legions at Cannae
-    /// "killed where they stood" (Polyb. 3.116.5). Krentz (GRBS 1985): victors ~5%, vanquished
-    /// ~14% dead. The casualties the driven body suffers in a pair are multiplied by
-    /// min(1 + leth_k * drive, leth_cap), drive = s * (1 + leth_ground * min(G/100 m, 3))
-    /// + leth_dis * (1 - cohesion) [while losing or trapped] + leth_trap * (faces hit - 1), s = the
-    /// pair's push imbalance against it (0..1), G = ground it has given recently (decays, tau
-    /// 10 min). The winner's rate is unchanged (du Picq: "the conquered alone loses men"). 0 = off.
-    pub leth_k: f32,
-    pub leth_ground: f32,
-    pub leth_dis: f32,
-    /// 0 = disorder is 1 - cohesion; 1 = 1 - files_intact(cohesion) (only order broken up counts)
-    pub leth_dis_mode: f32,
-    pub leth_trap: f32,
-    pub leth_cap: f32,
-    /// Scale of the shove term for a driven body with room behind it (1 = no distinction): a line
-    /// that can step back gives ground in order and is not cut down in a press (see leth_mult).
-    pub leth_free: f32,
-    /// Fraction killed among the extra casualties of a driven front: the fallen are left to the
-    /// advancing enemy, not carried to the rear (the Lacedaemonians recovered their dead only by
-    /// truce, Xen. Hell. 6.4.15; Paus. 9.13.11). Stable melee keeps 0.11 (Ilerda).
-    pub leth_kill: f32,
-    /// (leth_lead_k) The fight about a commander: where a leader of the body's command chain has
-    /// been wounded or killed with it in the last leth_lead_s seconds (leth_lead_mode 1, default;
-    /// mode 0 also counts any leader who fights in the front rank and is present), both sides'
-    /// casualties in that body's contacts are multiplied by 1 + leth_lead_k -- the enemy presses to
-    /// reach him and his men stand over him (Leuctra: Epaminondas aimed at the king, "a great
-    /// mound of corpses" round Cleombrotus and the fight for his body, Diod. 15.55.5-56.1, Paus.
-    /// 9.13.10, Plut. Ages. 28.5 "around him the mightiest of the Spartans"; Hastings, the
-    /// housecarls dying round Harold). 0 = off.
-    pub leth_lead_k: f32,
-    pub leth_lead_s: f32,
-    pub leth_lead_mode: f32,
     /// 1 = ground given and then regained (the body comes on again along its facing) is taken off
     /// G: a line that steps back after a bout and closes again has given nothing (Sabin p. 14).
     pub push_ground_regain: f32,
@@ -681,11 +622,6 @@ pub struct Tuning {
     pub band_leave_k: f32,
 
     // ---- lateral cells (docs/design/subunits.md phase 2): morale per segment along the line
-    /// How unevenly fear from a flank threat lands along the line: the segments at the threatened
-    /// end take (1 + k x their nearness) of it, the far end (1 - k x ...), the mean unchanged. 0 = no
-    /// split. PROVISIONAL: du Picq (the exposed flank "falls back ... the lines in the rear give way";
-    /// flanking_dynamics.md) gives the direction, no source a number.
-    pub seg_fear_k: f32,
     /// Morale exchanged between neighbouring segments per minute (panic and steadiness spread along
     /// the line, faster in a cohesive drilled body: du Picq's "contagion of fear"). 0 = none.
     /// PROVISIONAL.
@@ -717,11 +653,6 @@ pub struct Tuning {
     /// stakes, he must first work between them in single file. 0 = off (the stake cell's melee_def
     /// helped only a body standing on it, i.e. the attacker who had walked into it).
     pub barrier_k: f32,
-    /// 1 = a body with its own following ranks pressing close behind it counts as pressed on a
-    /// second side in the crowding terms (fewer men strike, more are struck): the Agincourt crush
-    /// (compression_crush.md section 4). 0 = off. Superseded while press_k is on (the default):
-    /// combat.rs reads it only when press_k is 0.
-    pub crush_k: f32,
     /// (press_k) Compression killing. 1 = a body crammed with no room to step back, held between
     /// enemies on two or more faces or between the enemy and its own pressing rear, is slaughtered
     /// where it stands (Sabin JRS 2000 p.15: "when this flexibility was removed and troops became too
@@ -738,7 +669,7 @@ pub struct Tuning {
     /// men have room to move. Its effects, each a formula of it:
     /// - the space between ranks is s = rank_d - packed (rank_d - push_rank_min), so the share of the
     ///   fighting men with room to strike or ward is f = (s - s_min)/(rank_d - s_min) = 1 - packed;
-    ///   their blows and shove are x f (replaces the `crowd` term of flank_once_k and `crush_k`);
+    ///   their blows and shove are x f (replaces the constant per-face `crowd` term);
     ///   the shield's warding share of protection is x f;
     /// - the wounded cannot be passed back: Melee kill share k + (1 - k) packed;
     /// - compressive asphyxia (Cause::Crush): the front rank, against the obstacle, bears the push
@@ -751,8 +682,7 @@ pub struct Tuning {
     ///   (Askew et al. 2011 via armour_breathing_press.md 1d);
     /// - fugitives cut down while packed in where they stand are killed in place (Melee), not in
     ///   pursuit, in the share `packed`.
-    /// When on, the duplicates of this cause are off: crush_k, collapse_k's trap terms (two faces, no
-    /// room) and leth_k's trap term and no-room distinction. 0 = off.
+    /// When on, the constant per-face crowding of melee_power is off. 0 = off.
     pub press_k: f32,
     /// Sustained push of one man pressed in a crowd, N: NBS 609 N for 3 persons (Fruin 1993 via
     /// armour_breathing_press.md 2c, 150-350 N).
@@ -809,15 +739,6 @@ pub struct Tuning {
     pub x_c: f32,
     pub x_chief: f32,
     pub x_evade: f32,
-    /// (hold_line_k) 1 = a close-order body holding in line, with a formed friendly close-order
-    /// body abutting its flank (gap < 5 m), keeps its ordered facing instead of pivoting toward
-    /// its target. A block in a continuous line cannot wheel about its centre without its ends
-    /// running into its neighbours; the men face the front of the line and a threat off it is met
-    /// by the end files wheeling (the `turned` segments), not by the whole block turning. Without
-    /// it, shield-wall blocks at Hastings pivot 30-70 deg toward a Norman body engaging their
-    /// neighbour and so present flank and rear to the enemy in front of the line (flank drain,
-    /// flank charges, arrows past the shields). 0 = old (pivot toward the target).
-    pub hold_line_k: f32,
     /// (cav_era_k) Multiplier on the chance that armoured, shielded foot of the ages before firearms
     /// break before a cavalry charge reaches them in front (1 = old, no era factor; flank and rear
     /// charges are unchanged: Cannae, where the Roman rear was ridden into). The infantry charge test
@@ -828,18 +749,6 @@ pub struct Tuning {
     /// gave way only when worn down; the Scots schiltrons at Falkirk (1298) stood until shot
     /// apart; the Flemish foot at Courtrai (1302). 0.35 mirrors the infantry factor.
     pub cav_era_k: f32,
-    /// (bow_empty_k) Foot bowmen (a missile weapon reaching beyond 1.5 x the infantry charge
-    /// distance: bow, crossbow, sling) who have shot their quivers empty under an attack order to
-    /// shoot do not walk on into the formed enemy with their knives: they stand off out of his
-    /// reach. 0 = old (they advance into contact). >= 1: stand off. Value v >= 2 also replenishes
-    /// them: after (v) minutes without shooting, out of the enemy's reach (> 100 m), the body has
-    /// one fresh load from the baggage. Armies carried reserve arrows in carts: the Bayeux
-    /// Tapestry shows the arms cart hauled to the field and, in its lower border during the last
-    /// phase of Hastings, Norman archers with full quivers shooting high (archers' high shooting
-    /// late in the day: Henry of Huntingdon; Wace); the Parthian camel train (Plutarch, Crassus
-    /// 25.1). Without it the Norman bowmen shoot three loads in 50 min and then join the infantry
-    /// in melee on the shield wall, and the late archery has no arrows.
-    pub bow_empty_k: f32,
     /// (leader_one_el) 1 = a leader shares the risk of the one body he stands with (the friendly
     /// body nearest him), not of every body whose footprint he is within 25 m of. A general riding
     /// along a line of eight packed blocks is not struck by the casualties of all eight at once:
@@ -940,35 +849,6 @@ pub struct Tuning {
     /// left above its cap (leader rode off or fell, band offsets re-centred) is frozen there until
     /// a one-off shock knocks it below (morale audit 2026-11-30).
     pub mor_cap_fix: f32,
-    /// (contact_face_k, audit F2/F12) How wide a melee contact is.
-    /// 0 = old: overlap of the two boxes projected across the line between their centres, per pair,
-    /// with no cap (a body met by several enemies fought each with its whole projected front).
-    /// 1 = the contact width is the length of the shared boundary: the part of each body's face in
-    /// contact (front/rear edge for a frontal/rear contact, the side edge for a flank contact) along
-    /// which the other body lies within the contact gap, the shorter of the two.
-    /// 2 = 1, and each body's face length is shared out among all its contacts on that face in
-    /// proportion to their raw width (order-independent), so the men counted as fighting on a face
-    /// never exceed the files a body actually has there: a man in the front rank strikes one enemy,
-    /// not one per enemy body touching him (melee_dynamics.md 9: engaged = files in contact x the
-    /// fighting ranks; formations_spacing.md: a file occupies file_w of frontage).
-    /// 3 = 2, and a fugitive body's frontage is likewise shared among the bodies pursuing it (F12),
-    /// instead of each pursuer cutting down min(its width, the fugitives' width) on its own.
-    pub contact_face_k: f32,
-    /// (flank_once_k, audit F3) Count each real effect of a flank or rear attack once.
-    /// The real effects (sources in combat.rs at the terms): fewer defenders can face the threat
-    /// (Polybius 18.26.4, 18.30.4: the phalanx cannot turn; BG 1.25: legions face about in two
-    /// divisions) = `engaged_men` on a flank/rear face, scaled by the formation's flank/rear
-    /// exposure; the unshielded side is exposed (Plutarch Aem. 20: "where their armour gave no
-    /// protection") = the shield term of `protection`; and the shock (du Picq, Battle Studies: "the
-    /// contagion of fear") = morale.rs m_flank/m_rear. Compression of a body pressed on several sides
-    /// (Ammianus 31.13; compression_crush.md 4: the defender's kill-back falls, the attacker's kill
-    /// rate per man is unchanged) stays as `crowd` in melee_power.
-    /// 0 = old. 1 = remove the duplicates: flank_mult/rear_mult on casualties (now the exposure
-    /// divides the defenders who can face), the 1.15 shield-side factor, the x1.5 per extra face
-    /// "surrounded" casualty multiplier and the pursuit x(1+0.7 per extra face), flank_mult and the
-    /// x1.3 fear in the overhang wrap, and the 60 s breach relabel of the whole front as a flank.
-    /// 2 = 1 and also no crowding (A/B only).
-    pub flank_once_k: f32,
     /// (mor_relax) 1 = morale recovers by closing the gap to a target, rec = k (target - M), instead
     /// of the old deficit term plus constant leader (m_leader aura), support (m_support) and
     /// formation/motivation (0.01 fb + 0.004 mot) terms, the cap morale0 + 0.08 aura + 0.05 they
@@ -1037,17 +917,6 @@ pub struct Tuning {
     /// sabre and bayonet wounds were ~0.4% of wounds treated (922 of ~246,000, Medical and Surgical
     /// History of the War of the Rebellion). 1 = old (no reduction).
     pub steel_k: f32,
-    /// (melee_kill_k, F1/F10) 1 = the share of melee casualties killed is a formula of the victim's
-    /// armour instead of the constant melee_kill: kill = melee_kill_bare * (1 - melee_kill_arm *
-    /// protection.melee), clamped to [0.03, melee_kill_bare]. Armour guards the vitals, so the blows
-    /// that still disable an armoured man are more often to the limbs (Vegetius 1.12: an edge "seldom
-    /// kills, as the vital parts are defended both by the bones and armour"). Two sourced anchors fix
-    /// the line: unarmoured men, killed:wounded ~1:2.5-3 (Napoleonic aggregate, Clodfelter/Bodart via
-    /// loser_wounded.md 2) -> 0.27; armoured, shielded legionaries (protection.melee 0.55), Ilerda,
-    /// ~70 killed of ~670 hit (Caesar BC 1.46) -> 0.104, so melee_kill_arm = (1 - 0.104/0.27)/0.55 = 1.12.
-    pub melee_kill_k: f32,
-    pub melee_kill_bare: f32,
-    pub melee_kill_arm: f32,
     /// (standoff_k, F1) 1 = a body held at the points of an intact longer-weapon hedge stands at
     /// spear's length: the pikes reach it as little as its swords reach them, so the hedge's own
     /// blows are scaled by the same reach factor as the shorter weapon's (reach_penalty x intact).
@@ -1067,11 +936,6 @@ pub struct Tuning {
     /// Strat. 2.8.1-5 [V]; Pydna: Plut. Aem. 20.1-2, Livy 44.40.7). 0 = old. Default 1 (only Pydna's
     /// Paelignians carry the flag; Pydna 16 seeds 88.2 -> 87.7, noise; circ_pydna_report.md).
     pub standard_k: f32,
-    /// (push_coh_k, F7) 1 = cohesion lost by a cramped loser of the shove is the ground it is driven
-    /// back divided by how far its ranks can close up: (ranks - 1) x (rank_d - push_rank_min), the
-    /// slack between its ranks (compression_crush.md 4: men pressed into their own ranks "could not
-    /// lift their arms"). 0 = old constant push_coh per minute at full imbalance.
-    pub push_coh_k: f32,
     /// Closest a rank can be pressed onto the one in front, m (a man's chest-to-back depth ~0.45 m).
     pub push_rank_min: f32,
     /// (cav_cav_k, F1) Horse against horse: share of the time in contact in which blows are actually
@@ -1081,57 +945,12 @@ pub struct Tuning {
     /// casualties per engaged rider-minute at kill 0.13, against the engine's 0.097 at melee_mult 6 ->
     /// 0.4. 1 = old (no reduction).
     pub cav_cav_k: f32,
-    /// (melee_class_k, constants audit D-1) 1 = a unit's blow rate is that of its weapon class (the
-    /// mean `melee` of all types in the class: spear, pike, sword, missile-armed foot's sidearm,
-    /// musket and bayonet; lance, heavy, medium, light horse), so quality enters melee once, through
-    /// q in melee_power. Within a class the data's `melee` tracks quality (corr 0.5-0.7, constants
-    /// audit), which q then counted again. 0 = old (per-type value).
-    pub melee_class_k: f32,
-    /// (flight_physio_k, constants audit P-12) 1 = foot fugitives run at the speed the physiology
-    /// gives at flight effort (critical power plus what is left of W': 0.90 of VO2max fresh, falling
-    /// to 0.75 as W' is spent; physio.rs) with the load lightened by what they throw away
-    /// (flight_shed), so they tire; formed pursuers on foot move by the same model under their full
-    /// load. 0 = old: run x 0.85 with a (1 - fatigue)^1.5 slope and a formation floor.
-    pub flight_physio_k: f32,
-    /// Share of the load a fugitive throws away (shield, pack; body armour kept): aspis 6.5-8 of
-    /// 26-33 kg (~25%), scutum 10 of ~22 kg (~45%), Napoleonic pack 10-15 of ~25 kg (~50%)
-    /// (armour_masses.md 1a, 3, 6b); Archilochus fr. 5, du Picq (fugitives throw away their arms).
-    pub flight_shed: f32,
-    /// (pursuit_enc_k, constants audit X-4/D-4) 1 = pursuit kills are an encounter rate: fugitives
-    /// reached per minute = density of the fugitive body (men/m2) x shared frontage x (pursuer's top
-    /// speed - fugitives' speed), at most `pursuit_blows` per engaged pursuer, times body armour
-    /// without shield (defeat_prob, as pursuit_armour_k) and the light (pursuit ends at dark: Thuc.
-    /// 4.96.8; Xenophon). Replaces the per-unit `pursuit` value, bonus_vs, pursuit_rate and
-    /// pursuit_catch_k. 0 = old.
-    pub pursuit_enc_k: f32,
-    /// Blows that land per engaged pursuer per minute (the cap of the encounter rate). Unit
-    /// conversion, not fitted: the old horse rate (`pursuit` 0.08 x 10), one landed blow per ~75 s.
-    pub pursuit_blows: f32,
     /// (pursuit_rate, audit F1/F7) Blows per engaged pursuer per minute that reach a fugitive, times the
     /// unit's `pursuit` skill: the old hidden x10 in pursuit_hit (default 10 = old).
     pub pursuit_rate: f32,
-    /// (pursuit_armour_k, F1) 1 = a fugitive's body armour still turns blows (defeat_prob with the
-    /// shield thrown away, as for a blow from behind): fugitives shed shields (Archilochus fr. 5;
-    /// rout_pursuit.md 2) but kept helmet and corslet; the Lancastrians at Towton "threw off helmets
-    /// and armour" to run (wounds_lethality.md 2). 0 = old (every blow wounds or kills).
-    pub pursuit_armour_k: f32,
-    /// (pursuit_catch_k, F1) 1 = a pursuer cuts down only the fugitives it can overtake: the share
-    /// 1 - v_fugitive / v_pursuer (actual fugitive speed against the pursuer's top speed). Horse
-    /// catches foot (7 vs ~2.5 m/s); foot chasing foot at the same pace kills only the blocked and
-    /// spent (du Picq; Thuc. 5.73.4: the Spartans pursued "not far"; Thuc. 4.96.8: Delium's killing
-    /// was done by the horse); fugitives pinned against a sea, river or enemy (Marathon, Hdt 6.113-115;
-    /// Cannae, Polyb. 3.116.5) cannot get away and are all caught. 0 = old.
-    pub pursuit_catch_k: f32,
-    /// (impact_once_k, audit F5) 1 = the shock of a charge is resolved once, by the impact (its
-    /// casualties and displacement); the decaying charge_bonus no longer also multiplies melee power
-    /// and pressure for the following minute. 0 = old (both).
-    pub impact_once_k: f32,
     /// (push_coh, audit F7) Cohesion lost per minute by the loser of the shove at full imbalance and
     /// full share (old literal 0.03 x 10 = 0.3/min; unchanged, now named). PROVISIONAL, unsourced.
     pub push_coh: f32,
-    /// (push_once_k, audit F7) 1 = one push displacement: the segments of the loser's line bend by the
-    /// same 0.5 x push as its body moves (old: 0.6 for the segments, 0.5 x share for the body).
-    pub push_once_k: f32,
     /// (fire_geo, constants audit Top-10 #3 / F-8, F-16, F-18) Hit probability of a shot from the
     /// target's presented geometry (sim::firegeo): height, frontage and file interval, ranks and depth,
     /// orientation (enfilade = the chord is the line's length), and the beaten zone of arcing missiles
@@ -2040,7 +1859,7 @@ pub struct Tuning {
     /// body's rear cells, facing the enemy, adds its ranks x cohesion x the share of the rear it
     /// covers to the body's weight in the depth law (lattice.rs lat_lean_ranks; Fruin, the pushes
     /// add down the file; Polybius 18.30.4; Livy 22.47.4), in place of combat.rs press_friend's box
-    /// probe (support_push_k). 0 = old.
+    /// probe. 0 = old.
     pub lat_lean_k: f32,
     /// (lat_mixed_k, lattice_k 3) 1 = a formed body whose cells are its body and a formed friend whose
     /// are not (a square, `lat_mixed`) are judged by cells in the march step (clear_step: the body's
@@ -2071,7 +1890,7 @@ pub struct Tuning {
     pub strike_room_k: f32,
     /// (pack_push_k) 1 = packing (press_k) takes a foot body's arm room, its blows, but not its weight
     /// in the shove: `melee_power`'s push leaves out the crowd factor (1 - packed). The half (b) of
-    /// support_push_k without its box-probe support ranks (lat_lean_k replaced those). Fruin 1993: the
+    /// the deleted support_push_k, without its box-probe support ranks (lat_lean_k). Fruin 1993: the
     /// pushes of men packed in a crowd add down the file (compression_crush.md 4); Polybius 3.115.5
     /// [V]: the Celts gave way 'overpowered by the weight of the heavy-armed lines' that were crowded
     /// up behind (3.115.7). Traced case (cannae_exchange_report.md): Cannae s1, Hastati C 6 met the
@@ -2222,7 +2041,7 @@ pub struct Tuning {
     /// Parthian camels "laden with arrows" from which the horse archers "took a fresh supply"
     /// (Plutarch, Crassus 25.1). The fire rate over the day becomes the quiver over the cycle
     /// (shooting + the walk back and forth + handling), not a magazine shot off at 6/min.
-    /// 0 = old (a body with empty quivers never refills; bow_empty_k aside).
+    /// 0 = old (a body with empty quivers never refills).
     pub resupply: f32,
     /// (rally_recharge) 1 = horse that rallies after routing does not take up again, on its own, the
     /// attack order it broke under: it re-forms and holds where it rallied until a fresh order is
@@ -2420,16 +2239,6 @@ pub struct Tuning {
     pub shield_stop_k: f32,
     pub surprise_mult: f32,
     pub surprise_s: f32,
-    /// (support_push_k) 1 = supporting lines and deep files add push weight. (a) A formed friend
-    /// pressing on a body's back (press_friend: foot in attack, moving up against it) adds its ranks,
-    /// by the share of the front it covers, to the body's own in the depth law of the push: Polybius
-    /// 3.115.5 (the Celts "overpowered by the weight of the heavy-armed lines"), Livy 22.47.4 ("those
-    /// who formed the rear urging forward"). (b) Packing (press_k) no longer scales the push: it
-    /// takes the arm room of the men (their blows) but their weight still bears on the front
-    /// (compression_crush.md 4; Fruin, the pushes add down the file). Without (b) a front pressed by
-    /// its own supports lost the shove outright (Pharsalus, IX/VIII 1st line 3, default: pressure
-    /// 140 -> 0 and cohesion 0.95 -> 0 in 4 min with 3 casualties). 0 = old.
-    pub support_push_k: f32,
     /// (flank_harm) 1 = a threat to the flank or rear multiplies the harm the body suffers (the
     /// loss, suppression, push and fear-shock terms) by 1 + weight (flank) or 1 + 2 weight (rear),
     /// morale_cohesion.md 3 ("flank threat x2.0, rear x3.0" on the morale-loss rate; du Picq), instead
@@ -2448,11 +2257,6 @@ pub struct Tuning {
     /// above 1, so the Allied army could not break at 85-90% of its committed line lost or fleeing.
     /// 0 = old.
     pub reserve_cmd_k: f32,
-    /// (army_break_k) diagnostic for the per-battle `army_break` fractions under the old rule (army_rule
-    /// 0): 1 = every side uses the schema default (0.45) instead of its scenario value, so an A/B
-    /// measures how much of a battle's score the hand-set fraction carries
-    /// (docs/research/audit/compensation_inventory.md). Not a model: 0.45 has no source either. 0 = old.
-    pub army_break_k: f32,
     /// (army_commit_k, army_rule) 1 = every body of a command that already has a body in the fight
     /// (engaged within army_window_s, fleeing or out) counts in the committed line C, with its own
     /// losses: the supports, second and third lines of an engaged command are troops already used
@@ -3396,21 +3200,8 @@ impl Default for Tuning {
             push_ground_coh: 0.0,
             order_stick: 0.0,
             order_stick_mode: 1.0,
-            collapse_k: 0.0,
-            collapse_trap_min: 0.0,
             collapse_file_k: 1.0,
             collapse_file_dead: 0.72,
-            leth_k: 0.0,
-            leth_ground: 1.0,
-            leth_dis: 1.0,
-            leth_dis_mode: 0.0,
-            leth_trap: 1.0,
-            leth_cap: 20.0,
-            leth_free: 1.0,
-            leth_kill: 0.5,
-            leth_lead_k: 0.0,
-            leth_lead_s: 600.0,
-            leth_lead_mode: 1.0,
             push_ground_regain: 1.0,
             push_ground_room: 1.0,
             breach_m: 6.0,
@@ -3464,7 +3255,6 @@ impl Default for Tuning {
             band_leave_k: 0.5,
 
             // lateral cells merged NEUTRAL (0 = identical to the single-morale body)
-            seg_fear_k: 0.0,
             seg_diffuse: 0.0,
             seg_breach_shock: 0.0,
             second_front_k: 0.0,
@@ -3472,7 +3262,6 @@ impl Default for Tuning {
             embark_s: 600.0,
             stake_plant_s: 180.0,
             barrier_k: 1.0,
-            crush_k: 0.0,
             press_k: 1.0,
             press_force_n: 200.0,
             press_tol_n: 623.0,
@@ -3501,9 +3290,7 @@ impl Default for Tuning {
             x_c: 0.0,
             x_chief: 0.0,
             x_evade: 0.0,
-            hold_line_k: 0.0,
             cav_era_k: 1.0,
-            bow_empty_k: 0.0,
             leader_one_el: 0.0,
             leader_risk_k: 1.4,
             leader_stay_k: 1.0,
@@ -3517,8 +3304,6 @@ impl Default for Tuning {
             elite_rally_k: 0.0,
             refuse_fire_fix: 0.0,
             mor_cap_fix: 0.0,
-            contact_face_k: 0.0,
-            flank_once_k: 0.0,
             mor_relax: 0.0,
             rec_k0: 0.02,
             rec_contact: 0.3,
@@ -3529,26 +3314,13 @@ impl Default for Tuning {
             flank_union: 0.0,
             melee_kill: 0.11,
             steel_k: 0.05,
-            melee_kill_k: 0.0,
-            melee_kill_bare: 0.27,
-            melee_kill_arm: 1.12,
             standoff_k: 1.0,
             rush_k: 0.0,
             standard_k: 1.0,
-            push_coh_k: 0.0,
             push_rank_min: 0.45,
             cav_cav_k: 1.0,
-            melee_class_k: 0.0,
-            flight_physio_k: 0.0,
-            flight_shed: 0.4,
-            pursuit_enc_k: 0.0,
-            pursuit_blows: 0.8,
             pursuit_rate: 10.0,
-            pursuit_armour_k: 0.0,
-            pursuit_catch_k: 0.0,
-            impact_once_k: 0.0,
             push_coh: 0.3,
-            push_once_k: 0.0,
             fire_geo: 0.0,
             fire_sigma: 0.0,
             fire_mdef: 0.0,
@@ -3648,10 +3420,8 @@ impl Default for Tuning {
             shield_stop_k: 1.0,
             surprise_mult: 1.75,
             surprise_s: 150.0,
-            support_push_k: 0.0,
             flank_harm: 1.0,
             reserve_cmd_k: 1.0,
-            army_break_k: 0.0,
             army_commit_k: 1.0,
             army_count_k: 1.0,
             noret_all: 1.0,

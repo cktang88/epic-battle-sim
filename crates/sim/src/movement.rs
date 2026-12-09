@@ -338,11 +338,7 @@ impl World {
                 // Allied foot outran French fugitives and did a third of the French losses)
                 speed = ut.run * 0.85;
             }
-            // (flight_physio_k) foot fugitives: the effort model below sets the speed
-            let flight_phys = fleeing && !mounted && e.kind == Kind::Infantry && self.tun.flight_physio_k > 0.0;
-            if flight_phys {
-                speed = ut.run;
-            } else if pace == 2 && !mounted {
+            if pace == 2 && !mounted {
                 // running draws on a reserve that fatigue depletes: spent men can only walk
                 let run = speed;
                 let walk = ut.walk * if fleeing { 1.1 } else { 1.0 };
@@ -377,11 +373,6 @@ impl World {
                         if self.tun.x_a > 0.0 && e.mode == Mode::Hold && crate::geom::wrap_angle(b - e.goal_facing).abs() > self.tun.fire_arc_deg.to_radians() { e.goal_facing } else { b }
                     }
                     _ => e.goal_facing,
-                };
-                // (hold_line_k) a block standing in a continuous line keeps the line's facing
-                let face_to = match e.target {
-                    Some(t) if self.tun.hold_line_k > 0.0 && self.line_holds(i, self.els[t as usize].pos) => e.goal_facing,
-                    _ => face_to,
                 };
                 let turn = self.turn_rate(i);
                 let all_round = f.all_round;
@@ -584,18 +575,14 @@ impl World {
             // speed: on soft ground, uphill and under heavy armour they slow down until the energy
             // cost falls back to it (self_paced_effort.md). A charge is near-maximal effort: the ground
             // decides how fast that gets them, and above critical power it spends the W' reserve.
-            let flight_phys = fleeing && e.kind == Kind::Infantry && self.tun.flight_physio_k > 0.0;
-            if !mounted && (!fleeing || flight_phys) && e.kind == Kind::Infantry {
+            if !mounted && !fleeing && e.kind == Kind::Infantry {
                 let (eta, sink) = ground_energetics(&self.terrain, e.pos, wet, self.env.w.snow_cm);
                 let effort = match pace {
-                    _ if flight_phys => 0.75 + (crate::physio::EFFORT_CHARGE - 0.75) * (1.0 - e.fat_fast).clamp(0.0, 1.0),
                     0 => crate::physio::EFFORT_MARCH,
                     1 => crate::physio::EFFORT_QUICK,
                     _ => crate::physio::EFFORT_CHARGE,
                 };
-                // fugitives run for their lives (charge effort, then critical power once W' is
-                // spent) with the shield and pack thrown away (flight_shed)
-                let (load, limb) = if flight_phys { (ut.load_kg * (1.0 - self.tun.flight_shed), 0.0) } else { (ut.load_kg, ut.limb_load_kg) };
+                let (load, limb) = (ut.load_kg, ut.limb_load_kg);
                 let target = effort * crate::physio::man_p_max(e.quality) * crate::physio::capacity(e.core, e.dehyd);
                 let ve = crate::physio::effort_speed(crate::physio::MAN_KG, load, limb, slope, eta, sink, target, speed.max(0.05));
                 speed = speed.min(ve);
@@ -1157,7 +1144,7 @@ impl World {
             if self.tun.offmap_pool_k > 0.0 {
                 // (offmap_pool_k) it rides down the whole stream of r's side that is off the map, not
                 // r alone, from when it has come up with them until its pursuit ends
-                let rate = self.pursuit_cas(p, r, 1, 1.0) / self.dt;
+                let rate = self.pursuit_cas(p, r, 1) / self.dt;
                 let v_p = self.offmap_pace(p, self.els[r].pos);
                 let t0 = self.t + lead.max(0.0);
                 let side = self.els[r].side;
@@ -1166,7 +1153,7 @@ impl World {
                 }
                 self.off_pur.push((p as u32, side, rate, v_p, t0, self.t + t_off));
             } else {
-                let cas = (self.pursuit_cas(p, r, 1, 1.0) / self.dt * t_off * catch).min(self.els[r].men);
+                let cas = (self.pursuit_cas(p, r, 1) / self.dt * t_off * catch).min(self.els[r].men);
                 if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
                     eprintln!("off-map pursuit t={:.0} {} -> {} rest={:.0} t_off={:.0} exp_cas={:.1}", self.t, self.els[p].name, self.els[r].name, rest, t_off, cas);
                 }
@@ -1873,66 +1860,6 @@ impl World {
             }
         }
         (step, by_friend)
-    }
-
-    /// (hold_line_k) Whether close-order foot body `i`, holding in a line, keeps the line's facing
-    /// rather than turning toward an enemy at `p`. Its line neighbours are the formed close-order
-    /// foot bodies abutting its flanks (lateral to it, within 5 m). hold_line_k 1: any body with a
-    /// neighbour keeps its facing; >= 2: only toward an enemy standing before the front of the line
-    /// it makes with its neighbours (that enemy is the line's to fight, in front; a threat round an
-    /// open flank of the line is still faced).
-    pub(crate) fn line_holds(&self, i: usize, p: V2) -> bool {
-        let k = self.tun.hold_line_k;
-        if k <= 0.0 {
-            return false;
-        }
-        let e = &self.els[i];
-        let f = &self.reg.formations[e.form];
-        if e.mode != Mode::Hold || f.all_round || f.file_w >= 2.0 || f.mounted || e.kind != Kind::Infantry {
-            return false;
-        }
-        // foot that fights by shooting (bow, sling, firearm reaching beyond a charge) turns to aim:
-        // archers on a flank shot obliquely across the front (Agincourt); the rule is for bodies
-        // that fight hand to hand, whose men need not face the body round to strike
-        let reach = 1.5 * self.tun.inf_charge_dist;
-        if self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].range > reach) {
-            return false;
-        }
-        let ob = e.obb();
-        let mut nb: Vec<u32> = Vec::with_capacity(64);
-        self.grid.query(e.pos, ob.radius() + 10.0, |j| nb.push(j));
-        // widths of the line neighbours abutting the left and right flanks
-        let (mut wl, mut wr) = (0.0f32, 0.0f32);
-        for &j in &nb {
-            let j = j as usize;
-            let o = &self.els[j];
-            if j == i || o.side != e.side || !o.active() || o.state.fleeing() || o.kind != Kind::Infantry {
-                continue;
-            }
-            let fo = &self.reg.formations[o.form];
-            if fo.file_w >= 2.0 || fo.all_round {
-                continue;
-            }
-            let lat = (o.pos - e.pos).dot(ob.right);
-            if lat.abs() <= 0.5 * e.width || ob.gap(&self.obb_of(j)) >= 5.0 {
-                continue;
-            }
-            if lat > 0.0 {
-                wr = wr.max(o.width);
-            } else {
-                wl = wl.max(o.width);
-            }
-        }
-        if wl <= 0.0 && wr <= 0.0 {
-            return false;
-        }
-        if k < 2.0 {
-            return true;
-        }
-        // >= 2: the enemy stands before the front of the line this body makes with its neighbours
-        let q = p - e.pos;
-        let lat = q.dot(ob.right);
-        q.dot(ob.fwd) > 0.0 && lat >= -(0.5 * e.width + wl) && lat <= 0.5 * e.width + wr
     }
 
     /// (loose_turn_clear) May element i's footprint turn from facing f0 to f1? Not if the turned

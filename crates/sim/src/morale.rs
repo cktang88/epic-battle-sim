@@ -683,16 +683,8 @@ impl World {
             }
             // lateral cells: fear from a flank lands on the segments at that end, and morale spreads
             // between neighbouring segments (subunits.md phase 2; neutral unless seg_* tuned)
-            if tun.seg_fear_k > 0.0 || tun.seg_diffuse > 0.0 || e.seg_mor != [0.0; NSEG] {
+            if tun.seg_diffuse > 0.0 || e.seg_mor != [0.0; NSEG] {
                 let ns = NSEG as f32;
-                if flank_term > 0.0 && tun.seg_fear_k > 0.0 {
-                    let (l, r) = (e.threat_w[0] > 0.0, e.threat_w[1] > 0.0);
-                    for k in 0..NSEG {
-                        let lin = 1.0 - 2.0 * k as f32 / (ns - 1.0); // +1 at the left end, -1 at the right
-                        let dir = if l { lin } else { 0.0 } + if r { -lin } else { 0.0 };
-                        e.seg_mor[k] -= tun.seg_fear_k * flank_term * sens * dtm * dir;
-                    }
-                }
                 if tun.seg_diffuse > 0.0 {
                     let kd = (tun.seg_diffuse * (0.3 + 0.7 * e.cohesion) * e.drill.min(1.5) * dtm).min(0.45);
                     let old = e.seg_mor;

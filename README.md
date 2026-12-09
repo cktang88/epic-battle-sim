@@ -784,12 +784,11 @@ have to change first.
 
 **3. Superseded or dead.** An adversarial review (docs/research/audit/hillclimb_review.md) recommends deleting
 them; at 0 they change nothing.
-- Superseded by adopted laws (melee_mult, push_order_k, breach_once_k, collapse_file_k, press_k): `melee_kill_k`,
-  `push_coh_k`, `melee_class_k`, `flight_physio_k`, `pursuit_enc_k`, `pursuit_armour_k`, `pursuit_catch_k`,
-  `impact_once_k`, `push_once_k`, `collapse_k`, `crush_k`, `support_push_k` (replaced by `lat_lean_k`).
-- Half-built families: `leth_k`, `leth_lead_k`; `contact_face_k`, `flank_once_k`; `seg_fear_k`.
-- Duplicates or diagnostics: `bow_empty_k` (a third ammunition-refill path), `hold_line_k`, `router_mor_k` (the
-  review says turn it on: neutral and correct), `army_break_k` (an A/B probe, not a model).
+- Deleted 2026-12-09 (C6, audit/switch_debug_fire_dead_report.md 1): the superseded `melee_kill_k`, `push_coh_k`,
+  `melee_class_k`, `flight_physio_k`, `pursuit_enc_k`, `pursuit_armour_k`, `pursuit_catch_k`, `impact_once_k`,
+  `push_once_k`, `collapse_k`, `crush_k`, `support_push_k`; the half-built `leth_k`, `leth_lead_k`, `contact_face_k`,
+  `flank_once_k`, `seg_fear_k`; the duplicates and probes `bow_empty_k`, `hold_line_k`, `army_break_k`.
+- Duplicates or diagnostics: `router_mor_k` (the review says turn it on: neutral and correct).
 - Unsourced or untested: `field_wounded_k` (no sourced fraction), `foot_pursuit_k`, `unans_harm_k`,
   `bout_shock_k`, `elite_rally_k`.
 - Older geometry and movement fixes never re-tested on the cell lattice: `cof_k`, `fire_ranks_k`,
