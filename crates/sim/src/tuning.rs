@@ -2893,6 +2893,8 @@ pub struct Tuning {
     /// men on (a new order). 0 = old: a refuge was only where fugitives ran (Leuctra with the camp
     /// as refuge: column and Band followed into it and twelve bodies surrendered as cut off at
     /// 14:40-14:53, s6; circ_leuctra_report.md 13.4).
+    /// Default 1 (2026-12-09): micro test refuge_safe.rs; 15 x 2 seeds +0.17, only Hydaspes moves
+    /// (+2.6: the Indian left horse's refuge at its elephants, Arrian 5.17.2), inv 0.
     pub refuge_safe_k: f32,
     /// (obj_taken_k) 1 = a command whose attack on a place is done (every fighting body on its goal,
     /// standing, no enemy within its engagement reach), the plan having nothing more for it, is sent on
@@ -3537,7 +3539,7 @@ impl Default for Tuning {
             sup_line_k: 1.0,
             keep_arr_k: 0.0,
             keep_dress_k: 0.0,
-            refuge_safe_k: 0.0,
+            refuge_safe_k: 1.0,
             obj_taken_k: 2.0,
             obj_done_k: 6.0,
             march_hold_k: 1.0,

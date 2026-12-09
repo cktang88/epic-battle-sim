@@ -776,7 +776,7 @@ have to change first.
 | `cleft_k` | a pike front is entered where its line has clefts | breaks Philip's winning right at Cynoscephalae (its syntagmata arrive 9-35 m out of line) |
 | `rush_k` | shorter weapons that rushed the pikes are struck at the full rate | no effect at Pydna; the hedge's kill rate is the limit |
 | `last_stand_k` | Leonidas' men neither rout nor surrender | its note records +5.7 at Thermopylae (78.2 -> 83.9) "to be adopted", but it was never flipped; needs re-gating on the lattice |
-| `keep_dress_k`, `keep_arr_k`, `refuge_safe_k` | a 'keep' order re-dresses a pile into line / keeps its arrangement; a camp refuge protects | keep_dress opens holes (with keep_arr the pair is hole-neutral); not gated as a set |
+| `keep_dress_k`, `keep_arr_k` | a 'keep' order re-dresses a pile into line / keeps its arrangement; a camp refuge protects | keep_dress opens holes (with keep_arr the pair is hole-neutral); not gated as a set |
 | `unwilling_stick_k`, `eleph_crew_k` | reluctant troops go only where sent; elephant riders hit by presented area | not adopted; their own commits put the cause elsewhere |
 
 **3. Superseded or dead.** An adversarial review (docs/research/audit/hillclimb_review.md) recommends deleting
