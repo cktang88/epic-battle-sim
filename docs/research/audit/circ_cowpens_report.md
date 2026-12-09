@@ -474,3 +474,107 @@ Marathon or a real cost is not settled at 4 seeds). Flip patch kept: /tmp/claude
   Howard's right end and behind the line to its point; Morgan's plan sent all of it round the left. Both are the same
   rule; the sources do not say which way bn 1 went, and the retirement point is behind the left.
 - **cav_overlap_k** is not gated (only one gate at a time on the shared machine).
+
+## Deep pass 3 (cow3_, 2026-12-09): the British companies' morale at low loss
+
+Base main d10f1a1. Question (Deep pass 2, 'Still open'): with retire_round_k, recharge_k and impact_rel_k on, the
+British companies still rout one by one at 07:06-07:20 (history: the army breaks about 07:50-08:00). Why do
+morale and cohesion collapse at 16-26% loss?
+
+### What the sources say the breaking point is
+
+- morale_cohesion.md 2 (table, low-medium confidence): Napoleonic battalion breaks at 25-40% cumulative loss;
+  ancient line 15-25% (low). 9.1: the loss law is to be tuned against Clark's ~40%.
+- params/morale.md 1 [S]: Hoghton's brigade at Albuera held at about two-thirds lost (Oman IV pp. 386-387); the
+  1/27th at Waterloo held in square at 64-68%; recommendation: a broad curve centred near 40%.
+- Bunker Hill 1775 [S, Britannica/Wikipedia]: the British came back to the attack twice, 1,054 of about 2,200-2,400
+  hit (~45%). Guilford Courthouse [S]: ~25% British losses, the field held.
+- Cowpens: Babits's own article 'Cowpens, South Carolina', *Encyclopedia of the American Revolution* (Gale,
+  encyclopedia.com) [V, read through a fetch summary with short quotes; the book itself, *A Devil of a Whipping*
+  1998, was not readable: archive.org lending copy, search-inside 403]: the 7th Foot (177) were 'enlisted
+  recruits'; the militia got off five volleys; over half of all British casualties came in that phase and 'about
+  40 percent of the officers went down'; the British re-formed and fought Howard's line at under 40 yd, a firefight
+  that 'lasted less than ten minutes', and broke only after the Continentals' close volley and bayonet charge, with
+  Washington's horse and Pickens's militia on the flanks. Inference (mine): about 340 killed and wounded of ~810
+  infantry, half in the militia phase, so the line went on toward Howard with roughly a fifth of its men and 40% of its
+  officers down, and broke at about 35-40% hit, by shock and envelopment rather than attrition.
+
+So a company of 18th-century line infantry pressing a retiring enemy should not break at 16%.
+
+### Trace (seed 1, candidate set g1ft, BSIM_DEBUG_MOR / BSIM_DEBUG_LULL / BSIM_DEBUG_CAS; t from 06:45)
+
+7th Foot coy 1 (quality 0.55, experience 0.15, morale0 0.74, sens 0.93):
+- 06:59-07:02: under rifle and militia fire, loss 1 man; morale 0.739 (recovery 0.017-0.029/min cancels the drain).
+- 07:03:00-07:03:30 (t 1082-1110): charges militia bn 1, loses 8.5 men (10%) in 30 s; shock -0.01; the
+  charge falters short of the militia (falter -0.05, combat.rs). Morale 0.739 -> 0.654.
+- 07:03:30-07:07:30 (t 1110-1360): in bouts with militia bn 1, which gives way (nobay_k) on its oblique back toward
+  Howard's left; the company follows it. It loses 1 man in 4 min, but its morale falls 0.654 -> 0.507 (-0.035/min):
+  the loss term m_loss_k x lr / m_loss_ref on the 5-min smoothed loss rate of the 07:03 burst, and **no recovery at
+  all** (recovery 0.017/min computed and withheld): under contact_rec_k 3 a body 'at close' (contact, a lull, or an
+  enemy within 16 m) never recovers the blow terms. The company was never pushed back (beaten_t never set): it is the
+  winner of every bout.
+- 07:06:30-07:08 (t 1360-1440): its oblique has carried it to 70-80 m before the right-hand Virginians (Howard's
+  right), who fire into it (13 men from fire, 4 in the bout in 80 s); the threat on its flank doubles the loss harm
+  (flank_harm), and it routs at 07:08 at 25% loss.
+
+The loss term is linear in the rate, so its time integral is m_loss_k / m_loss_ref x sens = 2.8 morale per unit of
+cumulative loss: with no recovery a 0.74 company at sens 0.93 routs (th 0.245) at (0.74 - 0.245) / 2.8 = 18% lost.
+That is the engine's breaking point at close; it sits in the ancient band (15-25%), below the musket-era 25-40%.
+
+Rout survey at defaults (BSIM_DEBUG_ROUTLOSS, new, debug only; formed foot routing before the army break, seeds 1-8):
+
+| | n | loss at rout p10 / p50 / p90 | in melee | drain recovered |
+|---|---|---|---|---|
+| Cowpens, British | 45 | 0.21 / 0.28 / 0.40 | 42 | 36% |
+| Cowpens, American | 19 | 0.15 / 0.20 / 0.34 | 19 | 66% |
+| Waterloo, French | 233 | 0.13 / 0.35 / 0.65 | 118 | 79% |
+| Waterloo, Allied | 229 | 0.20 / 0.40 / 0.75 | 176 | 88% |
+
+(Austerlitz rows were lost to interleaved output in the parallel run.) Waterloo bodies break across the sourced
+range; the Cowpens British, nearly all in hand contact with an enemy that gives way, recover a third of what they
+lose and break low.
+
+### `win_rec_k` (morale.rs, in the engine at 0)
+
+contact_rec_k level 2 withheld recovery only from a body getting the worse of it ('men who are winning the shove keep
+their heart'); level 3, the default, made the blow terms (losses, push) unrecoverable for every body at close,
+winners included. Its own grounds (Sabin p. 15; du Picq) are men 'cut down and driven back face to face'. At 1:
+under contact_rec_k 3, the blow terms stay unrecoverable only for a body driven back in the last 3 x bout_lull_s
+(`beaten_t`, the push loser). A body at close that is not being driven back (it presses a retiring enemy, or holds)
+gets its ordinary recovery. No new number.
+
+Seed 1 with it (on g1ft): 7th Foot coy 1's drain at 07:03-07:07 falls from -0.035 to -0.024/min (0.654 -> 0.556
+instead of 0.507). It still routs at 07:08: its oblique after militia bn 1 brings it 70-80 m before Howard's right
+Virginians, and their fire into its flank (13 of the 17 men it loses after 07:06) with flank_harm's doubling breaks it.
+That is the Deep pass 1 case (the company follows the militia east across Howard's front, axis_keep_k), not
+morale.
+
+Cowpens 24 seeds (eval --runs 24 --seed0 0):
+
+| | old defaults (d10f1a1) | + win_rec_k | g1ft (= main's defaults since 70fa4d7) | g1ft + win_rec_k |
+|---|---|---|---|---|
+| battle fidelity | 67.2 | **69.6** | 69.9 | **67.2** |
+| us_win | 75.0% | 83.3% | 83.3% | 70.8% |
+| br_breaks (median, s from 06:45) | 2250 | 2550 | 2760 | 3150 |
+| howard_contact | 4.2% (median 1330) | 4.2% | | 75.0% (median 2158) |
+| br_losses | 0.484 | 0.592 | 0.498 | 0.502 |
+
+Rout survey on g1ft, seeds 0-23 (formed foot before the army break): British loss at rout p10 / p50 / p90 0.19 /
+0.31 / 0.42 -> 0.25 / 0.32 / 0.43 (inside the sourced 25-40%); British break times (21 vs 18 British wins) median
+07:36 -> 07:38; **American army breaks 5 -> 8 of 24** (07:27-08:05), American bodies routing at 0.20-0.21 loss, all
+in hand contact, flank 10 -> 17% of their drain.
+
+What it shows: the morale fault is real and general (a winner at close recovered nothing), and fixing it moves the
+British line to Howard as history has it (howard_contact 0.75, the break later). But on the new defaults the American
+side then loses more often: Howard's line and the militia now face a British line that is still standing when it
+arrives, and they break at 20% loss in contact (the masked mechanism found under first_care_k, Deep pass 'fv_').
+Cowpens goes down, so the gate cannot pass (target battle must go up); the full gate was not run. Kept at 0.
+
+### Next
+
+- The company's oblique pursuit across Howard's front (axis_keep_k's case): the first divergence on seed 1 with
+  win_rec_k on. A body following a retiring enemy that falls back behind a formed line should halt and re-form out of
+  that line's fire (the British re-formed before advancing on Howard, Babits's entry), not follow it into the line.
+- The American side's breaking point in contact (20% loss): Howard's misread retreat and the Continentals'
+  endurance. Re-test win_rec_k after both.
+- Waterloo / Austerlitz with win_rec_k: see the measurement below.

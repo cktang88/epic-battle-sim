@@ -1898,6 +1898,20 @@ pub struct Tuning {
     ///     rec_k0): "a lull lets men breathe, not forget"; the fear terms as before.
     /// No new number. respite_report.md. 0 = old (a body at close is pressed whether or not struck).
     pub respite_k: f32,
+    /// (win_rec_k) contact_rec_k 3 makes the blow terms (losses, being pushed) unrecoverable for
+    /// every body at close; level 2 withheld recovery only from a body getting the worse of it.
+    /// 1 = under contact_rec_k 3 the blow terms are unrecoverable only for a body driven back in the
+    /// last 3 x bout_lull_s (beaten_t, the push loser); a body at close that is not being driven
+    /// back (it drives a retiring enemy, or holds) recovers as out of contact. Sources: contact_rec_k's
+    /// own grounds are men 'cut down and driven back face to face' (Sabin JRS 90, 2000, p. 15;
+    /// du Picq); the sourced musket-era break points are 25-40% (morale_cohesion.md 2) and units held
+    /// or attacked on at 25-65% (params/morale.md 1: Albuera, the 27th at Waterloo; Bunker Hill),
+    /// and at Cowpens the British line went on through the militia's fire with about a fifth of its
+    /// infantry and 40% of its officers down (Babits, Encyclopedia of the American Revolution,
+    /// 'Cowpens'). Traced case: Cowpens s1, 7th Foot coy 1 driving the retiring militia bn 1
+    /// 07:03-07:08 recovered nothing and routed at 16-26% loss. No new number. circ_cowpens_report.md,
+    /// Deep pass 3. 0 = old.
+    pub win_rec_k: f32,
     /// (lull_hold_k) 1 = foot in a bout's lull (lull_left > 0) that is not in hand contact stands where
     /// its step back left it, facing the enemy, until the lull ends: it does not march or charge
     /// straight back in. Sabin (JRS 90, 2000, p. 14 [V]): the loser of a flurry steps back "to
@@ -3645,6 +3659,7 @@ impl Default for Tuning {
             throw_close_k: 1.0,
             helpless_geo_k: 0.0,
             respite_k: 0.0,
+            win_rec_k: 0.0,
             lull_hold_k: 0.0,
             engage_k: 0.0,
             hold_station_k: 0.0,

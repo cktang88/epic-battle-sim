@@ -575,6 +575,8 @@ impl World {
             // Picq), but cannot undo the blows themselves: men being cut down and driven back face
             // to face (the loss and push terms) lose heart whatever their officers do
             let blow_only = tun.contact_rec_k >= 3.0 && at_close && !relax;
+            // (win_rec_k) only a body being driven back loses the blows beyond its officers' help
+            let blow_only = blow_only && (tun.win_rec_k <= 0.0 || self.t - e.beaten_t < 3.0 * tun.bout_lull_s);
             // (respite_k) the share of this tick in which the body exchanged no blows (no melee pair
             // struck it, or only the flurries' share of the time under safety_k), whoever stands a
             // few paces off; a body being pushed back is not resting
@@ -985,6 +987,12 @@ impl World {
                 if e.melee_s > 0.0 && e.name.starts_with(&n[..]) {
                     eprintln!("RT side {} pre {} {} melee_min {:.1} low_min {:.1} loss {:.3} coh {:.2} acc {:?}", side, pre, e.name.replace(' ', "_"), e.melee_s / 60.0, e.coh_low_s / 60.0, e.losses() / e.men0.max(1.0), e.cohesion, e.coh_acc.iter().map(|x| (x * 100.0).round() / 100.0).collect::<Vec<_>>());
                 }
+            }
+            // (BSIM_DEBUG_ROUTLOSS) every rout: time, loss share, starting morale, melee minutes and
+            // the morale drained while engaged by cause (loss supp flank unans contag army fat push+shock rec)
+            if crate::dbg_env("BSIM_DEBUG_ROUTLOSS").is_some() {
+                let e = &self.els[i];
+                eprintln!("RL\t{:.0}\t{}\t{}\t{:?}\t{}\t{:.3}\t{:.2}\t{:.2}\t{:.1}\t{:?}", self.t, side, pre as u8, e.kind, e.name.replace(' ', "_"), e.losses() / e.men0.max(1.0), e.morale0, e.cohesion, e.melee_s / 60.0, e.mdrain_acc.map(|x| (x * 1000.0).round() / 1000.0));
             }
             if pre && self.els[i].melee_s > 0.0 {
                 let mut a = self.els[i].coh_acc;
