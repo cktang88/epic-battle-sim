@@ -3959,7 +3959,7 @@ impl World {
         // (support_push_k) packing takes the men's arm room (their blows, `power`), not their weight:
         // a front pressed from behind leans on the enemy all the harder (compression_crush.md 4: the
         // packed defender's kill-back falls; Fruin: the forces add down the file)
-        let crowd_p = if self.tun.support_push_k > 0.0 { 1.0 } else { crowd };
+        let crowd_p = if self.tun.support_push_k > 0.0 || self.tun.pack_push_k > 0.0 { 1.0 } else { crowd };
         // (push_files_k) in the shove the ranks behind the two in contact count once, by the depth
         // law: a pike phalanx's 3rd-5th ranks strike with their projecting points (Polybius
         // 18.29.2-30.1), so they are in `engaged` for the blows, but in the push they are part of

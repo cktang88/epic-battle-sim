@@ -2062,6 +2062,17 @@ pub struct Tuning {
     /// (Polybius 18.30.10 [V]). Spears and pikes keep theirs (18.29.2-30.2: five pikes reach past the
     /// front rank).
     pub strike_room_k: f32,
+    /// (pack_push_k) 1 = packing (press_k) takes a foot body's arm room, its blows, but not its weight
+    /// in the shove: `melee_power`'s push leaves out the crowd factor (1 - packed). The half (b) of
+    /// support_push_k without its box-probe support ranks (lat_lean_k replaced those). Fruin 1993: the
+    /// pushes of men packed in a crowd add down the file (compression_crush.md 4); Polybius 3.115.5
+    /// [V]: the Celts gave way 'overpowered by the weight of the heavy-armed lines' that were crowded
+    /// up behind (3.115.7). Traced case (cannae_exchange_report.md): Cannae s1, Hastati C 6 met the
+    /// crescent at 46 against 60 (17 m of front); packed by the principes standing behind it, its push
+    /// fell with 1 - packed to 2 in 7 minutes, so it gave ever more ground into its own supports, was
+    /// packed to 1 and lost its blows and 96 men (half of them crushed) for 2 of the enemy's.
+    /// 0 = old: push x (1 - packed).
+    pub pack_push_k: f32,
     /// (reserve_foe_k) 1 = a body is engaged (`engaged_t`: the army rule's committed line, its
     /// command's `cmd_in`) by the enemy's action only: men trampled by a rampaging beast of their own
     /// side do not commit it (rampage_phase `cas_friend_tick`). A reserve is the troops not yet used
@@ -3669,6 +3680,7 @@ impl Default for Tuning {
             klisis_k: 0.0,
             near_level_k: 0.0,
             strike_room_k: 0.0,
+            pack_push_k: 0.0,
             reserve_foe_k: 0.0,
             sq_rect_k: 0.0,
 
