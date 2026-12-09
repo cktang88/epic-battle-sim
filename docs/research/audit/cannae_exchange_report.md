@@ -366,3 +366,17 @@ It does not carry Leuctra: there the sources' depth effect is on who gives groun
 the mass'), which in the engine is the push contest, not the rout. The behavioural reading of the push contest
 (the front's willingness to stand or step back, held by the files behind) is the open item; depth_k's log stays as
 its stand-in until that has a sourced form. Searched (Goldsworthy 1997; Krentz; Matthew): no quantitative source.
+
+## 21. rear_hold_k and face_k on; the 'routed body held in melee inside a formed enemy' handoff
+
+- **rear_hold_k on (3566152)** and **face_k on (5e0b6b4)**. Smoke 15 x 2 with BSIM_EVAL_INV=1 on 1312d38: inv 0/30
+  each; rear_hold_k sum +7.7 (Hastings +8.0, Zama +4.4, Austerlitz +3.2; Thermopylae -3.2, Cannae -2.4), face_k
+  sum +15.1 (Zama +6.9, Austerlitz +4.8, Leuctra +4.5, Cynoscephalae +3.0; Thermopylae -3.5); the losses inside
+  2-seed noise. rear_hold_k's first smoke exposed a panic (Pharsalus s2: the overlap narrowing step drove a 4-man
+  horse remnant to negative size), fixed in 1312d38 with rear_hold_k scoped to close-order foot with a real rear.
+- **C5's handoff (switch_debug_movement_report.md 'Left open'):** both repros, Gaugamela s2 (Parthian/Sacian horse
+  archers 2 inside Companion ile 4) and Cynoscephalae s1 under keep_dress_k (Aetolian foot 4 inside Right
+  phalanx 7), were measured on f727e53, before 38ac812. Both fugitives are in open order (horse archers in
+  cav_loose; Aetolian light foot), the case 38ac812 judges by the ground its men leave (a formed enemy fighting
+  among loose men stands in their intervals). On today's main: Gaugamela s1-4 fug_in 0, Cynoscephalae s1-2 with
+  keep_dress_k 0. No engine change needed; keep_dress_k is unblocked on that count.
