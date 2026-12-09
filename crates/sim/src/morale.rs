@@ -129,6 +129,10 @@ impl World {
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         // (phys.rs) fugitives standing on a formed body's ground cannot re-form there
         let no_room: Vec<bool> = (0..n).map(|i| self.els[i].state.fleeing() && self.on_ground_of(i, true).is_some()).collect();
+        // a fleeing body does not re-form while enemy fugitives are running through it either: the
+        // files cannot be dressed among the men of the other side, and once re-formed it would stand
+        // in ranks round them (the physical invariant fug_in)
+        let no_room: Vec<bool> = no_room.into_iter().enumerate().map(|(i, r)| r || (self.els[i].state.fleeing() && self.enemy_fugitives_in(i))).collect();
         // (refuge_safe_k) bodies inside their own camp
         let in_refuge: Vec<bool> = if tun.refuge_safe_k > 0.0 { (0..n).map(|i| self.in_own_refuge(i)).collect() } else { Vec::new() };
         // (chief_rally_k) the routing body the commander-in-chief is with, on each side

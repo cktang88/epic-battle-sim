@@ -804,6 +804,7 @@ impl World {
         let mut terrain = Terrain::build_with(&sc.map, &reg, tun.line_cover_k > 0.0)?;
         terrain.chariot_wheel = tun.chariot_wheel_k > 0.0;
         terrain.loophole_reach = 15.0 * tun.loophole_k.max(0.0);
+        terrain.footing = tun.footing_k > 0.0;
         let start_clock_s = parse_clock(&sc.start)?;
         let mut env = Env::new(&sc.weather, start_clock_s, &terrain)?;
         env.dry_et = tun.dry_et_k > 0.0;

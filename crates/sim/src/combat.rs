@@ -773,7 +773,7 @@ impl World {
                     } else {
                         files_in_path
                     };
-                    let mud = self.env.wet * tterr.mud_sens * self.tun.ricochet_wet_k;
+                    let mud = self.terrain.wet_at(t.pos, self.env.wet) * tterr.mud_sens * self.tun.ricochet_wet_k;
                     let ricochet = (1.0 - mud).clamp(0.3, 1.0);
                     // (graze_k) the ball's graze and bound on the ground under fire (sim::graze)
                     let (ricochet, files_in_path) = if self.tun.graze_k > 0.0 && !w.descent.is_empty() {
@@ -821,7 +821,7 @@ impl World {
                     let p = w.p_at(r) * self.tun.art_mult * vis * qual;
                     let density = (t.men / (t.width * t.depth).max(1.0)).min(3.0);
                     let area = std::f32::consts::PI * w.blast_radius * w.blast_radius;
-                    let wet_dud = 1.0 - 0.3 * self.env.wet * tterr.mud_sens; // shells bury in mud
+                    let wet_dud = 1.0 - 0.3 * self.terrain.wet_at(t.pos, self.env.wet) * tterr.mud_sens; // shells bury in mud
                     cas = shots * p * density * area * w.lethality * terr_cover_art * wet_dud;
                 }
                 FireMode::AntiTank => {

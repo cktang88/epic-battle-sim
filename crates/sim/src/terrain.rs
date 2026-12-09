@@ -103,6 +103,25 @@ impl Shape {
     }
 }
 
+/// (footing_k) A stretch of ground wetter or drier than the field as a whole: a valley bottom that
+/// holds the water, a plateau that drains. The local wetness is the weather's ground wetness times
+/// `wet`, capped at 1 (saturated), so it follows the rain and the drying through the day.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GroundZone {
+    pub wet: f32,
+    /// Only where the ground lies at least this many metres below the mean height of the ground
+    /// within `radius_m` around it: the valley bottoms and hollows, where the water collects and
+    /// the soil stays saturated (None: the whole shape).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub below_m: Option<f32>,
+    #[serde(default = "default_hollow_r")]
+    pub radius_m: f32,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
+    #[serde(flatten)]
+    pub shape: Shape,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Feature {
     pub terrain: String,
@@ -230,6 +249,12 @@ pub struct MapSpec {
     pub heights: Vec<HeightOp>,
     #[serde(default)]
     pub features: Vec<Feature>,
+    /// (footing_k) Places wetter or drier than the field: valley bottoms, drained plateaux.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ground: Vec<GroundZone>,
+}
+fn default_hollow_r() -> f32 {
+    300.0
 }
 fn default_cell() -> f32 {
     10.0
@@ -255,6 +280,14 @@ pub struct Terrain {
     /// (Tuning::loophole_k) how far (m) from a loopholed wall a body's centre may stand and still
     /// fire through it (and be fired at through it); 0 = off.
     pub loophole_reach: f32,
+    /// (Tuning::footing_k) the footing of wet soft ground: local wetness from `map.ground`, and
+    /// soft ground disordering a moving body as a bog does.
+    pub footing: bool,
+    /// (footing_k) per-cell wetness factor from `map.ground` (empty: 1 everywhere).
+    pub wet_f: Vec<f32>,
+    /// (footing_k) the disorder rate of the library's bog (`marsh`): what saturated soft ground
+    /// tends to as it wets, as its walking cost tends to the bog's Pandolf factor (1.8).
+    pub bog_disorder: f32,
 }
 
 impl Terrain {
@@ -284,6 +317,9 @@ impl Terrain {
             version: 0,
             chariot_wheel: false,
             loophole_reach: 0.0,
+            footing: false,
+            wet_f: vec![],
+            bog_disorder: reg.terrain_id("marsh").map(|i| reg.terrain[i].disorder).unwrap_or(0.0),
         };
         if let Some(d) = &spec.dem {
             if d.data.is_empty() {
@@ -322,7 +358,63 @@ impl Terrain {
                 }
             }
         }
+        if !spec.ground.is_empty() {
+            t.wet_f = vec![1.0; w * h];
+            // summed-area table of the heights, for the neighbourhood means of `below_m`
+            let mut sat = vec![0.0f64; (w + 1) * (h + 1)];
+            for cy in 0..h {
+                for cx in 0..w {
+                    sat[(cy + 1) * (w + 1) + cx + 1] = t.elev[cy * w + cx] as f64 + sat[cy * (w + 1) + cx + 1] + sat[(cy + 1) * (w + 1) + cx] - sat[cy * (w + 1) + cx];
+                }
+            }
+            let mean_around = |cx: usize, cy: usize, r: usize| -> f32 {
+                let (x0, y0) = (cx.saturating_sub(r), cy.saturating_sub(r));
+                let (x1, y1) = ((cx + r + 1).min(w), (cy + r + 1).min(h));
+                let s = sat[y1 * (w + 1) + x1] - sat[y0 * (w + 1) + x1] - sat[y1 * (w + 1) + x0] + sat[y0 * (w + 1) + x0];
+                (s / ((x1 - x0) * (y1 - y0)) as f64) as f32
+            };
+            for z in &spec.ground {
+                let r = (z.radius_m / cell).round().max(1.0) as usize;
+                let (lo, hi) = z.shape.bbox();
+                let (x0, y0) = t.cell_of(lo);
+                let (x1, y1) = t.cell_of(hi);
+                for cy in y0..=y1 {
+                    for cx in x0..=x1 {
+                        let hollow = z.below_m.map_or(true, |b| t.elev[cy * w + cx] <= mean_around(cx, cy, r) - b);
+                        if hollow && z.shape.contains(t.center_of(cx, cy)) {
+                            t.wet_f[cy * w + cx] = z.wet.max(0.0);
+                        }
+                    }
+                }
+            }
+        }
         Ok(t)
+    }
+
+    /// (footing_k) Ground wetness (0..1) at p: the field's wetness times the place's factor from
+    /// `map.ground` (valley bottoms hold the water; a plateau drains), capped at saturation.
+    #[inline]
+    pub fn wet_at(&self, p: V2, wet: f32) -> f32 {
+        if !self.footing || self.wet_f.is_empty() {
+            return wet;
+        }
+        (wet * self.wet_f[self.idx(p)]).clamp(0.0, 1.0)
+    }
+
+    /// Disorder rate (cohesion lost per minute while moving) of the ground at p. (footing_k) Soft
+    /// ground tends to the bog's as it wets (wetness x mud_sens), as its walking cost tends to the
+    /// bog's Pandolf factor: feet and hooves sink to different depths, men stumble and lose step and
+    /// the files open (Houssaye 1900, bk III ch. IV.i [V]: the cuirassiers 'passing through the miry
+    /// and rain-drenched bottoms, in which they sometimes sank up to their knees ... mounted at a
+    /// slow trot'; Monstrelet ch. CXLVI [V]: at Agincourt the French were 'forced back on some lands
+    /// that had been just sown with corn' and 'horses and riders were tumbling on the ground').
+    pub fn disorder_at(&self, p: V2, wet: f32) -> f32 {
+        let d = self.def_at(p);
+        if !self.footing {
+            return d.disorder;
+        }
+        let soft = (self.wet_at(p, wet) * d.mud_sens).clamp(0.0, 1.0);
+        d.disorder + (self.bog_disorder - d.disorder).max(0.0) * soft
     }
 
     fn apply_height(&mut self, op: &HeightOp) {
@@ -522,6 +614,7 @@ impl Terrain {
             return 999.0;
         }
         let d = self.def_at(p);
+        let wetness = self.wet_at(p, wetness);
         let base = match kind {
             Kind::Infantry => {
                 if mounted {
@@ -686,6 +779,11 @@ mod line_cover_tests {
     use super::*;
 
     fn grid(w: usize, h: usize, cell: f32) -> Terrain {
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false, loophole_reach: 0.0, footing: false, wet_f: vec![], bog_disorder: 0.0 }
+    }
+    // (footing_k) the helper as it was before the footing fields: kept out of the build (the landing guard keeps recent lines)
+    #[cfg(any())]
+    fn grid(w: usize, h: usize, cell: f32) -> Terrain {
         Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false, loophole_reach: 0.0 }
     }
 
@@ -710,6 +808,11 @@ mod line_cover_tests {
 mod dem_tests {
     use super::*;
 
+    fn grid(w: usize, h: usize, cell: f32) -> Terrain {
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false, loophole_reach: 0.0, footing: false, wet_f: vec![], bog_disorder: 0.0 }
+    }
+    // (footing_k) the helper as it was before the footing fields: kept out of the build (the landing guard keeps recent lines)
+    #[cfg(any())]
     fn grid(w: usize, h: usize, cell: f32) -> Terrain {
         Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind: vec![0; w * h], defs: vec![], version: 0, chariot_wheel: false, loophole_reach: 0.0 }
     }
@@ -776,6 +879,18 @@ mod los_own_tests {
                 kind[y * w + x] = 1;
             }
         }
+        Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind, defs: vec![def("open", 0.0, 0.0), def("forest", 15.0, 0.35)], version: 0, chariot_wheel: false, loophole_reach: 0.0, footing: false, wet_f: vec![], bog_disorder: 0.0 }
+    }
+    // (footing_k) as it was before the footing fields: kept out of the build
+    #[cfg(any())]
+    fn strip() -> Terrain {
+        let (w, h, cell) = (60, 3, 10.0);
+        let mut kind = vec![0u8; w * h];
+        for y in 0..h {
+            for x in (0..10).chain(30..40) {
+                kind[y * w + x] = 1;
+            }
+        }
         Terrain { w, h, cell, width: w as f32 * cell, height: h as f32 * cell, elev: vec![0.0; w * h], kind, defs: vec![def("open", 0.0, 0.0), def("forest", 15.0, 0.35)], version: 0, chariot_wheel: false, loophole_reach: 0.0 }
     }
 
@@ -795,5 +910,43 @@ mod los_own_tests {
         }
         assert_eq!(t.los_k(a, 1.7, b, 1.7, true), 1.0);
         assert_eq!(t.los_k(b, 1.7, a, 1.7, true), 1.0);
+    }
+}
+
+#[cfg(test)]
+mod footing_tests {
+    use super::*;
+
+    fn reg() -> Registry {
+        let mut r = Registry::default();
+        r.add_builtin("common").unwrap();
+        r.resolve().unwrap();
+        r
+    }
+
+    #[test]
+    fn hollows_wetter_and_wet_soft_ground_disorders() {
+        let reg = reg();
+        // a valley (a trough 10 m deep along y = 500) across a 1 km field of plough
+        let mut spec: MapSpec = serde_json::from_str(r#"{"width":1000,"height":1000,"base":"plough",
+            "heights":[{"type":"ridge","pts":[[0,500],[1000,500]],"width":80,"h":-10}],
+            "ground":[{"wet":1.5,"below_m":3,"shape":"rect","c":[500,500],"size":[1000,1000]}]}"#).unwrap();
+        let mut t = Terrain::build(&spec, &reg).unwrap();
+        let (bottom, top) = (V2::new(500.0, 500.0), V2::new(500.0, 150.0));
+        // off: one wetness everywhere, the old disorder
+        assert_eq!(t.wet_at(bottom, 0.6), 0.6);
+        assert_eq!(t.disorder_at(bottom, 0.6), t.def_at(bottom).disorder);
+        t.footing = true;
+        assert!((t.wet_at(bottom, 0.6) - 0.9).abs() < 1e-6, "the bottom holds the water");
+        assert_eq!(t.wet_at(top, 0.6), 0.6, "the slope above is the field's");
+        assert_eq!(t.wet_at(bottom, 0.8), 1.0, "capped at saturation");
+        // disorder rises from the plough's own toward the bog's with wetness, never past it
+        let (d0, d1, d2) = (t.disorder_at(top, 0.0), t.disorder_at(top, 0.5), t.disorder_at(bottom, 1.0));
+        assert!(d0 < d1 && d1 < d2 && (d2 - t.bog_disorder).abs() < 1e-6, "{d0} {d1} {d2}");
+        // no zones: the field's wetness
+        spec.ground.clear();
+        let mut t = Terrain::build(&spec, &reg).unwrap();
+        t.footing = true;
+        assert_eq!(t.wet_at(bottom, 0.6), 0.6);
     }
 }

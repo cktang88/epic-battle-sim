@@ -968,6 +968,8 @@ impl World {
                 // calibrated so a sarissa phalanx on rocky ground falls to ~0.3 ("useless", Polybius 18.31)
                 // while ordinary line infantry stays workable at ~0.7
                 let cap = (1.0 - td.disorder * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0);
+                // (footing_k) the ground's disorder as its wetness makes it (terrain.rs disorder_at)
+                let cap = if self.terrain.footing { (1.0 - self.terrain.disorder_at(e.pos, wet) * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0) } else { cap };
                 if e.cohesion > cap {
                     e.cohesion = (e.cohesion - (e.cohesion - cap) * (0.5 * dtm).min(1.0)).max(cap);
                 }
@@ -2128,6 +2130,8 @@ impl World {
         let t = if self.tun.form_ground_k > 0.0 {
             let td = self.terrain.def_at(e.pos);
             let cap = (1.0 - td.disorder * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0);
+            // (footing_k) the ground's disorder as its wetness makes it (terrain.rs disorder_at)
+            let cap = if self.terrain.footing { (1.0 - self.terrain.disorder_at(e.pos, self.env.wet) * f.rough_sens * 20.0 * (1.3 - 0.5 * e.drill.min(1.3))).clamp(0.15, 1.0) } else { cap };
             t / cap
         } else {
             t
@@ -2230,6 +2234,7 @@ const GW_STRIDE: u64 = 4;
 /// yielding-ground cost per metre (physio::sinkage).
 pub fn ground_energetics(t: &Terrain, p: V2, wet: f32, snow_cm: f32) -> (f32, f32) {
     let td = t.def_at(p);
+    let wet = t.wet_at(p, wet);
     let soft = (wet * td.mud_sens).min(1.0);
     let mut eta = td.eta + (1.8 - td.eta).max(0.0) * soft;
     if snow_cm > 0.0 {

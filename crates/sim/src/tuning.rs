@@ -2840,6 +2840,15 @@ pub struct Tuning {
     /// the edge of a wood sees out of it; nothing in it needs the type skipped beyond his own feature.
     /// Default 1 (los_own_report.md: 15 battles x 24 seeds -0.3, 13 bit-identical; inv 0).
     pub los_own_k: f32,
+    /// (footing_k) 1 = the footing of wet soft ground (docs/research/land_cover.md): (a) the map's
+    /// `ground` zones set the local wetness (the weather's ground wetness x the zone's factor:
+    /// Siborne 1848 p. 492 [V], the Lasne plateau 'comparatively dry and firm'; Houssaye 1900 bk III
+    /// ch. IV.i [V], 'the miry and rain-drenched bottoms'), read by the movement cost, the walking
+    /// energetics and the ricochet; (b) wet soft ground disorders a moving body as a bog does, its disorder rate
+    /// rising to the library marsh's by wetness x mud_sens, as its walking cost rises to the bog's
+    /// 1.8 (terrain.rs disorder_at). Standing still on it costs no order (the re-dressing cap is
+    /// unchanged). 0 = old: one wetness for the field; wet ground slows but never disorders.
+    pub footing_k: f32,
     /// (reached_k) 1 = the scenario condition `reached {command, frac}`: the share of the command's
     /// men whose bodies stand at the destination of its current move or withdraw order. 0 = old: it
     /// reads as `withdrawing` (the share still on the way). Cowpens: Howard's line faced about when it
@@ -3574,6 +3583,7 @@ impl Default for Tuning {
             line_cover_k: 1.0,
             loophole_k: 1.0,
             los_own_k: 1.0,
+            footing_k: 0.0,
             reached_k: 1.0,
             relief_iv_k: 1.0,
             cutoff_k: 1.0,

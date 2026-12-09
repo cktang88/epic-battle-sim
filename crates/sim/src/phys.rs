@@ -1772,6 +1772,19 @@ impl World {
 
     /// As `on_formed_ground`, counting also other fugitive crowds (`with_fugitives`): men of two
     /// crowds mixed on one piece of ground cannot form ranks there until they have drawn apart.
+    /// Whether a crowd of enemy fugitives stands inside body i (the fug_in test's boxes, 0.7 of
+    /// each body's width and depth).
+    pub fn enemy_fugitives_in(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        let me = Obb::new(e.pos, e.facing, 0.7 * e.width, 0.7 * e.depth.max(1.0));
+        let mut nb: Vec<u32> = Vec::with_capacity(32);
+        self.grid.query(e.pos, me.radius() + 60.0, |j| nb.push(j));
+        nb.iter().any(|&j| {
+            let o = &self.els[j as usize];
+            o.side != e.side && self.fugitive_crowd(j as usize) && me.gap(&Obb::new(o.pos, o.facing, 0.7 * o.width, 0.7 * o.depth.max(1.0))) < 0.0
+        })
+    }
+
     pub fn on_ground_of(&self, i: usize, with_fugitives: bool) -> Option<V2> {
         let e = &self.els[i];
         if !e.present || e.state.out() {

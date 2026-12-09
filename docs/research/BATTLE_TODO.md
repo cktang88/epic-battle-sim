@@ -63,6 +63,17 @@ when they land work. Keep entries short and link to the audit report.
   Phase 3 lean [in at 0, gate next]: lat_lean_k (a formed foot friend on the attack whose cells stand within one rank interval of a fighting body's rear cells adds its ranks x cohesion x touched share to the depth law; replaces press_friend's box probe). 15 x 4 -2.9 (Cannae +1.6, Pharsalus +1.4; Thermopylae -3.0, Marathon -2.6). lattice.md 6.
   5a mixed pairs [in at 0, gate next]: lat_mixed_k (a lat body and a square judged by cells in the march step and in a change of footprint, as inv judges them): footing_k's Waterloo s1 friend_ovl 3 (1st Life Guards / Brunswick Leib Bn square, t 18390) -> 0. Unblocks footing, veg, Waterloo ground, Hydaspes clay once flipped. lattice.md 6.
 - [open, bn_] The beaten army's losses after its break come from the undecaying army drain (m_army_drain x the side's demoralization, +0.8 at the break, at any distance), not from the press or the pursuit (circ_leuctra_report.md 12). With it off (break_news_k 1, landed at 0) pursuit casualties fall Pydna s1 10,245 -> 1,358, Cynoscephalae 11,182 -> 1,549, Gaugamela 25,980 -> 2,288, Cannae 35,915 -> 9,486; beaten-side losses roughly halve; Pydna -3.3, Austerlitz -2.2 (left_wing_routs 100 -> 0%), Cynoscephalae -1.5 (right_routs 75 -> 17%), Hydaspes -1.4 at 24 seeds. Missing underneath: (1) what breaks a formed body struck in rear or flank while engaged, or ordered to withdraw from hand contact; (2) the general retreat turns formed bodies' backs to an enemy within 400 m (audit face3); (3) pursuit takes only fugitives, so a beaten body that stays formed is never ridden down; (4) an attack order still drives a body after an enemy that withdraws formed once its army has broken. Owners: morale/pursuit; adopting break_news_k waits on (1)-(3).
+- [done footing_k] Land cover, footing (docs/research/land_cover.md, adopted): `map.ground` zones set the local
+  wetness (the weather's x a factor; `below_m` limits a zone to the hollows of the height grid: Siborne p. 492 'the
+  deep and miry valley of the Lasne', the plateau 'comparatively dry and firm'; Houssaye's 'miry and rain-drenched
+  bottoms'), and wet soft ground disorders a moving body, its rate rising to the bog's as wetness x mud_sens rises.
+  Local A/B 15 x 24 seeds +3.1 (thr 16; Cynoscephalae +2.0, Austerlitz +1.2, Marathon +0.9, Agincourt +0.6, Zama
+  -0.8, Pydna -0.8, Waterloo -0.7); inv 0 on 15 x 1-4; audit seeds 1-2 holes 1.49 -> 1.40, face3 3.71 -> 3.52,
+  idle_off 0.57 -> 0.54, spread 18.0 -> 19.1. Also (unconditional) no rally while enemy fugitives run through the
+  body: Zama s3 fug_in 167 -> 0.
+- [open land cover] Mire depth by load: knee-deep plough (Religieux de Saint-Denys) costed by Pandolf's depth
+  relation sank the standing English as deep as the armoured French on Agincourt's real ground (84.4 -> 74.9, French
+  12/16): sinkage must scale with each man's ground pressure (land_cover.md 4).
 - [wip terrain] Real elevation (map.dem, scripts/terrain/make_dem.py, docs/research/terrain_sources.md): battles on
   the real ground so far: Waterloo, Agincourt, Cowpens (USGS 3DEP lidar), Leuctra, Pydna, Cannae (Kromayer's site), Gaugamela (Tell Gomel),
   Hydaspes (Stein's plain). Thermopylae built and parked (see
