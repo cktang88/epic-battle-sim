@@ -3762,7 +3762,7 @@ impl Default for Tuning {
             klisis_k: 0.0,
             near_level_k: 0.0,
             strike_room_k: 0.0,
-            pack_push_k: 0.0,
+            pack_push_k: 1.0,
             reserve_foe_k: 0.0,
             last_line_k: 0.0,
             last_line_fresh: 0.10,
