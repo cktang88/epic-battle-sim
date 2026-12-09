@@ -687,6 +687,12 @@ counter as worse only past twice its seed spread, on 8 audit seeds):
 byte-identical until a gate says otherwise. They fall into five groups. The adoption rule for all of them: 15 x 24
 score gate within ±16, zero invariant failures, realism and formation audits no worse, target battle up.
 
+**Switched on together (2026-12-09, docs/research/audit/combined_switches_report.md):** groups 1, 2, 4 and 5 all on
+at once score clearly worse than the defaults (-41 summed over 15 battles at seeds 1-4: Leuctra -14, Agincourt
+-11), and `lat_push_k` breaks a friend-overlap invariant. Group 2's losses add up rather than cancel (-33 and -45
+for its two halves on top of group 1). Group 1 + footing reads +4.6 at 4 seeds, the only positive combination;
+its 24-seed run is next.
+
 **1. Passed the score gate; held only by the audit rule.** Each is waiting on the open question of whether an
 audit counter that rises within seed noise counts as worse.
 - `post_stay_k` (a leader stays with his own body while it fights): +2.9, Hastings 66.8 -> 70.0. Realism counters
