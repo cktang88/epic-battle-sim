@@ -1497,6 +1497,8 @@ pub struct Tuning {
     /// men are stopped by him where they are, not after they have run clear. Not in hand contact.
     /// rally_report.md. 0 = old. Stays 0: pod A/B WORSE (-50.2 at 4 seeds) before the radius and
     /// leads-from-front conditions, still negative after (Cynoscephalae -8.3, Leuctra -3.9 at 8 seeds).
+    /// Candidate under the build-it-right rule (micro test crates/sim/tests/chief_rally.rs:
+    /// the consul rides in among his fugitives, 4 m; first rally 631 -> 432 s mean over 12 seeds).
     pub chief_rally_k: f32,
     /// (chief_shield_k) 1 = a commander-in-chief is not a front-rank file: he fights inside his
     /// household, whose men interpose their shields and bodies, so only a share of the blows and
@@ -1713,7 +1715,8 @@ pub struct Tuning {
     /// infantry and 40% of its officers down (Babits, Encyclopedia of the American Revolution,
     /// 'Cowpens'). Traced case: Cowpens s1, 7th Foot coy 1 driving the retiring militia bn 1
     /// 07:03-07:08 recovered nothing and routed at 16-26% loss. No new number. circ_cowpens_report.md,
-    /// Deep pass 3. 0 = old.
+    /// Deep pass 3. Candidate (micro test crates/sim/tests/win_rec.rs: equal lines locked
+    /// 15 min, bodies not driven back lately 0.623 -> 0.668 morale). 0 = old.
     pub win_rec_k: f32,
     /// (lull_hold_k) 1 = foot in a bout's lull (lull_left > 0) that is not in hand contact stands where
     /// its step back left it, facing the enemy, until the lull ends: it does not march or charge
@@ -1868,7 +1871,10 @@ pub struct Tuning {
     /// 3 = also only the front rank of such a body strikes (melee_ranks 1 in its copy of the
     /// formation): 'the rear ranks can be of no help to the front rank ... in the use of the sword'
     /// (Polybius 18.30.10 [V]). Spears and pikes keep theirs (18.29.2-30.2: five pikes reach past the
-    /// front rank).
+    /// front rank). Scoped by weapon in the data: only types with `strike_w` (the sword armies:
+    /// roman_legionary, gallic_warrior, iberian_scutarius, libyan_heavy) are affected. Level 1 is the candidate
+    /// (micro test crates/sim/tests/strike_room.rs: hastati losses to Gauls in a 0.8 m
+    /// deep mass x0.73 over 5 min; army_break_report.md, Build-it-right pass 4). Levels 2-3 stay off. Held: see army_break_report.md, Build-it-right pass 5.
     pub strike_room_k: f32,
     /// (pack_push_k) 1 = packing (press_k) takes a foot body's arm room, its blows, but not its weight
     /// in the shove: `melee_power`'s push leaves out the crowd factor (1 - packed). The half (b) of
@@ -1910,7 +1916,10 @@ pub struct Tuning {
     /// (15.12.2-4), and it stood as Hannibal's reserve until the hastati reached it (15.13.9-15.14.5).
     /// Zama s1, defaults: 15 veterans lost under their own elephants 07:12-07:22 committed the whole
     /// third line, the army rule's reserve went to 0 (thr 1.105 -> 0.406 at 07:20) and the army broke
-    /// at 09:05 with the beaten first two lines, before the veterans' fight. 0 = old: any casualty.
+    /// at 09:05 with the beaten first two lines, before the veterans' fight. Traced again on the
+    /// news defaults (Zama s1): thr 0.405 from 07:20 at 0; at 1 the veterans stay the reserve and thr
+    /// is 0.70 at 07:30-08:00. Adopted (default 1, army_break_report.md, Build-it-right pass 4).
+    /// 0 = old: any casualty.
     pub reserve_foe_k: f32,
     /// (last_line_k) the army holds while a fresh reserve stands. Clausewitz, On War IV.9 (Graham,
     /// "The Battle: its decision"): "the final decision is ruled mostly by the relative number of the
@@ -1933,12 +1942,6 @@ pub struct Tuning {
     pub last_line_k: f32,
     /// (last_line_k) the share of its men a body may have lost and still count as fresh (0.10).
     pub last_line_fresh: f32,
-    /// (elite_src_k) 1 = a scenario group's `not_elite` takes the unit type's "elite"/"guard" tag off
-    /// its bodies (no doubled rout contagion, no "La Garde recule" army shock when they run). Zama's
-    /// second line (Libyans and Carthaginians, Polybius 15.11.1; 'behaved like cowards', 15.13.3) shares the type
-    /// `libyan_heavy` with the veterans of Italy; no source rates it an élite, and its rout shock
-    /// was what broke the veterans at 09:05-09:08 (s1, army_break_report.md). 0 = old.
-    pub elite_src_k: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
     /// more than half a right angle and at most the about-face's 1.9 rad off its own, faces to the
     /// flank man by man where it stands, 'by spear' or 'by shield' (Asclepiodotus 10.2 klisis [V]:
@@ -2225,7 +2228,10 @@ pub struct Tuning {
     /// alone, all at Thermopylae 78.2 -> 83.9 (circ_thermopylae_report.md 10): to be adopted.
     /// With last_wounded_k, local A/B on 32bffa4 15 x 24 seeds +7.0 (Thermopylae 79.2 -> 86.2), but on
     /// 3e0a4f1 (Thermopylae marsh) Thermopylae 8 seeds -3.2: not flipped, gate candidate
-    /// (circ_thermopylae_report.md 14).
+    /// (circ_thermopylae_report.md 14). Candidate with last_wounded_k (micro test
+    /// crates/sim/tests/last_stand.rs: morale held at 0 in melee for 5 min, Gone at 0, standing at
+    /// 1). On the current main Thermopylae 2 seeds 89.4 -> 90.4 (the -3.2 on 3e0a4f1 no longer
+    /// reproduces); spartans_killed stays ~0.33: the standing Spartiates are killed too slowly.
     pub last_stand_k: f32,
     /// (shield_hand_k) 1 = missiles into the flank of a body whose formation carries the shield on one
     /// side meet the shield only from that side: x0.7 of the shield there (was 0.35 either side), none
@@ -2540,9 +2546,12 @@ pub struct Tuning {
     /// Derdas' horse, having turned the Olynthian horse, "did not stop pursuing and killing for
     /// ninety stadia, until he had chased them to the very wall"; Polybius 15.12.6 [V] (Laelius
     /// and Masinissa drive the Carthaginian horse off the field), 15.14.7 [V] ("returning from the
-    /// pursuit of the cavalry"); Livy 30.35.1. Not adopted: on main 1ae33f3 it raises the audit's
-    /// face3 at Gaugamela (34.6 -> 39.5, all four seeds) and Zama -4.8 (the horse is back at
-    /// 07:40 because it never follows the beaten wing off the map: pursuit_return_report.md 1). 0 = old.
+    /// pursuit of the cavalry"); Livy 30.35.1. Micro test crates/sim/tests/horse_return.rs: the
+    /// ordered pursuit stops at 503 m at 0, rides 938 m and off the map at 1. Adopted (default 1,
+    /// army_break_report.md, Build-it-right pass 3); it was held on the audit's face3 at Gaugamela
+    /// (horse riding the beaten wing down past bodies that stand) and Zama, where the horse is back
+    /// at 07:41 because the beaten Numidian allies are destroyed on the field, not driven off it
+    /// (pursuit_return_report.md 1). 0 = old.
     pub wing_pursuit_k: f32,
     /// (recall_rear_k, pursuit_return_report.md 2) 1 = a mounted command led back from its pursuit
     /// (recall_k) goes against the main fight, not the nearest enemy still fighting: the enemy
@@ -2550,10 +2559,14 @@ pub struct Tuning {
     /// command's rear (a waypoint behind its line, on the side the horse comes from), where its
     /// men are locked to their front. Polybius 15.14.7-8 [V] (Laelius and Masinissa fall on the rear
     /// of Hannibal's line while it is locked with the Roman infantry); Livy 30.35.1; Polybius
-    /// 3.116.7-8 (Hasdrubal at Cannae, from the beaten horse onto the Roman rear). Not adopted: the
-    /// horse passing behind a standing line raises the audit's face3 (Zama 7.5 -> 12.5), because a
-    /// line holding its ground does not turn on enemy horse in its rear that is not coming at it
-    /// (pursuit_return_report.md 2). 0 = old.
+    /// 3.116.7-8 (Hasdrubal at Cannae, from the beaten horse onto the Roman rear). A horse already
+    /// behind the line goes straight at it only when it is within the line's length; off to a side
+    /// it goes round to the rear point (a horse 3 km off the flank and 175 m behind came in on the
+    /// flank: fixed with the adoption). Micro test crates/sim/tests/horse_return.rs: the recalled
+    /// horse strikes the locked line in the rear (aspect 2). Adopted (default 1, army_break_report.md,
+    /// Build-it-right pass 3); held before on the audit's face3 (Zama 7.5 -> 12.5): a line holding
+    /// its ground does not turn on horse riding round behind it that is not coming at it, which is
+    /// correct (pursuit_return_report.md 2). 0 = old.
     pub recall_rear_k: f32,
     /// (eleph_open_k, pursuit_return_report.md 3) 1 = a maddened elephant bolts away from the
     /// pain onto open ground: of the bearings within a right angle of `rampage_away`'s direction,
@@ -2583,7 +2596,10 @@ pub struct Tuning {
     /// which fight on (Curtius 8.14.25-30; Arrian 5.17.3); and the body runs amok once most of its
     /// beasts have lost their riders (Arrian 5.17.3, 6 "the drivers shot down"; Diodorus 17.88.3 "no
     /// longer manageable"), in place of the old per-minute hazard on loss rate and fear (tactics.rs,
-    /// unsourced). 0 = old.
+    /// unsourced); the fright term (low heart, fear: the trumpets at Zama, Polybius 15.12.1-2) still
+    /// sets the beasts off (the first form dropped it, a defect found in the adoption pass). Candidate
+    /// (micro test crates/sim/tests/eleph_crew.rs: the velites' javelins put down 2.0
+    /// riders in 4 min at 0, 0.0 at 1). 0 = old.
     pub eleph_crew_k: f32,
     /// (dry_et_k, drying_report.md) 1 = the ground dries by evaporation from the soil surface at
     /// the FAO-56 rate (Allen, Pereira, Raes & Smith 1998, FAO Irrigation and Drainage Paper 56):
@@ -3503,8 +3519,8 @@ impl Default for Tuning {
             relief_beaten_k: 1.0,
             melee_burst_k: 1.0,
             recall_k: 1.0,
-            wing_pursuit_k: 0.0,
-            recall_rear_k: 0.0,
+            wing_pursuit_k: 1.0,
+            recall_rear_k: 1.0,
             eleph_open_k: 1.0,
             eleph_amok_k: 1.0,
             eleph_crew_k: 0.0,
@@ -3580,10 +3596,9 @@ impl Default for Tuning {
             pack_push_k: 1.0,
             sf_locked_k: 0.0,
             rear_hold_k: 1.0,
-            reserve_foe_k: 0.0,
-            last_line_k: 0.0,
+            reserve_foe_k: 1.0,
+            last_line_k: 1.0,
             last_line_fresh: 0.10,
-            elite_src_k: 0.0,
             sq_rect_k: 1.0,
             order_face_k: 0.0,
             nerve_state_k: 1.0,

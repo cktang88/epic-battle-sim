@@ -239,3 +239,111 @@ is 0 at the old defaults (a changed course). Handed to the physical-invariants o
 the edge in the press it routed in is a violation.
 
 `cargo test --release`: all pass (the three tests above included).
+
+### 2. The fresh-reserves hold at hand (`last_line_k`: reworked, on)
+
+**Defect.** The hold counted every fresh formed body anywhere. Cynoscephalae s1 (level 3): the head of Nicanor's
+column (`mac_left_a`, 15 bodies, 3,165 value), never engaged, kept Philip's beaten army in the field.
+
+**Change.** One level now: a fresh *reserve* (Clausewitz IV.9: the fresh reserves, not the "burnt-out battalions")
+is formed (steady or shaken), under 10% of its men gone, close-order foot or horse, not threatened in flank or rear,
+not in hand contact, and at hand: an enemy within its walk over the break's 180 s persistence plus a 50 m charge.
+Levels 1-3 are gone.
+
+**Micro test** (`tests/last_line.rs`, `scenarios/tests/last_line_reserve.json`): front made to run, 2 x 240
+reserve 60 m behind it: the army holds (no break in 20 min); the same reserve 4.8 km along the line: the army breaks
+at 180 s, as with the switch off.
+
+**Trace, Cynoscephalae s1-2.** With the onlooker out, the Macedonian army still holds past 10:12 in s1 (breaks
+10:48) and s2 (10:52 instead of 10:29): at 10:10 the fresh reserve is 5,900 value against the Romans' 1,400 (the
+Macedonian right's peltasts and phalanx not yet in contact, the mercenaries, two Thessalian squadrons). By
+Clausewitz's measure the Macedonian army had not lost at that moment; in Polybius 18.26 it had, because the
+tribune's twenty maniples fell on the rear of Philip's right. In the sim the tribune strikes the right at 10:20
+without cutting it down (S5's handoff: the stroke arrives late and loose). Not a defect of the hold.
+Tested variants on the way (not kept): counting engaged fresh bodies too, or any formed body with an enemy within
+reach, still held Cynoscephalae (a lone hastati maniple wandering within 200 m of `mac_left_a` brought it in).
+
+### 3. The horse's ride-off and return on the rear (`wing_pursuit_k`, `recall_rear_k`: on); Zama's elite rating out
+
+**Bug fixed** (`main_fight_rear`, command.rs): "already behind the line: straight at it" tested only the
+fore-and-aft offset, so a horse 3.7 km off the flank and 175 m to the rear was sent straight in and struck the
+flank. Now it must also be within the line's length; else it goes round to the rear point.
+
+**Micro tests** (`tests/horse_return.rs`, `scenarios/tests/horse_return_rear.json`, the East army set
+`no_retreat` so that no army pursuit stands in): West horse (pursue: true) beats East horse. `wing_pursuit_k` 0: the
+pursuit stops at 503 m; 1: it rides 938 m and off the map. `recall_rear_k` 1: led back at 610-830 s, its last
+waypoint behind the locked East foot, and it strikes that line in the rear (aspect 2; at 0 it comes in on the flank, aspect 1). The East foot is given `last_stand` in the test so that it is still locked when the horse is back.
+
+**Zama (2 seeds, each variant on the news defaults):**
+
+| variant | fidelity | car_breaks | k_cav_away | k_vets_clash | k_vets_fight | k_cav_rear | Roman dead |
+|---|---|---|---|---|---|---|---|
+| news defaults | 72.3 | 1/2 | 0/2 | 0/2 | 1/2 | 0/2 | 0.058 |
+| + last_line_k | 71.5 | 0/2 | 0/2 | 0/2 | 1/2 | 0/2 | 0.058 |
+| + wing, rear | 71.7 | never | 2/2 | 2/2 | 2/2 | 0/2 | 0.040 |
+| + elite rating out | 71.3 | never | 2/2 | 2/2 | 2/2 | 0/2 | 0.051 |
+
+The horse is now away while the infantry fights and the veterans fight as Polybius has them, but nothing falls on
+their rear, and the army does not break. Trace s1: Masinissa destroys the Numidian allies on the field 07:14-07:40
+(they rally 800 m back and are broken again, never driven off), so he is recalled at 07:41 against the main fight
+of that hour, the mercenaries; Laelius' Italian horse refuses to close with the Carthaginian horse (07:11) and is
+beaten, and the Carthaginian horse is recalled against the hastati at 07:24. Open: the horse fight (Laelius should
+drive the Carthaginian horse off, Polybius 15.12.5) and fugitive horse leaving the field rather than rallying at
+the edge (pursuit_return_report.md, "What remains").
+
+**Elite rating.** `elite_src_k` deleted: a scenario group's `not_elite` (with its citation) now always takes the
+type's elite tag off. Zama's second line keeps its citation (Polybius 15.11.1, 15.13.3, 15.16.3-4).
+
+### 4. The remaining switches
+
+| switch | micro test | result | decision |
+|---|---|---|---|
+| `reserve_foe_k` | trace, Zama s1 | thr 0.405 from 07:20 at 0; 0.70 at 07:30-08:00 at 1 (the veterans stay the reserve) | on |
+| `strike_room_k` | `tests/strike_room.rs` (Gauls in a 0.8 m deep mass vs hastati) | hastati lost x0.73 over 5 min | candidate (level 1), held: section 5. Already scoped by weapon (only `strike_w` types: legionary, Gaul, scutarius, libyan_heavy) |
+| `last_stand_k` + `last_wounded_k` | `tests/last_stand.rs` | morale held at 0 in melee 5 min: Gone at 0, standing at 1 | candidate, held (section 5). Thermopylae 2 seeds 89.4 -> 90.4 (the -3.2 of 3e0a4f1 does not reproduce on the current main); spartans_killed 0.33: the standing Spartiates are killed too slowly (the masked lethality of circ_thermopylae_report.md 8) |
+| `eleph_crew_k` | `tests/eleph_crew.rs` (velites vs African elephants) | riders lost in 4 min 2.0 -> 0.0 | candidate, held (section 5), after a fix: the switch had replaced the whole maddening hazard, so the beasts could no longer bolt from fright (Polybius 15.12.1-2, the trumpets); the fright term is kept, the loss-rate term goes |
+| `chief_rally_k` | `tests/chief_rally.rs` (12 seeds) | the consul rides in among his fugitives (4 m vs 65 m); first rally 631 -> 432 s mean | candidate, held (section 5) |
+| `win_rec_k` | `tests/win_rec.rs` (equal lines locked 15 min) | bodies not driven back lately: morale 0.623 -> 0.668 | candidate, held (section 5) |
+
+**Handoff (from Cannae's session, answered here):** the unanswered-fire drain (`m_unanswered` 0.03/min, fudge
+inventory F640, owner S1) is a flat rate whenever a body is under fire it cannot answer, whatever the harm: pikes
+under pila thrown a tenth at a time for 16 min lose 0.48 morale with no Roman loss. The harm-proportional form
+already exists, off: `fire_harm` (loss, suppression and fear terms x (1 + m_unanswered / m_loss_k) under unanswered
+fire). That is S1's to flip.
+
+**Smoke, landed batch (`last_line_k`, `wing_pursuit_k`, `recall_rear_k`, `reserve_foe_k` on; elite rating out),**
+15 x 2 seeds on main e65c041 + this batch, against the same binary with the four switches at 0 (the elite removal is
+in both arms; it cannot be switched off any more): mean 78.24 -> 78.57, sum +4.9. Zama +3.8, Austerlitz +2.5,
+Cynoscephalae +1.5, Cowpens +0.6, Gaugamela +0.3, Hastings +0.3, Agincourt +0.1; Cannae -1.8, Waterloo -1.5,
+Pharsalus -0.6, Hydaspes -0.3; the rest identical. None over 5. inv 15 x seeds 1-2 (with the section 5 switches
+on as well): 0 in all 30 runs. cargo test: passes.
+
+### 5. The second batch, held: score moves to trace
+
+`strike_room_k` 1, `last_stand_k` + `last_wounded_k`, `eleph_crew_k`, `chief_rally_k`, `win_rec_k` together, 15 x 2
+seeds against the landed batch: mean 78.57 -> 77.21, sum -20.3. Cynoscephalae -16.7, Cannae -15.1, Leuctra -6.2,
+Agincourt -4.2, Austerlitz -2.6, Thermopylae -2.1, Hastings -0.7, Gaugamela -0.9; Zama +8.7, Cowpens +6.9,
+Waterloo +4.0, Hydaspes +3.8, Marathon +2.6, Pydna +1.8, Pharsalus +0.4. Each micro test passes (section 4) and
+inv is 0, but the six moves over 5 points are not traced yet, so none is flipped. What is known: `strike_room_k`
+was Cannae +2/-1.2 and Cynoscephalae -4.3 alone at level 3 before (the Roman rear attack on the phalanx), and
+`chief_rally_k` Cynoscephalae -8.3, Leuctra -3.9 (a chief who rides into his fugitives near the enemy). Next: one
+1-seed trace per switch at Cannae, Cynoscephalae, Leuctra, Zama and Cowpens to split the moves, then flip them one at
+a time. Thermopylae, "-3.2 at 8 seeds once the marsh was on": on the current main `last_stand_k` + `last_wounded_k`
+alone reads 89.4 -> 90.4 at 2 seeds; spartans_killed stays ~0.33, because the standing Spartiates are killed too
+slowly (circ_thermopylae_report.md 8's low lethality against hoplites), not because of the switch.
+
+### Zama's horse fight (next, assigned by the coordinator)
+
+Trace s1 (charge debug): the easternmost elephant (the line runs x 1600-4000, Laelius stands at x 3850-4110)
+charges Italian horse 1 at 07:06 under the elephants' order to attack the hastati. At 07:08-07:11 the horse lines
+charge each other evenly (steadiness 0.80 against 0.73); at 07:11 three Carthaginian squadrons charge the
+disordered Italian horse 1 (s 0.37, p_break 0.38-0.43) and the Italian wing breaks; Laelius "halts the costly
+attack" at 07:27 (over a quarter of his men lost). Polybius 15.12.1-5 has the beasts bolt onto the Numidians of the
+Carthaginian left and down the lanes, and Laelius charge the Carthaginian horse "availing himself of the confusion
+caused by the elephants"; Livy 30.33.14-16 sends beasts onto the Carthaginian right-wing horse. So the elephant at
+the end of the line charging the Roman horse is the first thing to settle (whether a beast ordered at the hastati
+should go for a horse body across its front), then the even horse fight (1,500 Italian against 1,980 Carthaginian).
+
+### Open after the rebase (2026-12-11)
+
+The batch (last_line_k, wing_pursuit_k, recall_rear_k, reserve_foe_k on; Zama elite rating out) was rebased by the coordinator onto main after the agent stopped at the usage limit. `tests/horse_return.rs recall_comes_on_the_rear` passed on the batch alone but fails with face_k and rear_hold_k on as well (the recalled horse no longer routes round onto the East line rear). It is marked ignored with this reason until traced.

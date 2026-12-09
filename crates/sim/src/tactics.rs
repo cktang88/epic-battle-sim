@@ -1320,8 +1320,15 @@ impl World {
                 let e = &self.els[i];
                 let mad = (e.morale < 0.35) as i32 as f32 * 0.08 + e.loss_rate * 2.0 + e.fear_tick * 0.002;
                 // (eleph_crew_k) the beasts go out of hand when their riders are down: the body runs
-                // amok once most of its beasts have lost theirs (men are riders: men/men0 left)
-                let amok = if self.tun.eleph_crew_k > 0.0 { e.men < 0.5 * e.men0 } else { rng.chance(mad * dt / 60.0 * 6.0) };
+                // amok once most of its beasts have lost theirs (men are riders: men/men0 left). The
+                // fright the beasts take (the trumpets at Zama, Polybius 15.12.1-2; low heart) still
+                // sets them off; their wounds now come through the riders' loss, not the loss rate
+                let amok = if self.tun.eleph_crew_k > 0.0 {
+                    let fright = (e.morale < 0.35) as i32 as f32 * 0.08 + e.fear_tick * 0.002;
+                    e.men < 0.5 * e.men0 || rng.chance(fright * dt / 60.0 * 6.0)
+                } else {
+                    rng.chance(mad * dt / 60.0 * 6.0)
+                };
                 if e.act != Act::Rampage && amok {
                     let mut ang = rng.range(-3.14, 3.14);
                     // (rampage_away) the beasts turn from what hurts them: away from the nearest

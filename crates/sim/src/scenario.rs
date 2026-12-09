@@ -488,7 +488,8 @@ pub struct UnitGroupSpec {
     /// only with sourced_k on; must carry its citation in `note`.
     #[serde(default)]
     pub sourced: Option<SourcedVals>,
-    /// (Tuning::elite_src_k) the unit type's "elite"/"guard" tag does not apply to this group: a
+    /// The unit type's "elite"/"guard" tag (doubled rout contagion, the "La Garde recule" army
+    /// shock when it runs) does not apply to this group: a
     /// type shared by an army's élite and by ordinary troops (Zama's second line of Libyans and
     /// Carthaginian citizens is `libyan_heavy`, as Hannibal's veterans; Polybius 15.13.3 calls them
     /// cowards and 15.16.4 keeps 'the most efficient and steadiest' for the veterans). Must carry its citation in the group's `note`.

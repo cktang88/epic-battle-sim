@@ -13,6 +13,7 @@
      "units": [
        {"type": "roman_legionary", "count": 3, "men": 480, "name": "East foot", "line": [[800, 2000], [1400, 2000]], "facing": 180, "formation": "manipular", "ranks": 8}
      ],
+     "doctrine": {"last_stand": true}, "doctrine_note": "Test setup, not a source: the locked line does not rout (last_stand_k), so it is still there when the horse comes back.",
      "initial": {"kind": "hold", "immediate": true}},
     {"id": "ehorse", "name": "East horse", "side": "e", "leader": {"name": "Prefect E", "skill": 0.5},
      "experience": 0.4, "motivation": 0.1,

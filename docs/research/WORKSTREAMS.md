@@ -105,3 +105,12 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
   3.113.3); Cynoscephalae's Macedonian loss doubles from the phalanx's own rear pressing. It is the crush input you
   own; fudge_inventory.md 7d has the traces.
 
+- (from C3, for S1) Cannae's pike hedge breaking on unanswered fire alone: `m_unanswered` (0.03/min, F640) is flat
+  whatever the harm; its harm-proportional form `fire_harm` exists, off (army_break_report.md, Build-it-right 4).
+- (from C3, for the horse-fight / pursuit owner) Zama: Laelius refuses to close and loses the horse fight; the
+  beaten Numidian allies rally 800 m back and are destroyed on the field instead of driven off, so Masinissa is
+  back at 07:41 and nothing falls on the veterans' rear (k_cav_rear 0/2) (army_break_report.md, Build-it-right 3).
+- (from C3, for S5) Cynoscephalae: with the fresh-reserves hold the Macedonian army breaks only when the right is
+  beaten; the tribune's stroke on its rear (10:20) does not cut it down (army_break_report.md, Build-it-right 2).
+- (from C3, for the physical-invariants owner) Pydna s2 (news defaults): fug_in 32 ticks, a routed light-infantry
+  body pinned at the map edge in the press it routed in (onset routed_formed_deep g0in).

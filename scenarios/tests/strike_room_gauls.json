@@ -1,0 +1,25 @@
+{
+  "name": "Micro: Gauls in a deep mass (0.8 m file) against legionaries (1.8 m file), head on",
+  "description": "Room-to-strike test (Tuning::strike_room_k; crates/sim/tests/strike_room.rs). A swordsman needs about three feet each way to use shield and sword: 'each soldier requires a space of at least three feet from the man next to him' (Polybius 18.30.6-8 [V]); the Gauls at Cannae fought with the long cutting sword, 'only fit for a slash, and that at a distance' (Polybius 3.114.2-3 [V]). Packed at 0.8 m a file, they cannot all strike: their striking files go by the weapon's room (strike_w 1.8 m in ancient.json), not by the file. The legionaries at their 1.8 m file are unchanged.",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 0.25, "dt": 2,
+  "map": {"width": 1200, "height": 1200, "cell": 20},
+  "sides": [
+    {"id": "g", "name": "Gauls", "retreat_bearing": 0},
+    {"id": "r", "name": "Romans", "retreat_bearing": 180}
+  ],
+  "oob": [
+    {"id": "gauls", "name": "Gauls", "side": "g", "leader": {"name": "Chief", "skill": 0.5},
+     "experience": 0.5, "motivation": 0.5,
+     "units": [
+       {"type": "gallic_warrior", "count": 1, "men": 2000, "name": "Gauls", "at": [600, 560], "facing": 180, "formation": "deep_mass", "ranks": 20}
+     ],
+     "initial": {"kind": "attack", "target": "rom", "deploy": "keep", "pace": "walk", "immediate": true}},
+    {"id": "rom", "name": "Hastati", "side": "r", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.5,
+     "units": [
+       {"type": "roman_legionary", "count": 1, "men": 540, "name": "Hastati", "at": [600, 640], "facing": 0, "formation": "manipular", "ranks": 6}
+     ],
+     "initial": {"kind": "hold", "immediate": true}}
+  ],
+  "checkpoints": []
+}

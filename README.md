@@ -107,7 +107,7 @@ The extra overlap turned out to be the boxes drawn round the bodies, not men sta
 cells, as the engine's own check counts them, there is none with or without the law. Too few Romans die at Zama
 (634 against Polybius' 1,500) because Hannibal's army breaks with its two beaten lines before his veterans have
 their long, even fight with Scipio's principes and triarii (Polybius 15.14.5-6); the veterans also stopped counting
-as a reserve once their own stampeding elephants trod on a few of them (fixed behind `reserve_foe_k`, at 0, no effect
+as a reserve once their own stampeding elephants trod on a few of them (fixed by `reserve_foe_k`, on since 2026-12-09; no effect
 on the score). Striking with the front rank only costs Cynoscephalae because the Romans then strike with one rank
 everywhere, even into the phalanx's unguarded rear.
 Next: when a beaten army's untouched last line should still fight (Zama), then the room law again.
@@ -723,14 +723,12 @@ Hydaspes and Leuctra.
   (76.2 -> 78.3 at level 2, 79.4 at 3), Pydna 85.4 and Pharsalus 83.4 at level 3, but Zama down at every level and
   Cynoscephalae down at level 3. The overlap rise first blamed on it was a harness artefact (snapshots without cell
   outlines).
-- **Zama's army break:** Hannibal's army breaks when his first two lines are beaten while the veterans stand
-  untouched (Polybius 15.13-14 has them fight on). The score at defaults leans on an unsourced 'elite' rating of
-  the second line; with it removed the veterans fight as Polybius has them and Roman dead double toward his 1,500,
-  but the Carthaginian army rarely breaks. The fresh-reserves hold (`last_line_k`, Clausewitz IV.9) and the
-  elite removal (`elite_src_k`) are in at 0 (army_break_report.md): the 09:05 break is the veterans routing
-  under the second line's elite rout shock, not the army rule; the hold costs Cynoscephalae -11 (an onlooking
-  fresh column keeps Philip's army in the field). What Zama lacks is the horse's return on the rear (0/8 with
-  the rating off).
+- **Zama's army break:** the second line's unsourced 'elite' rating is gone (its `not_elite` data applies; the
+  switch `elite_src_k` is deleted), the fresh-reserves hold (`last_line_k`, Clausewitz IV.9, counting only reserves
+  at hand) and the horse's ride-off and return on the rear (`wing_pursuit_k`, `recall_rear_k`) are on. The veterans
+  now fight as Polybius has them, but Hannibal's army rarely breaks: the horse comes back too early (07:41, the
+  beaten Numidian allies destroyed on the field, not driven off) and Laelius loses the horse fight, so nothing falls
+  on the veterans' rear (army_break_report.md, Build-it-right pass).
 - **Hastings' wall:** it breaks early from gaps opening inside it (a holding body creeps toward foes off its front),
   fugitives passing through formed friends, and the unanswered-fire drain (81% of it archery at range). Fugitives'
   route (`router_geo_k`) and a leader-death shock scaled by his following (`lead_size_k`) are in at 0, gate pending.
@@ -765,11 +763,9 @@ have to change first.
 | `lat_push_k` | a body driving on leans its weight on the friend ahead | 15 x 4 -10.9; does not raise Cannae's pressing mass |
 | `lat_lean_k` | a friend's ranks behind add to the push, found by cells | 15 x 4 -2.9; its 24-seed gate never ran; stale sideways facings at Pydna |
 | `router_geo_k`, `lead_size_k` | fugitives disorder only the files they stand on; a subordinate leader's death shock from morale_cohesion.md 9.1 | together, gate on the 70fa4d7 defaults: 15 x 24 -5.6 (Hastings 68.6 -> 71.2; Leuctra -5.2, Agincourt -3.3, where the French then win 4/8), inv 0, but realism `xself` and the facing counts worse beyond noise (circ_hastings_report.md, Deep pass 6) |
-| `reserve_foe_k` | men trampled by their own elephants do not commit a reserve | correct, but changes no score (Zama identical); never gated |
 | `hold_station_k`, `helpless_geo_k` | shield-wall foot receives the attack in place; only men in reach of blows feel helpless | on the cell lattice Hastings 63.5 against 68.8; Pydna audit worse |
 | `respite_k`, `lull_hold_k`, `safety_k` | recovery in the lulls of a fight; stand-off at the safety distance | no gain at Hastings on the lattice (68.2, 67.3 against 68.8); respite gives recovery to the side winning the shove, so the French recover face to face at Agincourt |
 | `graze_k` | roundshot grazing on the real ground (von Decker) | gate -1.5, not worse, but realism idle_off, holes and face3 worse |
-| `wing_pursuit_k`, `recall_rear_k` | victorious horse pursues while its horses last; comes back onto the enemy's rear | Gaugamela face3 34.6 -> 39.5; Zama -4.8; a line does not turn on horse behind it that is not coming at it |
 | `chief_rally_k` | the C-in-C rides to his fugitives and rallies them where they run | -50 at 4 seeds before limits; still Cynoscephalae -8.3, Leuctra -3.9 |
 | `face_k` | a formed body changes front to a threat | gate WORSE, -24 |
 | `second_front_k` | cells re-face to meet flank and rear threats | hands Cannae to the Romans; with a turning cost Pharsalus and Leuctra fail |

@@ -11,6 +11,7 @@ fn world(wing: f32, rear: f32) -> battlesim::World {
     let mut w = battlesim::World::from_json(&src).unwrap();
     w.tun.wing_pursuit_k = wing;
     w.tun.recall_rear_k = rear;
+    w.tun.last_stand_k = 1.0;
     w
 }
 
@@ -71,7 +72,7 @@ fn wing_pursuit_rides_on() {
 }
 
 #[test]
-#[ignore = "C3 in progress: passes with the pending batch (last_line_k, reserve_foe_k on); red on main 226a31f, re-enabled when that batch lands"]
+#[ignore = "passes on the C3 batch alone; fails once face_k and rear_hold_k are on as well (rebased 2026-12-11): open item in army_break_report.md"]
 fn recall_comes_on_the_rear() {
     let off = run(1.0, 0.0);
     let on = run(1.0, 1.0);

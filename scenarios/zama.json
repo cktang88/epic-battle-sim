@@ -634,7 +634,7 @@
        "type": "libyan_heavy",
        "count": 15,
        "men": 400,
-       "name": "Libyans & Carthaginians W", "not_elite": true, "elite_note": "Not an elite (read with elite_src_k). Polybius 15.11.1 [V, Paton, LacusCurtius]: 'the native Libyans and Carthaginians' behind the mercenaries; 15.13.3 [V]: 'the Carthaginians behaved like cowards, never coming near their mercenaries nor attempting to back them up'; 15.16.3-4 [V]: Hannibal placed them between the mercenaries and the veterans 'to compel the Carthaginians thus hemmed in on both sides to stand fast and fight', and 'the most efficient and steadiest of his troops' (the veterans of Italy) behind. The type libyan_heavy carries the elite tag for those veterans (third line here, Cannae).",
+       "name": "Libyans & Carthaginians W", "not_elite": true, "elite_note": "Not an elite. Polybius 15.11.1 [V, Paton, LacusCurtius]: 'the native Libyans and Carthaginians' behind the mercenaries; 15.13.3 [V]: 'the Carthaginians behaved like cowards, never coming near their mercenaries nor attempting to back them up'; 15.16.3-4 [V]: Hannibal placed them between the mercenaries and the veterans 'to compel the Carthaginians thus hemmed in on both sides to stand fast and fight', and 'the most efficient and steadiest of his troops' (the veterans of Italy) behind. The type libyan_heavy carries the elite tag for those veterans (third line here, Cannae).",
        "facing": 0,
        "line": [
         [
@@ -658,7 +658,7 @@
        "type": "libyan_heavy",
        "count": 15,
        "men": 400,
-       "name": "Libyans & Carthaginians E", "not_elite": true, "elite_note": "Not an elite (read with elite_src_k). Polybius 15.11.1 [V, Paton, LacusCurtius]: 'the native Libyans and Carthaginians' behind the mercenaries; 15.13.3 [V]: 'the Carthaginians behaved like cowards, never coming near their mercenaries nor attempting to back them up'; 15.16.3-4 [V]: Hannibal placed them between the mercenaries and the veterans 'to compel the Carthaginians thus hemmed in on both sides to stand fast and fight', and 'the most efficient and steadiest of his troops' (the veterans of Italy) behind. The type libyan_heavy carries the elite tag for those veterans (third line here, Cannae).",
+       "name": "Libyans & Carthaginians E", "not_elite": true, "elite_note": "Not an elite. Polybius 15.11.1 [V, Paton, LacusCurtius]: 'the native Libyans and Carthaginians' behind the mercenaries; 15.13.3 [V]: 'the Carthaginians behaved like cowards, never coming near their mercenaries nor attempting to back them up'; 15.16.3-4 [V]: Hannibal placed them between the mercenaries and the veterans 'to compel the Carthaginians thus hemmed in on both sides to stand fast and fight', and 'the most efficient and steadiest of his troops' (the veterans of Italy) behind. The type libyan_heavy carries the elite tag for those veterans (third line here, Cannae).",
        "facing": 0,
        "line": [
         [

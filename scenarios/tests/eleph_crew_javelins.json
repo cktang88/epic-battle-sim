@@ -1,0 +1,25 @@
+{
+  "name": "Micro: velites shoot at a line of elephants that stands",
+  "description": "Elephant crew test (Tuning::eleph_crew_k; crates/sim/tests/eleph_crew.rs). An elephant body's men are its riders (crew 3 per African beast: driver and fighters). Of the javelins that strike beast and riders, only the share falling on the riders, by presented area, puts men down; the rest wound the beasts, which fight on (Curtius 8.14.25-30; Arrian 5.17.3; Polybius 5.86.6, Raphia: of 102 beasts 5 died). The beasts are held (hold order) so that the javelins' toll on the crew can be read.",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 0.5, "dt": 2,
+  "map": {"width": 1200, "height": 1200, "cell": 20},
+  "sides": [
+    {"id": "c", "name": "Carthaginians", "retreat_bearing": 0},
+    {"id": "r", "name": "Romans", "retreat_bearing": 180}
+  ],
+  "oob": [
+    {"id": "eleph", "name": "Elephants", "side": "c", "leader": {"name": "Mahout chief", "skill": 0.5},
+     "experience": 0.5, "motivation": 0.5,
+     "units": [
+       {"type": "african_elephant", "count": 2, "men": 60, "name": "Elephants", "line": [[500, 560], [700, 560]], "facing": 180}
+     ],
+     "initial": {"kind": "hold", "immediate": true}},
+    {"id": "vel", "name": "Velites", "side": "r", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.5,
+     "units": [
+       {"type": "velites", "count": 2, "men": 300, "name": "Velites", "line": [[480, 610], [720, 610]], "facing": 0}
+     ],
+     "initial": {"kind": "attack", "target": "eleph", "immediate": true}}
+  ],
+  "checkpoints": []
+}
