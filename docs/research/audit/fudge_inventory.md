@@ -44,7 +44,7 @@ Items in another session's area are listed here and passed to it, not removed by
 | HIGH | `flank_mult` / `rear_mult` (F37-38) | 2 / 3 | casualty multipliers struck in flank or rear | none; X-2 C. The sourced `flank_once_k` is off | S4 (melee) |
 | HIGH | `pursuit_rate` (F1115) | 10 | the old hidden x10 in the pursuit kill rate | doc "10 = old", none; X-4 C+B: pursuit makes 70-95% of the losers' dead | S1 |
 | HIGH | `push_speed` (F448) | 0.35 m/s | push velocity in every melee | none; X-9 B | S4 |
-| HIGH | `depth_k` / `depth_n0` (F453-454) | 0.5 / 4 | log depth law of the shove | "the old law", none; the sourced `depth_phys_k` (Fruin) is off | S4 (delete the loser) |
+| HIGH | `depth_k` / `depth_n0` (F453-454) | 0.5 / 4 | log depth law of the shove | "the old law", none; the sourced `depth_phys_k` (Fruin) is off. **Known stand-in (S4, 2026-12-09):** kept until the push contest has a sourced behavioural form. The sourced crowd forces cap the shove near 4 kN a file and make files deeper than ~6 immovable by weight (params/depth_staying_power.md), so depth acts on the front's stepping back, for which no quantitative source was found (Goldsworthy 1997, Krentz, Matthew). depth_phys_k alone flips Leuctra; rear_hold_k (depth in the rout) does not carry it (cannae_exchange_report.md 9, 20) | S4 (delete the loser) |
 | MED | `th_shaken` / `th_waver` / `th_rout` (F646-648) | 0.5 / 0.38 / 0.25 | morale state thresholds | none; M-11 B | S1 |
 | MED | `m_shock` (F655) | 0.35 | instant shock per fear-weighted casualty | none; M-2 C (fire counted four times) | S1 |
 | MED | `m_supp_k` / `m_unanswered` (F634, 640) | 0.015 / 0.03 | suppression and unanswered-fire fear | none (note suggests 0.02 / 0.05) | S1 |
