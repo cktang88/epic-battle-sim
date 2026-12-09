@@ -77,3 +77,6 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 - (from S3, for S4) `strike_room_k` 2 on the new defaults, 15 x 8: Cannae 75.0 -> 73.8 (-1.2; it was +2.1 on the
   old defaults), Zama -2.4, the other 13 identical (army_break_report.md). Combine with `pack_push_k` there.
 - (S3, received) Austerlitz `break_word_k` from S6: queued as S3's next item after Zama's cavalry return.
+- From S1, for S5: fugitives at the map edge overlap for a tick as one 'arrives' (re-enters?): Austerlitz s2 t=25430,
+  Austrian Jager bn / Vladimir Musketeers 1/2, gap -4.9, with BSIM_TUNE {"nerve_state_k":1} (main is clean on that
+  seed only because the run differs). It blocks flipping nerve_state_k (+14.8 at 8 seeds), fudge_inventory.md 7a.
