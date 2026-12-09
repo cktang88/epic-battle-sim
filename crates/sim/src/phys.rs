@@ -2082,6 +2082,46 @@ impl World {
                 if me.gap(&Obb::new(o.pos, o.facing, 0.7 * o.width, 0.7 * o.depth.max(1.0))) >= 0.0 {
                     continue;
                 }
+                // a fugitive body in open order (skirmishers, a file of 3 m a man: `occ`) is judged as
+                // the loose men are against friends (`loose_room`): a formed enemy fighting among them
+                // stands in their intervals, and it is a fault only where the ground left to its men
+                // (its box less the formed enemies standing in it) is too small for them (Pydna s1,
+                // Light infantry (left) 5 in skirmish order, 57 x 52 m and 249 men, routed with
+                // Paelignians 3, 25 x 25 m, standing in its box: 48 ticks counted by the box). A loose
+                // body caught inside a larger formed one (that one's centre outside it) is still a fault.
+                let fi = &self.reg.formations[e.form];
+                if !fi.formed_order() && fi.elem_w > 0.0 {
+                    let full = Obb::new(e.pos, e.facing, e.width, e.depth.max(1.0));
+                    let mut free = e.width * e.depth.max(1.0) - e.men * fi.elem_w * fi.elem_d;
+                    // (the formed enemies' ground inside its box, sampled on a 5 x 5 grid of each)
+                    let mut cover_j = 0.0f32;
+                    for &k in &nb {
+                        let k = k as usize;
+                        let ok = &self.els[k];
+                        if ok.side == e.side || !self.formed_body(k) {
+                            continue;
+                        }
+                        let ob = Obb::new(ok.pos, ok.facing, ok.width, ok.depth.max(1.0));
+                        let mut n_in = 0u32;
+                        for a in 0..5 {
+                            for b in 0..5 {
+                                let u = (a as f32 + 0.5) / 5.0 * 2.0 - 1.0;
+                                let v = (b as f32 + 0.5) / 5.0 * 2.0 - 1.0;
+                                if full.contains(ob.c + ob.right * (u * ob.hw) + ob.fwd * (v * ob.hd)) {
+                                    n_in += 1;
+                                }
+                            }
+                        }
+                        let a_in = n_in as f32 / 25.0 * ok.width * ok.depth.max(1.0);
+                        free -= a_in;
+                        if k == j {
+                            cover_j = a_in;
+                        }
+                    }
+                    if cover_j > 0.0 && free >= 0.0 {
+                        continue;
+                    }
+                }
                 let key = (i as u32, j as u32);
                 // (once per fugitive, however many bodies it stands in; the onset per pair)
                 if !inside {
