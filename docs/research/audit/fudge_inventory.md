@@ -166,6 +166,15 @@ Worst first, in S1's area; one commit each, 8-seed effect recorded below:
 Handed to their owners: army-break terms and elite tags (S3); melee and push constants (S4); Hastings data and
 clocks (S2); Cowpens data and clocks (S5).
 
+## Items that cannot simply be deleted
+
+- `pursuit_rate` 10 (tuning.rs; x the type's `pursuit` 0.008-0.12 = 0.08-1.2 fugitives cut down per engaged pursuer
+  per minute). Neither rout_pursuit.md nor any repo note gives a rate of pursuit killing or a blow rate to derive one
+  from (rout_pursuit.md 3: "No source gave kill rates per minute"; its 0.3-1%/min of fugitive strength are [L]
+  guesses). Deleting it (x1) would cut pursuit deaths tenfold against every narrative where most of the losers' dead
+  fall in the pursuit (Polyb. 3.116-117, Hdt 6.113). Needs research (Sabin, Goldsworthy; Napoleonic pursuit returns)
+  before it can be replaced. Kept, flagged.
+
 ## Removal log
 
 | # | Commit | Item | 8-seed sum (15 battles) | Battles moved > 3 | Notes |
