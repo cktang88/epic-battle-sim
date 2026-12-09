@@ -960,6 +960,8 @@ pub struct Tuning {
     /// xii.11 and Vegetius 3.14-15 (the line dresses on the front and keeps its order); Hdt 6.111-112
     /// (the Athenian line, lengthened to equal the Median front, charged it front to front).
     /// 0 = old (pivot toward the centre of the target).
+    /// Default 1 (C6, 2026-12-09, with line_charge_k): 15 x 2 78.8 -> 78.0; Cowpens -8.5 traced (exposes that a
+    /// body ordered off cannot break off a full contact), Leuctra +5.7; inv 0.
     pub line_face_k: f32,
     /// (deploy_k) 1 = musket-era foot takes the formation its doctrine prescribes for what it is
     /// doing, instead of keeping the ordered one all day: it deploys into its doctrine's
@@ -1025,6 +1027,7 @@ pub struct Tuning {
     /// Scipio closes up principes and triarii on the hastati's wings to meet the veterans' front;
     /// Hdt 6.111). An enemy wholly off its frontage is still closed with as before (the overlapping
     /// wing wheels in). 0 = old (charge at the target's centre, wheeling to face it).
+    /// Default 1 (C6, 2026-12-09, with line_face_k; see there).
     pub line_charge_k: f32,
     /// (line_room_k) 1 = a formed foot or horse body cannot march into a formed friend that stands
     /// in its path (one not withdrawing or fleeing): it is stopped behind it, in support, as by an
@@ -3364,14 +3367,14 @@ impl Default for Tuning {
             fire_geo: 0.0,
             fire_sigma: 0.0,
             fire_mdef: 0.0,
-            line_face_k: 0.0,
+            line_face_k: 1.0,
             deploy_k: 1.0,
             face_k: 0.0,
             arrive_inside_k: 1.0,
             spawn_fit_k: 1.0,
             square_side_k: 1.0,
             slot_width_k: 0.0,
-            line_charge_k: 0.0,
+            line_charge_k: 1.0,
             line_room_k: 2.0,
             line_change_k: 1.0,
             reserve_shock: 0.0,
