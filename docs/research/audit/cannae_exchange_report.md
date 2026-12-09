@@ -244,3 +244,16 @@ Smokes: 15 battles x 2 seeds with `BSIM_EVAL_INV=1`, against the same binary's d
   bears, and hoplites pushed shield on back, which may spread the load. A friction-of-braced-files model gives the
   wrong sign at Leuctra. Needs sourced othismos load figures (Matthew, A Storm of Spears ch. 10; Krentz), not a
   fitted law. depth_k stays.
+
+## 13. State at the end of the second round
+
+- **`second_front_k` + `sf_locked_k`**, smoke 15 x 2 with inv: inv 0 in 30 runs, sum -12.3; Leuctra -8.2 (one seed
+  goes to the Spartans, Spartan army break 8,130 -> 4,890 s, loss ratio 34 -> 93), Hydaspes +2.5, Pharsalus,
+  Thermopylae, Waterloo about -2. Leuctra not yet traced. **Off.**
+- **`cleft_k` prototype** (a Rust test holding the pikes' cohesion at 1.0 / 0.6 / 0.4 for the first 10 min, so the
+  hedge is disordered): the triarii are in contact with the right block from 18 s at every cohesion (a standoff at
+  the points; breaches at 0.6 and 0.4), but the left block is never engaged, and `cleft` needs the neighbour held
+  by its own enemy, so cleft 0 and 1 run identically. Next: put the left legion squarely on the left block.
+- Off with blockers named: `face_k` (Leuctra early march halts; Pydna s1 rout-from-melee `fug_in`), `lat_push_k`
+  (Leuctra -13.0 untraced; Pydna s1), `depth_phys_k` (section 12), `rush_k` (as cleft).
+- On from S4: `pack_push_k`, `near_level_k`, `klisis_k`, `lat_lean_k`.
