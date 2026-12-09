@@ -577,4 +577,7 @@ Cowpens goes down, so the gate cannot pass (target battle must go up); the full 
   that line's fire (the British re-formed before advancing on Howard, Babits's entry), not follow it into the line.
 - The American side's breaking point in contact (20% loss): Howard's misread retreat and the Continentals'
   endurance. Re-test win_rec_k after both.
-- Waterloo / Austerlitz with win_rec_k: see the measurement below.
+- Waterloo / Austerlitz with win_rec_k (main a17d062 defaults, seeds 0-7): Waterloo 82.1 -> 79.9, Austerlitz 74.7 ->
+  75.7; both inside 8-seed noise (3-9 points a battle at 4 seeds). Not run at 24 seeds.
+- The fmath_guard test fails on main for six `.hypot` lines in obj_done_k / sup_mutual_k / sup_cycle_k code (the
+  coordinator's `.dhypot` handoff in WORKSTREAMS.md); win_rec_k adds no transcendental call.
