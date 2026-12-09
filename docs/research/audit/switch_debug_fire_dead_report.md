@@ -185,3 +185,35 @@ An order that draws bodies up in line spaces them by the frontage they will have
 gives them, not the one they arrive in (Austerlitz: battalions arriving 4 m wide in march column given 34 m slots
 for 36 m columns). 15 x 2: 78.8 -> 78.9 (+0.1): Austerlitz -1.0, Cynoscephalae -0.9, Waterloo +3.2, the rest
 identical.
+
+### Follow-up (coordinator): Leuctra fell 81.4 -> 77.5 at 4 seeds on main; bisection blamed the eff merge (-1.8) and line_face/line_charge (-3.8)
+
+- line_face_k + line_charge_k, main 480c4e6, Leuctra x 4: 79.8 off -> 77.5 on. Seed 1 traced: with them the
+  Spartan right holds face to face until 14:21-14:44, the polemarch Deinon falls at 13:29 and Cleombrotus at 14:44
+  in the fight (Xen. Hell. 6.4.13: the king fell fighting; Diod. 15.55.5), the army breaks at 14:47 instead of
+  13:51 (Spartiates without them rout at 13:25, before any fight about the king). The shorter pursuit gives fewer
+  Spartan dead (pursuit 6,747 -> 1,387) and the late checkpoints (no fight at the camp, the allies' positions at
+  the end) are missed. Behaviour closer to the sources; the loss is in the late phase. But on the same main the
+  pair also makes the cells of two bodies cross by 4.7 m in tests/lattice.rs (interp_cannae_crush, lattice_k 3)
+  and breaks tests/unwilling_stick.rs (added on main at 11:03; with both at 0 by BSIM_TUNE both pass, every other
+  C6 flip at 0 changes nothing). With the Cowpens break-off stall and the Gaugamela beast overlap that is the
+  third interaction found, and a cell crossing is a hard invariant: turned back off (ec8d90e) until the squaring
+  is checked against the lattice. Open, unowned: why a body squaring to an enemy face in the Cannae crush micro
+  lets cells cross (the squaring turn is applied without the lattice's room check?).
+- eff merge: on main ec8d90e (lines off), Leuctra x 4 with the merge reverted 75.8 -> with it 77.1 (+1.3). Seeds
+  1-3 run identically (Spartan army breaks 6360 / 6420 / 7290 s either way); only seed 4 differs (8400 -> 7470 s).
+  On the older main (0f5c4bc) Leuctra x 4 was byte-identical with and without it. Leuctra feels the change only
+  through its few missile troops' opening range; the bisection's -1.8 was that one seed's trajectory on that day's
+  main, not a mechanism. Kept.
+
+### Not finished: cof_k, pursuit_anchor_k (left at 0)
+
+- cof_k (command-level change of front, 1791 Règlement art. 619-620; Polybius 3.115.9): 15 x 2 on main 9f904aa
+  78.8 -> 78.4 (-0.4), no battle over 5 (Pydna -4.8, Waterloo +4.1). Not yet checked: inv, and the earlier
+  finding that it costs scenarios/tests/front_reform_after_fight.json and adds Idle drift
+  (adoption_sweep_report.md 4). Next: that micro test and inv, then flip.
+- pursuit_anchor_k: its first half (no fresh chase from the end of a run out to the limit) is redundant with
+  pursuit_gate_k (on), which gates every fleeing temptation once pursue_spent is set; the second half (a fleeing
+  body within 80 m is not an enemy "upon" an attacking body unless in contact) is new. 15 x 2: 78.8 -> 78.4,
+  Leuctra -6.5 (Spartan loss 0.83 -> 0.07) untraced. Next: delete the redundant half, trace Leuctra seed 1.
+- dress_abreast_k and fire_ranks_k: held, see above.
