@@ -1709,6 +1709,22 @@ impl World {
                 if new.surely_clear_of(o.pos, o.width, o.depth, 0.0) {
                     continue;
                 }
+                // (reshape_occ_k) a friend's body of beasts or cars by the ground its beasts stand on
+                // (`occ`), as the invariants judge the pair: its box spans the intervals between the
+                // beasts, so a box test let a body narrowing and deepening step onto a beast
+                // (Gaugamela s1 with axis_keep_k, t 5680: Immortals/Guard 2, 109 -> 80 m wide,
+                // onto Indian elephants (15), -2.1 m)
+                if self.tun.reshape_occ_k > 0.0 && self.tun.occ_k > 0.0 && o.side == e.side && self.beast_body(j) {
+                    let oj = self.occ(j);
+                    let (gn, ax) = crate::geom::occ_gap_axis(&self.occ_on(i, new), &oj);
+                    let floor = if closing_up { 0.0 } else { crate::geom::occ_gap_axis(&self.occ_on(i, cur), &oj).0.min(0.0) };
+                    if gn < floor - 1e-4 {
+                        blocked = true;
+                        out += ax * (0.5 - gn);
+                        pen += floor - gn;
+                    }
+                    continue;
+                }
                 let ob = Obb::new(o.pos, o.facing, o.width, o.depth);
                 let (gn, ax) = new.gap_axis(&ob);
                 let floor = if closing_up { 0.0 } else { cur.gap(&ob).min(0.0) };

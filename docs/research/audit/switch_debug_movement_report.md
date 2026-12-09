@@ -96,3 +96,16 @@ chunk was blamed on it (a mounted-against-mounted fight decides cav_decide, whic
 have, so that chunk read noise). Cowpens is identical at seeds 1-2 today. inv 0/30. Noted, not changed: the
 overlap takes the other body's `width` as its front along this body's line, which is right head on and
 overstates the overlap for an oblique contact.
+
+## axis_keep_k: smoke exposed a footprint bug elsewhere (reshape_occ_k, landed at 0)
+
+15 x 2 on bs_m3 (base 78.85): 78.51 (-0.3); Leuctra +7.3, Marathon +2.8, Cannae +2.4; Cynoscephalae -6.6,
+Thermopylae -3.9, Pydna -3.3 (2-seed noise). inv: 1 run of 30, Gaugamela s1 friend_ovl 11, beast class:
+Immortals/Guard 2 onto Indian elephants (15), -2.1 m at t 5680, onset 'reshape'. Traced (`run --trace`): the
+Immortals' periodic re-fit of frontage (movement.rs, every 15 ticks: recompute_dims, reshape_to) took them from
+109 x 7 m to 80 x 9 m in one tick. reshape_to judged the elephant friend by its box, which spans the intervals
+between the beasts; the narrower, deeper box was no deeper in that box but stood on a beast, which is how inv
+(and footprint_room since 7008baa) judge a beast body: by `occ`. Not axis_keep_k's doing (it fired at
+2140-2200 s, hoplites letting horse archers go, far from there); the switch moved the trajectory onto it.
+Fix: `reshape_occ_k` (phys.rs reshape_to): a friendly beast body is judged by its occ. Landed at 0. Gaugamela s1
+with axis_keep_k: friend_ovl 11 -> 0 with reshape_occ_k 1.

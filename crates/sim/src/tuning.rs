@@ -1245,6 +1245,14 @@ pub struct Tuning {
     /// Cannae +1.1, Waterloo -2.2; Hastings, Agincourt and Cynoscephalae identical: the earlier
     /// first-chunk -17.6 there was noise), inv 0 (switch_debug_movement_report.md).
     pub cav_overlap_k: f32,
+    /// (reshape_occ_k) 1 = a change of a body's footprint (reshape_to: a change of formation, the
+    /// periodic re-fit of its frontage, a defile) is judged against a friendly body of beasts or cars
+    /// by the ground its beasts stand on (`occ`), as `battlesim inv` and footprint_room judge it, not
+    /// by that body's box, which spans the intervals between the beasts. 0 = old (box): a body
+    /// narrowing and deepening could step onto a beast while staying no deeper in the box
+    /// (Gaugamela s1 with axis_keep_k, t 5680, Immortals/Guard 2 onto Indian elephants (15), -2.1 m;
+    /// switch_debug_movement_report.md).
+    pub reshape_occ_k: f32,
     /// (wheel_room_k) 1 = a horse body that would give way in cav_decide's quick rule but has no room
     /// to wheel and face about (free ground beside it, on either flank, narrower than its own front:
     /// Polybius 12.18.3 [V]; World::wheel_room) does not turn: the fight is fought out by the drain.
@@ -3353,6 +3361,7 @@ impl Default for Tuning {
             wheel_room_k: 1.0,
             cav_melee_s: 60.0,
             cav_overlap_k: 1.0,
+            reshape_occ_k: 0.0,
             eleph_horse_k: 1.0,
             occ_k: 1.0,
             push_files_k: 1.0,
