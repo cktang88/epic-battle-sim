@@ -36,6 +36,7 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- (from S4) Leuctra s1: Peloponnesian allied hoplites 6 (Spartan left wing, ordered to attack boeotian_right) reach the Theban column's rear from t 1,038 and fight it there most of the battle; Xenophon's allies gave way without fighting once the right was beaten (Hell. 6.4.14). Under second_front_k the column faces its rear about to meet them and loses half its push; it blocks the second_front_k flip. cannae_exchange_report.md 18.
 - (from S4, unowned) Pydna s1 under face_k 1 or lat_push_k 1 (defaults 0): `fug_in` 46-48, onset `routed_formed_deep g0in fug:turn`: a body that routs while deep in a formed enemy's box from the melee takes 48 ticks to get out. Blocks the face_k and lat_push_k flips. cannae_exchange_report.md 12.
 - (from S4) crates/sim/tests/horse_return.rs recall_comes_on_the_rear fails on main (since 226a31f), so cargo test is red.
 - (from S4, unowned: elephant physics) Gaugamela s1 under `face_k` 1 (main 823c175): Immortals/Guard 2 and the Indian elephants (15) overlap 15 pair-minutes from t 5680 (onset: both moved by give_way the same tick, the elephants 1.6 m onto the Immortals, the Immortals' width 131 -> 109 in that tick by march + reshape_step). Defaults 0. The same pair under pack_push_k at s4 was a footprint_room box test (fixed 7008baa); this one is in give_way or a large re-form beside beasts. Blocks the face_k flip (S4). cannae_exchange_report.md 11.

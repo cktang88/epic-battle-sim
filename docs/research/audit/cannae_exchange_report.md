@@ -322,3 +322,17 @@ is not.
   not an attack on the column's rear. Next: the second front's rear (and flank) threat should be a real, closing
   one, as front_k already rules for a standing body's front (horse at a walk pins only by its fire; closing
   observed, not guessed); then re-smoke.
+
+## 18. second_front at Leuctra: the rear threat is real in the run, and unhistorical
+
+The debug flank-threat lines for the Theban column (s1, second_front_k + sf_locked_k): 396 ticks of a *rear* threat
+from Peloponnesian allied hoplites 6, charging the column's rear from t 1,038 and in melee there for most of the
+battle (asp Rear, gap 0-6 m), 58 flank ticks from the same allies, 6 from the inner mora's flank charge (t 456,
+an attempted envelopment, Plut. Pel. 23.2). With second_front_k the column faces its rear ranks about to meet them,
+which is what the mechanism should do, and that halves its push (depth_f x (1 - 0.5 turned_rear)). What is
+unhistorical is the allies reaching the column's rear: Xenophon's allies on the left gave way without a fight
+once the right was beaten (Hell. 6.4.14) and the Boeotian right was held back (refused). The scenario note says the
+allied order was already re-aimed once for this (it used to take them 650 m forward onto the column's flank).
+flank_closing 1 does not change it (the allies are closing). Handed off (Leuctra scenario / allied movement).
+second_front_k stays off until that is fixed; then re-smoke. Leuctra at defaults on today's main: 77.5 (4 seeds;
+was 81.4 earlier today, from other sessions' changes).
