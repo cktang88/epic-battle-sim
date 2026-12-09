@@ -2546,8 +2546,8 @@ impl World {
             }
         }
         // (march_hold_k >= 2) the friend it halts behind is of its own command and stands on its own place
-        let k_placed = self.els[k].cmd == self.els[i].cmd && self.els[k].act == Act::Idle && self.els[k].pos.dist(self.els[k].goal) < 0.5 * self.els[k].width.hypot(self.els[k].depth);
-        let k_reach = 0.5 * (self.els[k].width.hypot(self.els[k].depth) + self.els[i].width.hypot(self.els[i].depth));
+        let k_placed = self.els[k].cmd == self.els[i].cmd && self.els[k].act == Act::Idle && self.els[k].pos.dist(self.els[k].goal) < 0.5 * self.els[k].width.dhypot(self.els[k].depth);
+        let k_reach = 0.5 * (self.els[k].width.dhypot(self.els[k].depth) + self.els[i].width.dhypot(self.els[i].depth));
         let k_pos = self.els[k].pos;
         let e = &mut self.els[i];
         if !standing || ring || gap > e.sup_gap.max(0.0) + 3.0 {
@@ -2567,7 +2567,7 @@ impl World {
         // march held there arrives (movement.rs): it dresses on the friend it stands by and faces as that
         // friend faces, not along the way it came (Hydaspes s3 with sup_cycle_k: Antigenes' taxis 1 stood
         // 26 m short of its place beside taxis 2 from 10:20 to dark facing -11 while its line faced 180)
-        if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.hypot(e.depth) {
+        if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.dhypot(e.depth) {
             e.goal_facing = kf;
         }
         // (march_hold_k >= 2) halted behind a friend of its own command that stands on its own place, its
@@ -3484,7 +3484,7 @@ impl World {
                             let (mut c, mut n, mut held) = (k, 0, false);
                             loop {
                                 let o = &self.els[c];
-                                if o.pos.dist(to) < 0.5 * o.width.hypot(o.depth) {
+                                if o.pos.dist(to) < 0.5 * o.width.dhypot(o.depth) {
                                     held = true;
                                     break;
                                 }
@@ -3517,7 +3517,7 @@ impl World {
                                 e.goal_facing = e.axis;
                             }
                             // (sup_mutual_k >= 2) within half its own diagonal of its goal: on its station (above)
-                            if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.hypot(e.depth) {
+                            if self.tun.sup_mutual_k >= 2.0 && e.via.is_empty() && e.pos.dist(e.goal) < 0.5 * e.width.dhypot(e.depth) {
                                 e.goal_facing = kf;
                             }
                             return;

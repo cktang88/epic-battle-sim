@@ -1847,7 +1847,7 @@ impl World {
                                 ok = false;
                             } else if b.act == Act::Idle {
                                 all += b.men;
-                                if b.via.is_empty() && (b.pos.dist(b.goal) < b.width.hypot(b.depth) || clear && b.sup_hold) {
+                                if b.via.is_empty() && (b.pos.dist(b.goal) < b.width.dhypot(b.depth) || clear && b.sup_hold) {
                                     on += b.men;
                                 } else {
                                     ok = false;
