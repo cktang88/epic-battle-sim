@@ -3202,17 +3202,6 @@ impl World {
                 if rng.chance(p) {
                     let back = (self.els[loser].pos - self.els[winner].pos).norm();
                     let anchor = self.tun.x_hold_anchor > 0.0;
-                    // the bout lost is ground given before the enemy: a blow to the loser's nerve
-                    // (Thuc. 4.96, ranks broken by an enemy who "continually won ground"; du Picq: "if
-                    // the withdrawal has a certain duration, terror comes"). Accumulated over bouts it
-                    // is what breaks a line that is never breached (Sabin p. 15)
-                    if self.tun.bout_shock_k > 0.0 {
-                        let l = &mut self.els[loser];
-                        let sens = (1.3 - 0.6 * l.quality - 0.25 * l.experience).max(0.3);
-                        let hit = self.tun.bout_shock_k * mag * sens;
-                        l.morale -= hit;
-                        l.mdrain_acc[7] += hit;
-                    }
                     if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
                         let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
                         self.give_ground(loser, self.tun.bout_step_m, held);

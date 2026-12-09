@@ -789,8 +789,9 @@ them; at 0 they change nothing.
   `push_once_k`, `collapse_k`, `crush_k`, `support_push_k`; the half-built `leth_k`, `leth_lead_k`, `contact_face_k`,
   `flank_once_k`, `seg_fear_k`; the duplicates and probes `bow_empty_k`, `hold_line_k`, `army_break_k`.
 - Duplicates or diagnostics: `router_mor_k` (the review says turn it on: neutral and correct).
-- Unsourced or untested: `field_wounded_k` (no sourced fraction), `foot_pursuit_k`, `unans_harm_k`,
-  `bout_shock_k`, `elite_rally_k`.
+- Deleted 2026-12-09 (C6, report 4): `field_wounded_k` (no sourced fraction), `unans_harm_k` (the harm is
+  m_loss_k's), `bout_shock_k` (the bout's step back is ground given, push_ground_k's). Still to decide:
+  `foot_pursuit_k`, `elite_rally_k`.
 - Older geometry and movement fixes never re-tested on the cell lattice: `cof_k`, `fire_ranks_k`,
   `offmap_pursuit_k`, `line_face_k`, `line_charge_k`, `slot_width_k`, `pursuit_anchor_k`, `dress_abreast_k`,
   `relief_pass_k`. The review's advice: remove unless an open BATTLE_TODO item depends on one.

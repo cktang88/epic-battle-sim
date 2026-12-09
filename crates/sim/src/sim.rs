@@ -301,21 +301,6 @@ impl World {
             let (b, _) = score.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap()).unwrap();
             Some(b as u8)
         };
-        // the beaten side's wounded lie on ground the victor holds: the dead the sources count include
-        // them (Livy 22.51: the morning after Cannae the Carthaginians went over the field and killed
-        // the wounded who rose; Hdt 7.225). Bodies still formed on the field carry theirs away.
-        if let (Some(wn), k) = (self.winner, self.tun.field_wounded_k) {
-            if k > 0.0 {
-                for e in self.els.iter_mut() {
-                    if e.side != wn && (self.sides[e.side as usize].broken || !e.fighting()) && e.wounded > 0.0 {
-                        let x = e.wounded * k;
-                        e.wounded -= x;
-                        e.killed += x;
-                    }
-                }
-                self.record();
-            }
-        }
         // (last_wounded_k) men who resolved to die where they stood (last_stand) and whose body is
         // gone on a field the enemy holds leave no survivors: their wounded were killed where they lay
         // (Hdt 7.225.3: the barbarians 'buried them with missiles'; none of those at the pass lived,

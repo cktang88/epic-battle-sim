@@ -459,18 +459,7 @@ impl World {
             // body works through the casualties and disorder it inflicts -- flank_mult/rear_mult in
             // melee -- and surrounded men fought on and were killed in place, Cannae (Polybius
             // 3.116) and the kolonos (Hdt 7.225); flank_attack_break.md)
-            // (unans_harm_k) the dread of fire one cannot answer grows with the harm it does: arrows
-            // that mostly stick in shields and mail are borne for hours (Carrhae: the square stood
-            // under the Parthian arrows from midday to nightfall, Plutarch, Crassus 24-27; Arsuf
-            // 1191: Frankish foot marched on with arrows standing in their mail, Baha ad-Din), while
-            // fire that drops men fast breaks them. Scaled so a loss rate of m_loss_ref (1%/min)
-            // gives the full m_unanswered, with a floor of (1 - unans_harm_k) for the noise and fear.
-            let m_unans = if tun.unans_harm_k > 0.0 {
-                let k = tun.unans_harm_k.min(1.0);
-                tun.m_unanswered * ((1.0 - k) + k * (lr / tun.m_loss_ref).min(1.0))
-            } else {
-                tun.m_unanswered
-            };
+            let m_unans = tun.m_unanswered;
             // (helpless_k) a body packed in the press, its men with no room to strike (press_k
             // `packed`: their blows and shove fall with 1 - packed), takes the harm it cannot answer
             // as under fire it cannot answer: the same m_unanswered, on the share of men so held, and

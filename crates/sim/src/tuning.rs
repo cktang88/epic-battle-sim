@@ -53,9 +53,6 @@ pub struct Tuning {
     pub bout_lull_s: f32,
     /// 1 = pursuing foot runs at the fugitives' pace (0.85 run), 0 = full run (before).
     pub foot_pursuit_k: f32,
-    /// Share of the beaten side's wounded (routed/broken bodies) counted dead at the end: left on a
-    /// field the enemy holds (Livy 22.51). 0 = off. No sourced fraction yet (docs/research/params/loser_wounded.md).
-    pub field_wounded_k: f32,
     /// (last_wounded_k) 1 = the wounded of a body of a `last_stand` command that is gone at the end
     /// (destroyed, not fighting) on a field the enemy holds are counted dead: no one carried them off
     /// and they had refused to yield (Hdt 7.225.3, 7.229-232 [V]: none at the pass lived). Takes effect
@@ -184,9 +181,6 @@ pub struct Tuning {
     /// 1 = horse archers riding round formed foot (not charging it) are a missile threat to it, not a
     /// flank attack -- as light foot skirmishers already are; 0 = off.
     pub ha_flank: f32,
-    /// k in 0..1: the unanswered-fire drain is m_unanswered * ((1-k) + k * min(1, loss_rate / m_loss_ref)),
-    /// i.e. it grows with the harm the fire does; 0 = constant m_unanswered (old).
-    pub unans_harm_k: f32,
     /// 1 = an enemy beyond 60 m with no terrain line of sight (crest, wood, village) is not perceived.
     pub los_perceive: f32,
     /// Max frontage (m) of an open-order body (file_w >= 2); beyond it the body deepens. 0 = off.
@@ -424,9 +418,6 @@ pub struct Tuning {
     /// 3 x bout_lull_s; 3 = recovery offsets only the fear terms (flank, contagion, unanswered
     /// fire, army, fatigue), never the blow terms (losses, being pushed).
     pub contact_rec_k: f32,
-    /// Morale blow to the loser of a bout when it steps back, x the margin of the push (mag) x
-    /// sensitivity. 0 = off. Each lost bout is ground given (Thuc. 4.96; du Picq).
-    pub bout_shock_k: f32,
     /// 1 = at close quarters a formed foot body in a line closes straight ahead on what is before its
     /// frontage instead of sliding sideways onto the enemy body's centre; 0 = as before.
     pub close_dress_k: f32,
@@ -3129,7 +3120,6 @@ impl Default for Tuning {
             bout_step_m: 8.0,
             bout_lull_s: 90.0,
             foot_pursuit_k: 0.0,
-            field_wounded_k: 0.0,
             last_wounded_k: 0.0,
             own_melee_k: 1.0,
             chief_leaves: 1.0,
@@ -3152,7 +3142,6 @@ impl Default for Tuning {
             ha_evade: 1.0,
             ha_shot: 1.0,
             ha_flank: 1.0,
-            unans_harm_k: 0.0,
             los_perceive: 0.0,
             loose_max_w: 250.0,
             los_memory_s: 600.0,
@@ -3182,7 +3171,6 @@ impl Default for Tuning {
             graze_k: 0.0,
             prone_k: 0.0,
             contact_rec_k: 3.0,
-            bout_shock_k: 0.0,
             close_dress_k: 1.0,
             hold_wheel_k: 1.0,
             give_ground_disorder: 0.0,
