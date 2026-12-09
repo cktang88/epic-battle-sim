@@ -52,6 +52,8 @@ pub struct Tuning {
     /// Pause after a bout before contact can resume, s (Goldsworthy/Appian BC 3.68: draw breath). PROVISIONAL.
     pub bout_lull_s: f32,
     /// 1 = pursuing foot runs at the fugitives' pace (0.85 run), 0 = full run (before).
+    /// Default 1 (C6, 2026-12-09): du Picq; Thuc. 5.73.4, 4.96.8. 15 x 2 78.8 -> 79.1, inv 0
+    /// (switch_debug_fire_dead_report.md).
     pub foot_pursuit_k: f32,
     /// (last_wounded_k) 1 = the wounded of a body of a `last_stand` command that is gone at the end
     /// (destroyed, not fighting) on a field the enemy holds are counted dead: no one carried them off
@@ -3176,7 +3178,7 @@ impl Default for Tuning {
             bout_end_k: 1.0,
             bout_step_m: 8.0,
             bout_lull_s: 90.0,
-            foot_pursuit_k: 0.0,
+            foot_pursuit_k: 1.0,
             last_wounded_k: 0.0,
             own_melee_k: 1.0,
             chief_leaves: 1.0,
