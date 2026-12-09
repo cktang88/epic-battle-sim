@@ -3386,7 +3386,7 @@ impl Default for Tuning {
             fire_mdef: 0.0,
             line_face_k: 0.0,
             deploy_k: 1.0,
-            face_k: 0.0,
+            face_k: 1.0,
             arrive_inside_k: 1.0,
             spawn_fit_k: 1.0,
             square_side_k: 1.0,
