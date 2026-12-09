@@ -1494,7 +1494,8 @@ impl World {
     /// `old` is held up by that friend's cells (lattice.md 2.6, phase 3): i drives along `dir`, the
     /// friend is the formed foot whose cells the step would enter deepest, and i's lean along `dir`
     /// (its files' weight, `lat_lean`, by the share of its men facing that way) exceeds the friend's
-    /// own against it (none when it drives the same way; else its braced files, `lat_lean`).
+    /// own against it (none when it drives the same way; else its braced files, `lat_lean`). Only a
+    /// friend in hand contact with the enemy (the press) is leaned on.
     pub(crate) fn lat_push_target(&self, i: usize, old: V2, dir: V2, step: f32) -> Option<usize> {
         if self.tun.lat_push_k <= 0.0 || !self.lat_body(i) || !self.lat_drives(i, dir) || self.reg.formations[self.els[i].form].file_w >= 2.0 {
             return None;
@@ -1510,6 +1511,12 @@ impl World {
             // (only a friend before it in the same file of the press, facing the same way: the rear
             // lean on the back of the front, not a neighbour shoved sideways along the line)
             if !self.lat_pair(i, j) || o.kind != Kind::Infantry || o.state.fleeing() || self.reg.formations[o.form].file_w >= 2.0 || V2::from_bearing(o.facing).dot(dir) < 0.5 || (o.pos - e.pos).dot(dir) <= 0.0 {
+                continue;
+            }
+            // (the press: the friend ahead is locked with the enemy, Livy 22.47.4, Polybius
+            // 18.30.4; a friend not in the fight is not leaned on but halted behind (sup_hold):
+            // Agincourt s1, Crossbowmen (east) 4 shoved Crossbowmen (east) 1 311 m out of contact)
+            if !(o.melee_any || !o.contacts.is_empty()) {
                 continue;
             }
             let g = self.lattice_gap(i, j, shift);
