@@ -1,0 +1,31 @@
+{
+  "name": "Micro: two equal close-order phalanxes face to face, no relief, no flanks (the clock of a frontal fight)",
+  "description": "The melee-tempo test (VALIDATION.md 'Melee tempo'; Tuning::engage_k). Two identical hoplite lines (4 x 500, eight deep, hoplite_phalanx) meet head on across the same frontage, both ordered to attack, with nothing on their flanks and no second line. Between equals a frontal fight is a stand-off at the 'safety distance' broken by brief, local flurries (Sabin, JRS 90, 2000, pp. 14-16 [V]); such battles lasted two or three hours (Vegetius 3.9; Sabin p. 4 [V]) and the victors rarely lost more than 5% dead even in drawn-out engagements (Krentz, GRBS 26, 1985, p. 18: victors ~5%, defeated ~14%; Sabin p. 8 [V]). So: neither line breaks within two hours, and at two hours neither has lost more than 5% killed. The duration (4 h) leaves room for the decision to come.",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 4.0, "dt": 2,
+  "map": {"width": 1200, "height": 1200, "cell": 20},
+  "sides": [
+    {"id": "a", "name": "North line", "retreat_bearing": 0, "doctrine": {"preset": "hoplite_phalanx"}},
+    {"id": "b", "name": "South line", "retreat_bearing": 180, "doctrine": {"preset": "hoplite_phalanx"}}
+  ],
+  "oob": [
+    {"id": "na", "name": "North line", "side": "a", "leader": {"name": "Strategos", "skill": 0.5},
+     "experience": 0.5, "motivation": 0.5, "rest": 0.9,
+     "units": [
+       {"type": "greek_hoplite", "count": 4, "men": 500, "name": "North", "line": [[400, 570], [800, 570]], "facing": 180, "formation": "hoplite_phalanx", "ranks": 8}
+     ],
+     "initial": {"kind": "attack", "target": "sb", "deploy": "keep", "pace": "walk", "immediate": true}},
+    {"id": "sb", "name": "South line", "side": "b", "leader": {"name": "Strategos", "skill": 0.5},
+     "experience": 0.5, "motivation": 0.5, "rest": 0.9,
+     "units": [
+       {"type": "greek_hoplite", "count": 4, "men": 500, "name": "South", "line": [[400, 630], [800, 630]], "facing": 0, "formation": "hoplite_phalanx", "ranks": 8}
+     ],
+     "initial": {"kind": "attack", "target": "na", "deploy": "keep", "pace": "walk", "immediate": true}}
+  ],
+  "checkpoints": [
+    {"id": "meet", "grade": "C", "kind": "contact", "command": "na", "from": "08:00", "to": "08:05", "desc": "The lines meet at once"},
+    {"id": "north_holds_2h", "grade": "A", "kind": "routs", "command": "na", "to": "10:00", "never": true, "desc": "A frontal fight between equals does not break a line within two hours (Vegetius 3.9; Sabin JRS 2000 pp. 4, 15)"},
+    {"id": "south_holds_2h", "grade": "A", "kind": "routs", "command": "sb", "to": "10:00", "never": true, "desc": "As above, for the other line"},
+    {"id": "north_dead_2h", "grade": "A", "kind": "losses", "side": "a", "count": "killed", "max": 0.05, "at": "10:00", "desc": "Two hours of frontal fighting cost each line under 5% dead (Krentz 1985 p. 18; Sabin JRS 2000 p. 8)"},
+    {"id": "south_dead_2h", "grade": "A", "kind": "losses", "side": "b", "count": "killed", "max": 0.05, "at": "10:00", "desc": "As above, for the other line"}
+  ]
+}

@@ -341,3 +341,110 @@ Open, largest deviations:
 
 Tooling: `run|timeline --snap F.jsonl` and `scripts/analysis/snap_summary.py` give per-command and per-element battle
 records for analysis.
+
+## Engagement state machine (`engage_k`, prototype, default off) (2026-12-09)
+
+**What it is.** `World::engagements`: a lasting record per pair of enemy bodies in contact, keyed by
+(lower id, higher id), so many to many. Two states, with timers for each:
+- **Clash:** `melee_pair` runs as before.
+- **Standoff:** the lines stand at the safety distance and stay contacts up to 2 x `bout_step_m` apart,
+  so neither body marches or charges. No blows, no `push_tick`. A body whose contacts are all at
+  standoff and that is not under fire counts as `quiet` for morale (Sabin, JRS 2000, p. 16: recovery
+  happens at the safety distance). `engage_k 2` is a diagnostic in which standoff is not quiet.
+
+**Transitions.**
+- A record is created in Clash on first hand contact. It is dropped once the pair is out of contact,
+  when either body flees, or, at standoff, when either body is ordered off.
+- Clash -> Standoff: a lost bout (the loser steps back `bout_step_m`), or mutual exhaustion (each steps
+  back `bout_step_m / 2`).
+- Standoff -> Clash: a surge. The hazard per minute is 60 / `bout_lull_s` x max over the two sides of
+  (1 - front fatigue) x (1 with an attack order, 0.5 without). The surging side closes the gap without
+  a new charge.
+
+It replaces the per-body `lull_left` gate, so a body resting from one fight can still be struck by
+another. `battlesim run` prints the clash/standoff split and the bout-end gate breakdown.
+
+**Knob off is bit-identical to main.** `run --seed 3` on all 15 battles and 49 micro tests matches
+byte for byte, except the wall-clock line.
+
+**Micro test** `tests/front_holds_hours`: two equal hoplite lines (4 x 500, 8 deep), both attacking,
+no flanks, no relief, 4 h. Checks: no rout within 2 h, and under 5% killed per side at 2 h (Krentz
+1985; Sabin p. 8; Vegetius 3.9). At 24 runs:
+
+| | off | on |
+|---|---|---|
+| Score | 96.1 | 98.1 |
+| Runs where a line breaks within 2 h | 8% / 25% | 0% / 0% |
+| Killed at 2 h, median | 2.4% / 2.9% | 1.6% / 1.5% |
+
+Seed 3, 4 h: off, North breaks at 10:01 with 21% killed. On, neither line breaks, 2% killed each;
+clash share 42%, 114 surges.
+
+**24-run suites, same seeds, same binary** (real battles and micro tests reported separately):
+
+| | off | on |
+|---|---|---|
+| Real battles, mean fidelity (15) | 78.6 | 78.8 (+3.0 summed) |
+| Micro tests, mean fidelity (49) | 95.07 | 95.14 (10 changed) |
+
+| Battle | off | on | Battle | off | on |
+|---|---|---|---|---|---|
+| Agincourt | 81.1 | 83.9 | Leuctra | 76.3 | 74.7 |
+| Austerlitz | 77.1 | 77.3 | Marathon | 85.2 | 86.2 |
+| Cannae | 76.2 | 75.5 | Pharsalus | 81.2 | 85.2 |
+| Cowpens | 67.2 | 71.6 | Pydna | 83.3 | 84.7 |
+| Cynoscephalae | 78.3 | 74.1 | Thermopylae | 88.2 | 86.5 |
+| Gaugamela | 82.3 | 82.7 | Waterloo | 81.1 | 81.9 |
+| Hastings | 66.8 | 64.8 | Zama | 80.4 | 78.4 |
+| Hydaspes | 74.8 | 75.0 | | | |
+
+Micro tests that moved:
+- Up: `front_holds_hours` +2.0, `triplex_vs_deep_line` +2.0, `melee_fatigue_lulls` +1.8,
+  `push_column_line` +1.2, `front_reform_after_fight` +0.7.
+- Down: `rear_dissolves` -3.1, `interp_reserve_behind` -1.2 (phys_facing), `interp_cannae_crush` -0.4.
+
+**Seed 3, `battlesim run`, off -> on** (all for seed 3, so indicative only):
+- Engaged man-minutes count clash only, so per-man lethality stays comparable. Austerlitz 504k ->
+  677k, Waterloo 260k -> 340k, Leuctra 20k -> 41k, Gaugamela 28k -> 61k, Hastings 101k -> 89k,
+  Cannae 213k -> 146k. Casualties per engaged man-minute barely move (e.g. Cannae 0.0191 -> 0.0192,
+  Zama 0.0158 -> 0.0173).
+- Melee vs pursuit casualties keep the same shape. The pursuit still dominates the beaten side
+  (Cannae Romans 3,836 / 30,951 -> 3,242 / 45,196).
+- Melee minutes before a rout (p50) move both ways: Pharsalus 15.9 -> 54.3, Leuctra 22 -> 30,
+  Austerlitz 33 -> 62, Agincourt (en) 43 -> 9, Cannae 33 -> 21.
+- Army-break times move by 30 min or less (Cannae 09:32 -> 08:57, Gaugamela 08:06 -> 08:55,
+  Leuctra 14:11 -> 15:35).
+
+**What was traced.**
+1. **The battles' fronts are still mostly in clash: 51-85% of foot pair-time, against 42% in the micro
+   test.** The bout-end gate split per clash pair-minute (Hastings, Pydna, Zama, Thermopylae, Cannae,
+   seed 3):
+   - 51-77% is free to step back. There the mean push magnitude is 0.13-0.45, so a bout lasts
+     1 / (`bout_end_k` x mag) = 3-8 min against a fresh standoff of about 90 s (`bout_lull_s`). The
+     clash share is therefore set by two PROVISIONAL, unsourced constants (melee_bouts_lulls.md: "lull
+     length: not found"; flurries "brief", "minutes or even just seconds"). They were not moved.
+   - The rest cannot step back: the loser is struck off its front (Pydna 29%, Thermopylae 31%), has
+     no room behind (Cannae 26%), or the pair is not foot on foot. That is where Sabin puts the
+     slaughter, as intended.
+   - So the clock is not yet stretched to hours in the battles. The next step is a sourced bout
+     length or duty cycle, not a fitted one.
+2. **Hastings flips toward the English (seed 3: English win; 8 runs: en 5 / nm 3, against en 3 / nm 5
+   with the switch off).** Knob off, every 90 s lull ended with the stepped-back Norman foot charging
+   the wall again: 93 impacts and 22 breaches of English bodies by 11:50. With per-pair standoff and
+   a surge that closes without a new charge: 0 impacts, 0 English breaches, English losses p50 36% ->
+   18%. Part of the old Norman win rested on that re-charge artefact. `engage_k 2` (standoff not
+   quiet) gives the same split, so the quiet decision is not the cause.
+3. **`rear_dissolves` (block_routs 42% -> 0%).** Under `flank_harm` a rear threat multiplies the
+   harm the body takes (loss rate, push, shock) rather than draining at a flat rate. At standoff the
+   front deals no harm, so the horse standing behind the block multiplies nothing. Off, flank is 43%
+   of the drain. On, with every drain term 0, the block sits at morale 0.65 to the end of the 1 h
+   test. This is the coupling the melee-tempo note warns about: a frontal clock slowed honestly
+   exposes a rear-threat break that ran through frontal harm. du Picq's rear-first dissolution needs
+   the threat to act on the rear ranks directly. Open, not patched.
+4. **`melee_mult` 1.95 already averages the stand-off in** ("stand-off and flurries included",
+   tuning.rs). With standoff modelled, the clash rate should be the hand-to-hand rate (higher), so
+   with this switch on, casualties are counted low by the clash share. It is a double count to
+   resolve when the duty cycle is sourced. Not moved.
+
+Status: merged default off. The mechanism is in place for the melee-tempo work. Turning it on waits
+on a sourced bout/lull duty cycle and a rear-threat drain that does not route through frontal harm.

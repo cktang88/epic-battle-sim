@@ -308,6 +308,8 @@ pub struct Element {
     /// Nearest non-fleeing enemy within this element's frontal corridor (score-weighted).
     pub front_enemy: Option<(u32, f32)>,
     pub melee_any: bool,
+    /// (engage_k) any contact in clash (not at standoff); = melee_any with engage_k off
+    pub clash_any: bool,
     pub moving_fast: bool,
     // records
     pub broken_by_cav_in: Option<usize>,
@@ -649,6 +651,24 @@ pub struct ScriptState {
     pub fired: bool,
 }
 
+/// (engage_k) State of a per-pair engagement: blows exchanged, or the lines standing apart.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EngState {
+    Clash,
+    Standoff,
+}
+
+/// (engage_k) A lasting engagement between two enemy bodies, kept between ticks.
+#[derive(Clone, Copy, Debug)]
+pub struct Engagement {
+    pub state: EngState,
+    /// seconds spent in each state since the pair first came to blows
+    pub clash_s: f32,
+    pub standoff_s: f32,
+    /// times the pair surged back into a clash
+    pub surges: u32,
+}
+
 pub struct World {
     pub name: String,
     pub reg: Registry,
@@ -720,6 +740,14 @@ pub struct World {
     /// (screen_k) per (watcher, enemy) pair: the gap at which the enemy was first seen (negative once
     /// the pair has come to hand strokes and its surprise, if any, was taken)
     pub first_seen: std::sync::Mutex<HashMap<(u32, u32), f32>>,
+    /// (engage_k) per pair of enemy bodies (lower id, higher id) in contact: its engagement. Ordered,
+    /// so that iteration (and the random draws it makes) does not depend on hashing.
+    pub engagements: std::collections::BTreeMap<(u32, u32), Engagement>,
+    /// (engage_k) totals: pair-seconds in clash (infantry pairs), pair-seconds at standoff,
+    /// surges, clash -> standoff transitions
+    pub eng_stats: [f64; 4],
+    /// (engage_k) clash pair-seconds by what keeps a bout from ending in a step back (combat.rs)
+    pub eng_gate: [f64; 7],
     /// (obj_done_k >= 5) commands their commander sent on after taking their objective, with the id of
     /// the enemy command they were sent against (the near-part aim is for these orders only)
     pub sent_on: HashMap<usize, String>,
@@ -887,6 +915,9 @@ impl World {
             cascade_origin: None,
             seen_cache: std::sync::Mutex::new(HashMap::new()),
             first_seen: std::sync::Mutex::new(HashMap::new()),
+            engagements: std::collections::BTreeMap::new(),
+            eng_stats: [0.0; 4],
+            eng_gate: [0.0; 7],
             sent_on: HashMap::new(),
             ended: false,
             winner: None,
@@ -1342,6 +1373,7 @@ impl World {
                 nearest_enemy: None,
                 front_enemy: None,
                 melee_any: false,
+                clash_any: false,
                 moving_fast: false,
                 broken_by_cav_in: None,
                 routs: 0,

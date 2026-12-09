@@ -763,8 +763,12 @@ impl World {
                     continue;
                 }
                 let oobb = self.obbs[j];
+                // (engage_k) a pair standing off at the safety distance stays in contact up to
+                // 2 x bout_step_m apart (the same face-to-face distance as morale's at_close)
+                let keep_off = self.tun.engage_k > 0.0 && !os.fleeing && !self.els[i].state.fleeing() && self.standoff_pair(i, j);
+                let reach = if keep_off { 2.0 * self.tun.bout_step_m } else { 2.5 };
                 // (between full surveys only contact matters)
-                if !full && me_obb.surely_apart_obb(&oobb, 2.5) {
+                if !full && me_obb.surely_apart_obb(&oobb, reach) {
                     continue;
                 }
                 // A full survey of a body known to be too far off to change anything already found
@@ -805,7 +809,7 @@ impl World {
                         *v = -1.0;
                     }
                 }
-                if gap < 2.5 {
+                if gap < reach {
                     // an enemy body striking the junction between us and an adjacent friendly body
                     // meets two fronts, not a naked flank
                     let asp = self.line_aspect(i, j);
@@ -1164,8 +1168,11 @@ impl World {
                     eprintln!("dbg t={:.0} {} turned={:?}/{:.2} thw={:?} threat_flank={} contacts={:?} front={} charge={} goal=({:.0},{:.0}) act={:?} face={:.0} pos=({:.0},{:.0}) w={:.0} d={:.0} men={:.0} mode={:?}", self.t, nm, self.els[i].turned, self.els[i].turned_rear, self.els[i].threat_w, threat_flank, cs, fe, ch, g.x, g.y, self.els[i].act, self.els[i].facing.to_degrees(), self.els[i].pos.x, self.els[i].pos.y, self.els[i].width, self.els[i].depth, self.els[i].men, self.els[i].mode);
                 }
             }
+            // (engage_k) in clash with any of them, or only standing off
+            let clash_any = if self.tun.engage_k > 0.0 { contacts.iter().any(|c| !self.standoff_pair(i, c.0 as usize)) } else { !contacts.is_empty() };
             let e = &mut self.els[i];
             e.contacts = contacts;
+            e.clash_any = clash_any;
             if surprised {
                 e.surprise_left = self.tun.surprise_s;
             }
@@ -1382,7 +1389,10 @@ impl World {
             if self.els[i].melee_any && !remnant_free {
                 // in contact: fight (melee.rs). Charging continues into melee.
                 let e = &mut self.els[i];
-                if e.lull_left <= 0.0 {
+                if self.tun.engage_k > 0.0 {
+                    // (engage_k) standing off every enemy it touches: a lull of its own fights
+                    e.act = if e.clash_any { Act::Melee } else { Act::Lull };
+                } else if e.lull_left <= 0.0 {
                     e.act = Act::Melee;
                 }
                 // squares and phalanxes don't chase; pursuit handled after rout
