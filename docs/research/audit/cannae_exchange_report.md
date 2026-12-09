@@ -103,7 +103,16 @@ crescent still does not give ground: the front holds longer instead of the cresc
 
 ## 5. 24 seeds on the new defaults
 
-PENDING
+Main 70fa4d7 + a17d062 (group 1 + footing now the defaults), Cannae seeds 1-24 in three chunks of 8:
+
+| variant | seeds 1-8 | 9-16 | 17-24 | mean | winners |
+|---|---|---|---|---|---|
+| defaults | 75.0 | 75.9 | 75.6 | 75.5 | car 24 |
+| pack_push_k 1 | 76.2 | 77.1 | 76.1 | 76.5 | car 24 |
+| pack_push_k 1 + lat_lean_k 1 | 76.7 | 75.1 | 74.9 | 75.6 | car 24 |
+
+`pack_push_k` is up in every chunk (+1.0). Adding the principes' weight (`lat_lean_k`) gives it back: not pursued here.
+Full gate on `pack_push_k` 1 running (section 7).
 
 ## 6. What remains
 
