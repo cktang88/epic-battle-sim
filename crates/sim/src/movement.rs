@@ -1088,20 +1088,11 @@ impl World {
         }
         let v_r = self.els[r].vel.len().max(0.5);
         let mut pursuers: Vec<usize> = Vec::new();
-        // (offmap_pursuit_k) also every enemy body already pursuing fugitives of r's side, if it can
-        // run r's stream down before dark: the time to close the gap at the sustained paces below
-        // is taken off its time in pursuit (`lead`)
         let mut lead: Vec<f32> = Vec::new();
         for (p, e) in self.els.iter().enumerate() {
             if e.active() && e.side != self.els[r].side && matches!(e.act, Act::Pursuing | Act::Charging) && e.charge == Some(r as u32) {
                 pursuers.push(p);
                 lead.push(0.0);
-            } else if self.tun.offmap_pursuit_k > 0.0 && e.active() && e.side != self.els[r].side && e.act == Act::Pursuing && !e.state.fleeing() && e.present {
-                let (v_p, v_f) = self.sustained_paces(p, r);
-                if v_p > v_f {
-                    pursuers.push(p);
-                    lead.push(e.pos.dist(self.els[r].pos) / (v_p - v_f));
-                }
             }
         }
         for (p, lead) in pursuers.into_iter().zip(lead) {
@@ -1122,7 +1113,6 @@ impl World {
             let wing_t = if wing { ((0.95 - self.els[p].blown).max(0.0) * self.tun.gallop_blow_s / 0.25).min(self.env.dark_in(self.t)) } else { 0.0 };
             // (army_pursuit_k) the pursuit of a beaten army runs on until dark
             let t_off = if wing { wing_t } else if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
-            // (offmap_pursuit_k) less the time it takes to come up with them
             let t_off = if lead > 0.0 { t_off - lead } else { t_off };
             if t_off <= 0.0 {
                 continue;

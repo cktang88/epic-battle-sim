@@ -1600,14 +1600,6 @@ pub struct Tuning {
     /// (care of the load, the clean piece) count 1. The hit table is average battle practice (Hughes's
     /// 3-5 per 100 at 100-200 yd, musket_fire.md 1b), not a later-volley floor. 0 = old (x first_volley).
     pub first_care_k: f32,
-    /// (offmap_pursuit_k, bug hunt #4) 1 = a fugitive body that leaves the map is followed off it not
-    /// only by a pursuer locked on it but by every enemy body already pursuing fugitives of its side
-    /// that can come up with it before dark: the gap closed at the sustained paces (horse 1.6 walks,
-    /// foot a walk) is taken off its time in pursuit, and it then kills at its own pursuit rate as in
-    /// flee_off_pursuit. A beaten army's dead fell in the flight (Krentz, GRBS 26, 1985, p. 18-20:
-    /// light losses where pursuit was prevented; Polyb. 3.116-117; Caesar BC 3.95-98, the pursuit to
-    /// the camp and hills), and leaving the map is not leaving the pursuit. 0 = old (escaped).
-    pub offmap_pursuit_k: f32,
     /// (flee_round_k) 1 = a fugitive body held up by a formed body and going round it keeps to the
     /// side it took (last tick's heading off its line of flight) until that side is shut: a crowd
     /// streams along an obstacle to its end. 0 = old (the sides tried afresh each tick, which can
@@ -3390,7 +3382,6 @@ impl Default for Tuning {
             evade_once_k: 1.0,
             first_volley_k: 1.0,
             first_care_k: 1.0,
-            offmap_pursuit_k: 0.0,
             flee_round_k: 1.0,
             relief_pass_k: 0.0,
             offmap_pool_k: 1.0,
