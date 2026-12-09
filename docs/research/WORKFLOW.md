@@ -51,6 +51,14 @@ once all of these hold:
 Record the score change, all 15 battles at 8+ seeds, in the commit message and the report. It is information,
 not a veto.
 
+**Speed (user, 2026-12-09): no giant sims in the loop.** Prove each mechanism with small, fast experiments:
+- a micro test in `crates/sim/tests/`, i.e. two bodies, one rule and an assertion, taking seconds;
+- or a single-battle trace at 1-2 seeds.
+
+Iterate on those. The full suite is only a smoke check before a flip: 15 battles x 2-4 seeds plus `inv`. Run
+24-seed suites rarely, for the record, never as a step you wait on. Flip as soon as the micro test and the smoke
+check are clean, and push.
+
 **Mixed effect: check the scope before anything else.** When a mechanism gains a lot in some battles and loses in
 others, ask whether it really applies only to some armies. Sourced distinctions that justify a narrower scope:
 - era;
