@@ -1839,6 +1839,17 @@ impl World {
                 continue;
             }
             let g = gj(&me_obb);
+            // (sep_out_k) a body already inside another is not held there by it: a step that does not
+            // deepen the overlap (it draws out or slides along) is free, as for friends above. Without
+            // it a fugitive caught inside an enemy can never leave it (Cynoscephalae s1 t 7436: routed
+            // light infantry stood 8 min inside Legio I hastati 7 at the map edge; disposition and
+            // fudge reports)
+            if self.tun.sep_out_k > 0.0 && g < 0.5 {
+                let cur = gj(&cur_obb);
+                if cur < 0.0 && g >= cur - 0.01 {
+                    continue;
+                }
+            }
             if g < 0.5 {
                 // shrink step until just touching
                 let cur = gj(&cur_obb);

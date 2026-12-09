@@ -820,7 +820,11 @@ impl World {
         };
         let dir = delta * (1.0 / len);
         let l = self.collide_len(i, dir, len * s);
+        let l0 = l;
         let l = self.ground_len(i, dir, l);
+        if crate::dbg_env("BSIM_DEBUG_DISP_EL").map(|n| self.els[i].name.contains(n)).unwrap_or(false) {
+            eprintln!("displace t={:.0} {} want {:.2} budget_s {:.2} collide {:.2} ground {:.2}", self.t, self.els[i].name, len, s, l0, l);
+        }
         if l <= 0.0 {
             return V2::ZERO;
         }

@@ -3118,6 +3118,13 @@ pub struct Tuning {
     /// from a nation's discipline stat (fudge_inventory.md removal 5).
     pub press_order_k: f32,
 
+    /// (sep_out_k) 1 = a body already overlapping an enemy (or a solid friend) may take a step that does
+    /// not deepen the overlap: it draws out of it or slides along it. 0 = old: the step is cut to the
+    /// present gap less 0.5 m, i.e. to zero in every direction once inside, so a fugitive caught inside
+    /// a formed enemy stays there (Cynoscephalae s1 t 7436 under nerve_state_k: routed light infantry 8
+    /// min inside Legio I hastati 7 at the north map edge, 249 fug_in ticks). Friends already had this.
+    pub sep_out_k: f32,
+
     // ---- misc
     pub perceive_every: u32,
     pub cell_m: f32,
@@ -3553,6 +3560,7 @@ impl Default for Tuning {
             order_face_k: 0.0,
             nerve_state_k: 0.0,
             press_order_k: 0.0,
+            sep_out_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,
