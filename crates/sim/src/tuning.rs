@@ -56,6 +56,12 @@ pub struct Tuning {
     /// Share of the beaten side's wounded (routed/broken bodies) counted dead at the end: left on a
     /// field the enemy holds (Livy 22.51). 0 = off. No sourced fraction yet (docs/research/params/loser_wounded.md).
     pub field_wounded_k: f32,
+    /// (last_wounded_k) 1 = the wounded of a body of a `last_stand` command that is gone at the end
+    /// (destroyed, not fighting) on a field the enemy holds are counted dead: no one carried them off
+    /// and they had refused to yield (Hdt 7.225.3, 7.229-232 [V]: none at the pass lived). Takes effect
+    /// only with last_stand_k. 0 = off. Default 0; the flip with last_stand_k is a gate candidate
+    /// (circ_thermopylae_report.md 14).
+    pub last_wounded_k: f32,
     /// (own_melee_k) 1 = archers do not arc their arrows over their own men locked hand to hand with
     /// the target when, by the engine's scatter (World::own_melee_risk), more of them would fall among
     /// their own than strike the enemy. The sources show the bow before the lines close and against a
@@ -2403,6 +2409,9 @@ pub struct Tuning {
     /// mechanism in docs/research/audit/circ_thermopylae_report.md 8).
     /// With arrow_energy_k on (default 1) it is unmasked: pod 15 x 24 seeds +5.7 over arrow_energy_k
     /// alone, all at Thermopylae 78.2 -> 83.9 (circ_thermopylae_report.md 10): to be adopted.
+    /// With last_wounded_k, local A/B on 32bffa4 15 x 24 seeds +7.0 (Thermopylae 79.2 -> 86.2), but on
+    /// 3e0a4f1 (Thermopylae marsh) Thermopylae 8 seeds -3.2: not flipped, gate candidate
+    /// (circ_thermopylae_report.md 14).
     pub last_stand_k: f32,
     /// (shield_hand_k) 1 = missiles into the flank of a body whose formation carries the shield on one
     /// side meet the shield only from that side: x0.7 of the shield there (was 0.35 either side), none
@@ -3323,6 +3332,7 @@ impl Default for Tuning {
             bout_lull_s: 90.0,
             foot_pursuit_k: 0.0,
             field_wounded_k: 0.0,
+            last_wounded_k: 0.0,
             own_melee_k: 1.0,
             attacker_era_k: 1.0,
             chief_leaves: 1.0,

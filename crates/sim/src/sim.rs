@@ -316,6 +316,26 @@ impl World {
                 self.record();
             }
         }
+        // (last_wounded_k) men who resolved to die where they stood (last_stand) and whose body is
+        // gone on a field the enemy holds leave no survivors: their wounded were killed where they lay
+        // (Hdt 7.225.3: the barbarians 'buried them with missiles'; none of those at the pass lived,
+        // 7.229-232 [V], save the two away at Alpeni and the messenger; Livy 22.51)
+        if let Some(wn) = self.winner {
+            if self.tun.last_wounded_k > 0.0 {
+                let mut any = false;
+                for i in 0..self.els.len() {
+                    if self.els[i].side != wn && self.last_stand(i) && !self.els[i].fighting() && self.els[i].wounded > 0.0 {
+                        let e = &mut self.els[i];
+                        e.killed += e.wounded;
+                        e.wounded = 0.0;
+                        any = true;
+                    }
+                }
+                if any {
+                    self.record();
+                }
+            }
+        }
         let w = self.winner.map(|w| self.sides[w as usize].name.clone()).unwrap_or_default();
         self.event("end", -1, -1, -1, format!("Battle ends. Victory: {w}"));
     }

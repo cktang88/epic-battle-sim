@@ -821,6 +821,11 @@ when they land work. Keep entries short and link to the audit report.
   implemented and the scenario sets it on the Spartiates and Thespians. With it on, the archers reach the hillock
   (k_hill_shot 75-88%), but the Spartans survive (4-17% killed): arrows (protection 0.8 + shield) and Persian melee
   barely hurt standing hoplites.
+- [in at 0, flip is a gate candidate] Thermopylae: `last_wounded_k` (acts only under last_stand_k): the wounded of a
+  last-stand body that is gone at the end on a field the enemy holds are counted dead (Hdt. 7.225.3, 7.229-232 [V]).
+  Both on: 15 x 24 +7.0 on 32bffa4 (Thermopylae 79.2 -> 86.2, spartans_killed 0.40 -> 0.88), but Thermopylae 8 seeds
+  -3.2 on 3e0a4f1 (marsh: the last-stand bodies survive). Gate on current defaults; trace who kills the Spartiates.
+  circ_thermopylae_report.md 14.
 - [done shield_hand_k] Thermopylae: arrows into the flanks of a body with a shield side meet the shield only from that
   side (0.7), none from the unarmed side (Thuc. 5.71.1 [V]); the mean flank share is unchanged. Pod 15 x 24 seeds
   -2.4 (neutral), adopted. circ_thermopylae_report.md 9.

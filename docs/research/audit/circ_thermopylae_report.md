@@ -553,3 +553,32 @@ This is also the order of the delay Herodotus implies: dawn to the arrival in th
 So a file column at the Anopaia's real width would make the early departure and the late arrival consistent. On the
 map the path is a 34 m road, wider than the bodies, so a file-column rule at the map's width changes nothing at
 Thermopylae. It needs a sourced path width first, and that is a Thermopylae data change (not made here).
+
+## 14. `last_wounded_k` (in at 0), and the `last_stand_k` flip as a gate candidate
+
+The section 10 pod gate passed `last_stand_k` (+5.7, Thermopylae 78.2 -> 83.9), but with it on the Spartans still
+ended at about 0.22 killed: the standing bodies' wounded were left as survivors when the body was gone.
+`last_wounded_k` (sim.rs, end of battle) counts the wounded of a `last_stand` body that is no longer fighting, on a
+field the enemy holds, as dead: Hdt. 7.225.3 (the barbarians "buried them with missiles"), 7.229-232 [V] (none at
+the pass lived, save the two away at Alpeni and the messenger). It acts only under `last_stand_k`, so no other
+battle can change. Both switches are at 0 on main; the engine at defaults is byte-identical (eval --json, 15 battles
+x 4 seeds).
+
+**Re-gate on 32bffa4 (local, pod down), both switches on against main then:**
+
+| | Change |
+|---|---|
+| Real-battle sum, 15 x 24 seeds | +7.0 (threshold 16); 8 seeds +6.2 |
+| Thermopylae | 79.2 -> 86.2 |
+| spartans_killed (mean of 4-seed medians) | 0.40 -> 0.88 |
+| thespians_killed | 0.48 -> 0.83 |
+| Everything else | unchanged (bit-identical) |
+| inv, 15 battles x seeds 1-4 | 0 on every count |
+| Audit seeds 1-2, 15 battles summed | drift_idle 0.00 -> 0.00, overlap 0 -> 0, face3 292.8 -> 291.6, holes 21.40 -> 21.54, idle_off 7.50 -> 7.48 |
+
+**Later, not adopted.** On ac9e27d (before the Thermopylae marsh) Thermopylae 8 seeds 86.13 -> 88.58. On 3e0a4f1
+(marsh and shore landed) Thermopylae 8 seeds 87.99 -> 84.81 (-3.2), spartans_killed median 0.33 -> 0.14, thespians
+0.48 -> 0.11, Leonidas-killed checkpoint 0.62 -> 0.34: with the marsh the standing last-stand bodies survive (the
+masked low-lethality issue of section 8 returns). The flip (`{"last_stand_k": 1, "last_wounded_k": 1}`) needs the
+24-seed gate (scripts/gate/gate.sh) on the current defaults, and a trace of who kills the Spartiates on the marsh
+ground, before it is adopted.
