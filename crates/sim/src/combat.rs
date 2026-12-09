@@ -1838,6 +1838,17 @@ impl World {
                     // pre-gunpowder heavy foot. That no volley kills at contact before firearms is already
                     // in `d` through `fired`; the size 0.35 had no source.)
                     let mut p_break = ((r - 0.45) * 2.0 * self.tun.break_before_k).clamp(0.0, 0.9);
+                    // (nerve_state_k) du Picq: the charge is decided by the moral state of the men at the
+                    // closing, the side that wavers first gives way. A steady body charged in front
+                    // stands to receive it (close-order foot collided: Hanson; Livy 22.47; Hdt 6.113);
+                    // one already shaken, or struck in flank or rear, breaks with the attacker's share
+                    // r of the contest (charge_nerve.md 1, 3, 6). Replaces the unsourced knee 0.45,
+                    // slope 2 and cap 0.9 (fudge_inventory.md B).
+                    let nerve = self.tun.nerve_state_k > 0.0;
+                    if nerve {
+                        let steady_front = self.els[ti].state == MState::Steady && asp == Aspect::Front;
+                        p_break = if steady_front { 0.0 } else { r * self.tun.break_before_k };
+                    }
                     // (ha_disengage) horse archers charged by foot ride off, they are not routed by it
                     if self.tun.ha_disengage > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(ti, false) {
                         p_break = 0.0;
@@ -1847,7 +1858,13 @@ impl World {
                     // fought hand to hand, 6.113). Faltering short to trade fire is the musket age's
                     // (du Picq); a body with no missiles has no fire to halt and open.
                     // (fudge removed: the same 0.35 cut the falter of such an attacker, attacker_era_k)
-                    let p_falter = ((0.55 - r) * 2.0).clamp(0.0, 0.9);
+                    let p_falter = if nerve {
+                        // (nerve_state_k) a steady attacker presses home; one already shaken halts short
+                        // with the defender's share of the contest
+                        if self.els[i].state == MState::Steady { 0.0 } else { 1.0 - r }
+                    } else {
+                        ((0.55 - r) * 2.0).clamp(0.0, 0.9)
+                    };
                     // (unwilling_k) the share of the men without the will to close halts short: a
                     // charge not pressed home neither goes in nor breaks the enemy (Hdt. 9.67)
                     let will = self.will_to_close(i, ti);
@@ -2715,7 +2732,17 @@ impl World {
                 if let Some(o) = front {
                     if let Some(f) = self.press_friend(i, o) {
                         let fe = &self.els[f];
-                        let eager = (1.0 - fe.discipline).clamp(0.0, 1.0);
+                        // (press_order_k) the men behind press on because they were sent forward and
+                        // cannot see the front halt: a friend under an attack order presses in full, one
+                        // held back at its station by orders does not (the French battles sent forward
+                        // together at Agincourt, compression_crush.md 1; Scipio's lines held back out of
+                        // the fight, Polyb. 15.13-14). 0 = old: 1 - discipline, which made the crush a
+                        // matter of one nation's stat (fudge_inventory.md, removal 5).
+                        let eager = if self.tun.press_order_k > 0.0 {
+                            if fe.mode == Mode::Attack { 1.0 } else { 0.0 }
+                        } else {
+                            (1.0 - fe.discipline).clamp(0.0, 1.0)
+                        };
                         let v = self.reg.unit_types[fe.ut].walk * eager;
                         friend_push = fe.ranks.max(1.0) * eager * (1.0 - 0.6 * fe.fatigue);
                         // the eager men close up the share of the slack that is theirs to fill:

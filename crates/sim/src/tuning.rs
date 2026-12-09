@@ -3075,6 +3075,23 @@ pub struct Tuning {
     /// rallied cuirassiers stood the rest of the afternoon side-on to the Allied line 620 m north
     /// (disposition_audit_report.md).
     pub order_face_k: f32,
+    /// (nerve_state_k) 1 = an infantry charge's break before contact and falter are decided by the
+    /// moral state at the closing (du Picq, charge_nerve.md 1, 3, 6): a steady body charged in front
+    /// stands to receive it; a body already shaken, or struck in flank or rear, breaks with the
+    /// attacker's share r = a/(a+d) of the contest; a steady attacker presses home, a shaken one
+    /// falters with 1 - r. 0 = old: p_break = 2 (r - 0.45), p_falter = 2 (0.55 - r), capped 0.9,
+    /// unsourced (fudge_inventory.md B, the law era_k 0.35 had patched; disposition and Leuctra
+    /// traces in fudge_inventory.md).
+    pub nerve_state_k: f32,
+
+    /// (press_order_k) 1 = a friend body behind a held front presses into it in full while it is under
+    /// an attack order, and not at all while held at its station: the rear presses because it was
+    /// sent forward and cannot see the front halt (Agincourt: the French battles 'pressed forward by
+    /// eager soldiers behind them', compression_crush.md 1; Scipio's second line held back out of
+    /// the fight, Polyb. 15.13-14). 0 = old: the pressing share is 1 - discipline, so the crush came
+    /// from a nation's discipline stat (fudge_inventory.md removal 5).
+    pub press_order_k: f32,
+
     // ---- misc
     pub perceive_every: u32,
     pub cell_m: f32,
@@ -3507,6 +3524,8 @@ impl Default for Tuning {
             elite_src_k: 0.0,
             sq_rect_k: 0.0,
             order_face_k: 0.0,
+            nerve_state_k: 0.0,
+            press_order_k: 0.0,
 
             perceive_every: 3,
             cell_m: 120.0,
