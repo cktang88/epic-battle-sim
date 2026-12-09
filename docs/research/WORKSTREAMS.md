@@ -36,6 +36,10 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
 
+- From S1 (fudge_inventory.md removal 3), for S3: with the Union Brigade's unsourced discipline 0.22 gone (now the dragoon
+  0.6), it is recalled in hand and Jacquinot's counter-charge rarely catches it (k_counter_charge closeness .16 -> .06).
+  The runaway should come from `wing_pursuit_k` (victorious horse pursues while its horses last; Wellington to Hill
+  18.6.1812, 'galloping at everything'), which S3 owns. Check it at Waterloo when debugging that switch.
 - From S1 (disposition_audit_report.md), for S5: `order_face_k` (at 0) makes a command's order front the men-weighted
   facing of its formed bodies, not an unweighted mean with fugitives (Waterloo: a Hold faced east, side-on to
   the Allies). Needs a micro test, then a flip.
