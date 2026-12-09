@@ -3750,6 +3750,9 @@ impl World {
             && !self.els[j].contacts.iter().any(|c| c.0 as usize == i)
             && (self.els[j].vel - self.els[i].vel).dot((opos - self.els[i].pos).norm()) > 0.2
         {
+            if crate::dbg_env("BSIM_DEBUG_AXISKEEP").is_some() {
+                eprintln!("axis_keep t={:.0} {} lets {} go (off axis {:.0} deg, d {:.0})", self.t, self.els[i].name, self.els[j].name, crate::geom::wrap_angle((opos - self.els[i].pos).bearing() - self.els[i].axis).to_degrees(), d);
+            }
             let e = &mut self.els[i];
             e.charge = None;
             e.goal_facing = e.axis;
