@@ -275,3 +275,18 @@ Smokes: 15 battles x 2 seeds with `BSIM_EVAL_INV=1`, against the same binary's d
     survives; s1 trace: the inner mora leans on the Spartiates from behind and carries them into contact early.
   - second front pair: the Spartan army breaks earlier (5,640 -> 4,890 s), the Boeotian loss is tiny (ratio 37 -> 93).
   - All three improve k_refused_wing (0.06 -> 0.22-0.57).
+
+## 15. face_k countermarch attempt (not landed)
+
+A foot body on the march facing about more than a right angle countermarches by files (Xen. Lak. Pol. 11.8;
+Asclepiodotus 10, exeligmos): each file leader walks back the length of his file, so it re-forms for depth / walk
+seconds (~6-10 s for 8-12 ranks), modelled with the re-forming state (form_left: halted, struck at the forming
+rate), faced the new way. Leuctra 4 seeds under face_k: 76.5 -> 80.1 with the countermarch (defaults 81.4), but the
+micro test then flipped the line back to its march facing each time a countermarch ended: change_front clears the
+halt before its eligibility test (a re-forming body is ineligible), and after keeping the halt through the
+re-forming one flip is still left at the countermarch's end (the body is Moving again between decide and movement:
+source not found), and Leuctra moved to 77.3. Reverted; next: find what sets the act Moving at the end of the
+re-forming, then land the countermarch time. The derived time (~6-10 s) is short against the Sacred Band's ~60 s
+approach, so it may not by itself give Plutarch's 'caught while changing formation' (Pel. 23); that needs the
+Spartan line's extension to the right to be a change of formation in the scenario (Xen. Hell. 6.4.12-13), which it
+is not.
