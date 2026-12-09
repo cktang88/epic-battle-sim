@@ -407,6 +407,8 @@ pub struct Tuning {
     /// where it grazes), canister (low, ricocheting balls) 1/(1+k). Wellington's battalions lay down behind the crest at Waterloo
     /// ("Up Guards...", Siborne 1844; Muir 1998 p. 31; Haythornthwaite, Wellington's Infantry).
     /// The doctrine flag existed but nothing used it. 0 = off (old).
+    /// Default 1 (C6, 2026-12-09): 1/(1+3k) = 1/4, a prone man ~1/4 of a standing target. Waterloo 15 x 2 77.9 ->
+    /// 80.5; inv 0.
     pub prone_k: f32,
     /// Share of morale recovery (officers, leader aura, support, formation) withheld while a body is
     /// face to face with a formed enemy (contact, bout lull, or within 2 x bout_step_m). 0 = off;
@@ -3223,7 +3225,7 @@ impl Default for Tuning {
             sq_gap_k: 1.0,
             hollow_sq_k: 1.0,
             graze_k: 1.0,
-            prone_k: 0.0,
+            prone_k: 1.0,
             contact_rec_k: 3.0,
             close_dress_k: 1.0,
             hold_wheel_k: 1.0,
