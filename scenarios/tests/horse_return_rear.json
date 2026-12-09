@@ -1,0 +1,37 @@
+{
+  "name": "Micro: victorious horse drives the beaten horse off and comes back on the rear of the main fight",
+  "description": "Pursuit and return test (Tuning::wing_pursuit_k, recall_rear_k; crates/sim/tests/horse_return.rs). The West horse, ordered to charge and pursue (pursue: true), beats the weaker East horse, which flees east, along the extension of the foot lines. Xenophon Hell. 5.3.1-2: beaten horse is pursued as far as the pursuers' horses last, not a fixed distance; Polybius 15.12.6, 15.14.7-8 and Livy 30.35.1: Laelius and Masinissa drive the Carthaginian horse off the field and, back from the pursuit, fall on the rear of Hannibal's line while it is locked with the Roman foot. Meanwhile the two foot lines are locked 1 km to the west.",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 2.0, "dt": 2,
+  "map": {"width": 3400, "height": 4000, "cell": 20},
+  "sides": [
+    {"id": "w", "name": "West", "retreat_bearing": 180},
+    {"id": "e", "name": "East", "retreat_bearing": 90, "no_retreat": true, "no_retreat_note": "Test setup, not a source: no general retreat, so that no army pursuit (to dark) stands in for the wing pursuit under test."}
+  ],
+  "oob": [
+    {"id": "efoot", "name": "East foot", "side": "e", "leader": {"name": "Tribune E", "skill": 0.6},
+     "experience": 0.7, "motivation": 0.7,
+     "units": [
+       {"type": "roman_legionary", "count": 3, "men": 480, "name": "East foot", "line": [[800, 2000], [1400, 2000]], "facing": 180, "formation": "manipular", "ranks": 8}
+     ],
+     "initial": {"kind": "hold", "immediate": true}},
+    {"id": "ehorse", "name": "East horse", "side": "e", "leader": {"name": "Prefect E", "skill": 0.5},
+     "experience": 0.4, "motivation": 0.1,
+     "units": [
+       {"type": "roman_cav", "count": 2, "men": 120, "name": "East horse", "line": [[2200, 2000], [2500, 2000]], "facing": 180, "formation": "cav_line"}
+     ],
+     "initial": {"kind": "hold", "immediate": true}},
+    {"id": "wfoot", "name": "West foot", "side": "w", "leader": {"name": "Tribune W", "skill": 0.6},
+     "experience": 0.7, "motivation": 0.7,
+     "units": [
+       {"type": "roman_legionary", "count": 3, "men": 480, "name": "West foot", "line": [[800, 2060], [1400, 2060]], "facing": 0, "formation": "manipular", "ranks": 8}
+     ],
+     "initial": {"kind": "attack", "target": "efoot", "immediate": true}},
+    {"id": "whorse", "name": "West horse", "side": "w", "leader": {"name": "Prefect W", "skill": 0.8},
+     "experience": 0.7, "motivation": 0.5,
+     "units": [
+       {"type": "carthaginian_heavy_cav", "count": 4, "men": 300, "name": "West horse", "line": [[2100, 2250], [2600, 2250]], "facing": 0, "formation": "cav_line"}
+     ],
+     "initial": {"kind": "attack", "target": "ehorse", "pursue": true, "immediate": true}}
+  ],
+  "checkpoints": []
+}

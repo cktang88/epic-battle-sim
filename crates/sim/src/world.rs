@@ -391,6 +391,10 @@ pub struct Element {
     pub idle_m: f32,
     /// (break_word_k) when (sim s) the news of its army's break reached it (INFINITY = not yet)
     pub brk_heard_t: f32,
+    /// (break_news_k) the army's demoralization as this body has heard it (by sight or by word),
+    /// as of `dem_heard_t`; it fades with demor_decay_s (Element::heard_demor)
+    pub dem_heard: f32,
+    pub dem_heard_t: f32,
     /// (face_k) the ordered facing, kept while the body has changed front to a threat
     pub face_saved: Option<f32>,
     /// Carries stakes to plant when halted (UnitGroupSpec.stakes or the unit type).
@@ -452,6 +456,19 @@ impl Element {
     }
     pub fn active(&self) -> bool {
         self.present && !self.state.out()
+    }
+    /// (break_news_k) the army's demoralization as this body has heard it, faded to time `t`
+    /// (tau = demor_decay_s).
+    pub fn heard_demor(&self, t: f32, tau: f32) -> f32 {
+        if self.dem_heard <= 0.0 {
+            return 0.0;
+        }
+        self.dem_heard * (-(t - self.dem_heard_t).max(0.0) / tau.max(1.0)).dexp()
+    }
+    /// (break_news_k) news of `x` more (or, negative, less) demoralization reaches this body at `t`.
+    pub fn hear_demor(&mut self, t: f32, tau: f32, x: f32) {
+        self.dem_heard = (self.heard_demor(t, tau) + x).max(0.0);
+        self.dem_heard_t = t;
     }
     pub fn fighting(&self) -> bool {
         self.active() && !self.state.fleeing()
@@ -733,8 +750,9 @@ pub struct World {
     /// The (pos, facing, width, depth) bits each of `obbs` was built from (`obb_of`).
     pub obb_keys: Vec<[u32; 5]>,
     pub los_cache: HashMap<(u32, u32), (f32, f32)>,
-    /// (news_vis) news on its way by word: (due time, element, morale hit, cohesion hit).
-    pub news_q: Vec<(f32, u32, f32, f32)>,
+    /// (news_vis) news on its way by word: (due time, element, morale hit, cohesion hit,
+    /// demoralization heard (break_news_k)).
+    pub news_q: Vec<(f32, u32, f32, f32, f32)>,
     /// (cascade_k) issue counter of orders; and the origin a cascaded order inherits
     pub order_seq: u64,
     pub cascade_origin: Option<u64>,
@@ -1386,6 +1404,8 @@ impl World {
                 charge_down_t: -1e9,
                 idle_m: 0.0,
                 brk_heard_t: f32::INFINITY,
+                dem_heard: 0.0,
+                dem_heard_t: 0.0,
                 face_saved: None,
                 stakes: g.stakes || udef.stakes,
                 first_left: 0.0,

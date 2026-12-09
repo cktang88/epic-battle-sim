@@ -164,3 +164,78 @@ the Allied left out of contact (austerlitz_hydaspes_leuctra_report.md 1.4).
 
 Raw outputs (not in the repo): /tmp/claude-0/s/517288468461/scratchpad/r/*.txt (eval --runs 8 per variant),
 z8/ (old-defaults first runs).
+
+## Build-it-right pass (C3, 2026-12-09)
+
+Under the adoption rule of 2026-12-09 (WORKFLOW.md): a mechanism goes on when it is right, proved by a micro test or
+a trace; the score change is recorded, not a veto. Smoke check before each flip: 15 battles x 2 seeds (`eval --runs
+2`), `inv` over 15 x seeds 1-2, `cargo test --release`. Base for the score deltas: main 2274a58 at defaults.
+
+### 1. The army's demoralization as news (`break_news_k`, `break_word_k`: on)
+
+**Defect.** The side's demoralization was one level, read every minute by every body at any distance
+(`m_army_drain` x level) and never decaying. Its inputs: an elite body's rout (+min(8 share, 0.3)), the chief's loss
+(+1.5 x shock) and the army's break (+0.8). Austerlitz s1 at defaults: the level is ~1.0 before the break (elite
+routs on the Pratzen), and the 1st-3rd Columns, 4-6 km away and out of contact, go from routed share 0.00-0.08 at
+11:30 to 1.00 at 11:50 (snapshots every 5 min; mean morale 0.74-0.85 -> 0.02-0.09) without a French body reaching
+them.
+
+**Change.** `break_news_k` reworked (its old levels 1 and 2 are gone):
+- Each body keeps the demoralization it has *heard* (`Element::dem_heard`, fading over `demor_decay_s` 900 s,
+  morale_audit.md 1(c)); the drain reads that, not the side's level.
+- Every rise in the side's level goes out as news from where it happened (`demor_news`): by sight at once, weighted
+  as `news_shock` (full within the era's sight radius cut by fog and dark, r/d beyond), else by word, d / courier s
+  later at the same weight. Elite rout at the router's place; chief's loss at his place; "he lives" (chief_rumour)
+  the same, negative.
+- The break: a one-time m_contagion_shock x min(4 S, 2) instead of +0.8 and the distance-free 0.15 x (1.3 - 0.6q).
+  With `break_word_k` it goes by sight from the fugitives' centre, else with the chief's word to each depth-1
+  command (staff time + courier ride, as `send_order`), whole by word, and the general retreat goes by that courier.
+  Before, `break_word_k` and `break_news_k` were exclusive; now they compose.
+
+**Micro tests** (`crates/sim/tests/break_news.rs`, world `scenarios/tests/break_news_far_wing.json`: near command
+300 m from the enemy, far wing 4.8 km along the line, beyond the era's ~4 km light range):
+- `demoralization_is_news`: +0.3 at the near command: near body 0.300 at once, far body 0 at once and 0.019 after
+  the courier's 1,354 s (0.3 x 300/4,700 = 0.019, faded); the near level fades as exp(-t/900).
+- `far_wing_not_drained`: side level 1.0 for 15 min: far wing loses 0.352 morale under the old rule, none as news.
+- `far_wing_hears_break_by_word`: the near command made to run, the army breaks at 180 s; the far wing hears at
+  1,004 s (the chief rides with the near command), heard level 0 before that, and 15 min after the word it is
+  Steady (morale 0.88) and withdrawing under the general retreat.
+
+**Traces.**
+- Austerlitz s1 (snapshots every 5 min, routed share / mean morale per column): the army breaks at 12:08 instead of
+  11:33; the courier reaches Buxhowden at 12:17, the 4th Column 12:30, Liechtenstein 12:42, Bagration 12:45. Columns
+  1-3 stay formed (routed 0.00-0.25, morale 0.57-0.84) until 15:00; the 1st Column is beaten in contact (routed 0.27
+  at 14:30, 0.68 at 16:00); the 2nd and 3rd are never reached by the turn (in contact 0.00-0.18 of their men). The
+  left wing is now beaten only where the French come at it, which is what Stutterheim describes; that they come at
+  it too little is the turn's timing (S6's handoff), no longer hidden by the drain.
+- Pydna s1 (2-min snapshots): break time unchanged (16:10). At defaults the phalanx and the light foot are all in
+  flight by 16:22-16:28 and the agema by 16:16, out of contact (contact share 0.00-0.12). As news: by 16:28 about
+  half of each phalanx command is still formed (routed 0.48-0.63, morale 0.39-0.51) and falls back under the general
+  retreat, losing men to the pursuit as it goes (pc 4,837 -> 958 by 17:22).
+
+**Why break_news_k was held: the beaten formed bodies march off with their backs to the enemy.** Traced: these are
+bodies under the general retreat (Withdraw) marching to the rear in their marching order. Before, the drain routed
+them within 5-15 min of the break whatever their distance, so they never stood within 400 m of an enemy as formed
+bodies; now they live, and the facing measure (realism audit face3, the eval's physical aspect) counts a formed body
+within 400 m of a free enemy facing more than 60 deg from it. That is the correct behaviour of a beaten army's
+formed bodies drawing off: Xen. Hell. 6.4.14 (the Spartan left crossed the trench to the camp), Livy 22.6.8-9 (the
+van at Trasimene took up its standards and got away 'quam citatissimo poterant agmine', in column). A body still
+held by the enemy's points steps back facing it (`retire_face_k`, on); one beyond them turns and marches. Not a bug;
+the cost is recorded below.
+
+**Smoke, 15 x 2 seeds, against main 2274a58 defaults (mean 81.09 -> 79.45, sum -24.6):** Zama -7.9, Austerlitz
+-3.2, Waterloo -3.1, Cowpens -2.6, Hydaspes -2.1, Pydna -1.8, Gaugamela -1.6, Cynoscephalae -1.5, Marathon -1.5,
+Pharsalus -0.8, Cannae +0.9, Leuctra +0.8, the rest within 0.1.
+- Zama -7.9 (the one over 5): `car_breaks` passes in 1 of 2 runs (the army breaks at 09:36 in one, not in the
+  window in the other). The veterans are no longer routed body by body by the second line's elite rout shock
+  through the side-wide drain: that shock was standing in for the cavalry's return on the rear (section above,
+  "What it shows"), and is the unsourced elite rating's (fudge_inventory D, zama:637-678). Removed in step 3.
+
+**inv, 15 x seeds 1-2:** 0 in 29 of 30 runs. Pydna s2: `fug_in` 32 ticks, onset `routed_formed_deep g0in` (the
+pair already overlapping, legally, on the tick before the rout): Light infantry (right) 1 (skirmish order, 56 x 52 m)
+pinned at the north map edge in hand contact with Nasica's horse (front) and a second body (rear), Wavering in
+melee, routs at 10,666 s and stays where it is, being cut down, for 64 s; nothing moves into anything. The same seed
+is 0 at the old defaults (a changed course). Handed to the physical-invariants owner: whether a fugitive pinned at
+the edge in the press it routed in is a violation.
+
+`cargo test --release`: all pass (the three tests above included).

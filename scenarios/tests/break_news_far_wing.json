@@ -1,0 +1,33 @@
+{
+  "name": "Micro: an army beaten at one end, its far wing 4 km off and out of contact (the break as news)",
+  "description": "Army-break news test (Tuning::break_news_k, break_word_k; crates/sim/tests/break_news.rs). The South army's near command stands 300 m from the North line; its far wing stands 4.8 km along the line, beyond sight (era light range ~4 km) and out of contact. When the near command runs and the army breaks, the far wing learns of it only by the chief's word (Stutterheim pp. 115, 118: the 1st Column 'informed, when too late'; Xen. Anab. 2.1.2-3) and withdraws formed (Xen. Hell. 6.4.14; Livy 22.6.8-9), not dissolving where it stands.",
+  "libraries": ["ancient"], "era": "ancient", "start": "08:00", "duration_h": 1.0, "dt": 2,
+  "map": {"width": 6400, "height": 2400, "cell": 20},
+  "sides": [
+    {"id": "a", "name": "North", "retreat_bearing": 0},
+    {"id": "b", "name": "South", "retreat_bearing": 180}
+  ],
+  "oob": [
+    {"id": "na", "name": "North line", "side": "a", "leader": {"name": "Tribune", "skill": 0.6},
+     "experience": 0.6, "motivation": 0.2,
+     "units": [
+       {"type": "roman_legionary", "count": 2, "men": 240, "name": "North", "line": [[600, 600], [1000, 600]], "facing": 180, "formation": "manipular", "ranks": 6}
+     ],
+     "initial": {"kind": "hold", "immediate": true}},
+    {"id": "sarmy", "name": "South army", "side": "b", "leader": {"name": "Consul", "skill": 0.6, "courage": 0.5, "leads_from_front": true, "with": "snear"},
+     "experience": 0.6, "motivation": 0.2,
+     "children": [
+       {"id": "snear", "name": "South near", "leader": {"name": "Legate A", "skill": 0.6},
+        "units": [
+          {"type": "roman_legionary", "count": 2, "men": 240, "name": "Near", "line": [[600, 900], [1000, 900]], "facing": 0, "formation": "manipular", "ranks": 6}
+        ],
+        "initial": {"kind": "hold", "immediate": true}},
+       {"id": "sfar", "name": "South far wing", "leader": {"name": "Legate B", "skill": 0.6},
+        "units": [
+          {"type": "roman_legionary", "count": 2, "men": 240, "name": "Far", "line": [[5400, 900], [5800, 900]], "facing": 0, "formation": "manipular", "ranks": 6}
+        ],
+        "initial": {"kind": "hold", "immediate": true}}
+     ]}
+  ],
+  "checkpoints": []
+}

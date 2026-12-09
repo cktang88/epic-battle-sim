@@ -1896,23 +1896,24 @@ pub struct Tuning {
     /// third line, the army rule's reserve went to 0 (thr 1.105 -> 0.406 at 07:20) and the army broke
     /// at 09:05 with the beaten first two lines, before the veterans' fight. 0 = old: any casualty.
     pub reserve_foe_k: f32,
-    /// (last_line_k) the army holds while a fresh line stands. Clausewitz, On War IV.9 (Graham, "The Battle:
-    /// its decision"): "the final decision is ruled mostly by the relative number of the fresh reserves
-    /// remaining at the last"; "From the moment that his reserves begin to become weaker than his
-    /// enemy's, the decision may be regarded as settled". A fresh body
-    /// is one not yet used up, whether or not it is in contact: formed and steady, with under 10% of
-    /// its men gone (a convention, tested at 5% and 15%: see army_break_report.md). Fresh strength is
-    /// value-weighted as the army rule's count (quality^1.5). 1 = while the chief stands (alive, not
-    /// fled, not believed dead) and the side's fresh strength is at least the enemy's fresh strength
-    /// and at least a quarter of its committed line (c0: a line, not a few stray bodies), the army
-    /// rule's break does not start (the break pressure falls as below threshold). Zama s1 at
-    /// defaults: the mercenaries and second line beaten, the army broke at 09:05 (bad_frac .40, thr
-    /// .403) while the veterans of Italy (lost 0-13 men) stood before the Roman principes and
-    /// triarii, both fresh; Polybius 15.13.9-15.14.6 has the veterans hold and fight a long, even
-    /// fight with Scipio's re-formed line until Masinissa and Laelius returned on the rear.
-    /// Levels: 1 = steady bodies only; 2 = shaken ones too (fresh is the men not used up, not the
-    /// news they heard); 3 = as 2, close-order foot and horse only, not threatened in flank or rear
-    /// (skirmishers hold no line; a surrounded body is no reserve, the army rule's own test). 0 = old.
+    /// (last_line_k) the army holds while a fresh reserve stands. Clausewitz, On War IV.9 (Graham,
+    /// "The Battle: its decision"): "the final decision is ruled mostly by the relative number of the
+    /// fresh reserves remaining at the last"; "From the moment that his reserves begin to become
+    /// weaker than his enemy's, the decision may be regarded as settled"; the "burnt-out battalions"
+    /// must not be put on a level with fresh ones. A fresh reserve is a body not yet used up: formed
+    /// (steady or shaken), with under last_line_fresh of its men gone (a convention, tested at 5% and
+    /// 15%: army_break_report.md), close-order foot or horse, not threatened in flank or rear, not in
+    /// hand contact, and at hand: an enemy within its walk over the break's 180 s persistence plus a
+    /// 50 m charge. Value-weighted as the army rule's count (quality^1.5). 1 = while the chief stands
+    /// (alive, not fled, not believed dead) and the side's fresh reserve is at least the enemy's and
+    /// at least a quarter of its committed line (c0: a line, not a few stray bodies), the army
+    /// rule's break does not build. Zama s1: the army broke at 09:05 (bad_frac .40, thr .403) while
+    /// the veterans of Italy (lost 0-13 men) stood before the Roman principes and triarii; Polybius
+    /// 15.13.9-15.14.6 has them hold and fight a long, even fight with Scipio's re-formed line.
+    /// The at-hand test: Cynoscephalae s1, an earlier form counting any fresh formed body kept
+    /// Philip's beaten army in the field on the head of Nicanor's column (mac_left_a), 'formed and
+    /// looking on' (Livy 33.9.4 'media acies ... spectatrix'; Polybius 18.25.3), never engaged and
+    /// out of reach (army_break_report.md, Build-it-right pass). 0 = old.
     pub last_line_k: f32,
     /// (last_line_k) the share of its men a body may have lost and still count as fresh (0.10).
     pub last_line_fresh: f32,
@@ -2124,34 +2125,31 @@ pub struct Tuning {
     /// (Leuctra +1.0, Agincourt +0.1, the other 13 bit-identical), spartan_army_breaks 21 -> 33%;
     /// inv 0 on 15 x 1-4 (circ_leuctra_report.md 10).
     pub reserve_order_k: f32,
-    /// (break_news_k) 1 = (with army_news 0) the army's break is news, in the form of the elite
-    /// news (army_news): a one-time shock m_contagion_shock x min(4 S, 2), S = the lost-or-fleeing
-    /// share that broke it (morale_cohesion.md 5: one-time 0.05-0.10, saturating), delivered by
-    /// news_shock by sight and by word from where the army is seen running (the fleeing bodies'
-    /// centre; full within the sight radius, r/d beyond, unseen d / courier later: morale_cohesion.md
-    /// 8, 5-10 min to propagate), and the same size added to the side's demoralization; from the
-    /// break on, the kept level fades over demor_decay_s (morale_audit.md 1(c): a lasting level must
-    /// decay, 10-20 min), so the chief's loss and the elite's flight stop draining the beaten army's
-    /// bodies for the rest of the day too, and every break time is unchanged. Replaces the
-    /// undecaying, distance-free +0.8 (which m_army_drain turned into -0.048 morale/min on every
-    /// body for the rest of the day, in or out of contact) and the distance-free one-time
-    /// 0.15 x (1.3 - 0.6q). Sources for the form: formed bodies away from the fight learnt of the
-    /// defeat by sight or word and withdrew formed: Xen. Hell. 6.4.14 (the Spartan left, seeing the
-    /// right pushed back, gave way, crossed the trench and grounded arms at the camp) with Paus.
-    /// 9.13.11 (some allies 'took up no dead at all, as not a man of them had fallen'); Livy
-    /// 22.6.8-9 (Trasimene: the 6,000 of the van on a hill heard only the shouting, and when the fog
-    /// lifted and showed the ruin took up their standards and got away 'quam citatissimo poterant
-    /// agmine'); Livy 22.50.4-11 (Cannae: the men in the two camps, intact, debated and broke out to
-    /// Canusium); Xen. Anab. 2.1.2-3 (the Greeks ignorant of Cyrus' death until messengers came).
-    /// The sizes are the elite news' [U]. 2 = the kept level also fades before the break (1(c) in
-    /// full; it moves break times: measured, not gated). Landed off (default 0; circ_leuctra_report.md
-    /// 12): 15 x 24 seeds -8.5 (thr 16, not WORSE; break times identical, winners unchanged; Leuctra
-    /// +0.4, Pydna -3.3, Austerlitz -2.2, Cynoscephalae -1.5, Hydaspes -1.4: the beaten army's
-    /// post-break losses halve -- pursuit casualties Pydna s1 10,245 -> 1,358 -- because the drain
-    /// was what routed its formed bodies, in contact and out of it); but the realism audit is worse
-    /// (face3 +1 sd or more on every battle measured: the beaten army's formed bodies now march off
-    /// under the general retreat order with their backs to an enemy within 400 m instead of routing).
-    /// 0 = old.
+    /// (break_news_k) 1 = (with army_news 0) the army's demoralization is news that each body hears
+    /// by sight or by word, and that fades. Every rise in the side's level (an elite body broken, the
+    /// chief fallen or shown alive, the army's break) reaches a body by sight at once (full within the
+    /// era's sight radius cut by fog and darkness, r/d beyond: news_shock's weight) or else by word,
+    /// d / courier s later at the same weight (demor_news); each body keeps what it heard, fading over
+    /// demor_decay_s (morale_audit.md 1(c): a lasting level must decay, 10-20 min), and
+    /// m_army_drain reads that heard level, not the side's. So a wing 4-6 km from the disaster is not
+    /// drained by it. The break itself: a one-time shock m_contagion_shock x min(4 S, 2), S the
+    /// lost-or-fleeing share that broke it (morale_cohesion.md 5: one-time 0.05-0.10, saturating),
+    /// delivered by sight from the fugitives' centre or (break_word_k) by the chief's word, and the
+    /// same size heard; it replaces the undecaying, distance-free +0.8 (which m_army_drain turned into
+    /// -0.048 morale/min on every body for the rest of the day, in or out of contact) and the
+    /// distance-free one-time 0.15 x (1.3 - 0.6q). Sources for the form: formed bodies away from the
+    /// fight learnt of the defeat by sight or word and withdrew formed: Xen. Hell. 6.4.14 (the
+    /// Spartan left, seeing the right pushed back, gave way, crossed the trench and grounded arms at
+    /// the camp) with Paus. 9.13.11 (some allies 'took up no dead at all, as not a man of them had
+    /// fallen'); Livy 22.6.8-9 (Trasimene: the 6,000 of the van heard only the shouting, and when the
+    /// fog lifted took up their standards and got away 'quam citatissimo poterant agmine'); Livy
+    /// 22.50.4-11 (Cannae: the men in the two camps, intact, broke out to Canusium); Xen. Anab.
+    /// 2.1.2-3; Stutterheim pp. 115, 118 (Austerlitz: the 1st Column 'informed, when too late').
+    /// The sizes are the elite news' [U]. Traced cases (army_break_report.md, Build-it-right pass):
+    /// Austerlitz s1, the Allied left 4-6 km from the Pratzen routed in 7-15 min out of contact by the
+    /// standing drain (side level ~1.0 from elite routs before the break); Leuctra s9/s15, the allied
+    /// hoplites marching to the camp routed 400-1,000 m from any enemy (circ_leuctra_report.md 11.4,
+    /// 12). Adopted (default 1) with break_word_k. 0 = old: one side-wide undecaying level.
     pub break_news_k: f32,
     /// (break_word_k) 1 = the army break reaches a body when it learns of it: at once if it can see
     /// where the army is running (sight_weight from the fugitives' centre, the era's sight radius),
@@ -2169,7 +2167,9 @@ pub struct Tuning {
     /// far wing ignorant of Cyrus' death). Traced case: Austerlitz s1, the Allied army breaks at
     /// 12:35 on the centre's rout and the 1st-3rd Columns, 4-6 km away and still attacking, get the
     /// retreat order and the shock that tick and are all in flight by 12:50 (the left wing broke
-    /// 14:00-16:30, conduct CA-10). Byte-identical at 0.
+    /// 14:00-16:30, conduct CA-10). With break_news_k the shock is that news' size, whole by the
+    /// word, weighted by sight when seen, and goes into each body's heard level when it arrives.
+    /// Adopted (default 1) with break_news_k. 0 = old.
     pub break_word_k: f32,
     /// (driven_k) 1 = men driven on by their officers' whips (a doctrine with `driven`) have the
     /// will to close that the lash gives them: will_to_close is 1, so unwilling_k does not hold
@@ -3413,8 +3413,8 @@ impl Default for Tuning {
             reserve_will_k: 1.0,
             army_rout_k: 1.0,
             reserve_order_k: 1.0,
-            break_news_k: 0.0,
-            break_word_k: 0.0,
+            break_news_k: 1.0,
+            break_word_k: 1.0,
             driven_k: 1.0,
             screen_k: 1.0,
             last_stand_k: 0.0,

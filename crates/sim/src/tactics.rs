@@ -1638,7 +1638,7 @@ impl World {
                 let e = &self.els[i];
                 if !keep || far || fresh_ahead || e.fatigue > 0.85 || e.blown > 0.95 {
                     if crate::dbg_env("BSIM_DEBUG_RECALL").is_some() && matches!(kind, Kind::Cavalry | Kind::Chariot) {
-                        eprintln!("pursuit end t={:.0} {} keep={} far={} fresh={} fat={:.2} blown={:.2} ran={:.0} wing={}", self.t, e.name, keep, far, fresh_ahead, e.fatigue, e.blown, e.pos.dist(e.pursue_origin), self.wing_pursuit(i));
+                        eprintln!("pursuit end t={:.0} {} keep={} far={} fresh={} fat={:.2} blown={:.2} ran={:.0} wing={} [ok={} army={} order_pursue={:?} quarry={:?}]", self.t, e.name, keep, far, fresh_ahead, e.fatigue, e.blown, e.pos.dist(e.pursue_origin), self.wing_pursuit(i), e.pursue_ok, e.army_pursuit, self.cmds[e.cmd].order.as_ref().map(|o| o.spec.pursue), e.charge.map(|t| (self.els[t as usize].name.clone(), self.els[t as usize].state, self.cmd_beaten_frac(self.els[t as usize].cmd))));
                     }
                     let e = &mut self.els[i];
                     e.army_pursuit = false;

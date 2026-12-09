@@ -770,7 +770,6 @@ have to change first.
 | `hold_station_k`, `helpless_geo_k` | shield-wall foot receives the attack in place; only men in reach of blows feel helpless | on the cell lattice Hastings 63.5 against 68.8; Pydna audit worse |
 | `respite_k`, `lull_hold_k`, `safety_k` | recovery in the lulls of a fight; stand-off at the safety distance | no gain at Hastings on the lattice (68.2, 67.3 against 68.8); respite gives recovery to the side winning the shove, so the French recover face to face at Agincourt |
 | `graze_k` | roundshot grazing on the real ground (von Decker) | gate -1.5, not worse, but realism idle_off, holes and face3 worse |
-| `break_news_k` | the army's break is news that decays, not a permanent drain | gate -8.5 (Pydna -3.3, Austerlitz -2.2): the beaten army's formed bodies march off with their backs to the enemy; face3 worse everywhere |
 | `frame_k` | a body picks its foe by its own front, not its order's axis | +1.7 at 4 seeds, but facing spread, face_pct and crossings worse |
 | `charge_screen_k` | a charge waits behind a friend standing across its way | facing and idle audits worse; exposed a movement stall at Cannae |
 | `wing_pursuit_k`, `recall_rear_k` | victorious horse pursues while its horses last; comes back onto the enemy's rear | Gaugamela face3 34.6 -> 39.5; Zama -4.8; a line does not turn on horse behind it that is not coming at it |
@@ -996,9 +995,10 @@ them; at 0 they change nothing.
    small counters (3 against 3 drifting bodies, elephants inside the phalanx at Hydaspes) are up. It stays off.
 3. Then per-cell facing and morale (a body in hand contact cannot simply face about and walk off, as at Pydna),
    formations as cell layouts, and deletion of the eight segments and box collision.
-4. The army break as news (`break_news_k`, landed off): it removes a drain that never decays, but exposes the faults
-   that drain was hiding: retreating bodies turning their backs within 400 m, and pursuit that ignores beaten formed
-   bodies (circ_leuctra_report.md 12).
+4. The army break as news (`break_news_k` with `break_word_k`, on since 2026-12-09): each body hears the army's
+   demoralization by sight or by the chief's courier and it fades, so a wing 4-6 km off is no longer routed by the
+   standing drain (army_break_report.md, Build-it-right pass). Beaten formed bodies now march off under the general
+   retreat instead of dissolving, which the facing audit counts within 400 m of an enemy.
 6. Formation fixes `sup_line_k` and `obj_taken_k`: on by default (formation faults 0.273 -> 0.218 of formed men out of the fight, Pydna far-from-the-fight 0.091 -> 0.009).
 6a. Recovery between bouts (`respite_k`, landed at 0): a line face to face with the enemy now gets back nerve in
    the share of the time no blows reach it (Sabin JRS 2000 p. 16: recovery at the safety distance; du Picq's

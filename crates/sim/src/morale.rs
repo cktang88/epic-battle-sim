@@ -125,7 +125,7 @@ impl World {
         let mut new_routs: Vec<usize> = vec![];
         let mut rejoin: Vec<usize> = vec![];
         let mut release: Vec<usize> = vec![];
-        let mut elite_back: Vec<(usize, f32)> = vec![];
+        let mut elite_back: Vec<(usize, f32, V2)> = vec![];
         let mut friend_seen: Vec<f32> = vec![1.0; n];
         // (phys.rs) fugitives standing on a formed body's ground cannot re-form there
         let no_room: Vec<bool> = (0..n).map(|i| self.els[i].state.fleeing() && self.on_ground_of(i, true).is_some()).collect();
@@ -201,8 +201,16 @@ impl World {
             let aura = self.leader_aura(i);
             let side = self.els[i].side;
             let demor = self.sides[side as usize].demoralization;
-            // (break_word_k) the +0.8 the break added acts on a body only once the news reached it
-            let demor = if tun.break_word_k > 0.0 && self.sides[side as usize].broken && self.t < self.els[i].brk_heard_t { (demor - 0.8).max(0.0) } else { demor };
+            // (break_news_k) the army's demoralization acts on a body as it has heard it, by sight
+            // or by word, and fading (Tuning::break_news_k)
+            let demor = if tun.break_news_k > 0.0 && tun.army_news <= 0.0 {
+                self.els[i].heard_demor(self.t, tun.demor_decay_s)
+            } else if tun.break_word_k > 0.0 && self.sides[side as usize].broken && self.t < self.els[i].brk_heard_t {
+                // (break_word_k) the +0.8 the break added acts on a body only once the news reached it
+                (demor - 0.8).max(0.0)
+            } else {
+                demor
+            };
             let side_bad = self.sides[side as usize].bad_frac;
             // supports: a fighting friendly behind us, not in contact
             let mut support = false;
@@ -902,7 +910,7 @@ impl World {
                         if tun.elite_rally_k > 0.0 && e.elite_given > 0.0 {
                             let g = e.elite_given * tun.elite_rally_k.min(1.0);
                             e.elite_given = 0.0;
-                            elite_back.push((e.side as usize, g));
+                            elite_back.push((e.side as usize, g, e.pos));
                         }
                         e.state = MState::Rallying;
                         e.rally_left = rng.range(120.0, 300.0);
@@ -938,8 +946,9 @@ impl World {
                 }
             }
         }
-        for (sd, g) in elite_back {
+        for (sd, g, at) in elite_back {
             self.sides[sd].demoralization = (self.sides[sd].demoralization - g).max(0.0);
+            self.demor_news(sd, at, -g);
         }
         self.surrender_phase();
         // rallied bodies are led back by their officers under the command's standing order
@@ -1061,6 +1070,8 @@ impl World {
                         let add = (frac * 8.0).min(0.3).min((cap - sd.elite_demor).max(0.0));
                         sd.elite_demor += add;
                         sd.demoralization += add;
+                        // (break_news_k) the army hears of it by sight or by word
+                        self.demor_news(side as usize, pos, add);
                     }
                 } else if self.tun.elite_rally_k > 0.0 {
                     // (elite_rally_k) counted while the body is out; withdrawn when it rallies
@@ -1068,9 +1079,11 @@ impl World {
                         let add = (frac * 8.0).min(0.3);
                         self.els[i].elite_given = add;
                         self.sides[side as usize].demoralization += add;
+                        self.demor_news(side as usize, pos, add);
                     }
                 } else {
                     self.sides[side as usize].demoralization += (frac * 8.0).min(0.3);
+                    self.demor_news(side as usize, pos, (frac * 8.0).min(0.3));
                 }
             }
             self.els[i].routed_once = true;
@@ -1116,7 +1129,7 @@ impl World {
                     e.cohesion = (e.cohesion - hc).max(0.0);
                     e.coh_acc[5] += hc;
                 } else {
-                    self.news_q.push((self.t + d / courier, j as u32, hm, hc));
+                    self.news_q.push((self.t + d / courier, j as u32, hm, hc, 0.0));
                 }
                 continue;
             }
@@ -1126,6 +1139,33 @@ impl World {
             e.mdrain_acc[5] += mor * w * (1.3 - 0.6 * e.quality);
             e.cohesion = (e.cohesion - coh * w).max(0.0);
             e.coh_acc[5] += coh * w;
+        }
+    }
+
+    /// (break_news_k) News that the army's demoralization has risen (or, negative, fallen) by `add`
+    /// at `at` (an elite body broken, the chief fallen or shown alive): a body of `side` hears it
+    /// by sight, at once, weighted as news_shock (full within the era's sight radius cut by fog or
+    /// darkness, r/d beyond), or else by word, d / courier s later, at the same weight. Each body's
+    /// heard level fades with demor_decay_s (Element::heard_demor). Tuning::break_news_k.
+    pub fn demor_news(&mut self, side: usize, at: V2, add: f32) {
+        if add == 0.0 || self.tun.break_news_k <= 0.0 || self.tun.army_news > 0.0 {
+            return;
+        }
+        let r = self.era_sight_r();
+        let courier = self.era_courier(side as u8).max(0.5);
+        let tau = self.tun.demor_decay_s;
+        for j in 0..self.els.len() {
+            if self.els[j].side as usize != side || !self.els[j].active() {
+                continue;
+            }
+            let (w, seen) = self.sight_weight(j, at, r);
+            if seen {
+                let t = self.t;
+                self.els[j].hear_demor(t, tau, add * w);
+            } else {
+                let d = self.els[j].pos.dist(at);
+                self.news_q.push((self.t + d / courier, j as u32, 0.0, 0.0, add * w));
+            }
         }
     }
 
@@ -1251,9 +1291,14 @@ impl World {
     /// one-time shock reaches the bodies that see the fugitives' centre now and the rest when the
     /// chief's word reaches their depth-1 command, which then gets the general retreat as an order
     /// (its leader's processing time follows, as for any order). Tuning::break_word_k.
-    fn break_by_word(&mut self, s: usize) {
+    /// With `news` (break_news_k) the shock is that news' size (m_contagion_shock x min(4 S, 2),
+    /// weighted by sight as news_shock for the bodies that see it, whole for those the word
+    /// reaches) and it goes into each body's heard level when it arrives, not +0.8 to the side.
+    fn break_by_word(&mut self, s: usize, news: Option<f32>) {
         use crate::world::Message;
-        self.sides[s].demoralization += 0.8;
+        if news.is_none() {
+            self.sides[s].demoralization += 0.8;
+        }
         let (mut sw, mut sp) = (0.0f32, V2::ZERO);
         for e in self.els.iter().filter(|e| e.side as usize == s && e.active() && e.state.fleeing()) {
             sw += e.men;
@@ -1280,6 +1325,9 @@ impl World {
                 None => self.t,
             };
             heard[c] = eta;
+            if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() {
+                eprintln!("break_word t={:.0} side={} cmd={} chief={:?} leader={:?} eta={:.0}", self.t, s, self.cmds[c].id, chief, self.leader_pos(c), eta);
+            }
             let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
             let p = match self.cmds[c].refuge.or(self.sides[s].refuge) {
                 Some((rp, _, false)) if self.tun.refuge_safe_k > 0.0 => rp,
@@ -1305,16 +1353,27 @@ impl World {
             if self.els[j].side as usize != s || !self.els[j].fighting() {
                 continue;
             }
-            let (_, seen) = self.sight_weight(j, at, r);
-            let hm = 0.15 * (1.3 - 0.6 * self.els[j].quality);
+            let (w, seen) = self.sight_weight(j, at, r);
             let ht = if seen { self.t } else { heard[self.els[j].cmd] };
+            // (break_news_k) the break's news: weighted by sight when seen, whole by the chief's word
+            let (hm, hd) = match news {
+                Some(add) => {
+                    let w = if seen { w } else { 1.0 };
+                    (add * w * (1.3 - 0.6 * self.els[j].quality), add * w)
+                }
+                None => (0.15 * (1.3 - 0.6 * self.els[j].quality), 0.0),
+            };
             self.els[j].brk_heard_t = ht;
             if ht <= self.t {
+                let (t, tau) = (self.t, self.tun.demor_decay_s);
                 let e = &mut self.els[j];
                 e.morale -= hm;
                 e.mdrain_acc[5] += hm;
+                if hd > 0.0 {
+                    e.hear_demor(t, tau, hd);
+                }
             } else {
-                self.news_q.push((ht, j as u32, hm, 0.0));
+                self.news_q.push((ht, j as u32, hm, 0.0, hd));
             }
         }
         // the chief's own order lapses (its re-aim must not re-issue an attack down the tree over the
@@ -1340,8 +1399,12 @@ impl World {
         let mut k = 0;
         while k < self.news_q.len() {
             if self.news_q[k].0 <= t {
-                let (_, j, hm, hc) = self.news_q.swap_remove(k);
+                let (_, j, hm, hc, hd) = self.news_q.swap_remove(k);
+                let tau = self.tun.demor_decay_s;
                 let e = &mut self.els[j as usize];
+                if hd != 0.0 && e.active() {
+                    e.hear_demor(t, tau, hd);
+                }
                 if e.fighting() {
                     e.morale -= hm;
                     e.mdrain_acc[5] += hm;
@@ -1367,20 +1430,28 @@ impl World {
         if self.tick % ((30.0 / self.dt).max(1.0) as u64) != 0 {
             return;
         }
-        // (last_line_k) each side's fresh strength: formed, steady bodies with under
-        // `last_line_fresh` of their men gone, value-weighted as the army rule's count
+        // (last_line_k) each side's fresh reserve strength: bodies not yet used up and at hand,
+        // value-weighted as the army rule's count (Tuning::last_line_k)
         let fresh: Vec<f32> = if self.tun.last_line_k > 0.0 {
             let mut f = vec![0.0f32; self.sides.len()];
             for e in &self.els {
-                // 1: steady only; 2: shaken too (fresh is the men not used up, not the news they heard);
-                // 3: as 2, close-order foot and horse only (skirmishers screen, they hold no line), and
-                // not threatened in flank or rear (the army rule's reserve test: the packed maniples at
-                // Cannae, Polybius 3.116, were no reserve; at Zama the horse's return on the veterans'
-                // rear, 15.14.7-8, ends their hold)
-                let lv = self.tun.last_line_k;
-                let formed = if lv >= 2.0 { matches!(e.state, MState::Steady | MState::Shaken) } else { e.state == MState::Steady };
-                let line = lv < 3.0 || (matches!(e.kind, Kind::Infantry | Kind::Cavalry) && !self.reg.unit_types[e.ut].skirmisher && e.threat_flank == 0);
-                if (e.side as usize) < f.len() && e.fighting() && formed && line && e.men0 > 0.0
+                // formed (steady or shaken: fresh is the men not used up, not the news they heard),
+                // close-order foot or horse (skirmishers screen, they hold no line), not threatened
+                // in flank or rear (the army rule's reserve test: the packed maniples at Cannae,
+                // Polybius 3.116, were no reserve; at Zama the horse's return on the veterans' rear,
+                // 15.14.7-8, ends their hold)
+                let formed = matches!(e.state, MState::Steady | MState::Shaken);
+                let line = matches!(e.kind, Kind::Infantry | Kind::Cavalry) && !self.reg.unit_types[e.ut].skirmisher && e.threat_flank == 0;
+                // a reserve, not a body in the fight (Clausewitz IV.9: the fresh reserves, not the
+                // 'burnt-out battalions'), and at hand: an enemy within its walk over the break's
+                // 180 s persistence plus a 50 m charge. A body looking on from out of reach holds
+                // nothing (Cynoscephalae: the head of Nicanor's column, 'formed and looking on',
+                // Livy 33.9.4, Polybius 18.25.3, did not keep Philip's beaten army in the field, 18.26)
+                let reach = e.contacts.is_empty() && !matches!(e.act, Act::Melee | Act::Lull) && {
+                    let r = self.reg.unit_types[e.ut].walk * 180.0 + 50.0;
+                    e.nearest_enemy.map_or(false, |(_, d)| d <= r)
+                };
+                if (e.side as usize) < f.len() && e.fighting() && formed && line && reach && e.men0 > 0.0
                     && (e.men0 - e.men) / e.men0 < self.tun.last_line_fresh
                 {
                     f[e.side as usize] += e.men * e.quality.clamp(0.05, 1.0).dpowf(1.5);
@@ -1394,8 +1465,8 @@ impl World {
             vec![]
         };
         for s in 0..self.sides.len() {
-            // (break_news_k 2) the kept demoralization fades before the break too
-            if self.tun.army_news <= 0.0 && self.tun.break_news_k >= 2.0 {
+            // (break_news_k) the side's kept level (display; each body reads what it heard) fades
+            if self.tun.army_news <= 0.0 && self.tun.break_news_k > 0.0 {
                 self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();
             }
             // (chief_rumour_k) he shows himself: alive, with a body of his army out of hand contact
@@ -1421,6 +1492,8 @@ impl World {
                                         }
                                     }
                                     self.sides[s].demoralization = (self.sides[s].demoralization - 0.3 * 1.5).max(0.0);
+                                    // (break_news_k) the news that he lives goes out as the news that he fell
+                                    self.demor_news(s, lp, -0.3 * 1.5);
                                 }
                                 self.cmds[c].leaderless_until = self.t;
                             }
@@ -1430,10 +1503,6 @@ impl World {
                 }
             }
             if self.sides[s].broken {
-                // (break_news_k) once the army has broken, its kept demoralization fades
-                if self.tun.army_news <= 0.0 && self.tun.break_news_k > 0.0 && self.tun.break_news_k < 2.0 {
-                    self.sides[s].demoralization *= (-30.0 / self.tun.demor_decay_s.max(1.0)).dexp();
-                }
                 continue;
             }
             // (victor_holds) an army breaks in the face of an enemy that still stands; once every
@@ -1654,18 +1723,21 @@ impl World {
                 // (break_news_k) the break as news: a one-time shock by sight and word from where the
                 // army is seen running, and a level that fades (Tuning::break_news_k)
                 let news = self.tun.army_news <= 0.0 && self.tun.break_news_k > 0.0;
+                let news_add = self.tun.m_contagion_shock * (4.0 * frac.max(0.0)).min(2.0);
                 if news {
-                    let f = |x: f32| (4.0 * x).min(2.0);
-                    let add = self.tun.m_contagion_shock * f(frac.max(0.0));
-                    self.sides[s].demoralization += add;
-                    let (mut sw, mut sp) = (0.0f32, V2::ZERO);
-                    for e in self.els.iter().filter(|e| e.side as usize == s && e.active() && e.state.fleeing()) {
-                        sw += e.men;
-                        sp = sp + e.pos * e.men;
+                    self.sides[s].demoralization += news_add;
+                    // (break_word_k) by sight, or by the chief's word (break_by_word)
+                    if self.tun.break_word_k <= 0.0 {
+                        let (mut sw, mut sp) = (0.0f32, V2::ZERO);
+                        for e in self.els.iter().filter(|e| e.side as usize == s && e.active() && e.state.fleeing()) {
+                            sw += e.men;
+                            sp = sp + e.pos * e.men;
+                        }
+                        let at = if sw > 0.0 { sp * (1.0 / sw) } else { self.sides[s].root_cmd.and_then(|c| self.cmd_centroid(c)).unwrap_or(V2::ZERO) };
+                        let r = self.era_sight_r();
+                        self.news_shock(s, at, r, news_add, 0.0, None, true);
+                        self.demor_news(s, at, news_add);
                     }
-                    let at = if sw > 0.0 { sp * (1.0 / sw) } else { self.sides[s].root_cmd.and_then(|c| self.cmd_centroid(c)).unwrap_or(V2::ZERO) };
-                    let r = self.era_sight_r();
-                    self.news_shock(s, at, r, add, 0.0, None, true);
                 } else
                 // (break_news_k 0) the old standing level: +0.8, never fading
                 if self.tun.army_news <= 0.0 {
@@ -1682,8 +1754,8 @@ impl World {
                 let name = self.sides[s].name.clone();
                 self.event("army_broken", s as i32, -1, -1, format!("The {name} army breaks! ({:.0}% lost or fleeing)", frac * 100.0));
                 // (break_word_k) the break and the general retreat go by sight and by the chief's word
-                if self.tun.break_word_k > 0.0 && !news && self.tun.army_news <= 0.0 {
-                    self.break_by_word(s);
+                if self.tun.break_word_k > 0.0 && self.tun.army_news <= 0.0 {
+                    self.break_by_word(s, if news { Some(news_add) } else { None });
                     continue;
                 }
                 for e in self.els.iter_mut() {

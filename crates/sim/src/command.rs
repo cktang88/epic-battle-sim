@@ -1256,8 +1256,9 @@ impl World {
         // the horse forms up clear of the rear rank: a charge distance off (cav_charge_dist)
         let off = self.tun.cav_charge_dist;
         let rel = me - cen;
-        if -rel.dot(fwd) > back + 0.5 * off {
-            // already behind the line: straight at it
+        if -rel.dot(fwd) > back + 0.5 * off && rel.dot(lat).abs() < half {
+            // already behind the line, within its length: straight at it (off to a side of it, the
+            // straight way comes in on its flank: round to the rear point below)
             return (Some(k), Vec::new());
         }
         let sd = if rel.dot(lat) >= 0.0 { 1.0 } else { -1.0 };
@@ -2112,6 +2113,12 @@ impl World {
         // the commander-in-chief's fall shakes the whole army (wherever the scenario puts him)
         if self.sides[side].root_cmd.and_then(|r| self.chief_of(r)) == Some(c) {
             self.sides[side].demoralization += shock * 1.5;
+            // (break_news_k) heard by sight or by word from where he fell, and fading
+            let at = match self.lead(c) {
+                Some(l) => l.pos,
+                None => self.cmd_centroid(c).unwrap_or(V2::ZERO),
+            };
+            self.demor_news(side, at, shock * 1.5);
         }
         let succ = match self.era {
             Era::Ancient | Era::Medieval => 40.0,
