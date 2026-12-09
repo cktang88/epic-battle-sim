@@ -322,7 +322,9 @@ impl World {
                     // to the face before it as it comes within charge distance
                     if self.tun.line_charge_k > 0.0 && formed_line && e.mode == Mode::Attack && e.act == Act::Moving && e.via.is_empty() {
                         if let Some((j, d)) = e.front_enemy {
-                            if d < 2.0 * self.tun.inf_charge_dist && !self.els[j as usize].state.fleeing() {
+                            // (axis_keep_k) not onto a foe it has let go off its ordered axis
+                            let let_go = self.tun.axis_keep_k > 0.0 && crate::geom::wrap_angle((self.els[j as usize].pos - e.pos).bearing() - e.axis).abs() > std::f32::consts::FRAC_PI_4;
+                            if d < 2.0 * self.tun.inf_charge_dist && !self.els[j as usize].state.fleeing() && !let_go {
                                 sq_want = self.square_to(i, j as usize).map(|s| s.0);
                             }
                         }
