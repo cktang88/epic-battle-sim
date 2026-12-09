@@ -8471,10 +8471,11 @@
    "note": "Napoleon: St-Hilaire wheels south against Sokolnitz and the rear of the Allied left (Sigler: 'drive behind the Russians and attack Sokolnitz and its castle'; the 10e Legere 'between the castle and Sokolnitz village' [S])",
    "from": "soult",
    "when": {
-    "after": {
-     "time": "12:00"
+    "routed": {
+     "command": "rguard_cav"
     }
-   }
+   },
+   "trigger_note": "Was: 'after 12:00' [U]. Now when the centre is won: the Russian Guard horse beaten by Rapp. Stutterheim 1806 [V] pp. 111-112: after the Horse Guards' fight with Rapp's horse grenadiers 'the Russian guards effected their retreat upon Austerlitz'; p. 124: 'It was now about two o'clock in the afternoon; the action was decided and finished along the rest of the line, when the division of Vandamme advanced to complete it' -- the right wing turned on the Allied left only once the centre's fight was over. Wikipedia [S]: 'By 2 pm ... Napoleon ... chose the Allied left since other enemy sectors had already been cleared'. The 0.5 is the condition's default."
   },
   {
    "at": "11:30",
@@ -8648,6 +8649,26 @@
     "gap": 30
    },
    "note": "Vandamme holds the Stare Vinohrady once the 4th Column is beaten, facing north-north-east toward the Russian Guard at Krzenowitz (bearing from the hill to the Guard's 07:00 station). Stutterheim 1806 p. 107 [V]: 'The fourth column marched upon Waschan ... The enemy, being once in possession of the heights, did not disturb this retreat, and remained near Pratzen'; pp. 109-111: the Grand Duke 'left the commanding heights on which he was posted, and advanced in line upon the enemy's columns'. Rapp, Memoirs pp. 61-62 [V]: the Guard's attack fell on 'a brigade, commanded by General Schinner'. Was: the 08:45 attack order stood, and Schiner's and Ferey's brigades followed the beaten column east to x 8600-9300 by 12:00."
+  },
+  {
+   "at": "12:00",
+   "to": "vandamme",
+   "from": "soult",
+   "when": {
+    "routed": {
+     "command": "rguard_cav"
+    }
+   },
+   "order": {
+    "kind": "attack",
+    "target": [
+     5648,
+     10865
+    ],
+    "pace": "quick"
+   },
+   "note": "Vandamme turns south off the Stare Vinohrady by the chapel above Augezd onto the 1st Column at Augezd (Stutterheim 1806 [V] p. 121: 'It was the division of Vandamme, which had formed the extreme right, on the heights of Pratzen, and which, in proportion as the French crowned that height, had gradually moved upon the chapel, above Aujest'; 'As soon as the column arrived in Aujest, the French rushed like a torrent down upon the village'). Augezd (5648,10865) as in the 1st Column's march order. Without this order Vandamme stood on the Stare Vinohrady until dark, and k_turn_south ('St-Hilaire and Vandamme turn south') could be met only by St-Hilaire.",
+   "trigger_note": "Was: 'after 12:00' [U]. Now when the centre is won: the Russian Guard horse beaten by Rapp. Stutterheim 1806 [V] pp. 111-112: after the Horse Guards' fight with Rapp's horse grenadiers 'the Russian guards effected their retreat upon Austerlitz'; p. 124: 'It was now about two o'clock in the afternoon; the action was decided and finished along the rest of the line, when the division of Vandamme advanced to complete it' -- the right wing turned on the Allied left only once the centre's fight was over. Wikipedia [S]: 'By 2 pm ... Napoleon ... chose the Allied left since other enemy sectors had already been cleared'. The 0.5 is the condition's default."
   }
  ],
  "zones": [
