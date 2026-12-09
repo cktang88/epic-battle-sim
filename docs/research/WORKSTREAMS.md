@@ -85,3 +85,7 @@ Earlier aims, now context rather than workstreams: the disposition and contact a
 - From S1, for S5: fugitives at the map edge overlap for a tick as one 'arrives' (re-enters?): Austerlitz s2 t=25430,
   Austrian Jager bn / Vladimir Musketeers 1/2, gap -4.9, with BSIM_TUNE {"nerve_state_k":1} (main is clean on that
   seed only because the run differs). It blocks flipping nerve_state_k (+14.8 at 8 seeds), fudge_inventory.md 7a.
+- From S1, for the coordinator: `cargo test` fails on main: tests/lattice.rs lattice_is_read_by_nothing_and_never_crosses,
+  interp_cannae_crush cells overlap 4.7 m (limit 0.6) with S1's nerve_state_k / sep_out_k / return_fix_k all off, so it
+  came in with one of today's flips by other sessions (candidates: slope_phys_k 9d201c3, slot_width_k 480c4e6,
+  relief_pass_k 585cd55, line_face_k/line_charge_k ef1352f, klisis_k). With S1's three on it is 3.6 m.
