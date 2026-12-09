@@ -2703,8 +2703,8 @@ pub struct Tuning {
     /// (circ_hastings_report.md, Deep pass 6). 0 = old.
     pub lead_harness_k: f32,
     /// (slope_phys_k) 1 = the ground's slope acts on the melee as the physics of a file pushing on a
-    /// grade: the shove x max(0, 1 + (65 kg + load) g sin(theta) / 457 N) for foot (Fruin's leaning
-    /// push a man, the depth_phys_k figure), the blows unscaled (no source sizes them). Old: blows and
+    /// grade: the shove x max(0, 1 + (65 kg + load) g sin(theta) / 457 N) (Fruin's leaning
+    /// push a man, the depth_phys_k figure; horse taken at the man's ratio, no figure), the blows unscaled (no source sizes them). Old: blows and
     /// shove both x (1 + 2 dz/dist) clamped 0.7-1.3, no source (constants_audit X-14). Hastings on the
     /// lidar ground, seed 1: the first contacts on the west wing struck at the clamp, fyrd 1.3 against
     /// Bretons 0.7 (a 1.86 ratio in kills), where a 10% grade moves a 80 kg man's push by 17%
