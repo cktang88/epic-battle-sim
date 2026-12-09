@@ -257,3 +257,21 @@ Smokes: 15 battles x 2 seeds with `BSIM_EVAL_INV=1`, against the same binary's d
 - Off with blockers named: `face_k` (Leuctra early march halts; Pydna s1 rout-from-melee `fug_in`), `lat_push_k`
   (Leuctra -13.0 untraced; Pydna s1), `depth_phys_k` (section 12), `rush_k` (as cleft).
 - On from S4: `pack_push_k`, `near_level_k`, `klisis_k`, `lat_lean_k`.
+
+## 14. Pydna fug_in fixed; Leuctra traced for three switches
+
+- **Pydna s1 `fug_in` (38ac812):** a measure fault, not a rout geometry. Light infantry (left) 5 in skirmish order
+  (open order: 3 m files, 57 x 52 m, 249 men) routed at the map edge with Paelignians 3 (formed, 25 x 25 m) fighting
+  inside its box; the check judged it by its box shrunk to 0.7. Now a fugitive in open order is judged as loose
+  men are against friends (`loose_room`): a fault only where its box, less the formed enemies' ground in it
+  (sampled 5 x 5), is too small for its men. face_k and lat_push_k: Pydna s1 0. It can only lower the count.
+- **Leuctra, 4 seeds, the three switches** (fidelity: defaults 81.4, face_k 76.5, lat_push_k 75.3, second front
+  pair 78.8). No common cause:
+  - face_k: the early dispositions (lc_d2_column 0.97 -> 0.68, lc_d2_spartiates 0.93 -> 0.70). The outer-right mora
+    on the march halts and faces about in one tick (front_k's man-by-man about-face) to meet the Sacred Band's
+    charge; Plutarch Pel. 23 has Pelopidas fall on the Spartans while they were changing formation. The question
+    is how fast a body on the march can form front against a charge, not the halt itself.
+  - lat_push_k: the Spartiates break early (window median 5,520 -> 1,980 s) at low loss (0.42 -> 0.23), Cleombrotus
+    survives; s1 trace: the inner mora leans on the Spartiates from behind and carries them into contact early.
+  - second front pair: the Spartan army breaks earlier (5,640 -> 4,890 s), the Boeotian loss is tiny (ratio 37 -> 93).
+  - All three improve k_refused_wing (0.06 -> 0.22-0.57).
