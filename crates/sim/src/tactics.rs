@@ -49,6 +49,58 @@ impl World {
         if h.dot(away) > 0.0 { h } else { away }
     }
 
+    /// (flee_clear_k) The heading fugitive body i runs on: of 16 bearings round `safe` (the line to
+    /// its refuge, else its side's rear), the one that best combines keeping to that line, leading
+    /// away from `threat` (unit vector away from the nearest enemy, or zero) and running clear of
+    /// formed enemy bodies within 300 m (each box widened by the fugitives' half-frontage and 10 m).
+    /// With no formed enemy within reach it is `safe` itself. Where every way is shut the least shut
+    /// is taken: the fugitives press on into the enemy and are cut down there.
+    pub fn clear_flight(&self, i: usize, safe: V2, threat: V2) -> V2 {
+        const LOOK: f32 = 300.0;
+        let e = &self.els[i];
+        let a = e.pos;
+        let pad = 0.5 * e.width.min(60.0) + 10.0;
+        let mut foes: Vec<crate::geom::Obb> = Vec::new();
+        self.grid.query(a, LOOK + self.grid.max_r, |j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side == e.side || !o.fighting() || o.men <= 0.0 || !o.present {
+                return;
+            }
+            let mut b = self.obb_of(j);
+            if b.c.dist(a) > LOOK + b.hw + b.hd + pad {
+                return;
+            }
+            b.hw += pad;
+            b.hd += pad;
+            foes.push(b);
+        });
+        if foes.is_empty() || safe.len2() < 1e-6 {
+            return safe;
+        }
+        let b0 = safe.bearing();
+        let mut best = (f32::MIN, safe);
+        for k in 0..16 {
+            // 0, +22.5, -22.5, +45, ... deg: ties keep the bearing nearer the line of safety
+            let off = ((k + 1) / 2) as f32 * if k % 2 == 1 { 1.0 } else { -1.0 } * std::f32::consts::PI / 8.0;
+            let h = V2::from_bearing(b0 + off);
+            let end = a + h * LOOK;
+            let mut clear = LOOK;
+            for b in &foes {
+                if let Some((t0, _)) = b.seg_span(a, end) {
+                    // (within its reach already: it shuts only the ways toward the body)
+                    let t0 = if t0 <= 0.0 && h.dot(b.c - a) <= 0.0 { 1.0 } else { t0 };
+                    clear = clear.min(t0 * LOOK);
+                }
+            }
+            let score = h.dot(safe) + 0.5 * h.dot(threat) + 3.0 * clear / LOOK;
+            if score > best.0 + 1e-4 {
+                best = (score, h);
+            }
+        }
+        best.1
+    }
+
     pub fn rebuild_grid(&mut self) {
         self.grid.clear();
         self.obbs = self.els.iter().map(|e| e.obb()).collect();

@@ -822,6 +822,7 @@ impl World {
         let l = self.collide_len(i, dir, len * s);
         let l0 = l;
         let l = self.ground_len(i, dir, l);
+        let l = if self.tun.map_edge_k > 0.0 { self.edge_len(i, dir, l) } else { l };
         if crate::dbg_env("BSIM_DEBUG_DISP_EL").map(|n| self.els[i].name.contains(n)).unwrap_or(false) {
             eprintln!("displace t={:.0} {} want {:.2} budget_s {:.2} collide {:.2} ground {:.2}", self.t, self.els[i].name, len, s, l0, l);
         }
@@ -857,6 +858,30 @@ impl World {
         e.pos += dir * l;
         e.ph.causes |= cause as u32;
         dir * l
+    }
+
+    /// (map_edge_k) How far body i can move along `dir` (up to `len`) without a formed body's centre
+    /// passing the map edge. Bodies leaving the field (a Leave order, a broken army's general retreat
+    /// under retreat_off_k) and fugitives are not held; a body already outside may move freely.
+    pub(crate) fn edge_len(&self, i: usize, dir: V2, len: f32) -> f32 {
+        let e = &self.els[i];
+        if len <= 0.0 || !self.formed_body(i) || !self.terrain.in_bounds(e.pos) {
+            return len;
+        }
+        let leaving = e.mode == crate::world::Mode::Leave || (self.tun.retreat_off_k > 0.0 && e.mode == crate::world::Mode::Withdraw && self.sides[e.side as usize].broken);
+        if leaving {
+            return len;
+        }
+        let (w, h) = (self.terrain.width, self.terrain.height);
+        let mut m = len;
+        for (p, d, hi) in [(e.pos.x, dir.x, w), (e.pos.y, dir.y, h)] {
+            if d > 1e-6 {
+                m = m.min(((hi - 0.5 - p) / d).max(0.0));
+            } else if d < -1e-6 {
+                m = m.min(((0.5 - p) / d).max(0.0));
+            }
+        }
+        m
     }
 
     /// How far body i can move along `dir` (up to `len`) without its centre entering ground it cannot
