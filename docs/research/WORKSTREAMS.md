@@ -12,12 +12,12 @@ open items are in Handoffs.
 
 | Worker | One item | Report |
 |---|---|---|
+| W19 | Detached/rally (264d384): bug: data::interp returned 0 past a table end, so after the Austerlitz fog cleared every unit saw only 30 m all day (interp_hold for weather); rally_near Austerlitz 19%->0; rally_k foot hold never lifted after a pursuit rejoin (Pharsalus line held 1-3 km back) fixed; micro tests detached_rally.rs | detached_rally_report.md |
 | W16 | Thin bodies (08702ec, f816f53): wedge_depth_k on (wedged-pair reshape floored at half its ranks; Asclepiodotus 10.17-18); bug fixed: defile flag not cleared on formation change (Waterloo 271x1 m lines); thin counter -> 0 in all but Cannae s2 (0.03). 2-seed mean 76.49->77.38 (Leuctra +9.7, Waterloo +6.1) | thin_bodies_report.md |
 | W9 | Skirmisher withdrawal (f6ce672, skirm_retire_k on): cause was the melee lock (skirmish melee skipped evasion); loose missile foot retires through the nearest interval/flank when formed foot closes inside charge distance + v*60/rof, re-forms 25 m behind. skirm_own 5676->3613, mean 70.09->71.13, inv 0; micro test skirm_retire.rs | skirmisher_withdraw_report.md |
 | W12 | Thermopylae lapping (stopped at token budget): lap_wheel_k built, default 0 (overhang files wheel onto the flank where the ground is free; terrain/neighbour room test; wheel pace not capped by order; foot only). Map width fine (~100-120 m at the wall). Micro lap 0/76 -> 64/76; smoke 15 x 2 at 1: 69.8 -> 71.5, inv 0. Blocked: tests/second_front.rs fails at 1 (handoff). Formed-on-formed enemy overlap ~0 (the screenshot's overlap was the straight curl). New eval diagnostics enemy_ovl, flank_lap | audit/lap_overlap_report.md |
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |
 
-| W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy: fog interp + rally_k re-hold fixed; open: foot seeking elusive named target (order_stick bit 4) | audit/detached_rally_report.md |
 
 ## TODO (future work: not being worked on)
 
@@ -27,6 +27,7 @@ their items, and everything below is future work for a later session, one worker
 - Thermopylae Immortal column jams behind a 0.1 m/s head (idle_target_report.md 'blocked'); not enemy overlap and not lapping (W12 checked): trace the march.
 - Cannae s2 Principes R 7 widens to thin in contact (thin_bodies_report.md).
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
+- Detached 43.6 -> 46.0: order_stick bit 4 sends foot across the field after an evading named light target (Pharsalus pom_light, Hydaspes; Thuc. 4.33-34, Xen. Anab. 3.3.7-10); also Gaugamela Prodromoi and rally_recharge horse, untraced (detached_rally_report.md).
 - horse_return recall_comes_on_the_rear fails again on main (passed at e387e9d, fails at db4f8eb; W12 note): bisect.
 - Flip lap_wheel_k (W12; smoke +1.7): first fix second_front.rs at k1 (the frontal mass laps the legion; fix the layout or the wrap extent). lap_overlap_report.md.
 
