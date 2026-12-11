@@ -5,35 +5,33 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
-## Active (2026-12-11, lean mode: audit/token_efficiency.md; at most 3 workers, one item each)
+## Active (none: wind-down finished 2026-12-11)
 
 All earlier workers stopped at the weekly usage limit on 2026-12-09 13:40 UTC. Their lists are in Done below, and their
 open items are in Handoffs.
 
 | Worker | One item | Report |
 |---|---|---|
-| W19 | Detached/rally (264d384): bug: data::interp returned 0 past a table end, so after the Austerlitz fog cleared every unit saw only 30 m all day (interp_hold for weather); rally_near Austerlitz 19%->0; rally_k foot hold never lifted after a pursuit rejoin (Pharsalus line held 1-3 km back) fixed; micro tests detached_rally.rs | detached_rally_report.md |
-| W16 | Thin bodies (08702ec, f816f53): wedge_depth_k on (wedged-pair reshape floored at half its ranks; Asclepiodotus 10.17-18); bug fixed: defile flag not cleared on formation change (Waterloo 271x1 m lines); thin counter -> 0 in all but Cannae s2 (0.03). 2-seed mean 76.49->77.38 (Leuctra +9.7, Waterloo +6.1) | thin_bodies_report.md |
-| W9 | Skirmisher withdrawal (f6ce672, skirm_retire_k on): cause was the melee lock (skirmish melee skipped evasion); loose missile foot retires through the nearest interval/flank when formed foot closes inside charge distance + v*60/rof, re-forms 25 m behind. skirm_own 5676->3613, mean 70.09->71.13, inv 0; micro test skirm_retire.rs | skirmisher_withdraw_report.md |
-| W12 | Thermopylae lapping (stopped at token budget): lap_wheel_k built, default 0 (overhang files wheel onto the flank where the ground is free; terrain/neighbour room test; wheel pace not capped by order; foot only). Map width fine (~100-120 m at the wall). Micro lap 0/76 -> 64/76; smoke 15 x 2 at 1: 69.8 -> 71.5, inv 0. Blocked: tests/second_front.rs fails at 1 (handoff). Formed-on-formed enemy overlap ~0 (the screenshot's overlap was the straight curl). New eval diagnostics enemy_ovl, flank_lap | audit/lap_overlap_report.md |
-| W14 (cloud) | DONE: flee_clear_k + map_edge_k on. offmap 0 in 15x2 (Pharsalus 4.9/5.7 -> 0); onto-enemy runs down in 9/14 (Pharsalus 5.3/6.4 -> 2.0/0.8), up at Cannae (encircled Romans, attested). Audit's flee_into cone should drop jitter <15 m (report 3) | audit/flee_offmap_report.md |
+| (none) | All workers finished 2026-12-11 06:03 UTC; future work is in TODO below | |
 
 
 ## TODO (future work: not being worked on)
 
-As of 2026-12-11 05:10 UTC, by the user's direction, no new workers start: the active workers above finish
-their items, and everything below is future work for a later session, one worker per item, worst first.
+As of 2026-12-11, by the user's direction, the workers finished their items (all done 06:03 UTC) and everything below is future work for a later session, one worker per item, worst first.
 
 - Thermopylae Immortal column jams behind a 0.1 m/s head (idle_target_report.md 'blocked'); not enemy overlap and not lapping (W12 checked): trace the march.
 - Cannae s2 Principes R 7 widens to thin in contact (thin_bodies_report.md).
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
 - Detached 43.6 -> 46.0: order_stick bit 4 sends foot across the field after an evading named light target (Pharsalus pom_light, Hydaspes; Thuc. 4.33-34, Xen. Anab. 3.3.7-10); also Gaugamela Prodromoi and rally_recharge horse, untraced (detached_rally_report.md).
+- Fix the flee_into audit counter: its cone counts jitter under 15 m and runs past a flank (flee_offmap_report.md 3).
+- Zama blown Numidian horse cut down in contact: speed/blowing, it flees the right way (W14).
+- Stale remote branch claude/flee-offmap-wip can be deleted.
 - horse_return recall_comes_on_the_rear fails again on main (passed at e387e9d, fails at db4f8eb; W12 note): bisect.
 - Flip lap_wheel_k (W12; smoke +1.7): first fix second_front.rs at k1 (the frontal mass laps the legion; fix the layout or the wrap extent). lap_overlap_report.md.
 
 - Flip abreast_room_k and exchange_give_k (W15, built, tested, off): trace Agincourt (French no longer lose heart for ground given and grind the archers down), Leuctra, Austerlitz, Waterloo; then flip. Source the yield pace (push_speed). cannae_yield_report.md s6-8.
 - Skirmishers advancing OUT through their own line still overlap it (most of the remaining skirm_own; skirmisher_withdraw_report.md).
-- Cannae s2: routed Balearic slingers run back through the crescent (Gauls cohesion 1.0 -> 0.52 in 4 s) and break the centre: skirmisher/flee path (W9/W14 if not covered).
+- Cannae s2: routed Balearic slingers run back through the crescent (Gauls cohesion 1.0 -> 0.52 in 4 s) and break the centre; not covered by skirm_retire_k or flee_clear_k: fugitives through their own line (fug_interval_k's area).
 
 - Pydna river guard: obj_taken re-tasking sends it into Perseus' horse, against Livy 44.42.2 (k_cav_never, grade A); comes from the existing obj_taken re-tasking, not obj_next_k (W17 checked; silence_audit.md).
 - Zama principes: hold or support under Polyb. 15.13.8, left open (silence_audit.md).
@@ -58,6 +56,10 @@ their items, and everything below is future work for a later session, one worker
 
 | Workstream | Result |
 |---|---|
+| W14 | Flee/offmap (f02097f): flee_clear_k on (flee heading cancelled to zero with an enemy across the rear; now best of 16 bearings by clear run), map_edge_k on (retreat_off_k was dead: off-map probe slid beaten armies along the edge; formed bodies clipped at the edge). offmap 0 in 30 runs (Pharsalus 4.9 -> 0); flee_into down in 9/14 battles. 2-seed mean 77.06 -> 76.71 | flee_offmap_report.md |
+| W19 | Detached/rally (264d384): bug: data::interp returned 0 past a table end, so after the Austerlitz fog cleared every unit saw only 30 m all day (interp_hold for weather); rally_near Austerlitz 19%->0; rally_k foot hold never lifted after a pursuit rejoin (Pharsalus line held 1-3 km back) fixed; micro tests detached_rally.rs | detached_rally_report.md |
+| W16 | Thin bodies (08702ec, f816f53): wedge_depth_k on (wedged-pair reshape floored at half its ranks; Asclepiodotus 10.17-18); bug fixed: defile flag not cleared on formation change (Waterloo 271x1 m lines); thin counter -> 0 in all but Cannae s2 (0.03). 2-seed mean 76.49->77.38 (Leuctra +9.7, Waterloo +6.1) | thin_bodies_report.md |
+| W9 | Skirmisher withdrawal (f6ce672, skirm_retire_k on): cause was the melee lock (skirmish melee skipped evasion); loose missile foot retires through the nearest interval/flank when formed foot closes inside charge distance + v*60/rof, re-forms 25 m behind. skirm_own 5676->3613, mean 70.09->71.13, inv 0; micro test skirm_retire.rs | skirmisher_withdraw_report.md |
 | S6 Austerlitz, Hydaspes, Leuctra | Austerlitz turn now waits for the centre to be won (a816a73): 24 seeds 74.6 -> 75.6. Left wing melted by the army drain (handed to S3). Hydaspes' worst checkpoints are grading clock/frame mismatches. Leuctra: own-fugitive disorder breaks heavy foot before contact (unowned). audit/austerlitz_hydaspes_leuctra_report.md |
 | S5 Cowpens (Deep pass 3) | British companies break at ~18% loss in contact because contact withholds all recovery even from winners. `win_rec_k` (at 0) fixes that: +2.4 at old defaults, -2.7 at current (Americans then break at ~20%). BSIM_DEBUG_ROUTLOSS added. audit/circ_cowpens_report.md |
 | C5 movement, facing, formation (coordinator's agent) | On: sq_rect_k, cav_overlap_k, charge_screen_k, frame_k 1, axis_keep_k, reshape_occ_k (new), refuge_safe_k. Deleted: pin_behind_k, frame_k level 2. Bugs fixed: keep_dress_k never ran with keep_arr_k; reshape_to judged beasts by box. Open: keep_arr_k (Cynoscephalae -8), keep_dress_k (1 inv), routed body held in melee inside a formed enemy (Gaugamela s2, Cynoscephalae s1), Austerlitz turn (4th Column staying power, Columns marching past the villages, obj_taken ignoring a newer parent order). audit/switch_debug_movement_report.md |
