@@ -88,7 +88,7 @@ manipular 1.8 m file of Polybius 18.30.6-9), so a maniple takes about five times
 beaten off at ~19% loss within ten minutes; the crescent then moves toward the Romans instead of giving. The Libyan
 wheel's trigger now has a bearing (`enemy_level`, `near_level_k` at 0: the Romans level with or past the Libyan front,
 Polybius 3.115.8), which brings the flank charges later but cannot help while there is no pocket (24 seeds, within noise).
-Room to strike (`strike_room_k`, at 0): the men who can strike along a metre are limited by the room their weapon
+Room to strike (`strike_room_k`, level 1 on since daec782: the Cannae crescent yield, docs/research/audit/cannae_yield_report.md): the men who can strike along a metre are limited by the room their weapon
 needs, not only by the file. The Roman needs 3 ft for himself and 3 ft to the next man to cut and thrust with sword and
 scutum (Polybius 18.30.6-8); the Spanish sword cuts and thrusts the same way and the Gallic sword only slashes,
 'requiring a long sweep' (3.114.2-3), so a Gaul packed at 0.8 m a file strikes no more often a metre than a hastatus.
