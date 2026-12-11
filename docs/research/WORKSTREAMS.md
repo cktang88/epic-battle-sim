@@ -12,7 +12,6 @@ open items are in Handoffs.
 
 | Worker | One item | Report |
 |---|---|---|
-| W6 (cloud) | disorder_k follow-up: trace Hastings -7.9 and Cynoscephalae -6.6, fix generally | cannae_exchange_report.md (new section) |
 | W4 (cloud) | Zama horse fight: Laelius loses it; Numidians destroyed rather than driven off, so nothing reaches the veterans' rear | army_break_report.md (new section) |
 | W11 (cloud) | Agincourt 83.0 -> 72.2 under router_geo_k: trace, fix cause (not the switch) | audit/pharsalus_drop_report.md s6 |
 | W12 (cloud) | Thermopylae: blocks rigid and interpenetrating, no flank lapping where ground allows; check pass width vs Hdt. 7.176 | audit/lap_overlap_report.md |
@@ -23,6 +22,7 @@ open items are in Handoffs.
 | W10 (cloud) | Cannae Gallic/Iberian centre is not pushed back (the crescent never turns concave): yield metric, push/pressure root cause, micro test | audit/cannae_yield_report.md |
 
 Queue (next items, one worker each):
+- Cynoscephalae: Philip's right is over-bled (right_unhurt fails); fight-model exchange on the winning phalanx (W6 note, cannae_exchange_report.md s23).
 - Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log): bisect and trace.
 - horse_return test (ignored).
 - line_face_k/line_charge_k cell overlap (4.7 m in interp_cannae_crush).
@@ -44,6 +44,7 @@ Queue (next items, one worker each):
 | C5 movement, facing, formation (coordinator's agent) | On: sq_rect_k, cav_overlap_k, charge_screen_k, frame_k 1, axis_keep_k, reshape_occ_k (new), refuge_safe_k. Deleted: pin_behind_k, frame_k level 2. Bugs fixed: keep_dress_k never ran with keep_arr_k; reshape_to judged beasts by box. Open: keep_arr_k (Cynoscephalae -8), keep_dress_k (1 inv), routed body held in melee inside a formed enemy (Gaugamela s2, Cynoscephalae s1), Austerlitz turn (4th Column staying power, Columns marching past the villages, obj_taken ignoring a newer parent order). audit/switch_debug_movement_report.md |
 | W2 Leuctra collapse | Culprit face_k (correct: it faces the extending mora about). nerve_state_k then let a disordered front never break; fixed with disorder_k on (Plut. Pel. 23.2). Smoke 15x2 sum +26.5, inv 0. Open: Hastings -7.9, Cynoscephalae -6.6. 0460289, cannae_exchange_report 22 |
 | W3 Pharsalus drop | Not a regression: Pharsalus has two outcomes and the 4-seed sample moved (24 seeds: Pompey wins 5 with slope_phys_k, 7 without). Real cause traced: Caesar's horse routing through the fourth-line cohorts counts 0.60 of a cohort disordered where 0.25 is overlapped; router_geo_k 1 fixes it (s1-8 80.1). Not flipped: inv. 15315ed, audit/pharsalus_drop_report.md |
+| W6 | disorder_k breaks right (Hastings, Cynoscephalae); real cause was army break while the chief's division unbeaten: chief_wing_k 1 (bd8e97a), smoke sum +13.6, none lower, inv 0 | cannae_exchange_report.md s23 |
 | W5 | Invariants 0/60 at defaults; cmarch_room_k 1 (countermarch room check), router_geo_k 1 (6323fab, 01c8a67); score 77.2->77.0, Agincourt open | pharsalus_drop_report.md |
 | W1 smoke-check speed | 4m10s -> 3m52s (~7%), byte-identical; time spread thin (lattice_step 17%, cell_resolve 9%, perceive 7%, morale 7%). Not done: mimalloc (new dependency, needs approval), exact cell_resolve prefilter. ae30e67..146214d, 27d20a5 |
 | Combined switches (coordinator) | Group 1 + footing on by default (70fa4d7): mean 78.6 -> 79.5. Everything on at once: -41. audit/combined_switches_report.md |
