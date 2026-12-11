@@ -86,6 +86,15 @@ pub struct Lattice {
 }
 
 impl Lattice {
+    #[inline]
+    fn forward(&self, c: usize) -> V2 {
+        if self.fx_ok && self.fx.len() == self.fa.len() {
+            V2::new(self.fx[c], self.fy[c])
+        } else {
+            V2::from_bearing(self.fa[c])
+        }
+    }
+
     pub fn cells(&self) -> usize {
         self.px.len()
     }
@@ -1533,7 +1542,7 @@ impl World {
         let nv = n.div_ceil(nu);
         let rear: Vec<usize> = (s0 + (nv - 1) * nu..s0 + n).collect();
         let reach = self.reg.formations[ex.form].rank_d;
-        let fx = |c: usize| if l.fx_ok && l.fx.len() == l.fa.len() { V2::new(l.fx[c], l.fy[c]) } else { V2::from_bearing(l.fa[c]) };
+        let fx = |c: usize| l.forward(c);
         let mut nb: Vec<u32> = Vec::new();
         self.grid.query(ex.pos, ex.width + ex.depth + 40.0, |j| nb.push(j));
         nb.sort_unstable();
@@ -1634,7 +1643,7 @@ impl World {
         let l = &self.lat;
         let e = &self.els[i];
         let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
-        let fx = |c: usize| if l.fx_ok && l.fx.len() == l.fa.len() { V2::new(l.fx[c], l.fy[c]) } else { V2::from_bearing(l.fa[c]) };
+        let fx = |c: usize| l.forward(c);
         let un = e.pos - V2::new(l.fpx[i], l.fpy[i]);
         let p0: Vec<V2> = (s0..s0 + n).map(|c| V2::new(l.px[c], l.py[c]) + un).collect();
         // Start with the full move. The same buffer serves the bounds, the sweeps and any retries.
@@ -2301,7 +2310,9 @@ impl World {
         let c = l.start[i] as usize + row * nu + col;
         let su = (col as f32 + 0.5 + off) * cw - e.width * 0.5;
         let sv = e.depth * 0.5 - (row as f32 + 0.5) * cd;
-        let f = V2::from_bearing(l.fa[c]);
+        // A column of dots shares this cell's facing. Before the first
+        // lattice step and after a slot reset the cached axes are invalid.
+        let f = l.forward(c);
         Some(V2::new(l.px[c], l.py[c]) + f.perp() * (u - su) + f * (v - sv))
     }
 
@@ -2377,6 +2388,23 @@ mod cell_resolve_tests {
 
     fn bits((m, p): (V2, Vec<V2>)) -> Vec<[u32; 2]> {
         std::iter::once(m).chain(p).map(|v| [v.x.to_bits(), v.y.to_bits()]).collect()
+    }
+
+    #[test]
+    fn dot_projection_matches_uncached_cell_axes() {
+        let mut w = crowded();
+        assert!(w.lat.fx_ok);
+        let project = |w: &World| {
+            [(-3.25, 1.0), (0.7, -0.4), (5.125, 2.5)].map(|(u, v)| {
+                let p = w.in_cell(0, u, v).unwrap();
+                [p.x.to_bits(), p.y.to_bits()]
+            })
+        };
+        let cached = project(&w);
+        w.lat.fx_ok = false;
+        w.lat.fx.fill(f32::NAN);
+        w.lat.fy.fill(f32::NAN);
+        assert_eq!(cached, project(&w));
     }
 
     #[test]
