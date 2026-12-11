@@ -47,6 +47,17 @@ Flags things that cannot happen on a real field, independent of the score:
   xself     formed, non-fleeing bodies whose box outline as the viewer drew it before the lattice (key 'ol': the
             front set back by seg) crosses itself (a front folded back through its rear: the V or X)
   edge      fugitives standing (< 0.3 m/s) within 20 m of the map edge (needs --scen=SCENARIO.json)
+  Visual defects (docs/research/audit/visual_defects.md; the three worst a viewer sees that the score does not):
+  detached  formed bodies more than 1 km (edge to edge) from every other formed body of their command (a
+            command of >= 3 formed bodies, guns not counted): a lone regiment or squadron kilometres from its
+            own (body-snapshots per snapshot; detached_pct: share of formed body-snapshots)
+  offmap    formed bodies with their centre more than 5 m outside the map (needs --scen): a Steady or
+            Wavering body that gave ground or marched off the edge and stays there, unseen (offmap_pct)
+  thin      close-order bodies over 100 m wide standing in fewer than half their formation's ranks (depth /
+            rank_d < ranks / 2): a 400-700 m line one man or one horse deep (per snapshot; thin_pct: share)
+  flee_into fugitives (Routing or Broken in two consecutive snapshots, moved > 5 m) running toward the
+            nearest formed enemy within 300 m (displacement within 60 deg of the bearing to it);
+            flee_into_pct: share of moving fugitive body-snapshots
 Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--scen=SCENARIO.json] [--detail]
 """
 import json, math, sys, itertools, collections, os
@@ -382,6 +393,48 @@ def main():
                 for o in E:
                     if o['s'] != e['s'] and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 600 and overlap(e, o, 0.7):
                         tot['rout_thru'] += 1; ex['rout_thru'].append((s['clock'], e['n'], o['n'])); break
+        # visual defects (visual_defects.md): detached bodies, paper-thin ribbons, fugitives running into the enemy
+        cmd_f = collections.defaultdict(list)
+        for e in E:
+            cmd_f[e['c']].append(e)
+        for c, L in cmd_f.items():
+            L = [e for e in L if e['fm'] not in ('battery', 'limbered')]  # (guns are posted apart by design)
+            if len(L) < 3:
+                continue
+            for e in L:
+                tot['detached_n'] += 1
+                # (edge to edge: a 500 m elephant line or brigade line is not detached from its neighbour)
+                if min(math.hypot(o['x'] - e['x'], o['y'] - e['y']) - (e['w'] + o['w']) / 2 for o in L if o is not e) > 1000:
+                    tot['detached'] += 1; ex['detached'].append((s['clock'], e['n'], e['c'], e['a']))
+        for e in E:
+            f = FORMS.get(e['fm'], {})
+            if kind(e) != 'solid' or f.get('ranks', 0) < 2 or not f.get('rank_d'):
+                continue
+            tot['thin_n'] += 1
+            if e['w'] > 100 and e['d'] / f['rank_d'] < f['ranks'] / 2:
+                tot['thin'] += 1; ex['thin'].append((s['clock'], e['n'], e['fm'], round(e['w']), round(e['d'], 1)))
+        if mapwh:
+            for e in E:
+                tot['offmap_n'] += 1
+                if min(e['x'], e['y'], mapwh[0] - e['x'], mapwh[1] - e['y']) < -5:
+                    tot['offmap'] += 1; ex['offmap'].append((s['clock'], e['n'], e['st'], round(e['x']), round(e['y'])))
+        if prev is not None:
+            pmf = {p['i']: p for p in prev}
+            for e in s['els']:
+                p = pmf.get(e['i'])
+                if p is None or e['m'] <= 0 or e['st'] not in ('Routing', 'Broken') or p['st'] not in ('Routing', 'Broken'):
+                    continue
+                dx, dy = e['x'] - p['x'], e['y'] - p['y']; dd = math.hypot(dx, dy)
+                if dd <= 5:
+                    continue
+                tot['flee_into_n'] += 1
+                foes = [o for o in E if o['s'] != e['s'] and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 450]
+                if not foes:
+                    continue
+                o = min(foes, key=lambda o: math.hypot(o['x'] - e['x'], o['y'] - e['y']))
+                do = math.hypot(o['x'] - e['x'], o['y'] - e['y'])
+                if 0 < do < 300 and ((o['x'] - e['x']) * dx + (o['y'] - e['y']) * dy) / (do * dd) > 0.5:
+                    tot['flee_into'] += 1; ex['flee_into'].append((s['clock'], e['n'], o['n'], round(do)))
         # per-command facing spread, stale fronts and holes in the line
         bycmd = collections.defaultdict(list)
         for e in E:
@@ -442,6 +495,10 @@ def main():
     if tot['spread_n']:
         out['spread'] = round(tot['spread'] / tot['spread_n'], 1)
     out.pop('spread_n', None)
+    for k in ('detached', 'thin', 'flee_into', 'offmap'):
+        if tot[k + '_n']:
+            out[k + '_pct'] = round(100 * tot[k] / tot[k + '_n'], 2)
+        out.pop(k + '_n', None)
     print(json.dumps(out))
     if detail:
         for k, v in ex.items():

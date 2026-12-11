@@ -558,7 +558,12 @@ about 7 s, and no change is adopted if it makes these numbers worse. It reports,
 - bodies in melee with no enemy within 25 m;
 - idle bodies sliding;
 - route columns wider than deep;
-- teleports.
+- teleports;
+- visual defects (`docs/research/audit/visual_defects.md`):
+  - `detached`: formed bodies more than 1 km from the rest of their command;
+  - `flee_into`: fugitives running onto a formed enemy;
+  - `offmap`: formed bodies standing off the map edge;
+  - `thin`: close-order bodies in fewer than half their formation's ranks.
 
 **Physical invariants** (`crates/sim/src/phys.rs`): every change of a body's position goes through
 `World::displace`, which caps it at the body's pace for the tick (gait for its state, formation, fatigue, ground)
