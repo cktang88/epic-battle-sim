@@ -12,7 +12,7 @@ open items are in Handoffs.
 
 | Worker | One item | Report |
 |---|---|---|
-| W16 (cloud) | visual_defects #5 thin: close-order bodies in under half their ranks (Waterloo columns 130 x 3.5 m) | audit/thin_bodies_report.md |
+| W16 (cloud) | visual_defects #5 thin: close-order bodies in under half their ranks (Waterloo columns 130 x 3.5 m) | audit/thin_bodies_report.md. DONE: wedge_depth_k 1 + defile count reset; thin 0 except Cannae s2 0.03 (handoff W12) |
 | W9 | Skirmisher withdrawal (f6ce672, skirm_retire_k on): cause was the melee lock (skirmish melee skipped evasion); loose missile foot retires through the nearest interval/flank when formed foot closes inside charge distance + v*60/rof, re-forms 25 m behind. skirm_own 5676->3613, mean 70.09->71.13, inv 0; micro test skirm_retire.rs | skirmisher_withdraw_report.md |
 | W12 | Thermopylae lapping (stopped at token budget): lap_wheel_k built, default 0 (overhang files wheel onto the flank where the ground is free; terrain/neighbour room test; wheel pace not capped by order; foot only). Map width fine (~100-120 m at the wall). Micro lap 0/76 -> 64/76; smoke 15 x 2 at 1: 69.8 -> 71.5, inv 0. Blocked: tests/second_front.rs fails at 1 (handoff). Formed-on-formed enemy overlap ~0 (the screenshot's overlap was the straight curl). New eval diagnostics enemy_ovl, flank_lap | audit/lap_overlap_report.md |
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |

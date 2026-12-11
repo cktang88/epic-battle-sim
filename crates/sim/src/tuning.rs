@@ -1441,7 +1441,7 @@ pub struct Tuning {
     /// whatever the formation: Hastings s2, Breton knights 5 (100 horse, cav_line in 3 ranks,
     /// 33 x 9 m) went 59 x 5.1 -> 159 x 1.9 m in one tick at 10:00 (less than one rank of 3 m
     /// horses), and the re-dress to 33 x 9 m (reshape_to every 15 ticks) was refused for want of
-    /// room for the rest of the fight. visual_defects.md 5, thin_bodies_report.md. 0 = old.
+    /// room for the rest of the fight. visual_defects.md 5, thin_bodies_report.md. 0 = old. On since 2026-12-11.
     pub wedge_depth_k: f32,
     /// (ground_rest_k) 1 = a weapon with `ground_rest` (the Indian bow, set on the ground to draw)
     /// shoots at its rate x (1 - ground wetness), and takes no rain misfire (a bow does not
@@ -3603,7 +3603,7 @@ impl Default for Tuning {
             fire_harm: 0.0,
             fat_target: 2.0,
             reshape_edge_k: 1.0,
-            wedge_depth_k: 0.0,
+            wedge_depth_k: 1.0,
             ground_rest_k: 1.0,
             dust_k: 1.0,
             first_break_k: 1.0,

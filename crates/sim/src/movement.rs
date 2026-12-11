@@ -161,6 +161,11 @@ impl World {
                     e.form_left = 0.0;
                     e.form = e.form_target;
                     e.ranks = match e.spawn_ranks { Some((f, r)) if f == e.form => r.max(1.0), _ => self.reg.formations[e.form].ranks.max(1.0) };
+                    // (the ranks a defile doubled were those of the old formation: the new one
+                    // stands at its own, with none to give back -- Waterloo s1, 1er Ligne 2/2
+                    // deepened at a defile in column, deployed into line3 and then 'restored' it
+                    // rank by rank to a 271 x 1.0 m line one man deep at 13:47; thin_bodies_report.md)
+                    e.phs.defile = 0.0;
                     let mut c = e.clone();
                     self.recompute_dims(&mut c);
                     let fa = self.formed_body(i);
@@ -1302,6 +1307,7 @@ impl World {
         e.facing = wrap_angle(e.facing + sign * std::f32::consts::FRAC_PI_2);
         std::mem::swap(&mut e.width, &mut e.depth);
         e.ranks = files;
+        e.phs.defile = 0.0;
         e.seg = [0.0; NSEG];
         e.cohesion = (e.cohesion - 0.01).max(0.0);
     }
