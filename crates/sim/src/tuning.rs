@@ -2905,6 +2905,18 @@ pub struct Tuning {
     /// the Pavlograd Hussars, Idle 08:02-13:16; Waterloo s1, 1er Leger 1/2 behind the 6e Lanciers,
     /// 11:42-14:28; formation_audit_report.md).
     pub sup_line_k: f32,
+    /// (sup_pass_k) 1 = with sup_line_k, a body of another command standing at its post under a hold
+    /// order is not the line a body on the attack march supports, even when it was drawn up ahead of
+    /// it: a line that will not go forward is passed, through its intervals or round its flank, as the
+    /// second line passes the first (Règlement concernant l'exercice et les manoeuvres de l'infanterie,
+    /// 1 Aug 1791, titre V, 'passage des lignes'; Livy 8.8.9-12, the principes and triarii coming up
+    /// through the intervals of the lines before them). The support stands only behind the line that
+    /// goes on with it: its own command, or a line ahead that is itself attacking or marching.
+    /// Default 1 (idle_target_report.md). 0 = old: it stood behind any friend drawn up ahead of it, for as long as that friend held
+    /// (Waterloo s1, 1er Leger 1/2-2/2 behind Pire's 6e Lanciers on hold, 380 m short of its goal,
+    /// 479 body-min each; Cynoscephalae s1, Legio I triarii behind the tribune's principes on hold;
+    /// idle_target_report.md).
+    pub sup_pass_k: f32,
     /// (keep_arr_k) 1 = a command's order with deploy 'keep' (keep the current arrangement, moved and
     /// turned as a whole) keeps the arrangement its bodies stood in when the order was given: each
     /// body's place across and along the order's front is fixed at the first issue and carried to the
@@ -3598,6 +3610,7 @@ impl Default for Tuning {
             sup_cycle_k: 2.0,
             sup_mutual_k: 2.0,
             sup_line_k: 1.0,
+            sup_pass_k: 1.0,
             keep_arr_k: 0.0,
             keep_dress_k: 0.0,
             refuge_safe_k: 1.0,

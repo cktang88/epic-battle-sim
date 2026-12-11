@@ -2708,6 +2708,10 @@ impl World {
         if o.cmd == e.cmd {
             return true;
         }
+        // (sup_pass_k) another command's body holding its post is not a line going forward
+        if self.tun.sup_pass_k > 0.0 && o.mode == Mode::Hold && matches!(e.mode, Mode::Attack | Mode::Move) {
+            return false;
+        }
         let across = V2::from_bearing(e.dface).perp();
         e.deployed_ahead(o) && (o.dpos - e.dpos).dot(across).abs() < e.width + o.width
     }
