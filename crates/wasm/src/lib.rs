@@ -20,6 +20,7 @@ struct State {
     w: World,
     dots: Option<Dots>,
     packed: Packed,
+    hidden_figures: bool,
     rbuf: Vec<f32>,
     lbuf: Vec<f32>,
     dbuf: Vec<f32>,
@@ -38,7 +39,17 @@ impl State {
         &self.lbuf
     }
 
+    fn restore_figures(&mut self) {
+        if self.hidden_figures {
+            if let Some(d) = &mut self.dots {
+                d.place_survivors(&self.w);
+            }
+            self.hidden_figures = false;
+        }
+    }
+
     fn pack_dots(&mut self) {
+        self.restore_figures();
         if !self.packed.dots {
             if let Some(d) = &self.dots {
                 d.render_with_indices(&self.w, &mut self.dbuf, Some(&mut self.ebuf));
@@ -98,7 +109,7 @@ pub extern "C" fn sim_load(seed: u32, dot_budget: u32) -> i32 {
             }
             let dots = if dot_budget > 0 { Some(Dots::new(&w, dot_budget as usize)) } else { None };
             ST.with(|s| *s.borrow_mut() = Some(State {
-                w, dots, packed: Packed::default(), rbuf: vec![], lbuf: vec![],
+                w, dots, packed: Packed::default(), hidden_figures: false, rbuf: vec![], lbuf: vec![],
                 dbuf: vec![], fbuf: vec![], ebuf: vec![], text: vec![], events_sent: 0,
             }));
             0
@@ -123,6 +134,7 @@ pub extern "C" fn sim_advance(secs: f32) -> f32 {
     with(|st| {
         // Dots may move even if simulation time does not change.
         st.packed = Packed::default();
+        st.restore_figures();
         let t0 = st.w.t;
         st.w.advance(secs);
         let el = (st.w.t - t0).max(st.w.dt);
@@ -131,6 +143,37 @@ pub extern "C" fn sim_advance(secs: f32) -> f32 {
             let n = (el / 2.0).ceil().clamp(1.0, 8.0) as usize;
             for _ in 0..n {
                 d.update(&st.w, el / n as f32);
+            }
+        }
+        st.w.t
+    })
+    .unwrap_or(-1.0)
+}
+
+/// Web playback always advances whole fixed ticks. Zoom affects only the
+/// cosmetic layer. Deaths are recorded on the tick they occur in both modes.
+#[no_mangle]
+pub extern "C" fn sim_ticks(count: u32, figures: bool) -> f32 {
+    with(|st| {
+        if figures {
+            st.restore_figures();
+        }
+        for _ in 0..count {
+            if st.w.ended {
+                break;
+            }
+            st.packed = Packed::default();
+            st.w.step();
+            if let Some(d) = &mut st.dots {
+                if figures {
+                    let n = (st.w.dt / 2.0).ceil().clamp(1.0, 8.0) as usize;
+                    for _ in 0..n {
+                        d.update(&st.w, st.w.dt / n as f32);
+                    }
+                } else {
+                    d.overview(&st.w);
+                    st.hidden_figures = true;
+                }
             }
         }
         st.w.t

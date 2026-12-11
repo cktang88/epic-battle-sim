@@ -59,8 +59,30 @@ impl Dots {
         d
     }
 
-    pub fn update(&mut self, w: &World, dt: f32) {
-        // deaths: kill highest slots so the formation closes up from the rear
+    /// Far views draw cells. Keep the same casualty selection and history
+    /// without integrating tens of thousands of invisible individual springs.
+    pub fn overview(&mut self, w: &World) {
+        self.casualties(w, true);
+    }
+
+    /// Restore individual positions at the occupied cells after an overview.
+    /// Dead slots stay dead and survivors close up as in the spring update.
+    pub fn place_survivors(&mut self, w: &World) {
+        for (i, &(start, n)) in self.range.iter().enumerate() {
+            let range = start as usize..(start + n) as usize;
+            let alive = self.alive[range.clone()].iter().filter(|&&a| a).count() as u32;
+            let mut rank = 0;
+            for di in range {
+                if self.alive[di] {
+                    self.pos[di] = slot_target(w, i, rank, alive, n);
+                    self.vel[di] = V2::ZERO;
+                    rank += 1;
+                }
+            }
+        }
+    }
+
+    fn casualties(&mut self, w: &World, overview: bool) {
         for i in 0..w.els.len() {
             let e = &w.els[i];
             let (s, n) = self.range[i];
@@ -88,12 +110,24 @@ impl Dots {
                         self.alive[di] = false;
                         to_kill -= 1;
                         if self.fallen.len() < self.max_fallen && e.state != MState::Surrendered && !e.left && e.state != MState::Gone {
-                            self.fallen.push((self.pos[di], e.side));
+                            // Hidden positions are stale. Map the casualty's
+                            // fractional file index into today's occupied ranks.
+                            let p = if overview {
+                                let rank = (kk as u64 * alive_now as u64 / n as u64) as u32;
+                                slot_target(w, i, rank, alive_now, n)
+                            } else {
+                                self.pos[di]
+                            };
+                            self.fallen.push((p, e.side));
                         }
                     }
                 }
             }
         }
+    }
+
+    pub fn update(&mut self, w: &World, dt: f32) {
+        self.casualties(w, false);
         let n_el = w.els.len();
         let pos = &mut self.pos;
         let vel = &mut self.vel;
