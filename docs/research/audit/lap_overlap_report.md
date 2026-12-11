@@ -156,6 +156,36 @@ Thermopylae: flank lap 0.07 -> 0.25, overlap 0. In the wider part (x 1100-1300) 
 open flank. At the wall the Thespians' flank on the cliff side (cliff within 10 m, a hazarabam 14 m deep) is not
 lapped, which is the frontal fight Herodotus' narrows imply.
 
+## One-sided cliffs and lulls
+
+`tests/lap_cliff.rs` puts a cliff beside just one flank of the narrow block in
+`lap_open.json`. The block faces north and its attacker faces south. A western cliff
+should stop the attacker's right wing and leave its left wing free to turn east of the
+block. An eastern cliff should have the opposite effect. Both controls check the actual
+movement cost on each flank before checking the first wheel.
+
+At first contact (168 s) the blocked wing turned in both cases. `overhang_wrap` measured
+the overhang in the attacker's coordinates and checked the same sign in the defender's
+coordinates. The two right axes point in opposite directions. The room check now uses
+the sign of their dot product to select the corresponding strip. Both mirrored controls
+pass. This changes only the existing opt-in foot wheel. The default remains
+`lap_wheel_k=0`.
+
+The open and narrow controls in `tests/lap_overlap.rs` also pass. The open case engaged
+34 of 68 eligible sides with the wheel on and 0 of 68 with it off. Between two cliffs
+there were no eligible sides and no laps. All three runs measured zero hostile overlap.
+The historical results above predate the correction.
+
+**A separate lull problem remains.** A two-body probe of `lap_open.json` with
+`lap_wheel_k=1` and `recharge_k=1` intersected the attacking cells with the two flank
+strips every tick. Both strips were occupied at 468 s and empty at 470 s. The same
+pair remained in contact at a 0.500 m gap with 76 s of lull left. The wheel angle
+fell from 0.801 to 0.784 radians as `melee_phase` skipped the paused pair and the
+next tick unwound both wings. Holding the existing angles only during that second
+adjacent pause kept both strips occupied without any wrap blows. This diagnostic
+hold is outside the simulator. A general fix needs to track the opponent on each wing
+and release it when contact ends or the strip becomes blocked.
+
 ## Open, next
 
 - Agincourt s2 French win: belongs to W11 (Agincourt). With the wheel the English battles lap the French columns;

@@ -3659,11 +3659,12 @@ impl World {
                 }
                 true
             };
-            // x's left (u < 0) is y's right as they face each other, and the other way round
-            if left > 0.0 && !room(-1.0, left) {
+            // Project the attacker's right axis onto the defender's.
+            let right_side = if xo.right.dot(yo.right) < 0.0 { -1.0 } else { 1.0 };
+            if left > 0.0 && !room(-right_side, left) {
                 left = 0.0;
             }
-            if right > 0.0 && !room(1.0, right) {
+            if right > 0.0 && !room(right_side, right) {
                 right = 0.0;
             }
         }
