@@ -13,11 +13,11 @@ open items are in Handoffs.
 | Worker | One item | Report |
 |---|---|---|
 | W16 (cloud) | visual_defects #5 thin: close-order bodies in under half their ranks (Waterloo columns 130 x 3.5 m) | audit/thin_bodies_report.md |
+| W9 | Skirmisher withdrawal (f6ce672, skirm_retire_k on): cause was the melee lock (skirmish melee skipped evasion); loose missile foot retires through the nearest interval/flank when formed foot closes inside charge distance + v*60/rof, re-forms 25 m behind. skirm_own 5676->3613, mean 70.09->71.13, inv 0; micro test skirm_retire.rs | skirmisher_withdraw_report.md |
 | W12 | Thermopylae lapping (stopped at token budget): lap_wheel_k built, default 0 (overhang files wheel onto the flank where the ground is free; terrain/neighbour room test; wheel pace not capped by order; foot only). Map width fine (~100-120 m at the wall). Micro lap 0/76 -> 64/76; smoke 15 x 2 at 1: 69.8 -> 71.5, inv 0. Blocked: tests/second_front.rs fails at 1 (handoff). Formed-on-formed enemy overlap ~0 (the screenshot's overlap was the straight curl). New eval diagnostics enemy_ovl, flank_lap | audit/lap_overlap_report.md |
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |
 
 | W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy | audit/detached_rally_report.md |
-| W9 (cloud) | Skirmishers engulfed by formed foot and retiring through their own line (Cannae): skirm_melee + skirm_own counters, skirm_retire_k with gap/flank route (done, on; leftover skirm_own queued) | audit/skirmisher_withdraw_report.md |
 
 ## TODO (future work: not being worked on)
 
@@ -29,6 +29,7 @@ their items, and everything below is future work for a later session, one worker
 - Flip lap_wheel_k (W12; smoke +1.7): first fix second_front.rs at k1 (the frontal mass laps the legion; fix the layout or the wrap extent). lap_overlap_report.md.
 
 - Flip abreast_room_k and exchange_give_k (W15, built, tested, off): trace Agincourt (French no longer lose heart for ground given and grind the archers down), Leuctra, Austerlitz, Waterloo; then flip. Source the yield pace (push_speed). cannae_yield_report.md s6-8.
+- Skirmishers advancing OUT through their own line still overlap it (most of the remaining skirm_own; skirmisher_withdraw_report.md).
 - Cannae s2: routed Balearic slingers run back through the crescent (Gauls cohesion 1.0 -> 0.52 in 4 s) and break the centre: skirmisher/flee path (W9/W14 if not covered).
 
 - Pydna river guard: obj_taken re-tasking sends it into Perseus' horse, against Livy 44.42.2 (k_cav_never, grade A); comes from the existing obj_taken re-tasking, not obj_next_k (W17 checked; silence_audit.md).
