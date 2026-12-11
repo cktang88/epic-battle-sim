@@ -5,25 +5,29 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
-## Active (2026-12-09 07:45 UTC: "build it right" program, see WORKFLOW.md adoption rule)
+## Active (2026-12-11, lean mode: audit/token_efficiency.md; at most 3 workers, one item each)
 
-The user's direction:
-- switch on every off switch that is a correct mechanism, debugged rather than score-gated;
-- remove fudges and compensations, accepting a temporary fidelity loss;
-- scope a mechanism by a sourced era, culture or troop attribute where it really applies only to some armies.
+All earlier workers stopped at the weekly usage limit on 2026-12-09 13:40 UTC. Their lists are in Done below, and their
+open items are in Handoffs.
 
-Each session owns the switches listed below. When it flips one on, it pushes to main promptly; the others rebase
-and measure against the new main.
+| Worker | One item | Report |
+|---|---|---|
+| W1 (cloud) | Speed up the 15-battle smoke check 2x, results byte-identical | audit/token_efficiency.md "Smoke-check speed" |
+| W2 (cloud) | Leuctra fell from ~81 to ~60 at defaults on 2026-12-09: bisect, root cause, general fix | cannae_exchange_report.md (new section) |
+| W3 (cloud) | Pharsalus fell 84.3 to 74.5 between 82e7aaa and 986a20a: bisect, root cause, general fix | audit/pharsalus_drop_report.md |
 
-| Session | Workstream | Owns (do not touch elsewhere) | Report |
-|---|---|---|---|
-| S1 fudges | Inventory every unsourced multiplier, calibration constant, era or class factor, per-unit or per-scenario stat compensation and timing crutch now ON. Then remove or re-derive each, one commit per item | Non-switch constants in tuning.rs, data/*.json and scenarios/*.json that are compensations; the inventory file | audit/fudge_inventory.md |
-| C2 hold and fugitives, Hastings (coordinator's agent; S2 awaits the user's go-ahead) | Debug, then flip: hold_station_k, helpless_geo_k, router_geo_k, lead_size_k, lead_harness_k, respite_k, lull_hold_k, safety_k, unwilling_stick_k, router_mor_k | Those switches; Hastings scenario | audit/circ_hastings_report.md |
-| C3 morale and the army break (coordinator's agent; S3 awaits the user's go-ahead) | Debug, then flip: strike_room_k, break_news_k, break_word_k, reserve_foe_k, eleph_crew_k, chief_rally_k, wing_pursuit_k, recall_rear_k, last_stand_k, elite_src_k, last_line_k, win_rec_k | Those switches; the army-break rule; Zama scenario | audit/army_break_report.md |
-| S4 push and melee (Cannae) | Debug, then flip: pack_push_k (gate running), lat_push_k (overlap bug), lat_lean_k, depth_phys_k (replaces depth_k, delete the loser), near_level_k, klisis_k, cleft_k, rush_k, second_front_k, face_k | Those switches; melee exchange inputs; Cannae scenario | audit/cannae_exchange_report.md |
-| C6 fire, ground, and the dead switches (coordinator's agent; S6 awaits the user's go-ahead) | Merge rev_slope_k into graze_k, merge eff_range_k with the half-hit range, then debug and flip with prone_k. Re-test the old geometry fixes on the lattice (cof_k, fire_ranks_k, offmap_pursuit_k, line_face_k, line_charge_k, slot_width_k, pursuit_anchor_k, dress_abreast_k, relief_pass_k): flip the right ones, delete the rest. Delete the superseded and half-built switches (README group 3). Decide field_wounded_k, foot_pursuit_k, unans_harm_k, bout_shock_k, elite_rally_k | Those switches | audit/switch_debug_fire_dead_report.md |
-
-Earlier aims, now context rather than workstreams: the disposition and contact analysis (audit/where_points_go.md).
+Queue (next items, one worker each):
+- Zama horse fight: Laelius loses it, and the Numidians are destroyed rather than driven off.
+- horse_return test (ignored).
+- line_face_k/line_charge_k cell overlap (4.7 m in interp_cannae_crush).
+- m_unanswered fudge (Cowpens), then re-judge mor_relax.
+- press_order_k scope at Cannae (Varro closed the intervals).
+- Hastings real slope: the wall holds; slope_phys_k is on.
+- unwilling_stick_k flip (Leuctra allies), then second_front_k.
+- Austerlitz turn reach: the 4th Column's staying power, Columns marching past the villages, obj_taken ignoring a newer parent order.
+- keep_dress_k and keep_arr_k (Cynoscephalae -8).
+- cleft_k/rush_k micro tests on a disordered hedge.
+- Clock crutches at Waterloo, Austerlitz, Pydna, Cynoscephalae.
 
 ## Done
 
