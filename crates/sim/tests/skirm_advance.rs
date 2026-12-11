@@ -245,3 +245,47 @@ fn a_blocked_waypoint_cannot_put_fire_ahead_of_the_men() {
         }
     }
 }
+
+#[test]
+fn retirement_clears_a_reserve_on_the_way_to_the_reforming_point() {
+    for separation in [None, Some(25.), Some(32.), Some(40.), Some(60.), Some(90.)] {
+        let mut spec = fixture(1000., 120, 800);
+        spec["oob"][0]["units"][0]["at"][1] = 1275.into();
+        spec["oob"][2]["units"][0] = json!({
+            "type":"greek_hoplite", "name":"foe", "men":800, "count":1,
+            "facing":180, "formation":"hoplite_phalanx", "ranks":8, "at":[1000,1215]
+        });
+        if let Some(offset) = separation {
+            let mut reserve = spec["oob"][1]["units"][0].clone();
+            reserve["name"] = "reserve".into();
+            reserve["at"][1] = (1325. + offset).into();
+            reserve["men"] = 2400.into();
+            spec["oob"][1]["units"].as_array_mut().unwrap().push(reserve);
+        }
+        let mut w = world(spec);
+        let mut evaded = false;
+        while w.t < 150. {
+            w.step();
+            let e = &w.els[0];
+            let cells = w.pieces(0);
+            let centre = cells.iter().fold(V2::ZERO, |p, c| p + V2::new(c[0], c[1])) * (1.0 / cells.len() as f32);
+            assert!(e.obb().contains(centre), "at t={} screen separated from its men", w.t);
+            evaded |= e.act == Act::Evading;
+            assert_ne!(e.act, Act::Melee);
+            if e.act == Act::Idle {
+                assert!(cells.iter().all(|p| p[1] > 1329.));
+            }
+        }
+        let e = &w.els[0];
+        assert!(evaded);
+        assert_eq!(e.act, Act::Idle);
+        assert!(e.skirm_gate.is_none());
+        assert!(e.skirm_back.is_some());
+        assert!(e.pos.dist(e.goal) < 3.);
+        assert!(w.els[1..w.els.len() - 1].iter().all(|line| e.obb().gap(&line.obb()) >= -0.25));
+        // A reserve well behind the re-forming ground cannot force the long detour.
+        let near = separation.is_some_and(|offset| offset <= 60.);
+        assert_eq!((e.pos.x - 1000.).abs() > 100., near);
+        assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
+    }
+}

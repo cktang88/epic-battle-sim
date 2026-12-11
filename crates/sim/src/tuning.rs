@@ -245,12 +245,14 @@ pub struct Tuning {
     /// from a skirmish melee to do so. Cavalry still catches it (the cavalry evasion is
     /// unchanged). 0 = only the 70 m centre-of-mass evasion, which a body in melee never runs.
     pub skirm_retire_k: f32,
-    /// At 1, loose missile foot on an outward skirmish march under lattice_k 3
-    /// advances with its occupied cells and goes around a closed friendly line.
+    /// Experimental at 1 under lattice_k 3. Loose missile foot follows its
+    /// occupied cells, rounds a closed friendly line on the way out and
+    /// checks the ground it needs to re-form when evading. Ordered retreats
+    /// and relief passages retain their own rules.
     /// Livy 30.33.3 and Polybius 15.9.9 describe light foot using intervals.
     /// Without the fit, slingers behind a friendly line can shoot from a frame
-    /// 224 m ahead of their men (skirmisher_advance_report.md). 0 keeps the
-    /// original march while the moving-line cases are checked.
+    /// 224 m ahead of their men. Keep 0 while evasion can stall among
+    /// friendly reserves (skirmisher_advance_report.md).
     pub skirm_advance_k: f32,
     /// 1 = ha_standoff (stand-off at bowshot, no gallop disorder for the loose swarm, foot it can
     /// outride is no flank threat) applies to horse archers only -- a bow that outranges the foot's

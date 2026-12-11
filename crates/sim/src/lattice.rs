@@ -913,10 +913,10 @@ impl World {
             // ground, the tick's pace), and its slots with it, so the next tick does not carry the
             // cells by it again
             for i in 0..nb {
-                // Outward screens follow their occupied cells too. lattice_loose_walk
-                // holds those cells off a formed friend. Leaving the frame free would
-                // put the screen's firing position ahead of the men.
-                if !self.lat.live[i] || self.lat.n[i] == 0 || (!latb[i] && !self.outward_screen(i)) {
+                // lattice_loose_walk holds these screens off formed friends.
+                // Their frame must follow the men on either leg or a screen
+                // can finish retiring or open fire while still behind a line.
+                if !self.lat.live[i] || self.lat.n[i] == 0 || (!latb[i] && !self.fit_loose_screen(i)) {
                     continue;
                 }
                 let (s0, n) = (self.lat.start[i] as usize, self.lat.n[i] as usize);

@@ -63,12 +63,11 @@ and fire began at 294 s. The unobstructed control retained 112 s and 270 s.
 Additional checks passed for open and closed intervals, a moving friend, explicit
 waypoints, replacement retreat orders, relief and evasion.
 
-That trial could also leave a stationary box behind marching cells. A different
-trial, available with `skirm_advance_k=1` at `lattice_k=3`, keeps the detour and
-uses the existing `fit_frame` after the loose cells move. It applies to loose
-missile foot moving outward under Skirmish orders. Evasion, retirement and
-relief retain their passage rules. Explicit waypoints take precedence over
-the detour. With a waypoint straight through the closed line at (1000, 1150),
+That trial could also leave a stationary box behind marching cells. A second
+trial kept the detour and used the existing `fit_frame` after the loose cells
+moved. It applied only to loose missile foot moving outward under Skirmish
+orders. Explicit waypoints take precedence over the detour. With a waypoint
+straight through the closed line at (1000, 1150),
 the slingers now stay with their cells behind the line and do not fire during
 the 300 s test. All eight layouts without that waypoint reached firing position.
 The tests also cover two moving friendly blocks and a moving target.
@@ -77,11 +76,35 @@ The tests also cover two moving friendly blocks and a moving target.
 cargo test -p battlesim --test skirm_advance
 ```
 
+## Experimental switch, off by default
+
+With `skirm_advance_k=1` and `lattice_k=3`, the frame follows the occupied cells
+of loose missile foot through evasion, re-forming and firing as well as on
+the outward march. The fit respects pace, terrain and collision limits.
+Fleeing, relief and explicit Withdraw, LeaveField or Feint orders are exempt.
+Only the outward march uses the new detour. For an automatic retirement,
+the nearest line still sets the distance to fall back. The choice of opening
+also considers formed friends between that line and the rear of the space
+needed to re-form. This assumes a straight final leg and the positions of
+friends when the route is chosen.
+
+For the reserve test move the slingers to (1000, 1275), replace the enemy
+with 800 held hoplites at (1000, 1215), and put a second friendly line of
+2,400 hoplites at (1000, 1350). The original opening at x 1071 clears only
+the first line. At 60 s the slingers went Idle beyond the reserve while all
+their cells remained in front of it. Fitting the frame alone left them
+Evading at 150 s. Checking both lines moved the gate to x 1161. The slingers
+re-formed at 92 s and the mean cell position stayed within 0.02 m of the
+frame centre. The test covers reserve offsets of 25, 32, 40 and 60 m.
+No reserve and a reserve 90 m back both retain the shorter route.
+
 ## Cannae with cell positions
 
-Compare `b5f8e42` with just the outward change on that revision. Both runs used
-seed 2 and stopped at 07:40. For the trial use the command below. For the
-baseline omit `BSIM_TUNE` and save a separate snapshot file.
+The three runs used `b5f8e42`, first alone, then with only the outward
+change from `ab0ab2a`, then with the broader experimental fit and reserve
+check. Each used seed 2 and stopped at 07:40. To repeat the experiment
+use the command below. For the baseline omit `BSIM_TUNE` and save a
+separate snapshot file.
 
 ```sh
 BSIM_SNAP_OUTLINE=1 BSIM_TUNE='{"skirm_advance_k":1}' battlesim run scenarios/cannae.json \
@@ -91,22 +114,37 @@ BSIM_SNAP_OUTLINE=1 BSIM_TUNE='{"skirm_advance_k":1}' battlesim run scenarios/ca
 Count each active, non-fleeing `skirmish` body once per snapshot. Overlap means
 more than 0.25 m penetration of any active friendly sword order, manipular, deep
 mass or cavalry line box. Outside means the mean of the body's `cl` positions
-lies outside its box. Distance is from that mean to the reported centre. Each
-entry gives baseline then trial, using rounded snapshot positions.
+lies outside its box. Distance is from that mean to the reported centre.
+Positions are rounded in the snapshots.
 
-| Action | Samples | Overlap | Outside | Mean distance (m) | Peak distance (m) |
-|---|---:|---:|---:|---:|---:|
-| All | 2,087 → 2,072 | 459 → 402 | 325 → 261 | 18.60 → 15.86 | 317.7 → 417.0 |
-| Moving | 205 → 276 | 86 → 102 | 83 → 63 | 63.41 → 39.76 | 317.7 → 375.5 |
-| Firing | 893 → 896 | 22 → 106 | 32 → 46 | 3.30 → 3.55 | 116.0 → 69.1 |
-| Evading | 216 → 173 | 102 → 82 | 72 → 80 | 45.08 → 78.48 | 308.5 → 417.0 |
+| Action | Run | Samples | Overlap | Outside | Mean distance (m) | Peak distance (m) |
+|---|---|---:|---:|---:|---:|---:|
+| All | Baseline | 2,087 | 459 | 325 | 18.60 | 317.7 |
+| All | Outward only | 2,072 | 402 | 261 | 15.86 | 417.0 |
+| All | Experiment | 1,885 | 182 | 93 | 3.82 | 51.6 |
+| Moving | Baseline | 205 | 86 | 83 | 63.41 | 317.7 |
+| Moving | Outward only | 276 | 102 | 63 | 39.76 | 375.5 |
+| Moving | Experiment | 179 | 4 | 0 | 0.51 | 11.6 |
+| Firing | Baseline | 893 | 22 | 32 | 3.30 | 116.0 |
+| Firing | Outward only | 896 | 106 | 46 | 3.55 | 69.1 |
+| Firing | Experiment | 838 | 7 | 1 | 0.23 | 20.7 |
+| Evading | Baseline | 216 | 102 | 72 | 45.08 | 308.5 |
+| Evading | Outward only | 173 | 82 | 80 | 78.48 | 417.0 |
+| Evading | Experiment | 271 | 112 | 54 | 12.65 | 51.6 |
 
-Both runs completed 2,100 ticks with zero invariant violations. Relief
-exemptions rose from 9 to 158. Only cavalry had sampled passage flags. The
+All three runs completed 2,100 ticks with zero invariant violations. Relief
+exemptions were 9, 158 and 70. Only cavalry had sampled passage flags. The
 box counts alone do not establish collisions or shots fired.
 
-Keep the trial off by default. Firing overlaps rose, and a screen can begin
-its next advance already far from its cells. At 07:17 Velites 3 was evading
-371 m from its cells. Thirty seconds later it was moving 375 m from them.
-Velites 2 reached 417 m while evading. Check the transition through evasion
-and the return to fire before enabling this rule.
+The outward change alone left a screen starting its advance far from its
+cells. At 07:17 Velites 3 was evading 371 m from its cells. Thirty seconds
+later it was moving 375 m from them. Velites 2 reached 417 m while evading.
+
+**Unresolved stalls.** Count a 30 s interval when both samples show Evading,
+the centre moves less than 3 m and the final goal is over 10 m away. Counts
+rose from 34 in the baseline and 11 in the outward trial to 110 in the
+experiment. Of those 110, 80 ended in enemy contact, including 72 with
+formed enemies. Velites 4 was pinned by Gauls for nine minutes. The other
+30 ended with a friendly box overlap and no enemy contact. Balearic
+slingers 4 accounted for 26 of them among the rear Iberians and Gauls.
+Check how a retreat adapts to moving reserves before enabling the switch.

@@ -556,9 +556,17 @@ impl World {
         let Some(&first) = friends.iter().filter(|f| f.0 - f.1 > -0.5 * e.depth && (f.2.abs() - f.3) < 150.0).min_by(|a, b| (a.0 - a.1).partial_cmp(&(b.0 - b.1)).unwrap()) else {
             return Some((None, e.pos + away * 180.0));
         };
-        let line: Vec<&(f32, f32, f32, f32)> = friends.iter().filter(|f| (f.0 - first.0).abs() < first.1 + f.1 + 15.0).collect();
+        let mut line: Vec<&(f32, f32, f32, f32)> = friends.iter().filter(|f| (f.0 - first.0).abs() < first.1 + f.1 + 15.0).collect();
         let front = line.iter().map(|f| f.0 - f.1).fold(f32::MAX, f32::min);
         let back = line.iter().map(|f| f.0 + f.1).fold(f32::MIN, f32::max);
+        // The first line fixes how far back to re-form. A second line may
+        // block the file between the gate and the space needed to re-form.
+        // Choose an opening clear for the whole leg.
+        if self.fit_loose_screen(i) {
+            let rear = back + 25.0 + e.depth;
+            line.clear();
+            line.extend(friends.iter().filter(|f| f.0 + f.1 >= front && f.0 - f.1 <= rear));
+        }
         // its intervals and flanks: the lateral spans the line leaves open
         let mut spans: Vec<(f32, f32)> = line.iter().map(|f| (f.2 - f.3, f.2 + f.3)).collect();
         spans.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
@@ -3185,13 +3193,21 @@ impl World {
         None
     }
 
+    /// Keep the frame with the men through evasion, re-forming and firing.
+    /// Relief and ordered retirement retain their own passage rules.
+    pub(crate) fn fit_loose_screen(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        self.tun.skirm_advance_k > 0.0 && self.tun.lattice_k >= 3.0
+            && self.loose_men(i) && self.missile_screen(i)
+            && !matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint)
+            && !self.relief_passing(i) && !e.state.fleeing()
+    }
+
     /// A loose missile screen going out under its own skirmish order.
     /// Relief, retirement and evasion have their own passage rules.
     pub(crate) fn outward_screen(&self, i: usize) -> bool {
         let e = &self.els[i];
-        self.tun.skirm_advance_k > 0.0 && self.tun.lattice_k >= 3.0 && e.mode == Mode::Skirmish && e.act == Act::Moving
-            && e.skirm_back.is_none() && self.loose_men(i) && self.missile_screen(i)
-            && !self.relief_passing(i)
+        e.mode == Mode::Skirmish && e.act == Act::Moving && e.skirm_back.is_none() && self.fit_loose_screen(i)
     }
 
     /// (retire_round_k) A body falling back under orders whose way to its retirement point is crossed
