@@ -81,7 +81,7 @@ Micro test `crates/sim/tests/flee_clear.rs`:
 
 ## 3. What the flee_into counter counts
 
-The counter `flee_into` (realism_audit.py) counts a moving fugitive (more than 5 m in 60 s) whose
+The original counter `flee_into` used for §4 counts a moving fugitive (more than 5 m in 60 s) whose
 displacement lies within 60 deg of the bearing to the nearest formed enemy within 300 m. Two things inflate
 it:
 - **Jitter.** Fugitives wedged between their own second line and the enemy move 5-15 m a minute in random
@@ -95,7 +95,7 @@ it:
 So each run is also measured as `onto`: a run of at least 15 m a minute whose 300 m line of flight meets the
 box of a formed enemy body. The box is widened as in clear_flight. The enemy must stand more than 50 m off,
 edge to edge, and must not be Pursuing or Charging (a pursuer at the fugitives' heels moves with them). The
-script `onto2.py` is a scratch probe and is not committed. Its logic is this paragraph.
+original `onto2.py` was a scratch probe. Section 7 describes the maintained version in the audit.
 
 ## 4. Results (15 battles, seeds 1/2)
 
@@ -152,8 +152,7 @@ Score (2 seeds, information): mean 77.06 -> 76.71. Moves of 2-3.5 points are wit
   in flight (`gallop_blow_s`, the blown cap in movement.rs), not the flight heading, so it is left to W4.
 - One Shaken body at Pharsalus s1 still reaches y = -14 at 09:34 (one snapshot). It moved by some path other
   than `displace` (the lattice frame fit or a reshape). Not traced.
-- The audit's `flee_into` should drop the sub-15 m moves (jitter) and report `onto` beside the cone, so
-  that it targets the defect itself.
+- The audit now filters jitter and reports `onto` beside the cone (§7).
 
 ## 6. Mounted flight and wind at Zama (2026-12-11)
 
@@ -199,3 +198,40 @@ farther south at level 1. The second flight accounts for the extra contact (4 ve
 Body 4 was destroyed and 8 surrendered in both. Off-map pursuit can still change losses. Check
 the second pursuit of body 6, the returning cavalry (`k_cav_rear`) and additional seeds before
 adopting the wind change.
+
+## 7. Flight diagnostics in the snapshot audit
+
+[realism_audit.py](../../../scripts/analysis/realism_audit.py) reports `flee_into_pct` and
+`onto_pct` over the same moving fugitives. Match by body ID, require positive strength and
+Routing or Broken at both ends, and keep displacement of at least 0.25 m/s. Use consecutive
+snapshot times `t` in seconds. Skip duplicate or decreasing times and use `--every` only when
+times are absent. A 60 s interval needs 15 m of movement, a 30 s interval 7.5 m.
+
+- `flee_into` still tests the 60° cone to the nearest formed enemy within 300 m.
+- `onto` projects the displacement direction 300 m forward from the current position. Test
+  every formed enemy except those Charging or Pursuing or within 50 m by the audit's
+  unpadded separating-axis gap. Expand each edge of the oriented enemy box by 10 m plus
+  half the fugitive frontage capped at 30 m, as in `flight_foes`. Count the first intersection
+  once per fugitive. The enemy centre can be beyond 300 m. A flag predicts a possible
+  encounter if the heading continues and the obstacle stays put.
+
+Run from the repository root with a CLI snapshot file. In `--detail`, the final number is
+metres to the enemy centre for the cone or to entry into the padded box for `onto`.
+
+```sh
+python3 scripts/analysis/realism_audit.py pharsalus.jsonl --every=60 --detail
+python3 scripts/analysis/test_flight_audit.py
+```
+
+Saved 60 s snapshots from `492e49d` have one final 58 s interval each. Applying the flight
+diagnostics to those records gives the following counts. The old cone percentages in §4
+used a different movement threshold.
+
+| Saved replay | Eligible intervals across bodies | Cone hits | Box hits | Both |
+|---|---:|---:|---:|---:|
+| [Pharsalus seed 1](detached_rally_report.md) through 12:00 | 742 | 16 (2.16%) | 7 (0.94%) | 0 |
+| [Cannae seed 2](thin_bodies_report.md) through 10:16 | 1,898 | 37 (1.95%) | 42 (2.21%) | 20 |
+
+At Pharsalus 07:40 the flight of Pompeian horse 10 projects onto Six cohorts (4th line) 4
+after 90 m, outside the cone test. At Cannae 07:15 both tests flag Velites 2 heading toward
+Spanish & Gallic horse 7, with the centre 273 m away and the projected entry at 217 m.

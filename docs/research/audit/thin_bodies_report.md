@@ -134,7 +134,22 @@ The earlier 117 × 14 m observation alone cannot identify the cause. A turn by f
 One doubling of that front gives 8 ranks at 1.8 m, or 117 × 14.4 m. The snapshot's
 `r0` would still be 32. This turn did not occur in the replay.
 
-A synthetic snapshot exposed a separate precision issue. At 117 m wide with `r0=16`,
-`realism_audit.py` accepts 14.4 m but flags the same depth written as a CLI float
-(`14.399999618530273`). It correctly flags 14.3 m. Compare depths at the snapshot's
-0.1 m precision in a follow-up. This replay changed no simulation or scoring rules.
+## Snapshot precision
+
+At 117 m wide with `r0=16`, the old audit accepted 14.4 m but flagged the same depth
+written as a CLI float (`14.399999618530273`). The audit now compares the observed
+depth and half the ordered depth in integer decimetres. It follows the simulator's
+single-precision multiplication and the rounding in `write_snap`, including values
+close to a half-decimetre boundary. A depth of 14.3 m still counts as thin.
+
+The reference remains the ordered rank count `r0`, or the formation default in older
+snapshots. At 32 ordered ranks the same 14.4 m still counts as thin. An active formation
+change (`fx`) remains excluded. The snapshot contains no separate record of a completed
+turn by files. Distinguishing that case needs an explicit record of the revised order.
+Inferring it from the measured depth would hide genuine thinning.
+
+The old and new predicates both found zero hits in the 36,939 eligible observations
+from the saved seed 2 replay above. Four synthetic JSONL tests cover rounding, ordered
+ranks, the width threshold and eligibility. Run them from the repository root with
+`python3 -m unittest scripts.analysis.test_thin_bodies`. This change affects the audit
+only. The simulation and scoring rules are unchanged.

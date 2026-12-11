@@ -53,17 +53,19 @@ Flags things that cannot happen on a real field, independent of the score:
             own (body-snapshots per snapshot; detached_pct: share of formed body-snapshots)
   offmap    formed bodies with their centre more than 5 m outside the map (needs --scen): a Steady or
             Wavering body that gave ground or marched off the edge and stays there, unseen (offmap_pct)
-  thin      close-order bodies over 100 m wide standing in fewer than half their formation's ranks (depth /
-            rank_d < ranks / 2): a 400-700 m line one man or one horse deep (per snapshot; thin_pct: share)
-  flee_into fugitives (Routing or Broken in two consecutive snapshots, moved > 5 m) running toward the
-            nearest formed enemy within 300 m (displacement within 60 deg of the bearing to it);
-            flee_into_pct: share of moving fugitive body-snapshots
+  thin      close-order bodies over 100 m wide below half their ordered depth, compared at the snapshot's
+            0.1 m precision. Excludes formation changes in progress (per snapshot, thin_pct gives the share).
+  flee_into fugitives running toward the nearest formed enemy within 300 m (within 60 deg)
+  onto      the next 300 m along the flight heading meets a formed enemy's padded footprint
+            more than 50 m away, excluding enemies Charging or Pursuing. Both percentages count
+            bodies Routing or Broken in consecutive snaps moving at least 0.25 m/s, using the
+            difference in snapshot t (seconds) or --every for records without timestamps
   rally_near bodies Routing/Broken in one snapshot and formed in the next (a rally) standing within 150 m
             (gap) of a formed enemy (visual_defects.md #6), not counting rallies inside the command's or
             side's refuge (with --scen; attested: Arrian 5.17.2); rally_near_pct: share of rallies
 Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--scen=SCENARIO.json] [--detail]
 """
-import json, math, sys, itertools, collections, os
+import json, math, sys, itertools, collections, os, struct
 
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'crates', 'sim', 'data')
 FORMS = {}
@@ -172,6 +174,26 @@ def kind(e):
     return None
 
 
+def _f32(x):
+    return struct.unpack('f', struct.pack('f', x))[0]
+
+
+def _snapshot_dm(depth):
+    """Positive depths as integer decimetres, matching write_snap's f32 multiply and round."""
+    return math.floor(_f32(_f32(depth) * 10) + 0.5)
+
+
+def thin_body(e, formation):
+    """Compare an eligible body with its ordered depth, independent of its observed footprint."""
+    if e['w'] <= 100:
+        return False
+    # The engine multiplies f32 ranks and rank spacing. At a half-decimetre boundary even
+    # doing this product in double precision can move the reference to the next snapshot bin.
+    ranks = e.get('r0', formation['ranks'])
+    floor = 0.5 * _f32(ranks) * _f32(formation['rank_d'])
+    return _snapshot_dm(e['d']) < _snapshot_dm(floor)
+
+
 def elems(e):
     """The ground an elephant or chariot body's beasts stand on (phys.rs occ)."""
     f = FORMS[e['fm']]
@@ -254,6 +276,24 @@ def formed(e):
     return e['st'] not in FLEE and e['fm'] not in LOOSE and e['fm'] != 'battery' and e['m'] > 0
 
 
+def segment_entry(ax, ay, bx, by, body, pad=0.0):
+    """Fraction along AB where it first meets the padded oriented box, or None."""
+    x, y, fx, fy, rx, ry, hw, hd = obb(body)
+    lo, hi = 0.0, 1.0
+    for ux, uy, h in ((rx, ry, hw + pad), (fx, fy, hd + pad)):
+        start = (ax - x) * ux + (ay - y) * uy
+        delta = (bx - ax) * ux + (by - ay) * uy
+        if abs(delta) < 1e-6:
+            if abs(start) > h:
+                return None
+            continue
+        a, b = sorted(((-h - start) / delta, (h - start) / delta))
+        lo, hi = max(lo, a), min(hi, b)
+        if lo > hi:
+            return None
+    return lo
+
+
 def screened(e, o, E):
     """Is o screened from e by a formed friend of e (other than e) across the segment between their centres?"""
     ax, ay, bx, by = e['x'], e['y'], o['x'], o['y']
@@ -261,24 +301,49 @@ def screened(e, o, E):
     for k in E:
         if k is e or k is o or k['s'] != e['s'] or abs(k['x'] - mx) > r or abs(k['y'] - my) > r:
             continue
-        f = math.radians(k['f']); rx, ry, fx, fy = math.cos(f), math.sin(f), math.sin(f), -math.cos(f)
-        hw, hd = k['w'] / 2, max(k['d'], 1.0) / 2
-        u0, v0 = (ax - k['x']) * rx + (ay - k['y']) * ry, (ax - k['x']) * fx + (ay - k['y']) * fy
-        u1, v1 = (bx - k['x']) * rx + (by - k['y']) * ry, (bx - k['x']) * fx + (by - k['y']) * fy
-        t0, t1, ok = 0.0, 1.0, True
-        for p0, p1, h in ((u0, u1, hw), (v0, v1, hd)):
-            d = p1 - p0
-            if abs(d) < 1e-6:
-                if abs(p0) > h:
-                    ok = False; break
-            else:
-                ta, tb = sorted(((-h - p0) / d, (h - p0) / d))
-                t0, t1 = max(t0, ta), min(t1, tb)
-                if t0 > t1:
-                    ok = False; break
-        if ok:
+        if segment_entry(ax, ay, bx, by, k) is not None:
             return True
     return False
+
+
+def flight_samples(previous, current, formed_bodies, every):
+    """Yield each moving fugitive once, with its cone and first box hits (body, metres)."""
+    t0, t1 = previous.get('t'), current.get('t')
+    dt = t1 - t0 if t0 is not None and t1 is not None else every
+    if not math.isfinite(dt) or dt <= 0:
+        return
+    fleeing = ('Routing', 'Broken')
+    old = {p['i']: p for p in previous['els'] if p['st'] in fleeing and p['m'] > 0}
+    for e in current['els']:
+        p = old.get(e['i'])
+        if p is None or e['st'] not in fleeing or e['m'] <= 0:
+            continue
+        x, y = e['x'], e['y']
+        dx, dy = x - p['x'], y - p['y']
+        distance = math.hypot(dx, dy)
+        if distance < 0.25 * dt:
+            continue
+        # Project from the current centre as in tactics.rs flight_clearance.
+        reach = 300.0
+        bx, by = x + reach * dx / distance, y + reach * dy / distance
+        pad = min(e['w'] / 2, 30.0) + 10.0
+        nearest = reach
+        cone = onto = None
+        for o in formed_bodies:
+            if o['s'] == e['s']:
+                continue
+            ox, oy = o['x'] - x, o['y'] - y
+            d = math.hypot(ox, oy)
+            if d < nearest:
+                nearest = d
+                cone = (o, d) if ox * dx + oy * dy > 0.5 * d * distance else None
+            # A wide line can cross the heading even when its centre is beyond 300 m.
+            if o['a'] in ('Charging', 'Pursuing') or d > reach + (o['w'] + o['d']) / 2 + 2 * pad:
+                continue
+            entry = segment_entry(x, y, bx, by, o, pad)
+            if entry is not None and gap(e, o) > 50 and (onto is None or entry * reach < onto[1]):
+                onto = (o, entry * reach)
+        yield e, cone, onto
 
 
 CELLS = False
@@ -433,7 +498,7 @@ def main():
             if e.get('fx'):
                 continue
             tot['thin_n'] += 1
-            if e['w'] > 100 and e['d'] / f['rank_d'] < e.get('r0', f['ranks']) / 2:
+            if thin_body(e, f):
                 tot['thin'] += 1; ex['thin'].append((s['clock'], e['n'], e['fm'], round(e['w']), round(e['d'], 1)))
         if mapwh:
             for e in E:
@@ -441,23 +506,12 @@ def main():
                 if min(e['x'], e['y'], mapwh[0] - e['x'], mapwh[1] - e['y']) < -5:
                     tot['offmap'] += 1; ex['offmap'].append((s['clock'], e['n'], e['st'], round(e['x']), round(e['y'])))
         if prev is not None:
-            pmf = {p['i']: p for p in prev}
-            for e in s['els']:
-                p = pmf.get(e['i'])
-                if p is None or e['m'] <= 0 or e['st'] not in ('Routing', 'Broken') or p['st'] not in ('Routing', 'Broken'):
-                    continue
-                dx, dy = e['x'] - p['x'], e['y'] - p['y']; dd = math.hypot(dx, dy)
-                if dd <= 5:
-                    continue
-                tot['flee_into_n'] += 1
-                foes = [o for o in E if o['s'] != e['s'] and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 450]
-                if not foes:
-                    continue
-                o = min(foes, key=lambda o: math.hypot(o['x'] - e['x'], o['y'] - e['y']))
-                do = math.hypot(o['x'] - e['x'], o['y'] - e['y'])
-                if 0 < do < 300 and ((o['x'] - e['x']) * dx + (o['y'] - e['y']) * dy) / (do * dd) > 0.5:
-                    tot['flee_into'] += 1; ex['flee_into'].append((s['clock'], e['n'], o['n'], round(do)))
-        if prev is not None:
+            for e, cone, onto in flight_samples(snaps[k_snap - 1], s, E, every):
+                for key, hit in (('flee_into', cone), ('onto', onto)):
+                    tot[key + '_n'] += 1
+                    if hit is not None:
+                        o, metres = hit
+                        tot[key] += 1; ex[key].append((s['clock'], e['n'], o['n'], round(metres)))
             pmr = {p['i']: p for p in prev}
             for e in E:
                 p = pmr.get(e['i'])
@@ -531,7 +585,7 @@ def main():
     if tot['spread_n']:
         out['spread'] = round(tot['spread'] / tot['spread_n'], 1)
     out.pop('spread_n', None)
-    for k in ('detached', 'thin', 'flee_into', 'offmap', 'rally_near'):
+    for k in ('detached', 'thin', 'flee_into', 'onto', 'offmap', 'rally_near'):
         if tot[k + '_n']:
             out[k + '_pct'] = round(100 * tot[k] / tot[k + '_n'], 2)
         out.pop(k + '_n', None)
