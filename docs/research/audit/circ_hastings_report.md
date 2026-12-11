@@ -725,3 +725,68 @@ defaults 66.8 (hist 62.4, English win 10/24), cand 68.6 (hist 63.6, English win 
 - 3182683: `lead_harness_k` at 0 (the leader armour factor in melee; an army's best harness). Byte-identical at 0.
 - Gate run for `router_geo_k` 1 + `lead_size_k` 1 (pass 5's unfinished gate): passes score and invariants, held
   by the realism audit. Raw outputs not in the repo (session scratch).
+
+## Build-it-right pass (2026-12-09, C2; main 0e90ad5 onward)
+
+Under the adoption rule of 2026-12-09 (WORKFLOW.md: a switch goes on when it is right; micro test, then a 15 x 2
+smoke). The `eval` subcommand is refused in this session's worktree (its isolation guard reads it as shell `eval`),
+so each smoke here is `battlesim run --seed N --inv` (the `--inv` flag on `run`, added in 9fddeac, prints the
+invariant log as `battlesim inv` does), paired against the same build without the change. Effects are given as
+checkpoint passes weighted A = 2, B = 1 over the battle's total. The coordinator's tracker measures main's
+fidelity after the flips.
+
+### 1. Why the wall held on the real ground: not the ground
+
+- Hastings seeds 1-2 on main 0e90ad5 with the lidar ground: s1 English win (Norman army breaks 14:41), s2 Norman
+  win (English break 12:46). The same build with the pre-fcdd3fe Gaussian ridge: English win in both (Norman
+  break 17:54 and 13:31, William killed in s2). On main's defaults the real ground does not make the wall hold.
+- The real ground gives the Normans no uphill fight at the wall in the centre: the abbey's terraced hilltop rises
+  south of the line (x 1000, y 500: 82.5 m; x 1100, y 525-550: 85.7 m), so the Norman foot that reach the wall
+  stand level with it or above it. The steep ground is the fall below (81 m at y 625 to 63 m at y 775) and a
+  hollow before the west wing (x 700: 70.7 m at the line, 64.3 m 25 m in front).
+- The fight is decided by the per-man exchange (`BSIM_DEBUG_MTERMS`, s1 to 13:00, means over melee ticks): the
+  Norman foot lose 0.035 men a tick against the fyrd's 0.019-0.021, about 2.2:1 per engaged man-minute (the run
+  summary's melee lethality: Normans 0.0189, English 0.0081). The factors that differ:
+  - the casualty multiplier on the struck body: English 0.75-0.87, from the shield_wall `melee_def` 1.4 (x 0.71),
+    against the Normans' 1.0-1.15 (deep_mass 1.0, flanks);
+  - the Norman strikers' cohesion 0.77-0.82 against the English 0.97-0.98 (movement disorder is 48% of the
+    Norman cohesion lost before routs);
+  - the slope term: at the first contacts on the west wing it stood at its clamp (fyrd 1.3, Bretons 0.7, a 1.86
+    kill ratio from the ground alone); over the day its mean is 0.93-1.07.
+
+### 2. slope_phys_k: flipped on (9d201c3)
+
+The old term multiplied blows and shove by 1 + 2 dz/dist between the centres, clamped 0.7-1.3, with no source
+(constants_audit X-14, rates_audit X16). `slope_phys_k` 1: the shove is the file's leaning push plus or minus
+the men's weight along the grade, x max(0, 1 + (65 kg + load) g sin(theta) / 457 N) (Fruin's 1,370 N for three
+men leaning, the depth_phys_k figure); the blows are not scaled (Vegetius 3.13 gives only the direction). Horse,
+beasts and cars take the man's ratio (no figure for a horse's push on a grade; 855782b). For a man carrying
+28 kg on a 10% grade the factor is 1.20 / 0.80, the old law's size: what changes is that the blows no longer
+carry it, and there is no clamp.
+
+- Micro test `tests/slope_phys.rs`: on a 10% grade the blows are 1 and the shove 1.199 / 0.801, as derived.
+- Hastings s1-2 with it (before the shield-wall removal): Normans win both. The English break at 17:33 (inside
+  the 16:00-18:30 window) and 13:49 (was 12:46).
+- Smoke 15 x 2 (frozen build at 9fddeac, horse still exempt): inv 0 in 30 runs; passes 1513 -> 1489 of 1984.
+  Traced movers:
+  - Waterloo s1 -11: three squares broken by the French horse, whose shove up the ridge had lost the old
+    0.7-1.0 while horse was exempt. Giving horse the man's ratio fixes it (Waterloo s1-2: 141 -> 141 of 174).
+  - Agincourt s2 -9 and Cannae s1 -5: the old term there averaged 0.996/1.004 and 0.978/1.022 over all melee
+    ticks (s2), so these are seed-path flips of bimodal battles.
+  - Leuctra s2 +7 (now a Boeotian win).
+  - Thermopylae -5/+2: the Greeks fought above the Persians there (old term mean 1.07, up to the clamp).
+- cargo test --release: all pass.
+
+### 3. The shield_wall fudge removed (15265a5)
+
+`shield_wall` target_mult 0.85, melee_def 1.4 and missile_def 1.6 are now 1.0 (fudge_inventory C, HIGH,
+"Hastings"; no source, D-12). The shield is already in the unit type's protection (fyrd_shire: shield_share
+0.71, the wall's edge-to-edge round shields), so the formation counted it twice.
+
+Paired, seeds 1-2:
+- Hastings: the exchange is about 1:1 per engaged man. s1 changes from an English to a Norman win (English break
+  13:06); in s2 the English break moves from 12:03 to 11:33.
+- Agincourt s2: English -> French win.
+- inv 0.
+
+The wall now breaks too early (open item 1).
