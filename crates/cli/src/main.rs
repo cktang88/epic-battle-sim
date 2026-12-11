@@ -422,6 +422,8 @@ struct EvalRun {
     sum: battlesim::RunSummary,
     /// physical violations per command id (subordinates included), only non-zero
     phys: Vec<(String, ([u32; battlesim::fidelity::NPHYS], [u32; 2]))>,
+    /// facing jitter (not scored)
+    jit: battlesim::fidelity::Jitter,
 }
 
 /// `battlesim eval A.json [B.json ...] [--runs N] [--seed0 N] [--json] [--top K]`
@@ -486,7 +488,7 @@ fn eval_run(path: &str, seed: u64) -> EvalRun {
         let b: Vec<_> = sum.sides.iter().map(|x| format!("{}:{}", x.id, x.broken_t.map(|t| format!("{:.0}", t)).unwrap_or("-".into()))).collect();
         eprintln!("RUN {} seed {} winner {} broke {}", path, seed, sum.winner.clone().unwrap_or("-".into()), b.join(" "));
     }
-    EvalRun { res: w.evaluate(), sum, phys }
+    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter() }
 }
 
 fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
@@ -612,6 +614,13 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
     // physical: hard invariants and per-command attribution
     let phys_mean: Vec<f32> = (0..NPHYS).map(|k| mean(&out.iter().map(|r| r.res.iter().find(|x| x.id == format!("phys_{}", PHYS_NAMES[k])).map(|x| x.value).unwrap_or(0.0)).collect::<Vec<_>>())).collect();
     let hard: Vec<(String, f32)> = (0..PHYS_HARD).filter(|&k| phys_mean[k] > 0.0).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect();
+    let jit: [f32; 5] = [
+        mean(&out.iter().map(|r| r.jit.rev_per_hr).collect::<Vec<_>>()),
+        mean(&out.iter().map(|r| r.jit.rot_per_min).collect::<Vec<_>>()),
+        mean(&out.iter().map(|r| r.jit.line_disc).collect::<Vec<_>>()),
+        mean(&out.iter().map(|r| r.jit.line_bad).collect::<Vec<_>>()),
+        mean(&out.iter().map(|r| r.jit.body_min).collect::<Vec<_>>()),
+    ];
     let mut ranked: Vec<&Cp> = cps.iter().collect();
     ranked.sort_by(|a, b| b.lost.partial_cmp(&a.lost).unwrap());
     if text {
@@ -619,6 +628,10 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
             let parts: Vec<String> = hard.iter().map(|(k, v)| format!("{k} {v:.1}")).collect();
             println!("  !!! PHYSICAL INVARIANTS VIOLATED in {}: {} (mean per run; see phys_* below)", scen, parts.join(", "));
         }
+        println!(
+            "  FACING JITTER (not scored): reversals {:.1}/body-hr, idle rotation {:.2} deg/body-min, line discordance {:.1} deg ({:.0}% of pairs > 10 deg), {:.0} body-min",
+            jit[0], jit[1], jit[2], 100.0 * jit[3], jit[4]
+        );
         println!("  WORST CHECKPOINTS (points of fidelity lost; measured = the median run):");
         for c in ranked.iter().take(top) {
             let z: Vec<String> = c.z.iter().map(|(k, v)| format!("{k} {v:.2}")).collect();
@@ -710,6 +723,7 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
             "median": c.median, "measured": c.measured, "z": c.z.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(), "commands": c.cmds, "points_lost": c.lost})).collect::<Vec<_>>(),
         "commands": rows.iter().map(|r| r.1.clone()).collect::<Vec<_>>(),
         "physical": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect::<std::collections::BTreeMap<_, _>>(),
+        "jitter": {"reversals_per_body_hr": jit[0], "rotation_deg_per_body_min": jit[1], "line_discordance_deg": jit[2], "line_pairs_over_10deg": jit[3], "body_min": jit[4]},
         "hard_violations": hard.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(),
     })
 }
@@ -719,6 +733,17 @@ fn print_suite(battles: &[serde_json::Value], top: usize) {
     println!("\n=== SUITE ({} battles)", battles.len());
     let fid: Vec<f32> = battles.iter().map(|b| b["fidelity"].as_f64().unwrap_or(0.0) as f32).collect();
     println!("  mean battle fidelity {:.1}%", mean(&fid));
+    println!("  FACING JITTER per battle (not scored): rev/body-hr  rot deg/body-min  line disc deg  pairs>10deg");
+    let mut jt = [0.0f32; 4];
+    for b in battles {
+        let j = &b["jitter"];
+        let v = ["reversals_per_body_hr", "rotation_deg_per_body_min", "line_discordance_deg", "line_pairs_over_10deg"].map(|k| j[k].as_f64().unwrap_or(0.0) as f32);
+        println!("    {:<22} {:>7.1} {:>10.2} {:>13.1} {:>11.0}%", b["scenario"].as_str().unwrap_or(""), v[0], v[1], v[2], 100.0 * v[3]);
+        for k in 0..4 {
+            jt[k] += v[k] / battles.len() as f32;
+        }
+    }
+    println!("    {:<22} {:>7.1} {:>10.2} {:>13.1} {:>11.0}%", "MEAN", jt[0], jt[1], jt[2], 100.0 * jt[3]);
     let mut asp: std::collections::BTreeMap<String, Vec<f32>> = Default::default();
     for b in battles {
         for a in b["aspects"].as_array().into_iter().flatten() {

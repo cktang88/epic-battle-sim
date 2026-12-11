@@ -56,7 +56,31 @@ pub struct FidLog {
     pub phys_el_den: Vec<[u32; 2]>,
     /// first violations of each kind: (t, measure, element, other element or u32::MAX)
     pub phys_ex: Vec<(f32, u8, u32, u32)>,
+    /// facing jitter (not scored; `battlesim eval` prints it): per element the tracker
+    /// (last facing, extreme facing since the last turn reversal, turn sign, tracked last tick)
+    pub jit_st: Vec<(f32, f32, i8, bool)>,
+    /// [reversals, degrees turned, eligible body-seconds, line-pair |facing diff| sum (deg),
+    /// line pairs sampled, line pairs differing by more than 10 deg]
+    pub jit: [f64; 6],
 }
+
+/// Facing-jitter summary of a run (fidelity.rs `jit_tick`, `jit_sample`).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Jitter {
+    /// turn reversals of more than JIT_REV_DEG per body-hour, formed bodies holding or advancing
+    pub rev_per_hr: f32,
+    /// degrees turned per body-minute by the same bodies
+    pub rot_per_min: f32,
+    /// mean |facing difference| of adjacent formed bodies of one command standing in line (deg)
+    pub line_disc: f32,
+    /// share of those pairs differing by more than 10 deg
+    pub line_bad: f32,
+    /// eligible body-minutes
+    pub body_min: f32,
+}
+
+/// A turn reversal counts once the body has swung back this far from its extreme facing.
+pub const JIT_REV_DEG: f32 = 5.0;
 
 impl FidLog {
     fn note(&mut self, key: (u16, u16), m: u32, mask: u8, t: f32, w: f32) {
@@ -142,6 +166,7 @@ impl World {
         for (key, mask, w) in notes {
             self.fid.note(key, mi, mask, t, w);
         }
+        self.jit_tick();
         // teleports: a step longer than a man (7 m/s) or a horse (12 m/s) can cover in one tick
         // (+1 m for the rounding of a reshaped box); bodies arriving or leaving are not compared
         let n = self.els.len();
@@ -167,8 +192,132 @@ impl World {
         }
     }
 
+    /// Is body i a formed body out of hand contact that is holding, firing or marching (the
+    /// bodies whose facing should be steady unless they deliberately turn)? Not artillery, not
+    /// an all-round formation, not charging, pursuing, evading or fleeing.
+    fn jit_eligible(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        e.active()
+            && e.fighting()
+            && e.men > 0.0
+            && e.kind != Kind::Artillery
+            && self.reg.formations[e.form].formed_order()
+            && !self.reg.formations[e.form].all_round
+            && matches!(e.act, Act::Idle | Act::Moving | Act::Firing)
+            && e.contacts.is_empty()
+    }
+
+    /// Every tick: the facing-jitter tracker. A body's turn direction reverses when it has
+    /// swung JIT_REV_DEG back from the furthest facing reached in its last turn direction.
+    fn jit_tick(&mut self) {
+        let n = self.els.len();
+        if self.fid.jit_st.len() != n {
+            self.fid.jit_st = self.els.iter().map(|e| (e.facing, e.facing, 0, false)).collect();
+        }
+        let th = JIT_REV_DEG.to_radians();
+        let wrap = |d: f32| {
+            let mut d = d.rem_euclid(std::f32::consts::TAU);
+            if d > std::f32::consts::PI {
+                d -= std::f32::consts::TAU;
+            }
+            d
+        };
+        let (mut rev, mut rot, mut secs) = (0.0f64, 0.0f64, 0.0f64);
+        for i in 0..n {
+            let ok = self.jit_eligible(i);
+            let f = self.els[i].facing;
+            let st = &mut self.fid.jit_st[i];
+            if ok && st.3 {
+                let d = wrap(f - st.0);
+                rot += d.abs().to_degrees() as f64;
+                secs += self.dt as f64;
+                // offset from the extreme, signed in the current turn direction
+                let off = wrap(f - st.1);
+                if st.2 == 0 {
+                    if off.abs() >= th {
+                        st.2 = if off > 0.0 { 1 } else { -1 };
+                        st.1 = f;
+                    }
+                } else if off * st.2 as f32 > 0.0 {
+                    st.1 = f;
+                } else if off.abs() >= th {
+                    rev += 1.0;
+                    st.2 = -st.2;
+                    st.1 = f;
+                }
+            } else {
+                st.1 = f;
+                st.2 = 0;
+            }
+            st.0 = f;
+            st.3 = ok;
+        }
+        self.fid.jit[0] += rev;
+        self.fid.jit[1] += rot;
+        self.fid.jit[2] += secs;
+    }
+
+    /// Once a minute: line discordance, the |facing difference| of adjacent eligible bodies of one
+    /// command standing side by side (lateral gap under 40 m, fronts within 30 m of each other).
+    fn jit_sample(&mut self) {
+        let n = self.els.len();
+        let ok: Vec<bool> = (0..n).map(|i| self.jit_eligible(i)).collect();
+        let (mut sum, mut cnt, mut bad) = (0.0f64, 0.0f64, 0.0f64);
+        let mut nb: Vec<u32> = Vec::new();
+        for i in 0..n {
+            if !ok[i] {
+                continue;
+            }
+            let e = &self.els[i];
+            nb.clear();
+            self.grid.query_centers(e.pos, e.width + 300.0, |j| nb.push(j));
+            for &j in &nb {
+                let j = j as usize;
+                if j <= i || !ok[j] {
+                    continue;
+                }
+                let o = &self.els[j];
+                if o.cmd != e.cmd || o.side != e.side {
+                    continue;
+                }
+                let ob = Obb::new(e.pos, e.facing, e.width, e.depth.max(1.0));
+                let (u, v) = ob.local(o.pos);
+                if u.abs() > 0.5 * (e.width + o.width) + 40.0 || v.abs() > 30.0 + 0.5 * (e.depth + o.depth) {
+                    continue;
+                }
+                let d = angdiff_deg(e.facing.to_degrees(), o.facing.to_degrees());
+                // a body faced about or to a flank is not in the line
+                if d > 75.0 {
+                    continue;
+                }
+                sum += d as f64;
+                cnt += 1.0;
+                if d > 10.0 {
+                    bad += 1.0;
+                }
+            }
+        }
+        self.fid.jit[3] += sum;
+        self.fid.jit[4] += cnt;
+        self.fid.jit[5] += bad;
+    }
+
+    /// The run's facing-jitter summary.
+    pub fn jitter(&self) -> Jitter {
+        let j = &self.fid.jit;
+        let bm = (j[2] / 60.0).max(1e-9);
+        Jitter {
+            rev_per_hr: (j[0] / bm * 60.0) as f32,
+            rot_per_min: (j[1] / bm) as f32,
+            line_disc: if j[4] > 0.0 { (j[3] / j[4]) as f32 } else { 0.0 },
+            line_bad: if j[4] > 0.0 { (j[5] / j[4]) as f32 } else { 0.0 },
+            body_min: (j[2] / 60.0) as f32,
+        }
+    }
+
     /// Once a minute: the physical-plausibility sample (mirrors scripts/analysis/realism_audit.py).
     pub fn fid_sample(&mut self) {
+        self.jit_sample();
         let n = self.els.len();
         let formed: Vec<bool> = self
             .els
