@@ -1940,6 +1940,17 @@ pub struct Tuning {
     /// looking on' (Livy 33.9.4 'media acies ... spectatrix'; Polybius 18.25.3), never engaged and
     /// out of reach (army_break_report.md, Build-it-right pass). 0 = old.
     pub last_line_k: f32,
+    /// (chief_wing_k) 1 = under army_rule, while the commander-in-chief stands (alive, not fled, not
+    /// believed dead) and the division under his own hand (his command and its leaderless
+    /// sub-commands) is committed and its own lost-or-fleeing share is below the army threshold, the
+    /// army rule's break does not build: the general retreat is the chief's word, judged from what
+    /// is round him. Polybius 18.26: Philip, judging from his own wing, thought the victory complete
+    /// and gave up only when he saw his own men throw down their arms and the enemy on their rear;
+    /// William of Poitiers (Gesta Guillelmi II): the English fled only when the king and his
+    /// brothers were dead. Hastings s1 with disorder_k: the army broke at 12:34 (46%) with Harold's
+    /// housecarls 147/1059 lost, five hours before his death (cannae_exchange_report.md 23). No
+    /// new constant. 0 = old.
+    pub chief_wing_k: f32,
     /// (last_line_k) the share of its men a body may have lost and still count as fresh (0.10).
     pub last_line_fresh: f32,
     /// (klisis_k) 1 = a formed foot body deeper than its front, out of contact, wanting a facing
@@ -3617,6 +3628,7 @@ impl Default for Tuning {
             rear_hold_k: 1.0,
             reserve_foe_k: 1.0,
             last_line_k: 1.0,
+            chief_wing_k: 1.0,
             last_line_fresh: 0.10,
             sq_rect_k: 1.0,
             order_face_k: 0.0,

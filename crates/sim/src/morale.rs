@@ -1591,6 +1591,20 @@ impl World {
             // reserve. Same value weighting and lost-or-fleeing count as above.
             let mut rule_theta = 0.0f32;
             let mut rule_c0 = 0.0f32;
+            // (chief_wing_k) the division under the chief's own hand: his command and the leaderless
+            // commands under it; its committed strength and lost-or-fleeing share
+            let mut own_cmd: Vec<bool> = vec![];
+            let (mut own_c0, mut own_cb) = (0.0f32, 0.0f32);
+            if self.tun.chief_wing_k > 0.0 && self.tun.army_rule > 0.0 {
+                if let Some(c) = self.sides[s].root_cmd.and_then(|c| self.chief_of(c)) {
+                    own_cmd = vec![false; self.cmds.len()];
+                    let mut q = vec![c];
+                    while let Some(k) = q.pop() {
+                        own_cmd[k] = true;
+                        q.extend(self.cmds[k].children.iter().copied().filter(|&ch| self.cmds[ch].leader.is_none()));
+                    }
+                }
+            }
             if self.tun.army_rule > 0.0 {
                 let (mut c0, mut cb, mut cfat, mut res) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
                 // (reserve_cmd_k) commands with a body already in the fight: their idle bodies are its
@@ -1645,6 +1659,10 @@ impl World {
                         };
                         c0 += e.men0 * value;
                         cb += b.min(e.men0) * value;
+                        if own_cmd.get(e.cmd).copied().unwrap_or(false) {
+                            own_c0 += e.men0 * value;
+                            own_cb += b.min(e.men0) * value;
+                        }
                         if dbg_cmd.is_some() {
                             let k = e.cmd;
                             let r = dbg_cmd.as_mut().unwrap();
@@ -1729,6 +1747,17 @@ impl World {
                 } else {
                     thr
                 }
+            } else {
+                thr
+            };
+            // (chief_wing_k) the general retreat is the chief's word, judged from what is round him: while
+            // he stands and his own division holds (its lost-or-fleeing share under the threshold), he
+            // does not give it (Polybius 18.26; William of Poitiers, Gesta Guillelmi II)
+            let thr = if self.tun.chief_wing_k > 0.0 && !root_gone && own_c0 > 0.0 && own_cb / own_c0 < thr {
+                if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() && (self.t as i64) % 600 == 0 {
+                    eprintln!("chief_wing t={:.0} side={} own={:.0}/{:.0} thr={:.3} hold", self.t, s, own_cb, own_c0, thr);
+                }
+                f32::MAX
             } else {
                 thr
             };

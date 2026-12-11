@@ -407,3 +407,45 @@ its stand-in until that has a sourced form. Searched (Goldsworthy 1997; Krentz; 
 - **Open:** Hastings and Cynoscephalae to trace at 8 seeds (likely formed bodies disordered by movement now
   breaking to charges); at Leuctra the attacker's own run costs it order, so the Band's run is a liability now:
   whether a charge at the run should cost the attacker cohesion before its own impact is the next question.
+
+## 23. disorder_k's two drops traced: Hastings and Cynoscephalae lean on the army rule; chief_wing_k (on)
+
+Traced at seeds 1-2, disorder_k on and off (`BSIM_DEBUG_CHARGE`, `--events`, `BSIM_DEBUG_ARMY=cmd`).
+
+- **The disorder breaks are right in both battles.** Hastings: seed 2 is identical on and off (Harold falls at
+  10:31 either way, a separate fault). Seed 1 has one disorder break: Fyrd (eastern shires) 3, which broke ranks to
+  pursue at 10:58 and stood off the crest at cohesion ~0.03, breaks before Franco-Flemish infantry 4 at 11:31
+  (p_break .34). William of Poitiers has the English who ran down after the flight surrounded and cut down, so
+  this is right. After it the run diverges chaotically. Cynoscephalae: most disorder breaks fall on Nicanor's
+  left phalanx (the tail), caught in column on the crest, before the elephants (09:22-09:48). Polybius 18.25 and
+  Livy 33.9 say the same: the left, not yet formed, broke at the first shock. A few low-probability breaks fall on
+  both sides' line bodies (rolls of .01-.03), as the rule allows.
+- **What the battles leaned on: the army rule breaks the army while the chief's own division is unbeaten.**
+  - Hastings s1: the English army breaks at 12:34 (46% lost or fleeing) with Harold's housecarls at 147/1059
+    lost, five hours before he dies. With disorder_k off it broke anyway, at 16:50 (59%), before his death
+    (17:38). WP: the English fled only when the king and his brothers were dead.
+  - Cynoscephalae s1: the army breaks at 09:48 (42%), when the left's rout passes the threshold, while Philip's
+    right is still fighting. Polybius 18.26: Philip judged from his own wing that he had won, and gave up only
+    when he saw his men throw down their arms with the Romans on their rear.
+- **chief_wing_k (new, on):** under army_rule, the army-break pressure does not build while all of these hold:
+  - the chief stands (alive, not fled, not believed dead);
+  - the division under his own hand (his command and its leaderless sub-commands) is committed;
+  - that division's own lost-or-fleeing share is under the army threshold.
+
+  No new constant. It is the form army_break_report.md's Decisions left as the next step ('only where the chief
+  stands with it ... not while his own wing is being destroyed').
+- **Smoke 15 x 2, BSIM_EVAL_INV=1, switch on vs off:** inv 0/30, sum +13.6.
+  - Battles that moved: Hastings +6.9 (s1 breaks at 16:40, 78%), Agincourt +4.4, Cowpens +1.7, Pydna +0.6.
+    The other 11 are identical.
+  - Agincourt s1: without the switch the English army broke at 12:28, before the French, while Henry's main
+    battle stood. With it the French break first (12:54).
+  - Cowpens s2: Tarleton's break comes 12 min later.
+  - cargo test passes.
+- **Cynoscephalae is unchanged (76.2).** Philip's own division is itself past the threshold at 09:48:
+  - mac_right, mac_right_light and mac_merc together have lost about .44 against a threshold of .39;
+  - the right phalanx has bodies breaking before Roman charges from 08:52;
+  - right_unhurt fails (.18-.28, where the claim is a front barely hurt while intact and downhill).
+
+  The drop comes from the left routing faster, which is correct, and that rout then carries the army past an
+  over-bled right. **Open:** why Philip's right phalanx bleeds and breaks while it is pushing downhill
+  (Polybius 18.24-25). That is a fight-model question, not a disorder one.
