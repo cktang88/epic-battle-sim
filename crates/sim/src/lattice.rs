@@ -1631,13 +1631,15 @@ impl World {
         let l = &self.lat;
         let e = &self.els[i];
         let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+        let fx = |c: usize| if l.fx_ok && l.fx.len() == l.fa.len() { V2::new(l.fx[c], l.fy[c]) } else { V2::from_bearing(l.fa[c]) };
         let un = e.pos - V2::new(l.fpx[i], l.fpy[i]);
         let p0: Vec<V2> = (s0..s0 + n).map(|c| V2::new(l.px[c], l.py[c]) + un).collect();
-        let p: Vec<V2> = p0.iter().map(|&q| q + delta).chain(p0.iter().copied()).collect();
+        // Start with the full move. The same buffer serves the bounds, the sweeps and any retries.
+        let mut p: Vec<V2> = p0.iter().map(|&q| q + delta).collect();
         let (hu, hv) = (0.5 * l.cw[i], 0.5 * l.cd[i]);
         // friends' cells within reach of the moved cells (body grid built before the march: + 40 m)
         let (mut lo, mut hi) = (V2::new(f32::MAX, f32::MAX), V2::new(f32::MIN, f32::MIN));
-        for q in &p {
+        for q in p.iter().chain(&p0) {
             lo = V2::new(lo.x.min(q.x), lo.y.min(q.y));
             hi = V2::new(hi.x.max(q.x), hi.y.max(q.y));
         }
@@ -1663,7 +1665,7 @@ impl World {
                 if q.x < lo.x - reach - rj || q.x > hi.x + reach + rj || q.y < lo.y - reach - rj || q.y > hi.y + reach + rj {
                     continue;
                 }
-                fr.push((q, V2::from_bearing(l.fa[c]), hj, vj));
+                fr.push((q, fx(c), hj, vj));
             }
         }
         // the body's bonds: lateral and to the cell in front, rest = the slots' distance
@@ -1688,26 +1690,19 @@ impl World {
         let order = (e.drill.max(0.2) * e.cohesion.clamp(0.05, 1.0)).min(1.5);
         let stiff = (1.0 - (-self.dt * order / TAU_S).dexp()).max(0.3);
         let sl = 0.1 + 0.6 * (1.0 - e.cohesion.clamp(0.0, 1.0));
-        let fa: Vec<V2> = (s0..s0 + n).map(|c| V2::from_bearing(l.fa[c])).collect();
+        let fa: Vec<V2> = if fr.is_empty() { Vec::new() } else { (s0..s0 + n).map(fx).collect() };
         let f = &self.reg.formations[e.form];
         let (kind, mounted) = (e.kind, f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot));
         let wet = self.env.wet;
         let (mw, mh) = (self.terrain.width, self.terrain.height);
         let bad = |q: V2| q.x >= 0.0 && q.y >= 0.0 && q.x <= mw && q.y <= mh && self.terrain.move_cost(q, kind, false, mounted, wet) >= 99.0;
-        let ground = |p: &mut Vec<V2>| {
-            for k in 0..n {
-                if bad(p[k]) && !bad(p0[k]) {
-                    p[k] = p0[k];
-                }
-            }
-        };
         // the deepest overlap of a cell of this body with a friend's cell
         let ovl = |p: &[V2]| -> f32 {
             let mut worst = 0.0f32;
-            for k in 0..n {
-                let (fa_k, ra_k) = (fa[k], fa[k].perp());
+            for (&pt, &fa_k) in p.iter().zip(&fa) {
+                let ra_k = fa_k.perp();
                 for &(q, fb, hub, hvb) in &fr {
-                    let d = q - p[k];
+                    let d = q - pt;
                     let lim = hu + hv + hub + hvb;
                     if d.x.abs() > lim || d.y.abs() > lim {
                         continue;
@@ -1717,95 +1712,116 @@ impl World {
                     for ax in [ra_k, fa_k, rb, fb] {
                         let ext = hu * ax.dot(ra_k).abs() + hv * ax.dot(fa_k).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
                         ov = ov.min(ext - d.dot(ax).abs());
+                        // Later axes can only reduce this pair's overlap.
+                        if ov <= worst {
+                            break;
+                        }
                     }
                     worst = worst.max(ov);
                 }
             }
             worst
         };
-        let solve = |delta: V2| -> Vec<V2> {
-            let mut p: Vec<V2> = p0.iter().map(|&q| q + delta).collect();
-            if fr.is_empty() && bonds.is_empty() {
-                return p;
-            }
-            // (a bond sweep in which no bond pulled and no contact moved a cell leaves every cell where
-            // it stood: the bond sweeps after it would repeat it, so they are skipped; exact)
-            let mut quiet = false;
-            for sweep in 0..SWEEPS + CONTACT_SWEEPS {
-                if quiet && sweep < SWEEPS {
+        // The friend stands still. Apply corrections to this cell in the original friend order.
+        let contact = |pt: &mut V2, fa_k: V2| -> bool {
+            let mut moved = false;
+            let ra_k = fa_k.perp();
+            for &(q, fb, hub, hvb) in &fr {
+                let d = q - *pt;
+                let lim = hu + hv + hub + hvb;
+                if d.x.abs() > lim || d.y.abs() > lim {
                     continue;
                 }
-                let mut pulled = false;
-                if sweep == SWEEPS {
-                    ground(&mut p);
-                }
-                if sweep < SWEEPS {
-                    for &(a, b, rest) in &bonds {
-                        let d = p[b] - p[a];
-                        let dl = d.len().max(1e-4);
-                        let tgt = dl.clamp(rest * (1.0 - 0.5 * sl), rest * (1.0 + sl));
-                        if (tgt - dl).abs() < 1e-4 {
-                            continue;
-                        }
-                        let corr = d * ((dl - tgt) / dl * 0.5 * stiff);
-                        p[a] += corr;
-                        p[b] = p[b] - corr;
-                        pulled = true;
+                let rb = fb.perp();
+                let mut best = f32::MAX;
+                let mut axis = V2::ZERO;
+                for ax in [ra_k, fa_k, rb, fb] {
+                    let ext = hu * ax.dot(ra_k).abs() + hv * ax.dot(fa_k).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                    let dd = d.dot(ax);
+                    let ov = ext - dd.abs();
+                    if ov <= 0.0 {
+                        best = 0.0;
+                        break;
+                    }
+                    if ov < best {
+                        best = ov;
+                        axis = if dd >= 0.0 { ax } else { ax * -1.0 };
                     }
                 }
-                // contact: the friend's cell stands; this body's cell takes the whole correction
-                let mut moved = false;
-                for k in 0..n {
-                    let (fa_k, ra_k) = (fa[k], fa[k].perp());
-                    for &(q, fb, hub, hvb) in &fr {
-                        let d = q - p[k];
-                        let lim = hu + hv + hub + hvb;
-                        if d.x.abs() > lim || d.y.abs() > lim {
-                            continue;
-                        }
-                        let rb = fb.perp();
-                        let mut best = f32::MAX;
-                        let mut axis = V2::ZERO;
-                        for ax in [ra_k, fa_k, rb, fb] {
-                            let ext = hu * ax.dot(ra_k).abs() + hv * ax.dot(fa_k).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
-                            let dd = d.dot(ax);
-                            let ov = ext - dd.abs();
-                            if ov <= 0.0 {
-                                best = 0.0;
-                                break;
-                            }
-                            if ov < best {
-                                best = ov;
-                                axis = if dd >= 0.0 { ax } else { ax * -1.0 };
-                            }
-                        }
-                        if best > 0.0 && best < f32::MAX {
-                            p[k] = p[k] - axis * best;
-                            moved = true;
-                        }
-                    }
+                if best > 0.0 && best < f32::MAX {
+                    *pt = *pt - axis * best;
+                    moved = true;
                 }
-                if sweep < SWEEPS && !moved && !pulled {
+            }
+            moved
+        };
+        let solve = |p: &mut [V2]| {
+            if fr.is_empty() && bonds.is_empty() {
+                return;
+            }
+            let mut quiet = false;
+            for _ in 0..SWEEPS {
+                let mut changed = false;
+                for &(a, b, rest) in &bonds {
+                    let d = p[b] - p[a];
+                    let dl = d.len().max(1e-4);
+                    let tgt = dl.clamp(rest * (1.0 - 0.5 * sl), rest * (1.0 + sl));
+                    if (tgt - dl).abs() < 1e-4 {
+                        continue;
+                    }
+                    let corr = d * ((dl - tgt) / dl * 0.5 * stiff);
+                    p[a] += corr;
+                    p[b] = p[b] - corr;
+                    changed = true;
+                }
+                for (pt, &f) in p.iter_mut().zip(&fa) {
+                    changed |= contact(pt, f);
+                }
+                if !changed {
                     quiet = true;
-                }
-                // (a contact-only sweep that moved no cell: the later ones would not either; exact)
-                if sweep >= SWEEPS && !moved {
                     break;
                 }
             }
-            ground(&mut p);
-            p
+            // The remaining sweeps have no bonds. Each cell sees only stationary friends and
+            // terrain, so it can finish on its own as soon as a contact pass leaves it still.
+            for (k, pt) in p.iter_mut().enumerate() {
+                let held = bad(*pt) && !bad(p0[k]);
+                if held {
+                    *pt = p0[k];
+                }
+                // A quiet bond sweep already tested this point unless the terrain moved it.
+                if fr.is_empty() || (quiet && !held) {
+                    continue;
+                }
+                let mut moved = false;
+                for _ in 0..CONTACT_SWEEPS {
+                    if !contact(pt, fa[k]) {
+                        break;
+                    }
+                    moved = true;
+                }
+                if moved && bad(*pt) && !bad(p0[k]) {
+                    *pt = p0[k];
+                }
+            }
         };
         // a move that would leave the body's cells deeper in a friend's than they stand (a press the
         // bonds and contact cannot resolve) is cut short: half, a quarter, none (men do not walk
         // into the ranks of a friend)
         let allow = if fr.is_empty() { f32::MAX } else { ovl(&p0).max(0.01) };
-        let mut p = p0.clone();
-        for sc in [1.0f32, 0.5, 0.25] {
-            let q = solve(delta * sc);
-            if fr.is_empty() || ovl(&q) <= allow + 1e-3 {
-                p = q;
+        let mut shorter = [0.5f32, 0.25].into_iter();
+        loop {
+            solve(&mut p);
+            if fr.is_empty() || ovl(&p) <= allow + 1e-3 {
                 break;
+            }
+            let Some(sc) = shorter.next() else {
+                p.copy_from_slice(&p0);
+                break;
+            };
+            let step = delta * sc;
+            for (q, &q0) in p.iter_mut().zip(&p0) {
+                *q = q0 + step;
             }
         }
         let mut m = V2::ZERO;
@@ -2337,3 +2353,64 @@ impl World {
 }
 
 pub const LATTICE_STRIDE: usize = 8;
+
+#[cfg(test)]
+mod cell_resolve_tests {
+    use super::*;
+
+    // Put the three front blocks and three reserves 5 cm apart after the lattice tick.
+    // This also exercises frame displacements made since the cells were last moved.
+    fn crowded() -> World {
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/interp_reserve_behind.json")).unwrap();
+        w.rebuild_grid();
+        w.lattice_step();
+        let (dx, dy) = (w.els[0].width + 0.05, w.els[0].depth + 0.05);
+        for i in 0..6 {
+            w.els[i].pos = V2::new(1000.0 + (i % 3) as f32 * dx, 1000.0 + (i / 3) as f32 * dy);
+        }
+        w.rebuild_grid();
+        w
+    }
+
+    fn bits((m, p): (V2, Vec<V2>)) -> Vec<[u32; 2]> {
+        std::iter::once(m).chain(p).map(|v| [v.x.to_bits(), v.y.to_bits()]).collect()
+    }
+
+    #[test]
+    fn retries_and_uncached_facings_match_the_original_sweeps() {
+        let mut w = crowded();
+        assert!(w.lat.fx_ok);
+        // Full, half, quarter and rejected moves, with the mean displacements from
+        // the original sweep across all cells. A retry must start from the original cells.
+        let probes = [
+            (V2::new(2.0, 0.0), 1.0, V2::new(1.0780029, 0.0)),
+            (V2::new(3.0, 6.0), 0.5, V2::new(0.3410136, 1.0120443)),
+            (V2::new(9.0, 0.0), 0.25, V2::new(1.1872762, 0.0)),
+            (V2::new(17.0, 5.0), 0.0, V2::ZERO),
+        ];
+        let cached = probes.map(|(d, scale, expected)| {
+            let result = bits(w.cell_resolve(0, d));
+            assert_eq!(result[0], [expected.x.to_bits(), expected.y.to_bits()], "move {d:?}");
+            assert_eq!(result, bits(w.cell_resolve(0, d * scale)), "retry {d:?}");
+            result
+        });
+        w.lat.fx_ok = false;
+        w.lat.fx.fill(f32::NAN);
+        w.lat.fy.fill(f32::NAN);
+        for ((d, _, _), result) in probes.into_iter().zip(cached) {
+            assert_eq!(bits(w.cell_resolve(0, d)), result, "uncached {d:?}");
+        }
+    }
+
+    #[test]
+    fn impassable_ground_holds_one_cell_while_its_neighbours_resolve() {
+        let mut w = crowded();
+        let cliff = w.terrain.defs.iter().position(|d| d.foot >= 99.0).unwrap();
+        let tile = w.terrain.idx(V2::new(980.0, 1001.0));
+        w.terrain.kind[tile] = cliff as u8;
+        let (m, p) = w.cell_resolve(0, V2::new(1.0, 4.0));
+        assert_eq!(p[5], V2::new(985.0, 998.0));
+        assert_eq!(p[4], V2::new(1001.5577, 1001.93713));
+        assert_eq!(m, V2::new(-0.16535442, 1.1508993));
+    }
+}
