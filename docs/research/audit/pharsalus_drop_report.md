@@ -113,3 +113,8 @@ body (0.60 against 0.25 measured).
 
 **Open:** Agincourt -10.8 at 4 seeds. This is the C2 concern from before: under the old share the French win
 more often. Under the adoption rule it is to be traced at 8 seeds, as the next item.
+
+**Agincourt follow-up (2026-12-11):** the drop was French fugitives no longer disordering the following French
+battles. They stand held at the battles' corners, and level 1 charges only that ground. `router_geo_k` 2 now sweeps
+the router's motion relative to the friend, so a body walking into its own fugitives is charged too, and level 2
+is the default. Agincourt 8 seeds 75.7 -> 79.8; see agincourt_geo_report.md.

@@ -2720,6 +2720,15 @@ pub struct Tuning {
     /// seed 1: the beaten Lacedaemonian horse (124 x 12 m) ran along through the Spartiates' 52 m front
     /// (Xen. Hell. 6.4.13); level 1 counted only the 12 m slab it stood on each tick (share 0.16-0.19,
     /// cohesion floor 0.81) where the old share had 0.71 (circ_hastings_report.md, Build-it-right pass).
+    /// The step is the router's motion relative to the friend ((r.vel - o.vel) dt): a formed body that
+    /// walks into its own standing fugitives enters their ground as surely as fugitives running into
+    /// it. Agincourt: the French main battle came up into the press of the beaten van, "the living
+    /// fell on top of the dead" (Gesta Henrici Quinti, via Curry 2000 p.37 [S]; Monstrelet [V]: the
+    /// press so thick that only the front rank could raise their arms). The fugitives there stand held
+    /// at their friends' face (clear_step `solid`, step 0 for 15 min, s3), so level 1 charged a
+    /// 1-2 m corner (share 0.005-0.02) and router-only sweep nothing (audit/agincourt_geo_report.md).
+    /// Default 2 (2026-12-11): Agincourt 8 seeds 75.7 -> 79.8 (English 3 -> 6 of 8), Hastings 68.2 -> 68.5;
+    /// 15 x 2 mean 77.0 -> 77.4, inv 0.
     pub router_geo_k: f32,
     /// (cmarch_room_k) 1 = a foot body countermarching by files (face_k: facing about more than a right
     /// angle on the march) takes the new front at once only where its turned box enters no formed body
@@ -3570,7 +3579,7 @@ impl Default for Tuning {
             engage_k: 0.0,
             hold_station_k: 0.0,
             post_stay_k: 1.0,
-            router_geo_k: 1.0,
+            router_geo_k: 2.0,
             cmarch_room_k: 1.0,
             lead_size_k: 0.0,
             lead_harness_k: 0.0,

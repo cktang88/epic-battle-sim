@@ -2159,7 +2159,9 @@ impl World {
                     // passage through or along a body disorders the files crossed in the whole passage
                     let swept = if self.tun.router_geo_k >= 2.0 {
                         let ob = self.obb_of(j);
-                        let disp = r.vel * self.dt;
+                        // (relative to the friend: a formed body that walks into standing fugitives
+                        // enters their ground as surely as fugitives running into it)
+                        let disp = (r.vel - o.vel) * self.dt;
                         let start = crate::geom::Obb { c: obb.c - disp, ..obb };
                         let (df, dr) = (disp.dot(obb.fwd).abs(), disp.dot(obb.right).abs());
                         let sw = crate::geom::Obb { c: obb.c - disp * 0.5, hd: obb.hd + 0.5 * df, hw: obb.hw + 0.5 * dr, ..obb };
