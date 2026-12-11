@@ -1,0 +1,114 @@
+{
+ "name": "Micro: the same in a narrows held by impassable ground (Hdt. 7.176, 7.223)",
+ "description": "As lap_open.json, but cliffs leave a 50 m gap from y 860 to 1060 around the block's ground (front 45 m): the mass, 110 m wide, cannot lap round; the fight stays frontal. Expect: no flank-lap engaged, no footprint overlap.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 0.75,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 10,
+  "base": "grass",
+  "features": [
+   {
+    "terrain": "cliff",
+    "shape": "rect",
+    "c": [
+     687.5,
+     960
+    ],
+    "size": [
+     575,
+     200
+    ]
+   },
+   {
+    "terrain": "cliff",
+    "shape": "rect",
+    "c": [
+     1312.5,
+     960
+    ],
+    "size": [
+     575,
+     200
+    ]
+   }
+  ]
+ },
+ "sides": [
+  {
+   "id": "g",
+   "name": "Narrow block",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "p",
+   "name": "Wide mass",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "narrow",
+   "name": "Narrow block",
+   "side": "g",
+   "leader": {
+    "name": "Polemarch",
+    "skill": 0.6
+   },
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "quality": 0.8
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "wide",
+   "name": "Wide mass",
+   "side": "p",
+   "leader": {
+    "name": "Hazarapatish",
+    "skill": 0.5
+   },
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 2400,
+     "at": [
+      1000,
+      800
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 12,
+     "quality": 0.5
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "narrow",
+    "immediate": true
+   }
+  }
+ ]
+}

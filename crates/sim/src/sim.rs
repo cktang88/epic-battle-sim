@@ -38,6 +38,12 @@ impl World {
             e.seg_engaged = [0.0; NSEG];
             e.wrap_men = 0.0;
             e.wrap_by.clear();
+            for k in 0..2 {
+                if !e.lap_hit[k] {
+                    e.lap_wheel[k][1] = (e.lap_wheel[k][1] - std::f32::consts::FRAC_PI_2 / 180.0 * self.dt).max(0.0);
+                }
+            }
+            e.lap_hit = [false; 2];
         }
         self.phys_tick_begin();
         crate::prof::time("env.update", || self.env.update(self.t, self.dt, self.tun.smoke_half_life_s));

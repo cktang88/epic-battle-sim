@@ -66,6 +66,13 @@ pub struct FidLog {
     /// IDLE_CATS and TGT_CATS class
     pub idle_s: Vec<[f32; NIDLE]>,
     pub tgt_s: Vec<[f32; NTGT]>,
+    /// Diagnostics (not scored; lap_overlap_report.md), sampled once a minute:
+    /// [0] hostile bodies' footprints on each other, in or out of melee, m^2 s (cells for a body whose
+    /// cells are its body, else the box); [1] flank-lap sides engaged, [2] flank-lap sides eligible: a
+    /// formed body in hand contact whose opposed, wider enemy's front overhangs its flank by 3 m or more
+    /// with free, passable ground beside that flank; engaged when a hostile body stands on the flank
+    /// (within 1.5 m of its side, behind the front rank)
+    pub lap: [f64; 3],
 }
 
 /// Idle classes: a fighting body under an attack, move or hold order with no enemy in contact or in
@@ -752,6 +759,7 @@ impl World {
         for k in 0..NPHYS {
             self.fid.phys_den[k] += den[k];
         }
+        self.lap_sample(&formed, &occ);
         if self.fid.phys_el_den.len() < n {
             self.fid.phys_el_den.resize(n, [0; 2]);
         }
@@ -760,6 +768,136 @@ impl World {
         }
         for (k, i, j) in hits {
             self.phys_hit(k, i, j);
+        }
+    }
+
+    /// The lap/overlap diagnostics (FidLog::lap), once a minute.
+    fn lap_sample(&mut self, formed: &[bool], occ: &[bool]) {
+        let n = self.els.len();
+        let mut nb: Vec<u32> = Vec::new();
+        let (mut ca, mut cb): (Vec<Obb>, Vec<Obb>) = (vec![], vec![]);
+        let mut add = [0.0f64; 3];
+        for i in 0..n {
+            let e = &self.els[i];
+            if !e.active() || e.men <= 0.0 || !occ[i] {
+                continue;
+            }
+            let r = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
+            nb.clear();
+            self.grid.query(e.pos, r + 30.0, |j| nb.push(j));
+            let eo = Obb::new(e.pos, e.facing, e.width, e.depth.max(1.0));
+            for &j in &nb {
+                let j = j as usize;
+                let o = &self.els[j];
+                if j <= i || !occ[j] || o.side == e.side || !o.active() || o.men <= 0.0 {
+                    continue;
+                }
+                let oo = Obb::new(o.pos, o.facing, o.width, o.depth.max(1.0));
+                if eo.gap(&oo) >= 0.0 {
+                    continue;
+                }
+                // cells where the cells are the body, else boxes
+                if self.lat_body(i) { self.cell_obbs(i, &mut ca) } else { ca.clear(); ca.push(eo) }
+                if self.lat_body(j) { self.cell_obbs(j, &mut cb) } else { cb.clear(); cb.push(oo) }
+                let mut ar = 0.0f64;
+                for a in &ca {
+                    for b in &cb {
+                        if a.gap(b) < 0.0 {
+                            ar += a.overlap_area(b) as f64 * 60.0;
+                        }
+                    }
+                }
+                add[0] += ar;
+                if ar > 0.0 && crate::dbg_env("BSIM_DEBUG_LAP").is_some() {
+                    eprintln!("ovl t={:.0} {:.0} {} [{:?} {:?} lat {} formed {} n {}] / {} [{:?} {:?} lat {} formed {} n {}]", self.t, ar / 60.0, e.name, e.kind, e.act, self.lat_body(i), formed[i], ca.len(), o.name, o.kind, o.act, self.lat_body(j), formed[j], cb.len());
+                }
+            }
+            // flank lap: i the narrower body in hand contact
+            let in_contact = matches!(e.act, Act::Melee | Act::Lull) || !e.contacts.is_empty();
+            if !formed[i] || !in_contact {
+                continue;
+            }
+            for &j in &nb {
+                let j = j as usize;
+                let o = &self.els[j];
+                if o.side == e.side || !formed[j] || o.width <= e.width + 3.0 || eo.gap(&o.obb()) > 5.0 {
+                    continue;
+                }
+                let f = eo.fwd;
+                if f.dot(o.obb().fwd) > -0.7 || eo.local(o.pos).1 <= 0.0 {
+                    continue;
+                }
+                let (uo, _) = eo.local(o.pos);
+                let rt = eo.right;
+                // o's front along i's line (o's right axis is i's left)
+                let (lo, hi) = (uo - 0.5 * o.width * rt.dot(o.obb().right).abs(), uo + 0.5 * o.width * rt.dot(o.obb().right).abs());
+                let hw = 0.5 * e.width;
+                for (s, over) in [(-1.0f32, -hw - lo), (1.0, hi - hw)] {
+                    if over < 3.0 {
+                        continue;
+                    }
+                    // free ground beside the flank: the strip the lapping files would stand on (as
+                    // deep out from the flank as the lapping body is, along the flank's length),
+                    // passable and with no friend of i on it
+                    let wide = o.depth.max(1.0).min(over);
+                    let long = e.depth.max(1.0);
+                    let mounted = o.kind == Kind::Cavalry;
+                    let (nu, nv) = ((wide / 2.5).ceil() as usize + 1, (long / 2.5).ceil() as usize + 1);
+                    let mut free = true;
+                    'strip: for a in 0..nu {
+                        for b in 0..nv {
+                            let p = e.pos + rt * (s * (hw + 0.5 + wide * a as f32 / (nu - 1) as f32)) + f * (0.5 * long - long * b as f32 / (nv - 1) as f32);
+                            if !self.terrain.in_bounds(p) || self.terrain.move_cost(p, o.kind, false, mounted, self.env.wet) >= 99.0 {
+                                free = false;
+                                break 'strip;
+                            }
+                            let mut friend = false;
+                            self.grid.query_centers(p, 200.0, |k| {
+                                let g = &self.els[k as usize];
+                                if k as usize != i && g.side == e.side && g.active() && g.men > 0.0 && g.obb().contains(p) {
+                                    friend = true;
+                                }
+                            });
+                            if friend {
+                                free = false;
+                                break 'strip;
+                            }
+                        }
+                    }
+                    if !free {
+                        continue;
+                    }
+                    add[2] += 1.0;
+                    // a hostile body on the flank behind the front rank
+                    let hd = 0.5 * e.depth.max(1.0);
+                    let fb = Obb::new(e.pos + rt * (s * (hw + 0.75)) - f * 0.5, e.facing, 1.5, (2.0 * hd - 1.0).max(0.5));
+                    let mut eng = false;
+                    for &k in &nb {
+                        let h = &self.els[k as usize];
+                        if h.side != e.side && h.active() && h.men > 0.0 && occ[k as usize] {
+                            let hit = if self.lat_body(k as usize) {
+                                self.cell_obbs(k as usize, &mut cb);
+                                cb.iter().any(|c| c.gap(&fb) < 0.0)
+                            } else {
+                                h.obb().gap(&fb) < 0.0
+                            };
+                            if hit {
+                                eng = true;
+                                break;
+                            }
+                        }
+                    }
+                    if eng {
+                        add[1] += 1.0;
+                    }
+                    if crate::dbg_env("BSIM_DEBUG_LAP").is_some() {
+                        eprintln!("lapm t={:.0} {} side {} over {:.1} by {} (w {:.0} f {:.0} vs {:.0}) eng {} wheel {:?} wrap_men {:.0}", self.t, e.name, s, over, o.name, o.width, o.facing.to_degrees(), e.facing.to_degrees(), eng, o.lap_wheel, e.wrap_men);
+                    }
+                }
+            }
+        }
+        for k in 0..3 {
+            self.fid.lap[k] += add[k];
         }
     }
 

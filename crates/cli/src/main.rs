@@ -430,6 +430,8 @@ struct EvalRun {
     jit: battlesim::fidelity::Jitter,
     /// idle and targeting counters (not scored)
     it: battlesim::fidelity::IdleTgt,
+    /// lap/overlap diagnostics (FidLog::lap)
+    lap: [f64; 3],
 }
 
 /// `battlesim eval A.json [B.json ...] [--runs N] [--seed0 N] [--json] [--top K]`
@@ -494,7 +496,8 @@ fn eval_run(path: &str, seed: u64) -> EvalRun {
         let b: Vec<_> = sum.sides.iter().map(|x| format!("{}:{}", x.id, x.broken_t.map(|t| format!("{:.0}", t)).unwrap_or("-".into()))).collect();
         eprintln!("RUN {} seed {} winner {} broke {}", path, seed, sum.winner.clone().unwrap_or("-".into()), b.join(" "));
     }
-    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt() }
+    let lap = w.fid.lap;
+    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap }
 }
 
 fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
@@ -732,8 +735,16 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
             );
         }
     }
+    // lap/overlap diagnostics, mean over runs (not scored; lap_overlap_report.md)
+    let lap_ovl = out.iter().map(|r| r.lap[0]).sum::<f64>() / n as f64;
+    let (lap_e, lap_d) = (out.iter().map(|r| r.lap[1]).sum::<f64>(), out.iter().map(|r| r.lap[2]).sum::<f64>());
+    let lap_frac = if lap_d > 0.0 { lap_e / lap_d } else { f64::NAN };
+    if text {
+        println!("  lap/overlap: enemy_ovl {:.0} m2s  flank_lap {:.2} ({:.0}/{:.0} side-minutes)", lap_ovl, lap_frac, lap_e, lap_d);
+    }
     serde_json::json!({
         "scenario": scen, "name": name, "runs": runs, "seed0": seed0, "fidelity": fidelity, "constant_share": constant_share,
+        "enemy_ovl_m2s": lap_ovl, "flank_lap": if lap_d > 0.0 { serde_json::json!(lap_frac) } else { serde_json::Value::Null }, "flank_lap_n": lap_d,
         "fidelity_score": 100.0 * score / wsum.max(1e-6),
         "sides": sides_j, "winners": wins,
         "aspects": asp.iter().map(|(k, (sv, sw, nk))| serde_json::json!({"aspect": k, "closeness": 100.0 * sv / sw.max(1e-6), "weight": gw(k), "weight_set": grading.weight(k), "evidence": sw, "n": nk,

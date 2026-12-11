@@ -368,11 +368,30 @@ impl World {
                     bend
                 };
                 let v = e.depth * 0.5 - (row as f32 + 0.5) * cd - bend;
-                let p = e.pos + right * u + fwd * v;
+                let mut p = e.pos + right * u + fwd * v;
+                let mut fa = e.facing;
+                // (lap_wheel_k) a cell of a wing overlapping an enemy flank wheels forward about the
+                // enemy's front corner (the hinge, on my front): the file s beyond the hinge goes s
+                // forward along the flank, the rank r behind my front r out from it, facing in
+                if e.lap_wheel[0][1] > 0.0 || e.lap_wheel[1][1] > 0.0 {
+                    for (wk, sg) in [(0usize, -1.0f32), (1, 1.0)] {
+                        let [h, th] = e.lap_wheel[wk];
+                        let s = sg * (u - h);
+                        // (a cell is a block of files 12 m wide in a deep mass: it wheels when most
+                        // of it stands beyond the hinge, its centre)
+                        if th > 0.0 && s > 0.0 {
+                            let r = (row as f32 + 0.5) * cd;
+                            let (sn, cs) = (th.dsin(), th.dcos());
+                            let (du, dv) = (sg * (s * cs + r * sn), s * sn - r * cs);
+                            p = e.pos + right * (h + du) + fwd * (0.5 * e.depth + dv);
+                            fa = e.facing - sg * th;
+                        }
+                    }
+                }
                 let c = s0 + k;
                 l.sx[c] = p.x;
                 l.sy[c] = p.y;
-                l.fa[c] = e.facing;
+                l.fa[c] = fa;
                 l.col[c] = col as u8;
                 l.row[c] = row as u8;
             }

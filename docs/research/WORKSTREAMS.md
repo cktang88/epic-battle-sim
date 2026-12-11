@@ -13,7 +13,7 @@ open items are in Handoffs.
 | Worker | One item | Report |
 |---|---|---|
 | W16 (cloud) | visual_defects #5 thin: close-order bodies in under half their ranks (Waterloo columns 130 x 3.5 m) | audit/thin_bodies_report.md |
-| W12 (cloud) | Thermopylae: blocks rigid and interpenetrating, no flank lapping where ground allows; check pass width vs Hdt. 7.176 | audit/lap_overlap_report.md |
+| W12 | Thermopylae lapping (stopped at token budget): lap_wheel_k built, default 0 (overhang files wheel onto the flank where the ground is free; terrain/neighbour room test; wheel pace not capped by order; foot only). Map width fine (~100-120 m at the wall). Micro lap 0/76 -> 64/76; smoke 15 x 2 at 1: 69.8 -> 71.5, inv 0. Blocked: tests/second_front.rs fails at 1 (handoff). Formed-on-formed enemy overlap ~0 (the screenshot's overlap was the straight curl). New eval diagnostics enemy_ovl, flank_lap | audit/lap_overlap_report.md |
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |
 
 | W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy | audit/detached_rally_report.md |
@@ -70,6 +70,9 @@ their items, and everything below is future work for a later session, one worker
 | Combined switches (coordinator) | Group 1 + footing on by default (70fa4d7): mean 78.6 -> 79.5. Everything on at once: -41. audit/combined_switches_report.md |
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
+- (from W12, unowned) Flip lap_wheel_k: at 1, tests/second_front.rs fails (the frontal mass laps the legion, which breaks at 804 s with or without second_front_k). Check the layout against BG 1.25 or the wrap's extent at low cohesion, then flip. lap_overlap_report.md.
+- (from W12 to W11) Agincourt s2 turned French under lap_wheel_k (the English battles now lap the French columns): check that a lapping wing does not open the line it came from. lap_overlap_report.md.
+- (from W12 to W9) Open-order bodies intermingle in melee: `enemy_ovl` 10^4-10^6 m2 s at Cannae, Cynoscephalae, Pharsalus (velites with slingers, loose horse on loose foot). occ_pair allows it by design; decide whether skirmishers in hand contact should hold ground.
 
 - (from C5, unowned: melee/fugitives) A routed body held in melee inside a formed enemy's box ('routed_formed_deep
   g0in' fug_in): Gaugamela s2 with reshape_occ_k alone (Parthian/Sacian horse archers 2 in Companion ile 4, t 10216,

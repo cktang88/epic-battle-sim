@@ -795,6 +795,7 @@ have to change first.
 | Switch | What it does | Why it is off |
 |---|---|---|
 | `strike_room_k` 1-3 | men who can strike limited by their weapon's room; sword bodies deploy at it; one striking rank | Zama down at every level (Hannibal's sword lines no longer out-strike the Romans, too few Roman dead); level 3 costs Cynoscephalae (-4.3: it also halves the Roman rear attack on the phalanx). Cannae +2 to +3, Pydna 85.4 at 3 (old defaults). On the new defaults, 15 x 8 at level 2: Cannae -1.2, Zama -2.4 (80.1 with the elite rating off). Waits on Zama's cavalry return |
+| `lap_wheel_k` | a wider foot line's overhanging files wheel about the enemy's front corner onto its flank, where the strip beside it is passable and free (Thuc. 5.71, Hdt. 7.176); new eval diagnostics `enemy_ovl`, `flank_lap` | 15 x 2 smoke 69.8 -> 71.5, inv 0, micro test lap 0/76 -> 64/76; but tests/second_front.rs fails at 1 (the frontal mass laps the legion). audit/lap_overlap_report.md |
 | `near_level_k` | Cannae's Libyan wheel fires only when the Romans are level with them | Cannae 76.2 -> 76.4, inside noise: the pocket fails on the frontal exchange, not the trigger |
 | `klisis_k` | deep blocks face to the flank man by man (the Libyans at Cannae) | fixes the turn (29 -> 40 deg) but Cannae 75.3; the legions never get between the Libyans |
 | `lat_push_k` | a body driving on leans its weight on the friend ahead | 15 x 4 -10.9; does not raise Cannae's pressing mass |

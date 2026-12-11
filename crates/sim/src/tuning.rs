@@ -1941,6 +1941,25 @@ pub struct Tuning {
     /// then never struck its rear (Caesar BC 3.93-94). 0 = old (engaged segments turn at
     /// second_front_cost).
     pub sf_locked_k: f32,
+    /// (lap_wheel_k) 1 = the overhang of a wider line that wraps an enemy flank (combat.rs
+    /// `overhang_wrap`) is carried by its files: the cells of each overhanging wing wheel forward
+    /// about the enemy's front corner (the hinge) and stand along that flank, facing it, as far as
+    /// the wrap has gone (its angle the wrap's progress x 90 deg, `overhang_wrap`'s own build-up),
+    /// instead of the wing only bending straight forward past the flank (`seg` curl) while the flank
+    /// blows were dealt by files that never stood there. And a wing wraps only where the ground
+    /// beside the flank is passable: cliffs or the sea held against a block's flank leave no room to
+    /// wheel into, so the fight there stays frontal. Sources: Thuc. 5.71.1 (each army's right
+    /// 'overlapping' the other's left); Xen. Hell. 4.2.20 (the Lacedaemonians, outflanking the
+    /// Athenians, wheeled and struck their unshielded side) [from memory]; Asclepiodotus Tact. 10
+    /// and Arrian Tact. 21-24 (the wheel, epistrophe, of a block about its end file, the outer
+    /// files moving forward round it) [from memory]; Hdt. 7.175-176 and 7.223 (the Greeks chose the
+    /// narrows so that numbers could not envelop them; out in the wider part they could be).
+    /// Foot only: a horse line's overlap is cav_overlap_k's (Warnery 1798; tests/horse_return.rs
+    /// failed with both). Traced: tests/lap_overlap.rs (lap_open: lap 0 of 76 side-minutes engaged at 0; lap_narrows:
+    /// flank blows dealt through the cliffs at 0). lap_overlap_report.md. Default 0: at 1 the 15 x 2
+    /// smoke is inv 0 (mean 69.8 -> 71.5), but tests/second_front.rs fails (the frontal mass now laps
+    /// the legion and breaks it at 804 s with or without second_front_k). 0 = old.
+    pub lap_wheel_k: f32,
     /// (rear_hold_k) 1 = depth's staying power as behaviour: a body whose front band's morale is
     /// below the rout threshold does not break while its rear band holds (rear morale above the
     /// threshold, the rear not melted away, cohesion >= 0.1); the front fights on until the rear
@@ -3728,6 +3747,7 @@ impl Default for Tuning {
             strike_room_k: 1.0,
             pack_push_k: 1.0,
             sf_locked_k: 0.0,
+            lap_wheel_k: 0.0,
             rear_hold_k: 1.0,
             reserve_foe_k: 1.0,
             last_line_k: 1.0,

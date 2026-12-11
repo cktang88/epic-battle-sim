@@ -306,6 +306,11 @@ pub struct Element {
     /// (flank_union) the same two measures per enemy body (id, men), for the union in morale.rs
     pub threat_by: Vec<(u32, f32)>,
     pub wrap_by: Vec<(u32, f32)>,
+    /// (lap_wheel_k) per wing (0 left, 1 right) of my front: the hinge (my local u of the enemy's
+    /// front corner my overhang wheels about) and the wheel's angle (rad, 0 = none; it wheels back
+    /// at the base pace on a tick the wing wraps no flank), and whether it wrapped this tick
+    pub lap_wheel: [[f32; 2]; 2],
+    pub lap_hit: [bool; 2],
     pub nearest_enemy: Option<(u32, f32)>,
     /// Nearest non-fleeing enemy within this element's frontal corridor (score-weighted).
     pub front_enemy: Option<(u32, f32)>,
@@ -1391,6 +1396,8 @@ impl World {
                 wrap_men: 0.0,
                 threat_by: vec![],
                 wrap_by: vec![],
+                lap_wheel: [[0.0; 2]; 2],
+                lap_hit: [false; 2],
                 nearest_enemy: None,
                 front_enemy: None,
                 melee_any: false,

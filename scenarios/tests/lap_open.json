@@ -1,0 +1,89 @@
+{
+ "name": "Micro: a wide deep mass laps the flanks of a narrow block in the open (Polyb. 18.26; Asclepiodotus)",
+ "description": "A 2,400-man mass 16 deep (~110 m front) attacks a 400-man hoplite block 8 deep (~45 m) on open ground. Expect: the overhanging files wheel in onto the block's flanks (flank-lap engaged), and no footprint of either body on the other's.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "10:00",
+ "duration_h": 0.75,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 10,
+  "base": "grass",
+  "features": []
+ },
+ "sides": [
+  {
+   "id": "g",
+   "name": "Narrow block",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "p",
+   "name": "Wide mass",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "narrow",
+   "name": "Narrow block",
+   "side": "g",
+   "leader": {
+    "name": "Polemarch",
+    "skill": 0.6
+   },
+   "units": [
+    {
+     "type": "greek_hoplite",
+     "count": 1,
+     "men": 400,
+     "at": [
+      1000,
+      1000
+     ],
+     "facing": 0,
+     "formation": "hoplite_phalanx",
+     "ranks": 8,
+     "quality": 0.8
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "wide",
+   "name": "Wide mass",
+   "side": "p",
+   "leader": {
+    "name": "Hazarapatish",
+    "skill": 0.5
+   },
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 2400,
+     "at": [
+      1000,
+      800
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 12,
+     "quality": 0.5
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "narrow",
+    "immediate": true
+   }
+  }
+ ]
+}

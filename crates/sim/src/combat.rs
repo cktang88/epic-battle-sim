@@ -3537,6 +3537,8 @@ impl World {
         let ey = &self.els[y];
         let fx = &self.reg.formations[ex.form];
         let fy = &self.reg.formations[ey.form];
+        // (lap_wheel_k) foot only: a horse line's overlap is cav_overlap_k's (Warnery 1798)
+        let lw = self.tun.lap_wheel_k > 0.0 && ex.kind == Kind::Infantry;
         if fx.all_round || fy.all_round || ex.state != MState::Steady && ex.state != MState::Shaken || ex.kind != ey.kind && ex.kind != Kind::Infantry && ex.kind != Kind::Cavalry {
             return;
         }
@@ -3566,11 +3568,13 @@ impl World {
         if left + right < 8.0 || ex.width - w < 8.0 {
             return;
         }
-        if ((ex.melee_s / 180.0).min(1.0) * ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0) <= 0.05 {
+        if !lw && ((ex.melee_s / 180.0).min(1.0) * ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0) <= 0.05 {
             return;
         }
         // nor can they wheel round a flank that rests on an adjacent friendly body of y
-        {
+        // ((lap_wheel_k) judged instead by the ground the wheel needs, below: a neighbour 30 m off
+        // leaves an interval a wing as deep as x can wheel into)
+        if !lw {
             let yo = ey.obb();
             for (k, f) in self.els.iter().enumerate() {
                 if left == 0.0 && right == 0.0 {
@@ -3612,12 +3616,83 @@ impl World {
                 }
             }
         }
+        // (lap_wheel_k) ... nor where the ground beside y's flank is impassable or held: the wing
+        // wheels forward about y's front corner and its ranks stand along that flank, outward from
+        // it as deep as x is (cliffs or the sea held against the flank leave no room: Hdt. 7.176,
+        // 7.223; nor does a neighbouring block standing closer than that)
+        if lw && (left > 0.0 || right > 0.0) {
+            let yo = ey.obb();
+            let mounted = ex.kind == Kind::Cavalry;
+            let room = |s: f32, over: f32| {
+                // y's flank on y's side s (+1 its right): from its front corner back along its depth
+                let wide = ex.depth.max(1.0).min(over);
+                let long = over.min(ey.depth.max(1.0));
+                let corner = yo.c + yo.right * (s * yo.hw) + yo.fwd * yo.hd;
+                let (nu, nv) = ((wide / 2.5).ceil() as usize + 1, (long / 2.5).ceil() as usize + 1);
+                for a in 0..nu {
+                    for b in 0..nv {
+                        let p = corner + yo.right * (s * (0.5 + wide * a as f32 / (nu - 1).max(1) as f32)) - yo.fwd * (long * b as f32 / (nv - 1).max(1) as f32);
+                        if !self.terrain.in_bounds(p) || self.terrain.move_cost(p, ex.kind, false, mounted, self.env.wet) >= 99.0 {
+                            return false;
+                        }
+                        // ... and no other body (y's neighbour, a friend of x) stands on it
+                        let mut held = false;
+                        self.grid.query_centers(p, 200.0, |k| {
+                            let k = k as usize;
+                            let f = &self.els[k];
+                            if !held && k != x && k != y && f.active() && f.men > 0.0 && !f.state.fleeing() && f.obb().contains(p) {
+                                held = true;
+                            }
+                        });
+                        if held {
+                            return false;
+                        }
+                    }
+                }
+                true
+            };
+            // x's left (u < 0) is y's right as they face each other, and the other way round
+            if left > 0.0 && !room(-1.0, left) {
+                left = 0.0;
+            }
+            if right > 0.0 && !room(1.0, right) {
+                right = 0.0;
+            }
+        }
         let overhang = (left + right).min(ex.width - w).max(0.0);
         if overhang < 8.0 {
             return;
         }
         // wrap develops over ~3 minutes of contact; needs drill & cohesion
-        let wrap = ((ex.melee_s / 180.0).min(1.0) * ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0);
+        let wrap = if lw {
+            // (lap_wheel_k) the wing wheels about y's front corner at a pace its order allows: a
+            // quarter wheel in the same ~3 minutes at full order and drill, slower as it loses
+            // order (the old form capped how far it ever got instead: a mass at cohesion 0.36 never
+            // wheeled past a third, its files never reaching the flank, Thermopylae s1). The share
+            // wrapped is the wheel's progress, side by side, weighted by each side's overhang.
+            let rate = std::f32::consts::FRAC_PI_2 / 180.0 * (ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0);
+            let (tot, dt) = (left + right, self.dt);
+            let ex = &mut self.els[x];
+            let mut frac = 0.0;
+            for (k, (over, hinge)) in [(left, u - half_y), (right, u + half_y)].into_iter().enumerate() {
+                if over <= 0.0 {
+                    continue;
+                }
+                if !ex.lap_hit[k] {
+                    ex.lap_wheel[k][1] = (ex.lap_wheel[k][1] + rate * dt).min(std::f32::consts::FRAC_PI_2);
+                    ex.lap_hit[k] = true;
+                }
+                ex.lap_wheel[k][0] = hinge;
+                frac += over / tot * ex.lap_wheel[k][1] / std::f32::consts::FRAC_PI_2;
+                if crate::dbg_env("BSIM_DEBUG_LAP").is_some() {
+                    eprintln!("wheel t={:.0} {} side {} over {:.1} th {:.2}", self.t, ex.name, k, over, ex.lap_wheel[k][1]);
+                }
+            }
+            frac
+        } else {
+            ((ex.melee_s / 180.0).min(1.0) * ex.cohesion * (0.5 + 0.5 * ex.drill.min(1.2))).clamp(0.0, 1.0)
+        };
+        let (ex, ey) = (&self.els[x], &self.els[y]);
         if wrap <= 0.05 {
             return;
         }
@@ -3635,7 +3710,7 @@ impl World {
         let terror = ux.terror * 1.3;
         let (ey_depth, ey_width) = (ey.depth, ey.width);
         // curl the wings forward for visuals / geometry
-        {
+        if !lw {
             let ex = &mut self.els[x];
             let segw = ex.width / NSEG as f32;
             let curl = -(wrap_len.min(ey_depth + 15.0));

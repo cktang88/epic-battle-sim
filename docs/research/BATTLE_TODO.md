@@ -15,6 +15,9 @@ when they land work. Keep entries short and link to the audit report.
 - `[blocked <dep>]`: waiting on another item.
 
 ## Engine-wide items that more than one battle depends on
+- [open, from W12 2026-12-11] lap_wheel_k: the wheel is rigid, so files beyond the enemy's depth carry on past its rear
+  corner instead of turning round the rear. Also, oblique opposed pairs (> 30 deg off) do not count as overhang.
+  audit/lap_overlap_report.md.
 - [open, from C6 2026-12-09] Arrow lethality against armoured, shielded foot is calibrated on the old firing count.
   fire_ranks_k 2 (every rank of loose or lobbing archers shoots: Hdt 7.61, 9.61-62) turns Marathon seed 1 into a
   Persian win: Greek casualties to arrows 337 -> 2,455, the Athenians break at 07:28 before contact (Hdt 6.117: 192
