@@ -4,6 +4,7 @@ import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
 import { prepareAtlas } from './atlas.js';
 import { createFx } from './fx.js';
+import { PlaybackClock } from './playback.js';
 import { createUI } from './ui.js';
 import { createRanks, updateParticles } from './ranks.js';
 
@@ -193,7 +194,7 @@ function texFor(kind, reach, ticks) {
 
 // ---------------- state
 let meta = null, mapSpec = null, terr = null, formClass = [], elCol = [], elSym = [], elShort = [], cmdShort = [], cmdUnits = [], cmdInk = [];
-let sideCol = [], playing = false, speed = 60, simAccum = 0, selected = -1;
+let sideCol = [], playing = false, speed = 60, clock = null, selected = -1;
 let lastSummary = 0, eventsDiv = $('events'), scenarios = [];
 let vel = []; // per element: [x, y, t, vx, vy]
 const cam = { x: 0, y: 0, s: 0.2 };
@@ -349,6 +350,7 @@ async function loadScenario(path) {
   }
   $('err').style.display = 'none';
   meta = json(wasm.meta_json());
+  clock = new PlaybackClock(meta.dt);
   // formation class per formation id: 0 fighting line/block, 1 column (march, attack, limbered), 2 square, 3 loose
   formClass = (meta.formations || []).map((id) =>
     /^(march|limbered|column|mass_column|cav_column)$/.test(id) ? 1 : id === 'square' ? 2 : /^(skirmish|cav_loose|open_order)$/.test(id) ? 3 : 0);
@@ -992,8 +994,8 @@ function pick(cx, cy) {
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
-  const sp = [1, 10, 60, 300, 1200];
-  if (e.key === ']') setSpeed(sp[Math.min(4, sp.indexOf(speed) + 1)] ?? 60);
+  const sp = Array.from(document.querySelectorAll('[data-speed]'), b => +b.dataset.speed);
+  if (e.key === ']') setSpeed(sp[Math.min(sp.length - 1, sp.indexOf(speed) + 1)] ?? 60);
   if (e.key === '[') setSpeed(sp[Math.max(0, sp.indexOf(speed) - 1)] ?? 60);
   if (e.key === 'f') fit();
 });
@@ -1014,15 +1016,11 @@ function advance(secs) {
 // main loop
 app.ticker.add((tk) => {
   if (!wasm || !meta) return;
-  const realDt = Math.min(0.1, tk.deltaMS / 1000);
-  if (playing && !wasm.sim_ended()) {
-    simAccum += realDt * speed;
-    const dt = meta.dt;
-    if (simAccum >= dt) {
-      const step = Math.min(simAccum, 120);
-      wasm.sim_advance(step);
-      simAccum -= step;
-      if (simAccum > 120) simAccum = 0; // can't keep up: drop
+  if (playing && !wasm.sim_ended() && !document.hidden) {
+    clock.accrue(tk.elapsedMS, speed);
+    const ticks = clock.take();
+    if (ticks > 0) {
+      wasm.sim_advance(ticks * meta.dt);
       pullEvents();
     }
   }
