@@ -229,11 +229,15 @@ impl World {
                     // fugitives run until they feel safe, then drift rearward and stop
                     let near_d = e.nearest_enemy.map(|x| x.1).unwrap_or(1e9);
                     let mut away = retreat;
+                    let mut threat = V2::ZERO;
                     if let Some((j, d)) = e.nearest_enemy {
                         if d < 300.0 {
-                            away = (away + (e.pos - self.els[j as usize].pos).norm()).norm();
+                            threat = (e.pos - self.els[j as usize].pos).norm();
+                            away = (away + threat).norm();
                         }
                     }
+                    // (flee_clear_k) for the open ground, clear of formed enemies (tactics.rs clear_flight)
+                    let away = if self.tun.flee_clear_k > 0.0 { self.clear_flight(i, retreat, threat) } else { away };
                     let since = self.t - e.rout_t;
                     // (fug_interval_k) round a formed friend in the way, into the interval (tactics.rs)
                     let away = if self.tun.fug_interval_k > 0.0 { self.interval_heading(i, away) } else { away };
@@ -555,7 +559,9 @@ impl World {
             // ground where pursuers keep catching them. An off-map pursuit model would replace this.
             // (flee_off_k) ... nor to fugitives: they run off the field (the pursuit beyond it is
             // flee_off_pursuit's)
-            let exiting = (e.mode == Mode::Leave && !fleeing || fleeing && self.tun.flee_off_k > 0.0) && !self.terrain.in_bounds(probe);
+            // (map_edge_k) ... nor to a broken army's body marching off under the general retreat (retreat_off_k)
+            let retreat_off = self.tun.map_edge_k > 0.0 && self.tun.retreat_off_k > 0.0 && !fleeing && e.mode == Mode::Withdraw && self.sides[e.side as usize].broken;
+            let exiting = (e.mode == Mode::Leave && !fleeing || fleeing && self.tun.flee_off_k > 0.0 || retreat_off) && !self.terrain.in_bounds(probe);
             let cost = if exiting { 1.0 } else { self.terrain.move_cost(probe, e.kind, tracked, mounted, wet) };
             let cost_at = |w: &World, p: V2| w.terrain.move_cost(p, e.kind, tracked, mounted, wet);
             let slope = self.terrain.slope_along(e.pos, dir);

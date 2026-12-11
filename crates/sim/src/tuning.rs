@@ -3274,6 +3274,28 @@ pub struct Tuning {
     /// Polybius 15.13.9-10, Livy 8.8.9-12 [V]). 0 = old. Adopted (default 1): 24 seeds -2.2 (neutral),
     /// audit face3 18.7 -> 17.8%, inv 0; cohesion_report.md 9.
     pub fug_interval_k: f32,
+    /// (flee_clear_k) 1 = fugitives choose their heading among 16 bearings round their line of safety
+    /// (the refuge, else the side's rear), scored by how far the way runs clear of formed enemy
+    /// bodies (each box widened by the fugitives' half-frontage and 10 m) within 300 m, by how well
+    /// it keeps to the line of safety, and by how far it leads away from the nearest enemy: they run
+    /// for the open ground and do not run onto a formed enemy standing across their rear
+    /// (World::clear_flight). Men in flight make for wherever no enemy is (Polybius 15.13.9-10 [V]:
+    /// at Zama the beaten first line, refused by its own second, fell back to the wings and the open
+    /// plain; Hdt 6.113 [V]: the Persian centre broke and fled inland, their wings beaten, and the
+    /// Athenians followed them to the sea). Only where every way is shut do they press on into the
+    /// enemy, and are cut down (Polybius 3.116 [V], Cannae). Before it the flight heading was the
+    /// mean of the refuge/rear direction and the direction away from the nearest enemy, which cancels
+    /// to nothing when the enemy stands between the fugitives and safety (Marathon 13% of moving
+    /// fugitive-minutes onto a formed enemy; flee_offmap_report.md). 0 = old.
+    pub flee_clear_k: f32,
+    /// (map_edge_k) 1 = (a) a body of a broken army marching off under the general retreat
+    /// (retreat_off_k) may step past the map edge (the off-map probe cost 999 slid it along the edge,
+    /// where it was caught and stood fighting, so retreat_off_k never fired); (b) any other formed body
+    /// is not displaced past the map edge by push, recoil or pursuit: the march already stops at the
+    /// edge (movement.rs), and the other causes now do too (phys.rs displace). Traced: Pharsalus
+    /// Pompeian cohorts on the general retreat held at y 0 and shoved to y -18 (flee_offmap_report.md).
+    /// 0 = old.
+    pub map_edge_k: f32,
 
     /// (order_face_k) 1 = a command's own facing, which an order with no facing of its own takes as the
     /// front to hold on (a Hold or Rally where it stands, a Withdraw or Feint going off at its front,
@@ -3737,6 +3759,8 @@ impl Default for Tuning {
             axis_keep_k: 1.0,
             turn_commit_k: 1.0,
             fug_interval_k: 1.0,
+            flee_clear_k: 1.0,
+            map_edge_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,
             fug_solid_k: 2.0,

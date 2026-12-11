@@ -869,7 +869,9 @@ them; at 0 they change nothing.
   cohesion_report.md); a body screened by its own side is not seen, and first sight inside 60 m is a surprise
   (`screen_k`, circ_pharsalus_report.md).
 - **Fugitives and passage of lines:** fugitives head for the intervals of a formed friend (`fug_interval_k`,
-  cohesion_report.md); light troops fall back through their own line as it closes (`screen_pass_k`,
+  cohesion_report.md) and run for the open ground round a formed enemy across their rear (`flee_clear_k`,
+  flee_offmap_report.md); formed bodies are held at the map edge and a broken army's general retreat leaves
+  the field there (`map_edge_k`, flee_offmap_report.md); light troops fall back through their own line as it closes (`screen_pass_k`,
   passage_report.md); formed foot opens lanes for its own horse going in to the charge (`horse_lane_k`,
   circ_waterloo_report.md).
 - **Movement and line keeping:** a line bends where a neighbour blocks its step back and nobody marches onto
