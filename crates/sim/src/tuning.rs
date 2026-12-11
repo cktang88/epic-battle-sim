@@ -2705,6 +2705,15 @@ pub struct Tuning {
     /// (Xen. Hell. 6.4.13); level 1 counted only the 12 m slab it stood on each tick (share 0.16-0.19,
     /// cohesion floor 0.81) where the old share had 0.71 (circ_hastings_report.md, Build-it-right pass).
     pub router_geo_k: f32,
+    /// (cmarch_room_k) 1 = a foot body countermarching by files (face_k: facing about more than a right
+    /// angle on the march) takes the new front at once only where its turned box enters no formed body
+    /// it is clear of (`turn_room`); where it would, the files reverse exactly (the front + 180 deg: the
+    /// same ground, Asclepiodotus 10, the exeligmos turns the files about in their own ground) and the
+    /// rest of the turn is the ordinary wheel, which keeps off formed bodies. 0 = old: the box turned to
+    /// any bearing at once, sweeping its corners through men standing there. Waterloo s2 (router_geo_k
+    /// 1): 25e & 45e Ligne (column), 76.6 m wide, countermarched 163.7 -> -44.6 deg (151.7 deg) beside
+    /// the 42nd Black Watch at t 18272 and stood 8.3 m inside it (enemy_in 46, onset lattice+turn).
+    pub cmarch_room_k: f32,
     /// (lead_size_k) 1 = a subordinate leader's loss (killed, fled or wounded; not the
     /// commander-in-chief) takes the size morale_cohesion.md 9.1 gives, under the leader_news_k
     /// delivery: "Leader killed or wounded: cohesion drop 0.10, and an immediate morale loss of 0.05"
@@ -3546,6 +3555,7 @@ impl Default for Tuning {
             hold_station_k: 0.0,
             post_stay_k: 1.0,
             router_geo_k: 0.0,
+            cmarch_room_k: 1.0,
             lead_size_k: 0.0,
             lead_harness_k: 0.0,
             slope_phys_k: 1.0,

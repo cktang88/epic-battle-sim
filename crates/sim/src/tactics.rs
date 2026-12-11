@@ -2437,7 +2437,11 @@ impl World {
             // the files have walked through
             if e.kind == Kind::Infantry && wrap_angle(b - facing).abs() > std::f32::consts::FRAC_PI_2 && e.form_left <= 0.0 {
                 let t = e.depth / self.reg.unit_types[e.ut].walk.max(0.5);
-                e.facing = b;
+                // (cmarch_room_k) the countermarch reverses the files in their own ground; a turn
+                // whose box would enter a formed body is the exact reversal, the rest a wheel
+                let nf = if self.tun.cmarch_room_k > 0.0 && !self.turn_room(i, facing, b) { wrap_angle(facing + std::f32::consts::PI) } else { b };
+                let e = &mut self.els[i];
+                e.facing = nf;
                 e.form_target = e.form;
                 e.form_left = t;
                 e.phs.fw0 = e.width;

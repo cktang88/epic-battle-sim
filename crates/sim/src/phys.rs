@@ -46,7 +46,7 @@ pub enum Cause {
     Lattice = 1024,
 }
 
-pub const CAUSES: [(u32, &str); 10] = [(1, "march"), (2, "give_way"), (4, "separate"), (8, "pivot"), (16, "push"), (32, "bout"), (64, "lull"), (128, "recoil"), (256, "clear"), (512, "reshape_step")];
+pub const CAUSES: [(u32, &str); 11] = [(1, "march"), (2, "give_way"), (4, "separate"), (8, "pivot"), (16, "push"), (32, "bout"), (64, "lull"), (128, "recoil"), (256, "clear"), (512, "reshape_step"), (1024, "lattice")];
 
 fn cause_names(bits: u32) -> String {
     if bits == 0 {
@@ -2057,6 +2057,12 @@ impl World {
                     log.enemy_in += 1;
                     if !log.prev_enemy.contains(&key) {
                         let why = self.onset_cause(a, b);
+                        if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
+                            for k in [a, b] {
+                                let e = &self.els[k];
+                                eprintln!("enemy_onset t={:.0} {} p0 ({:.2},{:.2}) -> ({:.2},{:.2}) f {:.2}->{:.2} w {:.1}->{:.1} causes {} {:?} {:?}", self.t, e.name, e.ph.p0.x, e.ph.p0.y, e.pos.x, e.pos.y, e.ph.f0.to_degrees(), e.facing.to_degrees(), e.ph.w0, e.width, cause_names(e.ph.causes), e.mode, e.act);
+                            }
+                        }
                         let s = format!("enemy t={:.0} {} / {} by {} gap {:.1}", self.t, ea.name, eb.name, why, g);
                         *log.enemy_onset.entry(why).or_default() += 1;
                         log.note(s);
