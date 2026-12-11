@@ -168,16 +168,24 @@ impl Dots {
     /// Render buffer: [x, y, facing, side, flags, weapon_len] per live dot.
     /// flags: state code | kind<<4 | (in_melee<<8) | (firing<<9)
     pub fn render(&self, w: &World, out: &mut Vec<f32>) {
+        self.render_with_indices(w, out, None);
+    }
+
+    /// Each element owns one contiguous range. Pack its shared fields once and
+    /// optionally emit the owning element per visible dot in the same pass.
+    pub fn render_with_indices(&self, w: &World, out: &mut Vec<f32>, mut indices: Option<&mut Vec<f32>>) {
         out.clear();
-        for (di, &el) in self.el.iter().enumerate() {
-            if !self.alive[di] {
-                continue;
-            }
-            let e = &w.els[el as usize];
+        out.reserve(self.el.len() * 6);
+        if let Some(ids) = &mut indices {
+            ids.clear();
+            ids.reserve(self.el.len());
+        }
+        for (i, &(start, n)) in self.range.iter().enumerate() {
+            let e = &w.els[i];
             if !e.present {
                 continue;
             }
-            let face = if e.state.fleeing() && self.vel[di].len() > 0.3 { self.vel[di].bearing() } else { e.facing };
+            let fleeing = e.state.fleeing();
             let kind = match e.kind {
                 Kind::Infantry => 0,
                 Kind::Cavalry => 1,
@@ -189,7 +197,16 @@ impl Dots {
             };
             let flags = e.state.code() as u32 | kind << 4 | (e.melee_any as u32) << 8 | ((e.act == Act::Firing) as u32) << 9;
             let reach = w.reg.unit_types[e.ut].reach;
-            out.extend_from_slice(&[self.pos[di].x, self.pos[di].y, face, e.side as f32, flags as f32, reach]);
+            for di in start as usize..(start + n) as usize {
+                if !self.alive[di] {
+                    continue;
+                }
+                let face = if fleeing && self.vel[di].len() > 0.3 { self.vel[di].bearing() } else { e.facing };
+                out.extend_from_slice(&[self.pos[di].x, self.pos[di].y, face, e.side as f32, flags as f32, reach]);
+            }
+            if let Some(ids) = &mut indices {
+                ids.resize(out.len() / 6, i as f32);
+            }
         }
     }
 }

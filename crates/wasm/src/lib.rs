@@ -1,14 +1,27 @@
 //! WASM bridge with raw C-ABI exports. JS writes the scenario JSON into
-//! WASM memory, then reads render buffers as zero-copy Float32Array views.
+//! WASM memory, then reads render buffers as read-only, zero-copy Float32Array views.
+//! Reacquire views after memory growth, loading a scenario or advancing the sim.
 
 use battlesim::dots::Dots;
 use battlesim::World;
 use std::cell::RefCell;
 
+/// Draw, effects and UI can all read the same frame, even on consecutive
+/// animation ticks. Invalidate together but only pack what the viewer asks for.
+#[derive(Default)]
+struct Packed {
+    elements: bool,
+    lattice: bool,
+    dots: bool,
+    fallen: bool,
+}
+
 struct State {
     w: World,
     dots: Option<Dots>,
+    packed: Packed,
     rbuf: Vec<f32>,
+    lbuf: Vec<f32>,
     dbuf: Vec<f32>,
     fbuf: Vec<f32>,
     ebuf: Vec<f32>,
@@ -16,12 +29,29 @@ struct State {
     events_sent: usize,
 }
 
+impl State {
+    fn pack_lattice(&mut self) -> &[f32] {
+        if !self.packed.lattice {
+            self.w.lattice_render(&mut self.lbuf);
+            self.packed.lattice = true;
+        }
+        &self.lbuf
+    }
+
+    fn pack_dots(&mut self) {
+        if !self.packed.dots {
+            if let Some(d) = &self.dots {
+                d.render_with_indices(&self.w, &mut self.dbuf, Some(&mut self.ebuf));
+            }
+            self.packed.dots = true;
+        }
+    }
+}
+
 thread_local! {
     static ST: RefCell<Option<State>> = const { RefCell::new(None) };
     static IN: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
     static DEM: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
-    /// the lattice render buffer (render_lattice)
-    static LBUF: RefCell<Vec<f32>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Buffer for the scenario's elevation file (`map.dem`), which JS fetches next to the scenario and
@@ -67,7 +97,10 @@ pub extern "C" fn sim_load(seed: u32, dot_budget: u32) -> i32 {
                 w.lattice_init();
             }
             let dots = if dot_budget > 0 { Some(Dots::new(&w, dot_budget as usize)) } else { None };
-            ST.with(|s| *s.borrow_mut() = Some(State { w, dots, rbuf: vec![], dbuf: vec![], fbuf: vec![], ebuf: vec![], text: vec![], events_sent: 0 }));
+            ST.with(|s| *s.borrow_mut() = Some(State {
+                w, dots, packed: Packed::default(), rbuf: vec![], lbuf: vec![],
+                dbuf: vec![], fbuf: vec![], ebuf: vec![], text: vec![], events_sent: 0,
+            }));
             0
         }
         Err(e) => {
@@ -88,6 +121,8 @@ fn with<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
 #[no_mangle]
 pub extern "C" fn sim_advance(secs: f32) -> f32 {
     with(|st| {
+        // Dots may move even if simulation time does not change.
+        st.packed = Packed::default();
         let t0 = st.w.t;
         st.w.advance(secs);
         let el = (st.w.t - t0).max(st.w.dt);
@@ -115,14 +150,17 @@ pub extern "C" fn sim_ended() -> i32 {
 #[no_mangle]
 pub extern "C" fn render_elements() -> *const f32 {
     with(|st| {
-        st.w.render_buffer(&mut st.rbuf);
+        if !st.packed.elements {
+            st.w.render_buffer(&mut st.rbuf);
+            st.packed.elements = true;
+        }
         st.rbuf.as_ptr()
     })
     .unwrap_or(std::ptr::null())
 }
 #[no_mangle]
 pub extern "C" fn render_elements_len() -> usize {
-    with(|st| st.rbuf.len()).unwrap_or(0)
+    with(|st| st.w.els.len() * battlesim::RENDER_STRIDE).unwrap_or(0)
 }
 #[no_mangle]
 pub extern "C" fn render_stride() -> usize {
@@ -133,16 +171,11 @@ pub extern "C" fn render_stride() -> usize {
 /// cell depth, element, row | col << 8, live).
 #[no_mangle]
 pub extern "C" fn render_lattice() -> *const f32 {
-    with(|st| LBUF.with(|b| {
-        let mut b = b.borrow_mut();
-        st.w.lattice_render(&mut b);
-        b.as_ptr()
-    }))
-    .unwrap_or(std::ptr::null())
+    with(|st| st.pack_lattice().as_ptr()).unwrap_or(std::ptr::null())
 }
 #[no_mangle]
 pub extern "C" fn render_lattice_len() -> usize {
-    with(|_| LBUF.with(|b| b.borrow().len())).unwrap_or(0)
+    with(|st| st.pack_lattice().len()).unwrap_or(0)
 }
 #[no_mangle]
 pub extern "C" fn lattice_stride() -> usize {
@@ -152,29 +185,24 @@ pub extern "C" fn lattice_stride() -> usize {
 #[no_mangle]
 pub extern "C" fn render_dots() -> *const f32 {
     with(|st| {
-        if let Some(d) = &st.dots {
-            d.render(&st.w, &mut st.dbuf);
-        }
+        st.pack_dots();
         st.dbuf.as_ptr()
     })
     .unwrap_or(std::ptr::null())
 }
 #[no_mangle]
 pub extern "C" fn render_dots_len() -> usize {
-    with(|st| st.dbuf.len()).unwrap_or(0)
+    with(|st| {
+        st.pack_dots();
+        st.dbuf.len()
+    })
+    .unwrap_or(0)
 }
 /// Element index of each dot in `render_dots` order (same filter), so the viewer can colour dots per unit.
 #[no_mangle]
 pub extern "C" fn render_dot_els() -> *const f32 {
     with(|st| {
-        st.ebuf.clear();
-        if let Some(d) = &st.dots {
-            for (di, &el) in d.el.iter().enumerate() {
-                if d.alive[di] && st.w.els[el as usize].present {
-                    st.ebuf.push(el as f32);
-                }
-            }
-        }
+        st.pack_dots();
         st.ebuf.as_ptr()
     })
     .unwrap_or(std::ptr::null())
@@ -182,11 +210,14 @@ pub extern "C" fn render_dot_els() -> *const f32 {
 #[no_mangle]
 pub extern "C" fn render_fallen() -> *const f32 {
     with(|st| {
-        st.fbuf.clear();
-        if let Some(d) = &st.dots {
-            for (p, s) in &d.fallen {
-                st.fbuf.extend_from_slice(&[p.x, p.y, *s as f32]);
+        if !st.packed.fallen {
+            st.fbuf.clear();
+            if let Some(d) = &st.dots {
+                for (p, s) in &d.fallen {
+                    st.fbuf.extend_from_slice(&[p.x, p.y, *s as f32]);
+                }
             }
+            st.packed.fallen = true;
         }
         st.fbuf.as_ptr()
     })
@@ -194,7 +225,7 @@ pub extern "C" fn render_fallen() -> *const f32 {
 }
 #[no_mangle]
 pub extern "C" fn render_fallen_len() -> usize {
-    with(|st| st.fbuf.len()).unwrap_or(0)
+    with(|st| st.dots.as_ref().map_or(0, |d| d.fallen.len() * 3)).unwrap_or(0)
 }
 #[no_mangle]
 pub extern "C" fn men_per_dot() -> f32 {
@@ -262,6 +293,11 @@ pub extern "C" fn terrain_elev() -> *const f32 {
 #[no_mangle]
 pub extern "C" fn events_json() -> *const u8 {
     with(|st| {
+        if st.events_sent == st.w.events.len() {
+            st.text.clear();
+            st.text.extend_from_slice(b"[]");
+            return st.text.as_ptr();
+        }
         let evs: Vec<_> = st.w.events[st.events_sent..].iter().map(|e| serde_json::json!({"t": e.t, "kind": e.kind, "side": e.side, "cmd": e.cmd, "el": e.el, "text": e.text})).collect();
         st.events_sent = st.w.events.len();
         let s = serde_json::Value::Array(evs).to_string();
