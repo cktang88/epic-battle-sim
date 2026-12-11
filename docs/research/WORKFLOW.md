@@ -34,8 +34,10 @@ contexts on ~3,400 calls, most of them while waiting on runs. Rules:
    - Never read a running job's partial output.
    - Batch a question's variants into one run.
 3. **Match workers to cores.**
-   - At most one sim-running agent per 4-core machine; parallel work goes to separate cloud VMs.
-   - At most three workers at once.
+   - Keep six agents on distinct items from `WORKSTREAMS.md` when the agent limit and available work permit.
+     When an item finishes, record its evidence and assign the highest-priority unowned item.
+   - On a shared four-core machine, coordinate one historical simulation at a time. Use the other agents for
+     source review, fixtures, trace analysis and review. Batch builds and reuse the binaries across workers.
 4. **Cheaper models for mechanical steps:** deleting code, smoke checks, bisects and doc updates.
 5. **Status in files, not messages.** Each worker keeps its WORKSTREAMS.md row current. The coordinator reads `git log`
    hourly and relays only what blocks someone.

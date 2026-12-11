@@ -5,30 +5,35 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
-## Active (none: wind-down finished 2026-12-11)
+## Active
 
-All earlier workers stopped at the weekly usage limit on 2026-12-09 13:40 UTC. Their lists are in Done below, and their
-open items are in Handoffs.
+The current pass uses one worker per investigation. Share compiled binaries for short traces and keep one simulation
+run at a time on the four-core Cloud machine.
 
-| Worker | One item | Report |
+| Workstream | Evidence to collect | Status |
 |---|---|---|
-| (none) | All workers finished 2026-12-11 06:03 UTC; future work is in TODO below | |
+| Cowpens | Trace the 77.7 → 69.2 change across the two logged revisions. | Reproduced at seeds 1–4. Distributed the retreat destination to eliminate stacked companies. Matched seeds show fewer incursions into friendly ranks and a 1.21-point fidelity decrease on the patched comparison base. [Trace and results](audit/cowpens_retirement_report.md) |
+| Hastings | Trace the 69.6 → 61.7 change with matched seeds. | Fixed unit-order dependence in the relative sweep. At seed 1, both runs passed invariants. The English held 27 minutes longer and fidelity fell 4.99 points, mainly because the Breton rout checkpoint stopped passing. [Trace and results](audit/hastings_drop_report.md) |
+| Cynoscephalae | Trace the 78.4 → 73.2 change with matched seeds. | Four-seed switch replay reaches 74.75 after strike room, router geometry and support passage, and 73.59 after turn commitment. Philip's right routs early at current defaults in all four seeds. Trace the first rout before altering morale. |
+| Pharsalus | Trace the 83.6 → 79.4 change with matched seeds. | With the same scoring rubric, seed 2 changes from 83.36 and a Caesarian win to 59.05 and a Pompeian win. The earlier settings are a proxy that retains unconditional code changes. Isolate the first rout difference around 07:45. |
+| Cannae | Explain Principes R 7 thinning in contact at seed 2. | Comparing the audit's base ranks with formation depth after a wheel. |
+| Detached foot | Trace long pursuit of named light targets in Pharsalus and Hydaspes. | Reproduced a rallied cohort's position contaminating the Keep layout in a command-phase fixture. The resulting slot was already off-map before target selection. [Trace and reproduction](audit/detached_rally_report.md) |
+| Movement and order fixes | Validate cliff routing, skirmisher retreat, fugitive clearance, cavalry recall, cell occupancy and out-of-order mail. | Workspace suite passed 100 tests with the long invariant sweep ignored. CLI and WebAssembly built, and the Waterloo viewer advanced ten simulated minutes. |
+
+The preceding batch finished on 2026-12-11 at 06:03 UTC. Its results and open items are in Done and Handoffs below.
 
 
-## TODO (future work: not being worked on)
+## TODO
 
-As of 2026-12-11, by the user's direction, the workers finished their items (all done 06:03 UTC) and everything below is future work for a later session, one worker per item, worst first.
+- FIRST: trace the 04:34 → 06:11 drops at four seeds (`fidelity_log.md`): Cowpens −8.5, Hastings −7.9, Cynoscephalae −5.2, Pharsalus −4.2. Compare `89a99a5` with `08b5798`. Candidates include `router_geo_k`, `sup_pass_k`, `turn_commit_k`, `strike_room_k`, `obj_next_k`, `skirm_retire_k`, `wedge_depth_k`, `flee_clear_k`, `map_edge_k`, `interp_hold`, the rally fix and scenario edits. Bisect one battle at a time and isolate the changed mechanism in a small test.
 
-- FIRST: trace the 04:34 -> 06:11 drops at 4 seeds (fidelity_log): Cowpens -8.5, Hastings -7.9, Cynoscephalae -5.2, Pharsalus -4.2. Candidates landed in between: strike_room_k, obj_next_k, skirm_retire_k, wedge_depth_k, flee_clear_k, map_edge_k, interp_hold, rally fix, silence-audit Pydna change. Bisect one battle at a time with 2-4 seeds, then fix the cause (not the switch).
-
-- Thermopylae Immortal column jams behind a 0.1 m/s head (idle_target_report.md 'blocked'); not enemy overlap and not lapping (W12 checked): trace the march.
+- Thermopylae Immortals queue behind friends during the Phocian attack. At seed 1, units 1, 2, 6 and 7 stay at the same rounded positions in 100 minute samples from 07:20 to 08:59. Unit 6 advances after the 09:00 descent order and all five trailing units are moving by 09:30. Instrument achieved displacement and firing state before changing same-side spacing.
 - Cannae s2 Principes R 7 widens to thin in contact (thin_bodies_report.md).
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
-- Detached 43.6 -> 46.0: order_stick bit 4 sends foot across the field after an evading named light target (Pharsalus pom_light, Hydaspes; Thuc. 4.33-34, Xen. Anab. 3.3.7-10); also Gaugamela Prodromoi and rally_recharge horse, untraced (detached_rally_report.md).
+- Detached foot: preserve intended formation offsets when an automatic follow-up reaches a cohort rallying away from its formation. The Pharsalus `pom_light` trace at `492e49d` reaches an off-map Keep slot before target selection. Trace Hydaspes and the Gaugamela Prodromoi separately. [Reproduction](audit/detached_rally_report.md)
 - Fix the flee_into audit counter: its cone counts jitter under 15 m and runs past a flank (flee_offmap_report.md 3).
 - Zama blown Numidian horse cut down in contact: speed/blowing, it flees the right way (W14).
 - Stale remote branch claude/flee-offmap-wip can be deleted.
-- horse_return recall_comes_on_the_rear fails again on main (passed at e387e9d, fails at db4f8eb; W12 note): bisect.
 - Flip lap_wheel_k (W12; smoke +1.7): first fix second_front.rs at k1 (the frontal mass laps the legion; fix the layout or the wrap extent). lap_overlap_report.md.
 
 - Flip abreast_room_k and exchange_give_k (W15, built, tested, off): trace Agincourt (French no longer lose heart for ground given and grind the archers down), Leuctra, Austerlitz, Waterloo; then flip. Source the yield pace (push_speed). cannae_yield_report.md s6-8.
