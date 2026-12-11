@@ -18,6 +18,8 @@ open items are in Handoffs.
 
 | W7 (cloud) | Units wiggle (facing oscillates) and lines stand sawtooth: metric, cause, general fix | audit/facing_jitter_report.md |
 | W8 (cloud) | Visual defect audit of all 15 battles: ranked defect table, top-3 metrics added to eval | audit/visual_defects.md |
+| W9 (cloud) | Skirmishers do not fall back, and retire through their own line in a clump (Cannae slingers, velites): metric, trace, withdraw-through-gaps rule, micro test | audit/skirmisher_report.md |
+| W10 (cloud) | Cannae Gallic/Iberian centre is not pushed back (the crescent never turns concave): yield metric, push/pressure root cause, micro test | audit/cannae_yield_report.md |
 
 Queue (next items, one worker each):
 - Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log): bisect and trace.
