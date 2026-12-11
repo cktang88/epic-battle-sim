@@ -3446,8 +3446,21 @@ impl World {
                     })
                     .unwrap_or(false);
                 if !close {
-                    let d = self.obbs[i].gap(&self.obbs[oj]).max(0.0);
-                    tgt = Some((oj as u32, d));
+                    // (recall_rear_k) horse the recall leads round the end of a line rides its way
+                    // round and charges from behind, not at the first body of that line it comes
+                    // within charge distance of (Polybius 15.14.7: Laelius and Masinissa "fell on
+                    // Hannibal's men from the rear"): no target until the route is ridden. Only the
+                    // recall's route: a scenario's waypoints keep the old rule (Austerlitz s1)
+                    // An enemy within the sweep of its own wheel (its half-diagonal) is upon it:
+                    // it fights there rather than wheel into it toward the next waypoint
+                    let sweep = 0.5 * self.els[i].width.dhypot(self.els[i].depth);
+                    let upon = tgt.map(|(_, d)| d < 60.0 + sweep).unwrap_or(false);
+                    if self.tun.recall_rear_k > 0.0 && !self.els[i].via.is_empty() && self.cmds[self.els[i].cmd].rear_route && !upon {
+                        tgt = None;
+                    } else {
+                        let d = self.obbs[i].gap(&self.obbs[oj]).max(0.0);
+                        tgt = Some((oj as u32, d));
+                    }
                 }
             }
         }

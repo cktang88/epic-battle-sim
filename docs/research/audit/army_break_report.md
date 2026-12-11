@@ -347,3 +347,33 @@ should go for a horse body across its front), then the even horse fight (1,500 I
 ### Open after the rebase (2026-12-11)
 
 The batch (last_line_k, wing_pursuit_k, recall_rear_k, reserve_foe_k on; Zama elite rating out) was rebased by the coordinator onto main after the agent stopped at the usage limit. `tests/horse_return.rs recall_comes_on_the_rear` passed on the batch alone but fails with face_k and rear_hold_k on as well (the recalled horse no longer routes round onto the East line rear). It is marked ignored with this reason until traced.
+
+### Zama's horse fight and the return (2026-12-11)
+
+**`recall_comes_on_the_rear` fixed (un-ignored).** It was not face_k or rear_hold_k (each off alone: same failure). The
+recall's first waypoint is a charge distance beyond the end of the line, so on its way the horse came within
+`cav_charge_dist` of the line's end body and, sent against a named enemy, charged it there (aspect 0). Now horse on the
+recall's route round (`Command::rear_route`, set by the recall, cleared by any new order) takes no target until the route is
+ridden, unless an enemy is within 60 m plus its own wheel's sweep (half-diagonal). A scenario's waypoints keep the old
+rule: applied to them, Austerlitz s1 had one enemy overlap on a turn.
+
+**Bug fixed: `cav_overlap` (combat.rs).** The engaged width was re-derived from the centres and fell to 1 m when two squadrons
+met corner to corner, while `p` was reckoned over the contact's width: the outflanking weight was multiplied up to
+60-fold (Zama s1: Carthaginian horse 4, 857 against Italian horse 4's 14). It now uses the contact's width.
+
+**Zama data: the Carthaginian horse's quality 0.82 -> 0.5.** It was typed as Hannibal's veteran Iberian and Gallic horse.
+He slaughtered about 4,000 horses he could not ship (Appian Hann. 59) and at Zama "was very poorly off for cavalry"
+(Polybius 15.3.5). The horse of his right was raised at Carthage, citizen horse: the library's value for that class
+(roman_cav). After this the shock between the fronts is even (117 against 112 for the pair in front of each other).
+
+**Smoke 15 x 2 (BSIM_EVAL_INV=1), base 9898c3e:** mean 71.84 -> 72.91. Gaugamela +5.0, Waterloo +4.9, Cannae +2.5,
+Austerlitz +2.1, Pharsalus +2.1, Zama +0.4, Cynoscephalae -0.9, the rest identical. Gaugamela and Waterloo are not traced
+(probably the cav_overlap fix). inv: 0 in 30 runs. cargo test passes.
+
+**Still open (Zama k_cav_away, k_cav_rear fail):**
+1. Fugitive horse is not driven off. The beaten Numidian allies gallop for ~2 min, are blown (`gallop_blow_s` 150 s,
+   their rest 0.3 from the thirst) and are held at walk x 1.6 (about 3 m/s). The pursuers stay in contact and cut them
+   down from 330 to 34 in 10 min, 1,700 m south, instead of the wing being chased off the field.
+2. The easternmost elephant charges Italian horse 1 at 07:06 (cohesion to 0.26). Polybius 15.12.4-5 has the beasts that
+   ran to the right received with javelins, and Laelius using that disturbance against the Carthaginian horse. Italian
+   horse 5 then breaks before the charge (p 0.1), and its neighbour is taken in the flank.

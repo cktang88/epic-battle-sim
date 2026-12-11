@@ -593,6 +593,8 @@ pub struct Command {
     pub cof_home: Option<(u64, f32)>,
     /// (recall_k) bodies of this command have been pursuing (on or off the map) since its order
     pub pursued: bool,
+    /// (recall_rear_k) its order is the recall's way round onto the rear of the main fight
+    pub rear_route: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -1138,6 +1140,7 @@ impl World {
             cof_busy: 0.0,
             cof_home: None,
             pursued: false,
+            rear_route: false,
         });
         self.cmd_ix.insert(c.id.clone(), idx);
         if let Some(p) = parent {

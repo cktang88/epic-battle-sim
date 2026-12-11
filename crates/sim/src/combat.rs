@@ -3307,7 +3307,7 @@ impl World {
         }
         // (cav_decide_k) horse against horse: decided in about a minute, one side turns
         if self.tun.cav_decide_k > 0.0 {
-            self.cav_decide(a, b, pa.1, pb.1);
+            self.cav_decide(a, b, pa.1, pb.1, w);
         }
         // (eleph_horse_k) horses in contact with an elephant draw off out of its reach
         if self.tun.eleph_horse_k > 0.0 {
@@ -3380,7 +3380,7 @@ impl World {
     /// (cav_decide_k) A melee between two mounted bodies is decided at the rate 1/cav_melee_s: the
     /// side with the smaller pressure in this contact (`melee_power`'s second term) turns and flies;
     /// the other may pursue by the ordinary pursuit rule. See Tuning::cav_decide_k for the sources.
-    fn cav_decide(&mut self, a: usize, b: usize, p_a: f32, p_b: f32) {
+    fn cav_decide(&mut self, a: usize, b: usize, p_a: f32, p_b: f32, w: f32) {
         let mounted = |k: Kind| matches!(k, Kind::Cavalry | Kind::Chariot);
         let (ea, eb) = (&self.els[a], &self.els[b]);
         if !mounted(ea.kind) || !mounted(eb.kind) || !ea.active() || !eb.active() || ea.state.fleeing() || eb.state.fleeing() {
@@ -3394,7 +3394,7 @@ impl World {
         let (wa, wb) = (p_a.max(1e-3), p_b.max(1e-3));
         // (cav_overlap_k) the files of the wider line beyond the other's front wheel onto its flank at the
         // shock and fight there as well (Warnery, Remarks on Cavalry, 1798)
-        let (wa, wb) = if self.tun.cav_overlap_k > 0.0 { (wa + self.cav_overlap(a, b, wa), wb + self.cav_overlap(b, a, wb)) } else { (wa, wb) };
+        let (wa, wb) = if self.tun.cav_overlap_k > 0.0 { (wa + self.cav_overlap(a, b, wa, w), wb + self.cav_overlap(b, a, wb, w)) } else { (wa, wb) };
         // the side with less weight in the contact gives way, as the side behind on pressure loses a
         // bout on foot (bout_luck 0)
         let (l, w) = if wa < wb { (a, b) } else { (b, a) };
@@ -3462,7 +3462,12 @@ impl World {
     /// is by extending the front, until it exceeds the length of that occupied by them, which is called
     /// outflanking'; Haddick's hussars 'outflanked ... at length by half a squadron', were 'fronted,
     /// charged, and dispersed'; 'a wing out flanked' among the accidents that overthrow the best horse.
-    fn cav_overlap(&self, x: usize, y: usize, p: f32) -> f32 {
+    /// `w` is the contact's engaged width, the frontage `p` was reckoned over (melee_power): the
+    /// pressure per metre is p / w, and the files beyond are at most x's width less w. (Before,
+    /// the engaged width was re-derived from the centres and fell to 1 m when two squadrons met
+    /// corner to corner, so p, reckoned over the contact's 2+ m, was multiplied up to 60-fold:
+    /// Zama s1, Carthaginian horse 4 weight 857 against Italian horse 4's 14.)
+    fn cav_overlap(&self, x: usize, y: usize, p: f32, w: f32) -> f32 {
         let (ex, ey) = (&self.els[x], &self.els[y]);
         let xo = self.obb_of(x);
         let (u, v) = xo.local(ey.pos);
@@ -3494,8 +3499,13 @@ impl World {
                 right = 0.0;
             }
         }
-        let eng = (ex.width - left - right).max(1.0);
-        p * (left.min(ey.depth) + right.min(ey.depth)) / eng
+        let beyond = (ex.width - w).max(0.0);
+        if left + right > beyond {
+            let k = beyond / (left + right);
+            left *= k;
+            right *= k;
+        }
+        p * (left.min(ey.depth) + right.min(ey.depth)) / w.max(1.0)
     }
 
     /// If x's frontage overlaps y's beyond the engaged width, x's free wing files curl around y's flank.

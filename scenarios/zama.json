@@ -817,6 +817,8 @@
        "count": 6,
        "men": 330,
        "name": "Carthaginian horse",
+       "quality": 0.5,
+       "quality_note": "Not Hannibal's veteran Iberian and Gallic horse (the type's 0.82, Cannae): he slaughtered 'about 4,000 horses ... which he was not able to transport to Africa' (Appian Hann. 59 [V], livius.org), and at Zama 'was very poorly off for cavalry' (Polybius 15.3.5 [V], Paton). The horse of his right wing was raised at Carthage, a city's citizen horse: the library's value for that class (roman_cav, Roman citizen cavalry, 0.5). Polybius 15.12.5-6 [V]: Laelius charged it and 'forced them to headlong flight'. The type is kept for arms and mounts.",
        "facing": 0,
        "line": [
         [

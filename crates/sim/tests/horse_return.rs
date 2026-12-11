@@ -72,7 +72,7 @@ fn wing_pursuit_rides_on() {
 }
 
 #[test]
-#[ignore = "passes on the C3 batch alone; fails once face_k and rear_hold_k are on as well (rebased 2026-12-11): open item in army_break_report.md"]
+
 fn recall_comes_on_the_rear() {
     let off = run(1.0, 0.0);
     let on = run(1.0, 1.0);

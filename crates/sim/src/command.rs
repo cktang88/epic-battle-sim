@@ -143,6 +143,7 @@ impl World {
 
     /// Accept an order: schedule it after the leader's processing time.
     pub fn set_order(&mut self, c: usize, spec: OrderSpec, immediate: bool) {
+        self.cmds[c].rear_route = false;
         let mut delay = 0.0;
         if !immediate {
             let base = self.base_processing_min(self.cmds[c].depth);
@@ -1211,7 +1212,9 @@ impl World {
             let disc = els.iter().map(|&e| self.els[e].discipline).sum::<f32>() / n;
             let fat = els.iter().map(|&e| self.els[e].fatigue).sum::<f32>() / n;
             let control = (skill * disc * (1.0 - fat)).clamp(0.01, 1.0);
+            let route = !spec.via.is_empty();
             self.set_order(c, spec, false);
+            self.cmds[c].rear_route = route;
             if let Some(o) = self.cmds[c].order.as_mut() {
                 o.ready_t = self.t + (o.ready_t - self.t) / control;
             }
