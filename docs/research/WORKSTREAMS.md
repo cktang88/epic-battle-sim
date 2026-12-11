@@ -24,6 +24,7 @@ open items are in Handoffs.
 As of 2026-12-11 05:10 UTC, by the user's direction, no new workers start: the active workers above finish
 their items, and everything below is future work for a later session, one worker per item, worst first.
 
+- Thermopylae Immortal column jams behind a 0.1 m/s head (idle_target_report.md 'blocked'); not enemy overlap and not lapping (W12 checked): trace the march.
 - horse_return recall_comes_on_the_rear fails again on main (passed at e387e9d, fails at db4f8eb; W12 note): bisect.
 - Flip lap_wheel_k (W12; smoke +1.7): first fix second_front.rs at k1 (the frontal mass laps the legion; fix the layout or the wrap extent). lap_overlap_report.md.
 
