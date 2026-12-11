@@ -22,13 +22,17 @@ open items are in Handoffs.
 | W9 (cloud) | Skirmishers do not fall back, and retire through their own line in a clump (Cannae slingers, velites): metric, trace, withdraw-through-gaps rule, micro test | audit/skirmisher_report.md |
 | W15 (cloud) | Cannae: centre breaks after a short yield instead of bending a few hundred m; Libyans late on the flanks | audit/cannae_yield_report.md |
 
-Queue (next items, one worker each):
+## TODO (future work: not being worked on)
+
+As of 2026-12-11 05:10 UTC, by the user's direction, no new workers start: the active workers above finish
+their items, and everything below is future work for a later session, one worker per item, worst first.
+
+- Untraced moves under router_geo_k 2 (Austerlitz +6, Leuctra +5 at 2 seeds; agincourt_geo_report.md), close-order fugitives held at a friend's face.
 - turn_commit_k moves at 8 seeds (Agincourt -9, Cynoscephalae -9, Austerlitz +11 at 2 seeds); W7 follow-ups: Leuctra places off map edge, loose_turn has no friend check.
 - Targeting "farther" (Cannae, Waterloo): idle_target_report.md.
 - Zama: an elephant charges Laelius (W4 open item; army_break_report.md). Blown horse cut down in contact was handed to W14.
 - Cynoscephalae: Philip's right is over-bled (right_unhurt fails); fight-model exchange on the winning phalanx (W6 note, cannae_exchange_report.md s23).
-- Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log): bisect and trace.
-- horse_return test (ignored).
+- Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log; partly back at 89a99a5: 77.7, 69.3): bisect and trace what remains.
 - line_face_k/line_charge_k cell overlap (4.7 m in interp_cannae_crush).
 - m_unanswered fudge (Cowpens), then re-judge mor_relax.
 - press_order_k scope at Cannae (Varro closed the intervals).

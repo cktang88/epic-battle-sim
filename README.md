@@ -652,6 +652,38 @@ heldout/           held-out validation battles and results
 
 ## Status
 
+### TODO and work in progress (2026-12-11)
+
+**In progress:** the workers listed under "Active" in
+[docs/research/WORKSTREAMS.md](docs/research/WORKSTREAMS.md) are finishing their current items:
+- skirmishers falling back through their own line;
+- Cannae centre bending without breaking, and the Libyan wheel;
+- flank lapping and overlap at Thermopylae;
+- fugitives fleeing into the enemy or off the map;
+- column depth;
+- commands idle on a taken objective;
+- the "silence in the sources is not an order" audit;
+- detached bodies and rallies.
+
+No new work starts after these.
+
+**TODO:** every further item is listed, worst first, under
+"TODO (future work: not being worked on)" in [WORKSTREAMS.md](docs/research/WORKSTREAMS.md#todo-future-work-not-being-worked-on).
+Defect counters to hillclimb on are in `battlesim eval`:
+- idle and targeting minutes;
+- facing reversals, rotation and line discordance;
+
+and in `scripts/analysis/realism_audit.py`: detached, flee_into, offmap and thin. The ranked visual defects are in
+[docs/research/audit/visual_defects.md](docs/research/audit/visual_defects.md).
+
+Done today:
+- invariants 0/60;
+- `cmarch_room_k`, `router_geo_k` 2, `chief_wing_k`, `turn_commit_k` (facing jitter 26.8 -> 8.5 reversals/body-hr), `strike_room_k` (Cannae crescent yields) and `sup_pass_k` are on;
+- Zama horse fixes;
+- stale viewer labels fixed.
+
+Mean 77.4 at 4 seeds (fidelity_log.md, 89a99a5).
+
 ### Course correction (2026-12-09): where the points actually go
 
 Mean fidelity rose only +1.2 in the week to 2026-12-09 (78.3 -> 79.5), against a lot of combat-engine work. The
