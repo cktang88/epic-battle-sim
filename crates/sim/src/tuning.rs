@@ -3554,7 +3554,7 @@ impl Default for Tuning {
             engage_k: 0.0,
             hold_station_k: 0.0,
             post_stay_k: 1.0,
-            router_geo_k: 0.0,
+            router_geo_k: 1.0,
             cmarch_room_k: 1.0,
             lead_size_k: 0.0,
             lead_harness_k: 0.0,

@@ -89,3 +89,27 @@ body (0.60 against 0.25 measured).
 - The scenario's stand-in for Caesar's horse "giving ground a little" (BC 3.93.3) is a rout (checkpoint
   cae_cav_gives_ground: 30% routing). That sends the horse through its own fourth line as fugitives. A drilled
   withdrawal through the intervals (Livy 8.8.9-12) would cost the cohorts nothing.
+
+## 6. Follow-up (2026-12-11): invariants cleared, `router_geo_k` on
+
+- **Defaults.** Cynoscephalae s2 and Waterloo s1 no longer violate on 8d73f84 (`battlesim inv`, and the eval's
+  `INV` lines at seeds 1-4). Something merged since 3c06952 cleared them; not traced further.
+- **Waterloo s2 with `router_geo_k` 1.** enemy_in 46 between 42nd Black Watch and 25e & 45e Ligne (column) at
+  t 18272, onset "+turn". The empty cause name was `Lattice`, which was missing from `CAUSES` and is now labelled.
+  The column, 76.6 m wide, countermarched 163.7 -> -44.6 deg in one tick: face_k's countermarch sets the new
+  front at once with no room check. Its box swung 8.3 m into the 42nd. Fix: `cmarch_room_k` 1. Where the
+  turned box would enter a formed body (`turn_room`), the files reverse exactly: front + 180 deg on the same
+  ground (Asclepiodotus 10). The rest of the turn is the ordinary wheel, which is room-checked. Result:
+  enemy_in 0.
+- **Smoke** (15 x seeds 1-4, BSIM_EVAL_INV=1). Invariants are 0/60 in all three configs.
+
+| | agin | aust | cann | cowp | cyno | gaug | hast | hyda | leuc | mara | phar | pydn | ther | wate | zama | mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cmarch 0 | 83.0 | 71.5 | 77.7 | 76.7 | 74.2 | 83.8 | 65.3 | 74.1 | 66.2 | 86.0 | 83.4 | 82.5 | 86.9 | 75.9 | 70.8 | 77.2 |
+| cmarch 1 | 83.0 | 71.6 | 77.7 | 76.7 | 74.8 | 83.4 | 65.3 | 74.1 | 66.2 | 86.0 | 83.4 | 82.5 | 86.9 | 76.3 | 71.2 | 77.3 |
+| + geo 1 | 72.2 | 70.4 | 78.7 | 77.7 | 76.8 | 84.0 | 67.5 | 72.1 | 69.6 | 85.0 | 83.5 | 81.6 | 86.9 | 77.5 | 71.2 | 77.0 |
+
+`router_geo_k` is now 1 by default.
+
+**Open:** Agincourt -10.8 at 4 seeds. This is the C2 concern from before: under the old share the French win
+more often. Under the adoption rule it is to be traced at 8 seeds, as the next item.
