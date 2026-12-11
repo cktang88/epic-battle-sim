@@ -580,6 +580,9 @@ pub struct ActiveOrder {
     /// (or child command's) place across and along the order's front, relative to its target
     /// (key: element index, or -1 - command index). Kept on retargets.
     pub keep_arr: Option<Vec<(i64, V2)>>,
+    /// (rally_k 2) A formed foot attack's assigned slots at issue, in the same frame as
+    /// keep_arr. An objective follow-up can take these even if retargets changed the live slots.
+    pub issued_arr: Option<Vec<(i64, V2)>>,
     /// (cascade_k) issue number of the order this one comes from (a parent's, for a cascaded one)
     pub origin: u64,
 }

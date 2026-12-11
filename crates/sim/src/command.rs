@@ -160,9 +160,20 @@ impl World {
                 if !m.note.is_empty() {
                     self.event("order", self.cmds[c].side as i32, c as i32, -1, format!("{} receives orders: {}", self.cmds[c].name, m.note));
                 }
+                // Transfer the layout only with an accepted objective follow-up. An explicit
+                // order can name the same enemy as one sent earlier (or still on the road).
+                let issued_arr = if self.tun.rally_k >= 2.0 && m.objective_origin.is_some()
+                    && m.order.kind == OrderKind::Attack && m.order.deploy.is_none()
+                    && matches!(m.order.target, Some(Target::Named(_)))
+                {
+                    self.cmds[c].order.as_mut().filter(|o| o.distributed).and_then(|o| o.issued_arr.take())
+                } else {
+                    None
+                };
                 self.cascade_origin = m.objective_origin;
                 self.set_order(c, m.order, false);
                 self.cascade_origin = None;
+                self.cmds[c].order.as_mut().unwrap().issued_arr = issued_arr;
             }
         }
     }
@@ -193,7 +204,7 @@ impl World {
         }
         self.order_seq += 1;
         let origin = self.cascade_origin.unwrap_or(self.order_seq);
-        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, keep_arr: None, origin });
+        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, keep_arr: None, issued_arr: None, origin });
     }
 
     pub fn resolve_target(&self, c: usize, t: &Option<Target>) -> Option<V2> {
@@ -509,6 +520,7 @@ impl World {
             ix.iter().enumerate().map(|(m, &n)| (n, lat[m] - ls[m].0)).collect()
         };
         let mut slots: Vec<V2> = Vec::with_capacity(kids.len());
+        let mut reforming = false;
         match deploy {
             DeployKind::Keep => {
                 // rotate the current arrangement about its centroid to the new facing, then translate
@@ -529,7 +541,25 @@ impl World {
                         head = 0.0;
                     }
                 }
-                if self.tun.keep_arr_k > 0.0 {
+                // (rally_k 2) Check at distribution, after the commander's processing delay.
+                // The rally point can be kilometres from the line. A replacement or previously
+                // absent body without a station makes the old layout unsafe to reuse.
+                let order = self.cmds[c].order.as_mut().unwrap();
+                let saved = if retarget {
+                    order.keep_arr.take()
+                } else {
+                    order.issued_arr.take().filter(|arr| {
+                        kids.len() > 1
+                            && kids.iter().any(|k| matches!(k, Child::El(i) if self.els[*i].state == MState::Rallying))
+                            && kids.iter().all(|k| {
+                                let Child::El(i) = k else { return false };
+                                self.reg.formations[self.els[*i].base_form].formed_order()
+                                    && arr.iter().any(|x| x.0 == *i as i64)
+                            })
+                    })
+                };
+                reforming = !retarget && saved.is_some();
+                if self.tun.keep_arr_k > 0.0 || saved.is_some() {
                     // (keep_arr_k) the arrangement is the one the bodies stood in when the order was
                     // given, carried to each new aim point as a whole; re-reading it from where the
                     // bodies stand at every retarget sends a free body on by the whole gap between
@@ -542,7 +572,7 @@ impl World {
                             Child::Cmd(ch) => -1 - *ch as i64,
                         }
                     };
-                    let mut arr: Vec<(i64, V2)> = if retarget { self.cmds[c].order.as_ref().and_then(|o| o.keep_arr.clone()).unwrap_or_default() } else { Vec::new() };
+                    let mut arr = saved.unwrap_or_default();
                     for k in &kids {
                         let kk = key(k);
                         let local = match arr.iter().find(|x| x.0 == kk) {
@@ -670,6 +700,27 @@ impl World {
                     }
                 }
             }
+        }
+        // Remember the actual order, including its dress and depth, before the first retarget.
+        // Do not learn a Keep layout from a previous rout or from bodies out fighting or pursuing.
+        if self.tun.rally_k >= 2.0 && !retarget && spec.kind == OrderKind::Attack
+            && self.cmds[c].children.is_empty() && kids.len() > 1
+        {
+            let issued = kids.iter().zip(&slots).map(|(k, slot)| {
+                let Child::El(i) = k else { return None };
+                let e = &self.els[*i];
+                // A repulse can put a body into Rallying without a recorded rout.
+                let scattered = e.routs > 0 || e.state.fleeing() || e.state == MState::Rallying
+                    || !matches!(e.act, Act::Idle | Act::Moving);
+                if e.kind != Kind::Infantry || !self.reg.formations[e.base_form].formed_order()
+                    || (deploy == DeployKind::Keep && !reforming && scattered)
+                {
+                    return None;
+                }
+                let d = *slot - target;
+                Some((*i as i64, V2::new(d.dot(right), d.dot(fwd))))
+            }).collect();
+            self.cmds[c].order.as_mut().unwrap().issued_arr = issued;
         }
         // (close_k) the interval each body is drawn up at: to the nearest body abreast in these slots
         let mut ivals: Vec<f32> = vec![-1.0; kids.len()];

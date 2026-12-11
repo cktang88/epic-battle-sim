@@ -248,3 +248,28 @@ The experiment was opt-in in the temporary build only. No engine default changed
 previous order could itself have been issued while scattered. Before adoption, check this
 case and trace the candidate through Pharsalus to measure actual rejoining and the
 detached count. Battle-wide effects and invariants remain unmeasured for this candidate.
+
+### Follow-up at 23:53 UTC, `rally_k=2`
+
+The saved baseline also shows the previous attack forming up. At t = 422 all eight
+`cae_r1` cohorts were steady and idle on y = 2100. At t = 482 they were moving abreast
+after the attack issued at t = 442. By t = 9482 one had surrendered and another was
+broken. The new assignment needs each surviving cohort's own place in the line.
+
+Level 2 stores the signed offsets on the previous attack order. The objective courier's
+`objective_origin` identifies an automatic follow-up under `obj_next_k=1`. An explicit
+attack naming the same target stays independent. At distribution, a command of formed
+foot with no subcommands can reuse the layout if a cohort is rallying and every current
+body has an assigned station. The existing `keep_arr` path carries those stations through
+target refreshes. A new deployment replaces them. A Keep order inferred from bodies
+that have routed, are rallying or are away fighting or pursuing supplies no trusted
+layout. The exact offsets remain a modelling choice.
+
+All nine [command-phase tests](../../../crates/sim/tests/rally_slots.rs) passed in an
+isolated build, along with ten existing tests for orders, rally and deployment. The
+fixture uses a commander sending an actual follow-up after taking an objective. Level 1
+reproduced 2520 m of separation in depth. Level 2 kept 120 m in depth and 160 m across
+the front, including after release and a turn toward the moving target. Controls include
+a prior retarget during flight, a replacement line, a repulse without a recorded rout,
+an absent body, a change to loose order and a long march. **Level 1 remains the default.**
+The Pharsalus replay, detached count and invariant checks for level 2 are still open.

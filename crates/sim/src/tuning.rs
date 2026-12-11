@@ -137,6 +137,10 @@ pub struct Tuning {
     /// lines 5991-5993); Monstrelet I.147 (the French wings did not come back of themselves; the
     /// rearguard's last charge was a new order); Waterloo, d'Erlon's rallied corps re-formed and was
     /// sent in again by a new order (script_audit.md, waterloo 23). 0 = old.
+    /// 2 also re-forms a line of foot on its previous attack's assigned stations when an
+    /// automatic follow-up reaches it during a rally. At Pharsalus s1 the rally position
+    /// put a slot 566 m off-map (detached_rally_report.md). Xenophon, Anabasis 1.10.10,
+    /// describes re-forming for another advance. The exact offsets come from the old order.
     /// Adopted (default 1): adoption_sweep_report.md 1.
     pub rally_k: f32,
     /// (command fix) 1 = panic contagion (the survey of fleeing friends and the shock of a new
