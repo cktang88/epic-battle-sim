@@ -72,7 +72,37 @@ fn wing_pursuit_rides_on() {
 }
 
 #[test]
+fn only_rallied_horse_wait_for_a_fresh_attack_order() {
+    use battlesim::world::Mode;
 
+    let mut w = world(1.0, 1.0);
+    w.tun.rally_recharge = 1.0;
+    w.step();
+    let c = w.cmd_ix["whorse"];
+    let i = w.cmds[c].elements[0];
+    let order = w.cmds[c].order.as_ref().unwrap();
+    assert_eq!(order.ready_t, 0.0);
+    let attack = order.spec.clone();
+
+    // A returning pursuer that never broke takes up the initial attack again.
+    w.rejoin_order(i);
+    assert_eq!(w.els[i].mode, Mode::Attack);
+    assert_eq!(w.els[i].goal, w.els[i].slot);
+
+    // After a real rout the same order is spent, until the commander renews it.
+    w.els[i].routs = 1;
+    w.els[i].rout_t = w.t;
+    w.rejoin_order(i);
+    assert_eq!(w.els[i].mode, Mode::Hold);
+    assert_eq!(w.els[i].goal, w.els[i].pos);
+    w.step();
+    w.set_order(c, attack, true);
+    w.execute_orders();
+    w.rejoin_order(i);
+    assert_eq!(w.els[i].mode, Mode::Attack);
+}
+
+#[test]
 fn recall_comes_on_the_rear() {
     let off = run(1.0, 0.0);
     let on = run(1.0, 1.0);

@@ -1443,7 +1443,11 @@ impl World {
             // at 08:07, released 08:08, pursued and held at 08:33 where the pursuit ended, 1-3 km
             // behind its advancing command to the end; detached_rally_report.md)
             let foot_hold = self.tun.rally_k > 0.0 && !mounted && !release && e.order_t < e.rout_t;
-            if (foot_hold || self.tun.rally_recharge > 0.0 && mounted) && o.spec.kind == crate::scenario::OrderKind::Attack && o.ready_t <= e.rout_t {
+            // An immediate initial order and an unset rout_t are both zero. Holding horse that
+            // never routed strands the first pursuers back at the map edge, blocking the others
+            // from returning and the whole command from being recalled (horse_return.rs).
+            let mounted_hold = self.tun.rally_recharge > 0.0 && mounted && e.routs > 0;
+            if (foot_hold || mounted_hold) && o.spec.kind == crate::scenario::OrderKind::Attack && o.ready_t <= e.rout_t {
                 let e = &mut self.els[i];
                 e.mode = Mode::Hold;
                 e.goal = e.pos;
