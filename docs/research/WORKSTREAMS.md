@@ -14,40 +14,42 @@ run at a time on the four-core Cloud machine.
 |---|---|---|
 | Cowpens | Trace the 77.7 → 69.2 change across the two logged revisions. | Reproduced at seeds 1–4. Distributed the retreat destination to eliminate stacked companies. Matched seeds show fewer incursions into friendly ranks and a 1.21-point fidelity decrease on the patched comparison base. [Trace and results](audit/cowpens_retirement_report.md) |
 | Hastings | Trace the 69.6 → 61.7 change with matched seeds. | Fixed unit-order dependence in the relative sweep. At seed 1, both runs passed invariants. The English held 27 minutes longer and fidelity fell 4.99 points, mainly because the Breton rout checkpoint stopped passing. [Trace and results](audit/hastings_drop_report.md) |
-| Cynoscephalae | Trace the 78.4 → 73.2 change with matched seeds. | Four-seed switch replay reaches 74.75 after strike room, router geometry and support passage, and 73.59 after turn commitment. Philip's right routs early at current defaults in all four seeds. Trace the first rout before altering morale. |
-| Pharsalus | Trace the 83.6 → 79.4 change with matched seeds. | With the same scoring rubric, seed 2 changes from 83.36 and a Caesarian win to 59.05 and a Pompeian win. The earlier settings are a proxy that retains unconditional code changes. Isolate the first rout difference around 07:45. |
-| Cannae | Explain Principes R 7 thinning in contact at seed 2. | Comparing the audit's base ranks with formation depth after a wheel. |
-| Detached foot | Trace long pursuit of named light targets in Pharsalus and Hydaspes. | Reproduced a rallied cohort's position contaminating the Keep layout in a command-phase fixture. The resulting slot was already off-map before target selection. [Trace and reproduction](audit/detached_rally_report.md) |
-| Movement and order fixes | Validate cliff routing, skirmisher retreat, fugitive clearance, cavalry recall, cell occupancy and out-of-order mail. | Workspace suite passed 100 tests with the long invariant sweep ignored. CLI and WebAssembly built, and the Waterloo viewer advanced ten simulated minutes. |
+| Cynoscephalae | Trace the 78.4 → 73.2 change with matched seeds. | The seed 4 trace shows a new charge roll two seconds after sustained melee. The contact-based cooldown is available at `recharge_k=2`. Keep level 1 as default while investigating how lapping during lulls affects promotion. [Trace and fixture](audit/cynoscephalae_recharge_report.md) |
+| Pharsalus | Trace the 83.6 → 79.4 change with matched seeds. | Seed 2 went from 83.36 and a Caesarian win under earlier settings to 59.05 and a Pompeian win. The combined movement changes restore a Caesarian win at 86.14 with zero invariant violations on that seed. [Trace and scoring controls](audit/pharsalus_drop_report.md) |
+| Cannae | Explain Principes R 7 thinning in contact at seed 2. | The reported thinning did not recur at `492e49d`. The audit can count a body exactly at its depth floor as thin due to float precision. [Replay](audit/thin_bodies_report.md) |
+| Detached foot | Trace detachments under orders naming light troops in Pharsalus and Hydaspes. | Reproduced a rallied cohort's position contaminating the Keep layout in a command-phase fixture. The resulting slot was already off-map before target selection. [Trace and reproduction](audit/detached_rally_report.md) |
+| Movement and order fixes | Validate cliff routing, skirmisher retreat, fugitive clearance, cavalry recall, cell occupancy and out-of-order mail. | Workspace suite passed 107 tests with the long invariant sweep ignored. CLI and WebAssembly built, and the Waterloo viewer advanced ten simulated minutes. |
 
 The preceding batch finished on 2026-12-11 at 06:03 UTC. Its results and open items are in Done and Handoffs below.
 
 
 ## TODO
 
-- FIRST: trace the 04:34 → 06:11 drops at four seeds (`fidelity_log.md`): Cowpens −8.5, Hastings −7.9, Cynoscephalae −5.2, Pharsalus −4.2. Compare `89a99a5` with `08b5798`. Candidates include `router_geo_k`, `sup_pass_k`, `turn_commit_k`, `strike_room_k`, `obj_next_k`, `skirm_retire_k`, `wedge_depth_k`, `flee_clear_k`, `map_edge_k`, `interp_hold`, the rally fix and scenario edits. Bisect one battle at a time and isolate the changed mechanism in a small test.
+- Continue the 04:34 → 06:11 drop replays from the [fidelity log](audit/fidelity_log.md). Cowpens has a traced trigger and separate fixes for retreat spacing and off-map strength. Trace the early English break at Hastings and the remaining right-wing rout at Cynoscephalae. For Pharsalus, compare exact `89a99a5` and `08b5798` at seeds 1–4 with matched scoring, then check seeds 5–8 for persistence. The switch replay retained later defile and rally fixes. Separate the horse's changed path from the relative sweep before assigning the improvement to one fix.
+
+- Fix the advancing-skirmisher frame and cell divergence next. The three-body fixture reproduces loose slingers whose frame crossed a friendly line while their cells stopped. The frame then fired from over 220 m away from the actual cells. The scratch detour passes centered, offset and single moving-friend cases. Check changing targets, evolving lines and small matched historical runs before adopting it. [Reproduction and trial](audit/skirmisher_advance_report.md)
 
 - Thermopylae Immortals queue behind friends during the Phocian attack. At seed 1, units 1, 2, 6 and 7 stay at the same rounded positions in 100 minute samples from 07:20 to 08:59. Unit 6 advances after the 09:00 descent order and all five trailing units are moving by 09:30. Instrument achieved displacement and firing state before changing same-side spacing.
-- Cannae s2 Principes R 7 widens to thin in contact (thin_bodies_report.md).
+- Cannae: align the thin audit comparison with snapshot precision. Retain a separate reference for deliberate changes in formation depth so the metric can still catch actual thinning. [Seed 2 replay](audit/thin_bodies_report.md)
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
 - Detached foot: preserve intended formation offsets when an automatic follow-up reaches a cohort rallying away from its formation. The Pharsalus `pom_light` trace at `492e49d` reaches an off-map Keep slot before target selection. Trace Hydaspes and the Gaugamela Prodromoi separately. [Reproduction](audit/detached_rally_report.md)
-- Fix the flee_into audit counter: its cone counts jitter under 15 m and runs past a flank (flee_offmap_report.md 3).
-- Zama blown Numidian horse cut down in contact: speed/blowing, it flees the right way (W14).
+- Cowpens: trace Howard's displacement before the British break and the missing McCall–17th Dragoons contact. At seed 3 the off-field pursuit accounting fix prevents the temporary departing company from triggering `howard_holds`. [Trace and fixture](audit/cowpens_retirement_report.md)
+- Add a geometric flight audit alongside the directional `flee_into` cone. Use actual snapshot intervals, reject movement below 0.25 m/s and test whether the swept heading reaches a formed enemy's padded footprint. [Flight audit](audit/flee_offmap_report.md)
+- Zama blown Numidian horse cut down in contact: the fleeing pace can fall to 3.04 m/s while the wind calculation still charges the full gallop rate. Compare actual speed and wind accumulation for fresh, blown, safely retreating and genuinely galloping horse before adjusting fatigue. [Flight audit](audit/flee_offmap_report.md)
 - Stale remote branch claude/flee-offmap-wip can be deleted.
-- Flip lap_wheel_k (W12; smoke +1.7): first fix second_front.rs at k1 (the frontal mass laps the legion; fix the layout or the wrap extent). lap_overlap_report.md.
+- Before enabling `lap_wheel_k`, trace which wing first wheels at contact in `second_front_legion.json` and add mirrored one-sided-cliff controls for the wrap test. The wheel currently unwinds during a lull even if the same opponent remains adjacent. Isolate that state while retaining the existing lapping threshold. [Lapping audit](audit/lap_overlap_report.md) and [lull interaction](audit/cynoscephalae_recharge_report.md)
 
 - Flip abreast_room_k and exchange_give_k (W15, built, tested, off): trace Agincourt (French no longer lose heart for ground given and grind the archers down), Leuctra, Austerlitz, Waterloo; then flip. Source the yield pace (push_speed). cannae_yield_report.md s6-8.
-- Skirmishers advancing OUT through their own line still overlap it (most of the remaining skirm_own; skirmisher_withdraw_report.md).
 - Cannae s2: routed Balearic slingers run back through the crescent (Gauls cohesion 1.0 -> 0.52 in 4 s) and break the centre; not covered by skirm_retire_k or flee_clear_k: fugitives through their own line (fug_interval_k's area).
 
-- Pydna river guard: obj_taken re-tasking sends it into Perseus' horse, against Livy 44.42.2 (k_cav_never, grade A); comes from the existing obj_taken re-tasking, not obj_next_k (W17 checked; silence_audit.md).
+- Pydna river guard: `obj_taken` sends it into Perseus' horse against Livy 44.42.2 (`k_cav_never`). The guard issued its own original attack, but the objective follow-up takes the live parent as issuer. Isolate immediate self-issued and superior-issued orders in a command-phase test before changing precedence. [Silence audit](audit/silence_audit.md)
 - Zama principes: hold or support under Polyb. 15.13.8, left open (silence_audit.md).
 
 - Untraced moves under router_geo_k 2 (Austerlitz +6, Leuctra +5 at 2 seeds; agincourt_geo_report.md), close-order fugitives held at a friend's face.
 - turn_commit_k moves at 8 seeds (Agincourt -9, Cynoscephalae -9, Austerlitz +11 at 2 seeds); W7 follow-ups: Leuctra places off map edge, loose_turn has no friend check.
 - Targeting "farther" (Cannae, Waterloo): idle_target_report.md.
 - Zama: an elephant charges Laelius (W4 open item; army_break_report.md). Blown horse cut down in contact was handed to W14.
-- Cynoscephalae: Philip's right is over-bled (right_unhurt fails); fight-model exchange on the winning phalanx (W6 note, cannae_exchange_report.md s23).
+- Cynoscephalae: W6 recorded excess casualties on Philip's right. The latest seed-4 trace instead finds early loss of formation with 4.8% casualties at 09:30. Trace the first rout before changing the exchange model. [Latest trace](audit/cynoscephalae_recharge_report.md)
 - Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log; partly back at 89a99a5: 77.7, 69.3): bisect and trace what remains.
 - line_face_k/line_charge_k cell overlap (4.7 m in interp_cannae_crush).
 - m_unanswered fudge (Cowpens), then re-judge mor_relax.
@@ -63,7 +65,7 @@ The preceding batch finished on 2026-12-11 at 06:03 UTC. Its results and open it
 
 | Workstream | Result |
 |---|---|
-| W14 | Flee/offmap (f02097f): flee_clear_k on (flee heading cancelled to zero with an enemy across the rear; now best of 16 bearings by clear run), map_edge_k on (retreat_off_k was dead: off-map probe slid beaten armies along the edge; formed bodies clipped at the edge). offmap 0 in 30 runs (Pharsalus 4.9 -> 0); flee_into down in 9/14 battles. 2-seed mean 77.06 -> 76.71 | flee_offmap_report.md |
+| W14 | Flee/offmap (f02097f): flee_clear_k on (flee heading cancelled to zero with an enemy across the rear; now best of 16 bearings by clear run), map_edge_k on (retreat_off_k was dead: off-map probe slid beaten armies along the edge; formed bodies clipped at the edge). offmap 0 in 30 runs (Pharsalus 4.9 -> 0); geometric `onto` measure down in 9/14 battles. 2-seed mean 77.06 -> 76.71 | flee_offmap_report.md |
 | W19 | Detached/rally (264d384): bug: data::interp returned 0 past a table end, so after the Austerlitz fog cleared every unit saw only 30 m all day (interp_hold for weather); rally_near Austerlitz 19%->0; rally_k foot hold never lifted after a pursuit rejoin (Pharsalus line held 1-3 km back) fixed; micro tests detached_rally.rs | detached_rally_report.md |
 | W16 | Thin bodies (08702ec, f816f53): wedge_depth_k on (wedged-pair reshape floored at half its ranks; Asclepiodotus 10.17-18); bug fixed: defile flag not cleared on formation change (Waterloo 271x1 m lines); thin counter -> 0 in all but Cannae s2 (0.03). 2-seed mean 76.49->77.38 (Leuctra +9.7, Waterloo +6.1) | thin_bodies_report.md |
 | W9 | Skirmisher withdrawal (f6ce672, skirm_retire_k on): cause was the melee lock (skirmish melee skipped evasion); loose missile foot retires through the nearest interval/flank when formed foot closes inside charge distance + v*60/rof, re-forms 25 m behind. skirm_own 5676->3613, mean 70.09->71.13, inv 0; micro test skirm_retire.rs | skirmisher_withdraw_report.md |
