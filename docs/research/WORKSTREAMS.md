@@ -5,6 +5,25 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
+## High-speed playback and movement
+
+Current work on the four-core machine uses six parallel investigations with a shared lane for historical replays.
+The coordinator owns the viewer clock, frame scheduling and integrated benchmarks. A 2 s scenario tick
+must advance exactly 30 times per second at 60× and 50 times at 100× on a machine that keeps up.
+Rendering may interpolate between snapshots. It must never coarsen the simulation step.
+
+| Owner | Check |
+|---|---|
+| Renderer | Cull invisible figures and cells without changing visible ranks or their order. |
+| WASM | Reuse packed render buffers until the next advance or load. Test for stale views. |
+| Cell contacts | Measure collision costs and check exact parity against the original solver. |
+| Screen movement | Recheck offensive screen detours against a moving line and compare the formation's centre to its cells. |
+| Command | Preserve rallying units' intended offsets on automatic follow-ups. |
+| Mounted movement | Reproduce pace and wind divergence for a walking or exhausted mount. |
+
+Next up are checking high-speed playback across camera modes, the Pydna follow-up issuer,
+the skirmisher response to changing defenders, the Thermopylae queue, and the lull regression below.
+
 ## Active
 
 The current pass uses one worker per investigation. Share compiled binaries for short traces and keep one simulation
