@@ -154,7 +154,7 @@ Using rounded snapshot counts, the share jumps from 1 − 337/591 ≈ 43% to
 1 − 246/494 ≈ 50.2%. A temporary absence can therefore fail a permanent
 “never routs” checkpoint.
 
-### Handoff for the command strength measures
+### Correcting command strength during a pursuit
 
 A standalone assertion using the two equal companies from the `screen()`
 fixture in `retire_slots.rs` reproduced the same jump without stepping the
@@ -162,14 +162,50 @@ simulation. Mark the first company Broken and leave the second Steady.
 Measure `cmd_routing_frac`, `cmd_fled_frac` and `cmd_beaten_frac` at each step.
 All three gave the same values.
 
-| Second company | `present` | `off_until` | Observed share | Expected share |
+| Second company | `present` | `off_until` | Before | After |
 |---|---|---:|---:|---:|
 | On the field | true | 0 | 0.5 | 0.5 |
 | Unarrived control | false | 0 | 1 | 1 |
 | Temporarily pursuing off the field | false | 600 | 1 | 0.5 |
 | Returned | true | 0 | 0.5 | 0.5 |
 
-The next step is to distinguish a temporary pursuit from a unit that has
-yet to arrive and from permanent departure. Check both the evaluation history
-and the script's peak beaten share, which can retain a transient spike.
-The retirement fix leaves the three command measures unchanged.
+The correction uses the pending return set by `flee_off_pursuit`. A company
+with `present = false` and `off_until > 0` that is neither fleeing nor out
+remains part of command strength. Its surviving men still contribute, so its
+earlier losses also remain visible. An unarrived company starts with no return
+time. Fugitives that escape, units that leave by order and troops that embark
+keep their existing Gone accounting.
+
+The history used by `Routs` and `RearShed` and the scripted peak beaten share
+now use the corrected counts. `StrengthBelow`, leader flight, recall and
+pursuit gates read those same measures. The separate army count already kept
+pursuers until their due time. Under `army_count_k` it now keeps them while
+waiting for clear ground to return. On-field strength, contact, command
+position and reserve availability still require physical presence.
+
+The five tests in `crates/sim/tests/pursuit_strength.rs` cover losses among
+pursuers, all four `routed_k` settings, the peak and history, permanent
+departures, the old army count and a blocked return. An additional standalone
+check tracked a scheduled reinforcement at 60 s. It stayed out of the count
+while queued for entry and joined on the next tick when the ground was clear.
+
+### Seed 3 after the correction
+
+Run the default configuration with the seed offset set to 2 for seed 3.
+
+```sh
+BSIM_EVAL_INV=1 BSIM_EVAL_RUNS=1 RAYON_NUM_THREADS=1 \
+  battlesim eval scenarios/cowpens.json --runs 1 --seed0 2 --json
+```
+
+| Build | `howard_holds` | Points lost | Fidelity |
+|---|---|---:|---:|
+| `62f8523` | at 08:00 (expected not in start-end) | 2.857143 | 71.818016 |
+| `42b9bed` | never (expected not in start-end) | 0 | 74.675163 |
+
+The other 39 checkpoint records matched exactly. The Americans won both
+runs, the British broke at 3480 s, and neither run recorded a hard violation
+or invariant failure. The later release combines the pursuit correction
+(`9b1d8b7`), the fugitive crossing check and an opt-in charge cooldown.
+This single-seed comparison verifies the checkpoint on the combined build.
+The focused tests isolate the change in command strength.
