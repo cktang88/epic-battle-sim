@@ -110,6 +110,50 @@ thread_local! {
     static BP_SCRATCH: std::cell::RefCell<BpScratch> = std::cell::RefCell::new(BpScratch::default());
 }
 
+/// A contact pair's constants for one tick (the cells' facings and sizes do not change during the
+/// sweeps): the four SAT axes [ra, fa, rb, fb], the two cells' extents along them as the sweeps and
+/// the enemy re-projection each compute them, and the pair's weights before the ground hold. Worked
+/// out once instead of once a sweep, with the same expressions: the same bits.
+struct PairK {
+    ax: [V2; 4],
+    ext: [f32; 4],
+    ext2: [f32; 4],
+    wa: f32,
+    wb: f32,
+    enemy: bool,
+}
+
+/// The pairs' constants (see PairK), in the order of `l.pairs`.
+#[allow(clippy::too_many_arguments)]
+fn pair_k(l: &Lattice, out: &mut Vec<PairK>, k3: bool, lcore: &[f32], flags: &[u8], imass: &[f32], marching: &[bool], side: &[u8]) {
+    out.clear();
+    for &(a, b) in &l.pairs {
+        let (a, b) = (a as usize, b as usize);
+        let (i, j) = (l.el[a] as usize, l.el[b] as usize);
+        let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
+        let (ra, rb) = (fa.perp(), fb.perp());
+        let (hua, hva, hub, hvb) = (0.5 * l.cw[i], 0.5 * l.cd[i], 0.5 * l.cw[j], 0.5 * l.cd[j]);
+        let (li, lj) = (k3 && lcore[i] > 0.0 && flags[j] & F_FORMED != 0, k3 && lcore[j] > 0.0 && flags[i] & F_FORMED != 0);
+        let (hua, hva) = if li { (hua * lcore[i], hva * lcore[i]) } else { (hua, hva) };
+        let (hub, hvb) = if lj { (hub * lcore[j], hvb * lcore[j]) } else { (hub, hvb) };
+        let axs = [ra, fa, rb, fb];
+        let mut ext = [0.0f32; 4];
+        let mut ext2 = [0.0f32; 4];
+        for (k, ax) in axs.iter().enumerate() {
+            ext[k] = hua * ax.dot(ra).abs() + hva * ax.dot(fa).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+            ext2[k] = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+        }
+        let (wa, wb) = (imass[i], imass[j]);
+        let (wa, wb) = if li { (wa, 0.0) } else if lj { (0.0, wb) } else { (wa, wb) };
+        let (wa, wb) = if k3 && side[i] == side[j] && marching[i] != marching[j] {
+            if marching[i] { (wa, 0.0) } else { (0.0, wb) }
+        } else {
+            (wa, wb)
+        };
+        out.push(PairK { ax: axs, ext, ext2, wa, wb, enemy: side[i] != side[j] });
+    }
+}
+
 /// The box (min x, min y, max x, max y) of body j's cells where they stand.
 #[inline]
 fn cells_box(l: &Lattice, j: usize) -> [f32; 4] {
@@ -550,6 +594,9 @@ impl World {
             l.fy[c] = f.y;
         }
         l.fx_ok = l.fx.len() == l.fa.len();
+        let side: Vec<u8> = self.els.iter().map(|e| e.side).collect();
+        let mut pk: Vec<PairK> = Vec::new();
+        pair_k(&l, &mut pk, k3, &lcore, &flags, &imass, &marching, &side);
         // (the last sweeps project contact alone, so the bonds' pull leaves no overlap behind)
         let mut held = if k3 { vec![false; l.px.len()] } else { Vec::new() };
         let (mut rx, mut ry): (Vec<f32>, Vec<f32>) = (Vec::new(), Vec::new());
@@ -592,6 +639,7 @@ impl World {
                             }
                         }
                     }
+                    pair_k(&l, &mut pk, k3, &lcore, &flags, &imass, &marching, &side);
                 }
             }
             // bonds: lateral (same row, next column) and depth (to the cell in front)
@@ -628,23 +676,16 @@ impl World {
             }
             // contact: the cells' rectangles held apart along their least-overlap axis (SAT), split
             // by inverse mass, so lines touch but never cross
-            for &(a, b) in &l.pairs {
+            for (q, &(a, b)) in l.pairs.iter().enumerate() {
                 let (a, b) = (a as usize, b as usize);
-                let (i, j) = (l.el[a] as usize, l.el[b] as usize);
-                let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
-                let (ra, rb) = (fa.perp(), fb.perp());
-                let (hua, hva, hub, hvb) = (0.5 * l.cw[i], 0.5 * l.cd[i], 0.5 * l.cw[j], 0.5 * l.cd[j]);
-                // (lattice_k 3) loose men against a formed friend: their own ground, and they give way
-                let (li, lj) = (k3 && lcore[i] > 0.0 && flags[j] & F_FORMED != 0, k3 && lcore[j] > 0.0 && flags[i] & F_FORMED != 0);
-                let (hua, hva) = if li { (hua * lcore[i], hva * lcore[i]) } else { (hua, hva) };
-                let (hub, hvb) = if lj { (hub * lcore[j], hvb * lcore[j]) } else { (hub, hvb) };
+                let p = &pk[q];
                 let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
                 let mut best = f32::MAX;
                 let mut axis = V2::ZERO;
-                for ax in [ra, fa, rb, fb] {
-                    let ext = hua * ax.dot(ra).abs() + hva * ax.dot(fa).abs() + hub * ax.dot(rb).abs() + hvb * ax.dot(fb).abs();
+                for k in 0..4 {
+                    let ax = p.ax[k];
                     let dd = d.dot(ax);
-                    let ov = ext - dd.abs();
+                    let ov = p.ext[k] - dd.abs();
                     if ov <= 0.0 {
                         best = 0.0;
                         break;
@@ -657,13 +698,7 @@ impl World {
                 if best <= 0.0 || best == f32::MAX {
                     continue;
                 }
-                let (wa, wb) = (imass[i], imass[j]);
-                let (wa, wb) = if li { (wa, 0.0) } else if lj { (0.0, wb) } else { (wa, wb) };
-                let (wa, wb) = if k3 && self.els[i].side == self.els[j].side && marching[i] != marching[j] {
-                    if marching[i] { (wa, 0.0) } else { (0.0, wb) }
-                } else {
-                    (wa, wb)
-                };
+                let (wa, wb) = (p.wa, p.wb);
                 // (lattice_k 3) a cell held off impassable ground does not give way: the other does
                 let (wa, wb) = if k3 { (if held[a] { 0.0 } else { wa }, if held[b] { 0.0 } else { wb }) } else { (wa, wb) };
                 if k3 && wa + wb <= 0.0 {
@@ -695,21 +730,20 @@ impl World {
         if k3 {
             for _ in 0..8 {
                 let mut any = false;
-                for &(a, b) in &l.pairs {
+                for (q, &(a, b)) in l.pairs.iter().enumerate() {
                     let (a, b) = (a as usize, b as usize);
-                    let (i, j) = (l.el[a] as usize, l.el[b] as usize);
-                    if self.els[i].side == self.els[j].side {
+                    let p = &pk[q];
+                    if !p.enemy {
                         continue;
                     }
-                    let (fa, fb) = (V2::new(l.fx[a], l.fy[a]), V2::new(l.fx[b], l.fy[b]));
-                    let (ra, rb) = (fa.perp(), fb.perp());
+                    let (i, j) = (l.el[a] as usize, l.el[b] as usize);
                     let d = V2::new(l.px[b] - l.px[a], l.py[b] - l.py[a]);
                     let mut best = f32::MAX;
                     let mut axis = V2::ZERO;
-                    for ax in [ra, fa, rb, fb] {
-                        let ext = 0.5 * (l.cw[i] * ax.dot(ra).abs() + l.cd[i] * ax.dot(fa).abs() + l.cw[j] * ax.dot(rb).abs() + l.cd[j] * ax.dot(fb).abs());
+                    for k in 0..4 {
+                        let ax = p.ax[k];
                         let dd = d.dot(ax);
-                        let ov = ext - dd.abs();
+                        let ov = p.ext2[k] - dd.abs();
                         if ov < best {
                             best = ov;
                             axis = if dd >= 0.0 { ax } else { ax * -1.0 };
