@@ -17,6 +17,7 @@ open items are in Handoffs.
 | W5 (cloud) | Invariants back to 0 on main (Cynoscephalae s2, Waterloo s1 at defaults; Waterloo s2 with router_geo_k), then flip router_geo_k | audit/pharsalus_drop_report.md (follow-up) |
 
 Queue (next items, one worker each):
+- Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log): bisect and trace.
 - horse_return test (ignored).
 - line_face_k/line_charge_k cell overlap (4.7 m in interp_cannae_crush).
 - m_unanswered fudge (Cowpens), then re-judge mor_relax.
