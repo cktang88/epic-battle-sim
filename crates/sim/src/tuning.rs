@@ -3145,6 +3145,15 @@ pub struct Tuning {
     /// unsourced (fudge_inventory.md B, the law era_k 0.35 had patched; disposition and Leuctra
     /// traces in fudge_inventory.md).
     pub nerve_state_k: f32,
+    /// (disorder_k) 1 = under nerve_state_k, 'steady' that stands a frontal charge is steady men in
+    /// their ranks: of a steady body charged in front, the share out of order (1 - cohesion) breaks
+    /// with the attacker's share r, p_break = r (1 - cohesion); a body in good order still stands
+    /// (Hanson), one caught disordered by its own march or evolution does not. Plut. Pel. 23.2: the
+    /// Spartans, caught before they had closed their line, were 'moving confusedly among each
+    /// other'; charge_nerve.md 3 (Leuctra verdict: 'allow a pre-contact morale penalty from a
+    /// disordered or flanked defender'); du Picq on cohesion. No new constant. 0 = old (a steady
+    /// front never breaks before contact, whatever its order).
+    pub disorder_k: f32,
 
     /// (press_order_k) 1 = a friend body behind a held front presses into it in full while it is under
     /// an attack order, and not at all while held at its station: the rear presses because it was
@@ -3602,6 +3611,7 @@ impl Default for Tuning {
             sq_rect_k: 1.0,
             order_face_k: 0.0,
             nerve_state_k: 1.0,
+            disorder_k: 1.0,
             press_order_k: 0.0,
             sep_out_k: 1.0,
             return_fix_k: 1.0,

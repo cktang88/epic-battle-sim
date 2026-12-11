@@ -1835,7 +1835,9 @@ impl World {
                     let nerve = self.tun.nerve_state_k > 0.0;
                     if nerve {
                         let steady_front = self.els[ti].state == MState::Steady && asp == Aspect::Front;
-                        p_break = if steady_front { 0.0 } else { r * self.tun.break_before_k };
+                        // (disorder_k) the steady front stands only with the men in their ranks
+                        let out_of_order = if self.tun.disorder_k > 0.0 { (1.0 - self.els[ti].cohesion).clamp(0.0, 1.0) } else { 0.0 };
+                        p_break = if steady_front { r * self.tun.break_before_k * out_of_order } else { r * self.tun.break_before_k };
                     }
                     // (ha_disengage) horse archers charged by foot ride off, they are not routed by it
                     if self.tun.ha_disengage > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(ti, false) {

@@ -380,3 +380,30 @@ its stand-in until that has a sourced form. Searched (Goldsworthy 1997; Krentz; 
   cav_loose; Aetolian light foot), the case 38ac812 judges by the ground its men leave (a formed enemy fighting
   among loose men stands in their intervals). On today's main: Gaugamela s1-4 fug_in 0, Cynoscephalae s1-2 with
   keep_dress_k 0. No engine change needed; keep_dress_k is unblocked on that count.
+
+## 22. Leuctra's drop bisected (2026-12-11): face_k, and the disordered front that stood a charge
+
+- **Bisect, current main (3c06952), Leuctra 2 seeds:** defaults 70.3; sep_out_k 0 70.7 and return_fix_k 0 70.3
+  (S1's -11.8 on 3dce0d8 does not reproduce on today's main); wing_pursuit_k, recall_rear_k, last_line_k 0: 70.3
+  (no effect); rear_hold_k 0 72.6; **face_k 0 76.9** (4 seeds: 70.3 vs 76.0, Boeotians win 3/4 vs 4/4).
+- **Trace, s1:** without face_k the outer-right mora, marching east to open out the right (13:05 order), is struck
+  by the Sacred Band **in the rear** (charge t 418, asp Rear, p_break 0.72) and breaks before contact; the Band
+  then rolls up the wing. With face_k the mora halts at t 352 (column 103 m off, closing 0.9 m/s) and wheels to
+  front; the Band meets it head-on at t 468 with the mora at cohesion 0.44 (its march), and under nerve_state_k a
+  steady front never breaks before contact (p_break 0), whatever its order. The fight becomes an hour's stalemate
+  (Spartiates lose 2.5%, the right never routs). face_k is right (a marching body does face a threat closing on
+  it, Lak. Pol. 11); what Leuctra leaned on was the unhistorical rear blow. The sources' blow is to a front in
+  disorder: Pelopidas struck before Cleombrotus had extended or closed his line, the Spartans 'moving confusedly
+  among each other' (Plut. Pel. 23.2); charge_nerve.md 3's verdict: 'allow a pre-contact morale penalty from a
+  disordered or flanked defender'.
+- **disorder_k (on):** under nerve_state_k the steady front stands only with the men in their ranks: of a steady
+  body charged in front, the share out of order (1 - cohesion) breaks with the attacker's share r. A body in good
+  order still stands (Hanson); no new constant. Micro test disorder.rs: a hoplite body charged at the run breaks
+  before contact 0/8 in order, 0/8 held at cohesion 0.3 without the switch, 6/8 with it.
+- **Smoke 15 x 2, BSIM_EVAL_INV=1:** inv 0/30; sum +26.5 (Agincourt +14.4, Pharsalus +10.6, Zama +5.6,
+  Thermopylae +3.8, Austerlitz +3.2, Gaugamela +2.7; Hastings -7.9, Cynoscephalae -6.6, Cannae -2.4), Leuctra
+  +1.0 (2 seeds; 4 seeds 70.3 -> 66.2: the Spartan right routs more often, close 0.32 -> 0.63, but in s4 the
+  Sacred Band, disordered by its own run, breaks to the mora's counter-charge). cargo test passes.
+- **Open:** Hastings and Cynoscephalae to trace at 8 seeds (likely formed bodies disordered by movement now
+  breaking to charges); at Leuctra the attacker's own run costs it order, so the Band's run is a liability now:
+  whether a charge at the run should cost the attacker cohesion before its own impact is the next question.
