@@ -369,6 +369,12 @@ pub struct Element {
     pub stalled: bool,
     /// (face_k) halted this tick to form front against a threat on its march
     pub front_hold: bool,
+    /// (turn_commit_k) the time until which the front a holding body last turned to is kept
+    pub front_lock_t: f32,
+    /// (turn_commit_k) the direction of the last turn (+1 right, -1 left, 2 about-face, 0 none) and
+    /// the time until which a counter-turn waits for it to be dressed
+    pub turn_sign: i8,
+    pub turn_lock_t: f32,
     /// (face_k) the gap to the threat when it halted to form front: it keeps the halt while that
     /// enemy is no farther off
     pub face_gap: f32,
@@ -1406,6 +1412,9 @@ impl World {
                 repulsed: false,
                 stalled: false,
                 front_hold: false,
+                front_lock_t: 0.0,
+                turn_sign: 0,
+                turn_lock_t: 0.0,
                 face_gap: 0.0,
                 sup_hold: false,
                 sup_on: u32::MAX,

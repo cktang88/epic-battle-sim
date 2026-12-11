@@ -284,6 +284,10 @@ impl World {
             if ok && st.3 {
                 let d = wrap(f - st.0);
                 rot += d.abs().to_degrees() as f64;
+                if d.abs() > 0.5 && crate::dbg_env("BSIM_DEBUG_JIT") == Some("big") {
+                    let e = &self.els[i];
+                    eprintln!("JITBIG t {:.0} {} act {:?} mode {:?} d {:.0} f {:.0} goal_f {:.0} v {:.1}", self.t, e.name, e.act, e.mode, d.to_degrees(), f.to_degrees(), e.goal_facing.to_degrees(), e.vel.len());
+                }
                 secs += self.dt as f64;
                 // offset from the extreme, signed in the current turn direction
                 let off = wrap(f - st.1);
@@ -296,6 +300,15 @@ impl World {
                     st.1 = f;
                 } else if off.abs() >= th {
                     rev += 1.0;
+                    if crate::dbg_env("BSIM_DEBUG_JIT").is_some() {
+                        let e = &self.els[i];
+                        let cf = self.cmds[e.cmd].order.as_ref().map(|o| o.facing.to_degrees()).unwrap_or(f32::NAN);
+                        eprintln!(
+                            "JIT t {:.0} {} act {:?} mode {:?} f {:.0} goal_f {:.0} axis {:.0} cmd_f {:.0} v {:.1} ord {:?}",
+                            self.t, e.name, e.act, e.mode, f.to_degrees(), e.goal_facing.to_degrees(), e.axis.to_degrees(), cf, e.vel.len(),
+                            self.cmds[e.cmd].order.as_ref().map(|o| format!("{:?}", o.spec.kind)).unwrap_or_default()
+                        );
+                    }
                     st.2 = -st.2;
                     st.1 = f;
                 }

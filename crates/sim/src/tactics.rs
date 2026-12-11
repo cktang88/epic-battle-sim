@@ -9,6 +9,14 @@ use crate::scenario::AttackStyle;
 use crate::world::*;
 use crate::fmath::DetMath;
 
+/// (turn_commit_k) Seconds a body that has wheeled to a new front stands on it to halt and dress
+/// before it may wheel again: the words "Halt -- Dress" and the files dressing on the markers set out
+/// on the new direction (Règlement 1791 art. 619-620, jalonneurs; Dundas 1792). No timed source was
+/// found; 20 s is an estimate of two words of command and one dressing (facing_jitter_report.md).
+pub(crate) const TURN_DRESS_S: f32 = 20.0;
+/// (turn_commit_k) A formed body this close to its place steps there keeping its front.
+pub(crate) const STEP_KEEP_M: f32 = 10.0;
+
 impl World {
     /// (fug_interval_k) The way a fugitive body takes past a formed friend across its line of flight:
     /// round that friend's nearer flank into the interval beside it, not through its ranks. A
@@ -729,7 +737,13 @@ impl World {
             let mut front: Option<(u32, f32)> = None;
             // (frame_k) the frontal corridor is measured across the body's own front, the frame
             // `behind` and the fire arc already use; 0 = across its order's axis of advance
-            let axis_r = if self.tun.frame_k > 0.0 { V2::from_bearing(self.els[i].facing).perp() } else { V2::from_bearing(self.els[i].axis).perp() };
+            // (turn_commit_k) ... the front it holds or is wheeling to (its goal facing), not this
+            // tick's facing: else each tick of a wheel toward one foe moved the corridor onto the
+            // other, and the body swung between them (Pharsalus s1, 3rd line centre 2: march
+            // target swapping between two cohorts 80 m apart on alternate ticks, facing -3/-11)
+            let fr_f = if self.tun.turn_commit_k > 0.0 { self.els[i].goal_facing } else { self.els[i].facing };
+            let axis_r = if self.tun.frame_k > 0.0 { V2::from_bearing(fr_f).perp() } else { V2::from_bearing(self.els[i].axis).perp() };
+            let fr_face = V2::from_bearing(fr_f);
             let my_half_w = self.els[i].width * 0.5;
             let my_depth = self.els[i].depth;
             let rng_max = self.max_range(i);
@@ -798,7 +812,7 @@ impl World {
                             && (!matches!(os.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) || lb >= 600.0 || lb >= threat_cav)
                             && front.map(|x| {
                                 let lat_excess = ((os.pos - pos).dot(axis_r).abs() - my_half_w - os.width * 0.5).max(0.0);
-                                let behind = (-(os.pos - pos).dot(face) - my_depth * 0.5).max(0.0);
+                                let behind = (-(os.pos - pos).dot(fr_face) - my_depth * 0.5).max(0.0);
                                 lb + 2.5 * (lat_excess + behind) >= x.1
                             }).unwrap_or(false)
                     };
@@ -930,7 +944,7 @@ impl World {
                 let lat_excess = ((o.pos - pos).dot(axis_r).abs() - my_half_w - o.width * 0.5).max(0.0);
                 // ... and what is before them, not behind (an enemy past the front rank is no target
                 // for the advance; it is a flank or rear threat, handled below)
-                let behind = (-(o.pos - pos).dot(face) - self.els[i].depth * 0.5).max(0.0);
+                let behind = (-(o.pos - pos).dot(fr_face) - self.els[i].depth * 0.5).max(0.0);
                 let fscore = d + 2.5 * (lat_excess + behind);
                 if front.map(|x| fscore < x.1).unwrap_or(true) {
                     front = Some((j as u32, fscore));
@@ -1794,7 +1808,11 @@ impl World {
                         if !(e.melee_any || e.lull_left > 0.0) {
                             let home = e.axis;
                             let want = self.front_threat(i, home).unwrap_or(home);
-                            self.els[i].goal_facing = want;
+                            if self.tun.turn_commit_k > 0.0 {
+                                self.commit_front(i, want);
+                            } else {
+                                self.els[i].goal_facing = want;
+                            }
                         }
                     }
                                     // (barred_k) bows barred at a lunge's distance: close or step back
@@ -3152,6 +3170,24 @@ impl World {
         })
     }
 
+    /// (turn_commit_k) Set a holding body's front to `want`, unless it turned to another front less
+    /// than the wheel's time plus TURN_DRESS_S ago (see Tuning::turn_commit_k).
+    fn commit_front(&mut self, i: usize, want: f32) {
+        let e = &self.els[i];
+        let cur = e.goal_facing;
+        if wrap_angle(want - cur).abs() < 0.02 {
+            self.els[i].goal_facing = want;
+            return;
+        }
+        if self.t < e.front_lock_t {
+            return;
+        }
+        let wheel_s = wrap_angle(want - e.facing).abs() / self.turn_rate(i).max(1e-3);
+        let e = &mut self.els[i];
+        e.goal_facing = want;
+        e.front_lock_t = self.t + wheel_s + TURN_DRESS_S;
+    }
+
     fn front_threat(&self, i: usize, home: f32) -> Option<f32> {
         let e = &self.els[i];
         let (pos, side, width) = (e.pos, e.side, e.width);
@@ -3195,7 +3231,9 @@ impl World {
             let v_close = o.vel.dot((pos - o.pos).norm()).max(0.0);
             let coming = if horse { v_close > self.reg.unit_types[o.ut].walk } else { v_close > 0.3 };
             let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
-            let t_turn = wrap_angle(b - e.facing).abs() / turn;
+            // (turn_commit_k) the turn reckoned from the standing front, not this tick's facing
+            let from = if self.tun.turn_commit_k > 0.0 { home } else { e.facing };
+            let t_turn = wrap_angle(b - from).abs() / turn;
             let fire = if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
             let reach = (if coming { charge_r + v_close * t_turn } else { 0.0 }).max(self.tun.inf_charge_dist).max(fire);
             let score = gap - reach;

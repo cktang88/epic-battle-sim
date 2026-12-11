@@ -3166,6 +3166,20 @@ pub struct Tuning {
     /// 23.3/22.6 on today's engine (the old rise is gone); 15 x 2 seeds with reshape_occ_k -0.56, inv 0
     /// (switch_debug_movement_report.md).
     pub axis_keep_k: f32,
+    /// (turn_commit_k) 1 = a holding body's change of front is a drill movement, not a per-tick
+    /// re-aim. (a) The threats it may turn to are ranked from its standing front: the time to turn
+    /// toward one is reckoned from that front, not from where the body happens to face this tick
+    /// (else of two threats on either side the one it is turned away from always looked the more
+    /// urgent, and the body swung between them every tick: Pharsalus s1, the Pompeian 2nd line,
+    /// goal facing +24/-24 deg on alternate ticks). (b) Once it turns, it keeps the new front for
+    /// the time the wheel takes at its wheeling pace plus TURN_DRESS_S to halt and dress on it
+    /// before it may turn again: "if once the operation is begun, the line must be completely
+    /// formed before any other movement can commence" (Dundas 1788, drill_manuals_1791_1792.md D4;
+    /// wheeling pace 120 steps/min, Dundas 1792). (c) A formed body adjusting to a place within
+    /// STEP_KEEP_M of it steps there keeping its front (the side and back steps of the drill
+    /// books) instead of wheeling toward each step and facing about for a step to the rear.
+    /// 0 = old (facing_jitter_report.md).
+    pub turn_commit_k: f32,
     /// (fug_interval_k) 1 = fugitives make for the interval beside a formed friend across their line
     /// of flight, round its nearer flank, instead of running into its ranks (World::interval_heading;
     /// Polybius 15.13.9-10, Livy 8.8.9-12 [V]). 0 = old. Adopted (default 1): 24 seeds -2.2 (neutral),
@@ -3629,6 +3643,7 @@ impl Default for Tuning {
             breach_coh_k: 1.0,
             line_threat_k: 1.0,
             axis_keep_k: 1.0,
+            turn_commit_k: 1.0,
             fug_interval_k: 1.0,
             cv_evade_k: 1.0,
             cv_halt_k: 1.0,

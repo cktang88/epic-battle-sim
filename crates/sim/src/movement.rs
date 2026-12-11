@@ -53,6 +53,7 @@ impl World {
 
     pub fn movement_phase(&mut self) {
         self.plant_stakes();
+        let f_start: Vec<f32> = if self.tun.turn_commit_k > 0.0 { self.els.iter().map(|e| e.facing).collect() } else { Vec::new() };
         let dt = self.dt;
         let dtm = dt / 60.0;
         let n = self.els.len();
@@ -392,7 +393,12 @@ impl World {
                         // (line_face_k) a formed body turns square to the face of the enemy body
                         // before it, not onto its centre (Polybius 18.29; audit F9)
                         let b = if self.tun.line_face_k > 0.0 && f.file_w < 2.0 { self.square_to(i, t as usize).map(|s| s.0).unwrap_or(b) } else { b };
-                        if self.tun.x_a > 0.0 && e.mode == Mode::Hold && crate::geom::wrap_angle(b - e.goal_facing).abs() > self.tun.fire_arc_deg.to_radians() { e.goal_facing } else { b }
+                        // (turn_commit_k) a formed body in line shoots at a target within its fire
+                        // arc from the line's front, it does not wheel onto each target's centre:
+                        // each body of a line turned to its own nearest foe stood the line in a
+                        // zigzag (facing_jitter_report.md)
+                        let keep = self.tun.turn_commit_k > 0.0 && f.file_w < 2.0 && crate::geom::wrap_angle(b - e.goal_facing).abs() <= self.tun.fire_arc_deg.to_radians();
+                        if keep || self.tun.x_a > 0.0 && e.mode == Mode::Hold && crate::geom::wrap_angle(b - e.goal_facing).abs() > self.tun.fire_arc_deg.to_radians() { e.goal_facing } else { b }
                     }
                     _ => e.goal_facing,
                 };
@@ -620,7 +626,10 @@ impl World {
             }
             let e = &self.els[i];
             // facing: wheel toward movement direction (formed bodies only advance where they face)
-            let want = sq_want.unwrap_or(step_dir.bearing());
+            // (turn_commit_k) a formed body a few paces from its place steps there keeping its front
+            // (the side and back steps), it does not wheel toward each step
+            let step_keep = self.tun.turn_commit_k > 0.0 && formed_line && e.act == Act::Moving && dist < crate::tactics::STEP_KEEP_M;
+            let want = if step_keep && sq_want.is_none() { e.goal_facing } else { sq_want.unwrap_or(step_dir.bearing()) };
             let diff = wrap_angle(want - e.facing).abs();
             let turn = self.turn_rate(i);
             let all_round = f.all_round;
@@ -985,11 +994,63 @@ impl World {
                 self.separate(i, fleeing);
             }
         }
+        // (turn_commit_k) no counter-turn before the last turn is dressed
+        if self.tun.turn_commit_k > 0.0 {
+            self.turn_hysteresis(&f_start);
+        }
         // (phys.rs) friends standing inside each other draw apart, always
         self.resolve_friend_overlaps(true);
         // fallen back and re-formed: take up the command's order again
         for i in recoiled {
             self.rejoin_order(i);
+        }
+    }
+
+    /// (turn_commit_k) A body standing or marching in order (not fleeing, charging, pursuing,
+    /// evading or in hand contact) does not turn back against the turn it last made, nor face about
+    /// again, until that turn has been dressed: TURN_DRESS_S after it ended (Dundas 1788: once begun
+    /// a movement is completed before another commences). A counter-turn this tick is undone
+    /// (where the old facing's ground is clear) and the body makes its step with its front kept:
+    /// the side or back step of the drill books, for the few paces of a station kept or an interval
+    /// closed. Before this, bodies holding a line re-aimed each 2 s tick at whatever their step or
+    /// target pointed to, and swung back and forth 5-180 deg (facing_jitter_report.md).
+    fn turn_hysteresis(&mut self, f_start: &[f32]) {
+        use crate::tactics::TURN_DRESS_S;
+        let pi = std::f32::consts::PI;
+        for i in 0..self.els.len().min(f_start.len()) {
+            let (f0, f1) = (f_start[i], self.els[i].facing);
+            let d = wrap_angle(f1 - f0);
+            if d.abs() < 1e-4 {
+                continue;
+            }
+            let e = &self.els[i];
+            let free = e.active()
+                && !e.state.fleeing()
+                && matches!(e.act, Act::Idle | Act::Moving | Act::Firing)
+                && !e.melee_any
+                && e.contacts.is_empty()
+                && !self.reg.formations[e.form].all_round
+                && !matches!(e.kind, Kind::Artillery | Kind::Engine);
+            if crate::dbg_env("BSIM_DEBUG_JIT").map(|n| self.els[i].name == n).unwrap_or(false) {
+                let e = &self.els[i];
+                eprintln!("THY t {:.0} {} d {:.1} free {} act {:?} charge {:?} melee {} contacts {} fleeing {} sign {} lock {:.0}", self.t, e.name, d.to_degrees(), free, e.act, e.charge, e.melee_any, e.contacts.len(), e.state.fleeing(), e.turn_sign, e.turn_lock_t);
+            }
+            if !free {
+                self.els[i].turn_sign = 0;
+                continue;
+            }
+            // an about-face (sign 2) or a turn to the right (+1) or left (-1)
+            let about = d.abs() > pi - 0.05;
+            let sign: i8 = if about { 2 } else if d > 0.0 { 1 } else { -1 };
+            let last = self.els[i].turn_sign;
+            let counter = self.t < self.els[i].turn_lock_t && last != 0 && ((sign == 2 && last == 2) || (sign != 2 && last != 2 && sign == -last));
+            if counter && self.friend_turn_clear(i, f1, f0) && self.turn_clear(i, f1, f0) {
+                self.els[i].facing = f0;
+                continue;
+            }
+            let e = &mut self.els[i];
+            e.turn_sign = sign;
+            e.turn_lock_t = self.t + TURN_DRESS_S;
         }
     }
 
