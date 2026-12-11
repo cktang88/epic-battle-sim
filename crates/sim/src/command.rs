@@ -9,6 +9,14 @@ use crate::scenario::*;
 use crate::world::*;
 use crate::fmath::DetMath;
 
+/// A fire-and-retire order gives the command a second station. Translate its deployment
+/// intact at each level of the order tree. At Cowpens the screen fell back on Pickens'
+/// line (NPS, Unit 6, conduct/cowpens.md §§3.2, 4.2). Copying one point to each company
+/// stacked three 153 m fronts within 3 m of one another at 07:01 in seed 3.
+fn retire_slot(point: [f32; 2], target: V2, slot: V2) -> V2 {
+    V2::new(point[0], point[1]) + (slot - target)
+}
+
 impl World {
     pub fn era_courier(&self, side: u8) -> f32 {
         let s = self.sides[side as usize].courier;
@@ -722,6 +730,10 @@ impl World {
                     }
                     let mut sub = spec.clone();
                     sub.target = Some(Target::Pos([slot.x, slot.y]));
+                    sub.retire_to = spec.retire_to.map(|p| {
+                        let r = retire_slot(p, target, slot);
+                        [r.x, r.y]
+                    });
                     sub.from_parent = true;
                     sub.facing = Some(facing.to_degrees());
                     // a sub-command allotted a stretch of the parent's line forms line on that stretch;
@@ -834,7 +846,11 @@ impl World {
         e.pursue_ok = spec.pursue.unwrap_or(false);
         e.seek_flanks = spec.seek_flanks;
         e.volleys_then_retire = spec.volleys_then_retire;
-        e.retire_to = spec.retire_to.map(|p| V2::new(p[0], p[1]));
+        e.retire_to = spec.retire_to.map(|p| {
+            // Rejoining the order uses the same slot even if the body has since moved.
+            let target = self.cmds[e.cmd].order.as_ref().filter(|o| o.distributed).map_or(slot, |o| o.target_pos);
+            retire_slot(p, target, slot)
+        });
         e.fire_on = spec.fire_on.map(|p| V2::new(p[0], p[1]));
         e.volleys = 0;
         e.charge = None;
