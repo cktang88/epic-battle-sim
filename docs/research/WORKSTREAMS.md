@@ -17,7 +17,7 @@ open items are in Handoffs.
 | W12 | Thermopylae lapping (stopped at token budget): lap_wheel_k built, default 0 (overhang files wheel onto the flank where the ground is free; terrain/neighbour room test; wheel pace not capped by order; foot only). Map width fine (~100-120 m at the wall). Micro lap 0/76 -> 64/76; smoke 15 x 2 at 1: 69.8 -> 71.5, inv 0. Blocked: tests/second_front.rs fails at 1 (handoff). Formed-on-formed enemy overlap ~0 (the screenshot's overlap was the straight curl). New eval diagnostics enemy_ovl, flank_lap | audit/lap_overlap_report.md |
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |
 
-| W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy | audit/detached_rally_report.md |
+| W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy: fog interp + rally_k re-hold fixed; open: foot seeking elusive named target (order_stick bit 4) | audit/detached_rally_report.md |
 
 ## TODO (future work: not being worked on)
 

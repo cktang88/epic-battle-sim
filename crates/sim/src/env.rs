@@ -1,6 +1,6 @@
 //! Environment: light, fog, rain, ground wetness, wind and black-powder smoke.
 
-use crate::data::interp;
+use crate::data::interp_hold;
 use crate::geom::V2;
 use crate::scenario::Weather;
 use crate::terrain::Terrain;
@@ -68,15 +68,15 @@ impl Env {
     pub fn update(&mut self, t: f32, dt: f32, smoke_half_life: f32) {
         let hours = t / 3600.0;
         self.clock_now = self.start_clock + t;
-        self.rain = if self.w.rain.is_empty() { 0.0 } else { interp(&self.w.rain, hours) };
+        self.rain = if self.w.rain.is_empty() { 0.0 } else { interp_hold(&self.w.rain, hours) };
         // rain wets ground; ground slowly dries
         let dry = if self.dry_et { self.evap_per_hour() } else { 1.0 / 24.0 };
         self.wet = (self.wet + self.rain * dt / 3600.0 * 0.5 - dry * dt / 3600.0).clamp(0.0, 1.0);
         if !self.w.wind_t.is_empty() {
-            self.wind_speed = interp(&self.w.wind_t, hours).max(0.0);
+            self.wind_speed = interp_hold(&self.w.wind_t, hours).max(0.0);
             self.wind = V2::from_bearing(self.w.wind_bearing.to_radians()) * self.wind_speed;
         }
-        self.fog_vis = if self.w.fog.is_empty() { 1e9 } else { interp(&self.w.fog, hours).max(30.0) };
+        self.fog_vis = if self.w.fog.is_empty() { 1e9 } else { interp_hold(&self.w.fog, hours).max(30.0) };
         let clock = self.start_clock + t;
         // light: 0 night, 1 day; ~40 min civil twilight ramps
         let tw = 2400.0;

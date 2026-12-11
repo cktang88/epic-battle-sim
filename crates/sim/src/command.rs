@@ -1430,7 +1430,13 @@ impl World {
             let mounted = matches!(e.kind, crate::data::Kind::Cavalry | crate::data::Kind::Chariot);
             // (rally_k) rallied foot re-form and hold where they stand until they are steady again,
             // or a fresh order comes (Tuning::rally_k)
-            let foot_hold = self.tun.rally_k > 0.0 && !mounted && !release;
+            // ... only the rally's own rejoin: once released (an order applied since the rout,
+            // order_t > rout_t), a later rejoin -- the end of a pursuit, a recoil, a relief -- takes
+            // the standing order up again. Was: the hold re-applied at every later rejoin and, the
+            // release needing order_t < rout_t, never lifted (Pharsalus s1 Centre 1st line 3 rallied
+            // at 08:07, released 08:08, pursued and held at 08:33 where the pursuit ended, 1-3 km
+            // behind its advancing command to the end; detached_rally_report.md)
+            let foot_hold = self.tun.rally_k > 0.0 && !mounted && !release && e.order_t < e.rout_t;
             if (foot_hold || self.tun.rally_recharge > 0.0 && mounted) && o.spec.kind == crate::scenario::OrderKind::Attack && o.ready_t <= e.rout_t {
                 let e = &mut self.els[i];
                 e.mode = Mode::Hold;

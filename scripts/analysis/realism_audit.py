@@ -58,6 +58,9 @@ Flags things that cannot happen on a real field, independent of the score:
   flee_into fugitives (Routing or Broken in two consecutive snapshots, moved > 5 m) running toward the
             nearest formed enemy within 300 m (displacement within 60 deg of the bearing to it);
             flee_into_pct: share of moving fugitive body-snapshots
+  rally_near bodies Routing/Broken in one snapshot and formed in the next (a rally) standing within 150 m
+            (gap) of a formed enemy (visual_defects.md #6), not counting rallies inside the command's or
+            side's refuge (with --scen; attested: Arrian 5.17.2); rally_near_pct: share of rallies
 Usage: realism_audit.py SNAP.jsonl [--every=SNAP_SECONDS] [--scen=SCENARIO.json] [--detail]
 """
 import json, math, sys, itertools, collections, os
@@ -289,8 +292,21 @@ def main():
     snaps = [json.loads(l) for l in open(path) if '"els"' in l]
     scen = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--scen=')), None)
     mapwh = None
+    refuges = {}
     if scen:
         m = json.load(open(scen))['map']; mapwh = (m['width'], m['height'])
+        # refuges (a command's, or its side's): rallying there is attested (Arrian 5.17.2, the Indian
+        # horse "driven to the elephants, as to a friendly wall, for refuge"; Hdt 6.113, the ships)
+        def _walk(o):
+            if isinstance(o, dict):
+                if isinstance(o.get('refuge'), dict) and o.get('id'):
+                    refuges[o['id']] = (o['refuge']['at'][0], o['refuge']['at'][1], o['refuge'].get('radius', 0))
+                for v in o.values():
+                    _walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    _walk(v)
+        _walk(json.load(open(scen)))
     gap0 = {}
     tot = collections.Counter(); ex = collections.defaultdict(list); nsnap = 0
     prev = None; prev_t = None
@@ -441,6 +457,20 @@ def main():
                 do = math.hypot(o['x'] - e['x'], o['y'] - e['y'])
                 if 0 < do < 300 and ((o['x'] - e['x']) * dx + (o['y'] - e['y']) * dy) / (do * dd) > 0.5:
                     tot['flee_into'] += 1; ex['flee_into'].append((s['clock'], e['n'], o['n'], round(do)))
+        if prev is not None:
+            pmr = {p['i']: p for p in prev}
+            for e in E:
+                p = pmr.get(e['i'])
+                if p is None or p['st'] not in ('Routing', 'Broken'):
+                    continue
+                rf = refuges.get(e['c']) or refuges.get(e['s'])
+                if rf and math.hypot(e['x'] - rf[0], e['y'] - rf[1]) <= rf[2]:
+                    continue  # (re-formed in its refuge: attested, see refuges above)
+                tot['rally_near_n'] += 1
+                near = [o for o in E if o['s'] != e['s'] and abs(o['x'] - e['x']) + abs(o['y'] - e['y']) < 1500]
+                g = min((gap(e, o) for o in near), default=1e9)
+                if g < 150:
+                    tot['rally_near'] += 1; ex['rally_near'].append((s['clock'], e['n'], e['st'], round(g)))
         # per-command facing spread, stale fronts and holes in the line
         bycmd = collections.defaultdict(list)
         for e in E:
@@ -501,7 +531,7 @@ def main():
     if tot['spread_n']:
         out['spread'] = round(tot['spread'] / tot['spread_n'], 1)
     out.pop('spread_n', None)
-    for k in ('detached', 'thin', 'flee_into', 'offmap'):
+    for k in ('detached', 'thin', 'flee_into', 'offmap', 'rally_near'):
         if tot[k + '_n']:
             out[k + '_pct'] = round(100 * tot[k] / tot[k + '_n'], 2)
         out.pop(k + '_n', None)

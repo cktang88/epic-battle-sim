@@ -178,6 +178,19 @@ pub fn interp(table: &[[f32; 2]], x: f32) -> f32 {
     0.0
 }
 
+/// `interp` that holds the table's last value past its end (a time series: the weather goes on as
+/// it was last given), where `interp` returns 0 there (a range table: nothing hits past its last
+/// range). Austerlitz's fog table ends at 3.0 h with 3,000 m (cleared by 09:30, scenario fog_note);
+/// read with `interp`, the valley fell back to the 30 m floor for the rest of the day, so every body
+/// below 255 m saw nothing beyond 30 m (detached_rally_report.md: 195 of 218 rallies at seed 1 saw
+/// no enemy at all, 3e Ligne 1/3 re-formed 54 m from the Russian columns at 10:07)
+pub fn interp_hold(table: &[[f32; 2]], x: f32) -> f32 {
+    match table.last() {
+        Some(l) if x > l[0] => l[1],
+        _ => interp(table, x),
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct FormationDef {
     pub id: String,
