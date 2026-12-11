@@ -756,6 +756,7 @@ impl World {
             // croup as he rides away: "the Parthians shot as they fled" (Plutarch, Crassus 24.6)
             let fire_all_round = all_round || (self.tun.ha_shot > 0.0 && self.is_horse_archer(i));
             let mut friends_k: Option<Vec<u32>> = None;
+            let mut screens: Option<Vec<(V2, f32, f32, u8, u32)>> = None;
             let fog_low = self.env.w.fog_below.is_some();
             let los_seen = self.tun.los_perceive > 0.0;
             let eye_i = self.reg.unit_types[self.els[i].ut].eye;
@@ -871,30 +872,37 @@ impl World {
                 // line (Caesar's six cohorts behind his horse, Plut. Pomp. 69.3)
                 if self.tun.screen_k > 0.0 && gap > 60.0 {
                     let eye_j = self.reg.unit_types[o.ut].eye;
-                    let hidden = near_buf.iter().any(|&k| {
-                        let k = k as usize;
-                        if k == j || snap[k].side != os.side || !snap[k].active || snap[k].fleeing {
-                            return false;
-                        }
-                        let h = self.reg.unit_types[self.els[k].ut].eye;
-                        if h < eye_i.min(eye_j) {
+                    // (the bodies that could screen, packed once per body surveyed: centre, bounding
+                    // radius + 1 m, eye height, side, index; the same tests as before, in the same order
+                    // of bodies, on a compact list)
+                    let scr = screens.get_or_insert_with(|| {
+                        near_buf
+                            .iter()
+                            .filter(|&&k| snap[k as usize].active && !snap[k as usize].fleeing)
+                            .map(|&k| {
+                                let b = &self.obbs[k as usize];
+                                (b.c, b.radius() + 1.0, self.reg.unit_types[self.els[k as usize].ut].eye, snap[k as usize].side, k)
+                            })
+                            .collect::<Vec<(V2, f32, f32, u8, u32)>>()
+                    });
+                    let hmin = eye_i.min(eye_j);
+                    let hidden = scr.iter().any(|&(c, rr, h, sd, k)| {
+                        if k as usize == j || sd != os.side || h < hmin {
                             return false;
                         }
                         // (the sight line passes outside the screen's bounding circle, 1 m margin
                         // for rounding: no span; exact)
-                        let kb = &self.obbs[k];
-                        let rr = kb.radius() + 1.0;
-                        if kb.c.x < pos.x.min(o.pos.x) - rr || kb.c.x > pos.x.max(o.pos.x) + rr || kb.c.y < pos.y.min(o.pos.y) - rr || kb.c.y > pos.y.max(o.pos.y) + rr {
+                        if c.x < pos.x.min(o.pos.x) - rr || c.x > pos.x.max(o.pos.x) + rr || c.y < pos.y.min(o.pos.y) - rr || c.y > pos.y.max(o.pos.y) + rr {
                             return false;
                         }
-                        let (sd, cd) = (o.pos - pos, kb.c - pos);
+                        let (sd, cd) = (o.pos - pos, c - pos);
                         let sl2 = sd.dot(sd);
                         let t = if sl2 > 0.0 { (cd.dot(sd) / sl2).clamp(0.0, 1.0) } else { 0.0 };
                         let q = cd - sd * t;
                         if q.dot(q) > rr * rr {
                             return false;
                         }
-                        match kb.seg_span(pos, o.pos) {
+                        match self.obbs[k as usize].seg_span(pos, o.pos) {
                             // the line's height where it leaves the screen, nearest the target
                             Some((_, t1)) if t1 < 0.999 => h >= eye_i + (eye_j - eye_i) * t1,
                             _ => false,
