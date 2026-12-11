@@ -337,6 +337,10 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 "pl": w.relief_passing(i),
                 "M": (e.morale * 100.0).round() / 100.0, "C": (e.cohesion * 100.0).round() / 100.0, "F": (e.fatigue * 100.0).round() / 100.0,
                 "st": format!("{:?}", e.state), "a": format!("{:?}", e.act), "fm": w.reg.formations[e.form].id,
+                // a change of formation under way (its target), and the ranks the body's order gives
+                // in its formation (the scenario's, else the formation's): realism_audit.py `thin`
+                "fx": if e.form_left > 0.0 { Some(w.reg.formations[e.form_target].id.clone()) } else { None },
+                "r0": match e.spawn_ranks { Some((f, r)) if f == e.form => r, _ => w.reg.formations[e.form].ranks },
                 "k": e.contacts.iter().map(|&(j, a)| [j as u32, a as u32]).collect::<Vec<_>>(),
                 "fe": e.front_enemy.map(|(j, d)| format!("{}@{:.0}", j, d)),
                 "ch": e.charge,

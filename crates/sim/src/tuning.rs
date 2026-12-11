@@ -1418,6 +1418,18 @@ pub struct Tuning {
     /// it stands where it was. A body wedged between two friends no longer steps off one and back
     /// off the other every tick (Waterloo s1: a square 0.83 m to and fro for half an hour). 0 = old.
     pub reshape_edge_k: f32,
+    /// (wedge_depth_k) 1 = a formed body wedged with a friend through its depth (phys.rs, the
+    /// wedged pair: "shallower by `step`, the files spreading to both flanks") grows shallower
+    /// only down to half its own depth in ranks and never under one rank. Spreading the files
+    /// to the flanks from the rear is the doubling of the front, which halves the depth once
+    /// (Asclepiodotus, Tactics 10.17-18, the doublings by number; Règlement du 1er août 1791,
+    /// the line of three ranks and the column of nine: drill_manuals_1791_1792.md 2.3): no drill
+    /// thins a body further, and a man or a horse is a rank deep. The step went down to 1 m
+    /// whatever the formation: Hastings s2, Breton knights 5 (100 horse, cav_line in 3 ranks,
+    /// 33 x 9 m) went 59 x 5.1 -> 159 x 1.9 m in one tick at 10:00 (less than one rank of 3 m
+    /// horses), and the re-dress to 33 x 9 m (reshape_to every 15 ticks) was refused for want of
+    /// room for the rest of the fight. visual_defects.md 5, thin_bodies_report.md. 0 = old.
+    pub wedge_depth_k: f32,
     /// (ground_rest_k) 1 = a weapon with `ground_rest` (the Indian bow, set on the ground to draw)
     /// shoots at its rate x (1 - ground wetness), and takes no rain misfire (a bow does not
     /// misfire: data_audit.md 3). Curtius 8.14.19, verified in the Latin (LacusCurtius). 0 = old.
@@ -3513,6 +3525,7 @@ impl Default for Tuning {
             fire_harm: 0.0,
             fat_target: 2.0,
             reshape_edge_k: 1.0,
+            wedge_depth_k: 0.0,
             ground_rest_k: 1.0,
             dust_k: 1.0,
             first_break_k: 1.0,

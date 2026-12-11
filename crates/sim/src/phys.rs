@@ -1591,8 +1591,19 @@ impl World {
                     let d1 = e.depth * e.width / w1;
                     (w1, d1, out * (0.5 * step) - fwd * (0.5 * (d1 - e.depth)))
                 } else {
-                    let d1 = e.depth - step;
-                    (e.width * e.depth / d1.max(1e-3), d1, out * (0.5 * step))
+                    let (mut d1, mut st) = (e.depth - step, step);
+                    // (wedge_depth_k) no shallower than one doubling of the front, nor a rank
+                    if self.tun.wedge_depth_k > 0.0 {
+                        let rd = self.reg.formations[e.form].rank_d;
+                        let floor = rd.max(0.5 * e.ranks.max(1.0) * rd);
+                        if d1 < floor {
+                            if floor >= e.depth - 1e-3 {
+                                continue;
+                            }
+                            (d1, st) = (floor, e.depth - floor);
+                        }
+                    }
+                    (e.width * e.depth / d1.max(1e-3), d1, out * (0.5 * st))
                 };
                 // (no narrower than deep -- a column is another formation -- nor under a rank)
                 // (... nor to no width at all: a remnant narrower than the step went negative, both
@@ -1614,6 +1625,7 @@ impl World {
                         self.move_reshape(k, p1);
                         let e = &mut self.els[k];
                         e.pos = p1;
+                        if crate::dbg_env("BSIM_DEBUG_DIMS").map_or(false, |n| e.name == n) { eprintln!("DIMS t={:.0} wedge {:.1}x{:.1} -> {:.1}x{:.1} ranks {:.2}", self.t, e.width, e.depth, w1, d1, e.ranks); }
                         e.width = w1;
                         e.depth = d1;
                         e.ph.causes |= Cause::Reshape as u32;
@@ -1630,6 +1642,7 @@ impl World {
     /// what blocks it, within its pace this tick (as a battalion deploying beside another dresses
     /// away from it). Returns whether the footprint was taken.
     pub(crate) fn reshape_to(&mut self, i: usize, w: f32, d: f32, formed_as: bool) -> bool {
+        if crate::dbg_env("BSIM_DEBUG_DIMS").map_or(false, |n| self.els[i].name == n) && ((w - self.els[i].width).abs() > 0.5 || (d - self.els[i].depth).abs() > 0.3) { eprintln!("DIMS t={:.0} reshape_to {:.1}x{:.1} -> {:.1}x{:.1} ranks {:.2} form {} tgt {} fl {:.1}", self.t, self.els[i].width, self.els[i].depth, w, d, self.els[i].ranks, self.els[i].form, self.els[i].form_target, self.els[i].form_left); }
         // (occ_k) beasts re-dressing their line (closing on a fallen beast's interval, a change of
         // formation) take their new places only where these keep off their friends' ground
         if self.tun.occ_k > 0.0 && self.beast_body(i) && (w != self.els[i].width || d != self.els[i].depth) {

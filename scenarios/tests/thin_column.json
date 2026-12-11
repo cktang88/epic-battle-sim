@@ -1,0 +1,137 @@
+{
+ "name": "Micro: battalion columns wedged into each other through their depth, and a column marching under losses, keep their ranks (wedge_depth_k)",
+ "description": "wedge_depth_k micro test (visual_defects.md 5, thin_bodies_report.md). French battalion columns of 690 men (the column of nine ranks, 0.65 m files, 1 m ranks: 50 x 9 m; Reglement du 1er aout 1791, drill_manuals_1791_1792.md 2.3). Four stand one behind another, each footprint 4 m into the next, holding: the middle two are wedged (a friend at front and back) and the wedged pair (phys.rs) separates them by making them shallower; it may double the front once (Asclepiodotus, Tactics 10.17-18) but not spread a column into a ribbon a rank or two deep. A fifth column marches 400 m and takes losses on the way (applied by the test): they come off its files, not its ranks.",
+ "libraries": [
+  "napoleonic"
+ ],
+ "era": "napoleonic",
+ "start": "13:30",
+ "duration_h": 0.1,
+ "dt": 2,
+ "map": {
+  "width": 2000,
+  "height": 2000,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "fr",
+   "name": "French",
+   "retreat_bearing": 180
+  },
+  {
+   "id": "br",
+   "name": "British",
+   "retreat_bearing": 0
+  }
+ ],
+ "oob": [
+  {
+   "id": "col",
+   "name": "French columns",
+   "side": "fr",
+   "units": [
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 690,
+     "name": "Column 0",
+     "at": [
+      1000,
+      1300
+     ],
+     "facing": 0,
+     "formation": "column"
+    },
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 690,
+     "name": "Column 1",
+     "at": [
+      1000,
+      1305
+     ],
+     "facing": 0,
+     "formation": "column"
+    },
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 690,
+     "name": "Column 2",
+     "at": [
+      1000,
+      1310
+     ],
+     "facing": 0,
+     "formation": "column"
+    },
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 690,
+     "name": "Column 3",
+     "at": [
+      1000,
+      1315
+     ],
+     "facing": 0,
+     "formation": "column"
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "mar",
+   "name": "Marching column",
+   "side": "fr",
+   "units": [
+    {
+     "type": "fr_line",
+     "count": 1,
+     "men": 690,
+     "name": "Column M",
+     "at": [
+      1500,
+      1300
+     ],
+     "facing": 0,
+     "formation": "column"
+    }
+   ],
+   "initial": {
+    "kind": "move",
+    "target": [
+     1500,
+     900
+    ],
+    "immediate": true
+   }
+  },
+  {
+   "id": "line",
+   "name": "British line",
+   "side": "br",
+   "units": [
+    {
+     "type": "br_line",
+     "count": 1,
+     "men": 500,
+     "at": [
+      200,
+      200
+     ],
+     "facing": 180
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  }
+ ]
+}

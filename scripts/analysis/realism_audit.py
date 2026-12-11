@@ -410,8 +410,14 @@ def main():
             f = FORMS.get(e['fm'], {})
             if kind(e) != 'solid' or f.get('ranks', 0) < 2 or not f.get('rank_d'):
                 continue
+            # (a body in a change of formation, 'fx', is between its two footprints: a column
+            # deploying into line is wider than the column and shallower for the minutes the
+            # deployment takes, Reglement 1791 ecole de bataillon; the ranks are the body's own
+            # order, 'r0', where the snapshot gives them: Marathon's centre 4 deep, Herodotus 6.111)
+            if e.get('fx'):
+                continue
             tot['thin_n'] += 1
-            if e['w'] > 100 and e['d'] / f['rank_d'] < f['ranks'] / 2:
+            if e['w'] > 100 and e['d'] / f['rank_d'] < e.get('r0', f['ranks']) / 2:
                 tot['thin'] += 1; ex['thin'].append((s['clock'], e['n'], e['fm'], round(e['w']), round(e['d'], 1)))
         if mapwh:
             for e in E:
