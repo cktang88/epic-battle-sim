@@ -1187,7 +1187,7 @@
     "target": "mac_left",
     "pace": "quick"
    },
-   "note": "Flamininus, seeing his left driven back, takes the right wing against the Macedonian left still in marching order",
+   "note": "Flamininus, seeing his left driven back, takes the right wing against the Macedonian left still in marching order (Polybius 18.23.8, 18.25.3-7 [V]; Livy 33.8.6, 33.9.3 [V]; checkpoints k_rright_waits, k_rright_left)",
    "at": "09:10",
    "when": {
     "engaged": {
@@ -1203,7 +1203,7 @@
     "target": "mac_left",
     "pace": "quick"
    },
-   "note": "Flamininus places the elephants in front",
+   "note": "Flamininus places the elephants in front (Polybius 18.25.6-7 [V])",
    "at": "09:10",
    "when": {
     "engaged": {

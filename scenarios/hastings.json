@@ -1035,7 +1035,7 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]. The order is attested: foot first, the mounted men last (William of Poitiers, Gesta Guillelmi II [V]; checkpoints k_foot_wall, k_horse_wall)",
    "when": {
     "engaged": {
      "command": "bre_inf"
@@ -1052,7 +1052,7 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]. The order is attested: foot first, the mounted men last (William of Poitiers, Gesta Guillelmi II [V]; checkpoints k_foot_wall, k_horse_wall)",
    "when": {
     "engaged": {
      "command": "nor_inf"
@@ -1069,7 +1069,7 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]. The order is attested: foot first, the mounted men last (William of Poitiers, Gesta Guillelmi II [V]; checkpoints k_foot_wall, k_horse_wall)",
    "when": {
     "engaged": {
      "command": "nor_inf"
@@ -1086,7 +1086,7 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]. The order is attested: foot first, the mounted men last (William of Poitiers, Gesta Guillelmi II [V]; checkpoints k_foot_wall, k_horse_wall)",
    "when": {
     "engaged": {
      "command": "nor_inf"
@@ -1103,7 +1103,7 @@
     "style": "shock",
     "pursue": false
    },
-   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]",
+   "note": "Cavalry attack once the infantry are engaged [no source gives the hour: issued when the infantry of the same division is engaged]. The order is attested: foot first, the mounted men last (William of Poitiers, Gesta Guillelmi II [V]; checkpoints k_foot_wall, k_horse_wall)",
    "when": {
     "engaged": {
      "command": "fla_inf"

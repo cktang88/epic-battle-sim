@@ -2441,21 +2441,6 @@
    "desc": "Caesar then ordered the third line to advance (BC 3.94.1 [V]): up with the fighting line."
   },
   {
-   "id": "ph0930_pom_c2",
-   "grade": "B",
-   "kind": "disposition",
-   "command": "pom_c2",
-   "at": "09:30",
-   "pos": [
-    1510,
-    1800
-   ],
-   "pos_sd": 200,
-   "facing": 180,
-   "facing_sd": 25,
-   "desc": "The Pompeian centre's rear lines still in order: the battle 'had continued till mid-day' before the flight to the camp (BC 3.95.1 [V]), and Pompey's left was the first to flee (BC 3.94.3). Inferred, wide sd; clock design."
-  },
-  {
    "id": "k_lines_first",
    "grade": "A",
    "kind": "engagement",

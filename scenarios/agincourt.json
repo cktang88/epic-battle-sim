@@ -1115,7 +1115,7 @@
     "deploy": "keep",
     "pace": "walk"
    },
-   "note": "The main battle follows the vanguard",
+   "note": "The main battle follows the vanguard (Monstrelet [V]: the three battles one behind the other; checkpoints k_van_ma_first, k_rear_fled)",
    "when": {
     "engaged": {
      "command": "vanguard"

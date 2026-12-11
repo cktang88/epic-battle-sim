@@ -1297,19 +1297,17 @@
     "target": "mac_light_w",
     "pursue": true
    },
-   "note": "Roman horse rides down the routed",
+   "note": "The Roman horse on the left goes in as the engagement becomes general, against the light troops covering the Macedonian flank (pursue on). Was: held until half the phalanx had routed. No source holds the Roman horse back: Plutarch and Livy are silent on it until the pursuit, and silence is not an order (WORKFLOW.md; audit/silence_audit.md)",
    "sourced_when": {
-    "routed": {
-     "command": "mac_phalanx",
-     "frac": 0.5
+    "fought": {
+     "command": "rom_guard"
     }
    },
-   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Plut. Aem. 21: the phalanx broke and was cut down.",
-   "at": "16:00",
+   "sourced_note": "Plutarch Aem. 18.1-2 [V, LacusCurtius]: the fight at the river 'brought on a battle'; 'reinforcements were sent to either party, and thus the engagement became general'. The same event releases the Macedonian light troops (mac_light_w/e above).",
+   "at": "15:20",
    "when": {
-    "routed": {
-     "command": "mac_phalanx",
-     "frac": 0.4
+    "fought": {
+     "command": "rom_guard"
     }
    }
   }

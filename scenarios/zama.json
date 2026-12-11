@@ -985,7 +985,7 @@
     ],
     "pace": "walk"
    },
-   "note": "Principes follow the hastati, still behind them",
+   "note": "Principes follow the hastati, still behind them (Polybius 15.14.3 [V]: Scipio brought the principes and triarii up only after the second line was beaten; checkpoint zd0830_*)",
    "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
@@ -1007,7 +1007,7 @@
     ],
     "pace": "walk"
    },
-   "note": "Principes follow the hastati, still behind them",
+   "note": "Principes follow the hastati, still behind them (Polybius 15.14.3 [V]: Scipio brought the principes and triarii up only after the second line was beaten; checkpoint zd0830_*)",
    "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
@@ -1029,7 +1029,7 @@
     ],
     "pace": "walk"
    },
-   "note": "Triarii follow",
+   "note": "Triarii follow (Polybius 15.14.3-4 [V]; Livy 30.34.11 [V])",
    "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
@@ -1051,7 +1051,7 @@
     ],
     "pace": "walk"
    },
-   "note": "Triarii follow",
+   "note": "Triarii follow (Polybius 15.14.3-4 [V]; Livy 30.34.11 [V])",
    "sourced_when": {"routed": {"command": "car_eleph", "frac": 0.5}},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. As entry 8.",
    "when": {
