@@ -880,7 +880,21 @@ impl World {
                         if h < eye_i.min(eye_j) {
                             return false;
                         }
-                        match self.obbs[k].seg_span(pos, o.pos) {
+                        // (the sight line passes outside the screen's bounding circle, 1 m margin
+                        // for rounding: no span; exact)
+                        let kb = &self.obbs[k];
+                        let rr = kb.radius() + 1.0;
+                        if kb.c.x < pos.x.min(o.pos.x) - rr || kb.c.x > pos.x.max(o.pos.x) + rr || kb.c.y < pos.y.min(o.pos.y) - rr || kb.c.y > pos.y.max(o.pos.y) + rr {
+                            return false;
+                        }
+                        let (sd, cd) = (o.pos - pos, kb.c - pos);
+                        let sl2 = sd.dot(sd);
+                        let t = if sl2 > 0.0 { (cd.dot(sd) / sl2).clamp(0.0, 1.0) } else { 0.0 };
+                        let q = cd - sd * t;
+                        if q.dot(q) > rr * rr {
+                            return false;
+                        }
+                        match kb.seg_span(pos, o.pos) {
                             // the line's height where it leaves the screen, nearest the target
                             Some((_, t1)) if t1 < 0.999 => h >= eye_i + (eye_j - eye_i) * t1,
                             _ => false,
