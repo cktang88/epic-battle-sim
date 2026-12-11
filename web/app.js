@@ -309,6 +309,9 @@ function refreshDetail(force) {
 // ---------------- scenario loading
 async function loadScenario(path) {
   playing = false; $('play').textContent = '▶ Play'; selected = -1;
+  // labels are pooled by body index: drop the previous battle's, or body i keeps its old name
+  for (const t of labelPool.values()) t.destroy();
+  labelPool.clear();
   $('status').textContent = 'loading…';
   const src = await (await fetch(path)).text();
   try { mapSpec = JSON.parse(src).map; } catch (e) { mapSpec = null; }
@@ -623,6 +626,7 @@ const labelPool = new Map();
 function labelText(key, str, style) {
   let t = labelPool.get(key);
   if (!t) { t = new PIXI.Text({ text: str, style, resolution: Math.max(2, app.renderer.resolution) }); t.anchor.set(0.5, 0.5); labels.addChild(t); labelPool.set(key, t); }
+  else if (t.text !== str) { t.text = str; t.style = style; }
   return t;
 }
 const HALO = { color: 0xf7f2e4, width: 3.5, join: 'round' };
