@@ -76,6 +76,9 @@ go back under the standing order, as William rallied his men and led them back")
 
 ### (b) Foot seeking out an elusive named target across the field (open: next item)
 
+**Correction, 2026-12-11 23:34 UTC.** The follow-up below rules out the proposed bit-4
+explanation at defaults. The original trace and hypothesis are preserved here.
+
 **Trace:** Pharsalus s1 after fix (a), VII/X 1st line 4 (`cae_r1`), whose command order is Attack on
 `pom_light`:
 - From 10:00 to 12:00 it marches alone along the eastern map edge, x 4040-4200, after the scattered
@@ -180,3 +183,68 @@ Before: main 0a98d03, the `rally_near` counter without the refuge exclusion. Aft
 2. (c) above: trace the Gaugamela Prodromoi and the Hydaspes Bactrian horse.
 3. `horse_return.rs recall_comes_on_the_rear` fails on main at 0a98d03, before this change. It is not
    from this item.
+
+## Follow-up on (b), 2026-12-11 23:34 UTC
+
+**Which branch actually runs?** Both `0a98d03` and `492e49d` default to `order_stick = 0`
+and `order_stick_mode = 1`. The foot branch of `decide_attack` requires a positive distance,
+and bit 4 is clear. Neither Pharsalus nor Hydaspes overrides these settings. An order naming
+a command in a snapshot does not establish that a body selected any individual enemy.
+
+**Pharsalus, seed 1.** Ran the saved `492e49d` baseline at defaults with `BSIM_ORDLOG=1`
+and `run scenarios/pharsalus.json --seed 1 --snap pharsalus.jsonl --snap-every 60 --until 12:00`.
+The 301 snapshots, including the last, yield 835 detached body observations by the
+`realism_audit.py` rule. Of these, 270 have a command order naming `pom_light` and 146
+have a goal outside the 4200 × 4000 m map. These categories overlap. On this revision,
+all 16 detached observations of VII/X 1st line 4 precede the order against `pom_light`.
+VII/X 1st line 6 has 46 detached observations under that order, 35 with off-map goals.
+
+The sixth cohort routed at t = 5282 and rallied at t = 9390. The follow-up order reached
+`cae_r1` at 9464, went out to the cohorts at 9498 and refreshed at 9588. Distances below
+are in metres. The friendly distance uses the audit's width-adjusted separation from the
+nearest formed command mate. Enemy gap uses the audit's box gap to a non-fleeing enemy.
+
+| t (s) | State and activity | Position | Goal | Friendly distance | Enemy gap |
+|---|---|---|---|---:|---:|
+| 9482 | Rallying, idle | 2104,3247 | 2104,3247 | 2139 | 1120 |
+| 9542 | Rallying, idle | 2104,3247 | 1140,−566 | 2117 | 1126 |
+| 9602 | Shaken, moving | 2110,3232 | 3631,3282 | 2095 | 1104 |
+| 10442 | Shaken, moving | 2420,3666 | 2492,4185 | 1997 | 1167 |
+| 11342 | Steady, moving | 2338,3991 | 1893,4246 | 1584 | 1707 |
+
+**Mechanism.** The cohort was detached before the new attack. `command.rs` sends an automatic
+follow-up without a deployment, so `distribute` uses `DeployKind::Keep`. It turns the bodies'
+present offsets from the command centroid onto the attack front. A rally position kilometres
+away enters that calculation as a place in the ranks. The first off-map goal appears while
+the cohort is idle. At defaults each 90 s refresh repeats the calculation. With no nearby
+enemy `decide_attack` marches to the assigned slot.
+
+**Command-phase reproduction.** Two equal cohorts face north at (1420,800) and (1580,920).
+Move the second 2400 m south into `Rallying` and issue an automatic attack on slingers at
+(1500,400). Calling `execute_orders` alone assigns (1420,−860) and (1580,1660). Both
+`keep_arr_k = 0` and `1` give the same first assignment. The 120 m depth difference becomes
+2520 m before perception or target selection. Freezing an arrangement at issue can therefore
+freeze the error. A repair must distinguish the formation from the rally displacement at
+issue and retain its right and depth offsets when the objective moves. Check previous slots
+before reusing them since a retarget can also overwrite a fleeing body's slot.
+
+This trace establishes one mechanism. It does not classify every detached observation or
+resolve the mounted cases in (c). The older totals cover the full battle on another revision.
+
+**Isolated experiment, 23:36 UTC.** A temporary build saved each body's assigned offset to
+the right and forward at issue, before any retarget. If a command of formed foot with no
+subcommands received an automatic named follow-up while a cohort was rallying, it used
+those offsets for the attack and subsequent refreshes. Re-forming for a second advance
+has a precedent in Xenophon, *Anabasis* 1.10.10. Reusing the previous order's exact
+geometry is a modelling choice.
+
+All six command-phase tests passed. In the example above the goals became (1420,340)
+and (1580,460). After the target moved 600 m east, the cohorts still had 160 m separation
+across the new front and 120 m in depth. This held at both levels of `keep_arr_k`. The
+other checks covered a retarget during flight, a changed prior deployment, a long march,
+an explicit attack and the disabled control.
+
+The experiment was opt-in in the temporary build only. No engine default changed. The
+previous order could itself have been issued while scattered. Before adoption, check this
+case and trace the candidate through Pharsalus to measure actual rejoining and the
+detached count. Battle-wide effects and invariants remain unmeasured for this candidate.
