@@ -424,6 +424,8 @@ struct EvalRun {
     phys: Vec<(String, ([u32; battlesim::fidelity::NPHYS], [u32; 2]))>,
     /// facing jitter (not scored)
     jit: battlesim::fidelity::Jitter,
+    /// idle and targeting counters (not scored)
+    it: battlesim::fidelity::IdleTgt,
 }
 
 /// `battlesim eval A.json [B.json ...] [--runs N] [--seed0 N] [--json] [--top K]`
@@ -488,7 +490,7 @@ fn eval_run(path: &str, seed: u64) -> EvalRun {
         let b: Vec<_> = sum.sides.iter().map(|x| format!("{}:{}", x.id, x.broken_t.map(|t| format!("{:.0}", t)).unwrap_or("-".into()))).collect();
         eprintln!("RUN {} seed {} winner {} broke {}", path, seed, sum.winner.clone().unwrap_or("-".into()), b.join(" "));
     }
-    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter() }
+    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt() }
 }
 
 fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
@@ -621,9 +623,22 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
         mean(&out.iter().map(|r| r.jit.line_bad).collect::<Vec<_>>()),
         mean(&out.iter().map(|r| r.jit.body_min).collect::<Vec<_>>()),
     ];
+    use battlesim::fidelity::{IDLE_CATS, NIDLE, NTGT, TGT_CATS};
+    let idle: Vec<f32> = (0..NIDLE).map(|k| mean(&out.iter().map(|r| r.it.idle[k] / 60.0).collect::<Vec<_>>())).collect();
+    let tgt: Vec<f32> = (0..NTGT).map(|k| mean(&out.iter().map(|r| r.it.tgt[k] / 60.0).collect::<Vec<_>>())).collect();
+    let idle_bad: f32 = idle[4..].iter().sum();
+    let tgt_all: f32 = tgt.iter().sum();
     let mut ranked: Vec<&Cp> = cps.iter().collect();
     ranked.sort_by(|a, b| b.lost.partial_cmp(&a.lost).unwrap());
     if text {
+        let ip: Vec<String> = (0..NIDLE).map(|k| format!("{} {:.0}", IDLE_CATS[k], idle[k])).collect();
+        let tp: Vec<String> = (0..NTGT).map(|k| format!("{} {:.0}", TGT_CATS[k], tgt[k])).collect();
+        println!("  IDLE body-min (not scored; illegit {:.0}): {}", idle_bad, ip.join(", "));
+        println!("  TARGETING body-min (not scored; {:.0}): {}", tgt_all, tp.join(", "));
+        if let Some(r) = out.first() {
+            let wp: Vec<String> = r.it.worst.iter().take(8).map(|(n, k, v)| format!("{n} {k} {:.0}m", v / 60.0)).collect();
+            println!("    worst (first run): {}", wp.join("; "));
+        }
         if !hard.is_empty() {
             let parts: Vec<String> = hard.iter().map(|(k, v)| format!("{k} {v:.1}")).collect();
             println!("  !!! PHYSICAL INVARIANTS VIOLATED in {}: {} (mean per run; see phys_* below)", scen, parts.join(", "));
@@ -723,6 +738,10 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
             "median": c.median, "measured": c.measured, "z": c.z.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(), "commands": c.cmds, "points_lost": c.lost})).collect::<Vec<_>>(),
         "commands": rows.iter().map(|r| r.1.clone()).collect::<Vec<_>>(),
         "physical": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect::<std::collections::BTreeMap<_, _>>(),
+        "idle_min": (0..NIDLE).map(|k| (IDLE_CATS[k].to_string(), idle[k])).collect::<std::collections::BTreeMap<_, _>>(),
+        "idle_bad_min": idle_bad,
+        "target_min": (0..NTGT).map(|k| (TGT_CATS[k].to_string(), tgt[k])).collect::<std::collections::BTreeMap<_, _>>(),
+        "target_bad_min": tgt_all,
         "jitter": {"reversals_per_body_hr": jit[0], "rotation_deg_per_body_min": jit[1], "line_discordance_deg": jit[2], "line_pairs_over_10deg": jit[3], "body_min": jit[4]},
         "hard_violations": hard.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(),
     })
@@ -744,6 +763,22 @@ fn print_suite(battles: &[serde_json::Value], top: usize) {
         }
     }
     println!("    {:<22} {:>7.1} {:>10.2} {:>13.1} {:>11.0}%", "MEAN", jt[0], jt[1], jt[2], 100.0 * jt[3]);
+    {
+        use battlesim::fidelity::{IDLE_CATS, TGT_CATS};
+        let ih: Vec<&str> = IDLE_CATS.iter().map(|s| &s[..s.len().min(7)]).collect();
+        let th: Vec<&str> = TGT_CATS.iter().map(|s| &s[..s.len().min(7)]).collect();
+        println!("  IDLE / TARGETING body-min per battle (not scored): idle {} | target {}", ih.join(" "), th.join(" "));
+        let mut tot = [0.0f32; 2];
+        for b in battles {
+            let iv: Vec<String> = IDLE_CATS.iter().map(|k| format!("{:>7.0}", b["idle_min"][k].as_f64().unwrap_or(0.0))).collect();
+            let tv: Vec<String> = TGT_CATS.iter().map(|k| format!("{:>7.0}", b["target_min"][k].as_f64().unwrap_or(0.0))).collect();
+            let (ib, tb) = (b["idle_bad_min"].as_f64().unwrap_or(0.0) as f32, b["target_bad_min"].as_f64().unwrap_or(0.0) as f32);
+            tot[0] += ib;
+            tot[1] += tb;
+            println!("    {:<14} bad {:>5.0} |{} | bad {:>5.0} |{}", b["scenario"].as_str().unwrap_or(""), ib, iv.join(""), tb, tv.join(""));
+        }
+        println!("    {:<14} bad {:>5.0} idle, {:.0} targeting body-min", "TOTAL", tot[0], tot[1]);
+    }
     let mut asp: std::collections::BTreeMap<String, Vec<f32>> = Default::default();
     for b in battles {
         for a in b["aspects"].as_array().into_iter().flatten() {

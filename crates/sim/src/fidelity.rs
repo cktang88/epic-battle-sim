@@ -62,7 +62,60 @@ pub struct FidLog {
     /// [reversals, degrees turned, eligible body-seconds, line-pair |facing diff| sum (deg),
     /// line pairs sampled, line pairs differing by more than 10 deg]
     pub jit: [f64; 6],
+    /// idle and targeting counters (not scored; `idle_tick`): per element, seconds in each
+    /// IDLE_CATS and TGT_CATS class
+    pub idle_s: Vec<[f32; NIDLE]>,
+    pub tgt_s: Vec<[f32; NTGT]>,
 }
+
+/// Idle classes: a fighting body under an attack, move or hold order with no enemy in contact or in
+/// its missile range and standing still (< 0.2 m/s), while neither army is broken.
+/// legitimate: `hold` (ordered to hold, no further order pending), `reserve` (holding, a scripted
+/// order for it still to come), `no_order`, `support` (attack or move order, a fighting friend of its
+/// side stands within 150 m before it toward the enemy it would close with: a support line behind
+/// the line it supports, Livy 8.8.9-11, Vegetius 3.17); illegitimate: `blocked` (halted behind a friend across
+/// its way, sup_hold), `target_gone` (the enemy command it was sent against is beaten off or gone),
+/// `at_objective` (attack or move order, standing on its objective with nobody within its reach),
+/// `other` (attack or move order, standing elsewhere). `trigger_never` is `reserve` whose order
+/// never came (reclassified at the end of the run).
+pub const NIDLE: usize = 9;
+pub const IDLE_CATS: [&str; NIDLE] = [
+    "hold",
+    "reserve",
+    "no_order",
+    "support",
+    "blocked",
+    "target_gone",
+    "at_objective",
+    "other",
+    "trigger_never",
+];
+/// Targeting classes (seconds of a body under an attack order, `eng_tgt` = the enemy it closes with):
+/// `flank_ignored` (an enemy threatens its flank or rear, uncovered, and it closes with another),
+/// `farther` (a steady enemy at least 100 m and half again nearer than the one it chose, not in
+/// contact), `routed_lock` (its chosen enemy is fleeing or gone and not in contact), `pile` (three
+/// or more of its side, not standing as supports behind a friend (friend_before) and wider together
+/// than the foe's front and both flanks + 40 m, close with its foe while another fighting enemy body within 300 m of that
+/// foe has nobody closing with it), `pike_frontal` (horse closing with or charging the front of a
+/// formed pike hedge).
+pub const NTGT: usize = 5;
+pub const TGT_CATS: [&str; NTGT] = [
+    "flank_ignored",
+    "farther",
+    "routed_lock",
+    "pile",
+    "pike_frontal",
+];
+
+/// Idle/targeting summary of a run: seconds per class summed over bodies, and the worst bodies.
+#[derive(Clone, Debug, Default)]
+pub struct IdleTgt {
+    pub idle: [f32; NIDLE],
+    pub tgt: [f32; NTGT],
+    /// (body name, class, seconds), the largest illegitimate idle and targeting entries
+    pub worst: Vec<(String, String, f32)>,
+}
+
 
 /// Facing-jitter summary of a run (fidelity.rs `jit_tick`, `jit_sample`).
 #[derive(Clone, Copy, Debug, Default)]
@@ -167,6 +220,7 @@ impl World {
             self.fid.note(key, mi, mask, t, w);
         }
         self.jit_tick();
+        self.idle_tick();
         // teleports: a step longer than a man (7 m/s) or a horse (12 m/s) can cover in one tick
         // (+1 m for the rounding of a reshaped box); bodies arriving or leaving are not compared
         let n = self.els.len();
@@ -300,6 +354,256 @@ impl World {
         self.fid.jit[3] += sum;
         self.fid.jit[4] += cnt;
         self.fid.jit[5] += bad;
+    }
+
+    /// Every tick: the idle and targeting counters (IDLE_CATS, TGT_CATS).
+    fn idle_tick(&mut self) {
+        use crate::world::Mode;
+        let n = self.els.len();
+        if self.fid.idle_s.len() != n {
+            self.fid.idle_s = vec![[0.0; NIDLE]; n];
+            self.fid.tgt_s = vec![[0.0; NTGT]; n];
+        }
+        if self.sides.iter().any(|s| s.broken) {
+            return;
+        }
+        let dt = self.dt;
+        // attackers per enemy body (pile test)
+        let mut on: Vec<u16> = vec![0; n];
+        let mut wid: Vec<f32> = vec![0.0; n];
+        // (a support standing behind a friend that is before it toward the same foe is not
+        // piling on: it is the next line, friend_before)
+        let mut sup: Vec<bool> = vec![false; n];
+        for (i, e) in self.els.iter().enumerate() {
+            if e.fighting() && e.mode == Mode::Attack {
+                if let Some(j) = e.eng_tgt {
+                    if e.contacts.is_empty() && self.friend_before(i) {
+                        sup[i] = true;
+                        continue;
+                    }
+                    on[j as usize] += 1;
+                    wid[j as usize] += e.width;
+                }
+            }
+        }
+        for i in 0..n {
+            let e = &self.els[i];
+            if !e.fighting() || e.men <= 0.0 {
+                continue;
+            }
+            // ---- idle
+            if matches!(e.mode, Mode::Hold | Mode::Attack | Mode::Move)
+                && matches!(e.act, Act::Idle | Act::Moving)
+                && e.contacts.is_empty()
+                && e.target.is_none()
+                && e.vel.len() < 0.2
+                && e.nearest_enemy
+                    .map(|(_, d)| d > self.max_range(i).max(20.0))
+                    .unwrap_or(true)
+            {
+                let c = e.cmd;
+                let k = if e.mode == Mode::Hold {
+                    if self.cmds[c].order.is_none() {
+                        2
+                    } else if self.script_pending(c) {
+                        1
+                    } else {
+                        0
+                    }
+                } else if e.sup_hold {
+                    4
+                } else if self.target_gone(c) {
+                    5
+                } else if self.friend_before(i) {
+                    3
+                } else if e.via.is_empty() && e.pos.dist(e.slot) < 20.0 {
+                    6
+                } else {
+                    7
+                };
+                self.fid.idle_s[i][k] += dt;
+                if k >= 4 && (self.t / dt).round() as i64 % (60.0 / dt).round().max(1.0) as i64 == 0
+                {
+                    if let Some(f) = crate::dbg_env("BSIM_DEBUG_IDLE") {
+                        if f == "1" || f.split('|').any(|x| x == IDLE_CATS[k]) {
+                            let nm = |j: Option<u32>| {
+                                j.map(|j| {
+                                    format!(
+                                        "{}@{:.0}",
+                                        self.els[j as usize].name,
+                                        self.obbs[i].gap(&self.obbs[j as usize]).max(0.0)
+                                    )
+                                })
+                                .unwrap_or("-".into())
+                            };
+                            eprintln!(
+                                "IDLE t={:.0} {} [{}] {} mode={:?} act={:?} st={:?} eng={} near={} front={} goal_d={:.0} slot_d={:.0} via={} engage_r={:.0} sup_on={} style={:?}",
+                                self.t, IDLE_CATS[k], self.cmds[c].id, e.name, e.mode, e.act, e.state, nm(e.eng_tgt), nm(e.nearest_enemy.map(|x| x.0)), nm(e.front_enemy.map(|x| x.0)),
+                                e.pos.dist(e.goal), e.pos.dist(e.slot), e.via.len(), e.engage_r, if e.sup_hold { let o = &self.els[e.sup_on as usize]; format!("{}[{}]/{:?}/{:?}/v{:.1}/sh{}", o.name, self.cmds[o.cmd].id, o.mode, o.act, o.vel.len(), o.sup_hold) } else { "-".into() }, e.style
+                            );
+                        }
+                    }
+                }
+            }
+            // ---- targeting
+            if e.mode != Mode::Attack {
+                continue;
+            }
+            let Some(t) = e.eng_tgt.map(|t| t as usize) else {
+                continue;
+            };
+            let o = &self.els[t];
+            let in_contact = e.contacts.iter().any(|c| c.0 as usize == t);
+            let dt_t = self.obbs[i].gap(&self.obbs[t]).max(0.0);
+            let mut f = [false; NTGT];
+            if e.threat_flank > 0 && !in_contact && !e.threat_by.iter().any(|b| b.0 as usize == t) {
+                f[0] = true;
+            }
+            if let Some((nj, nd)) = e.nearest_enemy {
+                let nj = nj as usize;
+                if nj != t
+                    && !in_contact
+                    && self.els[nj].fighting()
+                    && dt_t > 100.0
+                    && nd * 1.5 < dt_t
+                {
+                    f[1] = true;
+                }
+            }
+            if !o.fighting() && !in_contact {
+                f[2] = true;
+            }
+            // more of its side closing with the foe than its front and flanks have room for
+            let room = o.width + 2.0 * o.depth + 40.0;
+            if on[t] >= 3 && wid[t] > room && o.fighting() && !sup[i] {
+                // another fighting enemy body near the foe with nobody closing with it
+                let tp = o.pos;
+                let free = self.els.iter().enumerate().any(|(k, x)| {
+                    k != t
+                        && x.side == o.side
+                        && x.fighting()
+                        && x.men > 0.0
+                        && on[k] == 0
+                        && x.contacts.is_empty()
+                        && x.pos.dist(tp) < 300.0
+                });
+                f[3] = free;
+            }
+            if matches!(e.kind, Kind::Cavalry | Kind::Chariot)
+                && self.reg.formations[o.form].cav_resist >= crate::combat::HEDGE_RESIST
+                && o.state == crate::world::MState::Steady
+            {
+                // in front of the hedge: our centre within its frontal arc (local y ahead of it)
+                let ob = Obb::new(o.pos, o.facing, o.width, o.depth.max(1.0));
+                let (u, v) = ob.local(e.pos);
+                if v > 0.0 && u.abs() < 0.5 * o.width + 0.5 * v {
+                    f[4] = true;
+                }
+            }
+            for k in 0..NTGT {
+                if f[k] {
+                    self.fid.tgt_s[i][k] += dt;
+                }
+            }
+        }
+    }
+
+    /// A fighting friend within 150 m before body `i`, toward the enemy it would close with (else
+    /// its nearest enemy, else its front), across its frontage and nearer than that enemy.
+    fn friend_before(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        let foe = e
+            .eng_tgt
+            .or(e.nearest_enemy.map(|x| x.0))
+            .map(|j| self.els[j as usize].pos);
+        let fwd = foe
+            .map(|p| (p - e.pos).norm())
+            .unwrap_or(V2::from_bearing(e.facing));
+        let lim = foe.map(|p| p.dist(e.pos)).unwrap_or(f32::MAX);
+        let right = fwd.perp();
+        let mut found = false;
+        self.grid.query(e.pos, 150.0 + e.width, |k| {
+            let k = k as usize;
+            let o = &self.els[k];
+            if found || k == i || o.side != e.side || !o.fighting() || o.men <= 0.0 {
+                return;
+            }
+            let rel = o.pos - e.pos;
+            let along = rel.dot(fwd);
+            if along > 0.0
+                && along < lim
+                && rel.dot(right).abs() < 0.5 * (e.width + o.width)
+                && self.obbs[i].gap(&self.obbs[k]) < 150.0
+            {
+                found = true;
+            }
+        });
+        found
+    }
+
+    /// Does a scripted order still to come name command `c` or one of its superiors?
+    fn script_pending(&self, c: usize) -> bool {
+        let mut ids: Vec<&str> = Vec::new();
+        let mut k = Some(c);
+        while let Some(x) = k {
+            ids.push(self.cmds[x].id.as_str());
+            k = self.cmds[x].parent;
+        }
+        self.script
+            .iter()
+            .any(|s| !s.fired && ids.contains(&s.entry.to.as_str()))
+    }
+
+    /// Is the enemy command named by `c`'s order beaten off or out of the fight?
+    fn target_gone(&self, c: usize) -> bool {
+        let Some(o) = self.cmds[c].order.as_ref() else {
+            return false;
+        };
+        let Some(crate::scenario::Target::Named(name)) = o.spec.target.as_ref() else {
+            return false;
+        };
+        if self.foe_beaten_off(c) {
+            return true;
+        }
+        let Some(&tc) = self.cmd_ix.get(name) else {
+            return false;
+        };
+        !self.cmds[tc]
+            .all_elements
+            .iter()
+            .any(|&k| self.els[k].fighting())
+    }
+
+    /// The run's idle and targeting summary.
+    pub fn idle_tgt(&self) -> IdleTgt {
+        let mut r = IdleTgt::default();
+        let mut worst: Vec<(String, String, f32)> = Vec::new();
+        for (i, row) in self.fid.idle_s.iter().enumerate() {
+            let mut row = *row;
+            // a reserve whose order never came
+            if row[1] > 0.0 && self.script_pending(self.els[i].cmd) {
+                row[8] += row[1];
+                row[1] = 0.0;
+            }
+            for k in 0..NIDLE {
+                r.idle[k] += row[k];
+                if k >= 4 && row[k] >= 60.0 {
+                    worst.push((self.els[i].name.clone(), IDLE_CATS[k].to_string(), row[k]));
+                }
+            }
+        }
+        for (i, row) in self.fid.tgt_s.iter().enumerate() {
+            for k in 0..NTGT {
+                r.tgt[k] += row[k];
+                if row[k] >= 30.0 {
+                    worst.push((self.els[i].name.clone(), TGT_CATS[k].to_string(), row[k]));
+                }
+            }
+        }
+        worst.sort_by(|a, b| b.2.total_cmp(&a.2));
+        worst.truncate(12);
+        r.worst = worst;
+        r
     }
 
     /// The run's facing-jitter summary.

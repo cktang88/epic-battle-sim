@@ -3340,6 +3340,7 @@ impl World {
     }
 
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
+        self.els[i].eng_tgt = None;
         let kind = self.els[i].kind;
         let st = self.els[i].state;
         // (lull_hold_k) in a bout's lull foot keeps the safety distance it stepped back to
@@ -3540,6 +3541,7 @@ impl World {
         }
         let was_held = self.els[i].sup_hold;
         self.els[i].sup_hold = false;
+        self.els[i].eng_tgt = tgt.map(|t| t.0);
         let Some((j, d)) = tgt else {
             // nobody within reach: resume the advance on the ordered objective (a firefight or
             // charge may have overwritten the goal with the spot where it was fought)

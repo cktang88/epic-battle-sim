@@ -376,6 +376,9 @@ pub struct Element {
     pub sup_hold: bool,
     /// (sup_cycle_k) the friend it halted behind (valid while `sup_hold`)
     pub sup_on: u32,
+    /// Scratch (instrumentation, fidelity.rs `idle_tick`): the enemy body `decide_attack` last chose
+    /// to close with (None = nobody within reach, or not deciding an attack)
+    pub eng_tgt: Option<u32>,
     /// (barred_k) seconds its charge has been held up by a formed friend across its way (0 = not
     /// held up last tick)
     pub charge_byfr: f32,
@@ -1406,6 +1409,7 @@ impl World {
                 face_gap: 0.0,
                 sup_hold: false,
                 sup_on: u32::MAX,
+                eng_tgt: None,
                 charge_byfr: 0.0,
                 march_byfr: 0.0,
                 march_d: -1.0,
