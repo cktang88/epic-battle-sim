@@ -15,6 +15,11 @@ inside your own area, and put anything you find in another's area under its Hand
   events happen.
 - Fix root causes with general mechanisms. Every number comes from a source (cite it next to the number, with
   page or section) or is derived by a stated formula. No per-battle fudge factors.
+- Silence in the sources is not an order (the user, 2026-12-11). An account that does not mention a unit closing
+  or fighting at some moment does not mean it stood still; it may well have fought and the end result is the same.
+  Units act on their general doctrine unless an attested order or a physical reason holds them. Scenarios hold a
+  unit only where the sources say so, and eval scores attested outcomes, never penalising engagement or movement
+  the sources merely do not record.
 - Never read or tune on `heldout/` (held-out validation battles).
 
 ## Token budget (added 2026-12-11; audit/token_efficiency.md)
