@@ -15,6 +15,7 @@ open items are in Handoffs.
 | W16 (cloud) | visual_defects #5 thin: close-order bodies in under half their ranks (Waterloo columns 130 x 3.5 m) | audit/thin_bodies_report.md |
 | W12 (cloud) | Thermopylae: blocks rigid and interpenetrating, no flank lapping where ground allows; check pass width vs Hdt. 7.176 | audit/lap_overlap_report.md |
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |
+| W18 (cloud) | Silence-is-not-a-hold audit: every scenario hold/when/arrive_when/target restriction attested or not; eval checks that penalise unrecorded engagement | audit/silence_audit.md |
 | W17 (cloud) | at_objective idle (9.4k body-min, Austerlitz 8.5k): obj_done_k holds commands on taken ground; march to the guns | audit/idle_target_report.md |
 
 | W7 (cloud) | Units wiggle (facing oscillates) and lines stand sawtooth: metric, cause, general fix | audit/facing_jitter_report.md |
@@ -22,6 +23,7 @@ open items are in Handoffs.
 | W15 (cloud) | Cannae: centre breaks after a short yield instead of bending a few hundred m; Libyans late on the flanks | audit/cannae_yield_report.md |
 
 Queue (next items, one worker each):
+- visual_defects #1 detached (Hydaspes 8.2%, Austerlitz 4.4%) and #6 rallies next to the enemy (Austerlitz 23%); reuse realism_audit.py.
 - Targeting "farther" (Cannae, Waterloo): idle_target_report.md.
 - Zama: an elephant charges Laelius (W4 open item; army_break_report.md). Blown horse cut down in contact was handed to W14.
 - Cynoscephalae: Philip's right is over-bled (right_unhurt fails); fight-model exchange on the winning phalanx (W6 note, cannae_exchange_report.md s23).
