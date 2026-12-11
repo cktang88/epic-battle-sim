@@ -245,6 +245,13 @@ pub struct Tuning {
     /// from a skirmish melee to do so. Cavalry still catches it (the cavalry evasion is
     /// unchanged). 0 = only the 70 m centre-of-mass evasion, which a body in melee never runs.
     pub skirm_retire_k: f32,
+    /// At 1, loose missile foot on an outward skirmish march under lattice_k 3
+    /// advances with its occupied cells and goes around a closed friendly line.
+    /// Livy 30.33.3 and Polybius 15.9.9 describe light foot using intervals.
+    /// Without the fit, slingers behind a friendly line can shoot from a frame
+    /// 224 m ahead of their men (skirmisher_advance_report.md). 0 keeps the
+    /// original march while the moving-line cases are checked.
+    pub skirm_advance_k: f32,
     /// 1 = ha_standoff (stand-off at bowshot, no gallop disorder for the loose swarm, foot it can
     /// outride is no flank threat) applies to horse archers only -- a bow that outranges the foot's
     /// charge -- as the other horse-archer switches already do. Javelin horse must ride inside the
@@ -3445,6 +3452,7 @@ impl Default for Tuning {
             feint_shoot: 1.0,
             ha_disengage: 1.0,
             skirm_retire_k: 1.0,
+            skirm_advance_k: 0.0,
             ha_bow_only: 1.0,
             jav_horse: 1.0,
             ha_band: 1.0,

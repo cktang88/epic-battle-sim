@@ -2219,6 +2219,14 @@ impl World {
                     let e = &mut self.els[i];
                     e.style = AttackStyle::Skirmish;
                     self.decide_attack(i, &mut rng);
+                    let e = &self.els[i];
+                    if self.outward_screen(i) && e.via.is_empty() && e.route.is_empty() {
+                        if let Some((a, b)) = self.line_round(i, e.goal) {
+                            let e = &mut self.els[i];
+                            e.route.extend([a, b]);
+                            e.route_for = e.goal;
+                        }
+                    }
                 }
                 Mode::Feint => {}
             }
@@ -3177,6 +3185,15 @@ impl World {
         None
     }
 
+    /// A loose missile screen going out under its own skirmish order.
+    /// Relief, retirement and evasion have their own passage rules.
+    pub(crate) fn outward_screen(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        self.tun.skirm_advance_k > 0.0 && self.tun.lattice_k >= 3.0 && e.mode == Mode::Skirmish && e.act == Act::Moving
+            && e.skirm_back.is_none() && self.loose_men(i) && self.missile_screen(i)
+            && !self.relief_passing(i)
+    }
+
     /// (retire_round_k) A body falling back under orders whose way to its retirement point is crossed
     /// by a formed friendly line without an interval as wide as its front takes the way round the
     /// end of that line (Tuning::retire_round_k): two waypoints beside the end, before the line's
@@ -3220,7 +3237,9 @@ impl World {
         let n = dir.perp();
         let ext = |o: &crate::geom::Obb, u: V2| o.right.dot(u).abs() * o.hw + o.fwd.dot(u).abs() * o.hd;
         let oa = self.obbs[i];
-        let (ra, rd) = (ext(&oa, n), ext(&oa, dir));
+        // A loose screen turns along each leg. Its half-diagonal covers
+        // the whole turn at either corner regardless of its initial facing.
+        let (ra, rd) = if self.outward_screen(i) { (oa.radius(), oa.radius()) } else { (ext(&oa, n), ext(&oa, dir)) };
         // an interval narrower than the body's front is no way through (the drill passes a line only
         // through openings as wide as the passing body's front)
         let front = e.width;

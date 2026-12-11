@@ -1,0 +1,247 @@
+//! A screen sent out from behind a friendly line must reach its firing position.
+//! Livy 30.33.3 and Polybius 15.9.9 describe the intervals used by light troops.
+//! The layout and distances here isolate the path through or around a friendly line.
+use battlesim::geom::V2;
+use battlesim::scenario::{OrderKind, OrderSpec, Scenario, Target};
+use battlesim::world::Act;
+use battlesim::World;
+use serde_json::{json, Value};
+
+fn fixture(line_x: f32, slingers: u32, hoplites: u32) -> Value {
+    let command = |name: &str, side: &str, ty: &str, form: &str, ranks: u32, men: u32, at: [f32; 2]| {
+        let initial = if name == "screen" {
+            json!({"kind":"skirmish", "target":"vel", "immediate":true})
+        } else {
+            json!({"kind":"hold", "immediate":true})
+        };
+        json!({
+            "id":name, "name":name, "side":side, "leader":{"name":format!("{name} leader"), "skill":0.6},
+            "experience":0.6, "motivation":0.3, "rest":0.9, "initial":initial,
+            "units":[{"type":ty, "count":1, "name":name, "men":men, "formation":form, "ranks":ranks,
+                "at":at, "facing":if side == "a" { 0 } else { 180 }}]
+        })
+    };
+    json!({
+        "name":"Outward screen", "libraries":["ancient"], "era":"ancient", "start":"08:00", "duration_h":0.15, "dt":1,
+        "map":{"width":2000, "height":2000, "cell":20},
+        "sides":[{"id":"a", "name":"A", "retreat_bearing":180}, {"id":"b", "name":"B", "retreat_bearing":0}],
+        "oob":[command("screen", "a", "balearic_slinger", "skirmish", 10, slingers, [1000.,1450.]),
+               command("line", "a", "greek_hoplite", "hoplite_phalanx", 8, hoplites, [line_x,1325.]),
+               command("vel", "b", "velites", "skirmish", 10, 400, [1000.,1000.])]
+    })
+}
+
+fn world(spec: Value) -> World {
+    let mut w = World::new(Scenario::parse(&spec.to_string()).unwrap(), Some(2)).unwrap();
+    w.inv = Some(Default::default());
+    w.tun.skirm_advance_k = 1.0;
+    w
+}
+
+fn start() -> World {
+    let mut w = world(fixture(1000., 120, 800));
+    w.execute_orders();
+    w.rebuild_grid();
+    w.perceive();
+    w
+}
+
+// Return the largest lateral excursion while checking progress and occupied ground.
+fn check_advance(w: &mut World) -> f32 {
+    let mut passed = false;
+    let mut fired = false;
+    let mut excursion = 0.0f32;
+    let target = w.els.len() - 1;
+    while !w.ended {
+        w.step();
+        let screen = &w.els[0];
+        let cells = w.pieces(0);
+        let centre = cells.iter().fold(V2::ZERO, |p, c| p + V2::new(c[0], c[1])) * (1.0 / cells.len() as f32);
+        assert!(screen.obb().contains(centre), "at t={} screen separated from cells", w.t);
+        let mut clear = true;
+        for line in &w.els[1..target] {
+            assert!(screen.obb().gap(&line.obb()) >= -0.25, "screen crossed its own line at t={}", w.t);
+            clear &= cells.iter().all(|c| c[1] < line.pos.y - line.depth / 2.0);
+        }
+        passed |= clear;
+        if screen.act == Act::Firing || w.els[target].men < w.els[target].men0 {
+            assert!(passed, "fired before reaching the far side of the line");
+            fired = true;
+        }
+        excursion = excursion.max((screen.pos.x - 1000.).abs());
+    }
+    assert!(passed && fired, "screen stalled behind a passable flank");
+    assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
+    excursion
+}
+
+#[test]
+fn advance_stays_with_cells_and_gets_past_the_line() {
+    for (x, n, m) in [
+        (1000., 120, 800), (1200., 120, 800), (1000., 400, 400), (1000., 400, 800),
+        (975., 120, 800), (1025., 120, 800), (985., 120, 1600), (1000., 120, 1600),
+    ] {
+        let excursion = check_advance(&mut world(fixture(x, n, m)));
+        if x == 1200. {
+            assert!(excursion < 1e-3, "unobstructed screen took a detour");
+        }
+    }
+}
+
+fn two_blocks(offset: f32) -> Value {
+    let mut spec = fixture(1000. - offset, 120, 800);
+    let units = spec["oob"][1]["units"].as_array_mut().unwrap();
+    let mut second = units[0].clone();
+    second["name"] = "second".into();
+    second["at"][0] = (1000. + offset).into();
+    units.push(second);
+    spec
+}
+
+#[test]
+fn screen_takes_a_clear_interval_or_rounds_a_closed_line() {
+    // Two 90 m blocks either touching or leaving a 50 m gap for a 36 m screen.
+    for offset in [45., 70.] {
+        let excursion = check_advance(&mut world(two_blocks(offset)));
+        if offset == 70. {
+            assert!(excursion < 1e-3, "missed an open interval");
+        } else {
+            assert!(excursion > 90., "missed the flank");
+        }
+    }
+}
+
+#[test]
+fn screen_passes_a_marching_friend() {
+    let mut w = start();
+    let order = OrderSpec { kind: OrderKind::Move, target: Some(Target::Pos([1000., 1150.])), ..Default::default() };
+    w.set_order(w.els[1].cmd, order, true);
+    w.execute_orders();
+    check_advance(&mut w);
+}
+
+#[test]
+fn screen_rounds_two_advancing_blocks_while_its_target_moves() {
+    let mut spec = two_blocks(45.);
+    spec["oob"][1]["initial"] = json!({"kind":"move","target":[1000,1230],"immediate":true,"facing":0});
+    spec["oob"][2]["initial"] = json!({"kind":"move","target":[1070,940],"immediate":true});
+    let mut w = world(spec);
+    check_advance(&mut w);
+    assert!(w.els[1].pos.y < 1250. && w.els[2].pos.y < 1250.);
+    assert!(w.els[3].pos.x > 1050.);
+}
+
+#[test]
+fn explicit_waypoints_take_precedence() {
+    let mut w = start();
+    let via = V2::new(1150., 1360.);
+    let order = OrderSpec {
+        kind: OrderKind::Skirmish, target: Some(Target::Named("vel".into())),
+        via: vec![[via.x, via.y]], ..Default::default()
+    };
+    w.set_order(w.els[0].cmd, order, true);
+    w.execute_orders();
+    w.decide();
+    assert_eq!(w.els[0].act, Act::Moving);
+    assert_eq!(w.els[0].via.front(), Some(&via));
+    for _ in 0..5 {
+        w.step();
+        assert!(w.els[0].route.is_empty());
+    }
+    assert!(w.els[0].pos.x > 1000.);
+}
+
+#[test]
+fn ordered_retirement_replaces_outward_gates() {
+    for kind in [OrderKind::Withdraw, OrderKind::LeaveField, OrderKind::Feint] {
+        let mut w = start();
+        w.decide();
+        assert_eq!(w.els[0].route.len(), 2);
+        let order = OrderSpec { kind, target: Some(Target::Pos([1000., 1800.])), ..Default::default() };
+        w.set_order(w.els[0].cmd, order, true);
+        w.execute_orders();
+        let goal = w.els[0].goal;
+        w.decide();
+        for _ in 0..5 {
+            w.step();
+        }
+        let e = &w.els[0];
+        assert_eq!(e.goal, goal);
+        assert!(e.route.is_empty() && e.via.is_empty());
+        assert!(e.pos.y > 1450.);
+    }
+}
+
+#[test]
+fn relief_keeps_its_passage() {
+    for i in [0, 1] {
+        let mut w = start();
+        w.els[i].phs.tail = true;
+        assert!(w.relief_passing(i));
+        w.decide();
+        assert!(w.els[0].route.is_empty() && w.els[0].via.is_empty());
+    }
+}
+
+#[test]
+fn retirement_to_gate_drops_outward_route() {
+    let mut w = start();
+    w.decide();
+    assert_eq!(w.els[0].route.len(), 2);
+    let e = &mut w.els[0];
+    let gate = V2::new(900., 1520.);
+    e.skirm_back = Some(V2::new(900., 1600.));
+    e.skirm_gate = Some(gate);
+    e.act = Act::Evading;
+    e.goal = gate;
+    w.decide();
+    for _ in 0..5 {
+        w.step();
+    }
+    let e = &w.els[0];
+    assert!(e.route.is_empty() && e.via.is_empty());
+    assert_eq!(e.skirm_gate, Some(gate));
+    assert_eq!(e.act, Act::Evading);
+    assert!(e.pos.y > 1450.);
+}
+
+#[test]
+fn moving_target_releases_an_obsolete_detour() {
+    let mut w = start();
+    w.decide();
+    assert_eq!(w.els[0].route.len(), 2);
+    // A tracking update can change the goal without issuing a new order.
+    w.els[0].goal = V2::new(1400., 1450.);
+    w.movement_phase();
+    assert!(w.els[0].route.is_empty());
+}
+
+#[test]
+fn a_blocked_waypoint_cannot_put_fire_ahead_of_the_men() {
+    // An explicit waypoint through a closed line disables the detour. This
+    // isolates the position used for firing when no route is available.
+    for k in [0.0, 1.0] {
+        let mut w = start();
+        w.tun.skirm_advance_k = k;
+        let via = V2::new(1000., 1150.);
+        w.els[0].via.push_back(via);
+        let mut fired = false;
+        while w.t < 300.0 {
+            w.step();
+            fired |= w.els[0].act == Act::Firing;
+            assert!(w.els[0].route.is_empty());
+        }
+        let e = &w.els[0];
+        let cells = w.pieces(0);
+        let line = &w.els[1];
+        assert!(cells.iter().all(|p| p[1] > line.pos.y + line.depth / 2.0));
+        let centre = cells.iter().fold(V2::ZERO, |p, c| p + V2::new(c[0], c[1])) * (1.0 / cells.len() as f32);
+        if k > 0.0 {
+            assert!(e.obb().contains(centre));
+            assert_eq!(e.via.front(), Some(&via));
+            assert!(!fired);
+        } else {
+            assert!(centre.y - e.pos.y > 200.0 && fired);
+        }
+    }
+}

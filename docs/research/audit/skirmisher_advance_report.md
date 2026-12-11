@@ -45,8 +45,8 @@ violations and the same first firing time.
 
 `advance_goal` sends loose foot directly toward the target. `clear_step_in` lets
 the box pass a standing friend outside melee. `lattice_loose_walk` holds the
-men off that friend's occupied cells. Only formed bodies have their frame
-corrected by `fit_frame`. `compute_fire` then measures range from the box.
+men off that friend's occupied cells. By default only formed bodies have their
+frame corrected by `fit_frame`. `compute_fire` then measures range from the box.
 
 ## Isolated movement trial
 
@@ -63,6 +63,50 @@ and fire began at 294 s. The unobstructed control retained 112 s and 270 s.
 Additional checks passed for open and closed intervals, a moving friend, explicit
 waypoints, replacement retreat orders, relief and evasion.
 
-The candidate remains outside the engine. Check evolving battle lines, changing
-targets and passage during a relief before adoption. No historical run tested the
-candidate. The Cannae counts above describe the baseline.
+That trial could also leave a stationary box behind marching cells. A different
+trial, available with `skirm_advance_k=1` at `lattice_k=3`, keeps the detour and
+uses the existing `fit_frame` after the loose cells move. It applies to loose
+missile foot moving outward under Skirmish orders. Evasion, retirement and
+relief retain their passage rules. Explicit waypoints take precedence over
+the detour. With a waypoint straight through the closed line at (1000, 1150),
+the slingers now stay with their cells behind the line and do not fire during
+the 300 s test. All eight layouts without that waypoint reached firing position.
+The tests also cover two moving friendly blocks and a moving target.
+
+```sh
+cargo test -p battlesim --test skirm_advance
+```
+
+## Cannae with cell positions
+
+Compare `b5f8e42` with just the outward change on that revision. Both runs used
+seed 2 and stopped at 07:40. For the trial use the command below. For the
+baseline omit `BSIM_TUNE` and save a separate snapshot file.
+
+```sh
+BSIM_SNAP_OUTLINE=1 BSIM_TUNE='{"skirm_advance_k":1}' battlesim run scenarios/cannae.json \
+  --seed 2 --until 07:40 --snap trial.jsonl --snap-every 30 --inv
+```
+
+Count each active, non-fleeing `skirmish` body once per snapshot. Overlap means
+more than 0.25 m penetration of any active friendly sword order, manipular, deep
+mass or cavalry line box. Outside means the mean of the body's `cl` positions
+lies outside its box. Distance is from that mean to the reported centre. Each
+entry gives baseline then trial, using rounded snapshot positions.
+
+| Action | Samples | Overlap | Outside | Mean distance (m) | Peak distance (m) |
+|---|---:|---:|---:|---:|---:|
+| All | 2,087 → 2,072 | 459 → 402 | 325 → 261 | 18.60 → 15.86 | 317.7 → 417.0 |
+| Moving | 205 → 276 | 86 → 102 | 83 → 63 | 63.41 → 39.76 | 317.7 → 375.5 |
+| Firing | 893 → 896 | 22 → 106 | 32 → 46 | 3.30 → 3.55 | 116.0 → 69.1 |
+| Evading | 216 → 173 | 102 → 82 | 72 → 80 | 45.08 → 78.48 | 308.5 → 417.0 |
+
+Both runs completed 2,100 ticks with zero invariant violations. Relief
+exemptions rose from 9 to 158. Only cavalry had sampled passage flags. The
+box counts alone do not establish collisions or shots fired.
+
+Keep the trial off by default. Firing overlaps rose, and a screen can begin
+its next advance already far from its cells. At 07:17 Velites 3 was evading
+371 m from its cells. Thirty seconds later it was moving 375 m from them.
+Velites 2 reached 417 m while evading. Check the transition through evasion
+and the return to fire before enabling this rule.

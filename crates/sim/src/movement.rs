@@ -205,6 +205,18 @@ impl World {
             // corners left when its destination is close as the crow flies.
             let e = &self.els[i];
             let g0 = e.via.front().copied().unwrap_or(e.goal);
+            // Skirmish orders leave their explicit waypoints in via. A detour around
+            // the screen's own line lasts only for this advance to the same goal.
+            let screen_leg = if self.tun.skirm_advance_k > 0.0 && e.mode == Mode::Skirmish && !e.route.is_empty() {
+                let keep = self.outward_screen(i) && e.via.is_empty() && e.route_for.dist(g0) <= e.obb().radius().max(20.0);
+                if !keep {
+                    self.els[i].route.clear();
+                }
+                keep
+            } else {
+                false
+            };
+            let e = &self.els[i];
             let can_route = self.tun.path_k > 0.0
                 && !e.state.fleeing()
                 && matches!(e.act, Act::Moving)
@@ -351,7 +363,7 @@ impl World {
                     let g = e.via.front().copied().unwrap_or(e.goal);
                     let reach = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
                     let g = match e.route.front() {
-                        Some(&p) if routed && e.route_for.dist(g) <= reach.max(20.0) => p,
+                        Some(&p) if screen_leg || routed && e.route_for.dist(g) <= reach.max(20.0) => p,
                         _ => g,
                     };
                     let pace = match e.mode {
