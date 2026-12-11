@@ -173,7 +173,7 @@ Illegit idle 22969 -> 13990. Mean fid 76.2 -> 77.1 (information).
 | hastings | 64.5 -> 66.1 | The Franco-Flemish archers go on against Gyrth's wing at 13:17. |
 | austerlitz | 72.6 -> 71.4 | Bernadotte's divisions and the batteries go on. Within 2-seed noise. |
 | gaugamela | 83.6 -> 82.2 | The sarissophoroi go on against the Bactrian horse at 07:23 (Arrian 3.13). Noise. |
-| waterloo | 77.6 -> 78.4 | Durutte goes on against Saxe-Weimar at Papelotte at 14:35, and Milhaud's divisions against the centre at 15:50-16:07. k_counter_charge 4.0 -> 1.66. Its bad idle rose 1269 -> 1645 (hold, not at_objective). |
+| waterloo | 77.6 -> 78.4 | Durutte goes on against Saxe-Weimar at Papelotte at 14:35, and Milhaud's divisions against the centre at 15:50-16:07. k_counter_charge 4.0 -> 1.66. Its bad idle rose 1269 -> 1645: trigger_never 0 -> 410 and blocked 213 -> 352, from the run diverging; at_objective did not move (342 -> 333). |
 
 Not in scope: the Pydna river guard is sent on into Perseus' horse (k_cav_never, silence_audit.md). It comes
 from obj_taken re-tasking that existed before, and is identical at k0 and k1.
