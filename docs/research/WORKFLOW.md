@@ -17,6 +17,25 @@ inside your own area, and put anything you find in another's area under its Hand
   page or section) or is derived by a stated formula. No per-battle fudge factors.
 - Never read or tune on `heldout/` (held-out validation battles).
 
+## Token budget (added 2026-12-11; audit/token_efficiency.md)
+
+The weekly limit was spent in 8 hours on 2026-12-09. About 85% of the cost was re-reading 250-350 k token
+contexts on ~3,400 calls, most of them while waiting on runs. Rules:
+
+1. **One item per worker, fresh context.** One switch, fudge or bug per worker, self-contained brief, end when
+   pushed. Keep context under ~100 k tokens and calls under ~80 per item.
+2. **No polling.**
+   - Run a sim in the foreground if it takes minutes; otherwise background it and wait for the completion notice.
+   - Never read a running job's partial output.
+   - Batch a question's variants into one run.
+3. **Match workers to cores.**
+   - At most one sim-running agent per 4-core machine; parallel work goes to separate cloud VMs.
+   - At most three workers at once.
+4. **Cheaper models for mechanical steps:** deleting code, smoke checks, bisects and doc updates.
+5. **Status in files, not messages.** Each worker keeps its WORKSTREAMS.md row current. The coordinator reads `git log`
+   hourly and relays only what blocks someone.
+6. **Measure in batches,** not after every flip.
+
 ## Making a change
 
 1. Trace first: run the battle, read the trace (`battlesim run --trace`, `BSIM_DEBUG_*` env switches, snapshots)
