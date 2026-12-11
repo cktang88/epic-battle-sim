@@ -18,12 +18,12 @@ open items are in Handoffs.
 | W18 (cloud) | Silence-is-not-a-hold audit: every scenario hold/when/arrive_when/target restriction attested or not; eval checks that penalise unrecorded engagement | audit/silence_audit.md |
 | W17 (cloud) | at_objective idle (9.4k body-min, Austerlitz 8.5k): obj_done_k holds commands on taken ground; march to the guns | audit/idle_target_report.md |
 
-| W7 (cloud) | Units wiggle (facing oscillates) and lines stand sawtooth: metric, cause, general fix | audit/facing_jitter_report.md |
+| W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy | audit/detached_rally_report.md |
 | W9 (cloud) | Skirmishers do not fall back, and retire through their own line in a clump (Cannae slingers, velites): metric, trace, withdraw-through-gaps rule, micro test | audit/skirmisher_report.md |
 | W15 (cloud) | Cannae: centre breaks after a short yield instead of bending a few hundred m; Libyans late on the flanks | audit/cannae_yield_report.md |
 
 Queue (next items, one worker each):
-- visual_defects #1 detached (Hydaspes 8.2%, Austerlitz 4.4%) and #6 rallies next to the enemy (Austerlitz 23%); reuse realism_audit.py.
+- turn_commit_k moves at 8 seeds (Agincourt -9, Cynoscephalae -9, Austerlitz +11 at 2 seeds); W7 follow-ups: Leuctra places off map edge, loose_turn has no friend check.
 - Targeting "farther" (Cannae, Waterloo): idle_target_report.md.
 - Zama: an elephant charges Laelius (W4 open item; army_break_report.md). Blown horse cut down in contact was handed to W14.
 - Cynoscephalae: Philip's right is over-bled (right_unhurt fails); fight-model exchange on the winning phalanx (W6 note, cannae_exchange_report.md s23).
@@ -48,6 +48,7 @@ Queue (next items, one worker each):
 | C5 movement, facing, formation (coordinator's agent) | On: sq_rect_k, cav_overlap_k, charge_screen_k, frame_k 1, axis_keep_k, reshape_occ_k (new), refuge_safe_k. Deleted: pin_behind_k, frame_k level 2. Bugs fixed: keep_dress_k never ran with keep_arr_k; reshape_to judged beasts by box. Open: keep_arr_k (Cynoscephalae -8), keep_dress_k (1 inv), routed body held in melee inside a formed enemy (Gaugamela s2, Cynoscephalae s1), Austerlitz turn (4th Column staying power, Columns marching past the villages, obj_taken ignoring a newer parent order). audit/switch_debug_movement_report.md |
 | W2 Leuctra collapse | Culprit face_k (correct: it faces the extending mora about). nerve_state_k then let a disordered front never break; fixed with disorder_k on (Plut. Pel. 23.2). Smoke 15x2 sum +26.5, inv 0. Open: Hastings -7.9, Cynoscephalae -6.6. 0460289, cannae_exchange_report 22 |
 | W3 Pharsalus drop | Not a regression: Pharsalus has two outcomes and the 4-seed sample moved (24 seeds: Pompey wins 5 with slope_phys_k, 7 without). Real cause traced: Caesar's horse routing through the fourth-line cohorts counts 0.60 of a cohort disordered where 0.25 is overlapped; router_geo_k 1 fixes it (s1-8 80.1). Not flipped: inv. 15315ed, audit/pharsalus_drop_report.md |
+| W7 | Facing jitter (dfb5dc7 metrics, 0a98d03 turn_commit_k on): reversals 26.8->8.5/body-hr, rotation 70.9->34.3 deg/body-min; micro test facing_jitter.rs; 2-seed moves Agincourt -9, Cynoscephalae -9, Austerlitz +11 untraced | facing_jitter_report.md |
 | W13 | Idle/targeting counters in eval (9055636, 85b3e59); sup_pass_k on (attack march passes a holding body; Reglement 1791 V); Waterloo blocked 931->199; baseline bad idle 20.5k, targeting 10.8k body-min | idle_target_report.md |
 | W11 | Agincourt geo drop (3a8ca84): level-2 sweep used router velocity only, so a battle walking into its standing fugitives cost nothing; relative sweep, router_geo_k default 2. Agincourt 8 seeds 75.7->79.8 (geo 0: 82.3). Open: Austerlitz +6, Leuctra +5 untraced | agincourt_geo_report.md |
 | W10 | Cannae crescent yield (daec782): strike_room_k on (Polyb. 3.114, 18.30), crescent concave by 08:20; centre then breaks through, Cannae 64.9->57.4 (2 seeds), follow-up W15 | cannae_yield_report.md |
