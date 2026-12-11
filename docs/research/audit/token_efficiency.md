@@ -79,3 +79,39 @@ list price, given as a scale.
 7. **Make the sim cheaper to run.** A 2-seed smoke check of all 15 battles is the unit of almost every decision.
    Halving its wall time halves the waiting calls. Profile it (`BSIM_PROF=1`) and take the top entries before the
    next big batch of switch work.
+
+## Smoke-check speed (2026-12-11)
+
+`battlesim eval scenarios/*.json --runs 2`, 4-core cloud VM, release build. The `--json` output is byte-identical
+(`cmp`) after every change, and `cargo test --release` passes.
+
+| step | wall | user CPU |
+|---|---|---|
+| before | 4m10s | 15m16s |
+| battles run longest first | 4m07s | 16m12s |
+| + perceive: screen test skips bodies the sight line misses | 4m06s | 16m08s |
+| + lattice: contact-pair constants once a tick | (not timed alone) | |
+| + perceive: compact list of possible screens | **3m52s** | 15m12s |
+
+That is about 7% faster, not the 2x asked for. On this VM the same build varies by about 5% from run to run, so the
+rows before the last are within noise. The per-phase numbers below are the reliable measure.
+
+**Per phase, zama seed 1, one thread** (`RAYON_NUM_THREADS=1 BSIM_PROF=1 battlesim run scenarios/zama.json --seed 1`;
+repeat runs agree to about 1%): perceive 11.39 s → 9.03 s, lattice 10.87 s → 10.35 s, all phases 42.8 s → 39.8 s.
+
+**Where the time goes now.** Full-suite profile, self time: lattice_step 17%, cell_resolve 9% (called by displace and
+clear_step_in), perceive 7% (24% on zama alone), morale_phase 7%, resolve_friend_overlaps 4%, front_threat 2%. Waterloo
+(~100 s a run), Austerlitz (~87 s) and Cannae (~60-77 s) are 45% of the CPU. No single function is a clear 2x. The
+sections of lattice_step are each 1-3 s out of zama's 41 s.
+
+**Notes for the next attempt:**
+- `BSIM_PROF=1` prints an empty table under `eval`, because the timers are thread-local and the runs are on pool
+  threads. Use `battlesim run` on one battle with `RAYON_NUM_THREADS=1` (steady to about 1%), or the pprof flamegraph
+  (`--features prof`, `BSIM_PPROF=out.svg`).
+- pprof drops libc frames, so malloc and free show up as the caller's self time. A faster allocator such as mimalloc
+  could be worth trying: it adds a dependency and does not change results. It was not tried; adding the dependency
+  needs approval.
+- cell_resolve: each cell is tested against every friend cell in the body's bounding box, every sweep, for up to
+  3 move scales. An exact prefilter has to allow for the cell moving within its own loop. A conservative margin
+  with a fallback to the full scan would work.
+- Not done: profile-guided optimisation, and `target-cpu` flags (they would make the binary less portable to the pod).
