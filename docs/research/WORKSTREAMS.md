@@ -16,6 +16,9 @@ open items are in Handoffs.
 | W4 (cloud) | Zama horse fight: Laelius loses it; Numidians destroyed rather than driven off, so nothing reaches the veterans' rear | army_break_report.md (new section) |
 | W5 (cloud) | Invariants back to 0 on main (Cynoscephalae s2, Waterloo s1 at defaults; Waterloo s2 with router_geo_k), then flip router_geo_k | audit/pharsalus_drop_report.md (follow-up) |
 
+| W7 (cloud) | Units wiggle (facing oscillates) and lines stand sawtooth: metric, cause, general fix | audit/facing_jitter_report.md |
+| W8 (cloud) | Visual defect audit of all 15 battles: ranked defect table, top-3 metrics added to eval | audit/visual_defects.md |
+
 Queue (next items, one worker each):
 - Waterloo 80.7 -> 75.9 and Leuctra 77.5 -> 66.2 between 986a20a and 8d73f84 (fidelity_log): bisect and trace.
 - horse_return test (ignored).
