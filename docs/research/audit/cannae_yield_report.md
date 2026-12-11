@@ -205,3 +205,39 @@ order, the trigger or the turn. No change: a timed or nearer trigger would be th
 
 One open point: in seed 1, Libyans E 5 (in melee with the allied horse from 07:10) is drawn 400 m out in front of
 the crescent by 08:40, where it strikes nothing in the pocket.
+
+## 8. Smoke (15 battles x seeds 1-2, BSIM_EVAL_INV=1), both switches on vs defaults
+
+inv: 0 of 30 runs with violations, before and after. Score (information only), sum 1082.0 -> 1074.2 (-7.8):
+
+| battle | before | after | note |
+|---|---|---|---|
+| Cannae | 64.9 | 71.3 | car wins 2/2 (was 1/2 rom), rom_army_breaks at 09:10, ratio 0.9 -> 5.1, rom_losses 0.20 -> 0.65 |
+| Agincourt | 80.0 | 72.2 | winners en 1 / fr 1 -> fr 2 |
+| Austerlitz | 61.8 | 55.0 | col4_counter 11:24 -> 12:29, allies_break 12:44 -> 15:01 |
+| Waterloo | 75.2 | 69.9 | k_guard_attack 19:49 -> 19:44; the rest not traced |
+| Leuctra | 66.4 | 62.3 | winners boeotian 1 / spartan 1 -> spartan 2 |
+| Pydna, Cynoscephalae, Pharsalus | 74.3, 70.2, 82.4 | 78.2, 73.7, 85.4 | not traced |
+
+Each switch alone, Agincourt and Leuctra at seeds 1-2:
+
+| switch | Agincourt | Leuctra |
+|---|---|---|
+| abreast_room_k | 78.3 (en 1, fr 1) | 61.4 (spartan 2) |
+| exchange_give_k | 73.5 (fr 2) | 62.7 (spartan 2) |
+
+Agincourt seed 2, traced (exchange_give_k): the English archers routed 11 times instead of 2. They routed later
+(76-85 min of melee instead of 18) and at 33-56% losses (loss term 0.34-0.56). So the French, who no longer lose
+heart for ground given while they kill archers as fast as they lose men, stay in the fight and grind the archers
+down. This is the rule doing what it says. Whether it is right for Agincourt depends on the French men-at-arms'
+exchange with the archers (Monstrelet: the English were at first driven back a lance's length), and that is not
+traced. Leuctra flips with either switch; both are crush battles (helpless_k, press_k: circ_leuctra_report.md 6).
+
+**Decision: both switches stay off** (committed at 0, ede1040). The adoption rule requires every battle that moves
+to be traced and explained before a flip. Agincourt, Leuctra, Austerlitz and Waterloo are not yet explained.
+
+Next (one worker):
+1. Trace Leuctra with abreast_room_k. Does the Spartan line give ground where it used to be packed? Which body
+   held it: the enemy within 0.5 m, or a friend?
+2. Trace Agincourt with exchange_give_k: the French against the archers.
+3. Trace Austerlitz and Waterloo (firearms; exchange_give_k changes the cost of ground given in steel contact).
