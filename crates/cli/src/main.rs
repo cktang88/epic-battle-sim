@@ -5,7 +5,6 @@
 //!   battlesim bench [--elements N] [--minutes M]
 
 use battlesim::World;
-use rayon::prelude::*;
 use std::time::Instant;
 
 fn arg(args: &[String], name: &str) -> Option<String> {
@@ -393,6 +392,30 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
     writeln!(f, "{}", serde_json::json!({"type": "snap", "t": w.t, "clock": w.clock_str(w.t), "els": els, "cmds": cmds})).unwrap();
 }
 
+/// Runs `f` on every unit in the rayon pool, the longest first (by scenario file size, a fair proxy for
+/// a battle's cost: waterloo's 100 s runs no longer start last and set the suite's tail), and returns
+/// the results in the units' order. Each worker takes the next unit from a shared queue.
+fn run_longest_first<R: Send>(units: &[(usize, u64)], paths: &[String], f: impl Fn(&(usize, u64)) -> R + Sync) -> Vec<R> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Mutex;
+    let size: Vec<u64> = paths.iter().map(|p| std::fs::metadata(p).map(|m| m.len()).unwrap_or(0)).collect();
+    let mut order: Vec<usize> = (0..units.len()).collect();
+    order.sort_by_key(|&k| (std::cmp::Reverse(size[units[k].0]), k));
+    let next = AtomicUsize::new(0);
+    let out: Vec<Mutex<Option<R>>> = units.iter().map(|_| Mutex::new(None)).collect();
+    rayon::scope(|s| {
+        for _ in 0..rayon::current_num_threads().min(units.len()) {
+            s.spawn(|_| loop {
+                let q = next.fetch_add(1, Ordering::Relaxed);
+                let Some(&k) = order.get(q) else { break };
+                let r = f(&units[k]);
+                *out[k].lock().unwrap() = Some(r);
+            });
+        }
+    });
+    out.into_iter().map(|m| m.into_inner().unwrap().unwrap()).collect()
+}
+
 /// One run's results for the breakdown.
 struct EvalRun {
     res: Vec<battlesim::CheckResult>,
@@ -418,7 +441,7 @@ fn eval_cmd(args: &[String]) {
     // every (scenario, seed) run goes into one rayon pool, so the cores stay busy until the last run of the
     // whole suite instead of idling while the longest battle finishes its seeds; then report per scenario
     let units: Vec<(usize, u64)> = (0..paths.len()).flat_map(|i| (0..runs).map(move |s| (i, s))).collect();
-    let mut all: Vec<(usize, EvalRun)> = units.into_par_iter().map(|(i, seed)| (i, eval_run(&paths[i], seed0 + seed + 1))).collect();
+    let mut all: Vec<(usize, EvalRun)> = run_longest_first(&units, &paths, |&(i, seed)| (i, eval_run(&paths[i], seed0 + seed + 1)));
     let mut battles: Vec<serde_json::Value> = vec![];
     for (i, path) in paths.iter().enumerate() {
         let out: Vec<EvalRun> = all.extract_if(.., |x| x.0 == i).map(|x| x.1).collect();
