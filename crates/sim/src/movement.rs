@@ -59,6 +59,7 @@ impl World {
         let n = self.els.len();
         let wet = self.env.wet;
         let mut recoiled: Vec<usize> = vec![];
+        let mut router_passes = Vec::new();
         if self.tun.screen_pass_k > 0.0 {
             self.screen_pass();
         }
@@ -1025,6 +1026,10 @@ impl World {
             // friendly spacing (routers barge through, disordering friends)
             if self.tun.line_room_k >= 2.0 && !fleeing {
                 self.give_way(i, false);
+            } else if fleeing && self.tun.router_pass_k > 0.0 && self.tun.router_geo_k >= 2.0 {
+                // A friend later in the march loop has not taken this tick's step yet.
+                // Keep the same eligible fugitives and their order for the relative sweep.
+                router_passes.push(i);
             } else {
                 self.separate(i, fleeing);
             }
@@ -1035,6 +1040,11 @@ impl World {
         }
         // (phys.rs) friends standing inside each other draw apart, always
         self.resolve_friend_overlaps(true);
+        for i in router_passes {
+            if self.els[i].active() {
+                self.separate(i, true);
+            }
+        }
         // fallen back and re-formed: take up the command's order again
         for i in recoiled {
             self.rejoin_order(i);
@@ -2284,11 +2294,13 @@ impl World {
                     // entered this tick (the router's box swept back over its step, less the ground
                     // it already stood on at the start) comes off the friend's cohesion, so a
                     // passage through or along a body disorders the files crossed in the whole passage
-                    let swept = if self.tun.router_geo_k >= 2.0 {
+                    // A new arrival has no previous on-field position. Only its
+                    // actual overlap counts, never the shift to its entry point.
+                    let swept = if self.tun.router_geo_k >= 2.0 && r.ph.present0 && o.ph.present0 {
                         let ob = self.obb_of(j);
                         // (relative to the friend: a formed body that walks into standing fugitives
                         // enters their ground as surely as fugitives running into it)
-                        let disp = (r.vel - o.vel) * self.dt;
+                        let disp = (r.pos - r.ph.p0) - (o.pos - o.ph.p0);
                         let start = crate::geom::Obb { c: obb.c - disp, ..obb };
                         let (df, dr) = (disp.dot(obb.fwd).abs(), disp.dot(obb.right).abs());
                         let sw = crate::geom::Obb { c: obb.c - disp * 0.5, hd: obb.hd + 0.5 * df, hw: obb.hw + 0.5 * dr, ..obb };

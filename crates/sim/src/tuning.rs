@@ -2790,7 +2790,9 @@ pub struct Tuning {
     /// seed 1: the beaten Lacedaemonian horse (124 x 12 m) ran along through the Spartiates' 52 m front
     /// (Xen. Hell. 6.4.13); level 1 counted only the 12 m slab it stood on each tick (share 0.16-0.19,
     /// cohesion floor 0.81) where the old share had 0.71 (circ_hastings_report.md, Build-it-right pass).
-    /// The step is the router's motion relative to the friend ((r.vel - o.vel) dt): a formed body that
+    /// Both steps are measured from their positions at the start of this tick, after both have moved.
+    /// Reading a later friend's previous velocity made the loss depend on body order (router_sweep.rs).
+    /// The step is the router's motion relative to the friend. A formed body that
     /// walks into its own standing fugitives enters their ground as surely as fugitives running into
     /// it. Agincourt: the French main battle came up into the press of the beaten van, "the living
     /// fell on top of the dead" (Gesta Henrici Quinti, via Curry 2000 p.37 [S]; Monstrelet [V]: the
