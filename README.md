@@ -654,35 +654,59 @@ heldout/           held-out validation battles and results
 
 ### TODO and work in progress (2026-12-11)
 
-**In progress:** the workers listed under "Active" in
-[docs/research/WORKSTREAMS.md](docs/research/WORKSTREAMS.md) are finishing their current items:
-- skirmishers falling back through their own line;
-- Cannae centre bending without breaking, and the Libyan wheel;
-- flank lapping and overlap at Thermopylae;
-- fugitives fleeing into the enemy or off the map;
-- column depth;
-- commands idle on a taken objective;
-- the "silence in the sources is not an order" audit;
-- detached bodies and rallies.
+**No work in progress.** The day's workers all finished by 06:03 UTC. Every further item is listed worst first under
+"TODO (future work: not being worked on)" in [docs/research/WORKSTREAMS.md](docs/research/WORKSTREAMS.md#todo-future-work-not-being-worked-on).
+Each finished item's write-up is in the Done table there.
 
-No new work starts after these.
+**Done on 2026-12-11 (all on by default unless marked off):**
 
-**TODO:** every further item is listed, worst first, under
-"TODO (future work: not being worked on)" in [WORKSTREAMS.md](docs/research/WORKSTREAMS.md#todo-future-work-not-being-worked-on).
-Defect counters to hillclimb on are in `battlesim eval`:
-- idle and targeting minutes;
-- facing reversals, rotation and line discordance;
+- **Invariants:** 0 violations in 60 runs. `cmarch_room_k`: a countermarch no longer turns into a formed body.
+- **Fugitives:**
+  - `router_geo_k` 2: fugitives disorder only the files they stand among, swept at their speed relative to them.
+  - `flee_clear_k`: fugitives take the clearest bearing instead of running onto the enemy.
+  - `map_edge_k`: beaten armies leave the field, and formed bodies stay on the map (0 off the map in 30 runs).
+- **Army break:**
+  - `chief_wing_k`: no general retreat while the chief's own division holds.
+  - Zama horse fixes; the horse-return test is un-ignored (it fails again on main: on the TODO list).
+- **Facing:** `turn_commit_k` (wiggling units): turn reversals 26.8 -> 8.5 per body-hour.
+- **Cannae centre:**
+  - `strike_room_k`: the Cannae crescent yields and turns concave.
+  - `abreast_room_k` and `exchange_give_k` (bend without breaking): built but OFF, waiting on traces.
+- **Flank lapping:** `lap_wheel_k`: built but OFF; tests/second_front.rs must pass first.
+- **Idle units:**
+  - `sup_pass_k`: an attack march passes a friend holding its post.
+  - `obj_next_k`: a command that took its objective marches to the fighting (idle on objectives -75%).
+- **Skirmishers:** `skirm_retire_k`: skirmishers retire through the intervals and re-form behind.
+- **Thin bodies:** `wedge_depth_k` and a formation-change bug fix (no more 271 x 1 m lines at Waterloo).
+- **Bugs fixed:**
+  - Weather tables read 0 past their end, so Austerlitz saw 30 m all day.
+  - A rally hold never lifted.
+  - Stale labels in the viewer.
+- **Silence in the sources is not an order** (WORKFLOW.md): 195 scenario holds audited.
 
-and in `scripts/analysis/realism_audit.py`: detached, flee_into, offmap and thin. The ranked visual defects are in
-[docs/research/audit/visual_defects.md](docs/research/audit/visual_defects.md).
+**Defect counters to hillclimb on:**
+- in `battlesim eval`:
+  - idle and targeting minutes;
+  - facing reversals, rotation and line discordance;
+  - enemy overlap and flank lap;
+- in `scripts/analysis/realism_audit.py`: detached, flee_into, offmap, thin and rally_near.
 
-Done today:
-- invariants 0/60;
-- `cmarch_room_k`, `router_geo_k` 2, `chief_wing_k`, `turn_commit_k` (facing jitter 26.8 -> 8.5 reversals/body-hr), `strike_room_k` (Cannae crescent yields) and `sup_pass_k` are on;
-- Zama horse fixes;
-- stale viewer labels fixed.
+Ranked visual defects: [docs/research/audit/visual_defects.md](docs/research/audit/visual_defects.md).
 
-Mean 77.4 at 4 seeds (fidelity_log.md, 89a99a5).
+**Fidelity at 4 seeds** (fidelity_log.md): 77.4 at 04:34, then **76.1** at 06:11 (08b5798), after all of the above.
+
+| Battle | Change |
+|---|---|
+| Cowpens | -8.5 |
+| Hastings | -7.9 |
+| Cynoscephalae | -5.2 |
+| Pharsalus | -4.2 |
+| Leuctra | +3.2 |
+| Pydna | +2.4 |
+
+These drops are not traced yet and are first on the TODO list. Per the adoption rule the switches went on because
+they are correct and tested, and score is information only. The visible behaviour is much closer to the sources,
+but the score has not caught up.
 
 ### Course correction (2026-12-09): where the points actually go
 

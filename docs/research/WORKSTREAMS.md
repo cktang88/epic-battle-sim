@@ -19,6 +19,8 @@ open items are in Handoffs.
 
 As of 2026-12-11, by the user's direction, the workers finished their items (all done 06:03 UTC) and everything below is future work for a later session, one worker per item, worst first.
 
+- FIRST: trace the 04:34 -> 06:11 drops at 4 seeds (fidelity_log): Cowpens -8.5, Hastings -7.9, Cynoscephalae -5.2, Pharsalus -4.2. Candidates landed in between: strike_room_k, obj_next_k, skirm_retire_k, wedge_depth_k, flee_clear_k, map_edge_k, interp_hold, rally fix, silence-audit Pydna change. Bisect one battle at a time with 2-4 seeds, then fix the cause (not the switch).
+
 - Thermopylae Immortal column jams behind a 0.1 m/s head (idle_target_report.md 'blocked'); not enemy overlap and not lapping (W12 checked): trace the march.
 - Cannae s2 Principes R 7 widens to thin in contact (thin_bodies_report.md).
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
