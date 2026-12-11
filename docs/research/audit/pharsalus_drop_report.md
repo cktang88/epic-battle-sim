@@ -118,3 +118,66 @@ more often. Under the adoption rule it is to be traced at 8 seeds, as the next i
 battles. They stand held at the battles' corners, and level 1 charges only that ground. `router_geo_k` 2 now sweeps
 the router's motion relative to the friend, so a body walking into its own fugitives is charged too, and level 2
 is the default. Agincourt 8 seeds 75.7 -> 79.8; see agincourt_geo_report.md.
+
+## 7. The later 83.6 → 79.4 entry (89a99a5 → 08b5798, seeds 1–4)
+
+**Seed 2 changes winner in a controlled comparison.** On the clean `492e49d` binary (same engine
+and scenarios as `08b5798`), restoring the earlier switch values gives Caesar a win. At defaults
+Pompey wins. On the common rubric the seed 2 difference contributes −6.08 points to a four-seed mean.
+The earlier settings are a proxy for `89a99a5` since the binary retains the later rally-hold and
+defile fixes. Section 2's 24-seed slope experiment concerned different revisions.
+
+| Seed 2 | Earlier switches | Later defaults |
+|---|---:|---:|
+| Fidelity with the old checks | 82.080 | 59.318 |
+| Fidelity with the later checks | 83.361 | 59.045 |
+| Fourth line receives the order to charge | 07:14:34 | 07:14:34 |
+| Half the fourth line routed | never | 07:45 |
+| Half Pompey's horse routed | 07:30 | 10:00 |
+| Fourth line receives the order to turn the left | 07:30:04 | 10:00:14 |
+| Caesar's centre third line receives the attack order | 07:30:10 | 10:01:58 |
+| Army break | Pompey 08:06 | Caesar 09:21:30 |
+
+The order to turn the left and the signal to commit the third line depend on the cavalry rout
+(BC 3.93–94, `scenarios/pharsalus.json`). At defaults both arrive after Caesar's army has broken.
+Objectives cost 12.05 more points in seed 2, events 6.80 and losses 3.49. The physical invariants
+were clear in both runs. At the later defaults seeds 3 and 4 were Caesarian victories, scoring 82.85
+and 88.84 with the later checks.
+
+**Isolated comparison.** On the same binary, changing only `router_geo_k` from 2 to 1 for
+`run scenarios/pharsalus.json --seed 2 --until 07:50 --inv` preserves the initial crossing.
+Gallic and German horse 1 runs into fourth-line cohort 2 at t = 884 s. The seven recorded
+overlap shares match from t = 884 to 896, peaking at 0.357. At level 1 the occupied area limits
+cohesion. Level 2 also subtracts the ground newly swept each tick. At t = 896 cohort 2 has
+0.65 cohesion at level 1 and 0.08 at level 2. At level 1 Pompey's horse reaches 50% routed by
+07:42, the third-line centre receives its order at 07:41:50, and the fourth line holds through
+the cutoff. The order log uses seconds and the rout checkpoint samples minutes. This isolates an
+effect on the cavalry fight. The short run gives no final winner.
+
+**Combined movement changes.** A full seed 2 replay on the release build through `e29be75`
+(SHA-256 prefix `4851a0e577bd`) scored **86.142** with the current checks. Caesar won and all
+10,800 ticks passed invariants. The first crossing of the fourth line by horse 1 was now through
+cohort 1 at t = 932. Cohort 2 had full cohesion at 07:15. Pompey's horse reached 50% routed at
+07:32, the fourth line held, Pompey left at 07:49, the fourth line reached the left flank or
+rear at 08:11, and the Pompeian army broke at 08:39. The path to the cohorts already differed,
+so this result covers the combined changes. The separate [sweep test](../../../crates/sim/tests/router_sweep.rs)
+checks that both bodies' current steps enter the calculation in either processing order.
+
+**Reproduction.** Use `git show 89a99a5:scenarios/pharsalus.json` as the input for both
+`eval --seed0 1 --runs 1 --json` calls on `492e49d`, with `BSIM_EVAL_RUNS=1`, `BSIM_EVAL_INV=1`,
+`BSIM_DEBUG_ROUTPASS=1` and `BSIM_ORDLOG=1`. Leave `BSIM_TUNE` unset for defaults. The earlier
+switches are
+
+```json
+{"strike_room_k":0,"router_geo_k":1,"sup_pass_k":0,"turn_commit_k":0,"obj_next_k":0,"skirm_retire_k":0,"wedge_depth_k":0,"flee_clear_k":0,"map_edge_k":0}
+```
+
+The only scenario change was removal of the inferred `ph0930_pom_c2` check (`623393e`). To rescore
+the same trajectory, let D be the old disposition closeness and C the removed check's closeness,
+both on 0–1. Add `100 × (3/16) × (D − C)/10` to the old fidelity. All eleven dispositions had
+equal weight and ten remain. In seed 2 the change adds 1.28 points to the earlier settings and
+subtracts 0.27 from defaults.
+
+**Open.** Repeat on exact historical builds with matched seeds 1–4, then check 5–8 before
+inferring how often the outcome changes. The available runs establish a mechanism in seed 2 and
+leave the exact four-seed attribution open.
