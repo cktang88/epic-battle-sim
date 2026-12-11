@@ -30,8 +30,8 @@ const SCN: &str = r#"{
   ]
 }"#;
 
-/// Closest approach of the division and of the leaderless command to the foe, and whether the foe was
-/// engaged with the friend when the division first went on.
+/// Closest approach to the fight before the army breaks. In the control the enemy then
+/// pursues the beaten friend towards the division, and the general orders a retreat.
 fn run(k: f32) -> (f32, f32) {
     let mut w = battlesim::World::from_json(SCN).unwrap();
     w.tun.obj_next_k = k;
@@ -41,9 +41,13 @@ fn run(k: f32) -> (f32, f32) {
     let (mut d1, mut d2) = (f32::MAX, f32::MAX);
     while w.t < 2400.0 {
         w.step();
+        if w.sides[0].broken {
+            break;
+        }
         d1 = d1.min(w.els[div].pos.dist(w.els[foe].pos));
         d2 = d2.min(w.els[gun].pos.dist(w.els[foe].pos));
     }
+    assert!(w.t > 600.0, "the fight must last until the first decision");
     (d1, d2)
 }
 
@@ -55,4 +59,128 @@ fn a_command_on_a_taken_objective_marches_to_the_guns() {
     assert!(a0 > 400.0 && b0 > 400.0, "old: both stand on the ground they took");
     assert!(a1 < 150.0, "obj_next_k: the division goes to the fight");
     assert!(b1 < 150.0, "obj_next_k: the leaderless command is sent on by the general");
+}
+
+// Run only the command phase. A wing receives an order through the general's staff,
+// then passes it through a leaderless group to the division on its objective.
+fn on_objective() -> battlesim::World {
+    let mut sc: serde_json::Value = serde_json::from_str(SCN).unwrap();
+    let children = sc["oob"][0]["children"].take();
+    sc["oob"][0]["children"] = serde_json::json!([{
+        "id": "wing", "name": "Wing", "leader": {"name": "Duke", "skill": 0.6},
+        "children": [{"id": "group", "name": "Group", "children": children}]
+    }]);
+    sc["script"] = serde_json::json!([{
+        "at": "10:12", "to": "wing", "order": {"kind": "withdraw", "target": [300, 1000]}
+    }]);
+    let mut w = battlesim::World::from_json(&sc.to_string()).unwrap();
+    w.execute_orders();
+    w
+}
+
+fn command_phase(w: &mut battlesim::World, at: f32) {
+    w.t = (at / 60.0).ceil() * 60.0;
+    w.tick = (w.t / w.dt) as u64;
+    w.run_script();
+    w.process_inboxes();
+    w.execute_orders();
+    w.leader_ai();
+}
+
+#[test]
+fn a_new_order_takes_precedence_throughout_the_chain() {
+    use battlesim::scenario::OrderKind;
+    let mut w = on_objective();
+    let (wing, group, div) = (w.cmd_ix["wing"], w.cmd_ix["group"], w.cmd_ix["div"]);
+    w.t = w.script[0].at_s;
+    w.run_script();
+    let courier = &w.cmds[wing].inbox[0];
+    assert!(!courier.lost);
+    let eta = courier.eta;
+    // The division finishes its attack in the last decision minute before receipt.
+    // A competing courier sent now would reach the division after the wing accepts.
+    command_phase(&mut w, eta - 60.0);
+    assert!(w.t < eta);
+    assert!(w.cmds[div].inbox.is_empty(), "another attack sent while the courier travels");
+
+    command_phase(&mut w, eta);
+    let origin = w.cmds[wing].order.as_ref().unwrap().origin;
+    for c in [wing, group] {
+        let order = w.cmds[c].order.as_ref().unwrap();
+        assert!(!order.distributed && order.origin == origin);
+        assert!(w.cmds[div].inbox.is_empty(), "another attack sent during processing");
+        let ready = order.ready_t;
+        command_phase(&mut w, ready);
+    }
+    let received = w.cmds[div].order.as_ref().unwrap();
+    assert_eq!(received.origin, origin);
+    assert_eq!(received.spec.kind, OrderKind::Withdraw);
+}
+
+#[test]
+fn a_follow_up_already_on_the_road_cannot_override_a_later_withdrawal() {
+    use battlesim::scenario::{OrderKind, Target};
+    for arrives_first in [true, false] {
+        let mut w = on_objective();
+        let (wing, group, div) = (w.cmd_ix["wing"], w.cmd_ix["group"], w.cmd_ix["div"]);
+        let issued = w.script[0].at_s;
+        command_phase(&mut w, issued - 60.0);
+        assert!(!w.cmds[div].inbox[0].lost);
+        // Delay the real follow-up rider until the wing accepts the withdrawal, or
+        // until that order has passed through the group to the division itself.
+        w.cmds[div].inbox[0].eta = f32::INFINITY;
+        command_phase(&mut w, issued);
+        let eta = w.cmds[wing].inbox[0].eta;
+        command_phase(&mut w, eta);
+        let origin = w.cmds[wing].order.as_ref().unwrap().origin;
+        if arrives_first {
+            w.cmds[div].inbox[0].eta = w.t;
+            w.process_inboxes();
+            let follow_up = w.cmds[div].order.as_ref().unwrap();
+            assert!(matches!(&follow_up.spec.target, Some(Target::Named(n)) if n == "foe"));
+            assert!(follow_up.ready_t > w.t, "the division still needs to process it");
+        }
+        for c in [wing, group] {
+            let ready = w.cmds[c].order.as_ref().unwrap().ready_t;
+            command_phase(&mut w, ready);
+        }
+        if !arrives_first {
+            w.cmds[div].inbox[0].eta = w.t;
+            w.process_inboxes();
+        }
+        let received = w.cmds[div].order.as_ref().unwrap();
+        assert_eq!(received.spec.kind, OrderKind::Withdraw);
+        assert_eq!(received.origin, origin);
+        assert!(!w.sent_on.contains_key(&div));
+    }
+}
+
+#[test]
+fn a_future_plan_or_lost_courier_does_not_hold_the_division() {
+    for lost in [false, true] {
+        let mut w = on_objective();
+        let (wing, div) = (w.cmd_ix["wing"], w.cmd_ix["div"]);
+        let issued = w.script[0].at_s;
+        if lost {
+            w.t = issued;
+            w.run_script();
+            w.cmds[wing].inbox[0].lost = true;
+        }
+        command_phase(&mut w, if lost { issued } else { issued - 60.0 });
+        assert_eq!(w.sent_on.get(&div).map(String::as_str), Some("foe"));
+    }
+}
+
+#[test]
+fn an_older_undistributed_order_does_not_hold_a_newer_attack() {
+    let mut w = on_objective();
+    let (group, div) = (w.cmd_ix["group"], w.cmd_ix["div"]);
+    let attack = w.cmds[div].order.as_ref().unwrap().spec.clone();
+    w.t = w.script[0].at_s - 60.0;
+    w.set_order(group, Default::default(), false);
+    w.set_order(div, attack, true);
+    let now = w.t;
+    command_phase(&mut w, now);
+    assert!(!w.cmds[group].order.as_ref().unwrap().distributed);
+    assert_eq!(w.sent_on.get(&div).map(String::as_str), Some("foe"));
 }

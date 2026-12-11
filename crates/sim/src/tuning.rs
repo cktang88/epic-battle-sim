@@ -3096,8 +3096,9 @@ pub struct Tuning {
     ///     fighting Davout (Duffy, Austerlitz 1805, 1977, pp. 130-140; Goetz, 1805: Austerlitz, 2005,
     ///     ch. 11; 30th Bulletin of the Grande Armee, 3 Dec 1805).
     /// (b) an order still to come in the scripted plan for it or a superior does not hold it on the taken
-    ///     ground: the plan's next order supersedes when it comes, and until then a pending order is not an
-    ///     order to stand (the plan_waits wait still governs leaders with no order or a hold).
+    ///     ground. Once sent, a surviving courier or a newer order being passed down the chain takes
+    ///     precedence over a follow-up (Morand at 12:38, switch_debug_movement_report.md). The unit
+    ///     continues its current task until receipt. plan_waits still governs leaders with no order or a hold.
     /// (c) a command with no commander of its own (a corps' or column's guns) is sent on by the nearest
     ///     commander above it, as obj_done_k does for a grouping parent: Soult "rushed his guns up behind
     ///     the infantry" and they followed it (Duffy p. 130); the batteries stood on their first place 3-5 h.

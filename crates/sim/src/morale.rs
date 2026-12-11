@@ -1356,7 +1356,7 @@ impl World {
                 _ => p,
             };
             let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), ..Default::default() };
-            self.cmds[c].inbox.push(Message { order: spec, eta, lost: false, misread: false, note: "the army is beaten: general retreat (the chief's word)".into() });
+            self.cmds[c].inbox.push(Message { order: spec, objective_origin: None, eta, lost: false, misread: false, note: "the army is beaten: general retreat (the chief's word)".into() });
         }
         for c in 0..self.cmds.len() {
             if self.cmds[c].side as usize == s && self.cmds[c].depth > 1 {

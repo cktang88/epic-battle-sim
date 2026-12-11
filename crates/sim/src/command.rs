@@ -56,6 +56,18 @@ impl World {
 
     /// Issue an order from one command to another, via courier.
     pub fn send_order(&mut self, from: Option<usize>, to: usize, spec: OrderSpec, note: String) {
+        self.dispatch_order(from, to, spec, note, None);
+    }
+
+    fn send_follow_up(&mut self, from: usize, to: usize, spec: OrderSpec, note: String) {
+        let origin = (self.tun.obj_next_k >= 1.0).then(|| {
+            self.order_seq += 1;
+            self.order_seq
+        });
+        self.dispatch_order(Some(from), to, spec, note, origin);
+    }
+
+    fn dispatch_order(&mut self, from: Option<usize>, to: usize, spec: OrderSpec, note: String, objective_origin: Option<u64>) {
         if spec.immediate {
             if !note.is_empty() {
                 self.event("order", self.cmds[to].side as i32, to as i32, -1, format!("{} receives orders: {}", self.cmds[to].name, note));
@@ -85,14 +97,14 @@ impl World {
         let loss_p = if dist < 250.0 { 0.0 } else { base_loss + 0.01 * (dist / 1000.0) };
         let lost = rng.chance(loss_p);
         let eta = self.t + staff * 60.0 + travel;
-        self.cmds[to].inbox.push(Message { order: spec.clone(), eta, lost, misread: false, note: note.clone() });
+        self.cmds[to].inbox.push(Message { order: spec.clone(), objective_origin, eta, lost, misread: false, note: note.clone() });
         if lost {
             self.event("order_lost", side as i32, to as i32, -1, format!("Courier to {} lost ({})", self.cmds[to].name, note));
             // the general sees nothing happen and sends again (important orders often went by
             // several aides at once); the second rider can be lost too
             let notice = (25.0 - 15.0 * issuer_skill) * 60.0;
             let lost2 = rng.chance(loss_p);
-            self.cmds[to].inbox.push(Message { order: spec, eta: eta + notice, lost: lost2, misread: false, note: format!("{note} (sent again)") });
+            self.cmds[to].inbox.push(Message { order: spec, objective_origin, eta: eta + notice, lost: lost2, misread: false, note: format!("{note} (sent again)") });
         }
     }
 
@@ -108,6 +120,14 @@ impl World {
                 if std::env::var("BSIM_ORDLOG").is_ok() { eprintln!("ORD recv t={:.0} cmd={} kind={:?} eta={:.0} lost={} note={}", t, self.cmds[c].id, m.order.kind, m.eta, m.lost, m.note); }
                 if m.lost {
                     continue;
+                }
+                // A delayed follow-up can cross a newer command on the road. Until the newer
+                // order reaches this unit it may still act on the follow-up, but the rider
+                // must neither undo a replacement already here nor outrank it under cascade_k.
+                if let Some(origin) = m.objective_origin {
+                    if self.cmds[c].order.as_ref().is_none_or(|o| o.origin > origin) {
+                        continue;
+                    }
                 }
                 // discretionary orders: personality decides
                 if m.order.discretionary {
@@ -132,7 +152,9 @@ impl World {
                 if !m.note.is_empty() {
                     self.event("order", self.cmds[c].side as i32, c as i32, -1, format!("{} receives orders: {}", self.cmds[c].name, m.note));
                 }
+                self.cascade_origin = m.objective_origin;
                 self.set_order(c, m.order, false);
+                self.cascade_origin = None;
             }
         }
     }
@@ -1727,6 +1749,18 @@ impl World {
         }
     }
 
+    /// A commander sending a unit on after an attack must not issue a competing order while
+    /// its replacement is coming down the chain (Morand at 12:38, switch_debug_movement_report.md).
+    /// Like plan_transit, this reserves precedence at issue. The unit keeps executing its old
+    /// order until delivery. A new local order here would beat the replacement under cascade_k.
+    fn objective_order_pending(&self, c: usize, origin: u64) -> bool {
+        std::iter::successors(Some(c), |&x| self.cmds[x].parent).any(|x| {
+            let cmd = &self.cmds[x];
+            cmd.inbox.iter().any(|m| !m.lost && m.objective_origin.is_none_or(|n| n > origin))
+                || cmd.order.as_ref().is_some_and(|o| !o.distributed && o.origin > origin)
+        })
+    }
+
     /// Every minute: leaders with initiative act; cowards flee.
     pub fn leader_ai(&mut self) {
         if self.tick % ((60.0 / self.dt).max(1.0) as u64) != 0 {
@@ -1825,8 +1859,17 @@ impl World {
             // (OrderKind::Attack); a place with no enemy left on it is no end to the attack the
             // commander ordered (the brigade stood on its objective for hours with the fight 1.5 km
             // off: Austerlitz s1, Valhubert's and Beker's brigades 09:32-14:00, formation_audit_report.md)
-            if self.tun.obj_taken_k > 0.0 && (!planned || self.tun.obj_next_k >= 1.0) && self.cmds[c].inbox.is_empty() && self.t - self.cmds[c].last_initiative_t > 600.0 {
-                let done = self.cmds[c].order.as_ref().map(|o| o.distributed && o.ready_t <= self.t && o.spec.kind == OrderKind::Attack && matches!(o.spec.target, Some(Target::Pos(_)))).unwrap_or(false);
+            let attack = self.cmds[c].order.as_ref().filter(|o| {
+                self.tun.obj_taken_k > 0.0 && o.distributed && o.ready_t <= self.t && o.spec.kind == OrderKind::Attack
+                    && self.t - self.cmds[c].last_initiative_t > 600.0
+                    && if self.tun.obj_next_k >= 1.0 {
+                        !self.objective_order_pending(c, o.origin)
+                    } else {
+                        !planned && self.cmds[c].inbox.is_empty()
+                    }
+            });
+            if let Some(attack) = attack {
+                let done = matches!(attack.spec.target, Some(Target::Pos(_)));
                 let par = self.cmds[c].parent.filter(|&p| {
                     self.lead(p).map(|pl| pl.alive && !pl.fled).unwrap_or(false) && self.cmds[p].order.as_ref().map(|o| o.spec.kind == OrderKind::Attack).unwrap_or(false)
                 });
@@ -1850,13 +1893,10 @@ impl World {
                 // field (every one broken, fled or gone) has ended as an attack on a place taken does: there
                 // is no "until it breaks" left in it (Pydna s3 with footing_k: Ala dextra stood 26-29 bodies
                 // Idle under 'Attack Agema' from 16:45 to dark, every Macedonian foot body broken by then)
-                let gone_foe = self.tun.obj_done_k >= 2.0
-                    && self.cmds[c].order.as_ref().map(|o| {
-                        o.distributed && o.ready_t <= self.t && o.spec.kind == OrderKind::Attack && match &o.spec.target {
-                            Some(Target::Named(n)) => self.cmd_ix.get(n).map(|&tc| self.cmds[tc].side != side && !self.cmds[tc].all_elements.iter().any(|&e| self.els[e].fighting())).unwrap_or(false),
-                            _ => false,
-                        }
-                    }).unwrap_or(false);
+                let gone_foe = self.tun.obj_done_k >= 2.0 && match &attack.spec.target {
+                    Some(Target::Named(n)) => self.cmd_ix.get(n).map(|&tc| self.cmds[tc].side != side && !self.cmds[tc].all_elements.iter().any(|&e| self.els[e].fighting())).unwrap_or(false),
+                    _ => false,
+                };
                 // (obj_done_k >= 3) an attack on a place with no enemy still fighting within the commander's
                 // 1500 m look (the same look he sends it on by) is over as well: what is left near it are
                 // fugitives and the surrendered, who hold no ground (Pydna s1, obj_done_k 2 with sup_mutual_k and
@@ -1998,7 +2038,7 @@ impl World {
                                 self.sent_on.insert(c, eid);
                             }
                             self.event("objective", side as i32, c as i32, -1, format!("{} sends {} on against {}", self.leader_name(p), self.cmds[c].name, self.cmds[ecmd].name));
-                            self.send_order(Some(p), c, spec, note);
+                            self.send_follow_up(p, c, spec, note);
                             continue;
                         }
                         // (obj_done_k >= 6) nor does it hold while a beaten enemy body still in flight (routing
@@ -2017,7 +2057,7 @@ impl World {
                             self.cmds[c].last_initiative_t = self.t;
                             let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
                             self.event("objective", side as i32, c as i32, -1, format!("{}: the enemy before {} is gone; it holds its ground", self.leader_name(p), self.cmds[c].name));
-                            self.send_order(Some(p), c, spec, "the enemy before it gone: hold".to_string());
+                            self.send_follow_up(p, c, spec, "the enemy before it gone: hold".to_string());
                             continue;
                         }
                         // (obj_done_k >= 4) every enemy within his look is already engaged with friends: it holds
@@ -2027,7 +2067,7 @@ impl World {
                             self.cmds[c].last_initiative_t = self.t;
                             let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
                             self.event("objective", side as i32, c as i32, -1, format!("{}: every enemy near {} is engaged with friends; it holds the ground it took", self.leader_name(p), self.cmds[c].name));
-                            self.send_order(Some(p), c, spec, "the enemy near it engaged: hold".to_string());
+                            self.send_follow_up(p, c, spec, "the enemy near it engaged: hold".to_string());
                             continue;
                         }
                         // (obj_done_k >= 3) the place taken and no enemy still fighting within his look: the attack
@@ -2037,7 +2077,7 @@ impl World {
                             self.cmds[c].last_initiative_t = self.t;
                             let spec = OrderSpec { kind: OrderKind::Hold, ..Default::default() };
                             self.event("objective", side as i32, c as i32, -1, format!("{}: no enemy stands before {}; it holds the ground it took", self.leader_name(p), self.cmds[c].name));
-                            self.send_order(Some(p), c, spec, "no enemy left before it: hold".to_string());
+                            self.send_follow_up(p, c, spec, "no enemy left before it: hold".to_string());
                             continue;
                         }
                     }

@@ -544,6 +544,8 @@ pub struct Leader {
 #[derive(Clone, Debug)]
 pub struct Message {
     pub order: OrderSpec,
+    /// (obj_next_k) issue number of an objective follow-up, shared by both riders.
+    pub objective_origin: Option<u64>,
     pub eta: f32,
     pub lost: bool,
     pub misread: bool,
