@@ -42,6 +42,35 @@ fn lattice_is_read_by_nothing_and_never_crosses() {
     }
 }
 
+/// Twenty one-cell groups, each ten files wide and four ranks deep, touch an opposing line.
+/// Widening the groups wedges some between friends after the contact sweeps. The first way
+/// the free-ground search tries is north, straight into the enemy. There is room to the rear.
+#[test]
+fn crowded_cells_escape_clear_of_both_lines() {
+    let mut w = World::from_json(r#"{
+        "name":"crowded front","libraries":["ancient"],"era":"ancient","start":"08:00","duration_h":0.25,"dt":2,
+        "map":{"width":2000,"height":2000,"cell":20},
+        "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
+        "oob":[
+            {"id":"line","name":"Line","side":"a","units":[{"type":"greek_hoplite","count":20,"men":40,
+             "name":"Files","ranks":4,"facing":0,"line":[[910,1000],[1090,1000]]}]},
+            {"id":"opp","name":"Opposition","side":"b","units":[{"type":"greek_hoplite","men":800,
+             "name":"Opposition","ranks":4,"facing":180,"at":[1000,996]}]}
+        ]
+    }"#).unwrap();
+    w.rebuild_grid();
+    w.lattice_step();
+    assert!(w.lattice_gap(10, 20, battlesim::geom::V2::ZERO).abs() < 0.01, "the fronts must touch");
+    assert!(w.lattice_max_overlap() < 0.01);
+    for e in &mut w.els[..20] {
+        e.width += 0.5;
+    }
+    w.rebuild_grid();
+    w.lattice_step();
+    let worst = w.lattice_max_overlap();
+    assert!(worst < 0.02, "crowded cells overlap by {worst} m");
+}
+
 /// (lattice_k 3) Run a micro test with the given tuning over the scenario's own for `secs` seconds;
 /// return each body's (name, start, end position), the worst cell overlap of two bodies, and every
 /// (struck body, striker, aspect) seen in the contacts.

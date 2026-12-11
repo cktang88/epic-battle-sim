@@ -1028,7 +1028,7 @@ impl World {
 
     /// (lattice_k 3) After the hard pass's rounds: a cell still in a formed friend's cell by more than
     /// 0.01 m (wedged, so that stepping out of one friend's cell along the least overlap steps it into
-    /// another) goes to the nearest ground free of every formed friend's cell near it, searched in 16
+    /// another) goes to the nearest ground free of formed cells on both sides, searched in 16
     /// ways out to its own front plus depth twice over (as `lattice_loose_hard`); the cell held off
     /// impassable ground stays and the other moves (both free: the one of fewer men).
     #[allow(clippy::too_many_arguments)]
@@ -1075,33 +1075,27 @@ impl World {
                         (false, false) if self.lat_marching(i) != self.lat_marching(j) => if self.lat_marching(i) { (a, i) } else { (b, j) },
                         _ => if imass[i] >= imass[j] { (a, i) } else { (b, j) },
                     };
-                    // every formed friend's cell near it
+                    // This is the last move after lattice_hard_all. A cell escaping a friend
+                    // must clear the enemy line too (Polyb. 18.30.4). Check the cells themselves:
+                    // the search can reach beyond the original pairs and a body's frame.
+                    let p0 = l.pos(c);
+                    let far = 2.0 * (l.cw[k] + l.cd[k]);
+                    let fk = self.lattice_flags(k);
                     let mut obs: Vec<(usize, usize)> = Vec::new();
-                    for &(x, y) in &fp {
-                        let o = if x == k { y } else if y == k { x } else { continue };
+                    for (o, &live) in l.live.iter().enumerate() {
+                        if !live || o == k || !self.formed_body(o) || self.beast_body(o)
+                            || !self.lattice_solid(k, o, fk, self.lattice_flags(o)) {
+                            continue;
+                        }
+                        let reach = 0.5 * (l.cw[k] + l.cd[k] + l.cw[o] + l.cd[o]);
+                        if far_box(&cells_box(l, o), p0.x, p0.y, far + reach + 0.01) {
+                            continue;
+                        }
                         for q in l.start[o] as usize..(l.start[o] + l.n[o] as u32) as usize {
                             obs.push((q, o));
                         }
                     }
-                    // (and every formed friend near it whose cells are its body, paired or not)
-                    {
-                        let mut nbs: Vec<u32> = Vec::new();
-                        self.grid.query(V2::new(l.px[c], l.py[c]), 4.0 * (l.cw[k] + l.cd[k]) + 120.0, |o| nbs.push(o));
-                        nbs.sort_unstable();
-                        nbs.dedup();
-                        for &o in &nbs {
-                            let o = o as usize;
-                            if o == k || !latb[o] || self.els[o].side != self.els[k].side || obs.iter().any(|&(_, x)| x == o) || !self.lattice_solid(k, o, self.lattice_flags(k), self.lattice_flags(o)) {
-                                continue;
-                            }
-                            for q in l.start[o] as usize..(l.start[o] + l.n[o] as u32) as usize {
-                                obs.push((q, o));
-                            }
-                        }
-                    }
                     let worst = |l: &Lattice, p: V2| obs.iter().fold(0.0f32, |m, &(q, o)| m.max(ov_of(l, c, k, p, q, o)));
-                    let p0 = V2::new(l.px[c], l.py[c]);
-                    let far = 2.0 * (l.cw[k] + l.cd[k]);
                     let mut s = 0.25f32;
                     let mut best: Option<V2> = None;
                     while s <= far && best.is_none() {
