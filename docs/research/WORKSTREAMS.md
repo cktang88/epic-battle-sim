@@ -19,12 +19,14 @@ open items are in Handoffs.
 
 | W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy | audit/detached_rally_report.md |
 | W9 (cloud) | Skirmishers do not fall back, and retire through their own line in a clump (Cannae slingers, velites): metric, trace, withdraw-through-gaps rule, micro test | audit/skirmisher_report.md |
-| W15 (cloud) | Cannae: centre breaks after a short yield instead of bending a few hundred m; Libyans late on the flanks | audit/cannae_yield_report.md |
 
 ## TODO (future work: not being worked on)
 
 As of 2026-12-11 05:10 UTC, by the user's direction, no new workers start: the active workers above finish
 their items, and everything below is future work for a later session, one worker per item, worst first.
+
+- Flip abreast_room_k and exchange_give_k (W15, built, tested, off): trace Agincourt (French no longer lose heart for ground given and grind the archers down), Leuctra, Austerlitz, Waterloo; then flip. Source the yield pace (push_speed). cannae_yield_report.md s6-8.
+- Cannae s2: routed Balearic slingers run back through the crescent (Gauls cohesion 1.0 -> 0.52 in 4 s) and break the centre: skirmisher/flee path (W9/W14 if not covered).
 
 - Pydna river guard: obj_taken re-tasking sends it into Perseus' horse, against Livy 44.42.2 (k_cav_never, grade A); belongs with the obj_done work (W17) if it has not taken it (silence_audit.md).
 - Zama principes: hold or support under Polyb. 15.13.8, left open (silence_audit.md).
@@ -54,6 +56,7 @@ their items, and everything below is future work for a later session, one worker
 | C5 movement, facing, formation (coordinator's agent) | On: sq_rect_k, cav_overlap_k, charge_screen_k, frame_k 1, axis_keep_k, reshape_occ_k (new), refuge_safe_k. Deleted: pin_behind_k, frame_k level 2. Bugs fixed: keep_dress_k never ran with keep_arr_k; reshape_to judged beasts by box. Open: keep_arr_k (Cynoscephalae -8), keep_dress_k (1 inv), routed body held in melee inside a formed enemy (Gaugamela s2, Cynoscephalae s1), Austerlitz turn (4th Column staying power, Columns marching past the villages, obj_taken ignoring a newer parent order). audit/switch_debug_movement_report.md |
 | W2 Leuctra collapse | Culprit face_k (correct: it faces the extending mora about). nerve_state_k then let a disordered front never break; fixed with disorder_k on (Plut. Pel. 23.2). Smoke 15x2 sum +26.5, inv 0. Open: Hastings -7.9, Cynoscephalae -6.6. 0460289, cannae_exchange_report 22 |
 | W3 Pharsalus drop | Not a regression: Pharsalus has two outcomes and the 4-seed sample moved (24 seeds: Pompey wins 5 with slope_phys_k, 7 without). Real cause traced: Caesar's horse routing through the fourth-line cohorts counts 0.60 of a cohort disordered where 0.25 is overlapped; router_geo_k 1 fixes it (s1-8 80.1). Not flipped: inv. 15315ed, audit/pharsalus_drop_report.md |
+| W15 | Cannae bend-not-break (ede1040, 2669a6d): abreast_room_k and exchange_give_k built and micro-tested (line_gives_in_order.rs) but committed OFF; both on: Cannae +6.4 (Carthage wins 2/2) but Agincourt -7.8, Austerlitz -6.8, Waterloo -5.3, Leuctra -4.1. Libyans late because they stand 113 m back and the yield pace (push_speed) is unsourced | cannae_yield_report.md s6-8 |
 | W18 | Silence audit (623393e): 195 trigger/hold orders tabulated, most attested; Pydna Roman horse now goes in when the fight becomes general (Plut. Aem. 18.1-2); citations added; eval checks all cite positive sources, one inferred Pharsalus disposition removed. Smoke mean 76.2 -> 76.2 | silence_audit.md |
 | W7 | Facing jitter (dfb5dc7 metrics, 0a98d03 turn_commit_k on): reversals 26.8->8.5/body-hr, rotation 70.9->34.3 deg/body-min; micro test facing_jitter.rs; 2-seed moves Agincourt -9, Cynoscephalae -9, Austerlitz +11 untraced | facing_jitter_report.md |
 | W13 | Idle/targeting counters in eval (9055636, 85b3e59); sup_pass_k on (attack march passes a holding body; Reglement 1791 V); Waterloo blocked 931->199; baseline bad idle 20.5k, targeting 10.8k body-min | idle_target_report.md |
