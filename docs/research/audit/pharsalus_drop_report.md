@@ -1,0 +1,59 @@
+# Pharsalus drop 84.3 -> 74.5 (fidelity_log, 82e7aaa -> 986a20a, 4 seeds)
+
+## 1. Bisect (HEAD 3c06952, Pharsalus alone, `BSIM_TUNE` one switch off)
+
+Seeds 1-2: every candidate off gives 72.1 (no change) except `lat_lean_k` 0 (73.4), `foot_pursuit_k` 0
+(78.3) and `slope_phys_k` 0 (84.8). Seeds 1-4: default 72.1 (Caesar 2, Pompey 2), `slope_phys_k` 0 83.2 (Caesar 4).
+So at seeds 1-4 the move is `slope_phys_k`.
+
+## 2. The switch is not the cause
+
+- Pharsalus' ground is a 0.3% tilt (`heights: tilt grade 0.003`) and nothing else. `slope_phys_k` 1 turns the old
+  blow and shove factor 1 + 2 dz/dist (about 1 +/- 0.006 here) into a shove factor of 1 + (65 kg + load) g sin(theta) / 457 N
+  (about 1 +/- 0.006) and blows at 1. The change is under 1% on every melee.
+- On the same map with the tilt set to 0, the switch on and off are byte-identical (82.0, Caesar 3 Pompey 1).
+- More seeds, on / off:
+
+| seeds | on: winners, score | off: winners, score |
+|---|---|---|
+| 1-4 | Cae 2 Pom 2, 72.1 | Cae 4, 83.2 |
+| 5-12 | Cae 7 Pom 1, 81.2 | Cae 7 Pom 1, 80.7 |
+| 13-24 | Cae 10 Pom 2, 78.8 | Cae 6 Pom 6, 74.6 |
+| 1-24 | Pom 5 | Pom 7 |
+
+Pharsalus has two outcomes. In 20-30% of seeds Pompey wins, with or without the switch. A perturbation under 1%
+moves which seeds those are. The 84.3 -> 74.5 move is a 4-seed sample of that split. `slope_phys_k` is correct and
+stays on.
+
+## 3. What the battle leans on (seed 1 trace)
+
+Seeds 1-8 at defaults, Caesar's win against Pompey's:
+
+| | Pompey wins (s1, s4, s7) | Caesar wins (s2, s3, s5, s6, s8) |
+|---|---|---|
+| Pompeian horse broken before 09:00 | 5 | 8-13 |
+| fourth-line cohorts broken before 08:00 | 2-5 | 0-2 |
+| Pompey leaves the field | 09:31-09:40 | 07:30-08:25 |
+
+In both outcomes the infantry line fight is about even: seed 1, 07:10-08:00, Caesarian foot lost 573 and Pompeian
+foot 553 (BSIM_DEBUG_MTERMS). With half the men, Caesar's first line then routs cohort by cohort (8-12 before 08:30),
+whoever wins. Caesar wins only if the six cohorts rout Labienus' horse. That matches the sources' account (BC 3.93-94:
+the cohorts routed the horse and turned the left, then the third line finished it). The fault is that this fight is a
+coin flip.
+
+Why the six cohorts lose it at seed 1: Caesar's own horse (Gallic and German horse 3, 62 m front), giving ground as
+the scenario's rout, runs into cohorts 5 and 6 of the fourth line (29 m x 31 m) at 07:15. The router-pass rule
+(`router_pass_k`, old share) holds each cohort's cohesion at 1 - share with share 0.60. That share is lane f =
+min(1, 62/29) = 1, times penetration over depth. The ground the horse actually covers is 0.25 of the cohort's box
+(BSIM_DEBUG_ROUTPASS: `share old 0.604 area 0.248`). Cohort 5 drops from 0.88 to 0.40 cohesion in one tick. Cohort 6
+does the same. Their steadiness against the Pompeian charge falls to about 0.5 (p_break 0.08-0.29 a charge), and
+cohort 6 breaks before Pompeian horse 5 at 07:22. Then the horse is not routed, Pompey does not leave, and the even
+line fight decides it.
+
+Sources: fugitives disorder the files they stand among (Xen. Hell. 6.4.13; Froissart on Crecy), and fugitives in the
+intervals cost nothing (Livy 8.8.9-12). Caesar's horse only "gave ground a little" (BC 3.93.3), and the cohorts at once
+"rushed forward" in good order and routed the horse (BC 3.93.5; Plut. Pomp. 71.4; Caes. 45.2). The old share
+counts the whole lane as disordered when a wide router is a few metres into a narrow body. `router_geo_k` 1
+(already built and sourced: the share is the overlap area over the body's box) fixes that generally.
+
+## 4. Fix
