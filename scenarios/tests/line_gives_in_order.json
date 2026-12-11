@@ -1,0 +1,182 @@
+{
+ "name": "Micro: a line of sword companies abreast pressed at a slant (abreast_room_k)",
+ "description": "crates/sim/tests/line_gives_in_order.rs; docs/research/audit/cannae_yield_report.md 6. Three Gallic companies of 500 men, 24 ranks in a 0.8 m deep mass, with the sourced Cannae Gauls' quality, discipline, experience and motivation (scenarios/cannae.json `sourced`, conduct/cannae.md 2.3, 6.3), stand shoulder to shoulder in one line; a legionary column of 704 men, 32 ranks at the 1.8 m Roman file (Polybius 3.113.3, 18.30.6-8), with the principes behind it. The test sets the bodies where the Cannae trace (seed 1, 07:10-07:40) had them: the middle company grazing its neighbour at the shoulder, the next company set back half a depth, the hastati 0.2 m off the middle company's front and 12 m off its centre, so the shove comes at a slant. Old: the step back is stopped by the enemy it draws back from (any enemy within 0.5 m of the moved footprint) and the shove packs the company.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 1200,
+  "height": 1200,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "g",
+   "name": "Gauls",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "r",
+   "name": "Romans",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "gauls",
+   "name": "Gauls",
+   "side": "g",
+   "leader": {
+    "name": "Chief",
+    "skill": 0.5
+   },
+   "experience": 0.5,
+   "motivation": 0.05,
+   "units": [
+    {
+     "type": "gallic_warrior_naked",
+     "count": 1,
+     "men": 500,
+     "name": "Gauls 1",
+     "at": [
+      583.4,
+      560
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 24,
+     "quality": 0.6,
+     "discipline": 0.45
+    },
+    {
+     "type": "gallic_warrior_naked",
+     "count": 1,
+     "men": 500,
+     "name": "Gauls 2",
+     "at": [
+      600.0,
+      560
+     ],
+     "facing": 180.0,
+     "formation": "deep_mass",
+     "ranks": 24,
+     "quality": 0.6,
+     "discipline": 0.45
+    },
+    {
+     "type": "gallic_warrior_naked",
+     "count": 1,
+     "men": 500,
+     "name": "Gauls 3",
+     "at": [
+      616.6,
+      560
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 24,
+     "quality": 0.6,
+     "discipline": 0.45
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "rom",
+   "name": "Hastati",
+   "side": "r",
+   "leader": {
+    "name": "Tribune",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.5,
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 704,
+     "name": "Hastati",
+     "at": [
+      612,
+      700
+     ],
+     "facing": 0,
+     "formation": "manipular",
+     "ranks": 32
+    },
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 704,
+     "name": "Principes",
+     "at": [
+      612,
+      762
+     ],
+     "facing": 0,
+     "formation": "manipular",
+     "ranks": 32
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "gauls",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": [],
+ "library": {
+  "unit_types": [
+   {
+    "id": "gallic_warrior_naked",
+    "clo": 0.15,
+    "name": "Gallic warband (naked, Cannae)",
+    "kind": "infantry",
+    "weapons": [
+     {
+      "weapon": "javelin",
+      "per_man": 0.4
+     }
+    ],
+    "melee": 0.017,
+    "melee_pen": 0.55,
+    "reach": 1.2,
+    "strike_w": 1.8,
+    "protection": {
+     "missile": 0.05,
+     "melee": 0.05,
+     "shield": 0.18
+    },
+    "load_kg": 12,
+    "walk": 1.25,
+    "run": 3.5,
+    "formations": [
+     "deep_mass",
+     "sword_order"
+    ],
+    "default_formation": "deep_mass",
+    "shock": 1.1,
+    "terror": 1.1,
+    "quality": 0.6,
+    "discipline": 0.45,
+    "pursuit": 0.02,
+    "tags": [
+     "infantry",
+     "warband"
+    ],
+    "note": "The Celts at Cannae fought naked (Polybius 3.114.4 [V, Loeb/Thayer]: 'the Gauls naked'; Livy 22.46.6: naked above the navel): body protection is the library's unarmoured man (balearic_slinger: melee 0.05, missile 0.05) in place of the generic warband's 0.25; the shield (0.18), weapons and everything else are the library gallic_warrior's. circ_cannae_report.md."
+   }
+  ]
+ }
+}

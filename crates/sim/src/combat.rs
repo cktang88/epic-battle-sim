@@ -2003,7 +2003,10 @@ impl World {
     /// Pydna fell back on the hill in order and came on again when the phalanx broke up (Plut. Aem.
     /// 20; Livy 44.41), as Polybius (18.31-32) says Roman lines would give way before the phalanx and
     /// return. Their ground counts at 0.2.
-    pub fn give_ground(&mut self, x: usize, d: f32, held: f32) {
+    ///
+    /// `exch` (0..1, exchange_give_k): the share of the morale cost paid, by how far the body is
+    /// losing the killing exchange with the enemy driving it back (1 when the switch is off).
+    pub fn give_ground(&mut self, x: usize, d: f32, held: f32, exch: f32) {
         let d = d * (1.0 - 0.8 * held);
         if d <= 0.0 {
             return;
@@ -2014,7 +2017,7 @@ impl World {
         let esc = (e.ground_given / g0).min(3.0);
         if km > 0.0 {
             let sens = (1.3 - 0.6 * e.quality - 0.25 * e.experience).max(0.3);
-            let hit = km * sens * d * esc;
+            let hit = km * sens * d * esc * exch;
             e.morale = (e.morale - hit).max(0.0);
             e.mdrain_acc[7] += hit;
         }
@@ -2022,6 +2025,30 @@ impl World {
             e.coh_acc[2] += e.cohesion.min(kc * d * esc);
             e.cohesion = (e.cohesion - kc * d * esc).max(0.0);
         }
+    }
+
+    /// (press_k) How far body `l`, driven back along `back`, can give the ground `want` (m) before
+    /// something stops it; the rest closes up its ranks (`packed`). With abreast_room_k, friends
+    /// abreast of it in its line and bodies the step does not close on do not stop it
+    /// (Movement::clear_step_abreast).
+    pub fn give_free(&self, l: usize, back: V2, want: f32) -> f32 {
+        let le = &self.els[l];
+        let loose = self.reg.formations[le.form].file_w >= 2.0;
+        if self.tun.abreast_room_k > 0.0 {
+            self.clear_step_abreast(l, le.pos, back, want, loose)
+        } else {
+            self.clear_step(l, le.pos, back, want, false, loose).0
+        }
+    }
+
+    /// (exchange_give_k) How far body `l`, driven back by `w`, is losing the killing exchange with
+    /// it this tick: (cas_l - cas_w) / (cas_l + cas_w) clamped to 0..1, from the pair's expected
+    /// casualties; 1 when the switch is off or neither side is losing men.
+    fn give_exchange(&self, cas_l: f32, cas_w: f32) -> f32 {
+        if self.tun.exchange_give_k <= 0.0 || cas_l + cas_w <= 1e-9 {
+            return 1.0;
+        }
+        ((cas_l - cas_w) / (cas_l + cas_w)).clamp(0.0, 1.0)
     }
 
     /// How far winner `w` (facing loser `l` on aspect `asp_w`) holds it off at pike length: an
@@ -3093,13 +3120,7 @@ impl World {
                     // another (Sabin JRS 2000 p.15: flank and rear attacks "crowded the victims in
                     // on one another, removing their ability to re-establish the 'safety distance'")
                     let held_two = (if loser == a { hit_a } else { hit_b }).count_ones() >= 2;
-                    let free = if l_cramped > 0.0 || held_two {
-                        0.0
-                    } else {
-                        let le = &self.els[loser];
-                        let loose = self.reg.formations[le.form].file_w >= 2.0;
-                        self.clear_step(loser, le.pos, back, want, false, loose).0
-                    };
+                    let free = if l_cramped > 0.0 || held_two { 0.0 } else { self.give_free(loser, back, want) };
                     // driven by an intact pike hedge the loser is held at the points' length, not
                     // pressed into its own ranks (the same (1 - 0.8 held) as its disorder below;
                     // Pydna, the Romans fell back in order, Plut. Aem. 20, Livy 44.41)
@@ -3165,7 +3186,8 @@ impl World {
             let pinned = self.tun.push_ground_room > 0.0 && !self.room_behind(loser, winner);
             if (!all_round || mag > 0.5) && !pinned {
                 let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
-                self.give_ground(loser, push * 0.5 * share, held);
+                let exch = if loser == a { self.give_exchange(cas_a, cas_b) } else { self.give_exchange(cas_b, cas_a) };
+                self.give_ground(loser, push * 0.5 * share, held, exch);
             }
         }
         // fatigue from fighting is the energy budget in physio.rs (engaged_share)
@@ -3227,7 +3249,8 @@ impl World {
                     let anchor = self.tun.x_hold_anchor > 0.0;
                     if self.tun.push_ground_k > 0.0 || self.tun.push_ground_coh > 0.0 {
                         let held = self.held_off(winner, loser, if winner == a { asp_a } else { asp_b });
-                        self.give_ground(loser, self.tun.bout_step_m, held);
+                        let exch = if loser == a { self.give_exchange(cas_a, cas_b) } else { self.give_exchange(cas_b, cas_a) };
+                        self.give_ground(loser, self.tun.bout_step_m, held, exch);
                     }
                     for (x, d) in [(loser, self.tun.bout_step_m), (winner, 0.0)] {
                         // (line_room_k) the step back stops at the supports behind

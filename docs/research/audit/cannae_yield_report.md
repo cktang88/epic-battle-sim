@@ -92,3 +92,116 @@ Cannae traced by checkpoint, 2 seeds:
 - The in-order yield is short before the break: the bout step and push_speed (0.35 m/s, unsourced) set the pace
   of giving ground. A sourced pace for a line giving ground in order would replace push_speed.
 - Zama +0.8 is within noise (the same sword types); not traced further.
+
+## 6. Follow-up (W15): why the centre broke after a short yield
+
+Setup: main 4beedde, Cannae seeds 1-2, `battlesim run --snap`, `crescent_yield.py`, `BSIM_DEBUG_ROUTLOSS`,
+`BSIM_DEBUG_MOR`, `BSIM_DEBUG_GIVE`, temporary prints (removed).
+
+The four suspects:
+- **Morale cost of ground given.** `push_ground_k` charges morale per metre given, growing with the ground already
+  given (a square law), whatever the exchange. It is a real cause, but the second one (below).
+- **A formed withdrawal as a rout trigger.** No rule routs a body for stepping back. But the step back itself was
+  blocked, and the block was booked as a crush (below). This is the first cause.
+- **Hannibal in the centre (Polyb. 3.114.7).** He is modelled as the leader of `car_centre` ("Mago Barca / Hannibal",
+  charisma 0.9). The Gauls' trace shows his recovery term (`rec` 0.03-0.04/min). Nothing to change.
+- **Depth.** 24 ranks in one line at the 0.8 m file. The sources say only that the line was thin (Polyb. 3.115.7;
+  Livy 22.47.5 "tenuis"), and no source gives a number to replace this one. Unchanged.
+
+### 6.1 First cause: the step back was blocked, and the block was booked as a crush
+
+Seed 1, defaults: Gauls E front 3 routs at 07:39 after 30 min of contact. Its losses are 10.6%, its cohesion 0.98,
+and it has given 0 m of ground. Morale fell 0.79 -> 0.24 in 16 min. The drain by cause, engaged:
+
+| cause | morale |
+|---|---|
+| loss | 0.044 |
+| unanswered (helpless_k: packed) | 0.314 |
+| push+shock+ground given | 0.274 |
+
+`BSIM_DEBUG_GIVE` shows the company "cramped" and `packed` at every push from 07:22. It cannot step back, so each
+shove packs it. A packed body is helpless (helpless_k): m_unanswered on the packed share, as a blow that recovery
+does not offset. It also strikes with only 1 - packed of its men, so it starts to lose the exchange.
+
+The probe showed what stops the step: `clear_step` stops a step that ends within 0.5 m of any enemy, even a step
+away from it. A bout is fought at under 0.5 m, so the very enemy the body is drawing back from held it in place.
+The neighbour companies abreast (16 m Gallic and 18 m Iberian companies, staggered in depth, shoulder to shoulder)
+blocked a step at a slant as well.
+
+Fix `abreast_room_k` (tuning.rs, `Movement::clear_step_abreast`, `World::give_free`). A body driven back is packed
+only by what stands in the way of its step back:
+- ranks behind it (the bend_k test of room_behind: behind its rear half-depth and within its frontage);
+- an obstacle;
+- a body the step closes on.
+
+A friend abreast does not pack it, and neither does the enemy it draws back from: the press is the ranks behind
+(Polybius 18.30.4; Hdt. 7.223; compression_crush.md). Only the packing changes. The displacement still goes through
+bend_step and room_step.
+
+Seed 1: packed ticks for Gauls W front 3 before 08:15 fell from 628 to 2.
+
+Micro test `line_gives_in_order.rs::company_pushed_at_a_slant_is_not_held_by_its_neighbour`
+(scenarios/tests/line_gives_in_order.json, the Cannae geometry): the middle company's free step back is 0.000 m
+of 0.13 m with the switch off, and 0.130 m with it on.
+
+### 6.2 Second cause: ground given cost heart whatever the exchange
+
+With packing gone (helpless_k 0, as an upper bound), the routs in seed 1 still come from index 7 (0.49-0.60 of
+morale each, losses 0.04-0.08) at 9-13% loss. That is `push_ground_k`: the heart lost per metre given, escalating.
+
+The breaks it was sourced on came with losing the fight: Leuctra (the king and the front ranks, Xen. Hell.
+6.4.13-14) and Delium (the beaten left, then the cavalry, Thuc. 4.96.3-6). A line that gives ground while it kills
+as many as it loses steps back in order: Polybius 2.68-9 via Sabin p. 7; Caesar BG 1.25; Cannae itself,
+Polyb. 3.115.6-9 and Livy 22.47.5-7.
+
+Fix `exchange_give_k`: the ground-given morale cost is multiplied by (cas_l - cas_w)/(cas_l + cas_w), clamped to
+0..1, from that pair's expected casualties this tick. No new constant.
+
+Micro test `ground_given_costs_heart_only_when_losing_the_exchange`, the crescent_yield line: the ground-given
+morale 0.031 -> 0.018 for the same 12.5 m given.
+
+### 6.3 Effect at Cannae (both switches on)
+
+The switches were committed off (byte-identical at defaults: Cannae s1 output and snapshots compare equal). They
+go on in a separate commit once the smoke check (15 battles x 2 seeds, BSIM_EVAL_INV=1) is clean.
+
+Gallic and Iberian rout events by 10:00, and give_c / bulge in m:
+
+| run | routs | 08:00 | 08:40 | 09:20 | 09:40 |
+|---|---|---|---|---|---|
+| s1 defaults | 37 | 29 / 22 | 43 / 8 | 190 / -132 (broken) | - |
+| s1 on | 14 | 8 / 37 | 17 / 38 | 35 / 11 | 43 / 1 |
+| s2 defaults | 35 | 22 / 15 | 783 / -372 (broken by 08:20) | - | - |
+| s2 on | 36 | 15 / -1 | 21 / 37 | 135 / -73 | 84 / -25 |
+
+Seed 1 now bends without breaking. The centre gives ground steadily and turns concave by 09:40, but only 43 m in
+2 h. The pace is push_speed (0.35 m/s x share, unsourced; handoff in section 5). The few hundred metres of the
+sources need a sourced pace.
+
+Seed 2 still breaks at 09:00. Traced: at 07:02 the routed Balearic slingers 6 (354 men, 106 m wide) ran back
+through the crescent. Passing through Gauls E front 7 took its cohesion 1.00 -> 0.52 in 4 s (routpass, movement.rs).
+The disordered companies then lose the killing exchange (p 0.1 vs 0.4), so ground given costs them heart, as it
+should. Handoff to the skirmisher / flee-direction workers: a light screen falling back should pass by the
+intervals or round the line.
+
+## 7. The Libyans' inward turn (Polyb. 3.115.8-11)
+
+- **Orders.** `car_lib_w` and `car_lib_e` hold; their script order is attack rom_inf_r / rom_inf_l with facing
+  90 / 270 at the quick pace.
+- **Trigger.** It fires (sourced_when) when the pocket zone is held, or when Roman foot are within 200 m of the
+  Libyan block and level with or past its front (enemy_level, near_level_k). This is Polybius' condition, "had the
+  Libyans on both flanks". There is no clock.
+- **Turn.** It works. After the order the blocks face 270 (E) and 90 (W) and move or charge inward (seed 1, both
+  switches on: at 08:40, Libyans E 6 and E 10 face -90 and move west, and E 6 charges at 08:50).
+
+Why late: the Libyan front stands 113 m behind the crescent's front (y 2102 against 1986-1989 at 06:30). The
+trigger needs the Romans level with it, so the pocket must be about 110 m deep at the horns. With the centre
+holding (section 6), the Roman foremost front reaches y 2090-2130 only at 08:20-09:00. The orders fire at
+08:21 (E) and 08:54 (W) in seed 1.
+
+At defaults they fired at 07:25 (E) and 08:38 (W), but only because the companies broke and the legions poured
+through the gaps. So the lateness is the depth of the pocket, which is the yield pace of section 6.3. It is not the
+order, the trigger or the turn. No change: a timed or nearer trigger would be the scripted event the brief rules out.
+
+One open point: in seed 1, Libyans E 5 (in melee with the allied horse from 07:10) is drawn 400 m out in front of
+the crescent by 08:40, where it strikes nothing in the pocket.

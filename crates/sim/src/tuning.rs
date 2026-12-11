@@ -1678,6 +1678,32 @@ pub struct Tuning {
     /// 15 battles x seeds 1-4; audit (Leuctra, Cannae, seeds 1-4) face3 2.30 -> 1.76, holes 0.99 ->
     /// 0.85, drift_idle 0.
     pub helpless_k: f32,
+    /// (abreast_room_k) 1 = foot driven back is packed by the press (press_k `packed`, and so
+    /// helpless_k) only by what stands in the way of its step back: ranks behind it, an obstacle, a
+    /// body the step closes on. Not by a friend abreast of it in its line (one not both behind its
+    /// rear half-depth and within its frontage, the bend_k test of room_behind), and not by the
+    /// enemy it is drawing back from: the companies of a line give ground together, and a neighbour
+    /// at the shoulder does not crowd a body's files from front to back; only ranks pressing from
+    /// behind do (Polybius 18.30.4; Hdt. 7.223; compression_crush.md). Old: any enemy within 0.5 m
+    /// of the moved footprint stopped the step, so the man-to-man distance of a bout (under 0.5 m)
+    /// held a body in place while it was shoved, and every shove packed it. Traced at Cannae (s1,
+    /// cannae_yield_report.md 6): the Gallic companies, 16 m wide, shoulder to shoulder in the
+    /// crescent, were booked as packed in 628 ticks before 08:15, so helpless (0.024 morale/min, no
+    /// recovery), and routed at 9-13% loss after 15-35 min of contact with no ground given; with it,
+    /// 2 ticks. 0 = old.
+    pub abreast_room_k: f32,
+    /// (exchange_give_k) 1 = the morale cost of ground given face to face (push_ground_k) is paid
+    /// only in the measure the body is losing the killing exchange with the enemy driving it back:
+    /// x (cas_l - cas_w) / (cas_l + cas_w), clamped to 0..1, from that pair's casualties this tick.
+    /// A formed body that gives ground while it kills as many as it loses steps back in order, the
+    /// men 'stepped back gradually while still facing the enemy' (Polybius 2.68-9 via Sabin JRS 2000
+    /// p. 7); the Helvetii fell back a mile and fought on (Caesar BG 1.25); the Celts and Iberians at
+    /// Cannae gave ground before the legions over the whole depth of the pocket and did not break
+    /// (Polybius 3.115.6-9; Livy 22.47.5-7). The breaks push_ground_k was sourced on came with
+    /// losing the fight: the Spartans at Leuctra lost the king and the front ranks (Xen. Hell.
+    /// 6.4.13-14); at Delium the Athenian left was beaten and then panicked at the cavalry (Thuc.
+    /// 4.96.3-6). 0 = old (the cost of ground given whatever the exchange).
+    pub exchange_give_k: f32,
     /// (helpless_geo_k) 1 = helpless_k's drain falls on the packed men within reach of the enemy's
     /// blows, not on every packed man: du Picq's helpless man is the one 'exposed ... to injury without
     /// being able to return blow for blow' (lines 7340-7343). The share exposed is geometric: on each
@@ -3663,6 +3689,8 @@ impl Default for Tuning {
             fug_solid_k: 2.0,
             nobay_k: 2.0,
             helpless_k: 1.0,
+            abreast_room_k: 0.0,
+            exchange_give_k: 0.0,
             retire_face_k: 1.0,
             pedem_oblique_k: 1.0,
             retire_round_k: 1.0,

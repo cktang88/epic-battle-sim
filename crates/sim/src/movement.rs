@@ -1712,6 +1712,36 @@ impl World {
         self.clear_step_nb(i, old, dir, step, fleeing, loose, &nb)
     }
 
+    /// (abreast_room_k) clear_step for formed body i driven back along `dir`, with the formed friends
+    /// that stand abreast of it in its line passed over: any friend that is not behind it, i.e. whose
+    /// centre is not both behind i's rear half-depth and within i's frontage, on i's own axis (the
+    /// bend_k test of room_behind), and any body the step does not close on. Ranks behind, obstacles and
+    /// bodies in the way still stop the step.
+    pub(crate) fn clear_step_abreast(&self, i: usize, old: V2, dir: V2, step: f32, loose: bool) -> f32 {
+        let e = &self.els[i];
+        let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
+        let cur_obb = crate::geom::Obb::new(old, e.facing, e.width, e.depth);
+        let mut nb: Vec<u32> = Vec::with_capacity(64);
+        self.grid.query(old, me_obb.radius() + step + 5.0, |j| nb.push(j));
+        if self.tun.return_fix_k > 0.0 {
+            nb.extend(self.arrive_new.iter().map(|&j| j as u32).filter(|&j| j as usize != i));
+        }
+        // abreast on the body's own axis: the push may come at a slant, the line stands square
+        let rear_fwd = e.obb().fwd;
+        nb.retain(|&j| {
+            let o = &self.els[j as usize];
+            let rel = e.pos - o.pos;
+            let behind = rel.dot(rear_fwd) > 0.5 * e.depth && rel.dot(V2::new(-rear_fwd.y, rear_fwd.x)).abs() < 0.5 * e.width;
+            let abreast = j as usize != i && o.side == e.side && o.active() && !o.state.fleeing() && !behind;
+            // nor is it stopped by a body, friend or enemy, the step does not close on: the enemy
+            // pressing its front or lapping its flank does not hold it in place as it draws back
+            let ob = self.obb_of(j as usize);
+            let opens = j as usize != i && ob.gap(&me_obb) >= ob.gap(&cur_obb) - 0.01;
+            !abreast && !opens
+        });
+        self.clear_step_nb(i, old, dir, step, false, loose, &nb).0
+    }
+
     /// clear_step over a given neighbour list (every body within the footprint's radius + step +
     /// 5 m of `old`), so that several directions can be tried on one grid query.
     #[allow(clippy::too_many_arguments)]
