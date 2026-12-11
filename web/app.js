@@ -5,7 +5,7 @@ import { prepareTerrain, renderTerrain } from './terrain.js';
 import { prepareAtlas } from './atlas.js';
 import { createFx } from './fx.js';
 import { createUI } from './ui.js';
-import { createRanks } from './ranks.js';
+import { createRanks, updateParticles } from './ranks.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT = { Idle: 0, Moving: 1, Firing: 2, Charging: 3, Melee: 4, Pursuing: 5, Evading: 6, Milling: 7, Fleeing: 8, Lull: 9, Rampage: 10 };
@@ -56,11 +56,25 @@ const SIDE_RULES = [
   [/^English \(Henry/i, 'england'], [/^French \(d'Albret/i, 'france_med'], [/^English \(Harold/i, 'saxon'], [/Norman/i, 'norman'],
   [/Theban/i, 'theban'], [/Lacedaemon/i, 'sparta'], [/Indians/i, 'india'],
 ];
+// Dot flags encode sixteen possible states and a melee bit. These colours
+// depend on the unit palette, so mix them once when the scenario loads.
+function figureTints(fill) {
+  return Uint32Array.from({ length: 32 }, (_, i) => {
+    const st = i & 15;
+    let col = fill;
+    if (st === 3 || st === 5) col = mix(grey(col), 0xd8402c, 0.25);
+    else if (st === 1 || st === 2) col = mix(col, 0xf0b429, 0.3);
+    else if (st === 4) col = mix(col, 0x3fae5a, 0.35);
+    return bgr(i >= 16 ? mix(col, 0xffffff, 0.15) : col);
+  });
+}
+const defaultTints = figureTints(0x888888);
 function makeColor(base, p = {}) {
   const fill = p.fill ?? base;
   const edge = p.edge ?? mix(fill, 0x000000, 0.5);
   const light = lum(fill) > 0.62;
-  return { fill, edge, sym: p.sym ?? (light ? 0x2e2c28 : 0xfbf7ec), ink: light ? 0x3d3a33 : mix(fill, 0x000000, 0.35), light: mix(fill, 0xffffff, 0.55), name: p.name };
+  return { fill, edge, sym: p.sym ?? (light ? 0x2e2c28 : 0xfbf7ec), ink: light ? 0x3d3a33 : mix(fill, 0x000000, 0.35), light: mix(fill, 0xffffff, 0.55), name: p.name,
+    figures: figureTints(fill), rank: bgr(mix(fill, 0xffffff, 0.78)), rankRouting: bgr(mix(fill, 0xffffff, 0.35)) };
 }
 
 // ---------------- PIXI setup
@@ -162,6 +176,7 @@ function buildTextures() {
   for (const d of defs) TEX[d.name] = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(d.x, 4, d.w, d.h) });
 }
 buildTextures();
+const figureRadius = Math.max(...Object.values(TEX).map(t => Math.hypot(t.width, t.height) / 2));
 let latticeFig = false; // (lattice) foot drawn as figures from above, not as rank dashes
 function texFor(kind, reach, ticks) {
   if (latticeFig && kind === 0 && !ticks) return TEX.fig;
@@ -382,6 +397,13 @@ function trackVelocities(R, n, stride) {
   }
 }
 
+// World-space viewport. Four extra screen pixels cover rank ticks, selection
+// strokes and antialiasing. Larger sprites add their own rotation-safe radius.
+function viewBounds(s, radius = 0) {
+  const x = -world.position.x / s, y = -world.position.y / s, margin = 4 / s + radius;
+  return { left: x - margin, top: y - margin, right: x + app.screen.width / s + margin, bottom: y + app.screen.height / s + margin };
+}
+
 function draw() {
   if (!wasm || !meta) return;
   const stride = wasm.render_stride();
@@ -396,6 +418,7 @@ function draw() {
   trackVelocities(R, n, stride);
   const s = cam.s, px = 1 / s;
   const close = opts.dots && s >= Z_CLOSE, overview = s < Z_MID;
+  const bounds = viewBounds(s);
   unitG.clear(); fxG.clear(); symG.clear(); arrowG.clear(); selG.clear();
   unitBoxes.length = 0;
   for (let i = 0; i < n; i++) {
@@ -429,18 +452,24 @@ function draw() {
     const btint = bgr(close ? mix(fill, 0x2a2620, 0.6) : mix(fill, 0x2a2620, 0.12));
     const pad = close ? 1.5 : Math.max(1.2, 3 * px);
     if (cr) {
+      let frontDrawn = false;
       for (let c = cr[0]; c < cr[1]; c++) {
         const q = c * LS, cx = L[q], cy = L[q + 1], cf = L[q + 2], cw = L[q + 3], cd = L[q + 4];
+        // Cells can extend beyond the parent formation. Cull them individually,
+        // including the blurred part of the texture at every rotation.
+        const depth = Math.max(cd, 2.5 * px), radius = (cw + depth + 2 * pad) * (32 / BLOB_CORE);
+        if (cx < bounds.left - radius || cx > bounds.right + radius || cy < bounds.top - radius || cy > bounds.bottom + radius) continue;
         const b = blobPool[nb] || (blobPool[nb] = new PIXI.Particle({ texture: blobTex, anchorX: 0.5, anchorY: 0.5 }));
         nb++;
         b.x = cx; b.y = cy; b.rotation = cf;
-        b.scaleX = (cw + pad) / BLOB_CORE; b.scaleY = (Math.max(cd, 2.5 * px) + pad) / BLOB_CORE;
+        b.scaleX = (cw + pad) / BLOB_CORE; b.scaleY = (depth + pad) / BLOB_CORE;
         b.tint = btint; b.alpha = ba;
         if (!routing && fc !== 3 && (L[q + 6] & 255) === 0) {
           // front cue: the front row's front edge
-          const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = Math.max(cd, 2.5 * px) / 2;
+          const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = depth / 2;
           const fx2 = cx + sf * hd2, fy2 = cy - cf2 * hd2;
           unitG.moveTo(fx2 - cf2 * hw2, fy2 - sf * hw2).lineTo(fx2 + cf2 * hw2, fy2 + sf * hw2);
+          frontDrawn = true;
         }
         if (i === selected) {
           const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = cd / 2;
@@ -448,10 +477,11 @@ function draw() {
           selG.poly([...Q(-hw2, hd2), ...Q(hw2, hd2), ...Q(hw2, -hd2), ...Q(-hw2, -hd2)]).stroke({ width: 2 * px, color: 0xffd34d, alpha: 1 });
         }
       }
-      unitG.stroke({ width: (close ? 0.8 : 1.4) * px, color: C.edge, alpha: 0.85 });
+      if (frontDrawn) unitG.stroke({ width: (close ? 0.8 : 1.4) * px, color: C.edge, alpha: 0.85 });
     }
     // a small standard at the body's centre: its army's colour on a dark pole
-    if (s >= 0.12 && fc !== 3 && !routing) {
+    if (s >= 0.12 && fc !== 3 && !routing &&
+        x >= bounds.left - 8 * px && x <= bounds.right + 8 * px && y >= bounds.top - 8 * px && y <= bounds.bottom + 8 * px) {
       const [sx0, sy0] = P(0, 0), [sx1, sy1] = P(0, 7 * px);
       symG.moveTo(sx0, sy0).lineTo(sx1, sy1).stroke({ width: 1 * px, color: C.edge, alpha: 0.9 });
       const [ax, ay] = P(0, 7 * px), [bx, by] = P(4.5 * px, 5.5 * px), [cx2, cy2] = P(0, 4 * px);
@@ -535,14 +565,16 @@ function draw() {
     if (i === selected) selG.poly(poly).stroke({ width: 3 * px, color: 0xffd34d, alpha: 1 });
     }
   }
-  if (blobPC.particleChildren.length !== nb) { blobPC.particleChildren.length = 0; for (let k = 0; k < nb; k++) blobPC.particleChildren.push(blobPool[k]); }
-  blobPC.update();
+  updateParticles(blobPC, blobPool, nb);
   if (opts.arrows && !close) drawArrows(R, n, stride, s);
   drawLabels(R, n, stride, s, close, overview);
   drawDots(close);
   fxUpdate();
   // mid zoom: blocks carry a thinned sample of their soldiers as ranks of light ticks
-  if (opts.dots && !close && s >= 0.6) { const dp = wasm.render_dots(), dn = wasm.render_dots_len() / 6, ep = wasm.render_dot_els(); ranks.update(true, f32(dp, dn * 6), f32(ep, dn), dn, (i) => elCol[i], s); } else ranks.update(false);
+  if (opts.dots && !close && s >= 0.6) {
+    const dp = wasm.render_dots(), dn = wasm.render_dots_len() / 6, ep = wasm.render_dot_els();
+    ranks.update(true, f32(dp, dn * 6), f32(ep, dn), dn, (i) => elCol[i], s, bounds);
+  } else ranks.update(false);
 }
 
 // symbols live in the unit's own frame: u across the front, v toward the front
@@ -708,53 +740,50 @@ function drawLabels(R, n, stride, s, close, overview) {
 // ---------------- soldiers (close zoom)
 function drawDots(on) {
   if (!on) { dotsPC.visible = false; fallenPC.visible = false; return; }
-  const rp = wasm.render_elements(), stride = wasm.render_stride(), ne = wasm.render_elements_len() / stride;
+  const latticeOn = wasm.render_lattice_len() > 0;
+  const rp = latticeOn ? 0 : wasm.render_elements(), stride = wasm.render_stride(), ne = wasm.render_elements_len() / stride;
   const dp = wasm.render_dots();
   const dn = wasm.render_dots_len() / 6;
   const ep = wasm.render_dot_els();
-  const D = f32(dp, dn * 6), E = f32(ep, dn), R = f32(rp, ne * stride); // views made after all calls (a call may grow memory)
-  while (dotPool.length < dn) dotPool.push(new PIXI.Particle({ texture: TEX.man0, x: 0, y: 0, anchorX: 0.5, anchorY: 0.5, scaleX: 1 / PPM, scaleY: 1 / PPM }));
-  if (dotsPC.particleChildren.length !== dn) {
-    dotsPC.particleChildren.length = 0;
-    for (let k = 0; k < dn; k++) dotsPC.particleChildren.push(dotPool[k]);
-  }
+  // Take views after all exports that could grow memory. Only legacy figures
+  // need the formation geometry for straggler opacity.
+  const D = f32(dp, dn * 6), E = f32(ep, dn);
+  const R = latticeOn ? null : f32(rp, ne * stride);
   // figures never shrink below ~2 px wide, so a body reads as ranks of coloured figures; weapons only once there is room
   // and are squashed front-to-back so the ranks stay apart and read as lines
-  const latticeOn = wasm.render_lattice_len() > 0;
   latticeFig = latticeOn;
   // (lattice) figures keep their shape (no front-to-back squash) and never grow past about a man and a half
   const fsc = Math.min(Math.max(1.0, 1.3 / (0.6 * cam.s)), 1.8) / PPM;
   const grow = Math.max(1, 2.2 / (0.6 * cam.s)), sc = grow / PPM, scy = Math.max(1, grow * 0.55) / PPM, ticks = opts.ticks && grow < 1.35;
+  const bounds = viewBounds(cam.s, figureRadius * Math.max(sc, fsc));
+  let visible = 0;
   for (let k = 0; k < dn; k++) {
-    const o = k * 6, p = dotPool[k];
-    p.scaleX = sc; p.scaleY = scy;
-    if (latticeOn && ((D[o + 4] | 0) >> 4 & 15) === 0) { p.scaleX = fsc; p.scaleY = fsc; }
+    const o = k * 6, x = D[o], y = D[o + 1];
+    if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) continue;
+    const p = dotPool[visible] || (dotPool[visible] = new PIXI.Particle({ texture: TEX.man0, anchorX: 0.5, anchorY: 0.5 }));
+    visible++;
     const flags = D[o + 4] | 0;
     const st = flags & 15, kind = (flags >> 4) & 15, melee = (flags >> 8) & 1;
-    p.x = D[o]; p.y = D[o + 1]; p.rotation = D[o + 2];
+    const foot = latticeOn && kind === 0;
+    p.scaleX = foot ? fsc : sc; p.scaleY = foot ? fsc : scy;
+    p.x = x; p.y = y; p.rotation = D[o + 2];
     const tex = texFor(kind, D[o + 5], ticks);
     if (p.texture !== tex) p.texture = tex;
-    const C = elCol[E[k] | 0] ?? sideCol[D[o + 3]];
-    let col = C ? C.fill : 0x888888;
-    if (st === 3 || st === 5) col = mix(grey(col), 0xd8402c, 0.25);
-    else if (st === 1 || st === 2) col = mix(col, 0xf0b429, 0.3);
-    else if (st === 4) col = mix(col, 0x3fae5a, 0.35);
-    if (melee) col = mix(col, 0xffffff, 0.15);
-    p.tint = bgr(col);
+    const e = E[k] | 0, C = elCol[e] ?? sideCol[D[o + 3]];
+    p.tint = (C ? C.figures : defaultTints)[st + 16 * melee];
     // figures well outside their formed body (stragglers, men milling) are drawn faint
-    const e = E[k] | 0, eo = e * stride;
+    const eo = e * stride;
     let a = 1;
-    if (eo < R.length && st !== 3 && st !== 5) {
-      const dx = D[o] - R[eo], dy = D[o + 1] - R[eo + 1], f = R[eo + 2];
+    if (R && eo < R.length && st !== 3 && st !== 5) {
+      const dx = x - R[eo], dy = y - R[eo + 1], f = R[eo + 2];
       const u = Math.abs(dx * Math.cos(f) + dy * Math.sin(f)) - R[eo + 3] / 2, v = Math.abs(dx * Math.sin(f) - dy * Math.cos(f)) - R[eo + 4] / 2;
       const out = Math.max(u, v);
       if (out > 3) a = Math.max(0.3, 1 - (out - 3) / 12);
     }
-    if (latticeOn) a = 1; // each man stands where his cell stands (lattice.md 2.10)
     p.alpha = a;
   }
   dotsPC.visible = true;
-  dotsPC.update();
+  updateParticles(dotsPC, dotPool, visible);
   if (opts.fallen) {
     const fn = wasm.render_fallen_len() / 3;
     if (fn > fallenCount) {
