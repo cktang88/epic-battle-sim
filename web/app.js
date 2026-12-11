@@ -1,5 +1,6 @@
-// Epic Battle Sim viewer — PixiJS v8 + raw WASM exports (zero-copy views). Rendering only: nothing here
-// changes the simulation.
+// PixiJS reads snapshots from the simulation worker.
+import { createRenderSchedule } from './render-schedule.js';
+import { connect } from './engine.js';
 import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
 import { prepareAtlas } from './atlas.js';
@@ -19,17 +20,12 @@ if (opts.natural === undefined) opts.natural = true; // natural map style (atlas
 if (opts.fx === undefined) opts.fx = true; // battlefield effects (smoke, flashes, volleys, dust, trampled ground)
 const saveOpts = () => { try { localStorage.setItem('bsim-opts', JSON.stringify(opts)); } catch (e) {} };
 
-// ---------------- WASM
-let wasm = null;
-async function loadWasm() {
-  const bytes = await (await fetch('battlesim.wasm')).arrayBuffer();
-  const { instance } = await WebAssembly.instantiate(bytes, {});
-  wasm = instance.exports;
-}
-const f32 = (ptr, len) => new Float32Array(wasm.memory.buffer, ptr, len);
-const u8 = (ptr, len) => new Uint8Array(wasm.memory.buffer, ptr, len);
-const text = (ptr) => new TextDecoder().decode(u8(ptr, wasm.text_len()));
-const json = (ptr) => JSON.parse(text(ptr));
+// Simulation state. A request belongs to one scenario for its entire life.
+let module, client, snapshot, elevation, stride, cellStride, summary, generation = 0;
+let inFlight = null;
+const synchronous = new URLSearchParams(location.search).get('sync') === '1';
+const wantFigures = () => opts.dots && cam.s >= 0.6;
+const wantFallen = () => opts.fallen && opts.dots && cam.s >= Z_CLOSE;
 
 // ---------------- colour helpers
 function mix(a, b, t) {
@@ -108,10 +104,8 @@ const ranksLayer = new PIXI.Container();
 world.addChildAt(ranksLayer, world.getChildIndex(symG));
 const ranks = createRanks(PIXI, ranksLayer);
 let fx = null, scenWeather = null;
-function fxUpdate() {
-  if (!fx || !wasm || !meta) return;
-  const stride = wasm.render_stride(), n = wasm.render_elements_len() / stride;
-  fx.update(f32(wasm.render_elements(), n * stride), n, stride, wasm.sim_time(), cam, !!opts.fx);
+function fxUpdate(frame = snapshot) {
+  if (fx && frame) fx.update(frame.R, meta.els.length, stride, frame.t, cam, !!opts.fx);
 }
 
 // ---------------- soldier textures: one atlas (a ParticleContainer draws from a single texture source),
@@ -199,7 +193,9 @@ let lastSummary = 0, eventsDiv = $('events'), scenarios = [];
 let vel = []; // per element: [x, y, t, vx, vy]
 const cam = { x: 0, y: 0, s: 0.2 };
 let camStamp = 0, terrR0 = 1;
+const frames = createRenderSchedule(PIXI, app, { detailLayer, applyCam, isPulsing: () => selected >= 0 });
 function applyCam() {
+  frames.invalidate();
   world.position.set(app.screen.width / 2 - cam.x * cam.s, app.screen.height / 2 - cam.y * cam.s);
   world.scale.set(cam.s);
   camStamp = performance.now();
@@ -274,9 +270,9 @@ function destroyChildren(c) { for (const ch of c.removeChildren()) ch.destroy({ 
 function buildTerrain() {
   destroyChildren(terrainLayer); destroyChildren(detailLayer);
   const t0 = performance.now();
-  terr = prepareTerrain(meta, f32(wasm.terrain_elev(), meta.gw * meta.gh), mapSpec);
+  terr = prepareTerrain(meta, elevation, mapSpec);
   // natural map style (default): organic feature edges, field patchwork, multi-directional hillshade
-  if (opts.natural !== false) terr = prepareAtlas(terr, meta, f32(wasm.terrain_elev(), meta.gw * meta.gh), mapSpec);
+  if (opts.natural !== false) terr = prepareAtlas(terr, meta, elevation, mapSpec);
   terrR0 = Math.min(1.5, 4096 / Math.max(meta.width, meta.height));
   const cv = renderTerrain(terr, 0, 0, meta.width, meta.height, terrR0, { shade: opts.shade, contours: opts.contours, relief: 1 });
   const src = new PIXI.CanvasSource({ resource: cv, autoGenerateMipmaps: true, scaleMode: 'linear' });
@@ -324,32 +320,40 @@ function refreshDetail(force) {
 
 // ---------------- scenario loading
 async function loadScenario(path) {
-  playing = false; $('play').textContent = '▶ Play'; selected = -1;
-  // labels are pooled by body index: drop the previous battle's, or body i keeps its old name
-  for (const t of labelPool.values()) t.destroy();
-  labelPool.clear();
+  const id = ++generation;
+  client?.close();
+  client = snapshot = inFlight = null;
+  setPlaying(false);
+  selected = -1;
+  meta = null;
   $('status').textContent = 'loading…';
-  const src = await (await fetch(path)).text();
-  try { mapSpec = JSON.parse(src).map; } catch (e) { mapSpec = null; }
-  try { scenWeather = JSON.parse(src).weather || null; } catch (e) { scenWeather = null; }
-  // real elevation (map.dem): a binary file next to the scenario; the engine builds its height grid
-  // from it, and the hillshade below is drawn from that grid
-  let dem = new Uint8Array(0);
-  if (mapSpec && mapSpec.dem && mapSpec.dem.file) {
-    const r = await fetch(new URL(mapSpec.dem.file, new URL(path, location.href)));
-    if (r.ok) dem = new Uint8Array(await r.arrayBuffer());
-  }
-  u8(wasm.dem_alloc(dem.length), dem.length).set(dem);
-  const bytes = new TextEncoder().encode(src);
-  const ptr = wasm.input_alloc(bytes.length);
-  u8(ptr, bytes.length).set(bytes);
-  const rc = wasm.sim_load(opts.seed >>> 0, opts.dots ? opts.budget : 0);
-  if (rc !== 0) {
-    const msg = new TextDecoder().decode(u8(wasm.error_ptr(), wasm.text_len()));
-    $('err').style.display = 'block'; $('err').textContent = 'Scenario error: ' + msg; return;
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(response.statusText);
+    const src = await response.text();
+    const { map, weather } = JSON.parse(src);
+    let dem = new Uint8Array();
+    if (map?.dem?.file) {
+      const r = await fetch(new URL(map.dem.file, new URL(path, location.href)));
+      if (r.ok) dem = new Uint8Array(await r.arrayBuffer());
+    }
+    if (generation !== id) return;
+    const next = await connect(module, synchronous);
+    if (generation !== id) { next.close(); return; }
+    client = next;
+    const first = await client.request({ load: { src, dem, seed: opts.seed >>> 0, budget: opts.dots ? opts.budget : 0 } });
+    if (generation !== id) return;
+    mapSpec = map;
+    scenWeather = weather || null;
+    snapshot = first;
+    ({ meta, elevation, stride, cellStride, summary } = first);
+  } catch (error) {
+    if (generation === id) showError(error);
+    return;
   }
   $('err').style.display = 'none';
-  meta = json(wasm.meta_json());
+  for (const t of labelPool.values()) t.destroy();
+  labelPool.clear();
   clock = new PlaybackClock(meta.dt);
   // formation class per formation id: 0 fighting line/block, 1 column (march, attack, limbered), 2 square, 3 loose
   formClass = (meta.formations || []).map((id) =>
@@ -362,9 +366,10 @@ async function loadScenario(path) {
   eventsDiv.innerHTML = '';
   fallenPC.removeParticles(); fallenCount = 0;
   fit();
-  const mpd = wasm.men_per_dot();
+  const mpd = snapshot.menPerDot;
   $('status').textContent = `${meta.els.length} units` + (mpd ? ` · 1 figure = ${mpd} men` : '');
   buildLegend();
+  pullEvents(snapshot.events);
   draw();
   updateSidePanel();
 }
@@ -385,8 +390,7 @@ const unitBoxes = []; // screen-space boxes of the drawn blocks: labels keep off
 let fallenCount = 0;
 const STATE_RING = { 1: 0xf0b429, 2: 0xf08a29, 3: 0xd8402c, 4: 0x3fae5a, 5: 0xb02a1e };
 
-function trackVelocities(R, n, stride) {
-  const t = wasm.sim_time();
+function trackVelocities(R, n, stride, t = snapshot.t) {
   for (let i = 0; i < n; i++) {
     const o = i * stride, v = vel[i];
     if (!(t > v[2])) continue;
@@ -407,13 +411,10 @@ function viewBounds(s, radius = 0) {
 }
 
 function draw() {
-  if (!wasm || !meta) return;
-  const stride = wasm.render_stride();
-  const n = wasm.render_elements_len() / stride;
-  // the cell lattice (always run by the viewer's build): cells of a body are contiguous
-  const LS = wasm.lattice_stride(), lp = wasm.render_lattice(), ln = wasm.render_lattice_len() / LS;
-  const R = f32(wasm.render_elements(), n * stride);
-  const L = f32(lp, ln * LS); // (views made after all calls: a call may grow memory)
+  if (!snapshot) return;
+  frames.drawn();
+  const { R, L } = snapshot;
+  const n = meta.els.length, LS = cellStride, ln = L.length / LS;
   const cellRange = [];
   for (let c = 0; c < ln; c++) { const e = L[c * LS + 5] | 0; if (L[c * LS + 7] < 0.5) continue; if (!cellRange[e]) cellRange[e] = [c, c + 1]; else cellRange[e][1] = c + 1; }
   let nb = 0;
@@ -573,9 +574,8 @@ function draw() {
   drawDots(close);
   fxUpdate();
   // mid zoom: blocks carry a thinned sample of their soldiers as ranks of light ticks
-  if (opts.dots && !close && s >= 0.6) {
-    const dp = wasm.render_dots(), dn = wasm.render_dots_len() / 6, ep = wasm.render_dot_els();
-    ranks.update(true, f32(dp, dn * 6), f32(ep, dn), dn, (i) => elCol[i], s, bounds);
+  if (wantFigures() && !close && snapshot.D) {
+    ranks.update(true, snapshot.D, snapshot.E, snapshot.E.length, (i) => elCol[i], s, bounds);
   } else ranks.update(false);
 }
 
@@ -741,16 +741,10 @@ function drawLabels(R, n, stride, s, close, overview) {
 
 // ---------------- soldiers (close zoom)
 function drawDots(on) {
-  if (!on) { dotsPC.visible = false; fallenPC.visible = false; return; }
-  const latticeOn = wasm.render_lattice_len() > 0;
-  const rp = latticeOn ? 0 : wasm.render_elements(), stride = wasm.render_stride(), ne = wasm.render_elements_len() / stride;
-  const dp = wasm.render_dots();
-  const dn = wasm.render_dots_len() / 6;
-  const ep = wasm.render_dot_els();
-  // Take views after all exports that could grow memory. Only legacy figures
-  // need the formation geometry for straggler opacity.
-  const D = f32(dp, dn * 6), E = f32(ep, dn);
-  const R = latticeOn ? null : f32(rp, ne * stride);
+  if (!on || !snapshot.D) { dotsPC.visible = false; fallenPC.visible = false; return; }
+  const latticeOn = snapshot.L.length > 0;
+  const { D, E } = snapshot, dn = E.length;
+  const R = latticeOn ? null : snapshot.R;
   // figures never shrink below ~2 px wide, so a body reads as ranks of coloured figures; weapons only once there is room
   // and are squashed front-to-back so the ranks stay apart and read as lines
   latticeFig = latticeOn;
@@ -787,15 +781,15 @@ function drawDots(on) {
   dotsPC.visible = true;
   updateParticles(dotsPC, dotPool, visible);
   if (opts.fallen) {
-    const fn = wasm.render_fallen_len() / 3;
-    if (fn > fallenCount) {
-      const F = f32(wasm.render_fallen(), fn * 3);
-      for (let k = fallenCount; k < fn; k++) {
+    const F = snapshot.fallen;
+    if (F) {
+      for (let k = 0; k < F.length / 3; k++) {
         const C = sideCol[F[k * 3 + 2]];
-        const sc = (0.8 + 0.5 * ((k * 0.618) % 1)) / PPM;
-        fallenPC.addParticle(new PIXI.Particle({ texture: TEX.fallen, x: F[k * 3], y: F[k * 3 + 1], anchorX: 0.5, anchorY: 0.5, scaleX: sc, scaleY: sc, rotation: k * 2.4, tint: bgr(mix(C ? C.fill : 0x888888, 0x4a3426, 0.55)), alpha: 0.55 }));
+        const sc = (0.8 + 0.5 * (((fallenCount + k) * 0.618) % 1)) / PPM;
+        fallenPC.addParticle(new PIXI.Particle({ texture: TEX.fallen, x: F[k * 3], y: F[k * 3 + 1], anchorX: 0.5, anchorY: 0.5, scaleX: sc, scaleY: sc, rotation: (fallenCount + k) * 2.4, tint: bgr(mix(C ? C.fill : 0x888888, 0x4a3426, 0.55)), alpha: 0.55 }));
       }
-      fallenCount = fn;
+      fallenCount += F.length / 3;
+      snapshot.fallen = null;
     }
     fallenPC.visible = true;
   } else fallenPC.visible = false;
@@ -814,7 +808,7 @@ function updateScale() {
 
 // ---------------- UI
 function updateSidePanel() {
-  const r = json(wasm.summary_json());
+  const r = summary;
   $('clock').textContent = r.clock;
   const fmt = (v) => Math.round(v).toLocaleString('en-GB');
   const sides = r.summary.sides.map((sd, i) => {
@@ -834,8 +828,8 @@ function updateSidePanel() {
     $('checks').innerHTML = `<details${open}><summary>Historical checkpoints <span class="pill">${npass} / ${r.checks.length} passing</span></summary><table>` + r.checks.map((c) =>
       `<tr><td class="g">${c.grade}</td><td style="color:${c.pass ? '#7cc47f' : '#e5776a'}">${c.pass ? '✔' : '✘'}</td><td title="${c.desc}">${c.id}</td></tr>`).join('') + '</table><p class="note">Pass/fail is final only at battle end.</p></details>';
   }
-  if (selected >= 0) {
-    const e = json(wasm.element_json(selected));
+  if (selected >= 0 && snapshot.inspect?.index === selected) {
+    const e = snapshot.inspect.data;
     const C = elCol[selected];
     const pct = (v, col = 'var(--acc)') => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v * 100)).toFixed(0)}%;background:${col}"></i></div>`;
     $('inspect').innerHTML = `<div class="sidecard sel"><div class="sh"><span class="sw" style="background:${css(C.fill)};border-color:${css(C.edge)}"></span><b>${e.name}</b></div><div class="mut">${e.type} · ${e.cmd}${e.leader ? ' — ' + e.leader : ''}</div>
@@ -844,8 +838,8 @@ function updateSidePanel() {
      <div class="note">quality ${e.quality.toFixed(2)} · experience ${e.experience.toFixed(2)} · discipline ${e.discipline.toFixed(2)} · ammo ${(e.ammo[0] ?? 0).toFixed(2)}</div></div>`;
   } else $('inspect').innerHTML = '';
 }
-function pullEvents() {
-  const evs = json(wasm.events_json());
+function pullEvents(evs) {
+  if (!evs.length) return;
   const skip = new Set(['impact', 'pursuit', 'lull', 'formed_square', 'stall']);
   for (const e of evs) {
     if (skip.has(e.kind)) continue;
@@ -901,7 +895,7 @@ function buildLegend() {
 // (lattice) the formation-and-state key for bodies drawn as their cells and men (lattice.md 2.10)
 function latticeLegend() {
   const lg = document.querySelectorAll('#legendBody .lg')[2];
-  if (!lg || !wasm || typeof wasm.render_lattice !== 'function') return;
+  if (!lg || !snapshot) return;
   const dots = (col, n, scatter, ring) => {
     let out = '';
     for (let k = 0; k < n; k++) {
@@ -925,19 +919,28 @@ function setSpeed(v) {
   document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === v));
 }
 document.querySelectorAll('[data-speed]').forEach((b) => b.onclick = () => setSpeed(+b.dataset.speed));
-$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚ Pause' : '▶ Play'; };
-const skipBy = (secs) => { if (!wasm) return; advance(secs); pullEvents(); draw(); updateSidePanel(); };
+function setPlaying(active) {
+  playing = active && !!snapshot && !snapshot.ended;
+  $('play').textContent = playing ? '❚❚ Pause' : '▶ Play';
+  document.body.classList.toggle('playing', playing);
+  frames.invalidate();
+}
+function pause() {
+  setPlaying(false);
+  return afterPending({ summary: true });
+}
+$('play').onclick = () => playing ? pause() : setPlaying(true);
 $('skip10').onclick = () => skipBy(600);
 $('skip60').onclick = () => skipBy(3600);
 $('fit').onclick = fit;
-const setEv = (open) => { $('evbox').classList.toggle('open', open); $('evToggle').textContent = open ? '▾ less' : '▴ more'; };
+const setEv = (open) => { frames.invalidate(); $('evbox').classList.toggle('open', open); $('evToggle').textContent = open ? '▾ less' : '▴ more'; };
 setEv(!!opts.evOpen);
 $('evToggle').onclick = () => { opts.evOpen = !opts.evOpen; saveOpts(); setEv(opts.evOpen); };
 $('gear').onclick = () => { const s = $('settings'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; };
 const bind = (id, key, conv = (x) => x, rebuild) => {
   const el = $(id);
   if (el.type === 'checkbox') el.checked = !!opts[key]; else el.value = opts[key];
-  el.onchange = () => { opts[key] = conv(el.type === 'checkbox' ? el.checked : el.value); saveOpts(); if (rebuild) rebuild(); };
+  el.onchange = () => { opts[key] = conv(el.type === 'checkbox' ? el.checked : el.value); saveOpts(); frames.invalidate(); if (rebuild) rebuild(); };
 };
 bind('optDots', 'dots'); bind('optTicks', 'ticks'); bind('optFire', 'fire'); bind('optFallen', 'fallen'); bind('optLabels', 'labels'); bind('optArrows', 'arrows');
 bind('optFx', 'fx');
@@ -971,12 +974,10 @@ app.canvas.addEventListener('wheel', (e) => {
   applyCam();
 }, { passive: false });
 function pick(cx, cy) {
-  if (!wasm || !meta) return;
+  if (!snapshot) return;
   const rect = app.canvas.getBoundingClientRect();
   const wx = (cx - rect.left - world.position.x) / cam.s, wy = (cy - rect.top - world.position.y) / cam.s;
-  const stride = wasm.render_stride();
-  const n = wasm.render_elements_len() / stride;
-  const R = f32(wasm.render_elements(), n * stride);
+  const n = meta.els.length, R = snapshot.R;
   let best = -1, bd = 1e9;
   for (let i = 0; i < n; i++) {
     const o = i * stride;
@@ -988,8 +989,7 @@ function pick(cx, cy) {
     const d = Math.hypot(dx, dy);
     if (inside && d < bd) { bd = d; best = i; }
   }
-  selected = best;
-  updateSidePanel(); draw();
+  selectUnit(best);
 }
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -999,39 +999,80 @@ window.addEventListener('keydown', (e) => {
   if (e.key === '[') setSpeed(sp[Math.max(0, sp.indexOf(speed) - 1)] ?? 60);
   if (e.key === 'f') fit();
 });
-window.addEventListener('resize', applyCam);
 
-// advance the simulation in short chunks (whole ticks): the soldier figures integrate at most 8 sub-steps per
-// call and lag far behind if handed an hour at once; the last minute also feeds the movement arrows
-function advance(secs) {
-  const chunk = Math.ceil(60 / meta.dt) * meta.dt;
-  while (secs > 1e-3 && !wasm.sim_ended()) {
-    const st = Math.min(chunk, secs);
-    wasm.sim_advance(st); secs -= st;
-    if (secs < 60) { const stride = wasm.render_stride(), n = wasm.render_elements_len() / stride; trackVelocities(f32(wasm.render_elements(), n * stride), n, stride); }
-    fxUpdate(); // trampled ground builds up over a jump; recent smoke is aged into place
-  }
+
+function showError(error) {
+  setPlaying(false);
+  $('err').style.display = 'block';
+  $('err').textContent = 'Simulation error: ' + error.message;
+  $('status').textContent = 'Unable to run';
+  client?.close();
+  client = null;
 }
 
-// main loop
-app.ticker.add((tk) => {
-  if (!wasm || !meta) return;
-  if (playing && !wasm.sim_ended() && !document.hidden) {
-    clock.accrue(tk.elapsedMS, speed);
-    const ticks = clock.take();
-    if (ticks > 0) {
-      wasm.sim_advance(ticks * meta.dt);
-      pullEvents();
-    }
+function acceptFrame(frame) {
+  for (const sample of frame.trail || []) {
+    trackVelocities(sample.R, meta.els.length, stride, sample.t);
+    fxUpdate(sample);
   }
+  snapshot = frame;
+  if (frame.ended) setPlaying(false);
+  pullEvents(frame.events);
+  if (frame.summary) {
+    lastSummary = performance.now();
+    summary = frame.summary;
+    updateSidePanel();
+  }
+  if (playing) frames.invalidate(); else draw();
+}
+
+// The camera and controls continue to run while a tick or skip is in flight.
+// Limit playback to one request. The clock retains time owed during the wait.
+function submit(command) {
+  if (!client || !snapshot) return;
+  const source = client;
+  const request = { ...command, selected, figures: wantFigures(), fallenFrom: wantFallen() ? fallenCount : undefined };
+  try {
+    const result = source.request(request);
+    if (source.wasm) return acceptFrame(result);
+    inFlight = result.then(frame => {
+      if (source === client) acceptFrame(frame);
+    }).catch(error => {
+      if (source === client) showError(error);
+    }).finally(() => { if (source === client) inFlight = null; });
+    return inFlight;
+  } catch (error) { showError(error); }
+}
+
+function afterPending(command, id = generation) {
+  if (id !== generation || !client || !snapshot) return;
+  if (inFlight) return inFlight.then(() => afterPending(command, id));
+  return submit(command);
+}
+
+function skipBy(skip) { return afterPending({ skip, summary: true }); }
+function selectUnit(i) {
+  selected = i;
+  if (!snapshot) return;
   draw();
+  return afterPending({ summary: true });
+}
+
+app.ticker.add(tk => {
+  if (!snapshot || !client) return;
+  if (playing && !document.hidden) clock.accrue(tk.elapsedMS, speed);
+  if (!inFlight) {
+    const ticks = playing ? clock.take() : 0;
+    const reveal = (wantFigures() && !snapshot.D) || (wantFallen() && !snapshot.includesFallen);
+    const inspect = selected >= 0 && snapshot.inspect?.index !== selected;
+    if (ticks || reveal || inspect) submit({ ticks, summary: inspect || performance.now() - lastSummary > 500 });
+  }
+  if (frames.dirty) draw();
   refreshDetail(false);
-  const now = performance.now();
-  if (now - lastSummary > 500) { lastSummary = now; updateSidePanel(); }
 });
 
 // boot
-await loadWasm();
+module = await WebAssembly.compile(await (await fetch('battlesim.wasm')).arrayBuffer());
 scenarios = await (await fetch('scenarios.json')).json();
 $('scenario').innerHTML = scenarios.map((s) => `<option value="${s.path}">${s.name}</option>`).join('');
 setSpeed(60);
@@ -1041,17 +1082,23 @@ if (q && !q.includes('/')) q = (scenarios.find((s) => s.path.endsWith('/' + q + 
 if (q) $('scenario').value = q;
 await loadScenario(q || scenarios[0].path);
 window.__bsim = {
-  cam, applyCam, draw, fit, get meta() { return meta; }, wasm: () => wasm, play: () => { playing = true; }, setSpeed, loadScenario,
-  // for screenshots: jump to a sim time (seconds from start), frame a view, select a unit
-  goto: (t) => { const cur = wasm.sim_time(); if (t > cur) advance(t - cur); pullEvents(); draw(); updateSidePanel(); },
-  view: (x, y, s) => { cam.x = x; cam.y = y; cam.s = s; applyCam(); refreshDetail(true); draw(); },
-  select: (i) => { selected = i; updateSidePanel(); draw(); },
+  cam, applyCam, draw, fit, get meta() { return meta; }, get frame() { return snapshot; },
+  wasm: () => client?.wasm ?? { sim_time: () => snapshot?.t, sim_ended: () => snapshot?.ended },
+  play: () => setPlaying(true), pause, setSpeed, loadScenario,
+  // Screenshot scripts should await these commands when running with a worker.
+  goto: until => afterPending({ until, summary: true }),
+  view: (x, y, s) => {
+    cam.x = x; cam.y = y; cam.s = s; applyCam(); refreshDetail(true); draw();
+    if (wantFigures() || wantFallen()) return afterPending({});
+  },
+  select: selectUnit,
 };
 // readability layer (ui.js): hover tooltip, selection glow, minimap, eased camera moves
 const ui = createUI(PIXI, {
   app, world, cam, applyCam, terrainLayer, getMeta: () => meta, getCol: (i) => elCol[i], getSelected: () => selected,
-  select: (i) => { selected = i; updateSidePanel(); draw(); },
-  render: () => { if (!wasm || !meta) return {}; const stride = wasm.render_stride(), n = wasm.render_elements_len() / stride; return { R: f32(wasm.render_elements(), n * stride), n, stride }; },
+  select: selectUnit,
+  render: () => snapshot ? { R: snapshot.R, n: meta.els.length, stride } : {},
 });
-app.ticker.add(() => ui.frame());
+app.ticker.add(ui.stepFly, null, PIXI.UPDATE_PRIORITY.HIGH);
+app.ticker.add(ui.frame);
 window.__bsim.ui = ui;

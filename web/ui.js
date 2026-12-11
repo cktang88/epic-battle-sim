@@ -96,7 +96,7 @@ export function createUI(PIXI, ctx) {
   mm.style.cssText = 'position:absolute;right:8px;bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);box-shadow:0 6px 20px rgba(0,0,0,0.45);cursor:pointer;z-index:3;background:#1a1c20';
   document.body.appendChild(mm);
   const side = document.getElementById('side');
-  let mmBase = null, mmW = 0, mmH = 0, mmScale = 1, mmAt = 0, mmFor = null;
+  let mmTerrain = null, mmBase = null, mmW = 0, mmH = 0, mmScale = 1, mmAt = 0, mmFor = null;
   function layoutMinimap() {
     const meta = getMeta(); if (!meta) return;
     const maxW = 220, maxH = 160, k = Math.min(maxW / meta.width, maxH / meta.height);
@@ -107,14 +107,15 @@ export function createUI(PIXI, ctx) {
     if (side) side.style.maxHeight = `calc(100% - ${mmH + 82}px)`;
     // the base map: the rendered terrain, scaled down once
     mmBase = document.createElement('canvas'); mmBase.width = mm.width; mmBase.height = mm.height;
-    const src = terrainLayer.children[0]?.texture?.source?.resource;
+    mmTerrain = terrainLayer.children[0];
+    const src = mmTerrain?.texture?.source?.resource;
     const g = mmBase.getContext('2d');
     if (src) { g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, mmBase.width, mmBase.height); }
     mmFor = meta;
   }
   function drawMinimap() {
     const meta = getMeta(); if (!meta) return;
-    if (mmFor !== meta || (!mmBase && terrainLayer.children.length)) layoutMinimap();
+    if (mmFor !== meta || mmTerrain !== terrainLayer.children[0]) layoutMinimap();
     const now = performance.now(); if (now - mmAt < 200) return; mmAt = now;
     const dpr = mm.width / Math.max(1, mmW), g = mm.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -144,6 +145,7 @@ export function createUI(PIXI, ctx) {
   mm.addEventListener('pointermove', (e) => { if (mmDrag && (e.buttons & 1)) mmGo(e, false); });
   window.addEventListener('pointerup', () => { mmDrag = false; });
 
-  function frame() { stepFly(); drawGlow(); hover(); drawMinimap(); }
-  return { frame, flyTo, unitAt, relayout: () => { mmFor = null; } };
+  // Ease before the scene is drawn so viewport culling uses the current camera.
+  function frame() { drawGlow(); hover(); drawMinimap(); }
+  return { stepFly, frame, flyTo, unitAt, relayout: () => { mmFor = null; } };
 }
