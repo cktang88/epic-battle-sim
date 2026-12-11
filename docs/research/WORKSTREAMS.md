@@ -13,11 +13,11 @@ open items are in Handoffs.
 | Worker | One item | Report |
 |---|---|---|
 | W1 (cloud) | Speed up the 15-battle smoke check 2x, results byte-identical | audit/token_efficiency.md "Smoke-check speed" |
-| W2 (cloud) | Leuctra fell from ~81 to ~60 at defaults on 2026-12-09: bisect, root cause, general fix | cannae_exchange_report.md (new section) |
+| W4 (cloud) | Zama horse fight: Laelius loses it; Numidians destroyed rather than driven off, so nothing reaches the veterans' rear | army_break_report.md (new section) |
 | W3 (cloud) | Pharsalus fell 84.3 to 74.5 between 82e7aaa and 986a20a: bisect, root cause, general fix | audit/pharsalus_drop_report.md |
 
 Queue (next items, one worker each):
-- Zama horse fight: Laelius loses it, and the Numidians are destroyed rather than driven off.
+- disorder_k follow-up: trace Hastings -7.9 and Cynoscephalae -6.6 (W2, cannae_exchange_report 22).
 - horse_return test (ignored).
 - line_face_k/line_charge_k cell overlap (4.7 m in interp_cannae_crush).
 - m_unanswered fudge (Cowpens), then re-judge mor_relax.
@@ -36,6 +36,7 @@ Queue (next items, one worker each):
 | S6 Austerlitz, Hydaspes, Leuctra | Austerlitz turn now waits for the centre to be won (a816a73): 24 seeds 74.6 -> 75.6. Left wing melted by the army drain (handed to S3). Hydaspes' worst checkpoints are grading clock/frame mismatches. Leuctra: own-fugitive disorder breaks heavy foot before contact (unowned). audit/austerlitz_hydaspes_leuctra_report.md |
 | S5 Cowpens (Deep pass 3) | British companies break at ~18% loss in contact because contact withholds all recovery even from winners. `win_rec_k` (at 0) fixes that: +2.4 at old defaults, -2.7 at current (Americans then break at ~20%). BSIM_DEBUG_ROUTLOSS added. audit/circ_cowpens_report.md |
 | C5 movement, facing, formation (coordinator's agent) | On: sq_rect_k, cav_overlap_k, charge_screen_k, frame_k 1, axis_keep_k, reshape_occ_k (new), refuge_safe_k. Deleted: pin_behind_k, frame_k level 2. Bugs fixed: keep_dress_k never ran with keep_arr_k; reshape_to judged beasts by box. Open: keep_arr_k (Cynoscephalae -8), keep_dress_k (1 inv), routed body held in melee inside a formed enemy (Gaugamela s2, Cynoscephalae s1), Austerlitz turn (4th Column staying power, Columns marching past the villages, obj_taken ignoring a newer parent order). audit/switch_debug_movement_report.md |
+| W2 Leuctra collapse | Culprit face_k (correct: it faces the extending mora about). nerve_state_k then let a disordered front never break; fixed with disorder_k on (Plut. Pel. 23.2). Smoke 15x2 sum +26.5, inv 0. Open: Hastings -7.9, Cynoscephalae -6.6. 0460289, cannae_exchange_report 22 |
 | Combined switches (coordinator) | Group 1 + footing on by default (70fa4d7): mean 78.6 -> 79.5. Everything on at once: -41. audit/combined_switches_report.md |
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
