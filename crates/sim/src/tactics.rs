@@ -286,6 +286,206 @@ impl World {
         self.tun.ha_standoff > 0.0 && (self.tun.ha_bow_only <= 0.0 || self.horse_archer_kind(i, false))
     }
 
+    /// (skirm_retire_k) Seconds between shots of body i's quickest missile weapon with ammunition
+    /// left (weapon `rof`, shots a minute): the time it takes to finish a cast before turning.
+    /// 0 for a body with no missiles.
+    pub fn skirm_reload_s(&self, i: usize) -> f32 {
+        let e = &self.els[i];
+        let mut best: f32 = 0.0;
+        for (k, &(wi, _)) in self.reg.unit_weapons[e.ut].iter().enumerate() {
+            let w = &self.reg.weapons[wi];
+            if e.ammo[k] > 0.0 && w.range > 0.0 && w.rof > 0.0 {
+                best = best.max(w.rof);
+            }
+        }
+        if best > 0.0 { 60.0 / best } else { 0.0 }
+    }
+
+    /// (skirm_retire_k) Is a formed close-order foot enemy, not in flight, within `r` m of body i?
+    fn skirm_foe_near(&self, i: usize, r: f32) -> bool {
+        let e = &self.els[i];
+        let mut near = false;
+        self.grid.query(e.pos, r, |j| {
+            let o = &self.els[j as usize];
+            if !near && o.side != e.side && o.fighting() && o.men > 0.0 && !o.state.fleeing() && o.kind == Kind::Infantry
+                && !self.reg.unit_types[o.ut].skirmisher && self.reg.formations[o.form].formed_order() && o.pos.dist(e.pos) < r
+            {
+                near = true;
+            }
+        });
+        near
+    }
+
+    /// (skirm_retire_k) Is enemy j screened from body i by a formed friend standing across the
+    /// way between them: nearer i than j along the line to j, and covering i's place on it.
+    fn skirm_screened(&self, i: usize, j: usize) -> bool {
+        let e = &self.els[i];
+        let to = self.els[j].pos - e.pos;
+        let dist = to.len();
+        if dist < 1.0 {
+            return false;
+        }
+        let dir = to * (1.0 / dist);
+        let perp = V2::new(-dir.y, dir.x);
+        let mut nb: Vec<u32> = Vec::new();
+        self.grid.query(e.pos, dist.min(400.0), |k| nb.push(k));
+        nb.iter().any(|&k| {
+            let k = k as usize;
+            let f = &self.els[k];
+            if k == i || f.side != e.side || !f.fighting() || f.men <= 0.0 || f.state.fleeing() || !matches!(f.kind, Kind::Infantry | Kind::Cavalry) {
+                return false;
+            }
+            if self.reg.unit_types[f.ut].skirmisher || !self.reg.formations[f.form].formed_order() {
+                return false;
+            }
+            let rel = f.pos - e.pos;
+            let along = rel.dot(dir);
+            // its half-extent across the line to j
+            let fwd = V2::from_bearing(f.facing);
+            let half = 0.5 * (f.width * fwd.perp().dot(perp).abs() + f.depth * fwd.dot(perp).abs());
+            along > 0.0 && along < dist && rel.dot(perp).abs() < half
+        })
+    }
+
+    /// (skirm_retire_k) Is body i loose-order missile foot (a skirmisher, or foot in loose order
+    /// with missiles) that formed close-order foot is coming on at? Then its route back: a gate
+    /// just before its own line (the nearest formed friends behind it, and those level with
+    /// them) at an interval of that line or past its flank, the nearest that lets its front
+    /// through (a narrower interval is passed in file, at a cost), and the point 25 m behind the
+    /// line beyond it, where it re-forms (Polybius 3.113-114, 15.9.9; Livy 22.47, 30.33;
+    /// Asclepiodotus 6.1). No gate when it is already at the line; with no line behind it, 180 m
+    /// straight away. None = not threatened (or not such a body, or in hand contact with horse,
+    /// elephants or chariots, which it cannot outrun).
+    pub fn skirm_retire_goal(&self, i: usize) -> Option<(Option<V2>, V2)> {
+        let e = &self.els[i];
+        if e.kind != Kind::Infantry || e.state.fleeing() || !e.fighting() || matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) {
+            return None;
+        }
+        let f = &self.reg.formations[e.form];
+        if !(self.reg.unit_types[e.ut].skirmisher || f.file_w >= 2.0) || self.max_range(i) <= 0.0 {
+            return None;
+        }
+        // caught by horse: no escape by running (cavalry evasion is the other rule's)
+        if e.contacts.iter().any(|c| !matches!(self.els[c.0 as usize].kind, Kind::Infantry)) {
+            return None;
+        }
+        let reload = self.skirm_reload_s(i);
+        let me = self.obbs[i];
+        let mut threat = V2::ZERO;
+        let mut hit = false;
+        let mut nb: Vec<u32> = Vec::new();
+        let reach = self.tun.inf_charge_dist + 8.0 * reload + 0.5 * (e.width + e.depth);
+        self.grid.query(e.pos, reach + 150.0, |j| nb.push(j));
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side == e.side || !o.fighting() || o.men <= 0.0 || o.state.fleeing() || o.kind != Kind::Infantry {
+                continue;
+            }
+            if self.reg.unit_types[o.ut].skirmisher || !self.reg.formations[o.form].formed_order() {
+                continue;
+            }
+            let gap = me.gap(&self.obbs[j]).max(0.0);
+            // its pace toward me now: the march until it launches its charge, the run in it
+            let to_me = (e.pos - o.pos).norm();
+            let v_close = o.vel.dot(to_me).max(0.0);
+            let charging = o.charge == Some(i as u32) || o.act == Act::Charging && v_close > 0.3;
+            let v = if charging { v_close.max(self.reg.unit_types[o.ut].run) } else { v_close };
+            let d_w = self.tun.inf_charge_dist + v * reload;
+            if gap >= d_w {
+                continue;
+            }
+            let touching = e.contacts.iter().any(|c| c.0 as usize == j);
+            // a formed friend standing across the way between us covers me: the light troops
+            // stand behind their line (Polybius 15.9.9), they do not keep running from it
+            if !touching && self.skirm_screened(i, j) {
+                continue;
+            }
+            // coming on: moving my way, or charging me, or already inside its charge distance
+            // and free to launch it (not held in a fight of its own)
+            let closing = v_close > 0.3 || charging;
+            let free = !o.melee_any && o.contacts.is_empty();
+            if touching || closing || (free && gap < self.tun.inf_charge_dist) {
+                threat = threat + to_me * (1.0 + (d_w - gap) / d_w.max(1.0));
+                hit = true;
+            }
+        }
+        if !hit {
+            return None;
+        }
+        let away = if threat.len() > 1e-6 { threat.norm() } else { V2::from_bearing(e.facing + std::f32::consts::PI) };
+        let side = V2::new(-away.y, away.x);
+        // its own line behind it: the formed friends back along the line of retreat
+        let mut friends: Vec<(f32, f32, f32, f32)> = Vec::new(); // (along, half along, lateral, half across)
+        nb.clear();
+        self.grid.query(e.pos, 500.0, |j| nb.push(j));
+        for &j in &nb {
+            let j = j as usize;
+            let o = &self.els[j];
+            if j == i || o.side != e.side || !o.fighting() || o.men <= 0.0 || o.state.fleeing() || !matches!(o.kind, Kind::Infantry | Kind::Cavalry) {
+                continue;
+            }
+            if self.reg.unit_types[o.ut].skirmisher || !self.reg.formations[o.form].formed_order() {
+                continue;
+            }
+            let rel = o.pos - e.pos;
+            let fwd = V2::from_bearing(o.facing);
+            let ha = 0.5 * (o.depth * fwd.dot(away).abs() + o.width * fwd.perp().dot(away).abs());
+            let hx = 0.5 * (o.depth * fwd.dot(side).abs() + o.width * fwd.perp().dot(side).abs());
+            let (al, la) = (rel.dot(away), rel.dot(side));
+            if al + ha > 0.0 && al < 450.0 && la.abs() - hx < 300.0 {
+                friends.push((al, ha, la, hx));
+            }
+        }
+        // the line: the nearest friend behind, and those standing level with it
+        let Some(&first) = friends.iter().filter(|f| f.0 - f.1 > -0.5 * e.depth && (f.2.abs() - f.3) < 150.0).min_by(|a, b| (a.0 - a.1).partial_cmp(&(b.0 - b.1)).unwrap()) else {
+            return Some((None, e.pos + away * 180.0));
+        };
+        let line: Vec<&(f32, f32, f32, f32)> = friends.iter().filter(|f| (f.0 - first.0).abs() < first.1 + f.1 + 15.0).collect();
+        let front = line.iter().map(|f| f.0 - f.1).fold(f32::MAX, f32::min);
+        let back = line.iter().map(|f| f.0 + f.1).fold(f32::MIN, f32::max);
+        // its intervals and flanks: the lateral spans the line leaves open
+        let mut spans: Vec<(f32, f32)> = line.iter().map(|f| (f.2 - f.3, f.2 + f.3)).collect();
+        spans.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+        let mut merged: Vec<(f32, f32)> = Vec::new();
+        for sp in spans {
+            match merged.last_mut() {
+                Some(m) if sp.0 <= m.1 + 1.0 => m.1 = m.1.max(sp.1),
+                _ => merged.push(sp),
+            }
+        }
+        let hw = 0.5 * e.width;
+        let mut opens: Vec<(f32, f32)> = vec![(f32::MIN, merged[0].0), (merged[merged.len() - 1].1, f32::MAX)];
+        for k in 1..merged.len() {
+            opens.push((merged[k - 1].1, merged[k].0));
+        }
+        // the lateral place to pass at: in an opening, as near its own place (0) as the opening
+        // lets its front through; an interval narrower than its front is passed in file (the
+        // velites through the lanes, Polybius 15.9.9), at a cost of the ground its front overlaps
+        let mut best = (f32::MAX, 0.0f32);
+        for (a, b) in opens {
+            let w = b - a;
+            let lat = if w >= 2.0 * hw + 16.0 { 0.0f32.clamp(a + hw + 8.0, b - hw - 8.0) } else { 0.5 * (a + b) };
+            if w < 3.0 {
+                continue;
+            }
+            let cost = lat.abs() + 2.0 * (2.0 * hw + 16.0 - w).max(0.0);
+            if cost < best.0 {
+                best = (cost, lat);
+            }
+        }
+        let lat = best.1;
+        let fin = e.pos + side * lat + away * (back + 25.0 + 0.5 * e.depth);
+        // well clear of its line it first falls back across to the opening, stopping as far
+        // before the line as its front could reach turned (so its files, turned along the way,
+        // sweep no friend), then goes straight back through it, aligned with the way of
+        // withdrawal; nearer, the gate is just before the line
+        let reach = hw + 0.5 * e.depth + 8.0;
+        let gate_al = if front - reach >= 0.0 { front - reach } else { front - 0.5 * e.depth - 8.0 };
+        let gate = if gate_al >= 0.0 && lat.abs() > 2.0 || gate_al > 2.0 { Some(e.pos + side * lat + away * gate_al) } else { None };
+        Some((gate, fin))
+    }
+
     /// (ha_evade) Where a horse-archer body rides when formed foot is within its charge reach (or is
     /// charging it): the point some way off, among the directions from straight away to square across,
     /// that leaves it furthest from all the enemy foot, inside the field and on ground horses can ride.
@@ -1433,6 +1633,58 @@ impl World {
                 e.act = Act::Evading;
                 e.charge = None;
                 continue;
+            }
+            // (skirm_retire_k) loose missile foot falls back before formed foot coming on, through
+            // the intervals of its own line or round its flank, and re-forms behind it, even out of a
+            // skirmish melee (Polybius 3.113-114, 15.9.9; Livy 22.47, 30.33)
+            if self.tun.skirm_retire_k > 0.0 {
+                let horse = self.els[i].contacts.iter().any(|c| !matches!(self.els[c.0 as usize].kind, Kind::Infantry));
+                let (fin, gate, act, pos) = (self.els[i].skirm_back, self.els[i].skirm_gate, self.els[i].act, self.els[i].pos);
+                if let Some(fin) = fin {
+                    // the gate is passed once reached or once the body stands beyond it
+                    let at_gate = gate.map_or(false, |g| {
+                        let d = (fin - g).norm();
+                        let r = pos - g;
+                        r.len() < 4.0 || r.dot(d) > 2.0 && r.dot(d.perp()).abs() < 4.0
+                    });
+                    if !horse && act != Act::Evading && !at_gate && self.skirm_foe_near(i, 300.0) && self.skirm_retire_goal(i).is_none() {
+                        // re-formed behind its line: it stays there while formed foot is near, and
+                        // does not march back out through its own ranks (Polybius 15.9.9)
+                        let e = &mut self.els[i];
+                        e.goal = fin;
+                        e.act = Act::Idle;
+                        e.charge = None;
+                        continue;
+                    } else if horse || (act != Act::Evading && !at_gate) || (act != Act::Evading && self.skirm_retire_goal(i).is_some()) {
+                        let e = &mut self.els[i];
+                        e.skirm_back = None;
+                        e.skirm_gate = None;
+                    } else {
+                        let e = &mut self.els[i];
+                        if at_gate {
+                            e.skirm_gate = None;
+                        }
+                        e.goal = e.skirm_gate.unwrap_or(fin);
+                        e.evade_left = e.evade_left.max(2.0 * self.dt);
+                        e.act = Act::Evading;
+                        e.charge = None;
+                        continue;
+                    }
+                }
+                if let Some((gate, fin)) = self.skirm_retire_goal(i) {
+                    let e = &mut self.els[i];
+                    if e.act != Act::Evading && e.melee_any {
+                        // breaking off a fight costs order (as ha_disengage)
+                        e.cohesion = (e.cohesion - 0.05).max(0.0);
+                    }
+                    e.skirm_back = Some(fin);
+                    e.skirm_gate = gate;
+                    e.evade_left = e.evade_left.max(2.0 * self.dt);
+                    e.goal = gate.unwrap_or(fin);
+                    e.act = Act::Evading;
+                    e.charge = None;
+                    continue;
+                }
             }
             // (remnant_k) held only by fugitives, a body ordered off goes
             let remnant_free = self.tun.remnant_k > 0.0

@@ -17,7 +17,7 @@ open items are in Handoffs.
 | W14 (cloud) | visual_defects #2 flee_into (fugitives onto formed enemy, 14/15) and #3 offmap (formed bodies off map, 8/15) | audit/flee_offmap_report.md |
 
 | W19 (cloud) | visual_defects #1 detached and #6 rallies next to the enemy | audit/detached_rally_report.md |
-| W9 (cloud) | Skirmishers do not fall back, and retire through their own line in a clump (Cannae slingers, velites): metric, trace, withdraw-through-gaps rule, micro test | audit/skirmisher_report.md |
+| W9 (cloud) | Skirmishers engulfed by formed foot and retiring through their own line (Cannae): skirm_melee + skirm_own counters, skirm_retire_k with gap/flank route (done, on; leftover skirm_own queued) | audit/skirmisher_withdraw_report.md |
 
 ## TODO (future work: not being worked on)
 

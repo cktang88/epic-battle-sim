@@ -228,6 +228,19 @@ pub struct Tuning {
     /// Parthians never let Crassus' foot come to grips, Plutarch, Crassus 24.4-6, Dio 40.22). They take
     /// the blows of that moment and lose some order. 0 = once touched they fight it out (before).
     pub ha_disengage: f32,
+    /// (skirm_retire_k) Loose-order missile foot falls back before formed close-order foot, behind
+    /// its own line. Light troops shoot, then retire through the intervals of their own line or
+    /// round its flanks before the formed foot reaches them, and rally behind it: at Cannae the
+    /// light troops skirmished and withdrew (Polybius 3.113.6-3.114.1 [V]); the velites at Zama
+    /// fell back through the lanes and to the rear (Polybius 15.9.9, 15.12.3-4; Livy 30.33.3,
+    /// 30.33.15 [V]); the psiloi "retire through the intervals" (Asclepiodotus 6.1, Arrian
+    /// Tactica 2.10 [V]). The body withdraws when a formed foot enemy coming on is inside
+    /// `inf_charge_dist + v_run * 60 / rof`: the distance from which formed foot launches its
+    /// charge, plus what the charge covers at the enemy's run while the skirmisher finishes its
+    /// cast (one shot interval of its own weapon, the `rof` of the weapon data). It disengages
+    /// from a skirmish melee to do so. Cavalry still catches it (the cavalry evasion is
+    /// unchanged). 0 = only the 70 m centre-of-mass evasion, which a body in melee never runs.
+    pub skirm_retire_k: f32,
     /// 1 = ha_standoff (stand-off at bowshot, no gallop disorder for the loose swarm, foot it can
     /// outride is no flank threat) applies to horse archers only -- a bow that outranges the foot's
     /// charge -- as the other horse-archer switches already do. Javelin horse must ride inside the
@@ -3391,6 +3404,7 @@ impl Default for Tuning {
             swarm_front_m: 200.0,
             feint_shoot: 1.0,
             ha_disengage: 1.0,
+            skirm_retire_k: 1.0,
             ha_bow_only: 1.0,
             jav_horse: 1.0,
             ha_band: 1.0,

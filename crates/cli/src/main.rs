@@ -432,6 +432,11 @@ struct EvalRun {
     it: battlesim::fidelity::IdleTgt,
     /// lap/overlap diagnostics (FidLog::lap)
     lap: [f64; 3],
+    /// (audit) skirmisher body-minutes in hand contact with formed close-order foot, not routed
+    skirm: f64,
+    skirm_ex: Vec<String>,
+    /// (audit) skirmisher body-minutes on a formed friend's ground
+    skirm_own: f64,
 }
 
 /// `battlesim eval A.json [B.json ...] [--runs N] [--seed0 N] [--json] [--top K]`
@@ -497,7 +502,10 @@ fn eval_run(path: &str, seed: u64) -> EvalRun {
         eprintln!("RUN {} seed {} winner {} broke {}", path, seed, sum.winner.clone().unwrap_or("-".into()), b.join(" "));
     }
     let lap = w.fid.lap;
-    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap }
+    let skirm = w.fid.skirm_melee;
+    let skirm_ex = w.fid.skirm_melee_ex.iter().map(|&(t, i, j)| format!("{} {} / {}", w.clock_str(t), w.els[i as usize].name, w.els[j as usize].name)).collect();
+    let skirm_own = w.fid.skirm_own;
+    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap, skirm, skirm_ex, skirm_own }
 }
 
 fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
@@ -635,6 +643,8 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
     let tgt: Vec<f32> = (0..NTGT).map(|k| mean(&out.iter().map(|r| r.it.tgt[k] / 60.0).collect::<Vec<_>>())).collect();
     let idle_bad: f32 = idle[4..].iter().sum();
     let tgt_all: f32 = tgt.iter().sum();
+    let skirm_mean = mean(&out.iter().map(|r| r.skirm as f32).collect::<Vec<_>>());
+    let skirm_own = mean(&out.iter().map(|r| r.skirm_own as f32).collect::<Vec<_>>());
     let mut ranked: Vec<&Cp> = cps.iter().collect();
     ranked.sort_by(|a, b| b.lost.partial_cmp(&a.lost).unwrap());
     if text {
@@ -646,6 +656,9 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
             let wp: Vec<String> = r.it.worst.iter().take(8).map(|(n, k, v)| format!("{n} {k} {:.0}m", v / 60.0)).collect();
             println!("    worst (first run): {}", wp.join("; "));
         }
+        let ex = out.first().map(|r| r.skirm_ex.iter().take(3).cloned().collect::<Vec<_>>().join("; ")).unwrap_or_default();
+        println!("  physical (audit, not scored): skirm_melee {:.1} body-min/run (loose or skirmish bodies hand to hand with formed close-order foot, not routed){}", skirm_mean, if ex.is_empty() { String::new() } else { format!("; e.g. {ex}") });
+        println!("  physical (audit, not scored): skirm_own {:.1} body-min/run (loose or skirmish foot standing on a formed friend's ground)", skirm_own);
         if !hard.is_empty() {
             let parts: Vec<String> = hard.iter().map(|(k, v)| format!("{k} {v:.1}")).collect();
             println!("  !!! PHYSICAL INVARIANTS VIOLATED in {}: {} (mean per run; see phys_* below)", scen, parts.join(", "));
@@ -758,6 +771,8 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
         "target_min": (0..NTGT).map(|k| (TGT_CATS[k].to_string(), tgt[k])).collect::<std::collections::BTreeMap<_, _>>(),
         "target_bad_min": tgt_all,
         "jitter": {"reversals_per_body_hr": jit[0], "rotation_deg_per_body_min": jit[1], "line_discordance_deg": jit[2], "line_pairs_over_10deg": jit[3], "body_min": jit[4]},
+        "skirm_melee": skirm_mean,
+        "skirm_own": skirm_own,
         "hard_violations": hard.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(),
     })
 }
@@ -814,6 +829,10 @@ fn print_suite(battles: &[serde_json::Value], top: usize) {
     for x in all.iter().take(top) {
         println!("   -{:>4.1}  {:<14} {:<11} {:<30} {}", x.0, x.1, x.2, x.3, x.4.chars().take(110).collect::<String>());
     }
+    let sk: Vec<String> = battles.iter().map(|b| format!("{} {:.1}", b["scenario"].as_str().unwrap_or(""), b["skirm_melee"].as_f64().unwrap_or(0.0))).collect();
+    println!("  skirm_melee body-min/run (audit): total {:.1}; {}", battles.iter().map(|b| b["skirm_melee"].as_f64().unwrap_or(0.0)).sum::<f64>(), sk.join(", "));
+    let so: Vec<String> = battles.iter().map(|b| format!("{} {:.1}", b["scenario"].as_str().unwrap_or(""), b["skirm_own"].as_f64().unwrap_or(0.0))).collect();
+    println!("  skirm_own body-min/run (audit): total {:.1}; {}", battles.iter().map(|b| b["skirm_own"].as_f64().unwrap_or(0.0)).sum::<f64>(), so.join(", "));
     let hard: Vec<String> = battles.iter().filter(|b| b["hard_violations"].as_object().map(|o| !o.is_empty()).unwrap_or(false)).map(|b| b["scenario"].as_str().unwrap_or("").to_string()).collect();
     if !hard.is_empty() {
         println!("  !!! PHYSICAL INVARIANTS VIOLATED in {} of {} battles: {}", hard.len(), battles.len(), hard.join(", "));

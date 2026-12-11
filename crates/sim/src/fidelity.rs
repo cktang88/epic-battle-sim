@@ -73,6 +73,17 @@ pub struct FidLog {
     /// with free, passable ground beside that flank; engaged when a hostile body stands on the flank
     /// (within 1.5 m of its side, behind the front rank)
     pub lap: [f64; 3],
+    /// (audit, not scored) loose-order or skirmisher foot, not routed, in hand contact with formed
+    /// close-order foot: body-minutes. Skirmishers shoot and fall back before formed foot reaches
+    /// them (Polybius 3.113-115, 11.22; Livy 30.33); skirmisher_withdraw_report.md
+    pub skirm_melee: f64,
+    /// ... the first few such samples: (t, skirmisher, formed foot)
+    pub skirm_melee_ex: Vec<(f32, u32, u32)>,
+    /// (audit, not scored) loose-order or skirmisher foot, not routed, standing on the ground of a
+    /// formed friend (boxes overlapping deeper than 0.25 m): body-minutes. Light troops retire
+    /// through the intervals or round the flanks and re-form behind the line (Polybius 15.9.9;
+    /// Livy 22.47), they do not stand mixed into the ranks
+    pub skirm_own: f64,
 }
 
 /// Idle classes: a fighting body under an attack, move or hold order with no enemy in contact or in
@@ -754,6 +765,48 @@ impl World {
                         break;
                     }
                 }
+            }
+        }
+        // (audit) skirmishers caught hand to hand by formed close-order foot
+        let mut sk: Vec<(u32, u32)> = Vec::new();
+        let mut own = 0.0f64;
+        for i in 0..n {
+            let e = &self.els[i];
+            if !e.active() || e.men <= 0.0 || e.state.fleeing() || e.kind != Kind::Infantry {
+                continue;
+            }
+            let loose = !self.reg.formations[e.form].formed_order() || self.reg.unit_types[e.ut].skirmisher;
+            if !loose {
+                continue;
+            }
+            let me = e.obb();
+            let mut on_friend = false;
+            self.grid.query(e.pos, 0.5 * (e.width + e.depth) + 150.0, |j| {
+                let j = j as usize;
+                let o = &self.els[j];
+                if !on_friend && j != i && o.side == e.side && formed[j] && !self.reg.unit_types[o.ut].skirmisher && me.gap(&o.obb()) < -0.25 {
+                    on_friend = true;
+                }
+            });
+            if on_friend {
+                own += 1.0;
+            }
+            if e.contacts.is_empty() {
+                continue;
+            }
+            if let Some(c) = e.contacts.iter().find(|c| {
+                let o = &self.els[c.0 as usize];
+                o.side != e.side && o.kind == Kind::Infantry && formed[c.0 as usize] && !self.reg.unit_types[o.ut].skirmisher
+            }) {
+                sk.push((i as u32, c.0));
+            }
+        }
+        self.fid.skirm_melee += sk.len() as f64;
+        self.fid.skirm_own += own;
+        for (i, j) in sk {
+            if self.fid.skirm_melee_ex.len() < 5 {
+                let t = self.t;
+                self.fid.skirm_melee_ex.push((t, i, j));
             }
         }
         for k in 0..NPHYS {

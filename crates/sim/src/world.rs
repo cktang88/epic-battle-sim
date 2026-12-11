@@ -265,6 +265,10 @@ pub struct Element {
     /// Position at the last morale tick (to credit ground regained by coming on again).
     pub gg_pos: V2,
     pub evade_left: f32,
+    /// (skirm_retire_k) a skirmisher's retirement under way: the point behind its line it makes
+    /// for, and the gate (an interval of the line or past its flank) it passes on the way
+    pub skirm_back: Option<V2>,
+    pub skirm_gate: Option<V2>,
     pub rout_t: f32,
     pub rally_left: f32,
     pub breach_left: f32,
@@ -1369,6 +1373,8 @@ impl World {
 
                 gg_pos: V2::new(0.0, 0.0),
                 evade_left: 0.0,
+                skirm_back: None,
+                skirm_gate: None,
                 rout_t: 0.0,
                 rally_left: 0.0,
                 breach_left: 0.0,
