@@ -1537,13 +1537,12 @@ impl World {
             let mut men0 = 0.0;
             let mut bad = 0.0;
             let count_k = self.tun.army_count_k > 0.0;
-            let t_now = self.t;
             // (army_count_k) who is in the count: horse that followed fugitives off the map is still
-            // the army's (back at off_until); fugitives who boarded at an embarkation refuge are lost
+            // the army's until it returns. Fugitives who boarded at an embarkation refuge are lost
             // to it (Marathon: Hdt 6.113-115); only bodies that left the field by order are not counted
             let skip = |e: &Element| -> bool {
                 if count_k {
-                    (!e.present && !e.state.out() && !(e.off_until > t_now)) || (e.left && e.embark_s <= 0.0)
+                    (!e.present && !e.state.out() && !e.pursuing_off_field()) || (e.left && e.embark_s <= 0.0)
                 } else {
                     (!e.present && !e.state.out()) || e.left
                 }

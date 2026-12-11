@@ -480,6 +480,18 @@ impl Element {
     pub fn active(&self) -> bool {
         self.present && !self.state.out()
     }
+    /// A pursuer is still part of its command while off the field, including when
+    /// its return is due but the entry is blocked. Only flee_off_pursuit sets
+    /// off_until, and movement clears it on actual entry. At Cowpens (seed 3,
+    /// 08:00), dropping 92 steady pursuers made Howard appear to rout.
+    pub(crate) fn pursuing_off_field(&self) -> bool {
+        !self.present && self.off_until > 0.0 && !self.state.out() && !self.state.fleeing()
+    }
+    /// Keep the same original strength while pursuers are away. Reinforcements
+    /// have yet to join, and permanent departures retain their existing treatment.
+    pub(crate) fn counted_for_rout(&self) -> bool {
+        self.present || self.state == MState::Gone || self.pursuing_off_field()
+    }
     /// (break_news_k) the army's demoralization as this body has heard it, faded to time `t`
     /// (tau = demor_decay_s).
     pub fn heard_demor(&self, t: f32, tau: f32) -> f32 {
@@ -1773,7 +1785,7 @@ impl World {
         let (mut p0, mut fl) = (0.0f32, 0.0f32);
         for &e in &self.cmds[c].all_elements {
             let el = &self.els[e];
-            if !el.present && el.state != MState::Gone {
+            if !el.counted_for_rout() {
                 continue;
             }
             p0 += el.men0;
@@ -1793,7 +1805,7 @@ impl World {
         let (mut p0, mut fl) = (0.0f32, 0.0f32);
         for &e in &self.cmds[c].all_elements {
             let el = &self.els[e];
-            if !el.present && el.state != MState::Gone {
+            if !el.counted_for_rout() {
                 continue;
             }
             p0 += el.men0;
@@ -1833,11 +1845,11 @@ impl World {
         let mut present0 = 0.0;
         for &e in &cm.all_elements {
             let el = &self.els[e];
-            if !el.present && el.state != MState::Gone {
+            if !el.counted_for_rout() {
                 continue;
             }
             present0 += el.men0;
-            if el.fighting() {
+            if el.fighting() || el.pursuing_off_field() {
                 fighting += el.men;
             }
         }

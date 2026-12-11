@@ -991,7 +991,7 @@ impl World {
                     let (mut p0, mut fl) = (0.0f32, 0.0f32);
                     for &e in &self.cmds[ci].all_elements {
                         let el = &self.els[e];
-                        if !el.present && el.state != MState::Gone { continue; }
+                        if !el.counted_for_rout() { continue; }
                         p0 += el.men0;
                         if el.state.fleeing() && !el.feigning { fl += el.men; }
                     }
