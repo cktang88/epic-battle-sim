@@ -1102,6 +1102,7 @@ impl World {
         let dir = d * (1.0 / len);
         let l = self.collide_len(i, dir, len * s);
         let l = self.ground_len(i, dir, l);
+        let l = if self.tun.map_edge_k > 0.0 { self.edge_len(i, dir, l) } else { l };
         if l <= 0.0 {
             return V2::ZERO;
         }
