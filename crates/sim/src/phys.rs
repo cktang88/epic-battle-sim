@@ -862,10 +862,10 @@ impl World {
 
     /// (map_edge_k) How far body i can move along `dir` (up to `len`) without a formed body's centre
     /// passing the map edge. Bodies leaving the field (a Leave order, a broken army's general retreat
-    /// under retreat_off_k) and fugitives are not held; a body already outside may move freely.
+    /// under retreat_off_k) and fugitives are not held; a body already outside may only move back in.
     pub(crate) fn edge_len(&self, i: usize, dir: V2, len: f32) -> f32 {
         let e = &self.els[i];
-        if len <= 0.0 || !self.formed_body(i) || !self.terrain.in_bounds(e.pos) {
+        if len <= 0.0 || !self.formed_body(i) {
             return len;
         }
         let leaving = e.mode == crate::world::Mode::Leave || (self.tun.retreat_off_k > 0.0 && e.mode == crate::world::Mode::Withdraw && self.sides[e.side as usize].broken);
@@ -873,6 +873,11 @@ impl World {
             return len;
         }
         let (w, h) = (self.terrain.width, self.terrain.height);
+        if !self.terrain.in_bounds(e.pos) {
+            // outside: a step that takes it no further out is free
+            let out = |p: V2| (-p.x).max(p.x - w).max(-p.y).max(p.y - h).max(0.0);
+            return if out(e.pos + dir * len) <= out(e.pos) { len } else { 0.0 };
+        }
         let mut m = len;
         for (p, d, hi) in [(e.pos.x, dir.x, w), (e.pos.y, dir.y, h)] {
             if d > 1e-6 {
