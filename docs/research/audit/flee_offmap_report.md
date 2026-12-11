@@ -28,7 +28,10 @@ Fix, `map_edge_k` (tuning.rs, default 1):
 - (a) a broken army's body on the general retreat (`retreat_off_k`) may step past the edge, as a Leave
   order may (movement.rs, the `exiting` probe), and so leaves the field;
 - (b) any other formed body is not displaced past the edge by any cause (`phys.rs edge_len`, applied in
-  `displace` after `ground_len`). The march already stopped there (movement.rs, `move_undo` out of bounds).
+  `displace` and in the lattice frame fit `fit_frame`, after `ground_len`). The march already stopped there
+  (movement.rs, `move_undo` out of bounds). The frame fit was found by the smoke: at Pharsalus s1 Caesarian
+  cohorts following the retreat onto an Attack goal past the edge reached y = -8 with every `displace` step
+  clipped, because the cells packed against their friends at the edge and the frame followed them out.
   A body already outside may only move back in.
 
   The last clause came from the smoke. Agincourt s1 had French crossbowmen sent behind the English onto an
