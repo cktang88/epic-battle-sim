@@ -193,15 +193,16 @@ impl World {
                 let fa = self.formed_body(i);
                 self.reshape_to(i, c.width, c.depth, fa);
             }
-            // (path_k) a formed body marching to a distant destination keeps a route over the ground
+            // (path_k) The 100 m threshold starts a search. A detour can still have
+            // corners left when its destination is close as the crow flies.
             let e = &self.els[i];
             let g0 = e.via.front().copied().unwrap_or(e.goal);
-            let routed = self.tun.path_k > 0.0
+            let can_route = self.tun.path_k > 0.0
                 && !e.state.fleeing()
                 && matches!(e.act, Act::Moving)
                 && matches!(e.mode, Mode::Move | Mode::Attack | Mode::Withdraw | Mode::Leave | Mode::Rally)
-                && !e.closing
-                && e.pos.dist(g0) > 100.0;
+                && !e.closing;
+            let routed = can_route && (e.pos.dist(g0) > 100.0 || e.route.len() > 1 && e.route_for.dist(g0) <= e.obb().radius().max(20.0));
             if routed {
                 self.update_route(i, g0);
             }
@@ -491,7 +492,12 @@ impl World {
                     && (e.phs.last_march || e.phs.last_moving)
                     && e.phs.last_net.dot(to * (1.0 / dist)) < 0.05
             };
-            if dist < 3.0 || held_at {
+            // update_route kept this corner because cutting to the next leg
+            // would cross an obstacle. Approach the point itself, using the
+            // same point equality tolerance as the route pop below.
+            let corner = routed && e.route.len() > 1 && e.route.front() == Some(&dest);
+            let arrival = if corner { 0.01 } else { 3.0 };
+            if dist < arrival || held_at {
                 let e = &mut self.els[i];
                 e.vel = V2::ZERO;
                 e.closing = false;
@@ -552,7 +558,10 @@ impl World {
             }
             let dir = to * (1.0 / dist);
             // terrain & slope
-            let probe = e.pos + dir * (e.depth * 0.5 + 3.0);
+            let look = e.depth * 0.5 + 3.0;
+            // At a turn, the next step ends at the corner even when the
+            // usual look ahead would fall on the cliff beyond it.
+            let probe = e.pos + dir * if corner { look.min(dist) } else { look };
             // the map edge is no obstacle to a body marching off the field in order (Leonidas'
             // dismissed allies). Fugitives stay on the map: the historical pursuit ran on for
             // kilometres beyond any battlefield map (Pydna, Zama), and the edge stands in for that
@@ -563,12 +572,26 @@ impl World {
             let retreat_off = self.tun.map_edge_k > 0.0 && self.tun.retreat_off_k > 0.0 && !fleeing && e.mode == Mode::Withdraw && self.sides[e.side as usize].broken;
             let exiting = (e.mode == Mode::Leave && !fleeing || fleeing && self.tun.flee_off_k > 0.0 || retreat_off) && !self.terrain.in_bounds(probe);
             let cost = if exiting { 1.0 } else { self.terrain.move_cost(probe, e.kind, tracked, mounted, wet) };
-            let cost_at = |w: &World, p: V2| w.terrain.move_cost(p, e.kind, tracked, mounted, wet);
+            let kind = e.kind;
+            let cost_at = |w: &World, p: V2| w.terrain.move_cost(p, kind, tracked, mounted, wet);
             let slope = self.terrain.slope_along(e.pos, dir);
             let sf = Terrain::slope_factor(slope, e.kind);
             let mut step_dir = dir;
             let mut cost_used = cost;
             if cost >= 99.0 {
+                // A march that started inside 100 m has had no search. Only ask for
+                // one when the usual probe hits an obstacle before a passable goal.
+                // The same cooldown applies even when there is no way round.
+                if can_route && !routed && self.t >= e.route_t && dist > look && cost_at(self, dest) < 99.0 {
+                    let route = self.plan_route(i, dest);
+                    let e = &mut self.els[i];
+                    e.set_route(route, dest, self.t);
+                    if e.route.len() > 1 {
+                        e.vel = V2::ZERO;
+                        continue;
+                    }
+                }
+                let e = &self.els[i];
                 // try to slide around the obstacle
                 let mut found = false;
                 for ang in [0.6f32, -0.6, 1.2, -1.2, 1.8, -1.8] {
@@ -609,6 +632,7 @@ impl World {
                     continue;
                 }
             }
+            let e = &self.els[i];
             speed = speed / cost_used.max(0.3) * sf;
             // Men under a march or quick-step order keep to an effort they can sustain, not to a
             // speed: on soft ground, uphill and under heavy armour they slow down until the energy

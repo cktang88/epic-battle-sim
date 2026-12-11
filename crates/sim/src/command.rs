@@ -761,6 +761,12 @@ impl World {
         e.goal_facing = facing;
         e.axis = facing;
         e.slot = slot;
+        // A fresh order can put the destination on the other side of a cliff
+        // even within the old route's retarget tolerance. Tracking a moving
+        // target bypasses apply_to_element and keeps the route and cooldown.
+        e.route.clear();
+        e.route_for = crate::path::UNPLANNED;
+        e.route_t = 0.0;
         e.via = spec.via.iter().map(|p| V2::new(p[0], p[1])).collect();
         // (route_march_k) a body whose slot lies on the route (a column halted on the road) leaves
         // off the waypoints beyond it; and a body standing beside the route takes it from the

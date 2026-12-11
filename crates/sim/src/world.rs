@@ -1483,7 +1483,7 @@ impl World {
                 phs: Default::default(),
                 seize_slot: None,
                 route: VecDeque::new(),
-                route_for: V2::new(-1e9, -1e9),
+                route_for: crate::path::UNPLANNED,
                 route_t: 0.0,
             };
             self.recompute_dims(&mut e);

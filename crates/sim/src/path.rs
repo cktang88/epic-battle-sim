@@ -12,7 +12,7 @@
 use crate::data::Kind;
 use crate::geom::V2;
 use crate::terrain::Terrain;
-use crate::world::World;
+use crate::world::{Element, World};
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, VecDeque};
 
@@ -21,6 +21,8 @@ use std::collections::{BinaryHeap, VecDeque};
 const GAIN: f32 = 0.8;
 /// seconds between route searches for one body whose destination keeps moving
 const REPLAN_S: f32 = 30.0;
+/// No destination has been searched for the current order yet.
+pub(crate) const UNPLANNED: V2 = V2 { x: -1e9, y: -1e9 };
 
 #[derive(Copy, Clone, PartialEq)]
 struct Node {
@@ -137,14 +139,27 @@ impl<'a> Field<'a> {
     }
 }
 
+impl Element {
+    pub(crate) fn set_route(&mut self, route: Option<Vec<V2>>, dest: V2, now: f32) {
+        self.route = route.map(VecDeque::from).unwrap_or_default();
+        self.route_for = dest;
+        self.route_t = now + REPLAN_S;
+    }
+}
+
 impl World {
+    fn route_field(&self, i: usize) -> Field<'_> {
+        let e = &self.els[i];
+        let f = &self.reg.formations[e.form];
+        let mounted = f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+        Field::new(&self.terrain, e.kind, mounted, self.env.wet, &self.path_cache)
+    }
+
     /// A route for body i to `to` over the ground (waypoints, the last one `to`), or None when the
     /// straight way is passable and not much slower than any way round, or no way exists.
     pub(crate) fn plan_route(&self, i: usize, to: V2) -> Option<Vec<V2>> {
         let e = &self.els[i];
-        let f = &self.reg.formations[e.form];
-        let mounted = f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
-        let fd = Field::new(&self.terrain, e.kind, mounted, self.env.wet, &self.path_cache);
+        let fd = self.route_field(i);
         let straight = fd.straight(e.pos, to);
         // only a way across impassable or heavy ground (a wood, a marsh, scree: half pace or worse,
         // cost >= 1.5 in the terrain library) is worth a search; on open ground straight is best
@@ -249,18 +264,20 @@ impl World {
         let reach = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
         if e.route_for.dist(dest) > reach.max(20.0) && self.t >= e.route_t {
             let r = self.plan_route(i, dest);
-            let e = &mut self.els[i];
-            e.route = r.map(VecDeque::from).unwrap_or_default();
-            e.route_for = dest;
-            e.route_t = self.t + REPLAN_S;
+            self.els[i].set_route(r, dest, self.t);
         }
-        let e = &mut self.els[i];
-        while let Some(&p) = e.route.front() {
-            if e.route.len() > 1 && (e.pos.dist(p) < reach.max(5.0) || e.obb().contains(p)) {
-                e.route.pop_front();
-            } else {
+        while self.els[i].route.len() > 1 {
+            let e = &self.els[i];
+            let p = e.route[0];
+            if e.pos.dist(p) >= reach.max(5.0) && !e.obb().contains(p) {
                 break;
             }
+            // A wide front can cover a corner while its centre is still on the wrong
+            // side of a cliff. Use the route planner's own test before cutting across.
+            if self.route_field(i).straight(e.pos, e.route[1]).is_none() {
+                break;
+            }
+            self.els[i].route.pop_front();
         }
     }
 }
