@@ -112,6 +112,29 @@ The two battles that moved, traced:
 
 ## Next
 
-- Cannae Principes R 7 widening in contact (W12, lapping).
+- Cannae Principes R 7 widening in contact was absent on replay. See below.
 - `horse_return::recall_comes_on_the_rear` already fails on main (W14 or whoever owns horse return).
 - Record the score at 8+ seeds.
+
+## Cannae seed 2 replay on `492e49d`
+
+```sh
+BSIM_DEBUG_DIMS='Principes R 7' battlesim run scenarios/cannae.json --seed 2 \
+  --trace 'Principes R 7' --every 2 --snap cannae-2.jsonl --snap-every 60 --inv --until 10:16
+```
+
+Principes R 7 routed at 09:07 and broke at 09:22. It measured 24.9 × 57.6 m throughout
+10:06–10:15. While standing, its minute snapshots reached a maximum width of 29.5 m
+and a minimum depth of 57.0 m. All 25 footprint diagnostics gave 32 ranks. Through
+10:16 the audit's `thin` predicate found zero hits among 36,939 eligible body samples
+across 227 snapshots. The invariant checker found zero violations in 6,780 ticks.
+
+The earlier 117 × 14 m observation alone cannot identify the cause. A turn by files
+(`klisis`, Asclepiodotus 10.2) could change a 520-man, 32-rank body to 16 ranks.
+One doubling of that front gives 8 ranks at 1.8 m, or 117 × 14.4 m. The snapshot's
+`r0` would still be 32. This turn did not occur in the replay.
+
+A synthetic snapshot exposed a separate precision issue. At 117 m wide with `r0=16`,
+`realism_audit.py` accepts 14.4 m but flags the same depth written as a CLI float
+(`14.399999618530273`). It correctly flags 14.3 m. Compare depths at the snapshot's
+0.1 m precision in a follow-up. This replay changed no simulation or scoring rules.
