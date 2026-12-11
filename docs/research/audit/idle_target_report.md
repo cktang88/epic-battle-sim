@@ -129,3 +129,51 @@ Every move is within 2-seed noise. The total illegitimate idle rises slightly be
 - Thermopylae's column-head jam (cause 3).
 - The targeting `farther` class: Cannae 0.9k, Waterloo 0.7-1.2k (4e Lanciers, 4e Leger). Trace whether
   `front_enemy` beats a nearer enemy because of the order_stick or ordered-target overrides.
+
+## 5. Fix: obj_next_k (on), cause 1 (commit b6facfb)
+
+Trace (Austerlitz s1, 09:00-13:50, 8.3k body-min at_objective). The bodies stood under their Attack-on-a-place
+order, not under the obj_done_k 4 hold (that hold counts as legitimate `hold`, so it was hidden). Three things
+kept the objective-taken step in leader_ai from re-tasking them:
+1. `planned` (~3.6k): any order still to come for the command or a superior skipped the step. Drouet and
+   Rivaud stood on Bernadotte's 09:00 place from 09:36 until his 12:20 order. Thiebault and Morand stood on
+   the Pratzen waiting for St-Hilaire's conditional 12:00 order.
+2. Leaderless commands (~3.4k): the corps' and columns' batteries (soult_arty, col2_arty, lannes_arty ...)
+   have no commander of their own, and leader_ai skipped them.
+3. busy_near hold (obj_done_k 4): every enemy near is engaged with friends, so the command holds.
+
+Fix, one switch `obj_next_k` (tuning.rs, doc and sources there): (a) instead of the busy hold, the command is
+sent on against the nearest engaged enemy, with obj_done_k 5's near-part aim: march to the guns. (b) A pending
+plan order no longer blocks the step; the order supersedes when it comes. (c) A leaderless command is sent on
+by the nearest commander above. Attested holds (Hold orders, reserves) are untouched. Sources: Soult off the
+Pratzen onto the Allied left (Duffy 1977 pp. 130-140; Goetz 2005 ch. 11; 30th Bulletin).
+
+Micro test `tests/obj_next.rs`: a division on its taken point, with the only enemy 500 m off at blows with a
+friend, plus a leaderless command. k0: they end 475 / 484 m from the foe. k1: 81 / 125 m.
+
+A/B at Austerlitz s1-2 (fid / illegit idle / at_objective / hold body-min):
+
+| config | fid | illegit | at_obj | hold |
+|---|---|---|---|---|
+| obj_done_k 6 (old) | 73.7 | 10748 | 8307 | 13120 |
+| obj_done_k 6 + obj_next_k 1 (new) | 72.5 | 3548 | 1535 | 11664 |
+| obj_done_k 3 | 72.9 | 10473 | 8222 | 14490 |
+| obj_done_k 3 + obj_next_k 1 | 72.8 | 5031 | 2626 | 20364 |
+
+Lowering obj_done_k alone does not touch the idle. Causes 1 and 2 above carry it.
+
+Smoke, 15 battles x s1-2. BSIM_EVAL_INV=1: **inv 0** in all 30 runs. `cargo test --release` passes.
+**at_objective 9320 -> 2368 body-min** (Austerlitz 8307 -> 1535, Hydaspes 397 -> 250, Thermopylae 43 -> 13).
+Illegit idle 22969 -> 13990. Mean fid 76.2 -> 77.1 (information).
+
+| battle | fid k0 -> k1 | traced (s1 objective events) |
+|---|---|---|
+| thermopylae | 85.2 -> 91.9 | The Greek rearguard (Spartiates, Thebans, Helots) goes on from its places against the Persian first division at 08:53-08:58: the last day's sortie into the wider pass (Hdt 7.223). |
+| hydaspes | 73.1 -> 77.8 | Alexander sends Cleitus and Ariston on against the elephants and the infantry 07:11-10:17, where before they held. hyd_d0900_ind_inf FAIL -> PASS (the crowding, Arrian 5.17). |
+| hastings | 64.5 -> 66.1 | The Franco-Flemish archers go on against Gyrth's wing at 13:17. |
+| austerlitz | 72.6 -> 71.4 | Bernadotte's divisions and the batteries go on. Within 2-seed noise. |
+| gaugamela | 83.6 -> 82.2 | The sarissophoroi go on against the Bactrian horse at 07:23 (Arrian 3.13). Noise. |
+| waterloo | 77.6 -> 78.4 | Durutte goes on against Saxe-Weimar at Papelotte at 14:35, and Milhaud's divisions against the centre at 15:50-16:07. k_counter_charge 4.0 -> 1.66. Its bad idle rose 1269 -> 1645 (hold, not at_objective). |
+
+Not in scope: the Pydna river guard is sent on into Perseus' horse (k_cav_never, silence_audit.md). It comes
+from obj_taken re-tasking that existed before, and is identical at k0 and k1.
