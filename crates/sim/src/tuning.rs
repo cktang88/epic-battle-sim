@@ -3054,6 +3054,25 @@ pub struct Tuning {
     /// which a body is tempted after routers): it takes the fugitives at hand first (Austerlitz s1-4 at 5:
     /// St-Hilaire's brigades held 12:28-13:10 beside the broken 3rd Column and stood to dark).
     pub obj_done_k: f32,
+    /// (obj_next_k) 1 = a command whose objective is taken goes on to the next task unless an attested
+    /// order holds it there; silence in the sources is not an order (WORKFLOW.md). Three changes to
+    /// obj_taken_k / obj_done_k, all in command.rs leader_ai:
+    /// (a) with every enemy within the commander's 1500 m look already engaged with friends, he sends it on
+    ///     against the nearest of those engaged enemies (near-part aim, obj_done_k 5), to strike that fight's
+    ///     flank or feed it, instead of holding it on the taken ground: "march to the guns". Soult's corps,
+    ///     having taken the Pratzen, wheeled south onto the flank and rear of the Allied left already
+    ///     fighting Davout (Duffy, Austerlitz 1805, 1977, pp. 130-140; Goetz, 1805: Austerlitz, 2005,
+    ///     ch. 11; 30th Bulletin of the Grande Armee, 3 Dec 1805).
+    /// (b) an order still to come in the scripted plan for it or a superior does not hold it on the taken
+    ///     ground: the plan's next order supersedes when it comes, and until then a pending order is not an
+    ///     order to stand (the plan_waits wait still governs leaders with no order or a hold).
+    /// (c) a command with no commander of its own (a corps' or column's guns) is sent on by the nearest
+    ///     commander above it, as obj_done_k does for a grouping parent: Soult "rushed his guns up behind
+    ///     the infantry" and they followed it (Duffy p. 130); the batteries stood on their first place 3-5 h.
+    /// 0 = old (Austerlitz s1, obj_done_k 6: 8.3k body-min 'at_objective' idle 09:00-13:50 -- Drouet and
+    /// Rivaud on Bernadotte's first place 09:36-12:20 waiting for his 12:20 order, Thiebault and Morand on
+    /// the Pratzen waiting for a conditional order, eight leaderless batteries never sent on).
+    pub obj_next_k: f32,
     /// (march_hold_k) 1 = the sup_hold_k halt extended from the attack march to every formed body
     /// marching under a move, withdraw or hold order (a body led back to its station, a recoil
     /// after a charge): held up by a formed friend standing across its way, it halts behind it and
@@ -3669,6 +3688,7 @@ impl Default for Tuning {
             refuge_safe_k: 1.0,
             obj_taken_k: 2.0,
             obj_done_k: 6.0,
+            obj_next_k: 1.0,
             march_hold_k: 1.0,
             step_room_k: 1.0,
             barred_hold_k: 1.0,

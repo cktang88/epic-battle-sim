@@ -1720,7 +1720,22 @@ impl World {
             if !self.cmds[c].arrived {
                 continue;
             }
-            let Some(l) = self.lead(c).cloned() else { continue };
+            // (obj_next_k) a command with no commander of its own (a corps' guns) is seen to by the
+            // nearest commander above it, for the objective-taken step only
+            let own = self.lead(c).is_some();
+            let l = if own || self.tun.obj_next_k < 1.0 {
+                self.lead(c).cloned()
+            } else {
+                let mut k = self.cmds[c].parent;
+                while let Some(x) = k {
+                    if self.lead(x).is_some() {
+                        break;
+                    }
+                    k = self.cmds[x].parent;
+                }
+                k.and_then(|x| self.lead(x).cloned())
+            };
+            let Some(l) = l else { continue };
             if !l.alive || l.fled {
                 continue;
             }
@@ -1737,7 +1752,7 @@ impl World {
             }
             let mut rng = self.rng(0x1EAD ^ c as u64, 3);
             // Flight (Darius at Issus/Gaugamela)
-            if l.spec.courage < 0.45 && near.0 < 250.0 {
+            if own && l.spec.courage < 0.45 && near.0 < 250.0 {
                 let p = (0.45 - l.spec.courage) * 0.9 * (1.0 + self.cmd_routing_frac(c));
                 if rng.chance(p) {
                     lead_of(&mut self.cmds[c]).unwrap().fled = true;
@@ -1794,7 +1809,7 @@ impl World {
             // (OrderKind::Attack); a place with no enemy left on it is no end to the attack the
             // commander ordered (the brigade stood on its objective for hours with the fight 1.5 km
             // off: Austerlitz s1, Valhubert's and Beker's brigades 09:32-14:00, formation_audit_report.md)
-            if self.tun.obj_taken_k > 0.0 && !planned && self.cmds[c].inbox.is_empty() && self.t - self.cmds[c].last_initiative_t > 600.0 {
+            if self.tun.obj_taken_k > 0.0 && (!planned || self.tun.obj_next_k >= 1.0) && self.cmds[c].inbox.is_empty() && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let done = self.cmds[c].order.as_ref().map(|o| o.distributed && o.ready_t <= self.t && o.spec.kind == OrderKind::Attack && matches!(o.spec.target, Some(Target::Pos(_)))).unwrap_or(false);
                 let par = self.cmds[c].parent.filter(|&p| {
                     self.lead(p).map(|pl| pl.alive && !pl.fled).unwrap_or(false) && self.cmds[p].order.as_ref().map(|o| o.spec.kind == OrderKind::Attack).unwrap_or(false)
@@ -1928,9 +1943,14 @@ impl World {
                             }
                         }
                         let mut busy_near = false;
+                        let mut best_busy = (1500.0f32, usize::MAX);
                         for (j, o) in self.els.iter().enumerate() {
                             if self.tun.obj_done_k >= 4.0 && o.side != side && o.fighting() && self.cmds[o.cmd].arrived && busy[j] {
-                                busy_near |= o.pos.dist(at) < 1500.0;
+                                let d = o.pos.dist(at);
+                                busy_near |= d < 1500.0;
+                                if d < best_busy.0 {
+                                    best_busy = (d, j);
+                                }
                                 continue;
                             }
                             if o.side != side && o.fighting() && self.cmds[o.cmd].arrived {
@@ -1939,6 +1959,16 @@ impl World {
                                     best = (d, j);
                                 }
                             }
+                        }
+                        // (obj_next_k) every enemy within his look engaged with friends, and no fugitives at hand
+                        // (obj_done_k 6 below): it goes to the nearest of those fights, at the part of the enemy
+                        // before it -- march to the guns -- rather than stand on the ground it took
+                        let fugitives = self.tun.obj_done_k >= 6.0 && els.iter().any(|&e| {
+                            let b = &self.els[e];
+                            self.els.iter().any(|o| o.side != side && o.present && o.men > 0.0 && o.state.fleeing() && !o.feigning && o.pos.dist(b.pos) < 120.0 + 0.5 * (b.width + o.width))
+                        });
+                        if self.tun.obj_next_k >= 1.0 && best.1 == usize::MAX && best_busy.1 != usize::MAX && !fugitives {
+                            best = best_busy;
                         }
                         if best.1 != usize::MAX {
                             let p = par.unwrap();
@@ -1961,10 +1991,7 @@ impl World {
                         // take the fugitives at hand before they stand (Austerlitz s1-4, obj_done_k 5: St-Hilaire's
                         // brigades held at 12:28-13:10 with broken and routing bodies of the 3rd Column 100-500 m
                         // off; Przybyszewski's column was taken almost whole about Sokolnitz)
-                        if self.tun.obj_done_k >= 6.0 && (gone_foe || busy_near || clear) && els.iter().any(|&e| {
-                            let b = &self.els[e];
-                            self.els.iter().any(|o| o.side != side && o.present && o.men > 0.0 && o.state.fleeing() && !o.feigning && o.pos.dist(b.pos) < 120.0 + 0.5 * (b.width + o.width))
-                        }) {
+                        if (gone_foe || busy_near || clear) && fugitives {
                             continue;
                         }
                         // (obj_done_k >= 2) the enemy it was sent against is gone and none stands within the
@@ -1999,6 +2026,9 @@ impl World {
                         }
                     }
                 }
+            }
+            if !own {
+                continue;
             }
             if idle && !(planned && self.tun.plan_waits > 0.0) && near.1 != usize::MAX && near.0 < 1500.0 && self.t - self.cmds[c].last_initiative_t > 600.0 {
                 let enemy = &self.els[near.1];
