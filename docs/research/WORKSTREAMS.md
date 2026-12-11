@@ -15,6 +15,7 @@ open items are in Handoffs.
 | W6 (cloud) | disorder_k follow-up: trace Hastings -7.9 and Cynoscephalae -6.6, fix generally | cannae_exchange_report.md (new section) |
 | W4 (cloud) | Zama horse fight: Laelius loses it; Numidians destroyed rather than driven off, so nothing reaches the veterans' rear | army_break_report.md (new section) |
 | W11 (cloud) | Agincourt 83.0 -> 72.2 under router_geo_k: trace, fix cause (not the switch) | audit/pharsalus_drop_report.md s6 |
+| W12 (cloud) | Thermopylae: blocks rigid and interpenetrating, no flank lapping where ground allows; check pass width vs Hdt. 7.176 | audit/lap_overlap_report.md |
 
 | W7 (cloud) | Units wiggle (facing oscillates) and lines stand sawtooth: metric, cause, general fix | audit/facing_jitter_report.md |
 | W8 (cloud) | Visual defect audit of all 15 battles: ranked defect table, top-3 metrics added to eval | audit/visual_defects.md |
