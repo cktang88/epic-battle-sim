@@ -1875,6 +1875,11 @@ pub struct Tuning {
     /// roman_legionary, gallic_warrior, iberian_scutarius, libyan_heavy) are affected. Level 1 is the candidate
     /// (micro test crates/sim/tests/strike_room.rs: hastati losses to Gauls in a 0.8 m
     /// deep mass x0.73 over 5 min; army_break_report.md, Build-it-right pass 4). Levels 2-3 stay off. Held: see army_break_report.md, Build-it-right pass 5.
+    /// On (level 1) since the crescent-yield trace (docs/research/audit/cannae_yield_report.md): at 0 the
+    /// Gauls' push counted every 0.8 m file of their mass (41.7 pushing men on 17 m against the hastati's
+    /// 18.5), so the 64 ranks of hastati and principes (lat_lean_k) lost the shove 51 to 59 and the
+    /// crescent never gave a metre (Cannae s1: zero contests lost by the crescent 07:00-08:15; its front
+    /// moved 40 m toward the Romans). Polybius 3.115.5-7 [V]. Micro test tests/crescent_yield.rs.
     pub strike_room_k: f32,
     /// (pack_push_k) 1 = packing (press_k) takes a foot body's arm room, its blows, but not its weight
     /// in the shove: `melee_power`'s push leaves out the crowd factor (1 - packed). The half (b) of
@@ -3622,7 +3627,7 @@ impl Default for Tuning {
             lat_mixed_k: 1.0,
             klisis_k: 1.0,
             near_level_k: 1.0,
-            strike_room_k: 0.0,
+            strike_room_k: 1.0,
             pack_push_k: 1.0,
             sf_locked_k: 0.0,
             rear_hold_k: 1.0,

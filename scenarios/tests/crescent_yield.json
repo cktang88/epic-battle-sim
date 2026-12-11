@@ -1,0 +1,94 @@
+{
+ "name": "Micro: a deep Roman column presses a thinner Gallic line (crescent yield)",
+ "description": "Crescent-yield test (crates/sim/tests/crescent_yield.rs; docs/research/audit/cannae_yield_report.md). The Gallic line at Cannae, 24 ranks in a 0.8 m deep mass as in scenarios/cannae.json, holds; a legion column of 32 ranks at the 1.8 m Roman file (Polybius 18.30.6-8 [V]; 3.113.3 'many times deeper than their front') attacks it on the same 40 m of front. Polybius 3.115.5-7 [V]: the Celts and Iberians stood a short time, then 'overpowered by the weight of the heavy-armed lines' gave way; Livy 22.47.5 [V]: the wedge 'too thin and therefore weak' was driven in. The Gauls' long sword is 'only fit for a slash, and that at a distance' (Polybius 3.114.2-3 [V]): strike_w 1.8 m in ancient.json.",
+ "libraries": [
+  "ancient"
+ ],
+ "era": "ancient",
+ "start": "08:00",
+ "duration_h": 0.5,
+ "dt": 2,
+ "map": {
+  "width": 1200,
+  "height": 1200,
+  "cell": 20
+ },
+ "sides": [
+  {
+   "id": "g",
+   "name": "Gauls",
+   "retreat_bearing": 0
+  },
+  {
+   "id": "r",
+   "name": "Romans",
+   "retreat_bearing": 180
+  }
+ ],
+ "oob": [
+  {
+   "id": "gauls",
+   "name": "Gauls",
+   "side": "g",
+   "leader": {
+    "name": "Chief",
+    "skill": 0.5
+   },
+   "experience": 0.5,
+   "motivation": 0.5,
+   "units": [
+    {
+     "type": "gallic_warrior",
+     "count": 1,
+     "men": 1200,
+     "name": "Gauls",
+     "at": [
+      600,
+      560
+     ],
+     "facing": 180,
+     "formation": "deep_mass",
+     "ranks": 24
+    }
+   ],
+   "initial": {
+    "kind": "hold",
+    "immediate": true
+   }
+  },
+  {
+   "id": "rom",
+   "name": "Hastati",
+   "side": "r",
+   "leader": {
+    "name": "Tribune",
+    "skill": 0.6
+   },
+   "experience": 0.6,
+   "motivation": 0.5,
+   "units": [
+    {
+     "type": "roman_legionary",
+     "count": 1,
+     "men": 704,
+     "name": "Hastati",
+     "at": [
+      600,
+      700
+     ],
+     "facing": 0,
+     "formation": "manipular",
+     "ranks": 32
+    }
+   ],
+   "initial": {
+    "kind": "attack",
+    "target": "gauls",
+    "deploy": "keep",
+    "pace": "walk",
+    "immediate": true
+   }
+  }
+ ],
+ "checkpoints": []
+}
