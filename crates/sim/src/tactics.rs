@@ -4,7 +4,7 @@
 //! disobedient pursuit, feigned flights and elephant rampages.
 
 use crate::data::{FireMode, Kind};
-use crate::geom::{aspect_obb, wrap_angle, Aspect, V2};
+use crate::geom::{aspect_obb, wrap_angle, Aspect, Obb, V2};
 use crate::scenario::AttackStyle;
 use crate::world::*;
 use crate::fmath::DetMath;
@@ -16,23 +16,28 @@ use crate::fmath::DetMath;
 pub(crate) const TURN_DRESS_S: f32 = 20.0;
 /// (turn_commit_k) A formed body this close to its place steps there keeping its front.
 pub(crate) const STEP_KEEP_M: f32 = 10.0;
+/// (flee_clear_k) Look equally far for enemies on the original bearing and both detours.
+const FLIGHT_LOOK_M: f32 = 300.0;
 
 impl World {
     /// (fug_interval_k) The way a fugitive body takes past a formed friend across its line of flight:
-    /// round that friend's nearer flank into the interval beside it, not through its ranks. A
+    /// round the nearer clear flank into the interval beside it, not through its ranks. A
     /// formed body that sees fugitives coming keeps them out (Polybius 15.13.9 [V]: Hannibal "did
     /// not allow the survivors in their flight to mix with his own men", levelling spears, so that
     /// they "were obliged to retreat towards the wings and the open ground beyond", 15.13.10), and
     /// lines were drawn up with intervals for the men in front to fall back through (Livy
     /// 8.8.9-12 [V]). Looks one run of 30 s ahead (100 m at a fugitive's 3.3 m/s). `away` is
-    /// returned unchanged when no formed friend stands across it or the way round would turn the
-    /// fugitives back toward the enemy.
+    /// unchanged when the whole front can run straight through. A detour can take them along
+    /// the line, never back towards the enemy.
     pub fn interval_heading(&self, i: usize, away: V2) -> V2 {
         let e = &self.els[i];
-        let (a, look) = (e.pos, 100.0);
-        let b = a + away * look;
-        let mut best: Option<(f32, usize)> = None;
-        self.grid.query(a, look + self.grid.max_r, |j| {
+        let me = self.obb_of(i);
+        let (side, look) = (away.perp(), 100.0);
+        // Project the ground ahead onto the line across the flight. An outer file can run
+        // through a friend's ranks even once the centre has passed its flank, so allow the
+        // full frontage on the flight bearing (cannae_yield_report.md §6).
+        let mut spans = Vec::new();
+        self.grid.query(e.pos, look + me.radius(), |j| {
             let j = j as usize;
             let o = &self.els[j];
             if j == i || o.side != e.side || !o.active() || o.state.fleeing() {
@@ -42,19 +47,97 @@ impl World {
             if f.file_w >= 2.0 || f.all_round {
                 return;
             }
-            if let Some((t0, _)) = self.obb_of(j).seg_span(a, b) {
-                if t0 > 0.0 && best.map(|x| t0 < x.0).unwrap_or(true) {
-                    best = Some((t0, j));
+            let b = self.obb_of(j);
+            let rel = b.c - e.pos;
+            let front = rel.dot(away) - b.proj_extent(away);
+            let lat = rel.dot(side);
+            let half = b.proj_extent(side) + me.hw;
+            if front > look + me.hd || lat.abs() > look + half {
+                return;
+            }
+            // One tip of an oblique line can already lie behind us. It still bars the
+            // way if we are closing on it and the swept frontage crosses its ranks.
+            if front <= 0.0 {
+                let flight = Obb { fwd: away, right: side, ..me };
+                let sweep = Obb { c: e.pos + away * (0.5 * look), hd: me.hd + 0.5 * look, ..flight };
+                if b.contains(e.pos) || flight.gap_axis(&b).1.dot(away) >= 0.0 || sweep.gap(&b) >= 0.0 {
+                    return;
                 }
             }
+            spans.push((lat - half, lat + half, front));
         });
-        let Some((_, j)) = best else { return away };
-        let o = self.obb_of(j);
-        let (u, _) = o.local(a);
-        let side = if u >= 0.0 { 1.0 } else { -1.0 };
-        let aim = o.c + o.right * (side * (o.hw + 0.5 * e.width + 2.0));
-        let h = (aim - a).norm();
-        if h.dot(away) > 0.0 { h } else { away }
+        // Adjacent blocks with less than a frontage between them form one obstacle. Take
+        // the nearer end of the span across our path, leaving a genuine interval open.
+        spans.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        let mut spans = spans.into_iter().peekable();
+        while let Some((lo, mut hi, mut front)) = spans.next() {
+            while let Some((_, end, near)) = spans.next_if(|s| s.0 < hi) {
+                hi = hi.max(end);
+                front = front.min(near);
+            }
+            if lo < 0.0 && hi > 0.0 {
+                // When neither end is in sight, keep the last step's lateral direction.
+                // Otherwise each newly visible block can send them back the way they came.
+                let drift = e.vel.dot(side);
+                let take_lo = if -lo > look && hi > look && drift != 0.0 { drift < 0.0 } else { -lo <= hi };
+                // Clear the flank before reaching the near face. A turning corner can
+                // reach one half-diagonal ahead. If already closer, move along the face.
+                let forward = away * (front - me.radius()).max(0.0);
+                let flank = |lat| (side * lat + forward).norm();
+                let (near, far) = if take_lo { (lo, hi) } else { (hi, lo) };
+                let first = flank(near);
+                // Keep clear_flight's open ground when the nearer wing leads into an enemy.
+                // A shorter enemy horizon here can send them back and forth at its edge.
+                if self.tun.flee_clear_k > 0.0 {
+                    let foes = self.flight_foes(i);
+                    let clear = |h| Self::flight_clearance(e.pos, h, &foes);
+                    let reach = clear(first);
+                    if reach < FLIGHT_LOOK_M && reach < clear(away) {
+                        let other = flank(far);
+                        if clear(other) > reach {
+                            return other;
+                        }
+                    }
+                }
+                return first;
+            }
+        }
+        away
+    }
+
+    fn flight_foes(&self, i: usize) -> Vec<Obb> {
+        let e = &self.els[i];
+        let a = e.pos;
+        let pad = 0.5 * e.width.min(60.0) + 10.0;
+        let mut foes = Vec::new();
+        self.grid.query(a, FLIGHT_LOOK_M + self.grid.max_r, |j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if o.side == e.side || !o.fighting() || o.men <= 0.0 || !o.present {
+                return;
+            }
+            let mut b = self.obb_of(j);
+            if b.c.dist(a) > FLIGHT_LOOK_M + b.hw + b.hd + pad {
+                return;
+            }
+            b.hw += pad;
+            b.hd += pad;
+            foes.push(b);
+        });
+        foes
+    }
+
+    fn flight_clearance(a: V2, h: V2, foes: &[Obb]) -> f32 {
+        let end = a + h * FLIGHT_LOOK_M;
+        let mut clear = FLIGHT_LOOK_M;
+        for b in foes {
+            if let Some((t0, _)) = b.seg_span(a, end) {
+                // (within its reach already: it shuts only the ways toward the body)
+                let t0 = if t0 <= 0.0 && h.dot(b.c - a) <= 0.0 { 1.0 } else { t0 };
+                clear = clear.min(t0 * FLIGHT_LOOK_M);
+            }
+        }
+        clear
     }
 
     /// (flee_clear_k) The heading fugitive body i runs on: of 16 bearings round `safe` (the line to
@@ -64,25 +147,8 @@ impl World {
     /// With no formed enemy within reach it is `safe` itself. Where every way is shut the least shut
     /// is taken: the fugitives press on into the enemy and are cut down there.
     pub fn clear_flight(&self, i: usize, safe: V2, threat: V2) -> V2 {
-        const LOOK: f32 = 300.0;
-        let e = &self.els[i];
-        let a = e.pos;
-        let pad = 0.5 * e.width.min(60.0) + 10.0;
-        let mut foes: Vec<crate::geom::Obb> = Vec::new();
-        self.grid.query(a, LOOK + self.grid.max_r, |j| {
-            let j = j as usize;
-            let o = &self.els[j];
-            if o.side == e.side || !o.fighting() || o.men <= 0.0 || !o.present {
-                return;
-            }
-            let mut b = self.obb_of(j);
-            if b.c.dist(a) > LOOK + b.hw + b.hd + pad {
-                return;
-            }
-            b.hw += pad;
-            b.hd += pad;
-            foes.push(b);
-        });
+        let a = self.els[i].pos;
+        let foes = self.flight_foes(i);
         if foes.is_empty() || safe.len2() < 1e-6 {
             return safe;
         }
@@ -92,16 +158,8 @@ impl World {
             // 0, +22.5, -22.5, +45, ... deg: ties keep the bearing nearer the line of safety
             let off = ((k + 1) / 2) as f32 * if k % 2 == 1 { 1.0 } else { -1.0 } * std::f32::consts::PI / 8.0;
             let h = V2::from_bearing(b0 + off);
-            let end = a + h * LOOK;
-            let mut clear = LOOK;
-            for b in &foes {
-                if let Some((t0, _)) = b.seg_span(a, end) {
-                    // (within its reach already: it shuts only the ways toward the body)
-                    let t0 = if t0 <= 0.0 && h.dot(b.c - a) <= 0.0 { 1.0 } else { t0 };
-                    clear = clear.min(t0 * LOOK);
-                }
-            }
-            let score = h.dot(safe) + 0.5 * h.dot(threat) + 3.0 * clear / LOOK;
+            let clear = Self::flight_clearance(a, h, &foes);
+            let score = h.dot(safe) + 0.5 * h.dot(threat) + 3.0 * clear / FLIGHT_LOOK_M;
             if score > best.0 + 1e-4 {
                 best = (score, h);
             }
