@@ -57,3 +57,35 @@ counts the whole lane as disordered when a wide router is a few metres into a na
 (already built and sourced: the share is the overlap area over the body's box) fixes that generally.
 
 ## 4. Fix
+`router_geo_k` 1, Pharsalus seeds 1-8: Pompey wins 1 (defaults: 3; seeds 1, 4, 7), score 80.1 (level 2: 79.6).
+
+15 x 2 smoke on 3c06952 with BSIM_EVAL_INV=1, defaults against `router_geo_k` 1 (score is information):
+
+| | agin | aust | cann | cowp | cyno | gaug | hast | hyda | leuc | mara | phar | pydn | ther | wate | zama | mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| default | 67.4 | 57.1 | 70.6 | 66.5 | 79.8 | 69.8 | 64.5 | 68.2 | 66.4 | 84.6 | 72.1 | 77.2 | 76.0 | 66.7 | 68.6 | 70.37 |
+| geo 1 | 69.1 | 60.1 | 69.9 | 67.0 | 71.5 | 76.4 | 61.2 | 63.6 | 65.9 | 80.3 | 78.7 | 74.8 | 80.5 | 70.3 | 68.6 | 70.53 |
+
+Invariants (`INV` lines):
+- Defaults: 2 of 30 runs violate (Cynoscephalae s2 friend_ovl 1 and friend_xcross 1; Waterloo s1 fug_in 5). These
+  are on main already, not this change.
+- `router_geo_k` 1: 1 of 30 (Waterloo s2 enemy_in 1, onset "turn"). This one is new with the switch.
+
+**Not flipped.** The brief requires 0 violations. `router_geo_k` is also the C2 workstream's switch (WORKSTREAMS.md
+row C2), held off earlier over Agincourt (-3.3, French win 4 of 8 with `lead_size_k`) and Leuctra (-5.2) at 24 seeds.
+Under the adoption rule it should go on once:
+1. Waterloo s2's turn into an enemy is traced (one pair-minute);
+2. Cynoscephalae (-8.3) and Hydaspes (-4.6) at 2 seeds are checked at 8 seeds and traced if they hold.
+
+That is C2's item. This report gives it the Pharsalus case: the old share over-counts a wide router in a narrow
+body (0.60 against 0.25 measured).
+
+## 5. Open (not this item)
+
+- The infantry line fight is about even, so Caesar's first line routs 8-12 cohorts before 08:30 in every seed, and
+  Caesarian dead are about 3,100 at the median against the sources' 200-1,200 (BC 3.99; Appian BC 2.82). Caesar's
+  veterans hit at q 1.12 against Pompey's 1.02, roughly a 10% edge on half the men. What should make the line hold
+  is unowned.
+- The scenario's stand-in for Caesar's horse "giving ground a little" (BC 3.93.3) is a rout (checkpoint
+  cae_cav_gives_ground: 30% routing). That sends the horse through its own fourth line as fugitives. A drilled
+  withdrawal through the intervals (Livy 8.8.9-12) would cost the cohorts nothing.
