@@ -1837,7 +1837,11 @@ pub struct Tuning {
     pub impact_rel_k: f32,
     /// (recharge_k) 1 = foot that has struck an enemy body in a charge (impact) does not charge that
     /// body again at the run within a bout's lull (bout_lull_s): it follows it up at its marching
-    /// pace and closes at the walk. A charge is one rush (du Picq: its effect is moral, at the moment
+    /// pace and closes at the walk. 1 (default) counts from impact. 2 counts from the last hand
+    /// contact of that rush (Sabin, JRS 90, 2000, pp. 14-16). Held pending the lap_open audit
+    /// (cynoscephalae_recharge_report.md). Cynoscephalae s4: Legio II triarii 9 struck Right phalanx 4 at
+    /// t=1012, still fought it at 1152 and broke it "before contact" at 1154 when the gap opened.
+    /// A charge is one rush (du Picq: its effect is moral, at the moment
     /// of the onset); a body giving ground before it is followed, not charged anew each time it steps
     /// back. 0 = old: re-closing on a foe stepping back after a bout was a fresh charge at the run
     /// (Cowpens s1, the 7th Foot's company: 25 impacts on a retiring militia battalion in 4 min).

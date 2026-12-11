@@ -360,8 +360,9 @@ pub struct Element {
     /// (falter_once_k) The enemy body this one last faltered short of, and when.
     pub falter_tgt: u32,
     pub falter_t: f32,
-    /// (recharge_k) The enemy body this one last struck in a charge (impact), and when.
+    /// (recharge_k) The enemy body this one last struck in a charge.
     pub impact_tgt: u32,
+    /// Time of that impact, or at recharge_k 2 the last hand contact continuing the same rush.
     pub impact_t: f32,
     /// Total pressure all enemies in contact put on this body (this tick / last tick): the weight of
     /// several bodies pressing one front adds up (Polybius 3.113-115, the deepened legions at Cannae).

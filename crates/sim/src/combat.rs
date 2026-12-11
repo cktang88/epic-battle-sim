@@ -2936,8 +2936,16 @@ impl World {
         }
         self.els[a].contact_w.push((b as u32, asp_a as u8, w));
         self.els[b].contact_w.push((a as u32, asp_b as u8, w));
-        for (k, &x) in [a, b].iter().enumerate() {
+        // (recharge_k 2) Time spent fighting the same body cannot also be the lull
+        // that readies another charge. Standoffs and lulls never reach melee_pair.
+        let fighting = !self.els[a].state.fleeing() && !self.els[b].state.fleeing();
+        for (k, (x, y)) in [(a, b), (b, a)].into_iter().enumerate() {
             let e = &mut self.els[x];
+            if self.tun.recharge_k >= 2.0 && fighting && e.kind == Kind::Infantry
+                && e.impact_tgt == y as u32 && self.t - e.impact_t < self.tun.bout_lull_s
+            {
+                e.impact_t = self.t;
+            }
             let want = (w / e.width.max(1.0)).clamp(0.0, 1.0);
             let got = want.min((1.0 - e.engaged_share).max(0.0));
             e.engaged_share += got;

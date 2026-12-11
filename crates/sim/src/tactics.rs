@@ -4324,8 +4324,8 @@ impl World {
             e.goal_facing = e.axis;
             return;
         }
-        // (recharge_k) foot that has struck this body in a charge within a bout's lull has spent its
-        // rush: it follows it up at its marching pace, and runs in again only after the lull
+        // (recharge_k) Foot follows up at its marching pace until a full lull
+        // after impact (1) or the last hand contact of this rush (2, melee_pair).
         let rush_spent = self.tun.recharge_k > 0.0
             && kind == Kind::Infantry
             && self.els[i].impact_tgt == j as u32
