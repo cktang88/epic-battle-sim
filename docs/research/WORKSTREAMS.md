@@ -19,7 +19,7 @@ open items are in Handoffs.
 
 | W7 (cloud) | Units wiggle (facing oscillates) and lines stand sawtooth: metric, cause, general fix | audit/facing_jitter_report.md |
 | W9 (cloud) | Skirmishers do not fall back, and retire through their own line in a clump (Cannae slingers, velites): metric, trace, withdraw-through-gaps rule, micro test | audit/skirmisher_report.md |
-| W10 (cloud) | Cannae Gallic/Iberian centre is not pushed back (the crescent never turns concave): yield metric, push/pressure root cause, micro test | audit/cannae_yield_report.md |
+| W15 (cloud) | Cannae: centre breaks after a short yield instead of bending a few hundred m; Libyans late on the flanks | audit/cannae_yield_report.md |
 
 Queue (next items, one worker each):
 - Zama: an elephant charges Laelius (W4 open item; army_break_report.md). Blown horse cut down in contact was handed to W14.
@@ -46,6 +46,7 @@ Queue (next items, one worker each):
 | C5 movement, facing, formation (coordinator's agent) | On: sq_rect_k, cav_overlap_k, charge_screen_k, frame_k 1, axis_keep_k, reshape_occ_k (new), refuge_safe_k. Deleted: pin_behind_k, frame_k level 2. Bugs fixed: keep_dress_k never ran with keep_arr_k; reshape_to judged beasts by box. Open: keep_arr_k (Cynoscephalae -8), keep_dress_k (1 inv), routed body held in melee inside a formed enemy (Gaugamela s2, Cynoscephalae s1), Austerlitz turn (4th Column staying power, Columns marching past the villages, obj_taken ignoring a newer parent order). audit/switch_debug_movement_report.md |
 | W2 Leuctra collapse | Culprit face_k (correct: it faces the extending mora about). nerve_state_k then let a disordered front never break; fixed with disorder_k on (Plut. Pel. 23.2). Smoke 15x2 sum +26.5, inv 0. Open: Hastings -7.9, Cynoscephalae -6.6. 0460289, cannae_exchange_report 22 |
 | W3 Pharsalus drop | Not a regression: Pharsalus has two outcomes and the 4-seed sample moved (24 seeds: Pompey wins 5 with slope_phys_k, 7 without). Real cause traced: Caesar's horse routing through the fourth-line cohorts counts 0.60 of a cohort disordered where 0.25 is overlapped; router_geo_k 1 fixes it (s1-8 80.1). Not flipped: inv. 15315ed, audit/pharsalus_drop_report.md |
+| W10 | Cannae crescent yield (daec782): strike_room_k on (Polyb. 3.114, 18.30), crescent concave by 08:20; centre then breaks through, Cannae 64.9->57.4 (2 seeds), follow-up W15 | cannae_yield_report.md |
 | W4 | Zama horse, partly done (5e1eacd): horse_return un-ignored and passing, cav_overlap corner weight bug fixed, Carthaginian horse quality 0.5 (App. Hann. 59, Polyb. 15.3.5); smoke 71.84->72.91, inv 0. Zama +0.4, k_cav_away/k_cav_rear still fail | army_break_report.md |
 | W8 | Visual defect audit (21a3764): ranked visual_defects.md, counters detached/flee_into/offmap/thin in realism_audit.py; viewer stale-label bug found, fixed by coordinator | visual_defects.md |
 | W6 | disorder_k breaks right (Hastings, Cynoscephalae); real cause was army break while the chief's division unbeaten: chief_wing_k 1 (bd8e97a), smoke sum +13.6, none lower, inv 0 | cannae_exchange_report.md s23 |
