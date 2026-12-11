@@ -70,6 +70,7 @@ their items, and everything below is future work for a later session, one worker
 | Combined switches (coordinator) | Group 1 + footing on by default (70fa4d7): mean 78.6 -> 79.5. Everything on at once: -41. audit/combined_switches_report.md |
 
 ## Handoffs (found by one session, belongs to another or to nobody yet)
+- (from W12 to W17/coordinator) tests/horse_return.rs `recall_comes_on_the_rear` fails on main db4f8eb without lap_wheel_k (passed on e387e9d): came in with the commits after e387e9d (obj_next_k on?).
 - (from W12, unowned) Flip lap_wheel_k: at 1, tests/second_front.rs fails (the frontal mass laps the legion, which breaks at 804 s with or without second_front_k). Check the layout against BG 1.25 or the wrap's extent at low cohesion, then flip. lap_overlap_report.md.
 - (from W12 to W11) Agincourt s2 turned French under lap_wheel_k (the English battles now lap the French columns): check that a lapping wing does not open the line it came from. lap_overlap_report.md.
 - (from W12 to W9) Open-order bodies intermingle in melee: `enemy_ovl` 10^4-10^6 m2 s at Cannae, Cynoscephalae, Pharsalus (velites with slingers, loose horse on loose foot). occ_pair allows it by design; decide whether skirmishers in hand contact should hold ground.
