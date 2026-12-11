@@ -7,7 +7,11 @@
 //! screen is held in a skirmish fight when the formed foot comes on (Cannae seed 1: the Balearic
 //! slingers, locked hand to hand with the velites, never ran the evasion and were overrun).
 
-fn scenario() -> String {
+use battlesim::scenario::{OrderKind, OrderSpec, Target};
+use battlesim::world::Act;
+use battlesim::World;
+
+fn scenario(enemy_screen: &str, enemy_form: &str) -> String {
     let cmd = |id: &str, side: &str, ty: &str, form: &str, ranks: u32, y: f32, facing: f32, init: &str| {
         format!(
             r#"{{"id":"{id}","name":"{id}","side":"{side}","leader":{{"name":"{id} leader","skill":0.6}},"experience":0.6,"motivation":0.3,"rest":0.9,
@@ -21,7 +25,7 @@ fn scenario() -> String {
         "oob":[{},{},{},{}],"checkpoints":[]}}"#,
         cmd("screen", "a", "balearic_slinger", "skirmish", 10, 1250.0, 0.0, r#"{"kind":"skirmish","target":"vel","immediate":true}"#),
         cmd("line", "a", "greek_hoplite", "hoplite_phalanx", 8, 1450.0, 0.0, r#"{"kind":"hold","immediate":true}"#),
-        cmd("vel", "b", "velites", "skirmish", 10, 1200.0, 180.0, r#"{"kind":"skirmish","target":"screen","immediate":true}"#),
+        cmd("vel", "b", enemy_screen, enemy_form, 10, 1200.0, 180.0, r#"{"kind":"skirmish","target":"screen","immediate":true}"#),
         cmd("foe", "b", "greek_hoplite", "hoplite_phalanx", 8, 950.0, 180.0, r#"{"kind":"attack","target":"line","immediate":true}"#),
     )
 }
@@ -40,7 +44,7 @@ struct Out {
 }
 
 fn run(k: f32) -> Out {
-    let mut w = battlesim::World::from_json(&scenario()).unwrap();
+    let mut w = World::from_json(&scenario("velites", "skirmish")).unwrap();
     w.tun.skirm_retire_k = k;
     let s = w.els.iter().position(|e| e.name == "screen").unwrap();
     let l = w.els.iter().position(|e| e.name == "line").unwrap();
@@ -82,4 +86,124 @@ fn screen_retires_behind_its_line() {
     // it goes round the line's flank (no interval in a single block), never standing on its ground
     assert_eq!(on.own_s, 0.0, "the screen never stands on its own line's ground");
     assert!(on.end_behind_m > 0.0, "the screen stays behind its line: {:.0} m", on.end_behind_m);
+}
+
+// The hoplites have come within charge distance. Keep the other screen out of the way.
+fn threatened_screen(enemy_screen: &str, enemy_form: &str) -> (World, usize) {
+    let mut w = World::from_json(&scenario(enemy_screen, enemy_form)).unwrap();
+    w.tun.skirm_retire_k = 1.0;
+    let s = w.els.iter().position(|e| e.name == "screen").unwrap();
+    let f = w.els.iter().position(|e| e.name == "foe").unwrap();
+    let v = w.els.iter().position(|e| e.name == "vel").unwrap();
+    let l = w.els.iter().position(|e| e.name == "line").unwrap();
+    w.els[f].pos.y = w.els[s].pos.y - w.tun.inf_charge_dist;
+    w.els[l].pos.y = w.els[s].pos.y + 100.0; // formed foe stays nearby after the screen re-forms
+    w.els[v].pos.x += 500.0;
+    w.execute_orders();
+    w.rebuild_grid();
+    w.perceive();
+    (w, s)
+}
+
+#[test]
+fn spent_screen_still_retires_round_its_line() {
+    let (mut w, s) = threatened_screen("velites", "skirmish");
+    w.els[s].ammo.fill(0.0);
+    assert_eq!(w.max_range(s), 0.0);
+    assert_eq!(w.skirm_reload_s(s), 0.0);
+    w.decide();
+    let e = &w.els[s];
+    assert!(e.skirm_gate.is_some(), "spent screen has no route round its line");
+    assert_eq!(e.skirm_gate, Some(e.goal));
+    assert_eq!(e.act, Act::Evading);
+}
+
+fn check_retreat_orders(reformed: bool) {
+    for kind in [OrderKind::Withdraw, OrderKind::LeaveField, OrderKind::Feint] {
+        let (mut w, s) = threatened_screen("velites", "skirmish");
+        w.decide();
+        assert!(w.els[s].skirm_gate.is_some());
+        if reformed {
+            // Complete both legs without simulating the rest of the fight.
+            for _ in 0..2 {
+                w.els[s].pos = w.els[s].goal;
+                w.movement_phase();
+                w.rebuild_grid();
+                w.perceive();
+                w.decide();
+            }
+            assert_eq!(w.els[s].act, Act::Idle);
+            assert!(w.els[s].skirm_back.is_some() && w.els[s].skirm_gate.is_none());
+        }
+        let order = OrderSpec { kind, target: Some(Target::Pos([1000.0, 1800.0])), ..Default::default() };
+        w.set_order(w.els[s].cmd, order, true);
+        w.execute_orders();
+        let goal = w.els[s].goal;
+        w.decide();
+        let e = &w.els[s];
+        assert_eq!(e.goal, goal, "{kind:?}");
+        assert_eq!(e.act, Act::Moving, "{kind:?}");
+        assert!(e.skirm_back.is_none() && e.skirm_gate.is_none());
+    }
+}
+
+#[test]
+fn retreat_orders_replace_the_route_to_the_gate() {
+    check_retreat_orders(false);
+}
+
+#[test]
+fn retreat_orders_release_a_reformed_screen() {
+    check_retreat_orders(true);
+}
+
+fn touch_screen(w: &mut World, s: usize, other: &str) {
+    let j = w.els.iter().position(|e| e.name == other).unwrap();
+    w.els[j].pos.x = w.els[s].pos.x;
+    w.els[j].pos.y = w.els[s].pos.y - 0.5 * (w.els[s].depth + w.els[j].depth) - 0.5;
+    w.rebuild_grid();
+    w.perceive();
+    assert!(w.els[s].contacts.iter().any(|c| c.0 as usize == j));
+}
+
+#[test]
+fn retreat_orders_continue_a_break_from_light_foot() {
+    for kind in [OrderKind::Withdraw, OrderKind::LeaveField, OrderKind::Feint] {
+        let (mut w, s) = threatened_screen("velites", "skirmish");
+        touch_screen(&mut w, s, "vel");
+        w.decide();
+        assert_eq!(w.els[s].act, Act::Evading);
+        assert!(w.els[s].skirm_gate.is_some());
+        let order = OrderSpec { kind, target: Some(Target::Pos([1000.0, 1800.0])), ..Default::default() };
+        w.set_order(w.els[s].cmd, order, true);
+        w.execute_orders();
+        let goal = w.els[s].goal;
+        let start = w.els[s].pos;
+        // Contact can last longer than the tick on which the order arrives.
+        for _ in 0..6 {
+            w.step();
+            assert_eq!(w.els[s].act, Act::Moving, "{kind:?}");
+            assert_eq!(w.els[s].goal, goal);
+            assert!(w.els[s].skirm_gate.is_none());
+        }
+        assert!(w.els[s].pos.dist(goal) < start.dist(goal), "{kind:?}");
+        assert!(w.els[s].contacts.is_empty());
+        assert!(w.els[s].skirm_back.is_none());
+    }
+}
+
+#[test]
+fn formed_foot_and_horse_can_pin_a_retiring_screen() {
+    for (ty, form, blocker) in [("velites", "skirmish", "foe"), ("numidian_cav", "cav_loose", "vel")] {
+        let (mut w, s) = threatened_screen(ty, form);
+        w.decide();
+        assert!(w.els[s].skirm_gate.is_some());
+        touch_screen(&mut w, s, blocker);
+        let order = OrderSpec { kind: OrderKind::Withdraw, target: Some(Target::Pos([1000.0, 1800.0])), ..Default::default() };
+        w.set_order(w.els[s].cmd, order, true);
+        w.execute_orders();
+        w.decide();
+        assert_eq!(w.els[s].act, Act::Melee, "{blocker}");
+        assert!(w.els[s].skirm_back.is_none());
+    }
 }

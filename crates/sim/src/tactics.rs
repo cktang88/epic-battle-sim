@@ -457,6 +457,15 @@ impl World {
         })
     }
 
+    /// A screen remains missile foot after its last cast (Polybius 3.113-114). With no cast
+    /// left to finish, skirm_reload_s is zero and the withdrawal threshold is charge distance.
+    fn missile_screen(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        e.kind == Kind::Infantry
+            && (self.reg.unit_types[e.ut].skirmisher || self.reg.formations[e.form].file_w >= 2.0)
+            && self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].range > 0.0)
+    }
+
     /// (skirm_retire_k) Is body i loose-order missile foot (a skirmisher, or foot in loose order
     /// with missiles) that formed close-order foot is coming on at? Then its route back: a gate
     /// just before its own line (the nearest formed friends behind it, and those level with
@@ -468,11 +477,7 @@ impl World {
     /// elephants or chariots, which it cannot outrun).
     pub fn skirm_retire_goal(&self, i: usize) -> Option<(Option<V2>, V2)> {
         let e = &self.els[i];
-        if e.kind != Kind::Infantry || e.state.fleeing() || !e.fighting() || matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) {
-            return None;
-        }
-        let f = &self.reg.formations[e.form];
-        if !(self.reg.unit_types[e.ut].skirmisher || f.file_w >= 2.0) || self.max_range(i) <= 0.0 {
+        if !self.missile_screen(i) || e.state.fleeing() || !e.fighting() || matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) {
             return None;
         }
         // caught by horse: no escape by running (cavalry evasion is the other rule's)
@@ -1747,7 +1752,26 @@ impl World {
             // (skirm_retire_k) loose missile foot falls back before formed foot coming on, through
             // the intervals of its own line or round its flank, and re-forms behind it, even out of a
             // skirmish melee (Polybius 3.113-114, 15.9.9; Livy 22.47, 30.33)
-            if self.tun.skirm_retire_k > 0.0 {
+            let ordered_back = self.tun.skirm_retire_k > 0.0 && kind == Kind::Infantry
+                && matches!(self.els[i].mode, Mode::Withdraw | Mode::Leave | Mode::Feint);
+            // An order can redirect a screen already breaking off a skirmish. It must
+            // keep moving until clear, unless formed foot or a mounted enemy catches it.
+            let e = &self.els[i];
+            let breaking_off = ordered_back && e.skirm_back.is_some() && matches!(e.act, Act::Evading | Act::Moving)
+                && e.melee_any && e.contacts.iter().all(|c| {
+                    let o = &self.els[c.0 as usize];
+                    o.kind == Kind::Infantry && self.reg.formations[o.form].file_w >= 2.0
+                });
+            if ordered_back {
+                // The order supplies the route and pace. Keep the retirement marked only
+                // through continuous light-foot contact, then release it.
+                let e = &mut self.els[i];
+                if e.skirm_back.is_some() {
+                    e.skirm_back = breaking_off.then_some(e.goal);
+                    e.skirm_gate = None;
+                    e.evade_left = 0.0;
+                }
+            } else if self.tun.skirm_retire_k > 0.0 {
                 let horse = self.els[i].contacts.iter().any(|c| !matches!(self.els[c.0 as usize].kind, Kind::Infantry));
                 let (fin, gate, act, pos) = (self.els[i].skirm_back, self.els[i].skirm_gate, self.els[i].act, self.els[i].pos);
                 if let Some(fin) = fin {
@@ -1757,7 +1781,7 @@ impl World {
                         let r = pos - g;
                         r.len() < 4.0 || r.dot(d) > 2.0 && r.dot(d.perp()).abs() < 4.0
                     });
-                    if !horse && act != Act::Evading && !at_gate && self.skirm_foe_near(i, 300.0) && self.skirm_retire_goal(i).is_none() {
+                    if !horse && !matches!(act, Act::Evading | Act::Moving) && !at_gate && self.skirm_foe_near(i, 300.0) && self.skirm_retire_goal(i).is_none() {
                         // re-formed behind its line: it stays there while formed foot is near, and
                         // does not march back out through its own ranks (Polybius 15.9.9)
                         let e = &mut self.els[i];
@@ -1801,7 +1825,7 @@ impl World {
                 && self.els[i].melee_any
                 && matches!(self.els[i].mode, Mode::Withdraw | Mode::Move | Mode::Leave)
                 && self.els[i].contacts.iter().all(|c| self.els[c.0 as usize].state.fleeing());
-            if self.els[i].melee_any && !remnant_free {
+            if self.els[i].melee_any && !remnant_free && !breaking_off {
                 // in contact: fight (melee.rs). Charging continues into melee.
                 let e = &mut self.els[i];
                 if self.tun.engage_k > 0.0 {
@@ -1876,7 +1900,9 @@ impl World {
                     // fast as itself there is no escape by speed, and it stands and fights
                     let cant_outrun = self.tun.cv_evade_k > 0.0 && kind == Kind::Cavalry && matches!(o.kind, Kind::Cavalry | Kind::Chariot)
                         && !(self.reg.unit_types[ut].run > self.reg.unit_types[o.ut].run && self.els[i].blown < 0.8);
-                    if heavy && d < evade_d && !o.state.fleeing() && !walled && !cant_outrun {
+                    // A screen already ordered back from foot keeps its ordered destination.
+                    let retiring = ordered_back && o.kind == Kind::Infantry && self.missile_screen(i);
+                    if heavy && d < evade_d && !o.state.fleeing() && !walled && !cant_outrun && !retiring {
                         let away = (self.els[i].pos - o.pos).norm();
                         let x2 = self.tun.x_evade >= 2.0;
                         // (jav_horse) the swarm rides off clear of all the enemy and of the field's
