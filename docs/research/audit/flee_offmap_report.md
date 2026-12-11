@@ -154,3 +154,48 @@ Score (2 seeds, information): mean 77.06 -> 76.71. Moves of 2-3.5 points are wit
   than `displace` (the lattice frame fit or a reshape). Not traced.
 - The audit's `flee_into` should drop the sub-15 m moves (jitter) and report `onto` beside the cone, so
   that it targets the defect itself.
+
+## 6. Mounted flight and wind at Zama (2026-12-11)
+
+[W4](army_break_report.md) recorded one Numidian body falling from 330 to 34 men in ten minutes.
+Polybius 15.6.2 describes hardship for Hannibal's army, which the scenario represents with rest 0.3.
+Polybius 15.12.2–6 and 15.14.7 describe the pursuit and return. They give no speed or loss curve.
+[Horse gait notes](../params/horses.md) §§1, 2 and 7 give secondary evidence for the gait ranges.
+The thresholds, wind rates and recovery times below are existing model estimates.
+
+Two decisions in `movement_phase` disagreed with the pace the horses actually took.
+
+- Beyond 450 m after 120 s the flight logic can select a walk, but the speed override still made
+  mounted fugitives run. They now walk when that pace is selected, at both switch settings.
+- At `flight_wind_k=0` (default), a mount trying to run pays gallop wind even at the blown speed
+  cap. At 1, mounted flight uses the actual march displacement divided by the tick duration
+  (`mv_speed`). Below 4 m/s it adds no wind, at 4–6 m/s it adds the pursuit canter rate (¼),
+  and above 6 m/s it adds full wind. Recovery in `morale_phase` still reads the previous velocity.
+
+The [two-body tests](../../../crates/sim/tests/mounted_wind.rs) use flat grass and 2 s ticks.
+At rest 0.3 a fresh Numidian at 4.92 m/s gains 0.01333 wind at level 0 and 0.00333 at level 1.
+At 0.85 wind, after a previous step at a trot, the 3.04 m/s cap gives a net +0.01250 at level 0
+and −0.00083 at level 1. At 500 m after 130 s the corrected walk is 1.83 m/s, down from 4.92.
+The charge, horse archer evasion and foot flight controls keep their rates.
+
+### Matched partial replay
+
+Zama seed 1, fastrel working tree 2026-12-11 23:50 UTC, 06:30–07:35. Start a fresh world for
+each level, enable invariants and record all eight `car_cav_l` elements after each of 1,950 steps.
+Both runs include the walk fix. Count 2 s per body ending a tick in Routing or Broken with the
+indicated flag. Both runs had zero invariant violations.
+
+| Measure | Level 0 | Level 1 |
+|---|---:|---:|
+| Summed seconds with `blown > 0.8` in flight | 3,288 | 0 |
+| Summed seconds with `melee_any` in flight | 476 | 402 |
+| Men at last sample before leaving south, bodies 1, 2, 3, 5, 6 and 7 | 1,277 | 1,501 |
+
+Body 2 first fled at 4.89 m/s with 327 men in both runs. Its peak wind in flight fell from 1.00
+to 0.212. Body 1 went from 104 to 2 s in contact while fleeing and reached the edge with 111
+versus 277 men. Body 6 went the other way, from 56 to 110 s and 188 to 150 men. Both first
+flights ended with 262 men and 52 s in contact. It rallied at 07:21:44 in both runs, 74 m
+farther south at level 1. The second flight accounts for the extra contact (4 versus 58 s).
+Body 4 was destroyed and 8 surrendered in both. Off-map pursuit can still change losses. Check
+the second pursuit of body 6, the returning cavalry (`k_cav_rear`) and additional seeds before
+adopting the wind change.

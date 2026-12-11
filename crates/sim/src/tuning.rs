@@ -555,6 +555,13 @@ pub struct Tuning {
     /// Seconds of gallop before horses are blown.
     pub gallop_blow_s: f32,
     pub blown_recover_s: f32,
+    /// 1 = use achieved speed for the wind cost of mounted flight. At Zama
+    /// a blown Numidian at 3.04 m/s still paid full gallop cost. Below the
+    /// recovery threshold charge no wind, through the existing canter pace
+    /// use pursuit's quarter rate, and above it use gallop cost. The bands
+    /// and rate are estimates (horses.md §§1, 7, flee_offmap_report.md).
+    /// 0 = charge by requested pace.
+    pub flight_wind_k: f32,
     /// Charge launch distances (m).
     pub cav_charge_dist: f32,
     pub inf_charge_dist: f32,
@@ -3480,6 +3487,7 @@ impl Default for Tuning {
             gallop_cohesion_per_100m: 0.04,
             gallop_blow_s: 150.0,
             blown_recover_s: 2400.0,
+            flight_wind_k: 0.0,
             cav_charge_dist: 250.0,
             inf_charge_dist: 70.0,
 

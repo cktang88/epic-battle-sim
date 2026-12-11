@@ -7,6 +7,13 @@ use crate::terrain::Terrain;
 use crate::world::*;
 use crate::fmath::DetMath;
 
+// Shared with morale's existing wind recovery rule. The gait bands in
+// docs/research/params/horses.md §§1, 7 put a trot near 4 m/s and a canter near 6.
+pub(crate) const HORSE_RECOVERY_MPS: f32 = 4.0;
+const CANTER_MPS: f32 = 6.0;
+// The same estimate used for the ride out in a wing pursuit.
+const CANTER_WIND: f32 = 0.25;
+
 impl World {
     /// Stake-carrying units that stand still out of contact plant a band of stakes just before their
     /// front (cells repainted as `stakes` terrain), once per halt.
@@ -363,7 +370,8 @@ impl World {
                 _ => ut.run,
             };
             let fleeing = e.state.fleeing() && !e.feigning;
-            if fleeing {
+            // Out of reach, a mounted fugitive has already selected a walk above.
+            if fleeing && (!mounted || pace == 2) {
                 speed = ut.run * if mounted { 0.6 } else { 0.85 };
             } else if e.act == Act::Pursuing && !matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && self.tun.foot_pursuit_k > 0.0 {
                 // foot chasing foot runs no faster than the men it chases, who have thrown away
@@ -388,7 +396,7 @@ impl World {
             let canter = (self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false) && !self.ha_cav_near(i))
                 || (pursuit_canter && pace == 2 && e.charge.map(|t| e.obb().gap(&self.els[t as usize].obb()) >= 150.0).unwrap_or(false));
             if canter {
-                speed = speed.min(6.0f32.max(ut.walk * 1.44));
+                speed = speed.min(CANTER_MPS.max(ut.walk * 1.44));
             }
             if mounted && e.blown > 0.8 {
                 speed = speed.min(ut.walk * 1.6);
@@ -1011,9 +1019,17 @@ impl World {
                     // a loose swarm has no ranks to lose at the gallop (horse archers, Cossacks)
                     let loose_k = if so_on && f.file_w >= 2.0 { 0.2 } else { 1.0 };
                     e.cohesion = (e.cohesion - self.tun.gallop_cohesion_per_100m * moved / 100.0 * (1.3 - 0.5 * e.drill.min(1.3)) * loose_k).max(0.0);
-                    // a canter winds the horses at about a quarter of the gallop's rate (canter: 4.4-7.5
-                    // m/s, below the gait transition to the gallop's metabolic cost, Hoyt & Taylor 1981)
-                    let wind = if canter { 0.25 } else { 1.0 };
+                    // A fugitive may be trying to run while moving at a trot under the
+                    // blown cap. Charge wind for the step actually made. Recovery remains
+                    // in morale_phase, which reads the preceding step's velocity.
+                    let flight = fleeing && self.tun.flight_wind_k > 0.0;
+                    let wind = if flight && e.mv_speed < HORSE_RECOVERY_MPS {
+                        0.0
+                    } else if canter || (flight && e.mv_speed <= CANTER_MPS) {
+                        CANTER_WIND
+                    } else {
+                        1.0
+                    };
                     e.blown = (e.blown + wind * dt / self.tun.gallop_blow_s).min(1.0);
                 } else if pace == 2 && !fleeing {
                     e.cohesion = (e.cohesion - 0.02 * moved / 100.0).max(0.0);
@@ -1216,9 +1232,9 @@ impl World {
             let wing = self.wing_pursuit(p);
             let canter_v = {
                 let u = &self.reg.unit_types[self.els[p].ut];
-                u.run.min(6.0f32.max(u.walk * 1.44))
+                u.run.min(CANTER_MPS.max(u.walk * 1.44))
             };
-            let wing_t = if wing { ((0.95 - self.els[p].blown).max(0.0) * self.tun.gallop_blow_s / 0.25).min(self.env.dark_in(self.t)) } else { 0.0 };
+            let wing_t = if wing { ((0.95 - self.els[p].blown).max(0.0) * self.tun.gallop_blow_s / CANTER_WIND).min(self.env.dark_in(self.t)) } else { 0.0 };
             // (army_pursuit_k) the pursuit of a beaten army runs on until dark
             let t_off = if wing { wing_t } else if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
             let t_off = if lead > 0.0 { t_off - lead } else { t_off };

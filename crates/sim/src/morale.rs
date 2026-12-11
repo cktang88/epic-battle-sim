@@ -736,7 +736,7 @@ impl World {
             // fatigue recovery
             // (recovery of strength is in physio.rs)
             let _ = quiet;
-            if e.blown > 0.0 && e.vel.len() < 4.0 {
+            if e.blown > 0.0 && e.vel.len() < crate::movement::HORSE_RECOVERY_MPS {
                 e.blown = (e.blown - dt / tun.blown_recover_s * if e.vel.len() < 0.5 { 2.0 } else { 1.0 }).max(0.0);
             }
             // state transitions
