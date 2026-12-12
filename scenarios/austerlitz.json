@@ -8382,13 +8382,13 @@
    "order": {
     "kind": "attack",
     "target": [
-     6600,
-     7200
+     6217,
+     6751
     ],
     "pursue": true,
     "pace": "quick"
    },
-   "note": "Kutuzov turns the 4th Column back to retake the Pratzen",
+   "note": "Miloradovich counterattacks on the 4th Column's right near Pratze village (Stutterheim, A Detailed Account of the Battle of Austerlitz, London 1807, pp. 98-101, 105). The village centre represents the sector around the French left at the church, including Russian battalions beside the ravine (Sigler, The Battle of Austerlitz and the Principles of War, 'The Principle of Surprise'). Map coordinates from grading/austerlitz.md section 9. The exact objective is estimated.",
    "from": "col4",
    "when": {
     "enemy_near": {
@@ -8404,12 +8404,12 @@
    "order": {
     "kind": "attack",
     "target": [
-     6600,
-     7200
+     6093,
+     8241
     ],
     "pace": "quick"
    },
-   "note": "Kollowrath's Austrians turn back toward the Pratzen",
+   "note": "Kollowrath's Austrians counterattack on the 4th Column's left toward the Pratzeberg crest (Stutterheim, A Detailed Account of the Battle of Austerlitz, London 1807, pp. 101-105). Sigler, The Battle of Austerlitz and the Principles of War, 'Principle of Maneuver', places Jurczek and Rottermund approaching the Pratzeberg from the east. The mapped summit represents the crest sector (grading/austerlitz.md section 9). The exact objective is estimated.",
    "from": "col4",
    "when": {
     "enemy_near": {

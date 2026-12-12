@@ -1031,13 +1031,14 @@
     "terrain": "orchard",
     "shape": "rect",
     "c": [
-     3960,
-     2315
+     3965,
+     2390
     ],
     "size": [
-     80,
-     60
-    ]
+     70,
+     220
+    ],
+    "note": "La Haye Sainte. W. Siborne, The Waterloo Campaign, 1815, 5th ed., p. 335 (archive.org/details/waterloocampaign00sibouoft) places the orchard south of the farm, alongside the road, about 240 by 80 yards. Rounded to 220 by 70 m on the 10 m grid, starting at the compound's south edge (y 2280) with its east side at the road (x 4000)."
    },
    {
     "terrain": "wall",
@@ -4880,7 +4881,7 @@
           {
            "type": "br_rifles",
            "count": 1,
-           "men": 100,
+           "men": 63,
            "name": "2nd Light KGL coy 1",
            "at": [
             3955,
@@ -4889,16 +4890,17 @@
            "facing": 180,
            "formation": "line2",
            "ammo": 0.2,
-           "quality": 0.85
+           "quality": 0.85,
+           "place_note": "Baron von Baring's account in N. L. Beamish, History of the King's German Legion, vol. II, appendix XXI, pp. 453-455 (archive.org/details/historykingsger00beamgoog) places two companies in the buildings, one in the rear garden and three in the orchard before the first attack. He reports fewer than 400 men. Beamish p. 352 gives 376 including sergeants. Company sizes are an even split rounded to whole men. The exact stations are estimates. The three orchard bodies divide its length into thirds, with ranks set to fit their frontage inside the 70 m width. Baring describes falling back to the barn and later receiving reinforcements. No timed retreat is assumed."
           },
           {
            "type": "br_rifles",
            "count": 1,
-           "men": 100,
+           "men": 63,
            "name": "2nd Light KGL coy 2",
            "at": [
-            3985,
-            2225
+            3980,
+            2255
            ],
            "facing": 180,
            "formation": "line2",
@@ -4908,11 +4910,11 @@
           {
            "type": "br_rifles",
            "count": 1,
-           "men": 100,
+           "men": 62,
            "name": "2nd Light KGL coy 3",
            "at": [
-            3955,
-            2255
+            3965,
+            2185
            ],
            "facing": 180,
            "formation": "line2",
@@ -4922,30 +4924,47 @@
           {
            "type": "br_rifles",
            "count": 1,
-           "men": 100,
+           "men": 63,
            "name": "2nd Light KGL coy 4",
            "at": [
-            3985,
-            2255
-           ],
-           "facing": 180,
-           "formation": "line2",
-           "ammo": 0.2,
-           "quality": 0.85
-          },
-          {
-           "type": "br_rifles",
-           "count": 1,
-           "men": 60,
-           "name": "2nd Light KGL (orchard skirmishers)",
-           "at": [
-            3960,
+            3965,
             2320
            ],
            "facing": 180,
            "formation": "skirmish",
            "ammo": 0.2,
-           "quality": 0.85
+           "quality": 0.85,
+           "ranks": 3
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 62,
+           "name": "2nd Light KGL coy 5",
+           "at": [
+            3965,
+            2390
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "ammo": 0.2,
+           "quality": 0.85,
+           "ranks": 3
+          },
+          {
+           "type": "br_rifles",
+           "count": 1,
+           "men": 63,
+           "name": "2nd Light KGL coy 6",
+           "at": [
+            3965,
+            2460
+           ],
+           "facing": 180,
+           "formation": "skirmish",
+           "ammo": 0.2,
+           "quality": 0.85,
+           "ranks": 3
           }
          ],
          "initial": {
