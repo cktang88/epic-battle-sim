@@ -488,8 +488,8 @@
        "quality": 0.65
       }
      ],
-     "arrive_when": {"routed": {"command": "ind_cavl", "frac": 0.5}},
-     "arrive_note": "Was arrive 09:15, a clock time no source gives. Arrian 5.18.1 [S]: Craterus crossed when he saw Alexander winning; the same condition as his first order (the Indian left horse half in flight, routed_k rule). fudge_inventory.md D.",
+     "arrive_when": {"routed": {"command": "ind_centre", "frac": 0.5}},
+     "arrive_note": "Craterus crossed when Alexander's victory was apparent and took up the pursuit with fresh troops (Arrian 5.18.1 [S]). Use the existing pursuit signal, half the Indian centre in flight [D]. The defeat of the Indian left alone can precede the main engagement.",
      "entry": [
       900,
       5400
@@ -1186,28 +1186,6 @@
      "command": "ind_inf",
      "dist": 330,
      "gap": 10
-    }
-   }
-  },
-  {
-   "to": "mac_craterus",
-   "from": "mac_army",
-   "order": {
-    "kind": "attack",
-    "target": [
-     3000,
-     3000
-    ],
-    "pace": "quick",
-    "pursue": true
-   },
-   "note": "Craterus crosses at the camp and falls on the Indian rear",
-   "sourced_when": {"routed": {"command": "ind_cavl", "frac": 0.5}},
-   "sourced_note": "Rule (compensation_inventory.md 5): the source says the body broke, fled or was beaten, read as half its men in flight (routed_k); the old fraction was tuned to the count that took casualties for flight. Arrian 5.18.1: Craterus crossed when he saw Alexander winning.",
-   "when": {
-    "routed": {
-     "command": "ind_cavl",
-     "frac": 0.4
     }
    }
   },
