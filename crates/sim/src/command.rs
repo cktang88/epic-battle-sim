@@ -810,7 +810,12 @@ impl World {
                         el.goal_facing = facing;
                     }
                     if (el.mode == Mode::Attack || shadowing) && el.via.is_empty() && !supplying {
-                        el.goal = slot;
+                        // Attack resumes from the updated slot after timed evasion.
+                        // Overwriting goal mid-escape sends the evader running straight
+                        // back towards the threat. Shadow uses Move and follows goal.
+                        if shadowing || el.act != Act::Evading || el.evade_left <= 0.0 {
+                            el.goal = slot;
+                        }
                         el.slot = slot;
                         el.axis = facing;
                     }
