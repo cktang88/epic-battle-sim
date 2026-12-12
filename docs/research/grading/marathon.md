@@ -189,7 +189,7 @@ Herodotus 6.111-117 was read this time in Godley's Loeb text (Greek and English,
 | mar_d3_right | athens_right | 08:05 | pos (1600,1000)±250, facing 250±45 | same |
 | mar_d4_sea | greek_army | 09:30 | pos (2550,950)±300 | 6.113-115 [V] to the sea and the ships |
 
-No 07:00 centre position is given for the moving Greek commands: the first record is taken after the first minute (engine), by when they have moved ~70 m. The order of battle is checked at contact instead.
+The engine records the opening positions at 07:00. The initial Greek checks describe the shape of the line. The first Greek centre positions are checked at 07:20, the estimated time of contact.
 
 ### Corrections to earlier research
 - **The Greek centre was broken, not merely pushed back.** 6.113 [V]: *kata touto men dē enikōn hoi barbaroi kai rhēxantes ediōkon es tēn mesogaian*, "here the foreigners prevailed and broke the Greeks, pursuing them inland". The checkpoint `centre_not_broken` (routs never) contradicted the text and is replaced by `centre_broken` (athens_centre routs ≥ 50% between 07:20 and 08:30).

@@ -299,7 +299,7 @@ impl Terrain {
     /// through (Amanatides & Woo 1987, 'A Fast Voxel Traversal Algorithm for Ray Tracing'), not only
     /// the cells whose centres lie within half its width. A wall, hedge or road narrower than a cell
     /// otherwise paints nothing where it runs along a cell boundary, and leaves gaps where it runs
-    /// at a slant.
+    /// at a slant. Rectangles use their long axis only if the centre test missed them entirely.
     pub fn build_with(spec: &MapSpec, reg: &Registry, supercover: bool) -> Result<Terrain, String> {
         let cell = spec.cell.max(2.0);
         let w = (spec.width / cell).ceil() as usize;
@@ -340,11 +340,13 @@ impl Terrain {
             let (lo, hi) = f.shape.bbox();
             let (x0, y0) = t.cell_of(lo);
             let (x1, y1) = t.cell_of(hi);
+            let mut painted = false;
             for cy in y0..=y1 {
                 for cx in x0..=x1 {
                     let p = t.center_of(cx, cy);
                     if f.shape.contains(p) {
                         t.kind[cy * w + cx] = id;
+                        painted = true;
                     }
                 }
             }
@@ -354,6 +356,10 @@ impl Terrain {
                         for (cx, cy) in t.traverse(V2::new(seg[0][0], seg[0][1]), V2::new(seg[1][0], seg[1][1])) {
                             t.kind[cy * w + cx] = id;
                         }
+                    }
+                } else if let Shape::Rect { c, size, rot } = &f.shape {
+                    if !painted && size[0] > 0.0 && size[1] > 0.0 {
+                        t.paint_rect_axis(V2::new(c[0], c[1]), *size, *rot, id);
                     }
                 }
             }
@@ -511,6 +517,26 @@ impl Terrain {
             }
             if dmax < 1e-4 {
                 break;
+            }
+        }
+    }
+
+    /// A rectangle such as the Phocian wall (5 m wide on a 10 m grid) can fall
+    /// between columns. Clip its axis first: traverse clamps off-map endpoints
+    /// to border cells, which would paint even a completely external wall.
+    fn paint_rect_axis(&mut self, centre: V2, size: [f32; 2], rot: f32, id: u8) {
+        let (s, c) = rot.to_radians().dsin_cos();
+        let (s, c) = if rot % 90.0 == 0.0 { (s.round(), c.round()) } else { (s, c) };
+        let half = if size[0] >= size[1] {
+            V2::new(c, s) * (0.5 * size[0])
+        } else {
+            V2::new(-s, c) * (0.5 * size[1])
+        };
+        let (a, b) = (centre - half, centre + half);
+        let map = crate::geom::Obb::new(V2::new(self.width, self.height) * 0.5, 0.0, self.width, self.height);
+        if let Some((lo, hi)) = map.clip_segment(a, b) {
+            for (cx, cy) in self.traverse(a.lerp(b, lo), a.lerp(b, hi)) {
+                self.kind[cy * self.w + cx] = id;
             }
         }
     }
@@ -801,6 +827,49 @@ mod line_cover_tests {
             assert_eq!(d, 1);
         }
         assert_eq!(*s.last().unwrap(), (13, 6));
+    }
+
+    fn covered(spec: &MapSpec, enabled: bool) -> Terrain {
+        let mut reg = Registry::default();
+        reg.add_builtin("common").unwrap();
+        reg.resolve().unwrap();
+        Terrain::build_with(spec, &reg, enabled).unwrap()
+    }
+
+    #[test]
+    fn phocian_wall_survives_between_cell_centres() {
+        let scene = crate::scenario::Scenario::parse(include_str!("../../../scenarios/thermopylae.json")).unwrap();
+        let old = covered(&scene.map, false);
+        let map = covered(&scene.map, true);
+        let gate = V2::new(1700.0, 355.75);
+        assert_ne!(old.def_at(gate).id, "wall");
+        assert_eq!(map.def_at(gate).id, "wall");
+        // A single column spans the wall from y=285.75 to 425.75.
+        let cells: Vec<_> = map.kind.iter().enumerate().filter(|(_, id)| map.defs[**id as usize].id == "wall")
+            .map(|(i, _)| (i % map.w, i / map.w)).collect();
+        assert_eq!(cells, (28..=42).map(|y| (170, y)).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn rectangle_fallback_respects_rotation_map_edges_and_existing_pixels() {
+        let mut spec: MapSpec = serde_json::from_str(r#"{"width":100,"height":100,"cell":10}"#).unwrap();
+        let wall = |c, size, rot| Feature { terrain: "wall".into(), shape: Shape::Rect { c, size, rot } };
+        spec.features = vec![
+            wall([40.0, 50.0], [78.0, 2.0], 90.0),
+            wall([0.0, 90.0], [48.0, 1.0], 0.0),
+            wall([-5.0, 50.0], [4.0, 80.0], 0.0),
+            wall([80.0, 50.0], [0.0, 80.0], 0.0),
+        ];
+        let map = covered(&spec, true);
+        for y in 0..map.h {
+            for x in 0..map.w {
+                let expected = (x == 4 && (1..=8).contains(&y)) || (x <= 2 && y == 9);
+                assert_eq!(map.def_at(map.center_of(x, y)).id == "wall", expected, "cell ({x},{y})");
+            }
+        }
+        // This diagonal already covers cell centres. Traversal would thicken it on every corner.
+        spec.features = vec![wall([50.0, 50.0], [74.0, 1.0], 45.0)];
+        assert_eq!(covered(&spec, true).kind, covered(&spec, false).kind);
     }
 }
 
