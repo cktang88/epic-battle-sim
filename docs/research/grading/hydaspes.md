@@ -47,7 +47,7 @@ Ready-to-paste:
 
 ### Coordinate frame (derived from the JSON)
 
-- Map 7400 x 5600 m. Macedonian (`mac`) at low y: phalanx at y 850 (deployed), Companions at y 1450, horse archers at y 1180. Indian line at high y: elephants at y 2650, Indian infantry at y 2770-2810, Indian cavalry at y 2520-2760. Indian `facing` 0 points to -y, toward the Macedonians.
+- Map 7400 x 5600 m. Macedonian (`mac`) at low y: phalanx at y 850 (deployed), Companions at y 1450, horse archers at y 1720 ([Arrian 5.13 and the corrected map](../audit/gaugamela_hydaspes_sources.md)). Indian line at high y: elephants at y 2650, Indian infantry at y 2770-2810, Indian cavalry at y 2520-2760. Indian `facing` 0 points to -y, toward the Macedonians.
 - Macedonian `retreat_bearing` 0 (toward -y). Indian `retreat_bearing` 180 (toward +y).
 - River features at x 380-640, running north-south along the west edge. The Macedonian landing is on that side.
 - Elephant line: 5 elements at x 2050 to 4600, y 2650, spacing about 30.8 m per beast (Arrian V.15 [D]).

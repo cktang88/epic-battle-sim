@@ -261,16 +261,17 @@
        "line": [
         [
          1500,
-         1180
+         1720
         ],
         [
          2500,
-         1180
+         1720
         ]
        ],
        "ranks": 3,
        "quality": 0.75,
-       "discipline": 0.6
+       "discipline": 0.6,
+       "layout_note": "Arrian, Anabasis 5.13 (Chinnock) places the horse archers ahead of the cavalry after the crossing. They meet the sortie first (5.15). Facing map south, the screen goes at y 1720, ahead of the horse at y 1450. The 270 m separation is the existing estimate with its direction corrected. See docs/research/audit/gaugamela_hydaspes_sources.md."
       }
      ],
      "rest": 0.45,

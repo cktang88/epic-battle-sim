@@ -1303,17 +1303,17 @@
        "units": [
         {
          "type": "merc_hoplite",
-         "count": 3,
-         "men": 1000,
+         "count": 2,
+         "men": 1500,
          "name": "Greek mercenary hoplites",
          "facing": 180,
          "line": [
           [
-           2830,
+           2900,
            1760
           ],
           [
-           3170,
+           4100,
            1760
           ]
          ],
@@ -1321,7 +1321,7 @@
          "ranks": 8,
          "quality": 0.8,
          "experience": 0.75,
-         "layout_note": "Line long enough for three 1,000-man bodies 8 deep at 0.9 m (113 m each); centre unchanged."
+         "layout_note": "Arrian, Anabasis 3.11.7 (Chinnock) puts the Greek mercenaries on either side of Darius and his attendants. Two equal divisions of the existing 3,000 men, eight deep, centred at x 3200 and 3800 around the guard (x 3300–3700). Equal strength and the exact positions are estimates. See docs/research/audit/gaugamela_hydaspes_sources.md."
         }
        ]
       },
@@ -1669,14 +1669,14 @@
    "order": {
     "kind": "move",
     "target": [
-     3775,
+     3803,
      1563
     ],
     "facing": 180,
     "pace": "walk",
     "immediate": true
    },
-   "note": "The Persian line keeps pace with Alexander's move to the right: 'the Persians marched along parallel with him, far outflanking him upon their left' (Arrian 3.13.1 [V]); 'Dareus quoque eodem suum obvertit' (Curtius 4.15.2 [V]); Darius had posted himself opposite Alexander (Diodorus 17.58.1 [V]). The army's centroid (3375, 1563) moved 400 m east, as far as the Macedonian line; the chariots keep to the levelled ground (their own hold)"
+   "note": "The Persian line keeps pace with Alexander's move to the right: 'the Persians marched along parallel with him, far outflanking him upon their left' (Arrian 3.13.1 [V]); 'Dareus quoque eodem suum obvertit' (Curtius 4.15.2 [V]); Darius had posted himself opposite Alexander (Diodorus 17.58.1 [V]). With the Greek mercenaries on both sides of the guard, the army centre starts at (3403, 1563). The target keeps the existing 400 m shift along positive map x to match the Macedonian advance. The chariots keep their own hold."
   },
   {
    "at": "06:30",
