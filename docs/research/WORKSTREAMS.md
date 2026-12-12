@@ -21,6 +21,21 @@ available for small fixtures, independent evidence checks and analysis.
 | 5 | Hydaspes and Waterloo, who actually engaged | Coenus meets an enemy at 09:33:44 but never reaches the recorded rear. At Waterloo identify which descendants trigger the 11:33:54 parent contact against the 16:02 cavalry proxy. The [nested fixture](../../crates/sim/tests/engagement_clock.rs) shows how a support hit can start this clock. |
 | 6 | Evidence coverage and robustness | Split the Fourth Column’s two [landmark objectives](audit/remaining_map_points.md). Track [shared passages](audit/shared_evidence.md) across contact and position. Repeat the sensitive failures with additional paired seeds before any switch adoption. |
 
+## Movement review follow-up
+
+See [the films and matched measurements](audit/movement_review.md) before
+changing a threshold. Use the original and revised traces for diagnosis.
+Compare scores only with the same historical-v3.2 checks.
+
+| Priority | Next investigation | What would distinguish a fix |
+|---|---|---|
+| 1 | Reproduce the internal collapse of Median #16 and the long compression of Allied #24 under pursuit and idle orders. | Maintain rank depth and order under lateral slip. Check other units, terrain, corner speed and cavalry return on the same ticks. Level 4 remains experimental. |
+| 2 | Move an arriving column through a bend while its first unit holds and three others pursue. | Test #29 and the six queued Immortals. Compare passage, 50% arrival and rear contact while the intended opponent can still fight. |
+| 3 | At Cannae separate the eastern wheel trigger from delivery and contact. | Contrast the near miss by #106, a light screen reaching the front, and several legions passing it. Check both flanks before the Roman break. Keep the same entrants and clocks across trials. |
+| 4 | Reduce the remaining about-faces of #129 with the goal held fixed. | Reproduce alternating support, nearest threat and turn direction. Require an actual advance or orderly withdrawal. A unit fleeing earlier cannot demonstrate success. |
+| 5 | Reproduce the gathering of six routed units at the Cannae camp and overlapping Numidian screens. | Compare dispersion against speed, obstacle clearance, destination and time to return to the fight. Distinguish open spacing from solid bodies. Keep flight level 3 experimental. |
+| 6 | Re-establish historical-v3.2 baselines and inspect loss categories. | The old film scores include wounded in six combined totals. Review Agincourt English dead and Pydna’s upper bound against independent estimates. Check individual encounters in addition to scores. |
+
 ## Playback and movement queue
 
 Keep six investigations active when capacity allows. Run historical replays one at a time on the
@@ -31,7 +46,7 @@ for routine viewer work. They need the compiled WASM and no running browser or s
 |---|---|---|
 | 1 | At Cannae, trace Balearic slingers 6 at 2522 s from perception through the final cell position. | The infantry trial cut mean position error from 18.63 to 4.45 m but raised stationary evasion intervals from 22 to 184. In 65 samples the nearest listed formed enemy ended over 5 m away. [Paired replay](audit/skirmisher_advance_report.md#cannae-after-the-velocity-correction) |
 | 2 | At Cowpens, trace the morale change when a withdrawal turns a company away from an approaching opponent. | The seed 3 trial improved initial direction, but Maryland/Delaware 1 broke at 2422 s and three companies left. Full fidelity fell from 70.49 to 67.49. Keep the trial off. [Full replay](audit/cowpens_retirement_report.md#seed-3-through-battle-end) |
-| 3 | For Thermopylae, compare target, ammunition, lateral obstructions and actual displacement for Immortals 6 and 7. | In separate fixtures, unit 6 was Firing for 542 s without shooting and Moving for 474 s under 1 cm per tick. A wider retry did not solve either. [Queue diagnostic](audit/thermopylae_queue_report.md#a-shorter-diagnostic) |
+| 3 | For Thermopylae isolate the blocked approach of Immortals 7 behind #37. | #34 could see a threat without a valid target. The revised run drops targetless Firing samples from 4,947 to zero but #35 still waits until the descent order. [Recorded cases](audit/movement_review.md#thermopylae) |
 | 4 | Track the opponent on each wing to preserve earned positions during a lull. | Mirrored cliffs now block the correct wing. Both wings can still unwind after recontact at a 0.5 m gap. Keep the existing overlap threshold. [Flank controls](audit/lap_overlap_report.md) |
 | 5 | Test Pydna follow-up authority for a self-addressed order. | A later attack on the same enemy now keeps its own aim. Who may order a follow-up after a local objective remains ambiguous. [Sender matrix](audit/objective_authority_report.md) |
 | 6 | Compare accelerated WebGPU and WebGL at the same resolution on M2, then repeat at close zoom. | Settings shows submitted FPS, actual speed and separate worker and drawing times. Software graphics can verify pixels but cannot tell which backend wins on M2. [Matched runs](audit/playback_report.md#on-a-mac) |
@@ -58,7 +73,7 @@ The preceding batch finished on 2026-12-11 at 06:03 UTC. Its results and open it
 
 - Continue the 04:34 → 06:11 drop replays from the [fidelity log](audit/fidelity_log.md). Cowpens has a traced trigger and separate fixes for retreat spacing and off-map strength. Trace the early English break at Hastings and the remaining right-wing rout at Cynoscephalae. For Pharsalus, compare exact `89a99a5` and `08b5798` at seeds 1–4 with matched scoring, then check seeds 5–8 for persistence. The switch replay retained later defile and rally fixes. Separate the horse's changed path from the relative sweep before assigning the improvement to one fix.
 
-- Thermopylae Immortals queue behind friends during the Phocian attack. At seed 1, units 1, 2, 6 and 7 stay at the same rounded positions in 100 minute samples from 07:20 to 08:59. Unit 6 advances after the 09:00 descent order and all five trailing units are moving by 09:30. Instrument achieved displacement and firing state before changing same-side spacing.
+- Thermopylae Immortals queue behind friends during the Phocian attack. At seed 1, units 1, 2, 6 and 7 stay at the same rounded positions in 100 minute samples from 07:20 to 08:59. Unit 6 advances after the 09:00 descent order and all five trailing units are moving by 09:30. The [review](audit/movement_review.md#thermopylae) separates achieved displacement from firing state. The local queue remains unresolved.
 - Record completed changes of ordered depth in snapshots so an intentional turn can be distinguished from thinning. The comparison now respects the existing 0.1 m precision. [Depth tests](audit/thin_bodies_report.md)
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
 - Compare the opt-in rally layout on Pharsalus and Hydaspes. Check a late arrival after the first follow-up. [Reproduction](audit/detached_rally_report.md)
