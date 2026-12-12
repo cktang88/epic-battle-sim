@@ -378,7 +378,29 @@ impl World {
                 }
             }
         }
-        let centroid = self.cmd_centroid(c).unwrap_or_else(|| self.cmds[c].entry.unwrap_or(V2::ZERO));
+        let deploy = spec.deploy.unwrap_or(DeployKind::Keep);
+        // A routed leaf still receives stations it can rejoin. If nobody is
+        // fighting and there is no entry point, Keep must rotate the present
+        // recipients around their own centre. Using the map origin here
+        // turned a single rider group's world position into a 4 km offset.
+        // Use this centre for a targetless order too, without treating the
+        // fugitives as combatants in cmd_centroid.
+        let centroid = self.cmd_centroid(c).or(self.cmds[c].entry).unwrap_or_else(|| {
+            if deploy == DeployKind::Keep && self.cmds[c].children.is_empty() {
+                let (mut sum, mut men) = (V2::ZERO, 0.0);
+                for &i in &self.cmds[c].elements {
+                    let e = &self.els[i];
+                    if e.present && !e.state.out() && e.men > 0.0 {
+                        sum += e.pos * e.men;
+                        men += e.men;
+                    }
+                }
+                if men > 0.0 {
+                    return sum * (1.0 / men);
+                }
+            }
+            V2::ZERO
+        });
         // (no_pursue_k) sent at an enemy now beaten, with no pursuit: the bodies keep the stations
         // they were last given, on the ground where it was beaten, and do not follow its remnant
         // wherever that has run to (Hdt. 6.113; Gesta Henrici Quinti 13)
@@ -530,7 +552,6 @@ impl World {
         if kids.is_empty() {
             return;
         }
-        let deploy = spec.deploy.unwrap_or(DeployKind::Keep);
         let fwd = V2::from_bearing(facing);
         let right = fwd.perp();
         // A company still returning from a rally behind the new line is not
