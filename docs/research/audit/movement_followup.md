@@ -8,6 +8,57 @@ precisely. Unless specified, examples here use seed 1. A sample is a
 30-second observation. A run of samples with no contact can still contain
 a brief encounter between observations.
 
+## Results
+
+**Less time stuck, with a small decline in historical fidelity.** Eight
+battles scored higher and seven lower. The official mean fell 0.275 points.
+Winner and army-break checks together account for −0.674 points of that
+change. As a sensitivity check, dropping both and rescaling the remaining
+weights within each battle gives a change of +0.428 points. The reported
+scores below retain both checks. Better movement in an excerpt cannot
+establish a better reconstruction of the whole battle.
+
+| Measure | Reference | Revised |
+|---|---:|---:|
+| Mean historical fidelity | 72.995 | 72.720 |
+| Historical winner | 51/60 | 50/60 |
+| Engagement checks | 299/492 | 297/492 |
+| Cited event pairs in order / reversed / missing | 51 / 2 / 7 | 51 / 4 / 5 |
+| Flagged idle unit-minutes per battle run | 943.8 | 753.7 |
+| Flagged target unit-minutes per battle run | 622.9 | 691.5 |
+| Internal overlap across eligible ticks | 1.462% | 1.489% |
+| Internal overlap averaged across runs | 2.458% | 2.197% |
+| Hard physical violations | 0 | 0 |
+
+The pooled overlap measure gives more weight to longer and larger
+battles. The rate fell in 31 runs and rose in 29. At Waterloo, shorter
+support waits came with more internal overlap. At Marathon the rate
+remains above 11%. The hard checks do not rule out either problem.
+
+| Battle | Fidelity | Change | Historical wins / 4 | Engagement passes | Overlap rate |
+|---|---:|---:|---:|---:|---:|
+| Agincourt | 66.76 → 58.74 | -8.02 | 1 → 0 | 30 → 31 / 36 | 1.03% → 0.97% |
+| Cannae | 80.09 → 73.85 | -6.24 | 4 → 3 | 25 → 24 / 40 | 1.38% → 1.28% |
+| Pydna | 74.29 → 71.42 | -2.88 | 4 → 4 | 17 → 15 / 28 | 0.20% → 0.16% |
+| Leuctra | 63.77 → 61.44 | -2.33 | 2 → 1 | 19 → 21 / 28 | 3.84% → 1.90% |
+| Cowpens | 70.33 → 68.83 | -1.50 | 4 → 3 | 18 → 21 / 36 | 0.18% → 0.05% |
+| Pharsalus | 84.01 → 82.69 | -1.32 | 4 → 4 | 18 → 17 / 32 | 1.38% → 0.92% |
+| Zama | 74.40 → 74.10 | -0.30 | 4 → 4 | 27 → 26 / 40 | 1.35% → 1.41% |
+| Waterloo | 75.38 → 75.57 | +0.18 | 4 → 4 | 23 → 25 / 40 | 1.50% → 2.01% |
+| Gaugamela | 82.25 → 82.94 | +0.69 | 4 → 4 | 17 → 15 / 40 | 4.30% → 3.58% |
+| Cynoscephalae | 77.35 → 79.28 | +1.93 | 4 → 4 | 21 → 22 / 24 | 0.31% → 0.50% |
+| Marathon | 82.53 → 84.68 | +2.15 | 4 → 4 | 21 → 22 / 28 | 11.50% → 11.34% |
+| Austerlitz | 59.84 → 62.21 | +2.37 | 1 → 3 | 15 → 16 / 36 | 1.13% → 1.27% |
+| Hastings | 62.65 → 65.65 | +3.01 | 3 → 4 | 17 → 16 / 24 | 0.49% → 0.39% |
+| Thermopylae | 79.31 → 82.44 | +3.13 | 4 → 4 | 27 → 25 / 32 | 1.80% → 1.68% |
+| Hydaspes | 61.97 → 66.99 | +5.02 | 4 → 4 | 4 → 1 / 28 | 6.46% → 5.42% |
+
+The 61 small controls supplied 244 additional runs. Scenario-defined
+passes went from 318/400 to 319/400, mean fidelity from 94.898 to 94.967,
+and internal overlap from 1.82% to 1.77%. No hard violations occurred.
+These controls check the simulation rules independently of the historical
+battles.
+
 ## One error at three different distances
 
 The old decision to stop following an enemy off the ordered axis looked
@@ -55,6 +106,21 @@ preceded the order.
 Whether a distant, already engaged opponent should compete with #39's
 assignment is a separate question about target selection. Restoring the
 old velocity test would again classify a stationary formation as retreating.
+
+| Counterfactual at fixed movement build, seeds 1–4 | Earlier velocity test | Revised test |
+|---|---:|---:|
+| Agincourt | 72.70 | 58.74 |
+| Cannae | 76.03 | 73.85 |
+| Hastings | 63.45 | 65.65 |
+| Leuctra | 63.14 | 61.44 |
+
+This comparison isolates the decision rule on four battles chosen
+because their first results dropped. It cannot estimate the rule's
+average effect on unseen battles. At Cannae, in seed 3 the western
+flank check came earlier but the eastern one and the Roman break
+disappeared. At Agincourt one lost English victory and its associated
+French break account for 4.74 of the 8.02 points lost relative to the
+original reference.
 
 ## Passage and interrupted routes
 
@@ -108,6 +174,12 @@ The first sample with eight battalions came 15 minutes earlier. The main
 body still left around 12:25. Stutterheim (1806, p. 107) describes possession
 of the heights. The half-strength requirement is a modelling choice.
 
+In the final recording the first courier was lost. The replacement
+arrived at 11:16:54 with ten battalions on the hill. Every half-minute
+sample from 10:55:30 through 12:21 met both conditions. At 12:45 there
+were no battalions of Vandamme's there, although the flag remained French.
+The Guard infantry still missed the encounter.
+
 Two other causes of stalls showed up here. #252 kept selecting an opponent
 already fighting a friend behind its advance. #220 alternated between
 travel and deployment as its own footprint changed the measured range.
@@ -147,6 +219,19 @@ after the movement comparison, fixes attribution. The command report now
 counts a facing flag only for the observed formation. The diagnostic
 log retains the opponent in the example. Overlap still counts for both participants.
 Battle-level totals, pass criteria and weights are unchanged.
+Replaying Gaugamela seed 1 on the reference with only this correction
+changed the reported share from 71/18 to 17/18. All evaluation fields
+outside the command breakdown matched exactly.
+
+## Verification
+
+The workspace suite passed 389 Rust tests. It skips one long aggregate
+invariant test by default. The separate 60 historical and 244 control
+runs above enabled per-tick invariants. The rebuilt WebAssembly engine
+passed 74 web tests. The analysis and comparison tools passed 165 Python
+and four Node tests. The five synchronized excerpts were checked against
+832 samples across eight source recordings. The viewer check used a
+Node canvas test double and did not assess browser rendering.
 
 ## Reproduction
 
