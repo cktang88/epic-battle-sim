@@ -697,14 +697,26 @@ impl World {
                     for k in (0..fw.len() - 1).rev() {
                         rem[k] = rem[k + 1] + fw[k].dist(fw[k + 1]);
                     }
-                    let to_go = |p: V2| -> f32 {
+                    let to_go = |kid: &Child| -> f32 {
+                        let p = kid_pos(self, kid);
+                        // A tracking update moves the destination but does
+                        // not reissue waypoints the element has passed.
+                        if let (true, Child::El(i)) = (retarget, kid) {
+                            let mut prev = p;
+                            let mut distance = 0.0;
+                            for &point in &self.els[*i].via {
+                                distance += prev.dist(point);
+                                prev = point;
+                            }
+                            return distance + prev.dist(target);
+                        }
                         // Rank by the waypoints this body will actually
                         // receive. A shortcut to any later leg can put the
                         // first arrival in the last slot, blocking the road.
                         let k = route_entry(p, &fw[..spec.via.len()]);
                         p.dist(fw[k]) + rem[k]
                     };
-                    let mut by_route: Vec<(f32, usize)> = (0..kids.len()).map(|ki| (to_go(kid_pos(self, &kids[ki])), ki)).collect();
+                    let mut by_route: Vec<_> = kids.iter().enumerate().map(|(ki, kid)| (to_go(kid), ki)).collect();
                     by_route.sort_by(|a, b| a.0.total_cmp(&b.0));
                     let back_pts: Vec<V2> = fw.iter().rev().copied().collect();
                     let mut back = 0.0f32;

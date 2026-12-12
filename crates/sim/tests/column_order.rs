@@ -75,3 +75,34 @@ fn all_three_blocks_reach_their_slots_without_passing_through_each_other() {
     check_arrivals(dogleg(3.0, 0.0));
     check_arrivals(dogleg(4.0, 2.0));
 }
+
+#[test]
+fn tracking_a_moving_target_does_not_rank_by_a_consumed_waypoint() {
+    use battlesim::scenario::{DeployKind, OrderKind, OrderSpec, Target};
+    let mut w = dogleg(3.0, 0.0);
+    let c = w.cmd_ix["column"];
+    w.els[3].pos = V2::new(800.0, 600.0);
+    let order = OrderSpec {
+        kind: OrderKind::Shadow,
+        deploy: Some(DeployKind::Column),
+        target: Some(Target::Named("foe".into())),
+        distance: Some(40.0),
+        via: vec![[500., 600.]],
+        ..Default::default()
+    };
+    w.set_order(c, order, true);
+    w.execute_orders();
+    // All three bodies have now passed x=500. The leading body is
+    // farthest from the old waypoint and nearest the new destination.
+    for (e, x) in w.els[..3].iter_mut().zip([620., 760., 680.]) {
+        e.pos = V2::new(x, 600.);
+        e.via.clear();
+        e.ordered_via = 0;
+    }
+    w.els[3].pos.x = 900.;
+    w.t += 100.;
+    w.execute_orders();
+    assert_eq!(w.els[1].slot, V2::new(860., 600.));
+    assert!(w.els[1].slot.x > w.els[2].slot.x && w.els[2].slot.x > w.els[0].slot.x);
+    assert!(w.els[..3].iter().all(|e| e.via.is_empty()));
+}
