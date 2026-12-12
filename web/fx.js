@@ -48,22 +48,55 @@ export function createFx(PIXI, layers, meta, weather, els) {
   });
   const cav = els.map((e) => e.kind === 'Cavalry' || e.kind === 'Chariot' || e.kind === 'Elephant');
 
-  const pool = [], dpool = [];
+  const smoke = cloud(smokePC, MAX_PUFFS, 3.2), dust = cloud(dustPC, 1200, 2.0);
   let lastT = null, frame = 0, trampleDirty = 0;
-  const prev = new Map(); // element -> [x, y, t]
-  const lastStamp = new Map(); // element -> where its trampled trail last ended
+  const prev = []; // mounted element -> [x, y, t]
+  const lastStamp = []; // element -> where its trampled trail last ended
 
-  function spawn(list, pc, cap, x, y, vx, vy, size, life, tint, a0, age = 0) {
-    let p;
-    if (list.length < cap) { p = new PIXI.Particle({ texture: puffTex, anchorX: 0.5, anchorY: 0.5 }); p._d = {}; list.push(p); pc.addParticle(p); }
-    else { // recycle the oldest
-      p = list.shift(); list.push(p);
+  function cloud(pc, cap, grow) {
+    // Recycle the oldest slot without shifting the pool. Keep the original
+    // draw order for overlapping translucent puffs, skipping expired slots.
+    const pool = [];
+    let next = 0, dirty = false;
+    function spawn(x, y, vx, vy, size, life, tint, a0, age) {
+      let p = pool[next];
+      const wasLive = !!p && p._d.age < p._d.life;
+      if (!p) {
+        p = new PIXI.Particle({ texture: puffTex, anchorX: 0.5, anchorY: 0.5 });
+        p._d = {};
+        pool.push(p);
+      }
+      next = (next + 1) % cap;
+      p.x = x; p.y = y; p.tint = tint;
+      const d = p._d;
+      d.vx = vx; d.vy = vy; d.age = 0; d.life = life; d.s0 = size; d.a0 = a0;
+      p.scaleX = p.scaleY = size / 64; p.alpha = a0;
+      if (age > 0) stepOne(p, age, grow);
+      if (wasLive !== (d.age < life)) dirty = true;
     }
-    p.x = x; p.y = y; p.tint = tint;
-    // a particle born part-way through a long step starts with that much age (and drift) already
-    Object.assign(p._d, { vx, vy, age: 0, life, s0: size, a0 });
-    p.scaleX = p.scaleY = size / 64; p.alpha = a0;
-    if (age > 0) stepOne(p, age, list === pool ? 3.2 : 2.0);
+    function step(dt) {
+      for (const p of pc.particleChildren) {
+        stepOne(p, dt, grow);
+        if (p._d.age >= p._d.life) dirty = true;
+      }
+    }
+    function sync() {
+      if (!dirty) return;
+      const children = pc.particleChildren, before = children.length;
+      let n = 0;
+      for (const p of pool) if (p._d.age < p._d.life) children[n++] = p;
+      children.length = n;
+      // Pixi streams position, size and color. A shorter draw can reuse
+      // the prefix of the same static UVs and rotations.
+      if (n > before) pc.update();
+      dirty = false;
+    }
+    function reset() {
+      for (const p of pool) p._d.age = p._d.life;
+      pc.particleChildren.length = 0;
+      dirty = false;
+    }
+    return { pool, spawn, step, sync, reset };
   }
 
   function stepOne(p, dt, grow) {
@@ -76,18 +109,6 @@ export function createFx(PIXI, layers, meta, weather, els) {
     p.scaleX = p.scaleY = s / 64;
     p.alpha = d.a0 * (1 - k) * (1 - k) * Math.min(1, d.age / 2 + 0.3);
   }
-  function step(dt, list, grow) {
-    for (const p of list) {
-      const d = p._d;
-      if (d.age >= d.life) { p.alpha = 0; continue; }
-      d.age += dt;
-      const k = Math.min(1, d.age / d.life);
-      p.x += d.vx * dt; p.y += d.vy * dt;
-      const s = d.s0 * (1 + grow * Math.sqrt(k));
-      p.scaleX = p.scaleY = s / 64;
-      p.alpha = d.a0 * (1 - k) * (1 - k) * Math.min(1, d.age / 2 + 0.3);
-    }
-  }
 
   // advance effects by the simulated time since the last call; R is the engine render buffer
   function update(R, n, stride, simT, cam, on) {
@@ -98,13 +119,13 @@ export function createFx(PIXI, layers, meta, weather, els) {
     let dt = lastT === null ? 0 : simT - lastT;
     if (dt < 0 || dt > 120) dt = 0;
     lastT = simT;
-    step(dt, pool, 3.2); step(dt, dpool, 2.0);
+    smoke.step(dt); dust.step(dt);
     const px = 1 / cam.s;
     for (let i = 0; i < n; i++) {
       const o = i * stride;
       if (R[o + 11] < 0.5 || R[o + 6] >= 6) continue;
       const x = R[o], y = R[o + 1], f = R[o + 2], w = R[o + 3], d = R[o + 4], act = R[o + 12], tgt = R[o + 25];
-      const fx = Math.sin(f), fy = -Math.cos(f), rx = Math.cos(f), ry = Math.sin(f);
+      const fx = Math.sin(f), rx = Math.cos(f), fy = -rx, ry = fx;
       const kind = kindOf[i];
       // ---- fire
       if (act === 2 && tgt >= 0 && kind !== 'none') {
@@ -115,7 +136,7 @@ export function createFx(PIXI, layers, meta, weather, els) {
           const nSp = dt > 0 ? Math.min(12, Math.floor(rate * dt + hash(i, frame))) : 0;
           for (let k = 0; k < nSp; k++) {
             const u = (hash(i * 7 + k, frame) - 0.5) * w, fwd = d / 2 + (big ? 6 : 2);
-            spawn(pool, smokePC, MAX_PUFFS, x + rx * u + fx * fwd, y + ry * u + fy * fwd,
+            smoke.spawn(x + rx * u + fx * fwd, y + ry * u + fy * fwd,
               wind[0] * 0.8 + fx * (big ? 3 : 1), wind[1] * 0.8 + fy * (big ? 3 : 1),
               Math.max(big ? 26 : 14, (big ? 9 : 5) * px), big ? 110 : 70, big ? 0xf2efe8 : 0xf6f4ee, big ? 0.75 : 0.6, hash(i * 3 + k, frame + 7) * dt);
           }
@@ -135,33 +156,37 @@ export function createFx(PIXI, layers, meta, weather, els) {
           for (let k = 0; k < nS; k++) {
             const u = (hash(i * 17 + k, 3) - 0.5) * w * 0.8, sx = x + rx * u + fx * d / 2, sy = y + ry * u + fy * d / 2;
             const ph = (simT * 0.35 + hash(i, k)) % 1, ph2 = Math.max(0, ph - 0.05);
-            const at = (q) => { const b = 4 * q * (1 - q) * bow; return [sx + (tx - sx) * q + nx * b, sy + (ty - sy) * q + ny * b]; };
-            const a = at(ph2), b = at(ph);
-            flashG.moveTo(a[0], a[1]).lineTo(b[0], b[1]);
+            const a = 4 * ph2 * (1 - ph2) * bow, b = 4 * ph * (1 - ph) * bow;
+            flashG.moveTo(sx + (tx - sx) * ph2 + nx * a, sy + (ty - sy) * ph2 + ny * a)
+              .lineTo(sx + (tx - sx) * ph + nx * b, sy + (ty - sy) * ph + ny * b);
           }
           flashG.stroke({ width: Math.max(0.6, 1.1 * px), color: 0x3a2a18, alpha: 0.75 });
         }
       }
       // ---- dust and trampling from moving horse, and from any melee
-      const pv = prev.get(i);
       let sp = 0;
-      if (pv && simT > pv[2]) sp = Math.hypot(x - pv[0], y - pv[1]) / (simT - pv[2]);
-      if (!pv || simT - pv[2] > 4) prev.set(i, [x, y, simT]);
+      if (cav[i]) {
+        const pv = prev[i];
+        if (!pv) prev[i] = [x, y, simT];
+        else {
+          if (simT > pv[2]) sp = Math.hypot(x - pv[0], y - pv[1]) / (simT - pv[2]);
+          if (simT - pv[2] > 4) { pv[0] = x; pv[1] = y; pv[2] = simT; }
+        }
+      }
       const melee = act === 4;
       if (dt > 0 && ((cav[i] && sp > 2.2) || melee)) {
         const nD = Math.min(6, Math.floor((melee ? 0.3 : 0.6) * dt * Math.min(4, w / 30) + hash(i, frame + 1)));
         for (let k = 0; k < nD; k++) {
           const u = (hash(i * 5 + k, frame) - 0.5) * w;
           const back = melee ? 0 : -d / 2 - 4;
-          spawn(dpool, dustPC, 1200, x + rx * u + fx * back, y + ry * u + fy * back, wind[0] * 0.5, wind[1] * 0.5, Math.max(melee ? 14 : 20, 6 * px), 40, 0xc9ae80, 0.4, hash(i * 9 + k, frame) * dt);
+          dust.spawn(x + rx * u + fx * back, y + ry * u + fy * back, wind[0] * 0.5, wind[1] * 0.5, Math.max(melee ? 14 : 20, 6 * px), 40, 0xc9ae80, 0.4, hash(i * 9 + k, frame) * dt);
         }
       }
       // trampled ground: a soft trail along the path a body has marched, darker where it has fought
       if (dt > 0) {
-        const ls = lastStamp.get(i);
-        if (!ls) lastStamp.set(i, [x, y]);
+        const ls = lastStamp[i];
+        if (!ls) lastStamp[i] = [x, y];
         else {
-          const moved = Math.hypot(x - ls[0], y - ls[1]);
           if (melee) {
             const r = Math.max(1, (Math.max(w, d) / 2 + 6) / tm), a = Math.min(0.06, 0.004 * dt);
             const gr = tg.createRadialGradient(x / tm, y / tm, 0, x / tm, y / tm, r);
@@ -169,8 +194,8 @@ export function createFx(PIXI, layers, meta, weather, els) {
             tg.fillStyle = gr; tg.fillRect(x / tm - r, y / tm - r, 2 * r, 2 * r); trampleDirty++;
           }
           // only horse churns a visible track; marching foot leaves none at this scale
-          if (cav[i] && moved > Math.max(8, tm * 2)) {
-            tg.lineCap = 'round'; tg.strokeStyle = `rgba(110,88,58,${cav[i] ? 0.055 : 0.02})`; tg.lineWidth = Math.max(1, (Math.min(w, 120) * 0.8) / tm);
+          if (cav[i] && Math.hypot(x - ls[0], y - ls[1]) > Math.max(8, tm * 2)) {
+            tg.lineCap = 'round'; tg.strokeStyle = 'rgba(110,88,58,0.055)'; tg.lineWidth = Math.max(1, (Math.min(w, 120) * 0.8) / tm);
             tg.beginPath(); tg.moveTo(ls[0] / tm, ls[1] / tm); tg.lineTo(x / tm, y / tm); tg.stroke();
             ls[0] = x; ls[1] = y; trampleDirty++;
           }
@@ -178,15 +203,18 @@ export function createFx(PIXI, layers, meta, weather, els) {
       }
     }
     if (trampleDirty && frame % 10 === 0) { trampleSrc.update(); trampleDirty = 0; }
-    smokePC.update(); dustPC.update();
+    smoke.sync(); dust.sync();
   }
 
   function reset() {
-    tg.clearRect(0, 0, tw, th); trampleSrc.update();
-    for (const p of pool) p.alpha = 0;
-    for (const p of dpool) p.alpha = 0;
-    lastT = null; prev.clear(); lastStamp.clear();
+    tg.clearRect(0, 0, tw, th); trampleSrc.update(); trampleDirty = 0;
+    smoke.reset(); dust.reset();
+    lastT = null; prev.length = lastStamp.length = 0;
   }
-  function destroy() { for (const ch of [trample, dustPC, smokePC, flashG]) { ch.parent?.removeChild(ch); ch.destroy(); } }
-  return { update, reset, destroy, stats: () => ({ smoke: pool.length, dust: dpool.length }) };
+  function destroy() {
+    trample.destroy({ texture: true, textureSource: true });
+    dustPC.destroy(); smokePC.destroy(); flashG.destroy();
+    puffTex.destroy(true); // shared by both containers, even if no particle spawned
+  }
+  return { update, reset, destroy, stats: () => ({ smoke: smoke.pool.length, dust: dust.pool.length }) };
 }
