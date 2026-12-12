@@ -4,7 +4,8 @@ At Thermopylae two parts of a Persian formation stood on exactly the same
 ground for four minutes while the unit reported full cohesion. At Cannae
 Carthage won even when the eastern Libyans never received the order to
 turn in. These are separate failures of geometry and battle sequence.
-Both survive an outcome check.
+Both survive an outcome check. See the [follow-up](#what-changed-after-the-first-films)
+for the new passage film, the route fix and the full-battle tradeoffs.
 
 This review follows seed 1 at Thermopylae and Cannae and revisits the two
 Cowpens comparisons at seed 2. The films use the simulation's recorded
@@ -35,8 +36,8 @@ movement between them. The evasion comparison uses every two-second tick.
 
 ## How often ranks fold
 
-The **original** is the reference engine at `3792731`. **Revised** adds
-the movement and action fixes. **Spacing** runs the same changes plus
+The **original** is the reference engine at `3792731`. **Revised** is
+the recorded comparison at `9428319`. **Spacing** runs the same movement rules plus
 `lattice_k=4`. The ordinary setting remains 3. Each row covers the entire
 scenario after deployment, through six hours at Thermopylae and seven at
 Cannae. Changes in survival and formation alter the denominators.
@@ -252,6 +253,245 @@ coordinates, 262 events and three end records. These films reproduce
 the archived experiment. The gameplay fixes change the trajectory before
 the comparison begins. See `docs/research/audit/cowpens_video.md`.
 
+## What changed after the first films
+
+The films of Thermopylae and Cannae document earlier versions. The follow-up
+at `7b6d4ac` separates movement, collision, order delivery and grading. The
+subsequent column fix at `7db2db2` changes the ranking of units ordered to
+march in column via waypoints. Of the 76 scenario files only Thermopylae
+has that combination. The route comparison below uses both builds.
+
+### The same 100 points hid two very different marches
+
+Play `closed-lines.mp4` at **00:08** and **00:30**. The two friendly lines
+exchange places over 400 m. Deployment fits four 33 m fronts into 132 m,
+so there is no open interval. The prior description claimed a 24 m gap.
+A separate control now measures actual 24 m gaps, sends 18 m bodies down
+them and checks every tick that each stays within a metre of its lane.
+
+In the film each coloured polygon is a recorded cell. Pink flags the
+entire unit if an internal pair penetrates by more than 25 cm. The older
+overlap close-ups instead colour just the shared area. The first eight
+minutes on the simulation clock play at half the speed of the remainder.
+Both panels use the same four-second samples and the same physical scale.
+
+| Seed 1, closed lines | Default march | Ordered march and dressing |
+|---|---:|---:|
+| First sample with all cell corners beyond the midline | 29 min 00 s | 5 min 28 s |
+| Farthest centre from its original station at 30 minutes | 124.5 m | 14.6 m |
+| Idle within half a diagonal of station | 6 of 8 | 8 of 8 |
+| Actual cell covers its assigned station point | 6 of 8 | 5 of 8 |
+| Unit-ticks with internal penetration over 25 cm | 1,228 | 0 |
+| Maximum same-unit penetration in the engine | 40.7 cm | 3.9 cm |
+| Inter-unit overlap violations | 0 | 0 |
+
+The original micro grade gave both runs 100. With the revised rubric the
+default scores 58.52 and the trial scores 64.61. The updated test checks
+separation along the direction of march and the final depth of each
+line independently. Each line has 3 m of arrival tolerance at each
+edge. The default lines end 345.2 m apart and the trial lines 388.2 m
+apart, against 400 m ordered with one half-diagonal allowed per line.
+Only the trial meets that separation. **Both fail to dress back into one
+line.** Three units still stand a rank short in the trial. Each would
+overlap its neighbour if it advanced another half metre straight ahead.
+The Rust regression also checks all eight original stations so translating
+both lines together cannot masquerade as a successful arrival.
+
+Three separate mechanisms contributed to the queue.
+
+1. The front cells stopped while later ranks continued into them. The
+   new march sweeps all cells against neighbouring cells and clips their
+   common displacement at the first obstacle. It preserves free movement
+   along that face and rechecks the resulting path and terrain. Movement
+   and the parent frame now use the same achieved vector. Dressing and
+   contact pressure still act separately. A signed depth constraint keeps
+   a sideways displacement from substituting for space between ranks.
+2. An oncoming or abreast neighbour looked stationary because its velocity
+   along the march was small or negative. A temporary halt then made it
+   disappear from the opposing traffic check. The trial uses active orders
+   and the actual limiting body. A queue behind a standing line remains
+   possible.
+3. A halted body could keep reading last tick's zero displacement after
+   a gap opened. A fresh half-metre probe now checks whether a return to
+   station can resume. The blocked body retains its original slot.
+
+### A smaller overlap rate is only one check
+
+Each row below pools exact affected and eligible unit-ticks for 61 short
+scenarios with seed 1 at `7b6d4ac`. All four passed the hard physical
+invariants. The last column uses only the 48 scenarios with identical
+positive exposure counts in all four runs. It controls for different
+denominators at the scenario level. Individual participants can still
+differ. The checks added later to the passage scenario do not change
+the movement or the invariant counts.
+
+| Lattice | March spacing | All affected / eligible | Rate | Affected / 183,189 |
+|---:|---:|---:|---:|---:|
+| 3 | 0, default | 23,581 / 389,379 | 6.06% | 6,029 |
+| 3 | 1, swept march | 16,099 / 383,857 | 4.19% | 3,222 |
+| 3 | 2, also dress by axis | 7,051 / 391,962 | 1.80% | 2,046 |
+| 4 | 2, also separate internal contacts | 2,499 / 356,995 | 0.70% | 869 |
+
+The last setting loses the whole British force in `cav_vs_square` versus
+1.5% at default. That scenario's check for a break in square still passes.
+It does not establish that the unit formed square. At lattice 3, the
+second spacing level raises affected ticks in `horse_return_rear` from 98
+to 749. Scoring by one pooled rate would miss both failures. Both march
+levels remain experimental.
+
+### Cannae after the cavalry and movement changes
+
+A support halt on a delivered intermediate leg used to turn toward the
+final destination. The unit now retains its travelling front through that
+halt. A local detour, a change of front or an arriving order has its own
+semantics. A second error let cavalry enter a pursuit whose first stride
+would immediately trigger recall at a formed enemy. Both voluntary and
+army pursuit starts now check a projected stride using the same speed,
+ground, fatigue and about-face cost as movement. The search also covers the
+rider's own footprint across grid boundaries. It cannot predict an
+intervening collision or an enemy moving later in the tick.
+
+In the earlier film comparison, horse #129 made 14 reversals in 31
+sample intervals during 10:08:36–10:14:48. In the new default run it
+made zero, **but it was under Hold and travelled zero metres**. The
+situation had already changed. At 07:54:48 one squadron pursued the
+assigned enemy, and four of seven opposing squadrons were fleeing or
+broken. The command recalled the wing at 07:55. That interrupted #129's
+eastward leg. The end-to-end replay cannot isolate either fix. See
+`pursuit_restart.rs` and `waypoint_facing.rs` for controlled cases.
+
+| Seed 1 at Cannae | Affected / eligible | Rate | Both Libyan flanks and Hasdrubal rear checks passed | Roman dead + captured |
+|---|---:|---:|---:|---:|
+| Default | 252,137 / 1,374,712 | 18.34% | 0 of 3 | 14.3% |
+| March spacing 2 | 19,927 / 1,440,223 | 1.38% | 0 of 3 | 28.1% |
+| March spacing 2 and lattice 4 | 13,596 / 1,384,233 | 0.98% | 3 of 3 | 29.8% |
+
+Carthage won all three. None reproduced the loss band. The default also
+lost the earlier western flank pass and Hasdrubal's allied-horse pass.
+Even the run with three envelopment checks missed the allied-horse
+check. In the default run the eastern order now arrives at 07:27 and the
+western at 08:09. Delivery alone does not establish the attack on the
+correct face of a fighting opponent. At 08:14:48 two cells of Hastati
+R 13 (#25) still shared 97.3% of one cell's area. With march spacing 2
+and lattice 3 the worst pair shared 1.8% across the whole 08:13:48–08:21
+window, but the unit made only 6.3 m of net progress versus 13.3 m.
+
+Even the three passes need interpretation. Using the Roman geometric contact records (`k`) at 12-second cadence,
+the first contacts on the specified faces with both units standing in
+the last run are 08:18:12 in the west,
+08:31:00 in the east and 08:43:48 in the rear, before the Roman break at
+08:45. At 08:43:48 Roman #28 had #158 to its front and cavalry #136 at its
+rear. The squadron was locally withdrawing. No pre-break sample shows all three contacts together. Seven later
+samples do, starting at 09:06:00. At 09:06:00 and 09:06:12, all three hits
+also appear in the melee records (`kw`). All three Roman units were then
+under withdrawal orders. The evidence supports local pressure on two faces
+and leaves the scale and coordination of the envelopment unresolved.
+
+### Turning in place
+
+The accompanying `quarter-turns.html` uses an earlier paired replay at
+`7f28a62`. After a stationary quarter turn a deep unit could be rebuilt
+with different cell dimensions and new neighbours. `klisis_k=2` transposes
+the existing ranks and files. Look for adjacent samples with the same
+unit centre, reversed width and depth and exactly 90° of rotation. Of 13
+default observations none preserved every cell footprint. All 10 observations
+in the trial did. The two runs followed different paths. The trial also
+changed the winner to Rome and increased the whole-battle overlap rate
+from 22.73% to 26.18%. It stays optional.
+
+### Thermopylae and the bend in the mountain path
+
+A body could be ranked by the shortest path to any later route segment,
+even the final approach across the mountain. Its actual orders still sent
+it via earlier bends. The unit that arrived first could receive the last
+slot and stop across everyone else's path. The sort and the order now
+share the route entry rule. A later update follows the body's remaining
+waypoints. The test in `column_order.rs` reverses straight-line and routed
+distance, includes a body that has already passed the first waypoint,
+and checks order of arrival, physical clearance and eventual arrival of
+the whole column.
+
+| Seed 1 at Thermopylae | Overlap before → after route change | Rear order before → after | Winner after |
+|---|---:|---|---|
+| Default | 29.32% → 31.94% | 09:36:40 → 09:43:10 | Persian |
+| March spacing 2 | 2.34% → 2.34% | 09:33:40 → 09:33:40 | Persian |
+| March spacing 2 and lattice 4 | 0.90% → 0.90% | Absent → absent | Greek |
+
+At default, Hydarnes’ 11:00 position near Kolonos (`th_d4_hydarnes`)
+changed from a failure to a pass. The overlap count rose to 104,943 / 328,572. The two trials recorded
+7,728 / 329,834 and 2,810 / 312,483. All three still miss the historical
+rear engagement check. In the last setting #34 advanced about 155 m
+farther. Four units reached their places, up from two. The trigger required
+5,000 men, equivalent to five intact units. #30 now occupied the road ahead of #31 and #29, who stopped 76 and
+65 m short. A correct initial ordering does not guarantee the same order
+of arrival if units pursue or take different routes. The half-strength
+trigger is unchanged.
+
+A second issue survives the low aggregate rate. In both lattice 4
+runs Median #14 rallied at 11:35:14. In the last sample before the rally,
+at 11:35:12, its parent rectangle appeared 4.14 m
+clear of #18 while its displaced cells already penetrated #18 by 2.44 m.
+Five nominal cell centres lay on cliff tiles. #14 was already folded.
+At 11:35:12 #18 had no internal overlap. At 11:35:36 two of its cells
+shared 99.18% of one cell’s area. Both units remained folded through
+noon. In the recording before the route change, the 124 consecutive
+samples from 11:35:24 through noon for each of these two units alone
+account for 248 of the battle's 303 unit observations with penetration
+over 2 m. A rally must have room to
+re-form. A veto alone could leave the fugitives waiting indefinitely.
+The clearance and the search for a place to re-form need the same geometry.
+
+### Repeating the follow-up
+
+Use the same toolchain as the films below. These commands run one
+historical scenario at a time. Numeric labels in the evidence bundle give
+the levels of `lattice_k`, `march_spacing_k` and `klisis_k` in that order.
+The `-final` files refer to the default before the route change.
+The original micro logs precede the new separation and depth checks.
+The latest logs include those checks. Both sets are reproduced below.
+
+```bash
+set -e
+export RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 BSIM_SNAP_OUTLINE=1
+work=$(mktemp -d)
+before=$(bash scripts/analysis/replay_cli.sh 7b6d4ac)
+route=$(bash scripts/analysis/replay_cli.sh 7db2db2)
+after=$(bash scripts/analysis/replay_cli.sh 25da8ba)
+turns=$(bash scripts/analysis/replay_cli.sh 7f28a62)
+for spacing in 0 2
+do
+  BSIM_TUNE="{\"march_spacing_k\":$spacing}" "$after" run \
+    scenarios/tests/interp_lines_pass.json --seed 1 --inv --snap-every 4 \
+    --snap "$work/lines$spacing.snap" > "$work/lines$spacing.log"
+done
+python3 -B scripts/analysis/compare_passage.py "$work/lines0.snap" \
+  "$work/lines2.snap" "$work/closed-lines.mp4"
+for level in 1 2
+do
+  BSIM_TUNE="{\"klisis_k\":$level}" "$turns" run scenarios/cannae.json \
+    --seed 1 --inv --snap-every 12 --snap "$work/turn$level.snap" > "$work/turn$level.log"
+done
+python3 -B scripts/analysis/quarter_turns.py "$work/turn1.snap" "$work/turn2.snap" \
+  --step 12 --start-clock 06:30:00 > "$work/quarter-turns.json"
+git archive 7b6d4ac scenarios/tests | tar -x -C "$work"
+for id in 301 311 321 421
+do
+  export BSIM_TUNE="{\"lattice_k\":${id:0:1},\"march_spacing_k\":${id:1:1},\"klisis_k\":1}"
+  (cd "$work" && BSIM_EVAL_INV=1 "$before" eval scenarios/tests/*.json --runs 1 --json > "old-$id.json" 2> "old-$id.inv")
+  BSIM_EVAL_INV=1 "$after" eval scenarios/tests/*.json --runs 1 --json \
+    > "$work/$id.json" 2> "$work/$id.inv"
+  if [ "$id" = 311 ]; then continue; fi
+  for scene in thermopylae cannae
+  do
+    "$before" run "scenarios/$scene.json" --seed 1 --inv --snap-every 12 \
+      --snap "$work/$scene-$id.snap" > "$work/$scene-$id.log"
+  done
+  "$route" run scenarios/thermopylae.json --seed 1 --inv --snap-every 12 \
+    --snap "$work/route-$id.snap" > "$work/route-$id.log"
+done
+unset BSIM_TUNE
+```
+
 ## Reproducing the recordings
 
 Use Bash, Git with history, Rust, Python 3 with Pillow and NumPy, DejaVu
@@ -267,8 +507,7 @@ export RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 BSIM_SNAP_OUTLINE=1
 work=$(mktemp -d)
 echo "$work"
 ref=$(bash scripts/analysis/replay_cli.sh)
-cargo build --locked --release -j 2 -p battlesim-cli
-now=./target/release/battlesim
+now=$(bash scripts/analysis/replay_cli.sh 9428319)
 git archive 3792731 scenarios/cannae.json scenarios/thermopylae.json \
   scenarios/terrain/cannae.u16 | tar -x -C "$work"
 for scene in thermopylae cannae
@@ -299,7 +538,7 @@ python3 -B scripts/analysis/compare_wing.py "$work/cannae.snap" \
   --snap-every 2 --snap "$work/after.snap" > "$work/after.log"
 python3 -B scripts/analysis/compare_evasion.py "$work/before.snap" \
   "$work/after.snap" "$work/thermopylae-evasion.mp4"
-bash scripts/analysis/record_cowpens.sh
+BSIM="$ref" bash scripts/analysis/record_cowpens.sh
 ```
 
 For the experimental run prefix the revised command with
