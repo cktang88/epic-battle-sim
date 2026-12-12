@@ -241,6 +241,8 @@
      "echelon": "wing",
      "leader": {
       "name": "Earl Gyrth",
+      "with": "royal",
+      "post_note": "William of Malmesbury, Gesta regum Anglorum III §241, places Harold and his brothers on foot near the standard. Gyrth's responsibility for the west wing is a reconstruction. See docs/research/audit/hastings_source_check.md.",
       "skill": 0.55,
       "aggression": 0.35,
       "initiative": 0.15,
@@ -328,6 +330,8 @@
      "echelon": "wing",
      "leader": {
       "name": "Earl Leofwine",
+      "with": "royal",
+      "post_note": "William of Malmesbury, Gesta regum Anglorum III §241, places Harold and his brothers on foot near the standard. Leofwine's responsibility for the east wing is a reconstruction. See docs/research/audit/hastings_source_check.md.",
       "skill": 0.5,
       "aggression": 0.35,
       "initiative": 0.15,

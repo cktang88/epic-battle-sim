@@ -1177,7 +1177,24 @@ impl World {
         let rad = self.els[ti].obb().radius() + 25.0;
         let mut c = Some(self.els[ti].cmd);
         let frac = cas / before;
-        while let Some(ci) = c {
+        // Walk the hit body's chain of command as before. At each post, also
+        // check leaders sent there from another branch of the same army.
+        // Advance before the risk roll so a horse loss only skips this leader.
+        let mut slot = 0;
+        while let Some(post) = c {
+            let visitors = &self.visiting_leaders[post];
+            let ci = if slot == 0 { post } else { visitors[slot - 1] };
+            if slot == visitors.len() {
+                c = self.cmds[post].parent;
+                slot = 0;
+            } else {
+                slot += 1;
+            }
+            // A visitor posted to a superior may be standing with his own
+            // men, in which case he already took his roll lower in the tree.
+            if ci != post && self.cmds[ci].all_elements.contains(&ti) {
+                continue;
+            }
             if let Some(l) = &self.cmds[ci].leader {
                 let new_model = self.tun.leader_risk_k > 0.0;
                 // (only asked of a leader still on the field)
@@ -1285,7 +1302,6 @@ impl World {
                             self.event("chief_rumour", sd as i32, ci as i32, ti as i32, format!("{name} is believed dead"));
                             self.leader_lost_shock(ci, 0.3);
                         }
-                        c = self.cmds[ci].parent;
                         continue;
                     }
                     if u < p {
@@ -1328,7 +1344,6 @@ impl World {
                     }
                 }
             }
-            c = self.cmds[ci].parent;
         }
         if self.els[ti].men < 1.0 {
             let t = &mut self.els[ti];

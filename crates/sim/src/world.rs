@@ -745,6 +745,8 @@ pub struct World {
     pub sides: Vec<Side>,
     pub cmds: Vec<Command>,
     pub cmd_ix: HashMap<String, usize>,
+    /// Leader commands explicitly posted outside their own subtree, indexed by host command.
+    pub visiting_leaders: Vec<Vec<usize>>,
     pub els: Vec<Element>,
     pub zones: Vec<Zone>,
     pub script: Vec<ScriptState>,
@@ -944,6 +946,7 @@ impl World {
             sides: vec![],
             cmds: vec![],
             cmd_ix: HashMap::new(),
+            visiting_leaders: Vec::new(),
             els: vec![],
             zones: vec![],
             script: vec![],
@@ -1001,6 +1004,19 @@ impl World {
             let root = w.build_cmd(c, si, None, 0, &sides, (None, None, None))?;
             if sides[si as usize].root_cmd.is_none() {
                 sides[si as usize].root_cmd = Some(root);
+            }
+        }
+        w.visiting_leaders = vec![Vec::new(); w.cmds.len()];
+        for (i, cmd) in w.cmds.iter().enumerate() {
+            let Some(post) = cmd.leader.as_ref().and_then(|l| l.spec.with.as_ref()) else { continue };
+            let Some(&host) = w.cmd_ix.get(post) else {
+                return Err(format!("{}: unknown leader post '{post}'", cmd.id));
+            };
+            if cmd.side != w.cmds[host].side {
+                return Err(format!("{}: leader post '{post}' must be on the same side", cmd.id));
+            }
+            if !std::iter::successors(Some(host), |&c| w.cmds[c].parent).any(|c| c == i) {
+                w.visiting_leaders[host].push(i);
             }
         }
         // subtree element lists, initial strengths
