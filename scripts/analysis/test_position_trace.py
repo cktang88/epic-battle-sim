@@ -100,6 +100,38 @@ class PositionTrace(unittest.TestCase):
                          ['missing', 'interpolated', 'interpolated', 'snapshot'])
         self.assertEqual([r['distance_m'] for r in rows], ['', '0.0', '40.0', '0.0'])
 
+    def test_change_of_centroid_basis_blocks_only_command_interpolation(self):
+        # The last formed body breaks. No body actually passes through x=505.
+        samples = [
+            snap(0, wing=dict(cmd_pos=[100, 0], cmd_formed=True, leader_pos=[10, 0])),
+            snap(60, wing=dict(cmd_pos=[910, 0], cmd_formed=False, leader_pos=[70, 0])),
+            snap(120, wing=dict(cmd_pos=[970, 0], cmd_formed=False)),
+        ]
+        rows = compare([
+            anchor('formed', '08:00', [100, 0]),
+            anchor('switch', '08:00:30', [505, 0], kind='disposition'),
+            anchor('fugitives', '08:01', [910, 0]),
+            anchor('flight', '08:01:30', [940, 0]),
+            anchor('leader', '08:00:30', [40, 0], leader=True),
+        ], samples)
+        self.assertEqual([r['sim_sample'] for r in rows],
+                         ['snapshot', 'missing', 'snapshot', 'interpolated', 'interpolated'])
+        self.assertEqual([r['distance_m'] for r in rows], ['0.0', '', '0.0', '0.0', '0.0'])
+
+    def test_rout_and_rally_inside_a_segment_block_inferred_rows(self):
+        samples = [
+            snap(0, wing=dict(cmd_pos=[10, 0], cmd_formed=True)),
+            snap(30, wing=dict(cmd_pos=[40, 0], cmd_formed=True)),
+            snap(30, wing=dict(cmd_pos=[900, 0], cmd_formed=False)),
+            snap(60, wing=dict(cmd_pos=[70, 0], cmd_formed=True)),
+        ]
+        checks = [anchor('start', '08:00', [10, 0]), anchor('end', '08:01', [70, 0])]
+        for flags in [('--midpoints',), ('--every', '10')]:
+            with self.subTest(flags=flags):
+                rows = compare(checks, samples, *flags)
+                self.assertEqual([r['reference'] for r in rows], ['checkpoint', 'checkpoint'])
+                self.assertEqual([r['distance_m'] for r in rows], ['0.0', '0.0'])
+
 
 if __name__ == '__main__':
     unittest.main()

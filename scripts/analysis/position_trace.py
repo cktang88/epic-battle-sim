@@ -8,18 +8,22 @@ Coordinates are metres east and south. Differences are simulation minus referenc
 By default each row comes from a scenario checkpoint. Optional straight lines
 between consecutive positions of the same subject are estimates, labelled
 inferred and diagnostic. These rows never affect evaluation. The comparison
-stops at the recording boundaries and never crosses a missing position.
+stops at the recording boundaries and never crosses a missing position or
+a recorded switch between fighting bodies and fugitives.
 Older snapshots approximate centroids using rounded element coordinates and
 headcounts. They carry no leader positions, so those comparisons stay blank.
 """
 import argparse
 from bisect import bisect_left, bisect_right
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, namedtuple
 import csv
 import json
 import math
 from pathlib import Path
 import sys
+
+
+Sample = namedtuple('Sample', ['point', 'formed'])
 
 
 def seconds(clock):
@@ -108,7 +112,10 @@ def read_samples(lines, groups, tracks):
                 point = point['x'], point['y']
             if duplicate:
                 values.pop()
-            values.append(point)
+            # A leader's position is independent of which bodies supply the
+            # centroid. Legacy snapshots have no basis flag on either track.
+            formed = info.get('cmd_formed') if subject == 'command' else None
+            values.append(Sample(point, formed))
     if not times:
         raise ValueError('no snapshots found')
     return times, series
@@ -118,16 +125,23 @@ def lerp(a, b, f):
     return tuple(x + f * (y - x) for x, y in zip(a, b))
 
 
+def continuous(values, lo, hi):
+    """Require a position at each sample and a consistent centroid basis."""
+    basis = values[lo].formed
+    return all(s.point is not None and s.formed == basis for s in values[lo:hi + 1])
+
+
 def sample(times, values, t):
     i = bisect_left(times, t)
     if i == len(times) or t < times[0]:
         return 'outside_recording', None
     if times[i] == t:
-        return ('snapshot', values[i]) if values[i] is not None else ('missing', None)
-    if values[i - 1] is None or values[i] is None:
+        point = values[i].point
+        return ('snapshot', point) if point is not None else ('missing', None)
+    if not continuous(values, i - 1, i):
         return 'missing', None
     f = (t - times[i - 1]) / (times[i] - times[i - 1])
-    return 'interpolated', lerp(values[i - 1], values[i], f)
+    return 'interpolated', lerp(values[i - 1].point, values[i].point, f)
 
 
 def comparisons(anchors, times, values, every, midpoints):
@@ -142,7 +156,7 @@ def comparisons(anchors, times, values, every, midpoints):
         if seen[t] != 1 or seen[end] != 1 or t < times[0] or end > times[-1]:
             continue
         lo, hi = bisect_right(times, t) - 1, bisect_left(times, end)
-        if any(values[k] is None for k in range(lo, hi + 1)):
+        if not continuous(values, lo, hi):
             continue
         offsets = [(end - t) * 0.5] if midpoints else range(every, math.ceil(end - t), every)
         for offset in offsets:
