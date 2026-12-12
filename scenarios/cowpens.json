@@ -778,39 +778,69 @@
   {
    "at": "07:10",
    "when": {
-    "any": [
+    "all": [
      {
-      "engaged": {
-       "command": "drag_r"
+      "on_order": {
+       "command": "washington",
+       "kind": "hold"
+      }
+     },
+     {
+      "on_order": {
+       "command": "drag_r",
+       "kind": "attack"
+      }
+     },
+     {
+      "withdrawing": {
+       "command": "militia",
+       "frac": 0.2
       }
      },
      {
       "enemy_near": {
        "command": "militia",
-       "dist": 120,
-       "gap": 50
+       "enemy": "drag_r",
+       "dist": 120
       }
      }
     ]
    },
    "to": "washington",
-   "from": "morgan",
+   "from": "washington",
    "order": {
     "kind": "attack",
     "target": "drag_r",
     "pursue": true,
-    "pace": "run"
+    "pace": "run",
+    "immediate": true
    },
-   "note": "Washington charges the dragoons cutting at the militia"
+   "note": "Washington counters the British right-flank dragoons pursuing Pickens (NPS and Journal of the American Revolution, cited in docs/research/conduct/cowpens.md §4.5). His local decision, the earliest time and the 120 m recognition gap are reconstructions. The militia must still be giving ground by the same measure used for the 17th’s pursuit. This opening response applies while Washington is in reserve and the 17th is attacking."
   },
   {
    "at": "07:20",
    "when": {
-    "enemy_near": {
-     "command": "howard",
-     "dist": 90,
-     "gap": 50
-    }
+    "all": [
+     {
+      "on_order": {
+       "command": "howard",
+       "kind": "hold"
+      }
+     },
+     {
+      "on_order": {
+       "command": "71st",
+       "kind": "attack"
+      }
+     },
+     {
+      "enemy_near": {
+       "command": "howard",
+       "enemy": "71st",
+       "dist": 90
+      }
+     }
+    ]
    },
    "to": "howard",
    "from": "howard",
@@ -825,7 +855,7 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "Howard's right falls back during a change of front. Morgan directs the retiring line to form again near Washington's horse."
+   "note": "The 71st approaches Howard’s right and Wallace’s company falls back during the change of front (Howard, in Moncure, pp. 127–29, and docs/research/conduct/cowpens.md §4.6). The earliest time and the 90 m gap for recognizing the threat are estimates. Howard’s report of about 100 yards concerns the later withdrawal distance (docs/research/audit/cowpens_source_check.md). The change of front belongs to the defense of the rise while the 71st is attacking."
   },
   {
    "at": "07:23",
