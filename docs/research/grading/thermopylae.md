@@ -116,7 +116,7 @@ Clock times are not in the sources. The scenario's 09:00 attack stands for "abou
 Removed position checks: `spartans_sortie_wide_part` and `phocians_peak` are now keyframes. `wave1_middle_gate` (Medes at the wall at 09:00) contradicts 7.223, where the Greeks went out to meet the attack in the wide part, so it was dropped. `hydarnes_greek_rear` and `spartans_hillock` are now keyframes.
 
 ### Scenario corrections
-- Hydarnes' attack now comes along the coast road from the East Gate (`via` 2600,385). Before, it cut across the cliff and forest above the pass and came down at x ~1500, west of the wall. Its target is Leonidas' men, not the Thebans.
+- Hydarnes' attack comes along the coast road from the East Gate (`via` 2600,385). Before, it cut across the cliff and forest above the pass and came down at x ~1500, west of the wall. The order now names Kolonos and discourages pursuit. This keeps the column arriving from the east when only part of the rearguard is still fighting. Herodotus 7.216 and 7.225 support the approach and the encirclement. The chosen terrain objective, half-column trigger and restraint on pursuit are model assumptions. The [four-seed review](../audit/battle_sweep.md) distinguishes a rear contact from taking the hill. Neither proves the whole force surrounded the defenders.
 - The Thebans surrender when Hydarnes appears (7.233 [V]). Before, they withdrew with the others, which contradicts "all save the Thebans" (7.225 [V]).
 - The withdrawal to the hillock goes to the Spartans, Thespians and helots by name. An order to the parent command overrode the Thebans' surrender.
 - The Phocian line now spans 150 m for 2 × 75 m bodies. It was 50 m, with the bodies stacked.

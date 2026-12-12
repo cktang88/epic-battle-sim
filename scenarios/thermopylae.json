@@ -1121,13 +1121,14 @@
    "from": "persians",
    "order": {
     "kind": "attack",
-    "target": "spartans",
+    "target": "kolonos",
+    "pursue": false,
     "via": [[2600, 385]],
     "pace": "quick",
     "style": "shock",
     "immediate": true
    },
-   "note": "The Immortals come down onto the road behind the Greeks and attack (Hdt 7.225 [V]). The Anopaia path ends at Alpenus, east of the pass (Hdt 7.216 [V]), so the column comes down the mountain road to the coast road at the East Gate and turns west along it at (2600,385), where the cliff above the pass begins, instead of cutting across the cliffs above the pass; it attacks Leonidas' men, not the Thebans in particular"
+   "note": "The Anopaia path ends at Alpenus, east of the pass (Hdt 7.216 [V]). The Immortals come up behind the Greeks, who fall back to the hillock where the Persians surround them (7.225 [V]). The coast road turns west at (2600,385). Order the column to close the escape route at Kolonos even if the Spartans have broken and other defenders remain. The specific terrain objective and instruction to avoid pursuit are reconstructions [D]."
   },
   {
    "at": "09:00",
