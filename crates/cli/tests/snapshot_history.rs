@@ -132,3 +132,32 @@ fn empty_or_wrapping_seed_ranges_are_rejected_before_loading() {
         assert!(String::from_utf8_lossy(&run.stderr).contains("seed range"));
     }
 }
+
+#[test]
+fn paired_clocks_keep_missing_events_in_the_seed_array() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("eval-clocks-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let mut scenario: Value = serde_json::from_str(SCENE).unwrap();
+    scenario["checkpoints"] = json!([
+        {"id":"first","kind":"engagement","state":"first_contact","a":"left","b":"foe","at":"08:00:08","sd":2},
+        {"id":"contact","kind":"contact","command":"left","from":"08:00"},
+        {"id":"deployment","kind":"position","command":"left","at":"08:00","pos":[300,600],"tol":1}
+    ]);
+    fs::write(dir.join("scene.json"), scenario.to_string()).unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_battlesim"))
+        .current_dir(&dir)
+        .args(["eval", "scene.json", "--runs", "2", "--seed0", "14", "--json"])
+        .env_remove("BSIM_TUNE")
+        .output()
+        .unwrap();
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    let data: Value = serde_json::from_slice(&run.stdout).unwrap();
+    let checks = data["battles"][0]["checkpoints"].as_array().unwrap();
+    for id in ["first", "contact", "deployment"] {
+        let cp = checks.iter().find(|c| c["id"] == id).unwrap();
+        let expected = if id == "deployment" { Value::Null } else { json!([null, null]) };
+        assert_eq!(cp.get("event_times_s"), Some(&expected));
+    }
+    fs::remove_file(dir.join("scene.json")).unwrap();
+    fs::remove_dir(dir).unwrap();
+}

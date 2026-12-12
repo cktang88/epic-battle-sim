@@ -558,6 +558,7 @@ struct Observations {
     z: std::collections::BTreeMap<String, f32>,
     z_n: std::collections::BTreeMap<String, usize>,
     position_error_m: Option<serde_json::Value>,
+    event_times_s: Option<Vec<Option<f32>>>,
 }
 
 /// The median run may lack an entire command, or only its shape. Average each
@@ -565,6 +566,13 @@ struct Observations {
 fn observations<'a>(test: Option<&battlesim::scenario::CheckTest>, results: impl Iterator<Item = &'a battlesim::CheckResult>, seed0: u64) -> Observations {
     use battlesim::scenario::CheckTest;
     let mut obs = Observations::default();
+    // Preserve seed order and missing events. Comparing the median runs for two
+    // different checkpoints can invent a sequence that occurred in neither.
+    if matches!(test, Some(CheckTest::Contact { .. } | CheckTest::ArmyBreaks { .. }
+        | CheckTest::Routs { .. } | CheckTest::LeaderKilled { .. }
+        | CheckTest::Engagement { state: battlesim::scenario::EngState::FirstContact, .. })) {
+        obs.event_times_s = Some(vec![]);
+    }
     let mut distances = vec![];
     let mut runs = 0;
     let mut worst: Option<(u64, f32)> = None;
@@ -581,6 +589,7 @@ fn observations<'a>(test: Option<&battlesim::scenario::CheckTest>, results: impl
     }
     for (index, result) in results.enumerate() {
         runs += 1;
+        if let Some(times) = &mut obs.event_times_s { times.push(result.event_s); }
         for (key, z) in &result.z {
             *obs.z.entry(key.clone()).or_default() += z;
             *obs.z_n.entry(key.clone()).or_default() += 1;
@@ -889,7 +898,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         "aspects": asp.iter().map(|(k, (sv, sw, nk))| serde_json::json!({"aspect": k, "closeness": 100.0 * sv / sw.max(1e-6), "weight": gw(k), "weight_set": grading.weight(k), "evidence": sw, "n": nk,
             "points_lost": cps.iter().filter(|c| &c.aspect == k).map(|c| c.lost).sum::<f32>()})).collect::<Vec<_>>(),
         "checkpoints": ranked.iter().map(|c| serde_json::json!({"id": c.id, "test": w0.checkpoints.get(c.index).map(|cp| &cp.test), "desc": c.desc, "grade": c.grade, "aspect": c.aspect, "closeness": c.cl, "closeness_sd": c.cl_sd, "weight": c.wt, "weight_points": c.weight_points, "pass": c.pass,
-            "median": c.median, "measured": c.measured, "z": c.obs.z, "z_n": c.obs.z_n, "position_error_m": c.obs.position_error_m,
+            "median": c.median, "measured": c.measured, "z": c.obs.z, "z_n": c.obs.z_n, "position_error_m": c.obs.position_error_m, "event_times_s": c.obs.event_times_s,
             "commands": c.cmds, "points_lost": c.lost})).collect::<Vec<_>>(),
         "commands": rows.iter().map(|r| r.1.clone()).collect::<Vec<_>>(),
         "physical": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), phys_mean[k])).collect::<std::collections::BTreeMap<_, _>>(),

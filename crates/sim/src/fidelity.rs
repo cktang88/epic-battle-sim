@@ -1034,9 +1034,16 @@ impl World {
     /// Score an engagement keyframe: (pass, z, what was measured).
     #[allow(clippy::too_many_arguments)]
     pub fn engagement_check(&self, a: &Cmds, b: &Cmds, state: EngState, from: &Option<String>, to: &Option<String>, at: &Option<String>, sd: f32, mode: &Option<String>, on: &Option<String>) -> (bool, f32, String) {
+        self.engagement_observation(a, b, state, from, to, at, sd, mode, on).0
+    }
+
+    /// Keep the tick with its score. Absolute timing errors alone lose the order
+    /// of two events occurring on opposite sides of the expected clock.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn engagement_observation(&self, a: &Cmds, b: &Cmds, state: EngState, from: &Option<String>, to: &Option<String>, at: &Option<String>, sd: f32, mode: &Option<String>, on: &Option<String>) -> ((bool, f32, String), Option<f32>) {
         let n = self.hist.t.len();
         if n == 0 {
-            return (false, 4.0, "no history".into());
+            return ((false, 4.0, "no history".into()), None);
         }
         let tp = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
         let (fa, fb) = (tp(from, 0.0), tp(to, self.duration));
@@ -1077,7 +1084,7 @@ impl World {
         let clock = |t| self.precise_clock(t);
         let fc = first_any.map(clock).unwrap_or_else(|| "never".into());
         let span = format!("{}-{}", clock(fa), clock(fb));
-        match state {
+        let score = match state {
             EngState::Engaged | EngState::NotEngaged => {
                 // Count each observed minute once. Partial samples contribute
                 // their actual overlap, including the last fraction of a run.
@@ -1107,7 +1114,7 @@ impl World {
                 let k = contact_s / 60.0;
                 if state == EngState::NotEngaged {
                     let z = k / sd;
-                    return (z <= 1.0, z, format!("in contact {k:.2} min of {span} (first at {fc})"));
+                    return ((z <= 1.0, z, format!("in contact {k:.2} min of {span} (first at {fc})")), first_any);
                 }
                 let z = if !distance.is_finite() {
                     4.0 // no encounter, per the scenario contract
@@ -1132,7 +1139,8 @@ impl World {
                 let z = miss / sd;
                 (z <= 1.0, z, s)
             }
-        }
+        };
+        (score, first_any)
     }
 
     /// Violations per measure attributed to the elements of command c (subordinates included),
@@ -1205,6 +1213,7 @@ impl World {
                 aspect: "physical".into(),
                 pass,
                 value,
+                event_s: None,
                 err: if pass && k < PHYS_HARD { 0.0 } else { err },
                 measured,
                 z: comps,
@@ -1362,7 +1371,7 @@ mod scoring_tests {
     fn check(aspect: &str, grade: &str, err: f32) -> CheckResult {
         CheckResult {
             id: format!("{aspect}_{grade}"), desc: String::new(), grade: grade.into(), aspect: aspect.into(),
-            pass: err == 0.0, value: 0.0, err, measured: String::new(), z: vec![], cmds: vec![],
+            pass: err == 0.0, value: 0.0, event_s: None, err, measured: String::new(), z: vec![], cmds: vec![],
         }
     }
 

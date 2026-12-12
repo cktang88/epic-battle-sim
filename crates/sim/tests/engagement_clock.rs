@@ -126,3 +126,73 @@ fn participation_requires_a_real_tick_in_the_phase_without_requiring_first_conta
     let (pass, z, _) = check("08:00", "08:01", Some("rear".into()));
     assert!(!pass && z == 4.);
 }
+
+#[test]
+fn paired_event_clocks_keep_the_sign_of_an_equal_timing_miss() {
+    let mut w = fixture();
+    for (id, mode) in [("opening", "missile"), ("closing", "melee")] {
+        w.checkpoints.push(serde_json::from_value(json!({
+            "id":id, "kind":"engagement", "state":"first_contact",
+            "a":"left", "b":"right", "mode":mode, "at":"08:00:10", "sd":1
+        })).unwrap());
+    }
+    assert!(w.evaluate()[..2].iter().all(|r| r.event_s.is_none()));
+    record(&mut w, 2., None, true);
+    record(&mut w, 18., Some(Aspect::Front), false);
+    w.hist.t.push(60.);
+    let results = w.evaluate();
+    assert_eq!(results[0].value, results[1].value);
+    assert_eq!(results[0].event_s, Some(2.));
+    assert_eq!(results[1].event_s, Some(18.));
+}
+
+// Diagnostic for Waterloo's k_cav_squares: a corps includes its battery.
+// This synthetic record isolates command membership with mode "any" held
+// constant. It cannot identify the pair behind a particular replay's clock.
+#[test]
+fn battery_hit_starts_parent_clock_before_mounted_leaf_meets_line() {
+    let s = json!({
+        "name": "Corps contact clocks", "libraries": ["napoleonic"], "era": "napoleonic",
+        "start": "08:00", "duration_h": 0.1, "dt": 2, "map": {"width": 1000, "height": 1000},
+        "sides": [{"id": "a", "name": "A", "retreat_bearing": 180},
+                  {"id": "b", "name": "B", "retreat_bearing": 0}],
+        "oob": [
+            {"id": "corps", "name": "Cavalry corps", "side": "a", "children": [
+                {"id": "horse", "name": "Horse", "units": [
+                    {"type": "cuirassier", "men": 100, "at": [500, 700], "facing": 0}]},
+                {"id": "guns", "name": "Battery", "units": [
+                    {"type": "horse_art", "men": 54, "at": [300, 700], "facing": 0}]}
+            ]},
+            {"id": "division", "name": "Infantry division", "side": "b", "children": [
+                {"id": "line", "name": "Line", "units": [
+                    {"type": "br_line", "men": 100, "at": [500, 300], "facing": 180}]}
+            ]}
+        ],
+        "checkpoints": [
+            {"id": "parents", "kind": "engagement", "a": ["corps"], "b": ["division"],
+             "state": "first_contact", "mode": "any", "at": "08:01:34", "sd": 1},
+            {"id": "leaves", "kind": "engagement", "a": ["horse"], "b": ["line"],
+             "state": "first_contact", "mode": "any", "at": "08:01:34", "sd": 1}
+        ]
+    });
+    let mut w = World::from_json(&s.to_string()).unwrap();
+    let element = |id: &str| w.cmds[w.cmd_ix[id]].all_elements[0];
+    let (guns, horse, line) = (element("guns"), element("horse"), element("line"));
+    w.hist.t.push(0.);
+    w.t = 14.;
+    w.fid.fire_tick.push((guns as u32, line as u32));
+    w.fid_tick();
+    w.hist.t.push(60.);
+    let early = w.evaluate();
+    assert_eq!(early[0].event_s, Some(14.));
+    assert_eq!(early[1].event_s, None);
+
+    w.t = 94.;
+    w.els[horse].contacts.push((line as u32, Aspect::Front as u8));
+    w.els[line].contacts.push((horse as u32, Aspect::Front as u8));
+    w.fid_tick();
+    w.hist.t.push(120.);
+    let results = w.evaluate();
+    assert_eq!(results[0].event_s, Some(14.));
+    assert_eq!(results[1].event_s, Some(94.));
+}

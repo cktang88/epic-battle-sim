@@ -445,6 +445,7 @@ impl World {
         let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
         for cp in &self.checkpoints {
             let mut measured = String::new();
+            let mut event_s = None;
             let mut comps: Vec<(String, f32)> = Vec::new();
             let (pass, value) = match &cp.test {
                 CheckTest::Winner { side } => {
@@ -723,7 +724,8 @@ impl World {
                     (v <= *max, v)
                 }
                 CheckTest::Engagement { a, b, state, from, to, at, sd, mode, on } => {
-                    let (pass, z, m) = self.engagement_check(a, b, *state, from, to, at, *sd, mode, on);
+                    let ((pass, z, m), first) = self.engagement_observation(a, b, *state, from, to, at, *sd, mode, on);
+                    if matches!(state, crate::scenario::EngState::FirstContact) { event_s = first; }
                     measured = m;
                     comps.push(("timing".into(), z));
                     (pass, z)
@@ -747,7 +749,11 @@ impl World {
             if measured.is_empty() {
                 measured = self.measured_str(&cp.test, value);
             }
-            out.push(CheckResult { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect(), pass, value, err, measured, z: comps, cmds: cp.commands() });
+            if matches!(cp.test, CheckTest::Contact { .. } | CheckTest::ArmyBreaks { .. }
+                | CheckTest::Routs { .. } | CheckTest::LeaderKilled { .. }) {
+                event_s = (value >= 0.0).then_some(value);
+            }
+            out.push(CheckResult { event_s, id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect(), pass, value, err, measured, z: comps, cmds: cp.commands() });
         }
         out.extend(self.physical_checks());
         out
@@ -927,6 +933,9 @@ pub struct CheckResult {
     pub aspect: String,
     pub pass: bool,
     pub value: f32,
+    /// Elapsed seconds at an observed event, including the first qualifying contact.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub event_s: Option<f32>,
     /// continuous miss distance (0 when within the historical band); see `World::check_err`
     pub err: f32,
     /// what the run did, against what was expected, in words
