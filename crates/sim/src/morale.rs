@@ -1316,6 +1316,21 @@ impl World {
         }
     }
 
+    /// A retreat bearing is relative to the troops receiving the order. If all
+    /// are routing, they can still rally and resume it. Using the map origin
+    /// would send them diagonally across the field after that rally.
+    fn retreat_target(&self, c: usize, allow_refuge: bool) -> Option<V2> {
+        let cmd = &self.cmds[c];
+        let side = &self.sides[cmd.side as usize];
+        // A safe camp remains an absolute destination (Caesar BC 3.94–95).
+        if allow_refuge && self.tun.refuge_safe_k > 0.0 {
+            if let Some((camp, _, false)) = cmd.refuge.or(side.refuge) {
+                return Some(camp);
+            }
+        }
+        self.station_centroid(c).map(|p| p + side.retreat * 3000.0)
+    }
+
     /// (break_word_k) Side `s`'s army has just broken: its standing +0.8 demoralization is added; the
     /// one-time shock reaches the bodies that see the fugitives' centre now and the rest when the
     /// chief's word reaches their depth-1 command, which then gets the general retreat as an order
@@ -1339,7 +1354,6 @@ impl World {
         let courier = self.era_courier(s as u8).max(0.5);
         let skill = root.and_then(|c| self.lead(c).map(|l| l.spec.skill)).unwrap_or(0.5);
         let staff = self.base_processing_min(0) * 0.5 * (1.5 - skill) * 60.0;
-        let retreat = self.sides[s].retreat;
         // when the word reaches each command: that of its depth-1 ancestor (the root's own bodies: now)
         let mut heard = vec![self.t; self.cmds.len()];
         for c in 0..self.cmds.len() {
@@ -1357,11 +1371,7 @@ impl World {
             if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() {
                 eprintln!("break_word t={:.0} side={} cmd={} chief={:?} leader={:?} eta={:.0}", self.t, s, self.cmds[c].id, chief, self.leader_pos(c), eta);
             }
-            let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
-            let p = match self.cmds[c].refuge.or(self.sides[s].refuge) {
-                Some((rp, _, false)) if self.tun.refuge_safe_k > 0.0 => rp,
-                _ => p,
-            };
+            let Some(p) = self.retreat_target(c, true) else { continue };
             let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), ..Default::default() };
             self.cmds[c].inbox.push(Message { order: spec, objective_origin: None, eta, lost: false, misread: false, note: "the army is beaten: general retreat (the chief's word)".into() });
         }
@@ -1412,7 +1422,7 @@ impl World {
                 self.cmds[c].order = None;
             }
             if self.cmds[c].side as usize == s && self.cmds[c].depth == 0 && self.cmds[c].children.is_empty() {
-                let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
+                let Some(p) = self.retreat_target(c, false) else { continue };
                 let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
                 self.set_order(c, spec, true);
             }
@@ -1823,16 +1833,9 @@ impl World {
                     }
                 }
                 // general retreat
-                let retreat = self.sides[s].retreat;
                 for c in 0..self.cmds.len() {
                     if self.cmds[c].side as usize == s && self.cmds[c].depth <= 1 {
-                        let p = self.cmd_centroid(c).unwrap_or(V2::ZERO) + retreat * 3000.0;
-                        // (refuge_safe_k) a beaten army that has a camp falls back on it (Xen. Hell.
-                        // 6.4.14: over the trench to the camp; Caesar BC 3.94-95: into the camp)
-                        let p = match self.cmds[c].refuge.or(self.sides[s].refuge) {
-                            Some((rp, _, false)) if self.tun.refuge_safe_k > 0.0 => rp,
-                            _ => p,
-                        };
+                        let Some(p) = self.retreat_target(c, true) else { continue };
                         let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
                         self.set_order(c, spec, true);
                     }

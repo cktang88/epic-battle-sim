@@ -126,3 +126,40 @@ fn an_ordered_retreat_beyond_the_map_keeps_its_destination() {
     assert_eq!(w.els[i].mode, Mode::Withdraw);
     assert!(w.els[i].goal.dist(V2::new(700.0, 3000.0)) < 0.1);
 }
+
+#[test]
+fn a_routed_wing_holds_each_subordinate_at_its_own_station() {
+    // Waterloo, Byng. The order was issued one level above the routed
+    // recipients. A missing parent position sent all three to (0, 0).
+    let mut w = World::from_json(r#"{
+        "name":"Routed wing","libraries":["ancient"],"era":"ancient",
+        "start":"06:30","duration_h":1,"dt":2,"map":{"width":2000,"height":2000,"cell":20},
+        "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
+        "oob":[
+            {"id":"wing","name":"Wing","side":"a","children":[
+                {"id":"left","name":"Left","units":[
+                    {"type":"greek_cav","men":400,"facing":0,"at":[700,1200]}]},
+                {"id":"right","name":"Right","units":[
+                    {"type":"greek_cav","men":300,"facing":0,"at":[1100,1200]}]}]},
+            {"id":"foe","name":"Foe","side":"b","units":[
+                {"type":"greek_cav","men":300,"facing":180,"at":[1600,100]}]}
+        ]}"#).unwrap();
+    let wing = w.cmd_ix["wing"];
+    let kids = w.cmds[wing].all_elements.clone();
+    assert_eq!(kids.len(), 2);
+    for &i in &kids {
+        w.els[i].state = MState::Routing;
+        w.els[i].rout_t = 30.0;
+        w.els[i].routs = 1;
+    }
+    assert!(w.cmd_centroid(wing).is_none());
+    w.t = 60.0;
+    issue(&mut w, "wing", OrderKind::Hold, None, 0.0);
+    w.t += 300.0;
+    w.execute_orders();
+    for i in kids {
+        let station = w.els[i].pos;
+        assert!(w.cmds[w.els[i].cmd].order.as_ref().unwrap().distributed);
+        check_rejoin(&mut w, i, station);
+    }
+}

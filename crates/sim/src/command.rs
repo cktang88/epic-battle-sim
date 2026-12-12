@@ -379,28 +379,10 @@ impl World {
             }
         }
         let deploy = spec.deploy.unwrap_or(DeployKind::Keep);
-        // A routed leaf still receives stations it can rejoin. If nobody is
-        // fighting and there is no entry point, Keep must rotate the present
-        // recipients around their own centre. Using the map origin here
-        // turned a single rider group's world position into a 4 km offset.
-        // Use this centre for a targetless order too, without treating the
-        // fugitives as combatants in cmd_centroid.
-        let centroid = self.cmd_centroid(c).or(self.cmds[c].entry).unwrap_or_else(|| {
-            if deploy == DeployKind::Keep && self.cmds[c].children.is_empty() {
-                let (mut sum, mut men) = (V2::ZERO, 0.0);
-                for &i in &self.cmds[c].elements {
-                    let e = &self.els[i];
-                    if e.present && !e.state.out() && e.men > 0.0 {
-                        sum += e.pos * e.men;
-                        men += e.men;
-                    }
-                }
-                if men > 0.0 {
-                    return sum * (1.0 / men);
-                }
-            }
-            V2::ZERO
-        });
+        // A routed command can still receive stations to rejoin. Use the
+        // same definition at both levels of a Keep layout so a targetless
+        // Hold cannot marshal all descendants at the map origin.
+        let centroid = self.station_centroid(c).unwrap_or(V2::ZERO);
         // (no_pursue_k) sent at an enemy now beaten, with no pursuit: the bodies keep the stations
         // they were last given, on the ground where it was beaten, and do not follow its remnant
         // wherever that has run to (Hdt. 6.113; Gesta Henrici Quinti 13)
@@ -591,7 +573,7 @@ impl World {
         let kid_pos = |w: &World, k: &Child| -> V2 {
             match k {
                 Child::El(e) => layout_pos(w, *e),
-                Child::Cmd(ch) => w.cmd_centroid(*ch).unwrap_or_else(|| w.cmds[*ch].entry.unwrap_or(centroid)),
+                Child::Cmd(ch) => w.station_centroid(*ch).unwrap_or(centroid),
             }
         };
         // (slot_width_k) frontage in the formation the order puts the bodies in, not the one they

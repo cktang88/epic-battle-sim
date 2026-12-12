@@ -1925,6 +1925,23 @@ impl World {
         }
     }
 
+    /// A station survives a rout. When no line or entry remains, base it
+    /// on the surviving recipients, including those in subordinate commands.
+    /// Keep this separate from the fighting centre used to observe an enemy.
+    pub(crate) fn station_centroid(&self, c: usize) -> Option<V2> {
+        self.cmd_centroid(c).or(self.cmds[c].entry).or_else(|| {
+            let (mut sum, mut men) = (V2::ZERO, 0.0);
+            for &i in &self.cmds[c].all_elements {
+                let e = &self.els[i];
+                if e.active() && e.men > 0.0 {
+                    sum += e.pos * e.men;
+                    men += e.men;
+                }
+            }
+            (men > 0.0).then(|| sum * (1.0 / men))
+        })
+    }
+
     /// Fraction of command's initial men currently routing/broken/gone (i.e. not fighting).
     /// (routed_k) share of a command's men (present or gone) in flight: routing or broken, fled off
     /// the map, or slipped away from the rear ranks; casualties and the wounded do not count
