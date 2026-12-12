@@ -968,6 +968,11 @@ impl World {
         e.goal_facing = facing;
         e.axis = facing;
         e.slot = slot;
+        // A battery keeps its halt near the engagement boundary only
+        // while following the same order, even if the target stays visible.
+        if e.kind == Kind::Artillery {
+            e.eng_tgt = None;
+        }
         // A fresh order can put the destination on the other side of a cliff
         // even within the old route's retarget tolerance. Tracking a moving
         // target bypasses apply_to_element and keeps the route and cooldown.

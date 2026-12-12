@@ -148,6 +148,33 @@ fn an_advance_near_the_engagement_boundary_deploys_once() {
 }
 
 #[test]
+fn a_new_attack_at_the_same_station_must_reacquire_the_target() {
+    let mut w = column();
+    deliver(&mut w, OrderKind::Attack, None);
+    w.advance(180.0);
+    let at = w.els[0].pos;
+    let radius = w.els[0].engage_r;
+    w.els[1].pos.y = at.y - 0.5 * (w.els[0].depth + w.els[1].depth) - radius - 0.5;
+    w.rebuild_grid();
+    w.perceive();
+    w.decide();
+    // The existing halt tolerates a small shift of the same visible front.
+    assert_eq!((w.els[0].act, w.els[0].eng_tgt), (Act::Firing, Some(1)));
+
+    // Hold keeps the battery firing. A fresh attack at the very same
+    // position still has to use the original engagement radius.
+    for kind in [OrderKind::Hold, OrderKind::Attack] {
+        w.apply_to_element(0, &OrderSpec { kind, ..Default::default() }, at, 0.0);
+        w.decide();
+        assert_eq!(w.els[0].target, Some(1));
+        if kind == OrderKind::Hold {
+            assert_eq!(w.els[0].act, Act::Firing);
+        }
+    }
+    assert_eq!(w.els[0].eng_tgt, None);
+}
+
+#[test]
 fn a_turn_and_a_shorter_stop_distance_use_the_same_deployed_shape() {
     let mut w = column();
     w.tun.perceive_every = 3;
