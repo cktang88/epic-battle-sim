@@ -1,5 +1,7 @@
 // PixiJS reads snapshots from the simulation worker.
+import { detailRegion } from './detail-region.js';
 import { createRenderSchedule } from './render-schedule.js';
+import { createUnitCues } from './unit-cues.js';
 import { createViewer, pixelRatio } from './renderer.js';
 import { connect } from './engine.js';
 import * as PIXI from './vendor/pixi.min.mjs';
@@ -303,23 +305,12 @@ function refreshDetail(force) {
   const want = cam.s * app.renderer.resolution;
   if (want <= terrR0 * 1.35) { if (detailLayer.children.length) destroyChildren(detailLayer); return; }
   if (!force && performance.now() - camStamp < 160) return;
-  const vw = app.screen.width / cam.s, vh = app.screen.height / cam.s;
-  const vx0 = Math.max(0, cam.x - vw / 2), vy0 = Math.max(0, cam.y - vh / 2), vx1 = Math.min(meta.width, cam.x + vw / 2), vy1 = Math.min(meta.height, cam.y + vh / 2);
-  if (vx1 <= vx0 || vy1 <= vy0) return;
-  let R = Math.min(want, 10);
-  // keep the current tile if it already covers the view at a similar resolution
-  const cur = detailLayer.children[0];
-  if (cur && !force) {
-    const b = cur._region;
-    if (b.x0 <= vx0 && b.y0 <= vy0 && b.x1 >= vx1 && b.y1 >= vy1 && b.R > R * 0.7) return;
-  }
-  const x0 = Math.max(0, cam.x - vw * 0.7), y0 = Math.max(0, cam.y - vh * 0.7);
-  const x1 = Math.min(meta.width, cam.x + vw * 0.7), y1 = Math.min(meta.height, cam.y + vh * 0.7);
-  const maxPx = 8e6;
-  if ((x1 - x0) * (y1 - y0) * R * R > maxPx) R = Math.sqrt(maxPx / ((x1 - x0) * (y1 - y0)));
+  const region = detailRegion(cam, app.screen, meta, want, detailLayer.children[0]?._region, force);
+  if (!region) return;
+  const { x0, y0, x1, y1, R } = region;
   const cv = renderTerrain(terr, x0, y0, x1 - x0, y1 - y0, R, { shade: opts.shade, contours: opts.contours });
   const sp = new PIXI.Sprite(PIXI.Texture.from(cv));
-  sp.position.set(x0, y0); sp.scale.set(1 / R); sp._region = { x0, y0, x1, y1, R };
+  sp.position.set(x0, y0); sp.scale.set(1 / R); sp._region = region;
   destroyChildren(detailLayer);
   detailLayer.addChild(sp);
 }
@@ -433,6 +424,7 @@ function draw() {
   const close = opts.dots && s >= Z_CLOSE, overview = s < Z_MID;
   const bounds = viewBounds(s);
   unitG.clear(); fxG.clear(); symG.clear(); arrowG.clear(); selG.clear();
+  const cues = createUnitCues(unitG, symG, px, close);
   unitBoxes.length = 0;
   for (let i = 0; i < n; i++) {
     const o = i * stride;
@@ -465,7 +457,6 @@ function draw() {
     const btint = bgr(close ? mix(fill, 0x2a2620, 0.6) : mix(fill, 0x2a2620, 0.12));
     const pad = close ? 1.5 : Math.max(1.2, 3 * px);
     if (cr) {
-      let frontDrawn = false;
       for (let c = cr[0]; c < cr[1]; c++) {
         const q = c * LS, cx = L[q], cy = L[q + 1], cf = L[q + 2], cw = L[q + 3], cd = L[q + 4];
         // Cells can extend beyond the parent formation. Cull them individually,
@@ -481,8 +472,7 @@ function draw() {
           // front cue: the front row's front edge
           const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = depth / 2;
           const fx2 = cx + sf * hd2, fy2 = cy - cf2 * hd2;
-          unitG.moveTo(fx2 - cf2 * hw2, fy2 - sf * hw2).lineTo(fx2 + cf2 * hw2, fy2 + sf * hw2);
-          frontDrawn = true;
+          cues.front(C.edge, fx2 - cf2 * hw2, fy2 - sf * hw2, fx2 + cf2 * hw2, fy2 + sf * hw2);
         }
         if (i === selected) {
           const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = cd / 2;
@@ -490,15 +480,11 @@ function draw() {
           selG.poly([...Q(-hw2, hd2), ...Q(hw2, hd2), ...Q(hw2, -hd2), ...Q(-hw2, -hd2)]).stroke({ width: 2 * px, color: 0xffd34d, alpha: 1 });
         }
       }
-      if (frontDrawn) unitG.stroke({ width: (close ? 0.8 : 1.4) * px, color: C.edge, alpha: 0.85 });
     }
     // a small standard at the body's centre: its army's colour on a dark pole
     if (s >= 0.12 && fc !== 3 && !routing &&
         x >= bounds.left - 8 * px && x <= bounds.right + 8 * px && y >= bounds.top - 8 * px && y <= bounds.bottom + 8 * px) {
-      const [sx0, sy0] = P(0, 0), [sx1, sy1] = P(0, 7 * px);
-      symG.moveTo(sx0, sy0).lineTo(sx1, sy1).stroke({ width: 1 * px, color: C.edge, alpha: 0.9 });
-      const [ax, ay] = P(0, 7 * px), [bx, by] = P(4.5 * px, 5.5 * px), [cx2, cy2] = P(0, 4 * px);
-      symG.poly([ax, ay, bx, by, cx2, cy2]).fill({ color: C.light ?? C.fill, alpha: 0.95 }).stroke({ width: 0.6 * px, color: C.edge, alpha: 0.9 });
+      cues.standard(C, x, y, sf, cf);
     }
     if (cellRange[i]) {
       const tgt = R[o + 25], act = R[o + 12];
@@ -510,6 +496,8 @@ function draw() {
       }
       continue;
     }
+    // The fallback box and symbol draw directly into both cue layers.
+    cues.flush();
     // (without a lattice: the box, its front edge bent by the engine's per-segment deformation)
     if (!cellRange[i]) {
     // outline with the front edge bent by the engine's per-segment deformation
@@ -578,6 +566,7 @@ function draw() {
     if (i === selected) selG.poly(poly).stroke({ width: 3 * px, color: 0xffd34d, alpha: 1 });
     }
   }
+  cues.flush();
   updateParticles(blobPC, blobPool, nb);
   if (opts.arrows && !close) drawArrows(R, n, stride, s);
   drawLabels(R, n, stride, s, close, overview);
