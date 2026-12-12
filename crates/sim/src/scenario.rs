@@ -1005,13 +1005,15 @@ pub enum CheckTest {
     ///   equivalent timing shift (1-m)*L of a window of length L (when m = 0, L plus the distance to
     ///   the nearest contact outside the window; never in contact: z = 4);
     /// - `not_engaged`: no contact in [from, to]; the miss is the minutes in contact inside it;
+    /// - `contact_in_window`: at least one matching tick in [from, to]. Outside
+    ///   the window the miss is the distance to the nearest contact (none: z = 4).
     /// - `first_contact`: the first contact at or after `from` comes at `at`; the miss is the
     ///   difference (never in contact: the time left to the end, at least 3 sd).
     /// z = miss / sd (`sd` in minutes, default 15) and closeness exp(-z^2/2), as for dispositions.
     /// `mode`: "melee" (default: bodies touching, the engine's contact list, including fugitives
     /// being cut down), "missile" (either side's shot or arrows hitting the other) or "any".
     /// `on`: count only contact that strikes `b` on its "flank", "rear" or "flank_or_rear".
-    /// A pair counts as engaged in a minute when it touched within the last 3 minutes: melee came
+    /// Only `engaged` extends a contact by up to 3 minutes. Melee came
     /// in bouts with lulls between them (Sabin, JRS 90, 2000; docs/research/params/melee_bouts_lulls.md),
     /// and a lull is still the same fight.
     Engagement {
@@ -1063,6 +1065,8 @@ pub enum EngState {
     Engaged,
     /// not in contact at any time in the window [from, to]
     NotEngaged,
+    /// participation at some point in the window, regardless of earlier contact
+    ContactInWindow,
     /// first contact (at or after `from`, default the start) at `at`
     FirstContact,
 }

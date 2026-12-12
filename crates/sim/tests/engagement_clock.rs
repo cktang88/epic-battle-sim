@@ -90,3 +90,39 @@ fn lulls_expire_at_three_elapsed_minutes_and_short_windows_are_prorated() {
         &Some("08:00:15".into()), &None, 1., &None, &None);
     assert_eq!(z, 0.25);
 }
+
+#[test]
+fn inclusive_opening_contact_counts_once_without_inheriting_an_earlier_tick() {
+    for (times, expected) in [(vec![58.], 0.), (vec![60.], 0.5), (vec![60., 62.], 0.5)] {
+        let mut w = fixture();
+        for &t in &times {
+            if t > 60. { w.hist.t.push(60.); }
+            record(&mut w, t, Some(Aspect::Front), false);
+        }
+        if w.hist.t.len() == 1 { w.hist.t.push(60.); }
+        w.hist.t.push(120.);
+        let (_, z, message) = w.engagement_check(
+            &Cmds::One("left".into()), &Cmds::One("right".into()), EngState::NotEngaged,
+            &Some("08:01".into()), &Some("08:01:30".into()), &None, 1., &None, &None);
+        assert_eq!(z, expected, "{message}");
+    }
+}
+
+#[test]
+fn participation_requires_a_real_tick_in_the_phase_without_requiring_first_contact() {
+    let mut w = fixture();
+    for t in [2., 26., 28., 30., 32.] { record(&mut w, t, Some(Aspect::Front), false); }
+    w.hist.t.push(60.);
+    let check = |a: &str, b: &str, face: Option<String>| {
+        w.engagement_check(&Cmds::One("left".into()), &Cmds::One("right".into()),
+            EngState::ContactInWindow, &Some(a.into()), &Some(b.into()), &None, 1., &None, &face)
+    };
+    let (pass, z, _) = check("08:00:24", "08:00:26", None);
+    assert!(pass && z == 0.);
+    let (pass, z, _) = check("08:00:27", "08:00:27", None);
+    assert!(!pass && (z - 1. / 60.).abs() < 1e-6);
+    let (pass, z, _) = check("08:00:40", "08:01", None);
+    assert!(!pass && (z - 8. / 60.).abs() < 1e-6);
+    let (pass, z, _) = check("08:00", "08:01", Some("rear".into()));
+    assert!(!pass && z == 4.);
+}

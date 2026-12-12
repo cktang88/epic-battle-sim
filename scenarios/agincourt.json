@@ -1798,10 +1798,11 @@
     "vanguard",
     "main"
    ],
-   "state": "first_contact",
-   "at": "11:35",
+   "state": "contact_in_window",
+   "from": "11:10",
+   "to": "13:00",
    "sd": 20,
-   "desc": "The archers fall on the French flanks with hatchets, swords and mallets once their arrows are spent (Curry [S]; Monstrelet [V]). Hand-to-hand. Time: existing window 11:10-13:00, design."
+   "desc": "English archers participate in hand fighting during the press (Monstrelet, Johnes CXLVI, and Gesta, conduct/agincourt.md §8). Neither account dates their first encounter. The 11:10–13:00 interval uses the existing archers_melee reconstruction."
   },
   {
    "id": "k_main_press",

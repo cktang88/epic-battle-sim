@@ -4,6 +4,10 @@
 
 The eyewitness [*Gesta Henrici Quinti*, ed. Benjamin Williams (1850), XII–XIII, pp. 49–53](https://archive.org/stream/henriciquintian02willgoog/henriciquintian02willgoog_djvu.txt) places York on the English right, Camoys on the left and archers among the divisions. The scenario faces north, so Camoys, Henry and York run west to east. The English start at y = 1560 and advance to y = 1200. The French face south with the van at y = 900, mounted wings to either side, missile troops behind the flanks and the main battle farther north. [Monstrelet, trans. Thomas Johnes, vol. IV, ch. XXXI, pp. 172–176](https://www.gutenberg.org/files/52889/52889-h/52889-h.htm#CHAP_XXXI) describes the English archers in front. Neither account fixes the exact intervals. The 690 m corridor, compass orientation, clock times and 300 m separation after the ordered advance are reconstruction choices.
 
+## Archer melee
+
+[Monstrelet, Johnes CXLVI](command2_report.md#5-citations-marked-from-memory-triggers_reportmd) and the [*Gesta* summary](../conduct/agincourt.md#8-what-the-archers-did) describe archers joining the hand fighting without dating their first encounter. In an [earlier simulation](circ_agincourt_report.md), the French van reached a wedge at 10:57, before the archers received orders to attack. The former 11:35 target was an estimate. `k_archers_melee` now tests participation during the reconstructed 11:10–13:00 phase. One melee tick between either English wing or wedge and the French van or main battle suffices, even if contact began earlier.
+
 ## French rear
 
 The *Gesta* describes the rear as “omnes in equis” (p. 49). [Monstrelet, p. 180](https://www.gutenberg.org/files/52889/52889-h/52889-h.htm#Page_180) likewise reports “The whole rear division being on horseback”. [Page 182](https://www.gutenberg.org/files/52889/52889-h/52889-h.htm#Page_182) distinguishes the roughly 600 men retained by Marle and others for a final attack. Their continued mounted status is inferred. The scenario retains 700 for that attack and 900 for withdrawal. Marle commands the attacking group alone. The withdrawing 200 have an unnamed captain.

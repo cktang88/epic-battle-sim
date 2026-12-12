@@ -1047,7 +1047,6 @@ impl World {
         let mut distance = f32::INFINITY;
         self.visit_contacts(a, b, mode.as_deref(), on.as_deref(), |em| {
             let last = em.t1.max(em.t0);
-            distance = distance.min((em.t0 - fb).max(fa - last).max(0.0));
             let start = if em.t0 < fa {
                 em.t0 + ((fa - em.t0) / self.dt).ceil() * self.dt
             } else {
@@ -1055,6 +1054,15 @@ impl World {
             };
             if start <= last.min(fb) {
                 first_any = Some(first_any.map_or(start, |t| t.min(start)));
+                distance = 0.0;
+            } else if start > last {
+                distance = distance.min(fa - last);
+            } else {
+                // A window can fall strictly between two ticks of a compressed run.
+                distance = distance.min(start - fb);
+                if start > em.t0 {
+                    distance = distance.min(fa - (start - self.dt));
+                }
             }
             if em.t0 > fb { return; }
             let end = if last > fb {
@@ -1080,7 +1088,9 @@ impl World {
                     let end = times[1].min(fb);
                     last = last.max(latest[m + 1]);
                     if end <= start { continue; }
-                    if latest[m + 1] >= start {
+                    // A tick exactly at the opening boundary was logged at
+                    // the end of the preceding interval. Include that edge once.
+                    if latest[m + 1] >= start || (start == fa && first_any == Some(fa)) {
                         contact_s += end - start;
                     } else if state == EngState::Engaged {
                         // A lull can continue a fight for at most 180 seconds.
@@ -1106,6 +1116,12 @@ impl World {
                     ((length - contact_s).max(0.0) + gap) / (60.0 * sd)
                 };
                 (z <= 1.0, z, format!("engaged {k:.2}/{:.2} min of {span} (first in window {fc})", length / 60.0))
+            }
+            EngState::ContactInWindow => {
+                // Narrative evidence can support participation during a phase
+                // without dating the first encounter or requiring sustained contact.
+                let z = if distance.is_finite() { distance / (60.0 * sd) } else { 4.0 };
+                (first_any.is_some(), z, format!("contact in {span}: {fc}"))
             }
             EngState::FirstContact => {
                 let ta = tp(at, fa);

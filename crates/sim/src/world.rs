@@ -1174,6 +1174,9 @@ impl World {
                     }
                     times.extend([from, to, at].into_iter().flatten());
                     if *state == crate::scenario::EngState::FirstContact && at.is_none() { return Err(format!("checkpoint {}: first_contact needs 'at'", cp.id)); }
+                    if *state == crate::scenario::EngState::ContactInWindow && at.is_some() {
+                        return Err(format!("checkpoint {}: contact_in_window takes from/to, not at", cp.id));
+                    }
                     if let Some(m) = mode { if !matches!(m.as_str(), "melee" | "missile" | "any") { return Err(format!("checkpoint {}: unknown mode '{m}'", cp.id)); } }
                     if let Some(f) = on { if !matches!(f.as_str(), "flank" | "rear" | "flank_or_rear") { return Err(format!("checkpoint {}: unknown face '{f}'", cp.id)); } }
                     if on.is_some() && mode.as_deref() == Some("missile") {

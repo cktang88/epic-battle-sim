@@ -206,7 +206,7 @@ Pairings from Monstrelet [V] (Johnes) with the Gesta, Le Fevre and Waurin throug
 | `k_arrows_van` | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | vanguard | engaged | 10:55-11:10 (10) | missile | B |
 | `k_van_ma_first` | vanguard | eng_ma_l, eng_ma_c, eng_ma_r | first_contact | first contact 11:10 (15) | melee | A |
 | `k_van_ma_press` | vanguard | eng_ma_l, eng_ma_c, eng_ma_r | engaged | 11:15-11:45 (15) | melee | A |
-| `k_archers_melee` | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | vanguard, main | first_contact | first contact 11:35 (20) | melee | B |
+| `k_archers_melee` | eng_arch_w, eng_arch_e, eng_wedge_w, eng_wedge_e | vanguard, main | contact_in_window | 11:10–13:00 (20) | melee | B |
 | `k_main_press` | main | english | engaged | 11:50-12:15 (20) | melee | B |
 | `k_rear_fled` | rear_rest, rear_cav | english | not_engaged | start-end (15) | melee | A |
 | `k_rear_charge` | rear_foot | english | first_contact | first contact 12:30 (30) | melee | B |
@@ -218,7 +218,7 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_arrows_van`: The van walks a few hundred yards through the newly sown mud under the arrows (Monstrelet [V]; Barker [S]). Missile contact through the approach.
 - `k_van_ma_first`: The van reaches the English men-at-arms, drawn toward them in the centre (Monstrelet [V]; Keegan, Curry [S]). Time: disposition 11:15 and the existing window 10:50-11:50.
 - `k_van_ma_press`: The press at the line, so packed that 'excepting the front line, the enemy could not raise their hands' (Monstrelet [V]).
-- `k_archers_melee`: The archers fall on the French flanks with hatchets, swords and mallets once their arrows are spent (Curry [S]; Monstrelet [V]). Hand-to-hand. Time: existing window 11:10-13:00, design.
+- `k_archers_melee`: [Monstrelet, Johnes CXLVI](../audit/command2_report.md#5-citations-marked-from-memory-triggers_reportmd) and the [Gesta summary](../conduct/agincourt.md#8-what-the-archers-did) support participation in hand fighting. Neither dates the first encounter. The van can reach a wedge before a wing moves. Require at least one melee tick during the existing 11:10–13:00 phase of `archers_melee`. Keep the original 20-minute uncertainty for near misses. The former 11:35 target was an estimate. This check cannot establish who initiated contact or how many arrows remained.
 - `k_main_press`: The main battle comes up into the press, 'the living fell on top of the dead' (Gesta via Curry [S]; Rogers pp.95-98 [S]). Time: disposition 11:45.
 - `k_rear_fled`: The rear division 'witnessing the defeat of the two others, began to fly' without fighting (Monstrelet [V]).
 - `k_rear_charge`: About 600 men-at-arms kept back by Marle and Fauquembergues charge at the end and are 'all killed or made prisoners' (Monstrelet [V]). Time: after the main battle broke, design (disposition 12:30).
