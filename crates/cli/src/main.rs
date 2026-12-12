@@ -1,5 +1,5 @@
 //! battlesim CLI
-//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM] [--inv] [--snap FILE [--snap-every S] [--snap-loose-dots]]
+//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM] [--inv] [--eval-json FILE] [--snap FILE [--snap-every S] [--snap-loose-dots]]
 //!   battlesim eval <scenario.json> [--runs N]      Monte Carlo vs historical checkpoints
 //!   battlesim timeline <scenario.json> [--seed N]  key events only
 //!   battlesim bench [--elements N] [--minutes M]
@@ -118,7 +118,16 @@ fn real_main() {
         "run" | "timeline" => {
             let path = args.get(2).expect("scenario path");
             let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());
-            let mut w = load(path, seed);
+            let report = arg(&args, "--eval-json");
+            let input = report.as_ref().map(|_| read_input(path));
+            let mut w = match &input {
+                Some(input) => input.world(seed.unwrap_or(input.scenario.seed)),
+                None => load(path, seed),
+            };
+            if let Some(file) = &report {
+                assert!(w.seed > 0 && !flag(&args, "--until"), "--eval-json needs a complete run and positive seed");
+                assert_ne!(arg(&args, "--snap").as_ref(), Some(file), "use different snapshot and evaluation paths");
+            }
             // --inv: also log the physical invariants of this run (as `battlesim inv`) and print them at the end
             if flag(&args, "--inv") {
                 w.inv = Some(Default::default());
@@ -276,6 +285,15 @@ fn real_main() {
             println!("  winner: {}", s.winner.unwrap_or("-".into()));
             if let Some(log) = w.inv.as_ref() {
                 println!("  inv: {}", log.summary());
+            }
+            if let (Some(file), Some(input)) = (report, input) {
+                // Record and score one trajectory without a second simulation.
+                let seed0 = w.seed - 1;
+                let run = completed_run(&input, &w);
+                let battle = eval_one(&input, vec![run], seed0, 0, false, w.inv.is_some());
+                let doc = serde_json::json!({"scoring_version": battlesim::fidelity::SCORING_VERSION,
+                    "runs": 1, "seed0": seed0, "battles": [battle]});
+                std::fs::write(file, doc.to_string()).expect("write evaluation");
             }
             let res = w.evaluate();
             if !res.is_empty() {
@@ -467,11 +485,19 @@ fn run_longest_first<R: Send>(units: &[(usize, u64)], inputs: &[ScenarioInput], 
     out.into_iter().map(|m| m.into_inner().unwrap().unwrap()).collect()
 }
 
+/// One observation per seed. Compression within a formation is diagnostic
+/// and never increments the hard violation count.
+struct RunAudit {
+    violations: u64,
+    self_overlap_ticks: u64,
+    self_overlap_eligible_ticks: u64,
+}
+
 /// One run's results for the breakdown.
 struct EvalRun {
     seed: u64,
     /// None means unchecked. A checked, clean run must retain its zero.
-    invariant_violations: Option<u64>,
+    audit: Option<RunAudit>,
     res: Vec<battlesim::CheckResult>,
     sum: battlesim::RunSummary,
     /// Counts and eligible body-minutes per command (subordinates included).
@@ -549,7 +575,6 @@ fn command_physics(w: &World) -> Vec<(String, ([u32; battlesim::fidelity::NPHYS]
 }
 
 fn eval_run(input: &ScenarioInput, seed: u64, inv: bool) -> EvalRun {
-    let path = &input.path;
     let mut w = input.world(seed);
     // BSIM_EVAL_INV=1: also check the physical invariants of every run (as `battlesim inv`, which
     // only observes) and print one line per run to stderr: "INV s<seed> <path> <summary>"
@@ -557,11 +582,21 @@ fn eval_run(input: &ScenarioInput, seed: u64, inv: bool) -> EvalRun {
         w.inv = Some(Default::default());
     }
     w.run_to_end();
-    let invariant_violations = w.inv.as_ref().map(|log| {
+    completed_run(input, &w)
+}
+
+fn completed_run(input: &ScenarioInput, w: &World) -> EvalRun {
+    let path = &input.path;
+    let seed = w.seed;
+    let audit = w.inv.as_ref().map(|log| {
         eprintln!("INV s{} {} {}", seed, path, log.summary());
-        log.violations()
+        RunAudit {
+            violations: log.violations(),
+            self_overlap_ticks: log.self_overlap_ticks,
+            self_overlap_eligible_ticks: log.self_overlap_eligible_ticks,
+        }
     });
-    let phys = command_physics(&w);
+    let phys = command_physics(w);
     let sum = w.summary();
     if std::env::var("BSIM_EVAL_RUNS").is_ok() {
         let b: Vec<_> = sum.sides.iter().map(|x| format!("{}:{}", x.id, x.broken_t.map(|t| format!("{:.0}", t)).unwrap_or("-".into()))).collect();
@@ -571,7 +606,7 @@ fn eval_run(input: &ScenarioInput, seed: u64, inv: bool) -> EvalRun {
     let skirm = w.fid.skirm_melee;
     let skirm_ex = w.fid.skirm_melee_ex.iter().map(|&(t, i, j)| format!("{} {} / {}", w.clock_str(t), w.els[i as usize].name, w.els[j as usize].name)).collect();
     let skirm_own = w.fid.skirm_own;
-    EvalRun { seed, invariant_violations, res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap, skirm, skirm_ex, skirm_own }
+    EvalRun { seed, audit, res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap, skirm, skirm_ex, skirm_own }
 }
 
 #[derive(Default)]
@@ -658,7 +693,12 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         println!("  scoring version: {SCORING_VERSION}");
     }
     let invariant_violations = inv.then(|| out.iter().map(|r| {
-        serde_json::json!({"seed": r.seed, "violations": r.invariant_violations.expect("checked run")})
+        let audit = r.audit.as_ref().expect("checked run");
+        serde_json::json!({
+            "seed": r.seed, "violations": audit.violations,
+            "self_overlap_ticks": audit.self_overlap_ticks,
+            "self_overlap_eligible_ticks": audit.self_overlap_eligible_ticks,
+        })
     }).collect::<Vec<_>>());
     if out.is_empty() {
         return serde_json::json!({"scenario": scen, "name": name, "scoring_version": SCORING_VERSION, "runs": 0, "invariant_violations": invariant_violations});

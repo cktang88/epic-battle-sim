@@ -91,6 +91,28 @@ fn evaluation_keeps_each_reference_with_its_ranked_result() {
 }
 
 #[test]
+fn recording_and_scoring_the_same_trajectory_matches_eval() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("record-eval-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("scene.json"), SCENE).unwrap();
+    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_battlesim"))
+        .current_dir(&dir).args(args).env_remove("BSIM_TUNE").env("BSIM_EVAL_INV", "1").output().unwrap();
+    let record = run(&["run", "scene.json", "--inv", "--seed", "18", "--snap", "run.jsonl", "--eval-json", "run.json"]);
+    assert!(record.status.success(), "{}", String::from_utf8_lossy(&record.stderr));
+    let eval = run(&["eval", "scene.json", "--runs", "1", "--seed0", "17", "--json"]);
+    assert!(eval.status.success(), "{}", String::from_utf8_lossy(&eval.stderr));
+    let doc: Value = serde_json::from_slice(&fs::read(dir.join("run.json")).unwrap()).unwrap();
+    assert_eq!(doc, serde_json::from_slice::<Value>(&eval.stdout).unwrap());
+    let partial = run(&["run", "scene.json", "--seed", "18", "--until", "08:00", "--eval-json", "incomplete.json"]);
+    assert!(!partial.status.success());
+    assert!(!dir.join("incomplete.json").exists());
+    for file in ["scene.json", "run.jsonl", "run.json"] {
+        fs::remove_file(dir.join(file)).unwrap();
+    }
+    fs::remove_dir(dir).unwrap();
+}
+
+#[test]
 fn evaluation_reports_clean_seeds_in_order_and_keeps_invariant_logs() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("eval-invariants-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
@@ -105,17 +127,20 @@ fn evaluation_reports_clean_seeds_in_order_and_keeps_invariant_logs() {
     let stderr = String::from_utf8_lossy(&run.stderr);
     assert!(run.status.success(), "{stderr}");
     let data: Value = serde_json::from_slice(&run.stdout).unwrap();
-    assert_eq!(data["battles"][0]["invariant_violations"], json!([
-        {"seed":18, "violations":0},
-        {"seed":19, "violations":0}
-    ]));
+    let rows = data["battles"][0]["invariant_violations"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
     // Worker completion order may differ from the seed order in the report.
-    for seed in [18, 19] {
+    for (seed, row) in [18, 19].into_iter().zip(rows) {
         let prefix = format!("INV s{seed} scene.json ");
         let logs: Vec<_> = stderr.lines().filter_map(|line| line.strip_prefix(&prefix)).collect();
         assert_eq!(logs.len(), 1, "{stderr}");
         let log: Value = serde_json::from_str(logs[0]).unwrap();
         assert!(log["ticks"].as_u64().unwrap() > 0);
+        assert_eq!(row, &json!({
+            "seed":seed, "violations":0,
+            "self_overlap_ticks":log["self_overlap_ticks"].as_u64().unwrap(),
+            "self_overlap_eligible_ticks":log["self_overlap_eligible_ticks"].as_u64().unwrap(),
+        }));
     }
     fs::remove_file(dir.join("scene.json")).unwrap();
     fs::remove_dir(dir).unwrap();

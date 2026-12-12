@@ -129,6 +129,28 @@ class FidelityReport(unittest.TestCase):
         self.assertIn('covered 0/100 runs', suite)
         self.assertIn('| 0.01 |', suite)
 
+    def test_internal_overlap_keeps_paired_seeds_and_pools_ticks(self):
+        def observed(seed, hits, eligible):
+            return dict(seed=seed, violations=0, self_overlap_ticks=hits, self_overlap_eligible_ticks=eligible)
+
+        a = dict(chunk(0, 3), invariant_violations=[observed(1, 2, 10), observed(2, 1, 50), observed(3, 7, 8)])
+        b = dict(chunk(0, 3), invariant_violations=[observed(2, 0, 0), observed(1, 0, 0), dict(seed=3, violations=0)])
+        text = report.compare_section(report.merge([a]), report.merge([b]), 'paired')
+        self.assertIn('| battle | 2/3 | 3/60 (5.00%) | no eligible formation-ticks |', text)
+        self.assertIn('10/68 (14.71%)', report.invariant_summary([a]))
+        self.assertNotIn('Internal overlap', report.invariant_summary([chunk()]))
+        b['invariant_violations'] = []
+        self.assertIn('| battle | 0/3 | unobserved | unobserved |',
+                      report.compare_section(report.merge([a]), report.merge([b]), 'unpaired'))
+
+    def test_internal_overlap_rejects_impossible_or_incomplete_counts(self):
+        for counts in [dict(self_overlap_ticks=1),
+                       dict(self_overlap_eligible_ticks=2),
+                       dict(self_overlap_ticks=True, self_overlap_eligible_ticks=4),
+                       dict(self_overlap_ticks=3, self_overlap_eligible_ticks=2)]:
+            with self.subTest(counts=counts), self.assertRaisesRegex(ValueError, 'internal overlap'):
+                report.merge([dict(chunk(), invariant_violations=[dict(seed=1, violations=0, **counts)])])
+
     def test_invalid_invariant_observations_are_rejected_before_pooling(self):
         row = dict(seed=2, violations=0)
         for rows in (row, [None], [row, row], [row] * 3, [dict(row, seed=1)],

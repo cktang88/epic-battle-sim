@@ -9,6 +9,7 @@ Chunks for the same battle must use disjoint seeds and matching scoring and meas
 Means use runs or observed counts. Older JSON without observation counts uses run weighting
 over the chunks reporting each component. Chunk medians cannot recover a pooled median.
 BSIM_EVAL_INV=1 supplies separate every-tick invariant counts for each seed.
+Newer CLI builds include within-formation overlap on those rows.
 Missing or null counts leave those runs outside the reported coverage.
 
 Usage:
@@ -190,6 +191,11 @@ def validate_invariants(b):
             raise ValueError(f"{b['scenario']}: invalid or duplicate invariant seed {seed}")
         if type(row.get('violations')) is not int or not 0 <= row['violations'] < 2**64:
             raise ValueError(f"{b['scenario']}: invalid invariant count for seed {seed}")
+        if 'self_overlap_ticks' in row or 'self_overlap_eligible_ticks' in row:
+            hits = row.get('self_overlap_ticks')
+            eligible = row.get('self_overlap_eligible_ticks')
+            if type(hits) is not int or type(eligible) is not int or not 0 <= hits <= eligible < 2**64:
+                raise ValueError(f"{b['scenario']}: invalid internal overlap counts for seed {seed}")
         seen.add(seed)
 
 
@@ -330,6 +336,35 @@ def measured(c):
     return '–'
 
 
+def overlap_counts(battles):
+    return {(b['scenario'], row['seed']): (row['self_overlap_ticks'], row['self_overlap_eligible_ticks'])
+            for b in battles for row in b.get('invariant_violations') or [] if 'self_overlap_ticks' in row}
+
+
+def overlap_rate(counts):
+    hits = sum(h for h, _ in counts)
+    eligible = sum(e for _, e in counts)
+    return f'{hits:,}/{eligible:,} ({hits / eligible:.2%})' if eligible else 'no eligible formation-ticks'
+
+
+def overlap_comparison(base, variant, names):
+    before, after = [overlap_counts([battles[k] for k in names]) for battles in (base, variant)]
+    if not before and not after:
+        return []
+    lines = ['### Internal overlap', '',
+             'An eligible formation has at least two live cells in close order outside square. '
+             'Count a tick once if any pair overlaps by more than 0.25 m. '
+             'Only seeds measured in both runs contribute. Eligibility can change with survival and formation.', '',
+             '| Battle | Paired seeds / runs | Base | Variant |', '|---|---:|---:|---:|']
+    pairs = sorted(before.keys() & after.keys())
+    for name in [*names, None]:
+        use = [p for p in pairs if name is None or p[0] == name]
+        total = sum(base[k]['runs'] for k in names) if name is None else base[name]['runs']
+        a, b = [overlap_rate([data[p] for p in use]) if use else 'unobserved' for data in (before, after)]
+        lines.append(f"| {name or '**Pooled**'} | {len(use)}/{total} | {a} | {b} |")
+    return [*lines, '']
+
+
 def invariant_summary(battles):
     """Keep the full invariant audit separate from the score's sampled flags."""
     checked = failed = total = runs = 0
@@ -352,6 +387,10 @@ def invariant_summary(battles):
         summary += ' No violations occurred in the checked runs.'
     else:
         summary += ' Run eval with `BSIM_EVAL_INV=1` to record these checks.'
+    counts = overlap_counts(battles)
+    if counts:
+        summary += (f'\n\nInternal overlap over 0.25 m affected {overlap_rate(list(counts.values()))} '
+                    f'across {len(counts)}/{runs} runs. This counts eligible formation-ticks separately from violations.')
     return summary
 
 
@@ -677,6 +716,7 @@ def compare_section(B, V, label, allow_partial=False):
     L.append('')
     if notes:
         L.extend(['Review these changes before interpreting a score gain.', '', *notes, ''])
+    L.extend(overlap_comparison(B, V, common))
     L.extend(order_section({k: V[k] for k in common}, B))
     L.extend(sensitivity_section(B, V, common))
     asp = sorted({a['aspect'] for k in common for a in B[k]['aspects']}, key=lambda a: ASPECT_ORDER.index(a) if a in ASPECT_ORDER else 99)
