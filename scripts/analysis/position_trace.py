@@ -10,8 +10,9 @@ between consecutive positions of the same subject are estimates, labelled
 inferred and diagnostic. These rows never affect evaluation. The comparison
 stops at the recording boundaries and never crosses a missing position or
 a recorded switch between fighting bodies and fugitives.
-Older snapshots approximate centroids using rounded element coordinates and
-headcounts. They carry no leader positions, so those comparisons stay blank.
+For older snapshots, element states identify which bodies supply the centre.
+Rounded coordinates and headcounts approximate any unrecorded centroid.
+Comparisons without a recorded leader position stay blank.
 """
 import argparse
 from bisect import bisect_left, bisect_right
@@ -75,17 +76,25 @@ def members(commands):
     return result
 
 
-def centroid(elements, ids):
-    # Legacy snapshots rounded positions and men. Use their best available
-    # approximation only when the CLI did not write the unrounded centroid.
+def command_sample(info, elements, ids):
+    point = info.get('cmd_pos')
+    formed = info.get('cmd_formed')
+    # An explicit null is an absence. Keep current recordings authoritative.
+    if 'cmd_pos' in info and (point is None or formed is not None):
+        return point, formed
+
+    # Legacy recordings may have the unrounded centroid without the basis
+    # flag. Recover the basis from the same bodies used for the approximation.
     active = [e for e in elements if e['c'] in ids and e['m'] > 0
               and e['st'] not in ('Surrendered', 'Gone')]
     fighting = [e for e in active if e['st'] not in ('Routing', 'Broken')]
     bodies = fighting or active
-    if not bodies:
-        return None
-    total = sum(e['m'] for e in bodies)
-    return tuple(sum(e[k] * e['m'] for e in bodies) / total for k in ('x', 'y'))
+    if bodies and formed is None:
+        formed = bool(fighting)
+    if bodies and 'cmd_pos' not in info:
+        total = sum(e['m'] for e in bodies)
+        point = tuple(sum(e[k] * e['m'] for e in bodies) / total for k in ('x', 'y'))
+    return point, formed
 
 
 def read_samples(lines, groups, tracks):
@@ -104,17 +113,14 @@ def read_samples(lines, groups, tracks):
             times.append(t)
         for (command, subject), values in series.items():
             info = snap.get('cmds', {}).get(command, {})
-            field = 'leader_pos' if subject == 'leader' else 'cmd_pos'
-            point = info.get(field)
-            if field not in info and subject == 'command':
-                point = centroid(snap['els'], groups[command])
+            if subject == 'leader':
+                point, formed = info.get('leader_pos'), None
+            else:
+                point, formed = command_sample(info, snap.get('els', ()), groups[command])
             if isinstance(point, dict):
                 point = point['x'], point['y']
             if duplicate:
                 values.pop()
-            # A leader's position is independent of which bodies supply the
-            # centroid. Legacy snapshots have no basis flag on either track.
-            formed = info.get('cmd_formed') if subject == 'command' else None
             values.append(Sample(point, formed))
     if not times:
         raise ValueError('no snapshots found')

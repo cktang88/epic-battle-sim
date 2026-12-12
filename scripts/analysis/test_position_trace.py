@@ -51,6 +51,24 @@ class PositionTrace(unittest.TestCase):
         self.assertEqual([r['aspect'] for r in rows], ['setup', 'position'])
         self.assertEqual([float(r['distance_m']) for r in rows], [0, 0])
 
+    def test_legacy_elements_reveal_a_change_of_centroid_basis(self):
+        # The remaining line disappears, leaving only the fugitives already at x=900.
+        line = dict(c='leaf', x=100, y=0, m=10, st='Steady')
+        fugitives = dict(c='group', x=900, y=0, m=30, st='Broken')
+        for precise in (False, True):
+            with self.subTest(cmd_pos=precise):
+                samples = [snap(0, line, fugitives), snap(60, fugitives)]
+                left = 100.025 if precise else 100
+                if precise:
+                    # Some recordings have unrounded positions but no cmd_formed flag.
+                    samples[0]['cmds']['wing'] = dict(cmd_pos=[left, 0])
+                    samples[1]['cmds']['wing'] = dict(cmd_pos=[900, 0])
+                checks = [anchor('before', '08:00', [left, 0]), anchor('after', '08:01', [900, 0])]
+                rows = compare(checks, samples, '--midpoints')
+                self.assertEqual([r['distance_m'] for r in rows], ['0.0', '0.0'])
+                rows = compare([anchor('between', '08:00:30', [500, 0])], samples)
+                self.assertEqual((rows[0]['sim_sample'], rows[0]['distance_m']), ('missing', ''))
+
     def test_irregular_samples_and_inferred_midpoint_are_distinct(self):
         checks = [anchor('last', '08:01:15', [60, 30]),
                   anchor('first', '08:00:15', [0, 30]),
