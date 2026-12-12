@@ -837,7 +837,28 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
     // an aspect's weight scales with its evidence (grading.effective_weight): a lone check does
     // not carry the whole aspect weight
     let gw = |k: &str| grading.effective_weight(k, asp.get(k).map(|a| a.1).unwrap_or(0.0));
-    let fidelity = weighted_fidelity(&points, cps.iter().map(|c| c.cl));
+    // Apply the ceiling before averaging. A different defining outcome
+    // may be missed on each seed, even when the mean looks plausible.
+    let mut raw_total = 0.0f64;
+    let mut total = 0.0f64;
+    let mut limited = 0;
+    let run_scores: Vec<_> = out.iter().map(|r| {
+        let raw = weighted_fidelity(&points, r.res.iter().map(battlesim::CheckResult::closeness));
+        let ceiling = battlesim::fidelity::outcome_ceiling(&grading, &r.res);
+        let score = raw.min(ceiling);
+        raw_total += f64::from(raw);
+        total += f64::from(score);
+        if ceiling < raw { limited += 1; }
+        let outcomes: std::collections::BTreeMap<_, _> = r.res.iter()
+            .filter(|c| grading.outcome_checks.contains(&c.id))
+            .map(|c| (&c.id, c.closeness())).collect();
+        serde_json::json!({
+            "seed": r.seed, "weighted_fidelity": raw, "outcome_ceiling": ceiling,
+            "fidelity": score, "outcome_closeness": outcomes,
+        })
+    }).collect();
+    let raw = raw_total / runs as f64;
+    let fidelity = total / runs as f64;
     // the points of fidelity carried by checks whose closeness is the same in every run
     let constant_share: f32 = cps.iter().filter(|c| c.cl_sd < 1e-6).map(|c| c.weight_points).sum();
     if text {
@@ -853,9 +874,15 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         if !grading.note.is_empty() {
             println!("    weights: {}", grading.note);
         }
-        println!("  BATTLE FIDELITY (aspect-weighted closeness): {:.1}%", fidelity);
+        if !grading.outcome_checks.is_empty() {
+            println!("  Weighted components {:.1}%. Defining outcomes limited {limited}/{runs} runs.", raw);
+            for cp in cps.iter().filter(|c| grading.outcome_checks.contains(&c.id)) {
+                println!("    {} mean match {:.1}% ({})", cp.id, 100.0 * cp.cl, cp.measured);
+            }
+        }
+        println!("  BATTLE FIDELITY (outcome-limited closeness): {:.1}%", fidelity);
         if runs > 1 {
-            println!("  checks with constant closeness across these seeds carry {:.0}% of the score", constant_share);
+            println!("  checks with constant closeness across these seeds carry {:.0}% of the weighted components", constant_share);
         }
         println!("  The following legacy pass rate weights grades only and includes setup.");
         println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum.max(1e-6));
@@ -899,7 +926,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
             "  FACING JITTER (not scored): reversals {:.1}/body-hr, idle rotation {:.2} deg/body-min, line discordance {:.1} deg ({:.0}% of pairs > 10 deg), {:.0} body-min",
             jit[0], jit[1], jit[2], 100.0 * jit[3], jit[4]
         );
-        println!("  WORST CHECKPOINTS (points of fidelity lost; measured = the median run):");
+        println!("  WORST CHECKPOINTS (weighted points lost before outcome limits, measured = the median run):");
         for c in ranked.iter().take(top) {
             let z: Vec<String> = c.obs.z_n.iter().map(|(k, count)| {
                 let value = c.obs.z.get(k).map(|v| format!("{v:.2}")).unwrap_or_else(|| "-".into());
@@ -1014,6 +1041,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
     }
     serde_json::json!({
         "scenario": scen, "name": name, "scoring_version": SCORING_VERSION, "runs": runs, "seed0": seed0, "fidelity": fidelity, "constant_share": constant_share,
+        "weighted_fidelity": raw, "outcome_checks": grading.outcome_checks, "run_scores": run_scores,
         "enemy_ovl_m2s": lap_ovl, "flank_lap": if lap_d > 0.0 { serde_json::json!(lap_frac) } else { serde_json::Value::Null }, "flank_lap_n": lap_d,
         "fidelity_score": 100.0 * score / wsum.max(1e-6),
         "sides": sides_j, "winners": wins,
@@ -1040,6 +1068,36 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
 mod eval_tests {
     use super::*;
     use battlesim::{geom::V2, world::Disposition};
+
+    #[test]
+    fn cap_each_seed_before_combining_opposite_misses() {
+        let scenario = Scenario::parse(r#"{
+            "name":"Separate outcomes", "duration_h":0.002, "start":"08:00",
+            "map":{"width":1000,"height":1000,"cell":20},
+            "sides":[{"id":"a","name":"A","retreat_bearing":0},
+                     {"id":"b","name":"B","retreat_bearing":180}],
+            "oob":[{"id":"left","name":"Left","side":"a"},
+                   {"id":"right","name":"Right","side":"b"}],
+            "grading":{"outcome_checks":["dead","taken"],"physical":0},
+            "checkpoints":[
+                {"id":"dead","kind":"losses","side":"a","count":"killed","min":0.5},
+                {"id":"taken","kind":"losses","side":"a","count":"captured","min":0.1}
+            ]
+        }"#).unwrap();
+        let input = ScenarioInput { path: "outcomes.json".into(), bytes: 0, scenario };
+        let mut runs = vec![eval_run(&input, 8, false), eval_run(&input, 9, false)];
+        for (i, run) in runs.iter_mut().enumerate() {
+            for (j, result) in run.res.iter_mut().take(2).enumerate() {
+                result.err = if i == j { 2.0 } else { 0.0 };
+                result.pass = i != j;
+            }
+        }
+        let report = eval_one(&input, runs, 7, 0, false, false);
+        assert_eq!(report["run_scores"][0]["seed"], 8);
+        assert_eq!(report["run_scores"][1]["outcome_closeness"]["taken"], 0.25);
+        assert_eq!(report["weighted_fidelity"], 62.5);
+        assert_eq!(report["fidelity"], 25.0);
+    }
 
     #[test]
     fn evaluation_reuses_the_loaded_scenario_and_elevation_file() {
