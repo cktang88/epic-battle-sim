@@ -1,13 +1,16 @@
 // Keep the ticker running for input, hover, the minimap and delayed terrain
 // detail. Submit the Pixi stage only when the canvas has something new to show.
-export function createRenderSchedule(PIXI, app, { detailLayer, applyCam, isPulsing }) {
+export function createRenderSchedule(PIXI, app, { detailLayer, applyCam, isPulsing, stats }) {
   const doc = app.canvas.ownerDocument;
   let dirty = true, pending = false, resuming = doc.hidden;
   function invalidate() { dirty = true; }
   function present() {
     if (doc.hidden || (!pending && !isPulsing())) return;
     pending = false;
+    const meter = stats?.();
+    const start = meter && performance.now();
     app.render();
+    if (meter) meter.presented(performance.now() - start);
   }
 
   // Replace Pixi's automatic low-priority render, after scene and UI updates.

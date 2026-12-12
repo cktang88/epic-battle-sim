@@ -2,6 +2,7 @@
 import { detailRegion } from './detail-region.js';
 import { createRenderSchedule } from './render-schedule.js';
 import { createUnitCues } from './unit-cues.js';
+import { PlaybackStats, describeStats } from './playback-stats.js';
 import { createViewer, pixelRatio } from './renderer.js';
 import { connect } from './engine.js';
 import * as PIXI from './vendor/pixi.min.mjs';
@@ -201,7 +202,10 @@ let lastSummary = 0, eventsDiv = $('events'), scenarios = [];
 let vel = []; // per element: [x, y, t, vx, vy]
 const cam = { x: 0, y: 0, s: 0.2 };
 let camStamp = 0, terrR0 = 1;
-const frames = createRenderSchedule(PIXI, app, { detailLayer, applyCam, isPulsing: () => selected >= 0 });
+let meter = null;
+const frames = createRenderSchedule(PIXI, app, {
+  detailLayer, applyCam, isPulsing: () => selected >= 0, stats: () => meter,
+});
 function applyCam() {
   frames.invalidate();
   world.position.set(app.screen.width / 2 - cam.x * cam.s, app.screen.height / 2 - cam.y * cam.s);
@@ -412,6 +416,7 @@ function viewBounds(s, radius = 0) {
 
 function draw() {
   if (!snapshot) return;
+  const start = meter && performance.now();
   frames.drawn();
   shown = motion.sample(clock.previous, snapshot, clock.pending / meta.dt, stride, cellStride);
   const { R, L } = shown;
@@ -576,6 +581,7 @@ function draw() {
   if (wantFigures() && !close && shown.D) {
     ranks.update(true, shown.D, shown.E, shown.E.length, (i) => elCol[i], s, bounds);
   } else ranks.update(false);
+  if (meter) meter.prepared(performance.now() - start);
 }
 
 // symbols live in the unit's own frame: u across the front, v toward the front
@@ -913,6 +919,7 @@ function latticeLegend() {
 }
 
 function setSpeed(v) {
+  meter?.reset();
   speed = v;
   document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === v));
 }
@@ -921,8 +928,10 @@ function setReady(ready) {
   for (const id of ['play', 'skip10', 'skip60']) $(id).disabled = !ready;
 }
 function setPlaying(active) {
+  meter?.reset();
   playing = active && !!snapshot && !snapshot.ended;
   if (!playing && clock) clock.previous = null;
+  if (meter && playing) $('playbackStats').textContent = 'Measuring…';
   $('play').textContent = playing ? '❚❚ Pause' : '▶ Play';
   document.body.classList.toggle('playing', playing);
   frames.invalidate();
@@ -938,7 +947,11 @@ $('fit').onclick = fit;
 const setEv = (open) => { frames.invalidate(); $('evbox').classList.toggle('open', open); $('evToggle').textContent = open ? '▾ less' : '▴ more'; };
 setEv(!!opts.evOpen);
 $('evToggle').onclick = () => { opts.evOpen = !opts.evOpen; saveOpts(); setEv(opts.evOpen); };
-$('gear').onclick = () => { const s = $('settings'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; };
+$('gear').onclick = () => {
+  meter = meter ? null : new PlaybackStats();
+  $('settings').style.display = meter ? 'block' : 'none';
+  $('playbackStats').textContent = playing ? 'Measuring…' : 'Play to measure performance';
+};
 const bind = (id, key, conv = (x) => x, rebuild) => {
   const el = $(id);
   if (el.type === 'checkbox') el.checked = !!opts[key]; else el.value = opts[key];
@@ -1041,11 +1054,18 @@ function submit(command) {
   jumping = !!command.skip || command.until !== undefined;
   const request = { ...command, selected, figures: wantFigures(), fallenFrom: wantFallen() ? fallenCount : undefined };
   try {
+    if (jumping) meter?.reset();
+    const timed = request.ticks && meter;
+    if (timed) request.timing = true;
+    const start = timed && performance.now();
+    const receive = frame => {
+      if (source !== client) return;
+      if (timed && timed === meter && meter.start !== null) meter.delivered(frame.simMs, performance.now() - start);
+      acceptFrame(frame);
+    };
     const result = source.request(request);
-    if (source.wasm) { jumping = false; return acceptFrame(result); }
-    inFlight = result.then(frame => {
-      if (source === client) acceptFrame(frame);
-    }).catch(error => {
+    if (source.wasm) { jumping = false; return receive(result); }
+    inFlight = result.then(receive).catch(error => {
       if (source === client) showError(error);
     }).finally(() => { if (source === client) { inFlight = null; jumping = false; } });
     return inFlight;
@@ -1070,6 +1090,13 @@ app.ticker.add(tk => {
   if (!snapshot || !client) return;
   const elapsedMS = frames.elapsed(tk.elapsedMS);
   if (elapsedMS === null) return;
+  if (meter) {
+    if (!playing || jumping || !elapsedMS) meter.reset();
+    else {
+      const reading = meter.tick(performance.now(), snapshot.t);
+      if (reading) $('playbackStats').textContent = describeStats(reading);
+    }
+  }
   // Sample the phase from the request frame. Including another display
   // interval before sampling would skip most intermediate poses at 100×.
   if (clock.previous && (clock.pending >= meta.dt || elapsedMS * speed >= 1000 * meta.dt)) {

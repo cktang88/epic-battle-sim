@@ -8,7 +8,7 @@ export function engine(wasm) {
   const elements = () => floats(wasm.render_elements(), wasm.render_elements_len());
   let dt;
 
-  return function run({ load, ticks = 0, skip = 0, until, figures, fallenFrom, summary, selected }) {
+  return function run({ load, ticks = 0, skip = 0, until, figures, fallenFrom, summary, selected, timing }) {
     const result = {};
     if (load) {
       const { src, dem, seed, budget } = load;
@@ -34,7 +34,11 @@ export function engine(wasm) {
         if (left > chunk && !wasm.sim_ended()) result.trail.push({ t: wasm.sim_time(), R: elements() });
       }
     }
-    if (ticks) wasm.sim_ticks(ticks, figures);
+    if (ticks) {
+      const start = timing && performance.now();
+      wasm.sim_ticks(ticks, figures);
+      if (timing) result.simMs = performance.now() - start;
+    }
     result.t = wasm.sim_time();
     result.ended = !!wasm.sim_ended();
     result.R = elements();

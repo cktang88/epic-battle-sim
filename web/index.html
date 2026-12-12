@@ -58,6 +58,7 @@
   table { width:100%; border-collapse:collapse; font-size:12px; }
   td { padding:1px 3px; } td.g { color:var(--mut); width:14px; }
   #settings { top:58px; left:8px; width:270px; max-height:calc(100% - 70px); overflow:auto; display:none; z-index:2; }
+  #playbackStats { white-space:pre-line; font-variant-numeric:tabular-nums; }
   #settings label { display:flex; justify-content:space-between; align-items:center; margin:5px 0; gap:6px; }
   #legend { font-size:11.5px; padding:4px 9px 8px; }
   #legend summary { padding:2px 0; }
@@ -90,6 +91,8 @@
   <span id="status"></span>
 </div>
 <div id="settings" class="panel">
+  <div>Pixi renderer · <strong id="backend"></strong></div>
+  <div id="playbackStats" class="note" title="One-second averages during playback. Simulation and round trip per request. Scene and Pixi CPU submission per draw. GPU completion time is unavailable.">Play to measure performance</div>
   <label>Soldier figures (close zoom) <input type="checkbox" id="optDots" checked></label>
   <label>Figure budget <select id="optBudget"><option>20000</option><option selected>80000</option><option>200000</option><option>500000</option></select></label>
   <label>Weapon ticks <input type="checkbox" id="optTicks" checked></label>
@@ -101,7 +104,6 @@
   <label>Hill shading <input type="checkbox" id="optShade" checked></label>
   <label>Contours <input type="checkbox" id="optContours" checked></label>
   <label>Natural map <input type="checkbox" id="optNatural" checked></label>
-  <div class="note">Pixi renderer · <strong id="backend"></strong></div>
   <label>Resolution <select id="optRes"><option value="1">1×</option><option value="2" selected>Device</option></select></label>
   <label>Seed <input id="optSeed" type="number" value="1" style="width:70px"></label>
   <button id="reload" style="width:100%;margin-top:6px">Restart scenario</button>

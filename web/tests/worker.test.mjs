@@ -49,6 +49,10 @@ test('module worker delivers the same ticks and zoom snapshots as local WASM', {
   assert.deepEqual(jumped.D, paused.D);
   assert.ok(start.R.byteLength > 0);
 
+  const { simMs, ...measured } = await worker.request({ ticks: 1, timing: true });
+  assert.ok(Number.isFinite(simMs) && simMs >= 0);
+  assert.deepEqual(measured, local.request({ ticks: 1 }));
+
   // A new scenario can supersede a jump without applying its late result.
   const pending = worker.request({ skip: 3600 });
   await assert.rejects(worker.request({ ticks: 1 }), /in flight/);
