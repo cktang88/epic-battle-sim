@@ -7670,141 +7670,156 @@
        "id": "rguard_inf",
        "name": "Guard Infantry (Malyutin / Depreradovich)",
        "echelon": "division",
-       "leader": {
-        "name": "Maj-Gen Malyutin",
-        "skill": 0.6,
-        "aggression": 0.58,
-        "initiative": 0.5,
-        "caution": 0.45,
-        "charisma": 0.6,
-        "obedience": 1.0,
-        "courage": 0.9
-       },
-       "units": [
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Preobrazhensky Guards 1/3",
-         "at": [
-          11370,
-          6805
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Preobrazhensky Guards 2/3",
-         "at": [
-          11370,
-          6660
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Preobrazhensky Guards 3/3",
-         "at": [
-          11370,
-          6514
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Semenovsky Guards 1/3",
-         "at": [
-          11370,
-          6368
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Semenovsky Guards 2/3",
-         "at": [
-          11370,
-          6223
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Semenovsky Guards 3/3",
-         "at": [
-          11370,
-          6077
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Izmailovsky Guards 1/3",
-         "at": [
-          11370,
-          5932
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Izmailovsky Guards 2/3",
-         "at": [
-          11370,
-          5786
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Izmailovsky Guards 3/3",
-         "at": [
-          11370,
-          5640
-         ],
-         "facing": 270,
-         "formation": "column"
-        },
-        {
-         "type": "russian_guard_inf",
-         "count": 1,
-         "men": 650,
-         "name": "Guard Jager",
-         "at": [
-          11370,
-          5495
-         ],
-         "facing": 270,
-         "formation": "column"
-        }
-       ],
        "experience": 0.8,
        "motivation": 0.4,
-       "rest": 0.7
+       "rest": 0.7,
+       "children": [
+        {
+         "id": "rguard_line",
+         "name": "Guard infantry main body",
+         "echelon": "brigade",
+         "leader": {
+          "name": "Maj-Gen Malyutin",
+          "skill": 0.6,
+          "aggression": 0.58,
+          "initiative": 0.5,
+          "caution": 0.45,
+          "charisma": 0.6,
+          "obedience": 1.0,
+          "courage": 0.9
+         },
+         "units": [
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Preobrazhensky Guards 1/3",
+           "at": [
+            11370,
+            6805
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Preobrazhensky Guards 2/3",
+           "at": [
+            11370,
+            6660
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Preobrazhensky Guards 3/3",
+           "at": [
+            11370,
+            6514
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Semenovsky Guards 1/3",
+           "at": [
+            11370,
+            6368
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Semenovsky Guards 2/3",
+           "at": [
+            11370,
+            6223
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Semenovsky Guards 3/3",
+           "at": [
+            11370,
+            6077
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Izmailovsky Guards 1/3",
+           "at": [
+            11370,
+            5932
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Izmailovsky Guards 2/3",
+           "at": [
+            11370,
+            5786
+           ],
+           "facing": 270,
+           "formation": "column"
+          },
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Izmailovsky Guards 3/3",
+           "at": [
+            11370,
+            5640
+           ],
+           "facing": 270,
+           "formation": "column"
+          }
+         ]
+        },
+        {
+         "id": "rguard_jager",
+         "name": "Guard Jäger battalion",
+         "echelon": "battalion",
+         "units": [
+          {
+           "type": "russian_guard_inf",
+           "count": 1,
+           "men": 650,
+           "name": "Guard Jager",
+           "at": [
+            11370,
+            5495
+           ],
+           "facing": 270,
+           "formation": "column"
+          }
+         ]
+        }
+       ],
+       "note": "The Guard Jäger battalion occupied Blasowitz separately from the line battalions (Stutterheim, A Detailed Account of the Battle of Austerlitz, tr. Pine Coffin, 1807, pp. 92, 109). The two commands represent assignments within the existing Guard infantry."
       },
       {
        "id": "rguard_cav",
@@ -7938,18 +7953,33 @@
  "script": [
   {
    "at": "07:00",
-   "to": "rguard_inf",
+   "to": "rguard_jager",
    "from": "rguard",
    "order": {
     "kind": "move",
     "target": [
-     8650,
-     4250
+     7720,
+     4037
     ],
     "facing": 270,
     "pace": "walk"
    },
-   "note": "The Russian Guard comes up from Krzenowitz to stand in reserve behind Blasowitz (USMA map 23, 09:00 [S]; the hour [U])"
+   "note": "Constantine sends the Guard light infantry battalion to occupy Blasowitz. Stutterheim (1807), p. 92, names this battalion, and pp. 109–110 describe the fight for the village. Village centre from grading/austerlitz.md §9. The battalion sets off with the Guard [U]."
+  },
+  {
+   "at": "07:00",
+   "to": "rguard_line",
+   "from": "rguard",
+   "order": {
+    "kind": "move",
+    "target": [
+     9100,
+     4400
+    ],
+    "facing": 270,
+    "pace": "walk"
+   },
+   "note": "Constantine posts the main body on the heights behind Blasowitz. Stutterheim (1807), pp. 92 and 109–111, distinguishes the village garrison from the line that later descends to attack. The mapped crest east of Blasowitz rises to about 269 m, above the village at about 243 m. The exact post and march hour are estimates [U]."
   },
   {
    "at": "07:00",
@@ -7958,13 +7988,13 @@
    "order": {
     "kind": "move",
     "target": [
-     8950,
-     4500
+     9400,
+     4650
     ],
     "facing": 270,
     "pace": "walk"
    },
-   "note": "The Guard cavalry follows the Guard infantry (USMA map 23 [S]; the hour [U])"
+   "note": "Guard cavalry follows the infantry on the Krzenowitz side of the crest. Stutterheim (1807), pp. 110–111, puts the Horse Guards in support of the infantry. The interval behind the line is estimated [U]."
   },
   {
    "at": "07:00",
@@ -7973,13 +8003,13 @@
    "order": {
     "kind": "move",
     "target": [
-     8500,
-     4250
+     8950,
+     4400
     ],
     "facing": 270,
     "pace": "walk"
    },
-   "note": "The Guard artillery follows the Guard infantry (USMA map 23 [S]; the hour [U])"
+   "note": "Guard guns take position on the forward slope of the main body’s ridge behind Blasowitz (Stutterheim 1807, pp. 109–110, cannonade). Exact battery position estimated [U]."
   },
   {
    "at": "07:00",
@@ -8291,17 +8321,48 @@
   },
   {
    "at": "09:00",
-   "to": "bernadotte",
+   "to": "rivaud",
+   "from": "bernadotte",
    "order": {
-    "kind": "attack",
+    "kind": "move",
     "target": [
-     7000,
-     4300
+     7720,
+     4037
     ],
+    "facing": 90,
     "pace": "quick"
    },
-   "note": "Bernadotte's corps advances to Soult's left toward Blasowitz and the Staré Vinohrady",
-   "from": "napoleon"
+   "note": "Bernadotte’s left, Rivaud, advances to occupy Blasowitz. Stutterheim (1807), pp. 91–94 and 109, places Rivaud on the left, his skirmishers in contact with the Guard and Bernadotte’s corps taking the village. The village centre is mapped in grading/austerlitz.md §9. Later orders cover the push beyond the village."
+  },
+  {
+   "at": "09:00",
+   "to": "drouet",
+   "from": "bernadotte",
+   "order": {
+    "kind": "move",
+    "target": [
+     7450,
+     4700
+    ],
+    "facing": 90,
+    "pace": "quick"
+   },
+   "note": "Drouet advances on Rivaud’s right towards the heights of Blasowitz, between the village and Vandamme. Stutterheim (1807), pp. 91–94. The station on the rising ground south of the village is estimated [U]."
+  },
+  {
+   "at": "09:00",
+   "to": "bernadotte_arty",
+   "from": "bernadotte",
+   "order": {
+    "kind": "move",
+    "target": [
+     6850,
+     4050
+    ],
+    "facing": 90,
+    "pace": "quick"
+   },
+   "note": "I Corps artillery supports the infantry from the approach west of Blasowitz, near the corps position on USMA map 23 (grading/austerlitz.md §9). The battery station is estimated [U]."
   },
   {
    "at": "09:00",
@@ -8493,13 +8554,15 @@
   },
   {
    "at": "11:20",
-   "to": "rguard_inf",
+   "to": "rguard_line",
    "order": {
     "kind": "attack",
     "target": "vandamme",
-    "pace": "quick"
+    "pace": "walk",
+    "deploy": "line",
+    "formation": "line3"
    },
-   "note": "Constantine: the Guard infantry counter-attacks Vandamme on the Staré Vinohrady",
+   "note": "Constantine advances in line from the heights behind Blasowitz against Vandamme at Staré Vinohrady. Stutterheim (1807), pp. 109–110, records the line advance, musketry and then a bayonet charge. Rapp, Memoirs (1823), pp. 61–62, places the attack on Schiner. The ordinary marching pace is inferred [U].",
    "from": "rguard"
   },
   {
@@ -8511,11 +8574,11 @@
     "pursue": true,
     "pace": "run"
    },
-   "note": "Constantine: the Chevalier Guards charge",
+   "note": "The Horse Guards charge in support when the main body of the Guard infantry is engaged. Stutterheim (1807), pp. 110–111, describes the charge to disengage the infantry. The village garrison’s earlier skirmish is a separate action.",
    "from": "rguard",
    "when": {
     "engaged": {
-     "command": "rguard_inf"
+     "command": "rguard_line"
     }
    }
   },
@@ -8644,11 +8707,11 @@
      7727,
      5983
     ],
-    "facing": 30,
+    "facing": 41,
     "deploy": "line",
     "gap": 30
    },
-   "note": "Vandamme holds the Stare Vinohrady once his division has secured the heights, facing north-north-east toward the Russian Guard at Krzenowitz (bearing from the hill to the Guard's 07:00 station). Stutterheim 1806 p. 107 [V]: 'The fourth column marched upon Waschan ... The enemy, being once in possession of the heights, did not disturb this retreat, and remained near Pratzen'; pp. 109-111: the Grand Duke 'left the commanding heights on which he was posted, and advanced in line upon the enemy's columns'. Rapp, Memoirs pp. 61-62 [V]: the Guard's attack fell on 'a brigade, commanded by General Schinner'. Was: the 08:45 attack order stood, and Schiner's and Ferey's brigades followed the beaten column east to x 8600-9300 by 12:00."
+   "note": "Vandamme holds the Stare Vinohrady once his division has secured the heights, facing north-east toward the Russian Guard behind Blasowitz (bearing from the hill to the Guard's 07:00 station). Stutterheim 1806 p. 107 [V]: 'The fourth column marched upon Waschan ... The enemy, being once in possession of the heights, did not disturb this retreat, and remained near Pratzen'; pp. 109-111: the Grand Duke 'left the commanding heights on which he was posted, and advanced in line upon the enemy's columns'. Rapp, Memoirs pp. 61-62 [V]: the Guard's attack fell on 'a brigade, commanded by General Schinner'. Was: the 08:45 attack order stood, and Schiner's and Ferey's brigades followed the beaten column east to x 8600-9300 by 12:00."
   },
   {
    "at": "12:00",
@@ -8669,6 +8732,116 @@
    },
    "note": "Vandamme turns south off the Stare Vinohrady by the chapel above Augezd onto the 1st Column at Augezd (Stutterheim 1806 [V] p. 121: 'It was the division of Vandamme, which had formed the extreme right, on the heights of Pratzen, and which, in proportion as the French crowned that height, had gradually moved upon the chapel, above Aujest'; 'As soon as the column arrived in Aujest, the French rushed like a torrent down upon the village'). Augezd (5648,10865) as in the 1st Column's march order. Without this order Vandamme stood on the Stare Vinohrady until dark, and k_turn_south ('St-Hilaire and Vandamme turn south') could be met only by St-Hilaire.",
    "trigger_note": "Was: 'after 12:00' [U]. Now when the centre is won: the Russian Guard horse beaten by Rapp. Stutterheim 1806 [V] pp. 111-112: after the Horse Guards' fight with Rapp's horse grenadiers 'the Russian guards effected their retreat upon Austerlitz'; p. 124: 'It was now about two o'clock in the afternoon; the action was decided and finished along the rest of the line, when the division of Vandamme advanced to complete it' -- the right wing turned on the Allied left only once the centre's fight was over. Wikipedia [S]: 'By 2 pm ... Napoleon ... chose the Allied left since other enemy sectors had already been cleared'. The 0.5 is the condition's default."
+  },
+  {
+   "at": "07:00",
+   "to": "col1",
+   "from": "buxhoeveden",
+   "when": {
+    "all": [
+     {
+      "zone_held": {
+       "side": "al",
+       "zone": "telnitz"
+      }
+     },
+     {
+      "fought": {
+       "command": "col1"
+      }
+     },
+     {
+      "zone_secured": {
+       "zone": "telnitz",
+       "command": "buxhoeveden",
+       "frac": 0.01
+      }
+     }
+    ]
+   },
+   "order": {
+    "kind": "move",
+    "target": [
+     3200,
+     11132
+    ],
+    "deploy": "lines",
+    "lines": 2,
+    "facing": 270
+   },
+   "note": "Once the 1st Column has fought for Telnitz and the Allies have the village, deploy beyond its eastern edge. Stutterheim (1807), pp. 86–88, places the column on the hill in several lines, with only a detachment in the defile. Buxhoeveden did not pursue the retiring French across the plain. Two lines, the station, and the trigger are estimates [U]. Require current control and approximately half a battalion of the wing present (1% of its initial strength, estimated), since ownership alone survives an evacuation."
+  },
+  {
+   "at": "07:00",
+   "to": "col2",
+   "from": "buxhoeveden",
+   "when": {
+    "all": [
+     {
+      "zone_held": {
+       "zone": "sokolnitz",
+       "side": "al"
+      }
+     },
+     {
+      "fought": {
+       "command": "col2"
+      }
+     },
+     {
+      "zone_secured": {
+       "zone": "sokolnitz",
+       "command": "buxhoeveden",
+       "frac": 0.01
+      }
+     }
+    ]
+   },
+   "order": {
+    "kind": "move",
+    "target": [
+     2999,
+     9820
+    ],
+    "facing": 270
+   },
+   "note": "Consolidate at the Sokolnitz crossing after taking the village. Stutterheim (1807), pp. 88–89 and 117, describes the two columns crossing one another and remaining in the village, with only the head of the third beyond it. The division between village and castle and the fight condition are inferred [U]. Require current control and approximately half a battalion of the wing present (1% of its initial strength, estimated), since ownership alone survives an evacuation."
+  },
+  {
+   "at": "07:00",
+   "to": "col3",
+   "from": "buxhoeveden",
+   "when": {
+    "all": [
+     {
+      "zone_held": {
+       "zone": "sokolnitz",
+       "side": "al"
+      }
+     },
+     {
+      "fought": {
+       "command": "col3"
+      }
+     },
+     {
+      "zone_secured": {
+       "zone": "sokolnitz",
+       "command": "buxhoeveden",
+       "frac": 0.01
+      }
+     }
+    ]
+   },
+   "order": {
+    "kind": "move",
+    "target": [
+     3400,
+     9208
+    ],
+    "facing": 270
+   },
+   "note": "Consolidate at the Sokolnitz crossing after taking the village. Stutterheim (1807), pp. 88–89 and 117, describes the two columns crossing one another and remaining in the village, with only the head of the third beyond it. The division between village and castle and the fight condition are inferred [U]. Require current control and approximately half a battalion of the wing present (1% of its initial strength, estimated), since ownership alone survives an evacuation."
   }
  ],
  "zones": [
@@ -9119,7 +9292,17 @@
     7200,
     2200
    ],
-   "relation": {"kind": "sector", "x": [6122, 8719], "y": [1868, 2062]},
+   "relation": {
+    "kind": "sector",
+    "x": [
+     6122,
+     8719
+    ],
+    "y": [
+     1868,
+     2062
+    ]
+   },
    "pos_sd": 500,
    "facing": 90,
    "facing_sd": 20,
@@ -9165,7 +9348,11 @@
     7600,
     5600
    ],
-   "relation": {"kind": "near", "reference": "rguard_cav", "within_m": 500},
+   "relation": {
+    "kind": "near",
+    "reference": "rguard_cav",
+    "within_m": 500
+   },
    "pos_sd": 500,
    "desc": "Rapp's Guard cavalry encounters the Russian Guard cavalry near Stare Vinohrady (Rapp, Memoirs, pp. 61–62 and Stutterheim, pp. 110–111). The 500 m separation limit uses the hill zone radius. The time is uncertain (grading/austerlitz.md §9). See docs/research/audit/relative_landmarks.md."
   },
@@ -9194,7 +9381,17 @@
     2750,
     10450
    ],
-   "relation": {"kind": "sector", "x": [2550, 3300], "y": [9820, 11132]},
+   "relation": {
+    "kind": "sector",
+    "x": [
+     2550,
+     3300
+    ],
+    "y": [
+     9820,
+     11132
+    ]
+   },
    "pos_sd": 600,
    "facing": 90,
    "facing_sd": 30,
