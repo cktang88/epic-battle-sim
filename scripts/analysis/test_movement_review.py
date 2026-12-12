@@ -2,7 +2,7 @@
 import io
 import json
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 if __package__:
     from .movement_review import Cut, clock, compression, measure, read
@@ -89,6 +89,29 @@ class MovementReview(unittest.TestCase):
         self.assertEqual([s['net'] for _, s in rows], [0, 5, 0, 5, 5])
         _, first = next(measure(cut(48, 60), frames))
         self.assertEqual((first['path'], first['net'], first['turns']), (0, 0, 0))
+
+    def test_reversals_require_two_consecutive_evading_ticks(self):
+        try:
+            if __package__:
+                from . import compare_evasion
+            else:
+                import compare_evasion
+        except ModuleNotFoundError as exc:
+            if exc.name not in ('PIL', 'numpy'):
+                raise
+            self.skipTest(f'Optional video dependency {exc.name} is unavailable')
+
+        # Enter evasion, cross the bearing seam, turn exactly 165°, then
+        # reverse twice. Leaving and resuming evasion also reverse the front.
+        samples = [('Moving', -1), ('Evading', 179), ('Evading', -179),
+                   ('Evading', -14), ('Evading', 166), ('Evading', -14),
+                   ('Moving', 166), ('Evading', -14), ('Evading', 152)]
+        frames = {2*i: {4: unit(n='Helots', a=a, f=f)} for i, (a, f) in enumerate(samples)}
+        window = Cut('Helots', 0, 16, 4, (0, 0), 100, 2, 1, '')
+        with patch.object(compare_evasion, 'CUT', window):
+            self.assertEqual(list(compare_evasion.reversals(frames)),
+                             [(0, 0), (2, 0), (4, 0), (6, 0), (8, 1),
+                              (10, 2), (12, 2), (14, 2), (16, 3)])
 
     def test_fleeing_count_includes_self_and_only_fleeing_allies_within_ten_metres(self):
         others = [unit(5, 6, 8, st='Broken', m=17), unit(6, 6.1, 8, st='Routing'),
