@@ -3,6 +3,33 @@
 use battlesim::World;
 
 #[test]
+fn the_grade_distinguishes_passing_from_dressing_the_line() {
+    use battlesim::{geom::V2, world::Disposition};
+
+    let mut w = World::from_json(include_str!("../../../scenarios/tests/interp_lines_pass.json")).unwrap();
+    let north = w.cmd_ix["north"];
+    let south = w.cmd_ix["south"];
+    w.hist.t = vec![1800.0];
+    for (i, x, y) in [(north, 766.0, 900.0), (south, 776.0, 1300.0)] {
+        w.hist.cmd_pos[i] = vec![Some(V2::new(x, y))];
+        w.hist.cmd_disp[i] = vec![Some(Disposition { depth: 11.8, ..Default::default() })];
+    }
+    let passes = |w: &World, id: &str| w.evaluate().iter().find(|c| c.id == id).unwrap().pass;
+    // Motionless but perfectly separated ranks have not passed.
+    assert!(!passes(&w, "exchanged"));
+    // A second rank behind the leader can leave the mean position
+    // nearly correct while failing to restore the line.
+    w.hist.cmd_pos[north][0] = Some(V2::new(766.0, 1294.1));
+    w.hist.cmd_pos[south][0] = Some(V2::new(776.0, 900.0));
+    w.hist.cmd_disp[north][0].as_mut().unwrap().depth = 23.6;
+    assert!(passes(&w, "exchanged"));
+    assert!(!passes(&w, "north_dressed"));
+    assert!(passes(&w, "south_dressed"));
+    w.hist.cmd_disp[north][0].as_mut().unwrap().depth = 11.8;
+    assert!(passes(&w, "north_dressed"));
+}
+
+#[test]
 fn closed_lines_make_room_to_pass_each_other() {
     use battlesim::scenario::{Scenario, Target};
     use battlesim::world::Act;
@@ -46,6 +73,12 @@ fn closed_lines_make_room_to_pass_each_other() {
             assert!((w.els[b].pos.x - w.els[a].pos.x - offset).abs() < 0.01);
         }
 
+        // Giving way can shift a Hold goal. Keep a separate copy of the
+        // actual orders for the arrival test, including the mirrored run.
+        let stations: Vec<_> = w.els.iter().map(|e| {
+            battlesim::geom::V2::new(e.pos.x, 2200.0 - e.pos.y)
+        }).collect();
+
         w.inv = Some(Default::default());
         while !w.ended {
             w.step();
@@ -58,10 +91,11 @@ fn closed_lines_make_room_to_pass_each_other() {
             assert_eq!(units.len(), 4);
             for &i in units {
                 let e = &w.els[i];
+                assert!(e.fighting() && e.men > 0.0, "{case}: {} missing", e.name);
                 let beyond = direction * (e.pos.y - 1100.0);
                 assert!(beyond >= 50.0, "{case}: {} stopped at y={}", e.name, e.pos.y);
                 if spacing > 0.0 {
-                    let gap = e.pos.dist(e.goal);
+                    let gap = e.pos.dist(stations[i]);
                     assert!(gap <= e.obb().radius(), "{case}: {} stopped {gap} m from its goal", e.name);
                     assert_eq!(e.act, Act::Idle, "{case}: {} has not settled", e.name);
                 }

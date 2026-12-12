@@ -156,7 +156,38 @@
    "kind": "friendly_overlap",
    "side": "rom",
    "max": 0,
-   "desc": "No two friendly maniples stand on the same ground at any minute (men occupy ground)"
+   "desc": "No two friendly maniples overlap beyond the contact tolerance on any tick."
+  },
+  {
+   "id": "exchanged",
+   "grade": "A",
+   "kind": "position",
+   "at": "08:30",
+   "command": "north",
+   "pos": [766, 1300],
+   "relation": {"kind": "offset", "reference": "south", "y": [365, 435]},
+   "tol": 35,
+   "desc": "Check final longitudinal separation after the exchange. Allow one half-diagonal per line around the ordered 400 m separation."
+  },
+  {
+   "id": "north_dressed",
+   "grade": "B",
+   "kind": "disposition",
+   "at": "08:30",
+   "command": "north",
+   "depth": 11.8,
+   "depth_sd": 6,
+   "desc": "North has dressed into one line. Allow the 3 m arrival tolerance at each edge."
+  },
+  {
+   "id": "south_dressed",
+   "grade": "B",
+   "kind": "disposition",
+   "at": "08:30",
+   "command": "south",
+   "depth": 11.8,
+   "depth_sd": 6,
+   "desc": "South has dressed into one line. Allow the 3 m arrival tolerance at each edge."
   }
  ]
 }

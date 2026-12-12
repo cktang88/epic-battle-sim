@@ -101,7 +101,15 @@ What the audit shows:
   - A block hemmed in by neighbours can no longer pivot to an enemy off its front. That is the intended consequence, not a bug.
   - Idle bodies' facing toward the enemy is the deploy agent's `face_k`.
 
-## Micro tests (scenarios/tests/interp_*.json, checkpoint `friendly_overlap`, max 0, sampled every tick)
+## Micro tests (scenarios/tests/interp_*.json, checkpoint `friendly_overlap`, max 0)
+
+**Correction for the current fixture.** The table below records the original
+overlap-only experiment. In the current engine the four 33 m fronts touch
+after deployment. The 10 m shift is between corresponding centres. Its
+per-tick check cannot establish arrival or passage through intervals. The
+[passage test](../../../crates/sim/tests/pass_interval.rs) measures both
+the closed deployment and one with 24 m clear intervals. The current
+scenario checks the exchange and each line's final depth as well.
 | test | defaults | line_room_k 1 + press | r2 | JB | JB + r2 |
 |---|---|---|---|---|---|
 | interp_lines_pass: two 4-maniple lines marching head on through each other, 10 m off each other's intervals | fail (4 pairs) | pass (they halt) | pass: they sidestep through the intervals and arrive 1-2 min late | fail | pass |
