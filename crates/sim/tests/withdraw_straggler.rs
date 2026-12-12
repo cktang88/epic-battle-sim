@@ -2,7 +2,7 @@
 //! station when the command receives a withdrawal order (Cowpens seed 3).
 use battlesim::{
     scenario::{DeployKind, OrderKind, OrderSpec, Target},
-    world::{MState, Mode},
+    world::{Act, MState, Mode},
     World,
 };
 
@@ -108,4 +108,13 @@ fn an_explicit_line_withdrawal_gives_the_returning_company_a_place_in_the_rank()
         withdraw(&mut w, Some(DeployKind::Line), [700.0; 3]);
         assert!(w.els[0].slot.x < w.els[1].slot.x && w.els[1].slot.x < w.els[2].slot.x);
     }
+}
+
+#[test]
+fn a_pursuit_can_retain_the_old_hold_station_without_returning_to_it() {
+    let mut w = line(1.0, 1.0);
+    rejoin(&mut w);
+    w.els[2].act = Act::Pursuing;
+    w.els[2].charge = Some(3);
+    withdraw(&mut w, None, [900.0, 900.0, 300.0]);
 }

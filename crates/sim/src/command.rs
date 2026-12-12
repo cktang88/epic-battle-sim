@@ -496,6 +496,7 @@ impl World {
             if withdrawing && e.kind == Kind::Infantry && w.reg.formations[e.base_form].formed_order()
                 && e.state == MState::Steady && e.routs > 0 && e.order_t > e.rout_t
                 && e.mode == Mode::Hold && e.goal == e.slot && e.via.is_empty()
+                && matches!(e.act, Act::Idle | Act::Moving) && e.charge.is_none()
                 && !e.closing && !e.melee_any && e.contacts.is_empty()
                 && e.pos.dist(e.slot) > 3.0 // same arrival tolerance as Hold in tactics.rs
                 && (e.pos - target).dot(fwd) < 0.0 && (e.slot - target).dot(fwd) > 0.0
