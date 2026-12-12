@@ -1635,6 +1635,27 @@ impl World {
         }
     }
 
+    /// The attack's route belongs to the standing order. After milling
+    /// ends, Withdraw follows the first queued turn before the local goal.
+    /// Give the recoil its own path until the unit re-forms and rejoins.
+    fn start_mounted_recoil(&mut self, i: usize, opponent: usize, mill: f32) -> V2 {
+        let direction = self.recoil_direction(i, opponent);
+        let e = &mut self.els[i];
+        e.walk_up = 0.0;
+        e.charge = None;
+        e.act = Act::Milling;
+        e.mill_left = mill;
+        e.goal = e.pos + direction * 300.0;
+        e.mode = Mode::Withdraw;
+        e.recoil = true;
+        e.recoil_t = 0.0;
+        e.clear_waypoints();
+        e.route.clear();
+        e.route_for = crate::path::UNPLANNED;
+        e.route_t = 0.0;
+        direction
+    }
+
     /// Charge resolution: the moment of truth ~25 m out, then impact.
     pub fn resolve_charges(&mut self) {
         let n = self.els.len();
@@ -1657,15 +1678,7 @@ impl World {
             if self.els[i].walk_up > 0.0 && gap >= 2.0 {
                 self.els[i].walk_up -= self.dt;
                 if self.els[i].walk_up <= 0.0 {
-                    let retreat = self.recoil_direction(i, ti);
-                    let e = &mut self.els[i];
-                    e.walk_up = 0.0;
-                    e.charge = None;
-                    e.act = Act::Milling;
-                    e.mill_left = 40.0;
-                    e.goal = e.pos + retreat * 300.0;
-                    e.mode = Mode::Withdraw;
-                    e.recoil = true;
+                    self.start_mounted_recoil(i, ti, 40.0);
                     let resist = self.reg.formations[self.els[ti].form].cav_resist;
                     let s = self.steadiness(ti);
                     self.note_failed_charge(i, ti, resist, s);
@@ -1750,17 +1763,11 @@ impl World {
                                 continue;
                             }
                         }
-                        let retreat = self.recoil_direction(i, ti);
+                        self.start_mounted_recoil(i, ti, mill);
                         let e = &mut self.els[i];
-                        e.charge = None;
-                        e.act = Act::Milling;
-                        e.mill_left = mill;
                         e.coh_acc[6] += e.cohesion.min(0.12);
                         e.cohesion = (e.cohesion - 0.12).max(0.0);
                         e.morale -= 0.04;
-                        e.goal = e.pos + retreat * 300.0;
-                        e.mode = Mode::Withdraw;
-                        e.recoil = true;
                         let (an, tn) = (e.name.clone(), self.els[ti].name.clone());
                         let fname = self.reg.formations[self.els[ti].form].id.clone();
                         self.note_failed_charge(i, ti, resist, s);
@@ -3379,13 +3386,8 @@ impl World {
                 if !winning {
                     let mut rng = self.rng(c as u64, 0x2EC011);
                     if rng.chance(0.25 * dt / 10.0) {
-                        let retreat = self.recoil_direction(c, o);
+                        let retreat = self.start_mounted_recoil(c, o, 40.0);
                         let e = &mut self.els[c];
-                        e.act = Act::Milling;
-                        e.mill_left = 40.0;
-                        e.mode = Mode::Withdraw;
-                        e.recoil = true;
-                        e.goal = e.pos + retreat * 300.0;
                         e.coh_acc[6] += e.cohesion.min(0.1);
                         e.cohesion = (e.cohesion - 0.1).max(0.0);
                         // (line_room_k >= 2) not into the ground of its own supports behind it

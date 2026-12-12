@@ -28,19 +28,40 @@ fn approaching() -> World {
 #[test]
 fn expired_approach_opens_the_local_gap_before_turning() {
     let mut w = approaching();
+    // This turn belongs to the attack. A recoil lasts beyond the
+    // initial milling interval and must keep moving away afterwards.
+    w.els[0].via.push_back(V2::new(900., 1000.));
+    w.els[0].ordered_via = 1;
     w.els[0].walk_up = w.dt;
     w.resolve_charges();
     let a = &w.els[0];
     assert!(a.recoil && a.mode == Mode::Withdraw && a.charge.is_none());
     let start = a.obb().gap(&w.els[1].obb());
     assert!((start - 12.0).abs() < 0.01);
-    for _ in 0..10 {
+    let mut previous = start;
+    for _ in 0..35 {
         w.step();
         let e = &w.els[0];
         let gap = e.obb().gap(&w.els[1].obb());
-        assert!(gap >= start - 0.01 && e.contacts.is_empty(), "gap {gap} after {} s", w.t);
+        assert!(gap >= previous - 0.01 && e.contacts.is_empty(), "gap {previous} -> {gap} after {} s", w.t);
+        previous = gap;
     }
     assert!(w.els[0].obb().gap(&w.els[1].obb()) > start + 1.0);
+}
+
+#[test]
+fn keep_an_oblique_retreat_only_if_the_turn_clears_the_opponent() {
+    for degrees in [10.0_f32, 65.0] {
+        let mut w = approaching();
+        let (s, c) = degrees.to_radians().sin_cos();
+        let army = V2::new(c, s);
+        w.sides[0].retreat = army;
+        w.els[0].walk_up = w.dt;
+        w.resolve_charges();
+        let e = &w.els[0];
+        let expected = if degrees == 10.0 { army } else { V2::new(1., 0.) };
+        assert!(e.goal.dist(e.pos + expected * 300.) < 0.01, "{degrees} degrees: {:?}", e.goal);
+    }
 }
 
 #[test]
