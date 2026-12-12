@@ -109,10 +109,14 @@ fn an_advance_near_the_engagement_boundary_deploys_once() {
     deliver(&mut w, OrderKind::Attack, None);
     let mut changes = 0;
     let mut last = mobile;
-    for _ in 0..150 {
+    for tick in 0..150 {
         w.step();
         let e = &w.els[0];
         assert_eq!(e.target, Some(1));
+        if tick == 0 {
+            assert_eq!(e.eng_tgt, None, "a first sighting gets no retention tolerance");
+            assert_eq!(e.form_target, mobile);
+        }
         if e.form != last {
             changes += 1;
             last = e.form;
@@ -123,9 +127,18 @@ fn an_advance_near_the_engagement_boundary_deploys_once() {
     assert_eq!(w.els[0].act, Act::Firing);
     assert!(w.els[0].pos.dist(start) > 0.0);
 
-    // A real change in separation must still restart the advance even
+    // A small shift of the same visible body's near edge can take it just
+    // outside the boundary again. Keep the halt within arrival tolerance.
+    w.els[1].pos.y = w.els[0].pos.y - 0.5 * (depth + w.els[1].depth) - radius - 0.5;
+    w.rebuild_grid();
+    w.perceive();
+    w.decide();
+    assert_eq!(w.els[0].target, Some(1));
+    assert_eq!((w.els[0].act, w.els[0].form_target), (Act::Firing, deployed));
+
+    // Crossing the arrival tolerance must restart the advance even
     // though the same target remains visible.
-    w.els[1].pos.y -= 60.0;
+    w.els[1].pos.y -= 3.0;
     w.rebuild_grid();
     w.perceive();
     w.decide();

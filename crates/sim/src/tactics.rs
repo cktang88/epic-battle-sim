@@ -4154,7 +4154,7 @@ impl World {
     }
 
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
-        self.els[i].eng_tgt = None;
+        let previous = self.els[i].eng_tgt.take();
         let kind = self.els[i].kind;
         let st = self.els[i].state;
         // (lull_hold_k) in a bout's lull foot keeps the safety distance it stepped back to
@@ -4218,6 +4218,15 @@ impl World {
         // (pursuit_anchor_k) a fleeing body near it is not an enemy upon it: following it is a
         // pursuit, under the pursuit rules and their limit, unless it is in hand contact
         let chase_is_pursuit = self.tun.pursuit_anchor_k > 0.0;
+        // A shrinking frontage can move an edge centimetres past the
+        // engagement boundary without either centre moving. Keep an existing
+        // halt within the march's 3 m arrival tolerance only for the same
+        // visible opponent. First acquisition and the separate stop distance
+        // below still use their original limits.
+        let e = &self.els[i];
+        let halted_on = previous.filter(|&j| e.kind == Kind::Artillery && self.tun.limber_k > 0.0
+            && !self.reg.formations[e.base_form].limbered && e.mode == Mode::Attack && e.style == AttackStyle::Fire
+            && e.act == Act::Firing && e.target == Some(j) && e.via.is_empty() && e.pos.dist(e.goal) < 3.0);
         let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| {
             let j = j as usize;
             if self.els[j].state.fleeing() {
@@ -4225,7 +4234,8 @@ impl World {
                 // fugitive the body just had to let go.
                 d <= 2.0 || (d < 80.0 && !chase_is_pursuit && self.may_follow_rout(i, j))
             } else {
-                d < 80.0 || (self.deployment_gap(i, j, d) < engage_r && !shunned(j)
+                let reach = if halted_on == Some(j as u32) { engage_r + 3.0 } else { engage_r };
+                d < 80.0 || (self.deployment_gap(i, j, d) < reach && !shunned(j)
                     && !self.riding_past(i, j, d, engage_r) && !self.screened_fight_behind(i, j))
             }
         });
