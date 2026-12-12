@@ -35,6 +35,18 @@ def chunk(seed0=0, runs=1):
                 physical=dict(overlap=hit, facing=hit))
 
 
+def order_chunk(seed0, before, after):
+    """Use the Cannae first-contact pair with synthetic per-seed observations."""
+    battle = chunk(seed0, len(before))
+    battle.update(scenario='cannae', scoring_version='historical-v3.1')
+    battle['aspects'][0]['aspect'] = 'contact'
+    for cp, cid, times in zip(battle['checkpoints'], ('k_light_first', 'k_cav_river_first'), (before, after)):
+        cp.update(id=cid, aspect='contact', event_times_s=times,
+                  test=dict(kind='engagement', state='first_contact'))
+        cp.pop('position_error_m', None)
+    return battle
+
+
 class FidelityReport(unittest.TestCase):
     def test_pooled_rates_counts_population_variance_and_constant_share(self):
         a, b = chunk(), chunk(1, 3)
@@ -283,6 +295,59 @@ class FidelityReport(unittest.TestCase):
         self.assertIn('| battle | 1/3 | 2 | 20.0 | 20.0 | `line` | 1 |', lines)
         self.assertIn('| absent | 0/1 | 1 | – | – | – | – |', lines)
         self.assertNotIn('constant closeness', report.suite_section(report.merge([b]), 1))
+
+    def test_sparse_aspect_losses_use_all_battles_but_closeness_uses_observed_battles(self):
+        sparse, other = chunk(), dict(chunk(1, 3), scenario='other')
+        sparse['aspects'][0]['aspect'] = 'leaders'
+        for cp in sparse['checkpoints']:
+            cp['aspect'] = 'leaders'
+        text = report.suite_section(report.merge([sparse, other]), 1)
+        self.assertIn('Mean battle fidelity **62.5** over 2 battles', text)
+        self.assertIn('points lost per suite battle', text)
+        # Only one battle has leaders. Its 75 lost points contribute 37.5 to the suite mean.
+        self.assertRegex(text, r'\| leaders \| 25\.0 \| [^|]+ \| 1 \| 1 \| 37\.5 \|')
+
+    def test_event_times_follow_seed_ranges_and_checkpoint_ids_across_gaps(self):
+        early = order_chunk(8, [5, 0], [3, 10])
+        late = order_chunk(30, [3, None, 5], [10, 12, 5])
+        late['checkpoints'].reverse()
+        battle = report.merge([late, early])['cannae']
+        self.assertEqual(battle['seed_ranges'], [(8, 10), (30, 33)])
+        times = {cp['id']: cp['event_times_s'] for cp in battle['checkpoints']}
+        self.assertEqual(times['k_light_first'], [5, 0, 3, None, 5])
+        self.assertEqual(times['k_cav_river_first'], [3, 10, 10, 12, 5])
+        # A misplaced observation could preserve the total length while shifting seed pairs.
+        early['checkpoints'][0]['event_times_s'].append(late['checkpoints'][1]['event_times_s'].pop(0))
+        with self.assertRaisesRegex(ValueError, 'per-seed event times'):
+            report.merge([late, early])
+
+    def test_cli_pairs_event_order_by_seed_and_reports_unavailable_chunks(self):
+        base = [order_chunk(30, [4, 9, None], [5, 10, 3]), order_chunk(8, [1, 11], [3, 10])]
+        variant = [order_chunk(9, [0], [10]), order_chunk(30, [3, None, 5], [10, 12, 5]),
+                   order_chunk(8, [5], [3])]
+        with tempfile.TemporaryDirectory() as directory:
+            def comparison():
+                a, b = [Path(directory) / name for name in ('base.json', 'variant.json')]
+                a.write_text(json.dumps(dict(battles=base)))
+                b.write_text(json.dumps(dict(battles=variant)))
+                text = subprocess.check_output([sys.executable, report.__file__, b, '--vs', a], text=True)
+                return text.split('## Comparison', 1)[1].split('## Battles', 1)[0]
+
+            text = comparison()
+            self.assertIn('Paired event order in the variant (unscored)', text)
+            self.assertRegex(text, r'\| cannae \| [^|]+ \| 2 \| 1 \| 1 \| 1 \|')
+            # Seeds 9 and 32 lost support. Seed 10 gained it. The net count alone hides both moves.
+            self.assertIn('cannae lost support for the sequence in 2 paired runs and gained it in 1', text)
+
+            saved = base[0]['checkpoints'][0].pop('event_times_s')
+            text = comparison()
+            self.assertIn('cannae has no paired baseline event times', text)
+            self.assertNotIn('lost support for the sequence', text)
+            base[0]['checkpoints'][0]['event_times_s'] = saved
+            variant[1]['checkpoints'][1]['event_times_s'] = None
+            text = comparison()
+            self.assertRegex(text, r'\| cannae \| [^|]+ \| – \| – \| – \| – \|')
+            self.assertNotIn('lost support for the sequence', text)
 
     def test_comparison_rejects_different_seed_samples(self):
         with self.assertRaisesRegex(ValueError, 'matching seed'):

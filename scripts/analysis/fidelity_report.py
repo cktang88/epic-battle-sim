@@ -25,9 +25,11 @@ per-aspect comparison against a second set (e.g. a tuning bundle against the def
 import json, os, sys, collections
 
 if __package__:
+    from .phase_order import order_section, validate_times
     from .weight_audit import audit
     from .witness_sensitivity import witness_sensitivity
 else:
+    from phase_order import order_section, validate_times
     from weight_audit import audit
     from witness_sensitivity import witness_sensitivity
 
@@ -128,6 +130,8 @@ def merge_checkpoint(parts):
     for key in ('pass', 'closeness', 'points_lost'):
         if key in first:
             cp[key] = weighted((r[key], n) for r, n in parts)
+    if all(r.get('event_times_s') is not None for r, _ in parts):
+        cp['event_times_s'] = [t for r, _ in parts for t in r['event_times_s']]
     # Population variance includes the differences between chunk means.
     if all('closeness_sd' in r or n == 1 for r, n in parts):
         cp['closeness_sd'] = weighted((r.get('closeness_sd', 0)**2 + (r['closeness'] - cp['closeness'])**2, n)
@@ -269,6 +273,7 @@ def merge(battles):
             raise ValueError(f"{b['scenario']}: invalid seed0 or run range")
         validate_invariants(b)
         for c in b.get('checkpoints', []):
+            validate_times(c, b['runs'])
             counts = c.get('z_n', {})
             if not isinstance(counts, dict) or any(type(n) is not int or not 0 <= n <= b['runs'] for n in counts.values()):
                 raise ValueError(f"{b['scenario']}: invalid observation counts for {c['id']}")
@@ -473,25 +478,26 @@ def suite_section(B, top):
     for b in B.values():
         for a in b['aspects']:
             asp[a['aspect']].append((a['closeness'], a['weight'], a['points_lost']))
-    L.append('| aspect | mean closeness | | weight (range over battles) | battles | mean points lost |')
+    L.append('| aspect | mean closeness | | weight (range over battles) | battles | points lost per suite battle |')
     L.append('|---|---|---|---|---|---|')
     for k in sorted(asp, key=lambda a: ASPECT_ORDER.index(a) if a in ASPECT_ORDER else 99):
         v = asp[k]
         m = sum(x[0] for x in v) / len(v)
         lo, hi = min(x[1] for x in v), max(x[1] for x in v)
-        L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (k, m, bar(m), ('%.2g' % lo) if lo == hi else '%.2g-%.2g' % (lo, hi), len(v), sum(x[2] for x in v) / len(v)))
+        L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (k, m, bar(m), ('%.2g' % lo) if lo == hi else '%.2g-%.2g' % (lo, hi), len(v), sum(x[2] for x in v) / len(B)))
     L.append('')
     L.append(invariant_summary(sorted(B.values(), key=lambda b: b['scenario'])))
     L.append('')
     L.append('Scored physical checks sample overlaps, crossings and interpenetrations once per minute and teleports every tick. A crossing can also count as an overlap.')
     L.append('')
-    L.append('| battle | fidelity | old score | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | sampled hard flags / run |')
+    L.append('| battle | fidelity | without contact or physical | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | sampled hard flags / run |')
     L.append('|---|---|---|' + '---|' * len([k for k in ASPECT_ORDER if k in asp]) + '---|')
     for name, b in sorted(B.items(), key=lambda kv: -kv[1]['fidelity']):
         a = {x['aspect']: x['closeness'] for x in b['aspects']}
         hv = sum(b.get('hard_violations', {}).values())
         L.append('| %s | %.1f | %.1f | ' % (name, b['fidelity'], old_score(b)) + ' | '.join('%.0f' % a[k] if k in a else '-' for k in ASPECT_ORDER if k in asp) + ' | %.3g |' % hv)
     L.append('')
+    L.extend(order_section(B))
     L.extend(position_section(B))
     allc = [(c['points_lost'], n, c) for n, b in B.items() for c in b['checkpoints']]
     allc.sort(key=lambda x: -x[0])
@@ -648,7 +654,7 @@ def compare_section(B, V, label, allow_partial=False):
     if not common:
         raise ValueError('no shared battles for comparison')
     notes = []
-    L.append('| battle | base | variant | delta | base (old score) | variant (old score) | delta (old) | delta contact | delta physical |')
+    L.append('| battle | base | variant | delta | base (without contact or physical) | variant (without contact or physical) | delta (excluding both) | delta contact | delta physical |')
     L.append('|---|---|---|---|---|---|---|---|---|')
     sd = so = 0.0
     for k in common:
@@ -671,6 +677,7 @@ def compare_section(B, V, label, allow_partial=False):
     L.append('')
     if notes:
         L.extend(['Review these changes before interpreting a score gain.', '', *notes, ''])
+    L.extend(order_section({k: V[k] for k in common}, B))
     L.extend(sensitivity_section(B, V, common))
     asp = sorted({a['aspect'] for k in common for a in B[k]['aspects']}, key=lambda a: ASPECT_ORDER.index(a) if a in ASPECT_ORDER else 99)
     L.append('| aspect | base mean | variant mean | delta |')

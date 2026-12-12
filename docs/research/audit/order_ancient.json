@@ -1,0 +1,34 @@
+[
+  {
+    "battle": "cannae",
+    "before": "k_light_first",
+    "after": "k_cav_river_first",
+    "source": "Polybius, Histories 3.115.1–3 and Livy 22.47.1–3",
+    "claim": "The light troops engaged before the cavalry clashed beside the river.",
+    "caveat": "The opening skirmish is represented by the first recorded hit or melee between slingers and velites. The accounts give no interval."
+  },
+  {
+    "battle": "pharsalus",
+    "before": "k_fourth_horse",
+    "after": "k_fourth_left_rear",
+    "source": "Caesar, Civil War 3.93 and Plutarch, Pompey 71.4–6",
+    "claim": "Caesar's fourth line engaged Pompey's cavalry before turning against his exposed left wing.",
+    "caveat": "The second check accepts flank or rear contact with either of the first two infantry lines. The accounts differ on the order of the opening clashes."
+  },
+  {
+    "battle": "marathon",
+    "before": "k_right_first",
+    "after": "persian_centre_routs",
+    "source": "Herodotus, Histories 6.111–113",
+    "claim": "The Athenian right fought the opposing wing before the victorious Greek wings converged and defeated the Persian centre.",
+    "caveat": "One wing represents the opening fight. The simulation marks the centre's defeat at its first sampled 50% rout threshold. This pair cannot establish that both wings turned."
+  },
+  {
+    "battle": "zama",
+    "before": "k_vets_clash",
+    "after": "k_cav_rear",
+    "source": "Polybius, Histories 15.14.5–8 and Livy 30.34.11–30.35.1",
+    "claim": "The re-formed Roman infantry engaged Hannibal's veterans before the returning cavalry struck from behind.",
+    "caveat": "The second check accepts the first flank or rear contact by either cavalry command. It cannot establish when both returned or how long the infantry fought alone."
+  }
+]

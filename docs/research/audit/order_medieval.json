@@ -1,0 +1,26 @@
+[
+  {
+    "battle": "agincourt",
+    "before": "k_arrows_cav",
+    "after": "k_van_ma_first",
+    "source": "Enguerrand de Monstrelet, Chronicles, trans. Thomas Johnes (1840), vol. I, ch. CXLVI, the wounded horses galloping back onto the van.",
+    "claim": "English arrows struck the French mounted wings before the vanguard closed with the English men-at-arms.",
+    "caveat": "The first missile hit on either wing stands for the archery episode. It cannot establish that the returning horses disrupted the van."
+  },
+  {
+    "battle": "hastings",
+    "before": "k_arrows_first",
+    "after": "k_foot_wall",
+    "source": "William of Poitiers, Gesta Guillelmi II.16–17, opening assault. Carmen de Hastingae Proelio, lines 411–420, crossbow fire and the divisional attacks.",
+    "claim": "The Norman archers and crossbowmen opened fire before the mailed infantry reached the English shield wall.",
+    "caveat": "The first recorded missile hit approximates the opening shots. The first melee can occur in any division, with no assumption about the Breton wing."
+  },
+  {
+    "battle": "cowpens",
+    "before": "k_dragoons_militia",
+    "after": "k_washington_dragoons",
+    "source": "National Park Service, Cowpens National Battlefield brochure, “Getting Around Cowpens Battlefield”, the pursuit of Pickens’s militia and Washington’s countercharge.",
+    "claim": "The 17th Light Dragoons pursued the retiring militia before Washington’s cavalry struck them.",
+    "caveat": "The first melee with the militia stands for pursuit. Washington could intercept the dragoons before they caught the militia, leaving the first contact unobserved."
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "battle": "thermopylae",
+    "before": "k_phocians_shot",
+    "after": "k_hydarnes_rear",
+    "source": "Herodotus, Histories 7.217–218 and 7.225.1 (Godley).",
+    "claim": "Hydarnes' column shot at the Phocians on the path before reaching the defenders of the pass from behind.",
+    "caveat": "The checkpoints use a missile hit and later melee with Spartans or Thespians. These can lag the first shots and arrival. The sequence follows Herodotus and leaves the timing of the frontal attack open."
+  },
+  {
+    "battle": "leuctra",
+    "before": "k_cav_first",
+    "after": "k_column_spartiates",
+    "source": "Xenophon, Hellenica 6.4.12–13 (Brownson).",
+    "claim": "The cavalry met before the massed Thebans struck the Spartiates around Cleombrotus.",
+    "caveat": "First melee between each pair establishes the order of contact. The Spartan cavalry could still be falling back through its own infantry as the Thebans closed."
+  },
+  {
+    "battle": "waterloo",
+    "before": "k_heavies",
+    "after": "k_counter_charge",
+    "source": "Houssaye, 1815, Waterloo, book III, chapter III, account of the heavy cavalry charge and French countercharge. See also Siborne (1848), chapter X, pp. 406–414, on the Allied charge.",
+    "claim": "The Allied heavy cavalry struck d'Erlon's infantry before French cavalry counterattacked the Union Brigade.",
+    "caveat": "The first melee can involve either Allied heavy brigade. The second specifically requires the Union Brigade. Officers disagree on the hour, and these contacts cannot establish the delay."
+  },
+  {
+    "battle": "austerlitz",
+    "before": "k_telnitz",
+    "after": "k_pratzeberg",
+    "source": "Stutterheim, A Detailed Account of the Battle of Austerlitz (Pine Coffin translation, 1807), pp. 80–86 and 97–99.",
+    "claim": "Fighting began at Telnitz before Saint-Hilaire's division met the Allied Fourth Column near Pratze.",
+    "caveat": "The first check accepts Kienmayer's infantry or the First Column against the garrison. Both checks use melee, which can follow the opening fire or the sighting of an advance."
+  }
+]
