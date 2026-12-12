@@ -76,9 +76,9 @@ combat.rs `overhang_wrap`, lattice.rs `lattice_slots`, world.rs `Element::lap_wh
   the hinge, s along the line and r behind the front, goes to (hinge ± r, front + s) after a full quarter-turn,
   facing the flank, so the rear ranks stand outward from it. The files are on the flank and the ranks outside it,
   never on the enemy's ground.
-- The angle is persistent. It grows at a quarter-turn per 180 s x order (`cohesion x (0.5 + 0.5 drill)`: the old
-  form's own constants, now a pace and not a cap), and it wheels back at the base pace on a tick the wing wraps
-  nothing. The share wrapped, and so the flank blows, is the wheel's progress, side by side.
+- The angle grows at a quarter-turn per 180 s times order (`cohesion x (0.5 + 0.5 drill)`). At the start of each
+  tick a wing that wrapped nothing on the previous tick wheels back at the base pace. Each wing's progress
+  determines its share of the wrap and the resulting flank blows.
 - A wing wraps only if the strip it will stand on is passable and held by no other body: as deep out from the flank
   as the wing is, and along the flank's length. This replaces the 30 m neighbour proxy.
 - The `seg` curl is not applied when the switch is on, since the wheel replaces it.
@@ -176,15 +176,24 @@ The open and narrow controls in `tests/lap_overlap.rs` also pass. The open case 
 there were no eligible sides and no laps. All three runs measured zero hostile overlap.
 The historical results above predate the correction.
 
-**A separate lull problem remains.** A two-body probe of `lap_open.json` with
-`lap_wheel_k=1` and `recharge_k=1` intersected the attacking cells with the two flank
-strips every tick. Both strips were occupied at 468 s and empty at 470 s. The same
-pair remained in contact at a 0.500 m gap with 76 s of lull left. The wheel angle
-fell from 0.801 to 0.784 radians as `melee_phase` skipped the paused pair and the
-next tick unwound both wings. Holding the existing angles only during that second
-adjacent pause kept both strips occupied without any wrap blows. This diagnostic
-hold is outside the simulator. A general fix needs to track the opponent on each wing
-and release it when contact ends or the strip becomes blocked.
+**The wings unwind after recontact.** In `lap_open.json` with `lap_wheel_k=1`,
+`recharge_k=1` and `engage_k=0`, the second lull opened a 3.614 m gap at 456 s.
+At 458 s both contact lists were empty, but movement closed the gap to 0.500 m.
+At 460 s each body again recorded the other in contact, with 86 s of lull left.
+
+During the lull `melee_phase` skips the pair, leaving both `lap_hit` flags clear.
+The next tick unwinds each wing by 0.01745 radians. Both flank strips intersected
+the attacking cells at 468 s and neither did at 470 s as the angles fell from
+0.801 to 0.784 radians. The gap stayed at 0.500 m. A diagnostic hold starting at
+460 s preserved both strips at 470 s with angles of 0.871 radians and zero wrap
+blows. The simulator still applies the original decay.
+
+**Suggested controls.** Remember each wing's opponent while the angle unwinds
+during separation. Hold the remaining angle only if the same opponent stays in
+contact or returns during that pair's lull, with a gap under 2.5 m and a clear
+strip. A new opponent must inherit no angle. Blocking one strip should release
+only that wing. A distant standoff should allow decay. Check for zero wrap
+blows during the hold and retain the existing 50% minimum.
 
 ## Open, next
 
