@@ -174,12 +174,12 @@ def summarize(pairs):
     return [classes[key] for key in sorted(classes)]
 
 
-def audit(lines, start, end, step=2):
+def window(lines, start, end, step):
     """Read a gapless, inclusive elapsed-time window of CLI snapshot JSON lines."""
     if (any(type(v) is not int for v in (start, end, step)) or step < 1
             or start < 0 or start > end or (end-start) % step):
         raise ValueError('require integer 0 <= start <= end and positive step dividing the interval')
-    rows, expected = {}, start
+    expected = start
     for line in lines:
         snap = json.loads(line)
         if snap.get('type') != 'snap':
@@ -193,10 +193,49 @@ def audit(lines, start, end, step=2):
             raise ValueError(f'expected snapshot at {expected} s, got {t} s')
         if not isinstance(snap.get('els'), list):
             raise ValueError(f'missing els at {t} s')
-        sample(rows, snap['els'], expected, step)
+        yield expected, snap['els']
         expected += step
     if expected <= end:
         raise ValueError(f'missing snapshot at {expected} s')
+
+
+def compression_audit(lines, start, end, step=2):
+    """Count one observation per formed multi-cell unit per sample, even if many cells overlap."""
+    observed = above = deep = 0
+    peak, worst = 0.0, None
+    for t, elements in window(lines, start, end, step):
+        seen = set()
+        for e in elements:
+            i = e['i']
+            if type(i) is not int or i in seen or not finite(e['m']) or e['m'] < 0:
+                raise ValueError(f'invalid element {i} at {t} s')
+            seen.add(i)
+            if ra.kind(e) != 'solid' or e['fm'] in ra.ALL_ROUND:
+                continue
+            if not isinstance(e.get('cl'), list) or not e['cl']:
+                raise ValueError(f'missing cl for {i}, record with BSIM_SNAP_OUTLINE=1')
+            boxes = [rectangle(c) for c in e['cl']]
+            if len(boxes) < 2:
+                continue
+            observed += 1
+            depth = 0.0
+            for j, a in enumerate(boxes):
+                for b in boxes[j+1:]:
+                    if abs(a[0]-b[0])+abs(a[1]-b[1]) > 2*(a[6]+a[7]+b[6]+b[7]):
+                        continue
+                    depth = max(depth, -ra.sgap(a,b))
+            if depth > peak:
+                peak, worst = depth, dict(unit=i, seconds=t)
+            above += depth > TOLERANCE
+            deep += depth > 2.0
+    return dict(start=start, end=end, step=step, eligible=observed, above_025m=above, above_2m=deep,
+                fraction=above/observed if observed else None, peak_m=peak, worst=worst)
+
+
+def audit(lines, start, end, step=2):
+    rows = {}
+    for t, elements in window(lines, start, end, step):
+        sample(rows, elements, t, step)
     pairs = [rows[key] for key in sorted(rows)]
     return dict(frames=(end-start)//step+1, start=start, end=end, step=step,
                 pairs=pairs, classes=summarize(pairs))
@@ -231,11 +270,14 @@ if __name__ == '__main__':
     parser.add_argument('--end', type=int, required=True)
     parser.add_argument('--step', type=int, default=2)
     parser.add_argument('--json', action='store_true')
+    parser.add_argument('--internal', action='store_true',
+                        help='report within-unit compression as JSON, normalized by eligible unit samples')
     args = parser.parse_args()
     try:
         with args.snap.open(encoding='utf-8') as stream:
-            result = audit(stream, args.start, args.end, args.step)
-        if args.json:
+            check = compression_audit if args.internal else audit
+            result = check(stream, args.start, args.end, args.step)
+        if args.json or args.internal:
             print(json.dumps(result, indent=2))
         else:
             report(result)

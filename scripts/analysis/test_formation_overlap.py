@@ -3,9 +3,9 @@ import json
 import unittest
 
 if __package__:
-    from .formation_overlap import audit
+    from .formation_overlap import audit, compression_audit
 else:
-    from formation_overlap import audit
+    from formation_overlap import audit, compression_audit
 
 
 def body(i, x=100, **changes):
@@ -20,6 +20,24 @@ def snap(t, *els):
 
 
 class FormationOverlap(unittest.TestCase):
+    def test_compression_counts_one_body_per_sample_and_excludes_screens_and_flight(self):
+        cells = [[100, 100, 0, 10, 4]] * 3
+        folded = body(1, cl=cells)
+        clear = body(2, cl=[cells[0],[100,104,0,10,4]])
+        line = snap(0, folded, clear, body(3, cl=cells, fm='skirmish'),
+                    body(4, cl=cells, st='Routing'), body(5), body(6, cl=cells, fm='square'))
+        r = compression_audit([line,snap(2,clear)],0,2)
+        self.assertEqual((r['eligible'],r['above_025m'],r['above_2m']), (3,1,1))
+        self.assertEqual(r['fraction'], 1/3)
+        self.assertEqual(r['worst'], dict(unit=1,seconds=0))
+        self.assertIsNone(compression_audit([snap(0,body(1))],0,0)['fraction'])
+
+    def test_compression_requires_geometry_and_a_complete_window(self):
+        with self.assertRaises(ValueError):
+            compression_audit([snap(0,body(1,cl=[]))],0,0)
+        with self.assertRaises(ValueError):
+            compression_audit([snap(0,body(1))],0,2)
+
     def test_coincident_parents_can_have_separate_cells(self):
         a = body(1, cl=[[97, 100, 0, 4, 4]])
         b = body(2, cl=[[103, 100, 0, 4, 4]])
