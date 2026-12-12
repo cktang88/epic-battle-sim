@@ -3907,6 +3907,40 @@ impl World {
         })
     }
 
+    // A diagonal approach may already be covered two or more bodies down
+    // the line. Extend only through formed troops standing abreast on Hold.
+    // Stop at an open interval, using the same 5 m slack as neighbour_fronts.
+    fn held_frontage(&self, i: usize, home: f32, nb: &[u32]) -> (f32, f32) {
+        let e = &self.els[i];
+        let front = V2::from_bearing(home);
+        let right = front.perp();
+        let mut span = (-0.5 * e.width, 0.5 * e.width);
+        loop {
+            let before = span;
+            for &k in nb {
+                let k = k as usize;
+                let f = &self.els[k];
+                if k == i || f.side != e.side || f.mode != Mode::Hold || !self.formed_body(k)
+                    || !matches!(f.act, Act::Idle | Act::Firing | Act::Melee | Act::Lull)
+                    || wrap_angle(f.facing - home).abs() > 0.8 {
+                    continue;
+                }
+                let d = f.pos - e.pos;
+                if d.dot(front).abs() >= 0.5 * (e.depth + f.depth) {
+                    continue;
+                }
+                let x = d.dot(right);
+                let r = self.obbs[k].proj_extent(right);
+                if x - r <= span.1 + 5.0 && x + r >= span.0 - 5.0 {
+                    span = (span.0.min(x - r), span.1.max(x + r));
+                }
+            }
+            if span == before {
+                return span;
+            }
+        }
+    }
+
     /// (turn_commit_k) Set a holding body's front to `want`, unless it turned to another front less
     /// than the wheel's time plus TURN_DRESS_S ago (see Tuning::turn_commit_k).
     fn commit_front(&mut self, i: usize, want: f32) {
@@ -3931,6 +3965,7 @@ impl World {
         let turn = self.turn_rate(i).max(1e-3);
         let reply_range = self.max_range(i);
         let hf = V2::from_bearing(home);
+        let mut frontage = None;
         let mut best: Option<(f32, f32)> = None;
         let mut nb: Vec<u32> = Vec::new();
         self.grid.query(pos, 400.0, |j| nb.push(j));
@@ -3975,6 +4010,13 @@ impl World {
             let reach = (if coming { charge_r + v_close * t_turn } else { 0.0 }).max(self.tun.inf_charge_dist).max(fire);
             let score = gap - reach;
             if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
+                if self.tun.line_keep_k > 0.0 && e.mode == Mode::Hold && self.formed_body(i) && rel.dot(hf) > 0.0 {
+                    let (lo, hi) = *frontage.get_or_insert_with(|| self.held_frontage(i, home, &nb));
+                    let x = rel.dot(hf.perp());
+                    if lo <= x && x <= hi {
+                        continue;
+                    }
+                }
                 best = Some((score, b));
             }
         }
