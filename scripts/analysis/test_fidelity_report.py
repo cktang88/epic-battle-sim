@@ -150,6 +150,39 @@ class FidelityReport(unittest.TestCase):
         self.assertEqual(cp['position_error_m']['missing'], 3)
         self.assertEqual(report.measured(cp), 'No positions observed')
 
+    def test_comparison_exposes_rank_changes_and_keeps_observations_fixed(self):
+        from copy import deepcopy
+        if __package__:
+            from .test_weight_audit import example
+        else:
+            from test_weight_audit import example
+        base = example()['battles'][0]
+        variant = deepcopy(base)
+        # Win improves by 0.75, but physical checks lose 1/2 each on A and B.
+        # The full objective weight reverses the small drop with sparse evidence.
+        checks = variant['checkpoints']
+        for cp, score in zip(checks, (0.75, 0.5, 0)):
+            cp.update(closeness=score, points_lost=cp['weight_points'] * (1 - score))
+        variant['aspects'][0].update(closeness=75, points_lost=25/3)
+        variant['aspects'][1].update(closeness=25, points_lost=50)
+        variant['fidelity'] = 125/3
+        saved = deepcopy((base, variant))
+        text = report.compare_section(report.merge([base]), report.merge([variant]), 'weights')
+        self.assertIn('Ranking reversal** for test under Full weights, No physical, A and B, A only', text)
+        self.assertIn('| test | -2.7778 | -18.3333 | +16.6667 | +75.0000 | +75.0000 | +75.0000 |', text)
+        self.assertEqual((base, variant), saved)
+        bigger = deepcopy(variant)
+        bigger['scenario'] = 'second'
+        bigger['checkpoints'][0].update(closeness=1, points_lost=0)
+        bigger['aspects'][0].update(closeness=100, points_lost=0)
+        bigger['fidelity'] = 50
+        text = report.compare_section(report.merge([base, dict(base, scenario='second')]),
+                                      report.merge([variant, bigger]), 'influence')
+        self.assertIn('Removing any one of second reverses the mean change.', text)
+        bigger['checkpoints'][0].update(points_lost=3)
+        with self.assertRaisesRegex(ValueError, 'points_lost'):
+            report.compare_section(report.merge([dict(base, scenario='second')]), report.merge([bigger]), 'bad')
+
     def test_comparison_pairs_battles_and_allows_matching_seeds(self):
         base = report.merge([chunk(), dict(chunk(3), scenario='other')])
         variant = report.merge([chunk()])

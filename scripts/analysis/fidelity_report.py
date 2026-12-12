@@ -24,6 +24,13 @@ per-aspect comparison against a second set (e.g. a tuning bundle against the def
 """
 import json, os, sys, collections
 
+if __package__:
+    from .weight_audit import audit
+    from .witness_sensitivity import witness_sensitivity
+else:
+    from weight_audit import audit
+    from witness_sensitivity import witness_sensitivity
+
 ASPECT_ORDER = ['disposition', 'contact', 'physical', 'objective', 'event', 'losses', 'leaders', 'position']
 NEW_ASPECTS = {'contact', 'physical'}
 ASPECT_FIELDS = ('weight', 'weight_set', 'evidence', 'n')
@@ -544,6 +551,83 @@ def comparison_notes(name, base, variant, checks):
     return [f'- **{name}** — {note}' for note in notes]
 
 
+def sensitivity_section(base, variant, names):
+    """Use paired, fixed observations. These are sensitivity tests, never extra points."""
+    full = all(b.get('fidelity_score') is not None and b['aspects']
+               and all('weight_set' in a and 'evidence' in a for a in b['aspects'])
+               for n in names for b in (base[n], variant[n]))
+    if not full:
+        return ['**Weight sensitivity unavailable** — incomplete allocation metadata.', '']
+
+    # Scores are computed with f32 arithmetic. Suppress sign changes at rounding precision.
+    def reversed_sign(a, b):
+        return min(a, b) < -0.0001 and max(a, b) > 0.0001
+
+    def scores(battle):
+        values = audit(battle)
+        # Hold the grade/importance allocations fixed and renormalize the surviving share.
+        # Avoid rewarding a correct deployment or good physics when checking the record.
+        history = [cp for cp in battle['checkpoints'] if cp['aspect'] not in ('physical', 'setup')]
+        for grades in ('AB', 'A'):
+            values[grades] = weighted((100 * cp['closeness'], cp['weight_points'])
+                                      for cp in history if cp['grade'] in grades)
+        return values
+
+    labels = {'fidelity': 'Configured', 'defaults': 'Default weights',
+              'undiscounted': 'Full weights', 'nonphysical': 'No physical',
+              'AB': 'A and B', 'A': 'A only'}
+    lines = ['### Sensitivity of the comparison', '',
+             'All entries are changes in points using the same observations. Full weights remove '
+             'the sparse-evidence discount. The two grade subsets keep their original relative '
+             'point allocations and exclude setup and physical checks. A dash means no eligible points.',
+             '', '| battle | ' + ' | '.join(labels.values()) + ' |',
+             '|---|' + '---|' * len(labels)]
+    rows, trials, warnings = [], [], []
+
+    def display(name, row):
+        fields = ['–' if x is None else f'{x:+.4f}' for x in row.values()]
+        lines.append(f'| {name} | ' + ' | '.join(fields) + ' |')
+        flips = [labels[k] for k, x in row.items() if x is not None and reversed_sign(row['fidelity'], x)]
+        if flips:
+            warnings.append(f"- **Ranking reversal** for {name} under {', '.join(flips)}.")
+
+    for name in names:
+        b, v = base[name], variant[name]
+        left, right = scores(b), scores(v)
+        row = {k: right[k] - left[k] if left[k] is not None and right[k] is not None else None for k in labels}
+        display(name, row)
+        rows.append(row)
+        for at, ref, ids, adjusted in witness_sensitivity(v, b):
+            original = row['fidelity']
+            trials.append(f"| {name} | {at} | `{ref}` | {len(ids)} | {original:+.4f} | {adjusted:+.4f} |")
+            if reversed_sign(original, adjusted):
+                warnings.append(f"- **Shared reference reverses the ranking** for {name} at {at} "
+                                f"with `{ref}` in {', '.join(ids)}.")
+    if len(rows) > 1:
+        # Never let a sparse alternative silently change which battles are compared.
+        means = {k: sum(r[k] for r in rows) / len(rows) if all(r[k] is not None for r in rows)
+                 else None for k in labels}
+        display('Mean per battle', means)
+        total = sum(r['fidelity'] for r in rows)
+        changes = [n for n, r in zip(names, rows)
+                   if reversed_sign(means['fidelity'], (total - r['fidelity']) / (len(rows) - 1))]
+        if changes:
+            warnings.append('- **Suite ranking depends on one battle.** Removing any one of '
+                            + ', '.join(changes) + ' reverses the mean change.')
+    lines.append('')
+    if trials:
+        lines.extend(['Collapse one group at a time to one mean-weight observation, retaining its '
+                      'grade-weighted mean change and the disposition budget. A shared command '
+                      'can couple errors even when the sources differ.', '',
+                      '| battle | clock | reference | checks | configured | grouped |',
+                      '|---|---|---|---|---|---|', *trials, ''])
+    if warnings:
+        lines.extend([*warnings, ''])
+    lines.extend(['These checks measure dependence on modelling choices. They cannot establish '
+                  'statistical significance or independence of historical accounts.', ''])
+    return lines
+
+
 def compare_section(B, V, label, allow_partial=False):
     def ranges(row):
         if 'seed_ranges' in row:
@@ -587,6 +671,7 @@ def compare_section(B, V, label, allow_partial=False):
     L.append('')
     if notes:
         L.extend(['Review these changes before interpreting a score gain.', '', *notes, ''])
+    L.extend(sensitivity_section(B, V, common))
     asp = sorted({a['aspect'] for k in common for a in B[k]['aspects']}, key=lambda a: ASPECT_ORDER.index(a) if a in ASPECT_ORDER else 99)
     L.append('| aspect | base mean | variant mean | delta |')
     L.append('|---|---|---|---|')
