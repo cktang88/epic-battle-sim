@@ -19,7 +19,7 @@ fn lines(spacing: f32, assignment: &str) -> World {
             {"id":"attack","name":"Attack","side":"a","doctrine":{"relief":true},
              "initial":{"kind":"attack","target":assignment,"style":"shock","facing":0,"deploy":"keep","immediate":true},
              "units":[{"type":"roman_triarius","men":520,"formation":"manipular","ranks":32,"facing":0,"at":[1000,1400]},
-                      foot(1110.,1338.),foot(1110.-spacing,1338.),foot(1192.,1276.),foot(1192.-spacing,1276.)]},
+                      foot(1110., 1338.), foot(1110. - spacing, 1338.), foot(1192., 1276.), foot(1192. - spacing, 1276.)]},
             {"id":"horse","name":"Horse","side":"b","initial":{"kind":"hold","immediate":true},
              "units":[{"type":"carthaginian_heavy_cav","men":500,"formation":"cav_line","ranks":18,"facing":270,"at":[1235,1276]}]},
             {"id":"objective","name":"Objective","side":"b","initial":{"kind":"hold","immediate":true},
@@ -81,11 +81,13 @@ fn an_open_interval_still_sets_a_relief_station() {
 
 #[test]
 fn the_assignment_a_charge_an_open_flank_and_contact_still_count() {
-    for case in ["assigned", "charging", "exposed", "close", "contact"] {
+    for case in ["assigned", "charging", "unengaged", "far side", "close", "contact"] {
         let mut w = lines(30., if case == "assigned" { "horse" } else { "objective" });
         match case {
             "charging" => w.els[HORSE].charge = Some(0),
-            "exposed" => w.els[HORSE].pos.x += 10.,
+            "unengaged" => w.els[HORSE].pos.x += 10.,
+            // Still in contact, but the friend fighting the horse is beyond it.
+            "far side" => w.els[3].pos.x += 86.,
             "close" => {
                 w.els[HORSE].pos.x -= 60.;
                 w.els[3].pos.x -= 60.;
@@ -95,6 +97,9 @@ fn the_assignment_a_charge_an_open_flank_and_contact_still_count() {
             _ => {}
         }
         survey(&mut w);
+        if case == "far side" {
+            assert!(w.els[HORSE].contacts.iter().any(|c| c.0 == 3));
+        }
         assert_eq!(w.els[0].nearest_enemy.unwrap().0, HORSE as u32, "{case}");
         if case == "contact" {
             assert!(w.els[0].contacts.iter().any(|c| c.0 == HORSE as u32));
