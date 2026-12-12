@@ -2478,7 +2478,8 @@
    "pos_sd": 300,
    "facing": 180,
    "facing_sd": 10,
-   "desc": "Deployment. Darius in the centre with the Kinsmen, the Apple-bearers, Indians, Carians and Mardian archers, the Greek mercenaries beside him opposite the phalanx, the subject infantry in deep column behind, elephants and 50 chariots in front (Arrian 3.11.5-7 [V]); facing south at the Macedonians across the levelled plain (3.8.7 [V]). Centre of the map's levelled zone (x 1700-4900); sd 300."
+   "relation": {"kind": "between", "a": "per_right", "b": "per_left", "axis": "x"},
+   "desc": "Darius stood in the centre with his attendants, the Kinsmen and Greek mercenaries (Arrian 3.11.5-7 [V]). Compare the Persian centre with the two wings along the deployment front. This checks the array and leaves the king's own location unmeasured."
   },
   {
    "id": "gau_d0630_per_left",
@@ -2558,7 +2559,8 @@
    "pos_sd": 300,
    "facing": 0,
    "facing_sd": 15,
-   "desc": "Parmenion's left has moved with the line but held back: 'on both flanks he kept his wings back so that the enemy with their superior numbers could not envelop the shorter line' (Diodorus 17.57.5 [V]); 'cornua quoque subsidiis firmavit ... a latere positis' (Curtius 4.13.30 [V]). Shifted east with the army and behind the phalanx; the step is not sourced, sd 300."
+   "relation": {"kind": "offset", "reference": "mac_phalanx", "x": [null, 0], "y": [0, null]},
+   "desc": "Parmenion's wing was on the left, held back from the main line (Diodorus 17.57.5 [V], Curtius 4.13.30 [V]). Compare its centre with the phalanx in the original Macedonian frame, with smaller x and larger y. The accounts give no minimum step back."
   },
   {
    "id": "gau_d0700_per_centre",
@@ -2587,7 +2589,8 @@
     2300
    ],
    "pos_sd": 400,
-   "desc": "Darius orders the front of his left to ride round Alexander's right; the Scythians and Bactrians fight Menidas, Aristo's Paeonians and the mercenaries on the Macedonian right flank (Arrian 3.13.2-4 [V]; Curtius 4.15.2 'Massagetas equites in laevum Alexandri cornu' [V]). Beyond the Macedonian right (x > 5400), level with or behind its front; sd 400."
+   "relation": {"kind": "offset", "reference": "mac_right", "x": [0, 1400], "y": [-400, 400]},
+   "desc": "The Persian left rode around Alexander's right (Arrian 3.13.2-4 [V]). Compare it with the outside of the Macedonian right, toward increasing map x. The 1,400 m lateral limit approximates the sum of the two half-fronts. The 400 m depth allowance is estimated. k_flank_guard checks the encounter."
   },
   {
    "id": "gau_d0745_mac_comp",
@@ -2600,7 +2603,8 @@
     1800
    ],
    "pos_sd": 350,
-   "desc": "The decisive charge: the Persian horse sallying to help the encirclers opened a gap in their front; Alexander wheeled into it and led the Companions in a wedge 'straight towards Darius himself' (Arrian 3.14.1-2 [V]; Curtius 4.15.20 'rarior acies erat in dextro [sic: Persian left] cornu ... laxatos ordines invadit' [V]; Diodorus 17.60.1 'rode hard against Dareius' [V]). At Darius' post in the Persian line after the parallel shift (Kinsmen deploy at x 3300-3650, +400 m); time [C]."
+   "relation": {"kind": "near", "reference": "per_royal", "within_m": 350},
+   "desc": "Alexander led the Companions toward Darius (Arrian 3.14.1-2 [V], Curtius 4.15.20 [V], Diodorus 17.60.1 [V]). The Kinsmen in the royal line (Arrian 3.11.5-7 [V]) serve as a proxy for his post. The 350 m allowance and time are estimates. This check cannot locate Darius himself."
   },
   {
    "id": "gau_d0745_tx_simmias",
@@ -2613,7 +2617,8 @@
     2400
    ],
    "pos_sd": 250,
-   "desc": "Simmias halts his taxis where it stood because the left is reported hard pressed, and fights there; the line parts between him and the right (Arrian 3.14.4 [V]). On the phalanx line at its left end after the oblique advance; this is the Macedonian gap the Indian and Persian horse rode through."
+   "relation": {"kind": "offset", "reference": "tx_polyperchon", "x": [null, 0], "y": [0, null]},
+   "desc": "Simmias halted as the rest advanced (Arrian 3.14.4 [V]). Compare him with Polyperchon, the next formation to his right (3.11.9-10 [V]). Simmias should remain on its lower-x side and no farther forward toward decreasing y. The comparison leaves the gap width open."
   },
   {
    "id": "gau_d0745_mac_left",
@@ -2639,7 +2644,8 @@
     2800
    ],
    "pos_sd": 450,
-   "desc": "Mazaeus' horse round the Macedonian left, on its flank and towards its rear (Arrian 3.14.6 'rode round Alexander's left wing and attacked Parmenio in flank' [V]; Diodorus 17.59.5 [V])."
+   "relation": {"kind": "offset", "reference": "mac_left", "x": [-1700, 0], "y": [-450, 450]},
+   "desc": "Mazaeus rode around Parmenion's left (Arrian 3.14.6 [V], Diodorus 17.59.5 [V]). Compare his wing with the outside of the Macedonian left, toward decreasing map x. The 1,700 m lateral limit approximates the sum of the half-fronts. The 450 m depth allowance is estimated. k_mazaeus_first checks the encounter."
   },
   {
    "id": "gau_d0830_mac_phalanx",
@@ -2654,7 +2660,7 @@
    "pos_sd": 350,
    "facing": 0,
    "facing_sd": 30,
-   "desc": "The right of the phalanx has followed the wedge into the Persian centre, 'in dense array and bristling with long pikes' (Arrian 3.14.3 [V]); after Darius' flight it stands on the ground the Persian centre held, facing north. Time [C] (the sources give none)."
+   "desc": "The right of the phalanx followed the wedge into the Persian centre (Arrian 3.14.3 [V]). The point estimates the former position of that centre after Darius fled. The measured mac_phalanx includes the halted Simmias alongside the five advancing commands, so this whole-line estimate cannot isolate the advancing part. The time is reconstructed."
   },
   {
    "id": "k_flank_guard",

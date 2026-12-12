@@ -1471,7 +1471,8 @@
     2890
    ],
    "tol": 200,
-   "desc": "Tribune's detachment still stands in its deployed line on the Roman right at 09:10, before its rear attack can trigger (the script's earliest trigger is 09:20, and both the Macedonian right and the Roman left must have engaged first). Polybius 26.1-3 [A]: the tribune takes not more than twenty maniples and quits 'those on the right, who were now clearly victorious' to wheel against the Macedonian right. Position is the men-weighted centre of the two bodies the tribune commands (Legio I principes x 2879-3259 and Ala dextra principes x 3329-3709, equal strength: x 3294, y 2890; corrected from the centre of the first body alone, which no run could meet); the tribune only moves once the right is winning, so an early move would contradict the source. [grading proposal: docs/research/grading/cynoscephalae.md]"
+   "relation": {"kind": "near", "reference": "rom_right", "within_m": 300},
+   "desc": "Polybius 18.26.1-3 [V] places the tribune's detachment with the victorious Roman right before it leaves. Compare its centre with the moving right wing. The 300 m allowance uses the same estimate as for Flamininus. The sample precedes the earliest scripted departure, so this mainly checks deployment."
   },
   {
    "id": "cyn_philip_on_right_crest",
@@ -1485,7 +1486,8 @@
     2050
    ],
    "tol": 150,
-   "desc": "Philip leads in person from the front of the right wing, on the ridge crest above the phalanx at 08:45, before the right charges. Polybius 24.1 [A]: Philip 'advanced with the peltasts and the right wing of phalanx'; Livy 33.8 [B]: he came down 'almost at a run'. The point is the centre of the right's deployed line (x 1678-2190, y 2050). The army command 'macedon' carries the leader, so its position is taken as the leader's position. Tests that the leader is with the right, not with the left column. [grading proposal: docs/research/grading/cynoscephalae.md]"
+   "relation": {"kind": "near", "reference": "mac_right", "within_m": 200},
+   "desc": "Philip advanced with the peltasts and the right wing of the phalanx (Polybius 18.24.1 [V], Livy 33.8 [V]). Compare Philip himself with the moving right wing. The 200 m radius approximates half its reconstructed 368 m front. The time is estimated and the wing may already have left the crest."
   },
   {
    "id": "cyn_flamininus_on_right",
@@ -1499,7 +1501,8 @@
     2900
    ],
    "tol": 300,
-   "desc": "Flamininus is with the Roman right by 09:20, when he has hastened to command it. Polybius 25.4 [A]: seeing his left forced back, he 'went to command his right'. The point is the centre of the right's deployed line (x 2850-3700, y 2820-3035). Grade C: the source gives the purpose, not a coordinate or a time; the 09:20 window is a design choice. [grading proposal: docs/research/grading/cynoscephalae.md]"
+   "relation": {"kind": "near", "reference": "rom_right", "within_m": 300},
+   "desc": "Flamininus went to command his right when the left was forced back (Polybius 18.25.4 [V]). Compare the leader with his right wing at the estimated time, using the existing 300 m allowance. He starts with Legio I on that wing, so this checks presence only. The transfer from the left remains unmodelled."
   },
   {
    "id": "cyn_mac_killed",
@@ -1613,7 +1616,8 @@
    "pos_sd": 250,
    "facing": 180,
    "facing_sd": 25,
-   "desc": "Philip's right has charged downhill and is driving the Roman left back: 'Philip's right wing came off brilliantly ... charging down hill and superior in weight' (Polybius 18.25.2 [V]); 'the king, fighting from the higher ground, had the better on the right wing' (Livy 33.9.1 [V]). Half-way down the south slope, still facing south; time [C] (half an hour after the charge, the conduct doc's P2)."
+   "relation": {"kind": "offset", "reference": "mac_centre", "y": [0, null]},
+   "desc": "Philip's right has advanced downhill while the centre is still behind it (Polybius 18.25.2-3 [V], Livy 33.9.1-4 [V]). The right should have at least as large a map y as the centre. The source gives no minimum lead. The slope position and clock are estimates."
   },
   {
    "id": "cyn_d0900_rom_left",
@@ -1628,7 +1632,8 @@
    "pos_sd": 300,
    "facing": 0,
    "facing_sd": 25,
-   "desc": "Roman left giving ground before the phalanx but still facing it: 'his left wing was losing ground, some having already fallen and the rest slowly retiring' (Polybius 18.25.3 [V]). Near its start line at the foot of the slope; sd 300 for the unknown extent of the push."
+   "relation": {"kind": "near", "reference": "mac_right", "within_m": 300},
+   "desc": "The Roman left was giving ground before Philip's right (Polybius 18.25.2-3 [V]). Compare the opposing wings using the 300 m reconstruction scale. Proximity alone cannot establish a retreat. The contact interval is checked separately in k_right_push."
   },
   {
    "id": "cyn_d0900_rom_right",
@@ -1659,7 +1664,8 @@
    "pos_sd": 250,
    "facing": 0,
    "facing_sd": 20,
-   "desc": "Flamininus leads the right, elephants in front, up the slope against the Macedonian left as it tops the ridge (Polybius 18.25.4-6 [V]; Livy 33.9.3-4 [V]). Up the south slope toward the crest (y 2050) opposite the left; time [C] (the conduct doc's P3, 15-30 min after P2)."
+   "relation": {"kind": "near", "reference": "mac_left", "within_m": 300},
+   "desc": "The Roman right meets the Macedonian left as it tops the ridge in column (Polybius 18.25.4-7 [V], Livy 33.9.3-4 [V]). Compare the two wings within the 300 m allowance of cyn_d0930_mac_left. This whole-wing comparison cannot establish which bodies led."
   },
   {
    "id": "cyn_d0930_mac_left",
@@ -1706,7 +1712,8 @@
    "pos_sd": 300,
    "facing": 180,
    "facing_sd": 45,
-   "desc": "The tribune with about twenty maniples has left the victorious right and, by a small circuit, got behind Philip's phalanx and charges its rear (Polybius 18.26.1-4 [V]; Livy 33.9.8 'parvo circuitu ... fell on the rear of the enemy's right wing' [V]). Upslope (north) of the phalanx, facing south into its back."
+   "relation": {"kind": "offset", "reference": "mac_right", "y": [null, 0], "within_m": 300},
+   "desc": "The tribune's detachment reaches the rear of Philip's right (Polybius 18.26.1-4 [V], Livy 33.9.8 [V]). Use the upslope half of a 300 m circle around that wing, allowing a lateral approach as in Plutarch, Flamininus 8. The map axis assumes Philip's original downhill direction. k_tribune_rear checks the actual contact face."
   },
   {
    "id": "cyn_d1015_rom_right",

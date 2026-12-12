@@ -1393,7 +1393,7 @@
    "command": "mac_coenus",
    "from": "08:15",
    "to": "11:30",
-   "desc": "Coenus' flank march lands behind the Indian cavalry (H5)"
+   "desc": "Coenus' command first makes contact with any opponent in this interval. Only k_coenus_rear checks the opponent and face described in Arrian 5.16.3 and 5.17.1."
   },
   {
    "id": "phalanx_contact",
@@ -1457,7 +1457,7 @@
     2700
    ],
    "tol": 350,
-   "desc": "Remnants of the Indian left cavalry are driven east against the western end of the elephant line (x 2050, y 2650). Arrian V.17 [D]: 'The Indians were scattered and driven to the elephants, as to a friendly wall, for refuge.' Position is derived from the elephant line's end and the rout direction. The tolerance is wide because Arrian gives direction only. [grading proposal: docs/research/grading/hydaspes.md]"
+   "desc": "Arrian 5.17.2 [V] says the scattered Indians sought refuge among the elephants. This fixed point estimates the western end of their deployed line. ind_cavl combines horse and chariots, and its centre follows standing bodies while any remain. It cannot establish where the fugitives went."
   },
   {
    "id": "hyd_horsearch_range",
@@ -1470,7 +1470,8 @@
     2250
    ],
    "tol": 300,
-   "desc": "Dahae horse archers skirmish at range in front of the Indian left cavalry rather than charging into it. Arrian V.16 [D]: 'the horse archers, 1000 in number, were launched ... to disorder them by the incessant storm of arrows and by the charge of the horses.' Position is an estimate of arrow range (about 250-300 m) from the Indian left line at y 2520-2760. The script's launch is conditional (ind_son routed 0.6 or 08:05), so 08:15 is after it. Grade C: the range is not sourced. [grading proposal: docs/research/grading/hydaspes.md]"
+   "relation": {"kind": "near", "reference": "ind_cavl", "within_m": 300},
+   "desc": "The Dahae approached the Indian left (Arrian 5.16.4 [D]). The 300 m estimate compares the two command centres. It cannot measure an individual separation. The 07:40 order depends on the rout of Porus' son's force, so it may still be pending at 08:15."
   },
   {
    "id": "hyd_ind_killed",
@@ -1518,7 +1519,8 @@
    "facing_sd": 10,
    "front": 4350,
    "front_sd": 1750,
-   "desc": "Porus' elephants in one line before the whole infantry front, 'each animal being not less than a plethrum apart' (Arrian 5.15.5 [V]), facing north toward Alexander's landing. Front: 85 elephants (Curtius 8.13.6 [V, 'LXXX et V' in the vulgate; Thayer/Vogel prints 'CLXXX et V', 185]) at a plethron (30.8 m) = 2.6 km; Diodorus' 130 (17.87.2 [V]) gives 4.0 km and Arrian's 200 (5.15.4 [V]) 6.1 km, so the front is centred on the middle of the sources' range, 2.6-6.1 km: 4,350 +-1,750 (scoring review 2026-12-01; it was 2,600 +-1,000 around Curtius alone, which put Arrian 3.5 sd off). Centre of the plain the map marks as firm ground; sd 300."
+   "relation": {"kind": "offset", "reference": "ind_inf", "y": [-70, 0]},
+   "desc": "Porus placed the elephant line in front of the infantry with a short interval (Arrian 5.15.5-6 [V]). Use the estimated 70 m total depth in hyd_d0700_ind_centre as an upper bound on their separation along y. At one plethron (30.8 m) per animal, counts of 85 (Curtius 8.13.6 [V], vulgate, with 185 in Thayer/Vogel), 130 (Diodorus 17.87.2 [V]) and 200 (Arrian 5.15.4 [V]) imply fronts of about 2.6 to 6.1 km. The midpoint and half-range give 4,350 +/- 1,750 m."
   },
   {
    "id": "hyd_d0700_ind_centre",
@@ -1550,7 +1552,8 @@
     1450
    ],
    "pos_sd": 400,
-   "desc": "Alexander's cavalry, 5,000 horse, leads the advance downstream from the crossing toward Porus, the foot following slowly (Arrian 5.14.1 [V]); the Indian army is to the south. Reconstruction of the frame: the river (x ~400) on the Macedonian right; sd 400. No facing: the cavalry wheels toward Porus' son at once (immediate order)."
+   "relation": {"kind": "offset", "reference": "mac_phalanx", "y": [0, null]},
+   "desc": "Alexander's cavalry led the advance downstream, the foot following slowly (Arrian 5.14.1 [V]). In this map the advance runs toward increasing y. The account supplies the order of the columns without a measured separation."
   },
   {
    "id": "hyd_d0800_mac_phalanx",
@@ -1566,7 +1569,8 @@
    "pos_sd": 350,
    "facing": 180,
    "facing_sd": 15,
-   "desc": "Alexander halts his cavalry, takes up the infantry as it arrives and rests it, out of reach of the elephants, while he studies Porus' array (Arrian 5.16.1-2 [V]); the phalanx is told not to engage until the Indian horse is disordered (5.16.3 [V]). Opposite the elephant centre, several hundred metres short of it (distance [C], hydaspes.md 3.2: 400-600 m)."
+   "relation": {"kind": "offset", "reference": "ind_eleph", "x": [-350, 350], "y": [-700, -400]},
+   "desc": "Alexander rested the infantry out of reach of the elephants (Arrian 5.16.1-3 [V]). The 400 to 700 m interval short of the elephant line is a reconstruction from grading/hydaspes.md section 3. Allow one existing position deviation laterally."
   },
   {
    "id": "hyd_d0845_mac_alex",
@@ -1579,7 +1583,8 @@
     2350
    ],
    "pos_sd": 400,
-   "desc": "Alexander, superior in cavalry, leads the Companions and the Bactrian horse against the Indian left, after the horse archers have thrown it into disorder (Arrian 5.16.2-4 [V]). In front of the Indian left-wing cavalry and chariots (deployed x 900-1550, y 2520-2760); time [C]."
+   "relation": {"kind": "near", "reference": "ind_cavl", "within_m": 400},
+   "desc": "Alexander led the Companions and Bactrian horse against the Indian left after the horse archers (Arrian 5.16.2-4 [V]). Compare his cavalry command with the Indian left wing, including its chariots. The 400 m allowance and time are estimates. k_alex_left checks contact."
   },
   {
    "id": "hyd_d0915_mac_coenus",
@@ -1592,7 +1597,7 @@
     3100
    ],
    "pos_sd": 700,
-   "desc": "Coenus, sent with his own and Demetrius' hipparchies to keep close behind the Indian horse when it rode out against Alexander, appears in its rear (Arrian 5.16.3, 5.17.1 [V]); by now the Indian cavalry 'collected from all parts' faces Alexander at the Indian left, so Coenus is behind it, south of the line on the left half. Whether he rode round the Indian right or left is disputed (hydaspes.md), hence sd 700; replaces a position check that put him behind the right-wing horse's deployed ground."
+   "desc": "Coenus appeared behind the Indian horse collected against Alexander (Arrian 5.16.3, 5.17.1 [V]). The approach is disputed. This grade C map estimate assumes the horse had gathered on the Indian left. Neither wing alone represents that changing group. k_coenus_rear checks the encounter with either wing."
   },
   {
    "id": "hyd_d0900_ind_inf",
@@ -1605,7 +1610,8 @@
     2750
    ],
    "pos_sd": 400,
-   "desc": "The crowding of the Indian army: the cavalry driven back on the elephants 'as to a friendly wall', the beasts 'cooped up into a narrow space', and Alexander's horse surrounding the whole line while the phalanx locked shields and pressed (Arrian 5.17.2-7 [V]). The infantry is pressed together where it stood, not advancing: sd 400 around its line. Time [C]: after the Indian horse is beaten and the phalanx engaged, before the flight (the sim's cav_defeated and phalanx_contact medians are 08:19 and 08:44)."
+   "relation": {"kind": "near", "reference": "ind_eleph", "within_m": 400},
+   "desc": "The infantry and elephants crowded together as the cavalry was driven back on them (Arrian 5.17.2-7 [V]). Compare the infantry centre with the elephant line using the 400 m reconstruction scale. Nearby centres alone cannot establish the density of either body. The time is estimated."
   },
   {
    "id": "hyd_d1000_mac_phalanx",
@@ -1620,7 +1626,8 @@
    "pos_sd": 350,
    "facing": 180,
    "facing_sd": 25,
-   "desc": "The phalanx has gone forward against the elephants and stands locked shield to shield pressing the Indian line (Arrian 5.17.3, 5.17.7 [V]): just in front of the elephant line (y 2650), facing south; time [C]."
+   "relation": {"kind": "near", "reference": "ind_eleph", "within_m": 350},
+   "desc": "The Macedonian phalanx pressed the elephants and infantry with shields locked (Arrian 5.17.3, 5.17.7 [V]). Compare its centre with the elephant line at the estimated time. The 350 m allowance describes the two formations. k_phalanx_elephants checks the actual engagement."
   },
   {
    "id": "k_son",

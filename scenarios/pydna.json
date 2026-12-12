@@ -1434,7 +1434,7 @@
     1000
    ],
    "tol": 500,
-   "desc": "Phalanx centre remnant has fallen back well south of its line in the rout. Livy 44.42 [F]: the infantry 'threw away their arms and fled to the shore', some into the water, and sought the fleet. The sources give no distance or sea bearing. The point uses Macedonian retreat_bearing 0 (scenario frame), so the direction is circular and only the existence of a rout is sourced. Grade C. Tolerance is wide for that reason. [grading proposal: docs/research/grading/pydna.md]"
+   "desc": "Livy 44.42 [F] describes infantry fleeing toward the shore. The map point is an estimate from the scenario retreat bearing alone. This checks the centre of mac_pc, which follows standing bodies while any remain. It cannot locate individual fugitives or establish a route to the shore. The separate gaps_then_rout check covers the phalanx breaking."
   },
   {
    "id": "pyd_mac_killed",
@@ -1687,7 +1687,8 @@
    "pos_sd": 200,
    "facing": 0,
    "facing_sd": 30,
-   "desc": "Paullus orders the cohorts into the openings of the phalanx, 'many separate and successive battles' (Plutarch Aem. 20.7-9 [V]; Livy 44.40.9-44.41.2 [V]): each legion in among the phalanx division it faced. Within the hour of 15:00 the Romans had won (Plutarch 22.1 [V])."
+   "relation": {"kind": "near", "reference": "mac_pr", "within_m": 200},
+   "desc": "Paullus led one legion against the Chalkaspides (Livy 44.41.1-2 [V]). Compare Legio I with mac_pr using the existing 200 m reconstruction scale. Plutarch Aem. 20.7-9 [V] describes cohorts entering gaps, which a centre comparison cannot establish. The 16:10 sample is approximate given Plutarch's shorter chronology (22.1)."
   },
   {
    "id": "pd1610_leg2",
@@ -1702,7 +1703,8 @@
    "pos_sd": 200,
    "facing": 0,
    "facing_sd": 30,
-   "desc": "Livy 44.41.1-2 [V] assigns L. Albinus's second legion to the Leukaspides. Plutarch Aem. 20.7-9 [V] describes the cohorts entering gaps. The reconstructed position uses the centre of mac_pl (as in pd1550_mac_pl), the opponent in k_leg2_leuk. The exact point and 16:10 are model assumptions."
+   "relation": {"kind": "near", "reference": "mac_pl", "within_m": 200},
+   "desc": "L. Albinus led the second legion against the Leukaspides (Livy 44.41.1-2 [V]). Compare Legio II with mac_pl, the white shields in the scenario and the opponent in k_leg2_leuk. The 200 m allowance and 16:10 sample are estimates. Proximity alone cannot establish entry into gaps (Plutarch Aem. 20.7-9 [V])."
   },
   {
    "id": "pd1615_mac_agema",
