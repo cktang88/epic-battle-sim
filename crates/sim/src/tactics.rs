@@ -3290,22 +3290,52 @@ impl World {
         if d.len() < 1e-3 {
             return None;
         }
-        let dir = d.norm();
-        let n = dir.perp();
         let (oa, ob) = (&self.obbs[i], &self.obbs[k]);
-        let ext = |o: &crate::geom::Obb| o.right.dot(n).abs() * o.hw + o.fwd.dot(n).abs() * o.hd;
-        let off = ext(ob) + ext(oa) + 3.0;
-        let near = if (e.pos - ob.c).dot(n) >= 0.0 { 1.0f32 } else { -1.0 };
+        let blocker = &self.els[k];
+        // Sidestep along the rear of a holding line. A step normal to
+        // an oblique approach can lead straight into its next file.
+        let held_line = blocker.mode == Mode::Hold && self.formed_body(i)
+            && d.dot(ob.fwd).abs() > d.dot(ob.right).abs();
+        let n = if held_line { ob.right } else { d.norm().perp() };
+        let ext = |o: &Obb| o.proj_extent(n);
+        let mut lo = -ext(ob);
+        let mut hi = ext(ob);
+        // A flank inside a standing line is only an exit when our front
+        // fits the interval. Otherwise we would sidestep behind the next
+        // body and pick the same closed interval from its opposite side.
+        if held_line {
+            let mut grew = true;
+            while grew {
+                grew = false;
+                for &j in &self.cmds[blocker.cmd].elements {
+                    let o = &self.obbs[j];
+                    if j == k || self.els[j].mode != Mode::Hold || !self.formed_body(j) || self.passing_lines(j)
+                        || (o.c - ob.c).dot(ob.fwd).abs() >= o.proj_extent(ob.fwd) + ob.hd {
+                        continue;
+                    }
+                    let x = (o.c - ob.c).dot(n);
+                    let (l, r) = (x - ext(o), x + ext(o));
+                    if l - hi < e.width && lo - r < e.width && (l < lo || r > hi) {
+                        lo = lo.min(l);
+                        hi = hi.max(r);
+                        grew = true;
+                    }
+                }
+            }
+        }
+        let lat = (e.pos - ob.c).dot(n);
+        let off = 2.0 * ext(oa) + 3.0;
+        let (left, right) = (lo - off - lat, hi + off - lat);
+        let flanks = if left.abs() < right.abs() { [left, right] } else { [right, left] };
         let mounted = matches!(e.kind, Kind::Cavalry);
         // the way there and the point itself, its own footprint swept at quarter steps, must be free of
         // impassable ground and of formed friends (else it stands behind the friend, as before)
-        for s in [near, -near] {
+        for shift in flanks {
             // sideways first, level with where it stands, out beyond the friend's flank: from there its
             // road to its goal runs past the friend
             // (the waypoint set out by its own extent beyond that: a waypoint is passed once it lies
             // under the footprint, via_reach_k, so the centre comes to rest where the body is clear)
-            let lat = (e.pos - ob.c).dot(n);
-            let p = e.pos + n * (s * (off + ext(oa)) - lat);
+            let p = e.pos + n * shift;
             let leg = p - e.pos;
             let mut clear = true;
             for q in [0.25f32, 0.5, 0.75, 1.0] {
