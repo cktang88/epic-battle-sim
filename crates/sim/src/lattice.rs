@@ -16,6 +16,8 @@ use crate::fmath::DetMath;
 use crate::geom::V2;
 use crate::world::{World, NSEG};
 
+mod spacing;
+
 /// Men in a foot cell: half a maniple (a century, Polybius 6.24 [S]) or half a company (a section
 /// of the Reglement 1791 / a half-company of Dundas 1792 [S]); lattice.md 2.1.
 pub const MEN_FOOT: f32 = 60.0;
@@ -205,6 +207,15 @@ fn pair_k(l: &Lattice, out: &mut Vec<PairK>, k3: bool, lcore: &[f32], flags: &[u
         };
         out.push(PairK { ax: axs, ext, ext2, wa, wb, enemy: side[i] != side[j] });
     }
+}
+
+/// A sheared bond can be in tension even when the ranks already touch.
+/// Both cells move by `corr` in opposite directions, so each can close
+/// at most half the free distance. Preserve the sideways correction.
+fn limit_axial_tension(d: V2, corr: V2, axis: V2, size: f32) -> V2 {
+    let room = 0.5 * (d.dot(axis) - size).max(0.0);
+    let excess = corr.dot(axis) - room;
+    if excess > 0.0 { corr - axis * excess } else { corr }
 }
 
 /// The box (min x, min y, max x, max y) of body j's cells where they stand.
@@ -788,12 +799,26 @@ impl World {
                     let sl = slack[i];
                     let stiff = grip[i].max(0.3);
                     let d = V2::new(l.px[oc] - l.px[c], l.py[oc] - l.py[c]);
-                    let dl = d.len().max(1e-4);
-                    let tgt = dl.clamp(rest * (1.0 - 0.5 * sl), rest * (1.0 + sl));
-                    if (tgt - dl).abs() < 1e-4 {
-                        continue;
-                    }
-                    let corr = d * ((dl - tgt) / dl * 0.5 * stiff);
+                    let axial = if self.tun.march_spacing_k >= 2.0 && latb[i] {
+                        l.neighbour_axis(i, c, oc)
+                    } else { None };
+                    let corr = if let Some((axis, size)) = axial.filter(|(axis, size)| d.dot(*axis) < *size - 1e-4) {
+                        // Shear must not substitute for rank depth. Open the
+                        // compressed axis in place, within the step's pace.
+                        let amount = (size - d.dot(axis)) * 0.5;
+                        -axis * amount.min(vmax[i] * dt / SWEEPS as f32)
+                    } else {
+                        let dl = d.len().max(1e-4);
+                        let tgt = dl.clamp(rest * (1.0 - 0.5 * sl), rest * (1.0 + sl));
+                        if (tgt - dl).abs() < 1e-4 {
+                            continue;
+                        }
+                        let pull = d * ((dl - tgt) / dl * 0.5 * stiff);
+                        match axial {
+                            Some((axis, size)) => limit_axial_tension(d, pull, axis, size),
+                            None => pull,
+                        }
+                    };
                     // (lattice_k 3) loose men are drawn by their files no faster than the walk in
                     // parts: no deeper than their own ground a sweep
                     let corr = if lcore[i] > 0.0 {
@@ -1757,6 +1782,10 @@ impl World {
         self.tun.lattice_k >= 3.0 && self.lat.start.len() == self.els.len() && self.lat.live[i] && self.lat.n[i] > 0 && self.formed_body(i) && !self.reg.formations[self.els[i].form].all_round
     }
 
+    pub(crate) fn ordered_march(&self, i: usize) -> bool {
+        self.tun.march_spacing_k >= 1.0 && self.lat_body(i) && self.lat.n[i] > 1
+    }
+
     /// (lattice_k 3) Bodies i and j are formed friends whose cells hold each other off (the
     /// friends' rule of `lattice_solid`): their boxes do not (phys.rs solid_for, clear_step).
     pub(crate) fn lat_pair(&self, i: usize, j: usize) -> bool {
@@ -1793,6 +1822,13 @@ impl World {
     /// move: "held by a friend" is achieved < delta) and the cells' new positions. A move of the
     /// frame made outside the cells since they were last moved is carried first. Writes nothing.
     pub(crate) fn cell_resolve(&self, i: usize, delta: V2) -> (V2, Vec<V2>) {
+        let (m, p, _) = self.resolve_displacement(i, delta, true);
+        (m, p)
+    }
+
+    /// A swept march also reports the friend whose cells actually
+    /// limited the step. Terrain alone cannot cause a support halt.
+    pub(crate) fn resolve_displacement(&self, i: usize, delta: V2, march: bool) -> (V2, Vec<V2>, Option<usize>) {
         let l = &self.lat;
         let e = &self.els[i];
         let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
@@ -1808,15 +1844,17 @@ impl World {
             lo = V2::new(lo.x.min(q.x), lo.y.min(q.y));
             hi = V2::new(hi.x.max(q.x), hi.y.max(q.y));
         }
-        let reach = hu + hv + 1.0;
+        let ordered = march && self.ordered_march(i);
+        // Sliding along a sloping face can leave the original sweep box.
+        let reach = hu + hv + if ordered { delta.len().max(1.0) } else { 1.0 };
         let mid = (lo + hi) * 0.5;
         let rad = 0.5 * (hi - lo).len() + reach;
         let mut nb: Vec<u32> = Vec::with_capacity(32);
         self.grid.query(mid, rad + 40.0, |j| nb.push(j));
         nb.sort_unstable();
         nb.dedup();
-        // friend cell: centre, front, half front, half depth
-        let mut fr: Vec<(V2, V2, f32, f32)> = Vec::new();
+        // friend cell: centre, front, half front, half depth, body
+        let mut fr = Vec::new();
         for &j in &nb {
             let j = j as usize;
             if !self.lat_pair(i, j) {
@@ -1830,8 +1868,61 @@ impl World {
                 if q.x < lo.x - reach - rj || q.x > hi.x + reach + rj || q.y < lo.y - reach - rj || q.y > hi.y + reach + rj {
                     continue;
                 }
-                fr.push((q, fx(c), hj, vj));
+                fr.push((q, fx(c), hj, vj, j));
             }
+        }
+        let f = &self.reg.formations[e.form];
+        let (kind, mounted) = (e.kind, f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot));
+        let wet = self.env.wet;
+        let (mw, mh) = (self.terrain.width, self.terrain.height);
+        let bad = |q: V2| q.x >= 0.0 && q.y >= 0.0 && q.x <= mw && q.y <= mh && self.terrain.move_cost(q, kind, false, mounted, wet) >= 99.0;
+        if ordered {
+            let (step, blocker) = l.march_vector(i, &p0, &fr, delta);
+            // Limit the common translation at the first impassable tile
+            // along any file. Checking endpoints alone can skip a cliff or
+            // shorten a later file's step onto ground an earlier one cleared.
+            let terrain = &self.terrain;
+            let mut fraction = 1.0f32;
+            for &q in &p0 {
+                let end = q + step;
+                let last = terrain.cell_of(end);
+                let inside = terrain.in_bounds(q);
+                if (inside && terrain.cell_of(q) == last) || bad(q) {
+                    continue;
+                }
+                // traverse breaks corner ties x-first, which can omit the
+                // tile containing the endpoint on a negative x step.
+                let mut tiles = terrain.traverse(q, end);
+                if tiles.last() != Some(&last) {
+                    tiles.push(last);
+                }
+                for (x, y) in tiles.into_iter().skip(usize::from(inside)) {
+                    let lo = V2::new(x as f32 * terrain.cell, y as f32 * terrain.cell);
+                    let size = V2::new(terrain.cell.min(mw - lo.x), terrain.cell.min(mh - lo.y));
+                    let centre = lo + size * 0.5;
+                    if !bad(centre) {
+                        continue;
+                    }
+                    let tile = crate::geom::Obb::new(centre, 0.0, size.x, size.y);
+                    let Some((enter, exit)) = tile.clip_segment(q, end) else { continue };
+                    // A corner graze counts only if the step ends on that tile.
+                    if enter == exit && (last != (x, y) || !terrain.in_bounds(end)) {
+                        continue;
+                    }
+                    let (mut safe, mut hit) = (0.0, enter);
+                    for _ in 0..10 {
+                        let mid = 0.5 * (safe + hit);
+                        if bad(q + step * mid) { hit = mid; } else { safe = mid; }
+                    }
+                    fraction = fraction.min(safe);
+                    break;
+                }
+            }
+            let step = step * fraction;
+            for (dst, &old) in p.iter_mut().zip(&p0) {
+                *dst = old + step;
+            }
+            return (step, p, blocker.filter(|_| fraction == 1.0));
         }
         // the body's bonds: lateral and to the cell in front, rest = the slots' distance
         let nu = (l.nu[i] as usize).max(1);
@@ -1856,17 +1947,12 @@ impl World {
         let stiff = (1.0 - (-self.dt * order / TAU_S).dexp()).max(0.3);
         let sl = 0.1 + 0.6 * (1.0 - e.cohesion.clamp(0.0, 1.0));
         let fa: Vec<V2> = if fr.is_empty() { Vec::new() } else { (s0..s0 + n).map(fx).collect() };
-        let f = &self.reg.formations[e.form];
-        let (kind, mounted) = (e.kind, f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot));
-        let wet = self.env.wet;
-        let (mw, mh) = (self.terrain.width, self.terrain.height);
-        let bad = |q: V2| q.x >= 0.0 && q.y >= 0.0 && q.x <= mw && q.y <= mh && self.terrain.move_cost(q, kind, false, mounted, wet) >= 99.0;
         // the deepest overlap of a cell of this body with a friend's cell
         let ovl = |p: &[V2]| -> f32 {
             let mut worst = 0.0f32;
             for (&pt, &fa_k) in p.iter().zip(&fa) {
                 let ra_k = fa_k.perp();
-                for &(q, fb, hub, hvb) in &fr {
+                for &(q, fb, hub, hvb, _) in &fr {
                     let d = q - pt;
                     let lim = hu + hv + hub + hvb;
                     if d.x.abs() > lim || d.y.abs() > lim {
@@ -1891,7 +1977,7 @@ impl World {
         let contact = |pt: &mut V2, fa_k: V2| -> bool {
             let mut moved = false;
             let ra_k = fa_k.perp();
-            for &(q, fb, hub, hvb) in &fr {
+            for &(q, fb, hub, hvb, _) in &fr {
                 let d = q - *pt;
                 let lim = hu + hv + hub + hvb;
                 if d.x.abs() > lim || d.y.abs() > lim {
@@ -1994,13 +2080,12 @@ impl World {
             m += p[k] - p0[k];
         }
         let m = m * (1.0 / n as f32);
-        (m, p)
+        (m, p, None)
     }
 
     /// (lattice_k 3) `cell_resolve` and write: the cells stand where they were resolved and the
     /// frame position they stand for moves by the achieved move (the caller moves `pos` by it).
-    pub(crate) fn cell_move(&mut self, i: usize, delta: V2) -> V2 {
-        let (m, p) = self.cell_resolve(i, delta);
+    pub(crate) fn commit_cells(&mut self, i: usize, m: V2, p: &[V2]) {
         let pos = self.els[i].pos;
         let l = &mut self.lat;
         let s0 = l.start[i] as usize;
@@ -2010,7 +2095,6 @@ impl World {
         }
         l.fpx[i] = pos.x + m.x;
         l.fpy[i] = pos.y + m.y;
-        m
     }
 
     /// (lattice_k 3) The bodies whose cells may touch, found again from where the cells stand (as in
@@ -2525,6 +2609,21 @@ pub const LATTICE_STRIDE: usize = 8;
 mod cell_resolve_tests {
     use super::*;
 
+    #[test]
+    fn a_sheared_rank_can_straighten_without_losing_depth() {
+        let front = V2::from_bearing(0.7);
+        let right = front.perp();
+        let depth = 3.6;
+        for gap in [0.0, 0.2, 3.0] {
+            let d = front * (depth + gap) + right * 4.0;
+            let pull = d * 0.1;
+            let corr = limit_axial_tension(d, pull, front, depth);
+            let after = d - corr * 2.0;
+            assert!((after.dot(front) - (0.8 * (depth + gap)).max(depth)).abs() < 1e-5);
+            assert!((after.dot(right) - 3.2).abs() < 1e-5);
+        }
+    }
+
     // Put the three front blocks and three reserves 5 cm apart after the lattice tick.
     // This also exercises frame displacements made since the cells were last moved.
     fn crowded() -> World {
@@ -2596,6 +2695,46 @@ mod cell_resolve_tests {
         assert_eq!(p[5], V2::new(985.0, 998.0));
         assert_eq!(p[4], V2::new(1001.5577, 1001.93713));
         assert_eq!(m, V2::new(-0.16535442, 1.1508993));
+    }
+
+    #[test]
+    fn ordered_march_stops_at_the_first_cliff_across_all_files() {
+        let mut w = World::from_json(r#"{
+            "name":"Cliff", "libraries":["ancient"], "era":"ancient",
+            "start":"08:00", "duration_h":1, "dt":2, "map":{"width":300,"height":300,"cell":2},
+            "sides":[{"id":"a","name":"A","retreat_bearing":0}],
+            "oob":[{"id":"line","name":"Line","side":"a","units":[
+                {"type":"greek_hoplite","men":400,"formation":"hoplite_phalanx","ranks":8,"facing":180,"at":[100,101]}]}]
+        }"#).unwrap();
+        w.tun.lattice_k = 3.0;
+        w.tun.march_spacing_k = 1.0;
+        w.rebuild_grid();
+        w.lattice_step();
+        let cells = w.pieces(0);
+        assert_eq!((cells[0][0], cells[1][0]), (115.0, 100.0));
+        let cliff = w.terrain.defs.iter().position(|d| d.foot >= 99.0).unwrap() as u8;
+        for x in [117.0, 103.0] {
+            let tile = w.terrain.idx(V2::new(x, cells[0][1]));
+            w.terrain.kind[tile] = cliff;
+        }
+        // A 3 m stride clears the first cliff but clipping its second
+        // file to 2 m would put the first back on it. A 5 m stride
+        // clears both endpoints. Both paths meet the first cliff at 1 m.
+        for length in [3.0, 5.0] {
+            let (m, p) = w.cell_resolve(0, V2::new(length, 0.0));
+            assert!((0.99..1.0).contains(&m.x), "stride {length} yielded {m:?}");
+            for (old, new) in cells.iter().zip(p) {
+                assert_eq!(new, V2::new(old[0], old[1]) + m);
+                assert_ne!(w.terrain.kind_at(new), cliff);
+            }
+        }
+        // With x decreasing and y increasing, a corner endpoint belongs
+        // to the next row and the current column.
+        let corner = w.terrain.idx(V2::new(114.0, 104.0));
+        w.terrain.kind[corner] = cliff;
+        let (m, p) = w.cell_resolve(0, V2::new(-1.0, 1.0));
+        assert!((0.99..1.0).contains(&m.y), "diagonal stride yielded {m:?}");
+        assert_ne!(w.terrain.kind_at(p[0]), cliff);
     }
 
     // Isolate the hard pass after both cells have already been put back.

@@ -882,10 +882,37 @@ impl World {
         // formed friends' cells and the ground, and the frame follows them by the achieved move
         // (lattice.md 5a step 2)
         if self.lat_body(i) {
-            let got = self.cell_move(i, dir * l);
+            let march = cause == Cause::March;
+            let (achieved, cells, _) = self.resolve_displacement(i, dir * l, march);
+            let follow = march && self.ordered_march(i);
+            if follow {
+                // A slide can be safe even when the original heading is
+                // blocked. Check the resulting vector before committing
+                // either the frame or the cells. Projecting it back onto
+                // the proposed direction would reintroduce blocked travel.
+                let travel = achieved.len();
+                if travel < 1e-5 || achieved.dot(dir) <= 0.0 || travel > l + 1e-3
+                    || (r + achieved).len() > budget.max(r.len()) + 1e-3 {
+                    return V2::ZERO;
+                }
+                if (achieved - dir * l).len2() > 1e-6 {
+                    let actual = achieved * (1.0 / travel);
+                    if self.collide_len(i, actual, travel) + 1e-3 < travel
+                        || self.ground_len(i, actual, travel) + 1e-3 < travel
+                        || (self.tun.map_edge_k > 0.0 && self.edge_len(i, actual, travel) + 1e-3 < travel)
+                    {
+                        return V2::ZERO;
+                    }
+                }
+                self.commit_cells(i, achieved, &cells);
+                self.els[i].pos += achieved;
+                self.els[i].ph.causes |= cause as u32;
+                return achieved;
+            }
+            self.commit_cells(i, achieved, &cells);
             // (the frame makes the cells' way along the step; where they bent round a friend the
             // frame follows them at the tick's end, as far as its box may go: lattice.rs fit_frame)
-            let got = dir * got.dot(dir).clamp(0.0, l);
+            let got = dir * achieved.dot(dir).clamp(0.0, l);
             // (the cells' move may turn off the step's line: still within the tick's pace)
             let r = self.els[i].pos - self.els[i].ph.p0;
             let got = if (r + got).len() > budget && got.len2() > 1e-12 {

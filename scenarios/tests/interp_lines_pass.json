@@ -1,6 +1,6 @@
 {
  "name": "Micro: two friendly lines marching past each other (no interpenetration)",
- "description": "Interpenetration test (Tuning::line_room_k 2; docs/research/audit/interpenetration_report.md). Two lines of four maniples of the same side march head on through each other's ground. Each line has intervals of 24 m between 20 m maniples (the quincunx: intervals about a maniple's front, Polybius 15.9.7; line_relief.md, 10-20 m), but the second line is set 10 m off the first's intervals, so every maniple meets a maniple. Men occupy ground: a maniple cannot march through another; it must go round it by the oblique step (up to 45 deg, line_dressing.md) through the interval, or halt. Expected: zero overlapping pairs of formed friends at every minute.",
+ "description": "Two friendly lines of four maniples exchange places. Each 132 m line fits four 33 m fronts shoulder to shoulder. The lines are offset by 10 m, so a straight advance would overlap the opposite fronts by 23 m. They must make room to pass. Check both passage and separation in crates/sim/tests/pass_interval.rs, which also tests an open deployment with measured 24 m intervals.",
  "libraries": [
   "ancient"
  ],

@@ -3115,6 +3115,21 @@ impl World {
         }
     }
 
+    /// A march order survives a temporary support halt. Use its active
+    /// leg, since a sidestep or a halt gives no useful approach velocity.
+    fn march_leg(&self, i: usize) -> Option<V2> {
+        let e = &self.els[i];
+        if e.mode != Mode::Move || e.melee_any || e.state.fleeing() || !(e.act == Act::Moving || e.sup_hold) {
+            return None;
+        }
+        let d = e.route.front().or(e.via.front()).copied().unwrap_or(e.goal) - e.pos;
+        (d.len() >= 3.0).then(|| d.norm())
+    }
+
+    pub(crate) fn opposing_marches(&self, i: usize, j: usize) -> bool {
+        self.march_leg(i).zip(self.march_leg(j)).is_some_and(|(a, b)| a.dot(b) < -0.5)
+    }
+
     /// (march_hold_k) The sup_hold_k halt for a body marching under a move, withdraw or hold order:
     /// held up for half a minute by a formed friend standing across its way within its support gap
     /// (else touching, within the 3 m dressing tolerance), the way round it shut, it halts there, Idle. A recoil after a charge is then
@@ -3140,6 +3155,19 @@ impl World {
             return;
         }
         let Some((k, gap)) = self.friend_across_way(i, to) else { return };
+        // Two opposing marches have to clear one another. A body moving
+        // towards us also has low forward velocity, but it cannot serve
+        // as a stationary line of support.
+        if self.ordered_march(i) && self.lat_pair(i, k) {
+            // A neighbouring file abreast can also intersect the
+            // diagonal to our slot. It is no line ahead of us.
+            let fwd = self.obbs[i].fwd;
+            let abreast = (self.els[k].pos - e.pos).dot(fwd).abs() < self.obbs[i].hd;
+            if self.opposing_marches(i, k) || (abreast && self.march_leg(i).is_some() && self.march_leg(k).is_some()) {
+                self.els[i].hold_off_t = -1.0;
+                return;
+            }
+        }
         // (as sup_hold_k: it stands only behind a friend that stands; sup_cycle_k: not in a ring)
         let ahead = (to - self.els[i].pos).norm();
         let standing = self.els[k].vel.dot(ahead) < 0.1;

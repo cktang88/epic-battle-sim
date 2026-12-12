@@ -14,6 +14,25 @@ const CANTER_MPS: f32 = 6.0;
 // The same estimate used for the ride out in a wing pursuit.
 const CANTER_WIND: f32 = 0.25;
 
+/// Progress along the requested direction is used to compare alternatives.
+/// A slide carries the actual step to execute if this candidate wins.
+struct StepProbe {
+    progress: f32,
+    by_friend: bool,
+    slide: Option<V2>,
+    oncoming: bool,
+}
+
+impl StepProbe {
+    fn limits(&self) -> (f32, bool) {
+        (self.progress, self.by_friend)
+    }
+
+    fn travel(&self, dir: V2, limit: f32) -> V2 {
+        self.slide.filter(|_| limit == self.progress).unwrap_or(dir * limit)
+    }
+}
+
 const GALLOP_M: f32 = 150.0;
 const ABOUT_FACE_RAD: f32 = 1.9;
 const ABOUT_FACE_SPEED: f32 = 0.3;
@@ -561,6 +580,8 @@ impl World {
             // dresses to its front; it does not tread on the spot, facing about each time the place
             // shifts behind it (Austerlitz s1, Galicia Musketeers 2/2, 09:02-09:38: Moving at
             // 0.01 m/s, an about-face every ~40 s)
+            let ordered = self.ordered_march(i);
+            let station = ordered && matches!(e.mode, Mode::Move | Mode::Hold) && e.act == Act::Moving;
             let held_at = self.tun.via_reach_k > 0.0
                 && self.tun.unjam_k > 0.0
                 && dist >= 3.0
@@ -585,8 +606,15 @@ impl World {
                     && e.route.is_empty()
                     && !e.state.fleeing()
                     && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt()
-                    && (e.phs.last_march || e.phs.last_moving)
-                    && e.phs.last_net.dot(to * (1.0 / dist)) < 0.05
+                    && if station {
+                        // Waiting for a slot is reversible. Last tick's speed
+                        // says nothing about whether that slot is now open.
+                        let toward = to * (1.0 / dist);
+                        self.cell_resolve(i, toward * 0.5).0.dot(toward) < 0.05
+                    } else {
+                        (e.phs.last_march || e.phs.last_moving)
+                            && e.phs.last_net.dot(to * (1.0 / dist)) < 0.05
+                    }
             };
             // update_route kept this corner because cutting to the next leg
             // would cross an obstacle. Approach the point itself, using the
@@ -608,6 +636,7 @@ impl World {
                     continue;
                 }
                 match e.mode {
+                    Mode::Hold if station => e.act = Act::Idle,
                     Mode::Move | Mode::Withdraw => {
                         if e.act != Act::Charging && e.act != Act::Pursuing && e.act != Act::Milling && e.act != Act::Evading {
                             e.mode = Mode::Hold;
@@ -841,7 +870,9 @@ impl World {
             let old = e.pos;
             let _ = next;
             let mut step_dir = step_dir;
-            let (blk_step, blocked_by_friend) = self.clear_step(i, old, step_dir, step, fleeing, loose);
+            let initial_dir = step_dir;
+            let probe = self.probe_step(i, old, step_dir, step, fleeing, loose, true);
+            let (blk_step, blocked_by_friend) = probe.limits();
             // (step_room_k) clear_step looks at the footprint where the step ends; the step itself
             // (phys.rs displace) is stopped at the first contact along its path (a long stride sliding
             // past a friend's corner, swept: sweep_k) and held off a wall by the footprint's corners
@@ -876,6 +907,22 @@ impl World {
                 e.charge_byfr = if blocked_by_friend && e.act == Act::Charging && blk_step < 0.3 * speed * dt { e.charge_byfr + dt } else { 0.0 };
             }
             let mut step = blk_step;
+            let mut slide = probe.slide.filter(|_| step == probe.progress && step > 1e-3);
+            let can_sidestep = self.tun.unjam_k > 0.0 && blocked_by_friend && !fleeing
+                && (!loose || matches!(self.els[i].kind, Kind::Chariot | Kind::Elephant))
+                && self.tun.line_room_k >= 2.0;
+            let meeting = ordered && can_sidestep && probe.oncoming;
+            if meeting {
+                let fwd = V2::from_bearing(self.els[i].facing);
+                let along = probe.travel(initial_dir, step).dot(fwd);
+                if along < 0.1 * speed * dt {
+                    // The assigned slot stays on the other side of the
+                    // oncoming line. Steering back toward it here would
+                    // cancel the previous sidestep before the lines passed.
+                    step = 0.0;
+                    slide = None;
+                }
+            }
             // (line_room_k >= 2) a formed body held up by a formed friend in its way goes round it
             // by the oblique step -- each man half-faces, up to 45 deg, and marches on without the
             // body wheeling (line_dressing.md: oblique step, body turned 45 deg) -- through an
@@ -891,7 +938,7 @@ impl World {
             let a_prev = if pv.len() > 0.05 { wrap_angle(pv.bearing() - step_dir.bearing()) } else { 0.0 };
             let going_round = a_prev.abs() > 0.2 && a_prev.abs() < 0.9;
             let search = self.tick % GW_STRIDE == i as u64 % GW_STRIDE;
-            if blocked_by_friend && !fleeing && (!loose || matches!(self.els[i].kind, Kind::Chariot | Kind::Elephant)) && self.tun.line_room_k >= 2.0 && step < 0.3 * speed * dt && (going_round || search) {
+            if !meeting && blocked_by_friend && !fleeing && (!loose || matches!(self.els[i].kind, Kind::Chariot | Kind::Elephant)) && self.tun.line_room_k >= 2.0 && step < 0.3 * speed * dt && (going_round || search) {
                 let mut best = step;
                 let mut nb: Vec<u32> = Vec::new();
                 let r = crate::geom::Obb::new(old, self.els[i].facing, self.els[i].width, self.els[i].depth).radius() + 2.0 * speed * dt + 5.0;
@@ -899,15 +946,17 @@ impl World {
                 let all = [a_prev, 0.3927f32, -0.3927, 0.7854, -0.7854];
                 let tries: &[f32] = if search { if going_round { &all } else { &all[1..] } } else { &all[..1] };
                 for &ang in tries {
-                    let d2 = V2::from_bearing(step_dir.bearing() + ang);
-                    let (s2, _) = self.clear_step_nb(i, old, d2, speed * dt, false, false, &nb);
-                    // (step_room_k) a way round the step itself can take
-                    let s2 = self.step_room_min(i, d2, s2);
-                    // progress toward the destination
-                    if s2 * ang.dcos() > best + 0.1 * speed * dt {
-                        best = s2 * ang.dcos();
+                    let base = if ordered { initial_dir } else { step_dir };
+                    let d2 = V2::from_bearing(base.bearing() + ang);
+                    let candidate = self.clear_step_in(i, old, d2, speed * dt, false, false, false, &nb, true);
+                    let (s2, slide2) = self.step_room_min(i, d2, candidate);
+                    let actual = slide2.unwrap_or(d2 * s2);
+                    let progress = if ordered { actual.dot(initial_dir) } else { s2 * ang.dcos() };
+                    if progress > best + 0.1 * speed * dt {
+                        best = progress;
                         step = s2;
                         step_dir = d2;
+                        slide = slide2;
                     }
                 }
             }
@@ -918,14 +967,25 @@ impl World {
             // standing line edges along it until it clears its end or an interval. Else the two stood
             // nose to nose 'Moving' at 0 m/s (Austerlitz s1, Galicia Musketeers 2/2 and Yaroslavl
             // Musketeers 1/2, 09:35-10:20)
-            if self.tun.unjam_k > 0.0 && blocked_by_friend && !fleeing && (!loose || matches!(self.els[i].kind, Kind::Chariot | Kind::Elephant)) && self.tun.line_room_k >= 2.0 && step < 0.1 * speed * dt {
+            if can_sidestep && step < 0.1 * speed * dt {
                 let right = step_dir.perp();
-                for d2 in [right, -right] {
-                    let (s2, _) = self.clear_step(i, old, d2, 0.5 * speed * dt, false, false);
-                    let s2 = self.step_room_min(i, d2, s2);
+                // Use the formation's right in opposing traffic. Steering
+                // each rank back toward its assigned slot before the other
+                // line passes would send it into the next rank in the queue.
+                let oncoming = meeting;
+                let first = if oncoming {
+                    V2::from_bearing(self.els[i].facing).perp()
+                } else if slide.is_some_and(|m| m.dot(right) < 0.0) {
+                    -right
+                } else { right };
+                for d2 in [first, -first] {
+                    if oncoming && d2 != first { break; }
+                    let candidate = self.probe_step(i, old, d2, 0.5 * speed * dt, false, false, true);
+                    let (s2, slide2) = self.step_room_min(i, d2, candidate);
                     if s2 > step + 0.05 {
                         step = s2;
                         step_dir = d2;
+                        slide = slide2;
                         break;
                     }
                 }
@@ -936,14 +996,19 @@ impl World {
                 let full = if self.els[i].phs.tail { 0.0 } else { (speed * dt).min(dist) };
                 for ang in [0.6f32, -0.6, 1.2, -1.2, 1.8, -1.8] {
                     let d2 = V2::from_bearing(step_dir.bearing() + ang);
-                    let (s2, _) = self.clear_step(i, old, d2, full, false, false);
-                    let s2 = self.step_room_min(i, d2, s2);
+                    let candidate = self.probe_step(i, old, d2, full, false, false, true);
+                    let (s2, slide2) = self.step_room_min(i, d2, candidate);
                     if s2 > step + 0.1 * speed * dt {
+                        slide = slide2;
                         step = s2;
                         step_dir = d2;
                         break;
                     }
                 }
+            }
+            if let Some(delta) = slide.filter(|_| step > 1e-3) {
+                step = delta.len();
+                step_dir = delta * (1.0 / step);
             }
             // (barred_hold_k) a charge is held up as a march is (march_hold_k, sup_hold_k's standing):
             // by a formed friend, the way it has made toward the enemy body it charges since the hold
@@ -1053,13 +1118,18 @@ impl World {
                     }
                 }
             }
-            let step = self.displace(i, step_dir * step, crate::phys::Cause::March).len();
+            let achieved = self.displace(i, step_dir * step, crate::phys::Cause::March);
+            let step = achieved.len();
             // (lattice_k 3) held at a defile: the body doubles into depth to pass it
             if !fleeing && self.lat_body(i) {
                 self.defile_deepen(i, step_dir, want);
             }
             let e = &mut self.els[i];
-            e.vel = step_dir * (step / dt);
+            e.vel = if ordered {
+                achieved * (1.0 / dt)
+            } else {
+                step_dir * (step / dt)
+            };
             if !self.terrain.in_bounds(e.pos) {
                 // (retreat_off_k) a body of a broken army in the general retreat marches off the field
                 let off = self.tun.retreat_off_k > 0.0 && e.mode == Mode::Withdraw && self.sides[e.side as usize].broken;
@@ -1852,14 +1922,27 @@ impl World {
         }
     }
 
-    /// (step_room_k) `s`, the room clear_step found along `d`, cut to what the step itself would be
-    /// allowed (phys.rs step_room): the way round a friend or a wall is one the step can take.
-    fn step_room_min(&self, i: usize, d: V2, s: f32) -> f32 {
-        if self.tun.step_room_k > 0.0 && s > 0.0 {
-            s.min(self.step_room(i, d, s).0)
-        } else {
-            s
+    /// Check the path the body will take. A slide can be longer than its
+    /// progress along the requested heading, even after the path is clipped.
+    fn step_room_min(&self, i: usize, dir: V2, probe: StepProbe) -> (f32, Option<V2>) {
+        if self.tun.step_room_k <= 0.0 {
+            return (probe.progress, probe.slide);
         }
+        let Some(delta) = probe.slide else {
+            let s = probe.progress;
+            return (if s > 0.0 { s.min(self.step_room(i, dir, s).0) } else { s }, None);
+        };
+        let len = delta.len();
+        if len < 1e-6 {
+            return (0.0, None);
+        }
+        let heading = delta * (1.0 / len);
+        let room = self.step_room(i, heading, len).0;
+        if room >= len {
+            return (probe.progress, Some(delta));
+        }
+        let slide = heading * room;
+        (slide.dot(dir).max(0.0), Some(slide))
     }
 
     fn obbs_gap_dbg(&self, i: usize, j: usize) -> f32 {
@@ -1868,6 +1951,11 @@ impl World {
     }
 
     pub(crate) fn clear_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool) -> (f32, bool) {
+        self.probe_step(i, old, dir, step, fleeing, loose, false).limits()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn probe_step(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, march: bool) -> StepProbe {
         let e = &self.els[i];
         let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
         let mut nb: Vec<u32> = Vec::with_capacity(64);
@@ -1876,7 +1964,7 @@ impl World {
         if self.tun.return_fix_k > 0.0 {
             nb.extend(self.arrive_new.iter().map(|&j| j as u32).filter(|&j| j as usize != i));
         }
-        self.clear_step_nb(i, old, dir, step, fleeing, loose, &nb)
+        self.clear_step_in(i, old, dir, step, fleeing, loose, false, &nb, march)
     }
 
     /// (abreast_room_k) clear_step for formed body i driven back along `dir`, with the formed friends
@@ -1913,7 +2001,7 @@ impl World {
     /// 5 m of `old`), so that several directions can be tried on one grid query.
     #[allow(clippy::too_many_arguments)]
     fn clear_step_nb(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, nb: &[u32]) -> (f32, bool) {
-        self.clear_step_in(i, old, dir, step, fleeing, loose, false, nb)
+        self.clear_step_in(i, old, dir, step, fleeing, loose, false, nb, false).limits()
     }
 
     /// (loose_gw_k) How far loose body i, stepping out of a crowd of friends (phys.rs uncrowd), can
@@ -1928,11 +2016,11 @@ impl World {
         nb.extend(self.arrive_new.iter().map(|&j| j as u32));
         nb.sort_unstable();
         nb.dedup();
-        self.clear_step_in(i, old, dir, step, false, true, true, &nb).0
+        self.clear_step_in(i, old, dir, step, false, true, true, &nb, false).progress
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn clear_step_in(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, gw: bool, nb: &[u32]) -> (f32, bool) {
+    fn clear_step_in(&self, i: usize, old: V2, dir: V2, step: f32, fleeing: bool, loose: bool, gw: bool, nb: &[u32], march: bool) -> StepProbe {
         let e = &self.els[i];
         let side = e.side;
         let me_obb = crate::geom::Obb::new(old + dir * step, e.facing, e.width, e.depth);
@@ -1940,6 +2028,8 @@ impl World {
         let mut step = step;
         let mut by_friend = false;
         let mut lat_room = false;
+        let mut oncoming = false;
+        let mut slide = None;
         for &j in nb {
             let j = j as usize;
             if j == i {
@@ -2129,14 +2219,20 @@ impl World {
         // body goes as far as its cells make way along the step, bending round what holds them
         if lat_room && step > 1e-3 {
             let pre = old - e.pos;
-            let (m, _) = self.cell_resolve(i, pre + dir * step);
+            let (m, _, blocker) = self.resolve_displacement(i, pre + dir * step, march);
             let s2 = (m - pre).dot(dir).max(0.0);
             if s2 < step - 0.05 {
+                if march && self.ordered_march(i) {
+                    slide = Some(m - pre);
+                    oncoming = blocker.is_some_and(|j| self.opposing_marches(i, j));
+                    by_friend = blocker.is_some();
+                } else {
+                    by_friend = true;
+                }
                 step = s2;
-                by_friend = true;
             }
         }
-        (step, by_friend)
+        StepProbe { progress: step, by_friend, slide, oncoming }
     }
 
     /// (loose_turn_clear) May element i's footprint turn from facing f0 to f1? Not if the turned
