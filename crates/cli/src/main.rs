@@ -1,10 +1,10 @@
 //! battlesim CLI
-//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM] [--inv]
+//!   battlesim run <scenario.json> [--seed N] [--events] [--until HH:MM] [--inv] [--snap FILE [--snap-every S] [--snap-loose-dots]]
 //!   battlesim eval <scenario.json> [--runs N]      Monte Carlo vs historical checkpoints
 //!   battlesim timeline <scenario.json> [--seed N]  key events only
 //!   battlesim bench [--elements N] [--minutes M]
 
-use battlesim::{scenario::Scenario, World};
+use battlesim::{data::Kind, dots::Dots, scenario::Scenario, World};
 use std::time::Instant;
 
 fn arg(args: &[String], name: &str) -> Option<String> {
@@ -136,14 +136,24 @@ fn real_main() {
             // snapshot every --snap-every s (default 60), events as they happen, then the summary)
             let mut snap = arg(&args, "--snap").map(|f| std::io::BufWriter::new(std::fs::File::create(f).expect("snap file")));
             let snap_every: f32 = arg(&args, "--snap-every").map(|s| s.parse().unwrap()).unwrap_or(60.0);
+            // Run the viewer's particle layer with a 100,000-dot budget only on request.
+            // At Cowpens this gives one dot per man, with coarser sampling for large armies.
+            let mut dots = (snap.is_some() && flag(&args, "--snap-loose-dots")).then(|| Dots::new(&w, 100_000));
             let mut snapped = 0usize;
             let mut next_snap = 0.0f32;
             if let Some(f) = snap.as_mut() {
                 assert!(snap_every.is_finite() && snap_every > 0.0, "--snap-every must be positive");
-                write_snap(f, &w, &mut snapped, &mut next_snap, snap_every);
+                write_snap(f, &w, &mut snapped, &mut next_snap, snap_every, dots.as_ref());
             }
             while !w.ended {
                 w.step();
+                if let Some(d) = &mut dots {
+                    // Match the viewer's sim_ticks integration even between sparse snapshots.
+                    let n = (w.dt / 2.0).ceil().clamp(1.0, 8.0) as usize;
+                    for _ in 0..n {
+                        d.update(&w, w.dt / n as f32);
+                    }
+                }
                 for ev in &w.events[printed..] {
                     if all || filter.contains(&ev.kind.as_str()) {
                         if ev.kind == "impact" && !flag(&args, "--impacts") && !all {
@@ -160,7 +170,7 @@ fn real_main() {
                     if w.ended || until.is_some_and(|u| w.t >= u) {
                         next_snap = w.t;
                     }
-                    write_snap(f, &w, &mut snapped, &mut next_snap, snap_every);
+                    write_snap(f, &w, &mut snapped, &mut next_snap, snap_every, dots.as_ref());
                 }
                 if let Some(tr) = arg(&args, "--trace") {
                     let every: f32 = arg(&args, "--every").map(|s| s.parse().unwrap()).unwrap_or(60.0);
@@ -326,7 +336,7 @@ fn bench_scenario(n: usize) -> String {
 /// elements (compact keys: n name, s side, c command id, x/y, f facing deg, w width, d depth, m men,
 /// M morale, C cohesion, F fatigue, st state, a act, fm formation, k contacts [enemy idx, aspect],
 /// fe front enemy idx@gap, ch charge target idx, ld leader alive, im metres moved while Idle so far).
-fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut usize, next: &mut f32, every: f32) {
+fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut usize, next: &mut f32, every: f32, dots: Option<&Dots>) {
     for ev in &w.events[*snapped..] {
         writeln!(f, "{}", serde_json::json!({"type": "event", "t": ev.t, "clock": w.clock_str(ev.t), "kind": ev.kind, "side": ev.side, "cmd": ev.cmd, "el": ev.el, "text": ev.text})).unwrap();
     }
@@ -379,6 +389,17 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
                 "ot": e.order_t.round(),
                 "dx": e.dpos.x.round(), "dy": e.dpos.y.round(),
             });
+            // Loose files leave gaps that a solid rectangle would cover. Use the same
+            // surviving dots and order as Dots::render_with_indices, in metres.
+            if let Some(d) = dots.filter(|_| e.active() && e.kind == Kind::Infantry && w.reg.formations[e.form].id == "skirmish") {
+                let (start, n) = d.range[i];
+                let dm = |x: f32| (x * 10.0).round() as f64 / 10.0;
+                let points: Vec<_> = (start as usize..(start + n) as usize)
+                    .filter(|&j| d.alive[j])
+                    .map(|j| [dm(d.pos[j].x), dm(d.pos[j].y)])
+                    .collect();
+                o["dots"] = serde_json::json!(points);
+            }
             // BSIM_SNAP_OUTLINE=1: the body's box outline as drawn before the lattice, inset 0.3 m, and the
             // pieces it stands on (cells or box) (lattice.rs `outline`, `pieces`; realism_audit.py xself, xcell)
             if outline {
