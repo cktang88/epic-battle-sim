@@ -1801,7 +1801,7 @@
   }
  ],
  "grading": {
-  "outcome_checks": ["cyn_mac_killed", "cyn_mac_captured"],
+  "outcome_checks": ["cyn_mac_killed", "cyn_rom_killed"],
   "objective": 3,
   "position": 1,
   "event": 2,
