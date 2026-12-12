@@ -14,6 +14,20 @@ fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|a| a == name)
 }
 
+/// Resolve aliases before opening either recording. New files have only a
+/// canonical parent. A dangling symlink is an existing entry, so fail closed.
+fn recording_path(file: &str) -> std::path::PathBuf {
+    let path = std::path::Path::new(".").join(file);
+    match path.symlink_metadata() {
+        Ok(_) => path.canonicalize(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            let name = path.file_name().expect("recording needs a file name");
+            path.parent().unwrap().canonicalize().map(|dir| dir.join(name))
+        }
+        Err(e) => Err(e),
+    }.unwrap_or_else(|e| panic!("resolve {file}: {e}"))
+}
+
 struct ScenarioInput {
     path: String,
     bytes: usize,
@@ -119,6 +133,7 @@ fn real_main() {
             let path = args.get(2).expect("scenario path");
             let seed = arg(&args, "--seed").map(|s| s.parse().unwrap());
             let report = arg(&args, "--eval-json");
+            let snapshot = arg(&args, "--snap");
             let input = report.as_ref().map(|_| read_input(path));
             let mut w = match &input {
                 Some(input) => input.world(seed.unwrap_or(input.scenario.seed)),
@@ -126,10 +141,17 @@ fn real_main() {
             };
             if let Some(file) = &report {
                 assert!(w.seed > 0 && !flag(&args, "--until"), "--eval-json needs a complete run and positive seed");
-                assert_ne!(arg(&args, "--snap").as_ref(), Some(file), "use different snapshot and evaluation paths");
+                let scenario = recording_path(path);
+                let evaluation = recording_path(file);
+                assert_ne!(scenario, evaluation, "use different scenario and evaluation paths");
+                if let Some(snap) = &snapshot {
+                    let snap = recording_path(snap);
+                    assert_ne!(scenario, snap, "use different scenario and snapshot paths");
+                    assert_ne!(snap, evaluation, "use different snapshot and evaluation paths");
+                }
             }
             // --inv: also log the physical invariants of this run (as `battlesim inv`) and print them at the end
-            if flag(&args, "--inv") {
+            if flag(&args, "--inv") || (report.is_some() && std::env::var("BSIM_EVAL_INV").is_ok()) {
                 w.inv = Some(Default::default());
             }
             let t0 = Instant::now();
@@ -143,7 +165,7 @@ fn real_main() {
             let mut last_report = 0.0;
             // --snap FILE: machine-readable JSONL battle record for later analysis (one line per
             // snapshot every --snap-every s (default 60), events as they happen, then the summary)
-            let mut snap = arg(&args, "--snap").map(|f| std::io::BufWriter::new(std::fs::File::create(f).expect("snap file")));
+            let mut snap = snapshot.map(|f| std::io::BufWriter::new(std::fs::File::create(f).expect("snap file")));
             let snap_every: f32 = arg(&args, "--snap-every").map(|s| s.parse().unwrap()).unwrap_or(60.0);
             // Run the viewer's particle layer with a 100,000-dot budget only on request.
             // At Cowpens this gives one dot per man, with coarser sampling for large armies.

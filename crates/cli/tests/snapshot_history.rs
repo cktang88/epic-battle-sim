@@ -97,11 +97,13 @@ fn recording_and_scoring_the_same_trajectory_matches_eval() {
     fs::write(dir.join("scene.json"), SCENE).unwrap();
     let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_battlesim"))
         .current_dir(&dir).args(args).env_remove("BSIM_TUNE").env("BSIM_EVAL_INV", "1").output().unwrap();
-    let record = run(&["run", "scene.json", "--inv", "--seed", "18", "--snap", "run.jsonl", "--eval-json", "run.json"]);
+    // The same environment switch enables invariant recording in both modes.
+    let record = run(&["run", "scene.json", "--seed", "18", "--snap", "run.jsonl", "--eval-json", "run.json"]);
     assert!(record.status.success(), "{}", String::from_utf8_lossy(&record.stderr));
     let eval = run(&["eval", "scene.json", "--runs", "1", "--seed0", "17", "--json"]);
     assert!(eval.status.success(), "{}", String::from_utf8_lossy(&eval.stderr));
     let doc: Value = serde_json::from_slice(&fs::read(dir.join("run.json")).unwrap()).unwrap();
+    assert_eq!(doc["battles"][0]["invariant_violations"][0]["seed"], 18);
     assert_eq!(doc, serde_json::from_slice::<Value>(&eval.stdout).unwrap());
     let partial = run(&["run", "scene.json", "--seed", "18", "--until", "08:00", "--eval-json", "incomplete.json"]);
     assert!(!partial.status.success());
@@ -109,6 +111,40 @@ fn recording_and_scoring_the_same_trajectory_matches_eval() {
     for file in ["scene.json", "run.jsonl", "run.json"] {
         fs::remove_file(dir.join(file)).unwrap();
     }
+    fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn recording_rejects_aliases_before_opening_either_output() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("record-paths-{}", std::process::id()));
+    fs::create_dir_all(dir.join("sub")).unwrap();
+    fs::write(dir.join("scene.json"), SCENE).unwrap();
+    fs::write(dir.join("saved"), "original").unwrap();
+    let reject = |snap: &str, eval: &str| {
+        let run = Command::new(env!("CARGO_BIN_EXE_battlesim"))
+            .current_dir(&dir)
+            .args(["run", "scene.json", "--seed", "1", "--snap", snap, "--eval-json", eval])
+            .env_remove("BSIM_TUNE")
+            .output().unwrap();
+        assert!(!run.status.success(), "{snap} and {eval}");
+        assert!(String::from_utf8_lossy(&run.stderr).contains("use different"));
+        assert_eq!(fs::read_to_string(dir.join("scene.json")).unwrap(), SCENE);
+        assert_eq!(fs::read_to_string(dir.join("saved")).unwrap(), "original");
+        assert!(!dir.join("new").exists());
+    };
+    reject("new", "./new");
+    reject("new", "sub/../scene.json");
+    reject("./scene.json", "new");
+    reject("saved", "./saved");
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink("saved", dir.join("link")).unwrap();
+        reject("link", "saved");
+        fs::remove_file(dir.join("link")).unwrap();
+    }
+    fs::remove_file(dir.join("saved")).unwrap();
+    fs::remove_file(dir.join("scene.json")).unwrap();
+    fs::remove_dir(dir.join("sub")).unwrap();
     fs::remove_dir(dir).unwrap();
 }
 
