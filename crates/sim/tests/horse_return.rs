@@ -3,7 +3,11 @@
 //! main fight. World: scenarios/tests/horse_return_rear.json (West horse 4 x 300 beats East horse
 //! 2 x 120, which flees east; the foot lines locked 1 km to the west, East foot facing south).
 
-use battlesim::world::Act;
+use battlesim::{
+    scenario::{OrderKind, OrderSpec, Target},
+    world::{Act, MState},
+    World,
+};
 
 fn world(wing: f32, rear: f32) -> battlesim::World {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../scenarios/tests/horse_return_rear.json");
@@ -104,8 +108,6 @@ fn only_rallied_horse_wait_for_a_fresh_attack_order() {
 
 #[test]
 fn a_named_attack_changes_quarry_only_when_distributed() {
-    use battlesim::scenario::{OrderKind, OrderSpec, Target};
-
     let mut w = world(1.0, 1.0);
     let c = w.cmd_ix["whorse"];
     let old = w.cmd_ix["ehorse"];
@@ -135,7 +137,7 @@ fn a_named_attack_changes_quarry_only_when_distributed() {
     assert!(w.told_not_to_pursue(i));
     assert_eq!(selected(&w), Some(new));
 
-    // A fresh order to pursue cannot lift a prohibition early either.
+    // A replacement without that prohibition cannot lift it early either.
     w.set_order(c, OrderSpec { kind: OrderKind::Hold, ..Default::default() }, false);
     assert!(w.told_not_to_pursue(i));
     w.t = w.cmds[c].order.as_ref().unwrap().ready_t;
@@ -145,8 +147,6 @@ fn a_named_attack_changes_quarry_only_when_distributed() {
 
 #[test]
 fn recalling_a_wing_does_not_send_it_straight_at_the_foot_before_the_route_arrives() {
-    use battlesim::world::MState;
-
     let mut w = world(1.0, 1.0);
     let c = w.cmd_ix["whorse"];
     let i = w.cmds[c].elements[0];
@@ -175,6 +175,151 @@ fn recalling_a_wing_does_not_send_it_straight_at_the_foot_before_the_route_arriv
     assert!(w.cmds[c].order.as_ref().unwrap().distributed);
     assert!(!w.els[i].via.is_empty());
     assert_eq!(w.els[i].eng_tgt, None, "follow the rear approach first");
+}
+
+// One squadron pursues East horse. East foot has already broken and
+// the remaining East horse is in a fight that could draw a recall.
+fn chase() -> (World, usize, usize, usize) {
+    let mut w = world(1.0, 1.0);
+    w.execute_orders();
+    let c = w.cmd_ix["whorse"];
+    let i = w.cmds[c].elements[0];
+    let old = w.cmd_ix["ehorse"];
+    let j = w.cmds[old].elements[0];
+    w.els[j].state = MState::Routing;
+    w.els[j].act = Act::Fleeing;
+    w.els[j].pos.x = 3100.;
+    let other = w.cmds[old].elements[1];
+    w.els[other].pos.x = 3000.;
+    w.els[other].lull_left = 120.;
+    w.els[i].act = Act::Pursuing;
+    w.els[i].charge = Some(j as u32);
+    w.els[i].pursue_origin = w.els[i].pos;
+    for &k in &w.cmds[w.cmd_ix["efoot"]].elements {
+        w.els[k].state = MState::Gone;
+        w.els[k].routed_once = true;
+    }
+    (w, c, i, j)
+}
+
+fn poll(w: &mut World, t: f32) {
+    w.t = t;
+    w.tick = (t / w.dt) as u64;
+    w.recall_pursuit();
+}
+
+fn switch_to_foot(w: &mut World, c: usize, t: f32) -> u64 {
+    w.t = t;
+    let attack = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named("efoot".into())), ..Default::default() };
+    w.set_order(c, attack, true);
+    w.execute_orders();
+    w.cmds[c].order.as_ref().unwrap().origin
+}
+
+#[test]
+fn a_previous_chase_cannot_cancel_the_new_attack() {
+    // Cannae seed 1. Orders delivered at 9558, 9648 and 9738 s were
+    // each replaced by the first recall poll two seconds later.
+    for t in [18., 20.] {
+        let (mut w, c, i, _) = chase();
+        poll(&mut w, 10.);
+        assert!(w.cmds[c].pursued);
+        let origin = switch_to_foot(&mut w, c, t);
+        // Distribution clears the charge before decide updates the act.
+        assert_eq!(w.els[i].charge, None);
+        poll(&mut w, t);
+        assert!(!w.cmds[c].pursued);
+        w.rebuild_grid();
+        w.perceive();
+        w.decide();
+        assert_ne!(w.els[i].act, Act::Pursuing);
+        poll(&mut w, t + 2.);
+        poll(&mut w, 30.);
+        assert_eq!(w.cmds[c].order.as_ref().unwrap().origin, origin);
+    }
+}
+
+#[test]
+fn pursuing_an_unrelated_fugitive_cannot_trigger_recall() {
+    let (mut w, c, i, j) = chase();
+    let origin = switch_to_foot(&mut w, c, 18.);
+    w.els[i].act = Act::Pursuing;
+    w.els[i].charge = Some(j as u32);
+    poll(&mut w, 20.);
+    w.els[i].act = Act::Idle;
+    w.els[i].charge = None;
+    poll(&mut w, 30.);
+    assert_eq!(w.cmds[c].order.as_ref().unwrap().origin, origin);
+}
+
+#[test]
+fn a_pending_attack_cannot_inherit_a_chase_of_the_same_enemy() {
+    let (mut w, c, _, _) = chase();
+    let attack = w.cmds[c].order.as_ref().unwrap().spec.clone();
+    w.set_order(c, attack, false);
+    poll(&mut w, 10.);
+    assert!(!w.cmds[c].order.as_ref().unwrap().distributed);
+    assert!(!w.cmds[c].pursued);
+}
+
+#[test]
+fn leaving_the_map_between_polls_records_only_the_assigned_quarry() {
+    for assigned in [true, false] {
+        let (mut w, c, i, j) = chase();
+        if !assigned {
+            switch_to_foot(&mut w, c, 2.);
+            w.els[i].act = Act::Pursuing;
+            w.els[i].charge = Some(j as u32);
+        }
+        w.els[j].pos.x = w.terrain.width - 0.1;
+        w.els[j].facing = 90_f32.to_radians();
+        w.els[i].pos.x = w.terrain.width - 60.;
+        w.els[i].pos.y = w.els[j].pos.y;
+        w.els[i].pursue_origin = w.els[i].pos;
+        for e in &mut w.els {
+            e.ph.p0 = e.pos;
+            e.ph.cap = -1.;
+        }
+        w.rebuild_grid();
+        w.movement_phase();
+        assert!(!w.els[i].present && w.els[i].off_until > w.t);
+        assert_eq!(w.cmds[c].pursued, assigned);
+    }
+}
+
+#[test]
+fn a_returning_squadron_delays_recall_but_does_not_earn_one_on_its_own() {
+    for fresh_chase in [false, true] {
+        let (mut w, c, i, _) = chase();
+        w.els[i].present = false;
+        w.els[i].act = Act::Idle;
+        w.els[i].charge = None;
+        w.els[i].off_until = 28.;
+        let origin = switch_to_foot(&mut w, c, 18.);
+        let rider = w.cmds[c].elements[1];
+        let quarry = w.cmds[w.cmd_ix["efoot"]].elements[0];
+        if fresh_chase {
+            w.els[quarry].state = MState::Routing;
+            w.els[rider].act = Act::Pursuing;
+            w.els[rider].charge = Some(quarry as u32);
+        }
+        poll(&mut w, 20.);
+        assert_eq!(w.cmds[c].pursued, fresh_chase);
+        w.els[quarry].state = MState::Gone;
+        w.els[rider].act = Act::Idle;
+        w.els[rider].charge = None;
+        // The old rider is overdue and still waiting at the map edge.
+        // A routine retarget must preserve the new rider's pursuit.
+        w.t = 110.;
+        w.execute_orders();
+        poll(&mut w, 110.);
+        assert_eq!(w.cmds[c].order.as_ref().unwrap().origin, origin);
+        w.els[i].off_until = 0.;
+        w.els[i].present = true;
+        w.rejoin_order(i);
+        poll(&mut w, 120.);
+        assert_eq!(w.events.iter().any(|e| e.kind == "recall"), fresh_chase);
+    }
 }
 
 #[test]

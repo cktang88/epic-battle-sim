@@ -1454,6 +1454,9 @@ impl World {
             // back on the walk home (blown_recover_s, on the move)
             let (out_v, back_wind) = if wing { (canter_v, true) } else { (v_r, false) };
             let recover = self.tun.blown_recover_s.max(1.0);
+            // An entire chase can cross the edge between recall polls.
+            // Record its quarry now, before removing the rider's charge.
+            self.note_pursuit(p, r);
             let e = &mut self.els[p];
             e.off_until = self.t + t_off + (out_v * t_off) / walk;
             if back_wind {

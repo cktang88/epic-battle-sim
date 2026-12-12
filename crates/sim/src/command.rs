@@ -206,6 +206,9 @@ impl World {
 
     /// Accept an order: schedule it after the leader's processing time.
     pub fn set_order(&mut self, c: usize, spec: OrderSpec, immediate: bool) {
+        // A recall belongs to the order under which the chase took place.
+        // Tracking a moving target keeps that order and bypasses set_order.
+        self.cmds[c].pursued = false;
         self.cmds[c].rear_route = false;
         let mut delay = 0.0;
         if !immediate {
@@ -1321,6 +1324,20 @@ impl World {
         self.fight_on.iter().enumerate().any(|(s, &f)| s != side as usize && f)
     }
 
+    /// Only pursuit of the enemy named by the distributed attack can earn
+    /// a recall. A leader processing a replacement cannot credit an old
+    /// chase to it, even when both orders name the same command.
+    pub(crate) fn note_pursuit(&mut self, i: usize, quarry: usize) {
+        let c = self.els[i].cmd;
+        let cmd = &self.cmds[c];
+        if self.tun.recall_k <= 0.0 || cmd.pursued || !cmd.order.as_ref().is_some_and(|o| o.distributed) {
+            return;
+        }
+        if let Some((q, OrderKind::Attack)) = cmd.distributed_foe {
+            self.cmds[c].pursued = self.cmds[q].all_elements.contains(&quarry);
+        }
+    }
+
     /// (recall_k) The pursuers come back (Tuning::recall_k; command2_report.md 1). Polybius
     /// 15.14.7-8 and Livy 30.35.1: Laelius and Masinissa, "having followed the beaten horse for a
     /// considerable distance", came back from the pursuit and fell on the rear of Hannibal's line.
@@ -1354,21 +1371,32 @@ impl World {
             if self.cmds[c].elements.is_empty() || !self.cmds[c].arrived {
                 continue;
             }
-            let away = self.cmds[c].elements.iter().any(|&e| {
-                let el = &self.els[e];
-                (el.active() && el.act == Act::Pursuing) || (!el.present && el.off_until > 0.0 && !el.state.out())
-            });
-            if away {
-                self.cmds[c].pursued = true;
-                continue;
+            // Wait for every rider, including one away on an earlier
+            // order. The act can still say Pursuing on the tick distribution
+            // clears the charge, before the next decision.
+            let mut away = false;
+            for k in 0..self.cmds[c].elements.len() {
+                let i = self.cmds[c].elements[k];
+                let el = &self.els[i];
+                if el.active() && el.act == Act::Pursuing {
+                    away = true;
+                    if let Some(j) = el.charge {
+                        self.note_pursuit(i, j as usize);
+                    }
+                } else if !el.present && el.off_until > 0.0 && !el.state.out() {
+                    away = true;
+                }
+                if away && self.cmds[c].pursued {
+                    break;
+                }
             }
-            if !self.cmds[c].pursued {
+            if away || !self.cmds[c].pursued {
                 continue;
             }
             // the pursuit is over; was its quarry beaten?
             let side = self.cmds[c].side;
             let quarry = match self.cmds[c].order.as_ref() {
-                Some(o) if o.spec.kind == OrderKind::Attack && o.ready_t <= self.t => match &o.spec.target {
+                Some(o) if o.distributed && o.spec.kind == OrderKind::Attack && o.ready_t <= self.t => match &o.spec.target {
                     Some(Target::Named(n)) => self.cmd_ix.get(n).copied().filter(|&q| self.cmds[q].side != side),
                     _ => None,
                 },
