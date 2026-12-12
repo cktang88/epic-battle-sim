@@ -784,6 +784,9 @@ pub struct World {
     /// Only pairs requested by fought_with. Bits record the faces of the second
     /// command that the first command has contacted, including subordinate units.
     pub(crate) script_contacts: HashMap<(usize, usize), u8>,
+    /// Immutable starting footprints for observations of a departure.
+    /// The live deployment slots can rotate or be reassigned during play.
+    pub(crate) initial_fronts: Vec<Obb>,
     pub checkpoints: Vec<Checkpoint>,
     pub grading: crate::scenario::Grading,
     pub t: f32,
@@ -992,6 +995,7 @@ impl World {
             zones: vec![],
             script: vec![],
             script_contacts: HashMap::new(),
+            initial_fronts: Vec::new(),
             checkpoints: sc.checkpoints.clone(),
             grading: sc.grading.clone(),
             t: 0.0,
@@ -1095,6 +1099,20 @@ impl World {
             match c {
                 C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
                 C::EnemyLevel { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_level kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                C::DepartedToward { command, enemy, observer, kind, frac } => {
+                    let index = |id: &str| w.cmd_ix.get(id).copied().ok_or_else(|| format!("script: departed_toward unknown command '{id}'"));
+                    let (a, b, o) = (index(command)?, index(enemy)?, index(observer)?);
+                    if w.cmds[a].side == w.cmds[b].side || w.cmds[o].side != w.cmds[b].side {
+                        return Err(format!("script: departed_toward '{observer}' must observe an opponent of '{enemy}'"));
+                    }
+                    if !(*frac > 0.0 && *frac <= 1.0) {
+                        return Err("script: departed_toward frac must be in (0, 1]".into());
+                    }
+                    if !w.cmds[a].all_elements.iter().any(|&i| crate::command::arm_is(w.els[i].kind, kind.as_deref())) {
+                        return Err(format!("script: departed_toward no matching kind {kind:?} in '{command}'"));
+                    }
+                    Ok(())
+                }
                 C::FoughtWith { command, enemy, on } => {
                     let index = |id: &str| w.cmd_ix.get(id).copied().ok_or_else(|| format!("script: fought_with unknown command '{id}'"));
                     let (a, b) = (index(command)?, index(enemy)?);
@@ -1267,6 +1285,7 @@ impl World {
         if w.tun.lattice_k > 0.0 {
             w.lattice_init();
         }
+        w.initial_fronts = w.els.iter().map(Element::obb).collect();
         Ok(w)
     }
 

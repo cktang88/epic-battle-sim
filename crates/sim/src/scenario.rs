@@ -740,6 +740,18 @@ pub enum Condition {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         kind: Option<String>,
     },
+    /// The observer sees a force leave its original line toward a named
+    /// opponent. Count only the selected arm, against its initial strength.
+    /// Used for local follow orders issued before the departure.
+    DepartedToward {
+        command: String,
+        enemy: String,
+        observer: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        kind: Option<String>,
+        #[serde(default = "half")]
+        frac: f32,
+    },
     /// Command's leader killed.
     LeaderLost { command: String },
     /// Command's elements are engaged in melee (any).

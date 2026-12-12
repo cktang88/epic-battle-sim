@@ -1287,20 +1287,22 @@
   },
   {
    "to": "mac_coenus",
-   "from": "mac_army",
+   "from": "mac_coenus",
    "order": {
     "kind": "attack",
     "target": "ind_cavr",
     "pace": "quick",
     "pursue": false
    },
-   "note": "Coenus is to keep close behind the barbarians once they ride out against Alexander (Arrian 5.16), and falls on their rear (5.17): he follows the Indian right-wing horse, not a fixed point",
+   "note": "Coenus acts on his prior instructions to follow the Indian horse when they ride out against Alexander (Arrian 5.16.3–4, 5.17.1). The local decision, half-strength signal and earliest time are reconstructions.",
    "at": "08:20",
    "when": {
-    "enemy_near": {
-     "command": "mac_coenus",
-     "dist": 900,
-     "gap": 690
+    "departed_toward": {
+     "command": "ind_cavr",
+     "enemy": "mac_alex",
+     "observer": "mac_coenus",
+     "kind": "horse",
+     "frac": 0.5
     }
    }
   }

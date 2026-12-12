@@ -1235,10 +1235,60 @@ impl World {
         }
     }
 
+    /// Observe the watched force leaving its deployment, even if its
+    /// movement increases the distance to the observer (Hydaspes). A
+    /// turn in place, a single scout or fugitives do not move the line.
+    fn departed_toward(&self, c: usize, enemy: usize, observer: usize, arm: Option<&str>, frac: f32) -> bool {
+        let Some(destination) = self.cmd_centroid(enemy) else { return false };
+        let selected = self.cmds[c].all_elements.iter().copied().filter(|&i| arm_is(self.els[i].kind, arm));
+        let (mut origin, mut strength) = (V2::ZERO, 0.0);
+        for i in selected.clone() {
+            let men = self.els[i].men0;
+            strength += men;
+            origin += self.initial_fronts[i].c * men;
+        }
+        if strength <= 0.0 {
+            return false;
+        }
+        let forward = (destination - origin * (1.0 / strength)).norm();
+        let edge = selected.clone().map(|i| {
+            let start = &self.initial_fronts[i];
+            start.c.dot(forward) + start.proj_extent(forward)
+        }).fold(f32::NEG_INFINITY, f32::max);
+        let mut seen = 0.0;
+        for i in selected {
+            let e = &self.els[i];
+            if !e.fighting() || e.vel.dot(forward) <= 0.0 || e.vel.dot(destination - e.pos) <= 0.0 {
+                continue;
+            }
+            let body = self.obb_of(i);
+            let rear = e.pos.dot(forward) - body.proj_extent(forward);
+            if rear <= edge {
+                continue;
+            }
+            let visibility = self.env.vis_range(self.terrain.elev_at(e.pos));
+            if self.cmds[observer].all_elements.iter().any(|&j| {
+                let watcher = &self.els[j];
+                let witness = self.obb_of(j);
+                watcher.fighting() && watcher.pos.dot(forward) + witness.proj_extent(forward) < rear
+                    && body.gap(&witness) <= visibility.min(self.env.vis_range(self.terrain.elev_at(watcher.pos)))
+                    && self.terrain.los_k(watcher.pos, self.reg.unit_types[watcher.ut].eye,
+                        e.pos, self.reg.unit_types[e.ut].eye, self.tun.los_own_k > 0.0) >= 0.15
+            }) {
+                seen += e.men;
+            }
+        }
+        seen >= strength * frac
+    }
+
     pub fn eval_cond(&self, c: &Condition) -> bool {
         let ci = |n: &str| self.cmd_ix.get(n).copied();
         match c {
             Condition::After { time } => self.t >= self.parse_t(time),
+            Condition::DepartedToward { command, enemy, observer, kind, frac } => {
+                let (Some(a), Some(b), Some(o)) = (ci(command), ci(enemy), ci(observer)) else { return false };
+                self.departed_toward(a, b, o, kind.as_deref(), *frac)
+            }
             Condition::ZoneHeld { zone, side } => {
                 let si = self.sides.iter().position(|s| &s.id == side).map(|x| x as i8).unwrap_or(-2);
                 self.zones.iter().any(|z| &z.id == zone && z.owner == si)
@@ -3185,7 +3235,7 @@ pub fn lead_of(cm: &mut Command) -> Option<&mut Leader> {
 }
 
 /// (enemy_near `kind`) Is a body of kind `k` of the arm a trigger names? None: every arm.
-fn arm_is(k: Kind, arm: Option<&str>) -> bool {
+pub(crate) fn arm_is(k: Kind, arm: Option<&str>) -> bool {
     match arm {
         None => true,
         Some("foot") => k == Kind::Infantry,

@@ -542,7 +542,11 @@ collision.
 1. **Command:** script entries fire (on a clock time or a condition; conditions such as `routed` or `fought` are
    latched events). For example, `{"fought_with":{"command":"a","enemy":"b","on":"flank_or_rear"}}`
    remains true once a subordinate of a touches b on that face. The optional face refers to b.
-   Contact is recorded every tick even when scripts are polled less often. A condition on an arrival
+   Contact is recorded every tick even when scripts are polled less often.
+   In [Hydaspes](scenarios/hydaspes.json), `departed_toward` lets Coenus act on a visible
+   departure by the Indian horse. At each poll it counts the men advancing beyond the
+   initial line toward Alexander, visible to at least one standing observer behind them.
+   The fraction is relative to the selected arm's original strength. A condition on an arrival
    must also hold when the arrival time has passed. Orders are distributed down the hierarchy, and leaders move to their posts. The
    commander-in-chief rides with his household, which shields him according to the state of the press around
    it; a rumour of his death spreads, and is corrected when he shows himself. A command whose attack on a place is

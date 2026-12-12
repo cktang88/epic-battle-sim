@@ -64,7 +64,7 @@ The earliest issue times for Coenus' orders precede the estimated time of his in
 | From 07:40 | The attack of the horse archers on the Indian left requires the earlier defeat of Porus' son's force. The order can still be pending at 08:15. |
 | From 07:50 | Coenus can receive the order to go round the Indian right via (6500, 1900) and (6300, 3000). Both this and the preceding order use the same defeat condition, 50% under `sourced_when` and 60% under `when`. |
 | 08:15–11:30 | `coenus_lands` tests the first contact of `mac_coenus` with any opponent. This broad window begins before the second conditional order. |
-| From 08:20 | A nearby enemy can trigger an order to follow `ind_cavr`. The gap threshold is 690 m, with 900 m under the old centroid measure. |
+| From 08:20 | Coenus can act locally on instructions to follow `ind_cavr` when he sees its horse ride out toward Alexander. The model uses half their original strength beyond the deployment, still approaching Alexander and visible from behind. This fraction, the approach and the earliest time are estimates. |
 | 09:15 | `hyd_d0915_mac_coenus` tests an estimated position, grade C. The independent `k_coenus_rear` tests the first flank or rear contact with either cavalry wing, grade A, with a 25-minute uncertainty. |
 
 The earlier proposals `hyd_coenus_rear` (09:00 behind the deployed Indian right) and `hyd_phalanx_holds_short` (08:20) have been retired. The latter supplied an estimated 400–700 m interval for the current 08:00 halt check.
