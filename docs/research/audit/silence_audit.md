@@ -86,6 +86,42 @@ are deployment frames at t0, or attested positions with a widened sd for the uns
   BC 3.95.1 dates the attack on the camp at midday. It does not say where the centre's rear lines stood at 09:30, so
   the check penalised a body for moving or fighting where the source is silent.
 
+### Absence and participation
+
+In `historical-v3.3`, `not_engaged` passes only if no qualifying contact
+tick falls in the inclusive window. With the same commands, mode, face
+and times, exactly one of `not_engaged` and `contact_in_window` passes.
+A lull outside the window cannot create a contact inside it. The timing
+uncertainty still sets partial credit. Each history minute containing
+contact counts once, clipped to the window, even for a brief encounter.
+The resulting count can exceed the time spent fighting.
+
+The 15 training battles at seed 1 had 19 such absence checks. Holding
+the `historical-v3.2` recordings fixed, nine showed no contact and seven
+already failed. Three passed despite contact because the occupied minutes
+were within one timing standard deviation. Only their flags and the
+legacy grade-weighted pass rates change under this correction.
+
+| Battle and check | Occupied minutes / timing sd | Retained credit | Legacy battle pass rate before → after |
+|---|---:|---:|---:|
+| Cowpens `k_legion_refused` | 2 / 10 | 98.0% | 61.70% → 58.51% |
+| Hydaspes `k_craterus_late` | 11 / 30 | 93.5% | 65.66% → 63.64% |
+| Pydna `k_cav_never` | 11 / 15 | 76.4% | 50.50% → 47.52% |
+
+At Pydna, the separate `cav_never` event already failed at 16:49:26.
+The 16:49:30 sample shows Macedonian cavalry #119 and Roman guard #286
+both steady and in melee. At Cowpens, Legion cavalry #31 had a hold
+order while Washington’s #14 attacked at 07:31:30. Contact refutes the
+no-contact proxy alone. It cannot show that the reserve obeyed an order
+to charge. The [Cowpens grading note](../grading/cowpens.md) explains
+the historical claim.
+
+The comparison uses the scenario files at `cdbff0c` with
+`--seed 1 --inv --snap-every 30`. The tick log supplies the check values. The snapshots
+illustrate particular encounters and can miss shorter ones. See
+[`absence_window.rs`](../../../crates/sim/tests/absence_window.rs) for
+the boundary, face filter and partial-credit tests.
+
 ## Effect
 
 The score is information only. Engine and scoring changes are reported separately:

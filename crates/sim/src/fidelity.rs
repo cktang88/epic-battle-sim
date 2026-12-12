@@ -1119,8 +1119,11 @@ impl World {
                 }
                 let k = contact_s / 60.0;
                 if state == EngState::NotEngaged {
+                    // The absence claim is the exact complement of ContactInWindow.
+                    // Keep the duration penalty for partial credit: a brief clash
+                    // and a long fight both refute absence, by different amounts.
                     let z = k / sd;
-                    return ((z <= 1.0, z, format!("in contact {k:.2} min of {span} (first at {fc})")), first_any);
+                    return ((first_any.is_none(), z, format!("in contact {k:.2} min of {span} (first at {fc})")), first_any);
                 }
                 let z = if !distance.is_finite() {
                     4.0 // no encounter, per the scenario contract
@@ -1329,7 +1332,7 @@ impl World {
 }
 
 /// Results from different historical scoring rules require separate baselines.
-pub const SCORING_VERSION: &str = "historical-v3.2";
+pub const SCORING_VERSION: &str = "historical-v3.3";
 
 impl CheckResult {
     /// Credit in [0, 1]. At error 150 the result already rounds to zero in f32.

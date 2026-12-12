@@ -295,7 +295,9 @@ See the [validation history](heldout/README.md) and [results](heldout/results.md
 ### Fidelity
 
 Use **BATTLE FIDELITY** (`fidelity` in JSON) for the [historical comparison](docs/research/audit/historical_fidelity_v3.md).
-The CLI and viewer use the same `historical-v3.2` calculation. A running battle has a provisional score.
+The CLI and viewer use the same `historical-v3.3` calculation. A running battle has a provisional score.
+Version 3.3 corrects the pass flag for [explicit no-contact claims](docs/research/audit/silence_audit.md#absence-and-participation).
+That changes the legacy pass rate while preserving the same timing credit and battle fidelity points.
 Six [loss checks](docs/research/audit/movement_review.md#losses) now exclude wounded soldiers from
 totals for the dead and captured. Keep the archived v3.1 comparisons separate.
 The legacy `HISTORICAL FIDELITY SCORE` (`fidelity_score`) is a separate grade-weighted pass rate that
@@ -358,7 +360,9 @@ arrive in time, a position held under attack) stay scored.
   `flank`, `rear` or `flank_or_rear`. The timing miss over sd is a z, scored exp(−z²/2) with no
   pass bonus. For sustained contact, an observed minute counts once, clipped to the time window. A lull
   can extend the same fight by up to 180 seconds. A forbidden contact gets no such extension.
-  A participation check needs a real tick in the window to pass. A near miss uses the gap to the nearest tick. The 15 battles carry 6-10 keyframes each, derived in
+  A participation check needs a matching tick in the inclusive window to pass. A near miss uses the gap
+  to the nearest tick. For the same filters, `not_engaged` passes exactly when no such tick exists.
+  Its timing miss is the occupied minutes in the window. The 15 battles carry 6-10 keyframes each, derived in
   `docs/research/grading/<battle>.md` (section "Contact keyframes").
 - **Physical.** Computed from the run (the in-engine version of `scripts/analysis/realism_audit.py`, sampled
   once a minute; teleports every tick). Hard invariants, with tolerance zero, each scored 1/(1 + violations):

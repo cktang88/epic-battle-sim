@@ -51,7 +51,7 @@ class WeightAudit(unittest.TestCase):
     def test_v3_has_the_same_allocations_but_requires_matching_versions(self):
         doc = example()
         v2 = weight_audit.report(doc)
-        for version in ('historical-v3', 'historical-v3.1', 'historical-v3.2'):
+        for version in ('historical-v3', 'historical-v3.1', 'historical-v3.2', 'historical-v3.3'):
             with self.subTest(version=version):
                 doc['scoring_version'] = version
                 with self.assertRaisesRegex(ValueError, 'metadata'):

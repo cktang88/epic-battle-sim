@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check one historical-v2 through historical-v3.2 'battlesim eval --json' file and reweight its observations.
+"""Check one historical-v2 through historical-v3.3 'battlesim eval --json' file and reweight its observations.
 
 Inputs are the recorded grades, aspect assignments, configured weights, pass rates
 and checkpoint closeness. No scenario files or replay are needed.
@@ -91,8 +91,8 @@ def audit(battle):
 def report(doc):
     offset, runs = doc['seed0'], doc['runs']
     version = doc['scoring_version']
-    if version not in ('historical-v2', 'historical-v3', 'historical-v3.1', 'historical-v3.2'):
-        raise ValueError('expected historical-v2, historical-v3, historical-v3.1 or historical-v3.2')
+    if version not in ('historical-v2', 'historical-v3', 'historical-v3.1', 'historical-v3.2', 'historical-v3.3'):
+        raise ValueError('expected historical-v2, historical-v3, historical-v3.1, historical-v3.2 or historical-v3.3')
     if type(offset) is not int or type(runs) is not int or offset < 0 or runs < 1 or offset + runs >= 2**64:
         raise ValueError('invalid seed0 or runs')
     results = {}
