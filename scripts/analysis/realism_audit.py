@@ -141,8 +141,8 @@ def corners(o):
     return [(x + fx * hd * a - rx * hw * b, y + fy * hd * a - ry * hw * b) for a, b in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
 
 
-def area_common(A, B):
-    """Area common to two boxes (A clipped to B's sides)."""
+def common_polygon(A, B):
+    """Intersection polygon in world coordinates, clipping A to B's sides."""
     poly = corners(A)
     x, y, fx, fy, rx, ry, hw, hd = B
     for nx, ny, h in ((fx, fy, hd), (-fx, -fy, hd), (rx, ry, hw), (-rx, -ry, hw)):
@@ -156,7 +156,15 @@ def area_common(A, B):
                 t = da / (da - db); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
         poly = out
         if len(poly) < 3:
-            return 0.0
+            return []
+    return poly
+
+
+def area_common(A, B):
+    """Area common to two boxes (A clipped to B's sides)."""
+    poly = common_polygon(A, B)
+    if not poly:
+        return 0.0
     return abs(sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))) / 2
 
 

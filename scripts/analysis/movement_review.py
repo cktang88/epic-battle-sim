@@ -23,6 +23,7 @@ class Cut:
     every: int
     hold: int
     prompt: str
+    compression: bool = False
 
 
 CUTS = {
@@ -51,7 +52,20 @@ CUTS = {
             'The panel counts fleeing allies within 10 m of the tracked centre, including the tracked unit.'),
     ]
 }
-# Clip zooms, changing playback speed and cuts all leave the source cadence intact.
+FOLDS = {
+    'thermopylae': [
+        Cut('Inside a Persian column',11640,11976,16,(1100,377),150,12,5,
+            'The Median unit reports full cohesion. Watch the shared ground inside its own ranks.',True),
+        Cut('A column doubles back',16416,16524,33,(2145,390),152,12,10,
+            'Follow the purple cells of one unit in the pass. Pink marks where two of its cells share ground.',True),
+    ],
+    'cannae': [
+        Cut('A Roman line folds',6228,6660,25,(2478,1940),200,12,5,
+            'Four cells briefly occupy just two distinct positions. The surrounding blue blocks belong to other units.',True),
+        Cut('A quarter turn',8700,9000,40,(2335,1965),215,12,6,
+            'Watch the depth of the Roman block as it changes facing. Measurements use the recorded cells.',True),
+    ],
+}
 WIDTH, HEIGHT = 1080, 586
 INK, HIGHLIGHT, STRIPE = '#462990', '#bdacff', '#ebbe68'
 COLOURS = dict(rom='#115e88', car='#b33727', greek='#115e88', persian='#b33727')
@@ -71,6 +85,27 @@ def fleeing(e):
 
 def nearby(e, units):
     return [q for q in units if q['s'] == e['s'] and fleeing(q) and math.dist(position(e), position(q)) <= 10]
+
+
+def compression(unit):
+    """Map every shared patch and report the largest pairwise area fraction."""
+    if __package__:
+        from . import realism_audit as geom
+    else:
+        import realism_audit as geom
+    boxes = [geom.box(*p) for p in unit['cl']]
+    patches, fraction, pair = [], 0.0, None
+    for i, a in enumerate(boxes):
+        for j in range(i+1, len(boxes)):
+            b = boxes[j]
+            if geom.sgap(a,b) >= -1e-6:
+                continue
+            patches.append(geom.common_polygon(a,b))
+            # Round-off on equal rotated cells can add a few trillionths.
+            share = min(1.0, geom.area_common(a,b) / (4*min(a[6]*a[7],b[6]*b[7])))
+            if share > fraction:
+                fraction, pair = share, (i, j)
+    return dict(fraction=fraction, pair=pair, patches=patches)
 
 
 def clock(scene, t):
@@ -131,8 +166,11 @@ def measure(c, frames):
             first = position(unit)
         previous = unit
         group = nearby(unit, frames[t].values()) if fleeing(unit) else []
-        yield t, dict(path=path, net=math.dist(first, position(unit)), turns=turns, count=len(group),
-                      strength=sum(e['m'] for e in group))
+        stats = dict(path=path, net=math.dist(first, position(unit)), turns=turns, count=len(group),
+                     strength=sum(e['m'] for e in group))
+        if c.compression:
+            stats.update(compression(unit))
+        yield t, stats
 
 
 def project(c, x, y):
@@ -171,7 +209,7 @@ def base(scene, c):
     return im
 
 
-def draw_map(film, c, bg, units, trail):
+def draw_map(film, c, bg, units, trail, patches):
     from PIL import Image, ImageDraw
     ss = 3
     layer = Image.new('RGBA', (WIDTH*ss, HEIGHT*ss))
@@ -193,6 +231,9 @@ def draw_map(film, c, bg, units, trail):
                       outline=color if outline else '#11222c58', width=ss if outline else 1)
             if selected:
                 fronts.append(points[:2])
+    for patch in patches:
+        if len(patch) >= 3:
+            d.polygon([tuple(v*ss for v in project(c,*p)) for p in patch], '#ff357b')
     for edge in fronts:
         d.line(edge, '#ffffff', max(2,ss*2))
     im = bg.copy()
@@ -204,7 +245,7 @@ def draw_map(film, c, bg, units, trail):
         d.line(track, '#532981a0', 2)
     x,y = track[-1]
     d.ellipse((x-6,y-6,x+6,y+6),INK,film.IVORY,2)
-    length = 50 if c.width < 850 else 200
+    length = 10 if c.width < 300 else 50 if c.width < 850 else 200
     end = 20 + length*WIDTH/c.width
     d.line((20,HEIGHT-22,20,HEIGHT-15,end,HEIGHT-15,end,HEIGHT-22),film.NAVY,3)
     film.label(d,(20,HEIGHT-38),f'{length} m',film.NAVY,16,'Sans-Bold')
@@ -221,7 +262,7 @@ def compose(film, scene, c, idx, t, frames, stats, trail, bg):
     label(d,(30,77),c.title,film.IVORY,37,'Serif-Bold')
     label(d,(1504,31),f'{c.every} s samples   /   {c.every*stride(c)} s per frame',film.MUTED,18,'Sans','rm')
     label(d,(1504,78),clock(scene,t),film.IVORY,35,'SansMono-Bold','rm')
-    im.paste(draw_map(film,c,bg,frames[t],trail),(32,122))
+    im.paste(draw_map(film,c,bg,frames[t],trail,stats.get('patches',())),(32,122))
     d.rounded_rectangle((1130,122,1504,708),radius=10,fill='#17374a')
     label(d,(1153,155),f'TRACKING    /    {c.unit}',HIGHLIGHT,17,'Sans-Bold')
     label(d,(1152,195),unit['n'].replace(' (flank column)',''),film.IVORY,21,'Sans-Bold')
@@ -233,7 +274,10 @@ def compose(film, scene, c, idx, t, frames, stats, trail, bg):
     d.line((1152,453,1482,453),'#456373',2)
     label(d,(1153,489),'SINCE   '+clock(scene,c.start),STRIPE,16,'Sans-Bold')
     metrics = [('Sampled path', f"{stats['path']:.1f} m"),('Displacement',f"{stats['net']:.1f} m")]
-    if fleeing(unit):
+    if c.compression:
+        metrics += [('Cell pair', ' / '.join(map(str,stats['pair'])) if stats['pair'] else '—'),
+                    ('Shared area',f"{stats['fraction']:.1%}")]
+    elif fleeing(unit):
         metrics += [('Fleeing within 10 m',str(stats['count'])),('Men in those units',f"{stats['strength']:,.0f}")]
     else:
         metrics += [('Turns over 165°',str(stats['turns'])),('Strength',f"{unit['m']:,.0f}")]
@@ -243,7 +287,10 @@ def compose(film, scene, c, idx, t, frames, stats, trail, bg):
     for x,k,col in zip([33,232,486],(*KEY[scene], 'Tracked unit'),('#68b7eb','#ff8270',HIGHLIGHT)):
         d.rectangle((x,734,x+19,744),col)
         label(d,(x+28,739),k,film.IVORY,18)
-    label(d,(1503,739),'Outlined cells show loose or fleeing units    ·    White marks the tracked front',film.MUTED,17,'Sans','rm')
+    if c.compression:
+        label(d,(1503,739),'Pink shows overlap   ·   Percentage of the smaller cell in the worst pair', '#ff94b8',18,'Sans-Bold','rm')
+    else:
+        label(d,(1503,739),'Outlined cells show loose or fleeing units    ·    White marks the tracked front',film.MUTED,17,'Sans','rm')
     label(d,(32,789),c.prompt,film.IVORY,21,'Sans-Bold')
     d.line((32,833,1504,833),'#456373',5)
     d.line((32,833,32+1472*(t-c.start)/(c.end-c.start),833),STRIPE,5)
@@ -273,15 +320,19 @@ def main():
     p.add_argument('snap',type=Path)
     p.add_argument('video',type=Path,nargs='?')
     p.add_argument('--table',action='store_true')
+    p.add_argument('--folds',action='store_true',help='highlight overlap inside the tracked unit')
     args = p.parse_args()
     if not args.video and not args.table:
         p.error('supply a video path or --table')
-    cuts = CUTS[args.scene]
+    cuts = (FOLDS if args.folds else CUTS)[args.scene]
     frames = read(args.snap,cuts)
     if args.table:
         for c in cuts:
             samples = list(measure(c,frames))
-            print(json.dumps(dict(unit=c.unit, start=c.start, end=c.end, samples=len(samples), **samples[-1][1],
+            end = {k:v for k,v in samples[-1][1].items() if k != 'patches'}
+            if c.compression:
+                end['peak_share'] = max(s['fraction'] for _,s in samples)
+            print(json.dumps(dict(unit=c.unit, start=c.start, end=c.end, samples=len(samples), **end,
                                   max_nearby=max(s['count'] for _,s in samples))))
     if args.video:
         if __package__:

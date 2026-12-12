@@ -5,9 +5,9 @@ import unittest
 from unittest.mock import Mock
 
 if __package__:
-    from .movement_review import Cut, clock, measure, read
+    from .movement_review import Cut, clock, compression, measure, read
 else:
-    from movement_review import Cut, clock, measure, read
+    from movement_review import Cut, clock, compression, measure, read
 
 
 def cut(start=12, end=36):
@@ -32,6 +32,18 @@ def recording(*rows):
 
 
 class MovementReview(unittest.TestCase):
+    def test_identical_and_touching_cells_are_distinct_cases(self):
+        cells = [[0, 0, 0, 8, 2], [0, 2, 0, 8, 2]]
+        self.assertEqual(compression(unit(cl=cells))['patches'], [])
+        result = compression(unit(cl=cells+[cells[0]]))
+        self.assertEqual(result['pair'], (0,2))
+        self.assertAlmostEqual(result['fraction'], 1.0)
+        self.assertEqual(len(result['patches']), 1)
+
+    def test_shared_area_uses_the_smaller_cell_at_a_crossing(self):
+        result = compression(unit(cl=[[0, 0, 0, 8, 2],[0, 0, 90, 4, 2]]))
+        self.assertAlmostEqual(result['fraction'], 0.5)
+
     def test_clocks_use_the_battle_start_and_keep_seconds(self):
         self.assertEqual(clock('thermopylae', 0), '06:00:00')
         self.assertEqual(clock('thermopylae', 11462), '09:11:02')
