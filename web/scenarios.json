@@ -92,6 +92,10 @@
   "name": "Micro: 8-gun 6-pdr battery vs a battalion column at ~800 m for 10 minutes (Hughes, Firepower: ~0.5-1 casualty per round)"
  },
  {
+  "path": "../scenarios/tests/break_news_far_wing.json",
+  "name": "Micro: an army beaten at one end, its far wing 4 km off and out of contact (the break as news)"
+ },
+ {
   "path": "../scenarios/tests/breakthrough_gap.json",
   "name": "Micro: breakthrough through an open interval"
  },
@@ -108,8 +112,20 @@
   "name": "Micro: a line closes the interval a broken block leaves (close_k)"
  },
  {
+  "path": "../scenarios/tests/crescent_yield.json",
+  "name": "Micro: a deep Roman column presses a thinner Gallic line (crescent yield)"
+ },
+ {
+  "path": "../scenarios/tests/eleph_crew_javelins.json",
+  "name": "Micro: velites shoot at a line of elephants that stands"
+ },
+ {
   "path": "../scenarios/tests/enfilade_vs_frontal.json",
   "name": "Micro: 200 muskets at 70 m into a three-rank line from its front and from its flank (5 minutes)"
+ },
+ {
+  "path": "../scenarios/tests/face_flank.json",
+  "name": "Micro: a marching body changes front to face an enemy closing on its flank (face_k)"
  },
  {
   "path": "../scenarios/tests/flank_covered.json",
@@ -118,6 +134,10 @@
  {
   "path": "../scenarios/tests/flee_off_map.json",
   "name": "Micro: fugitives who reach the map edge leave the field (flee_off_k)"
+ },
+ {
+  "path": "../scenarios/tests/front_holds_hours.json",
+  "name": "Micro: two equal close-order phalanxes face to face, no relief, no flanks (the clock of a frontal fight)"
  },
  {
   "path": "../scenarios/tests/front_horse_walks_past.json",
@@ -152,6 +172,10 @@
   "name": "Micro: horse archers ride round a Roman hollow square that stands its ground (Carrhae, before the lancers charge)"
  },
  {
+  "path": "../scenarios/tests/horse_return_rear.json",
+  "name": "Micro: victorious horse drives the beaten horse off and comes back on the rear of the main fight"
+ },
+ {
   "path": "../scenarios/tests/interp_cannae_crush.json",
   "name": "Micro: Cannae-style envelopment crush (no interpenetration; crowding kills)"
  },
@@ -168,6 +192,10 @@
   "name": "Micro: three-block line, the middle block's target off to one side (no pivot into neighbours)"
  },
  {
+  "path": "../scenarios/tests/klisis_block.json",
+  "name": "Micro: a deep block faces to the flank by files between its neighbours (klisis_k)"
+ },
+ {
   "path": "../scenarios/tests/knights_vs_schiltron.json",
   "name": "Micro: mounted knights charge a schiltron of spearmen (Bannockburn day 1 / Falkirk, 1298-1314)"
  },
@@ -176,8 +204,24 @@
   "name": "Micro: knights attack a steady shield wall (Hastings, the mounted assaults)"
  },
  {
+  "path": "../scenarios/tests/lap_narrows.json",
+  "name": "Micro: the same in a narrows held by impassable ground (Hdt. 7.176, 7.223)"
+ },
+ {
+  "path": "../scenarios/tests/lap_open.json",
+  "name": "Micro: a wide deep mass laps the flanks of a narrow block in the open (Polyb. 18.26; Asclepiodotus)"
+ },
+ {
+  "path": "../scenarios/tests/last_line_reserve.json",
+  "name": "Micro: a beaten line with a fresh reserve at hand, or one looking on from afar (last_line_k)"
+ },
+ {
   "path": "../scenarios/tests/limber_move.json",
   "name": "Micro: guns limber to cross ground and unlimber on arrival (limber_k)"
+ },
+ {
+  "path": "../scenarios/tests/line_gives_in_order.json",
+  "name": "Micro: a line of sword companies abreast pressed at a slant (abreast_room_k)"
  },
  {
   "path": "../scenarios/tests/line_vs_column.json",
@@ -234,6 +278,14 @@
  {
   "path": "../scenarios/tests/shield_wall_vs_archery.json",
   "name": "Micro: a shield wall under archery it cannot answer (Hastings, the opening)"
+ },
+ {
+  "path": "../scenarios/tests/strike_room_gauls.json",
+  "name": "Micro: Gauls in a deep mass (0.8 m file) against legionaries (1.8 m file), head on"
+ },
+ {
+  "path": "../scenarios/tests/thin_column.json",
+  "name": "Micro: battalion columns wedged into each other through their depth, and a column marching under losses, keep their ranks (wedge_depth_k)"
  },
  {
   "path": "../scenarios/tests/thin_vs_deep_centre.json",
