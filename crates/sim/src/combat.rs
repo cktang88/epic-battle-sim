@@ -3623,6 +3623,10 @@ impl World {
         // the side with less weight in the contact gives way, as the side behind on pressure loses a
         // bout on foot (bout_luck 0)
         let (l, w) = if wa < wb { (a, b) } else { (b, a) };
+        // A losing command sworn to stand keeps fighting even with room to turn.
+        if self.last_stand(l) {
+            return;
+        }
         // (wheel_room_k) the side that would give way cannot wheel and face about with no room on
         // either flank: it stands and the fight is fought out (Polybius 12.18.3, 3.115.2-3)
         if self.tun.wheel_room_k > 0.0 && !self.wheel_room(l) {

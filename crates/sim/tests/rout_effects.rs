@@ -99,6 +99,31 @@ fn losing_the_horse_fight_counts_as_one_rout() {
 }
 
 #[test]
+fn a_mounted_last_stand_keeps_fighting_without_spreading_panic() {
+    for (sworn, enabled) in [(FOE, 1.0), (FRONT, 0.0), (FRONT, 1.0)] {
+        let mut w = encounter(true, 1.0);
+        let cmd = w.els[sworn].cmd;
+        w.cmds[cmd].doctrine.last_stand = Some(true);
+        w.tun.last_stand_k = enabled;
+        w.tun.cav_melee_s = w.dt;
+        w.tun.wheel_room_k = 0.0;
+        w.melee_phase();
+        assert!(w.els[FRONT].contact_w.iter().any(|&(i, _, width)| i as usize == FOE && width > 0.0));
+        // Only the losing riders' own active doctrine can keep them in the fight.
+        if sworn == FOE || enabled == 0.0 {
+            assert_eq!(w.els[FRONT].state, MState::Routing);
+            continue;
+        }
+        w.morale_phase();
+        assert!(w.els[FRONT].fighting() && w.els[FOE].fighting());
+        assert_eq!(w.els[FRONT].routs, 0);
+        assert!(!w.els[FRONT].routed_once);
+        assert!(!w.events.iter().any(|e| e.kind == "cav_gives_way"));
+        assert_eq!(w.els[WITNESS].mdrain_acc[4], 0.0);
+    }
+}
+
+#[test]
 fn a_controlled_recoil_only_spreads_panic_if_caught() {
     let mut w = encounter(false, 1.0);
     w.els[FOE].mode = Mode::Hold;
