@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import * as PIXI from '../vendor/pixi.min.mjs';
-import { createUI } from '../ui.js';
+import { createUI, firedLastTickLabel } from '../ui.js';
 import { createRenderSchedule } from '../render-schedule.js';
 
-function fixture(t) {
+function fixture(t, stride = 12) {
   let now = 0;
   t.mock.method(performance, 'now', () => now);
   const state = { selected: -1, meta: { width: 1000, height: 500 } };
@@ -17,7 +17,7 @@ function fixture(t) {
   };
   globalThis.window = new EventTarget();
   globalThis.document = Object.assign(new EventTarget(), {
-    body: { appendChild(el) { if (el.id === 'minimap') state.map = el; } },
+    body: { appendChild(el) { if (el.id === 'minimap') state.map = el; if (el.id === 'tip') state.tip = el; } },
     getElementById: () => null,
     createElement: () => Object.assign(new EventTarget(), { style: {}, getContext: kind => kind === '2d' ? ctx : null }),
   });
@@ -26,15 +26,38 @@ function fixture(t) {
   const cam = { x: 200, y: 100, s: 1 }, screen = { width: 800, height: 400 };
   const canvas = Object.assign(new EventTarget(), { ownerDocument: document });
   const terrainLayer = { children: [] };
-  const R = new Float32Array([200, 100, 0, 40, 20, 0, 0, 0, 0, 0, 0, 1]);
+  const R = new Float32Array(stride);
+  R.set([200, 100, 0, 40, 20, 0, 0, 0, 0, 0, 0, 1]);
   const ui = createUI(PIXI, {
     app: { screen, canvas }, world, cam, terrainLayer, getMeta: () => state.meta,
     getSelected: () => state.selected, getCol: () => ({ fill: 0x123456 }),
-    render: () => ({ R, n: 1, stride: 12 }),
+    render: () => ({ R, n: 1, stride }),
   });
   const frame = (ms = 200) => { now += ms; ui.frame(); };
   return { ui, canvas, frame, state, glow: world.children[0], R, cam, screen, terrainLayer, markers, views, sources };
 }
+
+test('last-tick fire uses the selected row and cannot be inferred from legacy data', () => {
+  const R = new Float32Array(54);
+  R[12] = 2; R[26] = 1; // In a legacy row +26 is the next unit's X.
+  assert.equal(firedLastTickLabel(R, 0, 26), 'Unavailable');
+  assert.equal(firedLastTickLabel(R, 0, 27), 'Yes');
+  assert.equal(firedLastTickLabel(R, 27, 27), 'No');
+});
+
+test('hover shows the last fire phase separately from the current action and target', t => {
+  const { state, canvas, R, frame } = fixture(t, 27);
+  state.meta.els = [{ name: 'Unit', type: 'Infantry', cmd: 0, men0: 100 }];
+  state.meta.cmds = [{ name: 'Wing' }];
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0 });
+  canvas.dispatchEvent(Object.assign(new Event('pointermove'), { clientX: 200, clientY: 100 }));
+  R[12] = 2; R[25] = 1; R[26] = 0;
+  frame();
+  assert.match(state.tip.innerHTML, /Firing[\s\S]*Fired last tick<\/span><b>No/);
+  R[12] = 0; R[25] = -1; R[26] = 1;
+  frame();
+  assert.match(state.tip.innerHTML, /Idle[\s\S]*Fired last tick<\/span><b>Yes/);
+});
 
 test('selection blur hides when unused and a stationary pulse reuses the outline', t => {
   const { frame, state, glow, R, cam, screen } = fixture(t);

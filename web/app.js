@@ -12,7 +12,7 @@ import { prepareTerrain, renderTerrain } from './terrain.js';
 import { prepareAtlas } from './atlas.js';
 import { createFx, fireTarget } from './fx.js';
 import { Motion, PlaybackClock } from './playback.js';
-import { createUI } from './ui.js';
+import { createUI, firedLastTickLabel } from './ui.js';
 import { createRanks, rankStep, updateParticles } from './ranks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -840,6 +840,7 @@ function updateSidePanel() {
     const pct = (v, col = 'var(--acc)') => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v * 100)).toFixed(0)}%;background:${col}"></i></div>`;
     $('inspect').innerHTML = `<div class="sidecard sel"><div class="sh"><span class="sw" style="background:${css(C.fill)};border-color:${css(C.edge)}"></span><b>${e.name}</b></div><div class="mut">${e.type} · ${e.cmd}${e.leader ? ' — ' + e.leader : ''}</div>
      <div class="stats"><span>Men</span><b>${fmt(e.men)} / ${fmt(e.men0)}</b><span>State</span><b>${e.state}</b><span>Action</span><b>${e.act}</b><span>Order</span><b>${e.mode}</b><span>Formation</span><b>${e.formation}</b><span>Target</span><b>${e.target || '–'}</b></div>
+     <div class="stats"><span>Fired last tick</span><b>${firedLastTickLabel(snapshot.R, selected * stride, stride)}</b></div>
      <div class="meters"><span>Morale</span>${pct(e.morale)}<span>Cohesion</span>${pct(e.cohesion)}<span>Fatigue</span>${pct(e.fatigue, '#c98b52')}<span>Suppression</span>${pct(Math.min(1, e.suppression), '#c96052')}</div>
      <div class="note">quality ${e.quality.toFixed(2)} · experience ${e.experience.toFixed(2)} · discipline ${e.discipline.toFixed(2)} · ammo ${(e.ammo[0] ?? 0).toFixed(2)}</div></div>`;
   } else $('inspect').innerHTML = '';

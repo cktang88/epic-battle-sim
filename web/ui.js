@@ -1,6 +1,13 @@
 // Readability layer: hover tooltip, a glow on the selected unit, a minimap, and eased camera moves
 // (minimap clicks, double-click to zoom). Rendering and UI only.
 
+// A unit can change action or lose its target after the fire phase. Older
+// element rows stop at +25 and have no independent record of that phase.
+export function firedLastTickLabel(R, offset, stride) {
+  const flag = stride > 26 ? R[offset + 26] : undefined;
+  return flag === 1 ? 'Yes' : flag === 0 ? 'No' : 'Unavailable';
+}
+
 export function createUI(PIXI, ctx) {
   const { app, world, cam, applyCam, getMeta, getCol, getSelected, select, render, terrainLayer } = ctx;
   const css = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0');
@@ -96,6 +103,7 @@ export function createUI(PIXI, ctx) {
       <div style="color:#a3a69f;margin:2px 0 4px">${e.type} · ${meta.cmds[e.cmd].name}</div>
       <div style="display:flex;justify-content:space-between;gap:10px"><span>${men.toLocaleString('en-GB')} / ${Math.round(e.men0).toLocaleString('en-GB')} men</span><b style="color:${STATE_COL[st] || '#ccc'}">${STATE[st] || ''}</b></div>
       <div style="color:#a3a69f">${ACTS[R[o + 12] | 0] || ''}</div>
+      <div style="display:flex;justify-content:space-between;gap:10px"><span>Fired last tick</span><b>${firedLastTickLabel(R, o, stride)}</b></div>
       <div style="color:#a3a69f;font-size:11px;margin-top:3px">Morale</div>${bar(morale, '#e0ac4b')}<div style="color:#a3a69f;font-size:11px">Cohesion</div>${bar(coh, '#7fa6d8')}`;
     tip.style.display = 'block';
     const x = hoverAt[0] + 16, y = hoverAt[1] + 14, w = tip.offsetWidth, h = tip.offsetHeight;

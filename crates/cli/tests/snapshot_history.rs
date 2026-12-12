@@ -61,6 +61,43 @@ fn snapshots_start_at_deployment_and_include_the_final_tick_once() {
 }
 
 #[test]
+fn snapshots_report_last_tick_fire_independently_of_action() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("snapshot-fire-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    // Both archers see the enemy. Only the first has it within the firing cone.
+    let mut scene: Value = serde_json::from_str(SCENE).unwrap();
+    scene["libraries"] = json!(["medieval"]);
+    scene["era"] = json!("medieval");
+    scene["oob"] = json!([
+        {"id":"bows","name":"Bows","side":"a","doctrine":{"preset":"longbow_archers"},
+         "units":[
+             {"type":"english_longbowman","men":100,"at":[200,350],"facing":0},
+             {"type":"english_longbowman","men":100,"at":[320,350],"facing":0}
+         ]},
+        {"id":"foe","name":"Foe","side":"b",
+         "units":[{"type":"english_man_at_arms","men":100,"at":[200,250],"facing":180}]}
+    ]);
+    fs::write(dir.join("scene.json"), scene.to_string()).unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_battlesim"))
+        .current_dir(&dir)
+        .args(["run", "scene.json", "--seed", "1", "--snap", "run.jsonl", "--snap-every", "2"])
+        .env_remove("BSIM_TUNE")
+        .output().unwrap();
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    let data = fs::read_to_string(dir.join("run.jsonl")).unwrap();
+    let snaps: Vec<Value> = data.lines().map(|s| serde_json::from_str::<Value>(s).unwrap())
+        .filter(|s| s["type"] == "snap").collect();
+    assert!(snaps[0]["els"].as_array().unwrap().iter().all(|e| e["fired"] == false));
+    assert!(snaps.iter().any(|s| {
+        let e = &s["els"];
+        e[0]["fired"] == true && e[1]["fired"] == false && e[1]["a"] == "Firing" && e[1]["tg"] == 2
+    }));
+    fs::remove_file(dir.join("run.jsonl")).unwrap();
+    fs::remove_file(dir.join("scene.json")).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
+
+#[test]
 fn evaluation_keeps_each_reference_with_its_ranked_result() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("eval-history-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
