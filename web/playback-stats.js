@@ -2,7 +2,11 @@
 // parallel, and app.render() returns before the GPU finishes its work.
 export class PlaybackStats {
   reset() {
-    this.start = null;
+    this.since = this.start = null;
+    this.clearSamples();
+  }
+
+  clearSamples() {
     this.sim = this.response = this.scene = this.submit = 0;
     this.requests = this.scenes = this.renders = 0;
   }
@@ -11,7 +15,7 @@ export class PlaybackStats {
 
   tick(now, t) {
     if (this.start === null) {
-      this.start = now;
+      this.since = this.start = now;
       this.t = t;
       return;
     }
@@ -25,15 +29,18 @@ export class PlaybackStats {
       sceneMs: this.scenes ? this.scene / this.scenes : null,
       submitMs: this.renders ? this.submit / this.renders : null,
     };
-    this.reset();
+    this.clearSamples();
     this.start = now;
     this.t = t;
     return result;
   }
 
-  delivered(sim, response) {
+  delivered(sim, start, end) {
+    // Count requests spanning two reporting windows, but discard requests
+    // that started before a pause, speed change, reload or tab suspension.
+    if (this.since === null || start < this.since) return;
     this.sim += sim;
-    this.response += response;
+    this.response += end - start;
     this.requests++;
   }
 

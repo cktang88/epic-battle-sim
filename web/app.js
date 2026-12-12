@@ -1065,7 +1065,7 @@ function submit(command) {
     const start = timed && performance.now();
     const receive = frame => {
       if (source !== client) return;
-      if (timed && timed === meter && meter.start !== null) meter.delivered(frame.simMs, performance.now() - start);
+      if (timed && timed === meter) meter.delivered(frame.simMs, start, performance.now());
       acceptFrame(frame);
     };
     const result = source.request(request);

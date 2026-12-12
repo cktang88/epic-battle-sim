@@ -6,7 +6,7 @@ test('measure actual sends, playback rate and presentation independently of tick
   const meter = new PlaybackStats();
   meter.tick(5, 20);
   for (let i = 0; i < 100; i++) {
-    if (i % 2 === 0) meter.delivered(8, 11);
+    if (i % 2 === 0) meter.delivered(8, 10 * i + 5, 10 * i + 16);
     if (i % 4 === 0) meter.prepared(4);
     meter.presented(i % 2 ? 1 : 3);
   }
@@ -22,11 +22,22 @@ test('measure actual sends, playback rate and presentation independently of tick
 test('reset excludes pauses, jumps and scenario switches', () => {
   const meter = new PlaybackStats();
   meter.tick(20, 20);
-  meter.delivered(50, 70);
+  meter.delivered(50, 30, 100);
   meter.reset();
   assert.equal(meter.tick(4000, 0), undefined);
-  meter.delivered(2, 4);
+  meter.delivered(900, 200, 4001); // delivered after resume, sent before reset
+  meter.delivered(2, 4010, 4014);
   const sample = meter.tick(5000, 60);
   assert.equal(sample.speed, 60);
   assert.equal(sample.simMs, 2);
+});
+
+test('a normal reporting boundary keeps an in-flight response', () => {
+  const meter = new PlaybackStats();
+  meter.tick(0, 0);
+  meter.tick(1000, 60);
+  meter.delivered(7, 995, 1004);
+  const sample = meter.tick(2000, 120);
+  assert.equal(sample.responseMs, 9);
+  assert.equal(sample.simMs, 7);
 });
