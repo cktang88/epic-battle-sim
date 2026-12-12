@@ -247,21 +247,55 @@ fn a_blocked_waypoint_cannot_put_fire_ahead_of_the_men() {
     }
 }
 
+fn mounted_screen(line_x: f32) -> World {
+    let mut spec = fixture(line_x, 500, 800);
+    spec["oob"][0]["initial"]["kind"] = "attack".into();
+    for (i, ty, form, men) in [(0usize, "numidian_cav", "cav_loose", 500), (2, "roman_cav", "cav_line", 530)] {
+        let unit = &mut spec["oob"][i]["units"][0];
+        unit["type"] = ty.into();
+        unit["formation"] = form.into();
+        unit["ranks"] = 18.into();
+        unit["men"] = men.into();
+    }
+    let mut w = world(spec);
+    w.tun.skirm_advance_k = 2.0;
+    w
+}
+
+#[test]
+fn a_mounted_screen_stopped_by_a_line_no_longer_looks_like_it_is_closing() {
+    let mut w = mounted_screen(1000.);
+    // Isolate velocity from visibility, and refresh perception on every tick.
+    w.tun.screen_k = 0.;
+    w.tun.perceive_every = 1;
+    for _ in 0..25 {
+        w.step();
+    }
+    assert!(w.els[2].threat_cav < 600., "the approaching riders should be noticed");
+    for _ in 25..200 {
+        w.step();
+    }
+    let e = &w.els[0];
+    assert!(e.charge.is_none());
+    assert!((120.0..600.0).contains(&e.obb().gap(&w.els[2].obb())));
+    assert_ne!(e.ph.causes & (battlesim::phys::Cause::Lattice as u32), 0);
+    let net = e.pos - e.ph.p0;
+    assert!(net.len() < 0.05);
+    assert!((e.vel * w.dt).dist(net) < 1e-3, "reported {:?}, moved {:?}", e.vel, net);
+    w.rebuild_grid();
+    w.perceive();
+    assert!(w.els[2].threat_cav >= 600., "the blocked riders still appear to approach");
+    // At exactly the same positions a real approach must still be visible.
+    w.els[0].vel = (w.els[2].pos - w.els[0].pos).norm();
+    w.perceive();
+    assert!(w.els[2].threat_cav < 600.);
+}
+
 #[test]
 fn mounted_screen_throws_only_from_reachable_ground() {
     let cell = |p: &[f32; 5]| Obb::new(V2::new(p[0], p[1]), p[2], p[3], p[4]);
     for (line_x, blocked) in [(1000., true), (1200., false)] {
-        let mut spec = fixture(line_x, 500, 800);
-        spec["oob"][0]["initial"]["kind"] = "attack".into();
-        for (i, ty, form, men) in [(0usize, "numidian_cav", "cav_loose", 500), (2, "roman_cav", "cav_line", 530)] {
-            let unit = &mut spec["oob"][i]["units"][0];
-            unit["type"] = ty.into();
-            unit["formation"] = form.into();
-            unit["ranks"] = 18.into();
-            unit["men"] = men.into();
-        }
-        let mut w = world(spec);
-        w.tun.skirm_advance_k = 2.0;
+        let mut w = mounted_screen(line_x);
         let target_side = w.els[2].side as usize;
         let range = w.max_range(0);
         let mut threw = false;

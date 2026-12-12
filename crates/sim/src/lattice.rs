@@ -932,6 +932,14 @@ impl World {
                     continue;
                 }
                 let m = self.fit_frame(i, d);
+                // For a loose screen the cells can cancel the march entirely.
+                // Next tick's steering and cavalry threat use the achieved step.
+                if !latb[i] && m.len2() > 0.0 {
+                    let e = &mut self.els[i];
+                    if e.ph.present0 {
+                        e.vel = (e.pos - e.ph.p0) * inv_dt;
+                    }
+                }
                 let l = &mut self.lat;
                 for c in s0..s0 + n {
                     l.sx[c] += m.x;

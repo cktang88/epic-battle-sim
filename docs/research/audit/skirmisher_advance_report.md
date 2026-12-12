@@ -253,3 +253,20 @@ Experimental `skirm_advance_k=2` extends the frame fit to loose javelin
 cavalry. The infantry detour and retirement rules still apply only to foot.
 The mounted test checks range and movement with an open route. It leaves
 finding a way round the closed line as a separate question.
+
+### Speed after the position correction
+
+At `9c7bca9` the blocked riders still appeared to be approaching after
+their cells stopped. At 200 s the body reported 2.05 m/s toward the
+opposition, while its centre moved only 0.00385 m sideways in one second.
+That difference was enough to trigger a cavalry warning at a 284 m gap.
+
+When the lattice corrects a loose screen's position, its velocity now
+comes from the displacement over that tick. The change applies to the
+infantry trial and to javelin horse at level 2. The [test](../../../crates/sim/tests/skirm_advance.rs)
+checks detection during the approach, no warning while pinned and renewed
+detection for a 1 m/s approach from exactly the same position. It sets
+`screen_k=0` and `perceive_every=1` to isolate movement from visibility.
+
+The stationary reserve timings above date from `46fc18f` and the moving
+reserve timings from `f5ece83`. Both predate the velocity correction.
