@@ -366,7 +366,8 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
         D[o4] = r; D[o4 + 1] = gg; D[o4 + 2] = bb;
       }
     }
-    g.putImageData(img, 0, 0);
+    // Pixel buffers already use tile coordinates, including on native Canvas.
+    g.save(); g.resetTransform(); g.putImageData(img, 0, 0); g.restore();
   }
 
   // ---- 2b. hedgerows round crop and plough features (uneven, with gaps and hedgerow trees)
