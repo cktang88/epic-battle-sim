@@ -252,6 +252,9 @@ and falls outside both the formed-friend and fugitive-enemy overlap checks.
 
 `flee_clear_k=2` lets overlapping close-order horse in flight draw apart outside melee.
 Each attempts half the missing lateral separation, using positions at the start of the tick.
+Check `formed_order()` for both groups before the movement loop. Open order is excluded
+even with narrow files. Groups changing formation wait through the tick that completes
+the change, so reversing their processing order cannot change eligibility.
 They can take an oblique of up to 45° at their usual pace or walk sideways inside a refuge.
 They keep their existing route if ground is blocked, the clear run shortens or the new
 heading closes faster on an enemy. This is a geometric estimate. Polybius 3.116 describes

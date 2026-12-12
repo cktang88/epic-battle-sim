@@ -83,14 +83,19 @@ fn separate_riders_in_open_ground_keep_their_paths() {
     }
 }
 
-// Inside a refuge the horses should walk clear on the available side, then stop.
-fn camp(n: usize, west: bool, east: bool, enemy: bool) -> (f32, f32) {
+fn shared_refuge(n: usize) -> (World, V2) {
     let mut w = field(n, 650.0, 24.0, 2.0);
     let centre = V2::new(1010.0, 1510.0);
     w.sides[0].refuge = Some((centre, 150.0, false));
     for e in &mut w.els[..n] {
         e.pos = centre;
     }
+    (w, centre)
+}
+
+// Inside a refuge the horses should walk clear on the available side, then stop.
+fn camp(n: usize, west: bool, east: bool, enemy: bool) -> (f32, f32) {
+    let (mut w, centre) = shared_refuge(n);
     let cliff = w.reg.terrain_id("cliff").unwrap() as u8;
     for (side, closed) in [(-1.0, west), (1.0, east)] {
         if closed {
@@ -143,4 +148,45 @@ fn only_use_the_open_flank() {
 #[test]
 fn blocked_on_both_sides_stay_put() {
     assert_eq!(camp(2, true, true, false).1, 0.0);
+}
+
+#[test]
+fn open_order_is_excluded_even_with_narrow_files() {
+    for i in 0..2 {
+        let (mut w, centre) = shared_refuge(2);
+        let open = w.reg.formation("open_order").unwrap();
+        assert!(w.reg.formations[open].file_w < 2.0 && w.reg.formations[open].open);
+        let mut e = w.els[i].clone();
+        e.form = open;
+        e.form_target = open;
+        w.recompute_dims(&mut e);
+        w.els[i] = e;
+        w.rebuild_grid();
+        w.step();
+        assert!(w.els[..2].iter().all(|e| e.pos == centre));
+    }
+}
+
+#[test]
+fn both_riders_wait_for_a_full_tick_in_close_order() {
+    // Complete the change before or after the other group moves. Neither
+    // group should act on a footprint from the previous formation.
+    for i in 0..2 {
+        let (mut w, centre) = shared_refuge(2);
+        w.rebuild_grid();
+        for name in ["cav_loose", "cav_line"] {
+            let target = w.reg.formation(name).unwrap();
+            w.els[i].form_target = target;
+            w.els[i].form_left = -1.0;
+            w.step();
+            assert!(w.els[i].form_left > 0.0);
+            assert!(w.els[..2].iter().all(|e| e.pos == centre));
+            w.els[i].form_left = w.dt; // advance to the final step of this change
+            w.step();
+            assert_eq!(w.els[i].form, target);
+            assert!(w.els[..2].iter().all(|e| e.pos == centre));
+        }
+        w.step();
+        assert!(w.els[0].pos.x < centre.x && w.els[1].pos.x > centre.x);
+    }
 }

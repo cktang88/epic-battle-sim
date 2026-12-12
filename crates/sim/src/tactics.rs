@@ -108,9 +108,9 @@ impl World {
     // (flee_clear_k 2) Two close-order mounted crowds may temporarily mix on a tight turn.
     // Let the two sides of that overlap open out as ground becomes available.
     // Work from tick-start centres so a body moved first gets no preference.
-    pub(crate) fn spread_riders(&self, i: usize, away: V2, stopped: bool) -> Option<V2> {
+    pub(crate) fn spread_riders(&self, i: usize, away: V2, stopped: bool, eligible: &[bool]) -> Option<V2> {
         let e = &self.els[i];
-        if e.kind != Kind::Cavalry || e.melee_any || !e.ph.fleeing0 || self.reg.formations[e.form].file_w >= 2.0 {
+        if !eligible[i] || e.melee_any {
             return None;
         }
         let side = away.perp();
@@ -121,8 +121,7 @@ impl World {
         self.grid.query(me.c, me.radius(), |j| {
             let j = j as usize;
             let o = &self.els[j];
-            if i == j || o.side != e.side || o.kind != Kind::Cavalry || !o.ph.fleeing0 || !self.fugitive_crowd(j)
-                || o.feigning || self.reg.formations[o.form].file_w >= 2.0 {
+            if i == j || !eligible[j] || o.side != e.side {
                 return;
             }
             let other = Obb::new(o.ph.p0, o.ph.f0, o.ph.w0, o.ph.d0);
