@@ -2041,7 +2041,7 @@ impl World {
                             }
                         }
                     }
-                    if let Some((j, _)) = best {
+                    if let Some((j, _)) = best.filter(|&(j, _)| !self.pursuit_step_blocked(i, j as usize, true)) {
                         {
                             let e = &mut self.els[i];
                             e.act = Act::Pursuing;
@@ -2068,7 +2068,9 @@ impl World {
                 let gated = self.tun.pursuit_gate_k > 0.0 && o.state.fleeing() && (self.els[i].pursue_spent || self.pursuit_halted(i));
                 // (refuge_safe_k) fugitives inside their own camp are not followed into it
                 let gated = gated || (self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize));
-                if o.state.fleeing() && d < 120.0 && !spent && !gated && self.els[i].act != Act::Pursuing && !matches!(kind, Kind::Artillery | Kind::Engine) {
+                if o.state.fleeing() && d < 120.0 && !spent && !gated && self.els[i].act != Act::Pursuing
+                    && !matches!(kind, Kind::Artillery | Kind::Engine) && !self.pursuit_step_blocked(i, j as usize, false)
+                {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
                     // obedience of the commander to the order he was given (scenario leader spec)
@@ -2136,23 +2138,9 @@ impl World {
                     // the Pompeian camp taken only when Caesar urged his men on)
                     o.active() && o.state.fleeing() && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(t as usize))
                 }).unwrap_or(false);
-                let free = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Free));
                 let far = e.pos.dist(e.pursue_origin) > self.pursuit_limit(i) || (e.army_pursuit && self.env.light <= 0.0);
                 // pursuers check before a fresh, formed enemy line (they will not run onto bayonets in disorder)
-                let mut fresh_ahead = false;
-                {
-                    let (pos, side, cav) = (e.pos, e.side, matches!(kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant));
-                    let r = if cav { 60.0 } else { 90.0 };
-                    let els = &self.els;
-                    self.grid.query(pos, r, |id| {
-                        let o = &els[id as usize];
-                        if o.side != side && o.active() && !o.state.fleeing() && o.cohesion > 0.55 && o.morale > 0.45 {
-                            if o.obb().gap(&els[i].obb()) < r {
-                                fresh_ahead = true;
-                            }
-                        }
-                    });
-                }
+                let fresh_ahead = self.fresh_line_at(i, self.obb_of(i));
                 // (pursuit_gate_k) its quarry gone (rallied, surrendered, off the field), a pursuer
                 // goes on after the next fugitive at hand as one pursuit, its distance counted from
                 // where the pursuit set out, instead of halting and setting out afresh
@@ -3631,20 +3619,33 @@ impl World {
     /// horses.
     pub(crate) fn pursuit_halted(&self, i: usize) -> bool {
         let e = &self.els[i];
-        if e.fatigue > 0.85 || e.blown > 0.95 {
-            return true;
+        e.fatigue > 0.85 || e.blown > 0.95 || self.fresh_line_at(i, self.obb_of(i))
+    }
+
+    /// Horse just outside the check distance can otherwise start a chase, cross
+    /// it in one stride, turn back to orders and immediately start again.
+    fn pursuit_step_blocked(&self, i: usize, quarry: usize, army: bool) -> bool {
+        if self.tun.pursuit_gate_k <= 0.0 || self.els[i].kind != Kind::Cavalry {
+            return false;
         }
-        let (pos, side) = (e.pos, e.side);
+        let mut next = self.obb_of(i);
+        next.c += self.cavalry_pursuit_step(i, quarry, army);
+        self.fresh_line_at(i, next)
+    }
+
+    fn fresh_line_at(&self, i: usize, me: Obb) -> bool {
+        let e = &self.els[i];
         let r = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) { 60.0 } else { 90.0 };
-        let mut fresh = false;
-        let me = self.obbs[i];
-        self.grid.query(pos, r, |id| {
+        // The grid pads for the other body's radius only. A rider's check
+        // must also cover its own footprint and a gap along both box axes,
+        // even if the next stride puts the line in another grid cell.
+        let search = if e.kind == Kind::Cavalry && self.tun.pursuit_gate_k > 0.0 {
+            me.radius() + std::f32::consts::SQRT_2 * r
+        } else { r };
+        self.grid.query_any(me.c, search, |id| {
             let o = &self.els[id as usize];
-            if o.side != side && o.active() && !o.state.fleeing() && o.cohesion > 0.55 && o.morale > 0.45 && self.obbs[id as usize].gap(&me) < r {
-                fresh = true;
-            }
-        });
-        fresh
+            o.side != e.side && o.active() && !o.state.fleeing() && o.cohesion > 0.55 && o.morale > 0.45 && self.obb_of(id as usize).gap(&me) < r
+        })
     }
 
     /// How far body `p` pursues from where it set out: an ordered (limited) pursuit 500 m, a free

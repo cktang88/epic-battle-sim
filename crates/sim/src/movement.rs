@@ -14,12 +14,92 @@ const CANTER_MPS: f32 = 6.0;
 // The same estimate used for the ride out in a wing pursuit.
 const CANTER_WIND: f32 = 0.25;
 
+const GALLOP_M: f32 = 150.0;
+const ABOUT_FACE_RAD: f32 = 1.9;
+const ABOUT_FACE_SPEED: f32 = 0.3;
+
+fn mounted_charge_pace(e: &Element, gap: f32, pursuit_canter: bool) -> u8 {
+    if e.walk_up > 0.0 {
+        0
+    } else if (gap < GALLOP_M || pursuit_canter) && e.blown < 0.9 { 2 } else { 1 }
+}
+
+fn terrain_look(e: &Element) -> f32 {
+    e.depth * 0.5 + 3.0
+}
+
+fn ground_speed(speed: f32, cost: f32, slope_factor: f32) -> f32 {
+    speed / cost.max(0.3) * slope_factor
+}
+
 struct TurnStep {
     facing_before: f32,
     about_cost: f32,
 }
 
 impl World {
+    fn speed_at_pace(&self, i: usize, pace: u8, mounted: bool, canter: bool) -> f32 {
+        let e = &self.els[i];
+        let ut = &self.reg.unit_types[e.ut];
+        let f = &self.reg.formations[e.form];
+        let mut speed = match pace {
+            0 => ut.walk,
+            1 => ut.walk * 1.44, // quick step 108 vs ordinary 75 paces/min
+            _ => ut.run,
+        };
+        let fleeing = e.state.fleeing() && !e.feigning;
+        // Out of reach, a mounted fugitive has already selected a walk above.
+        if fleeing && (!mounted || pace == 2) {
+            speed = ut.run * if mounted { 0.6 } else { 0.85 };
+        } else if e.act == Act::Pursuing && !matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && self.tun.foot_pursuit_k > 0.0 {
+            // foot chasing foot runs no faster than the men it chases, who have thrown away
+            // shields and packs: it cuts down only those slowed, blocked or spent. The killing in
+            // a rout is the horsemen's (du Picq, Battle Studies; Austerlitz bug hunt: formed
+            // Allied foot outran French fugitives and did a third of the French losses)
+            speed = ut.run * 0.85;
+        }
+        if pace == 2 && !mounted {
+            // running draws on a reserve that fatigue depletes: spent men can only walk
+            let run = speed;
+            let walk = ut.walk * if fleeing { 1.1 } else { 1.0 };
+            speed = walk + (run - walk).max(0.0) * (1.0 - e.fatigue).max(0.0).dpowf(1.5);
+            speed *= f.speed.max(0.05).max(if fleeing { 0.8 } else { 0.0 });
+        } else {
+            speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
+        }
+        if canter {
+            speed = speed.min(CANTER_MPS.max(ut.walk * 1.44));
+        }
+        if mounted && e.blown > 0.8 {
+            speed = speed.min(ut.walk * 1.6);
+        }
+        if e.state == MState::Shaken && !fleeing {
+            speed *= 0.9;
+        }
+        speed
+    }
+
+    /// Nominal opening stride toward a fugitive, before collision or deflection.
+    /// A formed about-face leaves the same footprint but costs most of the step.
+    pub(crate) fn cavalry_pursuit_step(&self, i: usize, quarry: usize, army: bool) -> V2 {
+        let e = &self.els[i];
+        let to = self.els[quarry].pos - e.pos;
+        let dir = to.norm();
+        let gap = e.obb().gap(&self.els[quarry].obb());
+        // A voluntary start is already within galloping distance.
+        let pace = mounted_charge_pace(e, gap, army);
+        let mut speed = self.speed_at_pace(i, pace, true, army && pace == 2 && gap >= GALLOP_M);
+        let probe = e.pos + dir * terrain_look(e);
+        let cost = self.terrain.move_cost(probe, e.kind, false, true, self.env.wet);
+        let slope = self.terrain.slope_along(e.pos, dir);
+        speed = ground_speed(speed, cost, Terrain::slope_factor(slope, e.kind));
+        let f = &self.reg.formations[e.form];
+        if !f.all_round && f.file_w < 2.0 && wrap_angle(dir.bearing() - e.facing).abs() > ABOUT_FACE_RAD {
+            speed *= ABOUT_FACE_SPEED;
+        }
+        dir * (speed * self.dt).min(to.len())
+    }
+
     /// Stake-carrying units that stand still out of contact plant a band of stakes just before their
     /// front (cells repainted as `stakes` terrain), once per halt.
     fn plant_stakes(&mut self) {
@@ -319,9 +399,7 @@ impl World {
                         let pace = if matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) {
                             // (army_pursuit_k) horse riding down a beaten army keeps a canter between
                             // its gallops (see `canter` below)
-                            if e.walk_up > 0.0 {
-                                0
-                            } else if (d < 150.0 || pursuit_canter) && e.blown < 0.9 { 2 } else { 1 }
+                            mounted_charge_pace(e, d, pursuit_canter)
                         } else if d < self.tun.inf_charge_dist || e.act == Act::Pursuing {
                             2
                         } else {
@@ -405,46 +483,14 @@ impl World {
             };
             let mounted = f.mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             let tracked = false;
-            let mut speed = match pace {
-                0 => ut.walk,
-                1 => ut.walk * 1.44, // quick step 108 vs ordinary 75 paces/min
-                _ => ut.run,
-            };
-            let fleeing = e.state.fleeing() && !e.feigning;
-            // Out of reach, a mounted fugitive has already selected a walk above.
-            if fleeing && (!mounted || pace == 2) {
-                speed = ut.run * if mounted { 0.6 } else { 0.85 };
-            } else if e.act == Act::Pursuing && !matches!(e.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && self.tun.foot_pursuit_k > 0.0 {
-                // foot chasing foot runs no faster than the men it chases, who have thrown away
-                // shields and packs: it cuts down only those slowed, blocked or spent. The killing in
-                // a rout is the horsemen's (du Picq, Battle Studies; Austerlitz bug hunt: formed
-                // Allied foot outran French fugitives and did a third of the French losses)
-                speed = ut.run * 0.85;
-            }
-            if pace == 2 && !mounted {
-                // running draws on a reserve that fatigue depletes: spent men can only walk
-                let run = speed;
-                let walk = ut.walk * if fleeing { 1.1 } else { 1.0 };
-                speed = walk + (run - walk).max(0.0) * (1.0 - e.fatigue).max(0.0).dpowf(1.5);
-                speed *= f.speed.max(0.05).max(if fleeing { 0.8 } else { 0.0 });
-            } else {
-                speed *= f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
-            }
             // (ha_evade) horse archers keeping their distance from foot need only a canter (~6 m/s,
             // 4.4-7.5: horses.md), twice a running legionary's pace and a gait a horse keeps up for
             // many minutes; galloping away each time foot comes on would blow the horses within
             // three minutes (gallop_blow_s) and leave them to be caught at a walk
             let canter = (self.tun.ha_evade > 0.0 && e.act == Act::Evading && pace == 2 && self.horse_archer_kind(i, false) && !self.ha_cav_near(i))
-                || (pursuit_canter && pace == 2 && e.charge.map(|t| e.obb().gap(&self.els[t as usize].obb()) >= 150.0).unwrap_or(false));
-            if canter {
-                speed = speed.min(CANTER_MPS.max(ut.walk * 1.44));
-            }
-            if mounted && e.blown > 0.8 {
-                speed = speed.min(ut.walk * 1.6);
-            }
-            if e.state == MState::Shaken && !fleeing {
-                speed *= 0.9;
-            }
+                || (pursuit_canter && pace == 2 && e.charge.map(|t| e.obb().gap(&self.els[t as usize].obb()) >= GALLOP_M).unwrap_or(false));
+            let fleeing = e.state.fleeing() && !e.feigning;
+            let mut speed = self.speed_at_pace(i, pace, mounted, canter);
             let Some(dest) = dest else {
                 // stationary: turn to goal facing / target
                 let face_to = match e.target {
@@ -608,7 +654,7 @@ impl World {
             }
             let dir = to * (1.0 / dist);
             // terrain & slope
-            let look = e.depth * 0.5 + 3.0;
+            let look = terrain_look(e);
             // At a turn, the next step ends at the corner even when the
             // usual look ahead would fall on the cliff beyond it.
             let probe = e.pos + dir * if corner { look.min(dist) } else { look };
@@ -683,7 +729,7 @@ impl World {
                 }
             }
             let e = &self.els[i];
-            speed = speed / cost_used.max(0.3) * sf;
+            speed = ground_speed(speed, cost_used, sf);
             // Men under a march or quick-step order keep to an effort they can sustain, not to a
             // speed: on soft ground, uphill and under heavy armour they slow down until the energy
             // cost falls back to it (self_paced_effort.md). A charge is near-maximal effort: the ground
@@ -758,7 +804,7 @@ impl World {
                 // (klisis_k) a deep body faces to the flank by files where it stands
                 self.klisis(i, sg);
                 speed *= 0.3;
-            } else if diff > 1.9 && !all_round {
+            } else if diff > ABOUT_FACE_RAD && !all_round {
                 // formed body: about-face (each man turns in place) costs a moment, not a wheel
                 if crate::dbg_env("BSIM_DEBUG_EL").map(|n| n == e.name).unwrap_or(false) {
                     eprintln!("about-face t={:.0} {} act={:?} mode={:?} dest=({:.0},{:.0}) contacts={}", self.t, e.name, e.act, e.mode, dest.x, dest.y, e.contacts.len());
@@ -769,7 +815,7 @@ impl World {
                 if let Some(turn) = turns.get_mut(i) {
                     turn.about_cost = before - e.cohesion;
                 }
-                speed *= 0.3;
+                speed *= ABOUT_FACE_SPEED;
             } else if !all_round && !loose && (e.melee_any || !e.contacts.is_empty()) {
                 // a close-order body locked in hand contact cannot wheel: the pivot flank is held
                 // by the enemy and the outer files cannot march round (Polybius 18.30.4, the
