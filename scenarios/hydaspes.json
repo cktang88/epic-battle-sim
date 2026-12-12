@@ -933,7 +933,9 @@
    "at": "07:05",
    "to": "mac_alex",
    "order": {
-    "kind": "attack",
+    "kind": "move",
+    "deploy": "line",
+    "facing": 180,
     "target": [
      2100,
      1620
@@ -953,7 +955,9 @@
    "at": "07:05",
    "to": "mac_horsearch",
    "order": {
-    "kind": "attack",
+    "kind": "move",
+    "deploy": "line",
+    "facing": 180,
     "target": [
      1800,
      1560
