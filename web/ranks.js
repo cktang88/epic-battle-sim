@@ -4,11 +4,13 @@
 
 // Each container uses a prefix of its particle pool. A few entering or leaving
 // the viewport should only change the tail, even with tens of thousands visible.
-export function updateParticles(pc, pool, count) {
-  const children = pc.particleChildren;
-  if (children.length > count) children.length = count;
-  for (let i = children.length; i < count; i++) children.push(pool[i]);
-  pc.update();
+export function updateParticles(pc, pool, count, fixedStaticAttributes = false) {
+  const children = pc.particleChildren, before = children.length;
+  if (before > count) children.length = count;
+  for (let i = before; i < count; i++) children.push(pool[i]);
+  // Pixi streams the dynamic attributes every draw. Ranks and cells keep
+  // the same UVs per slot, so their static buffer only needs to grow.
+  if (!fixedStaticAttributes || count > before) pc.update();
 }
 
 // Use the same packed slots for interpolated motion and rank ticks.
@@ -44,7 +46,7 @@ export function createRanks(PIXI, layer) {
       p.tint = C ? (st === 3 || st === 5 ? C.rankRouting : C.rank) : 0xdddddd;
       p.alpha = 0.95;
     }
-    updateParticles(pc, pool, j);
+    updateParticles(pc, pool, j, true);
   }
   return { update };
 }

@@ -573,7 +573,7 @@ function draw() {
     }
   }
   cues.flush();
-  updateParticles(blobPC, blobPool, nb);
+  updateParticles(blobPC, blobPool, nb, true);
   if (opts.arrows && !close) drawArrows(R, n, stride, s);
   drawLabels(R, n, stride, s, close, overview);
   drawDots(close);

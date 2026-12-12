@@ -16,7 +16,12 @@ for (const [name, Pipe, properties] of [
   test(`${name} refresh packed attributes and draw only visible quads`, t => exercise(t, Pipe, properties));
 }
 
-function exercise(t, Pipe, dynamicProperties) {
+for (const [name, Pipe] of [['WebGL', PIXI.GlParticleContainerPipe], ['WebGPU', PIXI.GpuParticleContainerPipe]]) {
+  test(`${name} cells and ranks reuse UVs as the visible prefix moves or shrinks`,
+    t => exercise(t, Pipe, { ...figures, uvs: false }, true));
+}
+
+function exercise(t, Pipe, dynamicProperties, fixedUVs = false) {
   const atlas = new PIXI.TextureSource({ width: 16, height: 8 });
   const textures = [0, 8].map(x => new PIXI.Texture({ source: atlas, frame: new PIXI.Rectangle(x, 0, 8, 8) }));
   const pool = Array.from({ length: 5 }, () => new PIXI.Particle({ texture: textures[0], anchorX: 0.5 }));
@@ -78,20 +83,23 @@ function exercise(t, Pipe, dynamicProperties) {
   for (const [frame, count] of [2, 2, 5, 1, 0, 3].entries()) {
     for (let i = 0; i < count; i++) {
       const p = pool[i];
-      p.texture = textures[(i + frame) % 2];
+      p.texture = textures[fixedUVs ? 1 : (i + frame) % 2];
       p.x = frame * 10 + i;
       p.scaleX = frame + 1;
       p.rotation = (frame + i) / 8;
       p.tint = frame % 2 ? 0x112233 : 0x8899aa;
     }
-    updateParticles(pc, pool, count);
+    const before = pc.particleChildren.length;
+    const uv = packed.geometry.attributes.aUV.buffer, previousUpload = uv._updateID;
+    updateParticles(pc, pool, count, fixedUVs);
     pipe.execute(pc);
+    if (fixedUVs) assert.equal(uv._updateID !== previousUpload, count > before, `UV upload at frame ${frame}`);
     for (let i = 0; i < count; i++) {
       const first = 4 * i;
       assert.equal(attribute('aPosition', first), pool[i].x);
       assert.equal(attribute('aRotation', first), pool[i].rotation);
       assert.equal(attribute('aVertex', first), -4 * pool[i].scaleX);
-      assert.equal(attribute('aUV', first), ((i + frame) % 2) / 2);
+      assert.equal(attribute('aUV', first), fixedUVs ? 0.5 : ((i + frame) % 2) / 2);
       assert.equal(attribute('aColor', first), pool[i].color >>> 0);
     }
   }

@@ -27,6 +27,7 @@ test('mid-zoom ranks keep the same soldiers while panning and hide stale particl
   t.after(() => layer.destroy({ children: true }));
   const ranks = ranksFor(layer);
   const [pc] = layer.children;
+  const repack = t.mock.method(pc, 'update');
   const colors = [{ rank: 0x11aa11, rankRouting: 0x225522 }, { rank: 0x338833, rankRouting: 0x447744 }];
   const owners = new Float32Array(13);
   owners[4] = 1;
@@ -46,12 +47,15 @@ test('mid-zoom ranks keep the same soldiers while panning and hide stale particl
   const first = pc.particleChildren.slice();
   assert.deepEqual(first.map(p => p.tint), [0x11aa11, 0x447744, 0x225522, 0xdddddd]);
   assert.deepEqual(draw(1, 9), [4, 8]);
+  assert.deepEqual(draw(5, 12), [8, 12]);
   assert.deepEqual(draw(0, 12, -1, 1), [8]);
   const [p] = pc.particleChildren;
   assert.equal(p, first[0]);
   assert.deepEqual([p.y, p.rotation, p.tint], [0, 1, 0x225522]);
   assert.deepEqual(draw(20, 30), []);
+  assert.equal(repack.mock.callCount(), 1);
   assert.deepEqual(draw(0, 12, -2, 2, 0.8), [0, 6, 12]);
+  assert.equal(repack.mock.callCount(), 2);
   for (const [i, particle] of pc.particleChildren.entries()) assert.equal(particle, first[i]);
   ranks.update(false);
   assert.equal(pc.visible, false);
