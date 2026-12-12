@@ -232,7 +232,11 @@ fn real_main() {
             if let Some(mut f) = snap.take() {
                 let res = w.evaluate();
                 let s = w.summary();
-                let sides: Vec<_> = s.sides.iter().map(|x| serde_json::json!({"id": x.id, "men0": x.men0, "lost": x.losses, "killed": x.killed, "broke": x.broken_t})).collect();
+                let sides: Vec<_> = s.sides.iter().zip(&w.sides).map(|(x, sd)| serde_json::json!({
+                    "id": x.id, "men0": x.men0, "lost": x.losses, "killed": x.killed, "broke": x.broken_t,
+                    "wounded": x.wounded, "captured": x.captured, "dispersed": x.dispersed,
+                    "surrender_killed": sd.surrender_killed, "surrender_captured": sd.surrender_captured,
+                })).collect();
                 let cps: Vec<_> = res.iter().map(|r| serde_json::json!({"id": r.id, "grade": r.grade, "pass": r.pass, "value": r.value, "desc": r.desc})).collect();
                 use std::io::Write;
                 writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "winner": s.winner, "sides": sides, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
@@ -255,6 +259,10 @@ fn real_main() {
             }
             for (si, c) in w.cas_cause.iter().enumerate() {
                 println!("  {} casualties by cause: fire {:.0} artillery {:.0} melee {:.0} impact {:.0} pursuit {:.0} trample {:.0} crush {:.0}", w.sides[si].id, c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
+                let side = &w.sides[si];
+                if side.surrender_captured + side.surrender_killed > 0.0 {
+                    println!("    surrender (included in army totals): {:.0} killed and {:.0} captured", side.surrender_killed, side.surrender_captured);
+                }
                 let m = w.melee_stat[si.min(3)];
                 println!("    melee lethality: {:.0} engaged man-min, {:.0} melee cas -> {:.5}/engaged man/min (formed: {:.0} man-min, {:.5}/min)",
                     m[0], m[1], m[1] / m[0].max(1.0), m[2], m[3] / m[2].max(1.0));

@@ -2019,8 +2019,8 @@ impl World {
                 give_up.push((i, cut && self.els[i].contacts.is_empty()));
             }
         }
-        // how many of those who try to surrender are actually taken alive: in antiquity and the
-        // middle ages (outside ransomable nobles) men who threw down their arms were mostly cut down
+        // Scenario-independent assumptions, not measured survival rates
+        // (docs/research/rates_audit.md, R11). Report their effect separately.
         let spared = match self.era {
             Era::Ancient => 0.35,
             Era::Medieval => 0.45,
@@ -2032,10 +2032,7 @@ impl World {
             // Cannae taken); men who throw down their arms in the press are mostly cut down (above)
             let spared = if terms { 1.0 } else { spared };
             let e = &mut self.els[i];
-            e.captured += e.men * spared;
-            e.killed += e.men * (1.0 - spared);
-            e.men = 0.0;
-            e.state = MState::Surrendered;
+            e.surrender(&mut self.sides[e.side as usize], spared);
             let name = e.name.clone();
             self.event("surrender", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name}, cut off and spent, lays down its arms"));
         }

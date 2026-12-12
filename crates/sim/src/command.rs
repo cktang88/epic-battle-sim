@@ -1089,9 +1089,7 @@ impl World {
                 Mode::Leave
             }
             OrderKind::Surrender => {
-                e.captured += e.men;
-                e.men = 0.0;
-                e.state = MState::Surrendered;
+                e.surrender(&mut self.sides[e.side as usize], 1.0);
                 Mode::Hold
             }
         };
