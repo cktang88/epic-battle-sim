@@ -406,6 +406,8 @@ python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-o
 
 The [four-seed comparison of all 15 battles](docs/research/audit/battle_sweep.md)
 traces a score decline to changes in movement, outcomes and recorded casualties.
+The [movement follow-up](docs/research/audit/movement_followup.md) traces
+reversals, blocked detours and delayed orders to individual decisions.
 With `--vs`, the report shows how many points each battle gained or lost from
 winner, army break, casualty and engagement checks. It also recalculates the
 change without winner and break checks, which can share the same evidence.
