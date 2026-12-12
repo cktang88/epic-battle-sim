@@ -2521,7 +2521,7 @@ impl World {
             let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
             // ... or shoots into the line from where it stands, and the line can answer it (fire is a
             // threat to face only for men who can reply: change_front, front_threat)
-            let fire = self.max_range(k) > 0.0 && self.max_range(j) > 0.0 && gap < self.effective_range(j);
+            let fire = gap < self.answerable_fire_range(self.max_range(k), j, gap);
             if !coming && !fire && gap > charge_r {
                 continue;
             }
@@ -2827,7 +2827,7 @@ impl World {
         let turn = self.turn_rate(i).max(1e-3);
         // fire is a threat to face only for a body that can answer it: men who cannot shoot back
         // gain nothing by turning to the guns or the skirmishers (they stand, or go in)
-        let can_reply = self.max_range(i) > 0.0;
+        let reply_range = self.max_range(i);
         let fwd = V2::from_bearing(facing);
         let (my_w, my_mode) = (e.width, e.mode);
         let mut nb: Vec<u32> = Vec::new();
@@ -2845,7 +2845,8 @@ impl World {
             let gap = self.obbs[i].gap(&self.obbs[j]).max(0.0);
             let horse = matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant);
             let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
-            let reach = charge_r.max(if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 });
+            let fire = self.answerable_fire_range(reply_range, j, gap);
+            let reach = charge_r.max(fire);
             let v_close = o.vel.dot((pos - o.pos).norm()).max(0.0);
             // an enemy threatening across its own frontage pins it to that front: it meets him there
             // and does not wheel away to another (Polybius 18.26.4; second fronts are
@@ -2853,7 +2854,7 @@ impl World {
             let rel = o.pos - pos;
             // (front_k) horse at a walk pins only by its fire
             let walking_horse = self.tun.front_k > 0.0 && horse && v_close <= self.reg.unit_types[o.ut].walk;
-            let (reach_p, v_pin) = if walking_horse { (if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 }, 0.0) } else { (reach, v_close) };
+            let (reach_p, v_pin) = if walking_horse { (fire, 0.0) } else { (reach, v_close) };
             if gap < reach_p + v_pin * (std::f32::consts::FRAC_PI_2 / turn) && rel.dot(fwd) > 0.0 && rel.dot(fwd.perp()).abs() <= 0.5 * (my_w + o.width) {
                 pinned = true;
                 break;
@@ -2871,7 +2872,7 @@ impl World {
             // its charge threatens once it comes on (observable closing, not guessed intent)
             // (front_k) horse threatens only when it comes on faster than its own walk (a trot)
             let closing = if self.tun.front_k > 0.0 && horse { v_close > self.reg.unit_types[o.ut].walk } else { v_close > 0.3 };
-            let reach = if closing { reach } else if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
+            let reach = if closing { reach } else { fire };
             let score = gap - reach - v_close * t_turn;
             // (a body halted for a threat keeps it while that enemy is no farther off than when it
             // halted plus its charge run, from where it can still come home: one swinging round to its flank stops closing for a moment, and the march
@@ -3918,7 +3919,7 @@ impl World {
         let e = &self.els[i];
         let (pos, side, width) = (e.pos, e.side, e.width);
         let turn = self.turn_rate(i).max(1e-3);
-        let can_reply = self.max_range(i) > 0.0;
+        let reply_range = self.max_range(i);
         let hf = V2::from_bearing(home);
         let mut best: Option<(f32, f32)> = None;
         let mut nb: Vec<u32> = Vec::new();
@@ -3960,7 +3961,7 @@ impl World {
             // (turn_commit_k) the turn reckoned from the standing front, not this tick's facing
             let from = if self.tun.turn_commit_k > 0.0 { home } else { e.facing };
             let t_turn = wrap_angle(b - from).abs() / turn;
-            let fire = if can_reply && self.max_range(j) > 0.0 { self.effective_range(j) } else { 0.0 };
+            let fire = self.answerable_fire_range(reply_range, j, gap);
             let reach = (if coming { charge_r + v_close * t_turn } else { 0.0 }).max(self.tun.inf_charge_dist).max(fire);
             let score = gap - reach;
             if score < 0.0 && best.map(|x| score < x.0).unwrap_or(true) {
@@ -5039,6 +5040,16 @@ impl World {
             d.lead = sum / n as f32;
         }
         d
+    }
+
+    /// The line considers incoming fire a reason to turn only if it can answer
+    /// this opponent. The nearest enemy can be a different, closer body.
+    fn answerable_fire_range(&self, reply_range: f32, j: usize, gap: f32) -> f32 {
+        if reply_range > 0.0 && gap <= reply_range {
+            self.effective_range(j)
+        } else {
+            0.0
+        }
     }
 
     /// Range at which this element prefers to open fire.
