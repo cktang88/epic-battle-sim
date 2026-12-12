@@ -103,25 +103,6 @@
     "pts": [[1620, 0], [1570, 100], [1550, 200], [1560, 300], [1600, 420], [1590, 520], [1480, 600], [1420, 700], [1310, 800], [1260, 900], [1220, 1000], [1090, 1100], [970, 1200], [940, 1300], [830, 1400], [750, 1500], [720, 1600], [670, 1700], [600, 1800], [520, 1900], [430, 2000], [330, 2100], [218, 2423], [112, 2660], [0, 2679]],
     "width": 60,
     "note": "The Aufidus on the lowest ground nearest the Roman right (docs/research/terrain_sources.md, Cannae, River). Polybius 3.113.3 [V] puts the Roman horse 'close to the river' on the right and Livy 22.47.3 [V] has them shut in 'hinc amnis, hinc peditum acies', so the sources want the river on the horse's right flank. On this ground that is physically impossible: the Roman right (map 1665,1390) stands at 33.2 m and the cavalry ground in front of it (x 1600-1950, y 1390-2100) at 33-42 m, on the terrace 20-30 m above the river's own floodplain (9-12 m; Kromayer's 1912 channel 9.3-13.9 m on the DEM), and a channel along the flank would also have to climb from 33 m to 44 m (y 2200) and 70 m (map south edge). The nearest river-level ground (<= 12.5 m) to the Roman right is 555-570 m off, at map (1250-1270, 1000). The channel is fitted 40 m inside the 12.5 m contour nearest the Roman right (the cut bank at the foot of the escarpment, including the meander scallop at x 1430-1650, y 400-700 under the Roman right's rear), and upstream joins Kromayer's channel (Schlachten-Atlas (1922) Roem. Abt. Blatt 6 [V], digitised) at map (330, 2100). At the lines it runs 700-800 m west of the Roman right (Kromayer's sheet: 500-600 m, on the DEM's 15-16 m lower slope, ~100-150 m registration error). [S]/[U]: the 216 BC course is not known (Daly, The Thirsty Gargoyle 2013 [S]). Was a straight line at x 1590-1640 along the Roman right across the whole map (unsourced as a line), and in the paused draft Kromayer's channel."
-   },
-   {
-    "terrain": "stream",
-    "shape": "line",
-    "pts": [
-     [
-      1550,
-      0
-     ],
-     [
-      1540,
-      900
-     ],
-     [
-      1500,
-      1800
-     ]
-    ],
-    "width": 12
    }
   ]
  },

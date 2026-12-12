@@ -340,7 +340,13 @@ channel (500-600 m, partly on the 15-16 m lower slope, i.e. ~100-150 m of regist
 the flank cannot be had on Kromayer's site as registered: what would give it is a different site or a different
 placing of the lines on it (the anchor of the Roman right is [U]; Kromayer's own text puts the Roman right 'on the
 slope', and the registered point is on the terrace top 250-700 m from the slope's foot). Not changed here (a site
-decision). The unsourced 12 m stream (x 1500-1550, y 0-1800) is left as it was; it now lies on the slope face.
+decision). The original terrain update left a speculative 12 m stream (x 1500–1550, y 0–1800) in place.
+
+**Correction after the combat audit.** The legacy stream intersected the revised Aufidus in several places.
+Feature order painted a traversable strip into the river, including the 10 m cell centred on (1545, 195).
+Cannae seed 3 left a fleeing mounted unit along the edge of that strip for over 50 minutes. The map now omits
+the unsourced stream. The river course, elevation grid, orders and starting positions are unchanged. The results
+immediately below describe the earlier map. See [the new review](audit/combat_review.md) for the paired test.
 
 **Results** (same binary, origin/main dffeaa5 + this data; 24 seeds = 16 + 8 more). Decomposition, 16 seeds:
 flat ground + old river (base) 78.1; real ground + old river 77.6; real ground + Kromayer's channel 77.8; real ground +
