@@ -2894,9 +2894,9 @@ pub struct Tuning {
     /// Bretons 0.7 (a 1.86 ratio in kills), where a 10% grade moves a 80 kg man's push by 17%
     /// (combat.rs melee_slope; circ_hastings_report.md, Build-it-right pass). 0 = old.
     pub slope_phys_k: f32,
-    /// (horse_doctrine_k, circ_waterloo_report.md) 1 = a command doctrine's `fire` attack style (halt
-    /// at musket range and win the firefight) is the foot's: a formed shock horse body (not a
-    /// skirmisher) under it still charges with the sword. The 1815 British preset's own note is
+    /// (horse_doctrine_k, circ_waterloo_report.md) 1 = formed cavalry keeps its shock style under
+    /// an infantry `fire` or `fire_then_charge` doctrine. At Cowpens the latter held the 17th until
+    /// it fired the infantry's volley. An explicit order style still wins. The 1815 British preset's own note is
     /// the infantry's ('two-deep line ... a close volley then the bayonet, squares against cavalry'),
     /// yet it put every Anglo-Allied and Prussian regiment of horse at Waterloo (32 bodies, 12,910
     /// men) into the fire style: the heavies rode up and never charged, the hussars sat at 150 m

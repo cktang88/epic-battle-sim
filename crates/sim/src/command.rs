@@ -938,15 +938,7 @@ impl World {
     }
 
     pub fn apply_to_element(&mut self, ei: usize, spec: &OrderSpec, slot: V2, facing: f32) {
-        let mut doctrine_style = self.cmds[self.els[ei].cmd].doctrine.attack_style;
-        // (horse_doctrine_k) the foot's firefight is not the horse's: formed shock horse charges
-        if self.tun.horse_doctrine_k > 0.0
-            && doctrine_style == Some(AttackStyle::Fire)
-            && self.els[ei].kind == Kind::Cavalry
-            && !self.reg.unit_types[self.els[ei].ut].skirmisher
-        {
-            doctrine_style = None;
-        }
+        let doctrine_style = self.cmds[self.els[ei].cmd].doctrine.attack_style;
         let fid = spec.formation.as_ref().and_then(|f| self.reg.formation(f));
         let ut = self.els[ei].ut;
         let fid = fid.map(|f| self.reg.type_form(ut, f));
@@ -1031,6 +1023,15 @@ impl World {
         }
         if matches!(e.kind, Kind::Artillery | Kind::Engine) {
             e.style = spec.style.unwrap_or(AttackStyle::Fire);
+        } else if self.tun.horse_doctrine_k > 0.0 && e.kind == Kind::Cavalry && !self.reg.unit_types[e.ut].skirmisher {
+            // At Cowpens the 17th inherited the infantry's volley requirement
+            // and waited for a shot before charging the retiring militia.
+            // Restore the mounted default when an explicit order expires.
+            let inherited = match doctrine_style {
+                Some(AttackStyle::Fire | AttackStyle::FireThenCharge) | None => AttackStyle::Shock,
+                Some(style) => style,
+            };
+            e.style = spec.style.unwrap_or(inherited);
         } else if let Some(s) = spec.style.or(doctrine_style) {
             // skirmishers keep skirmishing unless explicitly told otherwise
             if spec.style.is_some() || e.style != AttackStyle::Skirmish {
