@@ -74,16 +74,49 @@ fn evaluation_keeps_each_reference_with_its_ranked_result() {
         .current_dir(&dir)
         .args(["eval", "scene.json", "--runs", "1", "--json"])
         .env_remove("BSIM_TUNE")
+        .env_remove("BSIM_EVAL_INV")
         .output()
         .unwrap();
     assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
     let data: Value = serde_json::from_slice(&run.stdout).unwrap();
+    assert_eq!(data["battles"][0].get("invariant_violations"), Some(&Value::Null));
     let checks = data["battles"][0]["checkpoints"].as_array().unwrap();
     assert_eq!(checks[0]["id"], "second");
     assert_eq!(checks[0]["test"]["at"], "08:00:06");
     assert_eq!(checks[0]["test"]["pos"], json!([10.0, 10.0]));
     assert_eq!(checks[0]["test"]["tol"], 25.0);
     assert!(checks.iter().filter(|c| c["aspect"] == "physical").all(|c| c["test"].is_null()));
+    fs::remove_file(dir.join("scene.json")).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn evaluation_reports_clean_seeds_in_order_and_keeps_invariant_logs() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("eval-invariants-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("scene.json"), SCENE).unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_battlesim"))
+        .current_dir(&dir)
+        .args(["eval", "scene.json", "--runs", "2", "--seed0", "17", "--json"])
+        .env_remove("BSIM_TUNE")
+        .env("BSIM_EVAL_INV", "1")
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&run.stderr);
+    assert!(run.status.success(), "{stderr}");
+    let data: Value = serde_json::from_slice(&run.stdout).unwrap();
+    assert_eq!(data["battles"][0]["invariant_violations"], json!([
+        {"seed":18, "violations":0},
+        {"seed":19, "violations":0}
+    ]));
+    // Worker completion order may differ from the seed order in the report.
+    for seed in [18, 19] {
+        let prefix = format!("INV s{seed} scene.json ");
+        let logs: Vec<_> = stderr.lines().filter_map(|line| line.strip_prefix(&prefix)).collect();
+        assert_eq!(logs.len(), 1, "{stderr}");
+        let log: Value = serde_json::from_str(logs[0]).unwrap();
+        assert!(log["ticks"].as_u64().unwrap() > 0);
+    }
     fs::remove_file(dir.join("scene.json")).unwrap();
     fs::remove_dir(dir).unwrap();
 }

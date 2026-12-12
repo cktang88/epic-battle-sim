@@ -4,7 +4,7 @@
 //!   battlesim timeline <scenario.json> [--seed N]  key events only
 //!   battlesim bench [--elements N] [--minutes M]
 
-use battlesim::World;
+use battlesim::{scenario::Scenario, World};
 use std::time::Instant;
 
 fn arg(args: &[String], name: &str) -> Option<String> {
@@ -14,13 +14,28 @@ fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|a| a == name)
 }
 
-fn load(path: &str, seed: Option<u64>) -> World {
+struct ScenarioInput {
+    path: String,
+    bytes: usize,
+    scenario: Scenario,
+}
+
+fn read_input(path: &str) -> ScenarioInput {
     let src = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
-    let sc = battlesim::scenario::Scenario::parse(&src).unwrap_or_else(|e| panic!("parse {path}: {e}"));
+    let mut sc = Scenario::parse(&src).unwrap_or_else(|e| panic!("parse {path}: {e}"));
     // the map's elevation file (map.dem) lies relative to the scenario
-    let mut sc = sc;
     sc.map.load_dem(std::path::Path::new(path).parent().unwrap_or(std::path::Path::new("."))).unwrap_or_else(|e| panic!("load {path}: {e}"));
-    World::new(sc, seed).unwrap_or_else(|e| panic!("build {path}: {e}"))
+    ScenarioInput { path: path.into(), bytes: src.len(), scenario: sc }
+}
+
+fn load(path: &str, seed: Option<u64>) -> World {
+    World::new(read_input(path).scenario, seed).unwrap_or_else(|e| panic!("build {path}: {e}"))
+}
+
+impl ScenarioInput {
+    fn world(&self, seed: u64) -> World {
+        World::new(self.scenario.clone(), Some(seed)).unwrap_or_else(|e| panic!("build {}: {e}", self.path))
+    }
 }
 
 const KEY_EVENTS: &[&str] = &[
@@ -411,12 +426,11 @@ fn write_snap(f: &mut impl std::io::Write, w: &battlesim::World, snapped: &mut u
 /// Runs `f` on every unit in the rayon pool, the longest first (by scenario file size, a fair proxy for
 /// a battle's cost: waterloo's 100 s runs no longer start last and set the suite's tail), and returns
 /// the results in the units' order. Each worker takes the next unit from a shared queue.
-fn run_longest_first<R: Send>(units: &[(usize, u64)], paths: &[String], f: impl Fn(&(usize, u64)) -> R + Sync) -> Vec<R> {
+fn run_longest_first<R: Send>(units: &[(usize, u64)], inputs: &[ScenarioInput], f: impl Fn(&(usize, u64)) -> R + Sync) -> Vec<R> {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Mutex;
-    let size: Vec<u64> = paths.iter().map(|p| std::fs::metadata(p).map(|m| m.len()).unwrap_or(0)).collect();
     let mut order: Vec<usize> = (0..units.len()).collect();
-    order.sort_by_key(|&k| (std::cmp::Reverse(size[units[k].0]), k));
+    order.sort_by_key(|&k| (std::cmp::Reverse(inputs[units[k].0].bytes), k));
     let next = AtomicUsize::new(0);
     let out: Vec<Mutex<Option<R>>> = units.iter().map(|_| Mutex::new(None)).collect();
     rayon::scope(|s| {
@@ -434,6 +448,9 @@ fn run_longest_first<R: Send>(units: &[(usize, u64)], paths: &[String], f: impl 
 
 /// One run's results for the breakdown.
 struct EvalRun {
+    seed: u64,
+    /// None means unchecked. A checked, clean run must retain its zero.
+    invariant_violations: Option<u64>,
     res: Vec<battlesim::CheckResult>,
     sum: battlesim::RunSummary,
     /// Counts and eligible body-minutes per command (subordinates included).
@@ -463,16 +480,19 @@ fn eval_cmd(args: &[String]) {
     let top: usize = arg(args, "--top").map(|s| s.parse().unwrap()).unwrap_or(10);
     let json_only = flag(args, "--json");
     let json_line = std::env::var("BSIM_EVAL_JSON").is_ok();
-    let paths: Vec<String> = args.iter().skip(2).filter(|a| a.ends_with(".json")).cloned().collect();
-    assert!(!paths.is_empty(), "scenario path");
+    let inv = std::env::var("BSIM_EVAL_INV").is_ok();
+    // Freeze the references and terrain before scheduling. A file edited during a
+    // long suite must not change later seeds or the tests printed in the report.
+    let inputs: Vec<_> = args.iter().skip(2).filter(|a| a.ends_with(".json")).map(|path| read_input(path)).collect();
+    assert!(!inputs.is_empty(), "scenario path");
     // every (scenario, seed) run goes into one rayon pool, so the cores stay busy until the last run of the
     // whole suite instead of idling while the longest battle finishes its seeds; then report per scenario
-    let units: Vec<(usize, u64)> = (0..paths.len()).flat_map(|i| (0..runs).map(move |s| (i, s))).collect();
-    let mut all: Vec<(usize, EvalRun)> = run_longest_first(&units, &paths, |&(i, seed)| (i, eval_run(&paths[i], seed0 + seed + 1)));
+    let units: Vec<(usize, u64)> = (0..inputs.len()).flat_map(|i| (0..runs).map(move |s| (i, s))).collect();
+    let mut all: Vec<(usize, EvalRun)> = run_longest_first(&units, &inputs, |&(i, seed)| (i, eval_run(&inputs[i], seed0 + seed + 1, inv)));
     let mut battles: Vec<serde_json::Value> = vec![];
-    for (i, path) in paths.iter().enumerate() {
+    for (i, input) in inputs.iter().enumerate() {
         let out: Vec<EvalRun> = all.extract_if(.., |x| x.0 == i).map(|x| x.1).collect();
-        let v = eval_one(path, out, runs, seed0, top, !json_only);
+        let v = eval_one(input, out, seed0, top, !json_only, inv);
         if json_line && !json_only {
             println!("EVAL_JSON {}", v);
         }
@@ -503,18 +523,19 @@ fn command_physics(w: &World) -> Vec<(String, ([u32; battlesim::fidelity::NPHYS]
     }).collect()
 }
 
-fn eval_run(path: &str, seed: u64) -> EvalRun {
-    let mut w = load(path, Some(seed));
+fn eval_run(input: &ScenarioInput, seed: u64, inv: bool) -> EvalRun {
+    let path = &input.path;
+    let mut w = input.world(seed);
     // BSIM_EVAL_INV=1: also check the physical invariants of every run (as `battlesim inv`, which
     // only observes) and print one line per run to stderr: "INV s<seed> <path> <summary>"
-    let inv = std::env::var("BSIM_EVAL_INV").is_ok();
     if inv {
         w.inv = Some(Default::default());
     }
     w.run_to_end();
-    if inv {
-        eprintln!("INV s{} {} {}", seed, path, w.inv.as_ref().unwrap().summary());
-    }
+    let invariant_violations = w.inv.as_ref().map(|log| {
+        eprintln!("INV s{} {} {}", seed, path, log.summary());
+        log.violations()
+    });
     let phys = command_physics(&w);
     let sum = w.summary();
     if std::env::var("BSIM_EVAL_RUNS").is_ok() {
@@ -525,7 +546,7 @@ fn eval_run(path: &str, seed: u64) -> EvalRun {
     let skirm = w.fid.skirm_melee;
     let skirm_ex = w.fid.skirm_melee_ex.iter().map(|&(t, i, j)| format!("{} {} / {}", w.clock_str(t), w.els[i as usize].name, w.els[j as usize].name)).collect();
     let skirm_own = w.fid.skirm_own;
-    EvalRun { res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap, skirm, skirm_ex, skirm_own }
+    EvalRun { seed, invariant_violations, res: w.evaluate(), sum, phys, jit: w.jitter(), it: w.idle_tgt(), lap, skirm, skirm_ex, skirm_own }
 }
 
 #[derive(Default)]
@@ -582,10 +603,12 @@ fn observations<'a>(test: Option<&battlesim::scenario::CheckTest>, results: impl
     obs
 }
 
-fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, text: bool) -> serde_json::Value {
+fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, text: bool, inv: bool) -> serde_json::Value {
     use battlesim::fidelity::{checkpoint_weight_points, weighted_fidelity, NPHYS, PHYS_HARD, PHYS_NAMES, SCORING_VERSION};
     let t0 = Instant::now();
-    let w0 = load(path, Some(1));
+    let runs = out.len();
+    let path = &input.path;
+    let w0 = input.world(1);
     let grading = w0.grading.clone();
     let name = w0.name.clone();
     let scen = std::path::Path::new(path).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -593,8 +616,11 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
         println!("=== eval {} runs in {:.1}s  [{}]", runs, t0.elapsed().as_secs_f32(), scen);
         println!("  scoring version: {SCORING_VERSION}");
     }
+    let invariant_violations = inv.then(|| out.iter().map(|r| {
+        serde_json::json!({"seed": r.seed, "violations": r.invariant_violations.expect("checked run")})
+    }).collect::<Vec<_>>());
     if out.is_empty() {
-        return serde_json::json!({"scenario": scen, "name": name, "scoring_version": SCORING_VERSION, "runs": 0});
+        return serde_json::json!({"scenario": scen, "name": name, "scoring_version": SCORING_VERSION, "runs": 0, "invariant_violations": invariant_violations});
     }
     let n = out.len() as f32;
     let nsides = out[0].sum.sides.len();
@@ -863,6 +889,7 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
         "jitter": {"reversals_per_body_hr": jit[0], "rotation_deg_per_body_min": jit[1], "line_discordance_deg": jit[2], "line_pairs_over_10deg": jit[3], "body_min": jit[4]},
         "skirm_melee": skirm_mean,
         "skirm_own": skirm_own,
+        "invariant_violations": invariant_violations,
         "hard_violations": hard.iter().map(|(k, v)| (k.clone(), *v)).collect::<std::collections::BTreeMap<_, _>>(),
     })
 }
@@ -871,6 +898,30 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
 mod eval_tests {
     use super::*;
     use battlesim::{geom::V2, world::Disposition};
+
+    #[test]
+    fn evaluation_reuses_the_loaded_scenario_and_elevation_file() {
+        use std::fs;
+        let dir = std::env::temp_dir().join(format!("battlesim-eval-input-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let mut scene: serde_json::Value = serde_json::from_str(include_str!("../../../scenarios/tests/cav_vs_square.json")).unwrap();
+        scene["duration_h"] = serde_json::json!(0.001);
+        scene["map"]["dem"] = serde_json::json!({"file":"elev.u16","nx":2,"ny":2,"cell":2000,"offset":0,"scale":1});
+        let path = dir.join("scene.json");
+        fs::write(&path, scene.to_string()).unwrap();
+        fs::write(dir.join("elev.u16"), [42, 0, 42, 0, 42, 0, 42, 0]).unwrap();
+        let input = read_input(path.to_str().unwrap());
+        fs::remove_file(&path).unwrap();
+        fs::remove_file(dir.join("elev.u16")).unwrap();
+        fs::remove_dir(&dir).unwrap();
+
+        let height = input.world(1).terrain.elev_at(V2::new(1000.0, 1000.0));
+        assert!((height - 42.0).abs() < 1e-4);
+        let runs = vec![eval_run(&input, 2, false), eval_run(&input, 3, false)];
+        let report = eval_one(&input, runs, 1, 0, false, false);
+        assert_eq!(report["name"], scene["name"]);
+        assert_eq!(report["runs"], 2);
+    }
 
     #[test]
     fn position_report_keeps_partial_and_missing_observations_distinct() {
