@@ -964,7 +964,12 @@ impl World {
             Some("run") => 2,
             _ => 0,
         };
-        if let Some(s) = spec.style.or(doctrine_style) {
+        // A general advance can include batteries. Keep their unit default
+        // (world.rs udef_style) unless this order specifies a style. Inheriting
+        // the infantry's Shock style sends them to an occupied centre forever.
+        if matches!(e.kind, Kind::Artillery | Kind::Engine) {
+            e.style = spec.style.unwrap_or(AttackStyle::Fire);
+        } else if let Some(s) = spec.style.or(doctrine_style) {
             // skirmishers keep skirmishing unless explicitly told otherwise
             if spec.style.is_some() || e.style != AttackStyle::Skirmish {
                 e.style = s;
