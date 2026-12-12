@@ -1093,11 +1093,12 @@
     1200,
     990
    ],
+   "relation": {"kind": "offset", "reference": "howard", "y": [137, 137], "within_m": 300},
    "pos_sd": 60,
    "facing": 180,
    "facing_sd": 10,
    "spread_sd": 10,
-   "desc": "Pickens's militia line 90 yd behind the sharpshooters and 150 yd in front of Howard (NPS brochure [V]; Armchair General, M. Walker [S]), facing south. Frontage unsourced, not tested. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Pickens's militia stood about 150 yd (137 m) ahead of Howard facing south (NPS brochure, Getting Around Cowpens Battlefield). Accounts differ on the gap to the rifle screen. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_washington_reserve",
@@ -1110,10 +1111,11 @@
     1200,
     520
    ],
+   "relation": {"kind": "offset", "reference": "howard", "y": [null, 0], "within_m": 457},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
-   "desc": "Washington's dragoons hidden 'behind that crest' (NPS brochure [V]), behind a second low rise (Walker [S]); Morgan: posted 'at such a Distance in their Rear as not to be subjected to the Line of Fire' (letter to Greene [S]). Distance unsourced: pos sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Washington's dragoons in reserve behind Howard's crest, out of the line of fire (NPS brochure and Morgan to Greene, 19 January 1781). The distance is unknown. Rearward placement alone cannot establish concealment. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_brline_formed",
@@ -1125,13 +1127,14 @@
     1215,
     1506
    ],
+   "relation": {"kind": "offset", "reference": "rifles", "y": [366, 366], "within_m": 457},
    "pos_sd": 70,
    "facing": 0,
    "facing_sd": 10,
    "front": 400,
    "front_sd": 150,
    "spread_sd": 10,
-   "desc": "Tarleton's infantry 'drew up in single Line of Battle 400 yds in Front of our advanced Corps' (Morgan to Greene, 19 Jan 1781 [S]): 366 m south of the rifle screen at y 1140, so y 1506, facing north. 7th Foot on the left, Legion infantry, light infantry on the right, guns between (Walker [S]). Frontage unsourced: 571 men in two open-file ranks (~260 m) plus intervals and guns, ~400 m, sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Morgan to Greene, 19 January 1781, places Tarleton's infantry 400 yd (366 m) in front of the advanced corps, interpreted as the rifle screen. The British faced north in a single line. A frontage of 400 m allows room for the infantry, intervals and guns. The formation time is approximate. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_71st_reserve",
@@ -1144,10 +1147,11 @@
     990,
     1597
    ],
+   "relation": {"kind": "offset", "reference": "brline", "y": [137, 137], "within_m": 400},
    "pos_sd": 150,
    "facing": 0,
    "facing_sd": 15,
-   "desc": "71st in reserve behind the British line (NPS brochure [V]: 'in reserve, a brigade of Highlanders'); later sent round the British left, so placed behind the left. 150 yd (137 m) behind the line and 'a little to the left of the 7th' (Tarleton 1787, p. 216 [V]); pos sd 150 m kept. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Tarleton, Campaigns (1787), p. 216, places the 71st 150 yd (137 m) behind the British line. Its extension to the left of the 7th concerns one regiment within brline. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_militia_retired_left",
@@ -1159,8 +1163,9 @@
     1420,
     760
    ],
+   "relation": {"kind": "offset", "reference": "howard", "x": [0, null], "y": [null, 0], "within_m": 457},
    "pos_sd": 150,
-   "desc": "After its volleys the militia went 'around the American left to the rear as planned' to re-form behind the third line (Wikipedia after Babits [S]); 'the dragoons on the British right pursued the militia but were driven back' by Washington (NPS brochure [V]). Centre between the left of Howard's line and the swale behind it. Time: the militia phase is the first ~20 min of a fight that had lasted 'nearly an hour' at 07:45 (Wikipedia [S]); sd 150 m covers being still on the move. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Pickens's militia retired around the American left to re-form behind Howard (Babits via Wikipedia, NPS brochure on the British pursuit). The 07:22 estimate allows for a withdrawal still in progress. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_howard_holds_rise",
@@ -1190,11 +1195,12 @@
     1200,
     925
    ],
+   "relation": {"kind": "offset", "reference": "howard", "y": [0, null], "within_m": 100},
    "pos_sd": 60,
    "facing": 0,
    "facing_sd": 15,
    "spread_sd": 20,
-   "desc": "The British line in a stand-up fire fight with Howard's line (NPS brochure [V]); the final American volley came at about 30 yd (JAR 2025 [S]), so the line stood within ~30-100 yd of Howard: y 850 + 75 m, sd 60 m. Facing north in one front. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "The British closed on Howard's front for a firefight (NPS brochure, Tarleton pp. 216–17). A 100 m radius approximates the exchange between lines. Howard's 30 yd refers to the later volley. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_71st_on_right",
@@ -1206,10 +1212,11 @@
     960,
     900
    ],
+   "relation": {"kind": "offset", "reference": "howard", "x": [null, 0], "within_m": 300},
    "pos_sd": 120,
    "facing": 20,
    "facing_sd": 30,
-   "desc": "'The Highlanders threatened to outflank the American right' (NPS brochure [V]); the 71st 'ordered to flank the American right' (Wikipedia [S]), opposite Howard's right (west) end, facing north-east into it. Wikipedia gives about 07:45 for Howard's misread order that this threat provoked. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "The Highlanders threatened Howard's right (NPS brochure, Howard's recollections). The Americans faced south. The 300 m radius allows for the widths of both formations. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_howard_charges",
@@ -1236,8 +1243,9 @@
     1450,
     1000
    ],
+   "relation": {"kind": "offset", "reference": "brline", "x": [0, null], "y": [0, null], "within_m": 400},
    "pos_sd": 150,
-   "desc": "'Washington's cavalry came around from behind the opposite American left and hit the British on their right flank and rear' (Wikipedia [S]; NPS brochure: 'Washington's cavalry rode again into the swirling fight' [V]). British right flank of a line engaged ~75 m before Howard: x ~1450, y ~1000; sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Washington struck the British right flank and rear (Babits via Wikipedia, NPS brochure on the cavalry's return). The British faced north. The radius allows one estimated British frontage. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "dp_militia_br_left",
@@ -1249,8 +1257,9 @@
     900,
     920
    ],
+   "relation": {"kind": "offset", "reference": "brline", "x": [null, 0], "within_m": 400},
    "pos_sd": 150,
-   "desc": "'On the British left, Pickens's militia opened a galling fire on the dragoons and Highlanders' (NPS brochure [V]); 'charged out from behind the hill ... to hit the 71st Highlanders on Tarleton's left flank and rear' (Wikipedia [S]). Round the American right, against the 71st at about x 900-1000; sd 150 m. [derivation: docs/research/grading/cowpens.md, section 8]"
+   "desc": "Pickens's militia fired on the British left against the dragoons and Highlanders (NPS brochure). The radius allows one estimated British frontage. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "k_dragoons_rifles",

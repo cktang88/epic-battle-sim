@@ -1530,11 +1530,12 @@
     728,
     1195
    ],
+   "relation": {"kind": "offset", "reference": "eng_ma_l", "x": [null, 0], "within_m": 173},
    "pos_sd": 60,
    "facing": 0,
    "facing_sd": 15,
    "spread_sd": 15,
-   "desc": "Left-wing archers forward on the flank next to the wood, behind their stakes, after the advance (Gesta [S]; Wikipedia: 'longbowmen on either flank' [S]). x from the scenario's flank sector (sd 60 m); y as for the English line. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "The English left wing archers stood outside Camoys's battle. The Gesta places Camoys on the left and archers among the divisions. Monstrelet places archers forward. The check follows the flank reconstruction in the grading notes. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_eng_arch_e_1050",
@@ -1546,11 +1547,12 @@
     1266,
     1195
    ],
+   "relation": {"kind": "offset", "reference": "eng_ma_r", "x": [0, null], "within_m": 173},
    "pos_sd": 60,
    "facing": 0,
    "facing_sd": 15,
    "spread_sd": 15,
-   "desc": "Right-wing archers forward on the flank next to the wood, behind their stakes, after the advance (Gesta [S]; Wikipedia: 'longbowmen on either flank' [S]). x from the scenario's flank sector (sd 60 m); y as for the English line. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "The English right wing archers stood outside York's battle. The Gesta places York on the right and archers among the divisions. Monstrelet places archers forward. The check follows the flank reconstruction in the grading notes. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_eng_ma_c_1115",
@@ -1562,11 +1564,12 @@
     1000,
     1203
    ],
+   "relation": {"kind": "between", "a": "eng_ma_l", "b": "eng_ma_r", "axis": "x"},
    "pos_sd": 50,
    "facing": 0,
    "facing_sd": 15,
    "spread_sd": 20,
-   "desc": "King's battle (Henry) in the centre of the line, at the point of the French attack (Gesta [S]; the French made for the English banners [S]). Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "Henry's division between Camoys and York across the English front (Gesta Henrici Quinti XII–XIII, pp. 49–53). The king's precise offset from the middle is unknown. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_vanguard_1030",
@@ -1596,11 +1599,12 @@
     1000,
     690
    ],
+   "relation": {"kind": "offset", "reference": "vanguard", "y": [-275, -200], "within_m": 345},
    "pos_sd": 100,
    "facing": 180,
    "facing_sd": 10,
    "spread_sd": 10,
-   "desc": "French main battle a bowshot behind the vanguard (Rogers p.63 via Wikipedia [S]), same composition as the van (Monstrelet [V]). A bowshot ~200-275 m: y ~650-700 with sd 100 m. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "The main battle stood a bowshot behind the south-facing vanguard (Rogers p. 63 via Wikipedia). The grading notes interpret a bowshot as 200–275 m. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_rear_1030",
@@ -1613,10 +1617,11 @@
     1000,
     470
    ],
+   "relation": {"kind": "offset", "reference": "main", "y": [null, 0], "within_m": 550},
    "pos_sd": 120,
    "facing": 180,
    "facing_sd": 15,
-   "desc": "French rearguard of surplus men-at-arms under Marle, Dammartin and Fauquembergues, behind the main battle (Monstrelet [V]; Barker pp.281-282 via Wikipedia [S]). sd 120 m. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "The French rear stood behind the main battle (Monstrelet, Johnes, vol. IV, ch. XXXI). No measured interval survives in the cited accounts. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_cav_w_1030",
@@ -1629,10 +1634,11 @@
     720,
     880
    ],
+   "relation": {"kind": "offset", "reference": "vanguard", "x": [null, 0], "within_m": 345},
    "pos_sd": 80,
    "facing": 180,
    "facing_sd": 15,
-   "desc": "West mounted wing: mounted men-at-arms on the flank of the vanguard, 'slightly forward, like horns' (Curry, Rogers, Barker via Wikipedia [S]); Monstrelet names wings of 1,500 and 800 men-at-arms, of which only seven score charged [V]. Next to the wood, level with or ahead of the van: sd 80 m. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "Mounted troops on the western flank of the vanguard, the French right when facing south (Monstrelet, Johnes, vol. IV, ch. XXXI). The forward offset is uncertain. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_cav_e_1030",
@@ -1645,10 +1651,11 @@
     1280,
     880
    ],
+   "relation": {"kind": "offset", "reference": "vanguard", "x": [0, null], "within_m": 345},
    "pos_sd": 80,
    "facing": 180,
    "facing_sd": 15,
-   "desc": "East mounted wing: mounted men-at-arms on the flank of the vanguard, 'slightly forward, like horns' (Curry, Rogers, Barker via Wikipedia [S]); Monstrelet names wings of 1,500 and 800 men-at-arms, of which only seven score charged [V]. Next to the wood, level with or ahead of the van: sd 80 m. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "Mounted troops on the eastern flank of the vanguard, the French left when facing south (Monstrelet, Johnes, vol. IV, ch. XXXI). The forward offset is uncertain. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_vanguard_1115",
@@ -1660,12 +1667,13 @@
     1000,
     1180
    ],
+   "relation": {"kind": "near", "reference": "eng_ma_c", "within_m": 100},
    "pos_sd": 55,
    "facing": 180,
    "facing_sd": 15,
    "front": 420,
    "front_sd": 150,
-   "desc": "French vanguard at the English line after walking a few hundred yards through deep, newly sown mud (Barker p.301 via Wikipedia [S]; Monstrelet: 'forced back on some lands that had been just sown with corn' [V]), crowded together so that only the front rank could fight (Monstrelet [V]). Drawn toward the English men-at-arms in the centre and away from the archers (Keegan, Curry [S]): centroid x 1000 sd 70 m, y just in front of the English line (1180, sd 40 m); front narrower than the field: 420 m sd 150 m [S/X]. Time: the contact window 10:50-11:50 in van_contact, midpoint taken. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "The French van pressed toward the English men-at-arms in the centre (Monstrelet, Keegan and Curry). A 100 m radius around the king's battle allows for the depth and disorder of the press. The reconstructed van frontage remains 420 m with 150 m uncertainty. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_main_1145",
@@ -1677,10 +1685,11 @@
     1000,
     1140
    ],
+   "relation": {"kind": "offset", "reference": "english", "y": [null, 0], "within_m": 100},
    "pos_sd": 80,
    "facing": 180,
    "facing_sd": 20,
-   "desc": "French main battle come up behind the vanguard and into the press (Wikipedia, Rogers pp.95-98 [S]; Gesta: 'the living fell on top of the dead' via Curry p.37 [S]). Centroid behind the van at y ~1140 sd 80 m, facing south. Map: woods at x=655 and x=1345 (690 m gap, Sumption p.454 via Wikipedia 750 yd [S]; Burne/Keegan give ~940 yd, so sd covers 690-860 m), field centre x=1000; French vanguard deployed y=900 facing south. Derivation: docs/research/grading/agincourt.md section 7."
+   "desc": "The main battle came up into the press at the English front (Rogers pp. 95–98 and Gesta via Curry p. 37). The 100 m radius allows for depth behind the first ranks and the uncertainty of the time. See docs/research/audit/relative_medieval.md."
   },
   {
    "id": "disp_rear_1145",
