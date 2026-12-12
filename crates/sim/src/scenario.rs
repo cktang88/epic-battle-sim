@@ -824,8 +824,8 @@ pub struct Checkpoint {
     /// Grade A (must) / B (should) / C (nice).
     #[serde(default = "grade_b")]
     pub grade: String,
-    /// What the check measures, for per-battle weighting: objective, position, event, losses,
-    /// leaders. Inferred from the test kind when absent (see `Checkpoint::aspect`).
+    /// What the check measures for per-battle weighting. Inferred from the
+    /// test and its count when absent (see `Checkpoint::aspect`).
     #[serde(default)]
     pub aspect: Option<String>,
     #[serde(flatten)]
@@ -857,6 +857,7 @@ impl Checkpoint {
             CheckTest::Position { .. } => "position",
             CheckTest::Disposition { .. } => "disposition",
             CheckTest::Engagement { .. } => "contact",
+            CheckTest::Losses { count: Some(ref c), .. } | CheckTest::LossRatio { count: Some(ref c), .. } if c == "surrendered" => "surrender",
             CheckTest::Losses { .. } | CheckTest::LossRatio { .. } => "losses",
             CheckTest::LeaderKilled { .. } => "leaders",
             _ => "event",
@@ -877,6 +878,10 @@ pub struct Grading {
     pub event: f32,
     #[serde(default = "one")]
     pub losses: f32,
+    /// Bodies that gave themselves up. Scored separately from deaths
+    /// and prisoner totals only where a surrender check is authored.
+    #[serde(default = "one")]
+    pub surrender: f32,
     #[serde(default = "one")]
     pub leaders: f32,
     /// where each command stood, faced, and how wide and deep it was at the documented moments
@@ -912,7 +917,7 @@ fn two() -> f32 {
 }
 impl Default for Grading {
     fn default() -> Self {
-        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, setup: 0.0, note: String::new() }
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, surrender: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, setup: 0.0, note: String::new() }
     }
 }
 /// Grade points of evidence at which an aspect earns its full weight: two grade-A checks, or three
@@ -929,8 +934,8 @@ pub fn grade_weight(grade: &str) -> f32 {
     }
 }
 impl Grading {
-    pub const ASPECTS: [&'static str; 9] = [
-        "objective", "position", "event", "losses", "leaders", "disposition", "contact", "physical", "setup",
+    pub const ASPECTS: [&'static str; 10] = [
+        "objective", "position", "event", "losses", "surrender", "leaders", "disposition", "contact", "physical", "setup",
     ];
     /// The aspect's weight in the battle's fidelity, scaled by its evidence: weight x min(1, grade
     /// points of its checks / NOMINAL_EVIDENCE).
@@ -943,6 +948,7 @@ impl Grading {
             "position" => self.position,
             "event" => self.event,
             "losses" => self.losses,
+            "surrender" => self.surrender,
             "leaders" => self.leaders,
             "disposition" => self.disposition,
             "contact" => self.contact,
@@ -968,7 +974,8 @@ pub enum CheckTest {
     ZoneHeld { zone: String, side: String, #[serde(default)] at: Option<String>, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
     /// Side or command losses at a time (default end), as a fraction of starting strength unless
     /// `absolute`. The default `count` is "casualties" (killed + wounded + captured). Other choices
-    /// are "killed", "captured" and "killed_captured" (killed + captured).
+    /// are "killed", "captured", "surrendered" (the subset of prisoners
+    /// taken by capitulation) and "killed_captured" (killed + captured).
     Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool,
         #[serde(default)] count: Option<String> },
     /// Ratio losses(a)/losses(b) for sides or commands. Both use the same `count` as `losses`.

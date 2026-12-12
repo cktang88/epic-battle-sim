@@ -99,6 +99,9 @@ pub struct Element {
     pub killed: f32,
     pub wounded: f32,
     pub captured: f32,
+    /// Survivors taken when this body laid down its arms. Included in
+    /// captured, which also counts prisoners taken during pursuit.
+    pub surrendered: f32,
     pub dispersed: f32,
     // geometry
     pub pos: V2,
@@ -482,19 +485,6 @@ pub struct Element {
 }
 
 impl Element {
-    /// Keep surrender separate from combat casualties. In particular, men
-    /// counted dead by the era's quarter rule never received a combat hit.
-    pub(crate) fn surrender(&mut self, side: &mut Side, spared: f32) {
-        let killed = self.men * (1.0 - spared);
-        let captured = self.men * spared;
-        side.surrender_killed += killed;
-        side.surrender_captured += captured;
-        self.killed += killed;
-        self.captured += captured;
-        self.men = 0.0;
-        self.state = MState::Surrendered;
-    }
-
     pub(crate) fn pass_waypoint(&mut self) {
         if self.ordered_via == 1 && self.via.len() == 1 {
             self.completed_via = true;
@@ -709,8 +699,9 @@ pub struct Side {
     pub elite_demor: f32,
     /// (army_news) share of the side's men in elite bodies that have broken at least once
     pub elite_out_share: f32,
-    /// Subsets of killed and captured. Includes orders and spontaneous surrender.
+    /// Kept for compatibility with older replays. Surrender causes no deaths.
     pub surrender_killed: f32,
+    /// Prisoners taken by surrender, excluding captures during pursuit.
     pub surrender_captured: f32,
     pub men0: f32,
     pub break_pressure_s: f32,
@@ -748,10 +739,12 @@ pub struct History {
     pub leader_pos: Vec<Vec<Option<V2>>>,
     pub cmd_killed: Vec<Vec<f32>>,
     pub cmd_captured: Vec<Vec<f32>>,
+    pub cmd_surrendered: Vec<Vec<f32>>,
     pub zone_owner: Vec<Vec<i8>>,
     pub side_losses: Vec<Vec<f32>>,
     pub side_killed: Vec<Vec<f32>>,
     pub side_captured: Vec<Vec<f32>>,
+    pub side_surrendered: Vec<Vec<f32>>,
     pub side_present: Vec<Vec<f32>>,
     /// [cmd][minute] = share of the command's rear-band men who have slipped away
     pub cmd_rear_shed: Vec<Vec<f32>>,
@@ -1235,7 +1228,7 @@ impl World {
                 }
             }
             if let T::Losses { count: Some(c), .. } | T::LossRatio { count: Some(c), .. } = &cp.test {
-                if !matches!(c.as_str(), "killed" | "captured" | "killed_captured" | "casualties") {
+                if !matches!(c.as_str(), "killed" | "captured" | "surrendered" | "killed_captured" | "casualties") {
                     return Err(format!("checkpoint {}: unknown count '{c}'", cp.id));
                 }
             }
@@ -1341,6 +1334,7 @@ impl World {
         w.hist.leader_pos = vec![vec![]; ncmd];
         w.hist.cmd_killed = vec![vec![]; ncmd];
         w.hist.cmd_captured = vec![vec![]; ncmd];
+        w.hist.cmd_surrendered = vec![vec![]; ncmd];
         w.hist.cmd_contact_t = vec![None; ncmd];
         w.hist.cmd_rear_shed = vec![vec![]; ncmd];
         w.hist.cmd_on_field = vec![vec![]; ncmd];
@@ -1348,6 +1342,7 @@ impl World {
         w.hist.side_losses = vec![vec![]; w.sides.len()];
         w.hist.side_killed = vec![vec![]; w.sides.len()];
         w.hist.side_captured = vec![vec![]; w.sides.len()];
+        w.hist.side_surrendered = vec![vec![]; w.sides.len()];
         w.hist.side_present = vec![vec![]; w.sides.len()];
         // initial orders
         for (ci, spec) in initial_orders(&sc.oob) {
@@ -1527,6 +1522,7 @@ impl World {
                 killed: 0.0,
                 wounded: 0.0,
                 captured: 0.0,
+                surrendered: 0.0,
                 dispersed: 0.0,
                 pos,
                 facing,

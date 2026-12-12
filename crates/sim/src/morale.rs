@@ -1013,6 +1013,13 @@ impl World {
             self.sides[sd].demoralization = (self.sides[sd].demoralization - g).max(0.0);
             self.demor_news(sd, at, -g);
         }
+        // A blocked body may give up on the same tick it breaks. Its
+        // event stream must end in surrender, and a collapse hit must
+        // never be applied to prisoners.
+        for &i in &new_routs {
+            let e = &self.els[i];
+            self.event("rout", e.side as i32, e.cmd as i32, i as i32, format!("{} routs!", e.name));
+        }
         self.surrender_phase();
         // rallied bodies are led back by their officers under the command's standing order
         for i in rejoin {
@@ -1026,10 +1033,8 @@ impl World {
         // take an additional hand-to-hand collapse blow for doing so.
         let combat = std::mem::take(&mut self.combat_routs);
         for (i, collapse) in combat.into_iter().map(|i| (i, false)).chain(new_routs.into_iter().map(|i| (i, true))) {
-            if collapse {
+            if collapse && self.els[i].state != MState::Surrendered {
                 self.collapse_hit(i);
-                let e = &self.els[i];
-                self.event("rout", e.side as i32, e.cmd as i32, i as i32, format!("{} routs!", e.name));
             }
             let side = self.els[i].side;
             let pos = self.els[i].pos;
@@ -1899,10 +1904,6 @@ impl World {
         }
     }
 
-    /// Men who cannot get away give themselves up. A fleeing (or wavering, hemmed-in) body
-    /// surrenders when the enemy is on it, its line of retreat is blocked or enemy horse is
-    /// at hand (infantry cannot outrun cavalry), scaled by exhaustion and by whether quarter
-    /// is customarily given in this era.
     /// (refuge_safe_k) Body `i` stands inside its own side's (or command's) refuge that is a place
     /// to hold, not ships to board: its camp.
     pub(crate) fn in_own_refuge(&self, i: usize) -> bool {
@@ -1913,6 +1914,30 @@ impl World {
         }
     }
 
+    /// Orders and spontaneous capitulations have the same outcome. Only
+    /// survivors still in the ranks surrender. Prior losses stay as recorded.
+    pub(crate) fn accept_surrender(&mut self, i: usize) {
+        let e = &mut self.els[i];
+        if e.state.out() || e.men <= 0.0 {
+            return;
+        }
+        let men = e.men;
+        e.surrendered = men;
+        e.captured += men;
+        self.sides[e.side as usize].surrender_captured += men;
+        e.men = 0.0;
+        e.state = MState::Surrendered;
+        e.feigning = false;
+        e.repulsed = false;
+        e.repulse_clear = false;
+        e.charge = None;
+        let (side, cmd) = (e.side as i32, e.cmd as i32);
+        let text = format!("{} lays down its arms ({men:.0} surrendered)", e.name);
+        self.event("surrender", side, cmd, i as i32, text);
+    }
+
+    /// The expectation of quarter affects willingness to give up. Once
+    /// surrender is accepted every remaining soldier becomes a prisoner.
     pub fn surrender_phase(&mut self) {
         use crate::scenario::Era;
         let dtm = self.dt / 60.0;
@@ -1922,7 +1947,7 @@ impl World {
             _ => 0.85,
         };
         let n = self.els.len();
-        let mut give_up: Vec<(usize, bool)> = vec![];
+        let mut give_up = Vec::new();
         for i in 0..n {
             // (last_stand_k) men resolved to die do not give themselves up
             if self.last_stand(i) {
@@ -2022,25 +2047,11 @@ impl World {
                 if crate::dbg_env("BSIM_DEBUG_SURRENDER").is_some() {
                     eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} cut={cut} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
                 }
-                give_up.push((i, cut && !in_contact));
+                give_up.push(i);
             }
         }
-        // Scenario-independent assumptions, not measured survival rates
-        // (docs/research/rates_audit.md, R11). Report their effect separately.
-        let spared = match self.era {
-            Era::Ancient => 0.35,
-            Era::Medieval => 0.45,
-            _ => 0.95,
-        };
-        for (i, terms) in give_up {
-            // (cutoff_k) a body cut off and giving itself up before the enemy is among it is taken
-            // alive (Caesar BC 3.98, all spared on the hill; Polybius 3.117.8-11, the camps at
-            // Cannae taken); men who throw down their arms in the press are mostly cut down (above)
-            let spared = if terms { 1.0 } else { spared };
-            let e = &mut self.els[i];
-            e.surrender(&mut self.sides[e.side as usize], spared);
-            let name = e.name.clone();
-            self.event("surrender", self.els[i].side as i32, self.els[i].cmd as i32, i as i32, format!("{name}, cut off and spent, lays down its arms"));
+        for i in give_up {
+            self.accept_surrender(i);
         }
     }
 }

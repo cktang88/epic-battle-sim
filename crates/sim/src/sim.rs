@@ -24,22 +24,23 @@ fn sample_at<T: Copy>(times: &[f32], samples: &[Option<T>], at: f32, lerp: impl 
 impl History {
     // Select the same recorded tick for both parts, even when scoring an
     // earlier checkpoint after a battle has ended.
-    fn loss_at(i: usize, count: Option<&str>, casualties: &[f32], killed: &[f32], captured: &[f32]) -> f32 {
+    fn loss_at(i: usize, count: Option<&str>, casualties: &[f32], killed: &[f32], captured: &[f32], surrendered: &[f32]) -> f32 {
         let sample = |series: &[f32]| series.get(i).copied().unwrap_or(0.0);
         match count {
             Some("killed") => sample(killed),
             Some("captured") => sample(captured),
+            Some("surrendered") => sample(surrendered),
             Some("killed_captured") => sample(killed) + sample(captured),
             _ => sample(casualties),
         }
     }
 
     fn side_loss_at(&self, s: usize, i: usize, count: Option<&str>) -> f32 {
-        Self::loss_at(i, count, &self.side_losses[s], &self.side_killed[s], &self.side_captured[s])
+        Self::loss_at(i, count, &self.side_losses[s], &self.side_killed[s], &self.side_captured[s], &self.side_surrendered[s])
     }
 
     fn cmd_loss_at(&self, c: usize, i: usize, count: Option<&str>) -> f32 {
-        Self::loss_at(i, count, &self.cmd_losses[c], &self.cmd_killed[c], &self.cmd_captured[c])
+        Self::loss_at(i, count, &self.cmd_losses[c], &self.cmd_killed[c], &self.cmd_captured[c], &self.cmd_surrendered[c])
     }
 }
 
@@ -305,9 +306,13 @@ impl World {
         for c in 0..self.cmds.len() {
             let l = self.cmd_losses(c);
             self.hist.cmd_losses[c].push(l);
-            let (k, cp) = self.cmds[c].all_elements.iter().fold((0.0, 0.0), |a, &e| (a.0 + self.els[e].killed, a.1 + self.els[e].captured));
+            let (k, cp, surrendered) = self.cmds[c].all_elements.iter().fold((0.0, 0.0, 0.0), |a, &i| {
+                let e = &self.els[i];
+                (a.0 + e.killed, a.1 + e.captured, a.2 + e.surrendered)
+            });
             self.hist.cmd_killed[c].push(k);
             self.hist.cmd_captured[c].push(cp);
+            self.hist.cmd_surrendered[c].push(surrendered);
             let on: f32 = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].active()).map(|&e| self.els[e].men).sum();
             self.hist.cmd_on_field[c].push(on / self.cmds[c].men0.max(1.0));
         }
@@ -317,6 +322,7 @@ impl World {
             let (k, c) = self.els.iter().filter(|e| e.side as usize == s).fold((0.0, 0.0), |a, e| (a.0 + e.killed, a.1 + e.captured));
             self.hist.side_killed[s].push(k);
             self.hist.side_captured[s].push(c);
+            self.hist.side_surrendered[s].push(self.sides[s].surrender_captured);
         }
     }
 
@@ -898,7 +904,8 @@ impl World {
                     c += e.captured;
                     d += e.dispersed;
                 }
-                SideSummary { id: sd.id.clone(), name: sd.name.clone(), men0: sd.men0, killed: k, wounded: w, captured: c, dispersed: d, losses: self.side_losses(s as u8), broken_t: sd.broken_t }
+                SideSummary { id: sd.id.clone(), name: sd.name.clone(), men0: sd.men0, killed: k, wounded: w, captured: c,
+                    surrendered: sd.surrender_captured, dispersed: d, losses: self.side_losses(s as u8), broken_t: sd.broken_t }
             })
             .collect();
         RunSummary { name: self.name.clone(), t: self.t, winner: self.winner.map(|w| self.sides[w as usize].id.clone()), sides }
@@ -963,7 +970,7 @@ pub struct CheckResult {
     pub id: String,
     pub desc: String,
     pub grade: String,
-    /// objective / position / event / losses / leaders
+    /// The weighted aspect inferred from the test or set by the scenario.
     pub aspect: String,
     pub pass: bool,
     pub value: f32,
@@ -989,6 +996,8 @@ pub struct SideSummary {
     pub killed: f32,
     pub wounded: f32,
     pub captured: f32,
+    /// Prisoners who surrendered, already included in captured.
+    pub surrendered: f32,
     pub dispersed: f32,
     pub losses: f32,
     pub broken_t: Option<f32>,

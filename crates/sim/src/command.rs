@@ -1088,12 +1088,11 @@ impl World {
                 e.goal = e.pos + retreat * 5000.0;
                 Mode::Leave
             }
-            OrderKind::Surrender => {
-                e.surrender(&mut self.sides[e.side as usize], 1.0);
-                Mode::Hold
-            }
+            OrderKind::Surrender => Mode::Hold,
         };
-        if e.mode == Mode::Feint {
+        if spec.kind == OrderKind::Surrender {
+            self.accept_surrender(ei);
+        } else if e.mode == Mode::Feint {
             e.goal = e.pos + retreat * e.feint_left;
         }
     }

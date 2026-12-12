@@ -386,7 +386,7 @@ pub extern "C" fn element_json(i: u32) -> *const u8 {
                 let leader = w.cmds[e.cmd].leader.as_ref().map(|l| format!("{}{}", l.spec.name, if !l.alive { " (killed)" } else if l.fled { " (fled)" } else { "" }));
                 let target = e.target.map(|t| w.els[t as usize].name.clone());
                 serde_json::json!({"name": e.name, "type": w.reg.unit_types[e.ut].name, "cmd": w.cmds[e.cmd].name, "leader": leader,
-                "men": e.men, "men0": e.men0, "killed": e.killed, "wounded": e.wounded, "captured": e.captured,
+                "men": e.men, "men0": e.men0, "killed": e.killed, "wounded": e.wounded, "captured": e.captured, "surrendered": e.surrendered,
                 "morale": e.morale, "cohesion": e.cohesion, "fatigue": e.fatigue, "suppression": e.suppression, "blown": e.blown,
                 "state": format!("{:?}", e.state), "mode": format!("{:?}", e.mode), "act": format!("{:?}", e.act),
                 "formation": w.reg.formations[e.form].id, "quality": e.quality, "experience": e.experience, "discipline": e.discipline,

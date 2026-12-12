@@ -234,7 +234,7 @@ fn real_main() {
                 let s = w.summary();
                 let sides: Vec<_> = s.sides.iter().zip(&w.sides).map(|(x, sd)| serde_json::json!({
                     "id": x.id, "men0": x.men0, "lost": x.losses, "killed": x.killed, "broke": x.broken_t,
-                    "wounded": x.wounded, "captured": x.captured, "dispersed": x.dispersed,
+                    "wounded": x.wounded, "captured": x.captured, "surrendered": x.surrendered, "dispersed": x.dispersed,
                     "surrender_killed": sd.surrender_killed, "surrender_captured": sd.surrender_captured,
                 })).collect();
                 let cps: Vec<_> = res.iter().map(|r| serde_json::json!({"id": r.id, "grade": r.grade, "pass": r.pass, "value": r.value, "desc": r.desc})).collect();
@@ -260,8 +260,8 @@ fn real_main() {
             for (si, c) in w.cas_cause.iter().enumerate() {
                 println!("  {} casualties by cause: fire {:.0} artillery {:.0} melee {:.0} impact {:.0} pursuit {:.0} trample {:.0} crush {:.0}", w.sides[si].id, c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
                 let side = &w.sides[si];
-                if side.surrender_captured + side.surrender_killed > 0.0 {
-                    println!("    surrender (included in army totals): {:.0} killed and {:.0} captured", side.surrender_killed, side.surrender_captured);
+                if side.surrender_captured > 0.0 {
+                    println!("    of those captured, {:.0} surrendered", side.surrender_captured);
                 }
                 let m = w.melee_stat[si.min(3)];
                 println!("    melee lethality: {:.0} engaged man-min, {:.0} melee cas -> {:.5}/engaged man/min (formed: {:.0} man-min, {:.5}/min)",
@@ -746,7 +746,17 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         if text {
             println!("  {:<28} loss% p10 {:>5.1}  p50 {:>5.1}  p90 {:>5.1}", sname, p10 * 100.0, p50 * 100.0, p90 * 100.0);
         }
-        sides_j.push(serde_json::json!({"id": out[0].sum.sides[s].id, "name": sname, "loss_p50": p50}));
+        // Counts per run. A surrender contributes to both the prisoner
+        // total and its subset, never twice to loss_p50.
+        let sides = out.iter().map(|r| &r.sum.sides[s]);
+        let killed = sides.clone().map(|sd| sd.killed).sum::<f32>() / n;
+        let captured = sides.clone().map(|sd| sd.captured).sum::<f32>() / n;
+        let surrendered = sides.map(|sd| sd.surrendered).sum::<f32>() / n;
+        if text {
+            println!("    mean killed {killed:.1}, captured {captured:.1} (including {surrendered:.1} surrendered)");
+        }
+        sides_j.push(serde_json::json!({"id": out[0].sum.sides[s].id, "name": sname, "loss_p50": p50,
+            "killed_mean": killed, "captured_mean": captured, "surrendered_mean": surrendered}));
     }
     let mut wins: std::collections::BTreeMap<String, u32> = Default::default();
     for r in &out {
