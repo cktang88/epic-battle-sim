@@ -102,9 +102,10 @@ No reserve and a reserve 90 m back both retain the shorter route.
 
 The three runs used `b5f8e42`, first alone, then with only the outward
 change from `ab0ab2a`, then with the broader experimental fit and reserve
-check. Each used seed 2 and stopped at 07:40. To repeat the experiment
-use the command below. For the baseline omit `BSIM_TUNE` and save a
-separate snapshot file.
+check from `46fc18f`. Each used seed 2 and stopped at 07:40. These runs
+predate the moving reserve retry below. For each trial use the command
+below on the corresponding revision. For the baseline omit `BSIM_TUNE`
+and save a separate snapshot file.
 
 ```sh
 BSIM_SNAP_OUTLINE=1 BSIM_TUNE='{"skirm_advance_k":1}' battlesim run scenarios/cannae.json \
@@ -147,4 +148,32 @@ experiment. Of those 110, 80 ended in enemy contact, including 72 with
 formed enemies. Velites 4 was pinned by Gauls for nine minutes. The other
 30 ended with a friendly box overlap and no enemy contact. Balearic
 slingers 4 accounted for 26 of them among the rear Iberians and Gauls.
-Check how a retreat adapts to moving reserves before enabling the switch.
+
+## A reserve closes the route during the retreat
+
+Put the same 2,400 reserve hoplites in their own command at (1000, 1405).
+Order them to move north to (1000, 1350) immediately. They begin beyond
+the re-forming space, so the screen picks the first gate at (1071, 1275)
+and a destination at (1071, 1374). By 60 s it has passed the gate. The
+reserve has closed the route at y 1352.5. With the experiment at `46fc18f`,
+the screen is still Evading at (1071, 1343) at 240 s, its cells stopped in
+front of the reserve and no enemy in contact.
+
+The experimental switch now lets the screen try another file on that final
+leg. An attempted march must have moved less than 0.05 m in total, and a
+formed friend must be across the route within 0.25 m. The screen tries a
+side step and shifts the re-forming point by the same amount. Both legs
+are checked for enemy and friendly lines and for impassable ground. The
+side step can brush the blocking friend's ranks. The same cell constraints
+still apply. No formed unit is ordered to move aside.
+
+The screen re-formed at 106 s in this test. Reserves starting 90 and 105 m
+behind the first line also blocked the original route, and the retry let
+the screen re-form at 100 and 102 s. At 130 m the reserve arrived late.
+The unmodified route still took 60 s. A pin, an enemy across the new flank,
+relief, waiting, sideways progress and a replacement withdrawal order all
+prevented the retry in the decision tests.
+
+The retry cannot change a leg while a gate is still active. The Cannae
+snapshots cannot distinguish that approach from the final leg. Keep the
+switch off pending a separate check of the remaining historical stalls.

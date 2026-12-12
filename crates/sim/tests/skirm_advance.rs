@@ -289,3 +289,116 @@ fn retirement_clears_a_reserve_on_the_way_to_the_reforming_point() {
         assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
     }
 }
+
+fn closing_reserve(offset: f32, n: u32) -> World {
+    let mut spec = fixture(1000., n, 800);
+    spec["oob"][0]["units"][0]["at"][1] = 1275.into();
+    spec["oob"][2]["units"][0] = json!({
+        "type":"greek_hoplite", "name":"foe", "men":800, "count":1,
+        "facing":180, "formation":"hoplite_phalanx", "ranks":8, "at":[1000,1215]
+    });
+    let mut reserve = spec["oob"][1].clone();
+    reserve["name"] = "reserve".into();
+    reserve["id"] = "reserve".into();
+    reserve["units"][0]["name"] = "rear".into();
+    reserve["units"][0]["men"] = 2400.into();
+    reserve["units"][0]["at"][1] = (1325. + offset).into();
+    reserve["initial"] = json!({"kind":"move","target":[1000,1350],"immediate":true,"facing":0});
+    spec["oob"].as_array_mut().unwrap().push(reserve);
+    world(spec)
+}
+
+#[test]
+fn a_moving_reserve_can_close_the_file_after_the_screen_picks_its_gate() {
+    // The screen clears the first 90 m line. A 270 m reserve moves north
+    // from beyond the re-forming point and closes that initial route.
+    for (offset, men) in [(80., 120), (90., 120), (105., 120), (80., 400), (130., 120)] {
+        let mut w = closing_reserve(offset, men);
+        w.step();
+        let first = w.els[0].skirm_back.unwrap();
+        assert!(first.x < 1120.);
+        let mut passed = false;
+        let mut changed = false;
+        while w.t < 240. && w.els[0].act != Act::Idle {
+            w.step();
+            let e = &w.els[0];
+            if e.skirm_gate.is_none() {
+                passed = true;
+            }
+            if e.skirm_back != Some(first) {
+                assert!(passed);
+                changed = true;
+            }
+            let cells = w.pieces(0);
+            let centre = cells.iter().fold(V2::ZERO, |p, c| p + V2::new(c[0], c[1])) * (1.0 / cells.len() as f32);
+            assert!(e.obb().contains(centre));
+            if passed {
+                assert!(e.contacts.is_empty());
+            }
+            assert!(w.els[1].pos.dist(V2::new(1000., 1325.)) < 0.01);
+            assert!((w.els[3].pos.x - 1000.).abs() < 0.01);
+        }
+        // At 130 m the reserve is late. The original file stays open until the screen re-forms.
+        assert_eq!(changed, offset < 130.);
+        let e = &w.els[0];
+        assert_eq!(e.act, Act::Idle);
+        assert!(e.pos.dist(e.goal) < 3.);
+        assert!(e.obb().gap(&w.els[3].obb()) >= -0.25 || !changed);
+        assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
+        assert_eq!(w.inv.as_ref().unwrap().friend_xcross, 0);
+    }
+}
+
+#[test]
+fn a_blocked_screen_cannot_replan_through_a_pin_an_enemy_or_relief() {
+    for case in ["clear", "off", "pin", "flank", "screen relief", "reserve relief", "waiting", "progress", "turn", "withdraw"] {
+        let mut w = closing_reserve(80., 120);
+        while w.t < 56. { w.step(); }
+        let e = &w.els[0];
+        let first = e.skirm_back;
+        assert!(first.is_some() && e.skirm_gate.is_none() && e.act == Act::Evading);
+        let centre = e.pos;
+        match case {
+            "off" => w.tun.skirm_advance_k = 0.0,
+            // The enemy closes from the left or stands across the alternative flank.
+            "pin" => {
+                w.els[2].facing = std::f32::consts::PI;
+                w.els[2].pos = centre - V2::new(63.5, 0.);
+            }
+            "flank" => {
+                w.els[2].facing = std::f32::consts::PI;
+                w.els[2].pos = centre + V2::new(100., 0.);
+            }
+            "screen relief" => w.els[0].phs.tail = true,
+            "reserve relief" => w.els[3].phs.tail = true,
+            "withdraw" => {
+                let order = OrderSpec { kind: OrderKind::Withdraw, target: Some(Target::Pos([1000., 1800.])), ..Default::default() };
+                w.set_order(w.els[0].cmd, order, true);
+                w.execute_orders();
+            }
+            _ => {}
+        }
+        w.rebuild_grid();
+        w.perceive();
+        assert_eq!(w.els[0].contacts.is_empty(), case != "pin", "{case}");
+        // Compare a stationary attempted march with waiting and real progress.
+        w.els[0].phs.last_march = case != "waiting";
+        w.els[0].phs.last_net = match case {
+            "progress" => V2::new(0., 1.),
+            "turn" => V2::new(1., 0.),
+            _ => V2::ZERO,
+        };
+        w.decide();
+        let e = &w.els[0];
+        if case == "clear" {
+            assert!(e.skirm_gate.is_some());
+            assert_ne!(e.skirm_back, first);
+        } else if case == "withdraw" {
+            assert!(e.skirm_gate.is_none() && e.skirm_back.is_none());
+            assert_eq!(e.act, Act::Moving);
+        } else {
+            assert!(e.skirm_gate.is_none(), "{case}");
+            assert_eq!(e.skirm_back, first, "{case}");
+        }
+    }
+}

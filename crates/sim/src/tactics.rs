@@ -1802,9 +1802,13 @@ impl World {
                         e.skirm_back = None;
                         e.skirm_gate = None;
                     } else {
+                        let flank = if self.tun.skirm_advance_k > 0.0 { self.evade_flank(i, fin) } else { None };
                         let e = &mut self.els[i];
                         if at_gate {
                             e.skirm_gate = None;
+                        } else if let Some((side, landing)) = flank {
+                            e.skirm_gate = Some(side);
+                            e.skirm_back = Some(landing);
                         }
                         e.goal = e.skirm_gate.unwrap_or(fin);
                         e.evade_left = e.evade_left.max(2.0 * self.dt);
@@ -3197,6 +3201,59 @@ impl World {
             }
         }
         None
+    }
+
+    /// A reserve may close the route once the first gate has been passed.
+    /// Stay with the men and try a parallel file beside that reserve.
+    fn evade_flank(&self, i: usize, fin: V2) -> Option<(V2, V2)> {
+        let e = &self.els[i];
+        // A pinned screen keeps its current leg. Use the same 5 cm tolerance
+        // as movement's held_at, but count sideways progress too. A screen
+        // turning at a gate must finish that leg before it can pick another.
+        if e.act != Act::Evading || e.skirm_gate.is_some() || !self.fit_loose_screen(i)
+            || e.melee_any || !e.contacts.is_empty() || !e.phs.last_march || e.phs.last_net.len() >= 0.05 {
+            return None;
+        }
+        let path = fin - e.pos;
+        if path.len() < 3.0 {
+            return None;
+        }
+        // Only a friend at the screen can trigger the retry. A stationary
+        // tick with a distant friend ahead says nothing about the opening.
+        let (k, gap) = self.friend_across_way(i, fin)?;
+        if gap > 0.25 || self.relief_passing(k) {
+            return None;
+        }
+        let gate = self.round_flank(i, k, fin)?;
+        let landing = gate + path;
+        // A sidestep can brush the blocking friend's rear rank (round_flank).
+        // Check the other formed lines and enemies along both legs and the
+        // blocker too on the final leg. The lattice still holds all the men.
+        for (from, to, block) in [(e.pos, gate, Some(k)), (gate, landing, None)] {
+            let leg = to - from;
+            let sweep = Obb::new((from + to) * 0.5, leg.bearing(), e.width, e.depth + leg.len());
+            if sweep.corners().iter().any(|p| !self.terrain.in_bounds(*p))
+                || self.terrain.traverse(from, to).iter().any(|&(x, y)| {
+                    self.terrain.move_cost(self.terrain.center_of(x, y), e.kind, false, false, self.env.wet) >= 99.0
+                })
+            {
+                return None;
+            }
+            let mut clear = true;
+            self.grid.query(sweep.c, sweep.radius() + 60.0, |j| {
+                let j = j as usize;
+                let o = &self.els[j];
+                if j != i && Some(j) != block && o.fighting() && !o.state.fleeing()
+                    && (o.side != e.side || self.formed_body(j))
+                    && sweep.gap(&self.obbs[j]) < 0.0 {
+                    clear = false;
+                }
+            });
+            if !clear {
+                return None;
+            }
+        }
+        Some((gate, landing))
     }
 
     /// Keep the frame with the men through evasion, re-forming and firing.
