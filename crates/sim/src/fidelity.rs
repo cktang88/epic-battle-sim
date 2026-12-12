@@ -31,6 +31,7 @@ pub struct EngMin {
 pub const NPHYS: usize = 7;
 pub const PHYS_NAMES: [&str; NPHYS] = ["overlap", "xcross", "enemy_in", "rout_thru", "teleport", "facing", "melee_gap"];
 pub const PHYS_HARD: usize = 5;
+const PHYS_FACING: usize = 5;
 const PHYS_DESC: [&str; NPHYS] = [
     "friendly bodies standing on each other's ground as `battlesim inv` counts it (close order: rectangles deeper than 0.25 m; elephants and chariots by their beasts and cars; loose men when crowded off their friends' ranks; a relief passing a line not counted), pair-minutes",
     "of those, pairs whose lines cross at more than 30 deg (an X of lines marching through each other), pair-minutes",
@@ -198,7 +199,9 @@ impl World {
         }
         f.phys[k] += 1.0;
         f.phys_el[i][k] += 1;
-        if let Some(j) = j {
+        // Only i's facing was sampled. Keep j as the reference in the
+        // example below, but count its facing only on its own observation.
+        if let Some(j) = j.filter(|_| k != PHYS_FACING) {
             f.phys_el[j][k] += 1;
         }
         if f.phys_ex.iter().filter(|x| x.1 as usize == k).count() < 12 {
@@ -741,7 +744,7 @@ impl World {
                         }
                     });
                     if let Some((_, j)) = best {
-                        den[5] += 1.0;
+                        den[PHYS_FACING] += 1.0;
                         den_el.push((i, 0));
                         let dv = self.els[j].pos - e.pos;
                         let brg = dv.x.datan2(-dv.y).to_degrees();
@@ -754,7 +757,7 @@ impl World {
                         let cmd_front = self.cmds[e.cmd].order.as_ref().map(|o| o.facing.to_degrees());
                         let support_ok = || cmd_front.map(|cf| angdiff_deg(cf, e.facing.to_degrees()) <= 60.0).unwrap_or(false) && self.fid_screened(i, j, &formed);
                         if angdiff_deg(brg, e.facing.to_degrees()) > 60.0 && !support_ok() {
-                            hits.push((5, i, Some(j)));
+                            hits.push((PHYS_FACING, i, Some(j)));
                             if crate::dbg_env("BSIM_DEBUG_FACE").is_some() {
                                 self.face_dbg(i, j, brg);
                             }
@@ -1370,6 +1373,45 @@ pub fn checkpoint_weight_points(grading: &crate::scenario::Grading, checks: &[Ch
 pub fn weighted_fidelity(points: &[f32], closeness: impl ExactSizeIterator<Item = f32>) -> f32 {
     assert_eq!(points.len(), closeness.len());
     points.iter().zip(closeness).map(|(&p, c)| f64::from(p) * f64::from(c)).sum::<f64>() as f32
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+
+    #[test]
+    fn facing_belongs_to_the_observed_body_but_overlap_belongs_to_both() {
+        // Both bodies face north. Only the northern one has its back to
+        // its opponent. At Gaugamela the opponent used to get a flag too.
+        let mut w = World::from_json(r#"{
+            "name":"Facing attribution", "libraries":["napoleonic"], "era":"napoleonic",
+            "start":"08:00", "duration_h":1, "dt":2, "map":{"width":1000,"height":1000,"cell":20},
+            "sides":[{"id":"a","name":"A","retreat_bearing":0},{"id":"b","name":"B","retreat_bearing":180}],
+            "oob":[
+                {"id":"north","name":"North","side":"a","units":[
+                    {"type":"highlander","formation":"awi_line","men":100,"at":[500,400],"facing":0}]},
+                {"id":"south","name":"South","side":"b","units":[
+                    {"type":"continental","formation":"awi_line","men":100,"at":[500,600],"facing":0}]}
+            ]
+        }"#).unwrap();
+        w.rebuild_grid();
+        w.fid_sample();
+        let (north, south) = (w.cmd_ix["north"], w.cmd_ix["south"]);
+        let (n, nd) = w.phys_for_cmd(north);
+        let (s, sd) = w.phys_for_cmd(south);
+        assert_eq!((n[PHYS_FACING], nd[0]), (1, 1));
+        assert_eq!((s[PHYS_FACING], sd[0]), (0, 1));
+        assert_eq!((w.fid.phys[PHYS_FACING], w.fid.phys_den[PHYS_FACING]), (1.0, 2.0));
+        assert_eq!(w.physical_checks()[PHYS_FACING].value, 5.0);
+        assert!(w.fid.phys_ex.contains(&(w.t, PHYS_FACING as u8, 0, 1)));
+
+        // One enemy overlap counts once for the battle and once for each command.
+        let overlap = PHYS_NAMES.iter().position(|&name| name == "enemy_in").unwrap();
+        w.phys_hit(overlap, 0, Some(1));
+        assert_eq!(w.fid.phys[overlap], 1.0);
+        assert_eq!(w.phys_for_cmd(north).0[overlap], 1);
+        assert_eq!(w.phys_for_cmd(south).0[overlap], 1);
+    }
 }
 
 #[cfg(test)]
