@@ -1,0 +1,91 @@
+"""Exercise movement review measurements with short, in-memory CLI recordings."""
+import io
+import json
+import unittest
+from unittest.mock import Mock
+
+if __package__:
+    from .movement_review import Cut, clock, measure, read
+else:
+    from movement_review import Cut, clock, measure, read
+
+
+def cut(start=12, end=36):
+    return Cut('Sample', start, end, 4, (0, 0), 100, 12, 1, '')
+
+
+def unit(i=4, x=0, y=0, f=0, **changes):
+    e = dict(i=i, n='Unit', s='greek', x=x, y=y, f=f, m=10, C=0.8, st='Steady',
+             a='Moving', fm='deep_mass', cl=[[x, y, f, 8, 2]], md='Attack', k=[])
+    e.update(changes)
+    return e
+
+
+def snap(t, *units):
+    return dict(type='snap', t=t, els=units)
+
+
+def recording(*rows):
+    path = Mock()
+    path.open.return_value = io.StringIO('\n'.join(map(json.dumps, rows)))
+    return path
+
+
+class MovementReview(unittest.TestCase):
+    def test_clocks_use_the_battle_start_and_keep_seconds(self):
+        self.assertEqual(clock('thermopylae', 0), '06:00:00')
+        self.assertEqual(clock('thermopylae', 11462), '09:11:02')
+        self.assertEqual(clock('cannae', 0), '06:30:00')
+        self.assertEqual(clock('cannae', 1805), '07:00:05')
+
+    def test_reader_keeps_requested_samples_and_filters_departed_units(self):
+        path = recording(
+            snap(0), snap(12.0, unit(), unit(5, m=0), unit(6, st='Gone'), unit(7, st='Surrendered')),
+            dict(type='event', t=12), snap(18), snap(24, unit()), snap(36, unit()), snap(48),
+        )
+        frames = read(path, [cut()])
+        self.assertEqual(list(frames), [12, 24, 36])
+        self.assertEqual(list(frames[12]), [4])
+
+    def test_reader_rejects_gaps_missing_subjects_and_duplicates(self):
+        middle = snap(24, unit())
+        for rows in [[], [middle, middle], [snap(24, unit(5))], [snap(24, unit(m=0))],
+                     [snap(24, unit(), unit())]]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                read(recording(snap(12, unit()), *rows, snap(36, unit())), [cut()])
+        with self.assertRaises(ValueError):
+            read(recording(snap(12, unit()), snap(36, unit()), snap(24, unit())), [cut()])
+
+    def test_reader_checks_cells_on_all_active_units_before_rendering(self):
+        missing = unit()
+        del missing['cl']
+        for e in [missing, unit(cl=[]), unit(cl=[[0, 0, 0, 8]]), unit(cl=[[0, None, 0, 8, 2]]),
+                  unit(cl=[[0, 0, 0, 0, 2]])]:
+            with self.subTest(cells=e.get('cl')), self.assertRaises(ValueError):
+                read(recording(snap(12, unit()), snap(24, e), snap(36, unit())), [cut()])
+        with self.assertRaises(ValueError):
+            read(recording(snap(12, unit()), snap(24, unit(), unit(5, cl=[]))), [cut(end=24)])
+
+    def test_sampled_path_and_turns_restart_at_each_cut(self):
+        # Crossing the bearing seam is a 2° change. Only 166° and 180° exceed 165°.
+        points = [(0, 0, 179), (3, 4, -179), (0, 0, -14), (0, 5, 152), (0, 5, -28)]
+        frames = {12*i: {4: unit(4, x, y, f)} for i, (x, y, f) in enumerate(points, 1)}
+        rows = list(measure(cut(end=60), frames))
+        self.assertEqual([t for t, _ in rows], [12, 24, 36, 48, 60])
+        self.assertEqual([s['turns'] for _, s in rows], [0, 0, 0, 1, 2])
+        self.assertEqual([s['path'] for _, s in rows], [0, 5, 10, 15, 15])
+        self.assertEqual([s['net'] for _, s in rows], [0, 5, 0, 5, 5])
+        _, first = next(measure(cut(48, 60), frames))
+        self.assertEqual((first['path'], first['net'], first['turns']), (0, 0, 0))
+
+    def test_fleeing_count_includes_self_and_only_fleeing_allies_within_ten_metres(self):
+        others = [unit(5, 6, 8, st='Broken', m=17), unit(6, 6.1, 8, st='Routing'),
+                  unit(7, st='Routing', s='persian'), unit(8, st='Rallying')]
+        path = recording(snap(12, unit(st='Routing'), *others), snap(24, unit(), *others))
+        c = cut(end=24)
+        stats = list(measure(c, read(path, [c])))
+        self.assertEqual([(s['count'], s['strength']) for _, s in stats], [(2, 27), (0, 0)])
+
+
+if __name__ == '__main__':
+    unittest.main()
