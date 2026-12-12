@@ -2,12 +2,12 @@
 
 Companion to `scenarios/cannae.json` and `docs/research/conduct/cannae.md`. Scope: aims of each side, aspect weights, position and loss checkpoints for grading the sim.
 
-Source status for this file. Read this session:
+The initial grading proposal used the summaries listed below. Section 4 uses the full texts for Roman losses and the later keyframe reviews document the checks on the battle narrative.
 - Polybius 3.107-117 via Thayer (`penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html`), two WebFetch passes (offset 0 and offset 180000). The tool returns a model summary with quotations, not the verbatim page. Cited passages: 3.107.2, 3.107.7, 3.110.2-4, 3.113.1, 3.116.5, 3.117.1.
 - Livy 22.44-52 via Wikisource (`From_the_Founding_of_the_City/Book_22`), WebFetch at offset 100000. Also a summary. Cited passages: 22.44-45, 22.47, 22.49, 22.52.
 - One web search for casualty cross-checks. It returned only secondary sites and did not confirm the Livy 22.49 prisoner split beyond the Wikisource read.
 
-Not verified this session: Polybius 3.114 (Libyans held in reserve), 3.115 (Libyan wheel wording), 3.116 (Hasdrubal's charge on the rear). These are carried from the conduct doc and marked [M] where used.
+The initial proposal carried Polybius 3.114–116 from the conduct document. See the disposition keyframes for the subsequent verification.
 
 ---
 
@@ -16,7 +16,7 @@ Not verified this session: Polybius 3.114 (Libyans held in reserve), 3.115 (Liby
 ### Carthage (Hannibal)
 
 - **Aim:** force a battle on ground that favoured his cavalry. Polybius 3.107.2: he judged it in his interest "to compel the enemy to fight by every means in his power" [H, WebFetch summary of 3.107.2]. Livy 22.44: Hannibal hoped the consuls would fight on ground suited to his cavalry, the arm in which he had been "invincible" [H, WebFetch summary of 22.44].
-- **Design of the aim:** a convex Gallic and Iberian centre that gives way, with Libyan blocks held back to wheel onto the flanks, and cavalry on both wings. Polybius 3.113.1 gives the crescent ("so as to produce a crescent-shaped formation") [H]. The Libyan reserve and wheel are carried from the conduct doc (Polybius 3.114-115) [M, not re-verified].
+- [Polybius 3.113–116](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html#113) describes the Gallic and Iberian crescent, the Africans held back as a reserve, their turn onto the Roman flanks and Hasdrubal's attack on the rear.
 - **Willing to pay:** the Gallic centre, which bore the brunt of the Roman push. Polybius 3.117.1 puts Carthaginian dead at about 4,000 Celts, 1,500 Iberians and Africans, and 200 horse, about 5,700 in total [H]. Livy 22.52 gives about 8,000 [H]. Hannibal accepted losing most of his centre in exchange for enclosing the Roman army.
 
 ### Rome (consuls Aemilius Paullus and Terentius Varro, with the former consuls in the centre)
@@ -36,7 +36,7 @@ Not verified this session: Polybius 3.114 (Libyans held in reserve), 3.115 (Liby
 | objective | **3** | Both sides' aims are stated in both sources (Polybius 3.107.2, 3.110; Livy 22.44). Hannibal's win, the enclosure and the army's destruction are agreed by both Polybius and Livy. This is the most reliable thing to grade. |
 | position | **2** | The sources give relative positions (the crescent, Hasdrubal behind the legions, the Libyans on the flanks) but no coordinates. The sim frame is derived (Section 3), so weight below objective. |
 | event | **1** | No clock times in any ancient source. Event timing is a design estimate (conduct doc, Section 0 and Section 6.7). Sabin's "at least an hour" for the cavalry sequence is the only timing anchor, and it is [M]. |
-| losses | **2** | Numbers conflict badly (Roman dead about 70,000 in Polybius vs 48,200 in Livy; captured about 10,000 vs 4,500). Bands are reliable; point values are not. Weight held at 2, not 3, for that reason. |
+| losses | **2** | Roman deaths vary across accounts and editions. Only Livy gives a separate figure for prisoners taken in the field battle. Section 4 distinguishes these men from the camp detachment in Polybius. |
 | leaders | **2** | Paullus killed (Polybius 3.116.5 "fell in the thick of the fight"; Livy 22.49) and Varro escapes with horse (Polybius 3.117.1: 70 horse; Livy 22.49: about 50) are both attested. Hannibal's survival is implicit rather than stated; the escape count is contested. |
 
 Note: losses and leaders are weighted together against the sim's own strength, not the ancient totals (see Section 4).
@@ -105,19 +105,35 @@ Carthaginian (`car`):
 
 Assumption: `count` is the number of elements and `men` is men per element, so the total is count x men. The result matches the ancient figures (Carthaginian about 50,000; Roman horse about 6,000).
 
+### Field losses and the camps
+
+The scenario represents a Roman field army of **64,110**. It omits the camps and their garrison. The percentages below express ancient counts against this scenario's starting strength. Neither author supplies these percentages.
+
+[Livy 22.49, Latin](https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/data/phi0914/phi001/phi0914.phi001.perseus-lat3.xml) explicitly counts men captured *eo proelio* (in that battle). The Latin text and [Roberts](https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/data/phi0914/phi001/phi0914.phi001.perseus-eng3.xml) give 3,000 infantry and 1,500 cavalry (7.02%). [Spillan](https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/data/phi0914/phi001/phi0914.phi001.perseus-eng2.xml) gives 3,000 infantry and 300 cavalry (5.15%). The **5.0–7.1%** band for `rom_captured` allows a small margin around both readings.
+
+[Polybius 3.117](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html#117) explicitly places the roughly 10,000 infantry prisoners outside the field battle. He describes the force left at the Roman camp, its attack on Hannibal's camp and its subsequent defeat. His rounded total and the losses in that account are difficult to reconcile. The entire detachment falls outside this checkpoint. Livy's later camp surrenders (22.52) also fall outside it.
+
 ### Source figures against sim strength
 
 | Quantity | Source | Figure | Fraction of sim start |
 |---|---|---|---|
-| Roman killed | Livy 22.49 | 45,500 inf + 2,700 cav = 48,200 | 48,200 / 64,110 = **0.752** |
-| Roman killed | Polybius 3.117.1 | "about 70,000" | 70,000 / 64,110 = 1.09 (exceeds the sim's total, not checkable) |
-| Roman captured | Livy 22.49 | 3,000 inf + 1,500 cav = 4,500 | 4,500 / 64,110 = **0.070** |
-| Roman captured | Polybius 3.117.1 | "about ten thousand" | 10,000 / 64,110 = **0.156** |
-| Roman killed + captured | Livy | 52,700 | 52,700 / 64,110 = **0.822** (matches `rom_losses` 0.55-0.95) |
+| Roman killed | Livy 22.49, Spillan | 40,000 inf + 2,700 cav = 42,700 | **0.666** |
+| Roman killed | Livy 22.49, Roberts | 45,500 inf + 2,700 cav = 48,200 | **0.752** |
+| Roman killed | Polybius 3.117 | about 70,000 | Exceeds the simulated field army |
+| Roman captured in battle | Livy 22.49, Spillan | 3,000 inf + 300 cav = 3,300 | **0.0515** |
+| Roman captured in battle | Livy 22.49, Roberts | 3,000 inf + 1,500 cav = 4,500 | **0.0702** |
+| Roman killed + captured | Livy 22.49, Spillan | 46,000 | **0.718** |
+| Roman killed + captured | Livy 22.49, Roberts | 52,700 | **0.822** |
 | Carthaginian killed | Polybius 3.117.1 | 4,000 + 1,500 + 200 = 5,700 | 5,700 / 49,300 = **0.116** |
 | Carthaginian killed | Livy 22.52 | "as many as 8000" | 8,000 / 49,300 = **0.162** |
 
-Scale problem: Polybius's Roman army is about 86,000 (80,000 foot plus 6,000 horse, 3.113), against the sim's 64,110. Polybius's 70,000 dead plus 10,000 captured (80,000) is 125% of the sim's Roman strength. Those figures cannot both be reproduced unless the sim's Roman men counts are raised to Polybius's total. The checks below use Livy's figures and the Polybius prisoner band.
+### Dispersal and escape
+
+Livy 22.49 describes 7,000 men fleeing to the smaller camp, 10,000 to the larger camp and about 2,000 to Cannae. He then describes escapes, surrenders and the eventual assembly of about 10,000 men at Canusium (22.50, 52, 54). These stages overlap. Polybius 3.117 counts perhaps 3,000 infantry reaching nearby towns and reports the cavalry separately.
+
+The simulation ends at 13:30. Its north edge lies roughly 1.3 km behind the initial Roman infantry. Fugitives crossing that edge contribute to `dispersed`, which can decrease as pursuit continues off the map. Orderly withdrawals are tracked separately. The model cannot tell who reached a town or later surrendered in a camp. The ancient counts give no defensible cap on map exits.
+
+The `rom_losses` band of 55–95% counts killed and captured across the whole field army. To examine what happened to the main body, also report killed and captured across `rom_inf_r`, `rom_inf_c` and `rom_inf_l` against their combined 52,000 men. Keep wounded and dispersed men separate. Neither account gives a precise loss fraction for those three commands.
 
 ### Checks
 
@@ -126,7 +142,7 @@ Scale problem: Polybius's Roman army is about 86,000 (80,000 foot plus 6,000 hor
 ```
 
 ```json
-{"id": "rom_captured", "grade": "B", "kind": "losses", "side": "rom", "count": "captured", "min": 0.05, "max": 0.16, "desc": "Roman captured 4,500 (Livy 22.49: 3,000 inf + 1,500 cav, 0.070 of 64,110) to about 10,000 (Polybius 3.117.1 'about ten thousand infantry captured', 0.156). Livy 22.49-52 also gives a camp surrender (not confirmed here); it is excluded from this band."}
+{"id": "rom_captured", "grade": "B", "kind": "losses", "side": "rom", "count": "captured", "min": 0.05, "max": 0.071, "desc": "Roman prisoners taken in battle. Livy 22.49 gives 3,300 (Spillan) or 4,500 (Roberts) against 64,110 in the field. Excludes the camp detachment in Polybius 3.117 and later camp surrenders in Livy 22.52."}
 ```
 
 ```json
@@ -149,8 +165,6 @@ Ratio check (`ratio`, 5-15): Livy 48,200 / 8,000 = 6.0; Polybius 70,000 / 5,700 
 
 ## Open items
 
-- Verify Polybius 3.114-116 (Libyan reserve, wheel, rear charge) against the Greek or a Loeb translation. Those passages are carried from the conduct doc and were not in the fetched summaries.
-- Verify Livy 22.49 prisoner figures against the Latin. The 4,500 battlefield figure comes from a summary read.
 - The Polybius Roman strength (about 86,000) and the sim's 64,110 disagree; decide whether the sim should match Polybius's army or Livy's.
 
 ---
@@ -164,7 +178,7 @@ Corrections to the notes above from the full texts:
 - Polybius 3.114.4 [V]: the Celtic and Iberian companies stood **alternately**; the scenario had them in four blocks (Iberians at the ends).
 - Polybius 3.115.7 [V] and Livy 22.47.5 [V]: the Celtic line was **thin** ("drawn up in a thin line"; "too thin, and therefore deficient in strength"). The scenario had two lines of 24 ranks (48 deep) against Roman maniples of 26.
 - Livy 22.47.7 [V]: the centre "projected a little" (the crescent's bulge is modest).
-- Livy 22.49.15-18 in this translation gives 40,000 foot and 2,700 horse killed and 3,000 foot and 300 horse captured, not 45,500 / 1,500; the numbers differ between manuscripts and editions. The loss bands are unchanged.
+- Section 4 compares the differing counts in Spillan and Roberts for Livy 22.49 and explains the revised field prisoner band.
 - Polybius 3.114.7 [V] puts Hanno on the Carthaginian right and Livy 22.46.7 [V] Maharbal; the scenario follows Livy.
 
 ### Frame
@@ -195,6 +209,16 @@ Timing: Livy 22.47.4 puts the start of the infantry fight "about the conclusion 
 
 Replaced: `car_cav_l_wheel_rear`, `car_lib_w_flank` and `car_cav_r_pursuit` (positions in the old, misaligned frame; the Numidian pursuit came after Hasdrubal's arrival, Polybius 3.116.6-7, not at 07:30).
 
+## Encirclement before the Roman break
+
+[Polybius 3.115–116](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html#115) describes the Romans pressing into the centre, the Africans turning onto their flanks and Hasdrubal repeatedly attacking their rear while the infantry still resisted. Livy 22.47 also describes the wings closing behind them.
+
+The `encirclement` checkpoint replaces `rear_taken`. Carthage could hold the original Roman rear at 10:30 after the legions had already fled. The replacement requires concurrent fighting against the Roman main body by the Gallic and Iberian centre, both African wings on the flanks and Hasdrubal's heavy cavalry in the rear.
+
+The four contacts must overlap for at least one simulation tick strictly before the Roman army breaks. If Rome never breaks, the full battle is eligible. The `simultaneous_contacts` check uses the opponents, combat modes and faces from `k_inf_centre`, `k_libyan_w_flank`, `k_libyan_e_flank` and `k_hasdrubal_rear`. Their estimated clock windows and allowance for lulls play no part in the overlap test.
+
+This is a conservative proxy for pressure from four sides. A pause between cavalry attacks can hide an otherwise effective enclosure. Conversely, local contacts can overlap while gaps remain elsewhere. A pass cannot establish that every exit was blocked or that the legions were destroyed. The army break records a general retreat decision. Section 4 measures the losses separately.
+
 ## Contact keyframes (scoring review, 2026-12-01)
 
 Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when. The scenario uses `engaged` through a window or `first_contact` at a time. The clock times are design estimates with a timing uncertainty `sd` in minutes. A lull of up to three minutes can join two periods of sustained engagement. See [Fidelity](../../../README.md#fidelity) for the scoring rules.
@@ -210,7 +234,7 @@ Pairings from Polybius 3.115-116 and Livy 22.47-48 [V] (Shuckburgh, Spillan; see
 | `k_cav_river_fight` | car_cav_l | rom_cav_r | engaged | 07:00-07:15 (15) | melee | B |
 | `k_numid_allied` | car_cav_r | rom_cav_l | engaged | 07:10-07:40 (20) | any | B |
 | `k_inf_first` | car_centre | rom_inf_r, rom_inf_c, rom_inf_l | first_contact | first contact 07:30 (20) | melee | A |
-| `k_inf_centre` | car_centre | rom_inf_c | engaged | 07:40-08:30 (20) | melee | B |
+| `k_inf_centre` | car_centre | rom_inf_c | engaged | 07:40-08:30 (20) | non_fleeing_melee | B |
 | `k_hasdrubal_allied` | car_cav_l | rom_cav_l | first_contact | first contact 07:55 (20) | melee | B |
 | `k_libyan_w_flank` | car_lib_w | rom_inf_r | first_contact | first contact 08:15 (20) | non_fleeing_melee / flank | B |
 | `k_libyan_e_flank` | car_lib_e | rom_inf_l | first_contact | first contact 08:15 (20) | non_fleeing_melee / flank | B |
