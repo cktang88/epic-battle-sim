@@ -85,6 +85,8 @@ impl World {
                     && e.form_left == 0.0 && self.reg.formations[e.form].formed_order()
             }).collect::<Vec<_>>()
         });
+        // Reinforcements are already in the grid. Only pursuers added below are missing.
+        let returns_start = self.arrive_new.len();
         for i in 0..n {
             // (flee_off_k) a pursuer that followed fugitives off the map rides back onto it
             // (phys.rs) ... when the ground where it rides back on is clear
@@ -103,7 +105,7 @@ impl World {
                     self.els[i].goal += shift;
                 }
             }
-            if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present && self.arrival_clear(i) {
+            if self.els[i].off_until > 0.0 && self.t >= self.els[i].off_until && !self.els[i].present && self.return_clear(i, &self.arrive_new[returns_start..]) {
                 if crate::dbg_env("BSIM_DEBUG_OCC").is_some() {
                     let e = &self.els[i];
                     eprintln!("offmap_return t={:.0} {} st={:?} mode={:?} pos ({:.1},{:.1}) f {:.0} w {:.1} d {:.1} new {:?}", self.t, e.name, e.state, e.mode, e.pos.x, e.pos.y, e.facing.to_degrees(), e.width, e.depth,

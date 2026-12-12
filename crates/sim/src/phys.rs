@@ -1810,6 +1810,30 @@ impl World {
         false
     }
 
+    /// A screen can normally filter through a friendly line. When both ride back from pursuit
+    /// during movement, neither is in the grid for the lattice to find the pair. Let the second
+    /// wait one tick if their footprints overlap. The first will then be in the grid.
+    pub(crate) fn return_clear(&self, i: usize, earlier: &[usize]) -> bool {
+        if !self.arrival_clear(i) {
+            return false;
+        }
+        let e = &self.els[i];
+        if earlier.is_empty() || self.tun.return_fix_k <= 0.0 || self.tun.lattice_k < 3.0
+            || e.kind == Kind::Artillery || e.men <= 0.0 || e.state.out() || e.state.fleeing() {
+            return true;
+        }
+        // The returning body is still off the field, so formed_body and loose_men exclude it.
+        let f = &self.reg.formations[e.form];
+        let formed = f.formed_order() && !f.all_round;
+        let loose = !f.formed_order() && f.elem_w > 0.0 && !matches!(e.kind, Kind::Elephant | Kind::Chariot);
+        !earlier.iter().any(|&j| {
+            let o = &self.els[j];
+            e.side == o.side
+                && ((formed && self.loose_men(j)) || (loose && self.formed_body(j) && !self.reg.formations[o.form].all_round))
+                && e.obb().gap(&o.obb()) < 0.0
+        })
+    }
+
     /// Whether body e, waiting to come onto the field, has its ground clear: its footprint enters
     /// no formed body on the field (it is not itself formed: loose bodies and batteries filter on).
     pub(crate) fn arrival_clear(&self, e: usize) -> bool {
