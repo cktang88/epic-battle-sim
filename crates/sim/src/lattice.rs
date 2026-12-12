@@ -42,6 +42,27 @@ const F_BEAST: u8 = 2;
 const F_OCC: u8 = 4;
 const F_RELIEF: u8 = 8;
 
+/// Refine the most promising ground between the half-metre probes below.
+/// A formed line meeting a riverbank can leave only a few centimetres of
+/// room. Keep every candidate on passable ground and within one probe.
+fn refine_loose_gap(origin: V2, mut depth: f32, sample: impl Fn(V2) -> Option<f32>) -> (V2, f32) {
+    let mut at = origin;
+    let mut step = 0.25;
+    while step >= 0.005 && depth > 0.005 {
+        let centre = at;
+        for k in 0..8 {
+            let q = centre + V2::from_bearing(k as f32 * std::f32::consts::FRAC_PI_4) * step;
+            if let Some(d) = sample(q) {
+                if d < depth {
+                    (at, depth) = (q, d);
+                }
+            }
+        }
+        step *= 0.5;
+    }
+    (at, depth)
+}
+
 #[derive(Clone, Copy, Default)]
 struct Klisis {
     // The command marks a quarter turn for this tick. A transposed cell's
@@ -1561,6 +1582,11 @@ impl World {
                     }
                     s += 0.5;
                 }
+                if best.is_none() && least > CELL_SETTLE {
+                    (at, least) = refine_loose_gap(at, least, |q| {
+                        if bad(q, ground_k[i]) { None } else { Some(ovl(q)) }
+                    });
+                }
                 // (a pocket closed on it out to that reach, Cannae s2 t 4622 / 4672, 0.4 m left: on out
                 // to three times as far, in 32 ways, before standing in the squeeze)
                 if best.is_none() && least > 0.25 {
@@ -2620,6 +2646,23 @@ pub const LATTICE_STRIDE: usize = 8;
 #[cfg(test)]
 mod cell_resolve_tests {
     use super::*;
+
+    #[test]
+    fn a_shallow_corner_gap_is_between_the_coarse_probes() {
+        // Cannae seed 3, the best coarse point at the bank. The normal
+        // correction crosses into water, but a short oblique step fits.
+        let p = V2::new(1600.0911, 339.93637);
+        let normal = V2::new(-0.862165, 0.506628);
+        let depth = 0.057955;
+        let sample = |q: V2| {
+            (q.x >= 1600.0 && q.y < 340.0).then(|| (depth - (q - p).dot(normal)).max(0.0))
+        };
+        let (q, d) = refine_loose_gap(p, depth, sample);
+        assert_eq!(sample(q), Some(d));
+        assert!(d <= 0.005 && p.dist(q) < 0.12, "gap {d}, step {}", p.dist(q));
+        let (q, d) = refine_loose_gap(p, depth, |_| None);
+        assert_eq!((q, d), (p, depth));
+    }
 
     #[test]
     fn a_sheared_rank_can_straighten_without_losing_depth() {
