@@ -6,10 +6,10 @@
 use crate::data::Kind;
 use crate::fmath::DetMath;
 use crate::geom::{Obb, V2};
-use crate::scenario::{Cmds, EngState};
+use crate::scenario::{CheckTest, Cmds, EngState};
 use crate::sim::CheckResult;
 use crate::world::{Act, World};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 /// One run of consecutive ticks with the same contact types within a minute. `m` is the history index (the minute that
 /// ends at `hist.t[m]`). The low byte of `mask` records 1 melee contact, 2 shot lo -> hi, 4 shot
@@ -1061,6 +1061,48 @@ impl World {
                 }
             }
         }
+    }
+
+    /// Intersect actual contact ticks. Each reference supplies the opposing
+    /// groups, mode and struck face. Its timing estimate and any allowance
+    /// for lulls apply only to the individual engagement check.
+    pub(crate) fn simultaneous_contacts(&self, contacts: &[String], before_break: &str) -> (bool, f32, String) {
+        let Some(side) = self.sides.iter().find(|s| s.id == before_break) else {
+            return (false, -1.0, format!("unknown side '{before_break}'"));
+        };
+        let cutoff = side.broken_t.unwrap_or(f32::INFINITY);
+        let mut common = BTreeSet::new();
+        for (i, id) in contacts.iter().enumerate() {
+            let test = self.checkpoints.iter().find(|c| &c.id == id).map(|c| &c.test);
+            let Some(CheckTest::Engagement { a, b, mode, on, .. }) = test else {
+                return (false, -1.0, format!("missing engagement '{id}'"));
+            };
+            let mut matching = BTreeSet::new();
+            self.visit_contacts(a, b, mode.as_deref(), on.as_deref(), |run| {
+                // Replay the same additions as World::step. Nonnegative tick
+                // times sort by their bits, even with a fractional dt. Several
+                // subordinate pairs can witness the same tick only once.
+                let mut t = run.t0;
+                let end = run.t1.max(t).min(self.duration);
+                while t <= end && t < cutoff {
+                    if i == 0 || common.contains(&t.to_bits()) {
+                        matching.insert(t.to_bits());
+                    }
+                    if t + self.dt <= t { break; }
+                    t += self.dt;
+                }
+            });
+            common = matching;
+            if common.is_empty() { break; }
+        }
+        let span = side.broken_t.map_or_else(|| "through battle end".into(),
+            |t| format!("before {before_break} broke at {}", self.precise_clock(t)));
+        let Some(&bits) = common.first() else {
+            return (false, -1.0, format!("0 s of simultaneous contact {span}"));
+        };
+        let first = f32::from_bits(bits);
+        let seconds = common.len() as f32 * self.dt;
+        (true, first, format!("{seconds} s of simultaneous contact {span} (first at {})", self.precise_clock(first)))
     }
 
     /// Score an engagement keyframe: (pass, z, what was measured).
