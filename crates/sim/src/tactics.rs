@@ -4037,6 +4037,26 @@ impl World {
         true
     }
 
+    /// A friend fighting behind the advance can block a charge at its
+    /// opponent without blocking the march to our station. Exclude that
+    /// fight when picking a target, so another threat can still take priority.
+    fn screened_fight_behind(&self, i: usize, j: usize) -> bool {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        if self.tun.charge_screen_k <= 0.0 || e.kind != Kind::Infantry || e.mode != Mode::Attack
+            || !matches!(e.style, AttackStyle::Shock | AttackStyle::FireThenCharge) || !self.formed_body(i)
+            || self.cmds[e.cmd].distributed_foe.is_some() || self.cmds[e.cmd].doctrine.relief == Some(true)
+            || !e.via.is_empty() || e.charge.is_some() || e.melee_any || !e.contacts.is_empty()
+            || o.contacts.is_empty() || o.charge == Some(i as u32) || o.target == Some(i as u32)
+        {
+            return false;
+        }
+        let leg = e.slot - e.pos;
+        // Use the whole frontage, not just a centre lying behind our flank.
+        let behind = |k: usize| (self.els[k].pos - e.pos).dot(leg) + self.obbs[k].proj_extent(leg) < 0.0;
+        leg.len2() > e.engage_r * e.engage_r && behind(j)
+            && self.screening_friend(i, j).is_some_and(|k| behind(k) && o.contacts.iter().any(|c| c.0 as usize == k))
+    }
+
     /// Horse sent to a distant point need not turn back for an idle enemy
     /// they are already leaving behind. Use the delivered station and named
     /// foe, since the next order may still be with the leader.
@@ -4055,6 +4075,22 @@ impl World {
         // and any enemy that can already fire on the passing riders.
         leg.len2() > reach * reach && (o.pos - e.pos).dot(leg) <= 0.0
             && gap > 60.0 + self.obbs[i].radius() && gap > self.max_range(j)
+    }
+
+    /// Judge a halt from the footprint the battery will have once deployed
+    /// and facing the other body. The deeper travel formation can put the
+    /// same two centres inside the engagement radius on the march and outside
+    /// it at the halt, causing endless formation changes (Austerlitz #220).
+    fn deployment_gap(&self, i: usize, j: usize, gap: f32) -> f32 {
+        let e = &self.els[i];
+        if e.kind != Kind::Artillery || self.tun.limber_k <= 0.0 || self.reg.formations[e.base_form].limbered
+            || !matches!(e.style, AttackStyle::Fire | AttackStyle::Skirmish)
+        {
+            return gap;
+        }
+        let (width, depth) = self.battery_dims(e, e.base_form);
+        let other = &self.obbs[j];
+        Obb::new(e.pos, (other.c - e.pos).bearing(), width, depth).gap(other).max(0.0)
     }
 
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
@@ -4129,7 +4165,8 @@ impl World {
                 // fugitive the body just had to let go.
                 d <= 2.0 || (d < 80.0 && !chase_is_pursuit && self.may_follow_rout(i, j))
             } else {
-                d < 80.0 || (d < engage_r && !shunned(j) && !self.riding_past(i, j, d, engage_r))
+                d < 80.0 || (self.deployment_gap(i, j, d) < engage_r && !shunned(j)
+                    && !self.riding_past(i, j, d, engage_r) && !self.screened_fight_behind(i, j))
             }
         });
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
@@ -4149,7 +4186,7 @@ impl World {
                     continue;
                 }
                 let d = self.obbs[i].gap(&self.obbs[j as usize]).max(0.0);
-                if d < engage_r && tgt.map(|(_, b)| d < b).unwrap_or(true) {
+                if self.deployment_gap(i, j as usize, d) < engage_r && tgt.map(|(_, b)| d < b).unwrap_or(true) {
                     tgt = Some((j, d));
                 }
             }
@@ -4476,6 +4513,7 @@ impl World {
         };
         let charge_d = if stick_nocharge { -1.0 } else { charge_d };
         let fire_range = doctrine.fire_range.unwrap_or_else(|| self.effective_range(i));
+        let halt_gap = self.deployment_gap(i, j, d);
         let opos = self.els[j].pos;
         let tgt_state = self.els[j].state;
         let tgt_cohesion = self.els[j].cohesion;
@@ -4691,7 +4729,7 @@ impl World {
                 e.charge = None;
             }
             AttackStyle::Fire | AttackStyle::Skirmish => {
-                if has_missiles && d <= fire_range {
+                if has_missiles && halt_gap <= fire_range {
                     e.act = fire_or_wait;
                     e.goal = e.pos;
                     e.goal_facing = fire_face;

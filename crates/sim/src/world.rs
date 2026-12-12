@@ -1710,16 +1710,20 @@ impl World {
         }
     }
 
+    pub(crate) fn battery_dims(&self, e: &Element, form: usize) -> (f32, f32) {
+        let f = &self.reg.formations[form];
+        let crew = self.reg.unit_types[e.ut].crew_per_gun.max(1.0);
+        let guns = (e.men.max(1.0) / crew).max(1.0);
+        ((guns * f.file_w).max(8.0), f.rank_d)
+    }
+
     pub fn recompute_dims(&self, e: &mut Element) {
         let f = &self.reg.formations[e.form];
         let men = e.men.max(1.0);
         let ut = &self.reg.unit_types[e.ut];
         match e.kind {
             Kind::Artillery | Kind::Engine => {
-                let crew = ut.crew_per_gun.max(1.0);
-                let guns = (men / crew).max(1.0);
-                e.width = (guns * f.file_w).max(8.0);
-                e.depth = f.rank_d;
+                (e.width, e.depth) = self.battery_dims(e, e.form);
                 return;
             }
             Kind::Elephant | Kind::Chariot => {

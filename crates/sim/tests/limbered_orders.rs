@@ -92,3 +92,74 @@ fn bombard_without_a_formation_uses_the_registered_default() {
     assert_eq!(e.form, e.form_target);
     assert!(w.reg.formations[e.form].limbered);
 }
+
+#[test]
+fn an_advance_near_the_engagement_boundary_deploys_once() {
+    let mut w = column();
+    let mobile = w.els[0].form;
+    let deployed = w.reg.formation("battery").unwrap();
+    // The target is just inside the engagement radius in travel formation,
+    // but outside it after the change in depth, with both centres fixed.
+    let radius = w.els[0].engage_r;
+    let depth = w.reg.formations[deployed].rank_d;
+    w.els[0].pos.y = w.els[1].pos.y + radius + 0.5 * w.els[1].depth + 0.25 * (w.els[0].depth + depth);
+    let start = w.els[0].pos;
+    let front = w.els[0].obb().gap(&w.els[1].obb());
+    assert!(front < radius && front + 0.5 * (w.els[0].depth - depth) > radius);
+    deliver(&mut w, OrderKind::Attack, None);
+    let mut changes = 0;
+    let mut last = mobile;
+    for _ in 0..150 {
+        w.step();
+        let e = &w.els[0];
+        assert_eq!(e.target, Some(1));
+        if e.form != last {
+            changes += 1;
+            last = e.form;
+        }
+    }
+    assert_eq!(changes, 1, "a change of depth must not trigger another change");
+    assert_eq!(w.els[0].form, deployed);
+    assert_eq!(w.els[0].act, Act::Firing);
+    assert!(w.els[0].pos.dist(start) > 0.0);
+
+    // A real change in separation must still restart the advance even
+    // though the same target remains visible.
+    w.els[1].pos.y -= 60.0;
+    w.rebuild_grid();
+    w.perceive();
+    w.decide();
+    let e = &w.els[0];
+    assert_eq!(e.target, Some(1));
+    assert_eq!((e.act, e.form_target), (Act::Moving, mobile));
+}
+
+#[test]
+fn a_turn_and_a_shorter_stop_distance_use_the_same_deployed_shape() {
+    let mut w = column();
+    w.tun.perceive_every = 3;
+    let mobile = w.els[0].form;
+    let deployed = w.reg.formation("battery").unwrap();
+    // The engagement check already passes. The separate stop decision
+    // must still allow room for the turn and the change in depth.
+    let c = w.els[0].cmd;
+    w.cmds[c].doctrine.fire_range = Some(200.0);
+    w.els[0].pos.x += 70.0;
+    w.els[0].pos.y += 19.0;
+    assert!(w.els[0].obb().gap(&w.els[1].obb()) < 200.0);
+    deliver(&mut w, OrderKind::Attack, None);
+    for _ in 0..3 {
+        w.step();
+    }
+    let e = &w.els[0];
+    assert_eq!(e.eng_tgt, Some(1));
+    assert_eq!((e.act, e.form_target), (Act::Moving, mobile));
+    for _ in 0..100 {
+        w.step();
+        let e = &w.els[0];
+        if e.form == deployed {
+            assert_eq!(e.form_target, deployed);
+        }
+    }
+    assert_eq!((w.els[0].act, w.els[0].form), (Act::Firing, deployed));
+}

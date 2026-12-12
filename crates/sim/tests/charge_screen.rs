@@ -54,3 +54,50 @@ fn no_charge_through_own_men() {
     assert_eq!(on.0, 0, "on: {on:?}");
     assert!(on.1 < 0.5, "on: {on:?}");
 }
+
+/// The same friend stands between us and an enemy behind our right flank.
+/// They touch front to front and our northward route is open.
+fn flank_fight(target: serde_json::Value, enemy_x: f32) -> battlesim::World {
+    use serde_json::json;
+    let mut spec: serde_json::Value = serde_json::from_str(&scenario()).unwrap();
+    let cmds = spec["oob"].as_array_mut().unwrap();
+    cmds[0]["initial"]["target"] = target;
+    cmds[1]["units"][0]["at"] = json!([1110, 1520]);
+    cmds[1]["units"][0]["facing"] = json!(90);
+    cmds[2]["units"][0]["at"] = json!([enemy_x, 1520]);
+    cmds[2]["units"][0]["facing"] = json!(270);
+    let mut w = battlesim::World::from_json(&spec.to_string()).unwrap();
+    for _ in 0..w.tun.perceive_every {
+        w.step();
+    }
+    w
+}
+
+#[test]
+fn a_screened_fight_behind_the_advance_does_not_hold_the_column() {
+    use battlesim::world::Act;
+    use serde_json::json;
+    let mut w = flank_fight(json!([1000, 500]), 1119.);
+    assert!(w.els[2].contacts.iter().any(|c| c.0 == 1));
+    let (j, gap) = w.els[0].front_enemy.unwrap();
+    assert_eq!(j, 2);
+    assert!((80.0..105.0).contains(&gap), "{gap}");
+    assert_eq!(w.els[0].eng_tgt, None);
+    assert_eq!(w.els[0].act, Act::Moving);
+    assert_eq!(w.els[0].goal, w.els[0].slot);
+    w.advance(60. - w.t);
+    assert!(w.els[0].pos.y < 1450., "{:?}", w.els[0].pos);
+}
+
+#[test]
+fn a_fight_ahead_a_named_foe_and_an_unengaged_enemy_still_matter() {
+    use serde_json::json;
+    // Same positions, but now our station is beyond the two locked fronts.
+    let ahead = flank_fight(json!([1800, 1750]), 1119.);
+    assert_eq!(ahead.els[0].eng_tgt, Some(2));
+    let named = flank_fight(json!("foe"), 1119.);
+    assert_eq!(named.els[0].eng_tgt, Some(2));
+    let free = flank_fight(json!([1000, 500]), 1126.);
+    assert!(free.els[2].contacts.is_empty());
+    assert_eq!(free.els[0].eng_tgt, Some(2));
+}
