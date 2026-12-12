@@ -8,10 +8,13 @@ export function createUI(PIXI, ctx) {
   // ---------- eased camera
   let fly = null;
   function flyTo(x, y, s, ms = 450) {
-    fly = { x0: cam.x, y0: cam.y, s0: cam.s, x1: x, y1: y, s1: s, t0: performance.now(), ms };
+    const meta = getMeta();
+    if (!meta) return;
+    fly = { meta, x0: cam.x, y0: cam.y, s0: cam.s, x1: x, y1: y, s1: s, t0: performance.now(), ms };
   }
   function stepFly() {
-    if (!fly) return;
+    if (!fly || app.canvas.ownerDocument.hidden) return;
+    if (fly.meta !== getMeta()) { fly = null; return; }
     const k = Math.min(1, (performance.now() - fly.t0) / fly.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     // zoom eases in log space so it feels even
     cam.s = Math.exp(Math.log(fly.s0) + (Math.log(fly.s1) - Math.log(fly.s0)) * e);
@@ -146,6 +149,9 @@ export function createUI(PIXI, ctx) {
   window.addEventListener('pointerup', () => { mmDrag = false; });
 
   // Ease before the scene is drawn so viewport culling uses the current camera.
-  function frame() { drawGlow(); hover(); drawMinimap(); }
+  function frame() {
+    if (app.canvas.ownerDocument.hidden) return;
+    drawGlow(); hover(); drawMinimap();
+  }
   return { stepFly, frame, flyTo, unitAt, relayout: () => { mmFor = null; } };
 }

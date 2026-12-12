@@ -1072,14 +1072,16 @@ function selectUnit(i) {
 
 app.ticker.add(tk => {
   if (!snapshot || !client) return;
+  const elapsedMS = frames.elapsed(tk.elapsedMS);
+  if (elapsedMS === null) return;
   // Sample the phase from the request frame. Including another display
   // interval before sampling would skip most intermediate poses at 100×.
-  if (clock.previous && (clock.pending >= meta.dt || tk.elapsedMS * speed >= 1000 * meta.dt)) {
+  if (clock.previous && (clock.pending >= meta.dt || elapsedMS * speed >= 1000 * meta.dt)) {
     clock.previous = null;
     frames.invalidate();
   }
   if (frames.dirty || clock.previous) draw();
-  if (playing && !document.hidden && !jumping) clock.accrue(tk.elapsedMS, speed);
+  if (playing && !jumping) clock.accrue(elapsedMS, speed);
   if (!inFlight) {
     const finishing = clock.previous;
     const ticks = playing ? clock.take() : 0;
