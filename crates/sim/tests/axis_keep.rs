@@ -60,3 +60,34 @@ fn close_order_foot_keeps_its_axis() {
     // on, a foe standing is still met
     assert!(stand > 50.0, "standing: {stand}");
 }
+
+#[test]
+fn a_blocked_step_does_not_turn_a_charge_back_to_the_ordered_axis() {
+    use battlesim::world::Act;
+
+    let mut w = battlesim::World::from_json(&scenario()).unwrap();
+    let a = w.els.iter().position(|e| e.name == "Attacker").unwrap();
+    let f = w.els.iter().position(|e| e.name == "Foe").unwrap();
+    w.advance(6.0);
+    assert_eq!(w.els[a].charge, Some(f as u32));
+    // The attacker has turned about to meet an enemy behind the ordered front.
+    let toward = (w.els[f].pos - w.els[a].pos).norm();
+    w.els[a].axis = (-toward).bearing();
+    w.els[a].facing = toward.bearing();
+
+    // A sidestep round a friend can open the gap even when the enemy stands
+    // or advances. A receding enemy we are catching is also still in reach.
+    for (own, foe) in [(-0.5, 0.0), (-0.5, -0.1), (0.8, 0.5)] {
+        w.els[a].vel = toward * own;
+        w.els[f].vel = toward * foe;
+        w.step();
+        let e = &w.els[a];
+        assert_eq!((e.act, e.charge), (Act::Charging, Some(f as u32)), "own {own}, foe {foe}");
+        assert!(battlesim::geom::V2::from_bearing(e.facing).dot(toward) > 0.0);
+    }
+    // A foe actually drawing away still releases the charge.
+    w.els[a].vel = toward * 0.6;
+    w.els[f].vel = toward * 1.2;
+    w.step();
+    assert_eq!((w.els[a].act, w.els[a].charge), (Act::Moving, None));
+}

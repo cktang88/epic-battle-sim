@@ -4583,7 +4583,14 @@ impl World {
             && crate::geom::wrap_angle((opos - self.els[i].pos).bearing() - self.els[i].axis).abs() > std::f32::consts::FRAC_PI_4
             && self.els[j].charge != Some(i as u32)
             && !self.els[j].contacts.iter().any(|c| c.0 as usize == i)
-            && (self.els[j].vel - self.els[i].vel).dot((opos - self.els[i].pos).norm()) > 0.2
+            && {
+                // A blocked charge can step back round a friend. That opens the gap
+                // even against a standing foe, cancelling and restarting the charge
+                // on successive ticks. Only count our progress toward the foe.
+                let toward = (opos - self.els[i].pos).norm();
+                let closing = self.els[i].vel.dot(toward).max(0.0);
+                self.els[j].vel.dot(toward) - closing > 0.2
+            }
         {
             if crate::dbg_env("BSIM_DEBUG_AXISKEEP").is_some() {
                 eprintln!("axis_keep t={:.0} {} lets {} go (off axis {:.0} deg, d {:.0})", self.t, self.els[i].name, self.els[j].name, crate::geom::wrap_angle((opos - self.els[i].pos).bearing() - self.els[i].axis).to_degrees(), d);
