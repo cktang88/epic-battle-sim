@@ -3222,6 +3222,7 @@
   },
   {
    "id": "k_libyan_w_flank",
+   "mode": "non_fleeing_melee",
    "grade": "B",
    "kind": "engagement",
    "a": "car_lib_w",
@@ -3234,6 +3235,7 @@
   },
   {
    "id": "k_libyan_e_flank",
+   "mode": "non_fleeing_melee",
    "grade": "B",
    "kind": "engagement",
    "a": "car_lib_e",
@@ -3246,6 +3248,7 @@
   },
   {
    "id": "k_hasdrubal_rear",
+   "mode": "non_fleeing_melee",
    "grade": "A",
    "kind": "engagement",
    "a": "car_cav_l",

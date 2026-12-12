@@ -197,7 +197,9 @@ Replaced: `car_cav_l_wheel_rear`, `car_lib_w_flank` and `car_cav_r_pursuit` (pos
 
 ## Contact keyframes (scoring review, 2026-12-01)
 
-Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when: a command or list of commands on each side, and the expected state, `engaged` through a window, `not_engaged` through a window, or `first_contact` at a time, each with a one-sigma timing uncertainty `sd` in minutes. Scoring (README, Fidelity): z = timing miss / sd, closeness exp(-z^2/2); for a window the miss is the minutes of the window that do not match (read as the equivalent timing shift). Contact means the bodies touch (the engine's contact list, fugitives being cut down included); `missile` means hits by shot or arrows; `any` either. A lull of up to 3 minutes is still the same fight. The pairings are the sources' own; the clock times are the scenario's frame, as for the disposition keyframes, and their uncertainty is in the sd.
+Engagement keyframes (`"kind": "engagement"`, aspect `contact`, default battle weight 3) grade who fought whom and when. The scenario uses `engaged` through a window or `first_contact` at a time. The clock times are design estimates with a timing uncertainty `sd` in minutes. A lull of up to three minutes can join two periods of sustained engagement. See [Fidelity](../../../README.md#fidelity) for the scoring rules.
+
+In historical-v3.2 the two Libyan flank attacks and Hasdrubal’s attack on the legions’ rear require a pair of units that both began the tick in the fight. Contact that causes a rout qualifies. Pursuit of already broken or routing troops cannot establish that an organised line was enveloped. The allied cavalry check still allows pursuit because Polybius 3.116.6–7 describes flight at Hasdrubal’s approach. See the [paired recordings](../audit/movement_review.md#cannae) for the effect of this distinction.
 
 Pairings from Polybius 3.115-116 and Livy 22.47-48 [V] (Shuckburgh, Spillan; see the disposition section). Clock times are the design times of the disposition keyframes (cavalry at 07:00, infantry contact 07:30, Hasdrubal's ride 07:45, the Libyan wheel 08:15, the rear attack 08:30), so the sds are 15-20 min.
 
@@ -210,9 +212,9 @@ Pairings from Polybius 3.115-116 and Livy 22.47-48 [V] (Shuckburgh, Spillan; see
 | `k_inf_first` | car_centre | rom_inf_r, rom_inf_c, rom_inf_l | first_contact | first contact 07:30 (20) | melee | A |
 | `k_inf_centre` | car_centre | rom_inf_c | engaged | 07:40-08:30 (20) | melee | B |
 | `k_hasdrubal_allied` | car_cav_l | rom_cav_l | first_contact | first contact 07:55 (20) | melee | B |
-| `k_libyan_w_flank` | car_lib_w | rom_inf_r | first_contact | first contact 08:15 (20) | flank | B |
-| `k_libyan_e_flank` | car_lib_e | rom_inf_l | first_contact | first contact 08:15 (20) | flank | B |
-| `k_hasdrubal_rear` | car_cav_l | rom_inf_r, rom_inf_c, rom_inf_l | first_contact | first contact 08:30 (20) | rear | A |
+| `k_libyan_w_flank` | car_lib_w | rom_inf_r | first_contact | first contact 08:15 (20) | non_fleeing_melee / flank | B |
+| `k_libyan_e_flank` | car_lib_e | rom_inf_l | first_contact | first contact 08:15 (20) | non_fleeing_melee / flank | B |
+| `k_hasdrubal_rear` | car_cav_l | rom_inf_r, rom_inf_c, rom_inf_l | first_contact | first contact 08:30 (20) | non_fleeing_melee / rear | A |
 
 Derivations (the `desc` of each keyframe carries the same citation):
 

@@ -1031,7 +1031,8 @@ pub enum CheckTest {
     ///   difference (never in contact: the time left to the end, at least 3 sd).
     /// z = miss / sd (`sd` in minutes, default 15) and closeness exp(-z^2/2), as for dispositions.
     /// `mode`: "melee" (default: bodies touching, the engine's contact list, including fugitives
-    /// being cut down), "missile" (either side's shot or arrows hitting the other) or "any".
+    /// being cut down), "non_fleeing_melee" (neither member of the touching pair was fleeing
+    /// at tick start), "missile" (either side's shot or arrows hitting the other) or "any".
     /// `on`: count only contact that strikes `b` on its "flank", "rear" or "flank_or_rear".
     /// Only `engaged` extends a contact by up to 3 minutes. Melee came
     /// in bouts with lulls between them (Sabin, JRS 90, 2000; docs/research/params/melee_bouts_lulls.md),

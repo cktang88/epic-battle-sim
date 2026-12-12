@@ -351,9 +351,11 @@ arrive in time, a position held under attack) stay scored.
   (`a`, `b`; subordinates included) and an expected state: `engaged` through a window [`from`, `to`],
   `not_engaged` through a window, `contact_in_window` for participation at any point in a phase,
   or `first_contact` at `at`, each with a timing sd in minutes. The engine logs,
-  every tick, which pairs of commands are touching (fugitives being cut down included) and which are hitting each
-  other with missiles; `mode` picks `melee` (default), `missile` or `any`, and `on` can require the contact to
-  strike `b` on its `flank`, `rear` or `flank_or_rear`. The timing miss over sd is a z, scored exp(−z²/2) with no
+  every tick, which pairs of commands are touching and which hit each other with missiles.
+  The default `mode` is `melee`, including pursuit of fugitives. Use `non_fleeing_melee` when both
+  units must have begun that tick in the fight. A strike that causes a rout still counts.
+  Other modes are `missile` and `any`. The `on` filter can require the same pair to strike `b` on its
+  `flank`, `rear` or `flank_or_rear`. The timing miss over sd is a z, scored exp(−z²/2) with no
   pass bonus. For sustained contact, an observed minute counts once, clipped to the time window. A lull
   can extend the same fight by up to 180 seconds. A forbidden contact gets no such extension.
   A participation check needs a real tick in the window to pass. A near miss uses the gap to the nearest tick. The 15 battles carry 6-10 keyframes each, derived in
