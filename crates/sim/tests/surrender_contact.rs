@@ -41,14 +41,19 @@ fn survey(w: &mut World, count: usize) {
     assert!(w.els[0].contacts.iter().any(|&(j, _)| j == 1));
 }
 
-fn check(mut w: World, state: MState, captured: f32) {
+fn check(mut w: World, state: MState) {
     let contacts = w.els[0].contacts.clone();
     w.surrender_phase();
     let e = &w.els[0];
     assert_eq!(e.contacts, contacts, "keep raw contacts for other consumers");
     assert_eq!(e.state, state);
-    assert!((e.captured - captured).abs() < 0.001);
-    assert!((e.men + e.captured + e.killed - 100.0).abs() < 0.001);
+    let taken = if state == MState::Surrendered { 100.0 } else { 0.0 };
+    assert_eq!(e.surrendered, taken);
+    assert_eq!(e.captured, taken);
+    assert_eq!(e.men, 100.0 - taken);
+    assert_eq!((e.killed, e.wounded), (0.0, 0.0));
+    assert_eq!(w.sides[0].surrender_captured, taken);
+    assert_eq!(w.sides[0].surrender_killed, 0.0);
 }
 
 #[test]
@@ -61,9 +66,9 @@ fn only_two_fighting_faces_hem_in_a_wavering_body() {
         survey(&mut w, 2);
         assert_ne!(w.els[0].contacts[0].1, w.els[0].contacts[1].1);
         if enemy == MState::Steady {
-            check(w, MState::Surrendered, 35.0);
+            check(w, MState::Surrendered);
         } else {
-            check(w, MState::Wavering, 0.0);
+            check(w, MState::Wavering);
         }
     }
 }
@@ -78,22 +83,22 @@ fn broken_contact_cannot_catch_spent_foot_or_pin_blocked_horse() {
             survey(&mut w, 1);
             w.els[1].state = enemy; // lost after perception in this tick
             if enemy == MState::Steady {
-                check(w, MState::Surrendered, 35.0);
+                check(w, MState::Surrendered);
             } else {
-                check(w, MState::Routing, 0.0);
+                check(w, MState::Routing);
             }
         }
     }
 }
 
 #[test]
-fn cut_off_foot_gets_terms_when_the_last_touching_enemy_breaks() {
+fn cut_off_foot_surrenders_alive_with_or_without_a_fighting_contact() {
     let ring = [[500,456], [531,469], [544,500], [531,531], [500,544], [469,531], [456,500], [469,469]];
-    for (enemy, spared) in [(MState::Steady, 35.0), (MState::Broken, 100.0)] {
+    for enemy in [MState::Steady, MState::Broken] {
         let mut w = field(FOOT, &ring);
         survey(&mut w, 1);
         w.els[1].state = enemy;
         assert!(w.cut_off(0));
-        check(w, MState::Surrendered, spared);
+        check(w, MState::Surrendered);
     }
 }
