@@ -24,7 +24,7 @@
   advance. He describes the Americans turning during the withdrawal and
   surprising the pursuers.
 
-## What the order changes
+## Original deployment trial
 
 In [Cowpens](../../../scenarios/cowpens.json), Howard now has an explicit
 `line` deployment at the withdrawal destination. The default `keep` could
@@ -48,8 +48,8 @@ The officers establish sequence without giving a minute for the turn.
 [grading notes](../grading/cowpens.md) comes from a secondary account.
 Tarleton still sends the 71st’s order at 07:08. Gating it on `engaged` or
 `fought` would require melee even if the lines exchanged fire, and a
-proximity check alone cannot confirm which units fired. All conditions,
-checkpoints and weights remain unchanged.
+proximity check alone cannot confirm which units fired. The original
+deployment trial left conditions, checkpoints and weights unchanged.
 
 ## Seed 2 draws the countercharge from two different parts of the line
 
@@ -67,15 +67,38 @@ and y = 740 with `line`.
 
 Gaps use rounded rectangles one tick before each order. In both runs
 the four companies supplied about 391 of 591 men for the half-strength
-[arrival test](../../../crates/sim/src/command.rs#L1230). Only Virginia
-left met the [27 m proximity test](../../../crates/sim/src/command.rs#L1153).
+arrival test. Only Virginia left met the 27 m proximity test.
 It was still 198 m from its new goal with `line`. Its charge broke Legion
 infantry 2 at 2330 s. At 2370 s Howard’s order tracked the sole remaining
 fighting company of `brline`, Light infantry 1 at y = 2019.
 
 This seed establishes how the order fired. It cannot establish a volley
-by the reformed line or isolate the later effects of retargeting. Next,
-test three equal companies with two at their slots. Require the enemy
-within 27 m of an arrived company. An enemy beside the straggler alone
-should leave the order pending. Moving it beside either formed company
-should release the order at the next check.
+by the reformed line or isolate the later effects of retargeting.
+
+## Restricting proximity to the reformed line
+
+Howard’s `sourced_when` now sets `reached_only` on `enemy_near`. At default
+settings at least half the command’s initial strength must reach its
+assigned positions, and an enemy must be less than 27 m from a company
+that has arrived. Both conditions use
+[`at_order_slot`](../../../crates/sim/src/command.rs) for the current
+distributed order. The [regression test](../../../crates/sim/tests/reached_proximity.rs)
+puts one of two equal companies in place. The enemy beside the other
+company cannot release the attack until that company reaches its slot
+and clears its last waypoint. Setting `reached_k` to zero restores the
+earlier withdrawal trigger.
+
+## What the completed recordings show
+
+- In seed 2 (`cowpens2-restored.log` and `cowpens2-restored.snap`), Howard
+  received the withdrawal order at 07:20. At 07:23 the minimum enemy gap
+  was about 3 m across the whole command and 189 m among the reformed
+  companies. Howard received no subsequent attack order. All six companies
+  were idle at every two-second sample from 07:50 through 08:00. The
+  British broke at 08:00:30. Both `dp_howard_charges` and `k_bayonet` failed.
+- Seed 1 (`cowpens-final.snap`) shows a false positive. Howard remained on
+  Hold. The British broke at 07:44:30. At 07:55 all six companies were
+  idle with the command centre near (1181, 844), about 36 m from the
+  target (1185, 880). `dp_howard_charges` passed and `k_bayonet` failed.
+  The 80 m position tolerance includes the original crest. Position and
+  facing alone cannot establish a withdrawal followed by a charge.
