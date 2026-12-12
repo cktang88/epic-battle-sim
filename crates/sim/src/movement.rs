@@ -184,7 +184,7 @@ impl World {
         // (phys.rs) friends standing inside each other draw apart before anyone marches: stepping
         // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
         self.resolve_friend_overlaps(false);
-        // A change of formation finishes inside the loop, even in flight. Decide
+        // Some changes of formation finish inside the loop even in flight. Decide
         // eligibility once so both crowds use the same status with their tick-start
         // footprints. A change pending or in progress waits until the next full tick.
         let spreading = (self.tun.flee_clear_k >= 2.0).then(|| {
@@ -243,8 +243,18 @@ impl World {
                     }
                 }
             }
-            self.els[i].mv_speed = 0.0;
+            let e = &mut self.els[i];
+            e.mv_speed = 0.0;
             // ---- formation change
+            // A charge or morale check can scatter a battalion even on the
+            // last tick of forming square. Abandon the drill on the ground
+            // already reached, without issuing a new formation to fugitives.
+            let square_lost = e.state.fleeing() && e.form_left != 0.0 && e.form_target != e.form
+                && self.reg.formations[e.form_target].id == "square";
+            if square_lost {
+                e.form_target = e.form;
+                e.form_left = 0.0;
+            }
             if self.els[i].form_left < 0.0 {
                 let tgt = self.els[i].form_target;
                 let t = self.form_change_s(i, tgt);
@@ -312,7 +322,7 @@ impl World {
                     continue;
                 }
             }
-            if self.tick % 15 == (i as u64 % 15) && self.els[i].form_left <= 0.0 {
+            if !square_lost && self.tick % 15 == (i as u64 % 15) && self.els[i].form_left <= 0.0 {
                 if self.lat_body(i) {
                     self.defile_restore(i);
                 }
