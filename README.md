@@ -210,6 +210,41 @@ Viewer controls:
 - **Settings (gear):** figure budget, weapon ticks, fire markers, movement arrows, effects, fallen, labels, hill
   shading, contours, natural map (on by default; off gives the older atlas style), resolution, seed.
 
+Open **Settings** during playback to see the actual renderer, submitted FPS, achieved speed and
+timings for simulation, worker round trips, scene preparation and Pixi submission. On HTTPS or
+localhost the viewer prefers **WebGPU** when available and falls back to WebGL. Both can use an
+Apple M2 GPU. To compare backends use `/web/?s=waterloo&renderer=webgl`. The **1×** resolution
+option applies immediately and draws one quarter as many pixels as 2× Retina.
+
+### Lightweight playback checks
+
+The viewer runs fixed simulation ticks in a worker and displays motion between completed states.
+A 2-second tick means 30 steps per wall-clock second at 60× and 50 at 100× if the machine keeps up.
+The overview omits individual movement springs while retaining casualties. Zooming back in places the
+survivors at their current cells. The simulation, events and outcome are independent of the camera.
+
+With Node 22.7+ and the WASM from the web build, run these commands from the repository root.
+They use the same worker and compiled engine as the viewer, with no browser, server or npm install.
+One optional terrain pixel test skips if `@napi-rs/canvas` is absent. For a separate offscreen
+WebGPU pixel check see [webgpu_smoke.mjs](scripts/analysis/webgpu_smoke.mjs).
+
+```bash
+node --test --test-concurrency=1 web/tests/*.test.mjs
+node scripts/analysis/playback.mjs
+node scripts/analysis/playback.mjs --contact
+node scripts/analysis/playback.mjs --scenario scenarios/waterloo.json
+```
+
+The first benchmark uses 80 units and approximately 76,000 figures. The second starts the lines
+12 m apart. Each row runs one second of virtual display time at 60 Hz without sleeping. The report
+shows worker round trips, peak process memory and how much of that second the engine used.
+Graphics and browser scheduling are outside this measurement. See the
+[playback report](docs/research/audit/playback_report.md) for the limits and optional browser check.
+
+For viewer automation, await `window.__bsim.goto(t)`, `.view(x, y, scale)`, `.select(i)`
+and `.pause()` before inspecting `.frame`. Add `&sync=1` to a scenario URL to debug with the
+raw `window.__bsim.wasm()` exports on the main thread.
+
 ---
 
 ## The battles
