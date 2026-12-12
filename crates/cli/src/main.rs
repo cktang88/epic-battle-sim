@@ -477,6 +477,10 @@ fn eval_cmd(args: &[String]) {
     let runs: u64 = arg(args, "--runs").map(|s| s.parse().unwrap()).unwrap_or(16);
     // --seed0 N: first seed is N+1 (extend an earlier N-run eval with new seeds)
     let seed0: u64 = arg(args, "--seed0").map(|s| s.parse().unwrap()).unwrap_or(0);
+    if runs == 0 || seed0.checked_add(runs).is_none() {
+        eprintln!("eval needs at least one run and a non-overflowing seed range");
+        std::process::exit(2);
+    }
     let top: usize = arg(args, "--top").map(|s| s.parse().unwrap()).unwrap_or(10);
     let json_only = flag(args, "--json");
     let json_line = std::env::var("BSIM_EVAL_JSON").is_ok();
@@ -564,8 +568,12 @@ fn observations<'a>(test: Option<&battlesim::scenario::CheckTest>, results: impl
     let mut distances = vec![];
     let mut runs = 0;
     let mut worst: Option<(u64, f32)> = None;
-    if let Some(CheckTest::Disposition { pos, facing, front, depth, spread_sd, .. }) = test {
-        for (key, specified) in [("pos", pos.is_some()), ("facing", facing.is_some()), ("front", front.is_some()), ("depth", depth.is_some()), ("spread", spread_sd.is_some())] {
+    if matches!(test, Some(CheckTest::Disposition { relation: Some(_), .. } | CheckTest::Position { relation: Some(_), .. })) {
+        obs.z_n.insert("relation".into(), 0);
+    }
+    if let Some(CheckTest::Disposition { pos, facing, front, depth, spread_sd, relation, .. }) = test {
+        let location = if relation.is_some() { "map" } else { "pos" };
+        for (key, specified) in [(location, pos.is_some()), ("facing", facing.is_some()), ("front", front.is_some()), ("depth", depth.is_some()), ("spread", spread_sd.is_some())] {
             if specified {
                 obs.z_n.insert(key.into(), 0);
             }
@@ -578,9 +586,12 @@ fn observations<'a>(test: Option<&battlesim::scenario::CheckTest>, results: impl
             *obs.z_n.entry(key.clone()).or_default() += 1;
         }
         let distance = match test {
+            Some(CheckTest::Position { tol, relation: Some(_), .. }) => {
+                result.z.iter().find(|(k, _)| k == "map").map(|(_, z)| z * tol)
+            }
             Some(CheckTest::Position { .. }) if result.value >= 0.0 => Some(result.value),
             Some(CheckTest::Disposition { pos: Some(_), pos_sd, .. }) => {
-                result.z.iter().find(|(k, _)| k == "pos").map(|(_, z)| z * pos_sd)
+                result.z.iter().find(|(k, _)| k == "pos" || k == "map").map(|(_, z)| z * pos_sd)
             }
             _ => None,
         };
@@ -835,7 +846,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         let eligible = phys_den.get(id).copied().unwrap_or_default();
         let j = serde_json::json!({
             "command": id, "points_lost": lost,
-            "disp_z": {"pos": comp("pos"), "facing": comp("facing"), "front": comp("front"), "depth": comp("depth"), "spread": comp("spread"), "n": *observed as f32 / n},
+            "disp_z": {"pos": comp("pos"), "relation": comp("relation"), "map": comp("map"), "facing": comp("facing"), "front": comp("front"), "depth": comp("depth"), "spread": comp("spread"), "n": *observed as f32 / n},
             "disp_z_n": dz.iter().map(|(k, v)| (k, v.len())).collect::<std::collections::BTreeMap<_, _>>(),
             "contact_z": if cz.is_empty() { None } else { Some(mean(cz)) }, "contact_n": cz.len() as f32 / n,
             "phys": (0..NPHYS).map(|k| (PHYS_NAMES[k].to_string(), p[k])).collect::<std::collections::BTreeMap<_, _>>(),
@@ -847,7 +858,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
     rows.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
     if text {
         println!("  PER COMMAND (mean z over keyframes and runs; physical = violations per run attributed to its bodies):");
-        println!("   {:<18} {:>5}  {:>5} {:>6} {:>5} {:>5}  {:>7}  {:>6} {:>7} {:>6}", "command", "pts", "pos", "facing", "front", "depth", "contact", "hard", "away%", "mgap%");
+        println!("   {:<18} {:>5}  {:>5} {:>6} {:>6} {:>5} {:>5}  {:>7}  {:>6} {:>7} {:>6}", "command", "pts", "pos", "rel", "facing", "front", "depth", "contact", "hard", "away%", "mgap%");
         let f = |v: &serde_json::Value| v.as_f64().map(|x| format!("{:.2}", x.abs())).unwrap_or("-".into());
         let named: std::collections::BTreeSet<_> = cps.iter().flat_map(|c| &c.cmds).collect();
         for (id, j, lost) in &rows {
@@ -857,8 +868,8 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
             let d = &j["disp_z"];
             let ph = &j["phys"];
             println!(
-                "   {:<18} {:>5.1}  {:>5} {:>6} {:>5} {:>5}  {:>7}  {:>6.1} {:>7.1} {:>6.1}",
-                id.chars().take(18).collect::<String>(), lost, f(&d["pos"]), f(&d["facing"]), f(&d["front"]), f(&d["depth"]), f(&j["contact_z"]),
+                "   {:<18} {:>5.1}  {:>5} {:>6} {:>6} {:>5} {:>5}  {:>7}  {:>6.1} {:>7.1} {:>6.1}",
+                id.chars().take(18).collect::<String>(), lost, f(&d["pos"]), f(&d["relation"]), f(&d["facing"]), f(&d["front"]), f(&d["depth"]), f(&j["contact_z"]),
                 j["phys_hard"].as_f64().unwrap_or(0.0), 100.0 * ph["facing"].as_f64().unwrap_or(0.0), 100.0 * ph["melee_gap"].as_f64().unwrap_or(0.0)
             );
         }

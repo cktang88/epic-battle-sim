@@ -120,3 +120,15 @@ fn evaluation_reports_clean_seeds_in_order_and_keeps_invariant_logs() {
     fs::remove_file(dir.join("scene.json")).unwrap();
     fs::remove_dir(dir).unwrap();
 }
+
+#[test]
+fn empty_or_wrapping_seed_ranges_are_rejected_before_loading() {
+    for (runs, offset) in [("0", "0"), ("2", "18446744073709551614")] {
+        let run = Command::new(env!("CARGO_BIN_EXE_battlesim"))
+            .args(["eval", "unneeded.json", "--runs", runs, "--seed0", offset, "--json"])
+            .output().unwrap();
+        assert_eq!(run.status.code(), Some(2));
+        assert!(run.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&run.stderr).contains("seed range"));
+    }
+}

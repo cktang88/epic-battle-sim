@@ -1151,13 +1151,21 @@ impl World {
                 T::Routs { command, from, to, .. } | T::Contact { command, from, to, .. } | T::LeaderKilled { command, from, to, .. } => { cmds.push(command); times.extend([from, to].into_iter().flatten()); }
                 T::ArmyBreaks { side, from, to, .. } => { sides.push(side); times.extend([from, to].into_iter().flatten()); }
                 T::NoBreakInFormation { command, .. } | T::RearShed { command, .. } => cmds.push(command),
-                T::Position { command, at, tol, .. } => {
+                T::Position { command, at, tol, leader, relation, .. } => {
+                    if let Some(r) = relation {
+                        r.validate(command, *leader).map_err(|e| format!("checkpoint {}: {e}", cp.id))?;
+                        cmds.extend(r.references());
+                    }
                     if !tol.is_finite() || *tol <= 0.0 { return Err(format!("checkpoint {}: invalid position tolerance", cp.id)); }
                     cmds.push(command);
                     times.push(at);
                 }
-                T::Disposition { command, at, pos, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
-                    if pos.is_none() && facing.is_none() && front.is_none() && depth.is_none() && spread_sd.is_none() {
+                T::Disposition { command, at, pos, relation, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
+                    if let Some(r) = relation {
+                        r.validate(command, false).map_err(|e| format!("checkpoint {}: {e}", cp.id))?;
+                        cmds.extend(r.references());
+                    }
+                    if pos.is_none() && relation.is_none() && facing.is_none() && front.is_none() && depth.is_none() && spread_sd.is_none() {
                         return Err(format!("checkpoint {}: no disposition observation", cp.id));
                     }
                     if [Some(*pos_sd), Some(*facing_sd), *front_sd, *depth_sd, *spread_sd].into_iter().flatten().any(|s| !s.is_finite() || s <= 0.0) {

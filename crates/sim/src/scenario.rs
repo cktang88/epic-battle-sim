@@ -959,7 +959,18 @@ pub enum CheckTest {
     /// Where a command stood: its men-weighted centre (fighting, unrouted bodies) at `at` lies
     /// within `tol` metres of `pos`. Error = metres beyond tol / tol.
     /// `leader`: test the command's leader's position instead of its men's centroid (a general's post).
-    Position { command: String, at: String, pos: [f32; 2], #[serde(default = "pos_tol")] tol: f32, #[serde(default)] leader: bool },
+    Position {
+        command: String,
+        at: String,
+        pos: [f32; 2],
+        #[serde(default = "pos_tol")]
+        tol: f32,
+        #[serde(default)]
+        leader: bool,
+        /// Replaces the point in scoring. Keep pos for diagnostic plots.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        relation: Option<crate::relation::Relation>,
+    },
     /// Rear-first dissolution: by the time the command first routs (>= `frac` of its men; or at the
     /// end if it never does) at least `min` of its rear-band men have slipped away.
     RearShed { command: String, min: f32, #[serde(default = "half")] frac: f32 },
@@ -986,6 +997,9 @@ pub enum CheckTest {
         at: String,
         #[serde(default)]
         pos: Option<[f32; 2]>,
+        /// Replaces only the centre term. Other shape checks remain independent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        relation: Option<crate::relation::Relation>,
         #[serde(default = "pos_sd")]
         pos_sd: f32,
         #[serde(default)]

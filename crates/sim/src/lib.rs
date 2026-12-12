@@ -21,6 +21,7 @@ pub mod movement;
 pub mod path;
 pub mod phys;
 pub mod physio;
+pub mod relation;
 pub mod rng;
 pub mod scenario;
 pub mod sim;

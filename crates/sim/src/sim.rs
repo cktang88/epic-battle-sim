@@ -422,6 +422,13 @@ impl World {
         sample_at(&self.hist.t, &self.hist.cmd_pos[c], t, V2::lerp)
     }
 
+    /// Only contemporaneous fighting centres can witness a spatial relationship.
+    /// Fugitives may still be plotted, but cannot stand in for a surviving line.
+    fn standing_centre(&self, c: usize, t: f32) -> Option<V2> {
+        sample_at(&self.hist.t, &self.hist.cmd_disp[c], t, Disposition::interpolate)?;
+        self.historical_position(c, t, false)
+    }
+
     fn minute_index(&self, t: f32) -> usize {
         let idx = self.hist.t.iter().position(|&x| x >= t - 1.0).unwrap_or(self.hist.t.len().saturating_sub(1));
         idx.min(self.hist.t.len().saturating_sub(1))
@@ -594,28 +601,62 @@ impl World {
                         (kt.map(|t| t >= a && t <= b).unwrap_or(false), v)
                     }
                 }
-                CheckTest::Position { command, at, pos, tol, leader } => {
-                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
-                    match self.historical_position(ci, self.parse_t(at), *leader) {
-                        Some(p) => {
-                            let d = p.dist(V2::new(pos[0], pos[1]));
-                            (d <= *tol, d)
+                CheckTest::Position { command, at, pos, tol, leader, relation } => {
+                    let ci = self.cmd_ix[command];
+                    let t = self.parse_t(at);
+                    let p = self.historical_position(ci, t, *leader);
+                    if let Some(r) = relation {
+                        if let Some(p) = p {
+                            comps.push(("map".into(), p.dist(V2::new(pos[0], pos[1])) / tol));
                         }
-                        None => (false, -1.0),
+                        let subject = if *leader { p } else { self.standing_centre(ci, t) };
+                        match subject.and_then(|p| r.measure(p, *tol, |id| self.standing_centre(self.cmd_ix[id], t))) {
+                            Some((miss, fits, detail)) => {
+                                comps.push(("relation".into(), miss / tol));
+                                measured = format!("{detail}, miss {miss:.0} m");
+                                (fits, miss)
+                            }
+                            None => {
+                                measured = "missing subject or reference at the observation time".into();
+                                (false, -1.0)
+                            }
+                        }
+                    } else if let Some(p) = p {
+                        let d = p.dist(V2::new(pos[0], pos[1]));
+                        (d <= *tol, d)
+                    } else {
+                        (false, -1.0)
                     }
                 }
-                CheckTest::Disposition { command, at, pos, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
-                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
+                CheckTest::Disposition { command, at, pos, relation, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
+                    let ci = self.cmd_ix[command];
                     let t = self.parse_t(at);
                     let p = self.historical_position(ci, t, false);
                     let d = sample_at(&self.hist.t, &self.hist.cmd_disp[ci], t, Disposition::interpolate);
+                    if let (Some(q), Some(at)) = (pos, p) {
+                        let key = if relation.is_some() { "map" } else { "pos" };
+                        comps.push((key.into(), at.dist(V2::new(q[0], q[1])) / pos_sd));
+                    }
+                    let relative = relation.as_ref().and_then(|r| {
+                        d?;
+                        r.measure(p?, *pos_sd, |id| self.standing_centre(self.cmd_ix[id], t))
+                    });
                     match (p, d) {
+                        _ if relation.is_some() && relative.is_none() => {
+                            measured = "missing fighting subject or reference at the observation time".into();
+                            (false, -1.0)
+                        }
                         (Some(p), Some(d)) => {
                             let mut zz: Vec<f32> = Vec::new();
                             let mut ms: Vec<String> = Vec::new();
-                            if let Some(q) = pos {
+                            let mut inside = true;
+                            if let Some((miss, fits, detail)) = relative {
+                                inside = fits;
+                                zz.push(miss / pos_sd);
+                                comps.push(("relation".into(), miss / pos_sd));
+                                ms.push(format!("{detail}, miss {miss:.0} m"));
+                            } else if let Some(q) = pos {
                                 zz.push(p.dist(V2::new(q[0], q[1])) / pos_sd);
-                                comps.push(("pos".into(), *zz.last().unwrap()));
                                 ms.push(format!("pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]));
                             }
                             if let Some(f) = facing {
@@ -649,21 +690,20 @@ impl World {
                             let rms = if zz.is_empty() { 0.0 } else { (zz.iter().map(|z| z * z).sum::<f32>() / zz.len() as f32).sqrt() };
                             // A documented centre is a constraint in its own right.
                             // Matching the frontage cannot put a distant command in place.
-                            let z = if pos.is_some() { rms.max(zz[0]) } else { rms };
-                            (z <= 1.0, z)
+                            let z = if pos.is_some() || relation.is_some() { rms.max(zz[0]) } else { rms };
+                            (inside && z <= 1.0, z)
                         }
                         // only fugitives left: score where they are against `pos` (the measurable
                         // remnant); the shape components cannot be measured
-                        (Some(p), None) if pos.is_some() => {
+                        (Some(p), None) if pos.is_some() && facing.is_none() && front.is_none() && depth.is_none() && spread_sd.is_none() => {
                             let q = pos.unwrap();
                             let z = p.dist(V2::new(q[0], q[1])) / pos_sd;
-                            comps.push(("pos".into(), z));
                             measured = format!("only fugitives: pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]);
                             (z <= 1.0, z)
                         }
                         // nothing of the command standing to be placed: as far off as a check counts
                         _ => {
-                            measured = "nothing of the command standing".into();
+                            measured = "no surviving formation to measure".into();
                             (false, -1.0)
                         }
                     }
@@ -704,7 +744,7 @@ impl World {
             };
             // disposition and engagement keyframes score exp(-z^2/2) at every z (1 sigma = 0.61), not 1
             // up to z = 1 and then a drop to 0.61; pass stays z <= 1
-            let err = if matches!(cp.test, CheckTest::Engagement { .. } | CheckTest::Disposition { .. }) {
+            let err = if matches!(cp.test, CheckTest::Engagement { .. } | CheckTest::Disposition { .. } | CheckTest::Position { relation: Some(_), .. }) {
                 self.check_err(&cp.test, value)
             } else if pass {
                 0.0
@@ -755,7 +795,7 @@ impl World {
     /// - quantities with a band (losses, loss ratios): log2 distance outside the band, so a value
     ///   twice the maximum (or half the minimum) is 1;
     /// - events in a time window: minutes outside the window / 30, so half an hour early or late is
-    ///   1; an expected event that never happens is 2; a forbidden event that happens is 1;
+    ///   1. An expected event that never happens earns zero credit.
     /// - categorical winner or missing location: no credit. Other yes/no misses: 1.
     /// A run's closeness to history on a checkpoint is 2^-err.
     fn check_err(&self, test: &CheckTest, value: f32) -> f32 {
@@ -788,7 +828,7 @@ impl World {
                 return (inside / 1800.0).max(0.1);
             }
             if t < 0.0 {
-                return 2.0;
+                return NO_CREDIT;
             }
             let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
             let off = if t < a { a - t } else if t > b { t - b } else { 0.0 };
@@ -798,7 +838,11 @@ impl World {
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
             CheckTest::Winner { .. } => NO_CREDIT,
-            CheckTest::Position { tol, .. } => if value < 0.0 { NO_CREDIT } else { ((value - tol) / tol).max(0.0) },
+            CheckTest::Position { tol, relation, .. } => {
+                if value < 0.0 { NO_CREDIT }
+                else if relation.is_some() { 0.5 * (value / tol) * (value / tol) / std::f32::consts::LN_2 }
+                else { ((value - tol) / tol).max(0.0) }
+            }
             CheckTest::RearShed { min, .. } => band(value, &Some(*min), &None),
             // closeness 2^-err = exp(-z_rms^2 / 2)
             CheckTest::Disposition { .. } => if value < 0.0 { NO_CREDIT } else { 0.5 * value * value / std::f32::consts::LN_2 },
