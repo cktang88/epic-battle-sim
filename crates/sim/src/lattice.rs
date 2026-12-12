@@ -40,6 +40,15 @@ const F_BEAST: u8 = 2;
 const F_OCC: u8 = 4;
 const F_RELIEF: u8 = 8;
 
+#[derive(Clone, Copy, Default)]
+struct Klisis {
+    // The command marks a quarter turn for this tick. A transposed cell's
+    // reference front then persists for subsequent ticks of this formation.
+    sign: i8,
+    front: f32,
+    form: usize,
+}
+
 #[derive(Default, Clone)]
 pub struct Lattice {
     /// per cell
@@ -59,6 +68,7 @@ pub struct Lattice {
     pub cw: Vec<f32>,
     pub cd: Vec<f32>,
     pub cw0: Vec<f32>,
+    klisis: Vec<Klisis>,
     pub live: Vec<bool>,
     /// (lattice_k 3) per body: the frame position the cells' translation stands for (moves made
     /// on the cells by `cell_move` advance it; a move of the frame made any other way is the
@@ -285,6 +295,57 @@ impl World {
         (nu, nv, cw)
     }
 
+    /// Only a commanded quarter turn by files can transpose a block. Wait for
+    /// the final facing and footprint before applying the change of identity.
+    pub(crate) fn mark_klisis(&mut self, i: usize, sign: f32) {
+        let l = &mut self.lat;
+        if !l.live.get(i).copied().unwrap_or(false) {
+            return;
+        }
+        if l.klisis.is_empty() {
+            l.klisis.resize(l.n.len(), Klisis::default());
+        }
+        l.klisis[i].sign = sign as i8;
+        l.klisis[i].form = self.els[i].form;
+    }
+
+    fn transpose_klisis(l: &mut Lattice, i: usize, e: &crate::world::Element) -> bool {
+        let (nu, nv) = (l.nu[i] as usize, l.nv[i] as usize);
+        let (s, n) = (l.start[i] as usize, l.n[i] as usize);
+        let sign = l.klisis[i].sign;
+        // A ragged rear row would become a ragged flank. The row-major
+        // layout cannot express that without shifting occupied ground.
+        if n < 2 || nu * nv != n || nu > MAX_NV || nv > MAX_NU
+            || (e.width - l.cd[i] * nv as f32).abs() > 1e-3
+            || (e.depth - l.cw[i] * nu as f32).abs() > 1e-3
+            || e.lap_wheel.iter().any(|wing| wing[1] > 0.0)
+        {
+            return false;
+        }
+        let before = e.facing - sign as f32 * std::f32::consts::FRAC_PI_2;
+        if l.fa[s..s + n].iter().any(|&f| crate::geom::wrap_angle(f - before).abs() > 1e-5) {
+            return false;
+        }
+
+        // Relabel the cells where they stand. The new right-hand file axis
+        // points toward the old rear on a clockwise turn. Old slot positions
+        // must follow the same permutation or prediction invents a march.
+        let mut old = [0.0; MAX_NU * MAX_NV];
+        for field in [&mut l.px, &mut l.py, &mut l.vx, &mut l.vy, &mut l.qx, &mut l.qy] {
+            old[..n].copy_from_slice(&field[s..s + n]);
+            for (k, &value) in old[..n].iter().enumerate() {
+                let (r, c) = (k / nu, k % nu);
+                let next = if sign > 0 { (nu - 1 - c) * nv + r } else { c * nv + (nv - 1 - r) };
+                field[s + next] = value;
+            }
+        }
+        // Returning to the original grid restores its initial sizing rule.
+        // Keep cw0 intact even when a shrunken body turns several times.
+        let original = ((e.width / l.cw0[i]).round() as usize).clamp(1, n);
+        l.klisis[i].front = if original == nv { 0.0 } else { l.cd[i] };
+        true
+    }
+
     /// Slot of every cell in its body's frame this tick (lattice.md 2.4): a grid of nu x nv re-laid
     /// from the current front, or the perimeter of a square; the front row bent by `seg`.
     fn lattice_slots(&mut self) {
@@ -299,6 +360,16 @@ impl World {
                 continue;
             }
             let f = &self.reg.formations[e.form];
+            let mut front = l.cw0[i];
+            if let Some(k) = l.klisis.get(i).copied() {
+                if !l.live[i] || !e.present || f.all_round || !f.formed_order() || e.form != k.form
+                    || self.tun.klisis_k < 2.0 || (k.sign != 0 && !Self::transpose_klisis(l, i, e))
+                {
+                    l.klisis[i] = Klisis::default();
+                } else if l.klisis[i].front > 0.0 {
+                    front = l.klisis[i].front;
+                }
+            }
             let fwd = V2::from_bearing(e.facing);
             let right = fwd.perp();
             // (sq_rect_k, lattice_k 3) a square's cells round the perimeter of its box as it stands (w x
@@ -375,7 +446,7 @@ impl World {
                 }
                 continue;
             }
-            let nu = ((e.width / l.cw0[i]).round() as usize).clamp(1, n);
+            let nu = ((e.width / front).round() as usize).clamp(1, n);
             let nv = n.div_ceil(nu);
             let cw = e.width.max(0.5) / nu as f32;
             let cd = e.depth.max(0.5) / nv as f32;
@@ -461,6 +532,9 @@ impl World {
             let l = &mut self.lat;
             for i in 0..nb {
                 let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
+                if !l.klisis.is_empty() && std::mem::take(&mut l.klisis[i].sign) != 0 {
+                    continue; // already remapped by the quarter turn
+                }
                 if !l.live[i] || n < 2 || (l.nu[i] as usize) * (l.nv[i] as usize) != n {
                     continue;
                 }

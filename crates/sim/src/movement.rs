@@ -1407,6 +1407,14 @@ impl World {
     fn klisis(&mut self, i: usize, sign: f32) {
         let fw = self.reg.formations[self.els[i].form].file_w.max(0.1);
         let e = &mut self.els[i];
+        // A veto after swapping front and depth would restore only the
+        // bearing. Keep the entire old footprint while dressing in place.
+        if self.tun.klisis_k >= 2.0 && self.tun.turn_commit_k > 0.0
+            && matches!(e.act, Act::Idle | Act::Firing) && self.t < e.turn_lock_t
+            && e.turn_sign == -(sign as i8)
+        {
+            return;
+        }
         let files = (e.width / fw).round().max(1.0);
         e.facing = wrap_angle(e.facing + sign * std::f32::consts::FRAC_PI_2);
         std::mem::swap(&mut e.width, &mut e.depth);
@@ -1414,6 +1422,9 @@ impl World {
         e.phs.defile = 0.0;
         e.seg = [0.0; NSEG];
         e.cohesion = (e.cohesion - 0.01).max(0.0);
+        if self.tun.klisis_k >= 2.0 {
+            self.mark_klisis(i, sign);
+        }
     }
 
     /// (line_change_k) Body i, standing, has had its wheel from f0 toward `want` refused for want of
@@ -2413,6 +2424,9 @@ pub fn ground_energetics(t: &Terrain, p: V2, wet: f32, snow_cm: f32) -> (f32, f3
     }
     (eta, crate::physio::sinkage(td.sink, soft))
 }
+
+#[cfg(test)]
+mod klisis_tests;
 
 #[cfg(test)]
 mod turn_cost_tests {

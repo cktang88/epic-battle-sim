@@ -2075,6 +2075,8 @@ pub struct Tuning {
     /// the usual re-dress (reshape_to). The Libyans at Cannae 'faced to the right' from their deep
     /// blocks (Polybius 3.115.9-10). 0 = old: such a body wheels about its centre, which the line's
     /// room (friend_turn_clear) refuses within a block of bodies standing close.
+    /// 2 transposes complete rectangular grids on a successful turn in
+    /// place, preserving the ground the files already occupy.
     pub klisis_k: f32,
     /// (sq_rect_k, lattice_k 3) 1 = a square's cells stand round the perimeter of its box as it is
     /// (width x depth), not of a square of side = width: a body changing into square keeps a long
