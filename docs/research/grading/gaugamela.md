@@ -84,7 +84,8 @@ Ready-to-paste:
 What is not checkpointed, and why:
 - The Persian left wing's ride round the Macedonian right (`per_scyth` and `per_bact` attack orders in the script). That is a script move target, so checking its position would only restate the script.
 - Mazaeus reaching Parmenio's flank (`per_right`). The script gives the attack target (2000, 3120), so the checkpoint would restate it. The existing `mazaeus_contact` already tests the contact.
-- The Persian/Indian horse at the camp (`per_indian`, existing `raid`), the Persian camp zone, and Parmenio's wing pressed (`mac_left`, existing `parmenion_holds`). These are existing checkpoints or script targets.
+- The raiders' exact position. The [baggage check](#baggage-raid) identifies their opponents. The sources give no map coordinates for the encounter.
+- Parmenio's wing under pressure. The existing `parmenion_holds` checkpoint covers `mac_left`.
 - A rear-reserve position at the baggage. Arrian 3.14 [D] has the rear reserve come on the raiders round the baggage, but the attack and its trigger are already in the script (08:00, `mac_rear`).
 
 ---
@@ -205,6 +206,31 @@ The three position checks of Section 3 (`gau_simmias_halt`, `gau_comp_contact`, 
 | `gau_d0745_mac_left` | 07:45 | `mac_left` | pos (3050, 2650) sd 350 | Parmenion's wing stands and is pressed by Mazaeus, who rides round its left and attacks it in flank (Arrian 3.14.6 [V]; Diodorus 17.60.5-6 'Parmenion ... put up a stout resistance' [V]; Curtius 4.15.6 [V]). Where it stood after the advance. |
 | `gau_d0745_per_right` | 07:45 | `per_right` | pos (2300, 2800) sd 450 | Mazaeus' horse round the Macedonian left, on its flank and towards its rear (Arrian 3.14.6 'rode round Alexander's left wing and attacked Parmenio in flank' [V]; Diodorus 17.59.5 [V]). |
 | `gau_d0830_mac_phalanx` | 08:30 | `mac_phalanx` | pos (4100, 1750) sd 350; facing 0 sd 30 | The right of the phalanx has followed the wedge into the Persian centre, 'in dense array and bristling with long pikes' (Arrian 3.14.3 [V]); after Darius' flight it stands on the ground the Persian centre held, facing north. Time [C] (the sources give none). |
+
+### Baggage raid
+
+Arrian 3.14.4–5 follows the Indian and Persian horse through the gap to
+the baggage, where they attacked the men attached to the train. See
+[the conduct notes, phases 4 and 6](../conduct/gaugamela.md). Curtius
+4.15.5–6 attributes the detachment to Mazaeus. The scenario follows
+Arrian for the raiders' identity.
+
+The grade B event `raid` requires a melee contact between `per_indian`
+and `mac_camp`, the baggage guard and servants, during the existing
+07:20–09:15 window. Either body already fleeing disqualifies that pair.
+Contact that causes flight counts. This is a conservative proxy for the
+encounter. The guard can move, so the check cannot establish the exact
+location or which side initiated contact. The reserve response
+(`k_second_baggage`) and end-of-battle possession (`camp_zone`) remain
+separate questions.
+
+The times are estimates. The window starts at the earliest scripted
+raid order and ends at the close of phase 6 in the conduct notes. For a near
+miss, `contact_in_window` uses the same 25-minute timing uncertainty as
+`k_second_baggage`. Explicitly keeping the `event` aspect preserves the
+original allocation. The [regression test](../../../crates/sim/tests/raid_contact.rs)
+checks that an earlier fight with another command neither satisfies the
+claim nor prevents a later qualifying encounter.
 
 ## Contact keyframes (scoring review, 2026-12-01)
 

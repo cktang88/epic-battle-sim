@@ -2374,11 +2374,16 @@
   {
    "id": "raid",
    "grade": "B",
-   "kind": "contact",
-   "command": "per_indian",
+   "aspect": "event",
+   "kind": "engagement",
+   "a": "per_indian",
+   "b": "mac_camp",
+   "state": "contact_in_window",
+   "mode": "non_fleeing_melee",
    "from": "07:20",
    "to": "09:15",
-   "desc": "Persian/Indian horse reach the camp area (G8)"
+   "sd": 25,
+   "desc": "Indian and Persian horse attack the Macedonian baggage personnel (Arrian 3.14.5, G8). Test contact with the baggage guard before either body flees. The window and timing uncertainty are scenario estimates."
   },
   {
    "id": "camp_zone",
