@@ -1115,25 +1115,33 @@ impl World {
         (men > 0.0).then(|| sum * (1.0 / men))
     }
 
-    /// (BSIM_DEBUG_NEAR) both measures of an unfiltered enemy_near condition.
-    pub fn near_measures(&self, c: usize) -> (f32, f32) {
-        self.filtered_near_measures(c, false, None)
+    /// Both proximity measures and their diagnostics use the same opponents.
+    /// An unresolved name in a standalone condition must never widen the query.
+    fn near_opponents<'a>(&'a self, c: usize, enemy: Option<&str>, kind: Option<&'a str>) -> impl Iterator<Item = (usize, &'a Element)> + 'a {
+        let side = self.cmds[c].side;
+        let selected = enemy.map(|id| self.cmd_ix.get(id)
+            .map(|&k| self.cmds[k].all_elements.as_slice()).unwrap_or_default());
+        self.els.iter().enumerate().filter(move |(j, e)| {
+            e.side != side && e.fighting() && arm_is(e.kind, kind) && selected.is_none_or(|ids| ids.contains(j))
+        })
     }
 
-    fn filtered_near_measures(&self, c: usize, reached_only: bool, kind: Option<&str>) -> (f32, f32) {
-        let side = self.cmds[c].side;
+    /// (BSIM_DEBUG_NEAR) both measures of an unfiltered enemy_near condition.
+    pub fn near_measures(&self, c: usize) -> (f32, f32) {
+        self.filtered_near_measures(c, false, None, None)
+    }
+
+    fn filtered_near_measures(&self, c: usize, reached_only: bool, enemy: Option<&str>, kind: Option<&str>) -> (f32, f32) {
         let centre = self.near_centre(c, reached_only);
         let mine: Vec<_> = self.near_witnesses(c, reached_only).map(|i| self.obb_of(i)).collect();
         let (mut cen, mut g) = (f32::MAX, f32::MAX);
-        for (j, e) in self.els.iter().enumerate() {
-            if e.side != side && e.fighting() && arm_is(e.kind, kind) {
-                if let Some(p) = centre {
-                    cen = cen.min(e.pos.dist(p));
-                }
-                let o = self.obb_of(j);
-                for m in &mine {
-                    g = g.min(m.gap(&o));
-                }
+        for (j, e) in self.near_opponents(c, enemy, kind) {
+            if let Some(p) = centre {
+                cen = cen.min(e.pos.dist(p));
+            }
+            let o = self.obb_of(j);
+            for m in &mine {
+                g = g.min(m.gap(&o));
             }
         }
         (cen, g)
@@ -1141,9 +1149,12 @@ impl World {
 
     fn dbg_near(&self, c: &Condition, out: &mut String) {
         match c {
-            Condition::EnemyNear { command, dist, gap, kind, reached_only } => {
+            Condition::EnemyNear { command, dist, gap, enemy, kind, reached_only } => {
                 if let Some(&ci) = self.cmd_ix.get(command) {
-                    let (a, b) = self.filtered_near_measures(ci, *reached_only, kind.as_deref());
+                    let (a, b) = self.filtered_near_measures(ci, *reached_only, enemy.as_deref(), kind.as_deref());
+                    if let Some(id) = enemy {
+                        out.push_str(&format!("enemy={id}:"));
+                    }
                     out.push_str(&format!("{}:dist{:.0}:gap{:?}:cen{:.0}:rect{:.0};", command, dist, gap, a, b));
                 }
             }
@@ -1338,25 +1349,19 @@ impl World {
             Condition::Reached { command, frac } if self.tun.reached_k > 0.0 => ci(command).map(|c| self.cmd_reached_frac(c) >= *frac).unwrap_or(false),
             Condition::Reached { command, frac } => ci(command).map(|c| self.cmd_withdrawing_frac(c) >= *frac).unwrap_or(false),
             // (near_gap) the nearest gap between any of the command's bodies and an enemy body
-            Condition::EnemyNear { command, dist, gap, kind, reached_only } if self.tun.near_gap > 0.0 => ci(command)
+            Condition::EnemyNear { command, dist, gap, enemy, kind, reached_only } if self.tun.near_gap > 0.0 => ci(command)
                 .map(|c| {
                     let dist = &gap.unwrap_or(*dist);
-                    let side = self.cmds[c].side;
                     let mine: Vec<_> = self.near_witnesses(c, *reached_only).map(|i| self.obb_of(i)).collect();
-                    self.els.iter().enumerate().any(|(j, e)| {
-                        e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && {
-                            let (w, d) = (e.width, e.depth);
-                            mine.iter().any(|m| !m.surely_clear_of(e.pos, w, d, *dist) && m.gap(&self.obb_of(j)) < *dist)
-                        }
+                    self.near_opponents(c, enemy.as_deref(), kind.as_deref()).any(|(j, e)| {
+                        let (w, d) = (e.width, e.depth);
+                        mine.iter().any(|m| !m.surely_clear_of(e.pos, w, d, *dist) && m.gap(&self.obb_of(j)) < *dist)
                     })
                 })
                 .unwrap_or(false),
-            Condition::EnemyNear { command, dist, kind, reached_only, .. } => ci(command)
+            Condition::EnemyNear { command, dist, enemy, kind, reached_only, .. } => ci(command)
                 .and_then(|c| self.near_centre(c, *reached_only).map(|p| (c, p)))
-                .map(|(c, p)| {
-                    let side = self.cmds[c].side;
-                    self.els.iter().any(|e| e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && e.pos.dist(p) < *dist)
-                })
+                .map(|(c, p)| self.near_opponents(c, enemy.as_deref(), kind.as_deref()).any(|(_, e)| e.pos.dist(p) < *dist))
                 .unwrap_or(false),
             // (near_level_k) enemy_near with a bearing: the enemy level with or past the body's front
             Condition::EnemyLevel { command, gap, kind } => ci(command)

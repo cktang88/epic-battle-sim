@@ -714,6 +714,10 @@ pub enum Condition {
     EnemyNear {
         command: String,
         dist: f32,
+        /// If specified, only this opponent and its subordinate commands can
+        /// supply the cue. The arm filter still applies within that command.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        enemy: Option<String>,
         /// Restrict the friendly side of the proximity test to bodies counted
         /// by `reached` for the current move or withdrawal. A detached company
         /// still retiring cannot report the enemy at the reformed line.

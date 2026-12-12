@@ -1101,6 +1101,14 @@ impl World {
             use crate::scenario::Condition as C;
             match c {
                 C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                C::EnemyNear { command, enemy: Some(enemy), .. } => {
+                    let index = |id: &str| w.cmd_ix.get(id).copied().ok_or_else(|| format!("script: enemy_near unknown command '{id}'"));
+                    let (a, b) = (index(command)?, index(enemy)?);
+                    if w.cmds[a].side == w.cmds[b].side {
+                        return Err(format!("script: enemy_near '{command}' and '{enemy}' must be enemies"));
+                    }
+                    Ok(())
+                }
                 C::EnemyLevel { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_level kind '{k}' is not foot, horse, chariot, elephant or artillery")),
                 C::ZoneSecured { zone, command, frac } => {
                     if !w.cmd_ix.contains_key(command) || !w.zones.iter().any(|z| &z.id == zone) || !(*frac > 0.0 && *frac <= 1.0) {
