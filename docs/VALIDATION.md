@@ -99,22 +99,16 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
   9 Persian archer ranks is a single secondary claim). Left unchanged.
 
 
-## Scoring (from this session)
+## Historical scoring
 
-The pass-rate (share of runs in which each checkpoint's value falls inside its historical band)
-treated a near miss and a 10x miss alike, and it was noisy (about ±10% at 16 runs). The eval now
-also reports:
+Use the [current scoring rules](../README.md#fidelity) and [historical audit](research/audit/historical_fidelity_v3.md).
+The comparison metric is `fidelity` from `battlesim eval --json`. A correct winner alone cannot verify
+a battle's movement. Review observed distances, missing observations, first contacts and the order of events
+for each side. An inferred line between historical observations is a visual aid and carries zero weight.
 
-- **closeness**: per checkpoint and run, 2^-error. The error is the log2 distance outside a
-  loss/ratio band, minutes outside a time window / 30, metres beyond a position tolerance /
-  tolerance, 2 for an expected event that never happens, and 1 for a forbidden event or a yes/no
-  miss (`World::check_err`).
-- **battle fidelity**: closeness averaged within each aspect (objective, position, event, losses,
-  leaders) and weighted by the battle's `grading`. The weights come from what the sides were
-  fighting for. At Thermopylae the Persians' aim was the pass, not sparing men.
-
-New check types: `Position` (a command's centre at a time, within a tolerance) and `Losses` with
-`count: killed|captured` (prisoners).
+The measurements elsewhere in this document predate `historical-v2`. In particular, the former
+half-credit for a wrong winner and partial credit for a missing position no longer apply.
+Recompute both variants with the same scoring version and seed ranges before drawing a comparison.
 
 ## Melee tempo (highest-order open problem)
 

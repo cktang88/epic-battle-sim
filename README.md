@@ -8,8 +8,8 @@ thousands of men with real weapons, armour, formations, fatigue and fear collide
 - **Engine:** Rust (`crates/sim`, about 27k lines), deterministic per seed, parallel with rayon.
 - **Front ends:** a command-line tool (`crates/cli`) and a WebAssembly build (`crates/wasm`) with a PixiJS
   viewer (`web/`).
-- **Validation:** 15 real battles plus 45 micro tests, graded against sourced historical checkpoints by Monte
-  Carlo, and a separate held-out set of battles the engine is never tuned on.
+- **Validation:** 15 real battles plus 61 micro tests, graded against sourced historical checkpoints by Monte
+  Carlo, plus a separate validation set with [documented prior use](heldout/README.md).
 
 ---
 
@@ -279,11 +279,11 @@ arrival roads (`docs/research/land_cover.md` 7). Thermopylae and Austerlitz have
 (their gates are in terrain_sources.md); Marathon, Pharsalus, Cynoscephalae, Zama and Hastings still use hand-built
 relief, the first four because the site or the scenario's frame is too uncertain to place.
 
-**Held-out set.** Carrhae, Adrianople, Bannockburn, Rocroi and Leuthen are run only by a separate validation
-agent. The engine is never tuned on them, and the main development loop never reads their scenarios. They
-measure whether a mechanism generalises or was overfit. Results live in `heldout/results.md`.
+**Held-out set.** Keep Carrhae, Adrianople, Bannockburn, Rocroi and Leuthen outside the tuning loop.
+Four of the five have already influenced development. Only Rocroi has no known use in engine decisions.
+See the [validation history](heldout/README.md) and [results](heldout/results.md).
 
-**Micro tests** (`scenarios/tests/`, 45 of them) isolate one mechanism against unit-level evidence:
+**Micro tests** (`scenarios/tests/`, 61 of them) isolate one mechanism against unit-level evidence:
 - cavalry against a square, and line against column;
 - hoplites against sparabara, and pike against horse;
 - guns firing over a crest, canister ranges, enfilade against frontal musketry;
@@ -294,18 +294,17 @@ measure whether a mechanism generalises or was overfit. Results live in `heldout
 
 ### Fidelity
 
-`eval` reports a **battle fidelity** score for each battle: the mean over checkpoints and runs of a closeness in
-[0, 1], averaged per aspect (checkpoints weighted by grade: A "must" 3, B "should" 2, C "nice" 1), then over the
-aspects with the battle's aspect weights. 100 means every run matches every checkpoint.
+Use **BATTLE FIDELITY** (`fidelity` in JSON) for the [historical comparison](docs/research/audit/historical_fidelity_v3.md).
+The CLI and viewer use the same `historical-v3.1` calculation. A running battle has a provisional score.
+The legacy `HISTORICAL FIDELITY SCORE` (`fidelity_score`) is a separate grade-weighted pass rate that
+includes setup. Results from different scoring versions need separate baselines.
 
-**An aspect's weight scales with its evidence:** weight x min(1, E / 6), where E is the sum of the grade weights
-of its checks and 6 is two grade-A or three grade-B checks. A lone check is one observation of what its aspect
-grades, and usually a yes/no one: given the whole aspect weight, a single leader check was 23% of Thermopylae and
-25% of Gaugamela and dominated their seed noise, and a grade-C check alone in its aspect weighed as much as thirty
-grade-A keyframes in theirs. Scaling keeps the weights' meaning ("how much this aspect counts when it is
-evidenced") and needs no reclassification of checks. Folding leader fates into events was the alternative; it
-was not taken because it would let the event aspect's many timed checks swamp a leader's death that the sources
-treat as decisive.
+Each checkpoint earns between zero and its allocated points. Within an aspect, A checks carry 3 grade
+points, B checks 2 and C checks 1. An aspect with E grade points gets its configured weight times
+`min(1, E / 6)`. This limits the influence of an aspect supported by only one observation. Normalise the
+effective aspect weights to 100 points and divide each aspect's points among its checkpoints in proportion
+to their grades. Average credit across seeds using these same allocations. A wrong winner, missing disposition or absent expected
+rout, army break, command contact or leader death earns zero credit. The weight of a checkpoint stays fixed when its observation is missing.
 
 | Aspect | Default weight | What it grades |
 |---|---|---|
@@ -314,11 +313,11 @@ treat as decisive.
 | `physical` | 2 | Physical plausibility of the run itself: no bodies through each other, no teleports, bodies facing the enemy, melee only in contact |
 | `objective`, `event`, `losses`, `leaders`, `position` | 1 | Winner and ground held; timed events (routs, contact, army break); loss bands; leaders killed; old point positions |
 
-A scenario's `grading` block sets the minor aspects from 1 to 3 for what that battle was fought over and what its
-sources are sure of (the derivations are in `docs/research/grading/<battle>.md`, section 2). In all 15 battles the
-objective is 3, so the objective counts as much as the dispositions and the contacts; the losses, events and leaders
-range from 1 to 3. Positional uncertainty is carried by each disposition keyframe's sds, not by an aspect weight;
-the `position` weight applies only to the old point checks (four battles have them).
+The [grading notes](docs/research/grading/) explain each scenario's priorities and source uncertainties.
+Fourteen training battles set objective to 3 and Hydaspes sets it to 2. Events, losses and leaders
+range from 1 to 3. The `position` weight applies to legacy position checks, which can now use a
+moving reference. A disposition requires a surviving fighting formation. A plain absolute position
+can still describe the location of fugitives.
 
 A further aspect, `setup` (weight 0: reported, not scored), holds the disposition keyframes that test the scenario
 file or the script rather than the simulation: those at deployment (at the start, or before contact on the command's
@@ -328,19 +327,34 @@ physics change could only lose points on them. The rule is `scripts/analysis/set
 `docs/research/grading/<battle>.md`. Keyframes at a scripted point that the sim could miss (a march that must
 arrive in time, a position held under attack) stay scored.
 
-- **Dispositions.** A keyframe says, from the sources, where a command stood at a documented moment. Each
-  component has a one-sigma source uncertainty; the keyframe scores the root mean square of the normalised
-  differences z = diff/σ as exp(−z²/2) at every z (1σ off scores 0.61, 2σ 0.14; within 1σ counts as a pass in
-  the pass rates). A command with only fugitives left is scored on where they are, if the keyframe gives a
-  position.
+- **Dispositions.** Divide each observed error by its source uncertainty. Use the root mean square of
+  those normalised errors, with the centre error as a lower bound when the source specifies a centre.
+  A command two standard deviations away therefore earns at most 0.135 credit even with perfect frontage
+  and facing. Credit is `exp(−z²/2)`. A pass requires `z ≤ 1` and the stated spatial constraints.
+  The centre weights surviving fighters by men.
+- **Relationships.** A `relation` replaces the centre term in a `disposition` or `position`.
+  For example, `{"kind":"offset","reference":"wing","x":[0,null],"within_m":300}` places the
+  subject on or to the right of the wing on the map, within 300 m. Signed offsets use subject minus
+  reference, with positive x right and positive y down. `near` checks separation, `between` tests one
+  axis in either reference order, and `sector` uses a fixed band on one or both axes. A range gives
+  full location credit inside it. The gap outside divided by `pos_sd` (or `tol`) controls partial
+  credit. Equal ends represent a line estimate with one scale of tolerance. Reversing a signed
+  offset fails the pass check even when its distance is within that tolerance. A missing fighting
+  reference earns zero. The original `pos` is retained for diagnostics only.
+- **History.** Deployment is recorded before movement. Subsequent observations use elapsed minutes and
+  the final tick. For a time between observations, interpolate the two neighbouring samples and turn by
+  the shorter angle. Missing positions, a change between fighting men and fugitives, or a time outside
+  the replay break the path. Leader positions are sampled independently. Clocks accept `HH:MM:SS`.
 - **Contact.** An engagement keyframe (`"kind": "engagement"`) names a command or list of commands on each side
   (`a`, `b`; subordinates included) and an expected state: `engaged` through a window [`from`, `to`],
-  `not_engaged` through a window, or `first_contact` at `at`, each with a timing sd in minutes. The engine logs,
+  `not_engaged` through a window, `contact_in_window` for participation at any point in a phase,
+  or `first_contact` at `at`, each with a timing sd in minutes. The engine logs,
   every tick, which pairs of commands are touching (fugitives being cut down included) and which are hitting each
   other with missiles; `mode` picks `melee` (default), `missile` or `any`, and `on` can require the contact to
   strike `b` on its `flank`, `rear` or `flank_or_rear`. The timing miss over sd is a z, scored exp(−z²/2) with no
-  pass bonus: for a window the miss is the minutes that do not match, read as the equivalent timing shift. A lull
-  of up to 3 minutes is the same fight. The 15 battles carry 6-10 keyframes each, derived in
+  pass bonus. For sustained contact, an observed minute counts once, clipped to the time window. A lull
+  can extend the same fight by up to 180 seconds. A forbidden contact gets no such extension.
+  A participation check needs a real tick in the window to pass. A near miss uses the gap to the nearest tick. The 15 battles carry 6-10 keyframes each, derived in
   `docs/research/grading/<battle>.md` (section "Contact keyframes").
 - **Physical.** Computed from the run (the in-engine version of `scripts/analysis/realism_audit.py`, sampled
   once a minute; teleports every tick). Hard invariants, with tolerance zero, each scored 1/(1 + violations):
@@ -374,17 +388,44 @@ carried by checks that never vary with the seed.
 ```bash
 battlesim eval scenarios/cannae.json --runs 4                  # text breakdown
 battlesim eval scenarios/*.json --runs 4 --top 10              # all battles in one pool, then the suite summary
-battlesim eval scenarios/*.json --runs 4 --json > eval.json    # the same as JSON
+BSIM_EVAL_INV=1 battlesim eval scenarios/*.json --runs 1 --json > eval.json
+python3 scripts/analysis/weight_audit.py eval.json
 BSIM_EVAL_JSON=1 battlesim eval ...                            # text plus one EVAL_JSON line per battle
 python3 scripts/analysis/fidelity_report.py eval.json --real-only > report.md
 python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-only   # A/B by aspect
 ```
 
-The latest breakdown at the current defaults is `docs/research/audit/fidelity_breakdown.md`.
+The [event order report](docs/research/audit/phase_order.md) checks one cited sequence per
+battle using per-seed clocks. It adds no points. Comparisons require matching scenarios, versions,
+seeds, observations and weights. `--allow-partial` explicitly compares the intersection of two
+battle sets. Review missing events and locations, changes in coverage and invariant failures.
+A comparison also reports [ranking sensitivity](docs/research/audit/shared_evidence.md) to
+weights, repeated references and single battles. Grade A alone can omit most of the positions.
+Recompute both sides when the scoring rules change. A candidate's historical case should stand
+on movement and contact evidence even when a plausible weight choice reverses a small gain.
 
-Measured values at the current defaults (main at 70fa4d7, which switched on group 1 of the off switches and
-footing; docs/research/audit/combined_switches_report.md), 15 battles x seeds 1-24, paired chunk by chunk with the
-previous defaults. Noise is about ±2.5 per battle at 24 seeds. The mean is 79.5, up from 78.6.
+#### Tracing a position
+
+```bash
+python3 scripts/analysis/historical_coverage.py
+battlesim run scenarios/cowpens.json --seed 1 --snap cowpens.jsonl --snap-every 60
+python3 scripts/analysis/position_trace.py scenarios/cowpens.json --snap cowpens.jsonl --every 60 > cowpens.csv
+python3 scripts/analysis/position_plot.py cowpens.csv --cmd militia -o militia.svg
+```
+
+The [example plot](docs/img/cowpens_position_trace.svg) places the two tracks on the same map.
+The CSV identifies the map point's role, the relationship and the population used for the centre.
+Dotted segments between reference points are unscored estimates. A parent's centre cannot locate
+each of its units. New snapshots carry unrounded command centres, leader positions and a flag for
+whether a fighting body remains. Older files can lack this information. A centre can jump when one distant
+company rallies. The [two paired Cowpens videos](docs/research/audit/cowpens_video.md) follow
+individual companies to distinguish changes in membership, orders, contact and movement.
+
+#### Archived scores before historical-v2
+
+The [earlier breakdown](docs/research/audit/fidelity_breakdown.md) and the following 24-seed
+measurements used the earlier scoring rules. At `70fa4d7` the mean was 79.5, up from 78.6.
+The [combined switch report](docs/research/audit/combined_switches_report.md) describes that comparison.
 
 | Battle | Fidelity | Change | | Battle | Fidelity | Change |
 |---|---|---|---|---|---|---|
@@ -439,7 +480,10 @@ collision.
 ### One tick (dt = 2 s by default)
 
 1. **Command:** script entries fire (on a clock time or a condition; conditions such as `routed` or `fought` are
-   latched events), orders are distributed down the hierarchy, and leaders move to their posts. The
+   latched events). For example, `{"fought_with":{"command":"a","enemy":"b","on":"flank_or_rear"}}`
+   remains true once a subordinate of a touches b on that face. The optional face refers to b.
+   Contact is recorded every tick even when scripts are polled less often. A condition on an arrival
+   must also hold when the arrival time has passed. Orders are distributed down the hierarchy, and leaders move to their posts. The
    commander-in-chief rides with his household, which shields him according to the state of the press around
    it; a rumour of his death spreads, and is corrected when he shows himself. A command whose attack on a place is
    done, with nothing more for it in the plan, is sent on by its commander (if he is attacking) against the nearest
@@ -696,6 +740,12 @@ heldout/           held-out validation battles and results
 ```
 
 ## Status
+
+### Historical fidelity and movement
+
+The [source audit and replay table](docs/research/audit/historical_fidelity_v3.md) cover all
+15 training battles. See the [historical queue](docs/research/WORKSTREAMS.md#historical-fidelity-queue)
+for the next discrepancies to investigate.
 
 ### Movement and playback
 

@@ -86,3 +86,21 @@ condition on seed 2. The fourth line reached the flank or rear at 07:55,
 the third met the front at 08:01 and Pompey's army broke at 08:44. Two
 discrepancies remain. The fourth line crossed its rout threshold at 07:38
 and first met the light troops only at 09:42.
+
+## Matched historical-v3.1 controls
+
+The recorded phases on seed 2 under the same final checkpoints give the
+following times. All three runs give Caesar the victory and pass the
+every-tick invariants.
+
+| Orders | Fidelity | Fourth reaches flank or rear | Third meets front | Pompeian army breaks |
+|---|---:|---:|---:|---:|
+| Original | 86.37 | 09:24:30 | 08:04:40 | 08:35:30 |
+| Signals alone | 80.88 | 08:35:24 | 07:33:14 | 08:27:30 |
+| Signals after contact evidence | 88.53 | 07:55:34 | 08:01:34 | 08:44:30 |
+
+In the revised run the fourth line reaches the opposing flank while the
+army is still fighting. The third line meets the front six minutes later.
+That is stronger evidence for the intended sequence than the reconstructed
+08:05 clock alone. The lights remain a poor match at 09:42:54. A single
+seed cannot establish how often either branch releases the reserve.

@@ -5,6 +5,22 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
+## Historical fidelity queue
+
+Use [the v3.1 baseline](audit/historical_fidelity_v3.md) to choose a trace.
+Recheck the order, movement and parties to the encounter before interpreting
+a change in points. One historical replay at a time keeps the other cores
+available for small fixtures, independent evidence checks and analysis.
+
+| Priority | Investigation | Evidence and discriminator |
+|---|---|---|
+| 1 | Hastings, first English flight | Seed 1, Gyrth’s western fyrd 3 fled north at 10:16:26, before the recorded Breton rout. Trace the 09:55 changes of facing in the neighbouring companies and subsequent morale exposures. Distinguish retreat from the forward pursuit in [Poitiers](audit/competing_accounts.md). The army broke at 11:32:30. |
+| 2 | Agincourt, survival of the French van | The recorded winner is wrong despite melee in both press windows. Trace cohesion and casualties between the first hits and the 10:56 clash. Check why the [five minutes of fire](audit/agincourt_position_sources.md) ended. |
+| 3 | Zama, cavalry return | Seed 1 reverses [the sequence](audit/order_ancient.json) by 12 min 36 s. Identify the first returning wing. In the horse return fixture compare the same geometry with opposing infantry engaging and still separate. |
+| 4 | Cowpens, pursuit and re-formation | The [route trial](audit/cowpens_video.md#the-return-from-pursuit) removed a 483 m detour, but US losses doubled in seed 2. In a fixture separate an obstructed flank target from a friend directly ahead. Check whether contact by one pair against fugitives masks a stalled line. Keep `route_march_k=2` off pending matched tests at Austerlitz, Cowpens, Gaugamela and Waterloo. |
+| 5 | Hydaspes and Waterloo, who actually engaged | Coenus meets an enemy at 09:33:44 but never reaches the recorded rear. At Waterloo identify which descendants trigger the 11:33:54 parent contact against the 16:02 cavalry proxy. The [nested fixture](../../crates/sim/tests/engagement_clock.rs) shows how a support hit can start this clock. |
+| 6 | Evidence coverage and robustness | Split the Fourth Column’s two [landmark objectives](audit/remaining_map_points.md). Track [shared passages](audit/shared_evidence.md) across contact and position. Repeat the sensitive failures with additional paired seeds before any switch adoption. |
+
 ## Playback and movement queue
 
 Keep six investigations active when capacity allows. Run historical replays one at a time on the
