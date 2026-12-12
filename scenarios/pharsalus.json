@@ -2403,6 +2403,7 @@
     738,
     1930
    ],
+   "relation": {"kind": "offset", "reference": "pom_r1", "y": [0, 30], "within_m": 90},
    "pos_sd": 120,
    "facing": 0,
    "facing_sd": 15,
@@ -2418,6 +2419,7 @@
     1450,
     1930
    ],
+   "relation": {"kind": "offset", "reference": "pom_c1", "y": [0, 30], "within_m": 90},
    "pos_sd": 120,
    "facing": 0,
    "facing_sd": 15,
@@ -2433,6 +2435,7 @@
     2162,
     1930
    ],
+   "relation": {"kind": "offset", "reference": "pom_l1", "y": [0, 30], "within_m": 90},
    "pos_sd": 120,
    "facing": 0,
    "facing_sd": 15,
@@ -2448,6 +2451,7 @@
     2650,
     2250
    ],
+   "relation": {"kind": "offset", "reference": "cae_r1", "x": [250, null], "within_m": 600},
    "pos_sd": 250,
    "desc": "Pompey's horse charged from his left; Caesar's cavalry gave ground; the horse 'began to file off in troops, and flank our army' (BC 3.93.3 [V]): round Caesar's right flank, beyond the end of his line. Clock design."
   },
@@ -2476,6 +2480,7 @@
     2350,
     1700
    ],
+   "relation": {"kind": "offset", "reference": "pom_left", "y": [null, 0], "within_m": 250},
    "pos_sd": 250,
    "facing": 210,
    "facing_sd": 50,
@@ -2491,6 +2496,7 @@
     1460,
     1990
    ],
+   "relation": {"kind": "offset", "reference": "pom_c1", "y": [0, 90], "within_m": 105},
    "pos_sd": 200,
    "facing": 0,
    "facing_sd": 20,

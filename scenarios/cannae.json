@@ -2857,6 +2857,7 @@
     1810,
     1750
    ],
+   "relation": {"kind": "near", "reference": "rom_cav_r", "within_m": 39},
    "pos_sd": 250,
    "facing": 0,
    "facing_sd": 25,
@@ -2887,6 +2888,7 @@
     2215,
     1990
    ],
+   "relation": {"kind": "offset", "reference": "car_centre", "x": [-500, 0], "y": [-115, 0]},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
@@ -2902,6 +2904,7 @@
     2585,
     1930
    ],
+   "relation": {"kind": "offset", "reference": "car_centre", "x": [0, 0], "y": [-115, 0]},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
@@ -2917,6 +2920,7 @@
     2955,
     1990
    ],
+   "relation": {"kind": "offset", "reference": "car_centre", "x": [0, 500], "y": [-115, 0]},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
@@ -2975,6 +2979,7 @@
     3475,
     1750
    ],
+   "relation": {"kind": "near", "reference": "rom_cav_l", "within_m": 200},
    "pos_sd": 300,
    "desc": "Numidians skirmishing with the allied horse on their wing (Polybius 3.116.5 [V])."
   },
@@ -3018,6 +3023,7 @@
     2100,
     2030
    ],
+   "relation": {"kind": "offset", "reference": "rom_inf_r", "x": [-210, 0], "y": [0, 0]},
    "pos_sd": 200,
    "facing": 90,
    "facing_sd": 30,
@@ -3033,6 +3039,7 @@
     3070,
     2030
    ],
+   "relation": {"kind": "offset", "reference": "rom_inf_l", "x": [0, 210], "y": [0, 0]},
    "pos_sd": 200,
    "facing": 270,
    "facing_sd": 30,
@@ -3048,6 +3055,7 @@
     2585,
     1750
    ],
+   "relation": {"kind": "offset", "reference": "rom_inf_c", "x": [-750, 750], "y": [-300, 0]},
    "pos_sd": 300,
    "facing": 180,
    "facing_sd": 40,
@@ -3063,6 +3071,7 @@
     2585,
     2000
    ],
+   "relation": {"kind": "between", "a": "car_lib_w", "b": "car_lib_e", "axis": "x"},
    "pos_sd": 250,
    "desc": "Surrounded, the Romans fought 'no longer in line' but in maniples faced about; the outer files fell and the circle contracted (Polybius 3.115.12, 3.116.9-11 [V]; Livy 22.47.8-10): every legion command still standing inside the ring between the Libyan wings, on the crescent's ground. Clock design; wide sd."
   },
@@ -3076,6 +3085,7 @@
     2585,
     2000
    ],
+   "relation": {"kind": "between", "a": "car_lib_w", "b": "car_lib_e", "axis": "x"},
    "pos_sd": 250,
    "desc": "Surrounded, the Romans fought 'no longer in line' but in maniples faced about; the outer files fell and the circle contracted (Polybius 3.115.12, 3.116.9-11 [V]; Livy 22.47.8-10): every legion command still standing inside the ring between the Libyan wings, on the crescent's ground. Clock design; wide sd."
   },
@@ -3089,6 +3099,7 @@
     2585,
     2000
    ],
+   "relation": {"kind": "between", "a": "car_lib_w", "b": "car_lib_e", "axis": "x"},
    "pos_sd": 250,
    "desc": "Surrounded, the Romans fought 'no longer in line' but in maniples faced about; the outer files fell and the circle contracted (Polybius 3.115.12, 3.116.9-11 [V]; Livy 22.47.8-10): every legion command still standing inside the ring between the Libyan wings, on the crescent's ground. Clock design; wide sd."
   },

@@ -1537,6 +1537,7 @@
     2800,
     2200
    ],
+   "relation": {"kind": "offset", "reference": "car_second", "y": [185, 240]},
    "pos_sd": 100,
    "facing": 0,
    "facing_sd": 10,
@@ -1584,6 +1585,7 @@
     2800,
     1640
    ],
+   "relation": {"kind": "near", "reference": "car_mercs", "within_m": 19},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
@@ -1630,6 +1632,7 @@
     2800,
     2050
    ],
+   "relation": {"kind": "offset", "reference": "car_vets", "x": [0, 0], "y": [-150, 0]},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
@@ -1645,6 +1648,7 @@
     2000,
     2050
    ],
+   "relation": {"kind": "offset", "reference": "rom_hast", "x": [-1000, 0], "y": [0, 0]},
    "pos_sd": 250,
    "facing": 180,
    "facing_sd": 25,
@@ -1660,6 +1664,7 @@
     3600,
     2050
    ],
+   "relation": {"kind": "offset", "reference": "rom_hast", "x": [0, 1000], "y": [0, 0]},
    "pos_sd": 250,
    "facing": 180,
    "facing_sd": 25,
@@ -1675,6 +1680,7 @@
     1800,
     2050
    ],
+   "relation": {"kind": "offset", "reference": "rom_hast", "x": [-1000, 0], "y": [0, 0]},
    "pos_sd": 300,
    "facing": 180,
    "facing_sd": 25,
@@ -1690,6 +1696,7 @@
     3800,
     2050
    ],
+   "relation": {"kind": "offset", "reference": "rom_hast", "x": [0, 1000], "y": [0, 0]},
    "pos_sd": 300,
    "facing": 180,
    "facing_sd": 25,
@@ -1737,6 +1744,7 @@
     2800,
     2110
    ],
+   "relation": {"kind": "offset", "reference": "car_vets", "x": [0, 0], "y": [-90, 0]},
    "pos_sd": 150,
    "facing": 180,
    "facing_sd": 20,
@@ -1752,6 +1760,7 @@
     3300,
     2400
    ],
+   "relation": {"kind": "offset", "reference": "car_vets", "x": [-800, 800], "y": [0, 200]},
    "pos_sd": 350,
    "facing": 0,
    "facing_sd": 45,
@@ -1767,6 +1776,7 @@
     2300,
     2400
    ],
+   "relation": {"kind": "offset", "reference": "car_vets", "x": [-800, 800], "y": [0, 200]},
    "pos_sd": 350,
    "facing": 0,
    "facing_sd": 45,
