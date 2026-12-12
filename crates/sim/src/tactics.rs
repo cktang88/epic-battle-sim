@@ -4281,6 +4281,11 @@ impl World {
         self.els[i].sup_gap = 0.0;
         let doctrine = self.cmds[self.els[i].cmd].doctrine.clone();
         let mut style = self.els[i].style;
+        // Perception can retain a front_enemy behind a hill while rejecting it as a
+        // target (Hydarnes and the Phocians). Keep station when screened. An
+        // outstanding waypoint still takes precedence over the station in movement.
+        let e = &self.els[i];
+        let fire_or_wait = if e.target.is_some() { Act::Firing } else if !e.via.is_empty() { Act::Moving } else { Act::Idle };
         // Wavering troops won't close; Shaken ones may stall into a firefight
         if st == MState::Wavering {
             let e = &mut self.els[i];
@@ -4288,7 +4293,7 @@ impl World {
             // it: movement.rs steps it to `via.front()`, so it is Moving, not Idle; Pompey's horse,
             // Wavering, rode to its waypoint at 2.4 m/s labelled Idle, Pharsalus s2 30:00-35:00;
             // idle_label_report.md)
-            e.act = if e.target.is_some() { Act::Firing } else if !e.via.is_empty() { Act::Moving } else { Act::Idle };
+            e.act = fire_or_wait;
             e.goal = e.pos;
             e.charge = None;
             return;
@@ -4536,7 +4541,7 @@ impl World {
             }
             AttackStyle::Fire | AttackStyle::Skirmish => {
                 if has_missiles && d <= fire_range {
-                    e.act = Act::Firing;
+                    e.act = fire_or_wait;
                     e.goal = e.pos;
                     e.goal_facing = fire_face;
                     e.charge = None;
@@ -4605,7 +4610,7 @@ impl World {
                         e.goal = adv;
                     }
                 } else if d <= fire_range.min(100.0) {
-                    e.act = Act::Firing;
+                    e.act = fire_or_wait;
                     e.goal = e.pos;
                     e.goal_facing = fire_face;
                 } else {
