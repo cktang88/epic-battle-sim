@@ -1754,10 +1754,14 @@ impl World {
                     if horse_vs_elephant {
                         p_ref = p_ref.max(0.75);
                     }
-                    // a volley at close range staggers the charge
-                    // (refuse_fire_fix) the horses being shot at are the attacker's, not the defender
-                    let shot_at = if self.tun.refuse_fire_fix > 0.0 { self.els[i].incoming_tick } else { self.els[ti].incoming_tick };
-                    if self.els[ti].first_left > 0.0 || shot_at > 0.0 {
+                    // A volley staggers the body receiving it. The defender's
+                    // first-volley timer can outlast a shot at another target.
+                    let under_fire = if self.tun.refuse_fire_fix > 0.0 {
+                        self.els[i].incoming_tick > 0.0
+                    } else {
+                        self.els[ti].first_left > 0.0 || self.els[ti].incoming_tick > 0.0
+                    };
+                    if under_fire {
                         p_ref += 0.05;
                     }
                     // (refuse_mem) horses already turned from this hedge refuse it more readily

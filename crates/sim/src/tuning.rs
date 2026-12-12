@@ -870,7 +870,7 @@ pub struct Tuning {
     pub elite_rally_k: f32,
     /// (refuse_fire_fix) 1 = the +0.05 refusal chance for "a volley at close range staggers the
     /// charge" is triggered by fire the CHARGING horse is receiving (its own incoming_tick), as the
-    /// comment intends; 0 = old: triggered by fire the defender is receiving (wrong body).
+    /// comment intends. Legacy 0 uses the defender's incoming fire or first-volley timer.
     pub refuse_fire_fix: f32,
     /// (mor_cap_fix) 1 = the morale cap (morale0 + 0.08 aura + 0.05) only stops recovery from
     /// lifting a band above it; drains still act on a band that is already above it. 0 = old: the
@@ -3619,8 +3619,8 @@ impl Default for Tuning {
             elite_cap_mode: 1.0,
             cav_shun_eleph: 100.0,
             elite_rally_k: 1.0,
-            refuse_fire_fix: 0.0,
-            mor_cap_fix: 0.0,
+            refuse_fire_fix: 1.0,
+            mor_cap_fix: 1.0,
             mor_relax: 0.0,
             rec_k0: 0.02,
             rec_contact: 0.3,
