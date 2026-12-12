@@ -3,7 +3,7 @@
 use battlesim::{
     combat::Cause,
     fidelity::{checkpoint_weight_points, weighted_fidelity},
-    scenario::{CheckTest, OrderKind, OrderSpec},
+    scenario::{CheckTest, OrderKind, OrderSpec, Scenario},
     CheckResult, World,
 };
 use serde_json::{json, Value};
@@ -95,6 +95,27 @@ fn surrender_is_a_subset_of_captures_and_counts_only_once_in_casualties() {
 }
 
 #[test]
+fn no_surrender_is_exactly_zero_and_cannot_establish_a_ratio() {
+    let (w, _, _) = battle(json!([
+        {"id":"missing","kind":"losses","command":"reserve","count":"surrendered","absolute":true,"min":1},
+        {"id":"forbidden","kind":"losses","command":"front","count":"surrendered","max":0},
+        {"id":"none","kind":"losses","command":"reserve","count":"surrendered","max":0},
+        {"id":"zero_both","kind":"loss_ratio","a":"a","b":"b","count":"surrendered","at":"08:00:02","max":1},
+        {"id":"zero_base","kind":"loss_ratio","a":"army","b":"reserve","count":"surrendered","min":2}
+    ]));
+    let checks = w.evaluate();
+    passed(&checks, "none", 0.0);
+    for id in ["missing", "forbidden", "zero_both", "zero_base"] {
+        let check = checks.iter().find(|c| c.id == id).unwrap();
+        assert!(!check.pass && check.closeness() == 0.0, "{check:?}");
+        assert!(check.err.is_finite() && check.value.is_finite());
+        if check.id.starts_with("zero_") {
+            assert!(check.measured.contains("undefined ratio"), "{check:?}");
+        }
+    }
+}
+
+#[test]
 fn ratios_score_absolute_surrenders_on_both_sides_at_the_same_completed_tick() {
     let (w, _, _) = battle(json!([
         {"id":"before","kind":"loss_ratio","a":"a","b":"guard","count":"surrendered","at":"08:00:05","max":0},
@@ -146,7 +167,8 @@ fn thermopylae_scores_theban_surrender_separately_and_preserves_each_checkpoint_
 
 #[test]
 fn cowpens_scores_a_surrender_in_the_71st_separately_from_all_british_prisoners() {
-    let w = World::from_json(include_str!("../../../scenarios/cowpens.json")).unwrap();
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../scenarios/cowpens.json");
+    let w = World::new(Scenario::load(path).unwrap(), None).unwrap();
     let check = |id: &str| w.checkpoints.iter().find(|c| c.id == id).unwrap();
     let regiment = check("cp_71st_surrender");
     assert_eq!(regiment.grade, "C");

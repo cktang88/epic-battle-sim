@@ -1444,7 +1444,7 @@
   {"id": "wall_falls", "grade": "C", "kind": "zone_held", "zone": "middle_gate", "side": "persian", "at": "12:00", "desc": "Persians hold the Middle Gate by midday"},
   {"id": "spartans_killed", "grade": "A", "kind": "losses", "count": "killed", "min": 0.9, "max": 1.0, "desc": "Spartiates all dead. Min 0.9 x 300 = 270; max 1.0 x 300 = 300. Herodotus gives no survivor among the 300 at the pass (7.224-225 [H-mem]); Eurytus and Aristodemus were at Alpeni, not at the pass (7.229-231 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]", "command": "spartans"},
   {"id": "thespians_killed", "grade": "A", "kind": "losses", "count": "killed", "min": 0.85, "max": 1.0, "desc": "Thespians die with Leonidas. Min 0.85 x 700 = 595; max 1.0 x 700 = 700. Herodotus names 700 Thespian dead (7.222, 7.227 [H-mem]). [grading proposal: docs/research/grading/thermopylae.md]", "command": "thespians"},
-  {"id": "thebans_captured", "grade": "B", "kind": "losses", "count": "captured", "min": 0.5, "max": 1.0, "desc": "Thebans surrender to the Persians rather than fight (Hdt 7.233 [H-mem], Lexundria/Macaulay summary). Min 0.5 x 400 = 200; max 1.0 x 400 = 400. Herodotus does not split the surrendered from the killed, so the band is wide. Note: the JSON's current thebans_yield uses min 0.9; that is tighter than the source supports. [grading proposal: docs/research/grading/thermopylae.md]", "command": "thebans"},
+  {"id": "thebans_surrendered", "grade": "B", "kind": "losses", "count": "surrendered", "min": 0.5, "max": 1.0, "desc": "Herodotus 7.233 describes the Thebans approaching the Persians with hands extended and some killed on approach. The 200–400 band out of 400 is a reconstruction. Count only men who actually surrender, excluding pursuit captures.", "command": "thebans"},
   {"id": "th_d0_spartans", "grade": "B", "kind": "disposition", "aspect": "setup", "command": "spartans", "at": "06:00", "pos": [1762, 356], "pos_sd": 60, "facing": 270, "facing_sd": 15, "desc": "Dawn of day 3: the Greeks still hold the Phocian wall at the Middle Gate (map wall x 1700), as on the former days: 'ere now it was the wall of defence that they guarded' (Hdt 7.223 [V]; wall: Hdt 7.176 [V]). Just east of the wall, facing west down the pass."},
   {"id": "th_d0_thespians", "grade": "B", "kind": "disposition", "aspect": "setup", "command": "thespians", "at": "06:00", "pos": [1762, 356], "pos_sd": 60, "facing": 270, "facing_sd": 15, "desc": "Dawn of day 3: the Thespians, who stayed by choice (Hdt 7.222 [V]), stand with the Spartans at the wall (Hdt 7.223 [V]), facing west."},
   {"id": "th_d0_hydarnes", "grade": "B", "kind": "disposition", "aspect": "setup", "command": "hydarnes", "at": "06:00", "pos": [1100, 1500], "pos_sd": 300, "desc": "At dawn Hydarnes' column reached the summit of the Anopaia path after marching all night (Hdt 7.217 [V]); on the map the ridge crest at y ~1500 west of the Phocian post. The exact spot is not given: sd 300 m."},
@@ -1470,8 +1470,9 @@
  "grading": {
   "objective": 3,
   "event": 3,
-  "losses": 1,
+  "losses": 0.857142857,
+  "surrender": 0.428571429,
   "leaders": 3,
-  "note": "Aims and outcome are stated plainly in Herodotus (Xerxes forces the pass; Leonidas holds and dies) and event ordering is strong, but position coordinates are sparse and ancient casualty figures are inflated, so losses weigh least."
+  "note": "Herodotus gives the aims, outcome and broad event order. Position coordinates are sparse and casualty figures uncertain. Preserve the former one-point combined weight in proportion to the 12 loss and 2 surrender evidence points. The single B surrender check earns one third of its configured weight, or 1/7 after discount."
  }
 }

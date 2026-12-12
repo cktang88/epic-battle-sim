@@ -1074,6 +1074,16 @@
    "desc": "British killed 95-130 of 1,182 (0.080-0.110). Sources: 110 (Babits infobox, NPS), more than 100 (Young), 100 + 10 officers (Morgan). 110/1,182 = 0.093. Band covers the sourced range with headroom. Babits unread; officer deaths disputed (10 vs 39), so the band does not depend on them. [grading proposal: docs/research/grading/cowpens.md]"
   },
   {
+   "id": "cp_71st_surrender",
+   "grade": "C",
+   "kind": "losses",
+   "command": "71st",
+   "count": "surrendered",
+   "absolute": true,
+   "min": 1,
+   "desc": "Some of McArthur’s 71st lay down their arms. Graham (1859), pp. 304–305, identifies the battalion. Tarleton (1787), p. 217, allows both surrender and dispersal. Test occurrence only, without assuming a time or a proportion. The separate British prisoner total includes pursuit captures."
+  },
+  {
    "id": "cp_br_captured",
    "grade": "B",
    "kind": "losses",

@@ -581,8 +581,15 @@ impl World {
                         None => self.cmd_ix.get(k).map_or(0.0, |&c| self.hist.cmd_loss_at(c, i, count.as_deref())),
                     };
                     let (la, lb) = (loss(a), loss(b));
-                    let v = la / lb.max(1.0);
-                    (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                    // In particular, no surrenders on either side cannot
+                    // establish a historical ratio. Never invent a prisoner.
+                    if lb <= 0.0 {
+                        measured = format!("undefined ratio: zero {} for {b}", count.as_deref().unwrap_or("casualties"));
+                        (false, -1.0)
+                    } else {
+                        let v = la / lb;
+                        (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                    }
                 }
                 CheckTest::Routs { command, from, to, frac, never } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
@@ -840,9 +847,13 @@ impl World {
         // impossible match rather than encoding infinity or a missing value.
         const NO_CREDIT: f32 = 150.0;
         let band = |v: f32, min: &Option<f32>, max: &Option<f32>| -> f32 {
-            let v = v.max(1e-6);
+            // A positive amount compared with zero is infinitely far
+            // outside a multiplicative band. Do not award epsilon credit.
+            if (v == 0.0 && min.is_some_and(|m| m > 0.0)) || (v > 0.0 && *max == Some(0.0)) {
+                return NO_CREDIT;
+            }
             let lo = min.map(|m| if v < m { (m / v).dlog2() } else { 0.0 }).unwrap_or(0.0);
-            let hi = max.map(|m| if v > m { (v / m.max(1e-6)).dlog2() } else { 0.0 }).unwrap_or(0.0);
+            let hi = max.map(|m| if v > m { (v / m).dlog2() } else { 0.0 }).unwrap_or(0.0);
             lo + hi
         };
         let window = |t: f32, from: &Option<String>, to: &Option<String>, never: bool| -> f32 {
