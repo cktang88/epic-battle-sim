@@ -2584,16 +2584,15 @@
    "side": "rom",
    "from": "08:30",
    "to": "13:00",
-   "desc": "Roman army destroyed over 2-6 hours"
+   "desc": "Roman army morale breaks. This measures the onset of general retreat. Roman deaths and captures are graded separately."
   },
   {
-   "id": "rear_taken",
+   "id": "encirclement",
    "grade": "B",
-   "kind": "zone_held",
-   "zone": "rom_rear",
-   "side": "car",
-   "at": "10:30",
-   "desc": "Carthaginian horse/Libyans hold the ground behind the legions (encirclement closed)"
+   "kind": "simultaneous_contacts",
+   "before_break": "rom",
+   "contacts": ["k_hasdrubal_rear", "k_libyan_w_flank", "k_libyan_e_flank", "k_inf_centre"],
+   "desc": "Before Rome breaks, the heavy horse strike the rear while both African wings engage the flanks and the centre remains in contact. This tests simultaneous pressure on the fighting legions (Polybius 3.115–116). It cannot prove a continuous cordon."
   },
   {
    "id": "paullus_killed",
@@ -2635,8 +2634,8 @@
    "side": "rom",
    "count": "captured",
    "min": 0.05,
-   "max": 0.16,
-   "desc": "Roman captured 4,500 (Livy 22.49: 3,000 inf + 1,500 cav, 0.070 of 64,110) to about 10,000 (Polybius 3.117.1 'about ten thousand infantry captured', 0.156). Livy 22.49-52 also gives a camp surrender (not confirmed here); it is excluded from this band. [grading proposal: docs/research/grading/cannae.md]"
+   "max": 0.071,
+   "desc": "Field prisoners only. Livy 22.49 gives 3,300 or 4,500 across editions, about 5.1–7.0% of 64,110. Polybius 3.117 explicitly excludes the roughly 10,000 prisoners from those who fought in the field. See docs/research/grading/cannae.md."
   },
   {
    "id": "car_killed",
@@ -3180,6 +3179,7 @@
   },
   {
    "id": "k_inf_centre",
+   "mode": "non_fleeing_melee",
    "grade": "B",
    "kind": "engagement",
    "a": "car_centre",

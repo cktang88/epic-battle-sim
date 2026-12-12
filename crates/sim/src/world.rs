@@ -1284,6 +1284,21 @@ impl World {
                 }
                 T::OnField { command, at, .. } => { cmds.push(command); times.extend(at.iter()); }
                 T::FriendlyOverlap { side, .. } => sides.extend(side.iter()),
+                T::SimultaneousContacts { contacts, before_break } => {
+                    sides.push(before_break);
+                    if contacts.len() < 2 {
+                        return Err(format!("checkpoint {}: need at least two engagement IDs", cp.id));
+                    }
+                    let mut seen = std::collections::HashSet::new();
+                    for id in contacts {
+                        if !seen.insert(id) {
+                            return Err(format!("checkpoint {}: duplicate engagement '{id}'", cp.id));
+                        }
+                        if !sc.checkpoints.iter().any(|other| other.id == *id && matches!(other.test, T::Engagement { .. })) {
+                            return Err(format!("checkpoint {}: expected engagement checkpoint '{id}'", cp.id));
+                        }
+                    }
+                }
                 T::Engagement { a, b, from, to, at, mode, on, sd, state } => {
                     let (left, right) = (a.ids(), b.ids());
                     if left.is_empty() || right.is_empty() {

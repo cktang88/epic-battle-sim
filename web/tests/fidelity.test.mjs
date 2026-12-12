@@ -47,7 +47,7 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c)));
   assert.equal(end.ended, true);
   const { checks, fidelity, scoring_version } = end.summary;
-  assert.equal(scoring_version, 'historical-v3.4');
+  assert.equal(scoring_version, 'historical-v3.5');
   // Six grade points give positions their full weight. A lone A gives
   // disposition half of two. Physical checks saturate at two, for 1:1:2.
   const expected = {

@@ -853,7 +853,8 @@ impl Checkpoint {
             return a.clone();
         }
         match self.test {
-            CheckTest::Winner { .. } | CheckTest::ZoneHeld { .. } | CheckTest::ArmyBreaks { .. } => "objective",
+            CheckTest::Winner { .. } | CheckTest::ZoneHeld { .. } | CheckTest::ArmyBreaks { .. }
+            | CheckTest::SimultaneousContacts { .. } => "objective",
             CheckTest::Position { .. } => "position",
             CheckTest::Disposition { .. } => "disposition",
             CheckTest::Engagement { .. } => "contact",
@@ -1051,6 +1052,10 @@ pub enum CheckTest {
         #[serde(default)]
         spread_sd: Option<f32>,
     },
+    /// Require the given engagement IDs' groups, modes and faces to match on
+    /// one tick before this army breaks. Individual timing estimates and
+    /// grace periods belong to their own checks and do not extend contacts.
+    SimultaneousContacts { contacts: Vec<String>, before_break: String },
     /// Engagement keyframe: who fought whom, and when, according to the sources. `a` and `b` are a
     /// command or a list of commands on each side (subordinate commands included). `state`:
     /// - `engaged`: in contact through [from, to] (`to` defaults to the end). The run is scored on

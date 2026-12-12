@@ -767,6 +767,12 @@ impl World {
                     } as f32;
                     (v <= *max, v)
                 }
+                CheckTest::SimultaneousContacts { contacts, before_break } => {
+                    let (pass, first, detail) = self.simultaneous_contacts(contacts, before_break);
+                    measured = detail;
+                    event_s = pass.then_some(first);
+                    (pass, first)
+                }
                 CheckTest::Engagement { a, b, state, from, to, at, sd, mode, on } => {
                     let ((pass, z, m), first) = self.engagement_observation(a, b, *state, from, to, at, *sd, mode, on);
                     if matches!(state, crate::scenario::EngState::FirstContact) { event_s = first; }
@@ -885,7 +891,7 @@ impl World {
             CheckTest::Losses { .. } | CheckTest::LossRatio { .. } | CheckTest::OnField { .. } if value < 0.0 => NO_CREDIT,
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
-            CheckTest::Winner { .. } => NO_CREDIT,
+            CheckTest::Winner { .. } | CheckTest::SimultaneousContacts { .. } => NO_CREDIT,
             CheckTest::Position { tol, relation, .. } => {
                 if value < 0.0 { NO_CREDIT }
                 else if relation.is_some() { 0.5 * (value / tol) * (value / tol) / std::f32::consts::LN_2 }

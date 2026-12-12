@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check one historical-v2 through historical-v3.4 'battlesim eval --json' file and reweight its observations.
+"""Check one historical-v2 through historical-v3.5 'battlesim eval --json' file and reweight its observations.
 
 Inputs are the recorded grades, aspect assignments, configured weights, pass rates
 and checkpoint closeness. No scenario files or replay are needed.
@@ -13,7 +13,7 @@ from statistics import mean
 
 
 VERSIONS = ('historical-v2', 'historical-v3', 'historical-v3.1', 'historical-v3.2',
-            'historical-v3.3', 'historical-v3.4')
+            'historical-v3.3', 'historical-v3.4', 'historical-v3.5')
 GRADES = {'A': 3, 'B': 2, 'C': 1}
 DEFAULTS = dict(disposition=3, contact=3, physical=2, setup=0,
                 objective=1, position=1, event=1, losses=1, surrender=1, leaders=1)
