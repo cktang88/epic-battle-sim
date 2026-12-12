@@ -142,7 +142,7 @@ cells. At 07:17 Velites 3 was evading 371 m from its cells. Thirty seconds
 later it was moving 375 m from them. Velites 2 reached 417 m while evading.
 
 **Unresolved stalls.** Count a 30 s interval when both samples show Evading,
-the centre moves less than 3 m and the final goal is over 10 m away. Counts
+the centre moves less than 3 m and the current goal is over 10 m away. Counts
 rose from 34 in the baseline and 11 in the outward trial to 110 in the
 experiment. Of those 110, 80 ended in enemy contact, including 72 with
 formed enemies. Velites 4 was pinned by Gauls for nine minutes. The other
@@ -174,9 +174,30 @@ The unmodified route still took 60 s. A pin, an enemy across the new flank,
 relief, waiting, sideways progress and a replacement withdrawal order all
 prevented the retry in the decision tests.
 
-The retry cannot change a leg while a gate is still active. The Cannae
-snapshots cannot distinguish that approach from the final leg. Keep the
-switch off pending a separate check of the remaining historical stalls.
+## Which ranks obstructed the retirement?
+
+In the infantry experiment before the retry, all **30** stationary intervals
+without enemy contact ended with a formed friend in the path of at least
+one occupied cell. Balearic slingers 4 accounted for 26 and slingers 6 for
+four. Both kept the same sampled goal from their first such interval until
+they went Idle, at 3,602 s and 3,092 s respectively. That suggests the final
+leg. The snapshots record the current goal, without the separate gate and
+re-forming point. They cannot establish whether the retry would have fired.
+
+At 2,942 and 2,972 s slingers 4 was Evading toward (2193, 1970). Its centre
+moved 0.1 m and still had 60.6 m to go. Five friendly boxes overlapped it.
+At both samples a 1 m step toward the goal would have put three of its nine
+occupied cells into Gauls W rear 6 and 7 by about 0.8–0.9 m.
+
+To repeat the check, scale each loose `cl` width and depth by
+`sqrt(m × elem_w × elem_d / (cell count × cell width × cell depth))`
+as in `lattice.rs` (`loose_core`). Use the formation dimensions from
+`crates/sim/data/common.json`. Compare with unscaled formed friendly cells
+using `sgap`, first in place and then translating the screen's cells 1 m
+along the vector from its centre to `(gx, gy)`. At all 30 endpoints the
+smallest gap was within 0.1 m of zero and fell below −0.8 m after the step.
+This tests straight-line clearance at rounded positions. The ranks can
+move and the screen can turn between samples.
 
 ## Mounted screens at Cannae
 
@@ -184,6 +205,14 @@ At 07:16 (2,762 s) in the baseline, Numidian horse 1 was Firing at Velites 8.
 Its reported centre was 250.9 m from the mean of its 12 cells. The two
 formation boxes were 21.8 m apart, but the closest pair of cells was 287.7 m
 apart. Neither the infantry fit nor its detour covers these riders.
+
+The separation was already growing at 2,462–2,492 s. Numidian horse 1
+was Moving under Attack orders at both samples, with no enemy contact
+or relief passage recorded. The formation centre advanced 65.7 m while
+the mean cell position shifted 0.7 m. At each end, ten of the twelve
+occupied cells were within 0.25 m of the idle Gauls E rear 5–7, using
+the same `loose_core` check as for the slingers. The distance from the
+formation centre to its cells' mean rose from 103.0 to 168.9 m.
 
 Use the same seed 2 snapshots through 07:40. For each active, non-fleeing
 `cav_loose` body marked Firing, match `tg` to the target's `i`. Compare
@@ -197,5 +226,30 @@ Five other baseline Firing samples lacked a matching target.
 In the infantry experiment at 07:01 (1,892 s), Numidian horse 5 had gaps
 of 15.9 m and 299.3 m against Velites 8. Its rounded ammunition fell from
 1.0 to 0.9 since the preceding sample. The 30 s snapshots cannot establish
-the range on the tick of a cast or whether it hit. Check a mounted screen
-against a held friendly line separately from the infantry retirement rule.
+the range on the tick of a cast or whether it hit.
+
+### Mounted regression with three bodies
+
+On `b5f8e42`, repeat the three-body test above with `--until 08:05`. Replace
+the slingers with 500 `numidian_cav` in `cav_loose` ordered to Attack and
+the velites with 530 `roman_cav` in `cav_line` on Hold. Give both 18 ranks.
+Keep the same centres and repeat with the hoplites shifted to x 1200.
+
+With the hoplites centred, all 12 Numidian cell centres stayed behind
+them. The smallest gap to any Roman cell across 300 ticks was 295.4 m.
+The Roman horse lost one man each at 177, 178 and 181 s. The three
+preceding snapshots put the formation boxes 25.8, 23.8 and 28.9 m apart,
+with the nearest cells 297.85 m apart each time. The unobstructed control
+lost men at the same times, with prior cell gaps of 25.75, 23.75 and 28.85 m.
+Both runs recorded three casualties from fire and zero invariant violations.
+
+Neither run sampled the Numidians as Firing. Javelin horse can throw while
+Moving or Evading. The regression `mounted_screen_throws_only_from_reachable_ground`
+checks ammunition use against the cell gap before movement, when the
+engine resolves fire. It also checks the frame contains the cell mean,
+the blocked target takes no fire losses and the open route permits fire.
+
+Experimental `skirm_advance_k=2` extends the frame fit to loose javelin
+cavalry. The infantry detour and retirement rules still apply only to foot.
+The mounted test checks range and movement with an open route. It leaves
+finding a way round the closed line as a separate question.

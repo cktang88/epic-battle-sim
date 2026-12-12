@@ -3314,10 +3314,16 @@ impl World {
 
     /// Keep the frame with the men through evasion, re-forming and firing.
     /// Relief and ordered retirement retain their own passage rules.
-    pub(crate) fn fit_loose_screen(&self, i: usize) -> bool {
+    fn fit_loose_screen(&self, i: usize) -> bool {
+        self.fit_screen_frame(i) && self.els[i].kind == Kind::Infantry
+    }
+
+    /// Mounted skirmishers share the physical fit, but retain their own
+    /// attack routes, standoff and evasion decisions.
+    pub(crate) fn fit_screen_frame(&self, i: usize) -> bool {
         let e = &self.els[i];
         self.tun.skirm_advance_k > 0.0 && self.tun.lattice_k >= 3.0
-            && self.loose_men(i) && self.missile_screen(i)
+            && self.loose_men(i) && (self.missile_screen(i) || (self.tun.skirm_advance_k >= 2.0 && self.jav_horse_kind(i)))
             && !matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint)
             && !self.relief_passing(i) && !e.state.fleeing()
     }

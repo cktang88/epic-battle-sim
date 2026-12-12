@@ -1,7 +1,8 @@
 //! A screen sent out from behind a friendly line must reach its firing position.
 //! Livy 30.33.3 and Polybius 15.9.9 describe the intervals used by light troops.
 //! The layout and distances here isolate the path through or around a friendly line.
-use battlesim::geom::V2;
+use battlesim::combat::Cause;
+use battlesim::geom::{Obb, V2};
 use battlesim::scenario::{OrderKind, OrderSpec, Scenario, Target};
 use battlesim::world::Act;
 use battlesim::World;
@@ -243,6 +244,45 @@ fn a_blocked_waypoint_cannot_put_fire_ahead_of_the_men() {
         } else {
             assert!(centre.y - e.pos.y > 200.0 && fired);
         }
+    }
+}
+
+#[test]
+fn mounted_screen_throws_only_from_reachable_ground() {
+    let cell = |p: &[f32; 5]| Obb::new(V2::new(p[0], p[1]), p[2], p[3], p[4]);
+    for (line_x, blocked) in [(1000., true), (1200., false)] {
+        let mut spec = fixture(line_x, 500, 800);
+        spec["oob"][0]["initial"]["kind"] = "attack".into();
+        for (i, ty, form, men) in [(0usize, "numidian_cav", "cav_loose", 500), (2, "roman_cav", "cav_line", 530)] {
+            let unit = &mut spec["oob"][i]["units"][0];
+            unit["type"] = ty.into();
+            unit["formation"] = form.into();
+            unit["ranks"] = 18.into();
+            unit["men"] = men.into();
+        }
+        let mut w = world(spec);
+        w.tun.skirm_advance_k = 2.0;
+        let target_side = w.els[2].side as usize;
+        let range = w.max_range(0);
+        let mut threw = false;
+        for _ in 0..300 {
+            // Fire precedes movement. Javelin horse can throw while Moving
+            // or Evading without ever showing Act::Firing.
+            let riders = w.pieces(0);
+            let target = w.pieces(2);
+            let centre = riders.iter().fold(V2::ZERO, |p, c| p + cell(c).c) * (1.0 / riders.len() as f32);
+            assert!(w.els[0].obb().contains(centre), "mounted screen left its riders at t={}", w.t);
+            let ammo = w.els[0].ammo[0];
+            w.step();
+            if w.els[0].ammo[0] < ammo {
+                assert!(riders.iter().any(|a| target.iter().any(|b| cell(a).gap(&cell(b)) <= range)),
+                    "threw beyond the riders' reach at t={}", w.t);
+                threw = true;
+            }
+        }
+        assert_eq!(threw, !blocked);
+        assert_eq!(w.cas_cause[target_side][Cause::Fire as usize] > 0., !blocked);
+        assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
     }
 }
 

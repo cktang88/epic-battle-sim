@@ -259,6 +259,9 @@ pub struct Tuning {
     /// Without the fit, slingers behind a friendly line can shoot from a frame
     /// 224 m ahead of their men. Keep 0 while evasion can stall among
     /// friendly reserves (skirmisher_advance_report.md).
+    /// 2 also fits loose javelin cavalry to its cells. With a friendly
+    /// line blocking all riders, the unfitted frame can register casualties
+    /// while their nearest cells are still 295 m away (same report).
     pub skirm_advance_k: f32,
     /// 1 = ha_standoff (stand-off at bowshot, no gallop disorder for the loose swarm, foot it can
     /// outride is no flank threat) applies to horse archers only -- a bow that outranges the foot's

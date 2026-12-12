@@ -916,7 +916,7 @@ impl World {
                 // lattice_loose_walk holds these screens off formed friends.
                 // Their frame must follow the men on either leg or a screen
                 // can finish retiring or open fire while still behind a line.
-                if !self.lat.live[i] || self.lat.n[i] == 0 || (!latb[i] && !self.fit_loose_screen(i)) {
+                if !self.lat.live[i] || self.lat.n[i] == 0 || (!latb[i] && !self.fit_screen_frame(i)) {
                     continue;
                 }
                 let (s0, n) = (self.lat.start[i] as usize, self.lat.n[i] as usize);
