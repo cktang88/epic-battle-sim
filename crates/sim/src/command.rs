@@ -484,9 +484,42 @@ impl World {
         let deploy = spec.deploy.unwrap_or(DeployKind::Keep);
         let fwd = V2::from_bearing(facing);
         let right = fwd.perp();
+        // A company still returning from a rally behind the new line is not
+        // a rear rank. Use the post it is actually rejoining for both its
+        // offset and its share of the layout centre. Never move the company
+        // or report a different position to command, movement or combat.
+        let withdrawing = self.tun.withdraw_slot_k > 0.0 && !retarget && spec.kind == OrderKind::Withdraw
+            && deploy == DeployKind::Keep && matches!(spec.target, Some(Target::Pos(_)))
+            && kids.len() > 1 && self.cmds[c].children.is_empty();
+        let layout_pos = |w: &World, i: usize| -> V2 {
+            let e = &w.els[i];
+            if withdrawing && e.kind == Kind::Infantry && w.reg.formations[e.base_form].formed_order()
+                && e.state == MState::Steady && e.routs > 0 && e.order_t > e.rout_t
+                && e.mode == Mode::Hold && e.goal == e.slot && e.via.is_empty()
+                && !e.closing && !e.melee_any && e.contacts.is_empty()
+                && e.pos.dist(e.slot) > 3.0 // same arrival tolerance as Hold in tactics.rs
+                && (e.pos - target).dot(fwd) < 0.0 && (e.slot - target).dot(fwd) > 0.0
+            {
+                e.slot
+            } else {
+                e.pos
+            }
+        };
+        let centroid = if withdrawing {
+            let mut sum = V2::ZERO;
+            let mut men = 0.0;
+            for &i in &self.cmds[c].elements {
+                let e = &self.els[i];
+                if e.fighting() {
+                    sum += layout_pos(self, i) * e.men;
+                    men += e.men;
+                }
+            }
+            if men > 0.0 { sum * (1.0 / men) } else { centroid }
+        } else { centroid };
         let kid_pos = |w: &World, k: &Child| -> V2 {
             match k {
-                Child::El(e) => w.els[*e].pos,
+                Child::El(e) => layout_pos(w, *e),
                 Child::Cmd(ch) => w.cmd_centroid(*ch).unwrap_or_else(|| w.cmds[*ch].entry.unwrap_or(centroid)),
             }
         };

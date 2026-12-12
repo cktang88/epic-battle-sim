@@ -143,6 +143,12 @@ pub struct Tuning {
     /// describes re-forming for another advance. The exact offsets come from the old order.
     /// Adopted (default 1): adoption_sweep_report.md 1.
     pub rally_k: f32,
+    /// 1 = on a Keep withdrawal, count formed foot still returning from a rally
+    /// beyond the new line at their active Hold station for layout only. In
+    /// Cowpens seed 3 one returnee pulled the centre back 107 m and sent four
+    /// companies forward. Howard describes retiring the line to Morgan's point
+    /// (conduct/cowpens.md §4.6). 0 uses all current centres.
+    pub withdraw_slot_k: f32,
     /// (command fix) 1 = panic contagion (the survey of fleeing friends and the shock of a new
     /// rout) measures the gap from the witness to the nearest part of the other body, as
     /// perception does, not centre to centre: a 400 m cavalry line routing beside a battalion is
@@ -3438,6 +3444,7 @@ impl Default for Tuning {
             near_gap: 1.0,
             fat_front_k: 1.0,
             rally_k: 1.0,
+            withdraw_slot_k: 0.0,
             contag_gap: 1.0,
             chief_k: 1.0,
             leader_follows: 1.0,
