@@ -17,23 +17,32 @@ can use the M2 GPU. The Rust battle and figure simulation still runs on the CPU 
 [Chrome supports it on macOS](https://developer.chrome.com/docs/web-platform/webgpu/overview).
 Use HTTPS or localhost for [secure-context APIs](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API).
 
-The bundled PixiJS 8.10.2 can choose WebGL when no adapter is available. If initialization fails
-after a successful WebGPU probe, the viewer tries a fresh WebGL application. A high-performance
-power preference is a hint. The API name alone cannot establish that a hardware adapter was used.
+The bundled PixiJS 8.10.2 can choose WebGL when no WebGPU adapter is available. If initialization fails
+after a successful WebGPU probe, the viewer starts a fresh WebGL application when the browser supports
+WebGL. A high-performance power preference is a hint. The API name alone cannot establish that a
+hardware adapter was used.
 [Pixi recommends WebGL for production](https://pixijs.com/8.x/guides/components/renderers) and
 warns about browser differences with WebGPU. The viewer allows a strict WebGL override for comparison.
 
-1. Open `/web/?s=waterloo`, start playback and open **Settings**. Check the renderer at the top.
-2. Compare with `/web/?s=waterloo&renderer=webgl` at the same speed, simulation time, window size,
-   resolution and camera position. Use separate runs so two active simulations cannot contend.
-3. Check the reading over several seconds. FPS counts Pixi submissions. Actual speed divides
-   completed simulation seconds by elapsed real time. Simulation measures the WASM ticks per request.
-   Round trip includes those ticks, packing, delivery and scheduling. Scene measures preparation per
-   draw. Pixi submit measures CPU time inside `app.render()`. GPU completion and compositing happen
-   outside this measurement.
-4. If the worker keeps up and draws are slow, compare **Resolution → 1×**. At device scale 2, this
+1. [Start the viewer](../../../README.md#web-viewer) and open `/web/?s=waterloo` in one foreground
+   tab. Open **Settings**, confirm **Pixi renderer** says **WebGPU** and leave the panel open during
+   each run. Closing it stops the meter.
+2. Set **Seed** to 1, enable **Soldier figures**, choose a **Figure budget** of 80,000 and set
+   **Resolution** to **Device**. Keep the browser, window size and other settings the same.
+3. Click **Restart scenario**, wait for 11:00, then choose **Fit**, **60×** and **Play**. Leave
+   the camera still. After warm-up, record the one-second **FPS** and **× actual** readings from
+   about 11:05 to 11:15 on the battle clock. Restart and repeat at **100×**.
+4. In the same tab open `/web/?s=waterloo&renderer=webgl`, reopen **Settings** and verify **WebGL**.
+   Repeat both speeds. If both URLs showed WebGL, the comparison is inconclusive. Otherwise compare
+   median readings at each speed and repeat in reverse renderer order.
+5. If the worker keeps up and draws are slow, compare **Resolution → 1×**. At device scale 2, this
    reduces the canvas pixel count by 75% at the cost of sharpness. A large gain points toward pixel
    work. If the worker falls behind at close zoom, try a smaller figure budget and restart the scenario.
+
+FPS counts Pixi submissions. Actual speed divides completed simulation seconds by elapsed real time.
+Simulation measures the WASM ticks per request. Round trip includes those ticks, packing, delivery
+and scheduling. Scene measures preparation per draw. Pixi submit measures CPU time inside
+`app.render()`. GPU completion and compositing happen outside this measurement.
 
 ## Matched engine timing
 
@@ -112,13 +121,14 @@ strokes and batches only nonoverlapping standards of the same palette. The 4.73 
 above used 2,118 front segments and 270 standards, 24 warmups and 90 interleaved samples of recording
 and tessellation. It excludes the hardware draw. Tests compare Pixi geometry and overlapping paint order.
 On large high-DPI displays the terrain cache now compares with the achievable tile resolution, avoiding
-a fresh eight-million-pixel raster each frame. Reloading releases the effects textures and a retained
-index buffer in Pixi 8.10.2. Recheck that version-specific workaround on a Pixi upgrade.
+a fresh eight-million-pixel raster each frame. Reloading releases the effects textures and the index
+buffers Pixi 8.10.2 retains for smoke and dust. Recheck that workaround on a Pixi upgrade.
 
 Routine checks use Node workers, Pixi's own geometry and buffer code and optional native canvas pixels.
 [Lightpanda](https://lightpanda.io/) runs JavaScript without graphical rendering. For an actual WebGPU
 pixel test see [webgpu_smoke.mjs](../../../scripts/analysis/webgpu_smoke.mjs) for temporary package
-setup. A full offscreen Pixi renderer through Dawn 0.6.2 and SwiftShader 5.0.0 compiled the shaders
-and verified 512 pixels across four antialiased particle layouts and their cleared frames. No browser
-process was needed. The optional [Playwright check](../../../scripts/analysis/viewer_playback.py)
-covers controls and worker replacement in a real browser. It requires an existing local server.
+setup. The offscreen Pixi renderer used Dawn via the npm package `webgpu@0.6.2` and SwiftShader 5.0.0.
+It compiled the shaders and verified 512 pixels across four antialiased particle layouts and their
+cleared frames without launching a browser. The optional
+[Playwright check](../../../scripts/analysis/viewer_playback.py) covers controls and worker replacement
+in a real browser. It requires an existing local server.

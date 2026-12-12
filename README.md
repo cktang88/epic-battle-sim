@@ -242,8 +242,18 @@ Graphics and browser scheduling are outside this measurement. See the
 [playback report](docs/research/audit/playback_report.md) for the limits and optional browser check.
 
 For viewer automation, await `window.__bsim.goto(t)`, `.view(x, y, scale)`, `.select(i)`
-and `.pause()` before inspecting `.frame`. Add `&sync=1` to a scenario URL to debug with the
-raw `window.__bsim.wasm()` exports on the main thread.
+and `.pause()` before inspecting `.frame`. For screenshots, let the browser present that frame
+by waiting for two `requestAnimationFrame` callbacks after the last command. Add `&sync=1` to a
+scenario URL to debug with the raw `window.__bsim.wasm()` exports on the main thread.
+
+To include the terrain pixels on a clean checkout, install the optional canvas dependency outside
+the repository. The test renders both terrain styles and should report zero skips.
+
+```bash
+prefix=$(mktemp -d)
+npm install --prefix "$prefix" --include=optional --ignore-scripts --no-audit --no-fund @napi-rs/canvas@0.1.100
+NODE_PATH="$prefix/node_modules" node --test web/tests/terrain-pixels.test.mjs
+```
 
 ---
 
@@ -687,11 +697,20 @@ heldout/           held-out validation battles and results
 
 ## Status
 
-### TODO and work in progress (2026-12-11)
+### Movement and playback
 
-**No work in progress.** The day's workers all finished by 06:03 UTC. Every further item is listed worst first under
-"TODO (future work: not being worked on)" in [docs/research/WORKSTREAMS.md](docs/research/WORKSTREAMS.md#todo-future-work-not-being-worked-on).
-Each finished item's write-up is in the Done table there.
+The [work queue](docs/research/WORKSTREAMS.md#playback-and-movement-queue) tracks the next
+replays and the [engine design](docs/design/engine_architecture.md) describes how orders,
+formations and occupied cells share responsibility for movement. The current defaults keep
+withdrawal destinations separate, follow terrain detours and protect later orders from delayed
+follow-ups. The [playback measurements](docs/research/audit/playback_report.md) cover the
+worker, WebGPU and WebGL, and the cost of running at 60× and 100×.
+
+Three movement trials remain opt-in. `skirm_advance_k=1` keeps loose infantry screens with
+their cells and routes them around blocked lines. Level 2 also constrains the position of
+mounted screens. `withdraw_slot_k=1` changes how a returning company takes its place in a
+withdrawal. `rally_k=2` reuses a verified layout when a follow-up arrives after a rally.
+Each needs historical checks beyond the small movement tests.
 
 **Done on 2026-12-11 (all on by default unless marked off):**
 
@@ -835,9 +854,10 @@ Hydaspes and Leuctra.
 
 ### Switches that are off, and why
 
-72 switches in `crates/sim/src/tuning.rs` default to 0 (off) since 70fa4d7. Each was landed off so that the default engine is
-byte-identical until a gate says otherwise. They fall into five groups. The adoption rule for all of them: 15 x 24
-score gate within ±16, zero invariant failures, realism and formation audits no worse, target battle up.
+The original review covered 72 switches introduced with a default of 0 in `crates/sim/src/tuning.rs`
+since 70fa4d7. It grouped them into five categories. Adoption required a 15 × 24 score difference
+within ±16, zero invariant failures, no regression in realism or formation audits, and improvement
+in the target battle.
 
 **Switched on together (2026-12-09, docs/research/audit/combined_switches_report.md):** groups 1, 2, 4 and 5 all on
 at once score clearly worse than the defaults (-41 summed over 15 battles at seeds 1-4: Leuctra -14, Agincourt
