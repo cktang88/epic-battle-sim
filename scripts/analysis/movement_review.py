@@ -114,7 +114,7 @@ def clock(scene, t):
     return f'{h:02}:{s//60:02}:{s%60:02}'
 
 
-def read(path, cuts):
+def read(path, cuts, *, on_sample=None):
     need = {t for c in cuts for t in range(c.start, c.end+1, c.every)}
     last, previous = max(need), -1
     frames = {}
@@ -146,6 +146,8 @@ def read(path, cuts):
                     raise ValueError(f"malformed cells at {t} s for {e['i']}")
                 # Keep the review bounded even on large 7-hour scenarios.
                 units[e['i']] = {k: e[k] for k in ('i','n','s','x','y','f','m','C','st','a','fm','cl','md','k')}
+            if on_sample is not None:
+                on_sample(row)
             frames[int(t)] = units
     for c in cuts:
         for t in range(c.start, c.end+1, c.every):
@@ -209,15 +211,17 @@ def base(scene, c):
     return im
 
 
-def draw_map(film, c, bg, units, trail, patches):
+def draw_map(film, c, bg, units, trail, patches, *, highlight=None):
     from PIL import Image, ImageDraw
     ss = 3
     layer = Image.new('RGBA', (WIDTH*ss, HEIGHT*ss))
     d = ImageDraw.Draw(layer)
     fronts = []
     # Draw the selected unit last. Outlined cells denote a screen or a rout.
-    for e in sorted(units.values(), key=lambda q: q['i'] == c.unit):
-        selected = e['i'] == c.unit
+    if highlight is None:
+        highlight = {c.unit}
+    for e in sorted(units.values(), key=lambda q: q['i'] in highlight):
+        selected = e['i'] in highlight
         color = INK if selected else COLOURS[e['s']]
         outline = e['fm'] in ('skirmish','cav_loose','open_order') or fleeing(e)
         for x,y,b,w,h in e['cl']:
@@ -243,8 +247,9 @@ def draw_map(film, c, bg, units, trail, patches):
     track = [project(c,*p) for p in trail]
     if len(track)>1:
         d.line(track, '#532981a0', 2)
-    x,y = track[-1]
-    d.ellipse((x-6,y-6,x+6,y+6),INK,film.IVORY,2)
+    if track:
+        x,y = track[-1]
+        d.ellipse((x-6,y-6,x+6,y+6),INK,film.IVORY,2)
     length = 10 if c.width < 300 else 50 if c.width < 850 else 200
     end = 20 + length*WIDTH/c.width
     d.line((20,HEIGHT-22,20,HEIGHT-15,end,HEIGHT-15,end,HEIGHT-22),film.NAVY,3)

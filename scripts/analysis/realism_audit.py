@@ -71,8 +71,9 @@ _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'cr
 FORMS = {}
 for _fn in sorted(os.listdir(_DATA)) if os.path.isdir(_DATA) else []:
     try:
-        for _f in json.load(open(os.path.join(_DATA, _fn))).get('formations', []):
-            FORMS[_f['id']] = _f
+        with open(os.path.join(_DATA, _fn), encoding='utf-8') as _library:
+            for _f in json.load(_library).get('formations', []):
+                FORMS[_f['id']] = _f
     except Exception:
         pass
 BEAST = {'elephant_line', 'chariot_line'}

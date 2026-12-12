@@ -5,8 +5,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 if __package__:
+    from .compare_wing import contact_summary
     from .movement_review import Cut, clock, compression, measure, read
 else:
+    from compare_wing import contact_summary
     from movement_review import Cut, clock, compression, measure, read
 
 
@@ -32,6 +34,22 @@ def recording(*rows):
 
 
 class MovementReview(unittest.TestCase):
+    def test_only_the_roman_face_counts_and_a_routing_contact_is_separate(self):
+        def sample(roman_face, state):
+            roman = unit(93, c='rom_inf_l', st=state, k=[[208, roman_face]] * 2)
+            wing = unit(208, c='car_lib_e', k=[[93, 1]])
+            horse = unit(121, c='rom_cav_l', k=[[208, 1]])
+            row = snap(0, roman, wing, horse)
+            row['cmds'] = {'car_army': {'pe': 0}, 'car_lib_e': {'k': 'Attack', 'pe': 0}}
+            s = contact_summary(row)
+            return s['touch'], s['flank'], s['active']
+
+        self.assertEqual(sample(0, 'Steady'), (1, 0, 0))
+        self.assertEqual(sample(2, 'Steady'), (1, 0, 0))
+        self.assertEqual(sample(1, 'Routing'), (1, 1, 0))
+        self.assertEqual(sample(1, 'Broken'), (1, 1, 0))
+        self.assertEqual(sample(1, 'Shaken'), (1, 1, 1))
+
     def test_identical_and_touching_cells_are_distinct_cases(self):
         cells = [[0, 0, 0, 8, 2], [0, 2, 0, 8, 2]]
         self.assertEqual(compression(unit(cl=cells))['patches'], [])
