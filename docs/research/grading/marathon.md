@@ -58,7 +58,9 @@ Ready-to-paste:
 - Marsh polygon x 1950-2600, y 150-1000. Beach x 2500-3000, y 0-1700. Sea x 2750-3000, y 0-1500. These are where the Persians flee (Pausanias: men drowned in the marsh [M]).
 - The `centre_inland` zone (x 1180-1680, y 1350-1650) sits about 600-900 m behind the Persian line, not 200-400 m as the conduct doc's M6 target states (Section 6).
 
-### Checkpoints
+### Original proposals
+
+Section 8 supersedes these four proposals. The timings and interpretations below document the earlier assumptions.
 
 ```json
 {"id": "mar_centre_pushed", "grade": "B", "kind": "position", "command": "athens_centre", "at": "07:55", "pos": [1440, 1250], "tol": 250, "desc": "Athenian centre has been driven back inland from its advance, at about the point where it contacts the Persian centre. Herodotus 6.113 [M]: the Persian centre pushed the Greek centre inland, and the Greeks were pursued back in that direction. Derivation: the centre closes to the Persian line at a run from y 2250 at about 07:20-07:40 (centre_contact check), then gives 200-400 m of ground. Point 250 m short of the Persian line in the centre column of its frontage (x 1440, which is the centre of the 1234-1647 span). Tests the push-back direction, not the exact distance. Grade B: the direction is sourced, the distance is the conduct doc's M6 design window."}
@@ -97,7 +99,7 @@ Greek (`greek_army`):
 - athens_right 4 x 900 = 3,600
 - **Total 10,000** (9,000 Athenians plus 1,000 Plataeans, per Pausanias, Plutarch, Nepos [D])
 
-Assumption: `count` is the number of elements and `men` is men per element, as in the pydna file. The Persian centre's 8 elements are the sparabara "hazarabam", so `men` 1000 is the battalion size, not the per-element count. Both are taken as stated in the JSON.
+Assumption: `count` is the number of elements and `men` is men per element, as in the pydna file. Each of the eight Persian centre elements represents one 1,000-man battalion.
 
 ### Source figures against sim strength
 
@@ -133,14 +135,14 @@ No command-level killed check is given: none of the sources gives per-tribe or p
 
 ---
 
-## 6. Corrections and discrepancies found
+## 6. Issues raised in the original proposal
 
-1. **Centre push depth.** The `centre_inland` zone (y 1350-1650) lies 600-900 m behind the Persian line. The conduct doc's M6 target and the `centre_pushed` check describe a 200-400 m push. These disagree. The zone should either move to about y 1850-2050 (200-400 m inland of the Greek contact line) or the M6 target should be revised. Flag for the author; not changed here.
-2. **Run distance.** Herodotus 6.112 gives "not less than 8 stadia" (about 1.48 km [M]), and Livius gives "about two kilometers" [L]. The conduct doc's run split (only the last 200 m is a run) conflicts with Herodotus's wording. The scenario's `pace: walk` then `run` on `enemy_near` at 330 m follows the conduct doc, not the text. Not changed.
-3. **Persian army size.** The JSON gives 25,000 across 26 elements, matching the modern band. The Persian "9 elements per wing" frontage is a design choice.
+1. **Centre push depth.** The `centre_inland` zone at y 1350–1650 lies 580–880 m inland of the Persian line. The earlier 200–400 m estimate used a different scale. The current checks record the Greek centre breaking and the Persian centre advancing an estimated 300 m.
+2. **Run distance.** Herodotus 6.112 gives a lower bound of eight stades. The original walk followed by a run was superseded by `quick` followed by `run` over the last bowshot, a default gap of 250 m. The actual change of pace remains uncertain.
+3. **Persian army size.** The scenario uses 25 bodies of 1,000 men, eight on the west wing, eight in the centre and nine on the east wing. This division is a design choice.
 4. **Plataean dead.** The figure 11 is from secondary references only, not from the Greek text. Flagged as [M] in Section 4.
-5. **Persian ships.** The seven captured ships (6.115-116 [M]) are not checked by the sim. The `shore_taken` check (zone held by greek) is the closest existing test.
-6. **Callimachus.** `callimachus` (grade C, leader killed, 07:25-09:30) is consistent with 6.114 [M]. Not re-verified.
+5. **Persian ships.** Herodotus 6.113–115 reports the pursuit and seven ships taken. The ground and contact checks cannot count ships.
+6. **Callimachus.** Herodotus 6.114 records his death. The grade C interval of 07:25–09:30 is estimated.
 
 ---
 
@@ -174,30 +176,33 @@ Herodotus 6.111-117 was read this time in Godley's Loeb text (Greek and English,
 | Dead | 6,400 Persians, 192 Athenians (6.117 [V]) | end |
 
 ### Keyframes and their sigmas
+
+For a [relative position](../audit/relative_ancient.md#marathon), the uncertainty scales the distance outside the stated bounds. The original coordinates remain plotting aids. Every time and interval other than the eight-stade lower bound is a reconstruction.
+
 | id | command | at | components (value ± sd) | basis |
 |---|---|---|---|---|
 | mar_d0_greek | greek_army | 07:00 | facing 0±10, front 1400±150, spread 0±10 | 6.111 [V]; 10,000 men, wings 8 / centre 4 deep [S] = 1,475 files × 0.9-1.0 m |
-| mar_d0_persian | persian_army | 07:00 | pos (1392,770)±100, facing 180±10, front 1400±200, spread ±10 | 6.111-112 [V]; depth not given |
+| mar_d0_persian | persian_army | 07:00 | at least 1480 m north of `greek_army` on y, sd 100, facing 180±10, front 1400±200, spread ±10 | 6.111-112 [V]; depth not given |
 | mar_d0_centre | athens_centre | 07:00 | facing 0±10, front 410±100, depth 4±2 | 6.111 "few ranks" [V], 4 [S] |
-| mar_d1_greek | greek_army | 07:20 | pos (1395,790)±120, facing 0±15, front 1400±150, spread ±15 | 6.112 [V] run + contact |
+| mar_d1_greek | greek_army | 07:20 | aligned on x with `persian_army`, 0–20 m south, sd 120, facing 0±15, front 1400±150, spread ±15 | 6.112 [V] run + contact |
 | mar_d1_persian | persian_army | 07:20 | pos (1392,770)±100, facing 180±15, front 1400±200, spread ±15 | 6.112 [V] received standing |
-| mar_d1_plataeans | plataeans | 07:20 | pos (756,785)±100, facing 0±10 | 6.111 [V] far left |
-| mar_d1_right | athens_right | 07:20 | pos (1857,790)±100, facing 0±10 | 6.111 [V] polemarch right |
-| mar_d2_left / _right | athens_left / athens_right | 07:50 | pos on the Persian wings' ground ±150 | 6.113 [V] let the routed flee |
+| mar_d1_plataeans | plataeans | 07:20 | 0–20 m south of `persian_w`, within 220 m, sd 100, facing 0±10 | 6.111 [V] far left |
+| mar_d1_right | athens_right | 07:20 | 0–20 m south of `persian_e`, within 245 m, sd 100, facing 0±10 | 6.111 [V] polemarch right |
+| mar_d2_left / mar_d2_right | athens_left / athens_right | 07:50 | pos on the Persian wings' ground ±150 | 6.113 [V] let the routed flee |
 | mar_d3_pcentre | persian_centre | 08:05 | pos (1365,1070)±250, facing 180±30 | 6.113 [V] broke through, pursued inland; distance not given |
-| mar_d3_left | athens_left | 08:05 | pos (1130,1000)±250, facing 110±45 | 6.113 [V] wings drawn together on the centre |
-| mar_d3_right | athens_right | 08:05 | pos (1600,1000)±250, facing 250±45 | same |
+| mar_d3_left | athens_left | 08:05 | west of `persian_centre`, within 250 m, sd 250, facing 110±45 | 6.113 [V] wings drawn together on the centre |
+| mar_d3_right | athens_right | 08:05 | east of `persian_centre`, within 250 m, sd 250, facing 250±45 | same |
 | mar_d4_sea | greek_army | 09:30 | pos (2550,950)±300 | 6.113-115 [V] to the sea and the ships |
 
-The engine records the opening positions at 07:00. The initial Greek checks describe the shape of the line. The first Greek centre positions are checked at 07:20, the estimated time of contact.
+The engine records deployment at 07:00. The Greek setup observations measure the whole line and the shape of `athens_centre`. The Persian setup observation uses `greek_army` as the reference for the minimum separation. At 07:20 the Greek position subjects are `greek_army`, `plataeans` and `athens_right`. The first covers the whole army. The central Athenian command has its own contact checks, `centre_contact` and `k_centre_first`.
 
 ### Corrections to earlier research
 - **The Greek centre was broken, not merely pushed back.** 6.113 [V]: *kata touto men dē enikōn hoi barbaroi kai rhēxantes ediōkon es tēn mesogaian*, "here the foreigners prevailed and broke the Greeks, pursuing them inland". The checkpoint `centre_not_broken` (routs never) contradicted the text and is replaced by `centre_broken` (athens_centre routs ≥ 50% between 07:20 and 08:30).
 - **The wings did not pursue.** 6.113 [V]: "they suffered the routed of their enemies to fly". The scenario gave the wings `pursue: true`, which sent Callimachus' wing off into the marsh after the Persian east wing; now `false`.
-- **The wings converge inland of the Persian line, not behind it.** The old `mar_right_closes` / `mar_left_closes` put the wings 180 m *behind* (north of) the Persian line. Since the Persian centre had gone forward inland, the wings closed on it south of that line.
+- **The wings converge.** Herodotus 6.113 describes the successful wings drawing together against the Persian centre after it pursued inland. The three orders address `plataeans`, `athens_left` and `athens_right`. Their issuer and triggers are reconstructed. The 08:05 positions measure the two Athenian wings relative to `persian_centre`. The subsequent engagement check includes the Plataeans too.
 - **The run.** 6.112 [V] says they charged at a run over the 8 stades; it does not say they walked first. The scenario's walk-then-run is now a sustained jog (engine `quick` pace, 1.58 m/s) with the all-out `run` kept for the last bowshot; a full-effort run over 1,480 m (tested) exhausted the hoplites and lost the battle in 1 of 3 seeds, which is not what any source says happened. Whether *dromōi* means the whole 8 stades (Krentz 2010 [S]) or only the last ~200 m (Hammond, Lazenby [S]) is unresolved.
 - **The pursuit to the ships** is now an order (6.113-115 [V]); the four commands make for their own stretch of the beach.
-- The conduct doc's "Plataeans not named in the 6.111 excerpt" and "4 / 8 ranks is a reading" stand: Herodotus gives "few ranks", not a number.
+- Herodotus 6.111 places the Plataeans on the left and describes a centre only a few ranks deep. Four and eight ranks are modern estimates.
 
 ## Contact keyframes (scoring review, 2026-12-01)
 
@@ -221,7 +226,7 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_right_first`: Callimachus' right meets the Persian east wing with the whole line (Hdt 6.111-112 [V]).
 - `k_left_first`: The Plataeans and the left tribes meet the Persian west wing with the whole line (Hdt 6.111-112 [V]).
 - `k_centre_fight`: 'For a long time they fought' before the Persians and Sacae broke the Greek centre (Hdt 6.113 [V]). Window: contact to the break; the length is unsourced, design.
-- `k_wings_let_go`: The victorious wings 'suffered the routed of their enemies to fly' (Hdt 6.113 [V]) and turned on the centre instead of pursuing; no contact with the beaten wing in that phase. Window: design, between the wing victories and the pursuit to the sea.
+- `k_wings_let_go` samples the right wing against `persian_e` during the estimated pause in pursuit (Herodotus 6.113). It cannot establish the behaviour of the other wing.
 - `k_wings_on_centre`: The wings 'drew together and fought those who had broken the centre', and won (Hdt 6.113 [V]). Window: disposition mar_d3_* (08:05) onwards, design.
 - `k_pursuit_sea`: The Greeks follow the Persians to the sea 'hewing them down', call for fire and take seven ships (Hdt 6.113-115 [V]). Contact with fugitives counts. Window: design, after the centre's defeat.
 

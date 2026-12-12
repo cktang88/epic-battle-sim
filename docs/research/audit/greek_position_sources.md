@@ -15,16 +15,20 @@ The 50 ± 10 m deployment depth assumes about a metre per rank. Plutarch,
 *Pelopidas* 23, places the Band's intervention during the Spartan extension.
 He gives neither its precise offset nor a clock time.
 
-The column and Spartiates start at the same x of 1,613.8 m. Their y coordinates
-of 1,225 and 1,906 put the halfway point at 1,565.5 m. The 13:15 checks at
-y 1,570 and 1,600 (each ±150 m) encode the assumption that both advanced.
-The 30 m separation refers to **centres**, consistent with half-depths of
-25 and 6 m. Moving both centres to a single contact point would overlap them.
-The trophy fixes one point of the elevation map near the Spartan right.
-The north bearing and line of contact remain reconstructions. Xenophon
-6.4.14 anchors the retreat beyond the trench. Both 14:30 targets at y 2,400
-lie 170 m beyond the mapped trench at 2,230, less than their 200 m uncertainty.
-A passing position alone cannot establish a crossing.
+The column and Spartiates start at x 1,613.8 m. Their y coordinates
+of 1,225 and 1,906 give a midpoint of 1,565.5 m. The old 13:15 plotting
+points at y 1,570 and 1,600 assumed that both advanced. The [current
+checks](relative_landmarks.md#leuctra) split the evidence between axes.
+`lc_d2_column` tests lateral alignment within 60 m and `lc_d2_spartiates`
+places the Spartiates 0–31 m south of the column. Their nominal half-depths
+are 25 and 6 m. Both retain the original 150 m uncertainty. Neither
+establishes contact on its own.
+
+The trophy fixes one point near the Spartan right. The map bearing and the
+place of contact remain reconstructions. Xenophon 6.4.14 anchors the retreat
+beyond the trench. At 14:30 `spartan_army` and `spartan_allies` are checked against the
+mapped camp, x 500–2100 and y 2250–2650, with 200 m uncertainty. Its near edge
+is 20 m beyond the trench at y 2230. Position alone cannot establish a crossing.
 
 See [Leuctra grading](../grading/leuctra.md), [source review](circ_leuctra_report.md)
 and [the terrain datum](../terrain_sources.md#leuctra-371-bc).
@@ -37,23 +41,26 @@ at y 2,250 and 770 are 1,480 m apart. A front-edge gap would also depend on
 the reconstructed depths. The account does not resolve that distinction.
 The 4/8 ranks and 1,400 ± 150 m Greek frontage are reconstructions.
 
-The starting Greek centre of mass is x 1,371.625 m, weighting each command
-by men. The Persian equivalent is 1,392.304 m. The 07:20 Greek target at
-x 1,395 differs from the starting centre by 23.375 m, inside the 120 m
-uncertainty. The 07:15 contact estimate assumes a sustained approach.
-At 1.6–2.5 m/s, 1,480 m takes 9.9–15.4 minutes.
+The men-weighted army centres at deployment are x 1,371.625 m for the Greeks
+and x 1,392.304 m for the Persians. The engine records that deployment before
+movement. At 07:20 `mar_d1_greek` compares the whole Greek army with the
+Persian army on both axes, with 120 m uncertainty. The other Greek position
+subjects at that hour are the Plataeans and the Athenian right. The Athenian
+centre itself has a separate first-contact estimate of 07:15. At 1.6–2.5 m/s
+the 1,480 m advance would take 9.9–15.4 minutes.
 
-The wings release the fleeing enemy and converge in **6.113**. The three
-script notes citing 6.114 for a recall by Miltiades overstate the source.
-The 08:05 Persian centre 300 m inland (±250 m) represents direction and a
-chosen distance. The 09:30 Greek army centre (±300 m) represents the pursuit
-to the ships in 6.113–115. Seven ships taken does not locate the whole army.
-The rotated shoreline is schematic. Neither the pursuit path nor its speed
-can be recovered by joining these points.
+The three wing orders now cite **6.113** for letting the routed enemy flee
+and converging on the Persian centre. Attribution to a specific commander
+and the rout thresholds are reconstruction choices. At 08:05 the Athenian
+wings are measured on opposite sides within 250 m of the Persian centre.
+The latter retains the estimate of 300 m inland (±250 m). At 09:30
+`mar_d4_sea` tests the Greek army centre near the reconstructed beach
+(±300 m). Seven ships taken in 6.113–115 cannot locate the whole army
+or establish its pursuit speed.
 
-See [Marathon grading, section 8](../grading/marathon.md#8-disposition-keyframes-realism-review-2026-11-30).
-The older explanation for omitting opening Greek positions also occurs in
-Leuctra's `lc_d0_column`. The engine now records deployment before movement.
+See [Marathon grading, section 8](../grading/marathon.md#8-disposition-keyframes-realism-review-2026-11-30)
+and [the relative bounds](relative_ancient.md#marathon). Leuctra's
+`lc_d0_column` also measures shape and facing at deployment.
 
 ## Thermopylae
 
@@ -65,11 +72,21 @@ reconstruction. The final Spartan and Thespian uncertainties are 100 and
 
 The dawn summit and the Phocians' retreat precede Hydarnes' rapid descent
 (7.217–218). Xerxes waits until market hour (7.223). The scenario delays
-the descent to 09:00 to compensate for a compressed route and short column.
-The 10:15 rear position (±350 m) and 11:00 position (±200 m) are estimates.
-The arrival of the leading men cannot fix the centroid of the entire column.
+the descent to 09:00 to compensate for a compressed route and column.
+The [ten bodies](../../../scenarios/thermopylae.json) of 1,000 men each
+form a nominal 540 m column. Fifty ranks at [0.9 m per rank](../../../crates/sim/data/common.json)
+give 45 m per body, with nine [10 m intervals](../../../crates/sim/src/command.rs). The actual path
+width and column length are uncertain. The attack order requires half
+the command to reach its destination. The Greek withdrawal uses Persian
+control of the rear zone, which can occur earlier.
+
+At 09:20 the sortie checks share the [wider part of the
+pass](relative_landmarks.md#thermopylae). At 10:15 the check for Hydarnes
+uses the eastern coastal approach, x 1950–2900 and y 300–450, with 350 m
+uncertainty. The 11:00 check retains the point (2100, 360) with 200 m
+uncertainty. The arrival of the leading men cannot locate the whole column.
 See [Thermopylae grading](../grading/thermopylae.md) and the
-[earlier descent experiment, section 13](circ_thermopylae_report.md).
+[descent experiment, section 13](circ_thermopylae_report.md#13-hydarnes-descent-on-the-real-ground-marching-by-a-route-route_march_k).
 
 ### The missing wall
 
@@ -84,5 +101,4 @@ centre sampling now uses its long axis clipped to the map. At Thermopylae
 this gives one column (170), rows 28–42. The grid represents the 5 m width
 as 10 m. Existing feature order puts the wall over the road and the shore
 and cliff cells at its ends. The tests in `terrain.rs` cover the gate,
-rotation, clipping and an already sampled diagonal. No checkpoint, order,
-position or uncertainty changed in this audit.
+rotation, clipping and an already sampled diagonal. The wall fix itself left checkpoints, orders and uncertainties unchanged.

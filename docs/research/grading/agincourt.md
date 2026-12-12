@@ -8,12 +8,12 @@ Confidence tags: [H] high, [M] medium, [L] low or contested, [X] inference or si
 
 ## 0. Sim frame and derivations
 
-- **Frame:** 1 unit = 1 m. English line is at high y (deployed y=1560, advanced to y=1200 by script at 10:32). French is at low y (vanguard deployed y=900, main y=700, rear y=480). The English are the "south-facing-down" side of the field.
+- **Frame.** Map y increases southward. The English face north at y = 1560 and receive orders at 10:32 to advance to y = 1200. The French face south with the van at y = 900, the main battle at y = 700 and the mounted rear at y = 480 and 420.
 - **Frontage:** woods at x=655 (west) and x=1345 (east), so the open width is 690 m. Source: Sumption p.454 via Wikipedia, "750 yd, about 690 m" [M]. The JSON woods and the 690 m figure match. The brief's 900–1,200 m is not supported by this source and is not used.
 - **Centre x:** (655+1345)/2 = 1000. Field zone centre is (1000,1150) in the JSON.
-- **Stakes line:** y=1176 (JSON, four segments between x=665 and x=1228). Gesta: stakes "before the archers", iron-bound, about 5–6 ft (conduct §4.2, via a National Archives blog summary) [M].
+- **Stakes.** The two English archer wings and both wedges carry stakes (`stakes: true`). The *Gesta* places them before the archers, according to the earlier source summary. The y = 1176 line in §3 belongs to the earlier estimate.
 - **Bowshot distance:** archers shot at about 300 yd (about 275 m) (Mortimer pp.436–439 via conduct §4.3) [M]. Archer line at y=1200 against the French vanguard deployment at y=900 gives 300 m, which is the right order of magnitude [X].
-- **Strength base:** the JSON `count` is the number of elements and `men` is men per element. Starting strength is `count × men`: English 5,998 (about 6,000, matching Gesta, Barker and Sumption) and French 13,200 (vanguard 2,400+2,400 = 4,800; main 1,600+1,600 = 3,200; rear foot 1,400; rear mounted 200; flank mounted 600+600; crossbows 1,200+1,200; sum 13,200). All loss fractions below use 13,200 for the French and 5,998 for the English.
+- **Strength base:** the JSON `count` is the number of elements and `men` is men per element. Starting strength is `count × men`: English 5,998 (about 6,000, matching Gesta, Barker and Sumption) and French 13,200 (vanguard 2,400+2,400 = 4,800; main 1,600+1,600 = 3,200; mounted rear 700 + 700 + 200; flank mounted 600+600; crossbows 1,200+1,200; sum 13,200). All loss fractions below use 13,200 for the French and 5,998 for the English.
 
 ---
 
@@ -61,7 +61,7 @@ Note: the sim's `en_losses` band (max 0.12, about 720 English dead) is consisten
 
 ## 3. Position checkpoints
 
-Format matches `checkpoints` in the JSON. Frame: x across the field (woods at 655 and 1345), y down toward the French (English line near y=1200).
+These five proposals preceded the disposition checks in §7. The woods bound x at 655 and 1345. The French stand north of the advancing English, toward decreasing y.
 
 Derivations:
 - x-centre of the field is 1000 (woods symmetry, JSON).
@@ -80,8 +80,8 @@ Derivations:
 Caveats on the checkpoints:
 - Only the English bowshot positions have a source that is close to the sim's own script (archers at about 300 yd). The check there tests the script's execution more than history.
 - The French contact positions are derived from the stakes line and the vanguard depth, not from a sourced coordinate. The grade is C.
-- No position checkpoint is given for the mounted wings. The sources describe the failure (Keegan pp.92–96, Barker p.297) but give no distance, so a position band would be invented.
-- The English division placement (York right, Henry centre, Camoys left) is disputed (conduct §9 item 4). Only Henry's centre is used.
+- The original proposals omitted the mounted wings because Keegan pp. 92–96 and Barker p. 297 report the failed attack without giving a distance. The current setup checks place the mounted wings on either side of the van.
+- The original check used Henry alone. The [later source review](../audit/agincourt_position_sources.md) follows the *Gesta* in placing York on the right and Camoys on the left. The intervals remain uncertain.
 
 ---
 
@@ -177,21 +177,27 @@ Woods at x = 655 and 1345: an open gap of 690 m (750 yd, Wikipedia [S]). Burne's
 
 ### 7.2 Timeline and keyframes
 
-| Time | What the sources say | Keyframes (target, sd) |
+For the [nine relative checks](../audit/relative_medieval.md#agincourt), the table preserves the original map points as plotting references. The main battle stands a bowshot behind the van and the rear behind the main battle. The mounted wings flank the van. The outer English archers flank the men-at-arms and Henry lies between Camoys and York. At the press the van is measured against the king's battle and the main battle against the English front. The original position uncertainties apply beyond those bounds.
+
+| Time | What the sources say | Checkpoints, map markers and uncertainty |
 |---|---|---|
-| 10:30 | Both armies drawn up; the French stood in battle order "until between nine and ten o'clock" (Monstrelet [V]). English in one line between the woods, men-at-arms four deep in three battles, archers on the flanks with stakes (Gesta, Sumption via Wikipedia [S]; Monstrelet: archers in front [V]). French van of ~4,800 men-at-arms ~16 deep (Rogers p.63 [S]); main battle a bowshot behind (Rogers [S]); rearguard behind (Monstrelet [V]); mounted wings on the flanks, slightly forward "like horns" (Curry, Rogers, Barker [S]). | `english` (1000,1560) sd 60, facing 0 sd 10, front 680 sd 110, spread sd 10. `vanguard` (1000,900) sd 100, facing 180 sd 10, spread sd 10. `main` (1000,690) sd 100. `rear` (1000,470) sd 120. `cav_w`/`cav_e` (720/1280, 880) sd 80. |
-| 10:50 | The English "marched toward them in handsome array" (Monstrelet [V]) to about 300 yd and replanted the stakes; the mounted wings charged and failed (Monstrelet [V]). | `english` (1000,1190) sd 50, front 680 sd 110, facing 0 sd 10, spread sd 15. `eng_arch_w`/`eng_arch_e` on their flank sectors (728/1266, 1195) sd 60. |
-| 11:15 | The van at the English line, crowded so that only its front rank could fight (Monstrelet [V]), drawn toward the English men-at-arms in the centre (Keegan, Curry [S]). Contact window 10:50-11:50 (`van_contact`). | `english` (1000,1200) sd 40, front 680 sd 110, facing 0, spread sd 20. `eng_ma_c` (1000,1203) sd 50, facing 0 sd 15, spread sd 20. `vanguard` (1000,1180) sd 55, facing 180 sd 15, front 420 sd 150. |
-| 11:45 | The main battle comes up behind the van and into the press (Rogers pp.95-98 [S]; Gesta via Curry p.37 [S]). The rearguard still at its station, watching (Monstrelet [V]). | `main` (1000,1140) sd 80, facing 180 sd 20. `rear` (1000,470) sd 150. |
-| 12:30 | The English hold the field and take prisoners; the French rear flees, and ~600 under Marle and Fauquembergues charge and are killed or taken (Monstrelet [V]). | `english` (1000,1180) sd 100, facing 0 sd 30. |
+| 10:30 | Both armies drawn up; the French stood in battle order "until between nine and ten o'clock" (Monstrelet [V]). English in one line between the woods, men-at-arms four deep in three battles, archers on the flanks with stakes (Gesta, Sumption via Wikipedia [S]; Monstrelet: archers in front [V]). French van of ~4,800 men-at-arms ~16 deep (Rogers p.63 [S]); main battle a bowshot behind (Rogers [S]); rearguard behind (Monstrelet [V]); mounted wings on the flanks, slightly forward "like horns" (Curry, Rogers, Barker [S]). | `disp_en_1030` (1000,1560) sd 60, facing 0 sd 10, front 680 sd 110, spread sd 10. `disp_vanguard_1030` (1000,900) sd 100, facing 180 sd 10, spread sd 10. `disp_main_1030` (1000,690) sd 100. `disp_rear_1030` (1000,470) sd 120. `disp_cav_w_1030`/`disp_cav_e_1030` (720/1280, 880) sd 80. |
+| 10:50 | The English "marched toward them in handsome array" (Monstrelet [V]) to about 300 yd and replanted the stakes; the mounted wings charged and failed (Monstrelet [V]). | `disp_en_1050` (1000,1190) sd 50, front 680 sd 110, facing 0 sd 10, spread sd 15. `disp_eng_arch_w_1050`/`disp_eng_arch_e_1050` on their flank sectors (728/1266, 1195) sd 60. |
+| 11:15 | The van at the English line, crowded so that only its front rank could fight (Monstrelet [V]), drawn toward the English men-at-arms in the centre (Keegan, Curry [S]). Contact window 10:50-11:50 (`van_contact`). | `disp_en_1115` (1000,1200) sd 40, front 680 sd 110, facing 0, spread sd 20. `disp_eng_ma_c_1115` (1000,1203) sd 50, facing 0 sd 15, spread sd 20. `disp_vanguard_1115` (1000,1180) sd 55, facing 180 sd 15, front 420 sd 150. |
+| 11:45 | The main battle comes up behind the van and into the press (Rogers pp.95-98 [S]; Gesta via Curry p.37 [S]). The rearguard still at its station, watching (Monstrelet [V]). | `disp_main_1145` (1000,1140) sd 80, facing 180 sd 20. `disp_rear_1145` (1000,470) sd 150. |
+| 12:30 | The English hold the field and take prisoners; the French rear flees, and ~600 under Marle and Fauquembergues charge and are killed or taken (Monstrelet [V]). | `disp_en_1230` (1000,1180) sd 100, facing 0 sd 30. |
 
-### 7.3 Scenario data fixed
+### 7.3 The mounted rear
 
-- The rearguard attacked as soon as the main battle was engaged (about 11:19), with all 1,400 foot. Monstrelet [V]: the whole rear division fled on seeing the defeat of the other two, except about 600 men-at-arms that Marle and Fauquembergues held back for a last charge. Now: `rear_foot` (2 bodies, 700 men) charges when the main battle is half routed; `rear_rest` (2 bodies, 700) and `rear_cav` (200) leave the field at the same moment. Monstrelet also says the rear was mounted; the unit types are unchanged (a type change would alter the whole fight), and this is noted.
+The [deployment review](../audit/agincourt_position_sources.md#french-rear) cites the *Gesta*, p. 49, and Monstrelet, Johnes, vol. IV, pp. 180–182. Both put the rear on horseback. Monstrelet estimates about 600 men for the final attack. Their continued mounted status is inferred.
 
-### 7.4 Measured at the current engine (8 seeds, local)
+The [scenario](../../../scenarios/agincourt.json) mounts all 1,600 men of the French rear. The retained command ID `rear_foot` identifies Marle's two 350-man bodies. The other 700 in `rear_rest` and 200 in `rear_cav` receive orders to leave. All three orders depend on the main battle reaching the 50% rout threshold, a reconstruction of the sequence. The starting rear centre is (1000, 472.5). Its setup check compares it with the main battle. The 11:45 check retains (1000, 470) with 150 m uncertainty to test waiting near the original position.
 
-Disposition closeness 90% before the rearguard fix, 96% after (`disp_rear_1145` 0.06 to 1.00). The one keyframe that fails in most runs is `disp_eng_ma_c_1115`: the King's battle stands where it should but its two bodies face -47 and +35 deg while in melee, so the facing spread fails. That is the engine's per-body facing toward its own opponent (reported for central handling). See docs/research/review/agincourt_review.md.
+### 7.4 Earlier measurements (8 seeds, local)
+
+The following comparison concerned order timing when 1,400 rear troops still fought on foot. It predates the change to mounted troops and relative scoring.
+
+Disposition closeness 90% before the rearguard fix, 96% after (`disp_rear_1145` 0.06 to 1.00). The [earlier review](../review/agincourt_review.md) attributed frequent failures at `disp_eng_ma_c_1115` to the two bodies facing their own opponents at −47° and +35° in melee.
 
 ## Contact keyframes (scoring review, 2026-12-01)
 
@@ -218,7 +224,7 @@ Derivations (the `desc` of each keyframe carries the same citation):
 - `k_arrows_van`: The van walks a few hundred yards through the newly sown mud under the arrows (Monstrelet [V]; Barker [S]). Missile contact through the approach.
 - `k_van_ma_first`: The van reaches the English men-at-arms, drawn toward them in the centre (Monstrelet [V]; Keegan, Curry [S]). Time: disposition 11:15 and the existing window 10:50-11:50.
 - `k_van_ma_press`: The press at the line, so packed that 'excepting the front line, the enemy could not raise their hands' (Monstrelet [V]).
-- `k_archers_melee`: [Monstrelet, Johnes CXLVI](../audit/command2_report.md#5-citations-marked-from-memory-triggers_reportmd) and the [Gesta summary](../conduct/agincourt.md#8-what-the-archers-did) support participation in hand fighting. Neither dates the first encounter. The van can reach a wedge before a wing moves. Require at least one melee tick during the existing 11:10–13:00 phase of `archers_melee`. Keep the original 20-minute uncertainty for near misses. The former 11:35 target was an estimate. This check cannot establish who initiated contact or how many arrows remained.
+- `k_archers_melee`: [Monstrelet, Johnes CXLVI](../audit/command2_report.md#5-citations-marked-from-memory-triggers_reportmd) and the [Gesta summary](../conduct/agincourt.md#8-what-the-archers-did) support participation in hand fighting. Neither dates the first encounter. The van can reach a wedge before a wing moves. The older `archers_melee` observes first contact of the western wing alone. The engagement check covers either wing or wedge against the van or main battle, with one melee tick during 11:10–13:00 sufficient. Keep the original 20-minute uncertainty for near misses. The former 11:35 target was an estimate. This check cannot establish who initiated contact or how many arrows remained.
 - `k_main_press`: The main battle comes up into the press, 'the living fell on top of the dead' (Gesta via Curry [S]; Rogers pp.95-98 [S]). Time: disposition 11:45.
 - `k_rear_fled`: The rear division 'witnessing the defeat of the two others, began to fly' without fighting (Monstrelet [V]).
 - `k_rear_charge`: About 600 men-at-arms kept back by Marle and Fauquembergues charge at the end and are 'all killed or made prisoners' (Monstrelet [V]). Time: after the main battle broke, design (disposition 12:30).
