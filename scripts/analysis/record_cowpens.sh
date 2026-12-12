@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 cli=./target/release/battlesim
 [[ -x "$cli" ]] || { echo "Missing release CLI at $cli" >&2; exit 1; }
-unset BSIM_TUNE BSIM_SNAP_OUTLINE
+unset BSIM_TUNE
+export BSIM_SNAP_OUTLINE=1
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/cowpens-replay.XXXXXXXX")
 printf 'Recording directory %s\n' "$work"
@@ -32,7 +33,7 @@ PY
 record() {
     local tag=$1 scenario=$2
     shift 2
-    "$cli" run "$work/$scenario.json" --seed 2 --snap-every 2 --inv "$@" \
+    "$cli" run "$work/$scenario.json" --seed 2 --snap-every 2 --snap-loose-dots --inv "$@" \
         --snap "$work/$tag.snap" > "$work/$tag.log"
 }
 record LINE LINE --until 07:31

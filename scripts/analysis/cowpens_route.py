@@ -99,14 +99,29 @@ def draw_panel(ground, frames, t):
         draw.line((x,y-15,x,y+15),NAVY,2)
         label(draw, (x-22,y),text,NAVY,17,'Sans-Bold','rm')
     trail = [point(*pos(frames[s][1][27])) for s in range(START, t+1, 2)]
-    if len(trail)>1:
-        draw.line(trail, '#6d2f8390', 3)
-    for e in sorted(frames[t][1].values(), key=lambda e:e['i']==27):
-        color = INK if e['i']==27 else film.RED if e['s']=='br' else film.BLUE if e['c']=='howard' else film.OTHER
-        if e['m']>0:
-            film.formation(draw, e, scale=ZOOM, west=WEST, ink_color=color)
+    for j in range(1, len(trail), 6):
+        draw.line(trail[j:j+4], '#6d2f8380', 1)
+
+    def palette(e):
+        if e['i'] == 27:
+            return INK
+        if e['s'] == 'br':
+            return film.RED
+        return film.BLUE if e['c'] == 'howard' else film.OTHER
+
+    film.draw_units(im, frames[t][1].values(), ZOOM, WEST, film.NORTH, palette)
     x,y = trail[-1]
-    draw.ellipse((x-22,y-22,x+22,y+22),outline=INK,width=3)
+    draw.ellipse((x-22,y-22,x+22,y+22),outline=INK,width=1)
+    if t == ATTACK and frames[t][0] == 'Attack':
+        # Stay on the same tick. No fabricated in-between positions.
+        draw.rounded_rectangle((345, 268, 704, 490), radius=9, fill=IVORY, outline=NAVY, width=2)
+        label(draw, (525, 294), '5× detail   /   recorded cells', NAVY, 18, 'Sans-Bold', 'mm')
+        zoom = 5 * ZOOM
+        centre = (1061, 744)
+        film.draw_units(im, [frames[t][1][i] for i in (27, 13)], zoom,
+                        centre[0]-525/zoom, centre[1]-390/zoom, palette)
+        label(draw, (374, 420), '71st', INK, 17, 'Sans-Bold')
+        label(draw, (579, 355), 'Virginia', film.BLUE, 17, 'Sans-Bold')
     if t in HOLDS:
         text = 'Company 3'
         if t == 2892:
@@ -134,7 +149,7 @@ def captions(t):
     if t < 4080:
         return '07:51:32   /   The line moves', 'It took 23 minutes for three of the four blue companies to advance more than 10 m south of their positions at the order.'
     if t == END:
-        return '07:55:14   /   One more contact', 'On the right, Virginia right 2 catches the fleeing British company for one tick. The judge counts this encounter.'
+        return '07:55:14   /   One more contact', 'The engine records one tick of contact during pursuit. The positions shown are from the end of that tick.'
     return 'The cost across the full battle', 'The line advances in the trial. By battle end, US losses reach 21.4% on the right, up from 10.5% on the left.'
 
 
@@ -144,7 +159,7 @@ def timeline():
     d = ImageDraw.Draw(im)
     label(d, (56, 56), 'COWPENS     /     TRIAL B     /     SEED 2', GOLD, 20, 'Sans-Bold')
     label(d, (54, 129), 'What counted as a countercharge?', IVORY, 51, 'Serif-Bold')
-    label(d, (56, 201), 'Only one pair of companies touched in the ten-minute scoring window.', MUTED, 28)
+    label(d, (56, 201), 'The engine recorded contact for one pair during the ten-minute scoring window.', MUTED, 28)
 
     def x(seconds):
         return 65 + seconds * (W - 130) / 600
@@ -163,7 +178,7 @@ def timeline():
             label(d, (x(i), y+72), film.clock(WINDOW_START+i)[:5], MUTED, 17, 'SansMono', 'mm')
     d.line((65, 660, W-65, 660), '#466270', 2)
     label(d, (65, 723), 'The judge counts the whole minute of contact and allows a three-minute lull.', IVORY, 27)
-    label(d, (65, 779), 'The last touch was during pursuit. This score alone cannot establish a coordinated charge.', MUTED, 25)
+    label(d, (65, 779), 'The last contact was during pursuit. This score alone cannot establish a coordinated charge.', MUTED, 25)
     return im
 
 
@@ -193,7 +208,7 @@ def frames(pair):
                          (432,'#61b1ff','Howard'),(577,'#7bbebf','Other US')]:
             d.rounded_rectangle((x,701,x+20,710),radius=2,fill=c)
             label(d,(x+28,705),text,IVORY,17)
-        label(d,(W-32,705),'Purple trail since 07:24     ·     Faded × marks flight',MUTED,17,'Sans','rm')
+        label(d,(W-32,705),'Dots show skirmishers     ·     Faded units are fleeing',MUTED,17,'Sans','rm')
         head, sub = captions(t)
         label(d,(33,754),head,IVORY,27,'Sans-Bold')
         label(d,(33,792),sub,'#c8dce5',22)
@@ -208,14 +223,14 @@ def frames(pair):
     yield timeline(), 8 * film.FPS
 
 
-if __name__ == '__main__':
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('default', type=Path)
     parser.add_argument('trial', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     paths = (args.default, args.trial)
-    recordings = [film.snapshots(path, START, WINDOW_END) for path in paths]
+    recordings = [film.snapshots(path, START, WINDOW_END, require_geometry=True) for path in paths]
     check(recordings)
     check_window(recordings[1])
     if [first_advance(run) for run in recordings] != [None, ADVANCE]:
@@ -223,3 +238,7 @@ if __name__ == '__main__':
     if [round(100 * us_loss(path, trial=(path == args.trial)), 1) for path in paths] != [10.5, 21.4]:
         raise ValueError('end-of-battle losses changed')
     film.encode(args.output, frames(recordings))
+
+
+if __name__ == '__main__':
+    main()

@@ -46,7 +46,25 @@ def clock(t):
     return f'{t//3600:02d}:{t//60%60:02d}:{t%60:02d}'
 
 
-def snapshots(path, start=START, last=LAST):
+def check_geometry(path, t, elements):
+    """Reject incomplete recordings before ffmpeg can overwrite an existing video."""
+    for e in elements:
+        if e['m'] <= 0 or e['st'] in ('Surrendered', 'Gone'):
+            continue
+        field, size = ('dots', 2) if e['fm'] == 'skirmish' else ('cl', 5)
+        pieces = e.get(field)
+        if (not isinstance(pieces, list) or not pieces
+                or any(not isinstance(p, list) or len(p) != size
+                       or not all(type(v) in (int, float) and math.isfinite(v) for v in p)
+                       for p in pieces)):
+            raise ValueError(
+                f"{path} at {clock(t)} ({t:g} s), unit {e['i']} has missing or invalid {field}. "
+                "Rebuild the release CLI and record again with BSIM_SNAP_OUTLINE=1 "
+                "and --snap-loose-dots using scripts/analysis/record_cowpens.sh."
+            )
+
+
+def snapshots(path, start=START, last=LAST, *, require_geometry=False):
     frames = {}
     with open(path, encoding='utf-8') as src:
         for line in src:
@@ -59,6 +77,8 @@ def snapshots(path, start=START, last=LAST):
             if t >= start:
                 if t != int(t) or t in frames:
                     raise ValueError(f'duplicate snapshot at {t}')
+                if require_geometry:
+                    check_geometry(path, t, row['els'])
                 frames[int(t)] = (row['cmds']['howard']['k'], {e['i']: e for e in row['els']}, row['cmds']['howard']['cmd_pos'])
     if list(frames) != list(range(start, last+1, 2)):
         raise ValueError(f'expected uninterrupted 2 s snapshots through {clock(last)}')
@@ -138,32 +158,48 @@ def color(e):
     return BLUE if e['c'] == 'howard' else OTHER
 
 
-def formation(d, e, detail=False, close=False, *, scale=SCALE, west=WEST, ink_color=None):
-    x, y = (e['x']-west)*scale, (e['y']-NORTH)*scale
-    if detail:
-        scale = 5 * SCALE
-        x, y = 168 + scale * (e['x'] - 1302), 377 + scale * (e['y'] - 934)
-    angle = math.radians(e['f'])
-    co, si = math.cos(angle), math.sin(angle)
-    width = max(4, e['w'] * scale * 0.5)
-    height = max(0.8 if detail or close else 4, e['d'] * scale * 0.5)
-    # Positive v is forward along the recorded bearing. Enlarge thin lines
-    # slightly and add a triangular front so an about-face is visible.
-    def xy(u, v):
-        return (x + u*co + v*si, y + u*si - v*co)
-    active = e['st'] not in ('Routing', 'Broken')
-    c = ink_color or color(e)
-    ink = c if active else c+'60'
-    edge = '#ffffff' if e['i'] in FOCUS else '#f6f7ed'
-    shape = [xy(-width,-height), xy(width,-height), xy(width,height), xy(-width,height)]
-    d.polygon(shape, fill=ink, outline=None if close or detail else edge, width=1)
-    if close or detail:
-        return
-    if active:
-        d.polygon([xy(-5,height), xy(0,height+6), xy(5,height)], fill=c, outline=c)
-    else:
-        d.line([xy(-5,-5), xy(5,5)], c, 2)
-        d.line([xy(5,-5), xy(-5,5)], c, 2)
+def draw_units(im, elements, scale, west, north, palette=color):
+    """Paint measured cells and moving skirmishers, with no minimum block depth.
+
+    Supersample only each visible body's bounding box. Drawing an inclusive
+    polygon at video resolution adds a whole pixel to a two-rank line.
+    """
+    sub = 8
+    for e in elements:
+        if e['m'] <= 0 or e['st'] in ('Surrendered', 'Gone'):
+            continue
+        ink = palette(e)
+        opacity = 118 if e['st'] in ('Routing', 'Broken') else 255
+        if e['fm'] == 'skirmish':
+            if 'dots' not in e:
+                raise ValueError('record loose infantry with --snap-loose-dots')
+            # These are individual viewer markers, not a continuous front.
+            d = ImageDraw.Draw(im, 'RGBA')
+            r = max(0.6, 0.45 * scale)
+            for x, y in e['dots']:
+                x, y = (x-west)*scale, (y-north)*scale
+                d.ellipse((x-r, y-r, x+r, y+r), fill=ink+f'{opacity:02x}')
+            continue
+        if not e.get('cl'):
+            raise ValueError('record cell geometry with BSIM_SNAP_OUTLINE=1')
+        polygons = []
+        for x, y, f, w, depth in e['cl']:
+            x, y = (x-west)*scale, (y-north)*scale
+            angle = math.radians(f)
+            co, si = math.cos(angle), math.sin(angle)
+            u, v = w*scale/2, depth*scale/2
+            polygons.append([(x + a*co + b*si, y + a*si - b*co)
+                             for a, b in [(-u, -v), (u, -v), (u, v), (-u, v)]])
+        xs, ys = zip(*(pt for polygon in polygons for pt in polygon))
+        left, top = max(0, math.floor(min(xs))), max(0, math.floor(min(ys)))
+        right, bottom = min(im.width, math.ceil(max(xs))), min(im.height, math.ceil(max(ys)))
+        if right <= left or bottom <= top:
+            continue
+        mask = Image.new('L', ((right-left)*sub, (bottom-top)*sub))
+        draw = ImageDraw.Draw(mask)
+        for polygon in polygons:
+            draw.polygon([((x-left)*sub-0.5, (y-top)*sub-0.5) for x, y in polygon], fill=opacity)
+        im.paste(ink, (left, top, right, bottom), mask.reduce(sub))
 
 
 def panel(base, frames, t):
@@ -180,12 +216,9 @@ def panel(base, frames, t):
             now = point(e['x'], e['y'])
             if last:
                 alpha = int(175 * (70-t+tick) / 70)
-                d.line([last, now], color(e)+f'{alpha:02x}', 3)
+                d.line([last, now], color(e)+f'{alpha:02x}', 1)
             last = now
-    for e in sorted(els.values(), key=lambda e: (e['i'] in FOCUS, e['i'] == DETACHED)):
-        if e['m'] > 0:
-            close = e['i'] in (8,19) and 2260 <= t <= 2290
-            formation(d, e, close=close)
+    draw_units(im, els.values(), SCALE, WEST, NORTH)
     if 2160 <= t <= 2370:
         for k, name, shift in ((8, 'Virginia left', 36), (19, 'British Legion', -40)):
             e = els.get(k)
@@ -200,10 +233,10 @@ def panel(base, frames, t):
         # Show true width and depth at five times the panel scale. On the
         # overview alone, minimum symbol thickness could look like contact.
         d.rounded_rectangle((18,259,318,466), radius=10,fill=IVORY,outline=NAVY,width=2)
-        label(d,(168,286),'5× detail   /   true depth',NAVY,18,'Sans-Bold','mm')
+        label(d,(168,286),'5× detail   /   recorded cells',NAVY,18,'Sans-Bold','mm')
         label(d,(168,332),'British Legion', RED, 16,'Sans-Bold','mm')
-        for k in (8,19):
-            formation(d, els[k], detail=True)
+        zoom = 5 * SCALE
+        draw_units(im, [els[8], els[19]], zoom, 1302-168/zoom, 934-377/zoom)
         label(d,(168,422),'Virginia left', AMBER,16,'Sans-Bold','mm')
         x,y = point(1301,934)
         d.ellipse((x-24, y-24, x+24, y+24), outline=NAVY, width=3)
@@ -232,7 +265,7 @@ def caption(t):
     if t < DECISION-2:
         return 'The line re-forms', 'Virginia left is still returning. A British company is directly in its path.'
     if t == DECISION-2:
-        return 'Two seconds before the order check', 'The order check measures an enemy gap of 189 m for the four companies and just 3 m for Virginia left.'
+        return 'Two seconds before the order check', 'The order uses formation boxes. It measures a gap of 189 m at the line and only 3 m at Virginia left.'
     if t < 2400:
         return '07:23   /   The orders diverge', 'On the left, the detached company triggers the advance. On the right, the line waits.'
     if t == RALLY:
@@ -259,7 +292,7 @@ def compose(base, pair, t):
     for x,c,name in [(34,'#61b1ff','Howard'),(171,GOLD,'Virginia left'),(346,'#7bbebf','Other US'),(493,'#ff817b','British')]:
         d.rounded_rectangle((x,701,x+20,710),radius=2,fill=c)
         label(d,(x+28,705),name,IVORY,17)
-    label(d,(W-32,705),'Triangle shows facing     ·     Faded × marks flight     ·     Trails show 70 s',MUTED,17,'Sans','rm')
+    label(d,(W-32,705),'Dots show skirmishers     ·     Faded units are fleeing     ·     70 s trails',MUTED,17,'Sans','rm')
     head, sub = caption(t)
     label(d,(33,754),head,IVORY,27,'Sans-Bold')
     label(d,(33,792),sub,'#c8dce5',22)
@@ -292,7 +325,7 @@ def main():
     parser.add_argument('revised', type=Path)
     parser.add_argument('video', type=Path)
     args = parser.parse_args()
-    pair = [snapshots(args.line), snapshots(args.revised)]
+    pair = [snapshots(path, require_geometry=True) for path in (args.line, args.revised)]
     verify(pair)
     base = basemap()
     holds = {DECISION-2: 4*FPS, RALLY: 5*FPS, LAST: 2*FPS}
