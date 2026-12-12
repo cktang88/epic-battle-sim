@@ -226,7 +226,6 @@ impl World {
                 e.act = Act::Idle;
                 e.charge = None;
                 self.arrive_new.push(i);
-                recoiled.push(i);
             }
             if !self.els[i].active() {
                 continue;
@@ -1243,6 +1242,11 @@ impl World {
             if self.els[i].active() {
                 self.separate(i, true);
             }
+        }
+        // Only pursuers were added during movement. They keep the same
+        // approach progress as a chase that ended on the field.
+        for k in returns_start..self.arrive_new.len() {
+            self.rejoin_after_pursuit(self.arrive_new[k], false);
         }
         // fallen back and re-formed: take up the command's order again
         for i in recoiled {

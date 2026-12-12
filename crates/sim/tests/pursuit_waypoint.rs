@@ -87,6 +87,27 @@ fn a_pursuer_does_not_repeat_a_completed_approach() {
 }
 
 #[test]
+fn returning_from_off_map_keeps_only_unfinished_approaches() {
+    for completed in [false, true] {
+        let mut w = pursuit_end(1., attack());
+        if completed {
+            pass_next(&mut w);
+        }
+        let e = &mut w.els[0];
+        e.present = false;
+        e.off_until = w.t;
+        e.pos = V2::new(983., 70.);
+        e.ph.p0 = e.pos;
+        e.ph.cap = -1.;
+        w.rebuild_grid();
+        w.movement_phase();
+        assert!(w.els[0].present);
+        assert_eq!(w.els[0].via.is_empty(), completed);
+        assert_eq!(w.els[0].goal, w.els[0].slot);
+    }
+}
+
+#[test]
 fn completed_approach_does_not_skip_a_crossing_or_a_replacement_route() {
     let mut w = pursuit_end(1., attack());
     pass_next(&mut w);
@@ -123,7 +144,9 @@ fn checked_pursuers_resume_the_attack_without_retracing_the_approach() {
         assert_eq!(waypoints(&w), [APPROACH]);
         let slot = w.els[0].slot;
         if consumed {
-            w.els[0].via.clear();
+            let pos = w.els[0].pos;
+            pass_next(&mut w);
+            w.els[0].pos = pos;
         }
         w.rejoin_after_pursuit(0, true);
         assert!(w.els[0].via.is_empty());
@@ -136,10 +159,11 @@ fn checked_pursuers_resume_the_attack_without_retracing_the_approach() {
 }
 
 #[test]
-fn level_one_and_pursuits_ending_without_fresh_opposition_keep_the_route() {
+fn an_empty_queue_alone_does_not_prove_that_the_approach_was_completed() {
     for (level, fresh) in [(1.0, true), (2.0, false)] {
         let mut w = pursuit_end(level, attack());
         w.els[0].via.clear();
+        w.els[0].ordered_via = 0;
         w.rejoin_after_pursuit(0, fresh);
         assert_eq!(waypoints(&w), [APPROACH]);
     }
