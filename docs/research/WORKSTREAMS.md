@@ -5,6 +5,20 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
+## Combat, command and historical evidence
+
+Use the [combat review](audit/combat_review.md) for the paired traces. Preserve the four published seeds, check the mechanism in a small fixture first and repeat promising changes on additional seeds. Check how the units behaved even when the historical winner is correct.
+
+| Priority | Reproduction | Acceptance evidence |
+|---|---|---|
+| 1 | Leuctra, seeds 1 and 2. The nominal front is no longer spent twice. An oblique corner can still hold a formation for nearly twenty minutes. | Track actual occupied end files on both sides, their relative headings and the displacement allowed behind the losing line. Show that the contact closes or disengages. Preserve open-ground lapping, pass confinement and the relief tests. |
+| 2 | Hastings, seed 2. West 1 and east 4 broke before a new charge two seconds after melee with the same opponents. Cowpens and Agincourt respond very differently to changing the pause clock. | Record each contact episode and its last real separation. Require room for a fresh approach. Retain a fresh opponent’s ability to close, and check relief, the ridge, Cowpens pursuit and Agincourt together. |
+| 3 | Leuctra, seed 3. The allies are credited at camp before guard flight. The guard fled over an hour before the first wound to the king. | Compare time spent wheeling, cohesion at contact, chief exposure, observed command interruption and orderly retreat. Separate appointed refuge after defeat from early cavalry fallback. Check formation presence and camp retention with the independent replay audit. |
+| 4 | Hastings, seed 2, and the 50 authored rout checks. Controlled repulses and losses can satisfy a flight claim. | Classify the intended event in each case, version any changed scores and compare old and new side by side. Include a steady diminished body, a feint, a controlled repulse, a real break, rally and an ordered withdrawal. |
+| 5 | Pydna and Zama, seed 1. The ancient surrender assumption can dominate deaths. | Use the end-record surrender subtotals and compare with the actual losing contingent. Check enemy flight, camp terms and sources for prisoners separately. Do not fit a universal survival rate to a side-wide target. |
+| 6 | Cowpens, seeds 1–4. Dragoons now reach militia, yet Washington rarely intercepts. | Trace the giving-ground signal between polls, who receives it and how riders choose their destination. Test whether militia can complete an orderly withdrawal with several detachments at different stages. |
+| 7 | Cannae, seed 3 on the earlier map. The guarded movement still left 1,135 stuck pair-ticks at the riverbank. The squeeze control shows more internal overlap in seeds 1 and 4. | Test a passable corner at a constrained river edge with multiple pursuers, preserve cell travel limits and release obstructed pursuers. Measure crowding within each unit separately. |
+
 ## Cross-battle movement and history
 
 Use the [per-battle results and remaining gaps](audit/fidelity_targets.md)
