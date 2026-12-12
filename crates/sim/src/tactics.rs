@@ -4034,6 +4034,26 @@ impl World {
         true
     }
 
+    /// Horse sent to a distant point need not turn back for an idle enemy
+    /// they are already leaving behind. Use the delivered station and named
+    /// foe, since the next order may still be with the leader.
+    fn riding_past(&self, i: usize, j: usize, gap: f32, reach: f32) -> bool {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        if e.kind != Kind::Cavalry || e.style != AttackStyle::Shock || e.mode != Mode::Attack
+            || self.cmds[e.cmd].distributed_foe.is_some() || !e.via.is_empty()
+            || e.charge.is_some() || e.melee_any || !e.contacts.is_empty()
+            || o.mode != Mode::Hold || o.act != Act::Idle || o.vel.len() >= 0.1
+            || o.charge.is_some() || o.target.is_some()
+        {
+            return false;
+        }
+        let leg = e.slot - e.pos;
+        // Preserve the close threat and wheel clearance of a named attack,
+        // and any enemy that can already fire on the passing riders.
+        leg.len2() > reach * reach && (o.pos - e.pos).dot(leg) <= 0.0
+            && gap > 60.0 + self.obbs[i].radius() && gap > self.max_range(j)
+    }
+
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         self.els[i].eng_tgt = None;
         let kind = self.els[i].kind;
@@ -4106,7 +4126,7 @@ impl World {
                 // fugitive the body just had to let go.
                 d <= 2.0 || (d < 80.0 && !chase_is_pursuit && self.may_follow_rout(i, j))
             } else {
-                d < 80.0 || (d < engage_r && !shunned(j))
+                d < 80.0 || (d < engage_r && !shunned(j) && !self.riding_past(i, j, d, engage_r))
             }
         });
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
@@ -4952,6 +4972,47 @@ struct PerceiveSnap {
 #[cfg(test)]
 mod advance_tests {
     use super::*;
+
+    #[test]
+    fn horse_ride_past_a_distant_hold_but_meet_a_live_threat() {
+        use crate::scenario::{OrderKind, OrderSpec, Target};
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/horse_return_rear.json")).unwrap();
+        let c = w.cmd_ix["whorse"];
+        let i = w.cmds[c].elements[0];
+        let j = w.cmds[w.cmd_ix["ehorse"]].elements[0];
+        // Isolate the two riders. Turning the whole line through 180 degrees
+        // puts a stationary neighbour across the path to the new station.
+        for (k, e) in w.els.iter_mut().enumerate() {
+            e.present = k == i || k == j;
+        }
+        let attack = |target| OrderSpec { kind: OrderKind::Attack, target: Some(target), ..Default::default() };
+        w.set_order(c, attack(Target::Pos([2350., 3300.])), true);
+        w.execute_orders();
+        w.rebuild_grid();
+        assert!(w.els[i].pos.dist(w.els[i].slot) > 600.);
+        // A nearby holding troop behind our line of advance is the only candidate.
+        let choose = |w: &mut World, gap| {
+            w.els[i].front_enemy = Some((j as u32, gap));
+            w.els[i].nearest_enemy = Some((j as u32, gap));
+            let mut rng = w.rng(0, 0);
+            w.decide_attack(i, &mut rng);
+            w.els[i].eng_tgt
+        };
+        assert_eq!(choose(&mut w, 215.), None);
+        assert_eq!(w.els[i].act, Act::Moving);
+        assert_eq!(w.els[i].goal, w.els[i].slot);
+        let named = attack(Target::Named("ehorse".into()));
+        w.set_order(c, named.clone(), false);
+        assert_eq!(choose(&mut w, 215.), None, "a pending order cannot change the route");
+        w.els[j].charge = Some(i as u32);
+        assert_eq!(choose(&mut w, 215.), Some(j as u32));
+        w.els[j].charge = None;
+        w.els[i].charge = None;
+        assert_eq!(choose(&mut w, 40.), Some(j as u32));
+        w.set_order(c, named, true);
+        w.execute_orders();
+        assert_eq!(choose(&mut w, 215.), Some(j as u32));
+    }
 
     #[test]
     fn turning_toward_a_flank_threat_does_not_move_the_goal_inside_our_ranks() {
