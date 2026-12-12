@@ -1640,38 +1640,56 @@ impl World {
             e.melee_any = !e.contacts.is_empty();
             if full {
                 if let Some(t) = self.els[i].target {
-                    let v = self.los_between(i, t as usize);
-                    if v < 0.15 {
-                        self.els[i].target = None;
-                        // (los_pick_k) the next best candidate it can see and (flat fire) has a clear
-                        // line of fire to. Those scored ahead of the dropped one failed the line of
-                        // fire (flat) or score worse (lobbed), so the search starts after it.
-                        if self.tun.los_pick_k > 0.0 {
-                            let mut pick = None;
-                            let from = los_cands.iter().position(|c| c.1 == t).map(|p| p + 1).unwrap_or(0);
-                            for &(_, c, fl) in &los_cands[from..] {
-                                if fl {
-                                    let r = self.obbs[i].gap(&self.obbs[c as usize]).max(1.0);
-                                    let ok = if self.tun.traj_k > 0.0 {
-                                        match self.fire_arc(i, r) {
-                                            None => true,
-                                            Some(h) => self.fire_clear_rays(i, c as usize, &near_buf, h, mask_mis_only) >= 0.2,
-                                        }
-                                    } else {
-                                        self.fire_clear(i, c as usize, &near_buf) >= 0.2
-                                    };
-                                    if !ok {
-                                        continue;
+                    let mut pick = (self.los_between(i, t as usize) >= 0.15).then_some(t);
+                    // A foot archer can see farther than the order to open fire, and farther
+                    // sideways than any file can shoot. Prefer a shot, keeping the first visible
+                    // target to face if none bears. Leave close threats to bows_barred.
+                    let e = &self.els[i];
+                    let archers = los_cands.len() > 1 && e.kind == Kind::Infantry && !all_round && !e.melee_any
+                        && e.nearest_enemy.is_some_and(|(_, r)| r >= self.tun.close_fire_m)
+                        && self.reg.unit_weapons[e.ut].iter().all(|&(wi, _)| {
+                            let w = &self.reg.weapons[wi];
+                            w.class == crate::data::DamageClass::Missile && w.range > 60.0
+                        });
+                    let bears = |world: &Self, c: u32| {
+                        if !archers {
+                            return true;
+                        }
+                        let j = c as usize;
+                        let r = me_obb.gap(&world.obbs[j]).max(1.0);
+                        world.fire_frontage(&me_obb, &world.obbs[j], r) > 0.0 && !world.holds_fire(i, j, r, false)
+                    };
+                    if self.tun.los_pick_k > 0.0 && pick.is_none_or(|c| !bears(self, c)) {
+                        // Earlier candidates already failed the flat line-of-fire test.
+                        let from = los_cands.iter().position(|c| c.1 == t).map(|p| p + 1).unwrap_or(0);
+                        for &(_, c, fl) in &los_cands[from..] {
+                            let usable = bears(self, c);
+                            if !usable && pick.is_some() {
+                                continue;
+                            }
+                            if fl {
+                                let r = self.obbs[i].gap(&self.obbs[c as usize]).max(1.0);
+                                let ok = if self.tun.traj_k > 0.0 {
+                                    match self.fire_arc(i, r) {
+                                        None => true,
+                                        Some(h) => self.fire_clear_rays(i, c as usize, &near_buf, h, mask_mis_only) >= 0.2,
                                     }
+                                } else {
+                                    self.fire_clear(i, c as usize, &near_buf) >= 0.2
+                                };
+                                if !ok {
+                                    continue;
                                 }
-                                if self.los_between(i, c as usize) >= 0.15 {
-                                    pick = Some(c);
+                            }
+                            if self.los_between(i, c as usize) >= 0.15 {
+                                pick = Some(c);
+                                if usable {
                                     break;
                                 }
                             }
-                            self.els[i].target = pick;
                         }
                     }
+                    self.els[i].target = pick;
                 }
             }
         }

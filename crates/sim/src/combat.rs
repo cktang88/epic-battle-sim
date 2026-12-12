@@ -5,7 +5,7 @@
 //! element order so results are deterministic regardless of threading.
 
 use crate::data::{DamageClass, FireMode, Kind};
-use crate::geom::{aspect_obb, aspect_of, sigmoid, smoothstep, Aspect, V2};
+use crate::geom::{aspect_obb, aspect_of, sigmoid, smoothstep, Aspect, Obb, V2};
 use crate::world::*;
 use crate::fmath::DetMath;
 
@@ -393,6 +393,16 @@ impl World {
         r > fr && !threatened
     }
 
+    /// Fraction of a directional front whose firing cones reach the target.
+    pub(crate) fn fire_frontage(&self, shooter: &Obb, target: &Obb, r: f32) -> f32 {
+        let right = shooter.right;
+        let rel = (target.c - shooter.c).dot(right);
+        let ext = target.hw * target.right.dot(right).abs() + target.hd * target.fwd.dot(right).abs() + r * self.tun.fire_cone;
+        let lo = (rel - ext).max(-shooter.hw);
+        let hi = (rel + ext).min(shooter.hw);
+        ((hi - lo) / (2.0 * shooter.hw).max(1.0)).clamp(0.0, 1.0)
+    }
+
     /// Read-only fire computation for shooter i.
     pub fn compute_fire(&self, i: usize) -> FireOut {
         let mut out = FireOut::default();
@@ -431,13 +441,7 @@ impl World {
         // (fire_sigma) suppression spoils the aim (sigma), not the loading
         let condition = (if sig { 1.0 } else { supp_f }) * (1.0 - 0.3 * e.fatigue) * Self::morale_factor(e.state) * (0.5 + 0.5 * e.cohesion) * if changing { 0.3 } else { 1.0 };
         let wet = self.env.rain.clamp(0.0, 1.0); // rain intensity 0..1
-        // cone overlap: fraction of shooter's frontage that bears on the target
-        let right = e_obb.right;
-        let rel = (t.pos - e.pos).dot(right);
-        let t_ext = t_obb.hw * t_obb.right.dot(right).abs() + t_obb.hd * t_obb.fwd.dot(right).abs() + r * self.tun.fire_cone;
-        let lo = (rel - t_ext).max(-e_obb.hw);
-        let hi = (rel + t_ext).min(e_obb.hw);
-        let ov = if f.all_round { 1.0 } else { ((hi - lo) / (2.0 * e_obb.hw).max(1.0)).clamp(0.0, 1.0) };
+        let ov = if f.all_round { 1.0 } else { self.fire_frontage(&e_obb, &t_obb, r) };
         // flat-trajectory fire only from the part of the front with a clear line (tactics::fire_clear)
         let flat = self.reg.unit_weapons[e.ut].iter().any(|&(w, _)| matches!(self.reg.weapons[w].class, DamageClass::Ballistic | DamageClass::Roundshot));
         let traj = self.tun.traj_k > 0.0;
