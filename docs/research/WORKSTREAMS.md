@@ -7,11 +7,25 @@ workstream when one finishes.
 
 ## Cross-battle movement and history
 
-Start with the [15-battle comparison](audit/battle_sweep.md). Preserve
+Start with the [movement follow-up](audit/movement_followup.md) and its
+[15-battle reference](audit/battle_sweep.md). Preserve
 the paired seed sets and separate timing from participation. A changed
 winner is worth tracing even when the geometric measurements improve.
 The older queues below describe earlier builds. Recheck their premises
 against the current recordings before changing behavior.
+
+| Priority | Reproduction | What would distinguish a fix |
+|---|---|---|
+| 1 | Cannae, seed 3 at 07:03:28. Third-line #39 considers #139 in melee 189 m off its flank through friendly ranks. The Roman relief exemption and interval check both allow it. | Recreate the two friendly lines and an assignment elsewhere. Compare a screened fight with a direct threat and an open interval. Check which foe is eligible before the nearest and front slots are filled. A stationary opponent must remain stationary in the withdrawal test. |
+| 2 | Agincourt, seed 3. French #30 switches attention from #13 to #12 at 11:19:06. The western order waits until 11:42:50 for the vanguard to lose a third unit. | Compare actual eligible units, depletion and the first sustained opportunity for the archers to intervene. Trace #33’s different contacts. Recheck the historical support for the 20% alternative before changing it. |
+| 3 | Hydaspes, seeds 1–4. Coenus now reaches standing horse in two runs, only frontally. The elephant encounter is also short in seed 3. | Separate reference loss from bad formation order. Inspect the path from the last turn to the selected opponent and classify chariots, fugitives and standing horse separately. |
+| 4 | Austerlitz, seed 1. Vandamme assembles on the hill, the Guard infantry still misses the encounter and none of his battalions occupy the circle at 12:45. | Follow the Guard’s assignment and alternative fights from first contact to the southward order. Check where a named target disappears before crediting timely arrival. |
+| 5 | Waterloo, seed 1. Seven Prussian bodies account for 495 of 716 quiet support observations before 19:46. #342 waits behind #344 and #250. | Test a queue with an unrelated holding body at its head. Compare available passage before and after #250 leaves. Check routes, unit survival and exposure separately. |
+| 6 | Cynoscephalae, seed 1. #138’s alternating turns are gone. Two 90-second retries remain across the battle. Thermopylae’s relief script and Marathon’s internal overlap still need review. | Distinguish a timed retry from an actual change in clearance. For the pass, separate the named terrain objective and the relief trigger. For Marathon report duration and peak depth. |
+
+The command-level facing miscount below was corrected in `796c780`.
+
+### Earlier movement queue at addf79f
 
 | Priority | Reproduction | What would distinguish a fix |
 |---|---|---|

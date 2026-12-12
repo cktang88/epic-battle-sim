@@ -24,7 +24,8 @@ every one of 25 intervals and just 0.5 m of net travel. The four-body
 regression in `axis_keep.rs` reproduces the backward step and verifies
 contact after both blockers leave. The revised recording showed zero
 reversals in those 25 intervals and 26.0 m net travel. Across that battle,
-36,322 intervals had a standing body moving at most 1 m in both runs.
+36,322 intervals had the same unit remaining Steady or Shaken and moving
+at most 1 m in both runs.
 Within that matched sample, turns over 165° fell from 164 to 65.
 
 We also ran a counterfactual with only the old velocity test restored.
@@ -39,7 +40,7 @@ observed unit to its opponent on the tick just before the decision.
 
 At Agincourt the first differing position in the 10-second samples was
 only 0.1 m apart at 11:19:10. When #33 broke, three of twelve French
-vanguard units were routing at once. This happened at 11:42:44 instead
+vanguard units were broken or routing. This happened at 11:42:44 instead
 of 11:32:42. The west archer order depends on the centre being engaged
 and either depleted ammunition or 20% of the vanguard beaten. It fired
 600 seconds later. Transmission and distribution took 144 seconds in both
@@ -71,6 +72,16 @@ shortcut now requires an obstruction along the new leg. The isolated
 test in `hold_flank.rs` checks actual passage, arrival within 3 m and
 clearance throughout the approach.
 
+Both of Soye's battalions previously missed their assigned positions.
+The revised recording shows #1 arriving at 11:56:30 and #0 at 13:22.
+Counting only before 19:46 in both recordings, the two battalions'
+quiet support waits fell from 1,904 samples to 12. Across all commands
+the count fell from 2,782 to 716. These samples count standing bodies
+under Attack marked as supporting, with no contact or selected target.
+They depend on who remains on the field. Cornwall #213 had already left
+by 15:51:30 in the revised battle. Its zero late waits cannot validate the
+detour fix. That evidence comes from the isolated replay.
+
 At Hydaspes a pursuit could restart an already completed approach.
 An element resuming the same attack can bypass the completed approach
 if the direct route to its station is passable, including after returning
@@ -80,7 +91,9 @@ march waypoint. After a refused charge a unit first opens the local gap
 if turning onto the army's retreat direction would trap it in contact.
 The temporary route ends before the map edge or an impassable cell so
 the unit can re-form. Broken armies can still leave the field.
-The open-ground distance is unchanged.
+The open-ground distance remains 300 m. The refusal by #43 at Hydaspes
+occurred at 08:31:36 in both recordings. From 08:27 to 08:39 its contacts
+with #21 fell from 15 of 25 samples to zero.
 
 ## What commanders could observe
 
@@ -101,7 +114,11 @@ travel and deployment as its own footprint changed the measured range.
 An infantry unit can now leave that screened fight behind, and an advancing
 battery evaluates a halt using its deployed dimensions. Its 3 m tolerance
 for small changes of frontage applies only to an existing halt on the same
-visible target. A replacement order clears that memory.
+visible target. A replacement order clears that memory. In the final
+recording #252 moved 1,289 m from its starting point between 09:27 and
+10:16. The 99 samples went from all idle to none idle, with 52 showing
+contact. From 09:30:30 to 09:40:30, #220 switched formation six times,
+down from twelve. The remaining switches deserve a separate check.
 
 At Hydaspes the original signal could come from the wrong arm and reach
 Coenus after the Indian army broke. Arrian 5.16.3 and 5.17.1 describe
@@ -113,8 +130,11 @@ The [source notes](../grading/hydaspes.md) give the limits of the evidence.
 At 08:45 the nearest gaps to standing Indian right-wing cavalry in the
 four runs were 615, 2, 414 and 517 m. The same comparison before the
 change in signal at `5aa2d87` gave 2,560, 1,025, 2,293 and 1,407 m.
-The new recording shows a rear approach within 16.1 m in seed 1 and
-17 frontal contact samples across seeds 2 and 3. No sample confirms a
+These are gaps between formation edges. Changing both the trigger and
+the sender at `c4b9abd` brought receipt to 08:20:36 in all four runs,
+down from 09:02:40–10:08:42. The trial showed a rear approach within
+16.1 m in seed 1 and nine frontal contact samples in seed 2. Subsequent
+movement changes added eight frontal samples in seed 3. No sample confirms a
 rear attack on standing cavalry. A grade involving a fleeing chariot
 cannot supply that evidence.
 
@@ -124,8 +144,8 @@ The Gaugamela reference report attributed 71 facing flags to `per_med`
 in just 18 eligible one-minute observations. Only 17 were its own. Another
 54 were observations of opponents facing away from it. Commit `796c780`,
 after the movement comparison, fixes attribution. The command report now
-charges that diagnostic to the observed formation and preserves the
-opponent in the example. Overlap still counts for both participants.
+counts a facing flag only for the observed formation. The diagnostic
+log retains the opponent in the example. Overlap still counts for both participants.
 Battle-level totals, pass criteria and weights are unchanged.
 
 ## Reproduction
