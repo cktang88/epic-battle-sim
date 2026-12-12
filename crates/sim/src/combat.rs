@@ -2562,6 +2562,81 @@ impl World {
         }
     }
 
+    /// Freeze the pair widths before any displacement or losses. Projecting
+    /// onto the perpendicular to the line of centres puts both projected
+    /// centres at the same point, even when only the end files meet.
+    /// A facing line can commit only the interval opposite its opponent.
+    /// Keep side and rear combat separate from the frontal file budget.
+    fn melee_frontage(&self, pairs: &[(usize, usize, Aspect, Aspect)]) -> Vec<(f32, [f32; 2])> {
+        if pairs.is_empty() {
+            return Vec::new();
+        }
+        let mut fronts = std::collections::BTreeMap::<usize, Vec<(usize, f32, f32)>>::new();
+        let mut result = vec![(0.0f32, [0.0; 2]); pairs.len()];
+        let engage = self.tun.engage_k > 0.0;
+        for (p, &(i, j, ai, aj)) in pairs.iter().enumerate() {
+            let (a, b) = (&self.els[i], &self.els[j]);
+            let absent = |e: &Element| !e.active() || (e.state.fleeing() && !e.feigning) || (!engage && e.lull_left > 0.0);
+            if absent(a) || absent(b) || (engage && self.standoff_pair(i, j)) {
+                continue;
+            }
+            let (oa, ob) = (self.obb_of(i), self.obb_of(j));
+            let perp = (ob.c - oa.c).norm().perp();
+            let mut width = oa.overlap_on(&ob, perp).min(a.width).min(b.width).max(2.0);
+            for (id, aspect, me, other) in [(i, ai, oa, ob), (j, aj, ob, oa)] {
+                if aspect != Aspect::Front {
+                    continue;
+                }
+                let offset = (other.c - me.c).dot(me.right);
+                let half = other.proj_extent(me.right);
+                // At a junction the end files can be within reach across a
+                // small lateral gap. Keep a single file for this contact.
+                let file = self.reg.formations[self.els[id].form].file_w.min(2.0 * me.hw);
+                let lo = (offset - half).clamp(-me.hw, me.hw - file);
+                let hi = (offset + half).max(lo + file).min(me.hw);
+                width = width.min(hi - lo);
+                fronts.entry(id).or_default().push((p, lo, hi));
+            }
+            result[p].0 = width;
+        }
+        let mut cuts = Vec::new();
+        for claims in fronts.values().filter(|v| v.len() > 1) {
+            cuts.clear();
+            for &(_, lo, hi) in claims {
+                cuts.extend([lo, hi]);
+            }
+            cuts.sort_unstable_by(f32::total_cmp);
+            cuts.dedup();
+            let mut credit = vec![0.0f32; claims.len()];
+            for part in cuts.windows(2) {
+                let covers = |lo: f32, hi: f32| lo <= part[0] && hi >= part[1];
+                let n = claims.iter().filter(|&&(_, lo, hi)| covers(lo, hi)).count();
+                if n > 0 {
+                    let share = (part[1] - part[0]) / n as f32;
+                    for (k, &(_, lo, hi)) in claims.iter().enumerate() {
+                        if covers(lo, hi) {
+                            credit[k] += share;
+                        }
+                    }
+                }
+            }
+            for (&(p, _, _), w) in claims.iter().zip(credit) {
+                result[p].0 = result[p].0.min(w);
+            }
+        }
+        // The two sides receive the same width. If several physical faces are
+        // involved, distribute whole-body fatigue and movement by width as well.
+        let mut total = vec![0.0f32; self.els.len()];
+        for (&(i, j, _, _), &(w, _)) in pairs.iter().zip(&result) {
+            total[i] += w;
+            total[j] += w;
+        }
+        for (&(i, j, _, _), (w, shares)) in pairs.iter().zip(&mut result) {
+            *shares = [i, j].map(|x| *w / total[x].max(self.els[x].width).max(1.0));
+        }
+        result
+    }
+
     pub fn melee_phase(&mut self) {
         let n = self.els.len();
         let mut pairs: Vec<(usize, usize, Aspect, Aspect)> = vec![];
@@ -2582,16 +2657,27 @@ impl World {
         let engage = self.tun.engage_k > 0.0;
         let was_off = if engage { self.engage_update(&pairs) } else { Default::default() };
         // contact count for crowding (multi-sided pressure: Cannae)
+        let frontage = self.melee_frontage(&pairs);
         let mut sides_hit: Vec<u8> = vec![0; n];
-        for &(i, j, ai, aj) in &pairs {
+        for (&(i, j, ai, aj), &(width, _)) in pairs.iter().zip(&frontage) {
             // (engage_k) an enemy standing off at the safety distance presses no face
             if engage && was_off.contains(&(i as u32, j as u32)) {
                 continue;
             }
-            sides_hit[i] |= 1 << (ai as u8);
-            sides_hit[j] |= 1 << (aj as u8);
+            // A pursuit puts pressure on the fugitive alone. A paused
+            // pair or a near miss adds no extra face to a separate fight.
+            let (a, b) = (&self.els[i], &self.els[j]);
+            let (runs_a, runs_b) = (a.state.fleeing() && !a.feigning, b.state.fleeing() && !b.feigning);
+            if a.active() && b.active() {
+                if !runs_b && (runs_a || width > 0.0) {
+                    sides_hit[i] |= 1 << (ai as u8);
+                }
+                if !runs_a && (runs_b || width > 0.0) {
+                    sides_hit[j] |= 1 << (aj as u8);
+                }
+            }
         }
-        for (i, j, asp_i, asp_j) in pairs.into_iter() {
+        for ((i, j, asp_i, asp_j), (width, shares)) in pairs.into_iter().zip(frontage) {
             if !self.els[i].active() || !self.els[j].active() {
                 continue;
             }
@@ -2638,7 +2724,9 @@ impl World {
                 }
                 continue;
             }
-            self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j]);
+            if width > 0.0 {
+                self.melee_pair(i, j, asp_i, asp_j, sides_hit[i], sides_hit[j], width, shares);
+            }
         }
         self.press_phase(&sides_hit);
         // record melee time
@@ -3019,19 +3107,14 @@ impl World {
         }
     }
 
-    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8) {
+    fn melee_pair(&mut self, a: usize, b: usize, asp_a: Aspect, asp_b: Aspect, hit_a: u8, hit_b: u8, w: f32, mut shares: [f32; 2]) {
         let dt = self.dt;
-        let ea = self.els[a].obb();
-        let eb = self.els[b].obb();
         let axis = (self.els[b].pos - self.els[a].pos).norm();
-        let perp = axis.perp();
-        let w = ea.overlap_on(&eb, perp).min(self.els[a].width).min(self.els[b].width).max(2.0);
         // breach makes the broken side fight as if flanked
         let asp_a = if self.els[a].flank_hit_left > 0.0 && asp_a == Aspect::Front { Aspect::Flank } else { asp_a };
         let asp_b = if self.els[b].flank_hit_left > 0.0 && asp_b == Aspect::Front { Aspect::Flank } else { asp_b };
         // share of each body's front this contact engages; overlapping contacts cannot engage
         // more than the whole front (a maniple pressed by several syntagmata is one front)
-        let mut shares = [0.0f32; 2];
         // experiment: a contact cannot be wider than the free front left on either body
         let fi = |x: Aspect| match x { Aspect::Front => 0usize, Aspect::Flank => 1, Aspect::Rear => 2 };
         let w = if self.tun.x_contact_cap > 0.0 {
@@ -3062,10 +3145,10 @@ impl World {
             {
                 e.impact_t = self.t;
             }
-            let want = (w / e.width.max(1.0)).clamp(0.0, 1.0);
-            let got = want.min((1.0 - e.engaged_share).max(0.0));
-            e.engaged_share += got;
-            shares[k] = got;
+            if self.tun.x_contact_cap > 0.0 {
+                shares[k] = shares[k].min(w / e.width.max(1.0));
+            }
+            e.engaged_share = (e.engaged_share + shares[k]).min(1.0);
         }
         // per-cell contacts: mark the segments of each body that this contact touches (frontal only)
         for (x, y, asp) in [(a, b, asp_a), (b, a, asp_b)] {
