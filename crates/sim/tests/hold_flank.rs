@@ -102,3 +102,69 @@ fn a_cliff_between_quarter_steps_closes_the_open_flank() {
     advance(&mut w, 110.);
     assert!(w.els[0].via.front().is_some_and(|p| p.x > 220.));
 }
+
+#[test]
+fn a_stationary_line_attempts_its_fresh_detour_at_an_oblique_flank() {
+    // Cornwall at 18:00, translated to clear ground. The open flank is
+    // within half a diagonal but well outside the infantry's thin line.
+    let sc = battlesim::scenario::Scenario::parse(r#"{
+        "name":"Oblique flank","libraries":["napoleonic"],"era":"napoleonic",
+        "start":"11:00","duration_h":1,"dt":2,"map":{"width":1100,"height":2400,"cell":10},
+        "sides":[{"id":"br","name":"British","retreat_bearing":0},
+                 {"id":"fr","name":"French","retreat_bearing":180}],
+        "oob":[
+            {"id":"foot","name":"Foot","side":"br",
+             "units":[{"type":"br_line","men":496,"at":[518.9,159.3],"facing":-173.4,"formation":"line2"}],
+             "initial":{"kind":"attack","target":[358,1289],"facing":-173.4,"immediate":true}},
+            {"id":"horse","name":"Horse","side":"br",
+             "units":[{"type":"br_heavy_cav","men":393,"at":[355,192.8],"facing":158.6,"formation":"cav_line"}],
+             "initial":{"kind":"hold","immediate":true}},
+            {"id":"enemy","name":"Distant enemy","side":"fr",
+             "units":[{"type":"fr_line","men":300,"at":[900,2240],"facing":0}],
+             "initial":{"kind":"hold","immediate":true}}
+        ]
+    }"#).unwrap();
+    let mut w = World::new(sc.clone(), Some(1)).unwrap();
+    while w.t < 30. {
+        w.step();
+    }
+    let e = &w.els[0];
+    assert!(e.sup_hold && e.sup_on == 1 && e.vel.len() < 0.1 && e.via.is_empty());
+    let start = e.pos;
+    let footprint = e.obb();
+    // Observe the decision and movement separately on the retry tick.
+    w.t += w.dt;
+    w.rebuild_grid();
+    w.decide();
+    let p = *w.els[0].via.front().expect("detour around the standing cavalry");
+    assert!(p.x > start.x && !footprint.contains(p));
+    w.movement_phase();
+    assert_eq!(w.els[0].via.front(), Some(&p),
+        "passed a fresh detour {} m away from {start:?} at {:?}, radius {} m",
+        start.dist(p), w.els[0].pos, footprint.radius());
+
+    // Replay with complete ticks so the lattice constrains every step.
+    let mut w = World::new(sc, Some(1)).unwrap();
+    w.inv = Some(Default::default());
+    let horse = w.els[1].obb();
+    let target = V2::new(358., 1289.);
+    let south = V2::new(0., 1.);
+    let mut cleared = false;
+    let mut passed = false;
+    while !w.ended && w.els[0].pos.dist(target) >= 3. {
+        w.step();
+        let gap = w.lattice_gap(0, 1, V2::ZERO);
+        assert!(gap >= -0.02, "overlap {} m at {} s", -gap, w.t);
+        let foot = w.els[0].obb();
+        if foot.c.y < horse.c.y {
+            let separation = (horse.c - foot.c).dot(horse.right) - horse.hw - foot.proj_extent(horse.right);
+            cleared |= separation > 3.;
+        }
+        passed |= foot.c.y - foot.proj_extent(south) > horse.c.y + horse.proj_extent(south);
+    }
+    assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
+    let end = w.els[0].pos;
+    assert!(cleared, "failed to clear the open flank, ended at {end:?}");
+    assert!(passed, "failed to pass the stationary cavalry, ended at {end:?}");
+    assert!(end.dist(target) < 3., "failed to reach the target, ended at {end:?}");
+}

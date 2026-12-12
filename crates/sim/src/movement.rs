@@ -577,7 +577,12 @@ impl World {
             // (via_reach_k) a waypoint is passed once under the footprint, or, held up by friends,
             // within the body's half-diagonal of it
             if self.tun.via_reach_k > 0.0 && dist >= 3.0 && e.via.front().map(|v| v.dist(dest) < 0.01).unwrap_or(false) {
-                let held = e.vel.len() < 0.1 && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
+                // A local detour starts from rest after waiting behind a
+                // friend. The old velocity says nothing about whether the
+                // new leg is blocked. A wide line can be within one radius
+                // of the turn yet still have its entire flank to clear.
+                let held = e.vel.len() < 0.1 && dist < e.obb().radius()
+                    && (e.via.len() <= e.ordered_via || self.collide_len(i, to * (1.0 / dist), 0.5) < 0.05);
                 if e.obb().contains(dest) || held {
                     self.els[i].pass_waypoint();
                     continue;
