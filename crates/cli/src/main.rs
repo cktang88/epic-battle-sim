@@ -237,12 +237,28 @@ fn real_main() {
                     "wounded": x.wounded, "captured": x.captured, "surrendered": x.surrendered, "dispersed": x.dispersed,
                     "surrender_killed": sd.surrender_killed, "surrender_captured": sd.surrender_captured,
                 })).collect();
+                // The last sampled frame can precede a withdrawal, and
+                // pursuit losses may still accrue after a fleeing body exits.
+                // Record the final ledgers directly, including descendants.
+                let commands: Vec<_> = w.cmds.iter().map(|c| {
+                    let bodies = c.all_elements.iter().map(|&i| &w.els[i]);
+                    let sum = |field: fn(&battlesim::world::Element) -> f32| bodies.clone().map(field).sum::<f32>();
+                    serde_json::json!({
+                        "id": c.id, "men0": c.men0,
+                        "killed": sum(|e| e.killed), "wounded": sum(|e| e.wounded),
+                        "captured": sum(|e| e.captured), "surrendered": sum(|e| e.surrendered),
+                        "dispersed": sum(|e| e.dispersed), "absent": sum(|e| e.absent),
+                        "left": sum(|e| if e.left { e.men } else { 0.0 }),
+                        "present": sum(|e| if e.active() { e.men } else { 0.0 }),
+                        "off_field": sum(|e| if !e.active() && !e.left { e.men } else { 0.0 }),
+                    })
+                }).collect();
                 let cps: Vec<_> = res.iter().map(|r| serde_json::json!({
                     "id": r.id, "grade": r.grade, "pass": r.pass, "value": r.value, "desc": r.desc,
                     "aspect": r.aspect, "measured": r.measured,
                 })).collect();
                 use std::io::Write;
-                writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "winner": s.winner, "sides": sides, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
+                writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "winner": s.winner, "sides": sides, "commands": commands, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
             }
             let s = w.summary();
             println!("\n=== {} — simulated {:.1} h in {:.2} s ({} elements)", s.name, s.t / 3600.0, t0.elapsed().as_secs_f32(), w.els.len());

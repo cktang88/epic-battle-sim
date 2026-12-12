@@ -37,6 +37,12 @@ fn check_run(dir: &Path, extra: &[&str], expected: &[f64]) {
     let end = records.last().unwrap();
     assert_eq!(end["type"], "end");
     assert_eq!(end["t"], snaps.last().unwrap()["t"]);
+    let parent = end["commands"].as_array().unwrap().iter().find(|c| c["id"] == "wing").unwrap();
+    assert_eq!(parent["men0"], 400.0);
+    assert_eq!(parent["present"], 400.0);
+    for category in ["left", "dispersed", "off_field", "absent", "surrendered", "captured", "wounded", "killed"] {
+        assert_eq!(parent[category], 0.0, "{category}");
+    }
 
     // The wing's weighted centre includes both children. Its leader is posted
     // to the left. Neither position should inherit the element display rounding.
