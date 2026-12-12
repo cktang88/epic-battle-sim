@@ -9,14 +9,14 @@ import { connect } from '../engine.js';
 const path = process.env.WASM_PATH || new URL('../battlesim.wasm', import.meta.url);
 const skip = !process.env.WASM_PATH && !existsSync(path) && 'Build web/battlesim.wasm first';
 
-async function fixture(checkpoints) {
+async function fixture(checkpoints, { order = 'hold', grading } = {}) {
   const module = await WebAssembly.compile(await readFile(path));
   const { request } = await connect(module, true);
   const src = await readFile(new URL('../../scenarios/tests/hoplite_vs_sparabara.json', import.meta.url), 'utf8');
   const scenario = JSON.parse(src);
   scenario.duration_h = 0.02; // 72 seconds, enough for a live observation at 07:01
-  scenario.oob[0].initial = { kind: 'hold', immediate: true };
-  scenario.grading = { position: 1, disposition: 2, physical: 2 };
+  scenario.oob[0].initial = { kind: order, immediate: true };
+  scenario.grading = grading ?? { position: 1, disposition: 2, physical: 2 };
   const position = { kind: 'position', command: 'hop', at: '07:01', tol: 100 };
   scenario.checkpoints = checkpoints ?? [
     { ...position, id: 'exact', grade: 'A', pos: [1000, 1150] },
@@ -42,7 +42,7 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c)));
   assert.equal(end.ended, true);
   const { checks, fidelity, scoring_version } = end.summary;
-  assert.equal(scoring_version, 'historical-v3.3');
+  assert.equal(scoring_version, 'historical-v3.4');
   // Six grade points give positions their full weight. A lone A gives
   // disposition half of two. Physical checks saturate at two, for 1:1:2.
   const expected = {
@@ -64,6 +64,32 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   near(sum(checks, 'weight_points'), 100);
   near(sum(checks, 'points_earned'), fidelity);
   near(fidelity, 50 + 25 / 2 + 25 / 6 + 25 / 24 + 25 * Math.exp(-0.5));
+});
+
+test('WASM counts ordered surrender once and scores it independently of losses', { skip }, async () => {
+  const { live, end } = await fixture([
+    { id: 'yield', kind: 'losses', grade: 'A', command: 'hop', count: 'surrendered', absolute: true, min: 900, max: 900 },
+    { id: 'deaths', kind: 'losses', grade: 'A', side: 'gr', count: 'killed', absolute: true, max: 0 },
+  ], { order: 'surrender', grading: { surrender: 3, losses: 1, physical: 0 } });
+
+  for (const { summary } of [live, end]) {
+    const [greeks, persians] = summary.summary.sides;
+    assert.equal(greeks.surrendered, 900);
+    assert.equal(greeks.captured, 900);
+    assert.equal(greeks.losses, 900);
+    assert.equal(persians.surrendered, 0);
+    const [yielded, deaths] = summary.checks;
+    assert.equal(yielded.aspect, 'surrender');
+    assert.equal(yielded.value, greeks.surrendered);
+    assert.equal(yielded.pass, true);
+    assert.equal(deaths.aspect, 'losses');
+    assert.equal(deaths.value, 0);
+  }
+  // One grade A in each category gives them the same evidence factor.
+  const [yielded, deaths] = end.summary.checks;
+  near(yielded.weight_points, 75);
+  near(yielded.points_earned, 75);
+  near(deaths.weight_points, 25);
 });
 
 async function panelRenderer(section = 'checks') {
