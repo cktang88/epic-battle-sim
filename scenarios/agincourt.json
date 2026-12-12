@@ -614,6 +614,7 @@
      "id": "rear",
      "name": "Rearguard",
      "echelon": "wing",
+     "note": "The Gesta Henrici Quinti XII (Williams, 1850, p. 49) and Monstrelet (Johnes, vol. IV, ch. XXXI, pp. 180–182) both describe a mounted French rear. Five ranks fit each pair of 350 in its 150 m sector at 1 m per file. The ranks and strengths are reconstructed. Keep the rear_foot ID for existing orders and checkpoints. See docs/research/audit/agincourt_position_sources.md.",
      "children": [
       {
        "id": "rear_foot",
@@ -621,10 +622,10 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms_1415",
+         "type": "french_knight_mounted_1415",
          "count": 2,
          "men": 350,
-         "name": "Rearguard foot (Marle, Fauquembergues)",
+         "name": "Mounted rearguard (Marle, Fauquembergues)",
          "line": [
           [
            850,
@@ -636,8 +637,8 @@
           ]
          ],
          "facing": 180,
-         "formation": "deep_mass",
-         "ranks": 12,
+         "formation": "cav_line",
+         "ranks": 5,
          "motivation": -0.1,
          "experience": 0.3
         }
@@ -664,10 +665,10 @@
        "echelon": "battalion",
        "units": [
         {
-         "type": "french_man_at_arms_1415",
+         "type": "french_knight_mounted_1415",
          "count": 2,
          "men": 350,
-         "name": "Rearguard foot (the rest)",
+         "name": "Mounted rearguard (the rest)",
          "line": [
           [
            1000,
@@ -679,8 +680,8 @@
           ]
          ],
          "facing": 180,
-         "formation": "deep_mass",
-         "ranks": 12,
+         "formation": "cav_line",
+         "ranks": 5,
          "motivation": -0.1,
          "experience": 0.3
         }
@@ -706,7 +707,7 @@
        "name": "Rearguard mounted",
        "echelon": "regiment",
        "leader": {
-        "name": "Count of Marle",
+        "name": "Mounted rearguard captain",
         "skill": 0.3,
         "aggression": 0.5,
         "initiative": 0.2,
