@@ -336,9 +336,38 @@ one still fleeing. All three pursue at default. Depth across all six
 companies is now **850.4 m in the trial versus 716.2 m at default**.
 The trial's invariant log reports no violations in 1350 ticks. The
 separate `phys_facing` checkpoint fails in both runs (1.950 in the
-trial, 1.714 at default). Neither army has broken by the cutoff. The
-trial corrects the direction of the withdrawal, but the later army
-break, winner and full-battle fidelity remain untested.
+trial, 1.714 at default). Neither army has broken by the cutoff.
+
+### Seed 3 through battle end
+
+At `e17ea63`, repeat the trial command without `--until`, once with
+`withdraw_slot_k=0` and once with `1`. For each setting use the same
+`BSIM_TUNE` with `battlesim eval scenarios/cowpens.json --runs 1 --seed0 2 --json`.
+Both full replays match their respective short snapshots through 2700 s.
+Neither records a hard violation or an invariant failure in 2700 ticks.
+
+| Measure | Default (0) | Trial (1) |
+|---|---:|---:|
+| British army breaks (s) | 3690 | 3720 |
+| American army breaks (s) | Never | 4410 |
+| Winner | US | US |
+| Fidelity | 70.49 | 67.49 |
+| Howard depth at 5400 s | 898.9 m (5 present) | 366.9 m (3 present) |
+
+British Legion infantry 1 is already charging Maryland/Delaware 1 at
+2390 s in both runs. At default they enter melee at 2404 s. In the
+trial the company turns away to withdraw. At 2420 s it is still steady
+with 97 men and morale 0.93. At 2422 s `broke_before_contact` sends
+it routing with the same 97 men and morale 0.20. It leaves at 2810 s.
+The two Virginia right companies break at 3014 and 3044 s. By 3060 s
+only about 262 of Howard's original 591 men are still fighting.
+`howard_holds` fails, costing 2.86 points, while `k_bayonet` gains 1.03.
+
+The trial's smaller final depth reflects the three departures. The
+default's absent company, Maryland/Delaware 2, was last seen steady
+in pursuit. The US wins the trial under `first_break_k` because Britain
+breaks first. This seed shows a better initial withdrawal and a
+3.00-point fidelity loss. It gives no basis for enabling the trial by default.
 
 ### While a replacement order is being processed
 
