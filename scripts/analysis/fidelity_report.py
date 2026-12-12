@@ -8,9 +8,14 @@ Input: any mix of
 Chunks for the same battle must use disjoint seeds and matching scoring and measurements.
 Means use runs or observed counts. Older JSON without observation counts uses run weighting
 over the chunks reporting each component. Chunk medians cannot recover a pooled median.
+BSIM_EVAL_INV=1 supplies separate every-tick invariant counts for each seed.
+Missing or null counts leave those runs outside the reported coverage.
 
 Usage:
-  fidelity_report.py INPUT... [--vs BASE_INPUT...] [--title T] [--top K] [--real-only] > report.md
+  fidelity_report.py INPUT... [--vs BASE_INPUT...] [--allow-partial] [--title T] [--top K] [--real-only] > report.md
+
+Comparisons require matching battle sets. --allow-partial compares only the shared
+battles and lists the exclusions. All paired battles must still use matching seeds and checks.
 
 Per battle: the aspect bars (closeness per aspect, its weight and the points it costs), the
 checkpoints that cost the most points with what the run did, the commands that cost the most,
@@ -102,7 +107,10 @@ def components(parts, key):
         value = weighted(pairs)
         if value is not None:
             values[k] = value
-        if all(counts in r for r, _ in parts):
+        if all(k in r.get(counts, {}) for r, _ in parts):
+            totals[k] = sum(n for _, n in pairs)
+        elif key == 'disp_z' and all(counts in r for r, _ in parts):
+            # Commands may appear with different sets of observed keyframes.
             totals[k] = sum(n for v, n in pairs if v is not None)
     return {key: values, **({counts: totals} if totals else {})}
 
@@ -151,6 +159,27 @@ def merge_command(name, parts, runs):
         else:
             row['phys'][key] = sum(r.get('phys', {}).get(key, 0) * n for r, n in parts) / runs
     return row
+
+
+def validate_invariants(b):
+    """Count each checked seed once, even if its violation count is zero."""
+    rows = b.get('invariant_violations')
+    if rows is None:
+        return
+    if not isinstance(rows, list) or len(rows) > b['runs']:
+        raise ValueError(f"{b['scenario']}: invalid invariant_violations coverage")
+    seen = set()
+    start = b.get('seed0')
+    if start is not None and (type(start) is not int or start < 0):
+        raise ValueError(f"{b['scenario']}: invalid seed0 for invariant checks")
+    for row in rows:
+        seed = row.get('seed') if isinstance(row, dict) else None
+        if type(seed) is not int or not 0 < seed < 2**64 or seed in seen or (
+                start is not None and not start < seed <= start + b['runs']):
+            raise ValueError(f"{b['scenario']}: invalid or duplicate invariant seed {seed}")
+        if type(row.get('violations')) is not int or not 0 <= row['violations'] < 2**64:
+            raise ValueError(f"{b['scenario']}: invalid invariant count for seed {seed}")
+        seen.add(seed)
 
 
 def merge_chunks(name, chunks):
@@ -218,6 +247,8 @@ def merge_chunks(name, chunks):
     result['physical'] = dict(physical)
     hard = ('overlap', 'xcross', 'enemy_in', 'rout_thru', 'teleport')
     result['hard_violations'] = {key: physical[key] for key in hard if physical[key] > 0}
+    # Retain the individual observations across gaps and unchecked chunks.
+    result['invariant_violations'] = [r for b in chunks for r in b.get('invariant_violations') or []] or None
     return result
 
 
@@ -225,8 +256,19 @@ def merge(battles):
     """Pool disjoint eval chunks, retaining only statistics the report can reconstruct."""
     by = collections.defaultdict(list)
     for b in battles:
-        if not isinstance(b.get('runs'), int) or b['runs'] <= 0:
+        if type(b.get('runs')) is not int or b['runs'] <= 0:
             raise ValueError(f"{b['scenario']}: expected a positive run count")
+        if 'seed0' in b and (type(b['seed0']) is not int or b['seed0'] < 0 or b['seed0'] + b['runs'] >= 2**64):
+            raise ValueError(f"{b['scenario']}: invalid seed0 or run range")
+        validate_invariants(b)
+        for c in b.get('checkpoints', []):
+            counts = c.get('z_n', {})
+            if not isinstance(counts, dict) or any(type(n) is not int or not 0 <= n <= b['runs'] for n in counts.values()):
+                raise ValueError(f"{b['scenario']}: invalid observation counts for {c['id']}")
+            d = c.get('position_error_m')
+            if d and (any(type(d.get(k)) is not int or d[k] < 0 for k in ('observed', 'missing'))
+                      or d['observed'] + d['missing'] != b['runs'] or counts.get('relation', 0) > d['observed']):
+                raise ValueError(f"{b['scenario']}: inconsistent position coverage for {c['id']}")
         by[b['scenario']].append(b)
     if len({b.get('scoring_version') for rows in by.values() for b in rows}) > 1:
         raise ValueError('cannot mix scoring_version values in one report')
@@ -255,8 +297,13 @@ def fmt_z(z, counts, runs):
     for k in sorted(z.keys() | counts.keys()):
         value = '%.2f' % abs(z[k]) if k in z else '–'
         coverage = f" ({counts[k]}/{runs})" if k in counts and counts[k] != runs else ''
-        labels.append(f'{k} {value}{coverage}')
+        label = 'map (unscored)' if k == 'map' else k
+        labels.append(f'{label} {value}{coverage}')
     return ', '.join(labels)
+
+
+def relational(c):
+    return isinstance((c.get('test') or {}).get('relation'), dict)
 
 
 def measured(c):
@@ -266,8 +313,34 @@ def measured(c):
     if d:
         if not d['observed']:
             return 'No positions observed'
-        return 'Mean %.1f m, max %.1f m (seed %s), %d missing' % (d['mean'], d['max'], d['worst_seed'], d['missing'])
+        label = 'Unscored map distance, mean' if relational(c) else 'Mean'
+        return '%s %.1f m, max %.1f m (seed %s), %d missing' % (label, d['mean'], d['max'], d['worst_seed'], d['missing'])
     return '–'
+
+
+def invariant_summary(battles):
+    """Keep the full invariant audit separate from the score's sampled flags."""
+    checked = failed = total = runs = 0
+    details = []
+    for b in battles:
+        rows = b.get('invariant_violations') or []
+        runs += b['runs']
+        checked += len(rows)
+        failures = sorted((r['seed'], r['violations']) for r in rows if r['violations'])
+        if failures:
+            failed += len(failures)
+            total += sum(count for _, count in failures)
+            seeds = ', '.join(f'seed {seed} ({count})' for seed, count in failures)
+            details.append(f"- **{b['scenario']}** — {seeds}")
+    summary = f'Every-tick invariant checks covered {checked}/{runs} runs.'
+    if failed:
+        summary += f" **{failed} failed** with {total} violation{'s' if total != 1 else ''}."
+        summary += ' Counts appear beside each failing seed.\n\n' + '\n'.join(details)
+    elif checked:
+        summary += ' No violations occurred in the checked runs.'
+    else:
+        summary += ' Run eval with `BSIM_EVAL_INV=1` to record these checks.'
+    return summary
 
 
 def battle_section(b, top):
@@ -291,8 +364,10 @@ def battle_section(b, top):
         L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (a['aspect'], a['closeness'], bar(a['closeness']), ('%g' % a['weight']) if abs(ws - a['weight']) < 1e-6 else '%.2g (%g)' % (a['weight'], ws), a.get('n', 0), a['points_lost']))
     L.append('')
     if b.get('hard_violations'):
-        L.append('**Physical invariants violated** (mean per run): ' + ', '.join('%s %.1f' % kv for kv in sorted(b['hard_violations'].items())) + '.')
+        L.append('**Sampled hard flags per run** — ' + ', '.join('%s %.3g' % kv for kv in sorted(b['hard_violations'].items())) + '.')
         L.append('')
+    L.append(invariant_summary([b]))
+    L.append('')
     if b.get('chunks') and any('measured' not in c for c in b['checkpoints']):
         L.append('Top issues by points lost. Chunk summaries omit the combined median. Position errors use observed runs.')
     else:
@@ -307,25 +382,41 @@ def battle_section(b, top):
     L.append('')
     cmds = [c for c in b.get('commands', []) if c['points_lost'] > 0.05 or c.get('phys_hard', 0) > 0]
     if cmds:
-        L.append('Commands (mean z over their keyframes; hard = physical-invariant violations per run by their bodies):')
+        L.append('Commands show mean z over their keyframes and sampled hard flags per run attributed to their bodies.')
         L.append('')
-        L.append('| command | pts | pos | facing | front | depth | contact | hard | facing away |')
-        L.append('|---|---|---|---|---|---|---|---|---|')
+        components = ['pos', 'facing', 'front', 'depth']
+        if any(c.get('disp_z', {}).get('relation') is not None for c in cmds[:8]):
+            components.insert(1, 'relation')
+        L.append('| command | pts | ' + ' | '.join(components) + ' | contact | sampled hard / run | facing away |')
+        L.append('|' + '---|' * (5 + len(components)))
         f = lambda v: '-' if v is None else '%.2f' % abs(v)
         for c in cmds[:8]:
             d = c.get('disp_z', {})
             fa = c.get('phys', {}).get('facing')
-            L.append('| %s | %.1f | %s | %s | %s | %s | %s | %.1f | %s |' % (c['command'], c['points_lost'], f(d.get('pos')), f(d.get('facing')), f(d.get('front')), f(d.get('depth')), f(c.get('contact_z')), c.get('phys_hard', 0), '-' if fa is None else '%.0f%%' % (100 * fa)))
+            values = ' | '.join(f(d.get(key)) for key in components)
+            L.append('| %s | %.1f | %s | %s | %.3g | %s |' % (c['command'], c['points_lost'], values, f(c.get('contact_z')), c.get('phys_hard', 0), '-' if fa is None else '%.0f%%' % (100 * fa)))
         L.append('')
     return '\n'.join(L)
 
 
 def position_section(battles):
-    """Report distances on observed positions, and missing cases in the denominator."""
-    rows = []
+    """Keep map distances for relational checks separate from absolute position errors."""
+    rows, relations = [], []
     for name, battle in sorted(battles.items()):
-        positions = [(c['id'], c['position_error_m']) for c in battle['checkpoints']
-                     if c.get('position_error_m') and c['aspect'] != 'setup']
+        positions = []
+        for c in battle['checkpoints']:
+            if c['aspect'] == 'setup':
+                continue
+            d = c.get('position_error_m')
+            if relational(c):
+                n = c.get('z_n', {}).get('relation')
+                observed = f"{n}/{battle['runs']}" if n is not None else 'unknown'
+                missing = d['missing'] if d else '–'
+                unavailable = d['observed'] - n if d and n is not None else '–'
+                distances = f"{d['mean']:.1f} | {d['max']:.1f}" if d and d['observed'] else '– | –'
+                relations.append(f"| {name} | `{c['id']}` | {observed} | {missing} | {unavailable} | {distances} |")
+            elif d:
+                positions.append((c['id'], d))
         if not positions:
             continue
         observed = sum(d['observed'] for _, d in positions)
@@ -338,14 +429,21 @@ def position_section(battles):
         else:
             fields = '– | – | – | –'
         rows.append(f'| {name} | {observed}/{observed + missing} | {missing} | {fields} |')
-    if not rows:
-        return []
-    return ['### Position errors', '',
-            'Each command or leader checkpoint contributes once per run. Setup is excluded. '
-            'Mean and maximum distance use observed locations only. '
-            'Missing locations receive zero position credit. Compare distances with the source uncertainty for that battle.',
-            '', '| battle | observed / expected | missing | mean (m) | max (m) | largest error | seed |',
-            '|---|---|---|---|---|---|---|', *rows, '']
+    lines = []
+    if rows:
+        lines.extend(['### Position errors', '',
+                      'Each absolute position checkpoint contributes once per run. Setup is excluded. '
+                      'Mean and maximum distance use observed locations only. Missing locations receive zero position credit.',
+                      '', '| battle | observed / expected | missing | mean (m) | max (m) | largest error | seed |',
+                      '|---|---|---|---|---|---|---|', *rows, ''])
+    if relations:
+        lines.extend(['### Relational positions', '',
+                      'These checks score a spatial relation or sector. Distances to the original map coordinates are '
+                      'unscored diagnostics for observed locations. A missing relation with a known location can mean '
+                      'a missing reference or only fugitives remaining on either side.',
+                      '', '| battle | checkpoint | relation observed / expected | missing subject | located but relation unavailable | map mean (m) | map max (m) |',
+                      '|---|---|---|---|---|---|---|', *relations, ''])
+    return lines
 
 
 def suite_section(B, top):
@@ -376,12 +474,16 @@ def suite_section(B, top):
         lo, hi = min(x[1] for x in v), max(x[1] for x in v)
         L.append('| %s | %.1f | `%s` | %s | %d | %.1f |' % (k, m, bar(m), ('%.2g' % lo) if lo == hi else '%.2g-%.2g' % (lo, hi), len(v), sum(x[2] for x in v) / len(v)))
     L.append('')
-    L.append('| battle | fidelity | old score | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | hard violations / run |')
+    L.append(invariant_summary(sorted(B.values(), key=lambda b: b['scenario'])))
+    L.append('')
+    L.append('Scored physical checks sample overlaps, crossings and interpenetrations once per minute and teleports every tick. A crossing can also count as an overlap.')
+    L.append('')
+    L.append('| battle | fidelity | old score | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | sampled hard flags / run |')
     L.append('|---|---|---|' + '---|' * len([k for k in ASPECT_ORDER if k in asp]) + '---|')
     for name, b in sorted(B.items(), key=lambda kv: -kv[1]['fidelity']):
         a = {x['aspect']: x['closeness'] for x in b['aspects']}
         hv = sum(b.get('hard_violations', {}).values())
-        L.append('| %s | %.1f | %.1f | ' % (name, b['fidelity'], old_score(b)) + ' | '.join('%.0f' % a[k] if k in a else '-' for k in ASPECT_ORDER if k in asp) + ' | %.0f |' % hv)
+        L.append('| %s | %.1f | %.1f | ' % (name, b['fidelity'], old_score(b)) + ' | '.join('%.0f' % a[k] if k in a else '-' for k in ASPECT_ORDER if k in asp) + ' | %.3g |' % hv)
     L.append('')
     L.extend(position_section(B))
     allc = [(c['points_lost'], n, c) for n, b in B.items() for c in b['checkpoints']]
@@ -396,7 +498,53 @@ def suite_section(B, top):
     return '\n'.join(L)
 
 
-def compare_section(B, V, label):
+def observation_counts(c):
+    """Some absolute position checks report a distance without a z component."""
+    counts = dict(c.get('z_n', {}))
+    if c.get('position_error_m'):
+        counts.setdefault('map' if relational(c) else 'pos', c['position_error_m']['observed'])
+    if relational(c):
+        counts.setdefault('relation', None)
+    for key in c.get('z', {}):
+        counts.setdefault(key, None)
+    return counts
+
+
+def comparison_notes(name, base, variant, checks):
+    notes = []
+    runs = base['runs']
+    if not base.get('scoring_version'):
+        notes.append('**Unverified** — both reports lack a scoring version.')
+    before, after = [{r['seed']: r['violations'] for r in b.get('invariant_violations') or []}
+                     for b in (base, variant)]
+    if len(before) != runs or len(after) != runs:
+        notes.append(f'**Unverified** — every-tick checks covered {len(before)}/{runs} base and '
+                     f'{len(after)}/{runs} variant runs. Paired seeds total {len(before.keys() & after.keys())}.')
+    for seed, count in sorted(after.items()):
+        if not count:
+            continue
+        detail = f"seed {seed} ({count} violation{'s' if count != 1 else ''})"
+        if before.get(seed) == 0:
+            notes.append(f'**New invariant failure** on {detail}.')
+        elif seed not in before:
+            notes.append(f'Invariant failure on {detail}. The base was unchecked.')
+        elif count > before[seed]:
+            notes.append(f'Invariant violations increased on seed {seed} from {before[seed]} to {count}.')
+        else:
+            notes.append(f'Invariant failure persists on {detail}.')
+    for cid, ((b, _), (v, _)) in sorted(checks.items()):
+        bc, vc = observation_counts(b), observation_counts(v)
+        for key in sorted(bc.keys() | vc.keys()):
+            old, new = bc.get(key), vc.get(key)
+            if old is None or new is None:
+                notes.append(f'**Unverified** — `{cid}` lacks {key} observation counts.')
+            elif new < old:
+                component = 'map position (diagnostic)' if key == 'map' else key
+                notes.append(f'**Lost observation coverage** for `{cid}` {component} from {old}/{runs} to {new}/{runs}.')
+    return [f'- **{name}** — {note}' for note in notes]
+
+
+def compare_section(B, V, label, allow_partial=False):
     def ranges(row):
         if 'seed_ranges' in row:
             return row['seed_ranges']
@@ -406,8 +554,16 @@ def compare_section(B, V, label):
 
     L = ['## Comparison: %s' % label, '']
     common = sorted(B.keys() & V.keys())
+    if B.keys() != V.keys():
+        missing = ', '.join(sorted(B.keys() - V.keys())) or 'none'
+        extra = ', '.join(sorted(V.keys() - B.keys())) or 'none'
+        detail = f'Base only ({missing}). Variant only ({extra}).'
+        if not allow_partial:
+            raise ValueError(f'comparison needs matching battle sets. {detail} Use --allow-partial to compare shared battles.')
+        L.extend([f'**Unverified partial comparison** over {len(common)} shared battles. {detail}', ''])
     if not common:
         raise ValueError('no shared battles for comparison')
+    notes = []
     L.append('| battle | base | variant | delta | base (old score) | variant (old score) | delta (old) | delta contact | delta physical |')
     L.append('|---|---|---|---|---|---|---|---|---|')
     sd = so = 0.0
@@ -419,7 +575,8 @@ def compare_section(B, V, label):
             raise ValueError(f'{k}: comparison needs matching seed ranges')
         pair = [(b, b['runs']), (v, v['runs'])]
         group_rows(pair, 'aspects', 'aspect', ASPECT_FIELDS)
-        group_rows(pair, 'checkpoints', 'id', CHECK_FIELDS)
+        checks = group_rows(pair, 'checkpoints', 'id', CHECK_FIELDS)
+        notes.extend(comparison_notes(k, b, v, checks))
         ab = {a['aspect']: a['closeness'] for a in b['aspects']}
         av = {a['aspect']: a['closeness'] for a in v['aspects']}
         d, do = v['fidelity'] - b['fidelity'], old_score(v) - old_score(b)
@@ -428,6 +585,8 @@ def compare_section(B, V, label):
         L.append('| %s | %.1f | %.1f | %+.1f | %.1f | %.1f | %+.1f | %+.1f | %+.1f |' % (k, b['fidelity'], v['fidelity'], d, old_score(b), old_score(v), do, av.get('contact', 0) - ab.get('contact', 0), av.get('physical', 0) - ab.get('physical', 0)))
     L.append('| **sum** | | | **%+.1f** | | | **%+.1f** | | |' % (sd, so))
     L.append('')
+    if notes:
+        L.extend(['Review these changes before interpreting a score gain.', '', *notes, ''])
     asp = sorted({a['aspect'] for k in common for a in B[k]['aspects']}, key=lambda a: ASPECT_ORDER.index(a) if a in ASPECT_ORDER else 99)
     L.append('| aspect | base mean | variant mean | delta |')
     L.append('|---|---|---|---|')
@@ -445,6 +604,7 @@ def main():
     top = 10
     title = 'Fidelity breakdown'
     real_only = '--real-only' in args
+    allow_partial = '--allow-partial' in args
     ins, vs, cur = [], [], None
     i = 0
     while i < len(args):
@@ -453,7 +613,7 @@ def main():
             top = int(args[i + 1]); i += 2; continue
         if a == '--title':
             title = args[i + 1]; i += 2; continue
-        if a == '--real-only':
+        if a in ('--real-only', '--allow-partial'):
             i += 1; continue
         if a == '--vs':
             cur = vs; i += 1; continue
@@ -469,9 +629,11 @@ def main():
         sys.exit('no eval JSON found (use battlesim eval --json, or BSIM_EVAL_JSON=1)')
     out = ['# %s' % title, '']
     out.append(suite_section(B, top))
-    if vs:
+    if '--vs' in args:
+        if not vs:
+            raise ValueError('--vs requires at least one baseline input')
         V = load(vs)
-        out.append(compare_section(V, B, 'inputs against --vs (delta = inputs - vs)'))
+        out.append(compare_section(V, B, 'inputs against --vs (delta = inputs - vs)', allow_partial))
     out.append('## Battles')
     out.append('')
     for k, b in sorted(B.items(), key=lambda kv: kv[1]['fidelity']):

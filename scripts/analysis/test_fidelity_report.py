@@ -76,6 +76,56 @@ class FidelityReport(unittest.TestCase):
         self.assertEqual(result['constant_share'], 40)
         self.assertEqual(report.merge([chunks[0]])['battle'], chunks[0])
 
+    def test_invariant_checks_distinguish_legacy_null_and_observed_zeros(self):
+        unchecked = [chunk(), dict(chunk(1), invariant_violations=None)]
+        battle = report.merge(unchecked)['battle']
+        text = report.battle_section(battle, 1)
+        self.assertIn('covered 0/2 runs', text)
+        self.assertNotIn('No violations', text)
+        clean = dict(chunk(2), invariant_violations=[dict(seed=3, violations=0)])
+        battle = report.merge([clean, *unchecked])['battle']
+        text = report.battle_section(battle, 1)
+        self.assertIn('covered 1/3 runs', text)
+        self.assertIn('No violations occurred in the checked runs', text)
+        self.assertIn('Sampled hard flags per run', text)
+        self.assertIn('overlap 0.667', text)
+
+    def test_invariant_failures_keep_seed_ids_across_gaps_and_battles(self):
+        a = dict(chunk(0, 2), invariant_violations=[dict(seed=2, violations=3), dict(seed=1, violations=0)])
+        b = dict(chunk(9), invariant_violations=[dict(seed=10, violations=1)])
+        other = dict(chunk(0, 2), scenario='other', invariant_violations=[dict(seed=2, violations=5)])
+        battles = report.merge([other, b, a])
+        text = report.suite_section(battles, 1)
+        self.assertIn('covered 4/5 runs', text)
+        self.assertIn('3 failed** with 9 violations', text)
+        self.assertIn('**battle** — seed 2 (3), seed 10 (1)', text)
+        self.assertIn('**other** — seed 2 (5)', text)
+        self.assertNotIn('seed 1 (0)', text)
+        self.assertIn('sampled hard flags / run', text)
+        text = report.battle_section(battles['battle'], 1)
+        self.assertIn('covered 3/3 runs', text)
+        self.assertIn('2 failed** with 4 violations', text)
+        self.assertNotIn('seed 2 (5)', text)
+
+    def test_rare_sampled_flags_remain_visible_without_every_tick_checks(self):
+        battle = dict(chunk(0, 100), hard_violations={'overlap': 0.01})
+        battle['commands'][0]['phys_hard'] = 0.01
+        text = report.battle_section(battle, 1)
+        self.assertIn('overlap 0.01', text)
+        self.assertIn('| 0.01 |', text)
+        suite = report.suite_section(report.merge([battle]), 1)
+        self.assertIn('covered 0/100 runs', suite)
+        self.assertIn('| 0.01 |', suite)
+
+    def test_invalid_invariant_observations_are_rejected_before_pooling(self):
+        row = dict(seed=2, violations=0)
+        for rows in (row, [None], [row, row], [row] * 3, [dict(row, seed=1)],
+                     [dict(row, seed=4)], [dict(row, seed=True)], [dict(seed=2)],
+                     [dict(row, violations=False)], [dict(row, violations=-1)],
+                     [dict(row, violations=2**64)]):
+            with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, 'invariant'):
+                report.merge([dict(chunk(1, 2), invariant_violations=rows)])
+
     def test_duplicate_seeds_or_incompatible_measurements_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'overlapping'):
             report.merge([chunk(2, 3), chunk(0, 3)])
@@ -103,11 +153,92 @@ class FidelityReport(unittest.TestCase):
     def test_comparison_pairs_battles_and_allows_matching_seeds(self):
         base = report.merge([chunk(), dict(chunk(3), scenario='other')])
         variant = report.merge([chunk()])
-        text = report.compare_section(base, variant, 'same seeds')
+        with self.assertRaisesRegex(ValueError, 'matching battle sets.*other'):
+            report.compare_section(base, variant, 'incomplete')
+        text = report.compare_section(base, variant, 'same seeds', allow_partial=True)
+        self.assertIn('Unverified partial comparison', text)
+        self.assertIn('Base only (other)', text)
         self.assertIn('| disposition | 25.0 | 25.0 | +0.0 |', text)
         variant['battle']['scoring_version'] = 'different'
         with self.assertRaisesRegex(ValueError, 'scoring_version'):
-            report.compare_section(base, variant, 'mixed versions')
+            report.compare_section(base, variant, 'mixed versions', allow_partial=True)
+
+    def test_comparison_flags_component_losses_and_pairs_invariants_by_seed(self):
+        base, variant = chunk(5, 3), chunk(5, 3)
+        for battle in (base, variant):
+            battle['scoring_version'] = 'historical-v3'
+            battle['checkpoints'][0]['test'] = dict(relation=dict(reference='reserve'))
+        base['checkpoints'][0]['z_n'].update(facing=2, relation=1)
+        variant['checkpoints'][0]['z_n'].update(facing=1, relation=0)
+        base['invariant_violations'] = [dict(seed=7, violations=1), dict(seed=6, violations=0)]
+        variant['invariant_violations'] = [dict(seed=6, violations=2), dict(seed=8, violations=3)]
+        text = report.compare_section(report.merge([base]), report.merge([variant]), 'paired')
+        self.assertIn('Unverified', text)
+        self.assertIn('2/3 base and 2/3 variant runs. Paired seeds total 1.', text)
+        self.assertIn('New invariant failure** on seed 6 (2 violations)', text)
+        self.assertNotIn('New invariant failure** on seed 8', text)
+        self.assertIn('The base was unchecked', text)
+        self.assertIn('Lost observation coverage** for `line` facing from 2/3 to 1/3', text)
+        self.assertIn('Lost observation coverage** for `line` relation from 1/3 to 0/3', text)
+
+    def test_comparison_distinguishes_complete_and_missing_coverage(self):
+        a = dict(chunk(), invariant_violations=[dict(seed=1, violations=0)])
+        b = dict(chunk(), invariant_violations=[dict(seed=1, violations=0)])
+        text = report.compare_section(report.merge([a]), report.merge([b]), 'complete')
+        self.assertNotIn('Unverified', text)
+        self.assertNotIn('invariant failure', text)
+        del b['checkpoints'][0]['z_n']['facing']
+        text = report.compare_section(report.merge([a]), report.merge([b]), 'missing counts')
+        self.assertIn('Unverified** — `line` lacks facing observation counts', text)
+
+    def test_rejects_inconsistent_component_or_map_coverage(self):
+        for key, value in [('facing', True), ('pos', -1), ('relation', 2), ('pos', 3)]:
+            battle = chunk(0, 2)
+            battle['checkpoints'][0]['z_n'][key] = value
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, 'coverage|counts'):
+                report.merge([battle])
+
+    def test_relational_diagnostics_separate_reference_and_subject_coverage(self):
+        a, b = chunk(), chunk(1, 2)
+        for battle in (a, b):
+            battle['scoring_version'] = 'historical-v3'
+            point = battle['checkpoints'][0]
+            point['test'] = dict(relation=dict(kind='near', reference='reserve', within_m=100))
+            point['z']['map'] = point['z'].pop('pos')
+            point['z_n']['map'] = point['z_n'].pop('pos')
+            point['z_n']['relation'] = int(battle is a)
+        a['checkpoints'][0]['z']['relation'] = 0.25
+        a['commands'][0]['disp_z']['relation'] = 0.25
+        a['commands'][0]['disp_z_n']['relation'] = 1
+        b['commands'][0]['disp_z_n']['relation'] = 0
+        merged = report.merge([a, b])
+        text = report.suite_section(merged, 2)
+        self.assertIn('unscored diagnostics', text)
+        self.assertIn('missing reference or only fugitives', text)
+        self.assertIn('| battle | `line` | 1/3 | 1 | 1 | 10.0 | 20.0 |', text)
+        self.assertNotIn('### Position errors', text)
+        self.assertIn('Unscored map distance, mean 10.0 m', text)
+        detail = report.battle_section(merged['battle'], 2)
+        self.assertIn('map (unscored) 1.00 (2/3)', detail)
+        self.assertIn('| pos | relation | facing |', detail)
+        self.assertIn('relation 0.25 (1/3)', detail)
+        del b['checkpoints'][0]['z_n']['relation']
+        unknown = report.merge([a, b])
+        self.assertIn('| `line` | unknown | 1 | – |', report.suite_section(unknown, 2))
+        self.assertIn('lacks relation observation counts', report.compare_section(merged, unknown, 'missing count'))
+        a['checkpoints'][0]['test']['relation'] = None
+        self.assertIn('### Position errors', report.suite_section(report.merge([a]), 2))
+
+    def test_cli_requires_opt_in_for_different_battles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a, b = [Path(directory) / name for name in ('base.json', 'variant.json')]
+            a.write_text(json.dumps(dict(battles=[chunk()])))
+            b.write_text(json.dumps(dict(battles=[chunk(), dict(chunk(), scenario='extra')])))
+            cli = [sys.executable, report.__file__, b, '--vs', a]
+            rejected = subprocess.run(cli, capture_output=True, text=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn('Variant only (extra)', rejected.stderr)
+            self.assertIn('Unverified partial comparison', subprocess.check_output(cli + ['--allow-partial'], text=True))
 
     def test_suite_separates_setup_and_missing_locations(self):
         a, b = chunk(0, 3), chunk(2)
@@ -134,10 +265,16 @@ class FidelityReport(unittest.TestCase):
     def test_cli_combines_documents_and_eval_lines(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
-            (path / 'one.json').write_text(json.dumps(dict(battles=[chunk()])))
-            (path / 'three.log').write_text('EVAL_JSON ' + json.dumps(chunk(1, 3)))
+            one = dict(chunk(), invariant_violations=None)
+            three = dict(chunk(1, 3), invariant_violations=[
+                dict(seed=seed, violations=int(seed == 3)) for seed in range(2, 5)])
+            (path / 'one.json').write_text(json.dumps(dict(battles=[one])))
+            (path / 'three.log').write_text('EVAL_JSON ' + json.dumps(three))
             cli = [sys.executable, report.__file__, directory]
             text = subprocess.check_output(cli, text=True)
+            self.assertIn('covered 3/4 runs', text)
+            self.assertIn('1 failed** with 1 violation.', text)
+            self.assertIn('seed 3 (1)', text)
             self.assertIn('75.0%', text)
             self.assertIn('pos 1.00 (2/4)', text)
             self.assertIn('Mean 10.0 m', text)
