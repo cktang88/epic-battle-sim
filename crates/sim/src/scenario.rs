@@ -700,6 +700,9 @@ pub struct ScriptEntry {
 pub enum Condition {
     /// Zone controlled by side.
     ZoneHeld { zone: String, side: String },
+    /// The named force has secured the position. Its side must control
+    /// it now and the given share of its original men must be standing in it.
+    ZoneSecured { zone: String, command: String, #[serde(default = "half")] frac: f32 },
     /// Command's strength (fraction of initial men present & not routed) below value.
     StrengthBelow { command: String, frac: f32 },
     /// Command has (mostly) routed/broken: fraction of its men routing >= frac.

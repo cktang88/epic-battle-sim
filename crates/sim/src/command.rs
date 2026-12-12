@@ -1298,6 +1298,14 @@ impl World {
                 let si = self.sides.iter().position(|s| &s.id == side).map(|x| x as i8).unwrap_or(-2);
                 self.zones.iter().any(|z| &z.id == zone && z.owner == si)
             }
+            Condition::ZoneSecured { zone, command, frac } => {
+                let Some(c) = ci(command) else { return false };
+                let Some(z) = self.zones.iter().find(|z| &z.id == zone) else { return false };
+                let cmd = &self.cmds[c];
+                let men: f32 = cmd.all_elements.iter().map(|&i| &self.els[i])
+                    .filter(|e| e.fighting() && z.shape.contains(e.pos)).map(|e| e.men).sum();
+                men > 0.0 && men >= cmd.men0 * frac && self.current_control(z) == Some(cmd.side as usize)
+            }
             Condition::StrengthBelow { command, frac } => ci(command).map(|c| 1.0 - self.cmd_routing_frac(c) - self.cmd_losses(c) / self.cmds[c].men0.max(1.0) * 0.0 < *frac).unwrap_or(false),
             Condition::Routed { command, frac } => ci(command)
                 .map(|c| {

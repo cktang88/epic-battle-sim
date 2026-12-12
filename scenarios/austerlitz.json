@@ -8632,12 +8632,12 @@
    "to": "vandamme",
    "from": "soult",
    "when": {
-    "zone_held": {
+    "zone_secured": {
      "zone": "staro_vinohrady",
-     "side": "fr"
+     "command": "vandamme"
     }
    },
-   "trigger_note": "Was routed col4 0.3, a threshold not in Stutterheim p. 107 [U] (adversarial review 2026-12-04: 0.1-0.5 gave 77.1-77.3, 0.9 75.2 at 16 seeds). Now the condition Stutterheim gives: 'The enemy, being once in possession of the heights, did not disturb this retreat' -- the French holding the Stare Vinohrady heights (zone staro_vinohrady), what Vandamme could see from them. 16 seeds 77.14 -> 77.80, fr 16/16.",
+   "trigger_note": "Stutterheim 1806 p. 107 [V] describes the French remaining near Pratzen once in possession of the heights. A past claim by a single battalion can survive renewed fighting. Require current French control of Stare Vinohrady and half of Vandamme's original strength standing there. The fraction and earliest dispatch time are reconstruction choices [U].",
    "order": {
     "kind": "move",
     "target": [
@@ -8648,7 +8648,7 @@
     "deploy": "line",
     "gap": 30
    },
-   "note": "Vandamme holds the Stare Vinohrady once the 4th Column is beaten, facing north-north-east toward the Russian Guard at Krzenowitz (bearing from the hill to the Guard's 07:00 station). Stutterheim 1806 p. 107 [V]: 'The fourth column marched upon Waschan ... The enemy, being once in possession of the heights, did not disturb this retreat, and remained near Pratzen'; pp. 109-111: the Grand Duke 'left the commanding heights on which he was posted, and advanced in line upon the enemy's columns'. Rapp, Memoirs pp. 61-62 [V]: the Guard's attack fell on 'a brigade, commanded by General Schinner'. Was: the 08:45 attack order stood, and Schiner's and Ferey's brigades followed the beaten column east to x 8600-9300 by 12:00."
+   "note": "Vandamme holds the Stare Vinohrady once his division has secured the heights, facing north-north-east toward the Russian Guard at Krzenowitz (bearing from the hill to the Guard's 07:00 station). Stutterheim 1806 p. 107 [V]: 'The fourth column marched upon Waschan ... The enemy, being once in possession of the heights, did not disturb this retreat, and remained near Pratzen'; pp. 109-111: the Grand Duke 'left the commanding heights on which he was posted, and advanced in line upon the enemy's columns'. Rapp, Memoirs pp. 61-62 [V]: the Guard's attack fell on 'a brigade, commanded by General Schinner'. Was: the 08:45 attack order stood, and Schiner's and Ferey's brigades followed the beaten column east to x 8600-9300 by 12:00."
   },
   {
    "at": "12:00",

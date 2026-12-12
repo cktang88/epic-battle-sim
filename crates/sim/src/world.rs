@@ -1099,6 +1099,12 @@ impl World {
             match c {
                 C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
                 C::EnemyLevel { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_level kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                C::ZoneSecured { zone, command, frac } => {
+                    if !w.cmd_ix.contains_key(command) || !w.zones.iter().any(|z| &z.id == zone) || !(*frac > 0.0 && *frac <= 1.0) {
+                        return Err(format!("script: zone_secured requires an existing zone and command and a fraction in (0, 1], got '{zone}', '{command}', {frac}"));
+                    }
+                    Ok(())
+                }
                 C::DepartedToward { command, enemy, observer, kind, frac } => {
                     let index = |id: &str| w.cmd_ix.get(id).copied().ok_or_else(|| format!("script: departed_toward unknown command '{id}'"));
                     let (a, b, o) = (index(command)?, index(enemy)?, index(observer)?);

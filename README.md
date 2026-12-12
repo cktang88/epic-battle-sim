@@ -543,6 +543,10 @@ collision.
    latched events). For example, `{"fought_with":{"command":"a","enemy":"b","on":"flank_or_rear"}}`
    remains true once a subordinate of a touches b on that face. The optional face refers to b.
    Contact is recorded every tick even when scripts are polled less often.
+   In [Austerlitz](scenarios/austerlitz.json), `zone_secured` requires both current
+   control (over 75% of the standing troops inside) and a fraction of the named
+   command's initial strength standing there (default 0.5). The ordinary
+   `zone_held` condition still reads the last owner of an empty or contested zone.
    In [Hydaspes](scenarios/hydaspes.json), `departed_toward` lets Coenus act on a visible
    departure by the Indian horse. At each poll it counts the men advancing beyond the
    initial line toward Alexander, visible to at least one standing observer behind them.

@@ -190,31 +190,35 @@ impl World {
         }
     }
 
+    /// An empty or contested zone retains its owner on the map. A local
+    /// decision to halt an advance needs evidence of control at this tick.
+    pub(crate) fn current_control(&self, zone: &Zone) -> Option<usize> {
+        let mut men = vec![0.0f32; self.sides.len()];
+        for e in &self.els {
+            if e.fighting() && zone.shape.contains(e.pos) {
+                men[e.side as usize] += e.men;
+            }
+        }
+        let total: f32 = men.iter().sum();
+        let (best, &m) = men.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap())?;
+        (total > 0.0 && m / total > 0.75).then_some(best)
+    }
+
     pub fn update_zones(&mut self) {
         for zi in 0..self.zones.len() {
-            let mut men = vec![0.0f32; self.sides.len()];
-            for e in &self.els {
-                if e.fighting() && self.zones[zi].shape.contains(e.pos) {
-                    men[e.side as usize] += e.men;
-                }
+            let Some(best) = self.current_control(&self.zones[zi]) else { continue };
+            let old = self.zones[zi].owner;
+            if old == best as i8 {
+                continue;
             }
-            let total: f32 = men.iter().sum();
-            if total > 0.0 {
-                let (best, &m) = men.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap()).unwrap();
-                if m / total > 0.75 {
-                    let old = self.zones[zi].owner;
-                    if old != best as i8 {
-                        if std::env::var("BSIM_DEBUG_ZONE").is_ok() {
-                            let who: Vec<String> = self.els.iter().filter(|e| e.active() && self.zones[zi].shape.contains(e.pos)).map(|e| format!("{}[s{} {:?} {:?} men {:.0}]", e.name, e.side, e.state, e.act, e.men)).collect();
-                            eprintln!("zone t={:.0} {} -> side {}: {:?}", self.t, self.zones[zi].id, best, who);
-                        }
-                        self.zones[zi].owner = best as i8;
-                        if old >= 0 {
-                            let (zid, sname) = (self.zones[zi].id.clone(), self.sides[best].name.clone());
-                            self.event("zone", best as i32, -1, -1, format!("{sname} take {zid}"));
-                        }
-                    }
-                }
+            if std::env::var("BSIM_DEBUG_ZONE").is_ok() {
+                let who: Vec<String> = self.els.iter().filter(|e| e.active() && self.zones[zi].shape.contains(e.pos)).map(|e| format!("{}[s{} {:?} {:?} men {:.0}]", e.name, e.side, e.state, e.act, e.men)).collect();
+                eprintln!("zone t={:.0} {} -> side {}: {:?}", self.t, self.zones[zi].id, best, who);
+            }
+            self.zones[zi].owner = best as i8;
+            if old >= 0 {
+                let (zid, sname) = (self.zones[zi].id.clone(), self.sides[best].name.clone());
+                self.event("zone", best as i32, -1, -1, format!("{sname} take {zid}"));
             }
         }
     }
