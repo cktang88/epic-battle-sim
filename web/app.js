@@ -810,11 +810,13 @@ function updateSidePanel() {
     const C = sideCol[i] || makeColor(0x888888);
     const men0 = Math.max(1, sd.men0), pc = (v) => (100 * Math.max(0, v) / men0).toFixed(2);
     const lost = sd.losses / men0;
+    const surrendered = Math.round(sd.surrendered ?? 0);
     return `<div class="sidecard"><div class="sh"><span class="sw" style="background:${css(C.fill)};border-color:${css(C.edge)}"></span><b>${sd.name}</b>${sd.broken_t != null ? '<span class="broken">BROKEN</span>' : ''}</div>
       <div class="sbar"><i style="width:${pc(men0 - sd.losses)}%;background:${css(C.fill)}"></i><i style="width:${pc(sd.killed)}%;background:#8e2a1f"></i><i style="width:${pc(sd.wounded)}%;background:#d0835a"></i><i style="width:${pc(sd.captured)}%;background:#8c8c8c"></i><i style="width:${pc(sd.dispersed)}%;background:#c9c1ae"></i></div>
       <div class="stats"><span>Engaged</span><b>${fmt(sd.men0)}</b><span>Losses</span><b>${(lost * 100).toFixed(1)}%</b>
       <span><i class="k" style="background:#8e2a1f"></i>Killed</span><b>${fmt(sd.killed)}</b><span><i class="k" style="background:#d0835a"></i>Wounded</span><b>${fmt(sd.wounded)}</b>
-      <span><i class="k" style="background:#8c8c8c"></i>Captured</span><b>${fmt(sd.captured)}</b><span><i class="k" style="background:#c9c1ae"></i>Dispersed</span><b>${fmt(sd.dispersed)}</b></div></div>`;
+      <span><i class="k" style="background:#8c8c8c"></i>Captured</span><b>${fmt(sd.captured)}</b><span><i class="k" style="background:#c9c1ae"></i>Dispersed</span><b>${fmt(sd.dispersed)}</b>
+      ${surrendered > 0 ? `<span class="capture-note">Of those captured, <b>${fmt(surrendered)}</b> surrendered</span>` : ''}</div></div>`;
   }).join('');
   $('sides').innerHTML = sides + (r.summary.winner ? `<div class="victory">Victory: ${r.summary.winner}</div>` : '');
   if (r.checks && r.checks.length) {

@@ -66,7 +66,7 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   near(fidelity, 50 + 25 / 2 + 25 / 6 + 25 / 24 + 25 * Math.exp(-0.5));
 });
 
-async function panelRenderer() {
+async function panelRenderer(section = 'checks') {
   // Run the private panel renderer without booting app.js's GPU and network setup.
   const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
   const panel = app.match(/^function updateSidePanel\(\) \{[\s\S]*?^\}/m);
@@ -76,9 +76,25 @@ async function panelRenderer() {
     runInNewContext(`(${panel[0]})()`, {
       summary, $: id => elements[id], selected: -1, sideCol: summary.summary.sides.map(() => ({})), css: () => '',
     });
-    return elements.checks.innerHTML;
+    return elements[section].innerHTML;
   };
 }
+
+test('the army panel includes surrenders within captured losses and keeps the same bar', async () => {
+  const render = await panelRenderer('sides');
+  const side = { name: 'Army', men0: 10000, losses: 3500, killed: 500, wounded: 750, captured: 2000, dispersed: 250 };
+  const panel = fields => render({ summary: { sides: [{ ...side, ...fields }] } });
+  const legacy = panel({});
+  assert.doesNotMatch(legacy, /surrendered|NaN|undefined/);
+  assert.equal(panel({ surrendered: 0 }), legacy);
+  const current = panel({ surrendered: 1234 });
+  assert.match(current, /Captured<\/span><b>2,000<\/b>/);
+  assert.match(current, /Of those captured, <b>1,234<\/b> surrendered/);
+  assert.match(current, /Losses<\/span><b>35\.0%<\/b>/);
+  const bar = html => html.match(/<div class="sbar">(.+?)<\/div>/)[1];
+  assert.equal(bar(current), bar(legacy));
+  assert.equal(bar(current).match(/<i /g).length, 5);
+});
 
 test('viewer scores relative positions independently of diagnostic map distances', { skip }, async () => {
   // The two stationary centres are 300 m apart. The first map point misses by
