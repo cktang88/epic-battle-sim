@@ -102,3 +102,22 @@ earlier withdrawal trigger.
   target (1185, 880). `dp_howard_charges` passed and `k_bayonet` failed.
   The 80 m position tolerance includes the original crest. Position and
   facing alone cannot establish a withdrawal followed by a charge.
+
+## Matched historical-v3.1 controls
+
+Each row uses the same final checkpoints and seeds 1–4. All twelve runs
+give the Americans the win and pass every-tick invariants. The mean gaps
+below are measured against the original plotted points in metres. The
+British position now scores distance relative to Howard.
+
+| Orders | Fidelity | Howard at 07:55 | British line at 07:35 | Bayonet window passes |
+|---|---:|---:|---:|---:|
+| Original | 70.72 | 445.7 | 596.4 | 1/4 |
+| Re-form in line | 71.42 | 380.2 | 694.4 | 2/4 |
+| Also require proximity to an arrived company | 73.48 | 156.6 | 703.0 | 2/4 |
+
+The 2.76-point gain over the original shrinks to 0.92 when retaining only
+grade A historical checks. The British line fails its relative position
+in every run. The militia and pursuing dragoons have no recorded melee
+in any of the four revised runs. The [paired video](cowpens_video.md)
+explains the distinction between nearby enemies, movement and a charge.
