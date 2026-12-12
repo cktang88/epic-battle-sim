@@ -190,6 +190,9 @@ pub extern "C" fn sim_ended() -> i32 {
     with(|st| st.w.ended as i32).unwrap_or(1)
 }
 
+/// One row per element. Use render_stride() for the number of floats.
+/// +12 is action, +25 target, +26 whether the element fired on the last
+/// simulated tick (the same signal as bit 9 of a figure's flags).
 #[no_mangle]
 pub extern "C" fn render_elements() -> *const f32 {
     with(|st| {
@@ -357,7 +360,7 @@ pub extern "C" fn summary_json() -> *const u8 {
         let checks = st.w.evaluate();
         let mut report = serde_json::json!({"summary": st.w.summary(), "checks": checks, "clock": st.w.clock_str(st.w.t)});
         // Preserve the live summary and compute the final score only once all
-        // historical times have elapsed. Render buffer layouts are unchanged.
+        // historical times have elapsed.
         if st.w.ended {
             let points = checkpoint_weight_points(&st.w.grading, &checks);
             let fidelity = weighted_fidelity(&points, checks.iter().map(battlesim::CheckResult::closeness));
