@@ -404,6 +404,33 @@ python3 scripts/analysis/fidelity_report.py eval.json --real-only > report.md
 python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-only   # A/B by aspect
 ```
 
+For a visual check, record the actual trajectory that supplies the score.
+The following example runs two scenarios sequentially and creates a small
+offline viewer. Using `scenarios/*.json` covers the full historical set.
+
+```bash
+mkdir -p runs
+for scene in scenarios/{marathon,gaugamela}.json; do
+  name=$(basename "$scene" .json)
+  BSIM_SNAP_OUTLINE=1 battlesim run "$scene" --seed 1 --inv \
+    --snap "runs/$name.snap" --snap-every 30 --eval-json "runs/$name.json" \
+    > "runs/$name.log"
+done
+python3 -B scripts/analysis/field_review.py runs review.html marathon gaugamela --label 'Seed 1'
+python3 -B scripts/analysis/fidelity_report.py runs/*.json > movement.md
+```
+
+With all scenarios recorded, omit the scene names after `review.html`.
+The review selects four-minute windows from complete 30-second recordings.
+It shows recorded positions and skips the time between samples. Each
+replay selects its own examples, so compare rates using the full run.
+`--eval-json` needs a complete run with a positive seed. It accepts
+`--inv` or `BSIM_EVAL_INV=1` to include the every-tick measurements.
+For each matched seed the report counts each eligible formation once per
+tick if any of its cells overlap by more than 0.25 m. Hard violations are
+reported separately. A long battle with many live units contributes more
+observations to the pooled overlap rate. Check the rows for individual battles too.
+
 The [event order report](docs/research/audit/phase_order.md) checks one cited sequence per
 battle using per-seed clocks. It adds no points. Comparisons require matching scenarios, versions,
 seeds, observations and weights. `--allow-partial` explicitly compares the intersection of two
