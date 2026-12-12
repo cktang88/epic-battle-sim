@@ -166,6 +166,90 @@ fn check_follow_up_delivery(w: &mut battlesim::World, div: usize) {
     assert_eq!(w.sent_on.get(&div).map(String::as_str), Some("foe"));
 }
 
+fn point_attack(count: usize) -> (battlesim::World, usize) {
+    let mut sc: serde_json::Value = serde_json::from_str(SCN).unwrap();
+    sc["oob"][0]["children"][0]["units"][0]["count"] = count.into();
+    let mut w = battlesim::World::from_json(&sc.to_string()).unwrap();
+    w.execute_orders();
+    let div = w.cmd_ix["div"];
+    for &i in &w.cmds[div].elements {
+        let e = &mut w.els[i];
+        e.pos = e.slot;
+        e.act = battlesim::world::Act::Idle;
+    }
+    (w, div)
+}
+
+#[test]
+fn a_distant_support_halt_or_temporary_goal_does_not_take_a_place() {
+    for support in [true, false] {
+        let (mut w, div) = point_attack(1);
+        let e = &mut w.els[w.cmds[div].elements[0]];
+        e.pos.y += 400.0;
+        e.sup_hold = support;
+        if !support {
+            e.goal = e.pos;
+        }
+        command_phase(&mut w, 660.0);
+        assert!(w.cmds[div].inbox.is_empty(), "support={support}");
+    }
+}
+
+#[test]
+fn distant_supports_can_count_with_an_arrived_body_but_not_a_pursuer() {
+    use battlesim::world::Act;
+    for action in [Act::Idle, Act::Pursuing] {
+        let (mut w, div) = point_attack(2);
+        w.els[w.cmds[div].elements[0]].act = action;
+        let support = &mut w.els[w.cmds[div].elements[1]];
+        support.pos.y += 400.0;
+        support.sup_hold = true;
+        command_phase(&mut w, 660.0);
+        if action == Act::Idle {
+            check_follow_up_delivery(&mut w, div);
+        } else {
+            assert!(w.cmds[div].inbox.is_empty());
+        }
+    }
+}
+
+#[test]
+fn a_clear_field_still_requires_an_arrival_past_the_last_waypoint() {
+    use battlesim::{geom::V2, scenario::OrderKind, world::MState};
+    for pending in [false, true] {
+        let (mut w, div) = point_attack(1);
+        w.els[w.cmds[w.cmd_ix["foe"]].elements[0]].state = MState::Gone;
+        let e = &mut w.els[w.cmds[div].elements[0]];
+        e.sup_hold = true;
+        if pending {
+            e.via.push_back(V2::new(500.0, 560.0));
+            e.ordered_via = 1;
+        }
+        command_phase(&mut w, 660.0);
+        if pending {
+            assert!(w.cmds[div].inbox.is_empty());
+        } else {
+            assert_eq!(w.cmds[div].inbox[0].order.kind, OrderKind::Hold);
+        }
+    }
+}
+
+#[test]
+fn a_defeated_named_enemy_has_no_ground_to_reach() {
+    use battlesim::{scenario::OrderKind, world::{Act, MState}};
+    let (mut w, _) = point_attack(1);
+    let fight = w.cmd_ix["fight"];
+    w.els[w.cmds[w.cmd_ix["foe"]].elements[0]].state = MState::Gone;
+    let e = &mut w.els[w.cmds[fight].elements[0]];
+    e.pos.y = e.slot.y + 400.0;
+    e.goal = e.pos;
+    e.act = Act::Idle;
+    w.t = 660.0;
+    w.tick = (w.t / w.dt) as u64;
+    w.leader_ai();
+    assert_eq!(w.cmds[fight].inbox[0].order.kind, OrderKind::Hold);
+}
+
 #[test]
 fn a_future_plan_or_lost_courier_does_not_hold_the_division() {
     for lost in [false, true] {

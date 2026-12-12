@@ -2285,7 +2285,15 @@ impl World {
                             }
                         }
                     }
-                    let taken = ok && on > 0.5 * all;
+                    // Supports stopped behind friends still count towards the majority, but
+                    // a place needs at least one body on its assigned attack slot. A temporary
+                    // goal can be where a body stopped, far short of that slot. Defeating a
+                    // named enemy has no such geographical condition.
+                    let taken = ok && on > 0.5 * all && (gone_foe || els.iter().any(|&e| {
+                        let b = &self.els[e];
+                        b.act == Act::Idle && b.mode == Mode::Attack && b.order_t >= attack.ready_t
+                            && b.via.is_empty() && b.pos.dist(b.slot) < b.width.dhypot(b.depth)
+                    }));
                     if taken {
                         let at = self.cmd_centroid(c).unwrap_or(l.pos);
                         let mut best = (1500.0f32, usize::MAX);
