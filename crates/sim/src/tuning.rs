@@ -1415,6 +1415,10 @@ pub struct Tuning {
     /// lying 100-500 m up the cliff band north-west of the destination. Default 1 (adopted: local
     /// 15 x 24 seeds +0.2, neutral; inv 0 on 15 x 1-4; audit seeds 1-2 mixed within noise; real-ground
     /// Thermopylae 16 seeds 75.5 -> 78.4; circ_thermopylae_report.md 13).
+    /// >= 2 also lets a pursuer checked by a fresh enemy resume the same fixed-point attack
+    /// past its single approach waypoint if it has passed the objective along the final leg
+    /// and lies within one final-leg length of the objective, with passable ground
+    /// to its assigned slot. New orders keep their routes. See cowpens_video.md.
     pub route_march_k: f32,
     /// (flee_off_k) 1 = fugitives who reach the map edge leave the field (dispersed, not casualties)
     /// instead of standing pressed against it: the edge is not an obstacle to men running away.

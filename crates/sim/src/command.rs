@@ -1619,6 +1619,40 @@ impl World {
         self.rejoin_order_k(i, false)
     }
 
+    /// A fresh line stopped the pursuit beyond the ordered objective. Resume
+    /// that attack without marching back to its lone approach waypoint.
+    pub fn rejoin_after_pursuit(&mut self, i: usize, fresh_ahead: bool) {
+        // Check the old order time before rejoining stamps it with this tick.
+        let e = &self.els[i];
+        let bypass = self.tun.route_march_k >= 2.0 && fresh_ahead && e.mode == Mode::Attack
+            && e.order_t < self.t && self.cmds[e.cmd].order.as_ref().is_some_and(|o| {
+                if !o.distributed || e.order_t < o.ready_t || o.spec.kind != OrderKind::Attack {
+                    return false;
+                }
+                let (Some(Target::Pos(_)), [point]) = (&o.spec.target, o.spec.via.as_slice()) else { return false };
+                let via = V2::new(point[0], point[1]);
+                let beyond = e.pos - o.target_pos;
+                // Restrict this to the neighbourhood of the final leg. Crossing
+                // its target plane far off to the side is insufficient.
+                let leg = o.target_pos - via;
+                if beyond.dot(leg) <= 0.0 || beyond.len2() >= leg.len2()
+                    || !self.terrain.in_bounds(e.pos) || !self.terrain.in_bounds(e.slot) {
+                    return false;
+                }
+                // The rejoining element aims at its own distributed position.
+                // Preserve a possible detour to a crossing even on a short leg.
+                let mounted = self.reg.formations[e.form].mounted || matches!(e.kind, Kind::Cavalry | Kind::Chariot);
+                self.terrain.traverse(e.pos, e.slot).iter().all(|&(x, y)| {
+                    self.terrain.move_cost(self.terrain.center_of(x, y), e.kind, false, mounted, self.env.wet) < 99.0
+                })
+            });
+        self.rejoin_order(i);
+        if bypass && self.els[i].mode == Mode::Attack {
+            // Leave the command's route intact for the companies still coming up.
+            self.els[i].via.pop_front();
+        }
+    }
+
     /// (rally_k) `rejoin_order` for rallied foot, held since they re-formed, now steady again: they
     /// go back under the standing order
     pub fn release_rallied(&mut self, i: usize) {

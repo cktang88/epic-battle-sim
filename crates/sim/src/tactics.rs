@@ -2160,7 +2160,7 @@ impl World {
                     if !e.pursue_ok {
                         e.cohesion = (e.cohesion - 0.15).max(0.0);
                     }
-                    self.rejoin_order(i);
+                    self.rejoin_after_pursuit(i, fresh_ahead);
                 } else {
                     // retarget nearest router
                     if let Some((j, _)) = e.nearest_enemy {
