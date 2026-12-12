@@ -827,6 +827,9 @@ pub struct World {
     /// (cascade_k) issue counter of orders; and the origin a cascaded order inherits
     pub order_seq: u64,
     pub cascade_origin: Option<u64>,
+    /// Dispatch counts by (sender, recipient), reused on the next tick with orders.
+    pub(crate) courier_tick: u64,
+    pub(crate) courier_routes: HashMap<(usize, usize), u32>,
     /// perception line-of-sight per (observer, observed) element pair: (time, visibility); interior
     /// mutability so perceive can fill it while reading the world
     pub seen_cache: std::sync::Mutex<HashMap<(u32, u32), (f32, f32, f32, V2)>>,
@@ -1010,6 +1013,8 @@ impl World {
             news_q: Vec::new(),
             order_seq: 0,
             cascade_origin: None,
+            courier_tick: 0,
+            courier_routes: HashMap::new(),
             seen_cache: std::sync::Mutex::new(HashMap::new()),
             first_seen: std::sync::Mutex::new(HashMap::new()),
             engagements: std::collections::BTreeMap::new(),

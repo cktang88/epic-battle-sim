@@ -110,7 +110,17 @@ impl World {
         };
         // Voice/trumpet range: near-instant
         let travel = if dist < 250.0 { dist / 30.0 } else { dist / courier };
-        let mut rng = self.rng(0xC0DE ^ to as u64, self.script.len() as u64 + self.events.len() as u64);
+        // World::rng already keys by tick. Only another dispatch on this route
+        // can advance its stream. The replacement rider uses the next draw.
+        if self.courier_tick != self.tick {
+            self.courier_routes.clear();
+            self.courier_tick = self.tick;
+        }
+        let sender = from.unwrap_or(to);
+        let count = self.courier_routes.entry((sender, to)).or_default();
+        let key = ((sender as u64) << 32) | u64::from(*count);
+        *count += 1;
+        let mut rng = self.rng(0xC0DE ^ to as u64, key);
         let base_loss = match self.era {
             Era::Ancient => 0.01,
             Era::Medieval => 0.02,
