@@ -903,6 +903,10 @@ pub struct Grading {
     /// scored (weight 0 by default); see README, Fidelity
     #[serde(default)]
     pub setup: f32,
+    /// Loss checkpoints that define the historical outcome. Each caps the
+    /// run's fidelity at its own percentage of credit.
+    #[serde(default)]
+    pub outcome_checks: Vec<String>,
     /// why these weights (the sides' aims, what the sources are confident about)
     #[serde(default)]
     pub note: String,
@@ -918,7 +922,7 @@ fn two() -> f32 {
 }
 impl Default for Grading {
     fn default() -> Self {
-        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, surrender: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, setup: 0.0, note: String::new() }
+        Grading { objective: 1.0, position: 1.0, event: 1.0, losses: 1.0, surrender: 1.0, leaders: 1.0, disposition: 3.0, contact: 3.0, physical: 2.0, setup: 0.0, outcome_checks: vec![], note: String::new() }
     }
 }
 /// Grade points of evidence at which an aspect earns its full weight: two grade-A checks, or three

@@ -1336,6 +1336,30 @@ impl World {
                 w.hist.pending_counts.push(t);
             }
         }
+        let mut outcomes = std::collections::HashSet::new();
+        for id in &sc.grading.outcome_checks {
+            if !outcomes.insert(id) {
+                return Err(format!("grading.outcome_checks: duplicate checkpoint '{id}'"));
+            }
+            let Some(cp) = sc.checkpoints.iter().find(|cp| &cp.id == id) else {
+                return Err(format!("grading.outcome_checks: unknown checkpoint '{id}'"));
+            };
+            let CheckTest::Losses { count, min, max, .. } = &cp.test else {
+                return Err(format!("grading.outcome_checks: '{id}' must be a losses checkpoint"));
+            };
+            if !matches!(count.as_deref().unwrap_or("casualties"), "killed" | "captured" | "killed_captured" | "casualties") {
+                return Err(format!("grading.outcome_checks: '{id}' must count killed, captured, killed_captured or casualties"));
+            }
+            if min.is_none() && max.is_none() {
+                return Err(format!("grading.outcome_checks: '{id}' needs a minimum or maximum"));
+            }
+            if min.iter().chain(max).any(|v| !v.is_finite() || *v < 0.0) || min.zip(*max).is_some_and(|(lo, hi)| lo > hi) {
+                return Err(format!("grading.outcome_checks: '{id}' has invalid loss bounds"));
+            }
+            if sc.grading.weight(&cp.aspect()) <= 0.0 {
+                return Err(format!("grading.outcome_checks: '{id}' needs a positive aspect weight"));
+            }
+        }
         w.hist.pending_counts.sort_by(|a, b| b.total_cmp(a));
         if w.tun.spawn_fit_k > 0.0 {
             w.fit_spawn_frontage();

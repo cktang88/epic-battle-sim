@@ -6,7 +6,7 @@
 use crate::data::Kind;
 use crate::fmath::DetMath;
 use crate::geom::{Obb, V2};
-use crate::scenario::{CheckTest, Cmds, EngState};
+use crate::scenario::{CheckTest, Cmds, EngState, Grading};
 use crate::sim::CheckResult;
 use crate::world::{Act, World};
 use std::collections::{BTreeSet, HashMap};
@@ -1396,7 +1396,7 @@ impl World {
 }
 
 /// Results from different historical scoring rules require separate baselines.
-pub const SCORING_VERSION: &str = "historical-v3.5";
+pub const SCORING_VERSION: &str = "historical-v3.6";
 
 impl CheckResult {
     /// Credit in [0, 1]. At error 150 the result already rounds to zero in f32.
@@ -1405,11 +1405,19 @@ impl CheckResult {
     }
 }
 
+/// Apply this ceiling to each run before averaging scores. A missing
+/// observation cannot establish the defining outcome.
+pub fn outcome_ceiling(grading: &Grading, checks: &[CheckResult]) -> f32 {
+    grading.outcome_checks.iter().map(|id| {
+        checks.iter().find(|check| &check.id == id).map_or(0.0, |check| 100.0 * check.closeness())
+    }).fold(100.0, f32::min)
+}
+
 /// Allocate 100 fidelity points in checkpoint order. Evidence is counted once
 /// per checkpoint, independent of the number of runs or their outcomes.
 /// An aspect gets its evidence-scaled weight, shared in proportion to grades.
 /// With no weighted evidence each checkpoint receives zero points.
-pub fn checkpoint_weight_points(grading: &crate::scenario::Grading, checks: &[CheckResult]) -> Vec<f32> {
+pub fn checkpoint_weight_points(grading: &Grading, checks: &[CheckResult]) -> Vec<f32> {
     use crate::scenario::grade_weight;
     let mut evidence = std::collections::BTreeMap::<&str, f32>::new();
     for check in checks {
@@ -1478,7 +1486,6 @@ mod diagnostic_tests {
 #[cfg(test)]
 mod scoring_tests {
     use super::*;
-    use crate::scenario::Grading;
 
     fn check(aspect: &str, grade: &str, err: f32) -> CheckResult {
         CheckResult {
