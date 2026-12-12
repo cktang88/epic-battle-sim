@@ -5,7 +5,7 @@ import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
 import { prepareAtlas } from './atlas.js';
 import { createFx } from './fx.js';
-import { PlaybackClock } from './playback.js';
+import { Motion, PlaybackClock } from './playback.js';
 import { createUI } from './ui.js';
 import { createRanks, updateParticles } from './ranks.js';
 
@@ -22,7 +22,8 @@ const saveOpts = () => { try { localStorage.setItem('bsim-opts', JSON.stringify(
 
 // Simulation state. A request belongs to one scenario for its entire life.
 let module, client, snapshot, elevation, stride, cellStride, summary, generation = 0;
-let inFlight = null;
+let inFlight = null, jumping = false, shown = null;
+const motion = new Motion();
 const synchronous = new URLSearchParams(location.search).get('sync') === '1';
 const wantFigures = () => opts.dots && cam.s >= 0.6;
 const wantFallen = () => opts.fallen && opts.dots && cam.s >= Z_CLOSE;
@@ -322,7 +323,9 @@ function refreshDetail(force) {
 async function loadScenario(path) {
   const id = ++generation;
   client?.close();
-  client = snapshot = inFlight = null;
+  client = snapshot = inFlight = shown = null;
+  jumping = false;
+  setReady(false);
   setPlaying(false);
   selected = -1;
   meta = null;
@@ -355,6 +358,7 @@ async function loadScenario(path) {
   for (const t of labelPool.values()) t.destroy();
   labelPool.clear();
   clock = new PlaybackClock(meta.dt);
+  setReady(true);
   // formation class per formation id: 0 fighting line/block, 1 column (march, attack, limbered), 2 square, 3 loose
   formClass = (meta.formations || []).map((id) =>
     /^(march|limbered|column|mass_column|cav_column)$/.test(id) ? 1 : id === 'square' ? 2 : /^(skirmish|cav_loose|open_order)$/.test(id) ? 3 : 0);
@@ -413,12 +417,13 @@ function viewBounds(s, radius = 0) {
 function draw() {
   if (!snapshot) return;
   frames.drawn();
-  const { R, L } = snapshot;
+  shown = motion.sample(clock.previous, snapshot, clock.pending / meta.dt, stride, cellStride);
+  const { R, L } = shown;
   const n = meta.els.length, LS = cellStride, ln = L.length / LS;
   const cellRange = [];
   for (let c = 0; c < ln; c++) { const e = L[c * LS + 5] | 0; if (L[c * LS + 7] < 0.5) continue; if (!cellRange[e]) cellRange[e] = [c, c + 1]; else cellRange[e][1] = c + 1; }
   let nb = 0;
-  trackVelocities(R, n, stride);
+  trackVelocities(snapshot.R, n, stride);
   const s = cam.s, px = 1 / s;
   const close = opts.dots && s >= Z_CLOSE, overview = s < Z_MID;
   const bounds = viewBounds(s);
@@ -572,10 +577,10 @@ function draw() {
   if (opts.arrows && !close) drawArrows(R, n, stride, s);
   drawLabels(R, n, stride, s, close, overview);
   drawDots(close);
-  fxUpdate();
+  fxUpdate(shown);
   // mid zoom: blocks carry a thinned sample of their soldiers as ranks of light ticks
-  if (wantFigures() && !close && snapshot.D) {
-    ranks.update(true, snapshot.D, snapshot.E, snapshot.E.length, (i) => elCol[i], s, bounds);
+  if (wantFigures() && !close && shown.D) {
+    ranks.update(true, shown.D, shown.E, shown.E.length, (i) => elCol[i], s, bounds);
   } else ranks.update(false);
 }
 
@@ -741,10 +746,10 @@ function drawLabels(R, n, stride, s, close, overview) {
 
 // ---------------- soldiers (close zoom)
 function drawDots(on) {
-  if (!on || !snapshot.D) { dotsPC.visible = false; fallenPC.visible = false; return; }
+  if (!on || !shown.D) { dotsPC.visible = false; fallenPC.visible = false; return; }
   const latticeOn = snapshot.L.length > 0;
-  const { D, E } = snapshot, dn = E.length;
-  const R = latticeOn ? null : snapshot.R;
+  const { D, E } = shown, dn = E.length;
+  const R = latticeOn ? null : shown.R;
   // figures never shrink below ~2 px wide, so a body reads as ranks of coloured figures; weapons only once there is room
   // and are squashed front-to-back so the ranks stay apart and read as lines
   latticeFig = latticeOn;
@@ -780,19 +785,18 @@ function drawDots(on) {
   }
   dotsPC.visible = true;
   updateParticles(dotsPC, dotPool, visible);
-  if (opts.fallen) {
-    const F = snapshot.fallen;
-    if (F) {
-      for (let k = 0; k < F.length / 3; k++) {
-        const C = sideCol[F[k * 3 + 2]];
-        const sc = (0.8 + 0.5 * (((fallenCount + k) * 0.618) % 1)) / PPM;
-        fallenPC.addParticle(new PIXI.Particle({ texture: TEX.fallen, x: F[k * 3], y: F[k * 3 + 1], anchorX: 0.5, anchorY: 0.5, scaleX: sc, scaleY: sc, rotation: (fallenCount + k) * 2.4, tint: bgr(mix(C ? C.fill : 0x888888, 0x4a3426, 0.55)), alpha: 0.55 }));
-      }
-      fallenCount += F.length / 3;
-      snapshot.fallen = null;
-    }
-    fallenPC.visible = true;
-  } else fallenPC.visible = false;
+  fallenPC.visible = !!opts.fallen;
+}
+
+// Consume a delta once on arrival. At high speed another worker request may
+// be sent before Pixi has drawn this frame and it needs the updated count.
+function addFallen(F) {
+  for (let k = 0; k < F.length / 3; k++) {
+    const C = sideCol[F[k * 3 + 2]];
+    const sc = (0.8 + 0.5 * (((fallenCount + k) * 0.618) % 1)) / PPM;
+    fallenPC.addParticle(new PIXI.Particle({ texture: TEX.fallen, x: F[k * 3], y: F[k * 3 + 1], anchorX: 0.5, anchorY: 0.5, scaleX: sc, scaleY: sc, rotation: (fallenCount + k) * 2.4, tint: bgr(mix(C ? C.fill : 0x888888, 0x4a3426, 0.55)), alpha: 0.55 }));
+  }
+  fallenCount += F.length / 3;
 }
 
 // ---------------- scale bar
@@ -919,8 +923,12 @@ function setSpeed(v) {
   document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === v));
 }
 document.querySelectorAll('[data-speed]').forEach((b) => b.onclick = () => setSpeed(+b.dataset.speed));
+function setReady(ready) {
+  for (const id of ['play', 'skip10', 'skip60']) $(id).disabled = !ready;
+}
 function setPlaying(active) {
   playing = active && !!snapshot && !snapshot.ended;
+  if (!playing && clock) clock.previous = null;
   $('play').textContent = playing ? '❚❚ Pause' : '▶ Play';
   document.body.classList.toggle('playing', playing);
   frames.invalidate();
@@ -977,7 +985,7 @@ function pick(cx, cy) {
   if (!snapshot) return;
   const rect = app.canvas.getBoundingClientRect();
   const wx = (cx - rect.left - world.position.x) / cam.s, wy = (cy - rect.top - world.position.y) / cam.s;
-  const n = meta.els.length, R = snapshot.R;
+  const n = meta.els.length, R = shown.R;
   let best = -1, bd = 1e9;
   for (let i = 0; i < n; i++) {
     const o = i * stride;
@@ -993,7 +1001,7 @@ function pick(cx, cy) {
 }
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) $('play').click(); }
   const sp = Array.from(document.querySelectorAll('[data-speed]'), b => +b.dataset.speed);
   if (e.key === ']') setSpeed(sp[Math.min(sp.length - 1, sp.indexOf(speed) + 1)] ?? 60);
   if (e.key === '[') setSpeed(sp[Math.max(0, sp.indexOf(speed) - 1)] ?? 60);
@@ -1003,6 +1011,7 @@ window.addEventListener('keydown', (e) => {
 
 function showError(error) {
   setPlaying(false);
+  setReady(false);
   $('err').style.display = 'block';
   $('err').textContent = 'Simulation error: ' + error.message;
   $('status').textContent = 'Unable to run';
@@ -1011,10 +1020,12 @@ function showError(error) {
 }
 
 function acceptFrame(frame) {
+  if (frame.fallen) addFallen(frame.fallen);
   for (const sample of frame.trail || []) {
     trackVelocities(sample.R, meta.els.length, stride, sample.t);
     fxUpdate(sample);
   }
+  clock.received(snapshot, frame, playing);
   snapshot = frame;
   if (frame.ended) setPlaying(false);
   pullEvents(frame.events);
@@ -1031,15 +1042,16 @@ function acceptFrame(frame) {
 function submit(command) {
   if (!client || !snapshot) return;
   const source = client;
+  jumping = !!command.skip || command.until !== undefined;
   const request = { ...command, selected, figures: wantFigures(), fallenFrom: wantFallen() ? fallenCount : undefined };
   try {
     const result = source.request(request);
-    if (source.wasm) return acceptFrame(result);
+    if (source.wasm) { jumping = false; return acceptFrame(result); }
     inFlight = result.then(frame => {
       if (source === client) acceptFrame(frame);
     }).catch(error => {
       if (source === client) showError(error);
-    }).finally(() => { if (source === client) inFlight = null; });
+    }).finally(() => { if (source === client) { inFlight = null; jumping = false; } });
     return inFlight;
   } catch (error) { showError(error); }
 }
@@ -1060,14 +1072,22 @@ function selectUnit(i) {
 
 app.ticker.add(tk => {
   if (!snapshot || !client) return;
-  if (playing && !document.hidden) clock.accrue(tk.elapsedMS, speed);
+  // Sample the phase from the request frame. Including another display
+  // interval before sampling would skip most intermediate poses at 100×.
+  if (clock.previous && (clock.pending >= meta.dt || tk.elapsedMS * speed >= 1000 * meta.dt)) {
+    clock.previous = null;
+    frames.invalidate();
+  }
+  if (frames.dirty || clock.previous) draw();
+  if (playing && !document.hidden && !jumping) clock.accrue(tk.elapsedMS, speed);
   if (!inFlight) {
+    const finishing = clock.previous;
     const ticks = playing ? clock.take() : 0;
+    if (ticks && finishing) frames.invalidate();
     const reveal = (wantFigures() && !snapshot.D) || (wantFallen() && !snapshot.includesFallen);
     const inspect = selected >= 0 && snapshot.inspect?.index !== selected;
     if (ticks || reveal || inspect) submit({ ticks, summary: inspect || performance.now() - lastSummary > 500 });
   }
-  if (frames.dirty) draw();
   refreshDetail(false);
 });
 
@@ -1097,7 +1117,7 @@ window.__bsim = {
 const ui = createUI(PIXI, {
   app, world, cam, applyCam, terrainLayer, getMeta: () => meta, getCol: (i) => elCol[i], getSelected: () => selected,
   select: selectUnit,
-  render: () => snapshot ? { R: snapshot.R, n: meta.els.length, stride } : {},
+  render: () => shown ? { R: shown.R, n: meta.els.length, stride } : {},
 });
 app.ticker.add(ui.stepFly, null, PIXI.UPDATE_PRIORITY.HIGH);
 app.ticker.add(ui.frame);
