@@ -242,13 +242,103 @@ The returning company was stuck 530 m from its station before the fix.
 It now closes the distance over 40 s. The controls cover a company already
 at its station, a close opponent and a mounted opponent.
 
-[The conduct review](../conduct/cowpens.md) §4.6 describes an orderly
-withdrawal. A further replay should check the spread at 2380 s before
-changing how the withdrawal is distributed. In the old trace the order
-translates the existing arrangement, sending the rallied Virginia right
-company from around y 220 toward y 72 while the two pursuers receive goals
-at y 1242 and 1273. The fixture establishes the return behavior only.
-The effect on the later deployment and fidelity remains unmeasured.
+### Seed 3 after the return fix
+
+Compare the archived `62f8523` trace above with the default release at
+`d80799b`, which includes both Hold changes and other intervening fixes.
+The scenario is unchanged. Stop at 07:30, 2700 s after the start.
+
+```sh
+BSIM_ORDLOG=1 RAYON_NUM_THREADS=1 battlesim run scenarios/cowpens.json \
+  --seed 3 --events --until 07:30 --trace howard --every 30 \
+  --snap howard-return.jsonl --snap-every 2
+```
+
+All element records match in the 59 shared samples through 1742 s. At
+1772 s Maryland/Delaware 3 is moving back instead of reporting fire.
+At 2372 s it is 50.5 m from its Hold goal, down from 531.2 m. Virginia
+left is 2.3 m away, down from 618.8 m. Excluding only the recently
+rallied Virginia right 2, the other five companies now span 108.7 m in
+depth at 2372 s, down from 581.4 m.
+
+Depth below is maximum minus minimum y across all six company centres,
+including the company routing in the earlier trace after the withdrawal.
+
+| Seconds | Earlier order | Earlier depth (m) | Later order | Later depth (m) |
+|---:|---|---:|---|---:|
+| 2372 | Hold | 1184.3 | Hold | 680.4 |
+| 2402 | Withdraw | 1186.7 | Withdraw | 653.5 |
+| 2522 | Withdraw | 1204.1 | Attack | 573.6 |
+| 2612 | Attack | 1199.7 | Attack | 622.8 |
+| 2642 | Attack | 1191.5 | Attack | 653.0 |
+
+The main line still does little of the orderly withdrawal described in
+[the conduct review](../conduct/cowpens.md) §4.6. Virginia right 2 became
+steady at 2326 s and was returning from its rally point. At 2388 s it was
+at y 233.6, heading for y 850. Weighting the rounded positions by surviving
+men puts the other five at y 841 and all six at y 734. The withdrawal
+target is y 740. At 2390 s `World::distribute` keeps this arrangement
+around the target. Virginia right 2 gets y 235. Four of the other five
+get goals farther forward, and their five goals average y 848 by strength.
+When the attack arrives at 2440 s the five are still around y 847.
+The earlier withdrawal ran from 2380 to 2530 s. This short comparison
+leaves the full-battle fidelity effect open.
+
+### Checking the withdrawal with three companies
+
+The [withdrawal fixture](../../../crates/sim/tests/withdraw_straggler.rs)
+starts three equal companies on Hold at y 800, facing increasing y.
+One rallies at y 200 and resumes its order to return to y 800. A
+withdrawal to y 700 should take the main rank back 100 m. Before the
+trial, the rank received y 900 and the returnee y 300 under both
+`rally_k=1` and `rally_k=2`. An explicit Line deployment gave all three
+y 700. The second rally setting carries an earlier attack layout into
+an automatic follow-up attack during a rally. Here the company is already
+steady and an explicit withdrawal replaces Hold.
+
+The `withdraw_slot_k=1` trial uses the returnee's active Hold station for
+the withdrawal layout. The fixture moves one of the other companies to
+y 830, so preserving its actual advance gives a centre of y 810 and goals
+of y 690, 720 and 690. It also checks both `keep_arr_k` settings, an
+ordinary displacement and a stale station after the return goal has
+changed. The default `withdraw_slot_k=0` keeps the old calculation.
+
+### Withdrawal trial on seed 3
+
+The short trial at `5ad61e2` used the same end time as the default replay.
+
+```sh
+BSIM_TUNE='{"withdraw_slot_k":1}' BSIM_ORDLOG=1 RAYON_NUM_THREADS=1 \
+  battlesim run scenarios/cowpens.json --seed 3 --until 07:30 \
+  --events --inv --snap howard-withdraw.jsonl --snap-every 2
+```
+
+All snapshots match through 2388 s. At 2390 s the five companies in line
+receive goals at y 698, 746, 750, 791 and 710, replacing 807, 855, 859,
+899 and 819 in element order. All five goals are now behind the companies.
+Virginia right 2 gets y 742 instead of 235. The table follows the same five
+companies weighted by surviving men, including one that breaks in the trial.
+The last two columns track the returnee separately. All positions are y in metres.
+
+| Seconds | Five, default | Five, trial | Returnee, default | Returnee, trial |
+|---:|---:|---:|---:|---:|
+| 2388 | 840.7 | 840.7 | 233.6 | 233.6 |
+| 2390 | 840.8 | 839.6 | 233.7 | 236.2 |
+| 2438 | 846.6 | 776.8 | 234.9 | 297.4 |
+
+Maryland/Delaware 1 breaks before contact at 2422 s in the trial. Even
+excluding that company from both runs, the other four move from y 838.4
+to 776.9 by 2438 s in the trial and to 845.6 at default. The trial's
+attack order comes at 2500 s, 60 s later. At 2498 s the four are at y 739.4.
+
+By 2700 s the trial has two Maryland/Delaware companies pursuing and
+one still fleeing. All three pursue at default. Depth across all six
+companies is now **850.4 m in the trial versus 716.2 m at default**.
+The trial's invariant log reports no violations in 1350 ticks. The
+separate `phys_facing` checkpoint fails in both runs (1.950 in the
+trial, 1.714 at default). Neither army has broken by the cutoff. The
+trial corrects the direction of the withdrawal, but the later army
+break, winner and full-battle fidelity remain untested.
 
 ### While a replacement order is being processed
 

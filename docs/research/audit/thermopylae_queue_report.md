@@ -23,15 +23,54 @@ unit 6's destination and unit 7's (1497, 1676) were inside the map.
 step exceeded the oblique retry threshold of 0.3 × 0.33 m/s × 2 s ≈ 0.20 m.
 Check whether the cells actually made that step before changing spacing.
 
-## Next check
+## Synthetic check
 
 Unit 7 was alongside at (1317, 1529), facing 89°. The 16 m separation
 matches the initial `deep_mass` frontage of 1,000 men in 50 ranks at
-0.8 m per file. Start a fixture with this pair, the oblique attack and
-an open lane ahead. Compare against unit 6 alone. Record the position
-before and after each full tick, the blocking friend and `sup_hold`.
+0.8 m per file. The pair alone reproduced a failure to fire. A standing
+friend ahead also reproduced a stall while the action remained Moving.
 
-Firing remains unresolved. [Fire resolution](../../../crates/sim/src/combat.rs)
+Use the `ancient` library and era, seed 0, start 06:00, duration 0.3 h,
+and a flat 900 × 820 m forest with 10 m cells. Run 300 two-second ticks.
+The two sides retreat at 270° and 90°. Give commands in this order.
+
+* `line` attacks `foe` immediately at quick pace, facing 129°, with
+  `pursue: false`. Place units 6 and 7 at (317, 313) and (317, 329),
+  both facing 89°. Use individual `immortal` units of 1,000 men, 50
+  ranks, `deep_mass`, fatigue 0.35. Leader skill 0.75, experience 0.9,
+  motivation 0.65, rest 0.25, `persian_archer_line`, fire range 150 m,
+  pursuit free.
+* Optional `post` has the same unit and command settings but holds
+  immediately. Place 8 at (335, 372) facing 116°, 9 at (346, 351)
+  facing 109°, and 10 at (363, 332) facing 124°, or use 10 alone.
+* `foe` holds immediately with one 500-man `greek_hoplite` in six
+  ranks of `hoplite_phalanx` at (505, 467), facing 270°, leader skill 0.4.
+
+| Unit 6 after 600 s | Reduction in distance to initial enemy centre | Volleys (`fire_seq`) | Longest Moving spell under 1 cm per tick |
+|---|---:|---:|---:|
+| Alone | 47.03 m | 40 | 0 s |
+| Pair with unit 7 at (317, 337) | 47.01 m | 40 | 0 s |
+| Pair at original spacing | 16.04 m | 0 | 0 s |
+| Pair with 10 holding | 10.57 m | 0 | 286 s |
+| Pair with 8–10 holding | 4.25 m | 0 | 474 s |
+
+At original spacing unit 6 spent 542 s labelled Firing with no ammunition
+spent. It faced 89° with the target at 129.41°. The gap was 149.74 m but
+the target missed the firing cone by 14.75 m. With 8–10 holding, the
+last tick proposed 0.31 m, recorded 0.172 m of march before the lattice
+adjustment, and ended less than 0.001 m from its start.
+
+In a scratch comparison, the oblique search also ran when the previous
+march made less than 10% of a full step toward the goal (`phs.last_net`).
+Approach with 8–10 holding rose from 4.25 to 5.10 m. Comparing alternatives
+against that net progress instead of the proposed step yielded 21.12 m
+of travel for 4.62 m of approach. Neither change restored firing. All
+these cases had zero invariant violations. The extra travel gives little
+reason to widen the retry rule.
+
+## Remaining historical question
+
+Firing in the saved battle remains unresolved. [Fire resolution](../../../crates/sim/src/combat.rs)
 precedes movement and checks the target's footprint gap against the
 command's 150 m fire range. The 243 m distance to the movement goal
 does not establish that gap. Record `eng_tgt`, `target`, ammunition and
