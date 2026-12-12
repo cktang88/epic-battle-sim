@@ -46,6 +46,10 @@ fn only_an_omitted_sender_can_default_to_the_parent() {
 
 fn on_objective(sender: &str, immediate: bool, posture: Option<&str>) -> World {
     let s = guard_scenario(sender, immediate, posture);
+    completed_attack(&s, immediate)
+}
+
+fn completed_attack(s: &serde_json::Value, immediate: bool) -> World {
     let mut w = World::from_json(&s.to_string()).unwrap();
     w.tun.obj_taken_k = 2.0;
     let c = w.cmd_ix["guard"];
@@ -66,10 +70,83 @@ fn on_objective(sender: &str, immediate: bool, posture: Option<&str>) -> World {
     // Set up the command decision directly, without movement or combat.
     w.els[0].pos = w.els[0].slot;
     w.els[0].act = Act::Idle;
-    w.els[1].state = MState::Gone;
+    let outpost = w.cmds[w.cmd_ix["outpost"]].elements[0];
+    w.els[outpost].state = MState::Gone;
     w.t = 1200.0;
     w.tick = (w.t / w.dt) as u64;
     w
+}
+
+#[test]
+fn an_idle_remainder_cannot_finish_an_ordered_mounted_pursuit() {
+    for off_field in [false, true] {
+        for (ordered, matched, back, expect_follow_up) in [
+            (true, true, false, false),
+            (true, true, true, true),
+            (true, false, false, true),
+            (false, true, false, true),
+        ] {
+            let mut s = guard_scenario("wing", true, None);
+            s["oob"][0]["children"][0]["units"][0]["type"] = json!("greek_cav");
+            s["oob"][0]["children"][0]["units"][0]["count"] = json!(3);
+            s["script"][0]["order"]["pursue"] = json!(ordered);
+            let mut w = completed_attack(&s, true);
+            let c = w.cmd_ix["guard"];
+            assert_eq!(w.cmds[c].elements.len(), 3);
+            w.cmds[c].pursued = matched;
+            for &i in &w.cmds[c].elements[1..] {
+                let b = &mut w.els[i];
+                if back {
+                    b.pos = b.slot;
+                    b.act = Act::Idle;
+                } else if off_field {
+                    b.present = false;
+                    b.off_until = w.t + 60.0;
+                } else {
+                    b.act = Act::Pursuing;
+                }
+            }
+            w.leader_ai();
+            assert_eq!(w.cmds[c].inbox.iter().any(|mail| mail.objective_origin.is_some()), expect_follow_up,
+                "off_field={off_field}, ordered={ordered}, matched={matched}, back={back}");
+        }
+    }
+}
+
+#[test]
+fn a_chase_starting_between_recall_polls_still_counts() {
+    let mut s = guard_scenario("wing", true, None);
+    s["oob"][0]["children"][0]["units"][0]["type"] = json!("greek_cav");
+    s["oob"][0]["children"][0]["units"][0]["count"] = json!(2);
+    s["script"][0]["order"]["pursue"] = json!(true);
+    let mut w = completed_attack(&s, true);
+    let c = w.cmd_ix["guard"];
+    let j = w.cmds[w.cmd_ix["outpost"]].elements[0];
+    w.els[j].state = MState::Routing;
+    w.els[1].act = Act::Pursuing;
+    w.els[1].charge = Some(j as u32);
+    assert!(!w.cmds[c].pursued);
+    w.leader_ai();
+    assert!(w.cmds[c].inbox.is_empty());
+}
+
+#[test]
+fn a_replaced_order_cannot_signal_an_obsolete_countermove() {
+    let mut w = on_objective("wing", true, None);
+    let c = w.cmd_ix["guard"];
+    let cue = |kind: &str| serde_json::from_value(json!({
+        "on_order":{"command":"guard","kind":kind}
+    })).unwrap();
+    assert!(w.eval_cond(&cue("attack")));
+    w.set_order(c, battlesim::scenario::OrderSpec { kind: OrderKind::Hold, ..Default::default() }, false);
+    assert!(!w.eval_cond(&cue("attack")));
+    assert!(!w.eval_cond(&cue("hold")));
+    w.t = w.cmds[c].order.as_ref().unwrap().ready_t;
+    w.execute_orders();
+    assert!(w.eval_cond(&cue("hold")));
+    let mut s = guard_scenario("wing", true, None);
+    s["script"][0]["when"] = json!({"all":[{"on_order":{"command":"missing","kind":"hold"}}]});
+    assert!(World::from_json(&s.to_string()).err().unwrap().contains("on_order"));
 }
 
 #[test]

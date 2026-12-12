@@ -1410,6 +1410,9 @@ impl World {
                     !v.is_empty() && v.iter().sum::<f32>() / (v.len() as f32) < *frac
                 })
                 .unwrap_or(false),
+            Condition::OnOrder { command, kind } => ci(command)
+                .and_then(|c| self.cmds[c].order.as_ref())
+                .is_some_and(|o| o.distributed && o.spec.kind == *kind),
             Condition::All(v) => v.iter().all(|c| self.eval_cond(c)),
             Condition::Any(v) => v.iter().any(|c| self.eval_cond(c)),
         }
@@ -1507,13 +1510,13 @@ impl World {
             for k in 0..self.cmds[c].elements.len() {
                 let i = self.cmds[c].elements[k];
                 let el = &self.els[i];
-                if el.active() && el.act == Act::Pursuing {
+                if Self::away_in_pursuit(el) {
                     away = true;
-                    if let Some(j) = el.charge {
-                        self.note_pursuit(i, j as usize);
+                    if el.active() {
+                        if let Some(j) = el.charge {
+                            self.note_pursuit(i, j as usize);
+                        }
                     }
-                } else if !el.present && el.off_until > 0.0 && !el.state.out() {
-                    away = true;
                 }
                 if away && self.cmds[c].pursued {
                     break;
@@ -1616,6 +1619,11 @@ impl World {
             }
             self.event("recall", side as i32, c as i32, -1, msg);
         }
+    }
+
+    fn away_in_pursuit(el: &Element) -> bool {
+        (el.active() && el.act == Act::Pursuing)
+            || (!el.present && el.off_until > 0.0 && !el.state.out())
     }
 
     /// (recall_rear_k) The main fight for a mounted command of side `side`, at `me`, coming back from
@@ -2313,6 +2321,20 @@ impl World {
                 };
                 let done = done || gone_foe;
                 if done && par.is_some() {
+                    // An ordered mounted pursuit is still part of the assignment.
+                    // Ignoring absent pursuers in the vote below let two idle
+                    // squadrons speak for all five of Laelius' at Zama. Let
+                    // recall_pursuit assemble the wing before a routine follow-up.
+                    // Couriers and fresh scripted orders remain authoritative.
+                    let awaiting_riders = self.tun.recall_k > 0.0 && attack.spec.pursue == Some(true)
+                        && self.cmds[c].elements.iter().any(|&i| {
+                            let b = &self.els[i];
+                            matches!(b.kind, Kind::Cavalry | Kind::Chariot) && Self::away_in_pursuit(b)
+                                && (self.cmds[c].pursued || self.cmds[c].distributed_foe.is_some_and(|(foe, _)| {
+                                    // The pursuit can start between the ten-second recall polls.
+                                    b.charge.is_some_and(|j| self.cmds[foe].all_elements.contains(&(j as usize)))
+                                }))
+                        });
                     let els: Vec<usize> = self.cmds[c].elements.iter().copied().filter(|&e| self.els[e].fighting()).collect();
                     // (a body still marching up does not hold the others: every body that stands is on
                     // its goal with no enemy in reach, and they are the greater part of its men [U: half])
@@ -2385,7 +2407,7 @@ impl World {
                     // a place needs at least one body on its assigned attack slot. A temporary
                     // goal can be where a body stopped, far short of that slot. Defeating a
                     // named enemy has no such geographical condition.
-                    let taken = ok && on > 0.5 * all && (gone_foe || els.iter().any(|&e| {
+                    let taken = !awaiting_riders && ok && on > 0.5 * all && (gone_foe || els.iter().any(|&e| {
                         let b = &self.els[e];
                         b.act == Act::Idle && b.mode == Mode::Attack && b.order_t >= attack.ready_t
                             && b.via.is_empty() && b.pos.dist(b.slot) < b.width.dhypot(b.depth)

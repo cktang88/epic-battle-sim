@@ -551,7 +551,10 @@ collision.
    Contact is recorded every tick even when scripts are polled less often.
    With `enemy_near`, an optional `enemy` command narrows both distance
    measures to that opponent and its subordinates. A `kind` filter still
-   applies within this group. In a delivered light infantry attack,
+   applies within this group. `{"on_order":{"command":"guard","kind":"hold"}}`
+   requires a current hold order that has reached the units. Combine the
+   two conditions with `all` to limit a response to the relevant phase.
+   In a delivered light infantry attack,
    `"style": "shock"` orders the screen to close through its normal evasion.
    In [Austerlitz](scenarios/austerlitz.json), `zone_secured` requires both current
    control (over 75% of the standing troops inside) and a fraction of the named

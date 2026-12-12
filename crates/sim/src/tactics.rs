@@ -4350,6 +4350,26 @@ impl World {
                 }
             }
         }
+        // The extended mounted search is for the attack. Once the opposing
+        // wing has broken, an order to pursue it is not a new attack order
+        // against a different line. Keep the normal local response radius
+        // while waiting for the recall or another distributed order.
+        if matches!(kind, Kind::Cavalry | Kind::Chariot) && self.tun.wing_pursuit_k > 0.0 {
+            let rider = &self.els[i];
+            let cmd = &self.cmds[rider.cmd];
+            if rider.mode == Mode::Attack && cmd.distributed_pursue == Some(true)
+                && tgt.is_some_and(|(j, d)| d >= rider.engage_r.max(80.0) && self.els[j as usize].fighting())
+            {
+                if let Some((foe, crate::scenario::OrderKind::Attack)) = cmd.distributed_foe {
+                    let wing = &self.cmds[foe].all_elements;
+                    if !wing.is_empty() && wing.iter().all(|&j| {
+                        matches!(self.els[j].kind, Kind::Cavalry | Kind::Chariot) && !self.els[j].fighting()
+                    }) {
+                        tgt = None;
+                    }
+                }
+            }
+        }
         // (unwilling_stick_k) men without the will to fight go where they are sent and no further:
         // a body that would not press an attack home (will_to_close < 1 against a steady enemy) does
         // not take up a fight with any enemy but the one it was ordered against, unless that enemy

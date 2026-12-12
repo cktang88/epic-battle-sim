@@ -797,6 +797,9 @@ pub enum Condition {
     AmmoBelow { command: String, frac: f32 },
     /// Clock time reached.
     After { time: String },
+    /// A current, distributed order. Replaced orders and orders still
+    /// being processed do not authorize a response.
+    OnOrder { command: String, kind: OrderKind },
     All(Vec<Condition>),
     Any(Vec<Condition>),
 }

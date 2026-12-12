@@ -1144,6 +1144,8 @@ impl World {
                     pairs.entry((a, b)).or_default();
                     Ok(())
                 }
+                C::OnOrder { command, .. } if !w.cmd_ix.contains_key(command) =>
+                    Err(format!("script: on_order unknown command '{command}'")),
                 C::All(v) | C::Any(v) => v.iter().try_for_each(|child| arms_ok(child, w, pairs)),
                 _ => Ok(()),
             }
