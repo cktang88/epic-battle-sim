@@ -842,6 +842,16 @@ function updateSidePanel() {
   if (selected >= 0 && snapshot.inspect?.index === selected) {
     const e = snapshot.inspect.data;
     const C = elCol[selected];
+    if (e.surrendered > 0) {
+      // A terminal state has no live order or target. Keep earlier losses
+      // visible alongside the survivors who have just left the ranks.
+      $('inspect').innerHTML = `<div class="sidecard sel"><div class="sh"><span class="sw" style="background:${css(C.fill)};border-color:${css(C.edge)}"></span><b>${e.name}</b></div>
+        <div class="mut">${e.type} · ${e.cmd}</div>
+        <div class="stats"><span>State</span><b>Surrendered</b><span>Original strength</span><b>${fmt(e.men0)}</b>
+        <span>Killed</span><b>${fmt(e.killed)}</b><span>Wounded</span><b>${fmt(e.wounded)}</b>
+        <span>Captured</span><b>${fmt(e.captured)}</b><span>Of whom surrendered</span><b>${fmt(e.surrendered)}</b></div></div>`;
+      return;
+    }
     const pct = (v, col = 'var(--acc)') => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v * 100)).toFixed(0)}%;background:${col}"></i></div>`;
     $('inspect').innerHTML = `<div class="sidecard sel"><div class="sh"><span class="sw" style="background:${css(C.fill)};border-color:${css(C.edge)}"></span><b>${e.name}</b></div><div class="mut">${e.type} · ${e.cmd}${e.leader ? ' — ' + e.leader : ''}</div>
      <div class="stats"><span>Men</span><b>${fmt(e.men)} / ${fmt(e.men0)}</b><span>State</span><b>${e.state}</b><span>Action</span><b>${e.act}</b><span>Order</span><b>${e.mode}</b><span>Formation</span><b>${e.formation}</b><span>Target</span><b>${e.target || '–'}</b></div>

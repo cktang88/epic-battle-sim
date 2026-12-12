@@ -110,6 +110,11 @@ for (const figures of [true, false]) {
     assert.equal(after.inspect.data.men, 0);
     assert.equal(after.inspect.data.surrendered, 900);
     assert.equal(after.summary.summary.sides[0].surrendered, 900);
+    const render = await panelRenderer('inspect');
+    const panel = render(after.summary, after);
+    assert.match(panel, /Of whom surrendered<\/span><b>900<\/b>/);
+    assert.match(panel, /Killed<\/span><b>0<\/b>/);
+    assert.doesNotMatch(panel, /Target|Action|undefined|NaN/);
     assert.equal(after.E.length, 1000);
     assert.ok(after.E.every(owner => owner === 1), 'only the Persians remain visible');
     assert.equal(after.D.length, 6 * after.E.length);
@@ -124,9 +129,10 @@ async function panelRenderer(section = 'checks') {
   const panel = app.match(/^function updateSidePanel\(\) \{[\s\S]*?^\}/m);
   assert.ok(panel, 'viewer side panel renderer');
   const elements = { clock: {}, sides: {}, checks: { querySelector: () => ({ open: true }) }, inspect: {} };
-  return summary => {
+  return (summary, snapshot) => {
     runInNewContext(`(${panel[0]})()`, {
-      summary, $: id => elements[id], selected: -1, sideCol: summary.summary.sides.map(() => ({})), css: () => '',
+      summary, snapshot, $: id => elements[id], selected: snapshot?.inspect?.index ?? -1, elCol: [{}],
+      sideCol: summary.summary.sides.map(() => ({})), css: () => '',
     });
     return elements[section].innerHTML;
   };
