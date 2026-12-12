@@ -2,7 +2,7 @@
 //! were offset sideways by 0.75 m but separated by only 0.30 m in depth.
 use battlesim::{
     geom::{Obb, V2},
-    world::Act,
+    world::{Act, MState},
     World,
 };
 
@@ -59,6 +59,7 @@ fn check_spacing(w: &mut World) {
     w.inv = Some(Default::default());
     w.check_invariants();
     let inv = w.inv.as_ref().unwrap();
+    assert_eq!(inv.self_overlap_eligible_ticks, 1);
     assert!((inv.self_overlap_max_m - depth).abs() < 0.001);
     assert_eq!(inv.friend_ovl, 0);
     if w.tun.lattice_k == 3.0 {
@@ -71,6 +72,22 @@ fn check_spacing(w: &mut World) {
             assert!(pieces[1][1] - pieces[0][1] > w.lat.cd[0] - 0.25, "the ranks lost depth");
         }
     }
+}
+
+#[test]
+fn internal_overlap_counts_clear_and_compressed_body_ticks_until_routing() {
+    let mut w = company(3.0, true, false);
+    w.inv = Some(Default::default());
+    // Only the first company has multiple cells. Its first tick is clear.
+    w.check_invariants();
+    compress_ranks(&mut w, false);
+    w.check_invariants();
+    w.els[0].state = MState::Routing;
+    w.check_invariants();
+    let log: serde_json::Value = serde_json::from_str(&w.inv.as_ref().unwrap().summary()).unwrap();
+    assert_eq!(log["ticks"], 3);
+    assert_eq!(log["self_overlap_eligible_ticks"], 2);
+    assert_eq!(log["self_overlap_ticks"], 1);
 }
 
 #[test]

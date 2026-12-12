@@ -169,8 +169,10 @@ pub struct InvLog {
     /// leader-ticks moved faster than a galloping horse, or snapped
     pub leader_viol: u64,
     pub leader_worst: String,
-    /// Unscored diagnostics for cells of the same formed, non-square body.
-    /// Count a body once per tick if any pair overlaps by more than 0.25 m.
+    /// Unscored body-ticks checked for internal overlap. Count each formed,
+    /// non-square body with at least two live cells once per tick.
+    pub self_overlap_eligible_ticks: u64,
+    /// Eligible body-ticks with any pair of cells overlapping by more than 0.25 m.
     pub self_overlap_ticks: u64,
     /// Peak penetration, including overlaps below the counting threshold.
     pub self_overlap_max_m: f32,
@@ -232,7 +234,8 @@ impl InvLog {
             "ticks": self.ticks, "disp_n": self.disp_n, "disp_viol": self.disp_viol, "disp_worst": self.disp_worst,
             "disp_worst_at": self.disp_worst_at, "cap_viol": self.cap_viol, "leader_viol": self.leader_viol,
             "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_xcross": self.friend_xcross, "friend_cls": self.friend_cls, "friend_ovl90": self.friend_ovl90, "friend_stuck": self.friend_stuck,
-            "self_overlap_ticks": self.self_overlap_ticks, "self_overlap_max_m": self.self_overlap_max_m, "self_overlap_worst_at": self.self_overlap_worst_at,
+            "self_overlap_eligible_ticks": self.self_overlap_eligible_ticks, "self_overlap_ticks": self.self_overlap_ticks,
+            "self_overlap_max_m": self.self_overlap_max_m, "self_overlap_worst_at": self.self_overlap_worst_at,
             "initial_ovl": self.initial_ovl, "friend_onset": self.friend_onset, "enemy_in": self.enemy_in,
             "enemy_onset": self.enemy_onset, "fug_in": self.fug_in, "fug_onset": self.fug_onset, "fug_ticks": self.fug_ticks, "exempt": self.exempt,
         })
@@ -299,9 +302,8 @@ pub(crate) enum GroundViol {
 /// Leaders ride at most at a gallop: 11-13 m/s (horses.md, "Canter and gallop" [S]); the upper end.
 pub const LEADER_GALLOP: f32 = 13.0;
 impl World {
-    /// A body that occupies its ground in close order for the physical invariants: in the ranks
-    /// (not fleeing, not gone), with men, close order (files under 1.5 m), not a battery. The same
-    /// test as the `friendly_overlap` checkpoint and the realism audit.
+    /// A fighting body with men in close order (files under 2 m, excluding open
+    /// order and artillery). Used by the physical invariants and `friendly_overlap`.
     pub(crate) fn formed_body(&self, i: usize) -> bool {
         let e = &self.els[i];
         e.fighting() && e.men > 0.0 && self.reg.formations[e.form].formed_order() && e.kind != Kind::Artillery
@@ -2064,6 +2066,7 @@ impl World {
                 if !self.lat.live[i] || self.lat.n[i] < 2 || !self.formed_body(i) || self.reg.formations[e.form].all_round {
                     continue;
                 }
+                log.self_overlap_eligible_ticks += 1;
                 self.cell_obbs(i, &mut cells);
                 let mut peak = 0.0f32;
                 for (k, a) in cells.iter().enumerate() {
