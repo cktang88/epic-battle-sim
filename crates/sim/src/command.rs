@@ -1011,6 +1011,19 @@ impl World {
         // A general advance can include batteries. Keep their unit default
         // (world.rs udef_style) unless this order specifies a style. Inheriting
         // the infantry's Shock style sends them to an occupied centre forever.
+        if e.ordered_assault {
+            e.style = AttackStyle::Skirmish;
+        }
+        e.ordered_assault = spec.kind == OrderKind::Attack && spec.style == Some(AttackStyle::Shock)
+            && e.kind == Kind::Infantry && self.reg.unit_types[e.ut].skirmisher;
+        if e.ordered_assault {
+            e.evade_left = 0.0;
+            e.skirm_back = None;
+            e.skirm_gate = None;
+            if e.act == Act::Evading {
+                e.act = Act::Moving;
+            }
+        }
         if matches!(e.kind, Kind::Artillery | Kind::Engine) {
             e.style = spec.style.unwrap_or(AttackStyle::Fire);
         } else if let Some(s) = spec.style.or(doctrine_style) {

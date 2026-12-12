@@ -210,6 +210,9 @@ pub struct Element {
     /// Ordered to go for exposed flanks in the enemy's intervals (OrderSpec::seek_flanks).
     pub seek_flanks: bool,
     pub style: AttackStyle,
+    /// A delivered order to close overrides a light infantry screen's
+    /// automatic evasion. An inherited doctrine alone cannot do this.
+    pub(crate) ordered_assault: bool,
     pub pursue_ok: bool,
     pub volleys_then_retire: Option<u32>,
     pub retire_to: Option<V2>,
@@ -1531,6 +1534,7 @@ impl World {
                 completed_via: false,
                 pace: 0,
                 style: udef_style(&udef),
+                ordered_assault: false,
                 pursue_ok: false,
                 volleys_then_retire: None,
                 retire_to: None,

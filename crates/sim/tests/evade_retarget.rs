@@ -1,7 +1,7 @@
 //! Tracking a moving objective must preserve a timed escape from nearby formed troops.
 use battlesim::{
     geom::V2,
-    scenario::{OrderKind, OrderSpec, Target},
+    scenario::{AttackStyle, OrderKind, OrderSpec, Target},
     world::{Act, Mode},
     World,
 };
@@ -40,6 +40,31 @@ fn evading(kind: OrderKind) -> World {
     assert!(e.skirm_back.is_none());
     assert!(e.evade_left > w.dt && e.goal.y > e.pos.y);
     w
+}
+
+#[test]
+fn a_delivered_order_to_close_supersedes_automatic_evasion_for_that_order_only() {
+    let mut w = evading(OrderKind::Attack);
+    let c = w.els[0].cmd;
+    let order = |style| OrderSpec {
+        kind: OrderKind::Attack,
+        target: Some(Target::Named("line".into())),
+        style,
+        ..Default::default()
+    };
+    w.set_order(c, order(Some(AttackStyle::Shock)), true);
+    assert!(w.els[0].evade_left > 0.0, "the order has not reached the body yet");
+    w.execute_orders();
+    w.decide();
+    assert_eq!(w.els[0].evade_left, 0.0);
+    assert_eq!(w.els[0].style, AttackStyle::Shock);
+    assert_eq!(w.els[0].charge, Some(1));
+    w.set_order(c, order(None), true);
+    w.execute_orders();
+    w.decide();
+    assert_eq!(w.els[0].style, AttackStyle::Skirmish);
+    assert_eq!(w.els[0].act, Act::Evading);
+    assert!(w.els[0].evade_left > 0.0);
 }
 
 #[test]

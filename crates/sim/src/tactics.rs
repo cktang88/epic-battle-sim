@@ -572,7 +572,8 @@ impl World {
     /// elephants or chariots, which it cannot outrun).
     pub fn skirm_retire_goal(&self, i: usize) -> Option<(Option<V2>, V2)> {
         let e = &self.els[i];
-        if !self.missile_screen(i) || e.state.fleeing() || !e.fighting() || matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) {
+        if !self.missile_screen(i) || (e.ordered_assault && e.mode == Mode::Attack)
+            || e.state.fleeing() || !e.fighting() || matches!(e.mode, Mode::Withdraw | Mode::Leave | Mode::Feint) {
             return None;
         }
         // caught by horse: no escape by running (cavalry evasion is the other rule's)
@@ -2003,7 +2004,8 @@ impl World {
                 }
             }
             // skirmisher evasion of close-order troops & cavalry
-            if udef_skirm || self.els[i].style == AttackStyle::Skirmish {
+            let assault = self.els[i].ordered_assault && self.els[i].mode == Mode::Attack;
+            if !assault && (udef_skirm || self.els[i].style == AttackStyle::Skirmish) {
                 // (ha_band) horse archers answer horse and chariots through ha_evade_goal above
                 let band_ha = self.tun.ha_band > 0.0 && self.tun.ha_evade > 0.0 && self.horse_archer_kind(i, false);
                 if let Some((j, d)) = self.els[i].nearest_enemy.filter(|&(j, _)| !(band_ha && matches!(self.els[j as usize].kind, Kind::Cavalry | Kind::Chariot))) {
