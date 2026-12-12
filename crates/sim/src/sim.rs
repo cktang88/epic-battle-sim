@@ -693,15 +693,8 @@ impl World {
                             let z = if pos.is_some() || relation.is_some() { rms.max(zz[0]) } else { rms };
                             (inside && z <= 1.0, z)
                         }
-                        // only fugitives left: score where they are against `pos` (the measurable
-                        // remnant); the shape components cannot be measured
-                        (Some(p), None) if pos.is_some() && facing.is_none() && front.is_none() && depth.is_none() && spread_sd.is_none() => {
-                            let q = pos.unwrap();
-                            let z = p.dist(V2::new(q[0], q[1])) / pos_sd;
-                            measured = format!("only fugitives: pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]);
-                            (z <= 1.0, z)
-                        }
-                        // nothing of the command standing to be placed: as far off as a check counts
+                        // A retreating formation and a rout can cross the same point.
+                        // Keep the map observation above, but a disposition needs fighters.
                         _ => {
                             measured = "no surviving formation to measure".into();
                             (false, -1.0)

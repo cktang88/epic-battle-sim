@@ -1314,7 +1314,7 @@ impl World {
 }
 
 /// Results from different historical scoring rules require separate baselines.
-pub const SCORING_VERSION: &str = "historical-v3";
+pub const SCORING_VERSION: &str = "historical-v3.1";
 
 impl CheckResult {
     /// Credit in [0, 1]. At error 150 the result already rounds to zero in f32.

@@ -9,7 +9,7 @@ import { connect } from '../engine.js';
 const path = process.env.WASM_PATH || new URL('../battlesim.wasm', import.meta.url);
 const skip = !process.env.WASM_PATH && !existsSync(path) && 'Build web/battlesim.wasm first';
 
-async function fixture() {
+async function fixture(checkpoints) {
   const module = await WebAssembly.compile(await readFile(path));
   const { request } = await connect(module, true);
   const src = await readFile(new URL('../../scenarios/tests/hoplite_vs_sparabara.json', import.meta.url), 'utf8');
@@ -18,7 +18,7 @@ async function fixture() {
   scenario.oob[0].initial = { kind: 'hold', immediate: true };
   scenario.grading = { position: 1, disposition: 2, physical: 2 };
   const position = { kind: 'position', command: 'hop', at: '07:01', tol: 100 };
-  scenario.checkpoints = [
+  scenario.checkpoints = checkpoints ?? [
     { ...position, id: 'exact', grade: 'A', pos: [1000, 1150] },
     { ...position, id: 'twice_tol', grade: 'B', pos: [1200, 1150] },
     { ...position, id: 'triple_tol', grade: 'C', pos: [1300, 1150] },
@@ -42,7 +42,7 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c)));
   assert.equal(end.ended, true);
   const { checks, fidelity, scoring_version } = end.summary;
-  assert.equal(scoring_version, 'historical-v3');
+  assert.equal(scoring_version, 'historical-v3.1');
   // Six grade points give positions their full weight. A lone A gives
   // disposition half of two. Physical checks saturate at two, for 1:1:2.
   const expected = {
@@ -66,19 +66,49 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   near(fidelity, 50 + 25 / 2 + 25 / 6 + 25 / 24 + 25 * Math.exp(-0.5));
 });
 
-test('viewer changes provisional raw counts to weighted points on completion', { skip }, async () => {
-  const { live, end } = await fixture();
+async function panelRenderer() {
   // Run the private panel renderer without booting app.js's GPU and network setup.
   const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
   const panel = app.match(/^function updateSidePanel\(\) \{[\s\S]*?^\}/m);
   assert.ok(panel, 'viewer side panel renderer');
   const elements = { clock: {}, sides: {}, checks: { querySelector: () => ({ open: true }) }, inspect: {} };
-  const render = summary => {
+  return summary => {
     runInNewContext(`(${panel[0]})()`, {
       summary, $: id => elements[id], selected: -1, sideCol: summary.summary.sides.map(() => ({})), css: () => '',
     });
     return elements.checks.innerHTML;
   };
+}
+
+test('viewer scores relative positions independently of diagnostic map distances', { skip }, async () => {
+  // The two stationary centres are 300 m apart. The first map point misses by
+  // 300 m despite a satisfied relation. The second is exact but fails its range.
+  const common = { command: 'hop', at: '07:01', grade: 'A' };
+  const { live, end } = await fixture([
+    { ...common, id: 'in_range', kind: 'position', tol: 100, pos: [1300, 1150],
+      relation: { kind: 'near', reference: 'spa', within_m: 350 } },
+    { ...common, id: 'out_of_range', kind: 'disposition', pos_sd: 100, pos: [1000, 1150],
+      relation: { kind: 'near', reference: 'spa', within_m: 200 } },
+  ]);
+  for (const { summary } of [live, end]) {
+    const [inside, outside] = summary.checks;
+    assert.equal(inside.pass, true);
+    assert.equal(outside.pass, false);
+    assert.deepEqual(Object.fromEntries(inside.z), { map: 3, relation: 0 });
+    assert.deepEqual(Object.fromEntries(outside.z), { map: 0, relation: 1 });
+  }
+  const [inside, outside] = end.summary.checks;
+  near(inside.points_earned, inside.weight_points);
+  near(outside.points_earned, outside.weight_points * Math.exp(-0.5));
+  near(end.summary.fidelity, 100 * (2.5 + Math.exp(-0.5)) / 3.5);
+  const render = await panelRenderer();
+  assert.match(render(live.summary), /provisional/);
+  assert.match(render(end.summary), /88\.8% weighted/);
+});
+
+test('viewer changes provisional raw counts to weighted points on completion', { skip }, async () => {
+  const { live, end } = await fixture();
+  const render = await panelRenderer();
   const raw = `${live.summary.checks.filter(c => c.pass).length} / ${live.summary.checks.length} passing`;
   const provisional = render(live.summary);
   assert.ok(provisional.includes(`Raw ${raw}`));

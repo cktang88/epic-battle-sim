@@ -131,3 +131,24 @@ fn distance_uncertainty_does_not_make_the_wrong_side_a_pass() {
     let r = &w.evaluate()[0];
     assert!(r.value < 1.0 && !r.pass);
 }
+
+#[test]
+fn crossing_a_retreat_marker_in_flight_is_not_an_orderly_withdrawal() {
+    // Livy 44.40.8, Pydna. The Paelignians retreat 230 m in the reconstruction.
+    let mut w = observed(json!([
+        {"id":"withdrawal","kind":"disposition","command":"centre","at":"08:01",
+         "pos":[1500,1230],"pos_sd":200},
+        {"id":"location","kind":"position","command":"centre","at":"08:01",
+         "pos":[1500,1230],"tol":200}
+    ]));
+    w.hist.cmd_pos[0][1] = Some(V2::new(1500., 1000.));
+    let before = w.evaluate()[0].closeness();
+    assert!(before > 0.5 && before < 0.52);
+    w.hist.cmd_pos[0][1] = Some(V2::new(1500., 1230.));
+    assert!(w.evaluate()[0].pass);
+    w.hist.cmd_disp[0][1] = None;
+    let r = w.evaluate();
+    assert!(!r[0].pass && r[0].closeness() == 0.0);
+    assert_eq!(r[0].z, vec![("pos".to_owned(), 0.)]);
+    assert!(r[1].pass);
+}
