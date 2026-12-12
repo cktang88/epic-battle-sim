@@ -366,6 +366,33 @@ impl World {
         }
     }
 
+    /// Fire discipline for troops other than guns. A visible target can be
+    /// outside the range at which the men have orders to open fire.
+    pub(crate) fn holds_fire(&self, i: usize, tj: usize, r: f32, ha_swarm: bool) -> bool {
+        let e = &self.els[i];
+        let t = &self.els[tj];
+        let doc = self.cmds[e.cmd].doctrine.fire_range;
+        let fr = match doc {
+            Some(fr) => fr * (1.0 + (0.5 - e.discipline).max(0.0)),
+            None => self.effective_range(i),
+        };
+        // riflemen open at their own aimed range, not the line's volley range (half_hit_range)
+        let fr = if self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].eff_range > 0.0) {
+            fr.max(self.effective_range(i))
+        } else {
+            fr
+        };
+        let threatened = matches!(t.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && r < 150.0;
+        // the hold-fire order is for an approaching enemy: once he halts and his fire is
+        // costing us men, officers give the word and the line replies at its natural range
+        let fr = if e.loss_rate > 0.003 { fr.max(self.effective_range(i)) } else { fr };
+        // (ha_shot) horse archers shoot from the band between the foot's charge reach and most of
+        // their bowshot -- they keep out of reach and shoot from there, not at the 'effective range'
+        // of foot archers who hold their fire for the closing enemy (Plutarch, Crassus 24.4-5)
+        let fr = if ha_swarm { fr.max(0.8 * self.max_range(i)) } else { fr };
+        r > fr && !threatened
+    }
+
     /// Read-only fire computation for shooter i.
     pub fn compute_fire(&self, i: usize) -> FireOut {
         let mut out = FireOut::default();
@@ -427,30 +454,8 @@ impl World {
         let prone = if self.tun.prone_k > 0.0 { self.lying_down(tj) } else { false };
         let is_gun = matches!(e.kind, Kind::Artillery | Kind::Engine);
         let ha_swarm = self.tun.ha_shot > 0.0 && self.is_horse_archer(i);
-        // fire discipline: hold fire until the ordered / effective range (green troops open fire too early)
-        if !is_gun {
-            let doc = self.cmds[e.cmd].doctrine.fire_range;
-            let fr = match doc {
-                Some(fr) => fr * (1.0 + (0.5 - e.discipline).max(0.0)),
-                None => self.effective_range(i),
-            };
-            // riflemen open at their own aimed range, not the line's volley range (half_hit_range)
-            let fr = if self.reg.unit_weapons[e.ut].iter().any(|&(wi, _)| self.reg.weapons[wi].eff_range > 0.0) {
-                fr.max(self.effective_range(i))
-            } else {
-                fr
-            };
-            let threatened = matches!(t.kind, Kind::Cavalry | Kind::Elephant | Kind::Chariot) && r < 150.0;
-            // the hold-fire order is for an approaching enemy: once he halts and his fire is
-            // costing us men, officers give the word and the line replies at its natural range
-            let fr = if e.loss_rate > 0.003 { fr.max(self.effective_range(i)) } else { fr };
-            // (ha_shot) horse archers shoot from the band between the foot's charge reach and most of
-            // their bowshot -- they keep out of reach and shoot from there, not at the 'effective range'
-            // of foot archers who hold their fire for the closing enemy (Plutarch, Crassus 24.4-5)
-            let fr = if ha_swarm { fr.max(0.8 * self.max_range(i)) } else { fr };
-            if r > fr && !threatened {
-                return out;
-            }
+        if !is_gun && self.holds_fire(i, tj, r, ha_swarm) {
+            return out;
         }
         // artillery uses canister when in range, else roundshot/shell
         let weapons = &self.reg.unit_weapons[e.ut];

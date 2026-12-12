@@ -2165,15 +2165,21 @@ impl World {
             match mode {
                 Mode::Attack => self.decide_attack(i, &mut rng),
                 Mode::Hold | Mode::Bombard | Mode::Rally => {
+                    let e = &self.els[i];
+                    let to_station = self.tun.hold_march_k > 0.0 && !e.closing && !e.melee_any
+                        && (!e.via.is_empty() || e.pos.dist(e.goal) > 3.0);
+                    // A formed company rejoining its Hold station after a pursuit
+                    // can see a target far beyond its ordered volley range. Do not
+                    // pin it there in Firing when discipline forbids a shot (Cowpens).
+                    let hold_fire = to_station && mode == Mode::Hold && kind == Kind::Infantry && !udef_skirm
+                        && self.cmds[e.cmd].order.as_ref().is_some_and(|o| o.spec.kind == crate::scenario::OrderKind::Hold)
+                        && e.target.is_some_and(|j| {
+                            let r = e.obb().gap(&self.els[j as usize].obb()).max(1.0);
+                            self.holds_fire(i, j as usize, r, false)
+                        });
                     let e = &mut self.els[i];
                     e.charge = None;
-                    e.act = if e.target.is_some() { Act::Firing } else { Act::Idle };
-                    // (hold_march_k) a body on a hold order still short of its station (a rallied
-                    // body led back to its slot) is marching there, not standing idle (by its
-                    // waypoints, as the attack march below)
-                    if self.tun.hold_march_k > 0.0 && e.target.is_none() && !e.closing && (!e.via.is_empty() || e.pos.dist(e.goal) > 3.0) && !e.melee_any {
-                        e.act = Act::Moving;
-                    }
+                    e.act = if e.target.is_some() && !hold_fire { Act::Firing } else if to_station { Act::Moving } else { Act::Idle };
                     // wheel to face a close threat in front sector or flank
                     if let Some((j, d)) = e.nearest_enemy {
                         if d < 250.0 {
