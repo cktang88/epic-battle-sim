@@ -3418,6 +3418,41 @@ impl World {
         None
     }
 
+    /// A wing sent to take a flank can find its nearest enemy already
+    /// engaged at the corner of the two lines. Look for room beside the
+    /// friend ahead, even when another company screens the actual fight.
+    /// A normal support keeps its place behind that friend.
+    fn flank_past_screen(&self, i: usize, j: usize, screen: Option<usize>) -> Option<V2> {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        if e.mode != Mode::Attack || e.kind != Kind::Infantry || !self.formed_body(i)
+            || !e.via.is_empty() || e.melee_any || !e.contacts.is_empty() || self.passing_lines(i)
+            || !self.formed_body(j) || o.kind != Kind::Infantry || o.charge == Some(i as u32)
+            || !o.contacts.iter().any(|&(f, _)| self.formed_body(f as usize))
+        {
+            return None;
+        }
+        if let Some(k) = screen {
+            return self.round_flank(i, k, o.pos);
+        }
+        // The ray to the enemy's centre clears the corner before the men
+        // are level with its flank. Charging now would hit the front again.
+        // Stay a turning radius outside the end until the files can turn in.
+        let enemy = &self.obbs[j];
+        let (side, ahead) = enemy.local(e.pos);
+        let offset = enemy.hw + self.obbs[i].radius() + 3.0;
+        if e.charge.is_some() || ahead <= 3.0 || side.abs() < offset {
+            return None;
+        }
+        let to = o.pos + enemy.right * (side.signum() * offset);
+        let leg = to - e.pos;
+        let sweep = Obb::new((to + e.pos) * 0.5, leg.bearing(), e.width, leg.len() + e.depth);
+        let blocked = self.grid.query_any(sweep.c, sweep.radius() + 60.0, |f| {
+            let f = f as usize;
+            f != i && f != j && self.formed_body(f) && sweep.gap(&self.obbs[f]) < 0.0
+        });
+        (!blocked).then_some(to)
+    }
+
     /// A reserve may close the route once the first gate has been passed.
     /// Stay with the men and try a parallel file beside that reserve.
     fn evade_flank(&self, i: usize, fin: V2) -> Option<(V2, V2)> {
@@ -4775,7 +4810,17 @@ impl World {
         // intervals by covering_friend and relieve_lines)
         let relief_line = self.cmds[self.els[i].cmd].doctrine.relief == Some(true);
         let screen = if self.tun.charge_screen_k > 0.0 && !relief_line && d < charge_d * 1.5 && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) {
-            self.screening_friend(i, j).filter(|&k| !(self.tun.horse_lane_k > 0.0 && kind == Kind::Cavalry && self.els[k].kind == Kind::Infantry && style == AttackStyle::Shock)).map(|k| {
+            let screen = self.screening_friend(i, j).filter(|&k| !(self.tun.horse_lane_k > 0.0 && kind == Kind::Cavalry && self.els[k].kind == Kind::Infantry && style == AttackStyle::Shock));
+            if self.els[i].seek_flanks {
+                if let Some(p) = self.flank_past_screen(i, j, screen) {
+                    let e = &mut self.els[i];
+                    e.charge = None;
+                    e.act = Act::Moving;
+                    e.goal = p;
+                    return;
+                }
+            }
+            screen.map(|k| {
                 // ground it can close up through: only to a friend standing before its own front
                 let fwd = V2::from_bearing(self.els[i].axis);
                 let rel = self.els[k].pos - self.els[i].pos;
