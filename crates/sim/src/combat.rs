@@ -4232,11 +4232,34 @@ impl World {
         // place: killed in the press, not in a pursuit (Polyb. 3.116, "killed where they stood")
         let p_in = if self.tun.press_k > 0.0 && self.els[r].kind == Kind::Infantry { self.els[r].packed.clamp(0.0, 1.0) } else { 0.0 };
         if p_in > 0.0 && c > 0.0 {
-            let c_in = rng.poisson(cas * p_in).min(c);
-            self.cas_band = 3;
-            self.casualties(r, c_in, Cause::Melee, 1.0);
-            self.cas_band = 0;
-            self.casualties(r, c - c_in, Cause::Pursuit, 1.0);
+            // Classify the losses already drawn. A second Poisson draw clipped to
+            // the first misses most packed losses when the mean per tick is small.
+            // Cap before splitting so the first cause cannot take priority on overkill.
+            let total = c.min(self.els[r].men);
+            let mut packed = if p_in == 1.0 {
+                total
+            } else {
+                (0..total as u32).filter(|_| rng.chance(p_in)).count() as f32
+            };
+            // Strength can be fractional after straggling. Give the remaining
+            // fraction the same chance of being in the press as a whole man.
+            if p_in < 1.0 && total.fract() > 0.0 && rng.chance(p_in) {
+                packed += total.fract();
+            }
+            let free = total - packed;
+            // casualties disperses any remnant below one. Book a fractional
+            // second group first so it cannot disappear between the two calls.
+            if free > 0.0 && free < 1.0 {
+                self.casualties(r, free, Cause::Pursuit, 1.0);
+            }
+            if packed > 0.0 {
+                self.cas_band = 3;
+                self.casualties(r, packed, Cause::Melee, 1.0);
+                self.cas_band = 0;
+            }
+            if free >= 1.0 {
+                self.casualties(r, free, Cause::Pursuit, 1.0);
+            }
         } else {
             self.casualties(r, c, Cause::Pursuit, 1.0);
         }
@@ -4405,4 +4428,87 @@ pub fn files_intact(c: f32) -> f32 {
 /// cannot bring its weapons to bear together. Also weighs how dangerous a threatening body is.
 pub fn fighting_order(c: f32) -> f32 {
     c.max(0.05).dpowf(0.7)
+}
+
+#[cfg(test)]
+mod packed_pursuit {
+    use super::*;
+
+    fn fugitives(packed: f32) -> World {
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/flee_off_map.json")).unwrap();
+        w.cmds[w.els[0].cmd].leader = None;
+        w.els[0].state = MState::Routing;
+        w.els[0].packed = packed;
+        w
+    }
+
+    fn counts(w: &World) -> (f32, f32) {
+        let report = &w.cas_cause[w.els[0].side as usize];
+        (report[Cause::Melee as usize], report[Cause::Pursuit as usize])
+    }
+
+    #[test]
+    fn endpoints_and_disabled_press_keep_the_same_seeded_total() {
+        let mut free = fugitives(0.0);
+        let mut packed = fugitives(1.0);
+        let mut disabled = fugitives(1.0);
+        disabled.tun.press_k = 0.0;
+        for tick in 1..=512 {
+            for w in [&mut free, &mut packed, &mut disabled] {
+                w.tick = tick;
+                w.pursuit_kill(1, 0, 0.125);
+            }
+            let total = 400.0 - free.els[0].men;
+            assert_eq!(counts(&free), (0.0, total));
+            assert_eq!(counts(&packed), (total, 0.0));
+            assert_eq!(counts(&disabled), (0.0, total));
+            assert_eq!(packed.els[0].killed, total);
+            assert_eq!(packed.els[0].captured, 0.0);
+        }
+        assert!(free.els[0].captured > 0.0);
+    }
+
+    #[test]
+    fn split_conserves_fractional_strength_even_on_overkill() {
+        let mut w = fugitives(0.5);
+        w.els[0].men = 1.25;
+        let start = w.els[0].clone();
+        let mut seen = [false; 4];
+        for tick in 1..=128 {
+            w.tick = tick;
+            w.els[0] = start.clone();
+            w.cas_cause[start.side as usize].fill(0.0);
+            w.pursuit_kill(1, 0, 100.0);
+            let (packed, free) = counts(&w);
+            assert_eq!(packed + free, 1.25);
+            assert_eq!(w.els[0].dispersed, 0.0);
+            assert!((w.els[0].casualties() - 1.25).abs() < 1e-5);
+            let i = [0.0, 0.25, 1.0, 1.25].iter().position(|&x| x == packed).unwrap();
+            seen[i] = true;
+        }
+        assert!(seen.into_iter().all(|x| x));
+    }
+
+    #[test]
+    fn packed_share_is_reproducible_across_runs_and_unbiased_at_short_ticks() {
+        // Equal expected totals, split over many short or fewer long ticks.
+        fn sample(dt: f32) -> (f32, f32) {
+            let mut w = fugitives(0.4);
+            w.els[0].men = 20_000.0;
+            w.els[0].band = false;
+            w.dt = dt;
+            for tick in 1..=(65_536.0 / dt) as u64 {
+                w.tick = tick;
+                w.pursuit_kill(1, 0, 0.125 * dt);
+            }
+            let (packed, free) = counts(&w);
+            let n = packed + free;
+            assert_eq!(n, 20_000.0 - w.els[0].men);
+            assert!((n - 8192.0).abs() < 550.0, "dt={dt}, total={n}");
+            assert!((packed / n - 0.4).abs() < 0.03, "dt={dt}, packed={packed}, total={n}");
+            (packed, free)
+        }
+        assert_eq!(sample(1.0), sample(1.0));
+        sample(16.0);
+    }
 }
