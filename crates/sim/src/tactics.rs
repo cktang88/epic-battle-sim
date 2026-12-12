@@ -23,6 +23,8 @@ pub(crate) const LOCAL_PURSUIT_M: f32 = 120.0;
 const FLIGHT_LOOK_M: f32 = 300.0;
 /// Distance ahead at which fleeing infantry look for a gap in friendly ranks.
 const INTERVAL_LOOK_M: f32 = 100.0;
+/// A flank threat within this gap requires attention even from a supporting line.
+const FLANK_THREAT_M: f32 = 150.0;
 
 impl World {
     /// (fug_interval_k) The way a fugitive body takes past a formed friend across its line of flight:
@@ -1222,7 +1224,7 @@ impl World {
                     let skip = if os.routing {
                         lb >= 60.0
                     } else {
-                        lb >= 150.0
+                        lb >= FLANK_THREAT_M
                             && lb > rng_max
                             && nearest.map(|x| lb >= x.1).unwrap_or(false)
                             && (!matches!(os.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) || lb >= 600.0 || lb >= threat_cav)
@@ -1353,17 +1355,23 @@ impl World {
                     continue;
                 }
                 let d = gap.max(0.0);
-                if nearest.map(|x| d < x.1).unwrap_or(true) {
-                    nearest = Some((j as u32, d));
-                }
                 // how far the enemy lies outside my frontal corridor (troops engage what is in front of them)
                 let lat_excess = ((o.pos - pos).dot(axis_r).abs() - my_half_w - o.width * 0.5).max(0.0);
                 // ... and what is before them, not behind (an enemy past the front rank is no target
                 // for the advance; it is a flank or rear threat, handled below)
                 let behind = (-(o.pos - pos).dot(fr_face) - self.els[i].depth * 0.5).max(0.0);
                 let fscore = d + 2.5 * (lat_excess + behind);
-                if front.map(|x| fscore < x.1).unwrap_or(true) {
-                    front = Some((j as u32, fscore));
+                // A screened fight must not displace an eligible second choice.
+                // Keep measuring threats and fire opportunities independently.
+                let nearer = nearest.map(|x| d < x.1).unwrap_or(true);
+                let better_front = front.map(|x| fscore < x.1).unwrap_or(true);
+                if (nearer || better_front) && !self.screened_relief_fight(i, j, d) {
+                    if nearer {
+                        nearest = Some((j as u32, d));
+                    }
+                    if better_front {
+                        front = Some((j as u32, fscore));
+                    }
                 }
                 if matches!(o.kind, Kind::Cavalry | Kind::Chariot | Kind::Elephant) && d < 600.0 {
                     // approaching? (velocity toward me, or charging me)
@@ -1393,7 +1401,7 @@ impl World {
                             && self.horse_archer_kind(j, false));
                     skirm_vs_formed
                 };
-                if d < 150.0 && !all_round && !skirm_vs_formed() {
+                if d < FLANK_THREAT_M && !all_round && !skirm_vs_formed() {
                     let asp = aspect_obb(&me_obb, &oobb);
                     if asp != Aspect::Front {
                         // a flank is only threatened if the enemy is oriented on it and no friendly
@@ -4095,6 +4103,35 @@ impl World {
         true
     }
 
+    /// A support in a deep mass cannot wheel through its own engaged line
+    /// to take up a distant fight off the axis of its assigned attack.
+    /// With open intervals, covering_friend still sets the relief station.
+    fn screened_relief_fight(&self, i: usize, j: usize, gap: f32) -> bool {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        if gap < FLANK_THREAT_M || gap >= e.engage_r || e.kind != Kind::Infantry || e.mode != Mode::Attack
+            || self.tun.charge_screen_k <= 0.0 || self.tun.relief_k <= 0.0 || self.cmds[e.cmd].doctrine.relief != Some(true)
+            || !matches!(e.style, AttackStyle::Shock | AttackStyle::FireThenCharge) || !self.formed_body(i)
+            || e.seek_flanks || !e.via.is_empty() || e.charge.is_some() || e.melee_any || e.relief_for.is_some()
+            || o.charge == Some(i as u32) || o.vel.dot((e.pos - o.pos).norm()) > 0.5 || gap <= self.max_range(j)
+            || wrap_angle((o.pos - e.pos).bearing() - e.axis).abs() <= std::f32::consts::FRAC_PI_4
+        {
+            return false;
+        }
+        let Some((foe, crate::scenario::OrderKind::Attack)) = self.cmds[e.cmd].distributed_foe else { return false };
+        if self.cmds[foe].all_elements.contains(&j) || self.ordered_target_el(i, f32::MAX).is_none() {
+            return false;
+        }
+        // Perception refreshes contact lists in element order. Use this tick's
+        // footprints so a first contact counts whichever side is surveyed first.
+        self.cmds[e.cmd].elements.iter().any(|&k| {
+            let f = &self.els[k];
+            f.kind == Kind::Infantry && e.deployed_ahead(f) && self.formed_body(k)
+                && f.mode != Mode::Withdraw && !self.passing_lines(k)
+                && !self.obbs[k].surely_apart_obb(&self.obbs[j], 2.5) && self.obbs[k].gap(&self.obbs[j]) < 2.5
+                && self.obbs[k].seg_span(e.pos, o.pos).is_some()
+        }) && self.covering_friend(i, j).is_none()
+    }
+
     /// A friend fighting behind the advance can block a charge at its
     /// opponent without blocking the march to our station. Exclude that
     /// fight when picking a target, so another threat can still take priority.
@@ -4256,7 +4293,8 @@ impl World {
                     continue;
                 }
                 let d = self.obbs[i].gap(&self.obbs[j as usize]).max(0.0);
-                if self.deployment_gap(i, j as usize, d) < engage_r && tgt.map(|(_, b)| d < b).unwrap_or(true) {
+                if self.deployment_gap(i, j as usize, d) < engage_r && tgt.map(|(_, b)| d < b).unwrap_or(true)
+                    && !self.screened_relief_fight(i, j as usize, d) {
                     tgt = Some((j, d));
                 }
             }
