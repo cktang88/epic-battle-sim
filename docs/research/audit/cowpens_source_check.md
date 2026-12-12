@@ -50,3 +50,32 @@ Tarleton still sends the 71st’s order at 07:08. Gating it on `engaged` or
 `fought` would require melee even if the lines exchanged fire, and a
 proximity check alone cannot confirm which units fired. All conditions,
 checkpoints and weights remain unchanged.
+
+## Seed 2 draws the countercharge from two different parts of the line
+
+One historical-v2 build ran the scenarios immediately before and after
+`b78eec3` at defaults with `BSIM_ORDLOG=1 BSIM_DEBUG_NEAR=1` and
+`--seed 2 --until 07:35 --inv --snap FILE --snap-every 2`. Both passed
+invariants. Snapshots match through 2098 s. At 2100 s the withdrawal
+gave the four companies on the crest goals at y = 603–653 with `keep`
+and y = 740 with `line`.
+
+| Deployment | Attack order | Closest enemy to the four reformed companies | Virginia left to British Legion infantry 2 | Howard’s 07:35 position error |
+|---|---:|---:|---:|---:|
+| Keep | 2370 s | 289 m | 0.8 m | 173 m |
+| Line | 2280 s | 189 m | 2.6 m | 399 m |
+
+Gaps use rounded rectangles one tick before each order. In both runs
+the four companies supplied about 391 of 591 men for the half-strength
+[arrival test](../../../crates/sim/src/command.rs#L1230). Only Virginia
+left met the [27 m proximity test](../../../crates/sim/src/command.rs#L1153).
+It was still 198 m from its new goal with `line`. Its charge broke Legion
+infantry 2 at 2330 s. At 2370 s Howard’s order tracked the sole remaining
+fighting company of `brline`, Light infantry 1 at y = 2019.
+
+This seed establishes how the order fired. It cannot establish a volley
+by the reformed line or isolate the later effects of retargeting. Next,
+test three equal companies with two at their slots. Require the enemy
+within 27 m of an arrived company. An enemy beside the straggler alone
+should leave the order pending. Moving it beside either formed company
+should release the order at the next check.
