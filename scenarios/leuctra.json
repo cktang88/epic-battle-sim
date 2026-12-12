@@ -711,13 +711,14 @@
    "to": "spartan_allies",
    "from": "spartan_army",
    "order": {
-    "kind": "attack",
-    "target": "boeotian_right",
+    "kind": "move",
+    "target": [1100, 1280],
+    "facing": 0,
     "deploy": "keep",
     "pace": "walk",
     "pursue": false
    },
-   "note": "The allied left advances against the Boeotian wing opposite it (Diod. 15.55.3 [S]: both wings in crescent). Aimed at that wing (it falls back, Diod. 15.55.2), not at the ground it started on: the old point target (1130,1250) took the allies 650 m forward past the refused wing and onto the column's flank and rear, where no source puts them (Xen. Hell. 6.4.14-15 [V]: the left gave way when the right was pushed back; the allies were without heart)"
+   "note": "The Peloponnesian left comes forward in the crescent (Diod. 15.55.3), but the allies were without heart for fighting (Xen. Hell. 6.4.15) and some had no dead to recover (Paus. 9.13.9–11). Model a limited advance in line [D]. The centre of the allied line stays on its deployment axis (x 1100), advancing to the line the Boeotian right comes up to (y 1280). If the weaker wing gives ground as ordered, the allies need not follow it up the hill."
   },
   {
    "at": "13:05",
