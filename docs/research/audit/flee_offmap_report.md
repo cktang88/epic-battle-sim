@@ -235,3 +235,38 @@ used a different movement threshold.
 At Pharsalus 07:40 the flight of Pompeian horse 10 projects onto Six cohorts (4th line) 4
 after 90 m, outside the cone test. At Cannae 07:15 both tests flag Velites 2 heading toward
 Spanish & Gallic horse 7, with the centre 273 m away and the projected entry at 217 m.
+
+## 8. Routed horse sharing ground at Cannae
+
+Checking the next three available snapshots after each of the 49 projections in §7 found
+only one distinct pair in contact. At Pharsalus, a Caesarian cohort moved across the exit
+of Slingers 3. These minute samples can miss brief contacts and turns between snapshots.
+
+The repeated Cannae flags revealed a different problem. Allied horse 4, 6 and 7 account for
+19 of 42 projections. At 08:12 their three centres were within 0.23 m of each other, with
+414, 405 and 406 riders in boxes 22.5–23 m wide and 54 m deep. Groups 6 and 7 shared over
+80% of the smaller box at all 12 samples from 08:04 to 08:15. At 08:15 all three groups
+recorded contact with the same enemy. The simulation permits fugitives to mix. Their
+continued occupation of a single squadron's ground prevents rallying (`on_ground_of`)
+and falls outside both the formed-friend and fugitive-enemy overlap checks.
+
+`flee_clear_k=2` lets overlapping close-order horse in flight draw apart outside melee.
+Each attempts half the missing lateral separation, using positions at the start of the tick.
+They can take an oblique of up to 45° at their usual pace or walk sideways inside a refuge.
+They keep their existing route if ground is blocked, the clear run shortens or the new
+heading closes faster on an enemy. This is a geometric estimate. Polybius 3.116 describes
+the surrounding pressure at Cannae and supplies no measurements of this manoeuvre.
+
+The [controlled checks](../../../crates/sim/tests/flee_crowding.rs) send two or three
+groups of 414 horse between two enemy blocks in both starting orders. The table counts
+2 s steps where any pair shared over 80% of the smaller footprint during 150 s of flight.
+The threshold distinguishes sustained crowding in this fixture and has no role in steering.
+
+| Groups | Steps at level 1 | Steps at level 2 | Largest final overlap, 1 → 2 | Closest enemy gap at both levels |
+|---|---:|---:|---:|---:|
+| Two | 63 | 12 | 87.3% → 0% | 19.13 m |
+| Three | 50 | 2 | 81.3% → 0% | 18.79 m |
+
+Open ground preserved the original spacing. At a refuge one blocked flank left the other
+free to move. With cliffs on both sides the groups stayed put. The default remains 1.
+Check the full Cannae approaches, pursuit and rally timing before considering adoption.

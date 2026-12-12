@@ -105,6 +105,59 @@ impl World {
         away
     }
 
+    // (flee_clear_k 2) Two close-order mounted crowds may temporarily mix on a tight turn.
+    // Let the two sides of that overlap open out as ground becomes available.
+    // Work from tick-start centres so a body moved first gets no preference.
+    pub(crate) fn spread_riders(&self, i: usize, away: V2, stopped: bool) -> Option<V2> {
+        let e = &self.els[i];
+        if e.kind != Kind::Cavalry || e.melee_any || !e.ph.fleeing0 || self.reg.formations[e.form].file_w >= 2.0 {
+            return None;
+        }
+        let side = away.perp();
+        let me = Obb::new(e.ph.p0, e.ph.f0, e.ph.w0, e.ph.d0);
+        // Split the missing frontage equally. For coincident centres the
+        // lower element ID takes the left. A blocked side can stay put.
+        let mut drift = 0.0;
+        self.grid.query(me.c, me.radius(), |j| {
+            let j = j as usize;
+            let o = &self.els[j];
+            if i == j || o.side != e.side || o.kind != Kind::Cavalry || !o.ph.fleeing0 || !self.fugitive_crowd(j)
+                || o.feigning || self.reg.formations[o.form].file_w >= 2.0 {
+                return;
+            }
+            let other = Obb::new(o.ph.p0, o.ph.f0, o.ph.w0, o.ph.d0);
+            let lat = (me.c - other.c).dot(side);
+            let short = (if stopped { me.proj_extent(side) + other.proj_extent(side) } else { me.hw + other.hw }) - lat.abs();
+            if short > 0.0 && me.gap(&other) < 0.0 {
+                drift += 0.5 * short * if lat > 0.0 || lat == 0.0 && i > j { 1.0 } else { -1.0 };
+            }
+        });
+        if drift.abs() < 0.05 {
+            return None;
+        }
+        // A walk for a halted crowd, up to a 45-degree oblique for a running one.
+        let advance = if stopped { 0.0 } else { drift.abs().max(self.reg.unit_types[e.ut].walk * self.dt) };
+        let h = (away * advance + side * drift).norm();
+        let len = e.depth * 0.5 + 3.0;
+        if !self.terrain.in_bounds(e.pos + h * len) || self.ground_len(i, h, len) < len
+            || self.clear_step(i, e.pos, h, len, true, false).0 < len {
+            return None;
+        }
+        let foes = self.flight_foes(i);
+        if Self::flight_clearance(e.pos, h, &foes) < Self::flight_clearance(e.pos, away, &foes) {
+            return None;
+        }
+        // Do not close more rapidly on a flanking enemy, even if the centre ray misses.
+        if foes.iter().any(|b| {
+            let to = b.c - e.pos;
+            let limit = if stopped { 0.0 } else { away.dot(to).max(0.0) };
+            h.dot(to) > limit
+        }) {
+            return None;
+        }
+        Some(h * if stopped { drift.abs() } else { 200.0 })
+    }
+
     fn flight_foes(&self, i: usize) -> Vec<Obb> {
         let e = &self.els[i];
         let a = e.pos;

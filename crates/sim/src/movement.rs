@@ -239,6 +239,7 @@ impl World {
             // (line_charge_k) the facing a formed body closing with the enemy front keeps: square
             // to the face before it (set below), instead of its direction of march
             let mut sq_want: Option<f32> = None;
+            let mut camp_step = false; // a short lateral walk inside a refuge, keeping the same facing
             let pursuit_canter = (self.tun.army_pursuit_k > 0.0 && e.act == Act::Pursuing && e.army_pursuit && matches!(e.kind, Kind::Cavalry | Kind::Chariot))
                 // (wing_pursuit_k) and horse driving off beaten horse, as far as its horses last
                 || (e.act == Act::Pursuing && self.wing_pursuit(i));
@@ -263,12 +264,19 @@ impl World {
                     // (fug_interval_k) round a formed friend in the way, into the interval (tactics.rs)
                     let away = if self.tun.fug_interval_k > 0.0 { self.interval_heading(i, away) } else { away };
                     let at_camp = self.tun.refuge_safe_k > 0.0 && !to_refuge && matches!(refuge, Some((_, _, false))) && !e.melee_any;
+                    let step = if self.tun.flee_clear_k >= 2.0 { self.spread_riders(i, away, at_camp) } else { None };
+                    let run = || Some(e.pos + step.unwrap_or(away * 200.0));
                     if at_camp {
                         // (refuge_safe_k) in the camp: they stop among their own (Xen. Hell. 6.4.14)
-                        (None, 0)
+                        let next = step.map(|d| e.pos + d).filter(|x| refuge.is_some_and(|(p, r, _)| x.dist(p) <= r));
+                        if next.is_some() {
+                            camp_step = true;
+                            sq_want = Some(e.facing);
+                        }
+                        (next, 0)
                     } else if to_refuge {
                         // still short of the camp / ships: keep going, at a walk once out of reach
-                        (Some(e.pos + away * 200.0), if near_d > 450.0 && since > 120.0 { 0 } else { 2 })
+                        (run(), if near_d > 450.0 && since > 120.0 { 0 } else { 2 })
                     } else if near_d > 900.0 && since > 180.0 {
                         // (phys.rs) ... but not on a formed body's ground: they walk out of it first
                         match self.on_ground_of(i, true) {
@@ -276,9 +284,9 @@ impl World {
                             None => (None, 0),
                         }
                     } else if near_d > 450.0 && since > 120.0 {
-                        (Some(e.pos + away * 200.0), 0)
+                        (run(), 0)
                     } else {
-                        (Some(e.pos + away * 200.0), 2)
+                        (run(), 2)
                     }
                 }
                 (MState::Rallying | MState::Surrendered | MState::Gone, _) => (None, 0),
@@ -517,7 +525,7 @@ impl World {
             // would cross an obstacle. Approach the point itself, using the
             // same point equality tolerance as the route pop below.
             let corner = routed && e.route.len() > 1 && e.route.front() == Some(&dest);
-            let arrival = if corner { 0.01 } else { 3.0 };
+            let arrival = if corner || camp_step { 0.01 } else { 3.0 };
             if dist < arrival || held_at {
                 let e = &mut self.els[i];
                 e.vel = V2::ZERO;
@@ -919,7 +927,7 @@ impl World {
             // a fugitive held up by a formed body -- its own side's, or an enemy across its line of
             // flight -- looks for a way round it; only one hemmed in on every side is caught where
             // it stands (Cannae, Polybius 3.116)
-            if fleeing && step < 0.3 * speed * dt {
+            if fleeing && step < 0.3 * speed * dt && !camp_step {
                 // (flee_round_k) a crowd going round an obstacle keeps to the side it took: the men
                 // stream along it to its end (last tick's heading off the direct line, a_prev). Trying
                 // the two sides afresh each tick sent the body left one tick and right the next, and
