@@ -9119,10 +9119,11 @@
     7200,
     2200
    ],
+   "relation": {"kind": "sector", "x": [6122, 8719], "y": [1868, 2062]},
    "pos_sd": 500,
    "facing": 90,
    "facing_sd": 20,
-   "desc": "Lannes advancing east from the Santon astride the Olmutz road (USMA map 23: east of the Santon at 09:00 [S]); position along the road unsourced: sd 500 m. Real-ground frame: grading/austerlitz.md section 9. [derivation: docs/research/grading/austerlitz.md, section 9]"
+   "desc": "Lannes advances east of the Santon along the Olmütz road toward Krug. USMA map 23 places him east of the Santon at 09:00 [S]. Progress at 10:00 is uncertain (grading/austerlitz.md §9). See docs/research/audit/relative_landmarks.md."
   },
   {
    "id": "dp_rguard_counter",
@@ -9164,8 +9165,9 @@
     7600,
     5600
    ],
+   "relation": {"kind": "near", "reference": "rguard_cav", "within_m": 500},
    "pos_sd": 500,
-   "desc": "Rapp's Guard cavalry charges the Russian Guard cavalry by the Stare Vinohrady (frenchempire [S]; time ~13:00 per historyofwar's 13:00 assault, disputed [U]). Real-ground frame: grading/austerlitz.md section 9. [derivation: docs/research/grading/austerlitz.md, section 9]"
+   "desc": "Rapp's Guard cavalry encounters the Russian Guard cavalry near Stare Vinohrady (Rapp, Memoirs, pp. 61–62 and Stutterheim, pp. 110–111). The 500 m separation limit uses the hill zone radius. The time is uncertain (grading/austerlitz.md §9). See docs/research/audit/relative_landmarks.md."
   },
   {
    "id": "dp_sth_wheel_south",
@@ -9192,10 +9194,11 @@
     2750,
     10450
    ],
+   "relation": {"kind": "sector", "x": [2550, 3300], "y": [9820, 11132]},
    "pos_sd": 600,
    "facing": 90,
    "facing_sd": 30,
-   "desc": "Friant's division on the Goldbach between Telnitz and Sokolnitz after its counter-attacks (historyofwar: from ~10:00 [S]), facing east. Real-ground frame: grading/austerlitz.md section 9. [derivation: docs/research/grading/austerlitz.md, section 9]"
+   "desc": "Friant's division holds ground along the Goldbach between Sokolnitz and Telnitz after its counterattacks, facing east (historyofwar [S], grading/austerlitz.md §9). See docs/research/audit/relative_landmarks.md."
   },
   {
    "id": "k_telnitz",

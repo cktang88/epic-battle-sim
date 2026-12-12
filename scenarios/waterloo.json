@@ -10105,7 +10105,7 @@
     2000
    ],
    "tol": 250,
-   "desc": "Wellington on the ridge at the Brussels road junction through the day. Sources: Wellington's dispatch (Wikisource, search snippet) and the reverse-slope deployment in conduct doc section 7. Coordinates: where the Brussels road polyline meets the ridge (map.features road vertex at (4000, 2000)), not a script target. Tests that the allied command stays on the ridge, not that it moves to a specific point. [grading proposal: docs/research/grading/waterloo.md]"
+   "desc": "The fighting army under Wellington is centred near the ridge and Brussels road junction at 15:00. This measures the army centroid. Wellington's own location is a separate question. The junction at approximately (4000, 2000) and the 250 m tolerance are reconstruction choices based on the reverse-slope deployment in conduct/waterloo.md section 7."
   },
   {
    "id": "fr_casualties",
@@ -10345,10 +10345,11 @@
     3450,
     2050
    ],
+   "relation": {"kind": "sector", "x": [2960, 3920], "y": [2000, 2040]},
    "pos_sd": 200,
    "facing": 0,
    "facing_sd": 35,
-   "desc": "Ney's first wave ('a little before 16:00'): Milhaud's cuirassiers among the Allied squares in the ~950 m between Hougoumont and La Haye Sainte, facing north (Wikipedia [S]). [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "Milhaud's cuirassiers reach the Allied squares on the crest between Hougoumont and La Haye Sainte in the first wave, facing north (grading/waterloo.md §8 [S], Siborne pp. 443–444). See docs/research/audit/relative_landmarks.md."
   },
   {
    "id": "dp_alten_squares",
@@ -10373,10 +10374,11 @@
     3450,
     2100
    ],
+   "relation": {"kind": "sector", "x": [2960, 3920], "y": [2000, 2040]},
    "pos_sd": 250,
    "facing": 0,
    "facing_sd": 35,
-   "desc": "Kellermann's and Guyot's heavy cavalry join the charges (67 squadrons in all; Wikipedia [S]) in the same space between Hougoumont and La Haye Sainte; time of their entry ~16:30-17:00 [S]/[U]. [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "Kellermann's cavalry joins the charges against the squares between Hougoumont and La Haye Sainte around 16:30–17:00 (grading/waterloo.md §8 [S]/[U]). This check covers Kellermann alone. See docs/research/audit/relative_landmarks.md."
   },
   {
    "id": "dp_lobau_faces_east",
@@ -10433,10 +10435,11 @@
     3550,
     2100
    ],
+   "relation": {"kind": "sector", "x": [2960, 3920], "y": [2000, 2040]},
    "pos_sd": 150,
    "facing": 350,
    "facing_sd": 25,
-   "desc": "Five Middle Guard battalions in battalion squares, led by Ney 'on an oblique toward Wellington's centre-right', reach the crest between La Haye Sainte and Hougoumont against Maitland, Halkett and Chasse (Wikipedia [S]): the attack was mounted 'at around 19:30' and, at the pas ordinaire (76 a minute, 0.8 m/s; 1791 Reglement), took ~15-25 min to cover the ~1 km to the crest, so 19:50; facing north to north-west. [derivation: docs/research/grading/waterloo.md, section 8]"
+   "desc": "The five Middle Guard battalions reach the crest between Hougoumont and La Haye Sainte, opposite Maitland, Halkett and Chassé. They face north to north-west. The 19:50 estimate allows 20 minutes from the reported start around 19:30 (grading/waterloo.md §8 [S]). See docs/research/audit/relative_landmarks.md."
   },
   {
    "id": "dp_maitland_guard",
