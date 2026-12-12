@@ -23,8 +23,13 @@ export async function createViewer(PIXI, browser, resolution) {
   }
   if (tryGPU) {
     try { return await start('webgpu'); } catch (error) {
+      // Pixi can retry WebGPU for preference 'webgl' when GL is absent.
+      if (!PIXI.isWebGLSupported()) throw error;
       console.warn('WebGPU initialization failed. Retrying with WebGL.', error);
     }
+  }
+  if (preferred === 'webgl' && !PIXI.isWebGLSupported()) {
+    throw new Error('WebGL was requested but is unavailable. Remove the renderer override to try WebGPU.');
   }
   return start('webgl');
 }

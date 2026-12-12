@@ -932,7 +932,11 @@ function setPlaying(active) {
   meter?.reset();
   playing = active && !!snapshot && !snapshot.ended;
   if (!playing && clock) clock.previous = null;
-  if (meter && playing) $('playbackStats').textContent = 'Measuring…';
+  if (meter) {
+    const panel = $('playbackStats');
+    if (playing) panel.textContent = 'Measuring…';
+    else if (!snapshot || panel.textContent === 'Measuring…') panel.textContent = 'Play to measure performance';
+  }
   $('play').textContent = playing ? '❚❚ Pause' : '▶ Play';
   document.body.classList.toggle('playing', playing);
   frames.invalidate();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { RendererType } from '../vendor/pixi.min.mjs';
 import { createViewer, pixelRatio } from '../renderer.js';
 
-function fixture({ secure = true, gpu = {}, search = '', selected, reject } = {}) {
+function fixture({ secure = true, gpu = {}, gl = true, search = '', selected, reject } = {}) {
   const browser = { isSecureContext: secure, navigator: { gpu }, location: { search } };
   const calls = [], destroyed = [];
   class Application {
@@ -14,7 +14,7 @@ function fixture({ secure = true, gpu = {}, search = '', selected, reject } = {}
       this.renderer = { type: selected ?? RendererType[options.preference.toUpperCase()] };
     }
   }
-  return { calls, destroyed, open: () => createViewer({ Application, RendererType }, browser, 2) };
+  return { calls, destroyed, open: () => createViewer({ Application, RendererType, isWebGLSupported: () => gl }, browser, 2) };
 }
 
 test('secure GPU-capable viewers prefer WebGPU and report the actual Pixi backend', async () => {
@@ -54,4 +54,13 @@ test('Retina scale allows a 1× override and caps backing resolution at 2×', ()
   assert.equal(pixelRatio({ devicePixelRatio: 3 }, 2), 2);
   assert.equal(pixelRatio({ devicePixelRatio: 1.5 }, 2), 1.5);
   assert.equal(pixelRatio({}, 2), 1);
+});
+
+test('a WebGL override cannot silently retry the same failed WebGPU backend', async () => {
+  const forced = fixture({ search: '?renderer=webgl', gl: false });
+  await assert.rejects(forced.open, /WebGL was requested/);
+  assert.equal(forced.calls.length, 0);
+  const fallback = fixture({ gl: false, reject: ['webgpu'] });
+  await assert.rejects(fallback.open, /device unavailable/);
+  assert.equal(fallback.calls.length, 1);
 });
