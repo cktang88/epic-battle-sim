@@ -56,7 +56,7 @@ class FidelityReport(unittest.TestCase):
         text = report.target_section({'high': high, 'low': low}, 85)
         self.assertIn('**1 of 2**', text)
         self.assertLess(text.index('| low |'), text.index('| high |'))
-        self.assertIn('| low | 1 | 85.000 | no |', text)
+        self.assertIn('| low | 1 | 85.000 | no | <0.01 |', text)
         self.assertIn('| high | 1 | 100.000 | yes | 0.00 | – | – |', text)
 
     def test_target_remaining_gap_uses_only_unearned_outcome_points(self):
@@ -73,6 +73,14 @@ class FidelityReport(unittest.TestCase):
         for value in [0, -1, float('nan'), float('inf'), 101]:
             with self.subTest(target=value), self.assertRaisesRegex(ValueError, '--target'):
                 report.target_section({'one': chunk()}, value)
+
+    def test_target_keeps_the_gap_when_legacy_weights_are_missing(self):
+        battle = chunk()
+        for c in battle['checkpoints']:
+            c.update(test=dict(kind='disposition'))
+        del battle['checkpoints'][0]['weight_points']
+        text = report.target_section(report.merge([battle]), 85)
+        self.assertIn('| battle | 1 | 25.000 | no | 60.00 | – | – |', text)
 
     def test_pooled_rates_counts_population_variance_and_constant_share(self):
         a, b = chunk(), chunk(1, 3)

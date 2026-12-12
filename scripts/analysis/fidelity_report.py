@@ -606,15 +606,17 @@ def target_section(battles, target):
              f'**{passed} of {len(ordered)}** meet the target using unrounded scores across the reported seeds.', '',
              'The remaining gap assumes full credit for winner and army break checks, with every '
              'other result held fixed. This is a lower bound on the improvement needed elsewhere. '
-             'A dash indicates missing check types or no remaining loss.', '',
+             'A dash indicates missing types or weights, or no remaining loss.', '',
              '| Battle | Runs | Score | Met | Gap | Remaining gap | Largest other loss (points) |',
              '|---|---:|---:|---|---:|---:|---|']
     for name, b in ordered:
         score = b['fidelity']
         gap = max(0, target - score)
-        checks = [c for c in b['checkpoints'] if c['weight_points']]
+        checks = b['checkpoints']
         remaining = largest = '–'
-        if checks and all(c['aspect'] == 'physical' or (c.get('test') or {}).get('kind') for c in checks):
+        if checks and all(c.get('weight_points') is not None and
+                          (not c['weight_points'] or c['aspect'] == 'physical' or
+                           (c.get('test') or {}).get('kind')) for c in checks):
             outcome = 0
             other = []
             for c in checks:
@@ -623,13 +625,17 @@ def target_section(battles, target):
                     outcome += lost
                 elif lost > 0:
                     other.append((lost, c['id']))
-            remaining = f'{max(0, gap - outcome):.2f}'
+            remaining = format_gap(max(0, gap - outcome))
             if other:
                 loss, cid = max(other)
                 largest = f'`{cid}` ({loss:.2f})'
         met = 'yes' if score >= target else 'no'
-        lines.append(f"| {name} | {b['runs']} | {score:.3f} | {met} | {gap:.2f} | {remaining} | {largest} |")
+        lines.append(f"| {name} | {b['runs']} | {score:.3f} | {met} | {format_gap(gap)} | {remaining} | {largest} |")
     return '\n'.join([*lines, ''])
+
+
+def format_gap(value):
+    return '<0.01' if 0 < value < 0.01 else f'{value:.2f}'
 
 
 def point_changes(base, variant, names):
