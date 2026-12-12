@@ -551,7 +551,7 @@ impl World {
             if self.tun.via_reach_k > 0.0 && dist >= 3.0 && e.via.front().map(|v| v.dist(dest) < 0.01).unwrap_or(false) {
                 let held = e.vel.len() < 0.1 && dist < 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
                 if e.obb().contains(dest) || held {
-                    self.els[i].via.pop_front();
+                    self.els[i].pass_waypoint();
                     continue;
                 }
             }
@@ -604,7 +604,7 @@ impl World {
                 if e.via.is_empty() {
                     e.pursue_spent = false; // back on its station
                 }
-                if e.via.pop_front().is_some() {
+                if e.pass_waypoint().is_some() {
                     continue;
                 }
                 match e.mode {
@@ -1756,7 +1756,7 @@ impl World {
             e.act = Act::Moving;
             e.goal = back;
             e.slot = back;
-            e.via.clear();
+            e.clear_waypoints();
             e.route.clear();
             e.charge = None;
             e.goal_facing = facing;

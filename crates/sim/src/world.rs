@@ -200,6 +200,9 @@ pub struct Element {
     /// Discipline with a full cadre; effective discipline falls as officers are lost.
     pub disc0: f32,
     pub via: VecDeque<V2>,
+    /// Remaining suffix of via delivered by this body's order. Local detours
+    /// go at the front, and a replacement order may still be with the leader.
+    pub ordered_via: usize,
     pub pace: u8,
     /// Ordered to go for exposed flanks in the enemy's intervals (OrderSpec::seek_flanks).
     pub seek_flanks: bool,
@@ -471,6 +474,17 @@ pub struct Element {
 }
 
 impl Element {
+    pub(crate) fn pass_waypoint(&mut self) -> Option<V2> {
+        let passed = self.via.pop_front();
+        self.ordered_via = self.ordered_via.min(self.via.len());
+        passed
+    }
+
+    pub(crate) fn clear_waypoints(&mut self) {
+        self.via.clear();
+        self.ordered_via = 0;
+    }
+
     /// (relief_k) Body `o` was drawn up in a line ahead of this one (deployment geometry).
     pub fn deployed_ahead(&self, o: &Element) -> bool {
         (o.dpos - self.dpos).dot(V2::from_bearing(self.dface)) > 0.5 * (o.depth + self.depth)
@@ -1469,6 +1483,7 @@ impl World {
                 mv_sink: 0.0,
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
+                ordered_via: 0,
                 pace: 0,
                 style: udef_style(&udef),
                 pursue_ok: false,

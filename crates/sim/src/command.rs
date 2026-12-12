@@ -935,6 +935,7 @@ impl World {
                 e.via.pop_front();
             }
         }
+        e.ordered_via = e.via.len();
         e.pace = match spec.pace.as_deref() {
             Some("quick") => 1,
             Some("run") => 2,
@@ -1654,7 +1655,7 @@ impl World {
         self.rejoin_order(i);
         if bypass && self.els[i].mode == Mode::Attack {
             // Leave the command's route intact for the companies still coming up.
-            self.els[i].via.pop_front();
+            self.els[i].pass_waypoint();
         }
     }
 
@@ -2543,7 +2544,7 @@ impl World {
                         e.goal = back;
                         e.slot = back;
                         e.mode = Mode::Withdraw;
-                        e.via.clear();
+                        e.clear_waypoints();
                         e.charge = None;
                         e.relief_back = Some(back);
                         e.relieved = true;
@@ -2760,7 +2761,7 @@ impl World {
                 let w = rpos + right * (s_pos - rpos).dot(right);
                 let facing = self.els[f].facing;
                 let e = &mut self.els[r];
-                e.via.clear();
+                e.clear_waypoints();
                 if w.dist(rpos) > 3.0 && (s_pos - rpos).dot(fwd) > 3.0 {
                     e.via.push_back(w);
                 }
@@ -2797,7 +2798,7 @@ impl World {
                 e.slot = up;
                 e.mode = Mode::Move;
                 e.act = Act::Moving;
-                e.via.clear();
+                e.clear_waypoints();
                 e.charge = None;
                 e.sup_gap = 0.0;
                 if dbg {
@@ -2881,7 +2882,7 @@ impl World {
                 e.goal = rgoal;
                 e.slot = rgoal;
                 e.mode = Mode::Attack;
-                e.via.clear();
+                e.clear_waypoints();
                 e.charge = None;
                 e.sup_gap = 0.0;
                 e.relief_since = -1.0;
@@ -2892,7 +2893,7 @@ impl World {
                 e.goal = fgoal;
                 e.slot = fgoal;
                 e.mode = Mode::Withdraw;
-                e.via.clear();
+                e.clear_waypoints();
                 e.charge = None;
                 e.relief_back = Some(fgoal);
                 e.relieved = true;

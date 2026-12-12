@@ -107,3 +107,59 @@ fn a_distinct_local_facing_still_overrides_the_march() {
     w.movement_phase();
     assert!(w.els[0].facing.cos() > 0.99);
 }
+
+#[test]
+fn a_local_detour_does_not_replace_the_ordered_front() {
+    for kind in [OrderKind::Attack, OrderKind::Move] {
+        for via in [vec![], vec![[1000., 1300.]]] {
+            let mut w = column(kind, [1000., 300.], via);
+            // round_flank inserts an extra point ahead of any ordered legs.
+            w.els[0].via.push_front(V2::new(1000., 1150.));
+            halt(&mut w);
+            w.movement_phase();
+            assert!(w.els[0].facing.cos() > 0.99);
+        }
+    }
+}
+
+#[test]
+fn clearing_a_detour_and_passing_an_ordered_point_preserve_the_next_leg() {
+    let mut w = column(OrderKind::Move, [1000., 300.], vec![[1000., 900.], [1000., 1150.]]);
+    // Pass a local point under the footprint, then an ordered one at the centre.
+    w.els[0].via.push_front(V2::new(1000., 910.));
+    w.els[0].act = Act::Moving;
+    w.rebuild_grid();
+    w.movement_phase();
+    assert_eq!(w.els[0].via.len(), 2);
+    w.movement_phase();
+    assert_eq!(w.els[0].via.len(), 1);
+    halt(&mut w);
+    w.movement_phase();
+    assert!(w.els[0].facing.cos() < -0.99);
+}
+
+#[test]
+fn a_replacement_changes_the_route_only_on_distribution() {
+    let mut w = column(OrderKind::Move, [1000., 300.], vec![[1000., 1150.]]);
+    let c = w.els[0].cmd;
+    w.set_order(c, OrderSpec {
+        kind: OrderKind::Move,
+        target: Some(Target::Pos([1000., 1150.])),
+        facing: Some(0.0),
+        ..Default::default()
+    }, false);
+    let ready = w.cmds[c].order.as_ref().unwrap().ready_t;
+    // Compare consecutive ticks so a long halt cannot start a fresh detour.
+    assert!(ready > w.t + w.dt);
+    w.t = ready - w.dt;
+    w.execute_orders();
+    halt(&mut w);
+    w.movement_phase();
+    assert!(w.els[0].facing.cos() < -0.99);
+    w.t = ready;
+    w.execute_orders();
+    assert!(w.els[0].via.is_empty());
+    halt(&mut w);
+    w.movement_phase();
+    assert!(w.els[0].facing.cos() > 0.99);
+}

@@ -802,7 +802,7 @@ impl World {
                     e.charge = None;
                     e.mode = Mode::Withdraw;
                     e.act = Act::Moving;
-                    e.via.clear();
+                    e.clear_waypoints();
                     e.goal = repulse_goal[i].unwrap();
                     let name = e.name.clone();
                     let (s, c) = (e.side as i32, e.cmd as i32);

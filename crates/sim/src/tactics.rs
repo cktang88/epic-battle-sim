@@ -3098,14 +3098,14 @@ impl World {
         self.screening_friend(i, j).is_some()
     }
 
-    /// A queue on an intermediate leg keeps its marching front. Dressing on
+    /// A queue on an ordered intermediate leg keeps its marching front. Dressing on
     /// the destination's axis at every brief halt can reverse the column
     /// twice, once to halt and once to resume (Cannae, Hasdrubal's horse).
-    /// Keep the ordered facing for arrival and let a local change of front
-    /// take precedence, even when it points along the final axis.
+    /// A local sidestep around a friend is a detour off the line. Keep the
+    /// ordered facing there and on arrival, and honour a local change of front.
     pub(crate) fn stationary_facing(&self, i: usize) -> f32 {
         let e = &self.els[i];
-        if e.act == Act::Idle && e.sup_hold && !e.via.is_empty()
+        if e.act == Act::Idle && e.sup_hold && e.ordered_via > 0 && e.via.len() == e.ordered_via
             && matches!(e.mode, Mode::Move | Mode::Attack)
             && !e.front_hold && e.face_saved.is_none() && e.goal_facing == e.axis
         {
@@ -3206,7 +3206,7 @@ impl World {
         if e.mode == Mode::Withdraw && e.recoil {
             e.mode = Mode::Hold;
             e.goal = e.pos;
-            e.via.clear();
+            e.clear_waypoints();
             e.route.clear();
             if e.recoil_t <= 0.0 {
                 e.recoil_t = t + 300.0;
@@ -3999,7 +3999,7 @@ impl World {
             }
             let e = &mut self.els[i];
             e.charge = None;
-            e.via.clear();
+            e.clear_waypoints();
             if e.pos.dist(sp) > 20.0 {
                 e.act = Act::Moving;
                 e.goal = sp;
@@ -4250,7 +4250,7 @@ impl World {
                             }
                             if held {
                                 let e = &mut self.els[i];
-                                e.via.pop_front();
+                                e.pass_waypoint();
                                 e.act = Act::Moving;
                                 e.charge = None;
                                 return;
