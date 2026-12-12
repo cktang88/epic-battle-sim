@@ -998,6 +998,18 @@ impl World {
                 e.form_target = f;
                 e.form_left = -1.0; // start change at next movement tick
             }
+        } else if e.kind == Kind::Artillery && self.reg.formations[e.base_form].limbered
+            && matches!(spec.kind, OrderKind::Attack | OrderKind::Bombard)
+        {
+            // A battery drawn up for travel stays that way until ordered into
+            // action. Give limber_choice its deployed formation, leaving the
+            // timing of the change to the normal movement and deployment rules.
+            if let Some(&base) = self.reg.unit_formations[ut].iter().find(|&&f| {
+                let form = &self.reg.formations[f];
+                !form.limbered && form.id == self.reg.unit_types[ut].default_formation
+            }) {
+                e.base_form = base;
+            }
         }
         e.mode = match spec.kind {
             OrderKind::Move | OrderKind::Shadow => Mode::Move,
