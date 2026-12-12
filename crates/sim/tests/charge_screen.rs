@@ -58,6 +58,10 @@ fn no_charge_through_own_men() {
 /// The same friend stands between us and an enemy behind our right flank.
 /// They touch front to front and our northward route is open.
 fn flank_fight(target: serde_json::Value, enemy_x: f32) -> battlesim::World {
+    flank_fight_with_support(target, enemy_x, false)
+}
+
+fn flank_fight_with_support(target: serde_json::Value, enemy_x: f32, support: bool) -> battlesim::World {
     use serde_json::json;
     let mut spec: serde_json::Value = serde_json::from_str(&scenario()).unwrap();
     let cmds = spec["oob"].as_array_mut().unwrap();
@@ -66,11 +70,33 @@ fn flank_fight(target: serde_json::Value, enemy_x: f32) -> battlesim::World {
     cmds[1]["units"][0]["facing"] = json!(90);
     cmds[2]["units"][0]["at"] = json!([enemy_x, 1520]);
     cmds[2]["units"][0]["facing"] = json!(270);
+    if support {
+        let mut rear = cmds[1].clone();
+        rear["id"] = json!("rear");
+        rear["units"][0]["name"] = json!("rear");
+        rear["units"][0]["at"] = json!([1060, 1510]);
+        cmds.push(rear);
+    }
     let mut w = battlesim::World::from_json(&spec.to_string()).unwrap();
     for _ in 0..w.tun.perceive_every {
         w.step();
     }
     w
+}
+
+#[test]
+fn a_second_screen_does_not_hide_the_friend_in_contact() {
+    use battlesim::world::Act;
+    use serde_json::json;
+    let w = flank_fight_with_support(json!([1000, 500]), 1119., true);
+    assert!(w.els[2].contacts.iter().any(|c| c.0 == 1));
+    assert!(w.els[3].contacts.is_empty());
+    let span = |k: usize| w.els[k].obb().seg_span(w.els[0].pos, w.els[2].pos).unwrap();
+    assert!(span(3).1 < span(1).0);
+    assert_eq!(w.els[0].front_enemy.unwrap().0, 2);
+    assert_eq!(w.els[0].eng_tgt, None);
+    assert_eq!(w.els[0].act, Act::Moving);
+    assert_eq!(w.els[0].goal, w.els[0].slot);
 }
 
 #[test]

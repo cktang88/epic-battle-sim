@@ -3637,6 +3637,10 @@ impl World {
     /// (front_k, charge_screen_k) The formed friend standing across the line from body `i`'s centre
     /// to enemy `j`'s centre nearest to `i`, if any.
     pub(crate) fn screening_friend(&self, i: usize, j: usize) -> Option<usize> {
+        self.screening_friend_where(i, j, |_| true)
+    }
+
+    fn screening_friend_where(&self, i: usize, j: usize, eligible: impl Fn(usize) -> bool) -> Option<usize> {
         let (a, b) = (self.els[i].pos, self.els[j].pos);
         let side = self.els[i].side;
         let mid = (a + b) * 0.5;
@@ -3648,7 +3652,7 @@ impl World {
                 return;
             }
             let o = &self.els[k];
-            if o.side != side || !o.fighting() || self.reg.formations[o.form].file_w >= 2.0 {
+            if o.side != side || !o.fighting() || self.reg.formations[o.form].file_w >= 2.0 || !eligible(k) {
                 return;
             }
             // segment a-b against the friend's box (in its frame)
@@ -4107,8 +4111,10 @@ impl World {
         let leg = e.slot - e.pos;
         // Use the whole frontage, not just a centre lying behind our flank.
         let behind = |k: usize| (self.els[k].pos - e.pos).dot(leg) + self.obbs[k].proj_extent(leg) < 0.0;
+        // A closer support may also cross the sight line. Look for the
+        // screen in contact before selecting the nearest qualifying body.
         leg.len2() > e.engage_r * e.engage_r && behind(j)
-            && self.screening_friend(i, j).is_some_and(|k| behind(k) && o.contacts.iter().any(|c| c.0 as usize == k))
+            && self.screening_friend_where(i, j, |k| behind(k) && o.contacts.iter().any(|c| c.0 as usize == k)).is_some()
     }
 
     /// Horse sent to a distant point need not turn back for an idle enemy
