@@ -14,6 +14,11 @@ const CANTER_MPS: f32 = 6.0;
 // The same estimate used for the ride out in a wing pursuit.
 const CANTER_WIND: f32 = 0.25;
 
+struct TurnStep {
+    facing_before: f32,
+    about_cost: f32,
+}
+
 impl World {
     /// Stake-carrying units that stand still out of contact plant a band of stakes just before their
     /// front (cells repainted as `stakes` terrain), once per halt.
@@ -60,7 +65,11 @@ impl World {
 
     pub fn movement_phase(&mut self) {
         self.plant_stakes();
-        let f_start: Vec<f32> = if self.tun.turn_commit_k > 0.0 { self.els.iter().map(|e| e.facing).collect() } else { Vec::new() };
+        let mut turns: Vec<TurnStep> = if self.tun.turn_commit_k > 0.0 {
+            self.els.iter().map(|e| TurnStep { facing_before: e.facing, about_cost: 0.0 }).collect()
+        } else {
+            Vec::new()
+        };
         let dt = self.dt;
         let dtm = dt / 60.0;
         let n = self.els.len();
@@ -754,7 +763,11 @@ impl World {
                     eprintln!("about-face t={:.0} {} act={:?} mode={:?} dest=({:.0},{:.0}) contacts={}", self.t, e.name, e.act, e.mode, dest.x, dest.y, e.contacts.len());
                 }
                 e.facing = crate::geom::wrap_angle(e.facing + std::f32::consts::PI);
+                let before = e.cohesion;
                 e.cohesion = (e.cohesion - 0.01).max(0.0);
+                if let Some(turn) = turns.get_mut(i) {
+                    turn.about_cost = before - e.cohesion;
+                }
                 speed *= 0.3;
             } else if !all_round && !loose && (e.melee_any || !e.contacts.is_empty()) {
                 // a close-order body locked in hand contact cannot wheel: the pivot flank is held
@@ -1083,7 +1096,7 @@ impl World {
         }
         // (turn_commit_k) no counter-turn before the last turn is dressed
         if self.tun.turn_commit_k > 0.0 {
-            self.turn_hysteresis(&f_start);
+            self.turn_hysteresis(&turns);
         }
         // (phys.rs) friends standing inside each other draw apart, always
         self.resolve_friend_overlaps(true);
@@ -1106,11 +1119,11 @@ impl World {
     /// the side or back step of the drill books, for the few paces of a station kept or an interval
     /// closed. Before this, bodies holding a line re-aimed each 2 s tick at whatever their step or
     /// target pointed to, and swung back and forth 5-180 deg (facing_jitter_report.md).
-    fn turn_hysteresis(&mut self, f_start: &[f32]) {
+    fn turn_hysteresis(&mut self, turns: &[TurnStep]) {
         use crate::tactics::TURN_DRESS_S;
         let pi = std::f32::consts::PI;
-        for i in 0..self.els.len().min(f_start.len()) {
-            let (f0, f1) = (f_start[i], self.els[i].facing);
+        for (i, turn) in turns.iter().enumerate().take(self.els.len()) {
+            let (f0, f1) = (turn.facing_before, self.els[i].facing);
             let d = wrap_angle(f1 - f0);
             if d.abs() < 1e-4 {
                 continue;
@@ -1138,6 +1151,9 @@ impl World {
             let counter = self.t < self.els[i].turn_lock_t && last != 0 && ((sign == 2 && last == 2) || (sign != 2 && last != 2 && sign == -last));
             if counter && self.friend_turn_clear(i, f1, f0) && self.turn_clear(i, f1, f0) {
                 self.els[i].facing = f0;
+                // Only a marching about-face paid this cost. Keep any
+                // separate loss from the step itself or the ground.
+                self.els[i].cohesion += turn.about_cost;
                 continue;
             }
             let e = &mut self.els[i];
@@ -2395,4 +2411,44 @@ pub fn ground_energetics(t: &Terrain, p: V2, wet: f32, snow_cm: f32) -> (f32, f3
         eta = eta.max(1.3 + 0.08 * snow_cm);
     }
     (eta, crate::physio::sinkage(td.sink, soft))
+}
+
+#[cfg(test)]
+mod turn_cost_tests {
+    use super::*;
+
+    // A formed body faces north and is asked to move south. While it is
+    // dressing a previous about-face, each attempted reversal is cancelled.
+    fn march(locked: bool, cohesion: f32) -> (f32, f32) {
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/hoplite_vs_sparabara.json")).unwrap();
+        w.tun.turn_commit_k = 1.0;
+        let e = &mut w.els[0];
+        e.act = Act::Moving;
+        e.mode = Mode::Move;
+        e.goal = e.pos + V2::new(0.0, 80.0);
+        e.pace = 0;
+        e.cohesion = cohesion;
+        e.turn_sign = 2;
+        e.turn_lock_t = if locked { w.t + crate::tactics::TURN_DRESS_S } else { w.t };
+        w.rebuild_grid();
+        w.phys_tick_begin();
+        w.movement_phase();
+        (w.els[0].facing, w.els[0].cohesion)
+    }
+
+    #[test]
+    fn cancelled_about_face_preserves_cohesion() {
+        for cohesion in [0.8, 0.005] {
+            let (facing, after) = march(true, cohesion);
+            assert_eq!(facing, 0.0);
+            assert_eq!(after, cohesion);
+        }
+    }
+
+    #[test]
+    fn completed_about_face_still_costs_cohesion() {
+        let (facing, after) = march(false, 0.8);
+        assert!((facing.abs() - std::f32::consts::PI).abs() < 1e-5);
+        assert!((after - 0.79).abs() < 1e-6);
+    }
 }
