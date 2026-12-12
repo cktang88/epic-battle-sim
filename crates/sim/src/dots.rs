@@ -112,11 +112,13 @@ impl Dots {
         for i in 0..w.els.len() {
             let e = &w.els[i];
             let (s, n) = self.range[i];
-            let want_alive = if e.state == MState::Surrendered || !e.present && e.state == MState::Gone && e.left {
-                0
-            } else {
-                ((e.men / self.men_per_dot).round() as u32).min(n)
-            };
+            // The entire formation left the ranks alive. Remove its
+            // markers in this update, without generating any fallen.
+            if e.state == MState::Surrendered || (!e.present && e.state == MState::Gone && e.left) {
+                self.alive[s as usize..(s + n) as usize].fill(false);
+                continue;
+            }
+            let want_alive = ((e.men / self.men_per_dot).round() as u32).min(n);
             let mut alive_now = 0;
             for k in 0..n {
                 if self.alive[(s + k) as usize] {
@@ -125,17 +127,23 @@ impl Dots {
             }
             if alive_now > want_alive {
                 let mut to_kill = alive_now - want_alive;
-                // kill front-rank/random-ish dots for visual plausibility (they fell in combat)
-                for k in 0..n {
+                // Odd multiplication and XOR permute a power-of-two range.
+                // Skip its padding. Modulo n could visit a slot twice and
+                // leave other figures fighting for several more ticks.
+                let span = n.next_power_of_two();
+                for k in 0..span {
                     if to_kill == 0 {
                         break;
                     }
-                    let kk = (k.wrapping_mul(2654435761) ^ (w.tick as u32)) % n;
+                    let kk = (k.wrapping_mul(2654435761) ^ (w.tick as u32)) & (span - 1);
+                    if kk >= n {
+                        continue;
+                    }
                     let di = (s + kk) as usize;
                     if self.alive[di] {
                         self.alive[di] = false;
                         to_kill -= 1;
-                        if self.fallen.len() < self.max_fallen && e.state != MState::Surrendered && !e.left && e.state != MState::Gone {
+                        if self.fallen.len() < self.max_fallen && !e.left && e.state != MState::Gone {
                             // Hidden positions are stale. Map the casualty's
                             // fractional file index into today's occupied ranks.
                             let p = if overview {
@@ -483,6 +491,31 @@ mod tests {
         for k in start as usize..(start + n) as usize {
             assert!(d.pos[k].dist(before[k]) < 0.02);
         }
+    }
+
+    #[test]
+    fn ranks_empty_in_one_update_without_turning_prisoners_into_fallen() {
+        let mut w = lines();
+        let mut hidden = Dots::new(&w, 100_000);
+        let mut shown = Dots::new(&w, 100_000);
+        // A 97-man line catches accidental duplicate visits in slot selection.
+        let (start, n) = hidden.range[1];
+        assert_eq!(n, 97);
+        let ranks = start as usize..(start + n) as usize;
+        w.els[1].men = 7.0;
+        w.els[1].killed = 90.0;
+        hidden.overview(&w);
+        shown.update(&w, w.dt);
+        assert_eq!(hidden.alive, shown.alive);
+        assert_eq!(shown.alive[ranks.clone()].iter().filter(|&&a| a).count(), 7);
+        assert_eq!(shown.fallen.len(), 90);
+
+        w.accept_surrender(1);
+        hidden.overview(&w);
+        shown.update(&w, w.dt);
+        assert_eq!(hidden.alive, shown.alive);
+        assert!(shown.alive[ranks].iter().all(|&a| !a));
+        assert_eq!((hidden.fallen.len(), shown.fallen.len()), (90, 90));
     }
 
     #[test]

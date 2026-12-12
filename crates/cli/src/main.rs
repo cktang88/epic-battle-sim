@@ -237,7 +237,10 @@ fn real_main() {
                     "wounded": x.wounded, "captured": x.captured, "surrendered": x.surrendered, "dispersed": x.dispersed,
                     "surrender_killed": sd.surrender_killed, "surrender_captured": sd.surrender_captured,
                 })).collect();
-                let cps: Vec<_> = res.iter().map(|r| serde_json::json!({"id": r.id, "grade": r.grade, "pass": r.pass, "value": r.value, "desc": r.desc})).collect();
+                let cps: Vec<_> = res.iter().map(|r| serde_json::json!({
+                    "id": r.id, "grade": r.grade, "pass": r.pass, "value": r.value, "desc": r.desc,
+                    "aspect": r.aspect, "measured": r.measured,
+                })).collect();
                 use std::io::Write;
                 writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "winner": s.winner, "sides": sides, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
             }
