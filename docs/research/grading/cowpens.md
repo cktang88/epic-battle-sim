@@ -1,10 +1,10 @@
 # Grading reference: Cowpens (17 January 1781)
 
-Companion to `scenarios/cowpens.json` and `docs/research/conduct/cowpens.md`. Scope: aims of each side, aspect weights, position and loss checkpoints for grading the sim.
+This reference accompanies `scenarios/cowpens.json` and `docs/research/conduct/cowpens.md`. It covers aims, aspect weights, position, losses and surrender.
 
-Source status. The conduct doc could not read Babits (*A Devil of a Whipping*) and carries every Babits figure second-hand. The aims below were checked this session with two web searches (summary results, not full pages). Web searches used: 2 of 4.
+The aims below rely on search summaries. Figures attributed to Babits (*A Devil of a Whipping*) come from secondary accounts. Sections 4 and 7 identify the primary texts and later narrative checked for the surrender of the 71st.
 
-Confidence tags: **[D]** carried from the conduct doc (checked there, mostly via NPS and JAR); **[W]** web search summary this session (NPS and secondary pages surfaced, not read in full); **[C]** this file's reconstruction or arithmetic; **[B]** Babits figure as relayed by a secondary source (not read).
+Evidence tags distinguish primary texts checked directly **[V]**, secondary accounts read directly **[S]**, material from the conduct notes **[D]**, search summaries **[W]**, local estimates **[C]** and Babits figures reported second-hand **[B]**.
 
 ---
 
@@ -27,24 +27,23 @@ Neither side's aim requires a stand at a fixed point beyond the first clash; the
 
 ---
 
-## 2. Recommended aspect weights (0-3)
+## 2. Aspect weights
 
-| Aspect | Weight | Justification |
+| Aspect | Configured weight | Justification |
 |---|---|---|
 | objective | **3** | Both aims are sourced in summaries [W] and the conduct doc [D]: Morgan's river-at-back stand and two-volley militia plan; Tarleton's pursuit to cut Morgan off before the Broad. Outcome (British line broken, surrender) is attested in NPS and Wikipedia [D]. |
-| position | **2** | Spacing is sourced in ranges: skirmish screen 91-137 m in front of the militia; militia to Continentals about 137 m; British front about 366 m from the American advanced corps; militia first saw the British at about 73 m; Howard's close volley at 27 m [D, NPS/JAR/Morgan's letter]. The sim geometry is wrong in places (woods polygons, spacing 150 m vs 100 yd, the rise height unknown), so not 3. |
 | event | **2** | Ordered sequence is well attested (skirmish, militia volleys, dragoon pursuit, 71st flank, Howard's misread, volley and charge, envelopment, surrender) [D]. Only two clock times are sourced: about 07:45 for the Virginia company's withdrawal and about 08:00 for the end [D, Wikipedia]. Start and intermediate times are estimates. |
 | losses | **2** | British 110 killed and 229 wounded agree across Babits (infobox), NPS and Young within a few men [B, D]. Prisoners disagree: 531 (Morgan), 600 (NPS, Young), 629 (infobox), 712 (Wikipedia text) [D]. American 25 killed, 124 wounded (Babits) against 12 killed (NPS preliminary) and 24 (Young) [D]. Babits unread, and the scenario's strength denominators are design choices (see section 4). |
-| leaders | **2** | Tarleton's attack without waiting and the Legion cavalry's refusal are attested in NPS, JAR and Tarleton himself [D]. Morgan's improvised volley-and-charge and Howard's misread are attested in NPS and JAR [D]. Tarleton's own account is self-serving and Chesney's ex-prisoner claim is unverified, so the leader signal is weaker than the objective. |
+| surrender | **1** (default) | The only check asks whether anyone from the 71st surrendered. The evidence supports an occurrence but gives no reliable number. |
+| leaders | **2** | Cowpens has no leader checkpoint, so this configured weight contributes nothing to its current score. |
 
-Ready-to-paste:
-```json
-{"grading": {"objective": 3, "position": 2, "event": 2, "losses": 2, "leaders": 2, "note": "Both aims are sourced in summaries (Morgan's river-at-back stand and two-volley militia plan; Tarleton's pursuit to cut Morgan off), and the outcome is well attested. Spacing is sourced in ranges, but the scenario geometry conflicts with sources in places. Only two clock times are sourced (about 07:45, about 08:00). Babits is unread, and prisoner totals range 531-712."}}
-```
+A single grade C check supplies one of the six evidence points required for full weight. The surrender aspect therefore receives 1/6 before normalization across the battle. The losses aspect keeps its weight of 2.
+
+The defaults for disposition and contact are 3 each, physical plausibility 2 and setup 0. Section 8 describes the disposition keyframes that supersede the position proposals in section 3.
 
 ---
 
-## 3. Position checkpoints
+## 3. Original position proposals (superseded by section 8)
 
 ### Coordinate frame (derived from the JSON)
 
@@ -82,7 +81,7 @@ What is not checkpointed, and why:
 
 ---
 
-## 4. Killed and captured checks
+## 4. Deaths, prisoners and surrender
 
 ### Starting strength (count x men from `cowpens.json`)
 
@@ -111,7 +110,7 @@ Assumption: `count` is the number of elements and `men` is men per element. Unde
 | British killed | Babits infobox [B], NPS [D] | 110 | 110 / 1,182 = **0.093** |
 | British killed | Young (NPS unit 6) [D] | "more than 100" | 100 / 1,182 = 0.085 |
 | British wounded | Babits infobox [B] | 229 | 229 / 1,182 = 0.194 (not checked, not a killed or captured count) |
-| British captured | Morgan's letter (summary) [D] | 531 (502 NCOs/privates + 29 officers) | 531 / 1,182 = **0.449** |
+| British captured | Morgan to Greene, 19 January 1781 [V] | 531 (502 NCOs/privates + 29 officers) | 531 / 1,182 = **0.449** |
 | British captured | Babits infobox [B] | 629 | 629 / 1,182 = 0.532 |
 | British captured | NPS / Young [D] | about 600 | 600 / 1,182 = **0.508** |
 | British captured | Wikipedia text [D] | 712 | 712 / 1,182 = 0.602 |
@@ -122,29 +121,37 @@ Assumption: `count` is the number of elements and `men` is men per element. Unde
 
 Caveat: the British total of 1,182 is the JSON's count x men. Morgan's "1,150" and Babits's 1,158 are the source figures. The 1,182 denominator is the one the checks use, so each fraction is 2-3% lower than against the source total.
 
-### Checks
+### Deaths and total prisoners
+
+| Check | Grade | Scope | Accepted fraction of starting strength |
+|---|---|---|---|
+| `cp_br_killed` | B | British dead | 0.08–0.11 |
+| `cp_br_captured` | B | All British prisoners, including those taken during pursuit | 0.45–0.60 |
+| `cp_us_killed` | B | American dead | 0.008–0.016 |
+
+The overall checks `br_losses` (0.55–0.97) and `us_losses` (at most 0.15) combine killed, wounded and captured. A soldier who surrenders enters the prisoner total once. Adding surrenders to prisoners would count that soldier twice.
+
+### Surrender of the 71st
 
 ```json
-{"id": "cp_br_killed", "grade": "B", "kind": "losses", "side": "br", "count": "killed", "min": 0.08, "max": 0.11, "desc": "British killed 95-130 of 1,182 (0.080-0.110). Sources: 110 (Babits infobox, NPS), more than 100 (Young), 100 + 10 officers (Morgan). 110/1,182 = 0.093. Band covers the sourced range with headroom. Babits unread; officer deaths disputed (10 vs 39), so the band does not depend on them."}
+{"id": "cp_71st_surrender", "grade": "C", "kind": "losses", "command": "71st", "count": "surrendered", "absolute": true, "min": 1}
 ```
 
-```json
-{"id": "cp_br_captured", "grade": "B", "kind": "losses", "side": "br", "count": "captured", "min": 0.45, "max": 0.60, "desc": "British captured 531-712 of 1,182 (0.449-0.602). Sources: 531 (Morgan), about 600 (NPS, Young), 629 (infobox), 712 (Wikipedia text). Central value 600/1,182 = 0.508. Band is the full range of the four sourced figures, so it is wide on purpose."}
-```
+This check asks whether **at least one soldier of the 71st surrendered and was taken alive** by the end of the battle. The three simulated companies start with 111 men each. The minimum of one tests occurrence only. The sources give no basis for requiring a fraction of the 333 men or a precise time. Deaths, dispersal and captures during pursuit cannot satisfy the check.
 
-```json
-{"id": "cp_us_killed", "grade": "B", "kind": "losses", "side": "us", "count": "killed", "min": 0.008, "max": 0.016, "desc": "American killed 15-31 of 1,932 (0.008-0.016). Sources: 25 (Babits infobox), 24 (Young), 12 (NPS preliminary). 25/1,932 = 0.013. The minimum is set to admit the NPS preliminary 12 at the lower edge (12/1,932 = 0.006, so 0.008 is slightly above it; the NPS figure is a preliminary count and is not used as a hard bound)."}
-```
+Tarleton (1787, p. 217) says the British infantry “surrendered or dispersed.” Morgan’s letter of 19 January 1781 discusses treatment after surrender and mentions stragglers still being taken. Neither commander gives a surrender count for the 71st.
 
-The existing checkpoints already cover all-cause losses: `br_losses` (0.55-0.97) and `us_losses` (max 0.15). Those remain valid. The new checks test killed and captured separately, which the schema's `Losses` cannot do (conduct doc §12).
+The unit identification rests on a later account. Graham (1859, pp. 300, 305) identifies McArthur’s battalion as the 1st Battalion of the 71st and describes the men grounding their arms in response to Howard’s summons. In his letter of 20 January 1795, American officer James Jackson recalls trying to seize the 71st’s colors and taking McArthur prisoner. The letter corroborates the officer’s capture. The grade C check relies on Graham for the surrender of men from the battalion.
 
 ---
 
-## 5. Ready-to-paste grading
+## 5. Scenario grading values
 
 ```json
-{"grading": {"objective": 3, "position": 2, "event": 2, "losses": 2, "leaders": 2, "note": "Both aims are sourced in summaries (Morgan's river-at-back stand and two-volley militia plan; Tarleton's pursuit to cut Morgan off), and the outcome is well attested. Spacing is sourced in ranges, but the scenario geometry conflicts with sources in places. Only two clock times are sourced (about 07:45, about 08:00). Babits is unread, and prisoner totals range 531-712."}}
+{"grading": {"objective": 3, "event": 2, "losses": 2, "leaders": 2}}
 ```
+
+The scenario inherits the default surrender weight of 1.
 
 ---
 
@@ -155,7 +162,7 @@ The existing checkpoints already cover all-cause losses: `br_losses` (0.55-0.97)
 3. **Militia volleys.** Two per NPS and the search summary [D, W]. Babits may give five; unresolved (conduct doc §10.1). The `militia` `volleys_then_retire` value of 2 is kept.
 4. **Skirmish screen spacing.** The conduct doc says 100 yd (NPS unit 6) and 150 yd (NPS first pass) conflict. The check at `cp_rifles_fall_back` uses 91-137 m, which covers both.
 5. **Washington's charge and the 71st.** No source time. The checkpoints use the scenario's trigger times as windows, not as sourced times.
-6. **British prisoners.** Four figures (531, 600, 629, 712) are in the sources. `cp_br_captured` spans them.
+6. **British prisoners.** The four estimates are 531, 600, 629 and 712. The rounded `cp_br_captured` band accepts integer totals of 532–709 out of 1,182, slightly inside both extremes. The figures are army-wide estimates with different counting conventions. They cannot establish how many of the 71st surrendered.
 7. **Wounded checks.** The schema's `losses` aggregates killed, wounded and captured. There is no wounded-only check here. Add one if the engine can split them (conduct doc §13 item 11).
 
 ---
@@ -166,12 +173,14 @@ The existing checkpoints already cover all-cause losses: `br_losses` (0.55-0.97)
 - NPS, Unit 6 education page: https://www.nps.gov/cowp/learn/education/unit6thebattleofcowpens.htm (fetched in conduct doc) [D]
 - Journal of the American Revolution, "Morgan's Victory at the Cowpens" (2025): https://allthingsliberty.com/2025/01/morgans-victory-at-the-cowpens-brilliant-tactics-or-fortunate-volley/ (fetched in conduct doc) [D]
 - Wikipedia, Battle of Cowpens: https://en.wikipedia.org/wiki/Battle_of_Cowpens (fetched in conduct doc) [D]
-- Morgan to Greene, 19 Jan 1781 (summary): https://www.battlefields.org/learn/primary-sources/obtain-compleat-victory-daniel-morgans-letter-after-battle-cowpens (conduct doc) [D]
+- [Daniel Morgan to Nathanael Greene, 19 January 1781](https://www.battlefields.org/learn/primary-sources/obtain-compleat-victory-daniel-morgans-letter-after-battle-cowpens). The American Battlefield Trust transcription reports 502 noncommissioned officers and privates, excluding wounded, and 29 officers. [V]
+- [Banastre Tarleton, *A History of the Campaigns of 1780 and 1781* (1787), p. 217](https://archive.org/details/historyofcampaig00tarl/page/217/mode/1up). British infantry surrender and dispersal. [V]
+- James Graham, *The Life of General Daniel Morgan* (1859), [p. 300](https://archive.org/details/lifeofgeneraldan00grah/page/300/mode/1up) and [p. 305](https://archive.org/details/lifeofgeneraldan00grah/page/305/mode/1up). Later account identifying the battalion and describing its surrender. [S]
+- [James Jackson to Daniel Morgan, 20 January 1795, in Graham, appendix D, p. 472](https://archive.org/details/lifeofgeneraldan00grah/page/472/mode/1up). Retrospective eyewitness account of McArthur’s capture. [V]
 - SC Encyclopedia, "Cowpens, Battle of" (snippet only): https://www.scencyclopedia.org/sce/entries/cowpens-battle-of/ [B]
 - NPS "Battle of Cowpens" and NCpedia "Cowpens, Battle of" (search summaries for aims): https://www.nps.gov/articles/000/battle-of-cowpens.htm ; https://ncpedia.org/node/2279 [W]
 - Mount Vernon, "Battle of Cowpens" (search summary for Tarleton's pursuit): https://www.mountvernon.org/library/digitalhistory/digital-encyclopedia/article/battle-of-cowpens [W]
 - Babits, *A Devil of a Whipping* (1998): not read [B]
-- Tarleton, *History of the Campaigns of 1780 and 1781* (1787): not read [D]
 
 ---
 

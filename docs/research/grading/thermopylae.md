@@ -4,7 +4,7 @@ Scope: grading inputs for `scenarios/thermopylae.json`. Read with `docs/research
 
 Source tags: **[H]** Herodotus, checked this session in an English translation (Livius excerpts and the Perseids/Lexundria pages), **[H-mem]** Herodotus passage recalled from memory and not re-read here, **[SEC]** secondary summary only, **[M]** modern reconstruction, not retrieved here.
 
-Herodotus is the only near-contemporary narrative. The Perseus page for 7.219-225 did not load (redirect to an invalid query), so the wording of 7.224-225 is from memory and flagged.
+Herodotus is the only near-contemporary narrative. Section 7 records the later verification of 7.223–225 and 7.233 in Godley’s translation [V].
 
 ---
 
@@ -25,25 +25,27 @@ Herodotus is the only near-contemporary narrative. The Perseus page for 7.219-22
 - **Aim: hold the path.** They were surprised at dawn and "fled and got away at once to the topmost peak of the mountain" (7.218 [H]). They did not hold the path.
 
 ### Thebans
-- **Aim: none of their own.** They were hostages under Leontiades, and Herodotus says they stayed against their will (7.222 [H]). They later "changed sides" and surrendered when the Persians were winning (7.233 [H-mem], Lexundria/Macaulay summary).
+Herodotus describes the Thebans as unwilling participants (7.222). He says they fought beside the Greeks, then separated as the others headed for the hillock and approached the Persians with hands outstretched (7.233). The surrender check concerns their fate. It makes no assumption about their motives.
 
 ---
 
-## 2. Recommended aspect weights (0-3)
+## 2. Aspect weights
 
-| Aspect | Weight | Justification |
+| Aspect | Configured weight | Basis |
 |---|---|---|
-| objective | **3** | Both aims are stated plainly by the narrative: Xerxes forces the pass; Leonidas holds, then dies. Herodotus is clear on the outcome (the pass is forced, the rearguard destroyed). Confidence high on the outcome, medium on the motives. |
-| position | **2** | Where units stood is sourced only loosely (gate, wide part, hillock, rear, peak). There are few coordinates in Herodotus, so the checkpoints in section 3 are mostly qualitative. Weight is held back until the sim's zones are tied to the sources. |
-| event | **3** | Herodotus gives a clear ordering of events: the Phocian retreat, the dismissal, the sortie at market hour, the rear attack, Leonidas's death, the hillock. Ordering is the strongest part of the source; clock times are weak. |
-| losses | **1** | Ancient casualty figures are unreliable. Greek 4,000 and Persian 20,000 are rhetorical or inflated (conduct doc section 1). The only firm numbers are that the 300 Spartans and 700 Thespians died. Totals should carry little weight; use the Spartan and Thespian checks instead. |
-| leaders | **3** | Leonidas's death and the Thebans' surrender are the most secure facts in the narrative, and Herodotus names them. Xerxes' absence from the front is also firm. |
+| objective | 3 | The narrative establishes the defence and eventual loss of the pass. |
+| event | 3 | Herodotus gives the sequence of the retreat, sortie and final stand. Exact clock times are estimates. |
+| losses | 6/7 | Two grade A command death checks and three grade B checks for deaths and their ratio contribute 12 evidence points. |
+| surrender | 3/7 | The single grade B check for the Thebans contributes two evidence points. |
+| leaders | 3 | Herodotus describes the death of Leonidas (7.224). |
 
-Weights are for the battle's overall fidelity score and are not claims about a single outcome.
+The former losses weight of 1 covered 14 evidence points, including the Theban prisoner check. Splitting it in the same 12-to-2 proportion preserves each check’s share. An aspect receives its full weight at six evidence points. Losses therefore retain 6/7, while surrender receives (3/7) × (2/6) = 1/7. Their combined effective weight remains 1 before normalization across the battle.
+
+The defaults for disposition and contact are 3 each, physical plausibility 2 and setup 0. Section 7 describes the disposition keyframes that supersede the position proposals in section 3.
 
 ---
 
-## 3. Position checkpoints
+## 3. Original position proposals (superseded by section 7)
 
 All coordinates are in sim space from the scenario JSON. Zones: `wide_part` c=(1330,355.75); `middle_gate` c=(1700,355.75); `kolonos` c=(1950,355.75), r=50; `greek_rear` c=(2650,355.75); Phocian peak `(1500,1640)` (the sim's withdraw target).
 
@@ -55,35 +57,41 @@ All coordinates are in sim space from the scenario JSON. Zones: `wide_part` c=(1
 {"id": "spartans_hillock", "grade": "B", "kind": "position", "command": "spartans", "at": "11:00", "pos": [1950, 355.75], "tol": 60, "desc": "Survivors retreat to a hillock within the wall and are shot down with missiles (Hdt 7.225 [H-mem]); Kolonos hill location supported by Marinatos 1939 arrowheads [SEC]. Time is an assumption after Leonidas falls around midday (conduct doc phase 4D)."}
 ```
 
-Not used: Thebans' position at surrender. Herodotus does not place it (7.233 [H-mem]), so a checkpoint would be invented.
+Herodotus 7.233 gives no precise location for the surrender. The scenario assigns no position check to it.
 
 ---
 
-## 4. Prisoner and killed checks
+## 4. Deaths and surrender
 
-Arithmetic uses the JSON starting strengths: Spartiates 300 (one unit, 300 men); Thespians 700 (two units of 350); Thebans 400 (one unit).
+[Herodotus 7.202](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/7D*.html#202) gives initial contingents of 300 Spartans, 700 Thespians and 400 Thebans. The scenario uses those strengths as separate command denominators. The bands below are scoring tolerances.
+
+| Check | Grade | Command | What counts | Accepted range |
+|---|---|---|---|---|
+| `spartans_killed` | A | `spartans` | Deaths | 270–300 (90–100%) |
+| `thespians_killed` | A | `thespians` | Deaths | 595–700 (85–100%) |
+| `thebans_surrendered` | B | `thebans` | Survivors taken by surrender | 200–400 (50–100%) |
+
+[Herodotus 7.225](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/7D*.html#225) distinguishes the Thebans from those making the final stand. In [7.233](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/7D*.html#233) some are killed on approach and most are branded. He gives no count of survivors. The 200 threshold is a broad reconstruction of collective surrender. The upper limit is the command’s initial strength and carries no claim that all 400 survived.
 
 ```json
-{"id": "spartans_killed", "grade": "A", "kind": "losses", "side": "greek", "count": "killed", "min": 0.9, "max": 1.0, "desc": "Spartiates all dead. Min 0.9 x 300 = 270; max 1.0 x 300 = 300. Herodotus gives no survivor among the 300 at the pass (7.224-225 [H-mem]); Eurytus and Aristodemus were at Alpeni, not at the pass (7.229-231 [H-mem])."}
-{"id": "thespians_killed", "grade": "A", "kind": "losses", "side": "greek", "count": "killed", "min": 0.85, "max": 1.0, "desc": "Thespians die with Leonidas. Min 0.85 x 700 = 595; max 1.0 x 700 = 700. Herodotus names 700 Thespian dead (7.222, 7.227 [H-mem])."}
-{"id": "thebans_captured", "grade": "B", "kind": "losses", "side": "greek", "count": "captured", "min": 0.5, "max": 1.0, "desc": "Thebans surrender to the Persians rather than fight (Hdt 7.233 [H-mem], Lexundria/Macaulay summary). Min 0.5 x 400 = 200; max 1.0 x 400 = 400. Herodotus does not split the surrendered from the killed, so the band is wide. Note: the JSON's current thebans_yield uses min 0.9; that is tighter than the source supports."}
+{"id": "thebans_surrendered", "grade": "B", "kind": "losses", "count": "surrendered", "min": 0.5, "max": 1.0, "command": "thebans"}
+```
+
+This replaces `thebans_captured`. Only men alive when the Persians accept their surrender count. Men killed earlier and prisoners taken during pursuit are excluded. The scenario issues a conditional surrender order when the Persians hold `greek_rear`. The check measures the result of that script. The separate contact check `k_thebans_yield` measures the absence of late melee, which by itself cannot establish surrender.
+
+---
+
+## 5. Scenario grading values
+
+```json
+{"grading": {"objective": 3, "event": 3, "losses": 0.857142857, "surrender": 0.428571429, "leaders": 3}}
 ```
 
 ---
 
-## 5. Ready-to-paste grading block
+## 6. Limits of the estimates
 
-```json
-{"grading": {"objective": 3, "position": 2, "event": 3, "losses": 1, "leaders": 3, "note": "Aims and outcome are stated plainly in Herodotus (Xerxes forces the pass; Leonidas holds and dies) and event ordering is strong, but position coordinates are sparse and ancient casualty figures are inflated, so losses weigh least."}}
-```
-
----
-
-## 6. Open items and cautions
-
-- Herodotus 7.224-225 (Leonidas's death, the body fight, the hillock) and 7.233 (Thebans) are cited from memory. Re-check against a fetched translation before these checks are graded A or B.
-- The existing JSON `thebans_yield` (min 0.9 captured) is stronger than the source. Consider lowering to the 0.5-1.0 band above.
-- The existing JSON `persian_total` and `greek_total` are absolute counts with weak sourcing. They are not used in this grading.
+The grade B checks `greek_total` and `persian_total` count deaths in absolute bands of 1,700–3,300 and 800–3,500 respectively. The grade B `ratio` compares Persian to Greek deaths (0.3–5.0). These broad estimates for the final day reflect the uncertainty in the ancient totals. None of the three uses surrender or prisoner counts.
 
 ---
 
@@ -117,8 +125,7 @@ Removed position checks: `spartans_sortie_wide_part` and `phocians_peak` are now
 
 ### Scenario corrections
 - Hydarnes' attack comes along the coast road from the East Gate (`via` 2600,385). Before, it cut across the cliff and forest above the pass and came down at x ~1500, west of the wall. The order now names Kolonos and discourages pursuit. This keeps the column arriving from the east when only part of the rearguard is still fighting. Herodotus 7.216 and 7.225 support the approach and the encirclement. The chosen terrain objective, half-column trigger and restraint on pursuit are model assumptions. The [four-seed review](../audit/battle_sweep.md) distinguishes a rear contact from taking the hill. Neither proves the whole force surrounded the defenders.
-- The Thebans surrender when Hydarnes appears (7.233 [V]). Before, they withdrew with the others, which contradicts "all save the Thebans" (7.225 [V]).
-- The withdrawal to the hillock goes to the Spartans, Thespians and helots by name. An order to the parent command overrode the Thebans' surrender.
+- [Herodotus 7.233](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/7D*.html#233) ties the separation to the other Greeks heading for the hillock. The scenario uses Persian control of the rear as an approximate trigger. Only the Spartans, Thespians and helots receive the withdrawal order, so the parent command no longer overrides the Theban order.
 - The Phocian line now spans 150 m for 2 × 75 m bodies. It was 50 m, with the bodies stacked.
 
 ## Contact keyframes (scoring review, 2026-12-01)
