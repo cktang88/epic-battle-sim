@@ -1138,9 +1138,10 @@
    "order": {
     "kind": "attack",
     "target": "rom_guard",
+    "style": "shock",
     "immediate": true
    },
-   "note": "Alexander's Thracians sally across the stream",
+   "note": "Alexander's Thracians sally across the stream to meet the Roman guard. Livy 44.40 describes the crossing and the fight spreading. Closing instead of continuing to screen is a reconstruction.",
    "at": "15:03",
    "when": {
     "enemy_near": {
