@@ -9,7 +9,7 @@
 //! with no decisions; it runs in parallel natively and fast in WASM.
 
 use crate::data::Kind;
-use crate::geom::V2;
+use crate::geom::{wrap_angle, V2};
 use crate::rng::splitmix;
 use crate::world::*;
 
@@ -24,6 +24,14 @@ pub struct Dots {
     pub range: Vec<(u32, u32)>,
     pub fallen: Vec<(V2, u8)>,
     pub max_fallen: usize,
+    slot_frames: Vec<SlotFrame>,
+}
+
+// About-faces reverse the file and rank axes under the same living men.
+// Track this per element so dot indices, casualty selection and pack order stay fixed.
+struct SlotFrame {
+    facing: f32,
+    reversed: bool,
 }
 
 #[inline]
@@ -35,7 +43,8 @@ impl Dots {
     pub fn new(w: &World, budget: usize) -> Dots {
         let total_men: f32 = w.els.iter().map(|e| e.men0).sum();
         let men_per_dot = (total_men / budget.max(1) as f32).max(1.0).ceil();
-        let mut d = Dots { men_per_dot, pos: vec![], vel: vec![], el: vec![], slot: vec![], alive: vec![], range: vec![], fallen: vec![], max_fallen: 60_000 };
+        let slot_frames = w.els.iter().map(|e| SlotFrame { facing: e.facing, reversed: false }).collect();
+        let mut d = Dots { men_per_dot, pos: vec![], vel: vec![], el: vec![], slot: vec![], alive: vec![], range: vec![], fallen: vec![], max_fallen: 60_000, slot_frames };
         for (i, e) in w.els.iter().enumerate() {
             let n = (e.men0 / men_per_dot).round().max(1.0) as u32;
             let start = d.pos.len() as u32;
@@ -51,7 +60,7 @@ impl Dots {
         // place at slots
         for i in 0..w.els.len() {
             let (s, n) = d.range[i];
-            let target = slot_layout(w, i, n);
+            let target = slot_layout(w, i, n, false);
             for k in 0..n {
                 let di = (s + k) as usize;
                 d.pos[di] = target(k);
@@ -60,19 +69,34 @@ impl Dots {
         d
     }
 
+    fn track_turns(&mut self, w: &World) {
+        for (frame, e) in self.slot_frames.iter_mut().zip(&w.els) {
+            if !e.active() || (e.state.fleeing() && !e.feigning) || w.reg.formations[e.form].all_round {
+                frame.reversed = false;
+            } else if wrap_angle(e.facing - frame.facing).abs() > 3.0 * std::f32::consts::FRAC_PI_4 {
+                // Same threshold as Motion.sample. A loose screen may turn
+                // nearly halfway round in one tick (Cowpens at 06:56:48).
+                frame.reversed = !frame.reversed;
+            }
+            frame.facing = e.facing;
+        }
+    }
+
     /// Far views draw cells. Keep the same casualty selection and history
     /// without integrating tens of thousands of invisible individual springs.
     pub fn overview(&mut self, w: &World) {
+        self.track_turns(w);
         self.casualties(w, true);
     }
 
     /// Restore individual positions at the occupied cells after an overview.
     /// Dead slots stay dead and survivors close up as in the spring update.
     pub fn place_survivors(&mut self, w: &World) {
+        self.track_turns(w);
         for (i, &(start, n)) in self.range.iter().enumerate() {
             let range = start as usize..(start + n) as usize;
             let alive = self.alive[range.clone()].iter().filter(|&&a| a).count() as u32;
-            let target = slot_layout(w, i, alive);
+            let target = slot_layout(w, i, alive, self.slot_frames[i].reversed);
             let mut rank = 0;
             for di in range {
                 if self.alive[di] {
@@ -116,7 +140,7 @@ impl Dots {
                             // fractional file index into today's occupied ranks.
                             let p = if overview {
                                 let rank = (kk as u64 * alive_now as u64 / n as u64) as u32;
-                                slot_target(w, i, rank, alive_now, n)
+                                slot_layout(w, i, alive_now, self.slot_frames[i].reversed)(rank)
                             } else {
                                 self.pos[di]
                             };
@@ -129,12 +153,14 @@ impl Dots {
     }
 
     pub fn update(&mut self, w: &World, dt: f32) {
+        self.track_turns(w);
         self.casualties(w, false);
         let n_el = w.els.len();
         let pos = &mut self.pos;
         let vel = &mut self.vel;
         let alive = &self.alive;
         let range = &self.range;
+        let frames = &self.slot_frames;
         let update_el = |i: usize, pos: &mut [V2], vel: &mut [V2]| {
             let e = &w.els[i];
             let (_, n) = range[i];
@@ -143,7 +169,7 @@ impl Dots {
             let fleeing = (e.state.fleeing() && !e.feigning) || e.state == MState::Gone;
             let ut = &w.reg.unit_types[e.ut];
             let maxv = ut.run * 1.4 + 1.5;
-            let target_slot = slot_layout(w, i, alive_count);
+            let target_slot = slot_layout(w, i, alive_count, frames[i].reversed);
             let flee_bearing = if fleeing {
                 let dir = if e.vel.len() > 0.1 { e.vel.norm() } else { V2::from_bearing(e.facing) };
                 dir.bearing()
@@ -258,14 +284,14 @@ fn alive_k(alive: &[bool], start: u32, k: u32) -> bool {
     alive[(start + k) as usize]
 }
 
-/// Target world position of the k-th living dot of element i (of `alive` living).
+/// Target world position of slot k in the element's current file order.
 pub fn slot_target(w: &World, i: usize, k: u32, alive: u32, _n: u32) -> V2 {
-    slot_layout(w, i, alive)(k)
+    slot_layout(w, i, alive, false)(k)
 }
 
 /// All survivors in one element use the same axes, jitter scale and grid.
 /// Compute them once for this update, retaining the exact per-slot arithmetic.
-fn slot_layout(w: &World, i: usize, alive: u32) -> impl Fn(u32) -> V2 + '_ {
+fn slot_layout(w: &World, i: usize, alive: u32, reversed: bool) -> impl Fn(u32) -> V2 + '_ {
     let e = &w.els[i];
     let f = &w.reg.formations[e.form];
     let fwd = V2::from_bearing(e.facing);
@@ -296,6 +322,8 @@ fn slot_layout(w: &World, i: usize, alive: u32) -> impl Fn(u32) -> V2 + '_ {
         let seed = (i as u64) << 20 | k as u64;
         let jx = (hash01(seed, 11) - 0.5) * 2.0 * jmx;
         let jy = (hash01(seed, 12) - 0.5) * 2.0 * jmy;
+        // Keep each man's displacement on the same side, with or without cells.
+        let (jx, jy) = if reversed { (-jx, -jy) } else { (jx, jy) };
         let (u, v) = if f.all_round {
             // hollow square: distribute along perimeter in ranks
             let per_rank = files;
@@ -321,6 +349,9 @@ fn slot_layout(w: &World, i: usize, alive: u32) -> impl Fn(u32) -> V2 + '_ {
             // edges of a cell are ragged
             let jx = jx.signum() * jx.abs().max((hash01(seed, 14) - 0.5).abs() * 2.0 * k_sp * su);
             let jy = jy.signum() * jy.abs().max((hash01(seed, 15) - 0.5).abs() * 2.0 * k_sp * sv);
+            // Reversing a packed index would send a partial rear rank across
+            // the line when the two ranks have different numbers of files.
+            let (u, v, rank) = if reversed { (-u, -v, ranks - 1 - rank) } else { (u, v, rank) };
             // front ranks lean into the melee
             let lean = if e.melee_any && rank < f.melee_ranks.ceil() as u32 { 0.8 + hash01(seed, 13) * 1.2 } else { 0.0 };
             // (lattice_k) the man stands where his cell stands (the cells carry the line's bends)
@@ -334,5 +365,106 @@ fn slot_layout(w: &World, i: usize, alive: u32) -> impl Fn(u32) -> V2 + '_ {
             (u, v)
         };
         e.pos + right * (u + jx) + fwd * (v + jy)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lines() -> World {
+        let mut w = World::from_json(r#"{
+            "name":"Turn in place","libraries":["napoleonic"],"era":"napoleonic",
+            "start":"06:45","duration_h":1,"dt":2,"map":{"width":1600,"height":1600,"cell":20},
+            "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
+            "oob":[
+                {"id":"line","name":"Line","side":"a","units":[
+                    {"type":"continental","men":51,"formation":"skirmish","facing":178.2,"at":[600,850]},
+                    {"type":"continental","men":97,"formation":"awi_line","facing":180,"at":[1100,850]}]},
+                {"id":"foe","name":"Foe","side":"b","units":[
+                    {"type":"continental","men":60,"formation":"awi_line","facing":180,"at":[800,300]}]}
+            ]
+        }"#).unwrap();
+        w.rebuild_grid();
+        w.lattice_step();
+        w
+    }
+
+    #[test]
+    fn about_face_keeps_the_screen_spread_and_the_same_men_on_each_wing() {
+        // Cowpens, 06:56:48. Sending both wings to the same slot numbers
+        // after the turn squeezed the 153 m screen to 52 m eight seconds later.
+        let mut w = lines();
+        let mut d = Dots::new(&w, 100_000);
+        let start = d.pos.clone();
+        let original = [w.els[0].facing, w.els[1].facing];
+        for facing in [[0.0, 0.0], original] {
+            w.els[0].facing = facing[0];
+            w.els[1].facing = facing[1];
+            w.lattice_step();
+            for _ in 0..6 {
+                d.update(&w, w.dt);
+                assert!(d.pos[0].dist(d.pos[50]) > 145.0);
+                // The screen also wheels 1.8 degrees. The second company
+                // turns exactly about, with an odd number of men in two ranks.
+                for (k, &p) in start.iter().enumerate() {
+                    let tolerance = if d.el[k] == 0 { 3.0 } else { 0.02 };
+                    assert!(d.pos[k].dist(p) < tolerance, "dot {k} crossed the line");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn turn_keeps_individual_offsets_without_lattice_cells() {
+        let mut w = lines();
+        w.lat.live[1] = false;
+        let mut d = Dots::new(&w, 100_000);
+        let before = d.pos.clone();
+        w.els[1].facing = 0.0;
+        d.update(&w, w.dt);
+        let (start, n) = d.range[1];
+        for k in start as usize..(start + n) as usize {
+            assert!(d.pos[k].dist(before[k]) < 0.02);
+        }
+    }
+
+    #[test]
+    fn overview_restores_the_same_survivors_after_a_turn_and_loss() {
+        let mut w = lines();
+        let mut hidden = Dots::new(&w, 100_000);
+        let mut shown = Dots::new(&w, 100_000);
+        w.els[1].facing = 0.0;
+        w.els[1].men -= 1.0;
+        w.lattice_step();
+        hidden.overview(&w);
+        hidden.place_survivors(&w);
+        // Visible survivors close a casualty's gap over several frames.
+        for _ in 0..8 {
+            shown.update(&w, w.dt);
+        }
+        assert_eq!(hidden.alive, shown.alive);
+        assert_eq!(hidden.fallen.len(), 1);
+        assert_eq!(shown.fallen.len(), 1);
+        for (k, &alive) in hidden.alive.iter().enumerate() {
+            if alive {
+                assert!(hidden.pos[k].dist(shown.pos[k]) < 0.02, "survivor {k} shifted at zoom");
+            }
+        }
+    }
+
+    #[test]
+    fn turning_into_a_rout_still_scatters_the_survivors() {
+        let mut w = lines();
+        let mut d = Dots::new(&w, 100_000);
+        let before = d.pos.clone();
+        w.els[0].state = MState::Routing;
+        w.els[0].facing = 0.0;
+        w.els[0].vel = V2::new(0.0, -1.0);
+        d.update(&w, w.dt);
+        let (start, n) = d.range[0];
+        for k in start as usize..(start + n) as usize {
+            assert!(d.pos[k].y < before[k].y - 1.0);
+        }
     }
 }
