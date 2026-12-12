@@ -352,9 +352,23 @@ pub extern "C" fn events_json() -> *const u8 {
 /// Summary + checkpoint results JSON.
 #[no_mangle]
 pub extern "C" fn summary_json() -> *const u8 {
+    use battlesim::fidelity::{checkpoint_weight_points, weighted_fidelity, SCORING_VERSION};
     with(|st| {
-        let s = serde_json::json!({"summary": st.w.summary(), "checks": st.w.evaluate(), "clock": st.w.clock_str(st.w.t)}).to_string();
-        put_text(st, s)
+        let checks = st.w.evaluate();
+        let mut report = serde_json::json!({"summary": st.w.summary(), "checks": checks, "clock": st.w.clock_str(st.w.t)});
+        // Preserve the live summary and compute the final score only once all
+        // historical times have elapsed. Render buffer layouts are unchanged.
+        if st.w.ended {
+            let points = checkpoint_weight_points(&st.w.grading, &checks);
+            let fidelity = weighted_fidelity(&points, checks.iter().map(battlesim::CheckResult::closeness));
+            report["scoring_version"] = SCORING_VERSION.into();
+            report["fidelity"] = fidelity.into();
+            for ((row, check), weight) in report["checks"].as_array_mut().unwrap().iter_mut().zip(&checks).zip(points) {
+                row["weight_points"] = weight.into();
+                row["points_earned"] = (weight * check.closeness()).into();
+            }
+        }
+        put_text(st, report.to_string())
     })
     .unwrap_or(std::ptr::null())
 }

@@ -830,8 +830,19 @@ function updateSidePanel() {
   if (r.checks && r.checks.length) {
     const npass = r.checks.filter((c) => c.pass).length;
     const open = $('checks').querySelector('details')?.open ? ' open' : '';
-    $('checks').innerHTML = `<details${open}><summary>Historical checkpoints <span class="pill">${npass} / ${r.checks.length} passing</span></summary><table>` + r.checks.map((c) =>
-      `<tr><td class="g">${c.grade}</td><td style="color:${c.pass ? '#7cc47f' : '#e5776a'}">${c.pass ? '✔' : '✘'}</td><td title="${c.desc}">${c.id}</td></tr>`).join('') + '</table><p class="note">Pass/fail is final only at battle end.</p></details>';
+    const scored = Number.isFinite(r.fidelity);
+    const raw = `${npass} / ${r.checks.length} passing`;
+    const heading = scored ? `Battle fidelity <span class="pill">${r.fidelity.toFixed(1)}% weighted</span>`
+      : `Historical checks <span class="pill">Raw ${raw}</span>`;
+    const note = scored ? `Weighted by aspect and grade. Raw count includes all checks, with ${raw}. A dash marks an unscored check.`
+      : 'Passes are provisional until the battle ends.';
+    const header = scored ? '<thead><tr><th colspan="3">Check</th><th>Earned / max</th></tr></thead>' : '';
+    const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+    const rows = r.checks.map(c => {
+      const points = scored ? `<td class="points">${c.weight_points > 0 ? `${c.points_earned.toFixed(2)} / ${c.weight_points.toFixed(2)}` : '—'}</td>` : '';
+      return `<tr><td class="g">${escape(c.grade)}</td><td style="color:${c.pass ? '#7cc47f' : '#e5776a'}">${c.pass ? '✔' : '✘'}</td><td title="${escape(c.desc)}">${escape(c.id)}</td>${points}</tr>`;
+    }).join('');
+    $('checks').innerHTML = `<details${open}><summary>${heading}</summary><p class="note">${note}</p><table>${header}<tbody>${rows}</tbody></table></details>`;
   }
   if (selected >= 0 && snapshot.inspect?.index === selected) {
     const e = snapshot.inspect.data;

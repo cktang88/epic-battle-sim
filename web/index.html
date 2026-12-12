@@ -57,6 +57,9 @@
   .pill { float:right; font-size:11px; color:var(--mut); font-weight:500; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   td { padding:1px 3px; } td.g { color:var(--mut); width:14px; }
+  #checks th { text-align:left; color:var(--mut); font-size:11px; }
+  #checks td:nth-child(3) { overflow-wrap:anywhere; }
+  #checks .points, #checks th:last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   #settings { top:58px; left:8px; width:270px; max-height:calc(100% - 70px); overflow:auto; display:none; z-index:2; }
   #playbackStats { white-space:pre-line; font-variant-numeric:tabular-nums; }
   #settings label { display:flex; justify-content:space-between; align-items:center; margin:5px 0; gap:6px; }

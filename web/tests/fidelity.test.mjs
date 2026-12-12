@@ -1,0 +1,95 @@
+// After scripts/build_web.sh: node --test web/tests/fidelity.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
+import { connect } from '../engine.js';
+
+const path = process.env.WASM_PATH || new URL('../battlesim.wasm', import.meta.url);
+const skip = !process.env.WASM_PATH && !existsSync(path) && 'Build web/battlesim.wasm first';
+
+async function fixture() {
+  const module = await WebAssembly.compile(await readFile(path));
+  const { request } = await connect(module, true);
+  const src = await readFile(new URL('../../scenarios/tests/hoplite_vs_sparabara.json', import.meta.url), 'utf8');
+  const scenario = JSON.parse(src);
+  scenario.duration_h = 0.02; // 72 seconds, enough for a live observation at 07:01
+  scenario.oob[0].initial = { kind: 'hold', immediate: true };
+  scenario.grading = { position: 1, disposition: 2, physical: 2 };
+  const position = { kind: 'position', command: 'hop', at: '07:01', tol: 100 };
+  scenario.checkpoints = [
+    { ...position, id: 'exact', grade: 'A', pos: [1000, 1150] },
+    { ...position, id: 'twice_tol', grade: 'B', pos: [1200, 1150] },
+    { ...position, id: 'triple_tol', grade: 'C', pos: [1300, 1150] },
+    { id: 'one_sigma', grade: 'A', kind: 'disposition', command: 'hop', at: '07:01', pos: [1100, 1150], pos_sd: 100 },
+    { ...position, id: 'setup', grade: 'A', aspect: 'setup', at: '07:00', pos: [1000, 1150] },
+  ];
+  request({ load: { src: JSON.stringify(scenario), dem: new Uint8Array(), seed: 1, budget: 80000 } });
+  const live = request({ until: 60 });
+  const end = request({ ticks: 10 }); // completion must deliver the summary even without a request
+  return { live, end };
+}
+
+function near(actual, expected) {
+  assert.ok(Math.abs(actual - expected) < 1e-5, `${actual} differs from ${expected}`);
+}
+
+test('completed WASM summaries allocate 100 points by evidence and grade', { skip }, async () => {
+  const { live, end } = await fixture();
+  assert.equal(live.ended, false);
+  assert.equal(live.summary.fidelity, undefined);
+  assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c)));
+  assert.equal(end.ended, true);
+  const { checks, fidelity, scoring_version } = end.summary;
+  assert.equal(scoring_version, 'historical-v2');
+  // Six grade points give positions their full weight. A lone A gives
+  // disposition half of two. Physical checks saturate at two, for 1:1:2.
+  const expected = {
+    exact: [25 / 2, 1],
+    twice_tol: [25 / 3, 1 / 2],
+    triple_tol: [25 / 6, 1 / 4],
+    one_sigma: [25, Math.exp(-0.5)],
+    setup: [0, 1],
+  };
+  for (const [id, [points, credit]] of Object.entries(expected)) {
+    const check = checks.find(c => c.id === id);
+    assert.ok(check, id);
+    near(check.weight_points, points);
+    near(check.points_earned, points * credit);
+  }
+  assert.equal(checks.find(c => c.id === 'setup').pass, true);
+  const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
+  near(sum(checks.filter(c => c.aspect === 'physical'), 'points_earned'), 50);
+  near(sum(checks, 'weight_points'), 100);
+  near(sum(checks, 'points_earned'), fidelity);
+  near(fidelity, 50 + 25 / 2 + 25 / 6 + 25 / 24 + 25 * Math.exp(-0.5));
+});
+
+test('viewer changes provisional raw counts to weighted points on completion', { skip }, async () => {
+  const { live, end } = await fixture();
+  // Run the private panel renderer without booting app.js's GPU and network setup.
+  const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+  const panel = app.match(/^function updateSidePanel\(\) \{[\s\S]*?^\}/m);
+  assert.ok(panel, 'viewer side panel renderer');
+  const elements = { clock: {}, sides: {}, checks: { querySelector: () => ({ open: true }) }, inspect: {} };
+  const render = summary => {
+    runInNewContext(`(${panel[0]})()`, {
+      summary, $: id => elements[id], selected: -1, sideCol: summary.summary.sides.map(() => ({})), css: () => '',
+    });
+    return elements.checks.innerHTML;
+  };
+  const raw = `${live.summary.checks.filter(c => c.pass).length} / ${live.summary.checks.length} passing`;
+  const provisional = render(live.summary);
+  assert.ok(provisional.includes(`Raw ${raw}`));
+  assert.match(provisional, /provisional/);
+  assert.doesNotMatch(provisional, /weighted|Earned \/ max/);
+  const final = render(end.summary);
+  assert.match(final, /82\.9% weighted/);
+  assert.ok(final.includes(`Raw count includes all checks, with ${raw}`));
+  assert.match(final, /Earned \/ max/);
+  assert.match(final, /twice_tol<\/td><td class="points">4\.17 \/ 8\.33</);
+  assert.match(final, /one_sigma<\/td><td class="points">15\.16 \/ 25\.00</);
+  assert.match(final, /setup<\/td><td class="points">—</);
+  assert.doesNotMatch(final, /provisional/);
+});
