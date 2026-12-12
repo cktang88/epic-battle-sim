@@ -1615,6 +1615,26 @@ impl World {
         !(o.state != MState::Steady || o.melee_any || o.form_left > 0.0 || self.steadiness(j) < self.els[i].fail_s - 0.15)
     }
 
+    /// A short recoil must first clear the opponent. A wing can approach
+    /// across its army's retreat bearing, or even from behind the enemy.
+    /// Turning a wide front onto that bearing can itself start a fight.
+    fn recoil_direction(&self, i: usize, opponent: usize) -> V2 {
+        let army = self.sides[self.els[i].side as usize].retreat;
+        let (me, other) = (self.obb_of(i), self.obb_of(opponent));
+        let (gap, away) = me.gap_axis(&other);
+        let turned = Obb { fwd: army, right: army.perp(), ..me };
+        if army.dot(away) > 0.0 && turned.gap(&other) >= gap.min(2.5) {
+            return army;
+        }
+        // About-facing preserves the footprint. Prefer it when backing
+        // straight out opens the contact, even on an oblique approach.
+        if -me.fwd.dot(away) > me.right.dot(away).abs() {
+            -me.fwd
+        } else {
+            away
+        }
+    }
+
     /// Charge resolution: the moment of truth ~25 m out, then impact.
     pub fn resolve_charges(&mut self) {
         let n = self.els.len();
@@ -1637,7 +1657,7 @@ impl World {
             if self.els[i].walk_up > 0.0 && gap >= 2.0 {
                 self.els[i].walk_up -= self.dt;
                 if self.els[i].walk_up <= 0.0 {
-                    let retreat = self.sides[self.els[i].side as usize].retreat;
+                    let retreat = self.recoil_direction(i, ti);
                     let e = &mut self.els[i];
                     e.walk_up = 0.0;
                     e.charge = None;
@@ -1709,7 +1729,6 @@ impl World {
                         p_ref = 1.0 - (1.0 - p_ref.clamp(0.0, 1.0)) * will;
                     }
                     if rng.chance(p_ref.min(0.97)) {
-                        let retreat = self.sides[self.els[i].side as usize].retreat;
                         let mill = rng.range(30.0, 90.0);
                         // (wall_walk_k) the riders come on at a walk and fight at the wall
                         if self.walk_up_ok(i, ti, horse_vs_elephant, gap) {
@@ -1731,6 +1750,7 @@ impl World {
                                 continue;
                             }
                         }
+                        let retreat = self.recoil_direction(i, ti);
                         let e = &mut self.els[i];
                         e.charge = None;
                         e.act = Act::Milling;
@@ -3359,7 +3379,7 @@ impl World {
                 if !winning {
                     let mut rng = self.rng(c as u64, 0x2EC011);
                     if rng.chance(0.25 * dt / 10.0) {
-                        let retreat = self.sides[ce.side as usize].retreat;
+                        let retreat = self.recoil_direction(c, o);
                         let e = &mut self.els[c];
                         e.act = Act::Milling;
                         e.mill_left = 40.0;
