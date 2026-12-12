@@ -2,7 +2,7 @@
 //! State machine & coefficients from docs/research/morale_cohesion.md.
 
 use crate::data::Kind;
-use crate::geom::{smoothstep, V2};
+use crate::geom::{smoothstep, Aspect, V2};
 use crate::scenario::OrderKind;
 use crate::world::*;
 use crate::fmath::DetMath;
@@ -193,6 +193,13 @@ impl World {
                 });
                 if !holds {
                     return None;
+                }
+                // At hand contact a wide line's centre may lie almost abeam of the
+                // files holding us. Open the gap along the axis on which we measure
+                // it, so the recoil clears the front instead of crossing its length.
+                if e.contacts.contains(&(j, Aspect::Front as u8)) {
+                    let (gap, away) = self.obb_of(i).gap_axis(&self.obb_of(j as usize));
+                    return Some(e.pos + away * (tun.rally_clear_m - gap).max(0.0));
                 }
                 let o = self.els[j as usize].pos;
                 let away = if e.pos.dist(o) > 1.0 { (e.pos - o).norm() } else { self.sides[e.side as usize].retreat };

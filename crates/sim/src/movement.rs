@@ -818,7 +818,10 @@ impl World {
             // pedem_referre step, ut.walk x formation speed x (1 - fatigue/2) -- and faces about only
             // once it is clear (tactics.rs pedem_hold). Morgan: the militia 'kept up a Fire by
             // Regiments retreating'; Livy 8.8.9 'pedem referentes'.
-            let backstep = self.tun.retire_face_k > 0.0 && !fleeing && !loose && !all_round && e.pedem.is_some() && e.mode == Mode::Withdraw;
+            // A beaten-off assault also withdraws in order. Its feigned flight
+            // skips pedem_hold, so use live contacts to tell when it is clear.
+            let held = if e.repulsed { !e.contacts.is_empty() } else { e.pedem.is_some() };
+            let backstep = self.tun.retire_face_k > 0.0 && !fleeing && !loose && !all_round && held && e.mode == Mode::Withdraw;
             let back_v = ut.walk * f.speed.max(0.05) * (1.0 - 0.5 * e.fatigue);
             let kl = if backstep || fleeing || loose || all_round { None } else { self.klisis_ok(i, want) };
             let e = &mut self.els[i];
