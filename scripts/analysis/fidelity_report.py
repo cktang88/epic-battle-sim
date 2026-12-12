@@ -596,6 +596,49 @@ def comparison_notes(name, base, variant, checks):
     return [f'- **{name}** — {note}' for note in notes]
 
 
+def point_changes(base, variant, names):
+    """Explain the configured delta on matched checks, keeping timing and partial credit."""
+    def category(cp):
+        kind = (cp.get('test') or {}).get('kind')
+        if kind in ('winner', 'army_breaks', 'engagement'):
+            return kind
+        return 'losses' if cp['aspect'] == 'losses' else 'other'
+
+    # Older exports lack test kinds. Never report their unidentifiable outcomes as zero.
+    checks = [cp for n in names for cp in base[n]['checkpoints'] if cp['weight_points']]
+    if (any(c['aspect'] != 'physical' and not (c.get('test') or {}).get('kind') for c in checks)
+            or not any(category(c) in ('winner', 'army_breaks') for c in checks)):
+        return []
+    lines = ['### What changed the score', '',
+             'The first five changes add to the total before rounding. Engagement includes '
+             'every engagement test, even those graded as events. The last column removes '
+             'winner and army break checks together and rescales the remaining points to 100 '
+             'within each battle. These two checks can share evidence. A dash means no points remain.',
+             '', '| battle | winner | army breaks | losses | engagement | other | total | without winner and breaks |',
+             '|---|---:|---:|---:|---:|---:|---:|---:|']
+    rows = []
+    for name in names:
+        old = {c['id']: c['closeness'] for c in base[name]['checkpoints']}
+        changes = collections.Counter()
+        rest = []
+        for c in variant[name]['checkpoints']:
+            group = category(c)
+            delta = c['closeness'] - old[c['id']]
+            changes[group] += c['weight_points'] * delta
+            if group not in ('winner', 'army_breaks'):
+                rest.append((100 * delta, c['weight_points']))
+        parts = [changes[k] for k in ('winner', 'army_breaks', 'losses', 'engagement', 'other')]
+        rows.append((name, [*parts, sum(parts), weighted(rest)]))
+    if len(rows) > 1:
+        means = [sum(col) / len(rows) if None not in col else None
+                 for col in zip(*(row for _, row in rows))]
+        rows.append(('Mean per battle', means))
+    for name, row in rows:
+        fields = ['–' if x is None else f'{x:+.3f}' for x in row]
+        lines.append(f'| {name} | ' + ' | '.join(fields) + ' |')
+    return [*lines, '']
+
+
 def sensitivity_section(base, variant, names):
     """Use paired, fixed observations. These are sensitivity tests, never extra points."""
     full = all(b.get('fidelity_score') is not None and b['aspects']
@@ -670,7 +713,7 @@ def sensitivity_section(base, variant, names):
         lines.extend([*warnings, ''])
     lines.extend(['These checks measure dependence on modelling choices. They cannot establish '
                   'statistical significance or independence of historical accounts.', ''])
-    return lines
+    return point_changes(base, variant, names) + lines
 
 
 def compare_section(B, V, label, allow_partial=False):

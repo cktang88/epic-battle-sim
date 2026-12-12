@@ -217,6 +217,30 @@ class FidelityReport(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'points_lost'):
             report.compare_section(report.merge([dict(base, scenario='second')]), report.merge([bigger]), 'bad')
 
+    def test_break_and_winner_attribution_uses_points_and_allows_partial_credit(self):
+        def check(name, kind, points, score, aspect='objective'):
+            return dict(id=name, test=dict(kind=kind), weight_points=points,
+                        closeness=score, aspect=aspect)
+
+        checks = [check('w', 'winner', 10, 1), check('b', 'army_breaks', 20, 0.75),
+                  check('z', 'zone_held', 20, 0), check('r', 'engagement', 30, 0, 'event'),
+                  check('l', 'loss_ratio', 20, 1, 'losses')]
+        candidate = [dict(c, closeness=x) for c, x in zip(checks, [0, 0.5, 0.5, 0.5, 0.1])]
+        b = {'a': dict(checkpoints=checks), 'b': dict(checkpoints=checks)}
+        v = {'a': dict(checkpoints=candidate[::-1]), 'b': b['b']}
+        lines = report.point_changes(b, v, ['a', 'b'])
+        self.assertIn('| a | -10.000 | -5.000 | -18.000 | +15.000 | +10.000 | -8.000 | +10.000 |', lines)
+        self.assertIn('| Mean per battle | -5.000 | -2.500 | -9.000 | +7.500 | +5.000 | -4.000 | +5.000 |', lines)
+
+    def test_outcome_only_has_no_remainder_and_unknown_kinds_suppress_table(self):
+        winner = dict(id='won', test=dict(kind='winner'), aspect='objective',
+                      weight_points=100, closeness=1)
+        b = dict(a=dict(checkpoints=[winner]), b=dict(checkpoints=[winner]))
+        lines = report.point_changes(b, b, ['a', 'b'])
+        self.assertEqual(sum(line.endswith('| – |') for line in lines), 3)
+        b['b'] = dict(checkpoints=[dict(winner, test=None)])
+        self.assertEqual(report.point_changes(b, b, ['a', 'b']), [])
+
     def test_comparison_pairs_battles_and_allows_matching_seeds(self):
         base = report.merge([chunk(), dict(chunk(3), scenario='other')])
         variant = report.merge([chunk()])
