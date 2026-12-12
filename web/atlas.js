@@ -415,7 +415,7 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
   }
 
   // ---- 5. woods (soft margin, crowns inside the natural edge) and orchards
-  baseWoods(g, T, px, x0, y0, X1, Y1);
+  baseWoods(g, T, px, x0, y0, X1, Y1, (f, x, y) => treeTest(f)(x, y));
   for (const f of T.feats) {
     const wood = WOODS[f.terrain];
     if (wood) {
@@ -484,9 +484,15 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
   return cv;
 }
 
+// Base trees and feature trees must agree on the same displaced outline.
+function treeTest(f) {
+  if (f._treeTest) return f._treeTest;
+  const ring = naturalRing(f);
+  return (f._treeTest = ring ? ringTester(ring) : (x, y) => inside(f, x, y));
+}
+
 function naturalWoods(g, f, W, px, x0, y0, X1, Y1) {
-  const ring = naturalRing(f), path = ring ? ringPath(ring) : shapePath(f);
-  const isIn = ring ? (f._treeTest ??= ringTester(ring)) : (x, y) => inside(f, x, y);
+  const path = naturalPath(f), isIn = treeTest(f);
   // soft margin: scrub and shadow fading out a few metres beyond the edge, darker on the lee (south-east)
   g.save(); g.lineJoin = 'round';
   g.strokeStyle = 'rgba(60,82,44,0.08)'; g.lineWidth = Math.max(6, 2 * px); g.stroke(path);
@@ -551,7 +557,7 @@ function woodsOutliers(g, f, W, px, x0, y0, X1, Y1) {
   const ring = naturalRing(f);
   if (!ring) return;
   const amp = f._amp || 10, D = Math.max(14, amp * 1.8);
-  if (!f._outT) f._outT = [f._treeTest, ringTester(offsetRing(ring, D * 0.45)), ringTester(offsetRing(ring, D))];
+  if (!f._outT) f._outT = [treeTest(f), ringTester(offsetRing(ring, D * 0.45)), ringTester(offsetRing(ring, D))];
   const [inIn, inMid, inOut] = f._outT;
   const sp = Math.max(W.sp * 1.25, 5 * px), salt = Math.round(sp * 10) + 7;
   const bx0 = Math.max(f.bb[0] - D, x0 - 2 * sp), by0 = Math.max(f.bb[1] - D, y0 - 2 * sp), bx1 = Math.min(f.bb[2] + D, X1 + 2 * sp), by1 = Math.min(f.bb[3] + D, Y1 + 2 * sp);

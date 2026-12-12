@@ -516,14 +516,14 @@ function speckle(g, f, path, px, t) {
 }
 // Stamp directly into the terrain tile. Spacing has a screen-space floor
 // so a zoomed-out forest doesn't enumerate millions of sub-pixel trees.
-function baseWoods(g, T, px, x0, y0, X1, Y1) {
+function baseWoods(g, T, px, x0, y0, X1, Y1, contains = inside) {
   const W = WOODS[T.base];
   if (!W) return;
   // Base cover stops at explicit land uses and water. Roads and streams
   // are drawn later, on top of this layer.
   const areas = T.feats.filter(f => f.shape !== 'line' && overlaps(f.bb, x0 - 30, y0 - 30, X1 + 30, Y1 + 30));
   scatterWoods(g, W, px, x0, y0, X1, Y1, [0, 0, T.width, T.height],
-    (x, y) => !areas.some(f => x >= f.bb[0] && x <= f.bb[2] && y >= f.bb[1] && y <= f.bb[3] && inside(f, x, y)));
+    (x, y) => !areas.some(f => x >= f.bb[0] && x <= f.bb[2] && y >= f.bb[1] && y <= f.bb[3] && contains(f, x, y)));
 }
 
 function woods(g, f, W, px, x0, y0, X1, Y1) {

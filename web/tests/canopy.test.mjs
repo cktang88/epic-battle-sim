@@ -140,6 +140,17 @@ canvasTest('Cowpens has scattered trees in its open_woods centre and denser wood
   }
 });
 
+canvasTest('Cowpens base trees follow the drawn edge of the western wood', () => {
+  const [, natural] = styles(require('../../scenarios/cowpens.json').map);
+  // This strip includes both inward and outward bends. Replacing the source
+  // polygon with the already drawn ring must not change the base tree mask.
+  const west = natural.feats.find(f => f.terrain === 'light_woods');
+  const reference = { ...natural, feats: natural.feats.map(f => f === west ? { ...f, pts: f._ring } : f) };
+  const strip = terrain => pixels(tile(terrain, 470, 1140, 120, 260));
+  const actual = strip(natural), expected = strip(reference);
+  assert.equal(actual.findIndex((value, i) => value !== expected[i]), -1, 'first changed colour channel');
+});
+
 canvasTest('base woodland leaves explicit clearings and water open', () => {
   const map = { width: 600, height: 300, cell: 10, base: 'open_woods', features: [
     { terrain: 'grass', shape: 'rect', c: [250, 150], size: [170, 220] },
