@@ -460,7 +460,7 @@ impl World {
                         let keep = self.tun.turn_commit_k > 0.0 && f.file_w < 2.0 && crate::geom::wrap_angle(b - e.goal_facing).abs() <= self.tun.fire_arc_deg.to_radians();
                         if keep || self.tun.x_a > 0.0 && e.mode == Mode::Hold && crate::geom::wrap_angle(b - e.goal_facing).abs() > self.tun.fire_arc_deg.to_radians() { e.goal_facing } else { b }
                     }
-                    _ => e.goal_facing,
+                    _ => self.stationary_facing(i),
                 };
                 let turn = self.turn_rate(i);
                 let all_round = f.all_round;

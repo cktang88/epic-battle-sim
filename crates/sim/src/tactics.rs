@@ -3110,6 +3110,23 @@ impl World {
         self.screening_friend(i, j).is_some()
     }
 
+    /// A queue on an intermediate leg keeps its marching front. Dressing on
+    /// the destination's axis at every brief halt can reverse the column
+    /// twice, once to halt and once to resume (Cannae, Hasdrubal's horse).
+    /// Keep the ordered facing for arrival and let a local change of front
+    /// take precedence, even when it points along the final axis.
+    pub(crate) fn stationary_facing(&self, i: usize) -> f32 {
+        let e = &self.els[i];
+        if e.act == Act::Idle && e.sup_hold && !e.via.is_empty()
+            && matches!(e.mode, Mode::Move | Mode::Attack)
+            && !e.front_hold && e.face_saved.is_none() && e.goal_facing == e.axis
+        {
+            e.facing
+        } else {
+            e.goal_facing
+        }
+    }
+
     /// (march_hold_k) The sup_hold_k halt for a body marching under a move, withdraw or hold order:
     /// held up for half a minute by a formed friend standing across its way within its support gap
     /// (else touching, within the 3 m dressing tolerance), the way round it shut, it halts there, Idle. A recoil after a charge is then
