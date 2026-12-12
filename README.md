@@ -404,6 +404,13 @@ python3 scripts/analysis/fidelity_report.py eval.json --real-only > report.md
 python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-only   # A/B by aspect
 ```
 
+The [four-seed comparison of all 15 battles](docs/research/audit/battle_sweep.md)
+traces a score decline to changes in movement, outcomes and recorded casualties.
+With `--vs`, the report shows how many points each battle gained or lost from
+winner, army break, casualty and engagement checks. It also recalculates the
+change without winner and break checks, which can share the same evidence.
+The comparison leaves the official score and its weights unchanged.
+
 For a visual check, record the actual trajectory that supplies the score.
 The following example runs two scenarios sequentially and creates a small
 offline viewer. Using `scenarios/*.json` covers the full historical set.

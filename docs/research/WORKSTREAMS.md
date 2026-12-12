@@ -5,6 +5,24 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
+## Cross-battle movement and history
+
+Start with the [15-battle comparison](audit/battle_sweep.md). Preserve
+the paired seed sets and separate timing from participation. A changed
+winner is worth tracing even when the geometric measurements improve.
+The older queues below describe earlier builds. Recheck their premises
+against the current recordings before changing behavior.
+
+| Priority | Reproduction | What would distinguish a fix |
+|---|---|---|
+| 1 | Austerlitz, seeds 1–4. France breaks in every run. In seed 1, #252 stays idle under Attack for 49 minutes and #220 repeatedly changes between deployment and travel. | Check why #252’s station remains there while the line changes. Trace visibility and time spent in each state. Measure the number of Vandamme’s battalions on the heights and the order of army breaks separately. Two French losses are separated from an Allied break by only one or two minutes. |
+| 2 | Hydaspes, four of 28 engagement checks pass. After assembly, Coenus still misses the rear. The infantry position relative to the elephants loses over four points. | Report how many of each formation are still present and standing at each observation. Separate failed maneuvers from a missing reference. Break pursuit casualties down by the pursuing and fleeing parties before changing any rate. |
+| 3 | Waterloo, seed 1. Soye’s first battalion waits behind Piré’s lancers through 1,031 half-minute samples. Marathon and Agincourt still show large local overlaps. | Measure clearance through each part of a wheel. Test an open gap against a truly closed one. A body must neither cross a friend nor stay on support once its route opens. Check peak penetration and occupied time separately. |
+| 4 | Thermopylae, seed 1. The third division never receives its attack because the second fires without a recorded melee trigger. #15 stalls near the cliff at (1600, 420). | Test one blocked outer file with a clear center and no friendly obstacle, then add a follower. When the probe returns zero, check whether it still reports impassable terrain. Establish whether the next wave should follow a fight, physical progress or a relief order. Compare named terrain and coordinate objectives at the same location. |
+| 5 | Cynoscephalae #138 turns almost 180° in 25 successive half-minute samples with a net displacement of 0.5 m. Also investigate repeated wheeling at Agincourt and the missed Boeotian victories at Leuctra. | Trace every tick from 09:17:30 to 09:37 and separate a genuine reversal from alternating movement and charge decisions. Verify current opponent, next maneuver and space for both ranks. |
+| 6 | Cannae’s rear check allows withdrawal, and its allied encounter and Zama’s cavalry check can include flight. At Cowpens the Legion refuses an order and still meets the enemy later. | Record the actual decision, participants, facing, strength and order of the relevant actions. Check sequence before timing. Keep uncertain location and timing assumptions visible. Re-run both engines on identical observations before revising the judge. |
+| 7 | Gaugamela, seed 1. The command-level facing diagnostic for `per_med` counts 71 flags for 18 eligible observations. | Separate the observed unit from the opponent named in a facing report. Verify the command totals against the 17 flags belonging to its own units. Keep symmetric pair diagnostics and the battle-level grade intact. |
+
 ## Historical fidelity queue
 
 Use [the v3.1 baseline](audit/historical_fidelity_v3.md) to choose a trace.
