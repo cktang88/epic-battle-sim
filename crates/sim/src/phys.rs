@@ -74,6 +74,46 @@ pub struct PhysTick {
     pub passing0: bool,
 }
 
+/// A wedged line can shed very little depth and still add many metres at each
+/// flank. Limit all four corners from the start of the tick, including any
+/// march, turn or earlier widening. An about-face exchanges the two flanks.
+fn paced_wedge(start: PhysTick, now: Obb, out: V2, requested: (f32, f32, V2), travel: f32) -> Option<(f32, f32, V2)> {
+    let mut old = V2::from_bearing(start.f0);
+    if old.dot(now.fwd) < 0.0 {
+        old = -old;
+    }
+    let fits = |(w, d, shift): (f32, f32, V2)| {
+        let centre = (now.c - start.p0) + shift;
+        let across = (now.right * w - old.perp() * start.w0) * 0.5;
+        let along = (now.fwd * d - old * start.d0) * 0.5;
+        [centre + across, centre - across].into_iter().all(|end| {
+            (end + along).len2().max((end - along).len2()) <= travel * travel
+        })
+    };
+    if fits(requested) {
+        return Some(requested);
+    }
+    // Shorten the step, keeping the same area and half-step of the centre.
+    let depth = 2.0 * now.hd;
+    let area = (2.0 * now.hw) * depth;
+    let (mut lo, mut hi) = (requested.1, depth);
+    let mut best = None;
+    for _ in 0..16 {
+        let d = (lo + hi) * 0.5;
+        if d == lo || d == hi {
+            break;
+        }
+        let proposal = (area / d, d, out * (0.5 * (depth - d)));
+        if fits(proposal) {
+            hi = d;
+            best = Some(proposal);
+        } else {
+            lo = d;
+        }
+    }
+    best
+}
+
 /// Per-element state that lasts across ticks.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PhysState {
@@ -129,6 +169,12 @@ pub struct InvLog {
     /// leader-ticks moved faster than a galloping horse, or snapped
     pub leader_viol: u64,
     pub leader_worst: String,
+    /// Unscored diagnostics for cells of the same formed, non-square body.
+    /// Count a body once per tick if any pair overlaps by more than 0.25 m.
+    pub self_overlap_ticks: u64,
+    /// Peak penetration, including overlaps below the counting threshold.
+    pub self_overlap_max_m: f32,
+    pub self_overlap_worst_at: String,
     /// formed friendly pairs overlapping, pair-ticks (full footprints, deeper than 0.25 m)
     pub friend_ovl: u64,
     /// of those, pairs whose facings differ by more than 30 deg (crossing)
@@ -186,6 +232,7 @@ impl InvLog {
             "ticks": self.ticks, "disp_n": self.disp_n, "disp_viol": self.disp_viol, "disp_worst": self.disp_worst,
             "disp_worst_at": self.disp_worst_at, "cap_viol": self.cap_viol, "leader_viol": self.leader_viol,
             "leader_worst": self.leader_worst, "friend_ovl": self.friend_ovl, "friend_xcross": self.friend_xcross, "friend_cls": self.friend_cls, "friend_ovl90": self.friend_ovl90, "friend_stuck": self.friend_stuck,
+            "self_overlap_ticks": self.self_overlap_ticks, "self_overlap_max_m": self.self_overlap_max_m, "self_overlap_worst_at": self.self_overlap_worst_at,
             "initial_ovl": self.initial_ovl, "friend_onset": self.friend_onset, "enemy_in": self.enemy_in,
             "enemy_onset": self.enemy_onset, "fug_in": self.fug_in, "fug_onset": self.fug_onset, "fug_ticks": self.fug_ticks, "exempt": self.exempt,
         })
@@ -1643,11 +1690,17 @@ impl World {
                     continue;
                 }
                 {
-                    let p0 = e.ph.p0;
-                    if (e.pos + mv).dist(p0) > self.tick_cap(k) * self.dt {
+                    let travel = self.tick_cap(k) * self.dt;
+                    let e = &self.els[k];
+                    let (w1, d1, mv) = if self.tun.lattice_k >= 4.0 && !along_front && w1 > e.width {
+                        let Some(shape) = paced_wedge(e.ph, e.obb(), out, (w1, d1, mv), travel) else { continue };
+                        shape
+                    } else {
+                        (w1, d1, mv)
+                    };
+                    if (e.pos + mv).dist(e.ph.p0) > travel {
                         continue;
                     }
-                    let e = &self.els[k];
                     let p1 = e.pos + mv;
                     let f = e.facing;
                     let room = self.footprint_room(k, p1, f, w1, d1, usize::MAX);
@@ -2003,6 +2056,32 @@ impl World {
             }
             log.leader_prev[c] = Some((l.spec.name.clone(), l.pos));
         }
+        // The sweep below compares different bodies. A line can also compress
+        // its own cells as it bends around a neighbour (Cowpens militia).
+        if self.tun.lattice_k > 0.0 && self.lat.start.len() == self.els.len() {
+            let mut cells = Vec::new();
+            for (i, e) in self.els.iter().enumerate() {
+                if !self.lat.live[i] || self.lat.n[i] < 2 || !self.formed_body(i) || self.reg.formations[e.form].all_round {
+                    continue;
+                }
+                self.cell_obbs(i, &mut cells);
+                let mut peak = 0.0f32;
+                for (k, a) in cells.iter().enumerate() {
+                    for b in &cells[k + 1..] {
+                        if !a.surely_apart_obb(b, 0.0) {
+                            peak = peak.max(-a.gap(b));
+                        }
+                    }
+                }
+                if peak > 0.25 {
+                    log.self_overlap_ticks += 1;
+                }
+                if peak > log.self_overlap_max_m {
+                    log.self_overlap_max_m = peak;
+                    log.self_overlap_worst_at = format!("t={} #{} {}", self.t, i, e.name);
+                }
+            }
+        }
         // 2-3. overlap: sweep over the bodies that stand on ground (formed, and open order by the
         // ground its elements stand on: `occ`) sorted by x
         let mut idx: Vec<(f32, f32, usize)> = (0..self.els.len()).filter(|&i| self.occ_body(i)).map(|i| {
@@ -2298,5 +2377,34 @@ impl World {
             (false, true) => "turn".into(),
             _ => "none".into(),
         }
+    }
+}
+
+#[cfg(test)]
+mod wedge_tests {
+    use super::*;
+
+    #[test]
+    fn spreading_flanks_share_the_tick_with_the_march() {
+        // Cowpens Militia bn 2 widened from 130.9 to 150.2 m in two seconds.
+        // Only its centre was within pace. Use those widths on flat ground.
+        let start = PhysTick { w0: 130.9, d0: 1.5, ..Default::default() };
+        let before = Obb::new(start.p0, start.f0, start.w0, start.d0);
+        let now = Obb { c: before.fwd * 1.6, ..before };
+        let area = start.w0 * start.d0;
+        let request = |width: f32| {
+            let depth = area / width;
+            (width, depth, now.fwd * (0.5 * (start.d0 - depth)))
+        };
+        let travel = 3.0;
+        let (w, d, shift) = paced_wedge(start, now, now.fwd, request(150.2), travel).unwrap();
+        assert!(w > start.w0 && w < 150.2);
+        assert!((w * d - area).abs() < 1e-4);
+        let after = Obb::new(now.c + shift, start.f0, w, d);
+        let farthest = before.corners().into_iter().zip(after.corners())
+            .map(|(a, b)| a.dist(b)).fold(0.0f32, f32::max);
+        assert!(farthest <= travel + 1e-4 && farthest > travel - 0.01);
+        assert_eq!(paced_wedge(start, now, now.fwd, request(132.0), travel), Some(request(132.0)));
+        assert!(paced_wedge(start, now, now.fwd, request(150.2), 1.6).is_none());
     }
 }

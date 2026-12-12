@@ -1926,6 +1926,8 @@ pub struct Tuning {
     /// 3 (default) = the cells are the body (lattice.md 5a): a formed body moves by its cells, its box
     /// is their fit; loose men stand on their own ground among formed friends' cells; friends' and
     /// enemies' cells are held apart (15 x 24 gate, inv 0, realism audit: lattice.md 6).
+    /// 4 also applies contact to the cells within a formed body after the
+    /// bonds settle. Does not treat a loose screen or hollow square as a block.
     pub lattice_k: f32,
     /// (lat_lean_k, lattice_k 3) phase 3, the lean in the push contest by the cells (lattice.md 2.6):
     /// a formed foot friend on the attack whose cells stand within one rank interval of a fighting

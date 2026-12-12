@@ -85,7 +85,41 @@ pub struct Lattice {
     bonds: Vec<(u32, u32, f32, u32)>,
 }
 
+// A moving friend gives way to a stationary one. Terrain holds have
+// priority: never give a blocked cell a positive correction weight.
+fn give_way(marching: &[bool], i: usize, j: usize, wa: f32, wb: f32) -> (f32, f32) {
+    if wa > 0.0 && wb > 0.0 && !marching.is_empty() && marching[i] != marching[j] {
+        if marching[i] { (wa, 0.0) } else { (0.0, wb) }
+    } else {
+        (wa, wb)
+    }
+}
+
 impl Lattice {
+    /// A bond constrains centre distance. A sideways slip can satisfy it
+    /// while two ranks occupy the same ground. Include neighbouring cells
+    /// from the same formed body in the contact-only sweeps, before external
+    /// contacts so that a stationary neighbour still holds its ground.
+    fn internal_pairs(&mut self, formed: &[bool]) {
+        for (i, &solid) in formed.iter().enumerate() {
+            if !solid || self.n[i] < 2 {
+                continue;
+            }
+            let start = self.start[i] as usize;
+            let end = start + self.n[i] as usize;
+            // Two circumscribed discs, with the same extra metre as
+            // external contacts for displacements during the sweeps.
+            let reach = (self.cw[i] * self.cw[i] + self.cd[i] * self.cd[i]).sqrt() + 1.0;
+            for a in start..end {
+                for b in a + 1..end {
+                    if (self.pos(a) - self.pos(b)).len2() <= reach * reach {
+                        self.pairs.push((a as u32, b as u32));
+                    }
+                }
+            }
+        }
+    }
+
     #[inline]
     fn forward(&self, c: usize) -> V2 {
         if self.fx_ok && self.fx.len() == self.fa.len() {
@@ -649,6 +683,9 @@ impl World {
                     bpairs = self.lattice_bpairs(&l, &solid_any, &flags, false);
                     self.lattice_bpairs_more(&l, &solid_any, &flags, false, &mut bpairs);
                     l.pairs.clear();
+                    if self.tun.lattice_k >= 4.0 {
+                        l.internal_pairs(&latb);
+                    }
                     for &(i, j) in &bpairs {
                         let lim = 0.5 * (l.cw[i] + l.cd[i] + l.cw[j] + l.cd[j]) + 1.0;
                         let (si, sj) = (l.start[i] as usize, l.start[j] as usize);
@@ -726,6 +763,31 @@ impl World {
                 if best <= 0.0 || best == f32::MAX {
                     continue;
                 }
+                if l.el[a] == l.el[b] {
+                    if best <= CELL_SETTLE {
+                        continue;
+                    }
+                    // For parallel blocks abreast the shortest way out of
+                    // deep compression can be to stack one behind the other.
+                    // Restore their frontage instead, within the pace budget.
+                    let slots = V2::new(l.sx[b] - l.sx[a], l.sy[b] - l.sy[a]);
+                    let right = p.ax[0];
+                    let lateral = right.dot(d);
+                    if l.row[a] == l.row[b] && b == a + 1 && l.fa[a] == l.fa[b]
+                        && slots.dot(right) > 0.0 && lateral >= 0.0 {
+                        let pace = vmax[l.el[a] as usize] * dt;
+                        let deficit = p.ext[0] - lateral;
+                        if deficit <= pace {
+                            axis = right;
+                            best = deficit;
+                        }
+                    }
+                    // With coincident centres use the slots to break the tie.
+                    // In particular the next rank belongs behind the first.
+                    if d.dot(axis).abs() < 1e-4 && slots.dot(axis) < 0.0 {
+                        axis = -axis;
+                    }
+                }
                 let (wa, wb) = (p.wa, p.wb);
                 // (lattice_k 3) a cell held off impassable ground does not give way: the other does
                 let (wa, wb) = if k3 { (if held[a] { 0.0 } else { wa }, if held[b] { 0.0 } else { wb }) } else { (wa, wb) };
@@ -797,6 +859,10 @@ impl World {
             }
         }
         if k3 {
+            // self.lat is on loan until after the hard passes, so lat_marching()
+            // would see an empty lattice. Reuse the flags gathered before take().
+            // Preserve level 3's equal treatment for replay comparisons.
+            let priority: &[bool] = if self.tun.lattice_k >= 4.0 { &marching } else { &[] };
             // (the bodies paired again, within reach of where their cells stood before the re-dress
             // too: a cell put back there can land in a friend never paired, Zama s2 Hastati W 5/6)
             bpairs = self.lattice_bpairs(&l, &solid_any, &flags, true);
@@ -849,7 +915,7 @@ impl World {
                                 if !back {
                                     let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
                                     // (lattice_k 3) the marching one of the two steps out, the standing one stands
-                                    let (wa, wb) = if self.lat_marching(i) != self.lat_marching(j) { if self.lat_marching(i) { (wa.max(imass[i]), 0.0) } else { (0.0, wb.max(imass[j])) } } else { (wa, wb) };
+                                    let (wa, wb) = give_way(priority, i, j, wa, wb);
                                     // (both held off impassable ground: the two step apart all the same,
                                     // a man's breadth onto the edge of a building rather than into a friend)
                                     let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
@@ -882,12 +948,12 @@ impl World {
             }
             // (a squeeze of several bodies the 16 rounds leave unsettled, Cannae s4 / Thermopylae s4:
             // more rounds, on the bodies the last round moved and their pairs only)
-            self.lattice_hard_more(&mut l, &bpairs, &latb, &held, &imass, 64);
+            self.lattice_hard_more(&mut l, &bpairs, &latb, &held, &imass, priority, 64);
             // (enemies too: their cells touch, never cross)
-            self.lattice_hard_all(&mut l, &bpairs, &latb, &held, &imass, 32);
+            self.lattice_hard_all(&mut l, &bpairs, &latb, &held, &imass, priority, 32);
             // (a cell wedged between two cells of a friend that both stand held, stepping out of one
             // into the other round after round, Waterloo s3 2nd / 1st Life Guards: the nearest free ground)
-            self.lattice_hard_free(&mut l, &bpairs, &latb, &held, &imass, &ground_k, wet);
+            self.lattice_hard_free(&mut l, &bpairs, &latb, &held, &imass, priority, &ground_k, wet);
             self.lattice_loose_hard(&mut l, &bpairs, &lcore, &flags, &ground_k, wet, 32);
         }
         // 4. ground and velocity
@@ -962,7 +1028,7 @@ impl World {
     /// the re-dress, or, both standing there, the two step apart (by inverse men, a cell held off
     /// impassable ground not moving). Up to `rounds`, until no cell of two friends overlaps by more
     /// than 0.01 m.
-    fn lattice_hard_more(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], rounds: usize) {
+    fn lattice_hard_more(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], priority: &[bool], rounds: usize) {
         let nb = self.els.len();
         let mut hot = vec![true; nb];
         for _ in 0..rounds {
@@ -1018,7 +1084,7 @@ impl World {
                         if !back {
                             let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
                             // (lattice_k 3) the marching one of the two steps out, the standing one stands
-                            let (wa, wb) = if self.lat_marching(i) != self.lat_marching(j) { if self.lat_marching(i) { (wa.max(imass[i]), 0.0) } else { (0.0, wb.max(imass[j])) } } else { (wa, wb) };
+                            let (wa, wb) = give_way(priority, i, j, wa, wb);
                             let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
                             let ws = wa + wb;
                             if ws > 0.0 {
@@ -1052,7 +1118,7 @@ impl World {
     /// ways out to its own front plus depth twice over (as `lattice_loose_hard`); the cell held off
     /// impassable ground stays and the other moves (both free: the one of fewer men).
     #[allow(clippy::too_many_arguments)]
-    fn lattice_hard_free(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], ground_k: &[(Kind, bool)], wet: f32) {
+    fn lattice_hard_free(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], priority: &[bool], ground_k: &[(Kind, bool)], wet: f32) {
         let (mw, mh) = (self.terrain.width, self.terrain.height);
         let bad = |p: V2, k: (Kind, bool)| p.x >= 0.0 && p.y >= 0.0 && p.x <= mw && p.y <= mh && self.terrain.move_cost(p, k.0, false, k.1, wet) >= 99.0;
         let fp: Vec<(usize, usize)> = bpairs.iter().copied().filter(|&(i, j)| latb[i] && latb[j] && self.els[i].side == self.els[j].side).collect();
@@ -1092,7 +1158,7 @@ impl World {
                         (true, true) => continue,
                         (true, false) => (b, j),
                         (false, true) => (a, i),
-                        (false, false) if self.lat_marching(i) != self.lat_marching(j) => if self.lat_marching(i) { (a, i) } else { (b, j) },
+                        (false, false) if !priority.is_empty() && priority[i] != priority[j] => if priority[i] { (a, i) } else { (b, j) },
                         _ => if imass[i] >= imass[j] { (a, i) } else { (b, j) },
                     };
                     // This is the last move after lattice_hard_all. A cell escaping a friend
@@ -1146,7 +1212,7 @@ impl World {
     /// cell the contact sweeps leave inside an enemy cell (the bonds' pull or a friend's put-back
     /// carrying it there: realism audit xcell_e 0 -> 0.24 a run at k3) goes back to where it stood
     /// before the re-dress, or, both standing there, the two step apart. Up to `rounds`.
-    fn lattice_hard_all(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], rounds: usize) {
+    fn lattice_hard_all(&self, l: &mut Lattice, bpairs: &[(usize, usize)], latb: &[bool], held: &[bool], imass: &[f32], priority: &[bool], rounds: usize) {
         let nb = self.els.len();
         let mut hot = vec![true; nb];
         for _ in 0..rounds {
@@ -1202,6 +1268,11 @@ impl World {
                         }
                         if !back {
                             let (wa, wb) = (if held[a] { 0.0 } else { imass[i] }, if held[b] { 0.0 } else { imass[j] });
+                            let (wa, wb) = if self.els[i].side == self.els[j].side {
+                                give_way(priority, i, j, wa, wb)
+                            } else {
+                                (wa, wb)
+                            };
                             let (wa, wb) = if wa + wb <= 0.0 { (imass[i], imass[j]) } else { (wa, wb) };
                             let ws = wa + wb;
                             if ws > 0.0 {
@@ -2451,5 +2522,62 @@ mod cell_resolve_tests {
         assert_eq!(p[5], V2::new(985.0, 998.0));
         assert_eq!(p[4], V2::new(1001.5577, 1001.93713));
         assert_eq!(m, V2::new(-0.16535442, 1.1508993));
+    }
+
+    // Isolate the hard pass after both cells have already been put back.
+    // Their original positions still overlap by half a metre, so one or
+    // both must yield. Cache marching before taking the lattice as in step.
+    fn hard_pair(level: f32, cliff: bool) -> (f32, f32) {
+        let mut w = crowded();
+        w.tun.lattice_k = level;
+        w.els[0].act = crate::world::Act::Moving;
+        w.els[1].act = crate::world::Act::Idle;
+        let latb = [w.lat_body(0), w.lat_body(1)];
+        let marching = [w.lat_marching(0), w.lat_marching(1)];
+        assert_eq!(marching, [true, false]);
+        let priority: &[bool] = if level >= 4.0 { &marching } else { &[] };
+        let mut l = std::mem::take(&mut w.lat);
+        let (a, b) = (l.start[0] as usize, l.start[1] as usize);
+        // Only the two facing edges of the friendly bodies are involved.
+        l.n[..2].fill(1);
+        let width = 0.5 * (l.cw[0] + l.cw[1]);
+        let left = 1000.125;
+        let right = left + width - 0.5;
+        for (c, x) in [(a, left), (b, right)] {
+            l.px[c] = x;
+            l.py[c] = 950.0;
+        }
+        l.ox.clone_from(&l.px);
+        l.oy.clone_from(&l.py);
+        let mut held = vec![false; l.px.len()];
+        if cliff {
+            // A normal correction would take the marcher west across the
+            // tile boundary. Exercise the actual terrain rollback first.
+            l.px[a] = 999.75;
+            let tile = w.terrain.idx(l.pos(a));
+            w.terrain.kind[tile] = w.terrain.defs.iter().position(|d| d.foot >= 99.0).unwrap() as u8;
+            let ground = vec![(Kind::Infantry, false); w.els.len()];
+            let (rx, ry) = (l.ox.clone(), l.oy.clone());
+            w.lattice_ground_hold(&mut l, &ground, w.env.wet, &rx, &ry, &mut held);
+            assert!(held[a] && !held[b]);
+            assert_eq!(l.px[a], left);
+        }
+        w.lattice_hard_more(&mut l, &[(0, 1)], &latb, &held, &[1.0, 1.0], priority, 2);
+        assert!(l.px[b] - l.px[a] >= width - 0.01);
+        (left - l.px[a], l.px[b] - right)
+    }
+
+    #[test]
+    fn hard_pass_preserves_stationary_support_at_level_four() {
+        let (a, b) = hard_pair(3.0, false);
+        assert!(a > 0.2 && (a - b).abs() < 0.001);
+        let (a, b) = hard_pair(4.0, false);
+        assert!(a >= 0.49 && b == 0.0);
+    }
+
+    #[test]
+    fn hard_pass_does_not_send_a_held_marcher_onto_a_cliff() {
+        let (a, b) = hard_pair(4.0, true);
+        assert!(a == 0.0 && b >= 0.49);
     }
 }
