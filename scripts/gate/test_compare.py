@@ -68,6 +68,31 @@ class Gate(unittest.TestCase):
         with patch.object(compare.subprocess, 'run', side_effect=runner or self.fake_eval), redirect_stderr(StringIO()):
             return compare.gate(self.out, (self.tune, self.binary))
 
+    def test_invalid_tuning_fails_before_scheduling_or_creating_a_cache(self):
+        for raw in ('{"x": 1, "x": 2}', r'{"x": 1, "\u0078": 1}'):
+            self.tune.write_text(raw)
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, 'duplicate tuning key'):
+                self.resume()
+        for token in ('NaN', 'Infinity', '-Infinity', '1e999', '-1e39', '9' * 400):
+            self.tune.write_text('{"x": ' + token + '}')
+            with self.subTest(token=token), self.assertRaisesRegex(ValueError, 'nonfinite'):
+                self.resume()
+        self.assertFalse(self.out.exists())
+        self.assertFalse(self.calls)
+
+    def test_empty_overrides_and_identical_controls_remain_valid(self):
+        def identical(cmd, **kwargs):
+            result = self.fake_eval(cmd, **kwargs)
+            result.stdout = json.dumps(evaluation(self.calls[-1][0], False)).encode()
+            return result
+
+        for name, raw in [('empty', '{}'), ('explicit', '{"post_stay_k": 1.0}')]:
+            self.out = Path(name)
+            self.tune.write_text(raw)
+            with self.subTest(name=name):
+                self.assertIn('SUM +0.000', self.resume(identical))
+                self.assertEqual(self.calls[-2:], [(20, True), (20, False)])
+
     def test_paired_gate_uses_exact_fidelity_and_shared_comparison(self):
         report = self.resume()
         self.assertEqual(self.calls, [(i, v) for i in range(0, 24, 4) for v in (True, False)])

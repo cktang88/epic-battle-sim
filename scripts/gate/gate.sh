@@ -2,6 +2,7 @@
 # scripts/gate/gate.sh OUT TUNE_JSON_FILE [BIN]
 # From the repository root. Use an empty OUT for the first run, then resume
 # with identical inputs. compare.py OUT reads a completed gate without running it.
+# The archived candidate_g1ft.json matches current defaults and gives an identical control.
 #   1. score: 15 battles x seeds 1-24 in 6 paired chunks of 4
 #   2. invariants: battlesim inv, seeds 1-4, variant
 #   3. audits: snapshots with cell outlines, seeds 1-4, both sides

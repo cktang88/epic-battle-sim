@@ -2,9 +2,11 @@
 import argparse
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 from statistics import mean
+import struct
 import subprocess
 import sys
 
@@ -17,6 +19,32 @@ OFFSETS = range(0, 24, RUNS)
 CHUNKS = {f'{side}/c{offset}.json': (side, offset) for offset in OFFSETS for side in 'vb'}
 
 
+def validate_tuning(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f'duplicate tuning key {key!r}')
+            result[key] = value
+        return result
+
+    def finite(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError(f'nonfinite tuning number {token}')
+        # A finite Python float can still overflow the engine's f32 tuning fields.
+        try:
+            struct.pack('!f', value)
+        except OverflowError as exc:
+            raise ValueError(f'nonfinite tuning number in f32: {token}') from exc
+        return value
+
+    parsed = json.loads(raw, object_pairs_hook=unique, parse_constant=finite,
+                        parse_float=finite, parse_int=finite)
+    if not isinstance(parsed, dict):
+        raise ValueError('expected a JSON object for candidate tuning')
+
+
 def inputs(tune, binary):
     """Hash the actual inputs, including uncommitted changes and external elevation data."""
     def digest(path):
@@ -25,14 +53,14 @@ def inputs(tune, binary):
     paths = sorted(Path('scenarios').glob('*.json'))
     if not paths:
         raise ValueError('no training scenarios, run the gate from the repository root')
-    if not isinstance(json.loads(tune.read_bytes()), dict):
-        raise ValueError('expected a JSON object for candidate tuning')
+    candidate = tune.read_bytes()
+    validate_tuning(candidate)
     sources = set(Path('crates/sim/data').glob('*.json'))
     for scenario in paths:
         terrain = json.loads(scenario.read_bytes()).get('map', {}).get('dem')
         if terrain:
             sources.add(scenario.parent / terrain['file'])
-    return dict(binary=digest(binary), tuning=digest(tune),
+    return dict(binary=digest(binary), tuning=sha256(candidate).hexdigest(),
                 scenarios={p.stem: digest(p) for p in paths},
                 data={str(p): digest(p) for p in sorted(sources)},
                 eval_inv='BSIM_EVAL_INV' in os.environ)
