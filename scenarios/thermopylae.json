@@ -1194,15 +1194,33 @@
    "from": "persians",
    "order": {
     "kind": "attack",
-    "target": [
-     1450,
-     355.75
-    ],
+    "target": "kolonos",
     "deploy": "keep",
     "pace": "quick",
-    "immediate": true
+    "immediate": true,
+    "pursue": false
    },
-   "note": "Archers follow the divisions and shoot over them (Hdt 7.223-226)"
+   "note": "Herodotus 7.223.4–225.3 [V] gives the hand-to-hand fight outside the narrows, the withdrawal within the wall and then the missiles on the hillock. The archers follow the divisions forward when a defending contingent gives ground or the Middle Gate falls. The trigger, separate command and Kolonos as its objective are inferences [D].",
+   "when": {
+    "any": [
+     {
+      "withdrawing": {
+       "command": "spartans"
+      }
+     },
+     {
+      "withdrawing": {
+       "command": "thespians"
+      }
+     },
+     {
+      "zone_held": {
+       "zone": "middle_gate",
+       "side": "persian"
+      }
+     }
+    ]
+   }
   },
   {
    "at": "08:50",
@@ -1282,13 +1300,14 @@
    "order": {
     "kind": "withdraw",
     "target": [
-     1950,
+     1927,
      355.75
     ],
     "facing": 270,
     "immediate": true
    },
-   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V])."
+   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V]).",
+   "station_note": "Herodotus 7.225.2–3 [V] places the survivors on the hillock, attacked from the wall and surrounded. Render the two approaches with two fronts [D]. The Spartans face the first assault from the west, the Thespians the column from the east, with attendants between. The text does not assign the fronts. Each station lies 23 m from the summit, allowing 9 m for half the attendants' depth, 4 m for half a hoplite depth and the standard 10 m between bodies."
   },
   {
    "at": "06:00",
@@ -1303,13 +1322,16 @@
    "order": {
     "kind": "withdraw",
     "target": [
-     1950,
+     1973,
      355.75
     ],
-    "facing": 270,
-    "immediate": true
+    "facing": 90,
+    "immediate": true,
+    "deploy": "line",
+    "frontage": 80
    },
-   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V])."
+   "note": "The survivors fall back to the hillock behind the wall as Hydarnes' men appear in their rear (Hdt 7.225 [V]). Sent to the Spartiates, Thespians and helots by name: all save the Thebans went to the hillock (Hdt 7.225 [V]), and an order to the whole rearguard would override the Thebans' going over (Hdt 7.233 [V]).",
+   "station_note": "Herodotus 7.225.2–3 [V] places the Thespians with the Spartans on the hillock, surrounded. The eastern face is inferred [D], opposite Hydarnes. Reform the two bodies abreast across the hill's 80 m north–south diameter. Their nominal fronts sum to 700 / 8 × 0.9 = 78.75 m."
   },
   {
    "at": "06:00",
