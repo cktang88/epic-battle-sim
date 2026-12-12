@@ -95,6 +95,24 @@ fn tracking_updates_the_slot_without_reversing_the_escape() {
 }
 
 #[test]
+fn a_new_attack_keeps_the_live_escape_and_installs_the_next_station() {
+    let mut w = evading(OrderKind::Attack);
+    let escape = w.els[0].goal;
+    let start = w.els[0].pos;
+    let order = OrderSpec {
+        kind: OrderKind::Attack,
+        target: Some(Target::Pos([1200.0, 300.0])),
+        ..Default::default()
+    };
+    w.set_order(w.els[0].cmd, order, true);
+    w.execute_orders();
+    assert!(w.els[0].slot.y < start.y);
+    assert_eq!(w.els[0].goal, escape);
+    w.step();
+    assert!(w.els[0].pos.dist(escape) < start.dist(escape));
+}
+
+#[test]
 fn a_new_order_still_redirects_an_evading_body() {
     let mut w = evading(OrderKind::Attack);
     let order = OrderSpec { kind: OrderKind::Withdraw, target: Some(Target::Pos([1300.0, 1500.0])), ..Default::default() };
@@ -118,6 +136,15 @@ fn shadow_keeps_tracking_its_moving_station() {
 
 #[test]
 fn mounted_attack_resumes_after_the_timed_escape() {
+    check_mounted_escape(false);
+}
+
+#[test]
+fn a_fresh_mounted_attack_does_not_redirect_the_escape_toward_the_enemy() {
+    check_mounted_escape(true);
+}
+
+fn check_mounted_escape(replace: bool) {
     // One body from each of Cannae's opposing cavalry wings, using their
     // actual formations and ranks. Only the Numidians have an attack order
     // so that the allied horse can halt and let the escape expire.
@@ -162,6 +189,17 @@ fn mounted_attack_resumes_after_the_timed_escape() {
     let duration = w.els[0].evade_left;
     assert_eq!(w.els[0].act, Act::Evading);
     assert!(escape.y > start.y && duration > refresh - w.t);
+
+    if replace {
+        w.set_order(cmd, OrderSpec {
+            kind: OrderKind::Attack,
+            target: Some(Target::Named("rom_cav_l".into())),
+            ..Default::default()
+        }, true);
+        w.execute_orders();
+        assert_eq!(w.els[0].goal, escape);
+        assert_ne!(w.els[0].slot, old_slot);
+    }
 
     let ticks = (duration / w.dt).ceil() as usize;
     for _ in 1..ticks {

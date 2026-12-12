@@ -964,7 +964,6 @@ impl World {
             e.slot = slot;
             return;
         }
-        e.goal = slot;
         e.goal_facing = facing;
         e.axis = facing;
         e.slot = slot;
@@ -1023,6 +1022,12 @@ impl World {
             if e.act == Act::Evading {
                 e.act = Act::Moving;
             }
+        }
+        // A fresh attack and a tracking update both change the station.
+        // Neither may turn a live escape into an advance at evasion speed.
+        // Explicit light-foot assaults above cancel the escape first.
+        if spec.kind != OrderKind::Attack || e.act != Act::Evading || e.evade_left <= 0.0 {
+            e.goal = slot;
         }
         if matches!(e.kind, Kind::Artillery | Kind::Engine) {
             e.style = spec.style.unwrap_or(AttackStyle::Fire);
