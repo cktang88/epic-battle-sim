@@ -3,7 +3,7 @@
 use battlesim::{
     geom::V2,
     scenario::{OrderKind, OrderSpec, Target},
-    world::Mode,
+    world::{Act, Mode},
     World,
 };
 
@@ -49,6 +49,70 @@ fn pursuit_end(level: f32, order: OrderSpec) -> World {
 
 fn waypoints(w: &World) -> Vec<[f32; 2]> {
     w.els[0].via.iter().map(|p| [p.x, p.y]).collect()
+}
+
+// Let movement pass an actual ordered point. Merely clearing the queue
+// (for example, when going back for ammunition) proves no such progress.
+fn pass_next(w: &mut World) {
+    let e = &mut w.els[0];
+    let n = e.ordered_via;
+    e.pos = *e.via.front().unwrap();
+    e.act = Act::Moving;
+    w.rebuild_grid();
+    w.movement_phase();
+    assert_eq!(w.els[0].ordered_via, n - 1);
+    w.els[0].act = Act::Idle;
+}
+
+#[test]
+fn a_pursuer_does_not_repeat_a_completed_approach() {
+    // At Hydaspes the two squadrons completed both turns, then chased
+    // fugitives and reversed course for the old second turn.
+    let last = [825., 1190.];
+    for fresh in [false, true] {
+        let mut w = pursuit_end(1., OrderSpec { via: vec![APPROACH, last], ..attack() });
+        pass_next(&mut w);
+        pass_next(&mut w);
+        w.els[0].pos = V2::new(983., 831.);
+        for _ in 0..2 {
+            w.t += w.dt;
+            w.rejoin_after_pursuit(0, fresh);
+            assert!(w.els[0].via.is_empty());
+            assert_eq!(w.els[0].ordered_via, 0);
+            assert_eq!(w.els[0].goal, w.els[0].slot);
+        }
+        let c = w.els[0].cmd;
+        assert_eq!(w.cmds[c].order.as_ref().unwrap().spec.via, [APPROACH, last]);
+    }
+}
+
+#[test]
+fn completed_approach_does_not_skip_a_crossing_or_a_replacement_route() {
+    let mut w = pursuit_end(1., attack());
+    pass_next(&mut w);
+    w.els[0].pos = V2::new(983., 831.);
+    w.els[0].slot = V2::new(1190., 860.);
+    w.rejoin_after_pursuit(0, true);
+    assert_eq!(waypoints(&w), [APPROACH]); // cliff across the direct path
+
+    pass_next(&mut w);
+    w.els[0].pos = V2::new(983., 831.);
+    let c = w.els[0].cmd;
+    w.set_order(c, attack(), true);
+    w.execute_orders();
+    w.t += w.dt;
+    w.rejoin_after_pursuit(0, true);
+    assert_eq!(waypoints(&w), [APPROACH]);
+}
+
+#[test]
+fn reaching_a_local_evasion_goal_does_not_consume_an_ordered_turn() {
+    let mut w = pursuit_end(1., attack());
+    w.els[0].act = Act::Evading;
+    w.rebuild_grid();
+    w.movement_phase();
+    assert_eq!(waypoints(&w), [APPROACH]);
+    assert_eq!(w.els[0].ordered_via, 1);
 }
 
 #[test]

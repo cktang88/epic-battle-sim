@@ -203,6 +203,9 @@ pub struct Element {
     /// Remaining suffix of via delivered by this body's order. Local detours
     /// go at the front, and a replacement order may still be with the leader.
     pub ordered_via: usize,
+    /// Movement passed the last ordered waypoint. Cancelling the route or
+    /// finishing a local detour alone does not establish this.
+    pub(crate) completed_via: bool,
     pub pace: u8,
     /// Ordered to go for exposed flanks in the enemy's intervals (OrderSpec::seek_flanks).
     pub seek_flanks: bool,
@@ -476,15 +479,18 @@ pub struct Element {
 }
 
 impl Element {
-    pub(crate) fn pass_waypoint(&mut self) -> Option<V2> {
-        let passed = self.via.pop_front();
+    pub(crate) fn pass_waypoint(&mut self) {
+        if self.ordered_via == 1 && self.via.len() == 1 {
+            self.completed_via = true;
+        }
+        self.via.pop_front();
         self.ordered_via = self.ordered_via.min(self.via.len());
-        passed
     }
 
     pub(crate) fn clear_waypoints(&mut self) {
         self.via.clear();
         self.ordered_via = 0;
+        self.completed_via = false;
     }
 
     /// (relief_k) Body `o` was drawn up in a line ahead of this one (deployment geometry).
@@ -1497,6 +1503,7 @@ impl World {
                 disc0: g.discipline.unwrap_or(udef.discipline),
                 via: VecDeque::new(),
                 ordered_via: 0,
+                completed_via: false,
                 pace: 0,
                 style: udef_style(&udef),
                 pursue_ok: false,

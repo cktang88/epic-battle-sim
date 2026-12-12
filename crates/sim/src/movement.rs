@@ -638,12 +638,15 @@ impl World {
                     e.route.pop_front();
                     continue;
                 }
-                if e.via.is_empty() {
-                    e.pursue_spent = false; // back on its station
-                }
-                if e.pass_waypoint().is_some() {
+                if let Some(point) = e.via.front() {
+                    // A pursuit or evasion can reach its own destination
+                    // while an entirely different ordered turn is pending.
+                    if point.dist(dest) < 0.01 {
+                        e.pass_waypoint();
+                    }
                     continue;
                 }
+                e.pursue_spent = false; // back on its station
                 match e.mode {
                     Mode::Hold if station => e.act = Act::Idle,
                     Mode::Move | Mode::Withdraw => {
