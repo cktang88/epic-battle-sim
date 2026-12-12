@@ -1,5 +1,6 @@
 // PixiJS reads snapshots from the simulation worker.
 import { createRenderSchedule } from './render-schedule.js';
+import { createViewer, pixelRatio } from './renderer.js';
 import { connect } from './engine.js';
 import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
@@ -76,8 +77,12 @@ function makeColor(base, p = {}) {
 }
 
 // ---------------- PIXI setup
-const app = new PIXI.Application();
-await app.init({ resizeTo: window, background: '#1a1c20', antialias: true, resolution: opts.res === 2 ? Math.min(2, window.devicePixelRatio || 1) : 1, autoDensity: true });
+const { app, backend } = await createViewer(PIXI, window, pixelRatio(window, opts.res)).catch(error => {
+  $('err').style.display = 'block';
+  $('err').textContent = 'Could not start graphics. Check WebGL or WebGPU availability. ' + error.message;
+  throw error;
+});
+$('backend').textContent = backend;
 $('stage').appendChild(app.canvas);
 const world = new PIXI.Container();
 app.stage.addChild(world);
@@ -955,7 +960,9 @@ bind('optFx', 'fx');
 bind('optShade', 'shade', (x) => x, () => meta && (buildTerrain(), buildLegend()));
 bind('optContours', 'contours', (x) => x, () => meta && (buildTerrain(), buildLegend()));
 bind('optNatural', 'natural', (x) => x, () => meta && (buildTerrain(), buildLegend()));
-bind('optBudget', 'budget', Number); bind('optSeed', 'seed', Number); bind('optRes', 'res', Number);
+bind('optBudget', 'budget', Number); bind('optSeed', 'seed', Number); bind('optRes', 'res', Number, () => {
+  app.renderer.resize(app.screen.width, app.screen.height, pixelRatio(window, opts.res));
+});
 $('reload').onclick = () => loadScenario($('scenario').value);
 $('scenario').onchange = () => loadScenario($('scenario').value);
 
@@ -1104,7 +1111,7 @@ if (q && !q.includes('/')) q = (scenarios.find((s) => s.path.endsWith('/' + q + 
 if (q) $('scenario').value = q;
 await loadScenario(q || scenarios[0].path);
 window.__bsim = {
-  cam, applyCam, draw, fit, get meta() { return meta; }, get frame() { return snapshot; },
+  backend, cam, applyCam, draw, fit, get meta() { return meta; }, get frame() { return snapshot; },
   wasm: () => client?.wasm ?? { sim_time: () => snapshot?.t, sim_ended: () => snapshot?.ended },
   play: () => setPlaying(true), pause, setSpeed, loadScenario,
   // Screenshot scripts should await these commands when running with a worker.
