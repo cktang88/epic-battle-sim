@@ -816,6 +816,7 @@
    "from": "howard",
    "order": {
     "kind": "withdraw",
+    "deploy": "line",
     "target": [
      1150,
      740
@@ -824,7 +825,7 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "Order to refuse the right flank is misunderstood: the whole line faces about and retires in good order"
+   "note": "Howard's right falls back during a change of front. Morgan directs the retiring line to form again near Washington's horse."
   },
   {
    "at": "07:23",
@@ -862,16 +863,16 @@
      }
     ]
    },
-   "sourced_note": "Howard's line faced about when it had retired to the point Morgan had chosen, about 100 yd back (Howard's account, JAR; conduct 4.6), the British taking the movement for a retreat and coming on in disorder; the volley came at about 30 yd (NPS brochure; Babits, A Devil of a Whipping, 1998). Read as half its men at the slot of the withdraw order (reached, Tuning::reached_k) with the enemy within 27 m (30 yd, the near_gap reading). With reached_k 0 the reached clause reads as withdrawing, the old trigger.",
+   "sourced_note": "Howard recalls Morgan telling him to retreat about 100 yd ‘and there form’, then a volley at 30 yd. Both officers attribute the charge to Howard (Papers of General Nathanael Greene 7, pp. 153–54, 159–60 n. 10, quoted by Runyan and Harris, notes 19, 22–23). See docs/research/audit/cowpens_source_check.md. Read as half its men at the slot of the withdraw order (reached, Tuning::reached_k) with the enemy within 27 m (30 yd, the near_gap reading). With reached_k 0 the reached clause reads as withdrawing, the old trigger.",
    "to": "howard",
-   "from": "morgan",
+   "from": "howard",
    "order": {
     "kind": "attack",
     "target": "brline",
     "style": "fire_then_charge",
     "immediate": true
    },
-   "note": "Morgan: 'face about, give them one fire and the victory is ours' — volley at 30 yards and bayonet charge"
+   "note": "Howard's line turns and fires at about 30 yards. Howard orders the countercharge."
   },
   {
    "at": "07:30",
