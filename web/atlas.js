@@ -13,8 +13,9 @@
 //    and real-elevation maps get height labels;
 //  - open ground carries fine, world-anchored grain and grass patches that fade in with zoom, so flat plains
 //    are not a single flat fill at close range.
+import { canopyPainter } from './canopy.js';
 import {
-  hash2, shapePath, inside, rectCorners, smoothLine, ribbon, polylinePath, overlaps, grain, marsh, speckle,
+  baseWoods, scatterWoods, hash2, shapePath, inside, rectCorners, smoothLine, ribbon, polylinePath, overlaps, grain, marsh, speckle,
   orchard, building, town, GROUND, WATER, WATER_EDGE, AREA_WATER, WOODS, LINEAR,
 } from './terrain.js';
 
@@ -413,11 +414,15 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
   }
 
   // ---- 5. woods (soft margin, crowns inside the natural edge) and orchards
+  baseWoods(g, T, px, x0, y0, X1, Y1);
   for (const f of T.feats) {
-    if (!vis(f, 40)) continue;
-    if (WOODS[f.terrain]) woodsOutliers(g, f, WOODS[f.terrain], px, x0, y0, X1, Y1);
-    if (WOODS[f.terrain]) naturalWoods(g, f, WOODS[f.terrain], px, x0, y0, X1, Y1);
-    else if (f.terrain === 'orchard') orchard(g, f, px, x0, y0, X1, Y1);
+    const wood = WOODS[f.terrain];
+    if (wood) {
+      const margin = Math.max(14, (f._amp || 10) * 1.8) + 2 * Math.max(wood.sp * 1.25, 5 * px);
+      if (!vis(f, margin)) continue;
+      naturalWoods(g, f, wood, px, x0, y0, X1, Y1);
+      woodsOutliers(g, f, wood, px, x0, y0, X1, Y1);
+    } else if (f.terrain === 'orchard' && vis(f, 40)) orchard(g, f, px, x0, y0, X1, Y1);
   }
 
   // ---- 6. streams and rivers: smooth, tapered at the source end
@@ -479,30 +484,16 @@ export function renderAtlas(T, x0, y0, wm, hm, R, o = {}) {
 }
 
 function naturalWoods(g, f, W, px, x0, y0, X1, Y1) {
-  const ring = naturalRing(f), path = ring ? ringPath(ring) : shapePath(f), isIn = ring ? ringTester(ring) : (x, y) => inside(f, x, y);
+  const ring = naturalRing(f), path = ring ? ringPath(ring) : shapePath(f);
+  const isIn = ring ? (f._treeTest ??= ringTester(ring)) : (x, y) => inside(f, x, y);
   // soft margin: scrub and shadow fading out a few metres beyond the edge, darker on the lee (south-east)
   g.save(); g.lineJoin = 'round';
-  for (const [w, a] of [[16, 0.07], [9, 0.09], [4, 0.12]]) { g.strokeStyle = `rgba(60,82,44,${a})`; g.lineWidth = Math.max(w, w * 0.4 * px); g.stroke(path); }
+  g.strokeStyle = 'rgba(60,82,44,0.08)'; g.lineWidth = Math.max(6, 2 * px); g.stroke(path);
   g.translate(Math.max(3, 1.5 * px), Math.max(3.5, 1.8 * px)); g.fillStyle = 'rgba(30,44,24,0.16)'; g.fill(path);
   g.restore();
-  g.fillStyle = W.under; g.fill(path);
-  const sp = Math.max(W.sp, 4.2 * px), salt = Math.round(sp * 10);
-  const [bx0, by0, bx1, by1] = f.bb;
-  const trees = [];
-  // tree density thins toward clearings (slow noise), so a big wood is not one even carpet
-  for (let j = Math.floor(Math.max(by0, y0 - 2 * sp) / sp); j * sp <= Math.min(by1, Y1 + 2 * sp); j++)
-    for (let i = Math.floor(Math.max(bx0, x0 - 2 * sp) / sp); i * sp <= Math.min(bx1, X1 + 2 * sp); i++) {
-      const x = (i + 0.1 + 0.8 * hash2(i, j, salt + 2)) * sp, y = (j + 0.1 + 0.8 * hash2(i, j, salt + 3)) * sp;
-      const dens = W.dense * (0.82 + 0.3 * fbm3(x, y, 90));
-      if (hash2(i, j, salt + 1) > dens) continue;
-      if (!isIn(x, y)) continue;
-      trees.push([x, y, sp * (0.52 + 0.3 * hash2(i, j, salt + 4)), hash2(i, j, salt + 5)]);
-    }
-  if (!trees.length) return;
-  const circles = (k, dx, dy, filter) => { g.beginPath(); for (const t of trees) { if (filter && !filter(t)) continue; const r = t[2] * k; g.moveTo(t[0] + dx * t[2] + r, t[1] + dy * t[2]); g.arc(t[0] + dx * t[2], t[1] + dy * t[2], r, 0, Math.PI * 2); } };
-  circles(1.0, 0.34, 0.38); g.fillStyle = 'rgba(28,44,22,0.36)'; g.fill();
-  W.crowns.forEach((col, ci) => { circles(1.0, 0, 0, (t) => Math.floor(t[3] * 3) === ci); g.fillStyle = col; g.fill(); });
-  circles(0.45, -0.28, -0.3); g.fillStyle = W.hi; g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1;
+  // Retain the hillshade beneath the understory and open glades.
+  g.save(); g.globalAlpha = 0.55; g.fillStyle = W.under; g.fill(path); g.restore();
+  scatterWoods(g, W, px, x0, y0, X1, Y1, f.bb, isIn, (x, y) => 0.82 + 0.3 * fbm3(x, y, 90));
 }
 
 
@@ -559,24 +550,19 @@ function woodsOutliers(g, f, W, px, x0, y0, X1, Y1) {
   const ring = naturalRing(f);
   if (!ring) return;
   const amp = f._amp || 10, D = Math.max(14, amp * 1.8);
-  if (!f._outT) f._outT = [ringTester(ring), ringTester(offsetRing(ring, D * 0.45)), ringTester(offsetRing(ring, D))];
+  if (!f._outT) f._outT = [f._treeTest, ringTester(offsetRing(ring, D * 0.45)), ringTester(offsetRing(ring, D))];
   const [inIn, inMid, inOut] = f._outT;
   const sp = Math.max(W.sp * 1.25, 5 * px), salt = Math.round(sp * 10) + 7;
   const bx0 = Math.max(f.bb[0] - D, x0 - 2 * sp), by0 = Math.max(f.bb[1] - D, y0 - 2 * sp), bx1 = Math.min(f.bb[2] + D, X1 + 2 * sp), by1 = Math.min(f.bb[3] + D, Y1 + 2 * sp);
-  const trees = [];
+  const paint = canopyPainter(g, px, 0.5 * sp);
   for (let j = Math.floor(by0 / sp); j * sp <= by1; j++) for (let i = Math.floor(bx0 / sp); i * sp <= bx1; i++) {
     const x = (i + 0.1 + 0.8 * hash2(i, j, salt)) * sp, y = (j + 0.1 + 0.8 * hash2(i, j, salt + 1)) * sp;
     if (!inOut(x, y) || inIn(x, y)) continue;
     const cl = 0.5 + 0.5 * vn(x / (amp * 1.1) + 3.1, y / (amp * 1.1) - 8.4);
     const dens = (inMid(x, y) ? 0.5 : 0.14) * (0.15 + 1.6 * cl * cl);
     if (hash2(i, j, salt + 2) > dens) continue;
-    trees.push([x, y, sp * (0.42 + 0.34 * hash2(i, j, salt + 3)), hash2(i, j, salt + 4)]);
+    paint(x, y, sp * (0.28 + 0.32 * hash2(i, j, salt + 3)), hash2(i, j, salt + 4));
   }
-  if (!trees.length) return;
-  const circles = (k, dx, dy, filter) => { g.beginPath(); for (const t of trees) { if (filter && !filter(t)) continue; const r = t[2] * k; g.moveTo(t[0] + dx * t[2] + r, t[1] + dy * t[2]); g.arc(t[0] + dx * t[2], t[1] + dy * t[2], r, 0, Math.PI * 2); } };
-  circles(1.0, 0.4, 0.45); g.fillStyle = 'rgba(28,44,22,0.3)'; g.fill();
-  W.crowns.forEach((col, ci) => { circles(1.0, 0, 0, (t) => Math.floor(t[3] * 3) === ci); g.fillStyle = col; g.fill(); });
-  circles(0.45, -0.28, -0.3); g.fillStyle = W.hi; g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1;
 }
 // block boundaries inside plough (same blocks as the patchwork): an uneven hedge with gaps, 0..1
 function makeHedgeShader(T, px) {
@@ -601,7 +587,7 @@ function hedgerows(g, list, px, x0, y0, X1, Y1) {
     if (!overlaps(f.bb, x0 - 30, y0 - 30, X1 + 30, Y1 + 30)) continue;
     const ring = naturalRing(f);
     if (!ring) continue;
-    const bush = new Path2D(), trees = new Path2D(), shade = new Path2D();
+    const trees = [], paint = canopyPainter(g, px, r0 * 1.5);
     let acc = 0;
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -610,14 +596,11 @@ function hedgerows(g, list, px, x0, y0, X1, Y1) {
         if (x < x0 - 20 || x > X1 + 20 || y < y0 - 20 || y > Y1 + 20) continue;
         if (vn(x / 60 + 4.4, y / 60 - 7.7) < -0.4) continue;
         const h = hash2(Math.round(x * 3), Math.round(y * 3), 77), r = r0 * (0.75 + 0.6 * h);
-        shade.moveTo(x + r * 1.4, y + r * 0.5); shade.arc(x + r * 0.4, y + r * 0.5, r, 0, Math.PI * 2);
-        bush.moveTo(x + r, y); bush.arc(x, y, r, 0, Math.PI * 2);
-        if (h > 0.94) { const R = r * 2.3; trees.moveTo(x + R, y); trees.arc(x, y, R, 0, Math.PI * 2); }
+        if (h > 0.94) trees.push([x, y, r * 2.3, hash2(i, Math.floor(acc), 73)]);
+        else paint(x, y, r * 1.2, h);
       }
     }
-    g.fillStyle = 'rgba(30,44,22,0.3)'; g.fill(shade);
-    g.fillStyle = '#5c7c43'; g.fill(bush);
-    g.fillStyle = '#56763f'; g.fill(trees);
+    for (const tree of trees) paint(...tree);
   }
 }
 // faint tracks across open ground (visual only: worn paths, not roads; they carry no meaning in the sim)

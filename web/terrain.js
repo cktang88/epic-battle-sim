@@ -3,10 +3,12 @@
 // simulation. renderTerrain() draws any rectangle of the map at any resolution, so the viewer uses it once
 // for the whole map and again, at higher resolution, for the area in view when zoomed in.
 
+import { canopyPainter } from './canopy.js';
+
 // ---------------------------------------------------------------- palette
 const GROUND = {
   open: '#c8cd9c', grass: '#bcc993', plough: '#cdb88f', crops: '#d9cc8f', road: '#e9dfc2', sunken_road: '#d4c29a',
-  forest: '#6c8a55', light_woods: '#a9b986', orchard: '#b8c88e', town: '#ddd1b8', building: '#ddd1b8',
+  open_woods: '#b8be8e', forest: '#6c8a55', light_woods: '#a9b986', orchard: '#b8c88e', town: '#ddd1b8', building: '#ddd1b8',
   wall: '#e2d8bf', high_wall: '#e2d8bf', fence: '#c8cd9c', hedge: '#bcc993', marsh: '#b7c6a6', stream: '#a7c7d6',
   river: '#a7c7d6', sea: '#9fc0d3', shallows: '#b5d0dc', cliff: '#a89a86', scree: '#c4b9a2', beach: '#e7d9ae',
   shingle: '#cfc8b6', beach_obstacles: '#d9c9a0', stakes: '#c8cd9c', rocky: '#bdb39f', earthworks: '#c9b48c',
@@ -14,8 +16,9 @@ const GROUND = {
 };
 const WATER = '#a7c7d6', WATER_EDGE = '#6b93aa', WATER_DEEP = '#93b8cb';
 const AREA_WATER = new Set(['river', 'sea', 'shallows', 'stream']);
-const WOODS = { forest: { sp: 9, under: '#506d3d', crowns: ['#5f7f48', '#67874e', '#58773f'], hi: '#87a466', dense: 1 },
-  light_woods: { sp: 13, under: '#93a873', crowns: ['#6f8d52', '#7a9858', '#66844b'], hi: '#9bb578', dense: 0.62 } };
+const WOODS = { forest: { sp: 9, under: '#435938', dense: 1 },
+  light_woods: { sp: 13, under: '#8c9b65', dense: 0.62 },
+  open_woods: { sp: 20, under: '#acb381', dense: 0.54 } };
 const LINEAR = new Set(['road', 'sunken_road', 'stream', 'river', 'hedge', 'wall', 'high_wall', 'fence', 'stakes', 'trench', 'earthworks', 'at_ditch', 'beach_obstacles']);
 
 // ---------------------------------------------------------------- small helpers
@@ -387,6 +390,7 @@ export function renderTerrain(T, x0, y0, wm, hm, R, o = {}) {
   }
 
   // ---- 5. woods and orchards
+  baseWoods(g, T, px, x0, y0, X1, Y1);
   for (const f of T.feats) {
     if (!vis(f, 30)) continue;
     if (WOODS[f.terrain]) woods(g, f, WOODS[f.terrain], px, x0, y0, X1, Y1);
@@ -509,26 +513,33 @@ function speckle(g, f, path, px, t) {
   }
   g.fillStyle = t === 'cliff' ? 'rgba(80,65,50,0.5)' : 'rgba(110,100,85,0.45)'; g.fill(); g.restore();
 }
+// Stamp directly into the terrain tile. Spacing has a screen-space floor
+// so a zoomed-out forest doesn't enumerate millions of sub-pixel trees.
+function baseWoods(g, T, px, x0, y0, X1, Y1) {
+  const W = WOODS[T.base];
+  if (!W) return;
+  // Base cover stops at explicit land uses and water. Roads and streams
+  // are drawn later, on top of this layer.
+  const areas = T.feats.filter(f => f.shape !== 'line' && overlaps(f.bb, x0 - 30, y0 - 30, X1 + 30, Y1 + 30));
+  scatterWoods(g, W, px, x0, y0, X1, Y1, [0, 0, T.width, T.height],
+    (x, y) => !areas.some(f => x >= f.bb[0] && x <= f.bb[2] && y >= f.bb[1] && y <= f.bb[3] && inside(f, x, y)));
+}
+
 function woods(g, f, W, px, x0, y0, X1, Y1) {
-  // tree spacing never drops below ~4 px: zoomed out the same wood is drawn as fewer, larger clumps
-  const sp = Math.max(W.sp, 4.2 * px);
-  const salt = Math.round(sp * 10);
-  const [bx0, by0, bx1, by1] = f.bb;
-  const trees = [];
+  scatterWoods(g, W, px, x0, y0, X1, Y1, f.bb, (x, y) => inside(f, x, y));
+}
+
+function scatterWoods(g, W, px, x0, y0, X1, Y1, bounds, isIn, density) {
+  const sp = Math.max(W.sp, 4.2 * px), salt = Math.round(sp * 10);
+  const [bx0, by0, bx1, by1] = bounds;
+  const r = Math.min(sp, Math.max(10, 4.2 * px));
+  const paint = canopyPainter(g, px, r * 0.66);
   for (let j = Math.floor(Math.max(by0, y0 - 2 * sp) / sp); j * sp <= Math.min(by1, Y1 + 2 * sp); j++)
     for (let i = Math.floor(Math.max(bx0, x0 - 2 * sp) / sp); i * sp <= Math.min(bx1, X1 + 2 * sp); i++) {
-      if (hash2(i, j, salt + 1) > W.dense) continue;
       const x = (i + 0.1 + 0.8 * hash2(i, j, salt + 2)) * sp, y = (j + 0.1 + 0.8 * hash2(i, j, salt + 3)) * sp;
-      if (!inside(f, x, y)) continue;
-      trees.push([x, y, sp * (0.52 + 0.3 * hash2(i, j, salt + 4)), hash2(i, j, salt + 5)]);
+      if (hash2(i, j, salt + 1) > W.dense * (density ? density(x, y) : 1) || !isIn(x, y)) continue;
+      paint(x, y, r * (0.5 + 0.38 * hash2(i, j, salt + 4)), hash2(i, j, salt + 5));
     }
-  if (!trees.length) return;
-  const circles = (k, dx, dy, filter) => { g.beginPath(); for (const t of trees) { if (filter && !filter(t)) continue; const r = t[2] * k; g.moveTo(t[0] + dx * t[2] + r, t[1] + dy * t[2]); g.arc(t[0] + dx * t[2], t[1] + dy * t[2], r, 0, Math.PI * 2); } };
-  // understory gives the wood an organic edge; then the cast shadow, crowns in three tones, and highlights
-  circles(W.dense > 0.9 ? 1.3 : 1.15, 0, 0); g.fillStyle = W.under; g.fill();
-  circles(1.0, 0.32, 0.36); g.fillStyle = 'rgba(28,44,22,0.38)'; g.fill();
-  W.crowns.forEach((col, ci) => { circles(1.0, 0, 0, (t) => Math.floor(t[3] * 3) === ci); g.fillStyle = col; g.fill(); });
-  circles(0.45, -0.28, -0.3); g.fillStyle = W.hi; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
 }
 function orchard(g, f, px, x0, y0, X1, Y1) {
   const path = shapePath(f);
@@ -536,10 +547,18 @@ function orchard(g, f, px, x0, y0, X1, Y1) {
   const sp = Math.max(9, 4 * px), r = Math.max(2.6, 1.3 * px);
   const rot = f.shape === 'rect' ? ((f.rot || 0) * Math.PI) / 180 : 0, ca = Math.cos(rot), sa = Math.sin(rot);
   const [bx0, by0, bx1, by1] = f.bb, cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, ext = Math.hypot(bx1 - bx0, by1 - by0) / 2;
-  const pts = [];
-  for (let v = -ext; v <= ext; v += sp) for (let u = -ext; u <= ext; u += sp) { const x = cx + u * ca - v * sa, y = cy + u * sa + v * ca; if (inside(f, x, y)) pts.push([x, y]); }
-  const pass = (dx, dy, rr, col) => { g.beginPath(); for (const [x, y] of pts) { g.moveTo(x + dx + rr, y + dy); g.arc(x + dx, y + dy, rr, 0, Math.PI * 2); } g.fillStyle = col; g.fill(); };
-  pass(r * 0.35, r * 0.4, r, 'rgba(30,45,22,0.25)'); pass(0, 0, r, '#7d9a5c'); pass(-r * 0.3, -r * 0.3, r * 0.45, 'rgba(170,198,130,0.55)');
+  const paint = canopyPainter(g, px, r);
+  const du = (x, y) => (x - cx) * ca + (y - cy) * sa;
+  const dv = (x, y) => (y - cy) * ca - (x - cx) * sa;
+  const corners = [[x0, y0], [X1, y0], [X1, Y1], [x0, Y1]];
+  const first = fn => Math.max(0, Math.floor((Math.min(...corners.map(([x, y]) => fn(x, y))) + ext - 2 * r) / sp));
+  const last = fn => Math.min(Math.floor(2 * ext / sp), Math.ceil((Math.max(...corners.map(([x, y]) => fn(x, y))) + ext + 2 * r) / sp));
+  const i0 = first(du), i1 = last(du), j1 = last(dv);
+  for (let j = first(dv); j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const u = i * sp - ext, v = j * sp - ext;
+    const x = cx + u * ca - v * sa, y = cy + u * sa + v * ca;
+    if (inside(f, x, y)) paint(x, y, r * (0.9 + 0.25 * hash2(i, j, 31)), hash2(i, j, 32));
+  }
   g.strokeStyle = 'rgba(90,110,60,0.4)'; g.lineWidth = Math.max(0.8, 0.8 * px); g.stroke(path);
 }
 function house(g, cx, cy, w, h, rot, px, hv) {
@@ -593,4 +612,4 @@ function town(g, f, px) {
 }
 
 // shared with the natural-map renderer (atlas.js)
-export { hash2, shapePath, inside, rectCorners, smoothLine, ribbon, polylinePath, overlaps, grain, marsh, speckle, orchard, building, town, GROUND, WATER, WATER_EDGE, AREA_WATER, WOODS, LINEAR };
+export { baseWoods, scatterWoods, hash2, shapePath, inside, rectCorners, smoothLine, ribbon, polylinePath, overlaps, grain, marsh, speckle, orchard, building, town, GROUND, WATER, WATER_EDGE, AREA_WATER, WOODS, LINEAR };
