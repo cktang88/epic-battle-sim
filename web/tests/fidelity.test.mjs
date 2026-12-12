@@ -106,9 +106,14 @@ async function panelRenderer(section = 'checks') {
   };
 }
 
-test('the army panel includes surrenders within captured losses and keeps the same bar', async () => {
+function armyBar(html) {
+  const bar = html.match(/<div class="sbar">(.+?)<\/div>/)[1];
+  return Array.from(bar.matchAll(/flex:([^;]+);/g), m => Number(m[1]));
+}
+
+test('the army panel includes surrenders within captured losses and counts dispersed troops once', async () => {
   const render = await panelRenderer('sides');
-  const side = { name: 'Army', men0: 10000, losses: 3500, killed: 500, wounded: 750, captured: 2000, dispersed: 250 };
+  const side = { name: 'Army', men0: 10000, losses: 3500, killed: 500, wounded: 1000, captured: 2000, dispersed: 250 };
   const panel = fields => render({ summary: { sides: [{ ...side, ...fields }] } });
   const legacy = panel({});
   assert.doesNotMatch(legacy, /surrendered|NaN|undefined/);
@@ -117,9 +122,19 @@ test('the army panel includes surrenders within captured losses and keeps the sa
   assert.match(current, /Captured<\/span><b>2,000<\/b>/);
   assert.match(current, /Of those captured, <b>1,234<\/b> surrendered/);
   assert.match(current, /Losses<\/span><b>35\.0%<\/b>/);
-  const bar = html => html.match(/<div class="sbar">(.+?)<\/div>/)[1];
-  assert.equal(bar(current), bar(legacy));
-  assert.equal(bar(current).match(/<i /g).length, 5);
+  assert.deepEqual(armyBar(current), [6250, 500, 1000, 2000, 250]);
+  assert.deepEqual(armyBar(current), armyBar(legacy));
+});
+
+test('depleted armies have no remaining segment even with rounding drift', async () => {
+  const render = await panelRenderer('sides');
+  const empty = { name: 'Army', men0: 0, losses: 0, killed: 0, wounded: 0, captured: 0, dispersed: 0 };
+  const panel = fields => render({ summary: { sides: [{ ...empty, ...fields }] } });
+  assert.deepEqual(armyBar(panel({})), [0, 0, 0, 0, 0]);
+  // Summing fractional casualties per category can differ slightly from the aggregate.
+  const depleted = panel({ men0: 300, losses: 200, killed: 100, wounded: 100.00001, dispersed: 100 });
+  assert.deepEqual(armyBar(depleted), [0, 100, 100.00001, 0, 100]);
+  assert.match(depleted, /Losses<\/span><b>66\.7%<\/b>/);
 });
 
 test('viewer scores relative positions independently of diagnostic map distances', { skip }, async () => {
