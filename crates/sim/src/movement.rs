@@ -1394,15 +1394,23 @@ impl World {
             self.off_pool.push((r as u32, self.els[r].side, self.els[r].men, v_f));
         }
         let v_r = self.els[r].vel.len().max(0.5);
+        // Army pursuit can select a fugitive anywhere in sight. Only a
+        // local chase transfers into its stream at the exit. A distant
+        // pursuer remains on the field and handles the lost quarry at its
+        // next decision, just as when the quarry rallies. Check the actual
+        // exit point. Long fronts can touch even when the stream taking the
+        // fugitives off the field is a long way from the pursuing unit.
+        let at = self.els[r].pos;
+        let exit = V2::new(at.x.clamp(0.0, self.terrain.width), at.y.clamp(0.0, self.terrain.height));
         let mut pursuers: Vec<usize> = Vec::new();
-        let mut lead: Vec<f32> = Vec::new();
         for (p, e) in self.els.iter().enumerate() {
-            if e.active() && e.side != self.els[r].side && matches!(e.act, Act::Pursuing | Act::Charging) && e.charge == Some(r as u32) {
+            if e.fighting() && e.side != self.els[r].side && matches!(e.act, Act::Pursuing | Act::Charging)
+                && e.charge == Some(r as u32) && e.pos.dist(exit) < crate::tactics::LOCAL_PURSUIT_M
+            {
                 pursuers.push(p);
-                lead.push(0.0);
             }
         }
-        for (p, lead) in pursuers.into_iter().zip(lead) {
+        for p in pursuers {
             // one still riding at them sets out on the pursuit from here
             let ran = if self.els[p].act == Act::Pursuing { self.els[p].pos.dist(self.els[p].pursue_origin) } else { 0.0 };
             let rest = (self.pursuit_limit(p) - ran).max(0.0);
@@ -1420,7 +1428,6 @@ impl World {
             let wing_t = if wing { ((0.95 - self.els[p].blown).max(0.0) * self.tun.gallop_blow_s / CANTER_WIND).min(self.env.dark_in(self.t)) } else { 0.0 };
             // (army_pursuit_k) the pursuit of a beaten army runs on until dark
             let t_off = if wing { wing_t } else if rest.is_finite() { rest / v_r } else { self.env.dark_in(self.t) };
-            let t_off = if lead > 0.0 { t_off - lead } else { t_off };
             if t_off <= 0.0 {
                 continue;
             }
@@ -1443,7 +1450,7 @@ impl World {
                 // r alone, from when it has come up with them until its pursuit ends
                 let rate = self.pursuit_cas(p, r, 1) / self.dt;
                 let v_p = self.offmap_pace(p, self.els[r].pos);
-                let t0 = self.t + lead.max(0.0);
+                let t0 = self.t;
                 let side = self.els[r].side;
                 if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
                     eprintln!("off-map pursuer t={:.0} {} -> side {} stream (via {}) rate={:.2}/s v={:.2} for {:.0}s", self.t, self.els[p].name, side, self.els[r].name, rate, v_p, t_off);

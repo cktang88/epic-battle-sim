@@ -16,6 +16,9 @@ use crate::fmath::DetMath;
 pub(crate) const TURN_DRESS_S: f32 = 20.0;
 /// (turn_commit_k) A formed body this close to its place steps there keeping its front.
 pub(crate) const STEP_KEEP_M: f32 = 10.0;
+/// Local pursuit can pass from one fleeing body to the next within this
+/// gap. Seeing fugitives farther away can start a chase across the map.
+pub(crate) const LOCAL_PURSUIT_M: f32 = 120.0;
 /// (flee_clear_k) Look equally far for enemies on the original bearing and both detours.
 const FLIGHT_LOOK_M: f32 = 300.0;
 /// Distance ahead at which fleeing infantry look for a gap in friendly ranks.
@@ -2085,7 +2088,7 @@ impl World {
             // pursuit temptation (disobedience) when routers / feigners are near
             if let Some((j, d)) = self.els[i].nearest_enemy {
                 let o = &self.els[j as usize];
-                if o.state.fleeing() && d < 120.0 && self.els[i].act != Act::Pursuing
+                if o.state.fleeing() && d < LOCAL_PURSUIT_M && self.els[i].act != Act::Pursuing
                     && !matches!(kind, Kind::Artillery | Kind::Engine) && !self.pursuit_start_blocked(i, j as usize)
                 {
                     let disc = self.els[i].discipline;
@@ -2165,7 +2168,7 @@ impl World {
                 if !keep && self.tun.pursuit_gate_k > 0.0 {
                     if let Some((j, d)) = e.nearest_enemy {
                         let o = &self.els[j as usize];
-                        if d < 120.0 && o.active() && o.state.fleeing() && !o.feigning && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize)) {
+                        if d < LOCAL_PURSUIT_M && o.active() && o.state.fleeing() && !o.feigning && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize)) {
                             keep = true;
                         }
                     }

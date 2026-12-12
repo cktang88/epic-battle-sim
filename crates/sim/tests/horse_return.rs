@@ -288,6 +288,34 @@ fn leaving_the_map_between_polls_records_only_the_assigned_quarry() {
 }
 
 #[test]
+fn distant_horse_does_not_leave_with_its_quarry_or_hunt_the_off_map_stream() {
+    // Cowpens, seed 1. McCall was still 1 km inland when his quarry left.
+    // A rider near the same edge but 1 km along it is just as far from the chase.
+    for act in [Act::Pursuing, Act::Charging] {
+        for (inland, lateral) in [(1000., 0.), (60., 1000.)] {
+            let (mut w, _, i, j) = chase();
+            w.tun.flee_off_k = 1.;
+            w.tun.offmap_pool_k = 1.;
+            w.els[j].pos.x = w.terrain.width - 0.1;
+            w.els[j].facing = 90_f32.to_radians();
+            w.els[i].act = act;
+            w.els[i].pos.x = w.terrain.width - inland;
+            w.els[i].pos.y = w.els[j].pos.y + lateral;
+            w.els[i].pursue_origin = w.els[i].pos;
+            for e in &mut w.els {
+                e.ph.p0 = e.pos;
+                e.ph.cap = -1.;
+            }
+            w.rebuild_grid();
+            w.movement_phase();
+            assert!(!w.els[j].present && w.off_pool.iter().any(|f| f.0 == j as u32), "the quarry must exit");
+            assert!(w.els[i].present && w.els[i].off_until == 0., "{act:?} inland={inland} lateral={lateral}");
+            assert!(!w.off_pur.iter().any(|p| p.0 == i as u32), "distant {act:?} got off-map pursuit credit");
+        }
+    }
+}
+
+#[test]
 fn a_returning_squadron_delays_recall_but_does_not_earn_one_on_its_own() {
     for fresh_chase in [false, true] {
         let (mut w, c, i, _) = chase();
