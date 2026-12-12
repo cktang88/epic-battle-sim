@@ -295,7 +295,10 @@ See the [validation history](heldout/README.md) and [results](heldout/results.md
 ### Fidelity
 
 Use **BATTLE FIDELITY** (`fidelity` in JSON) for the [historical comparison](docs/research/audit/historical_fidelity_v3.md).
-The CLI and viewer use the same `historical-v3.3` calculation. A running battle has a provisional score.
+The CLI and viewer use the same `historical-v3.4` calculation. A running battle has a provisional score.
+Version 3.4 scores [surrender](docs/research/audit/surrender.md) separately where the evidence supports
+a check. An accepted surrender adds every remaining soldier to the prisoners and adds zero deaths.
+The expectation of quarter still affects whether a unit offers to surrender.
 Version 3.3 corrects the pass flag for [explicit no-contact claims](docs/research/audit/silence_audit.md#absence-and-participation).
 That changes the legacy pass rate while preserving the same timing credit and battle fidelity points.
 Six [loss checks](docs/research/audit/movement_review.md#losses) now exclude wounded soldiers from
@@ -315,11 +318,13 @@ rout, army break, command contact or leader death earns zero credit. The weight 
 | `disposition` | 3 | Where each command stood at documented moments: centre, facing, frontage, depth, and how far its bodies agreed on one front |
 | `contact` | 3 | Who fought whom, and when: engagement keyframes per pair of commands |
 | `physical` | 2 | Physical plausibility of the run itself: no bodies through each other, no teleports, bodies facing the enemy, melee only in contact |
+| `surrender` | 1 | Troops taken prisoner when their unit gives up, by command or side |
 | `objective`, `event`, `losses`, `leaders`, `position` | 1 | Winner and ground held; timed events (routs, contact, army break); loss bands; leaders killed; old point positions |
 
 The [grading notes](docs/research/grading/) explain each scenario's priorities and source uncertainties.
-Fourteen training battles set objective to 3 and Hydaspes sets it to 2. Events, losses and leaders
-range from 1 to 3. The `position` weight applies to legacy position checks, which can now use a
+Fourteen training battles set objective to 3 and Hydaspes sets it to 2. Thermopylae splits its
+original loss budget between losses and surrender. Cowpens gives a grade C check to the 71st.
+Battles with no surrender check allocate it zero points. The `position` weight applies to legacy position checks, which can now use a
 moving reference. A disposition requires a surviving fighting formation. A plain absolute position
 can still describe the location of fugitives.
 
@@ -379,8 +384,14 @@ arrive in time, a position held under attack) stay scored.
   prints a `!!! PHYSICAL INVARIANTS VIOLATED` line for every battle with a hard violation.
 
 **Other checks.** Both `losses` and `loss_ratio` count killed, wounded and captured by default.
-Set `count` to `"killed"` for deaths, `"captured"` for prisoners or `"killed_captured"` for the sum
-of deaths and prisoners. These options apply to sides and commands at the specified time or at battle end.
+Set `count` to `"killed"` for deaths, `"captured"` for all prisoners, `"surrendered"` for prisoners
+taken by capitulation or `"killed_captured"` for the sum of deaths and prisoners. A unit that loses
+10 men to pursuit captures before its remaining 90 surrender reports 100 captured and 90 surrendered.
+The total loss is 100. The `"surrendered"` count selects the `surrender` aspect by default.
+These options apply to sides and commands at the specified time or at battle end. A missing
+positive count earns zero credit. A ratio with a zero denominator is undefined and earns zero credit.
+`run --snap FILE` reports `surrendered` in each side's final record. `eval --json` reports
+`killed_mean`, `captured_mean` and `surrendered_mean` per side across runs.
 Times in windows count from the scenario's `start`. First contact is recorded on the tick it happens. A scenario whose checkpoints name an unknown command, side or
 zone, a malformed clock, or a field the format does not know fails to load (it used to score silently against
 command 0, side 0 or t = 0).

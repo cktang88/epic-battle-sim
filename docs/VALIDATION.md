@@ -35,7 +35,7 @@ The engine is validated against history, not tuned to it.
 | Splitting an army into smaller elements made it more fragile | Contagion counted rout events | Contagion = the distance-weighted fleeing fraction of visible friendly men |
 | Armoured men-at-arms broke under arrows that bounced off | Suppression ignored harm | Suppression scaled by penetration |
 | Ancient heavy infantry broke before contact | Gunpowder-era contest of nerve | Close-order shielded bodies usually collided; pike hedges daunt frontal attackers |
-| Whole columns surrendered to a company; Spartans surrendered | Surrender ignored force ratio, era and culture | Surrender needs a locally superior enemy; quarter varies by era; elite motivated troops resist; mounted men only when ridden down |
+| Whole columns surrendered to a company and Spartans surrendered | Surrender ignored force ratio, era and culture | Local opposition, expected quarter, motivation and mounted status affect the decision to give up. [Accepted surrender](research/audit/surrender.md) takes every remaining soldier alive. |
 | Routers ran to the map edge forever | Fleeing had no notion of safety | Fugitives stop once out of danger; broken units re-form slowly around surviving officers |
 | Columns arrived with zero cohesion after crossing crops | Terrain disorder accumulated without limit | Disorder pulls cohesion toward a ground-set level; officers keep re-dressing the ranks |
 | Roman maniples at Pydna tore apart under the phalanx's push | Being driven back by an intact pike hedge was treated as being crushed shield to shield | The points keep the bodies apart: the loser gives ground without compressing its ranks |

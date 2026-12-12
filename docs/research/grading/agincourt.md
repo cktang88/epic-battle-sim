@@ -102,7 +102,7 @@ Proposed check (grade B):
 {"id": "fr_captured_total", "grade": "B", "kind": "losses", "side": "fr", "count": "captured", "min": 0.05, "max": 0.17, "desc": "French prisoners taken at the battle, total before the killing order: 700-2,200 (Barker 2015 pp.337-368, via Wikipedia). Arithmetic: 700/13,200 = 0.053, 2,200/13,200 = 0.167. Chronicle claims of 1,500-1,600 (Monstrelet, Le Fevre, Wavrin; via search summary) fall inside the band. Identified-name floor of about 320 (Curry database, via BBC History) is below it and is not a total."}
 ```
 
-Note on timing: this counts prisoners **taken**, not survivors after the killing order. If the sim tracks the killing as a loss event, the captured total should stay at the taken figure and the killing should be a separate event.
+This check counts prisoners **taken** before the killing order. The historical death estimate below includes prisoners killed later. Adding the two historical estimates could count the same people twice. The simulator records accepted surrender as capture and does not model that later event. This limits the comparison with `fr_killed_total`.
 
 ### 4.2 Killed
 

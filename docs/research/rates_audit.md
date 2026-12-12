@@ -1,5 +1,7 @@
 # Rates audit: every rate, threshold, multiplier and time constant in the sim engine
 
+Update for historical-v3.4 — [accepted surrender](audit/surrender.md) takes every remaining soldier alive. The mortality fractions discussed under R11 below describe the earlier engine.
+
 Date: 2026-11-29. Scope: `crates/sim/src/*.rs` (tuning.rs first, then morale, combat, movement,
 tactics, physio, command, world, env, terrain, sim, data) and the per-type rate fields in
 `crates/sim/data/*.json`. Checked against `docs/research/**` and `docs/VALIDATION.md`. No code or

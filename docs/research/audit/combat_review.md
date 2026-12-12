@@ -1,5 +1,7 @@
 # What the four-seed combat audit found
 
+These runs used historical-v3.3. The [surrender audit](surrender.md) records the removal of the automatic mortality split in v3.4 and the paired results for Pydna and Zama.
+
 **Leuctra has a physical problem and a measurement problem.** The deep column won every recorded direct pressure contest with the guard in the reference trace. It still failed to reproduce the loss of command, collapse of the right and withdrawal to camp. The judge sometimes credited the camp objective when only the allies had withdrawn, before the guard broke.
 
 ## Evidence and scope

@@ -107,7 +107,7 @@ Duration: seven days total including three of direct combat (Wikipedia). Exact c
 3. **Day 2**: Immortals (10,000) attack the Middle Gate and fail. Greek line holds on day 2 with no break at the front.
 4. **Day 2, night**: A flanking detachment of ~20,000 (Diodorus) reaches the Anopaea path; the Phocian guard is overwhelmed before dawn of day 3.
 5. **Day 3, dawn**: Greek position at the Middle Gate is compromised within the first hours of day 3; allied dismissal occurs before the final stand.
-6. **Day 3**: Thebans surrender; Spartans and Thespians stand on the final hill; Leonidas killed. Final Greek survivors: 0 by the end of day 3.
+6. On **day 3** the Thebans surrender and the Spartans and Thespians fight to the end. Leonidas dies. The claim that no one survived the final stand excludes the Theban prisoners and the contingents dismissed earlier.
 7. **Overall**: Greek total losses between 4,000 and 7,000 (roughly 60–100% of starting force); Persian total losses between 1,000 and 20,000.
 8. **Frontage**: At no time in days 1–2 are more than ~1 hoplite file engaged per 2 m of front width (approximating the Middle Gate constraint). **[UNVERIFIED]** frontage model constant.
 
