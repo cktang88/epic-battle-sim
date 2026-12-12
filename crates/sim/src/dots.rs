@@ -234,7 +234,9 @@ impl Dots {
     }
 
     /// Render buffer: [x, y, facing, side, flags, weapon_len] per live dot.
-    /// flags: state code | kind<<4 | (in_melee<<8) | (firing<<9)
+    /// flags: state code | kind<<4 | (in_melee<<8) | (fired_this_tick<<9)
+    /// Bit 9 describes the whole element's latest fire phase. It does not
+    /// identify individual shooters, completed volleys or hits.
     pub fn render(&self, w: &World, out: &mut Vec<f32>) {
         self.render_with_indices(w, out, None);
     }
@@ -263,7 +265,7 @@ impl Dots {
                 Kind::Elephant => 5,
                 Kind::Engine => 6,
             };
-            let flags = e.state.code() as u32 | kind << 4 | (e.melee_any as u32) << 8 | ((e.act == Act::Firing) as u32) << 9;
+            let flags = e.state.code() as u32 | kind << 4 | (e.melee_any as u32) << 8 | (e.fired_this_tick() as u32) << 9;
             let reach = w.reg.unit_types[e.ut].reach;
             for di in start as usize..(start + n) as usize {
                 if !self.alive[di] {
@@ -388,6 +390,60 @@ mod tests {
         w.rebuild_grid();
         w.lattice_step();
         w
+    }
+
+    fn assert_render_fire(w: &World, shooter: Option<usize>) {
+        let mut rows = Vec::new();
+        w.render_buffer(&mut rows);
+        assert_eq!(rows.len(), w.els.len() * crate::RENDER_STRIDE);
+        for (i, row) in rows.chunks_exact(crate::RENDER_STRIDE).enumerate() {
+            assert_eq!(row[12], w.els[i].act as u8 as f32);
+            assert_eq!(row[25], w.els[i].target.map_or(-1.0, |t| t as f32));
+            assert_eq!(row[26], if shooter == Some(i) { 1.0 } else { 0.0 });
+        }
+    }
+
+    #[test]
+    fn firing_intent_alone_keeps_the_dot_fire_bit_clear() {
+        let mut w = lines();
+        let d = Dots::new(&w, 100_000);
+        w.els[1].act = Act::Firing;
+        w.els[1].target = Some(2);
+        let mut packed = Vec::new();
+        assert_render_fire(&w, None);
+        d.render(&w, &mut packed);
+        assert!(packed.chunks_exact(6).all(|p| p[4] as u32 & (1 << 9) == 0));
+        w.fire_phase();
+        assert_eq!(w.els[1].act, Act::Firing);
+        assert_render_fire(&w, None);
+        d.render(&w, &mut packed);
+        assert!(packed.chunks_exact(6).all(|p| p[4] as u32 & (1 << 9) == 0));
+    }
+
+    #[test]
+    fn fire_bit_follows_the_last_fire_phase_even_if_the_action_changes() {
+        let mut w = lines();
+        w.els[2].pos = w.els[1].pos + V2::new(0.0, 40.0);
+        w.rebuild_grid();
+        let d = Dots::new(&w, 100_000);
+        w.els[1].act = Act::Firing;
+        w.els[1].target = Some(2);
+        w.fire_phase();
+        assert_eq!(w.els[1].idle_fire_s, 0.0);
+        w.els[1].act = Act::Moving;
+        w.els[1].target = None;
+        assert_render_fire(&w, Some(1));
+        let (mut packed, mut owners) = (Vec::new(), Vec::new());
+        d.render_with_indices(&w, &mut packed, Some(&mut owners));
+        assert!(owners.contains(&1.0));
+        for (p, owner) in packed.chunks_exact(6).zip(owners) {
+            assert_eq!(p[4] as u32 & (1 << 9) != 0, owner == 1.0);
+        }
+        assert_eq!(w.els[1].act, Act::Moving);
+        w.fire_phase();
+        assert_render_fire(&w, None);
+        d.render(&w, &mut packed);
+        assert!(packed.chunks_exact(6).all(|p| p[4] as u32 & (1 << 9) == 0));
     }
 
     #[test]

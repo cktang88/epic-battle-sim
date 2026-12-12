@@ -481,6 +481,11 @@ impl Element {
     pub fn active(&self) -> bool {
         self.present && !self.state.out()
     }
+    /// Did the last fire phase record fire by this element? Only FireOut::fired
+    /// resets the clock to zero. The action can change later in the same tick.
+    pub fn fired_this_tick(&self) -> bool {
+        self.idle_fire_s == 0.0
+    }
     /// A pursuer is still part of its command while off the field, including when
     /// its return is due but the entry is blocked. Only flee_off_pursuit sets
     /// off_until, and movement clears it on actual entry. At Cowpens (seed 3,

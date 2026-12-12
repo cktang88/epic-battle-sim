@@ -10,7 +10,7 @@ import { connect } from './engine.js';
 import * as PIXI from './vendor/pixi.min.mjs';
 import { prepareTerrain, renderTerrain } from './terrain.js';
 import { prepareAtlas } from './atlas.js';
-import { createFx } from './fx.js';
+import { createFx, fireTarget } from './fx.js';
 import { Motion, PlaybackClock } from './playback.js';
 import { createUI } from './ui.js';
 import { createRanks, rankStep, updateParticles } from './ranks.js';
@@ -491,16 +491,15 @@ function draw() {
         x >= bounds.left - 8 * px && x <= bounds.right + 8 * px && y >= bounds.top - 8 * px && y <= bounds.bottom + 8 * px) {
       cues.standard(C, x, y, sf, cf);
     }
-    if (cellRange[i]) {
-      const tgt = R[o + 25], act = R[o + 12];
-      if (opts.fire && act === ACT.Firing && tgt >= 0 && s > 0.08) {
-        const t = tgt * stride, dx = R[t] - x, dy = R[t + 1] - y, Lt = Math.hypot(dx, dy) || 1, ux = dx / Lt, uy = dy / Lt;
-        const len = Math.min(Lt * 0.45, 30 * px), bw = Math.min(hw * 0.5, 4 * px);
-        const bx = x + fx * hd, by = y + fy * hd;
-        fxG.poly([bx - uy * bw, by + ux * bw, bx + ux * len, by + uy * len, bx + uy * bw, by - ux * bw]).fill({ color: 0xffc95e, alpha: 0.6 });
-      }
-      continue;
+    // The same firing cue applies to lattice cells and fallback boxes.
+    const tgt = fireTarget(R, o, stride);
+    if (opts.fire && tgt >= 0 && s > 0.08) {
+      const t = tgt * stride, dx = R[t] - x, dy = R[t + 1] - y, Lt = Math.hypot(dx, dy) || 1, ux = dx / Lt, uy = dy / Lt;
+      const len = Math.min(Lt * 0.45, 30 * px), bw = Math.min(hw * 0.5, 4 * px);
+      const bx = x + fx * hd, by = y + fy * hd;
+      fxG.poly([bx - uy * bw, by + ux * bw, bx + ux * len, by + uy * len, bx + uy * bw, by - ux * bw]).fill({ color: 0xffc95e, alpha: 0.6 });
     }
+    if (cr) continue;
     // The fallback box and symbol draw directly into both cue layers.
     cues.flush();
     // (without a lattice: the box, its front edge bent by the engine's per-segment deformation)
@@ -559,14 +558,6 @@ function draw() {
         unitG.beginPath().moveTo(fl[0], fl[1]); for (let k = 2; k < fl.length; k += 2) unitG.lineTo(fl[k], fl[k + 1]);
         unitG.stroke({ width: 2.2 * px, color: C.edge, alpha: 0.9 });
       }
-    }
-    // fire: a short tapered wedge pointing at the target, not a line across the map
-    const tgt = R[o + 25], act = R[o + 12];
-    if (opts.fire && act === ACT.Firing && tgt >= 0 && s > 0.08) {
-      const t = tgt * stride, dx = R[t] - x, dy = R[t + 1] - y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-      const len = Math.min(L * 0.45, 30 * px), bw = Math.min(hw * 0.5, 4 * px);
-      const bx = x + fx * hd, by = y + fy * hd;
-      fxG.poly([bx - uy * bw, by + ux * bw, bx + ux * len, by + uy * len, bx + uy * bw, by - ux * bw]).fill({ color: 0xffc95e, alpha: 0.6 });
     }
     if (i === selected) selG.poly(poly).stroke({ width: 3 * px, color: 0xffd34d, alpha: 1 });
     }

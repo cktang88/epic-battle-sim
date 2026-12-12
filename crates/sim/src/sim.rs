@@ -904,12 +904,14 @@ impl World {
                 e.seg[6],
                 e.seg[7],
                 e.target.map(|t| t as f32).unwrap_or(-1.0),
+                // +26 reports the last fire phase independently of the action at +12.
+                if e.fired_this_tick() { 1.0 } else { 0.0 },
             ]);
         }
     }
 }
 
-pub const RENDER_STRIDE: usize = 26;
+pub const RENDER_STRIDE: usize = 27;
 
 fn kind_code(k: crate::data::Kind) -> f32 {
     use crate::data::Kind::*;

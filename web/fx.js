@@ -1,11 +1,17 @@
 // Battlefield effects: powder smoke that drifts with the wind, muzzle flashes, missile volleys, cavalry dust and
 // trampled ground. Rendering only: everything is derived from the engine's render buffer (position, facing,
-// action, target) and the scenario's wind; nothing here feeds back into the simulation.
+// action, target, fire flag) and the scenario's wind. Nothing here feeds back into the simulation.
 //
 // Particles live in one ParticleContainer with a capped pool, and age in simulated time, so smoke hangs still
 // while the battle is paused and drifts faster at higher replay speeds.
 
 const MAX_PUFFS = 3500;
+
+// Older WASM rows ended at the target (+25) and only exposed the action (+12).
+export function fireTarget(R, o, stride) {
+  const fired = stride > 26 ? R[o + 26] === 1 : R[o + 12] === 2;
+  return fired ? R[o + 25] : -1;
+}
 
 function hash(a, b) {
   let h = (Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1)) >>> 0;
@@ -124,11 +130,12 @@ export function createFx(PIXI, layers, meta, weather, els) {
     for (let i = 0; i < n; i++) {
       const o = i * stride;
       if (R[o + 11] < 0.5 || R[o + 6] >= 6) continue;
-      const x = R[o], y = R[o + 1], f = R[o + 2], w = R[o + 3], d = R[o + 4], act = R[o + 12], tgt = R[o + 25];
+      const x = R[o], y = R[o + 1], f = R[o + 2], w = R[o + 3], d = R[o + 4], act = R[o + 12];
       const fx = Math.sin(f), rx = Math.cos(f), fy = -rx, ry = fx;
       const kind = kindOf[i];
       // ---- fire
-      if (act === 2 && tgt >= 0 && kind !== 'none') {
+      const tgt = fireTarget(R, o, stride);
+      if (tgt >= 0 && kind !== 'none') {
         const t = tgt * stride, tx = R[t], ty = R[t + 1];
         if (kind === 'musket' || kind === 'cannon') {
           const big = kind === 'cannon';

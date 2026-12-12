@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as PIXI from '../vendor/pixi.min.mjs';
-import { createFx } from '../fx.js';
+import { createFx, fireTarget } from '../fx.js';
 
-const stride = 26;
+const legacyStride = 26;
 function canvasStubs(t) {
   class Canvas {
     getContext() {
@@ -24,7 +24,7 @@ function canvasStubs(t) {
   }
 }
 
-function scene(els) {
+function scene(els, stride = legacyStride) {
   const layers = { below: new PIXI.Container(), above: new PIXI.Container() };
   const fx = createFx(PIXI, layers, { width: 9000, height: 6000 }, null, els);
   const [track, dust] = layers.below.children, [smoke] = layers.above.children;
@@ -37,8 +37,32 @@ function scene(els) {
     R[o + 11] = 1;
   }
   function draw(time, on = true) { fx.update(R, els.length, stride, time, { s: 1 }, on); }
-  return { layers, fx, track, smoke, dust, R, draw };
+  return { layers, fx, track, smoke, dust, R, draw, stride };
 }
+
+test('fire cues and effects prefer the fire flag and fall back to action for legacy rows', t => {
+  canvasStubs(t);
+  for (const [stride, shooter, action, flag, target, expected] of [
+    [legacyStride, 0, 2, null, 1, 1],
+    [legacyStride, 0, 1, null, 1, -1],
+    [legacyStride + 1, 1, 2, 0, 0, -1],
+    [legacyStride + 1, 1, 1, 1, 0, 0],
+    [legacyStride + 1, 1, 2, 1, -1, -1],
+    [legacyStride + 2, 1, 1, 1, 0, 0],
+  ]) {
+    const { fx, R, draw } = scene([{ kind: 'Artillery' }, { kind: 'Artillery' }], stride);
+    const o = shooter * stride;
+    R[stride] = 1; // In legacy rows this neighbour's X must never be read as a fire flag.
+    R[o + 12] = action;
+    R[o + 25] = target;
+    if (flag !== null) R[o + 26] = flag;
+    assert.equal(fireTarget(R, o, stride), expected);
+    draw(0); draw(4);
+    assert.equal(fx.stats().smoke, expected >= 0 ? 2 : 0);
+    assert.equal(R[o + 12], action);
+    fx.destroy();
+  }
+});
 
 test('reloading destroys the map texture and the shared puff texture exactly once', t => {
   canvasStubs(t);
@@ -52,7 +76,7 @@ test('reloading destroys the map texture and the shared puff texture exactly onc
   } });
   for (const emit of [true, false, true]) {
     const call = from.mock.callCount();
-    const { layers, fx, track, smoke, dust, R, draw } = scene([{ kind: 'Artillery' }, { kind: 'Infantry' }]);
+    const { layers, fx, track, smoke, dust, R, draw, stride } = scene([{ kind: 'Artillery' }, { kind: 'Infantry' }]);
     const puff = from.mock.calls[call].result;
     const ground = track.texture.source, cloud = puff.source;
     textures.getGpuSource(ground);
@@ -96,7 +120,7 @@ test('reloading releases each uploaded particle index buffer once, even after th
   } } });
 
   for (const [cycle, emit] of [true, false, true].entries()) {
-    const { fx, smoke, dust, R, draw } = scene([{ kind: 'Artillery' }, { kind: 'Infantry' }]);
+    const { fx, smoke, dust, R, draw, stride } = scene([{ kind: 'Artillery' }, { kind: 'Infantry' }]);
     if (emit) {
       R[12] = 2; R[25] = 1; R[stride + 12] = 4;
       draw(0); draw(4);
@@ -162,7 +186,7 @@ test('moving smoke streams dynamic attributes without repacking UVs or rotation'
 test('capped pools recycle slots in draw order and stop submitting expired quads', t => {
   canvasStubs(t);
   const els = Array.from({ length: 501 }, (_, i) => ({ kind: i < 300 ? 'Artillery' : 'Infantry' }));
-  const { fx, smoke, dust, R, draw } = scene(els);
+  const { fx, smoke, dust, R, draw, stride } = scene(els);
   t.after(() => fx.destroy());
   for (let i = 0; i < els.length; i++) R[i * stride + 12] = i < 300 ? 2 : 4;
   draw(0); draw(24);
