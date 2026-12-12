@@ -5,11 +5,17 @@ Example: python3 scripts/analysis/position_trace.py scenarios/cowpens.json \
     --snap cowpens.jsonl --every 60 > cowpens.csv
 
 Coordinates are metres east and south. Differences are simulation minus reference.
+distance_m always measures the map gap. map_role distinguishes an absolute
+location from a diagnostic point retained for a spatial relation, setup or
+an estimate. relation_kind names the spatial constraint, if any. Use battlesim
+eval for credit and reference availability. A disposition requires fighters
+even when the map shows a position for fugitives.
 By default each row comes from a scenario checkpoint. Optional straight lines
 between consecutive positions of the same subject are estimates, labelled
 inferred and diagnostic. These rows never affect evaluation. The comparison
 stops at the recording boundaries and never crosses a missing position or
-a recorded switch between fighting bodies and fugitives.
+a recorded switch between fighting bodies and fugitives. Use --snap-every 60
+when recording to match the evaluation cadence. Coarser samples may hide a rout.
 For older snapshots, element states identify which bodies supply the centre.
 Rounded coordinates and headcounts approximate any unrecorded centroid.
 Comparisons without a recorded leader position stay blank.
@@ -171,21 +177,34 @@ def comparisons(anchors, times, values, every, midpoints):
 
 def trace(scenario, lines, output, *, command=None, every=None, midpoints=False):
     start, tracks = observations(scenario, command)
+    relations = {c['id']: c['relation']['kind'] for c in scenario['checkpoints'] if c.get('relation')}
     times, series = read_samples(lines, members(scenario['oob']), tracks)
     writer = csv.writer(output, lineterminator='\n')
     writer.writerow(['battle', 'command', 'subject', 'elapsed_s', 'clock', 'reference',
                      'aspect', 'from_id', 'to_id', 'reference_x_m', 'reference_y_m',
-                     'sim_sample', 'sim_x_m', 'sim_y_m', 'dx_m', 'dy_m', 'distance_m'])
+                     'sim_sample', 'sim_x_m', 'sim_y_m', 'dx_m', 'dy_m', 'distance_m',
+                     'map_role', 'relation_kind', 'centroid_basis'])
     for key, anchors in sorted(tracks.items()):
         values = series[key]
         for t, ref, aspect, a, b, pos in comparisons(anchors, times, values, every, midpoints):
             status, point = sample(times, values, t)
+            relation = relations.get(a) if ref == 'checkpoint' else None
+            if ref == 'inferred':
+                role = 'estimate'
+            elif aspect == 'setup':
+                role = 'setup'
+            else:
+                role = 'diagnostic' if relation else 'absolute'
+            basis = 'missing'
             measurement = [None] * 5
             if point is not None:
+                # Interpolation requires the same basis at both bracketing samples.
+                formed = values[bisect_left(times, t)].formed
+                basis = 'leader' if key[1] == 'leader' else {True: 'fighting', False: 'fugitives', None: 'unknown'}[formed]
                 dx, dy = point[0] - pos[0], point[1] - pos[1]
                 measurement = [*point, dx, dy, math.hypot(dx, dy)]
             writer.writerow([scenario['name'], *key, t, clock_string(start + t),
-                             ref, aspect, a, b, *pos, status, *measurement])
+                             ref, aspect, a, b, *pos, status, *measurement, role, relation, basis])
 
 
 def main():

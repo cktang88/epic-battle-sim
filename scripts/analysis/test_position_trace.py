@@ -49,7 +49,28 @@ class PositionTrace(unittest.TestCase):
             dict(type='end', t=60),
         ])
         self.assertEqual([r['aspect'] for r in rows], ['setup', 'position'])
+        self.assertEqual([r['map_role'] for r in rows], ['setup', 'absolute'])
+        self.assertEqual([r['centroid_basis'] for r in rows], ['fighting', 'fugitives'])
         self.assertEqual([float(r['distance_m']) for r in rows], [0, 0])
+
+    def test_relational_map_gaps_remain_diagnostic_even_with_a_missing_reference(self):
+        near = dict(kind='near', reference='other', within_m=50)
+        checks = [
+            anchor('setup', '08:00', [100, 0], kind='disposition', aspect='setup', relation=near),
+            anchor('near', '08:01', [130, 0], kind='disposition', relation=near),
+            anchor('sector', '08:02', [900, 0], kind='disposition', relation=dict(kind='sector', x=[850, 950])),
+        ]
+        samples = [
+            snap(0, wing=dict(cmd_pos=[100, 0], cmd_formed=True)),
+            snap(60, wing=dict(cmd_pos=[130, 0], cmd_formed=True), other=dict(cmd_pos=None)),
+            snap(120, wing=dict(cmd_pos=[900, 0], cmd_formed=False)),
+        ]
+        rows = compare(checks, samples, '--midpoints')
+        self.assertEqual([r['map_role'] for r in rows], ['setup', 'estimate', 'diagnostic', 'diagnostic'])
+        self.assertEqual([r['relation_kind'] for r in rows], ['near', '', 'near', 'sector'])
+        self.assertEqual([r['centroid_basis'] for r in rows], ['fighting', 'fighting', 'fighting', 'fugitives'])
+        self.assertEqual([float(r['distance_m']) for r in rows], [0, 0, 0, 0])
+        self.assertEqual(list(rows[0])[-4:], ['distance_m', 'map_role', 'relation_kind', 'centroid_basis'])
 
     def test_legacy_elements_reveal_a_change_of_centroid_basis(self):
         # The remaining line disappears, leaving only the fugitives already at x=900.
@@ -81,6 +102,7 @@ class PositionTrace(unittest.TestCase):
         self.assertEqual([r['reference'] for r in rows], ['checkpoint', 'inferred', 'checkpoint', 'checkpoint'])
         self.assertEqual([r['sim_sample'] for r in rows], ['interpolated', 'snapshot', 'interpolated', 'snapshot'])
         self.assertEqual([float(r['distance_m']) for r in rows], [5, 5, 5, 0])
+        self.assertEqual([r['centroid_basis'] for r in rows], ['unknown', 'unknown', 'unknown', 'leader'])
         self.assertEqual(rows[-1]['subject'], 'leader')
         mid = rows[1]
         self.assertEqual((mid['from_id'], mid['to_id'], mid['aspect']), ('first', 'last', 'diagnostic'))
@@ -103,6 +125,7 @@ class PositionTrace(unittest.TestCase):
         self.assertEqual([r['sim_sample'] for r in rows],
                          ['outside_recording', 'snapshot', 'snapshot', 'outside_recording', 'missing'])
         self.assertEqual([r['distance_m'] for r in rows], ['', '0.0', '0.0', '', ''])
+        self.assertEqual([r['centroid_basis'] for r in rows], ['missing', 'unknown', 'unknown', 'missing', 'missing'])
 
     def test_missing_neighbor_and_conflicting_positions_cannot_create_a_segment(self):
         rows = compare([
@@ -135,6 +158,8 @@ class PositionTrace(unittest.TestCase):
         self.assertEqual([r['sim_sample'] for r in rows],
                          ['snapshot', 'missing', 'snapshot', 'interpolated', 'interpolated'])
         self.assertEqual([r['distance_m'] for r in rows], ['0.0', '', '0.0', '0.0', '0.0'])
+        self.assertEqual([r['centroid_basis'] for r in rows],
+                         ['fighting', 'missing', 'fugitives', 'fugitives', 'leader'])
 
     def test_rout_and_rally_inside_a_segment_block_inferred_rows(self):
         samples = [

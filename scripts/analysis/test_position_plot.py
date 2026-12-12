@@ -35,6 +35,25 @@ def marks(svg, kind):
 
 
 class PositionPlot(unittest.TestCase):
+    def test_map_points_gaps_and_interpolation_are_diagnostic(self):
+        svg = plot([row(0, 100, 180, 'start'), row(30, 120, 200, 'end'),
+                    row(15, 110, 190, 'start', 'end', 'interpolated')])
+        labels = [el.text for el in svg.findall('.//{*}text')]
+        for label in ('POSITION DIAGNOSTICS', 'Scenario map point', 'MAP POINT', 'MAP GAP',
+                      'Interpolated simulation (≈)', 'Estimated path (est.)'):
+            self.assertIn(label, labels)
+        description = svg.find('{*}desc').text
+        for phrase in ('straight-line distance to scenario coordinates',
+                       'A relational check can pass even with a large gap',
+                       'unscored visual estimates', 'Missing samples break both tracks'):
+            self.assertIn(phrase, ' '.join(labels))
+            self.assertIn(phrase, description)
+        self.assertIn('08:30:00, map gap 5.0 metres', description)
+        self.assertIn('Scenario map point', marks(svg, 'historical')[0].find('{*}title').text)
+        self.assertIn('Unscored', marks(svg, 'inferred-track')[0].find('{*}title').text)
+        footer = svg.findall('{*}text')[-1]
+        self.assertGreater(int(svg.get('height')), int(footer.get('y')))
+
     def test_projected_positions_share_a_scale_and_estimates_remain_distinct(self):
         svg = plot([row(30, 120, 200, 'b'), row(0, 100, 180, 'a'),
                     row(15, 110, 190, 'a', 'b', 'interpolated')])

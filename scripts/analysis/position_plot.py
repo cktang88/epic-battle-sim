@@ -3,6 +3,8 @@
 
 Run position_trace.py with --midpoints or --every to show estimated intervals.
 Each command and leader has its own panel, with the same scale on both axes.
+Map points and gaps are diagnostics. A relational checkpoint can pass far from
+its map point. Use battlesim eval for scoring and observation coverage.
     python3 scripts/analysis/position_plot.py cowpens.csv --cmd militia -o militia.svg
 """
 from __future__ import annotations
@@ -21,6 +23,14 @@ HISTORY, SIM = '#a34017', '#006c68'
 WIDTH, HEADER = 1100, 154
 LEFT, TOP, RIGHT, BOTTOM = 90, 68, 513, 322
 TABLE_LIMIT = 8
+MAP_NOTE = 'Map gaps measure straight-line distance to scenario coordinates. A relational check can pass even with a large gap.'
+TRACK_NOTE = 'Solid lines join simulation samples. Dotted paths and interpolated points are unscored visual estimates. Missing samples break both tracks.'
+MARK_LABELS = {
+    'historical': 'Scenario map point',
+    'inferred': 'Estimated map point',
+    'snapshot': 'Simulation snapshot',
+    'interpolated': 'Interpolated simulation',
+}
 
 
 @dataclass
@@ -179,7 +189,8 @@ def draw_map(panel, points):
                         stroke_linecap='round', stroke_linejoin='round', data_kind=name)
             if name == 'inferred-track':
                 poly.set('stroke-dasharray', '1 6')
-            node(poly, 'title').text = f'{name.replace("-", " ")} · {group[0].clock} – {group[-1].clock}'
+            label = 'Unscored straight-line estimate' if name == 'inferred-track' else 'Simulation samples'
+            node(poly, 'title').text = f'{label} · {group[0].clock} – {group[-1].clock}'
     labels = defaultdict(list)
     estimates, checkpoints = [], []
     for p in points:
@@ -200,7 +211,7 @@ def draw_map(panel, points):
         for p, x, y, pos, kind in sorted(marks, key=lambda v: v[4] in ('snapshot', 'interpolated')):
             shape = marker(panel, x, y, kind, not p.number)
             shape.set('data-kind', kind)
-            node(shape, 'title').text = f'{p.clock} · {kind} · ({pos[0]:.1f}, {pos[1]:.1f}) m'
+            node(shape, 'title').text = f'{p.clock} · {MARK_LABELS[kind]} · ({pos[0]:.1f}, {pos[1]:.1f}) m'
 
     draw_marks(estimates)
     map_labels(panel, labels, [(x, y) for _, x, y, _, _ in estimates])
@@ -208,7 +219,7 @@ def draw_map(panel, points):
 
 
 def draw_table(panel, points):
-    columns = [(555, 'KEY'), (606, 'TIME'), (797, 'REFERENCE'), (941, 'SIMULATION'), (1057, 'GAP')]
+    columns = [(555, 'KEY'), (606, 'TIME'), (797, 'MAP POINT'), (941, 'SIMULATION'), (1057, 'MAP GAP')]
     for x, label in columns:
         text(panel, x, 79, label, 12, MUTED, 700, 'start' if x < 700 else 'end')
     line(panel, 551, 90, 1057, 90)
@@ -217,7 +228,7 @@ def draw_table(panel, points):
         y = 115 + 30*i
         color = INK if p.number else MUTED
         item = node(panel, 'g', data_kind='checkpoint-row' if p.number else 'estimate-row')
-        node(item, 'title').text = p.source if p.number else f'Inferred between {p.source} and {p.target}'
+        node(item, 'title').text = f'Map point for {p.source}' if p.number else f'Visual estimate between {p.source} and {p.target}'
         if not p.number:
             node(item, 'rect', x=551, y=y-19, width=506, height=28, fill='#f6f6f2')
         identifier = str(p.number) + ('*' if p.aspect == 'setup' else '') if p.number else 'est.'
@@ -233,9 +244,9 @@ def draw_table(panel, points):
             text(item, 941, y, f'{prefix}{p.simulated[0]:.0f}, {p.simulated[1]:.0f}', 14, SIM, 600, 'end')
             text(item, 1057, y, f'{math.dist(p.reference, p.simulated):,.1f} m', 14, color, 600, 'end')
     n = sum(p.number is None for p in points)
-    note = 'Coordinates in metres (east, south).'
+    note = 'Coordinates in metres (east, south). Numbers match map labels.'
     if len(points) > TABLE_LIMIT and n:
-        note = f'Map includes {n} estimates. Table shows checkpoints only.'
+        note = f'{n} estimates appear only on the map. Coordinates in metres.'
     if any(p.aspect == 'setup' for p in points):
         note += '   * Setup'
     text(panel, 555, max(355, 126 + len(rows)*30), note, 13, MUTED)
@@ -245,28 +256,26 @@ def render(source, command=None, subject=None):
     battle, tracks = read_tracks(source, command, subject)
     svg = ET.Element('svg', xmlns='http://www.w3.org/2000/svg', role='img', width=str(WIDTH),
                      attrib={'aria-labelledby': 'title description', 'font-family': 'DejaVu Sans, sans-serif'})
-    node(svg, 'title', id='title').text = f'{battle} — historical and simulated positions'
+    node(svg, 'title', id='title').text = f'{battle} — scenario map points and simulation samples'
     description = node(svg, 'desc', id='description')
     description.text = (
-        'Numbers link historical checkpoints to simulation positions and table times. '
-        'Each map uses equal east and south scales. Dotted estimates are excluded from scoring. '
-        'Missing observations break the tracks. Distances at checkpoints follow.')
+        'Numbers link scenario map points to simulation samples and table times. '
+        f'Each map uses equal east and south scales. {MAP_NOTE} {TRACK_NOTE}')
     node(svg, 'rect', width='100%', height='100%', fill='#f0f3ef')
-    text(svg, 35, 30, 'HISTORICAL POSITIONS', 13, SIM, 700)
+    text(svg, 35, 30, 'POSITION DIAGNOSTICS', 13, SIM, 700)
     text(svg, 35, 67, battle, min(29, 1440 / max(1, len(battle))), INK, 700)
-    for x, kind, label in [(44, 'historical', 'Historical checkpoint'), (288, 'snapshot', 'Simulation snapshot'),
-                           (520, 'interpolated', 'Interpolated simulation (≈)')]:
+    for x, kind in [(44, 'historical'), (288, 'snapshot'), (520, 'interpolated')]:
         marker(svg, x, 101, kind)
-        text(svg, x+17, 106, label, 14, INK, 600)
+        text(svg, x+17, 106, MARK_LABELS[kind] + (' (≈)' if kind == 'interpolated' else ''), 14, INK, 600)
     line(svg, 795, 101, 839, 101, HISTORY, 2.5, stroke_dasharray='1 6', stroke_linecap='round')
-    text(svg, 852, 106, 'Inferred reference (est.)', 14, INK, 600)
-    text(svg, 35, 134, 'Match numbers to times. Solid lines join simulation samples. Dotted lines show unscored estimates. Missing samples break both tracks.', 14, MUTED)
+    text(svg, 852, 106, 'Estimated path (est.)', 14, INK, 600)
+    text(svg, 35, 134, MAP_NOTE, 14, MUTED)
     y = HEADER
     for (cmd, kind), points in sorted(tracks.items()):
         description.text += f' {cmd} ({kind}).'
         for p in points:
             if p.number:
-                gap = (f'{math.dist(p.reference, p.simulated):.1f} metres'
+                gap = (f'map gap {math.dist(p.reference, p.simulated):.1f} metres'
                        if p.simulated else p.status.replace('_', ' '))
                 description.text += f' {p.clock}, {gap}.'
         h = max(380, 151 + 30 * sum(bool(p.number) for p in points))
@@ -277,6 +286,8 @@ def render(source, command=None, subject=None):
         draw_map(panel, points)
         draw_table(panel, points)
         y += h + 14
+    text(svg, 35, y + 12, TRACK_NOTE, 14, MUTED)
+    y += 32
     svg.set('height', str(y))
     svg.set('viewBox', f'0 0 {WIDTH} {y}')
     return ET.tostring(svg, encoding='unicode')
