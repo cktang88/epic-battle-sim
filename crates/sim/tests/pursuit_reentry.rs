@@ -12,6 +12,10 @@ fn returning_pair(screen_first: bool, spacing: f32) -> World {
     if !screen_first {
         units.reverse();
     }
+    returning_units(units, [V2::new(800.0, 50.0), V2::new(800.0 + spacing, 50.0)])
+}
+
+fn returning_units(units: [serde_json::Value; 2], positions: [V2; 2]) -> World {
     let spec = json!({
         "name":"Returning pursuers","libraries":["ancient"],"era":"ancient",
         "start":"08:00","duration_h":0.1,"dt":1,"map":{"width":1600,"height":1600,"cell":20},
@@ -26,16 +30,33 @@ fn returning_pair(screen_first: bool, spacing: f32) -> World {
     });
     let mut w = World::from_json(&spec.to_string()).unwrap();
     w.inv = Some(Default::default());
-    for i in 0..2 {
+    for (i, pos) in positions.into_iter().enumerate() {
         let e = &mut w.els[i];
         e.present = false;
         e.off_until = 2.0;
-        e.pos = V2::new(800.0 + spacing * i as f32, 50.0);
+        e.pos = pos;
         e.goal = e.pos;
         e.slot = e.pos;
     }
     w.step();
     w
+}
+
+#[test]
+fn nearby_returning_horse_leave_room_to_turn_even_with_clear_boxes() {
+    // Parallel 100 m lines, 6 m deep. Their boxes clear each other but a
+    // wheel can take a wing into the other line before either is in the grid.
+    for (dx, together) in [(0.0, false), (150.0, true)] {
+        let horse = |x| json!({"type":"roman_cav","count":1,"men":200,"at":[x,300],"facing":0});
+        let mut w = returning_units([horse(600), horse(900)], [V2::new(800.0, 60.0), V2::new(800.0 + dx, 70.0)]);
+        assert!(w.els[0].obb().gap(&w.els[1].obb()) > 0.0);
+        w.step();
+        assert!(w.els[0].present);
+        assert_eq!(w.els[1].present, together);
+        w.step();
+        assert!(w.els[..2].iter().all(|e| e.present && e.off_until == 0.0));
+        assert_eq!(w.inv.as_ref().unwrap().friend_ovl, 0);
+    }
 }
 
 #[test]

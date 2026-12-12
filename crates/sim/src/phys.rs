@@ -1892,9 +1892,8 @@ impl World {
         false
     }
 
-    /// A screen can normally filter through a friendly line. When both ride back from pursuit
-    /// during movement, neither is in the grid for the lattice to find the pair. Let the second
-    /// wait one tick if their footprints overlap. The first will then be in the grid.
+    /// When two pursuers ride back during movement, neither is in the grid for the lattice
+    /// to find the pair. Stage close returns until the first is in the grid next tick.
     pub(crate) fn return_clear(&self, i: usize, earlier: &[usize]) -> bool {
         if !self.arrival_clear(i) {
             return false;
@@ -1910,9 +1909,17 @@ impl World {
         let loose = !f.formed_order() && f.elem_w > 0.0 && !matches!(e.kind, Kind::Elephant | Kind::Chariot);
         !earlier.iter().any(|&j| {
             let o = &self.els[j];
-            e.side == o.side
-                && ((formed && self.loose_men(j)) || (loose && self.formed_body(j) && !self.reg.formations[o.form].all_round))
-                && e.obb().gap(&o.obb()) < 0.0
+            if e.side != o.side {
+                return false;
+            }
+            let other_formed = self.formed_body(j) && !self.reg.formations[o.form].all_round;
+            if formed && other_formed {
+                // Clear boxes on entry do not guarantee clearance as the lines wheel and
+                // dress. Reserve room to turn (Cynoscephalae, Roman cavalry 5 and 6).
+                return e.pos.dist(o.pos) < e.obb().radius() + o.obb().radius();
+            }
+            // Screens normally filter through friends. Stage only overlapping entries.
+            ((formed && self.loose_men(j)) || (loose && other_formed)) && e.obb().gap(&o.obb()) < 0.0
         })
     }
 
