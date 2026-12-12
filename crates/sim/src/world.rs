@@ -716,7 +716,12 @@ pub struct Event {
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct History {
     pub t: Vec<f32>,
-    /// [cmd][minute] = (losses, routing_frac, engaged)
+    /// Losses, killed, captured and on-field strength use this clock. It
+    /// includes requested ticks between the regular observations in `t`.
+    pub count_t: Vec<f32>,
+    /// Requested count clocks, earliest last. Consumed as the run advances.
+    #[serde(skip)]
+    pub(crate) pending_counts: Vec<f32>,
     pub cmd_losses: Vec<Vec<f32>>,
     pub cmd_routing: Vec<Vec<f32>>,
     pub cmd_contact_t: Vec<Option<f32>>,
@@ -1297,7 +1302,15 @@ impl World {
             for s in sides { if !w.sides.iter().any(|x| &x.id == s) { return Err(format!("checkpoint {}: unknown side '{s}'", cp.id)); } }
             for z in zones { if !w.zones.iter().any(|x| &x.id == z) { return Err(format!("checkpoint {}: unknown zone '{z}'", cp.id)); } }
             for t in times { parse_clock(t).map_err(|e| format!("checkpoint {}: {e}", cp.id))?; }
+            if let T::Losses { at: Some(at), .. } | T::LossRatio { at: Some(at), .. } | T::OnField { at: Some(at), .. } = &cp.test {
+                let t = w.parse_t(at);
+                if t < 0.0 || t > w.duration {
+                    return Err(format!("checkpoint {}: count time '{at}' outside battle", cp.id));
+                }
+                w.hist.pending_counts.push(t);
+            }
         }
+        w.hist.pending_counts.sort_by(|a, b| b.total_cmp(a));
         if w.tun.spawn_fit_k > 0.0 {
             w.fit_spawn_frontage();
         }

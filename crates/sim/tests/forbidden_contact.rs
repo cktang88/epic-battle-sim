@@ -25,6 +25,34 @@ fn scenario(checkpoints: Value) -> Result<World, String> {
 }
 
 #[test]
+fn a_real_run_logs_late_melee_even_without_engagement_checks() {
+    let spec = json!({
+        "name": "Continuous contact", "libraries": ["ancient"], "seed": 1,
+        "start": "08:00", "duration_h": 0.05, "dt": 2,
+        "map": {"width": 1000, "height": 1000},
+        "sides": [{"id":"a","name":"A","retreat_bearing":180},
+                  {"id":"b","name":"B","retreat_bearing":0}],
+        "oob": [
+            {"id":"left","name":"Left","side":"a","units":[
+                {"type":"roman_legionary","men":500,"at":[500,505],"facing":0}]},
+            {"id":"right","name":"Right","side":"b","units":[
+                {"type":"roman_legionary","men":500,"at":[500,495],"facing":180}]}
+        ],
+        "checkpoints": [
+            {"id":"early","kind":"contact","command":"left","to":"08:00:02"},
+            {"id":"late","kind":"contact","command":"left","never":true,
+             "from":"08:00:03","to":"08:00:06"}
+        ]
+    });
+    let mut w = World::from_json(&spec.to_string()).unwrap();
+    w.run_to_end();
+    let results = w.evaluate();
+    assert!(!w.fid.pairs.is_empty());
+    assert!(results[0].pass && results[0].event_s == Some(2.));
+    assert!(!results[1].pass && results[1].event_s == Some(4.));
+}
+
+#[test]
 fn a_previous_contact_does_not_mask_a_continuing_or_later_fight() {
     let mut w = scenario(json!([
         {"id":"during","kind":"contact","command":"army","never":true,"from":"08:00:11","to":"08:00:20"},

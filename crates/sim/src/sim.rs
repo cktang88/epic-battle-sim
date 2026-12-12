@@ -22,7 +22,7 @@ fn sample_at<T: Copy>(times: &[f32], samples: &[Option<T>], at: f32, lerp: impl 
 }
 
 impl History {
-    // Select the same recorded minute for both parts, even when scoring an
+    // Select the same recorded tick for both parts, even when scoring an
     // earlier checkpoint after a battle has ended.
     fn loss_at(i: usize, count: Option<&str>, casualties: &[f32], killed: &[f32], captured: &[f32]) -> f32 {
         let sample = |series: &[f32]| series.get(i).copied().unwrap_or(0.0);
@@ -65,6 +65,7 @@ impl World {
         // and positions measure the armies as drawn up, not a minute into their first moves
         if self.tick == 0 && self.hist.t.is_empty() {
             self.record();
+            self.record_due_counts();
         }
         self.t += self.dt;
         self.tick += 1;
@@ -171,6 +172,7 @@ impl World {
         if self.t >= self.duration {
             self.finish();
         }
+        self.record_due_counts();
     }
 
     /// Run for `secs` of simulated time (fast-forward).
@@ -286,16 +288,44 @@ impl World {
         self.cmds[c].leader.as_ref().filter(|l| l.alive && !l.fled && l.pos != V2::ZERO).map(|l| l.pos)
     }
 
-    fn record(&mut self) {
-        self.hist.t.push(self.t);
+    // Counts jump on individual ticks. Before advancing past a requested
+    // time, keep the last completed tick. Leave the contact buckets, rout
+    // samples, and position interpolation on the original history clock.
+    fn record_due_counts(&mut self) {
+        while self.hist.pending_counts.last().is_some_and(|&t| t < self.t + self.dt) {
+            self.hist.pending_counts.pop();
+            if self.hist.count_t.last() != Some(&self.t) {
+                self.record_counts();
+            }
+        }
+    }
+
+    fn record_counts(&mut self) {
+        self.hist.count_t.push(self.t);
         for c in 0..self.cmds.len() {
             let l = self.cmd_losses(c);
-            let r = self.cmd_routing_frac(c);
             self.hist.cmd_losses[c].push(l);
-            self.hist.cmd_routing[c].push(r);
             let (k, cp) = self.cmds[c].all_elements.iter().fold((0.0, 0.0), |a, &e| (a.0 + self.els[e].killed, a.1 + self.els[e].captured));
             self.hist.cmd_killed[c].push(k);
             self.hist.cmd_captured[c].push(cp);
+            let on: f32 = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].active()).map(|&e| self.els[e].men).sum();
+            self.hist.cmd_on_field[c].push(on / self.cmds[c].men0.max(1.0));
+        }
+        for s in 0..self.sides.len() {
+            let l = self.side_losses(s as u8);
+            self.hist.side_losses[s].push(l);
+            let (k, c) = self.els.iter().filter(|e| e.side as usize == s).fold((0.0, 0.0), |a, e| (a.0 + e.killed, a.1 + e.captured));
+            self.hist.side_killed[s].push(k);
+            self.hist.side_captured[s].push(c);
+        }
+    }
+
+    fn record(&mut self) {
+        self.record_counts();
+        self.hist.t.push(self.t);
+        for c in 0..self.cmds.len() {
+            let r = self.cmd_routing_frac(c);
+            self.hist.cmd_routing[c].push(r);
             let centre = self.recorded_position(c);
             self.hist.cmd_pos[c].push(centre);
             let disp = self.cmd_disposition(c);
@@ -304,8 +334,6 @@ impl World {
             self.hist.leader_pos[c].push(lp);
             let (fled, rear0) = self.cmds[c].all_elements.iter().fold((0.0f32, 0.0f32), |a, &e| (a.0 + self.els[e].rear_fled, a.1 + self.els[e].rear0.max(self.els[e].rear_men + self.els[e].rear_fled)));
             self.hist.cmd_rear_shed[c].push(if rear0 > 0.0 { fled / rear0 } else { 0.0 });
-            let on: f32 = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].active()).map(|&e| self.els[e].men).sum();
-            self.hist.cmd_on_field[c].push(on / self.cmds[c].men0.max(1.0));
             if self.hist.cmd_contact_t[c].is_none() && self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any) {
                 self.hist.cmd_contact_t[c] = Some(self.t);
                 if crate::dbg_env("BSIM_DEBUG_CONTACT").is_some() { for &e in &self.cmds[c].all_elements { if self.els[e].melee_any { let o = self.els[e].contacts[0].0 as usize; eprintln!("contact t={:.0} {} <-> {} ({:?}/{:?})", self.t, self.els[e].name, self.els[o].name, self.els[o].state, self.els[o].act); } } }
@@ -316,12 +344,7 @@ impl World {
             self.hist.zone_owner[z].push(o);
         }
         for s in 0..self.sides.len() {
-            let l = self.side_losses(s as u8);
             let p: f32 = self.els.iter().filter(|e| e.side as usize == s && e.fighting()).map(|e| e.men).sum();
-            self.hist.side_losses[s].push(l);
-            let (k, c) = self.els.iter().filter(|e| e.side as usize == s).fold((0.0, 0.0), |a, e| (a.0 + e.killed, a.1 + e.captured));
-            self.hist.side_killed[s].push(k);
-            self.hist.side_captured[s].push(c);
             self.hist.side_present[s].push(p);
         }
     }
@@ -455,9 +478,15 @@ impl World {
         self.historical_position(c, t, false)
     }
 
-    fn minute_index(&self, t: f32) -> usize {
-        let idx = self.hist.t.iter().position(|&x| x >= t - 1.0).unwrap_or(self.hist.t.len().saturating_sub(1));
-        idx.min(self.hist.t.len().saturating_sub(1))
+    fn count_index(&self, at: &Option<String>) -> Option<usize> {
+        // Manually supplied minute histories can share the regular clock.
+        let times = if self.hist.count_t.is_empty() { &self.hist.t } else { &self.hist.count_t };
+        let Some(clock) = at else { return times.len().checked_sub(1) };
+        let t = self.parse_t(clock);
+        if t > self.t.max(*times.last()?) {
+            return None;
+        }
+        times.partition_point(|&x| x <= t).checked_sub(1)
     }
 
     fn side_idx(&self, id: &str) -> Option<usize> {
@@ -473,6 +502,10 @@ impl World {
             let mut measured = String::new();
             let mut event_s = None;
             let mut comps: Vec<(String, f32)> = Vec::new();
+            let count_index = match &cp.test {
+                CheckTest::Losses { at, .. } | CheckTest::LossRatio { at, .. } | CheckTest::OnField { at, .. } => self.count_index(at),
+                _ => None,
+            };
             let (pass, value) = match &cp.test {
                 CheckTest::Winner { side } => {
                     let si = self.side_idx(side);
@@ -516,8 +549,12 @@ impl World {
                         _ => (false, -1.0),
                     }
                 }
-                CheckTest::Losses { side, command, min, max, at, absolute, count } => {
-                    let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                CheckTest::Losses { .. } | CheckTest::LossRatio { .. } | CheckTest::OnField { .. } if count_index.is_none() => {
+                    measured = "no count observation at the requested time".into();
+                    (false, -1.0)
+                }
+                CheckTest::Losses { side, command, min, max, absolute, count, .. } => {
+                    let i = count_index.unwrap();
                     let (l, base) = if let Some(s) = side {
                         let si = self.side_idx(s).unwrap_or(0);
                         (self.hist.side_loss_at(si, i, count.as_deref()), self.sides[si].men0)
@@ -530,8 +567,8 @@ impl World {
                     let v = if *absolute { l } else { l / base.max(1.0) };
                     (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
                 }
-                CheckTest::LossRatio { a, b, min, max, at, count } => {
-                    let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                CheckTest::LossRatio { a, b, min, max, count, .. } => {
+                    let i = count_index.unwrap();
                     // a side id, or else a command id (micro tests comparing two bodies of one side)
                     let loss = |k: &str| match self.side_idx(k) {
                         Some(s) => self.hist.side_loss_at(s, i, count.as_deref()),
@@ -704,9 +741,9 @@ impl World {
                     let v = self.hist.cmd_rear_shed[ci].get(i).copied().unwrap_or(0.0);
                     (v >= *min, v)
                 }
-                CheckTest::OnField { command, at, max } => {
+                CheckTest::OnField { command, max, .. } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
-                    let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
+                    let i = count_index.unwrap();
                     let v = self.hist.cmd_on_field[ci].get(i).copied().unwrap_or(0.0);
                     (v <= *max, v)
                 }
@@ -828,6 +865,7 @@ impl World {
             off / 1800.0
         };
         match test {
+            CheckTest::Losses { .. } | CheckTest::LossRatio { .. } | CheckTest::OnField { .. } if value < 0.0 => NO_CREDIT,
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
             CheckTest::Winner { .. } => NO_CREDIT,
