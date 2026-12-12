@@ -1468,6 +1468,7 @@
   {"id": "k_thebans_yield", "grade": "B", "kind": "engagement", "a": "thebans", "b": "persians", "state": "not_engaged", "from": "10:40", "to": "12:00", "sd": 20, "desc": "The Thebans separate from the Greeks as these hurry to the hillock and go over 'with hands held out' (Hdt 7.233 [V]): no fighting after that."}
  ],
  "grading": {
+  "outcome_checks": ["spartans_killed", "thespians_killed"],
   "objective": 3,
   "event": 3,
   "losses": 0.857142857,

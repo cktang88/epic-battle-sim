@@ -1926,6 +1926,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["zm_car_killed", "zm_rom_killed"],
   "objective": 3,
   "event": 1,
   "losses": 2,

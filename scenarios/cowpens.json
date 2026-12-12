@@ -1415,6 +1415,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["cp_br_captured", "cp_br_killed"],
   "objective": 3,
   "event": 2,
   "losses": 2,

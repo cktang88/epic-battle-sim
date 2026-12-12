@@ -10631,6 +10631,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["fr_casualties", "wellington_casualties"],
   "objective": 3,
   "position": 2,
   "event": 2,

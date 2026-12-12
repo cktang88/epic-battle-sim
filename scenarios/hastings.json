@@ -1980,6 +1980,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["en_losses", "nm_losses"],
   "objective": 3,
   "event": 2,
   "losses": 1,

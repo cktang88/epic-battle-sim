@@ -896,6 +896,7 @@
   {"id": "k_no_camp_fight", "grade": "B", "kind": "engagement", "a": ["theban_column", "sacred_band"], "b": "spartan_army", "state": "not_engaged", "from": "14:30", "to": "16:00", "sd": 15, "desc": "The Lacedaemonians cross the trench and ground arms at the spot they set out from; the fight is over (Xen. 6.4.14-15 [V]). No contact at the camp. Window: design, after the withdrawal (lc_d4 at 14:30)."}
  ],
  "grading": {
+  "outcome_checks": ["lacedaemonian_wing_dead"],
   "objective": 3,
   "event": 1,
   "losses": 2,

@@ -9518,6 +9518,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["loss_allies", "loss_french"],
   "objective": 3,
   "event": 2,
   "losses": 2,

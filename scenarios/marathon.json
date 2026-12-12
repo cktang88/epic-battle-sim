@@ -929,6 +929,7 @@
   {"id": "k_pursuit_sea", "grade": "B", "kind": "engagement", "a": "greek_army", "b": "persian_army", "state": "engaged", "from": "08:40", "to": "09:15", "sd": 20, "desc": "The Greeks follow the Persians to the sea 'hewing them down', call for fire and take seven ships (Hdt 6.113-115 [V]). Contact with fugitives counts. Window: design, after the centre's defeat."}
  ],
  "grading": {
+  "outcome_checks": ["mar_greek_killed"],
   "objective": 3,
   "event": 2,
   "losses": 3,

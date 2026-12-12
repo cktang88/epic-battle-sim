@@ -2784,6 +2784,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["per_losses", "mac_losses_abs"],
   "objective": 3,
   "event": 2,
   "losses": 1,

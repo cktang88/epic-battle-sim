@@ -1817,6 +1817,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["pyd_mac_killed"],
   "objective": 3,
   "position": 1,
   "event": 2,

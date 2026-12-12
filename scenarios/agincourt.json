@@ -1852,6 +1852,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["fr_killed_total"],
   "objective": 3,
   "event": 2,
   "losses": 2,
