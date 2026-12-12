@@ -279,7 +279,13 @@ impl World {
     /// (no_pursue_k) The body's command is under an order that explicitly forbids pursuit
     /// (`"pursue": false`, as distinct from an order that says nothing).
     pub fn told_not_to_pursue(&self, ei: usize) -> bool {
-        self.tun.no_pursue_k > 0.0 && self.cmds[self.els[ei].cmd].order.as_ref().and_then(|o| o.spec.pursue) == Some(false)
+        let cmd = &self.cmds[self.els[ei].cmd];
+        self.tun.no_pursue_k > 0.0 && cmd.order.is_some() && cmd.distributed_pursue == Some(false)
+    }
+
+    fn leave_beaten_foe(&self, tc: usize, kind: crate::scenario::OrderKind, pursue: Option<bool>) -> bool {
+        self.tun.no_pursue_k > 0.0 && pursue == Some(false)
+            && kind == crate::scenario::OrderKind::Attack && self.cmd_fled_frac(tc) >= 0.5
     }
 
     /// (no_pursue_k) Command `c` is under an order not to pursue, and the enemy command it was sent
@@ -290,12 +296,9 @@ impl World {
             return false;
         }
         let Some(o) = self.cmds[c].order.as_ref() else { return false };
-        if o.spec.pursue != Some(false) || o.spec.kind != crate::scenario::OrderKind::Attack {
-            return false;
-        }
         let Some(crate::scenario::Target::Named(n)) = o.spec.target.as_ref() else { return false };
         match self.cmd_ix.get(n) {
-            Some(&tc) if self.cmds[tc].side != self.cmds[c].side => self.cmd_fled_frac(tc) >= 0.5,
+            Some(&tc) if self.cmds[tc].side != self.cmds[c].side => self.leave_beaten_foe(tc, o.spec.kind, o.spec.pursue),
             _ => false,
         }
     }
@@ -3763,7 +3766,7 @@ impl World {
             return false;
         }
         // the commander's own order to pursue (`pursue: true`), not a doctrine's follow-up
-        if self.cmds[e.cmd].order.as_ref().and_then(|o| o.spec.pursue) != Some(true) {
+        if self.cmds[e.cmd].order.is_none() || self.cmds[e.cmd].distributed_pursue != Some(true) {
             return false;
         }
         let Some(t) = e.charge else { return false };
@@ -3882,13 +3885,11 @@ impl World {
     /// The nearest fighting element of the enemy command this element's command was ordered to
     /// attack by name, within `range` m.
     fn ordered_target_el(&self, i: usize, range: f32) -> Option<usize> {
-        let c = self.els[i].cmd;
-        let order = self.cmds[c].order.as_ref()?;
-        let crate::scenario::Target::Named(name) = order.spec.target.as_ref()? else { return None };
-        if self.foe_beaten_off(c) {
+        let cmd = &self.cmds[self.els[i].cmd];
+        let (tc, kind) = cmd.distributed_foe?;
+        if cmd.order.is_none() || self.leave_beaten_foe(tc, kind, cmd.distributed_pursue) {
             return None;
         }
-        let tc = *self.cmd_ix.get(name)?;
         let pos = self.els[i].pos;
         self.cmds[tc]
             .all_elements

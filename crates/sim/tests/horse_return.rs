@@ -103,6 +103,81 @@ fn only_rallied_horse_wait_for_a_fresh_attack_order() {
 }
 
 #[test]
+fn a_named_attack_changes_quarry_only_when_distributed() {
+    use battlesim::scenario::{OrderKind, OrderSpec, Target};
+
+    let mut w = world(1.0, 1.0);
+    let c = w.cmd_ix["whorse"];
+    let old = w.cmd_ix["ehorse"];
+    let new = w.cmd_ix["efoot"];
+    let i = w.cmds[c].elements[0];
+    // Both enemies are beyond ordinary engagement range but close enough
+    // to ride for by name. Neither is a local threat forcing the choice.
+    for &j in &w.cmds[old].elements {
+        w.els[j].pos.x += 700.;
+    }
+    w.step();
+    let selected = |w: &battlesim::World| w.els[i].eng_tgt.map(|j| w.els[j as usize].cmd);
+    assert_eq!(selected(&w), Some(old));
+
+    // Replacements can themselves be superseded before distribution.
+    for kind in [OrderKind::Attack, OrderKind::Hold, OrderKind::Attack] {
+        let target = (kind == OrderKind::Attack).then(|| Target::Named("efoot".into()));
+        w.set_order(c, OrderSpec { kind, target, pursue: Some(false), ..Default::default() }, false);
+        w.step();
+        assert!(!w.cmds[c].order.as_ref().unwrap().distributed);
+        assert!(!w.told_not_to_pursue(i));
+        assert_eq!(selected(&w), Some(old));
+    }
+    w.t = w.cmds[c].order.as_ref().unwrap().ready_t;
+    w.step();
+    assert!(w.cmds[c].order.as_ref().unwrap().distributed);
+    assert!(w.told_not_to_pursue(i));
+    assert_eq!(selected(&w), Some(new));
+
+    // A fresh order to pursue cannot lift a prohibition early either.
+    w.set_order(c, OrderSpec { kind: OrderKind::Hold, ..Default::default() }, false);
+    assert!(w.told_not_to_pursue(i));
+    w.t = w.cmds[c].order.as_ref().unwrap().ready_t;
+    w.execute_orders();
+    assert!(!w.told_not_to_pursue(i));
+}
+
+#[test]
+fn recalling_a_wing_does_not_send_it_straight_at_the_foot_before_the_route_arrives() {
+    use battlesim::world::MState;
+
+    let mut w = world(1.0, 1.0);
+    let c = w.cmd_ix["whorse"];
+    let i = w.cmds[c].elements[0];
+    let foot = w.cmd_ix["efoot"];
+    let quarry = w.cmd_ix["ehorse"];
+    w.step();
+    for &j in &w.cmds[quarry].elements {
+        w.els[j].state = MState::Gone;
+        w.els[j].routed_once = true;
+    }
+    for &j in &w.cmds[foot].elements {
+        w.els[j].melee_any = true;
+    }
+    w.cmds[c].pursued = true;
+    w.tick = 5;
+    w.t = 10.;
+    w.recall_pursuit();
+    let o = w.cmds[c].order.as_ref().unwrap();
+    let ready = o.ready_t;
+    assert!(ready > w.t && !o.distributed && !o.spec.via.is_empty());
+    w.step();
+    assert!(w.els[i].via.is_empty());
+    assert_eq!(w.els[i].eng_tgt, None, "the riders cannot know the new target yet");
+    w.t = ready;
+    w.step();
+    assert!(w.cmds[c].order.as_ref().unwrap().distributed);
+    assert!(!w.els[i].via.is_empty());
+    assert_eq!(w.els[i].eng_tgt, None, "follow the rear approach first");
+}
+
+#[test]
 fn recall_comes_on_the_rear() {
     let off = run(1.0, 0.0);
     let on = run(1.0, 1.0);

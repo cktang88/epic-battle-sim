@@ -479,6 +479,15 @@ impl World {
             Some(l) if route_col && spec.facing.is_none() && (target - V2::new(l[0], l[1])).len() > 1.0 => (target - V2::new(l[0], l[1])).bearing(),
             _ => facing,
         };
+        // Keep the riders' target in step with the slots and waypoints
+        // they receive, even if several orders replace one another in transit.
+        self.cmds[c].distributed_foe = match &spec.target {
+            Some(Target::Named(n)) => self.cmd_ix.get(n).copied()
+                .filter(|&k| self.cmds[k].side != self.cmds[c].side)
+                .map(|k| (k, spec.kind)),
+            _ => None,
+        };
+        self.cmds[c].distributed_pursue = spec.pursue;
         {
             let o = self.cmds[c].order.as_mut().unwrap();
             o.distributed = true;

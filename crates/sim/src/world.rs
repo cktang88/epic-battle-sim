@@ -630,6 +630,10 @@ pub struct Command {
     /// The command's own refuge (CommandSpec::refuge), in place of the side's.
     pub refuge: Option<(V2, f32, bool)>,
     pub order: Option<ActiveOrder>,
+    /// The enemy command and pursuit instruction actually given to the
+    /// line. A replacement order may still be with the leader.
+    pub distributed_foe: Option<(usize, OrderKind)>,
+    pub distributed_pursue: Option<bool>,
     pub inbox: Vec<Message>,
     pub arrive_t: Option<f32>,
     /// Arrival also waits for this condition (CommandSpec::arrive_when).
@@ -1291,6 +1295,8 @@ impl World {
             doctrine,
             refuge: c.refuge.as_ref().map(|r| (V2::new(r.at[0], r.at[1]), r.radius, r.embark)),
             order: None,
+            distributed_foe: None,
+            distributed_pursue: None,
             inbox: vec![],
             arrive_t,
             arrive_when: c.arrive_when.clone(),
