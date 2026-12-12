@@ -3119,6 +3119,22 @@ impl World {
         if !left {
             return;
         }
+        // A neighbour wheeling to meet an attack no longer qualifies as
+        // an aligned destination above. Its men still occupy the line.
+        // Test the strip swept by a sidestep before ordering it, even if
+        // some other body really has vacated its original station.
+        let sweep = Obb {
+            c: pos + right * (dir * excess * 0.5),
+            right, fwd, hw: (width + excess) * 0.5, hd: depth * 0.5,
+        };
+        for &k in &nb {
+            let k = k as usize;
+            let o = &self.els[k];
+            if k != i && o.side == side && o.fighting() && self.formed_body(k)
+                && (o.pos - pos).dot(right) * dir > 0.0 && sweep.gap(&self.obb_of(k)) < -0.01 {
+                return;
+            }
+        }
         let e = &mut self.els[i];
         e.goal = pos + right * (dir * excess);
         e.closing = true;
