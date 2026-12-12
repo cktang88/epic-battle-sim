@@ -852,6 +852,10 @@ impl World {
                     // (resupply) not the bodies gone back to the carts for arrows
                     let supplying = self.resupply_due(*e);
                     let el = &mut self.els[*e];
+                    if el.repulsed {
+                        el.slot = slot;
+                        continue;
+                    }
                     let shadowing = spec.kind == OrderKind::Shadow && matches!(el.mode, Mode::Move | Mode::Hold);
                     if shadowing {
                         el.mode = Mode::Move;
@@ -942,6 +946,13 @@ impl World {
             return;
         }
         e.order_t = self.t;
+        // Rejoin will apply the standing order once the unit has re-formed.
+        // Replacing the live recoil goal with the new station can send the
+        // retreat back at the enemy or declare it complete in hand contact.
+        if e.repulsed && spec.kind != OrderKind::Surrender {
+            e.slot = slot;
+            return;
+        }
         e.goal = slot;
         e.goal_facing = facing;
         e.axis = facing;

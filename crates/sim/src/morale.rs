@@ -206,11 +206,31 @@ impl World {
                 Some(e.pos + away * (tun.rally_clear_m - d).max(0.0))
             })
             .collect();
-        // (repulse_k) a body falling back is caught when an enemy has come after it into hand contact
+        // A pursuer catches a beaten assault in hand contact. Once clear of
+        // the original fight, the recoil can also run into a standing enemy
+        // across its way (Cowpens, 7th Foot). Check the withdrawal step so
+        // a brush along a flank or contact opening behind it stays harmless.
         let repulse_caught: Vec<bool> = (0..n)
             .map(|i| {
                 let e = &self.els[i];
-                e.repulsed && e.melee_any && e.contacts.iter().any(|c| { let o = &self.els[c.0 as usize]; o.mode != Mode::Hold || matches!(o.act, Act::Charging | Act::Pursuing) })
+                if !e.repulsed || !e.melee_any {
+                    return false;
+                }
+                if e.contacts.iter().any(|&(j, _)| {
+                    let o = &self.els[j as usize];
+                    o.mode != Mode::Hold || matches!(o.act, Act::Charging | Act::Pursuing)
+                }) {
+                    return true;
+                }
+                if !e.repulse_clear || e.mode != Mode::Withdraw {
+                    return false;
+                }
+                let dir = (e.goal - e.pos).norm();
+                let (step, friend) = self.clear_step(i, e.pos, dir, 0.5, false, false);
+                step < 0.05 && !friend && e.contacts.iter().any(|&(j, _)| {
+                    let j = j as usize;
+                    self.els[j].fighting() && self.obb_of(i).gap_axis(&self.obb_of(j)).1.dot(dir) < -1e-3
+                })
             })
             .collect();
         self.deliver_news();
@@ -752,10 +772,12 @@ impl World {
             if e.feigning {
                 // feigned flight: looks like a rout but is under control
                 if e.repulsed {
+                    e.repulse_clear |= e.contacts.is_empty();
                     // (repulse_k) caught in hand contact on the way back: the recoil becomes a rout
                     if repulse_caught[i] {
                         e.feigning = false;
                         e.repulsed = false;
+                        e.repulse_clear = false;
                         new_routs.push(i);
                     } else if no_room[i] && e.pos.dist(e.goal) < 20.0 {
                         // standing on a formed friend's ground: no room to re-form, so step on back
@@ -765,6 +787,7 @@ impl World {
                         let mut rng = crate::rng::Rng::stream(self.seed, i as u64 ^ 0xA12, self.tick);
                         e.feigning = false;
                         e.repulsed = false;
+                        e.repulse_clear = false;
                         e.state = MState::Rallying;
                         e.rally_left = rng.range(120.0, 300.0);
                         e.morale = e.morale.max(tun.th_waver + 0.05);
@@ -804,6 +827,7 @@ impl World {
                     e.state = MState::Routing;
                     e.feigning = true;
                     e.repulsed = true;
+                    e.repulse_clear = e.contacts.is_empty();
                     e.rout_t = self.t;
                     e.routs += 1;
                     e.charge = None;

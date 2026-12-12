@@ -49,6 +49,38 @@ fn beaten_foot_opens_the_rally_gap_across_the_front() {
 }
 
 #[test]
+fn a_replacement_order_waits_for_the_recoil_to_end() {
+    use battlesim::{geom::V2, scenario::{OrderKind, OrderSpec, Target}, world::MState};
+    let mut w = assault(0.0, 0.9, 0.5);
+    w.morale_phase();
+    let goal = w.els[0].goal;
+    assert!(w.els[0].repulsed);
+    w.t += w.dt;
+    w.set_order(w.els[0].cmd, OrderSpec {
+        kind: OrderKind::Attack,
+        target: Some(Target::Pos([1200.0, 500.0])),
+        via: vec![[1150.0, 750.0]],
+        ..Default::default()
+    }, true);
+    w.execute_orders();
+    let e = &w.els[0];
+    assert_eq!(e.goal, goal);
+    assert_eq!(e.mode, Mode::Withdraw);
+    assert!(e.via.is_empty());
+    assert!(e.slot.dist(V2::new(1200.0, 500.0)) < 0.01);
+    w.els[0].pos = goal;
+    w.rebuild_grid();
+    w.perceive();
+    w.morale_phase();
+    assert_eq!(w.els[0].state, MState::Rallying);
+    w.els[0].state = MState::Steady;
+    w.rejoin_order(0);
+    assert_eq!(w.els[0].mode, Mode::Attack);
+    assert_eq!(w.els[0].goal, w.els[0].slot);
+    assert_eq!(w.els[0].via.front(), Some(&V2::new(1150.0, 750.0)));
+}
+
+#[test]
 fn an_attacking_enemy_still_precludes_a_controlled_recoil() {
     let mut w = assault(0.0, 0.9, 0.5);
     w.els[1].mode = Mode::Attack;
