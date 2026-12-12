@@ -26,7 +26,7 @@ function trace(speed, delayed, inspect) {
       reply = null;
     }
     if (inspect && !reply && i % 5 === 0) receive({ ...current, inspect: { index: 1 } });
-    const view = motion.sample(clock.previous, current, clock.pending / clock.dt, 26, 8);
+    const view = motion.sample(clock.previous, current, clock.fraction(current.t), 26, 8);
     const x = view.R[26];
     assert.equal(view.L[0], x);
     assert.equal(view.L[5], 1);
@@ -60,3 +60,43 @@ for (const speed of [60, 100]) {
     if (speed === 60) assert.deepEqual(delayed, steady);
   });
 }
+
+// Even a fast worker can receive two ticks at once near a refresh boundary.
+// The 19/21 ms case at 100× used to alternate a four-second jump with a stop.
+for (const [speed, hz] of [[60, 30], [100, 50], [100, 24], [300, 60]]) {
+  test(`${speed}× at ${hz} Hz keeps one tick of visual delay across short batches`, () => {
+    for (const sign of [-1, 1]) {
+      const clock = new PlaybackClock(2), motion = new Motion();
+      let current = frame(0), elapsed = 0;
+      for (let i = 0; i < 80; i++) {
+        const view = motion.sample(clock.previous, current, clock.fraction(current.t), 26, 8);
+        const expected = Math.max(0, elapsed * speed / 1000 - clock.dt);
+        assert.ok(Math.abs(view.R[26] - expected) < 0.00005, `frame ${i}, ${view.R[26]} vs ${expected}`);
+        assert.equal(view.D[0], view.R[26]);
+        assert.equal(view.L[0], view.R[26]);
+        const interval = 1000 / hz + (i % 2 ? sign : -sign);
+        elapsed += interval;
+        clock.accrue(interval, speed);
+        const ticks = clock.take();
+        if (!ticks) continue;
+        const next = frame(current.t + ticks * clock.dt);
+        clock.received(current, next, true);
+        current = next;
+      }
+    }
+  });
+}
+
+test('long stalls and explicit jumps snap, late short batches never extrapolate', () => {
+  const clock = new PlaybackClock(2);
+  clock.received(frame(0), frame(6), true);
+  assert.ok(Math.abs(clock.fraction(6) - 2 / 3) < 1e-8);
+  clock.accrue(85, 100);
+  assert.equal(clock.fraction(6), 1);
+  assert.equal(clock.take(), 4);
+  clock.received(frame(6), frame(14), true);
+  assert.equal(clock.previous, null);
+  clock.received(frame(14), { ...frame(18), trail: [] }, true);
+  assert.equal(clock.previous, null);
+  assert.equal(clock.fraction(18), 1);
+});

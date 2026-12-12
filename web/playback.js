@@ -26,13 +26,23 @@ export class PlaybackClock {
   received(before, frame, playing) {
     if (!playing || frame.trail) this.previous = null;
     else if (before.t !== frame.t) {
-      this.previous = frame.t - before.t === this.dt ? before : null;
+      // A near-threshold display interval can deliver two ticks together
+      // followed by none. Keep a pair for short batches, snap after stalls.
+      const span = frame.t - before.t;
+      this.previous = span > 0 && span <= 3 * this.dt && span % this.dt === 0 ? before : null;
     }
     // Same-time inspection or zoom updates keep the current motion phase.
   }
+
+  // Stay one tick behind the clock regardless of the last request size.
+  // Waiting for a worker can spend the whole delay. Stop at the latest pose.
+  fraction(t) {
+    if (!this.previous) return 1;
+    return Math.min(1, 1 + (this.pending - this.dt) / (t - this.previous.t));
+  }
 }
 
-// Render a fraction of the way between two *completed* ticks. Never predict
+// Render a fraction of the way between two completed snapshots. Never predict
 // through a collision or write back to either authoritative state. Coordinates
 // and bearing are the only continuous fields shared by all three buffers.
 function pose(out, now, prev, at, before, fraction) {

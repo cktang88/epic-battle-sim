@@ -135,7 +135,7 @@ for (const speed of [60, 100]) {
     const snapshot = t => ({ t, R: Float32Array.of(t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1), L: new Float32Array() });
     let now = snapshot(0);
     for (let i = 0; i < 120; i++) {
-      const display = motion.sample(clock.previous, now, clock.pending / clock.dt, 12, 8);
+      const display = motion.sample(clock.previous, now, clock.fraction(now.t), 12, 8);
       assert.ok(Math.abs(display.R[0] - display.t) < 1e-5);
       assert.ok(Math.abs(display.t - Math.max(0, i * speed / 60 - clock.dt)) < 1e-6);
       clock.accrue(1000 / 60, speed);

@@ -419,7 +419,7 @@ function draw() {
   const start = meter && performance.now();
   frames.drawn();
   const figureStep = !wantFigures() ? 0 : cam.s >= Z_CLOSE ? 1 : rankStep(cam.s);
-  shown = motion.sample(clock.previous, snapshot, clock.pending / meta.dt, stride, cellStride, figureStep);
+  shown = motion.sample(clock.previous, snapshot, clock.fraction(snapshot.t), stride, cellStride, figureStep);
   const { R, L } = shown;
   const n = meta.els.length, LS = cellStride, ln = L.length / LS;
   const cellRange = [];
@@ -1104,7 +1104,7 @@ app.ticker.add(tk => {
   }
   // Sample the phase from the request frame. Including another display
   // interval before sampling would skip most intermediate poses at 100×.
-  if (clock.previous && (clock.pending >= meta.dt || elapsedMS * speed >= 1000 * meta.dt)) {
+  if (clock.previous && clock.pending >= meta.dt) {
     clock.previous = null;
     frames.invalidate();
   }
