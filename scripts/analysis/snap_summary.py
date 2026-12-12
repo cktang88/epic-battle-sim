@@ -5,8 +5,9 @@ usage: snap_summary.py FILE [--every MIN] [--cmd SUBSTR] [--els]
   every MIN  rows every MIN minutes (default 5)
   --cmd      only commands whose id contains SUBSTR
   --els      also print each element (pos, men, morale, cohesion, state, contacts)
-Per command and time: centroid (x,y), men left / at start, mean morale M and cohesion C, how many
-elements are formed / in contact / routing, plus the battle's events in order and the final checkpoints.
+Each command row shows centroid (x,y), men left / at start, mean morale M and cohesion C,
+and element counts for contact, rout and surrender. Dashes mark averages with no men left.
+The summary also includes events in order and the final checkpoints.
 """
 import json, sys
 from collections import defaultdict
@@ -29,7 +30,7 @@ men0 = defaultdict(float)
 if snaps:
     for e in snaps[0]['els']:
         men0[e['c']] += e['m']
-ROUT = ('Routing', 'Fleeing', 'Rout', 'Broken', 'Surrendered')
+ROUT = ('Routing', 'Fleeing', 'Rout', 'Broken')
 last = -1e9
 evi = 0
 for s in snaps:
@@ -48,15 +49,18 @@ for s in snaps:
     for (side, c), es in sorted(by.items()):
         if cmdf and cmdf not in c:
             continue
-        m = sum(e['m'] for e in es) or 1
-        cx = sum(e['x'] * e['m'] for e in es) / m
-        cy = sum(e['y'] * e['m'] for e in es) / m
-        M = sum(e['M'] * e['m'] for e in es) / m
-        C = sum(e['C'] * e['m'] for e in es) / m
-        rout = sum(1 for e in es if any(k in e['st'] for k in ROUT))
+        m = sum(e['m'] for e in es)
+        if m:
+            cx, cy, morale, cohesion = (sum(e[k] * e['m'] for e in es) / m for k in ('x', 'y', 'M', 'C'))
+            centre = f"({cx:5.0f},{cy:5.0f})"
+            means = f"M {morale:.2f} C {cohesion:.2f}"
+        else:
+            centre, means = "(    -,    -)", "M    - C    -"
+        rout = sum(e['st'] in ROUT for e in es)
+        surrendered = sum(e['st'] == 'Surrendered' for e in es)
         cont = sum(1 for e in es if e['k'])
-        print(f"  {side:>8} {c:<24} ({cx:5.0f},{cy:5.0f}) men {m:6.0f}/{men0[c]:6.0f} M {M:.2f} C {C:.2f} "
-              f"els {len(es):2} contact {cont:2} rout {rout:2}")
+        print(f"  {side:>8} {c:<24} {centre} men {m:6.0f}/{men0[c]:6.0f} {means} "
+              f"els {len(es):2} contact {cont:2} rout {rout:2} surrendered {surrendered:2}")
         if show_els:
             for e in es:
                 print(f"      {e['n']:<40} ({e['x']:.0f},{e['y']:.0f}) f{e['f']:.0f} men {e['m']:.0f} M {e['M']} C {e['C']} "
@@ -75,4 +79,7 @@ if end:
         if sd.get('surrender_killed'):
             print(f"    killed during surrender {sd['surrender_killed']:.1f} (included in killed)")
     for cp in end['checkpoints']:
-        print(f"  [{cp['grade']}] {'PASS' if cp['pass'] else 'FAIL'} {cp['id']:<26} value={cp['value']:.3f}")
+        result = cp.get('measured') if cp['value'] < 0 else None
+        if not result:
+            result = f"value={cp['value']:.3f}"
+        print(f"  [{cp['grade']}] {'PASS' if cp['pass'] else 'FAIL'} {cp['id']:<26} {result}")
