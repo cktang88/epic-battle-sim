@@ -2076,7 +2076,7 @@ impl World {
                         // (refuge_safe_k) not into the beaten army's camp (Xen. Hell. 6.4.14)
                         if o.side != side && o.active() && o.state.fleeing() && !o.feigning && self.sides[o.side as usize].broken && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(k)) {
                             let d = o.pos.dist(pos);
-                            if d < vis && best.map(|b| d < b.1).unwrap_or(true) {
+                            if d < vis && best.map(|b| d < b.1).unwrap_or(true) && !self.shuns_quarry(i, k) {
                                 best = Some((k as u32, d));
                             }
                         }
@@ -2166,7 +2166,8 @@ impl World {
                     // (refuge_safe_k) a pursuit ends where the fugitives reach their camp: the
                     // victors do not go in after them unless sent (Xen. Hell. 6.4.14; Caesar BC 3.95,
                     // the Pompeian camp taken only when Caesar urged his men on)
-                    o.active() && o.state.fleeing() && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(t as usize))
+                    o.active() && o.state.fleeing() && !self.shuns_quarry(i, t as usize)
+                        && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(t as usize))
                 }).unwrap_or(false);
                 let far = e.pos.dist(e.pursue_origin) > self.pursuit_limit(i) || (e.army_pursuit && self.env.light <= 0.0);
                 // pursuers check before a fresh, formed enemy line (they will not run onto bayonets in disorder)
@@ -2174,9 +2175,10 @@ impl World {
                 // (pursuit_gate_k) its quarry gone (rallied, surrendered, off the field), a pursuer
                 // goes on after the next fugitive at hand as one pursuit, its distance counted from
                 // where the pursuit set out, instead of halting and setting out afresh
+                let next = e.nearest_enemy.filter(|&(j, _)| !self.shuns_quarry(i, j as usize));
                 let mut keep = keep;
                 if !keep && self.tun.pursuit_gate_k > 0.0 {
-                    if let Some((j, d)) = e.nearest_enemy {
+                    if let Some((j, d)) = next {
                         let o = &self.els[j as usize];
                         if d < LOCAL_PURSUIT_M && o.active() && o.state.fleeing() && !o.feigning && !(self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize)) {
                             keep = true;
@@ -2204,7 +2206,7 @@ impl World {
                     self.rejoin_after_pursuit(i, fresh_ahead);
                 } else {
                     // retarget nearest router
-                    if let Some((j, _)) = e.nearest_enemy {
+                    if let Some((j, _)) = next {
                         if self.els[j as usize].state.fleeing() {
                             self.els[i].charge = Some(j);
                         }
@@ -3747,6 +3749,13 @@ impl World {
         !self.told_not_to_pursue(i) && (e.pursue_ok || !never) && !self.pursuit_start_blocked(i, quarry)
     }
 
+    /// A bolting elephant still scatters horses (Polybius 15.12.2–6).
+    /// The close-threat exception in decide_attack lets them fight when
+    /// caught. It does not make the beast a quarry for voluntary pursuit.
+    fn shuns_quarry(&self, i: usize, quarry: usize) -> bool {
+        self.tun.cav_shun_eleph > 0.0 && self.els[i].kind == Kind::Cavalry && self.els[quarry].kind == Kind::Elephant
+    }
+
     /// The same limits apply whether a body sees a fugitive or breaks its
     /// own opponent just short of contact. Army pursuit has its own recall rule.
     fn pursuit_start_blocked(&self, i: usize, quarry: usize) -> bool {
@@ -3755,6 +3764,7 @@ impl World {
         // and resume the same pursuit. Nor does one retiring on orders turn.
         (e.pursue_spent && (self.tun.pursuit_anchor_k > 0.0 || self.tun.pursuit_gate_k > 0.0))
             || (self.tun.retire_k > 0.0 && matches!(e.mode, Mode::Withdraw | Mode::Leave))
+            || self.shuns_quarry(i, quarry)
             || (self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(quarry))
             || (self.tun.pursuit_gate_k > 0.0 && self.pursuit_halted(i))
             || self.pursuit_step_blocked(i, quarry, false)

@@ -155,3 +155,72 @@ fn allowance_depends_on_the_stride_and_only_applies_to_a_new_chase() {
     decide(&mut w);
     assert_ne!(w.els[0].act, Act::Pursuing);
 }
+
+fn bolting_elephant(army: bool) -> World {
+    let mut w = World::from_json(r#"{
+        "name":"Bolting elephant","libraries":["ancient"],"era":"ancient","dt":2,
+        "start":"07:00","duration_h":0.1,"map":{"width":2000,"height":2000,"cell":20},
+        "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
+        "oob":[
+            {"id":"horse","name":"Horse","side":"a","initial":{"kind":"hold","immediate":true},
+             "units":[{"type":"roman_cav","men":300,"formation":"cav_line","ranks":6,"at":[900,900],"facing":180}]},
+            {"id":"beasts","name":"Beasts","side":"b",
+             "units":[{"type":"african_elephant","men":12,"formation":"elephant_line","at":[900,950],"facing":180}]},
+            {"id":"foot","name":"Foot","side":"b",
+             "units":[{"type":"greek_hoplite","men":300,"ranks":8,"at":[1000,1050],"facing":180}]}
+        ]
+    }"#).unwrap();
+    w.execute_orders();
+    // Same pursuit roll as voluntary_pursuit_cannot_bypass_the_same_check.
+    w.seed = 16;
+    w.sides[0].pursuing = army;
+    w.sides[1].broken = army;
+    w.els[0].pursue_ok = true;
+    // A rampage uses Routing for morale but can still trample pursuers.
+    w.els[1].state = MState::Routing;
+    w.els[1].act = Act::Rampage;
+    w
+}
+
+#[test]
+fn a_bolting_elephant_does_not_draw_horse_out_of_line() {
+    for army in [false, true] {
+        for shun in [0., 100.] {
+            let mut w = bolting_elephant(army);
+            w.tun.cav_shun_eleph = shun;
+            decide(&mut w);
+            assert_eq!(w.els[0].nearest_enemy.unwrap().0, 1);
+            assert_eq!(w.els[0].act == Act::Pursuing, shun == 0., "army={army}, shun={shun}");
+            assert_eq!(w.els[0].charge == Some(1), shun == 0.);
+            assert_eq!(w.els[0].army_pursuit, army && shun == 0.);
+        }
+    }
+}
+
+#[test]
+fn pursuing_horse_do_not_switch_to_a_nearer_bolting_elephant() {
+    for shun in [0., 100.] {
+        let mut w = bolting_elephant(true);
+        w.tun.cav_shun_eleph = 100.;
+        w.els[2].state = MState::Routing;
+        w.els[2].act = Act::Fleeing;
+        // The army pursuit can choose the more distant foot.
+        decide(&mut w);
+        assert!(w.els[0].army_pursuit);
+        assert_eq!(w.els[0].charge, Some(2));
+
+        // Once under way, the chase has its own nearest-fugitive check.
+        w.tun.cav_shun_eleph = shun;
+        decide(&mut w);
+        assert_eq!(w.els[0].nearest_enemy.unwrap().0, 1);
+        assert_eq!(w.els[0].act, Act::Pursuing);
+        assert_eq!(w.els[0].charge, Some(if shun == 0. { 1 } else { 2 }));
+
+        // Losing the original quarry must not restart pursuit of the beast.
+        w.els[2].state = MState::Gone;
+        decide(&mut w);
+        assert_eq!(w.els[0].act == Act::Pursuing, shun == 0.);
+        assert_eq!(w.els[0].army_pursuit, shun == 0.);
+        assert_eq!(w.els[0].charge, if shun == 0. { Some(1) } else { None });
+    }
+}
