@@ -3,6 +3,7 @@ import { detailRegion } from './detail-region.js';
 import { createRenderSchedule } from './render-schedule.js';
 import { createUnitCues } from './unit-cues.js';
 import { PlaybackStats, describeStats } from './playback-stats.js';
+import { clearLabels } from './labels.js';
 import { createViewer, pixelRatio } from './renderer.js';
 import { connect } from './engine.js';
 import * as PIXI from './vendor/pixi.min.mjs';
@@ -355,8 +356,7 @@ async function loadScenario(path) {
     return;
   }
   $('err').style.display = 'none';
-  for (const t of labelPool.values()) t.destroy();
-  labelPool.clear();
+  clearLabels(PIXI, app.renderer, labelPool);
   clock = new PlaybackClock(meta.dt);
   setReady(true);
   // formation class per formation id: 0 fighting line/block, 1 column (march, attack, limbered), 2 square, 3 loose
