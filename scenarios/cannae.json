@@ -2392,7 +2392,7 @@
     "facing": 90,
     "pace": "quick"
    },
-   "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
+   "note": "Western Libyans wheel inward on the Roman right. From 06:50, Rome must hold the pocket or fighting Roman infantry must be less than 200 m from a unit on this wing and level with or past its front. Setting near_level_k=0 drops the alignment test. Setting sourced_k=0 replaces the infantry test with fatigue above 0.75 in any fighting unit of the Carthaginian centre.",
    "sourced_when": {
     "any": [
      {
@@ -2438,7 +2438,7 @@
     "facing": 270,
     "pace": "quick"
    },
-   "note": "Libyans wheel inward on the Roman flanks as the legions pass them [trigger: the legions have entered the pocket, or the Gallic salient is worn and giving ground (CN-4); no clock fallback]",
+   "note": "Eastern Libyans wheel inward on the Roman left. From 06:50, Rome must hold the pocket or fighting Roman infantry must be less than 200 m from a unit on this wing and level with or past its front. Setting near_level_k=0 drops the alignment test. Setting sourced_k=0 replaces the infantry test with fatigue above 0.75 in any fighting unit of the Carthaginian centre.",
    "sourced_when": {
     "any": [
      {
