@@ -31,6 +31,21 @@ def pair(checks, gains, budget=100, other_delta=0):
 
 
 class WitnessSensitivity(unittest.TestCase):
+    def test_shared_references_compare_uncapped_components_even_when_outcomes_reverse_rank(self):
+        checks = [check('a', 'line'), check('b', 'line'), check('other')]
+        variant, base = pair(checks, {'a': 0.2, 'b': 0.2}, budget=60, other_delta=-2)
+        for battle, limited in ((base, 25), (variant, 10)):
+            battle.update(weighted_fidelity=battle['fidelity'], fidelity=limited, outcome_checks=['loss'])
+        # The paired checks gain eight weighted points. Grouping cuts that
+        # gain to six, with the two-point loss in other aspects unchanged.
+        self.assertEqual(variant['weighted_fidelity'] - base['weighted_fidelity'], 6)
+        self.assertAlmostEqual(witness_sensitivity(variant, base)[0][3], 4)
+        self.assertAlmostEqual(witness_sensitivity(base, variant)[0][3], -4)
+
+        del variant['weighted_fidelity']
+        with self.assertRaisesRegex(ValueError, 'weighted_fidelity'):
+            witness_sensitivity(variant, base)
+
     def test_zama_four_wings_can_reverse_a_small_gain(self):
         wings = tuple('zd0830_rom_' + name for name in ('prin_e', 'prin_w', 'tri_e', 'tri_w'))
         checks = [check(name, 'rom_hast') for name in wings]

@@ -1,15 +1,25 @@
-"""Check how a shared spatial reference affects a paired fidelity comparison."""
+"""Check how a shared spatial reference affects uncapped weighted points."""
 from collections import defaultdict
 from math import fsum
 
 
+def _weighted_points(battle):
+    if 'weighted_fidelity' in battle:
+        return battle['weighted_fidelity']
+    if battle.get('outcome_checks'):
+        raise ValueError('shared witness analysis requires weighted_fidelity for outcome-limited reports')
+    return battle['fidelity']  # Legacy reports had no outcome ceiling.
+
+
 def witness_sensitivity(variant, base):
-    """Return (clock, witness, checkpoint IDs, variant − base points) per group.
+    """Return (clock, witness, checkpoint IDs, variant − base weighted points) per group.
 
     The caller pairs seeds, checkpoint definitions and grading. Each trial starts
     from the original battle, combining only one group. A 'between' check can
     belong to two trials. The disposition budget stays fixed even if collapsing
-    the group would take its grade evidence below six.
+    the group would take its grade evidence below six. The diagnostic uses
+    uncapped points because checkpoint means cannot recover how each seed's
+    outcome ceiling would affect the adjusted score.
     """
     groups = defaultdict(set)
     disposition = {}
@@ -47,7 +57,7 @@ def witness_sensitivity(variant, base):
         total = fsum(aspects.values())
         budget = 100 * aspects['disposition'] / total if total else 0
 
-    delta = variant['fidelity'] - base['fidelity']
+    delta = _weighted_points(variant) - _weighted_points(base)
     weights = {cid: cp['weight'] for cid, cp in disposition.items()}
     gains = {cid: weights[cid] * (cp['closeness'] - before[cid]) for cid, cp in disposition.items()}
     original = fsum(gains.values()) / fsum(weights.values())

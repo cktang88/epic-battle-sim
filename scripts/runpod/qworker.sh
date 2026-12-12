@@ -35,7 +35,13 @@ run_job() {   # $1 = job name (file in running/)
   nice $BIN eval $list --runs $R --seed0 ${S0:-0} 2>/dev/null | awk -v d=$FULLD '/^=== SUITE/{f=""} /^=== eval /{f=$NF; gsub(/[][]/,"",f)} f{print > (d "/" f ".txt")}'
   for x in $list; do k=$(basename $x .json); o=$FULLD/$(echo $x | sed 's|scenarios/||; s|/|_|g' | sed 's|\.json$||')
     [ -f $FULLD/$k.txt ] && [ $FULLD/$k.txt != $o.json.txt ] && mv $FULLD/$k.txt $o.json.txt
-    grep -o 'closeness): [0-9.]*' $o.json.txt 2>/dev/null | head -1 | sed "s|^|$x |"; done | sed 's|scenarios/||; s|closeness): ||' | sort > /workspace/res/$L.tmp
+    # Use the final score for both legacy and outcome-limited reports.
+    awk -v scenario="$x" '$1 == "BATTLE" && $2 == "FIDELITY" && $NF ~ /^[0-9]+([.][0-9]+)?%$/ {
+      sub(/%$/, "", $NF)
+      print scenario, $NF
+      exit
+    }' "$o.json.txt" 2>/dev/null
+  done | sed 's|scenarios/||' | sort > /workspace/res/$L.tmp
   mv /workspace/res/$L.tmp /workspace/res/$L.txt
   cd /; rm -rf $W/$L; ( cd /root/ebs && flock /root/ebs.lock git worktree prune )
   mv $Q/running/$name.job $Q/done/
