@@ -1321,21 +1321,22 @@ impl World {
                             rng.chance(0.55)
                         };
                         let name = l.spec.name.clone();
-                        let side = self.cmds[ci].side as i32;
+                        // The chief may command a wing, and a separate root may have its own leader.
+                        let sd = self.cmds[ci].side as usize;
+                        let chief = self.sides[sd].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci);
+                        let side = sd as i32;
                         if killed {
                             let lm = self.cmds[ci].leader.as_mut().unwrap();
                             lm.alive = false;
                             lm.killed_t = Some(self.t);
                             self.event("leader_killed", side, ci as i32, ti as i32, format!("{name} is killed!"));
-                            let shock = if self.cmds[ci].depth == 0 { 0.3 } else { 0.15 };
+                            let shock = if chief { 0.3 } else { 0.15 };
                             self.leader_lost_shock(ci, shock);
                         } else if !self.cmds[ci].leader.as_ref().unwrap().wounded {
                             self.cmds[ci].leader.as_mut().unwrap().wounded = true;
                             self.cmds[ci].leader.as_mut().unwrap().wounded_t = Some(self.t);
                             self.event("leader_wounded", side, ci as i32, ti as i32, format!("{name} is wounded"));
                             // (chief_rumour_k) the commander-in-chief seen to go down is believed dead
-                            let sd = self.cmds[ci].side as usize;
-                            let chief = self.sides[sd].root_cmd.and_then(|r| self.chief_of(r)) == Some(ci);
                             if self.tun.chief_rumour_k > 0.0 && chief && !self.sides[sd].chief_rumour {
                                 self.sides[sd].chief_rumour = true;
                                 self.event("chief_rumour", side, ci as i32, ti as i32, format!("{name} is believed dead"));
