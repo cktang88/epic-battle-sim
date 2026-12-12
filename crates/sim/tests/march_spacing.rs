@@ -152,6 +152,12 @@ fn probing_a_diagonal_march_preserves_the_free_component() {
 
 #[test]
 fn a_hold_returner_waits_for_its_station_then_resumes() {
+    for level in [0.0, 1.0, 2.0] {
+        check_station(level);
+    }
+}
+
+fn check_station(level: f32) {
     use battlesim::{
         scenario::{OrderKind, OrderSpec},
         world::Mode,
@@ -165,8 +171,10 @@ fn a_hold_returner_waits_for_its_station_then_resumes() {
     for i in [0, 1] {
         w.apply_to_element(i, &hold, station, w.els[i].facing);
     }
-    // Close the last five centimetres to the ally occupying the slot.
+    // Close the last five centimetres without compressing any cells.
+    // Start every returner with the same fully closed gap.
     march(&mut w, 0, dir);
+    w.tun.march_spacing_k = level;
     let start = w.els[0].pos;
     w.els[0].ph.p0 = start;
     assert!((3.0..w.els[0].obb().radius()).contains(&start.dist(station)));

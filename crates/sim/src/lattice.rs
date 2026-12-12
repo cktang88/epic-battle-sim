@@ -1821,7 +1821,8 @@ impl World {
     /// round them, and off impassable ground. Returns the cells' mean displacement (the achieved
     /// move: "held by a friend" is achieved < delta) and the cells' new positions. A move of the
     /// frame made outside the cells since they were last moved is carried first. Writes nothing.
-    pub(crate) fn cell_resolve(&self, i: usize, delta: V2) -> (V2, Vec<V2>) {
+    #[cfg(test)]
+    fn cell_resolve(&self, i: usize, delta: V2) -> (V2, Vec<V2>) {
         let (m, p, _) = self.resolve_displacement(i, delta, true);
         (m, p)
     }
@@ -1829,6 +1830,18 @@ impl World {
     /// A swept march also reports the friend whose cells actually
     /// limited the step. Terrain alone cannot cause a support halt.
     pub(crate) fn resolve_displacement(&self, i: usize, delta: V2, march: bool) -> (V2, Vec<V2>, Option<usize>) {
+        self.resolve_cells(i, delta, march && self.ordered_march(i))
+    }
+
+    /// Can the body as a whole advance toward its station? With a
+    /// flexible march the rear ranks can still move into a stopped
+    /// front. Their average displacement is not clearance for the line.
+    pub(crate) fn station_clear(&self, i: usize, toward: V2) -> bool {
+        let (step, _, _) = self.resolve_cells(i, toward * 0.5, true);
+        step.dot(toward) >= 0.05
+    }
+
+    fn resolve_cells(&self, i: usize, delta: V2, ordered: bool) -> (V2, Vec<V2>, Option<usize>) {
         let l = &self.lat;
         let e = &self.els[i];
         let (s0, n) = (l.start[i] as usize, l.n[i] as usize);
@@ -1844,7 +1857,6 @@ impl World {
             lo = V2::new(lo.x.min(q.x), lo.y.min(q.y));
             hi = V2::new(hi.x.max(q.x), hi.y.max(q.y));
         }
-        let ordered = march && self.ordered_march(i);
         // Sliding along a sloping face can leave the original sweep box.
         let reach = hu + hv + if ordered { delta.len().max(1.0) } else { 1.0 };
         let mid = (lo + hi) * 0.5;

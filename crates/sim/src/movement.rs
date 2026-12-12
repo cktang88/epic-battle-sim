@@ -581,7 +581,7 @@ impl World {
             // shifts behind it (Austerlitz s1, Galicia Musketeers 2/2, 09:02-09:38: Moving at
             // 0.01 m/s, an about-face every ~40 s)
             let ordered = self.ordered_march(i);
-            let station = ordered && matches!(e.mode, Mode::Move | Mode::Hold) && e.act == Act::Moving;
+            let station = matches!(e.mode, Mode::Move | Mode::Hold) && e.act == Act::Moving;
             let held_at = self.tun.via_reach_k > 0.0
                 && self.tun.unjam_k > 0.0
                 && dist >= 3.0
@@ -609,8 +609,7 @@ impl World {
                     && if station {
                         // Waiting for a slot is reversible. Last tick's speed
                         // says nothing about whether that slot is now open.
-                        let toward = to * (1.0 / dist);
-                        self.cell_resolve(i, toward * 0.5).0.dot(toward) < 0.05
+                        !self.station_clear(i, to * (1.0 / dist))
                     } else {
                         (e.phs.last_march || e.phs.last_moving)
                             && e.phs.last_net.dot(to * (1.0 / dist)) < 0.05
