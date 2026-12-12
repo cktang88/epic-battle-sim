@@ -1,11 +1,16 @@
 //! A charge can run across the army's line of retreat. At Hydaspes a
 //! withdrawing wing turned into the same opponent that it had just refused.
-use battlesim::{geom::V2, world::{Act, Mode}, World};
+use battlesim::{geom::V2, scenario::{OrderKind, OrderSpec, Target}, world::{Act, Mode}, World};
+use serde_json::{json, Value};
 
 fn approaching() -> World {
-    let mut w = World::from_json(r#"{
+    approaching_on(json!({"width":2000,"height":2000,"cell":20}))
+}
+
+fn approaching_on(map: Value) -> World {
+    let mut w = World::from_json(&json!({
         "name":"Across the front", "libraries":["ancient"], "era":"ancient",
-        "start":"08:30", "duration_h":1, "dt":2, "map":{"width":2000,"height":2000,"cell":20},
+        "start":"08:30", "duration_h":1, "dt":2, "map":map,
         "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
         "oob":[
             {"id":"wing","name":"Wing","side":"a","units":[
@@ -13,7 +18,7 @@ fn approaching() -> World {
             {"id":"centre","name":"Centre","side":"b","units":[
                 {"type":"phalangite","men":1500,"ranks":12,"facing":180,"at":[1000,1000]}]}
         ]
-    }"#).unwrap();
+    }).to_string()).unwrap();
     let b = w.els[1].obb();
     let a = w.els[0].obb();
     w.els[0].pos = b.c + V2::new(b.hw + a.hd + 12.0, 0.0);
@@ -23,6 +28,42 @@ fn approaching() -> World {
     w.els[1].mode = Mode::Hold;
     w.rebuild_grid();
     w
+}
+
+#[test]
+fn recoil_halts_short_of_the_edge_or_a_cliff_and_rejoins_after_reforming() {
+    for map in [
+        json!({"width":1200,"height":2000,"cell":20}),
+        json!({"width":2000,"height":2000,"cell":20,"features":[
+            {"terrain":"cliff","shape":"rect","c":[1210,1000],"size":[20,2000]}]}),
+    ] {
+        let mut w = approaching_on(map);
+        let c = w.els[0].cmd;
+        w.set_order(c, OrderSpec {
+            kind: OrderKind::Attack, target: Some(Target::Pos([1000., 1000.])), ..Default::default()
+        }, true);
+        w.execute_orders();
+        w.els[0].act = Act::Charging;
+        w.els[0].charge = Some(1);
+        w.els[0].walk_up = w.dt;
+        w.resolve_charges();
+        let goal = w.els[0].goal;
+        assert!(goal.x > w.els[0].pos.x && goal.x < 1200., "{goal:?}");
+        for _ in 0..150 {
+            if w.els[0].recoil_t > 0.0 { break; }
+            w.step();
+        }
+        let e = &w.els[0];
+        assert_eq!(e.mode, Mode::Hold);
+        assert!(e.pos.dist(goal) < 3.0 && e.recoil_t > w.t, "{:?}, {goal:?}", e.pos);
+        let ready = e.recoil_t;
+        for _ in 0..150 {
+            w.step();
+        }
+        assert_eq!(w.t, ready);
+        assert!(!w.els[0].recoil);
+        assert_eq!(w.els[0].mode, Mode::Attack);
+    }
 }
 
 #[test]

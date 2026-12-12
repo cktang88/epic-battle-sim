@@ -1635,17 +1635,46 @@ impl World {
         }
     }
 
+    /// Keep the short withdrawal on reachable ground. Leave room for the
+    /// movement probe (half the depth plus 3 m) so it can reach the halt
+    /// and start re-forming instead of sliding along a bank or map edge.
+    fn recoil_goal(&self, i: usize, direction: V2) -> V2 {
+        let e = &self.els[i];
+        let t = &self.terrain;
+        let look = e.depth * 0.5 + 3.0;
+        let probe = e.pos + direction * (300.0 + look);
+        let mut limit = 1.0;
+        let exiting = self.tun.map_edge_k > 0.0 && self.tun.retreat_off_k > 0.0 && self.sides[e.side as usize].broken;
+        if !exiting && !t.in_bounds(probe) {
+            let map = Obb::new(V2::new(t.width, t.height) * 0.5, 0.0, t.width, t.height);
+            limit = map.clip_segment(e.pos, probe).map_or(0.0, |(_, end)| end);
+        }
+        // A narrow obstacle can split the leg even if its endpoint is clear.
+        for (x, y) in t.traverse(e.pos, probe).into_iter().skip(1) {
+            let p = t.center_of(x, y);
+            if t.in_bounds(p) && t.move_cost(p, e.kind, false, true, self.env.wet) >= 99.0 {
+                if let Some((entry, _)) = Obb::new(p, 0.0, t.cell, t.cell).clip_segment(e.pos, probe) {
+                    limit = limit.min(entry);
+                    break;
+                }
+            }
+        }
+        let length = if limit < 1.0 { ((300.0 + look) * limit - look).max(0.0) } else { 300.0 };
+        e.pos + direction * length
+    }
+
     /// The attack's route belongs to the standing order. After milling
     /// ends, Withdraw follows the first queued turn before the local goal.
     /// Give the recoil its own path until the unit re-forms and rejoins.
     fn start_mounted_recoil(&mut self, i: usize, opponent: usize, mill: f32) -> V2 {
         let direction = self.recoil_direction(i, opponent);
+        let goal = self.recoil_goal(i, direction);
         let e = &mut self.els[i];
         e.walk_up = 0.0;
         e.charge = None;
         e.act = Act::Milling;
         e.mill_left = mill;
-        e.goal = e.pos + direction * 300.0;
+        e.goal = goal;
         e.mode = Mode::Withdraw;
         e.recoil = true;
         e.recoil_t = 0.0;
