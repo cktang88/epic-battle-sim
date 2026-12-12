@@ -67,6 +67,12 @@ for ev in events[evi:]:
 if end:
     print(f"=== end t={end['t']:.0f}s winner={end['winner']}")
     for sd in end['sides']:
-        print(f"  {sd['id']}: lost {sd['lost']:.0f}/{sd['men0']:.0f} killed {sd['killed']:.0f} broke={sd['broke']}")
+        captured = f" captured {sd['captured']:.0f}" if sd.get('captured') is not None else ''
+        print(f"  {sd['id']}: lost {sd['lost']:.0f}/{sd['men0']:.0f} killed {sd['killed']:.0f}{captured} broke={sd['broke']}")
+        surrendered = sd.get('surrendered', sd.get('surrender_captured'))
+        if surrendered is not None:
+            print(f"    surrendered {surrendered:.1f} (included in captured)")
+        if sd.get('surrender_killed'):
+            print(f"    killed during surrender {sd['surrender_killed']:.1f} (included in killed)")
     for cp in end['checkpoints']:
         print(f"  [{cp['grade']}] {'PASS' if cp['pass'] else 'FAIL'} {cp['id']:<26} value={cp['value']:.3f}")

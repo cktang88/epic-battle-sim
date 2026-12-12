@@ -34,10 +34,11 @@ else:
     from weight_audit import audit
     from witness_sensitivity import witness_sensitivity
 
-ASPECT_ORDER = ['disposition', 'contact', 'physical', 'objective', 'event', 'losses', 'leaders', 'position']
+ASPECT_ORDER = ['disposition', 'contact', 'physical', 'objective', 'event', 'losses', 'surrender', 'leaders', 'position']
 NEW_ASPECTS = {'contact', 'physical'}
 ASPECT_FIELDS = ('weight', 'weight_set', 'evidence', 'n')
 CHECK_FIELDS = ('aspect', 'grade', 'weight', 'weight_points', 'commands', 'desc', 'test')
+SIDE_MEANS = ('killed_mean', 'captured_mean', 'surrendered_mean')
 
 
 def read_any(path):
@@ -199,6 +200,11 @@ def validate_invariants(b):
         seen.add(seed)
 
 
+def has_side_means(battle):
+    sides = battle.get('sides')
+    return bool(sides) and all(side.get(k) is not None for side in sides for k in SIDE_MEANS)
+
+
 def merge_chunks(name, chunks):
     if any(not isinstance(b.get('seed0'), int) or b['seed0'] < 0 for b in chunks):
         raise ValueError(f'{name}: missing or invalid seed0, cannot check for overlapping seeds')
@@ -229,6 +235,11 @@ def merge_chunks(name, chunks):
     for b in chunks:
         wins.update(b.get('winners', {}))
     result['winners'] = dict(wins)
+    if all(has_side_means(b) for b in chunks):
+        # Means pool by run count. The side loss median cannot be pooled from chunk medians.
+        sides = group_rows(parts, 'sides', 'id')
+        result['sides'] = [dict(id=side, **{k: weighted((r[k], n) for r, n in group) for k in SIDE_MEANS})
+                           for side, group in sides.items()]
 
     aspects = group_rows(parts, 'aspects', 'aspect', ASPECT_FIELDS)
     result['aspects'] = [dict(group[0][0], **{k: weighted((r[k], n) for r, n in group)
@@ -404,6 +415,10 @@ def battle_section(b, top):
         L.append('Checks with constant closeness across these runs carry %.0f%% of the score.' % cs)
     if b.get('winners'):
         L.append('Winner counts are ' + ', '.join('%s %d' % p for p in sorted(b['winners'].items())) + '.')
+    if has_side_means(b):
+        for side in b['sides']:
+            L.append(f"Mean per run for {side['id']} was {side['killed_mean']:.1f} killed and "
+                     f"{side['captured_mean']:.1f} captured, including {side['surrendered_mean']:.1f} who surrendered.")
     if 'fidelity_score' in b:
         L.append('The grade-weighted pass rate is %.1f%%.' % b['fidelity_score'])
     L.append('')
@@ -644,20 +659,24 @@ def point_changes(base, variant, names):
         kind = (cp.get('test') or {}).get('kind')
         if kind in ('winner', 'army_breaks', 'engagement'):
             return kind
-        return 'losses' if cp['aspect'] == 'losses' else 'other'
+        return cp['aspect'] if cp['aspect'] in ('losses', 'surrender') else 'other'
 
     # Older exports lack test kinds. Never report their unidentifiable outcomes as zero.
     checks = [cp for n in names for cp in base[n]['checkpoints'] if cp['weight_points']]
     if (any(c['aspect'] != 'physical' and not (c.get('test') or {}).get('kind') for c in checks)
             or not any(category(c) in ('winner', 'army_breaks') for c in checks)):
         return []
+    groups = ['winner', 'army_breaks', 'losses']
+    if any(category(c) == 'surrender' for c in checks):
+        groups.append('surrender')
+    groups.extend(('engagement', 'other'))
+    columns = ['battle', *(k.replace('_', ' ') for k in groups), 'total', 'without winner and breaks']
     lines = ['### What changed the score', '',
-             'The first five changes add to the total before rounding. Engagement includes '
+             'Changes by category add to the total before rounding. Engagement includes '
              'every engagement test, even those graded as events. The last column removes '
              'winner and army break checks together and rescales the remaining points to 100 '
              'within each battle. These two checks can share evidence. A dash means no points remain.',
-             '', '| battle | winner | army breaks | losses | engagement | other | total | without winner and breaks |',
-             '|---|---:|---:|---:|---:|---:|---:|---:|']
+             '', '| ' + ' | '.join(columns) + ' |', '|---|' + '---:|' * (len(columns) - 1)]
     rows = []
     for name in names:
         old = {c['id']: c['closeness'] for c in base[name]['checkpoints']}
@@ -669,7 +688,7 @@ def point_changes(base, variant, names):
             changes[group] += c['weight_points'] * delta
             if group not in ('winner', 'army_breaks'):
                 rest.append((100 * delta, c['weight_points']))
-        parts = [changes[k] for k in ('winner', 'army_breaks', 'losses', 'engagement', 'other')]
+        parts = [changes[k] for k in groups]
         rows.append((name, [*parts, sum(parts), weighted(rest)]))
     if len(rows) > 1:
         means = [sum(col) / len(rows) if None not in col else None

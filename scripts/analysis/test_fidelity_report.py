@@ -266,6 +266,47 @@ class FidelityReport(unittest.TestCase):
         self.assertIn('| a | -10.000 | -5.000 | -18.000 | +15.000 | +10.000 | -8.000 | +10.000 |', lines)
         self.assertIn('| Mean per battle | -5.000 | -2.500 | -9.000 | +7.500 | +5.000 | -4.000 | +5.000 |', lines)
 
+    def test_surrender_points_are_separate_from_other_losses(self):
+        checks = [
+            dict(id='w', test=dict(kind='winner'), aspect='objective', weight_points=20, closeness=1),
+            dict(id='c', test=dict(kind='losses', count='captured'), aspect='losses', weight_points=40, closeness=0.5),
+            dict(id='s', test=dict(kind='losses', count='surrendered'), aspect='surrender', weight_points=20, closeness=0),
+            dict(id='r', test=dict(kind='loss_ratio', count='surrendered'), aspect='surrender', weight_points=20, closeness=0.5)]
+        candidate = [dict(c, closeness=x) for c, x in zip(checks, [1, 0, 1, 1])]
+        lines = report.point_changes(dict(a=dict(checkpoints=checks)), dict(a=dict(checkpoints=candidate)), ['a'])
+        self.assertIn('| battle | winner | army breaks | losses | surrender | engagement | other | total | without winner and breaks |', lines)
+        self.assertIn('| a | +0.000 | +0.000 | -20.000 | +30.000 | +0.000 | +0.000 | +10.000 | +12.500 |', lines)
+
+    def test_suite_displays_surrender_and_rejects_comparison_with_different_counts(self):
+        from copy import deepcopy
+
+        battle = chunk()
+        battle['scoring_version'] = 'historical-v3.4'
+        battle['aspects'][0]['aspect'] = 'surrender'
+        for cp, kind in zip(battle['checkpoints'], ('losses', 'loss_ratio')):
+            cp.update(aspect='surrender', test=dict(kind=kind, count='surrendered'))
+        base = report.merge([battle])
+        self.assertIn('| battle | fidelity | without contact or physical | surrender | sampled hard flags / run |',
+                      report.suite_section(base, 1))
+        other = deepcopy(battle)
+        other['checkpoints'][0]['test'] = dict(kind='losses', count='captured')
+        with self.assertRaisesRegex(ValueError, 'different test'):
+            report.compare_section(base, report.merge([other]), 'counts')
+
+    def test_prisoner_means_pool_by_side_and_run_count_only_when_recorded(self):
+        first, last = chunk(), chunk(1, 3)
+        first['scoring_version'] = last['scoring_version'] = 'historical-v3.4'
+        blue = dict(id='blue', killed_mean=0, captured_mean=20, surrendered_mean=0, loss_p50=0.1)
+        red = dict(id='red', killed_mean=100, captured_mean=0, surrendered_mean=0, loss_p50=0.2)
+        first['sides'] = [blue, red]
+        last['sides'] = [red, dict(blue, killed_mean=20, captured_mean=60, surrendered_mean=40)]
+        pooled = report.merge([last, first])['battle']
+        self.assertNotIn('loss_p50', pooled['sides'][0])
+        self.assertIn('Mean per run for blue was 15.0 killed and 50.0 captured, including 30.0 who surrendered.',
+                      report.battle_section(pooled, 1))
+        del blue['surrendered_mean']
+        self.assertNotIn('Mean per run for', report.battle_section(report.merge([first, last])['battle'], 1))
+
     def test_outcome_only_has_no_remainder_and_unknown_kinds_suppress_table(self):
         winner = dict(id='won', test=dict(kind='winner'), aspect='objective',
                       weight_points=100, closeness=1)

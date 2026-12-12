@@ -51,13 +51,23 @@ class WeightAudit(unittest.TestCase):
     def test_v3_has_the_same_allocations_but_requires_matching_versions(self):
         doc = example()
         v2 = weight_audit.report(doc)
-        for version in ('historical-v3', 'historical-v3.1', 'historical-v3.2', 'historical-v3.3'):
+        for version in ('historical-v3', 'historical-v3.1', 'historical-v3.2', 'historical-v3.3', 'historical-v3.4'):
             with self.subTest(version=version):
                 doc['scoring_version'] = version
                 with self.assertRaisesRegex(ValueError, 'metadata'):
                     weight_audit.report(doc)
                 doc['battles'][0]['scoring_version'] = version
                 self.assertEqual(weight_audit.report(doc), v2.replace('historical-v2', version))
+
+    def test_v34_surrender_default_has_unit_weight_and_evidence_discount(self):
+        doc = example()
+        battle = doc['battles'][0]
+        doc['scoring_version'] = battle['scoring_version'] = 'historical-v3.4'
+        battle['checkpoints'][0].update(aspect='surrender', test=dict(kind='losses', count='surrendered'))
+        battle['aspects'][0]['aspect'] = 'surrender'
+        self.assertIn('historical-v3.4 weights verified', weight_audit.report(doc))
+        # A lone A earns half of the unit default against two full physical points.
+        self.assertAlmostEqual(weight_audit.audit(battle)['defaults'], 160/3)
 
     def test_evidence_caps_at_six_and_battles_have_equal_weight(self):
         doc = example()
