@@ -1037,6 +1037,12 @@ impl World {
             if !w.cmd_ix.contains_key(&s.to) {
                 return Err(format!("script: unknown command '{}'", s.to));
             }
+            // Only an omitted sender should default to the recipient's parent.
+            if let Some(from) = &s.from {
+                if !w.cmd_ix.contains_key(from) {
+                    return Err(format!("script: unknown sender '{from}' for '{}'", s.to));
+                }
+            }
             // an `enemy_near` arm filter must name an arm: a typo would never fire
             fn arms_ok(c: &crate::scenario::Condition) -> Result<(), String> {
                 use crate::scenario::Condition as C;

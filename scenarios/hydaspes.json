@@ -1242,7 +1242,7 @@
   },
   {
    "to": "mac_phalanx",
-   "from": "macedonian",
+   "from": "mac_army",
    "order": {
     "kind": "move",
     "target": [
@@ -1262,7 +1262,7 @@
   },
   {
    "to": "mac_light",
-   "from": "macedonian",
+   "from": "mac_army",
    "order": {
     "kind": "move",
     "target": [
@@ -1282,7 +1282,7 @@
   },
   {
    "to": "mac_coenus",
-   "from": "macedonian",
+   "from": "mac_army",
    "order": {
     "kind": "attack",
     "target": "ind_cavr",
