@@ -3292,9 +3292,17 @@ impl World {
         }
         let (oa, ob) = (&self.obbs[i], &self.obbs[k]);
         let blocker = &self.els[k];
+        // The support check tests speed along our approach. A troop
+        // crossing it or returning to its Hold station can satisfy that
+        // check too. Only merge troops standing at their own posts.
+        let holding = |j: usize| {
+            let f = &self.els[j];
+            j != i && f.mode == Mode::Hold && matches!(f.act, Act::Idle | Act::Firing)
+                && !f.closing && f.via.is_empty() && f.pos.dist(f.goal) <= 3.0 && f.vel.len() < 0.1
+        };
         // Sidestep along the rear of a holding line. A step normal to
         // an oblique approach can lead straight into its next file.
-        let held_line = blocker.mode == Mode::Hold && self.formed_body(i)
+        let held_line = holding(k) && self.formed_body(i)
             && d.dot(ob.fwd).abs() > d.dot(ob.right).abs();
         let n = if held_line { ob.right } else { d.norm().perp() };
         let ext = |o: &Obb| o.proj_extent(n);
@@ -3309,7 +3317,7 @@ impl World {
                 grew = false;
                 for &j in &self.cmds[blocker.cmd].elements {
                     let o = &self.obbs[j];
-                    if j == k || self.els[j].mode != Mode::Hold || !self.formed_body(j) || self.passing_lines(j)
+                    if j == k || !holding(j) || !self.formed_body(j) || self.passing_lines(j)
                         || (o.c - ob.c).dot(ob.fwd).abs() >= o.proj_extent(ob.fwd) + ob.hd {
                         continue;
                     }
@@ -3357,6 +3365,22 @@ impl World {
                 if !clear {
                     break;
                 }
+            }
+            // A whole line can put the flank many terrain cells away.
+            // Sweep the centre and each marching file along the sidestep
+            // before committing to a leg that the lattice cannot take.
+            if clear && held_line {
+                let mut files = Vec::new();
+                if self.ordered_march(i) {
+                    self.cell_obbs(i, &mut files);
+                }
+                let terrain = &self.terrain;
+                clear = std::iter::once(e.pos).chain(files.iter().map(|b| b.c)).all(|from| {
+                    let end = from + leg;
+                    let passable = |q| terrain.move_cost(q, e.kind, false, mounted, self.env.wet) < 99.0;
+                    passable(end) && terrain.traverse(from, end).into_iter().skip(1)
+                        .all(|(x, y)| passable(terrain.center_of(x, y)))
+                });
             }
             if clear {
                 return Some(p);

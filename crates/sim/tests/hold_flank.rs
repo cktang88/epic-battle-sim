@@ -67,3 +67,38 @@ fn a_closed_line_holds_the_column_only_until_a_file_opens() {
     assert!(!e.sup_hold && e.act == Act::Moving);
     assert!(e.pos.y < 950. && (e.pos.x - 158.).abs() < 1., "{:?}", e.pos);
 }
+
+#[test]
+fn a_neighbour_returning_to_its_post_does_not_extend_the_held_line() {
+    let mut w = approach(400., 158.);
+    advance(&mut w, 60.);
+    assert!(w.els[0].sup_hold && w.els[0].sup_on == 3);
+    let retry = w.els[0].hold_off_t + 30.;
+    let dt = w.dt;
+    advance(&mut w, retry - dt);
+    // The next troop still has a Hold order, but is marching south to
+    // its own post. Its velocity along the column's approach is negative.
+    let neighbour = &mut w.els[2];
+    neighbour.goal = V2::new(100., 1100.);
+    neighbour.act = Act::Moving;
+    neighbour.vel = V2::new(0., 1.);
+    advance(&mut w, retry);
+    let p = w.els[0].via.front().expect("a detour beside the standing troop");
+    assert!(p.x < 132., "marching troop counted as part of the held line at {p:?}");
+}
+
+#[test]
+fn a_cliff_between_quarter_steps_closes_the_open_flank() {
+    let mut w = approach(400., 158.);
+    // The eastward detour runs from x=158 to x=245. Its quarter steps
+    // miss this single 10 m strip between x=210 and x=220.
+    let cliff = w.reg.terrain_id("cliff").unwrap() as u8;
+    let cell = w.terrain.idx(V2::new(215., 1005.));
+    let ground = w.terrain.kind[cell];
+    w.terrain.kind[cell] = cliff;
+    advance(&mut w, 100.);
+    assert!(w.els[0].sup_hold && w.els[0].via.is_empty(), "detour crosses cliff");
+    w.terrain.kind[cell] = ground;
+    advance(&mut w, 110.);
+    assert!(w.els[0].via.front().is_some_and(|p| p.x > 220.));
+}
