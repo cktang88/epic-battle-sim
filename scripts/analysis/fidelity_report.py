@@ -13,7 +13,7 @@ Newer CLI builds include within-formation overlap on those rows.
 Missing or null counts leave those runs outside the reported coverage.
 
 Usage:
-  fidelity_report.py INPUT... [--vs BASE_INPUT...] [--allow-partial] [--title T] [--top K] [--real-only] > report.md
+  fidelity_report.py INPUT... [--vs BASE_INPUT...] [--allow-partial] [--title T] [--top K] [--target SCORE] [--real-only] > report.md
 
 Comparisons require matching battle sets. --allow-partial compares only the shared
 battles and lists the exclusions. All paired battles must still use matching seeds and checks.
@@ -596,6 +596,42 @@ def comparison_notes(name, base, variant, checks):
     return [f'- **{name}** — {note}' for note in notes]
 
 
+def target_section(battles, target):
+    """Measure the deficit per battle without allowing gains elsewhere to offset it."""
+    if not 0 < target <= 100:
+        raise ValueError('--target must be greater than zero and at most 100')
+    ordered = sorted(battles.items(), key=lambda item: (item[1]['fidelity'], item[0]))
+    passed = sum(b['fidelity'] >= target for _, b in ordered)
+    lines = [f'## Per-battle target of {target:g}', '',
+             f'**{passed} of {len(ordered)}** meet the target using unrounded scores across the reported seeds.', '',
+             'The remaining gap assumes full credit for winner and army break checks, with every '
+             'other result held fixed. This is a lower bound on the improvement needed elsewhere. '
+             'A dash indicates missing check types or no remaining loss.', '',
+             '| Battle | Runs | Score | Met | Gap | Remaining gap | Largest other loss (points) |',
+             '|---|---:|---:|---|---:|---:|---|']
+    for name, b in ordered:
+        score = b['fidelity']
+        gap = max(0, target - score)
+        checks = [c for c in b['checkpoints'] if c['weight_points']]
+        remaining = largest = '–'
+        if checks and all(c['aspect'] == 'physical' or (c.get('test') or {}).get('kind') for c in checks):
+            outcome = 0
+            other = []
+            for c in checks:
+                lost = c['weight_points'] * (1 - c['closeness'])
+                if (c.get('test') or {}).get('kind') in ('winner', 'army_breaks'):
+                    outcome += lost
+                elif lost > 0:
+                    other.append((lost, c['id']))
+            remaining = f'{max(0, gap - outcome):.2f}'
+            if other:
+                loss, cid = max(other)
+                largest = f'`{cid}` ({loss:.2f})'
+        met = 'yes' if score >= target else 'no'
+        lines.append(f"| {name} | {b['runs']} | {score:.3f} | {met} | {gap:.2f} | {remaining} | {largest} |")
+    return '\n'.join([*lines, ''])
+
+
 def point_changes(base, variant, names):
     """Explain the configured delta on matched checks, keeping timing and partial credit."""
     def category(cp):
@@ -777,6 +813,7 @@ def compare_section(B, V, label, allow_partial=False):
 def main():
     args = sys.argv[1:]
     top = 10
+    target = None
     title = 'Fidelity breakdown'
     real_only = '--real-only' in args
     allow_partial = '--allow-partial' in args
@@ -784,6 +821,12 @@ def main():
     i = 0
     while i < len(args):
         a = args[i]
+        if a == '--target':
+            if i + 1 >= len(args):
+                raise ValueError('--target needs a score')
+            target = float(args[i + 1])
+            i += 2
+            continue
         if a == '--top':
             top = int(args[i + 1]); i += 2; continue
         if a == '--title':
@@ -803,6 +846,8 @@ def main():
     if not B:
         sys.exit('no eval JSON found (use battlesim eval --json, or BSIM_EVAL_JSON=1)')
     out = ['# %s' % title, '']
+    if target is not None:
+        out.append(target_section(B, target))
     out.append(suite_section(B, top))
     if '--vs' in args:
         if not vs:

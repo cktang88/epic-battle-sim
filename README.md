@@ -402,6 +402,7 @@ python3 scripts/analysis/weight_audit.py eval.json
 BSIM_EVAL_JSON=1 battlesim eval ...                            # text plus one EVAL_JSON line per battle
 python3 scripts/analysis/fidelity_report.py eval.json --real-only > report.md
 python3 scripts/analysis/fidelity_report.py variant.json --vs base.json --real-only   # A/B by aspect
+python3 scripts/analysis/fidelity_report.py variant.json --target 85 --real-only     # shortfall per battle
 ```
 
 The [four-seed comparison of all 15 battles](docs/research/audit/battle_sweep.md)
@@ -412,6 +413,9 @@ With `--vs`, the report shows how many points each battle gained or lost from
 winner, army break, casualty and engagement checks. It also recalculates the
 change without winner and break checks, which can share the same evidence.
 The comparison leaves the official score and its weights unchanged.
+Use `--target 85` or `--target 90` to count battles that reach the threshold
+before rounding. The remaining gap estimates how much must still improve
+if every winner and army break check receives full credit.
 
 For a visual check, record the actual trajectory that supplies the score.
 The following example runs two scenarios sequentially and creates a small
@@ -545,6 +549,10 @@ collision.
    latched events). For example, `{"fought_with":{"command":"a","enemy":"b","on":"flank_or_rear"}}`
    remains true once a subordinate of a touches b on that face. The optional face refers to b.
    Contact is recorded every tick even when scripts are polled less often.
+   With `enemy_near`, an optional `enemy` command narrows both distance
+   measures to that opponent and its subordinates. A `kind` filter still
+   applies within this group. In a delivered light infantry attack,
+   `"style": "shock"` orders the screen to close through its normal evasion.
    In [Austerlitz](scenarios/austerlitz.json), `zone_secured` requires both current
    control (over 75% of the standing troops inside) and a fraction of the named
    command's initial strength standing there (default 0.5). The ordinary

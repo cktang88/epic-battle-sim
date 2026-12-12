@@ -48,6 +48,32 @@ def order_chunk(seed0, before, after):
 
 
 class FidelityReport(unittest.TestCase):
+    def test_target_counts_battles_without_rounding_or_averaging(self):
+        high = chunk(1)
+        low = chunk()
+        low.update(fidelity=84.9996)
+        low['checkpoints'][0].update(closeness=1 - (100 - low['fidelity']) / 75)
+        text = report.target_section({'high': high, 'low': low}, 85)
+        self.assertIn('**1 of 2**', text)
+        self.assertLess(text.index('| low |'), text.index('| high |'))
+        self.assertIn('| low | 1 | 85.000 | no |', text)
+        self.assertIn('| high | 1 | 100.000 | yes | 0.00 | – | – |', text)
+
+    def test_target_remaining_gap_uses_only_unearned_outcome_points(self):
+        checks = [dict(id=kind, test=dict(kind=kind), aspect='objective',
+                       weight_points=points, closeness=score)
+                  for kind, points, score in [('winner', 10, 0.5), ('army_breaks', 20, 0.75),
+                                              ('zone_held', 70, 0.5)]]
+        battle = dict(runs=4, fidelity=55, checkpoints=checks)
+        text = report.target_section({'one': battle}, 85)
+        self.assertIn('| one | 4 | 55.000 | no | 30.00 | 20.00 | `zone_held` (35.00) |', text)
+        self.assertIn('| 5.00 | 0.00 |', report.target_section({'one': battle}, 60))
+
+    def test_invalid_target(self):
+        for value in [0, -1, float('nan'), float('inf'), 101]:
+            with self.subTest(target=value), self.assertRaisesRegex(ValueError, '--target'):
+                report.target_section({'one': chunk()}, value)
+
     def test_pooled_rates_counts_population_variance_and_constant_share(self):
         a, b = chunk(), chunk(1, 3)
         b['checkpoints'].reverse()  # eval ranks each chunk by its losses
