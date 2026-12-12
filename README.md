@@ -440,6 +440,23 @@ weights, repeated references and single battles. Grade A alone can omit most of 
 Recompute both sides when the scoring rules change. A candidate's historical case should stand
 on movement and contact evidence even when a plausible weight choice reverses a small gain.
 
+To measure how often a unit reports Moving while making little progress,
+compare two directories of 30-second recordings from the same seed. The
+last argument is the seed. Older snapshot files do not contain it. When
+adjacent evaluation reports are present, the tool checks their seed.
+
+```bash
+node scripts/analysis/field_jitter.cjs original revised movement.csv 1
+node --test scripts/analysis/test_field_jitter.cjs
+```
+
+The CSV groups overlapping four-minute windows into one episode per
+unit and counts large heading changes separately. See the
+[cross-battle review](docs/research/audit/battle_sweep.md) for the sampling
+rules and their limits. `fired` in a snapshot records only the most recent
+simulation tick. The action label describes the current activity and can
+change after that tick’s fire phase.
+
 #### Tracing a position
 
 ```bash
