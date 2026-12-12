@@ -9,7 +9,7 @@ import { connect } from '../engine.js';
 const path = process.env.WASM_PATH || new URL('../battlesim.wasm', import.meta.url);
 const skip = !process.env.WASM_PATH && !existsSync(path) && 'Build web/battlesim.wasm first';
 
-async function fixture(checkpoints, { order = 'hold', grading } = {}) {
+async function loadFixture(checkpoints, { order = 'hold', grading } = {}) {
   const module = await WebAssembly.compile(await readFile(path));
   const { request } = await connect(module, true);
   const src = await readFile(new URL('../../scenarios/tests/hoplite_vs_sparabara.json', import.meta.url), 'utf8');
@@ -26,6 +26,11 @@ async function fixture(checkpoints, { order = 'hold', grading } = {}) {
     { ...position, id: 'setup', grade: 'A', aspect: 'setup', at: '07:00', pos: [1000, 1150] },
   ];
   request({ load: { src: JSON.stringify(scenario), dem: new Uint8Array(), seed: 1, budget: 80000 } });
+  return request;
+}
+
+async function fixture(checkpoints, options) {
+  const request = await loadFixture(checkpoints, options);
   const live = request({ until: 60 });
   const end = request({ ticks: 10 }); // completion must deliver the summary even without a request
   return { live, end };
@@ -91,6 +96,27 @@ test('WASM counts ordered surrender once and scores it independently of losses',
   near(yielded.points_earned, 75);
   near(deaths.weight_points, 25);
 });
+
+for (const figures of [true, false]) {
+  test(`WASM removes all 900 surrendered figures on the first tick in ${figures ? 'close-up' : 'overview'}`, { skip }, async () => {
+    const request = await loadFixture([], { order: 'surrender' });
+    const view = { figures: true, fallenFrom: 0, selected: 0, summary: true };
+    const before = request(view);
+    assert.equal(before.E.filter(owner => owner === 0).length, 900);
+    const first = request({ ...view, ticks: 1, figures });
+    // Reveal the overview's figures without advancing another tick.
+    const after = figures ? first : request(view);
+    assert.equal(after.t, 2);
+    assert.equal(after.inspect.data.men, 0);
+    assert.equal(after.inspect.data.surrendered, 900);
+    assert.equal(after.summary.summary.sides[0].surrendered, 900);
+    assert.equal(after.E.length, 1000);
+    assert.ok(after.E.every(owner => owner === 1), 'only the Persians remain visible');
+    assert.equal(after.D.length, 6 * after.E.length);
+    assert.equal(after.includesFallen, true);
+    assert.equal(after.fallen?.length ?? 0, 0);
+  });
+}
 
 async function panelRenderer(section = 'checks') {
   // Run the private panel renderer without booting app.js's GPU and network setup.
