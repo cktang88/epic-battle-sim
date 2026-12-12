@@ -827,6 +827,7 @@ impl Checkpoint {
 /// How much each aspect of a battle counts toward its fidelity, set per battle from what the sides
 /// were fighting for (Thermopylae: the pass, not Persian casualties). Defaults weight all equally.
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Grading {
     #[serde(default = "one")]
     pub objective: f32,
@@ -888,6 +889,9 @@ pub fn grade_weight(grade: &str) -> f32 {
     }
 }
 impl Grading {
+    pub const ASPECTS: [&'static str; 9] = [
+        "objective", "position", "event", "losses", "leaders", "disposition", "contact", "physical", "setup",
+    ];
     /// The aspect's weight in the battle's fidelity, scaled by its evidence: weight x min(1, grade
     /// points of its checks / NOMINAL_EVIDENCE).
     pub fn effective_weight(&self, aspect: &str, evidence: f32) -> f32 {
@@ -960,9 +964,9 @@ pub enum CheckTest {
     /// Each given component has a one-sigma source uncertainty (`*_sd`; defaults: pos 150 m,
     /// facing 20 deg, front max(25%, 30 m), depth max(50%, 20 m)). Depth runs from the front edge
     /// of the foremost body to the rear edge of the rearmost, supports included. The check is the
-    /// root-mean-square of the normalised differences z = diff / sd over the given components;
-    /// its closeness is exp(-z_rms^2 / 2) (1 sigma off = 0.61, 2 sigma = 0.14). Passes when
-    /// z_rms <= 1. Measured over the command's fighting, unrouted bodies (see `Disposition`).
+    /// greater of the normalized centre error (when supplied) and the root mean square
+    /// of all normalized component errors. Closeness is exp(-z^2 / 2). Passes at z <= 1.
+    /// Measured over the command's fighting, unrouted bodies (see `Disposition`).
     Disposition {
         command: String,
         at: String,

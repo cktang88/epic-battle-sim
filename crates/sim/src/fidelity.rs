@@ -11,7 +11,7 @@ use crate::sim::CheckResult;
 use crate::world::{Act, World};
 use std::collections::HashMap;
 
-/// One minute of contact between two (leaf) commands. `m` is the history index (the minute that
+/// One run of consecutive ticks with the same contact types within a minute. `m` is the history index (the minute that
 /// ends at `hist.t[m]`), `mask` bits: 1 melee contact; 2 shot lo -> hi; 4 shot hi -> lo; 8 / 16 lo
 /// struck on its flank / rear; 32 / 64 hi struck on its flank / rear. `t0` is the first contact
 /// time in the minute, `w` the summed contact width (metres x ticks).
@@ -20,6 +20,7 @@ pub struct EngMin {
     pub m: u32,
     pub mask: u8,
     pub t0: f32,
+    pub t1: f32,
     pub w: f32,
 }
 
@@ -154,15 +155,28 @@ pub struct Jitter {
 pub const JIT_REV_DEG: f32 = 5.0;
 
 impl FidLog {
-    fn note(&mut self, key: (u16, u16), m: u32, mask: u8, t: f32, w: f32) {
+    fn note(&mut self, key: (u16, u16), m: u32, mask: u8, t: f32, w: f32, dt: f32) {
         let v = self.pairs.entry(key).or_default();
-        match v.last_mut() {
-            Some(l) if l.m == m => {
-                l.mask |= mask;
-                l.w += w;
+        if let Some(last) = v.last_mut() {
+            if last.t0 == t {
+                last.mask |= mask;
+                last.w += w;
+                return;
             }
-            _ => v.push(EngMin { m, mask, t0: t, w }),
         }
+        // All notes for the previous tick are now complete. Coalesce that
+        // tick only if both the kind and struck face stayed the same.
+        if v.len() >= 2 {
+            let i = v.len() - 2;
+            let tick = v[i + 1];
+            let prev = &mut v[i];
+            if prev.m == tick.m && prev.mask == tick.mask && prev.t1 + dt == tick.t0 {
+                prev.t1 = tick.t0;
+                prev.w += tick.w;
+                v.pop();
+            }
+        }
+        v.push(EngMin { m, mask, t0: t, t1: t, w });
     }
 }
 
@@ -198,7 +212,9 @@ impl World {
         let t = self.t;
         let mut notes: Vec<((u16, u16), u8, f32)> = Vec::new();
         for (i, e) in self.els.iter().enumerate() {
-            if e.contacts.is_empty() || !e.active() {
+            // Perception cleared inactive bodies at the start of the tick.
+            // A body removed during combat still made its observed contact.
+            if e.contacts.is_empty() {
                 continue;
             }
             for &(j, asp) in &e.contacts {
@@ -235,7 +251,7 @@ impl World {
             }
         }
         for (key, mask, w) in notes {
-            self.fid.note(key, mi, mask, t, w);
+            self.fid.note(key, mi, mask, t, w, self.dt);
         }
         self.jit_tick();
         self.idle_tick();
@@ -968,13 +984,19 @@ impl World {
         m
     }
 
-    /// Per history minute: whether the groups `a` and `b` touched (or shot, per `mode`) in that
-    /// minute, and the first contact time in it.
+    /// Per history minute, did the groups meet and when was the first matching tick?
     pub fn engagement_series(&self, a: &Cmds, b: &Cmds, mode: Option<&str>, on: Option<&str>) -> (Vec<bool>, Vec<f32>) {
-        let n = self.hist.t.len().max(1);
+        let mut first = vec![f32::MAX; self.hist.t.len().max(1)];
+        self.visit_contacts(a, b, mode, on, |contact| {
+            if let Some(t) = first.get_mut(contact.m as usize) {
+                *t = t.min(contact.t0);
+            }
+        });
+        (first.iter().map(|&t| t < f32::MAX).collect(), first)
+    }
+
+    fn visit_contacts(&self, a: &Cmds, b: &Cmds, mode: Option<&str>, on: Option<&str>, mut visit: impl FnMut(&EngMin)) {
         let (ma, mb) = (self.leaf_mask(a), self.leaf_mask(b));
-        let mut raw = vec![false; n];
-        let mut t0 = vec![f32::MAX; n];
         for (&(lo, hi), mins) in &self.fid.pairs {
             let (lo, hi) = (lo as usize, hi as usize);
             let a_lo = ma[lo] && mb[hi];
@@ -1003,13 +1025,10 @@ impl World {
                     }
                 }
                 if ok {
-                    let m = (em.m as usize).min(n - 1);
-                    raw[m] = true;
-                    t0[m] = t0[m].min(em.t0);
+                    visit(em);
                 }
             }
         }
-        (raw, t0)
     }
 
     /// Score an engagement keyframe: (pass, z, what was measured).
@@ -1019,52 +1038,82 @@ impl World {
         if n == 0 {
             return (false, 4.0, "no history".into());
         }
-        let (raw, t0) = self.engagement_series(a, b, mode.as_deref(), on.as_deref());
-        // a lull (the engine's bout_lull_s is 90 s) is still the same fight: engaged when touched in
-        // the last 3 minutes
-        const HOLD: usize = 3;
-        let eng: Vec<bool> = (0..n).map(|m| (m.saturating_sub(HOLD)..=m).any(|k| raw[k])).collect();
         let tp = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
         let (fa, fb) = (tp(from, 0.0), tp(to, self.duration));
-        let sd = sd.max(1.0);
-        let first_any = (0..n).find(|&m| raw[m]).map(|m| t0[m]);
-        let fc = first_any.map(|t| self.clock_str(t)).unwrap_or_else(|| "never".into());
-        let win: Vec<usize> = (0..n).filter(|&m| self.hist.t[m] >= fa - 1.0 && self.hist.t[m] <= fb + 1.0).collect();
-        let span = format!("{}-{}", self.clock_str(fa), self.clock_str(fb));
-        match state {
-            EngState::Engaged => {
-                let l = win.len().max(1) as f32;
-                let k = win.iter().filter(|&&m| eng[m]).count() as f32;
-                let miss = if k >= l {
-                    0.0
-                } else if k > 0.0 {
-                    l - k
-                } else {
-                    // nearest contact outside the window, in minutes
-                    let g = (0..n).filter(|&m| eng[m]).map(|m| ((fa - self.hist.t[m]).max(self.hist.t[m] - fb).max(0.0)) / 60.0).fold(f32::MAX, f32::min);
-                    if g == f32::MAX {
-                        f32::MAX
-                    } else {
-                        l + g
-                    }
-                };
-                let z = (miss / sd).min(4.0);
-                (z <= 1.0, z, format!("engaged {:.0}/{:.0} min of {} (first contact {})", k, l, span, fc))
+        // Keep actual tick times. Contact early in a minute must not borrow
+        // the face, duration or type of a second encounter later that minute.
+        let mut first_any: Option<f32> = None;
+        let mut latest = vec![f32::NEG_INFINITY; n];
+        let mut distance = f32::INFINITY;
+        self.visit_contacts(a, b, mode.as_deref(), on.as_deref(), |em| {
+            let last = em.t1.max(em.t0);
+            distance = distance.min((em.t0 - fb).max(fa - last).max(0.0));
+            let start = if em.t0 < fa {
+                em.t0 + ((fa - em.t0) / self.dt).ceil() * self.dt
+            } else {
+                em.t0
+            };
+            if start <= last.min(fb) {
+                first_any = Some(first_any.map_or(start, |t| t.min(start)));
             }
-            EngState::NotEngaged => {
-                let k = win.iter().filter(|&&m| raw[m]).count() as f32;
-                let z = (k / sd).min(4.0);
-                let first_in = win.iter().find(|&&m| raw[m]).map(|&m| self.clock_str(t0[m])).unwrap_or_else(|| "-".into());
-                (z <= 1.0, z, format!("in contact {:.0} min of {} (first at {})", k, span, first_in))
+            if em.t0 > fb { return; }
+            let end = if last > fb {
+                em.t0 + ((fb - em.t0) / self.dt).floor() * self.dt
+            } else {
+                last
+            };
+            if let Some(t) = latest.get_mut(em.m as usize) {
+                *t = t.max(end);
+            }
+        });
+        let clock = |t| self.precise_clock(t);
+        let fc = first_any.map(clock).unwrap_or_else(|| "never".into());
+        let span = format!("{}-{}", clock(fa), clock(fb));
+        match state {
+            EngState::Engaged | EngState::NotEngaged => {
+                // Count each observed minute once. Partial samples contribute
+                // their actual overlap, including the last fraction of a run.
+                let mut contact_s = 0.0;
+                let mut last = f32::NEG_INFINITY;
+                for (m, times) in self.hist.t.windows(2).enumerate() {
+                    let start = times[0].max(fa);
+                    let end = times[1].min(fb);
+                    last = last.max(latest[m + 1]);
+                    if end <= start { continue; }
+                    if latest[m + 1] >= start {
+                        contact_s += end - start;
+                    } else if state == EngState::Engaged {
+                        // A lull can continue a fight for at most 180 seconds.
+                        contact_s += (end.min(last + 180.0) - start).max(0.0);
+                    }
+                }
+                let mut length = (fb - fa).max(0.0);
+                if length == 0.0 {
+                    length = self.dt;
+                    if first_any.is_some() || (state == EngState::Engaged && last + 180.0 >= fa) {
+                        contact_s = length;
+                    }
+                }
+                let k = contact_s / 60.0;
+                if state == EngState::NotEngaged {
+                    let z = k / sd;
+                    return (z <= 1.0, z, format!("in contact {k:.2} min of {span} (first at {fc})"));
+                }
+                let z = if !distance.is_finite() {
+                    4.0 // no encounter, per the scenario contract
+                } else {
+                    let gap = if contact_s > 0.0 { 0.0 } else { distance };
+                    ((length - contact_s).max(0.0) + gap) / (60.0 * sd)
+                };
+                (z <= 1.0, z, format!("engaged {k:.2}/{:.2} min of {span} (first in window {fc})", length / 60.0))
             }
             EngState::FirstContact => {
                 let ta = tp(at, fa);
-                let first = (0..n).find(|&m| raw[m] && self.hist.t[m] >= fa - 1.0 && self.hist.t[m] <= fb + 61.0).map(|m| t0[m]);
-                let (miss, s) = match first {
-                    Some(t1) => ((t1 - ta).abs() / 60.0, format!("first contact {} (expected {})", self.clock_str(t1), self.clock_str(ta))),
-                    None => (((self.duration - ta) / 60.0).max(3.0 * sd), format!("no contact in {} (expected {})", span, self.clock_str(ta))),
+                let (miss, s) = match first_any {
+                    Some(t1) => ((t1 - ta).abs() / 60.0, format!("first contact {} (expected {})", clock(t1), clock(ta))),
+                    None => (((self.duration - ta) / 60.0).max(3.0 * sd), format!("no contact in {} (expected {})", span, clock(ta))),
                 };
-                let z = (miss / sd).min(4.0);
+                let z = miss / sd;
                 (z <= 1.0, z, s)
             }
         }
@@ -1126,12 +1175,12 @@ impl World {
                     })
                     .collect();
                 let m = if v > 0.0 { format!("{} violations (hard invariant, tolerance 0); e.g. {}", v, ex.join("; ")) } else { "0 violations".into() };
-                (v == 0.0, (1.0 + v).dlog2().min(4.0), v, m, vec![("count".to_string(), v)])
+                (v == 0.0, (1.0 + v).dlog2(), v, m, vec![("count".to_string(), v)])
             } else {
                 let tol = if k == 5 { 0.10 } else { 0.05 };
                 let share = if f.phys_den[k] > 0.0 { (f.phys[k] / f.phys_den[k]) as f32 } else { 0.0 };
                 let z = share / tol;
-                (z <= 1.0, (0.5 * z * z / std::f32::consts::LN_2).min(4.0), z, format!("{:.1}% of {:.0} (tolerance {:.0}%)", 100.0 * share, f.phys_den[k], 100.0 * tol), vec![("share".to_string(), z)])
+                (z <= 1.0, 0.5 * z * z / std::f32::consts::LN_2, z, format!("{:.1}% of {:.0} (tolerance {:.0}%)", 100.0 * share, f.phys_den[k], 100.0 * tol), vec![("share".to_string(), z)])
             };
             out.push(CheckResult {
                 id: format!("phys_{}", PHYS_NAMES[k]),
@@ -1245,5 +1294,96 @@ impl World {
             tb, tsame as u8, td, e.vel.len(), e.melee_any as u8, e.contacts.len(), en_melee.min(9999.0), fr_melee, nform,
             cmd.order.as_ref().map(|x| x.spec.kind), cb
         );
+    }
+}
+
+/// Results from different historical scoring rules require separate baselines.
+pub const SCORING_VERSION: &str = "historical-v2";
+
+impl CheckResult {
+    /// Credit in [0, 1]. At error 150 the result already rounds to zero in f32.
+    pub fn closeness(&self) -> f32 {
+        if self.err >= 150.0 { 0.0 } else { (-self.err).dexp2() }
+    }
+}
+
+/// Allocate 100 fidelity points in checkpoint order. Evidence is counted once
+/// per checkpoint, independent of the number of runs or their outcomes.
+/// An aspect gets its evidence-scaled weight, shared in proportion to grades.
+/// With no weighted evidence each checkpoint receives zero points.
+pub fn checkpoint_weight_points(grading: &crate::scenario::Grading, checks: &[CheckResult]) -> Vec<f32> {
+    use crate::scenario::grade_weight;
+    let mut evidence = std::collections::BTreeMap::<&str, f32>::new();
+    for check in checks {
+        *evidence.entry(&check.aspect).or_default() += grade_weight(&check.grade);
+    }
+    let weight = |aspect: &str| {
+        let w = grading.effective_weight(aspect, evidence[aspect]);
+        if w.is_finite() && w > 0.0 { f64::from(w) } else { 0.0 }
+    };
+    let total: f64 = evidence.keys().map(|aspect| weight(aspect)).sum();
+    if total <= 0.0 {
+        return vec![0.0; checks.len()];
+    }
+    checks.iter().map(|check| {
+        let aspect = check.aspect.as_str();
+        let share = f64::from(grade_weight(&check.grade)) / f64::from(evidence[aspect]);
+        (100.0 * weight(aspect) / total * share) as f32
+    }).collect()
+}
+
+/// Sum points using either a single run's closenesses or their means across runs.
+pub fn weighted_fidelity(points: &[f32], closeness: impl ExactSizeIterator<Item = f32>) -> f32 {
+    assert_eq!(points.len(), closeness.len());
+    points.iter().zip(closeness).map(|(&p, c)| f64::from(p) * f64::from(c)).sum::<f64>() as f32
+}
+
+#[cfg(test)]
+mod scoring_tests {
+    use super::*;
+    use crate::scenario::Grading;
+
+    fn check(aspect: &str, grade: &str, err: f32) -> CheckResult {
+        CheckResult {
+            id: format!("{aspect}_{grade}"), desc: String::new(), grade: grade.into(), aspect: aspect.into(),
+            pass: err == 0.0, value: 0.0, err, measured: String::new(), z: vec![], cmds: vec![],
+        }
+    }
+
+    #[test]
+    fn grades_split_the_aspect_and_a_lone_a_gets_half_the_set_weight() {
+        let grading = Grading { objective: 3.0, ..Default::default() };
+        let checks = [
+            check("event", "A", 0.0), check("event", "B", 1.0), check("event", "C", 2.0),
+            check("objective", "A", 150.0), check("setup", "A", 0.0),
+        ];
+        // Events have six evidence points and receive 40% of the score.
+        // The lone objective has three, so its effective weight is 1.5.
+        let points = checkpoint_weight_points(&grading, &checks);
+        assert_eq!(points, [20.0, 40.0 / 3.0, 20.0 / 3.0, 60.0, 0.0]);
+        assert_eq!(checks[3].closeness(), 0.0);
+        let score = weighted_fidelity(&points, checks.iter().map(CheckResult::closeness));
+        assert!((score - 85.0 / 3.0).abs() < 1e-5);
+        assert_eq!(weighted_fidelity(&points, checks.iter().map(|_| 1.0)), 100.0);
+    }
+
+    #[test]
+    fn excess_evidence_does_not_increase_an_aspects_share() {
+        let grading = Grading { disposition: 2.0, physical: 1.0, ..Default::default() };
+        let checks = [
+            check("disposition", "A", 0.0), check("disposition", "A", 1.0), check("disposition", "A", 2.0),
+            check("physical", "A", 0.0), check("physical", "A", 0.0),
+        ];
+        let points = checkpoint_weight_points(&grading, &checks);
+        assert!((points[..3].iter().sum::<f32>() - 200.0 / 3.0).abs() < 1e-5);
+        assert!((points[3..].iter().sum::<f32>() - 100.0 / 3.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn no_scored_evidence_has_no_points() {
+        let grading = Grading { event: 0.0, ..Default::default() };
+        assert!(checkpoint_weight_points(&grading, &[]).is_empty());
+        let checks = [check("event", "A", 0.0), check("setup", "B", 0.0)];
+        assert_eq!(checkpoint_weight_points(&grading, &checks), [0.0, 0.0]);
     }
 }

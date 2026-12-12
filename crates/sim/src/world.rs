@@ -848,7 +848,11 @@ pub fn parse_clock(s: &str) -> Result<f32, String> {
     let mut parts = s.split(':');
     let h: f32 = parts.next().ok_or("bad time")?.trim().parse().map_err(|_| format!("bad time '{s}'"))?;
     let m: f32 = parts.next().unwrap_or("0").trim().parse().map_err(|_| format!("bad time '{s}'"))?;
-    Ok(h * 3600.0 + m * 60.0)
+    let sec: f32 = parts.next().unwrap_or("0").trim().parse().map_err(|_| format!("bad time '{s}'"))?;
+    if parts.next().is_some() || !h.is_finite() || h < 0.0 || !(0.0..60.0).contains(&m) || !(0.0..60.0).contains(&sec) {
+        return Err(format!("bad time '{s}'"));
+    }
+    Ok(h * 3600.0 + m * 60.0 + sec)
 }
 
 impl World {
@@ -1076,8 +1080,37 @@ impl World {
         }
         // checkpoints must name real commands, sides, zones and clock times: an unknown id used to
         // fall back to command 0 / side 0 and a bad clock to t = 0, so a typo scored silently
+        for key in Grading::ASPECTS {
+            let weight = sc.grading.weight(key);
+            if !weight.is_finite() || weight < 0.0 {
+                return Err(format!("grading: {key} needs a finite, nonnegative weight"));
+            }
+        }
+        let mut check_ids = std::collections::HashSet::new();
         for cp in &sc.checkpoints {
             use crate::scenario::CheckTest as T;
+            if cp.id.trim().is_empty() || !check_ids.insert(&cp.id)
+                || crate::fidelity::PHYS_NAMES.iter().any(|name| cp.id.strip_prefix("phys_") == Some(*name)) {
+                return Err(format!("empty, duplicate or reserved checkpoint id '{}'", cp.id));
+            }
+            if !matches!(cp.grade.as_str(), "A" | "B" | "C") {
+                return Err(format!("checkpoint {}: unknown grade '{}'", cp.id, cp.grade));
+            }
+            if let Some(aspect) = &cp.aspect {
+                if !Grading::ASPECTS.contains(&aspect.as_str()) {
+                    return Err(format!("checkpoint {}: unknown aspect '{aspect}'", cp.id));
+                }
+            }
+            let bounds = match &cp.test {
+                T::Routs { from, to, .. } | T::Contact { from, to, .. } | T::ArmyBreaks { from, to, .. }
+                | T::LeaderKilled { from, to, .. } | T::Engagement { from, to, .. } | T::ZoneHeld { from, to, .. } => from.as_ref().zip(to.as_ref()),
+                _ => None,
+            };
+            if let Some((a, b)) = bounds {
+                if parse_clock(a)? > parse_clock(b)? {
+                    return Err(format!("checkpoint {}: reversed time window", cp.id));
+                }
+            }
             let (mut cmds, mut sides, mut zones, mut times): (Vec<&String>, Vec<&String>, Vec<&String>, Vec<&String>) = (vec![], vec![], vec![], vec![]);
             match &cp.test {
                 T::Winner { side } => sides.push(side),
@@ -1095,7 +1128,21 @@ impl World {
                 T::Routs { command, from, to, .. } | T::Contact { command, from, to, .. } | T::LeaderKilled { command, from, to, .. } => { cmds.push(command); times.extend([from, to].into_iter().flatten()); }
                 T::ArmyBreaks { side, from, to, .. } => { sides.push(side); times.extend([from, to].into_iter().flatten()); }
                 T::NoBreakInFormation { command, .. } | T::RearShed { command, .. } => cmds.push(command),
-                T::Position { command, at, .. } | T::Disposition { command, at, .. } => { cmds.push(command); times.push(at); }
+                T::Position { command, at, tol, .. } => {
+                    if !tol.is_finite() || *tol <= 0.0 { return Err(format!("checkpoint {}: invalid position tolerance", cp.id)); }
+                    cmds.push(command);
+                    times.push(at);
+                }
+                T::Disposition { command, at, pos, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
+                    if pos.is_none() && facing.is_none() && front.is_none() && depth.is_none() && spread_sd.is_none() {
+                        return Err(format!("checkpoint {}: no disposition observation", cp.id));
+                    }
+                    if [Some(*pos_sd), Some(*facing_sd), *front_sd, *depth_sd, *spread_sd].into_iter().flatten().any(|s| !s.is_finite() || s <= 0.0) {
+                        return Err(format!("checkpoint {}: invalid disposition uncertainty", cp.id));
+                    }
+                    cmds.push(command);
+                    times.push(at);
+                }
                 T::OnField { command, at, .. } => { cmds.push(command); times.extend(at.iter()); }
                 T::FriendlyOverlap { side, .. } => sides.extend(side.iter()),
                 T::Engagement { a, b, from, to, at, mode, on, sd, state } => {
@@ -1106,7 +1153,10 @@ impl World {
                     if *state == crate::scenario::EngState::FirstContact && at.is_none() { return Err(format!("checkpoint {}: first_contact needs 'at'", cp.id)); }
                     if let Some(m) = mode { if !matches!(m.as_str(), "melee" | "missile" | "any") { return Err(format!("checkpoint {}: unknown mode '{m}'", cp.id)); } }
                     if let Some(f) = on { if !matches!(f.as_str(), "flank" | "rear" | "flank_or_rear") { return Err(format!("checkpoint {}: unknown face '{f}'", cp.id)); } }
-                    if *sd <= 0.0 { return Err(format!("checkpoint {}: sd must be positive", cp.id)); }
+                    if on.is_some() && mode.as_deref() == Some("missile") {
+                        return Err(format!("checkpoint {}: missile hits have no recorded contact face", cp.id));
+                    }
+                    if !sd.is_finite() || *sd <= 0.0 { return Err(format!("checkpoint {}: sd must be positive", cp.id)); }
                 }
             }
             for c in cmds { if !w.cmd_ix.contains_key(c) { return Err(format!("checkpoint {}: unknown command '{c}'", cp.id)); } }
@@ -1773,6 +1823,11 @@ impl World {
         let h = (s / 3600.0).floor() as i32;
         let m = ((s - h as f32 * 3600.0) / 60.0).floor() as i32;
         format!("{:02}:{:02}", h % 24, m)
+    }
+    pub(crate) fn precise_clock(&self, t: f32) -> String {
+        let seconds = (self.start_clock_s + t).rem_euclid(60.0);
+        let time = self.clock_str(t);
+        if seconds == 0.0 { time } else { format!("{time}:{:02}", seconds.floor() as u32) }
     }
     pub fn parse_t(&self, clock: &str) -> f32 {
         parse_clock(clock).map(|c| c - self.start_clock_s).unwrap_or(0.0)

@@ -1,0 +1,92 @@
+//! Exercise the contact recorder itself, including changes within one history sample.
+use battlesim::{geom::Aspect, scenario::{Cmds, EngState}, World};
+use serde_json::json;
+
+fn fixture() -> World {
+    let s = json!({
+        "name": "Contact clock", "libraries": ["ancient"], "start": "08:00",
+        "duration_h": 0.1, "dt": 2, "map": {"width": 1000, "height": 1000},
+        "sides": [{"id": "a", "name": "A", "retreat_bearing": 180},
+                  {"id": "b", "name": "B", "retreat_bearing": 0}],
+        "oob": [
+            {"id": "left", "name": "Left", "side": "a",
+             "units": [{"type": "roman_legionary", "men": 100, "at": [500, 700], "facing": 0}]},
+            {"id": "right", "name": "Right", "side": "b",
+             "units": [{"type": "roman_legionary", "men": 100, "at": [500, 300], "facing": 180}]}
+        ]
+    });
+    let mut w = World::from_json(&s.to_string()).unwrap();
+    w.hist.t.push(0.0);
+    w
+}
+
+fn record(w: &mut World, t: f32, face_of_right: Option<Aspect>, shot: bool) {
+    w.t = t;
+    w.els[0].contacts.clear();
+    w.els[1].contacts.clear();
+    if let Some(face) = face_of_right {
+        w.els[0].contacts.push((1, Aspect::Front as u8));
+        w.els[1].contacts.push((0, face as u8));
+    }
+    if shot {
+        w.fid.fire_tick.push((0, 1));
+    }
+    w.fid_tick();
+}
+
+#[test]
+fn changing_kind_and_struck_face_keep_separate_times_in_one_minute() {
+    let mut w = fixture();
+    record(&mut w, 2.0, None, true);
+    for t in [8., 10., 12., 14.] {
+        record(&mut w, t, Some(Aspect::Front), t == 14.);
+    }
+    for t in [18., 20., 22.] {
+        record(&mut w, t, Some(Aspect::Flank), false);
+    }
+    record(&mut w, 26., Some(Aspect::Rear), false);
+    w.hist.t.push(60.);
+    let a = Cmds::One("left".into());
+    let b = Cmds::One("right".into());
+    let first = |mode, face| w.engagement_series(&a, &b, mode, face).1[1];
+    assert_eq!(first(Some("missile"), None), 2.);
+    assert_eq!(first(None, None), 8.);
+    assert_eq!(first(None, Some("flank")), 18.);
+    assert_eq!(first(None, Some("rear")), 26.);
+    assert!(!w.engagement_series(&b, &a, None, Some("flank_or_rear")).0[1]);
+
+    // The first tick in a clipped run is the next tick after the opening
+    // boundary. The simultaneous hit at 14 s must not leak back into it.
+    let from = Some("08:00:11".into());
+    let to = Some("08:00:12".into());
+    let (_, z, _) = w.engagement_check(&a, &b, EngState::FirstContact, &from, &to, &to, 1., &None, &None);
+    assert_eq!(z, 0.);
+    let (_, z, _) = w.engagement_check(&a, &b, EngState::NotEngaged, &from, &to, &None, 1., &Some("missile".into()), &None);
+    assert_eq!(z, 0.);
+}
+
+#[test]
+fn later_contact_in_the_same_minute_cannot_satisfy_an_earlier_window() {
+    let mut w = fixture();
+    record(&mut w, 50., Some(Aspect::Front), false);
+    w.hist.t.push(60.);
+    let (pass, z, measured) = w.engagement_check(
+        &Cmds::One("left".into()), &Cmds::One("right".into()), EngState::Engaged,
+        &Some("08:00".into()), &Some("08:00:30".into()), &None, 0.5, &None, &None,
+    );
+    assert!(!pass && z > 1., "{measured}, z={z}");
+}
+
+#[test]
+fn lulls_expire_at_three_elapsed_minutes_and_short_windows_are_prorated() {
+    let mut w = fixture();
+    record(&mut w, 2., Some(Aspect::Front), false);
+    w.hist.t.extend([60., 120., 180., 240.]);
+    let (a, b) = (Cmds::One("left".into()), Cmds::One("right".into()));
+    let (pass, _, _) = w.engagement_check(&a, &b, EngState::Engaged, &Some("08:03:30".into()),
+        &Some("08:04".into()), &None, 0.5, &None, &None);
+    assert!(!pass);
+    let (_, z, _) = w.engagement_check(&a, &b, EngState::NotEngaged, &Some("08:00".into()),
+        &Some("08:00:15".into()), &None, 1., &None, &None);
+    assert_eq!(z, 0.25);
+}

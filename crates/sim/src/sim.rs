@@ -2,10 +2,36 @@
 //! and the flat render buffer consumed by the WASM/PixiJS viewer.
 
 use crate::scenario::CheckTest;
-use crate::geom::V2;
+use crate::geom::{wrap_angle, V2};
 use crate::world::*;
 use serde::Serialize;
 use crate::fmath::DetMath;
+
+/// A historical timestamp is supported only by an exact sample or two adjacent
+/// observations. Do not project a command across an absence or beyond a replay.
+fn sample_at<T: Copy>(times: &[f32], samples: &[Option<T>], at: f32, lerp: impl FnOnce(T, T, f32) -> T) -> Option<T> {
+    let hi = times.partition_point(|&t| t < at);
+    let t1 = *times.get(hi)?;
+    let b = (*samples.get(hi)?)?;
+    if t1 == at {
+        return Some(b);
+    }
+    let lo = hi.checked_sub(1)?;
+    let a = (*samples.get(lo)?)?;
+    Some(lerp(a, b, (at - times[lo]) / (t1 - times[lo])))
+}
+
+impl Disposition {
+    fn interpolate(self, other: Self, f: f32) -> Self {
+        let mix = |a: f32, b: f32| a + f * (b - a);
+        Self {
+            facing: wrap_angle(self.facing + f * wrap_angle(other.facing - self.facing)),
+            spread: mix(self.spread, other.spread),
+            front: mix(self.front, other.front),
+            depth: mix(self.depth, other.depth),
+        }
+    }
+}
 
 impl World {
     /// Advance one fixed tick.
@@ -112,9 +138,12 @@ impl World {
         }
         // fidelity log (contacts, hits and steps of this tick; physical sample once a minute)
         self.fid_tick();
-        if self.tick % ((60.0 / self.dt).max(1.0) as u64) == 0 {
+        // Anchor samples to elapsed minutes, even with e.g. seven-second ticks.
+        if (self.t / 60.0).floor() > ((self.t - self.dt) / 60.0).floor() {
             self.fid_sample();
-            self.record();
+            if self.t < self.duration {
+                self.record();
+            }
         }
         if self.t >= self.duration {
             self.finish();
@@ -199,6 +228,37 @@ impl World {
         n
     }
 
+    /// Shared by the historical judge and CLI snapshots. Fugitives provide a
+    /// last known centre only when the command has no formed remnant.
+    pub fn recorded_position(&self, c: usize) -> Option<V2> {
+        let (mut sx, mut sy, mut sm) = (0.0f32, 0.0f32, 0.0f32);
+        for &e in &self.cmds[c].all_elements {
+            let el = &self.els[e];
+            if el.fighting() && !el.state.fleeing() {
+                sx += el.pos.x * el.men;
+                sy += el.pos.y * el.men;
+                sm += el.men;
+            }
+        }
+        // a command wholly in flight is still somewhere (the Phocians fled to the peak, Hdt 7.218):
+        // fall back to where its fugitives are
+        if sm <= 0.0 {
+            for &e in &self.cmds[c].all_elements {
+                let el = &self.els[e];
+                if el.active() && el.men > 0.0 {
+                    sx += el.pos.x * el.men;
+                    sy += el.pos.y * el.men;
+                    sm += el.men;
+                }
+            }
+        }
+        (sm > 0.0).then(|| V2::new(sx / sm, sy / sm))
+    }
+
+    pub fn recorded_leader_position(&self, c: usize) -> Option<V2> {
+        self.cmds[c].leader.as_ref().filter(|l| l.alive && !l.fled && l.pos != V2::ZERO).map(|l| l.pos)
+    }
+
     fn record(&mut self) {
         self.hist.t.push(self.t);
         for c in 0..self.cmds.len() {
@@ -206,34 +266,14 @@ impl World {
             let r = self.cmd_routing_frac(c);
             self.hist.cmd_losses[c].push(l);
             self.hist.cmd_routing[c].push(r);
-            let (mut sx, mut sy, mut sm) = (0.0f32, 0.0f32, 0.0f32);
-            for &e in &self.cmds[c].all_elements {
-                let el = &self.els[e];
-                if el.fighting() && !el.state.fleeing() {
-                    sx += el.pos.x * el.men;
-                    sy += el.pos.y * el.men;
-                    sm += el.men;
-                }
-            }
             let (k, cp) = self.cmds[c].all_elements.iter().fold((0.0, 0.0), |a, &e| (a.0 + self.els[e].killed, a.1 + self.els[e].captured));
             self.hist.cmd_killed[c].push(k);
             self.hist.cmd_captured[c].push(cp);
-            // a command wholly in flight is still somewhere (the Phocians fled to the peak, Hdt 7.218):
-            // fall back to where its fugitives are
-            if sm <= 0.0 {
-                for &e in &self.cmds[c].all_elements {
-                    let el = &self.els[e];
-                    if el.active() && el.men > 0.0 {
-                        sx += el.pos.x * el.men;
-                        sy += el.pos.y * el.men;
-                        sm += el.men;
-                    }
-                }
-            }
-            self.hist.cmd_pos[c].push(if sm > 0.0 { Some(V2::new(sx / sm, sy / sm)) } else { None });
+            let centre = self.recorded_position(c);
+            self.hist.cmd_pos[c].push(centre);
             let disp = self.cmd_disposition(c);
             self.hist.cmd_disp[c].push(disp);
-            let lp = self.cmds[c].leader.as_ref().filter(|l| l.alive && !l.fled && l.pos != V2::ZERO).map(|l| l.pos);
+            let lp = self.recorded_leader_position(c);
             self.hist.leader_pos[c].push(lp);
             let (fled, rear0) = self.cmds[c].all_elements.iter().fold((0.0f32, 0.0f32), |a, &e| (a.0 + self.els[e].rear_fled, a.1 + self.els[e].rear0.max(self.els[e].rear_men + self.els[e].rear_fled)));
             self.hist.cmd_rear_shed[c].push(if rear0 > 0.0 { fled / rear0 } else { 0.0 });
@@ -272,7 +312,6 @@ impl World {
             }
             self.t = t_now;
         }
-        self.record();
         self.ended = true;
         let broken: Vec<bool> = self.sides.iter().map(|s| s.broken).collect();
         let unbroken: Vec<usize> = (0..self.sides.len()).filter(|&s| !broken[s]).collect();
@@ -314,20 +353,16 @@ impl World {
         // 7.229-232 [V], save the two away at Alpeni and the messenger; Livy 22.51)
         if let Some(wn) = self.winner {
             if self.tun.last_wounded_k > 0.0 {
-                let mut any = false;
                 for i in 0..self.els.len() {
                     if self.els[i].side != wn && self.last_stand(i) && !self.els[i].fighting() && self.els[i].wounded > 0.0 {
                         let e = &mut self.els[i];
                         e.killed += e.wounded;
                         e.wounded = 0.0;
-                        any = true;
                     }
-                }
-                if any {
-                    self.record();
                 }
             }
         }
+        self.record();
         let w = self.winner.map(|w| self.sides[w as usize].name.clone()).unwrap_or_default();
         self.event("end", -1, -1, -1, format!("Battle ends. Victory: {w}"));
     }
@@ -370,6 +405,22 @@ impl World {
         Some(crate::world::Disposition { facing: f, spread, front: u1 - u0, depth: v1 - v0 })
     }
 
+    fn historical_position(&self, c: usize, t: f32, leader: bool) -> Option<V2> {
+        if leader {
+            return sample_at(&self.hist.t, &self.hist.leader_pos[c], t, V2::lerp);
+        }
+        // A surviving line and a column of fugitives have different centres
+        // even if nobody moved. Do not draw a path through the transition.
+        let hi = self.hist.t.partition_point(|&u| u < t);
+        if hi > 0 && self.hist.t.get(hi).is_some_and(|&u| u != t) {
+            let shape = &self.hist.cmd_disp[c];
+            if shape.get(hi - 1).is_some_and(Option::is_some) != shape.get(hi).is_some_and(Option::is_some) {
+                return None;
+            }
+        }
+        sample_at(&self.hist.t, &self.hist.cmd_pos[c], t, V2::lerp)
+    }
+
     fn minute_index(&self, t: f32) -> usize {
         let idx = self.hist.t.iter().position(|&x| x >= t - 1.0).unwrap_or(self.hist.t.len().saturating_sub(1));
         idx.min(self.hist.t.len().saturating_sub(1))
@@ -398,16 +449,33 @@ impl World {
                     match (zi, si) {
                         (Some(zi), Some(si)) => {
                             let h = &self.hist.zone_owner[zi];
-                            if *never {
-                                (!h.iter().any(|&o| o == si), 0.0)
-                            } else if from.is_some() || to.is_some() {
-                                let a = self.minute_index(tparse(from, 0.0));
-                                let b = self.minute_index(tparse(to, self.duration));
-                                let held = h[a..=b.max(a)].iter().filter(|&&o| o == si).count() as f32 / (b.max(a) - a + 1) as f32;
-                                (held >= 0.95, held)
+                            // Ownership is discrete. Use the last observation at or
+                            // before the requested time, without borrowing a future sample.
+                            let owner = |t| self.hist.t.partition_point(|&u| u <= t).checked_sub(1)
+                                .and_then(|i| h.get(i)).copied();
+                            if let Some(at) = at {
+                                match owner(self.parse_t(at)) {
+                                    Some(o) => ((o == si) != *never, o as f32),
+                                    None => (false, -1.0),
+                                }
+                            } else if *never || from.is_some() || to.is_some() {
+                                let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                                let observations = self.hist.t.iter().zip(h)
+                                    .filter(|(t, _)| **t >= a && **t <= b).map(|(_, &o)| o);
+                                let mut n = 0;
+                                let mut held = 0;
+                                for o in observations {
+                                    n += 1;
+                                    held += (o == si) as usize;
+                                }
+                                if n == 0 {
+                                    (false, -1.0)
+                                } else {
+                                    let share = held as f32 / n as f32;
+                                    (if *never { held == 0 } else { share >= 0.95 }, share)
+                                }
                             } else {
-                                let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
-                                (h.get(i).copied() == Some(si), h.get(i).copied().unwrap_or(-1) as f32)
+                                (h.get(end).copied() == Some(si), h.get(end).copied().unwrap_or(-1) as f32)
                             }
                         }
                         _ => (false, -1.0),
@@ -527,9 +595,7 @@ impl World {
                 }
                 CheckTest::Position { command, at, pos, tol, leader } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
-                    let i = self.minute_index(self.parse_t(at));
-                    let h = if *leader { &self.hist.leader_pos[ci] } else { &self.hist.cmd_pos[ci] };
-                    match h.get(i).copied().flatten() {
+                    match self.historical_position(ci, self.parse_t(at), *leader) {
                         Some(p) => {
                             let d = p.dist(V2::new(pos[0], pos[1]));
                             (d <= *tol, d)
@@ -539,15 +605,15 @@ impl World {
                 }
                 CheckTest::Disposition { command, at, pos, pos_sd, facing, facing_sd, front, front_sd, depth, depth_sd, spread_sd } => {
                     let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
-                    let i = self.minute_index(self.parse_t(at));
-                    let p = self.hist.cmd_pos[ci].get(i).copied().flatten();
-                    let d = self.hist.cmd_disp[ci].get(i).copied().flatten();
+                    let t = self.parse_t(at);
+                    let p = self.historical_position(ci, t, false);
+                    let d = sample_at(&self.hist.t, &self.hist.cmd_disp[ci], t, Disposition::interpolate);
                     match (p, d) {
                         (Some(p), Some(d)) => {
                             let mut zz: Vec<f32> = Vec::new();
                             let mut ms: Vec<String> = Vec::new();
                             if let Some(q) = pos {
-                                zz.push(p.dist(V2::new(q[0], q[1])) / pos_sd.max(1.0));
+                                zz.push(p.dist(V2::new(q[0], q[1])) / pos_sd);
                                 comps.push(("pos".into(), *zz.last().unwrap()));
                                 ms.push(format!("pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]));
                             }
@@ -556,22 +622,22 @@ impl World {
                                 if a > 180.0 {
                                     a = 360.0 - a;
                                 }
-                                zz.push(a / facing_sd.max(1.0));
+                                zz.push(a / facing_sd);
                                 comps.push(("facing".into(), *zz.last().unwrap()));
                                 ms.push(format!("facing {:.0} vs {:.0}", d.facing.to_degrees().rem_euclid(360.0), f));
                             }
                             if let Some(w) = front {
-                                zz.push((d.front - w).abs() / front_sd.unwrap_or((0.25 * w).max(30.0)).max(1.0));
+                                zz.push((d.front - w).abs() / front_sd.unwrap_or((0.25 * w).max(30.0)));
                                 comps.push(("front".into(), *zz.last().unwrap()));
                                 ms.push(format!("front {:.0} vs {:.0}", d.front, w));
                             }
                             if let Some(w) = depth {
-                                zz.push((d.depth - w).abs() / depth_sd.unwrap_or((0.5 * w).max(20.0)).max(1.0));
+                                zz.push((d.depth - w).abs() / depth_sd.unwrap_or((0.5 * w).max(20.0)));
                                 comps.push(("depth".into(), *zz.last().unwrap()));
                                 ms.push(format!("depth {:.0} vs {:.0}", d.depth, w));
                             }
                             if let Some(s) = spread_sd {
-                                zz.push(d.spread.to_degrees() / s.max(1.0));
+                                zz.push(d.spread.to_degrees() / s);
                                 comps.push(("spread".into(), *zz.last().unwrap()));
                                 ms.push(format!("spread {:.0} deg", d.spread.to_degrees()));
                             }
@@ -580,13 +646,16 @@ impl World {
                                 eprintln!("disp {} {} at {}: pos {:?} facing {:.0} spread {:.0} front {:.0} depth {:.0} z {:?}", command, ci, at, p, d.facing.to_degrees(), d.spread.to_degrees(), d.front, d.depth, zz);
                             }
                             let rms = if zz.is_empty() { 0.0 } else { (zz.iter().map(|z| z * z).sum::<f32>() / zz.len() as f32).sqrt() };
-                            (rms <= 1.0, rms)
+                            // A documented centre is a constraint in its own right.
+                            // Matching the frontage cannot put a distant command in place.
+                            let z = if pos.is_some() { rms.max(zz[0]) } else { rms };
+                            (z <= 1.0, z)
                         }
                         // only fugitives left: score where they are against `pos` (the measurable
                         // remnant); the shape components cannot be measured
                         (Some(p), None) if pos.is_some() => {
                             let q = pos.unwrap();
-                            let z = p.dist(V2::new(q[0], q[1])) / pos_sd.max(1.0);
+                            let z = p.dist(V2::new(q[0], q[1])) / pos_sd;
                             comps.push(("pos".into(), z));
                             measured = format!("only fugitives: pos ({:.0},{:.0}) vs ({:.0},{:.0})", p.x, p.y, q[0], q[1]);
                             (z <= 1.0, z)
@@ -660,8 +729,15 @@ impl World {
         let band = |min: &Option<f32>, max: &Option<f32>| format!("band {}-{}", min.map(|x| format!("{x}")).unwrap_or("".into()), max.map(|x| format!("{x}")).unwrap_or("".into()));
         match test {
             CheckTest::Winner { side } => format!("winner {} (expected {})", if v < 0.0 { "-".into() } else { self.sides[v as usize].id.clone() }, side),
-            CheckTest::ZoneHeld { side, from, to, never, .. } => {
-                if *never || (from.is_none() && to.is_none()) { format!("held by side index {v} (expected {side})") } else { format!("{side} held it {:.0}% of the window (expected 95%)", 100.0 * v) }
+            CheckTest::ZoneHeld { side, at, from, to, never, .. } => {
+                if at.is_some() || (!*never && from.is_none() && to.is_none()) {
+                    let owner = self.sides.get(v as i32 as usize).map_or("unheld", |s| s.id.as_str());
+                    format!("held by {owner} (expected {}{side})", if *never { "anyone except " } else { "" })
+                } else if v < 0.0 {
+                    "no ownership samples in window".into()
+                } else {
+                    format!("{side} held it {:.0}% of the window (expected {}%)", 100.0 * v, if *never { 0 } else { 95 })
+                }
             }
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => format!("{v:.3} ({})", band(min, max)),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => if v < 0.0 { format!("never ({})", win(from, to, *never)) } else { format!("at {} ({})", clock(v), win(from, to, *never)) },
@@ -679,15 +755,18 @@ impl World {
     ///   twice the maximum (or half the minimum) is 1;
     /// - events in a time window: minutes outside the window / 30, so half an hour early or late is
     ///   1; an expected event that never happens is 2; a forbidden event that happens is 1;
-    /// - yes/no outcomes (winner, ground held, formation breaks): 1.
+    /// - categorical winner or missing location: no credit. Other yes/no misses: 1.
     /// A run's closeness to history on a checkpoint is 2^-err.
     fn check_err(&self, test: &CheckTest, value: f32) -> f32 {
         let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
+        // 2^-150 rounds to zero in f32. Keep JSON reports finite for an
+        // impossible match rather than encoding infinity or a missing value.
+        const NO_CREDIT: f32 = 150.0;
         let band = |v: f32, min: &Option<f32>, max: &Option<f32>| -> f32 {
             let v = v.max(1e-6);
             let lo = min.map(|m| if v < m { (m / v).dlog2() } else { 0.0 }).unwrap_or(0.0);
             let hi = max.map(|m| if v > m { (v / m.max(1e-6)).dlog2() } else { 0.0 }).unwrap_or(0.0);
-            (lo + hi).min(4.0)
+            lo + hi
         };
         let window = |t: f32, from: &Option<String>, to: &Option<String>, never: bool| -> f32 {
             if never {
@@ -700,24 +779,30 @@ impl World {
                 if t < a || t > b {
                     return 0.0;
                 }
-                return ((t - a).min(b - t) / 1800.0).clamp(0.1, 4.0);
+                let inside = match (from, to) {
+                    (None, Some(_)) => b - t,
+                    (Some(_), None) => t - a,
+                    _ => (t - a).min(b - t),
+                };
+                return (inside / 1800.0).max(0.1);
             }
             if t < 0.0 {
                 return 2.0;
             }
             let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
             let off = if t < a { a - t } else if t > b { t - b } else { 0.0 };
-            (off / 1800.0).min(4.0)
+            off / 1800.0
         };
         match test {
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
-            CheckTest::Position { tol, .. } => if value < 0.0 { 2.0 } else { ((value - tol) / tol.max(1.0)).clamp(0.0, 4.0) },
+            CheckTest::Winner { .. } => NO_CREDIT,
+            CheckTest::Position { tol, .. } => if value < 0.0 { NO_CREDIT } else { ((value - tol) / tol).max(0.0) },
             CheckTest::RearShed { min, .. } => band(value, &Some(*min), &None),
             // closeness 2^-err = exp(-z_rms^2 / 2)
-            CheckTest::Disposition { .. } => if value < 0.0 { 4.0 } else { (0.5 * value * value / std::f32::consts::LN_2).min(4.0) },
-            CheckTest::Engagement { .. } => (0.5 * value * value / std::f32::consts::LN_2).min(4.0),
-            CheckTest::FriendlyOverlap { max, .. } => (value - max).clamp(0.0, 4.0),
+            CheckTest::Disposition { .. } => if value < 0.0 { NO_CREDIT } else { 0.5 * value * value / std::f32::consts::LN_2 },
+            CheckTest::Engagement { .. } => 0.5 * value * value / std::f32::consts::LN_2,
+            CheckTest::FriendlyOverlap { max, .. } => (value - max).max(0.0),
             _ => 1.0,
         }
     }
