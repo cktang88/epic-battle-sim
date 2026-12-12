@@ -270,3 +270,36 @@ detection for a 1 m/s approach from exactly the same position. It sets
 
 The stationary reserve timings above date from `46fc18f` and the moving
 reserve timings from `f5ece83`. Both predate the velocity correction.
+
+## Cannae after the velocity correction
+
+Repeat the [cell-position replay](#cannae-with-cell-positions) at `da8426a`,
+seed 2 through 07:40, with the default settings and then `skirm_advance_k=1`.
+Both runs passed the invariant check for 2,100 ticks. The counts below use
+the same 30 s samples and definition of stationary evasion as above.
+
+| Measure | Default | Infantry trial |
+|---|---:|---:|
+| Active screen samples | 2,049 | 1,832 |
+| Mean distance from frame centre to mean cell position | 18.63 m | 4.45 m |
+| Peak distance | 410.04 m | 58.01 m |
+| Samples with a friendly box overlap | 292 | 316 |
+| Stationary evasion intervals | 22 | 184 |
+| Ending in enemy contact | 21 | 184 |
+| Ending in contact with a formed enemy | 7 | 180 |
+
+All 51 stationary intervals for Velites 5 ended in enemy contact. In the
+50 with a formed enemy listed, the smallest cell gap to a listed formed
+enemy never exceeded 1 m. Across all screens, only 99 of 180 endpoints
+had a gap of at most 2.5 m and 65 exceeded 5 m. To reproduce, use the
+[occupied-cell calculation](#which-ranks-obstructed-the-retirement)
+without the 1 m translation, restricting the other cells to non-fleeing
+formed enemies in the snapshot contact list (`k`).
+
+The widest gap, 36.24 m, was at 2,522 s between Balearic slingers 6
+and the nearer of Hastati C 13 and 14. Perception precedes movement and
+cell correction in each tick, so compare the gap at perception with the
+end-of-tick gap before changing contact rules. Keep the trial off. It
+brings the frame closer to its cells, but does not demonstrate more
+reliable retirement. Several changes separate these runs from the earlier
+revisions. Only the two columns here isolate the switch on this build.

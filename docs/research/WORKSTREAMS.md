@@ -5,24 +5,20 @@ battle, mechanism or switch another session owns. If your work turns up somethin
 write it in the "Handoffs" list below instead of doing it. The coordinator keeps this file and assigns the next
 workstream when one finishes.
 
-## High-speed playback and movement
+## Playback and movement queue
 
-Current work on the four-core machine uses six parallel investigations with a shared lane for historical replays.
-The coordinator owns the viewer clock, frame scheduling and integrated benchmarks. A 2 s scenario tick
-must advance exactly 30 times per second at 60× and 50 times at 100× on a machine that keeps up.
-Rendering may interpolate between snapshots. It must never coarsen the simulation step.
+Keep six investigations active when capacity allows. Run historical replays one at a time on the
+four-core machine. Use [the Node tests and worker benchmark](../../README.md#lightweight-playback-checks)
+for routine viewer work. They need the compiled WASM and no running browser or server.
 
-| Owner | Check |
-|---|---|
-| Renderer | Cull invisible figures and cells without changing visible ranks or their order. |
-| WASM | Reuse packed render buffers until the next advance or load. Test for stale views. |
-| Cell contacts | Measure collision costs and check exact parity against the original solver. |
-| Screen movement | Recheck offensive screen detours against a moving line and compare the formation's centre to its cells. |
-| Command | Preserve rallying units' intended offsets on automatic follow-ups. |
-| Mounted movement | Reproduce pace and wind divergence for a walking or exhausted mount. |
-
-Next up are checking high-speed playback across camera modes, the Pydna follow-up issuer,
-the skirmisher response to changing defenders, the Thermopylae queue, and the lull regression below.
+| Priority | Next check | What we already know |
+|---|---|---|
+| 1 | At Cannae, trace Balearic slingers 6 at 2522 s from perception through the final cell position. | The infantry trial cut mean position error from 18.63 to 4.45 m but raised stationary evasion intervals from 22 to 184. In 65 samples the nearest listed formed enemy ended over 5 m away. [Paired replay](audit/skirmisher_advance_report.md#cannae-after-the-velocity-correction) |
+| 2 | At Cowpens, trace the morale change when a withdrawal turns a company away from an approaching opponent. | The seed 3 trial improved initial direction, but Maryland/Delaware 1 broke at 2422 s and three companies left. Full fidelity fell from 70.49 to 67.49. Keep the trial off. [Full replay](audit/cowpens_retirement_report.md#seed-3-through-battle-end) |
+| 3 | For Thermopylae, compare target, ammunition, lateral obstructions and actual displacement for Immortals 6 and 7. | In separate fixtures, unit 6 was Firing for 542 s without shooting and Moving for 474 s under 1 cm per tick. A wider retry did not solve either. [Queue diagnostic](audit/thermopylae_queue_report.md#a-shorter-diagnostic) |
+| 4 | Track the opponent on each wing to preserve earned positions during a lull. | Mirrored cliffs now block the correct wing. Both wings can still unwind after recontact at a 0.5 m gap. Keep the existing overlap threshold. [Flank controls](audit/lap_overlap_report.md) |
+| 5 | Test Pydna follow-up authority for a self-addressed order. | A later attack on the same enemy now keeps its own aim. Who may order a follow-up after a local objective remains ambiguous. [Sender matrix](audit/objective_authority_report.md) |
+| 6 | Compare accelerated WebGPU and WebGL at the same resolution on M2, then repeat at close zoom. | Settings shows submitted FPS, actual speed and separate worker and drawing times. Software graphics can verify pixels but cannot tell which backend wins on M2. [Matched runs](audit/playback_report.md#on-a-mac) |
 
 ## Active
 
@@ -35,9 +31,9 @@ run at a time on the four-core Cloud machine.
 | Hastings | Trace the 69.6 → 61.7 change with matched seeds. | Fixed unit-order dependence in the relative sweep. At seed 1, both runs passed invariants. The English held 27 minutes longer and fidelity fell 4.99 points, mainly because the Breton rout checkpoint stopped passing. [Trace and results](audit/hastings_drop_report.md) |
 | Cynoscephalae | Trace the 78.4 → 73.2 change with matched seeds. | The seed 4 trace shows a new charge roll two seconds after sustained melee. The contact-based cooldown is available at `recharge_k=2`. Keep level 1 as default while investigating how lapping during lulls affects promotion. [Trace and fixture](audit/cynoscephalae_recharge_report.md) |
 | Pharsalus | Trace the 83.6 → 79.4 change with matched seeds. | Seed 2 went from 83.36 and a Caesarian win under earlier settings to 59.05 and a Pompeian win. The combined movement changes restore a Caesarian win at 86.14 with zero invariant violations on that seed. [Trace and scoring controls](audit/pharsalus_drop_report.md) |
-| Cannae | Explain Principes R 7 thinning in contact at seed 2. | The reported thinning did not recur at `492e49d`. The audit can count a body exactly at its depth floor as thin due to float precision. [Replay](audit/thin_bodies_report.md) |
-| Detached foot | Trace detachments under orders naming light troops in Pharsalus and Hydaspes. | Reproduced a rallied cohort's position contaminating the Keep layout in a command-phase fixture. The resulting slot was already off-map before target selection. [Trace and reproduction](audit/detached_rally_report.md) |
-| Movement and order fixes | Validate cliff routing, skirmisher retreat, fugitive clearance, cavalry recall, cell occupancy and out-of-order mail. | Workspace suite passed 107 tests with the long invariant sweep ignored. CLI and WebAssembly built, and the Waterloo viewer advanced ten simulated minutes. |
+| Cannae | Explain Principes R 7 thinning in contact at seed 2. | The reported thinning did not recur at `492e49d`. The audit now uses snapshot precision to avoid counting a body exactly at its depth floor as thin. [Replay](audit/thin_bodies_report.md) |
+| Detached foot | Trace detachments under orders naming light troops in Pharsalus and Hydaspes. | Reproduced a rallied cohort's position contaminating the Keep layout in a command-phase fixture. The resulting slot was already off-map before target selection. The opt-in rally_k 2 retains a verified layout on automatic follow-ups. [Trace and reproduction](audit/detached_rally_report.md) |
+| Movement and order fixes | Validate cliff routing, skirmisher retreat, fugitive clearance, cavalry recall, cell occupancy and out-of-order mail. | Release CLI and WebAssembly built. 162 Rust, 62 Node and 12 Python tests passed. The all-battle invariant sweep remains ignored. Offscreen WebGPU checks covered 512 pixels across four layouts and their cleared frames. |
 
 The preceding batch finished on 2026-12-11 at 06:03 UTC. Its results and open items are in Done and Handoffs below.
 
@@ -46,17 +42,15 @@ The preceding batch finished on 2026-12-11 at 06:03 UTC. Its results and open it
 
 - Continue the 04:34 → 06:11 drop replays from the [fidelity log](audit/fidelity_log.md). Cowpens has a traced trigger and separate fixes for retreat spacing and off-map strength. Trace the early English break at Hastings and the remaining right-wing rout at Cynoscephalae. For Pharsalus, compare exact `89a99a5` and `08b5798` at seeds 1–4 with matched scoring, then check seeds 5–8 for persistence. The switch replay retained later defile and rally fixes. Separate the horse's changed path from the relative sweep before assigning the improvement to one fix.
 
-- Fix the advancing-skirmisher frame and cell divergence next. The three-body fixture reproduces loose slingers whose frame crossed a friendly line while their cells stopped. The frame then fired from over 220 m away from the actual cells. The scratch detour passes centered, offset and single moving-friend cases. Check changing targets, evolving lines and small matched historical runs before adopting it. [Reproduction and trial](audit/skirmisher_advance_report.md)
-
 - Thermopylae Immortals queue behind friends during the Phocian attack. At seed 1, units 1, 2, 6 and 7 stay at the same rounded positions in 100 minute samples from 07:20 to 08:59. Unit 6 advances after the 09:00 descent order and all five trailing units are moving by 09:30. Instrument achieved displacement and firing state before changing same-side spacing.
-- Cannae: align the thin audit comparison with snapshot precision. Retain a separate reference for deliberate changes in formation depth so the metric can still catch actual thinning. [Seed 2 replay](audit/thin_bodies_report.md)
+- Record completed changes of ordered depth in snapshots so an intentional turn can be distinguished from thinning. The comparison now respects the existing 0.1 m precision. [Depth tests](audit/thin_bodies_report.md)
 - Leuctra +9.7 under wedge_depth_k (Lacedaemonian horse no longer spreads): confirm at 8 seeds.
-- Detached foot: preserve intended formation offsets when an automatic follow-up reaches a cohort rallying away from its formation. The Pharsalus `pom_light` trace at `492e49d` reaches an off-map Keep slot before target selection. Trace Hydaspes and the Gaugamela Prodromoi separately. [Reproduction](audit/detached_rally_report.md)
-- Cowpens: trace Howard's displacement before the British break and the missing McCall–17th Dragoons contact. At seed 3 the off-field pursuit accounting fix prevents the temporary departing company from triggering `howard_holds`. [Trace and fixture](audit/cowpens_retirement_report.md)
-- Add a geometric flight audit alongside the directional `flee_into` cone. Use actual snapshot intervals, reject movement below 0.25 m/s and test whether the swept heading reaches a formed enemy's padded footprint. [Flight audit](audit/flee_offmap_report.md)
-- Zama blown Numidian horse cut down in contact: the fleeing pace can fall to 3.04 m/s while the wind calculation still charges the full gallop rate. Compare actual speed and wind accumulation for fresh, blown, safely retreating and genuinely galloping horse before adjusting fatigue. [Flight audit](audit/flee_offmap_report.md)
+- Compare the opt-in rally layout on Pharsalus and Hydaspes. Check a late arrival after the first follow-up. [Reproduction](audit/detached_rally_report.md)
+- Cowpens still lacks the expected McCall–17th Dragoons contact. Check whether the approach routed the enemy before contact. [Trace](audit/cowpens_retirement_report.md)
+- Check prolonged overlap of friendly mounted fugitives in Cannae. Separate transient crossings from stationary crowds. The geometric flight audit now reports projected intersections alongside the directional cone. [Flight audit](audit/flee_offmap_report.md)
+- Replay more than one Zama seed before promoting flight_wind_k. Check the second flight after rally, particularly group 6, which regressed in the first comparison. [Wind trial](audit/flee_offmap_report.md)
 - Stale remote branch claude/flee-offmap-wip can be deleted.
-- Before enabling `lap_wheel_k`, trace which wing first wheels at contact in `second_front_legion.json` and add mirrored one-sided-cliff controls for the wrap test. The wheel currently unwinds during a lull even if the same opponent remains adjacent. Isolate that state while retaining the existing lapping threshold. [Lapping audit](audit/lap_overlap_report.md) and [lull interaction](audit/cynoscephalae_recharge_report.md)
+- Trace which wing first wheels in `second_front_legion.json` before enabling `lap_wheel_k`. The [mirrored cliff tests](audit/lap_overlap_report.md) pass. The [lull interaction](audit/cynoscephalae_recharge_report.md) remains open.
 
 - Flip abreast_room_k and exchange_give_k (W15, built, tested, off): trace Agincourt (French no longer lose heart for ground given and grind the archers down), Leuctra, Austerlitz, Waterloo; then flip. Source the yield pace (push_speed). cannae_yield_report.md s6-8.
 - Cannae s2: routed Balearic slingers run back through the crescent (Gauls cohesion 1.0 -> 0.52 in 4 s) and break the centre; not covered by skirm_retire_k or flee_clear_k: fugitives through their own line (fug_interval_k's area).
