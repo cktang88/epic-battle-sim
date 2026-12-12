@@ -1021,13 +1021,19 @@ impl World {
         for i in release {
             self.release_rallied(i);
         }
-        for i in new_routs {
-            self.collapse_hit(i);
+        // Combat has already emitted a cause-specific event. A body that
+        // turned before contact or wheeled away in a horse fight does not
+        // take an additional hand-to-hand collapse blow for doing so.
+        let combat = std::mem::take(&mut self.combat_routs);
+        for (i, collapse) in combat.into_iter().map(|i| (i, false)).chain(new_routs.into_iter().map(|i| (i, true))) {
+            if collapse {
+                self.collapse_hit(i);
+                let e = &self.els[i];
+                self.event("rout", e.side as i32, e.cmd as i32, i as i32, format!("{} routs!", e.name));
+            }
             let side = self.els[i].side;
             let pos = self.els[i].pos;
-            let name = self.els[i].name.clone();
             let elite = self.reg.unit_types[self.els[i].ut].tags.iter().any(|t| t == "guard" || t == "elite") && !self.els[i].not_elite;
-            self.event("rout", side as i32, self.els[i].cmd as i32, i as i32, format!("{name} routs!"));
             let pre = self.sides.get(side as usize).map(|sd| sd.broken_t.is_none()).unwrap_or(true);
             for k in 0..9 {
                 self.rout_drain[(side as usize).min(3)][k] += self.els[i].mdrain_acc[k] as f64;

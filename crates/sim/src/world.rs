@@ -782,6 +782,9 @@ pub struct World {
     /// Leader commands explicitly posted outside their own subtree, indexed by host command.
     pub visiting_leaders: Vec<Vec<usize>>,
     pub els: Vec<Element>,
+    /// Fresh involuntary flight decided before morale. Its witnesses are
+    /// evaluated alongside the other routs after all bodies have acted.
+    pub(crate) combat_routs: Vec<usize>,
     pub zones: Vec<Zone>,
     pub script: Vec<ScriptState>,
     /// Only pairs requested by fought_with. Bits record the faces of the second
@@ -1039,6 +1042,7 @@ impl World {
             ended: false,
             winner: None,
             cas_cause: vec![],
+            combat_routs: vec![],
             officer_bias: 1.0,
             hit_pen: -1.0,
             cas_band: 0,

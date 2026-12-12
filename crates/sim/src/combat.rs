@@ -2033,18 +2033,29 @@ impl World {
         }
     }
 
+    /// Flight changes the remaining combat pairs immediately. Defer its
+    /// effects on witnesses to the common morale pass, once per transition.
+    fn combat_rout(&mut self, i: usize) {
+        let e = &mut self.els[i];
+        debug_assert!(e.fighting());
+        e.morale = e.morale.min(self.tun.th_rout - 0.05);
+        e.state = MState::Routing;
+        e.rout_t = self.t;
+        e.routs += 1;
+        e.charge = None;
+        e.feigning = false;
+        e.repulsed = false;
+        e.repulse_clear = false;
+        self.combat_routs.push(i);
+    }
+
     fn break_before(&mut self, i: usize, ti: usize, mounted: bool) {
         if self.last_stand(ti) {
             return;
         }
-        let th = self.tun.th_rout;
-        let t = &mut self.els[ti];
-        t.morale = t.morale.min(th - 0.05);
-        t.state = MState::Routing;
-        t.rout_t = self.t;
-        t.routs += 1;
+        self.combat_rout(ti);
         if mounted {
-            t.broken_by_cav_in = Some(t.form);
+            self.els[ti].broken_by_cav_in = Some(self.els[ti].form);
         }
         let (an, tn) = (self.els[i].name.clone(), self.els[ti].name.clone());
         self.event("broke_before_contact", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{tn} breaks before {an}'s charge"));
@@ -3533,14 +3544,7 @@ impl World {
             let (ea, eb) = (&self.els[a], &self.els[b]);
             eprintln!("cavdec t={:.0} {} [m{:.0} M{:.2} C{:.2} q{:.2} w{:.0} {:?}] P={:.1} vs {} [m{:.0} M{:.2} C{:.2} q{:.2} w{:.0} {:?}] P={:.1} -> {} gives", self.t, ea.name, ea.men, ea.morale, ea.cohesion, ea.quality, ea.width, ea.state, wa, eb.name, eb.men, eb.morale, eb.cohesion, eb.quality, eb.width, eb.state, wb, self.els[l].name);
         }
-        let th = self.tun.th_rout;
-        let t = self.t;
-        let e = &mut self.els[l];
-        e.morale = e.morale.min(th - 0.05);
-        e.state = MState::Routing;
-        e.rout_t = t;
-        e.routs += 1;
-        e.charge = None;
+        self.combat_rout(l);
         let (ln, wn) = (self.els[l].name.clone(), self.els[w].name.clone());
         self.event("cav_gives_way", self.els[l].side as i32, self.els[l].cmd as i32, l as i32, format!("{ln} gives way to {wn} in the horse fight and turns"));
         // whether the winner follows is the ordinary pursuit rule's (tactics: a fleeing enemy close
