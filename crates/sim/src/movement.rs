@@ -786,7 +786,10 @@ impl World {
             }
             // dressing ranks: a formed body that has got ahead of its neighbours in the line checks
             // its pace until they come up, so a line advances as a line (line_dressing.md)
-            if !fleeing && f.file_w < 2.0 && !f.all_round && e.mode == Mode::Attack && e.act == Act::Moving && e.contacts.is_empty() && !e.melee_any && !self.resupply_due(i) {
+            // On an ordered approach the final battle line may lie across
+            // the route. Dressing on that axis before the last bend slows
+            // the head of a column for the very files it must clear.
+            if e.ordered_via == 0 && !fleeing && f.file_w < 2.0 && !f.all_round && e.mode == Mode::Attack && e.act == Act::Moving && e.contacts.is_empty() && !e.melee_any && !self.resupply_due(i) {
                 let fwd = V2::from_bearing(e.axis);
                 let dr = self.dressing(i, fwd, fwd.perp());
                 if dr.lead > 3.0 {
@@ -864,8 +867,12 @@ impl World {
             } else if !all_round {
                 let f0 = e.facing;
                 e.turn_toward(want, turn, dt);
-                if !self.friend_turn_clear(i, f0, self.els[i].facing) {
+                let tried = self.els[i].facing;
+                if !self.friend_turn_clear(i, f0, tried) {
                     self.els[i].facing = f0;
+                }
+                if self.els[i].ordered_via > 0 && self.yield_at_bend(i, tried, step_dir * (speed * dt).min(dist)) {
+                    speed = 0.0;
                 }
                 let e = &mut self.els[i];
                 let d2 = wrap_angle(want - e.facing).abs();
@@ -1608,6 +1615,47 @@ impl World {
         if self.tun.line_change_k >= 2.0 && e.width >= 4.0 * e.depth && self.friend_turn_clear(i, f0, want) {
             self.els[i].turn_toward(want, turn, dt);
         }
+    }
+
+    /// Two files rounding a common waypoint can block each other's turn.
+    /// If both sidle along the next leg at the same reduced pace, neither
+    /// ever gets space to wheel. Let the one nearer the waypoint move clear.
+    /// Distance to the same point gives the queue a strict ordering. Recheck
+    /// the real obstruction each tick, including whether the leader can move.
+    fn yield_at_bend(&self, i: usize, tried: f32, step: V2) -> bool {
+        let e = &self.els[i];
+        let Some(&next) = e.via.front() else { return false };
+        if e.via.len() != e.ordered_via || e.act != Act::Moving
+            || !matches!(e.mode, Mode::Move | Mode::Attack) || !self.holder(i)
+        {
+            return false;
+        }
+        let cur = e.obb();
+        let turned = crate::geom::Obb::new(e.pos, tried, e.width, e.depth);
+        let remaining = (next - e.pos).len2();
+        self.cmds[e.cmd].elements.iter().any(|&j| {
+            let o = &self.els[j];
+            if j == i || !o.fighting() || o.act != Act::Moving || o.via.front() != Some(&next)
+                || o.via.len() != o.ordered_via || (next - o.pos).len2() >= remaining || o.vel.dot(next - o.pos) <= 0.0
+                || !self.solid_for(i, j, self.passing_lines(i))
+            {
+                return false;
+            }
+            let other = o.obb();
+            if (o.pos - e.pos).len2() > (cur.radius() + other.radius() + step.len()).powi(2) {
+                return false;
+            }
+            if tried != e.facing && turned.gap(&other) < cur.gap(&other).min(0.0) - 1e-4 {
+                return true;
+            }
+            // Even after we have turned, don't immediately take up the
+            // clearance the leader still needs for its next wheel.
+            let delta = wrap_angle((next - o.pos).bearing() - o.facing);
+            let limit = self.turn_rate(j) * self.dt;
+            let wheel = crate::geom::Obb::new(o.pos, o.facing + delta.clamp(-limit, limit), o.width, o.depth);
+            let after = crate::geom::Obb { c: e.pos + step, ..cur };
+            wheel.gap(&after) < other.gap(&after).min(0.0) - 1e-4
+        })
     }
 
     /// (line_room_k) May formed body i turn from facing f0 to f1? Not if the turned footprint would
