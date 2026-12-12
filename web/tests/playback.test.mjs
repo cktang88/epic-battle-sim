@@ -85,6 +85,108 @@ function figures(t, counts) {
   };
 }
 
+// The two wings exchange slot numbers on an about-face. The first unit
+// loses a figure, shifting the second unit's packed run by one slot.
+function turningLine(t, angle) {
+  const frame = figures(t, [t ? 1 : 2, 4]);
+  const x = 100 + t, y = 50 - 2 * t;
+  frame.R = Float32Array.of(
+    t, 0, 0, 10, 2, 0, 0, 0, 0, 0, 0, 1,
+    x, y, angle, 40, 2, 0, 0, 0, 0, 0, 0, 1,
+  );
+  const dx = 10 * Math.cos(angle), dy = 10 * Math.sin(angle);
+  frame.L = Float32Array.of(
+    x - dx, y - dy, angle, 20, 2, 1, 0, 1,
+    x + dx, y + dy, angle, 20, 2, 1, 256, 1,
+  );
+  for (let k = 0; k < 4; k++) {
+    const at = 6 * (frame.E.length - 4 + k);
+    frame.D.set([x + (k - 1.5) * dx, y + (k - 1.5) * dy, angle], at);
+  }
+  return frame;
+}
+
+test('an about-face keeps the line spread out while its centre moves at every zoom', () => {
+  const motion = new Motion();
+  const prev = turningLine(0, -Math.PI), now = turningLine(2, 0);
+  const saved = structuredClone([prev, now]);
+  for (const step of [0, 1, 2]) {
+    for (const f of [0, 0.25, 0.5, 0.75]) {
+      const view = motion.sample(prev, now, f, 12, 8, step);
+      const x = 100 + 2 * f, y = 50 - 4 * f;
+      const direction = f < 0.5 ? -1 : 1;
+      assert.equal(view.R[0], 2 * f);
+      assert.equal(view.R[12], x);
+      assert.equal(view.R[13], y);
+      assert.equal(view.R[14], f < 0.5 ? prev.R[14] : now.R[14]);
+      assert.equal(view.L[0], x - 10 * direction);
+      assert.equal(view.L[8], x + 10 * direction);
+      for (const at of [0, 8]) {
+        assert.equal(view.L[at + 1], y);
+        assert.equal(view.L[at + 2], view.R[14]);
+      }
+      if (!step) {
+        assert.equal(view.D, null);
+        continue;
+      }
+      for (let k = 1; k < 5; k++) {
+        const at = 6 * k;
+        if (k % step) {
+          assert.equal(view.D[at], now.D[at]);
+          continue;
+        }
+        assert.equal(view.D[at], x + (k - 2.5) * 10 * direction);
+        assert.equal(view.D[at + 1], y);
+        assert.equal(view.D[at + 2], view.R[14]);
+        assert.equal(view.D[at + 4], now.D[at + 4]);
+      }
+    }
+  }
+  assert.deepEqual([prev, now], saved);
+  // A subsequent ordinary wheel must not inherit the earlier reversal.
+  const wheel = motion.sample(now, turningLine(4, Math.PI / 2), 0.5, 12, 8);
+  assert.ok(Math.abs(wheel.R[14] - Math.PI / 4) < 1e-6);
+  assert.equal(wheel.L[0], 98);
+  assert.equal(wheel.L[1], 39);
+});
+
+test('a casualty during an about-face gives the line, cells and survivors one layout', () => {
+  const motion = new Motion();
+  const prev = turningLine(0, -Math.PI), now = turningLine(2, 0);
+  now.E = now.E.slice(0, -1);
+  now.D = now.D.slice(0, -6);
+  now.L[14] = 1; // The second cell has also changed its row and column.
+  const saved = structuredClone([prev, now]);
+  // The same layout is needed when zooming in reveals a previously hidden run.
+  for (const before of [prev, { ...prev, E: undefined, D: undefined }]) {
+    for (const step of [0, 1, 2]) {
+      for (const fraction of [0, 0.25, 0.75]) {
+        const view = motion.sample(before, now, fraction, 12, 8, step);
+        const dx = 2 * (fraction - 1), dy = -4 * (fraction - 1);
+        const checkPose = (out, source, at) => {
+          assert.equal(out[at], source[at] + dx);
+          assert.equal(out[at + 1], source[at + 1] + dy);
+          assert.equal(out[at + 2], source[at + 2]);
+        };
+        checkPose(view.R, now.R, 12);
+        checkPose(view.L, now.L, 0);
+        checkPose(view.L, now.L, 8);
+        if (!step) {
+          assert.equal(view.D, null);
+          continue;
+        }
+        assert.equal(view.E, now.E);
+        assert.equal(view.D.length, now.D.length);
+        for (let k = 1; k < now.E.length; k++) {
+          if (k % step === 0) checkPose(view.D, now.D, 6 * k);
+          else assert.equal(view.D[6 * k], now.D[6 * k]);
+        }
+      }
+    }
+  }
+  assert.deepEqual([prev, now], saved);
+});
+
 test('rank interpolation keeps global slots after loss, disappearance and arrival', () => {
   const prev = figures(0, [4, 33, 16, 17, 0, 31]);
   const now = figures(2, [3, 33, 0, 17, 4, 31]);

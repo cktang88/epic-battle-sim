@@ -54,6 +54,14 @@ function pose(out, now, prev, at, before, fraction) {
   if (angle > Math.PI) angle -= 2 * Math.PI;
   if (angle < -Math.PI) angle += 2 * Math.PI;
   out[at + 2] = start + angle * fraction;
+  return angle;
+}
+
+// Keep a recorded layout intact while its owner translates between ticks.
+function translate(out, at, source, before, dx, dy) {
+  out[at] = source[before] + dx;
+  out[at + 1] = source[before + 1] + dy;
+  out[at + 2] = source[before + 2];
 }
 
 // render_with_indices in dots.rs emits sorted owner IDs. Skip blocks of
@@ -65,6 +73,8 @@ function runEnd(owners, start) {
   while (end < owners.length && owners[end] === owner) end++;
   return end;
 }
+
+const TURN_PREV = 1, TURN_NOW = 2;
 
 export class Motion {
   // figureStep is 0 for hidden figures, 1 for all figures or the same global
@@ -89,25 +99,50 @@ export class Motion {
     }
     this.E = this.D ? now.E : null;
     this.t = prev.t + fraction * (now.t - prev.t);
+    // An about-face reverses the slots in lattice_step. Blending matching
+    // row/column numbers would sweep the two wings through the centre.
+    // Use the nearer tick's layout for turns closer to a half-turn than
+    // a quarter-turn (a short batch may also include part of a wheel).
+    const nearer = fraction < 0.5 ? TURN_PREV : TURN_NOW;
+    const count = now.R.length / stride;
+    if (this.about?.length !== count) this.about = new Uint8Array(count);
+    let turning = false;
     for (let i = 0; i < now.R.length; i += stride) {
-      if (prev.R[i + 11] && now.R[i + 11]) pose(this.R, now.R, prev.R, i, i, fraction);
-    }
-    for (let i = 0; i < now.L.length; i += cellStride) {
-      if (now.L[i + 7] && prev.L[i + 7] && now.L[i + 5] === prev.L[i + 5] && now.L[i + 6] === prev.L[i + 6]) {
-        pose(this.L, now.L, prev.L, i, i, fraction);
+      const turn = prev.R[i + 11] && now.R[i + 11] && pose(this.R, now.R, prev.R, i, i, fraction);
+      const about = Math.abs(turn) > 3 * Math.PI / 4;
+      this.about[i / stride] = about ? nearer : 0;
+      if (about) {
+        turning = true;
+        this.R[i + 2] = (nearer === TURN_PREV ? prev : now).R[i + 2];
       }
     }
     // Dots are packed in owner order. Match whole runs so that casualties
     // in one unit do not interrupt the smooth motion of every unit after it.
-    if (this.E && prev.E) {
-      for (let i = 0, j = 0; i < now.E.length && j < prev.E.length;) {
+    if (now.E && (this.E || (turning && nearer === TURN_PREV))) {
+      const old = prev.E ?? [];
+      for (let i = 0, j = 0; i < now.E.length;) {
         const owner = now.E[i], start = i;
         i = runEnd(now.E, i);
-        while (j < prev.E.length && prev.E[j] < owner) j = runEnd(prev.E, j);
+        while (j < old.length && old[j] < owner) j = runEnd(old, j);
         const oldStart = j;
-        if (prev.E[j] === owner) j = runEnd(prev.E, j);
-        if (j - oldStart !== i - start) continue;
-        if (figureStep === 1) {
+        if (old[j] === owner) j = runEnd(old, j);
+        if (j - oldStart !== i - start) {
+          if (!this.about[owner]) continue;
+          // Survivors have new slots. Keep the body, cells and figures on
+          // that same layout, translating them with the interpolated centre.
+          this.about[owner] = TURN_NOW;
+          this.R[owner * stride + 2] = now.R[owner * stride + 2];
+        }
+        if (!this.E) continue;
+        if (this.about[owner]) {
+          const layout = this.about[owner] === TURN_PREV ? prev : now;
+          const p = owner * stride;
+          const dx = this.R[p] - layout.R[p], dy = this.R[p + 1] - layout.R[p + 1];
+          const offset = layout === prev ? oldStart - start : 0;
+          for (let k = Math.ceil(start / figureStep) * figureStep; k < i; k += figureStep) {
+            translate(this.D, 6 * k, layout.D, 6 * (k + offset), dx, dy);
+          }
+        } else if (figureStep === 1) {
           for (let k = 0; k < i - start; k++) {
             pose(this.D, now.D, prev.D, 6 * (start + k), 6 * (oldStart + k), fraction);
           }
@@ -119,6 +154,19 @@ export class Motion {
             pose(this.D, now.D, prev.D, 6 * k, 6 * (oldStart + k - start), fraction);
           }
         }
+      }
+    }
+    for (let i = 0; i < now.L.length; i += cellStride) {
+      if (!now.L[i + 7]) continue;
+      const owner = now.L[i + 5], turn = this.about[owner];
+      // Translating the current layout needs no corresponding old slot.
+      if (turn !== TURN_NOW && !(prev.L[i + 7] && owner === prev.L[i + 5] && now.L[i + 6] === prev.L[i + 6])) continue;
+      if (turn) {
+        const layout = turn === TURN_PREV ? prev : now;
+        const p = owner * stride;
+        translate(this.L, i, layout.L, i, this.R[p] - layout.R[p], this.R[p + 1] - layout.R[p + 1]);
+      } else {
+        pose(this.L, now.L, prev.L, i, i, fraction);
       }
     }
     return this;
