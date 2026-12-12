@@ -72,6 +72,48 @@ test('reloading destroys the map texture and the shared puff texture exactly onc
   assert.equal(freed, 5);
 });
 
+test('reloading releases each uploaded particle index buffer once, even after the clouds empty', t => {
+  canvasStubs(t);
+  const adapter = PIXI.DOMAdapter.get();
+  PIXI.DOMAdapter.set({ ...adapter, createCanvas: () => ({ getContext: () => null }) });
+  t.after(() => PIXI.DOMAdapter.set(adapter));
+  const renderer = {
+    uid: 1, renderableGC: { addManagedHash() {} },
+    globalUniforms: { globalUniformData: { projectionMatrix: new PIXI.Matrix(), resolution: 1 } },
+    renderPipes: { uniformBatch: { getUniformBindGroup() { return {}; } } },
+    texture: { getTextureBindGroup() { return {}; } },
+    encoder: { draw({ geometry }) {
+      for (const buffer of geometry.buffers) buffers.getGPUBuffer(buffer);
+    } },
+  };
+  const buffers = new PIXI.GpuBufferSystem(renderer);
+  const pipe = new PIXI.GpuParticleContainerPipe(renderer);
+  t.after(() => { pipe.destroy(); buffers.destroy(); });
+  let created = 0, freed = 0;
+  buffers.contextChange({ device: { createBuffer({ size }) {
+    created++;
+    return { getMappedRange: () => new ArrayBuffer(size), unmap() {}, destroy() { freed++; } };
+  } } });
+
+  for (const [cycle, emit] of [true, false, true].entries()) {
+    const { fx, smoke, dust, R, draw } = scene([{ kind: 'Artillery' }, { kind: 'Infantry' }]);
+    if (emit) {
+      R[12] = 2; R[25] = 1; R[stride + 12] = 4;
+      draw(0); draw(4);
+    }
+    pipe.execute(smoke); pipe.execute(dust);
+    const indices = emit ? [smoke, dust].map(pc => pipe.getBuffers(pc).geometry.indexBuffer) : [];
+    const destroy = indices.map(index => t.mock.method(index, 'destroy'));
+    assert.equal(created - freed, emit ? 6 : 0); // two attribute buffers and one index per cloud
+    if (cycle === 2) indices[0].destroy(); // one index already released before teardown
+    fx.reset();
+    fx.destroy();
+    assert.equal(buffers._managedBuffers.length, 0);
+    assert.equal(created, freed);
+    for (const method of destroy) assert.equal(method.mock.callCount(), 1);
+  }
+});
+
 test('moving smoke streams dynamic attributes without repacking UVs or rotation', t => {
   canvasStubs(t);
   const { fx, smoke, R, draw } = scene([{ kind: 'Artillery' }]);
@@ -88,7 +130,7 @@ test('moving smoke streams dynamic attributes without repacking UVs or rotation'
   R[12] = 2;
   draw(0); draw(4);
   pipe.execute(smoke);
-  const attr = pipe.getBuffers(smoke).geometry.attributes;
+  const { attributes: attr, indexBuffer } = pipe.getBuffers(smoke).geometry;
   const uv = attr.aUV.buffer, pos = attr.aPosition.buffer;
   const oldStatic = uv._updateID, oldDynamic = pos._updateID;
   const x = smoke.particleChildren[0].x;
@@ -108,6 +150,7 @@ test('moving smoke streams dynamic attributes without repacking UVs or rotation'
   assert.deepEqual(draws, [12, 12, 6]);
   // A reload replaces effects while the renderer and its shader stay alive.
   fx.destroy();
+  assert.ok(indexBuffer.destroyed);
   const next = scene([{ kind: 'Artillery' }]);
   t.after(() => next.fx.destroy());
   next.R[12] = 2;

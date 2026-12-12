@@ -211,9 +211,20 @@ export function createFx(PIXI, layers, meta, weather, els) {
     smoke.reset(); dust.reset();
     lastT = null; prev.length = lastStamp.length = 0;
   }
+  function destroyCloud(pc) {
+    // Pixi 8.10.2 releases the particle attributes but leaves each renderer's
+    // quad index buffer registered. getBuffers() would allocate for unused clouds.
+    if (PIXI.VERSION === '8.10.2' && pc._gpuData) {
+      for (const id in pc._gpuData) {
+        const index = pc._gpuData[id]?.geometry?.indexBuffer;
+        if (index && !index.destroyed) index.destroy();
+      }
+    }
+    pc.destroy();
+  }
   function destroy() {
     trample.destroy({ texture: true, textureSource: true });
-    dustPC.destroy(); smokePC.destroy(); flashG.destroy();
+    destroyCloud(dustPC); destroyCloud(smokePC); flashG.destroy();
     puffTex.destroy(true); // shared by both containers, even if no particle spawned
   }
   return { update, reset, destroy, stats: () => ({ smoke: smoke.pool.length, dust: dust.pool.length }) };
