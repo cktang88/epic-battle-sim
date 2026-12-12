@@ -53,8 +53,9 @@ fn peak(w: &World) -> f32 {
 
 #[test]
 fn folded_ranks_open_between_stationary_friends() {
-    for level in [3.0, 4.0] {
+    for (level, spacing) in [(3.0, 0.0), (4.0, 0.0), (3.0, 2.0), (4.0, 2.0)] {
         let mut w = block(level);
+        w.tun.march_spacing_k = spacing;
         let friends = [1, 2].map(|i| (w.els[i].pos, w.pieces(i)));
         assert!((peak(&w) - 3.6).abs() < 0.001);
         w.lattice_step();
@@ -67,7 +68,7 @@ fn folded_ranks_open_between_stationary_friends() {
                 assert!((old[0] - new[0]).hypot(old[1] - new[1]) < 0.001);
             }
         }
-        if level == 3.0 {
+        if level == 3.0 && spacing == 0.0 {
             assert!(overlap > 0.25, "the original solver must reproduce the squeeze");
         } else {
             assert!(overlap < 0.25);

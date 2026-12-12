@@ -47,7 +47,7 @@ fn march(w: &mut World, i: usize, dir: V2) -> f32 {
 }
 
 fn check_stop_and_restart(dir: V2) {
-    for level in [0.0, 1.0] {
+    for level in [0.0, 1.0, 2.0] {
         let mut w = blocked_march(level, dir);
         let holder = w.els[1].pos;
         let cells = w.pieces(1);

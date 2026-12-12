@@ -62,7 +62,7 @@ fn check_spacing(w: &mut World) {
     assert_eq!(inv.self_overlap_eligible_ticks, 1);
     assert!((inv.self_overlap_max_m - depth).abs() < 0.001);
     assert_eq!(inv.friend_ovl, 0);
-    if w.tun.lattice_k == 3.0 {
+    if w.tun.lattice_k == 3.0 && w.tun.march_spacing_k == 0.0 {
         assert!(depth > 0.25, "the baseline must reproduce the squeeze, got {depth} m");
         assert_eq!(inv.self_overlap_ticks, 1);
     } else {
@@ -92,8 +92,9 @@ fn internal_overlap_counts_clear_and_compressed_body_ticks_until_routing() {
 
 #[test]
 fn sideways_drift_does_not_count_as_rank_spacing() {
-    for level in [3.0, 4.0] {
+    for (level, spacing) in [(3.0, 0.0), (4.0, 0.0), (3.0, 2.0), (4.0, 2.0)] {
         let mut w = company(level, true, false);
+        w.tun.march_spacing_k = spacing;
         compress_ranks(&mut w, false);
         w.lattice_step();
         check_spacing(&mut w);
@@ -104,8 +105,9 @@ fn sideways_drift_does_not_count_as_rank_spacing() {
 
 #[test]
 fn adjacent_files_recover_their_frontage() {
-    for level in [3.0, 4.0] {
+    for (level, spacing) in [(3.0, 0.0), (4.0, 0.0), (3.0, 2.0), (4.0, 2.0)] {
         let mut w = company(level, false, false);
+        w.tun.march_spacing_k = spacing;
         let s = w.lat.start[0] as usize;
         // The short route out of a 4 m lateral squeeze would stack the
         // blocks front to back. They must recover their places abreast.
@@ -115,7 +117,7 @@ fn adjacent_files_recover_their_frontage() {
         check_spacing(&mut w);
         let width = w.lat.px[s + 1] - w.lat.px[s];
         assert!(width > 0.0, "the files traded places");
-        if level == 4.0 {
+        if level == 4.0 || spacing == 2.0 {
             assert!((w.lat.py[s + 1] - w.lat.py[s]).abs() < 0.01);
             assert!(width > w.lat.cw[0] - 0.25, "the line lost frontage");
         }

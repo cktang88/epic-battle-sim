@@ -1930,8 +1930,10 @@ pub struct Tuning {
     /// bonds settle. Does not treat a loose screen or hollow square as a block.
     pub lattice_k: f32,
     /// Pass motion limits from blocked files back to the following ranks
-    /// before measuring the achieved advance. Level 2 also constrains the
-    /// signed separation of neighbours when dressing in place.
+    /// before measuring the achieved advance. Level 2 (default) also
+    /// constrains the signed separation of neighbours when dressing in
+    /// place. Level 1 only shares the step. Level 0 lets each cell
+    /// advance separately, retained for paired comparisons.
     pub march_spacing_k: f32,
     /// (lat_lean_k, lattice_k 3) phase 3, the lean in the push contest by the cells (lattice.md 2.6):
     /// a formed foot friend on the attack whose cells stand within one rank interval of a fighting
@@ -3835,7 +3837,7 @@ impl Default for Tuning {
             press_wall_k: 1.0,
             loose_gw_k: 1.0,
             lattice_k: 3.0,
-            march_spacing_k: 0.0,
+            march_spacing_k: 2.0,
             lat_lean_k: 1.0,
             lat_mixed_k: 1.0,
             klisis_k: 1.0,

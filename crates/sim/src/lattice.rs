@@ -2674,6 +2674,7 @@ mod cell_resolve_tests {
     #[test]
     fn retries_and_uncached_facings_match_the_original_sweeps() {
         let mut w = crowded();
+        w.tun.march_spacing_k = 0.0; // independently moving cells and fractional retries
         assert!(w.lat.fx_ok);
         // Full, half, quarter and rejected moves, with the mean displacements from
         // the original sweep across all cells. A retry must start from the original cells.
@@ -2700,6 +2701,7 @@ mod cell_resolve_tests {
     #[test]
     fn impassable_ground_holds_one_cell_while_its_neighbours_resolve() {
         let mut w = crowded();
+        w.tun.march_spacing_k = 0.0; // preserve the original flexible solver as a control
         let cliff = w.terrain.defs.iter().position(|d| d.foot >= 99.0).unwrap();
         let tile = w.terrain.idx(V2::new(980.0, 1001.0));
         w.terrain.kind[tile] = cliff as u8;
@@ -2719,9 +2721,9 @@ mod cell_resolve_tests {
                 {"type":"greek_hoplite","men":400,"formation":"hoplite_phalanx","ranks":8,"facing":180,"at":[100,101]}]}]
         }"#).unwrap();
         w.tun.lattice_k = 3.0;
-        w.tun.march_spacing_k = 1.0;
         w.rebuild_grid();
         w.lattice_step();
+        assert!(w.ordered_march(0));
         let cells = w.pieces(0);
         assert_eq!((cells[0][0], cells[1][0]), (115.0, 100.0));
         let cliff = w.terrain.defs.iter().position(|d| d.foot >= 99.0).unwrap() as u8;
