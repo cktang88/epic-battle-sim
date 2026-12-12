@@ -1696,13 +1696,13 @@
    "command": "leg2",
    "at": "16:10",
    "pos": [
-    2254,
+    2758,
     2650
    ],
    "pos_sd": 200,
    "facing": 0,
    "facing_sd": 30,
-   "desc": "Paullus orders the cohorts into the openings of the phalanx, 'many separate and successive battles' (Plutarch Aem. 20.7-9 [V]; Livy 44.40.9-44.41.2 [V]): each legion in among the phalanx division it faced. Within the hour of 15:00 the Romans had won (Plutarch 22.1 [V])."
+   "desc": "Livy 44.41.1-2 [V] assigns L. Albinus's second legion to the Leukaspides. Plutarch Aem. 20.7-9 [V] describes the cohorts entering gaps. The reconstructed position uses the centre of mac_pl (as in pd1550_mac_pl), the opponent in k_leg2_leuk. The exact point and 16:10 are model assumptions."
   },
   {
    "id": "pd1615_mac_agema",
