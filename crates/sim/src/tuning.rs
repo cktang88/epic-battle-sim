@@ -3332,7 +3332,9 @@ pub struct Tuning {
     /// 2 also lets overlapping groups of routed close-order horse draw apart
     /// when there is room, keeping their escape route clear of the enemy.
     /// At Cannae 1,225 allied horse shared one squadron's ground. The lateral
-    /// split is a model estimate (flee_offmap_report.md §8). Default stays 1.
+    /// split is a model estimate (flee_offmap_report.md §8).
+    /// 3 also lets close-order infantry in flight separate from other foot
+    /// when clear of melee and friendly ranks, with no refuge. Default stays 1.
     pub flee_clear_k: f32,
     /// (map_edge_k) 1 = (a) a body of a broken army marching off under the general retreat
     /// (retreat_off_k) may step past the map edge (the off-map probe cost 999 slid it along the edge,

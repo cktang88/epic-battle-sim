@@ -18,6 +18,8 @@ pub(crate) const TURN_DRESS_S: f32 = 20.0;
 pub(crate) const STEP_KEEP_M: f32 = 10.0;
 /// (flee_clear_k) Look equally far for enemies on the original bearing and both detours.
 const FLIGHT_LOOK_M: f32 = 300.0;
+/// Distance ahead at which fleeing infantry look for a gap in friendly ranks.
+const INTERVAL_LOOK_M: f32 = 100.0;
 
 impl World {
     /// (fug_interval_k) The way a fugitive body takes past a formed friend across its line of flight:
@@ -32,7 +34,7 @@ impl World {
     pub fn interval_heading(&self, i: usize, away: V2) -> V2 {
         let e = &self.els[i];
         let me = self.obb_of(i);
-        let (side, look) = (away.perp(), 100.0);
+        let (side, look) = (away.perp(), INTERVAL_LOOK_M);
         // Project the ground ahead onto the line across the flight. An outer file can run
         // through a friend's ranks even once the centre has passed its flank, so allow the
         // full frontage on the flight bearing (cannae_yield_report.md §6).
@@ -105,10 +107,24 @@ impl World {
         away
     }
 
-    // (flee_clear_k 2) Two close-order mounted crowds may temporarily mix on a tight turn.
+    // (flee_clear_k 3) Keep the existing flight path in a press, on the way
+    // to a refuge, or close enough to a friendly line to seek its intervals.
+    pub(crate) fn foot_clear_to_spread(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        if e.melee_any || self.cmds[e.cmd].refuge.or(self.sides[e.side as usize].refuge).is_some() {
+            return false;
+        }
+        let me = self.obb_of(i);
+        !self.grid.query_any(e.pos, INTERVAL_LOOK_M + me.radius(), |j| {
+            let j = j as usize;
+            self.els[j].side == e.side && self.formed_body(j) && me.gap(&self.obb_of(j)) <= INTERVAL_LOOK_M
+        })
+    }
+
+    // (flee_clear_k 2 horse, 3 also foot) Close-order crowds may mix on a tight turn.
     // Let the two sides of that overlap open out as ground becomes available.
     // Work from tick-start centres so a body moved first gets no preference.
-    pub(crate) fn spread_riders(&self, i: usize, away: V2, stopped: bool, eligible: &[bool]) -> Option<V2> {
+    pub(crate) fn spread_fugitives(&self, i: usize, away: V2, stopped: bool, eligible: &[bool]) -> Option<V2> {
         let e = &self.els[i];
         if !eligible[i] || e.melee_any {
             return None;
@@ -121,7 +137,7 @@ impl World {
         self.grid.query(me.c, me.radius(), |j| {
             let j = j as usize;
             let o = &self.els[j];
-            if i == j || !eligible[j] || o.side != e.side {
+            if i == j || !eligible[j] || o.side != e.side || o.kind != e.kind {
                 return;
             }
             let other = Obb::new(o.ph.p0, o.ph.f0, o.ph.w0, o.ph.d0);
@@ -140,6 +156,13 @@ impl World {
         let len = e.depth * 0.5 + 3.0;
         if !self.terrain.in_bounds(e.pos + h * len) || self.ground_len(i, h, len) < len
             || self.clear_step(i, e.pos, h, len, true, false).0 < len {
+            return None;
+        }
+        // A deep column's probe can land beyond a whole cliff cell. Check
+        // the oblique through the gap before giving up a clear forward path.
+        if e.kind == Kind::Infantry && self.terrain.traverse(e.pos, e.pos + h * len).iter().any(|&(x, y)| {
+            self.terrain.move_cost(self.terrain.center_of(x, y), e.kind, false, self.reg.formations[e.form].mounted, self.env.wet) >= 99.0
+        }) {
             return None;
         }
         let foes = self.flight_foes(i);

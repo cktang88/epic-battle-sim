@@ -86,12 +86,13 @@ impl World {
         // out comes first in the tick's pace (a charging body's whole pace would go on the charge)
         self.resolve_friend_overlaps(false);
         // A change of formation finishes inside the loop, even in flight. Decide
-        // eligibility once so both riders use the same status with their tick-start
+        // eligibility once so both crowds use the same status with their tick-start
         // footprints. A change pending or in progress waits until the next full tick.
         let spreading = (self.tun.flee_clear_k >= 2.0).then(|| {
             self.els.iter().enumerate().map(|(i, e)| {
-                e.kind == Kind::Cavalry && e.ph.fleeing0 && self.fugitive_crowd(i) && !e.feigning
+                e.ph.fleeing0 && self.fugitive_crowd(i) && !e.feigning
                     && e.form_left == 0.0 && self.reg.formations[e.form].formed_order()
+                    && (e.kind == Kind::Cavalry || (self.tun.flee_clear_k >= 3.0 && e.kind == Kind::Infantry && self.foot_clear_to_spread(i)))
             }).collect::<Vec<_>>()
         });
         // Reinforcements are already in the grid. Only pursuers added below are missing.
@@ -284,7 +285,7 @@ impl World {
                     // (fug_interval_k) round a formed friend in the way, into the interval (tactics.rs)
                     let away = if self.tun.fug_interval_k > 0.0 { self.interval_heading(i, away) } else { away };
                     let at_camp = self.tun.refuge_safe_k > 0.0 && !to_refuge && matches!(refuge, Some((_, _, false))) && !e.melee_any;
-                    let step = spreading.as_deref().and_then(|eligible| self.spread_riders(i, away, at_camp, eligible));
+                    let step = spreading.as_deref().and_then(|eligible| self.spread_fugitives(i, away, at_camp, eligible));
                     let run = || Some(e.pos + step.unwrap_or(away * 200.0));
                     if at_camp {
                         // (refuge_safe_k) in the camp: they stop among their own (Xen. Hell. 6.4.14)

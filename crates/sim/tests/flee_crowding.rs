@@ -1,4 +1,4 @@
-//! Routed allied horse can take the same path and stay superimposed for minutes.
+//! Routed crowds can take the same path and stay superimposed for minutes.
 //! At Cannae, 08:12, three mounted groups occupied almost the same 23 × 54 m.
 //! Temporary mixing on a turn is allowed. Check that they draw apart when clear.
 use battlesim::{geom::V2, world::MState, World};
@@ -16,10 +16,15 @@ fn field(n: usize, enemy: f32, spacing: f32, level: f32) -> World {
         let offset = spacing * (i as f32 - 0.5 * (n - 1) as f32);
         oob.push(block(&format!("cav{i}"), "a", 1000.0 + offset, 1500.0, true));
     }
+    flight_field(oob, enemy, level)
+}
+
+fn flight_field(mut oob: Vec<String>, enemy: f32, level: f32) -> World {
+    let n = oob.len();
     oob.push(block("reserve", "a", 300.0, 2300.0, false));
     oob.push(block("west", "b", 1000.0 - enemy, 1360.0, false));
     oob.push(block("east", "b", 1000.0 + enemy, 1360.0, false));
-    let src = format!(r#"{{"name":"Fleeing horse","libraries":["ancient"],"era":"ancient","start":"08:00","duration_h":0.2,"dt":2,
+    let src = format!(r#"{{"name":"Fleeing crowds","libraries":["ancient"],"era":"ancient","start":"08:00","duration_h":0.2,"dt":2,
         "map":{{"width":2000,"height":3000,"cell":20,"base":"grass"}},
         "sides":[{{"id":"a","name":"A","retreat_bearing":0}},{{"id":"b","name":"B","retreat_bearing":180}}],
         "oob":[{}],"checkpoints":[]}}"#, oob.join(","));
@@ -35,6 +40,17 @@ fn field(n: usize, enemy: f32, spacing: f32, level: f32) -> World {
     w
 }
 
+fn largest_overlap(w: &World, n: usize) -> f32 {
+    let mut fraction = 0.0_f32;
+    for (i, e) in w.els[..n].iter().enumerate() {
+        for other in &w.els[..i] {
+            let area = e.obb().overlap_area(&other.obb());
+            fraction = fraction.max(area / (e.width * e.depth).min(other.width * other.depth));
+        }
+    }
+    fraction
+}
+
 fn flight(n: usize, enemy: f32, spacing: f32, level: f32) -> (f32, usize, f32) {
     let mut w = field(n, enemy, spacing, level);
     assert!(w.els[0].obb().gap(&w.els[1].obb()) > 0.0);
@@ -43,14 +59,9 @@ fn flight(n: usize, enemy: f32, spacing: f32, level: f32) -> (f32, usize, f32) {
     let mut last = 0.0_f32;
     for _ in 0..75 {
         w.step();
-        last = 0.0;
-        for i in 0..n {
-            let e = &w.els[i];
+        last = largest_overlap(&w, n);
+        for e in &w.els[..n] {
             assert!(e.state.fleeing());
-            for other in &w.els[..i] {
-                let area = e.obb().overlap_area(&other.obb());
-                last = last.max(area / (e.width * e.depth).min(other.width * other.depth));
-            }
             for foe in &w.els[n + 1..] {
                 closest = closest.min(e.obb().gap(&foe.obb()));
             }
@@ -80,6 +91,114 @@ fn pairs_and_triples_draw_apart_after_passing_the_enemy() {
 fn separate_riders_in_open_ground_keep_their_paths() {
     for spacing in [24.0, -24.0] {
         assert_eq!(flight(2, 650.0, spacing, 1.0), flight(2, 650.0, spacing, 2.0));
+    }
+}
+
+fn foot_block(i: usize, men: usize, unit: &str) -> String {
+    let x = 900 + 50 * i;
+    format!(r#"{{"id":"foot{i}","name":"foot{i}","side":"a","units":[{{"type":"{unit}","formation":"manipular",
+        "men":{men},"ranks":32,"count":1,"name":"foot{i}","facing":0,"at":[{x},1500]}}],"initial":{{"kind":"hold","immediate":true}}}}"#)
+}
+
+// Cannae seed 1, 11:00. Positions relative to (2650,1210), strengths and
+// ranks of #24, #65, #73, #74, #75. They have cleared the pocket together.
+fn fleeing_foot(level: f32, reverse: bool, together: bool) -> World {
+    let mut groups = [
+        (3.0, 7.2, 213, "roman_legionary"),
+        (3.3, 2.6, 195, "roman_legionary"),
+        (-3.6, 0.7, 508, "roman_triarius"),
+        (-6.3, 3.2, 443, "roman_triarius"),
+        (1.4, 4.9, 195, "roman_triarius"),
+    ];
+    if reverse {
+        groups.reverse();
+    }
+    let oob = groups.iter().enumerate().map(|(i, &(_, _, men, unit))| foot_block(i, men, unit)).collect();
+    let mut w = flight_field(oob, 650.0, level);
+    if together {
+        for (e, (x, y, _, _)) in w.els.iter_mut().zip(groups) {
+            e.pos = V2::new(1000.0 + x, 1500.0 + y);
+        }
+        w.rebuild_grid();
+    }
+    w
+}
+
+#[test]
+fn foot_keep_moving_through_a_gap_between_cliffs() {
+    // A 45-degree step would hit either cliff in 1.4 m, but the normal
+    // half-depth probe (31.8 m) lands back on grass beyond the cliff.
+    let oob = (0..2).map(|i| foot_block(i, 508, "roman_triarius")).collect();
+    let mut w = flight_field(oob, 650.0, 3.0);
+    let cliff = w.reg.terrain_id("cliff").unwrap() as u8;
+    for x in [990.0, 1030.0] {
+        let cell = w.terrain.idx(V2::new(x, 1510.0));
+        w.terrain.kind[cell] = cliff;
+    }
+    w.els[0].pos = V2::new(1001.0, 1519.0);
+    w.els[1].pos = V2::new(1019.0, 1519.0);
+    w.rebuild_grid();
+    for _ in 0..10 {
+        w.step();
+        for e in &w.els[..2] {
+            assert!(e.pos.y < e.ph.p0.y, "stuck at {:?} after {} s", e.pos, w.t);
+            assert_ne!(w.terrain.kind[w.terrain.idx(e.pos)], cliff);
+        }
+    }
+    assert!(w.els[..2].iter().all(|e| e.pos.y < 1500.0));
+    assert!(w.els[0].pos.x < 1000.0 && w.els[1].pos.x > 1020.0, "spread once past the cliffs");
+}
+
+#[test]
+fn foot_keep_their_paths_when_apart_or_using_a_refuge_or_interval() {
+    for (together, refuge) in [(false, false), (true, true), (true, false)] {
+        let setup = |level| {
+            let mut w = fleeing_foot(level, false, together);
+            if refuge {
+                w.sides[0].refuge = Some((V2::new(1000.0, 1200.0), 100.0, false));
+            } else if together {
+                w.els[5].pos = V2::new(1000.0, 1400.0); // friendly reserve across the way
+                w.rebuild_grid();
+            }
+            w
+        };
+        let (mut base, mut trial) = (setup(2.0), setup(3.0));
+        for _ in 0..10 {
+            base.step();
+            trial.step();
+            for i in 0..5 {
+                assert_eq!(base.els[i].pos, trial.els[i].pos);
+            }
+        }
+    }
+}
+
+#[test]
+fn infantry_spread_after_escaping_a_pocket() {
+    for reverse in [false, true] {
+        for level in [2.0, 3.0] {
+            let mut w = fleeing_foot(level, reverse, true);
+            let mut crowded = 0;
+            let mut last = 0.0_f32;
+            for _ in 0..75 {
+                w.step();
+                last = largest_overlap(&w, 5);
+                for e in &w.els[..5] {
+                    assert!(e.state.fleeing() && e.pos.y < e.ph.p0.y);
+                }
+                crowded += usize::from(last > 0.8);
+            }
+            let inv = w.inv.as_ref().unwrap();
+            assert_eq!(inv.fug_in, 0);
+            assert_eq!(inv.cap_viol, 0);
+            assert!(inv.disp_viol.is_empty());
+            eprintln!("foot reverse {reverse}, level {level}, >80% overlap {crowded}/75 ticks, final {last:.4}");
+            if level == 2.0 {
+                assert!(last > 0.8 && crowded == 75);
+            } else {
+                assert!(last < 0.01 && crowded < 20);
+            }
+        }
     }
 }
 
