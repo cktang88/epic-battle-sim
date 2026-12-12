@@ -1992,6 +1992,26 @@ impl World {
         }
         let (an, tn) = (self.els[i].name.clone(), self.els[ti].name.clone());
         self.event("broke_before_contact", self.els[ti].side as i32, self.els[ti].cmd as i32, ti as i32, format!("{tn} breaks before {an}'s charge"));
+        // The charge succeeded. Following the fugitives is a separate action.
+        // A restrained body can still break ranks on the usual temptation roll.
+        if !self.may_follow_rout(i, ti) {
+            let e = &mut self.els[i];
+            e.charge = None;
+            e.charge_decided = false;
+            e.walk_up = 0.0;
+            if e.target == Some(ti as u32) {
+                e.target = None;
+            }
+            if e.eng_tgt == Some(ti as u32) {
+                e.eng_tgt = None;
+            }
+            // No pursuit began, so retain the distributed route and order time.
+            if e.via.is_empty() {
+                e.goal = e.slot;
+            }
+            e.act = if !e.via.is_empty() || e.pos.dist(e.goal) > 3.0 { Act::Moving } else { Act::Idle };
+            return;
+        }
         self.els[i].act = Act::Pursuing;
         self.els[i].pursue_origin = self.els[i].pos;
     }

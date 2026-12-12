@@ -2079,18 +2079,8 @@ impl World {
             // pursuit temptation (disobedience) when routers / feigners are near
             if let Some((j, d)) = self.els[i].nearest_enemy {
                 let o = &self.els[j as usize];
-                // (pursuit_anchor_k) not again once beyond its pursuit limit from its station
-                let spent = self.tun.pursuit_anchor_k > 0.0 && self.els[i].pursue_spent;
-                // (retire_k) a body falling back as ordered does not turn to pursue
-                let spent = spent || (self.tun.retire_k > 0.0 && matches!(self.els[i].mode, Mode::Withdraw | Mode::Leave));
-                // (pursuit_gate_k) nor when the pursuit would be called off at once, nor afresh from the end
-                // of one run out to its limit before the body is back on its station (`far` sets
-                // pursue_spent, arrival clears it): a new start would reset pursue_origin and lift the limit
-                let gated = self.tun.pursuit_gate_k > 0.0 && o.state.fleeing() && (self.els[i].pursue_spent || self.pursuit_halted(i));
-                // (refuge_safe_k) fugitives inside their own camp are not followed into it
-                let gated = gated || (self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(j as usize));
-                if o.state.fleeing() && d < 120.0 && !spent && !gated && self.els[i].act != Act::Pursuing
-                    && !matches!(kind, Kind::Artillery | Kind::Engine) && !self.pursuit_step_blocked(i, j as usize, false)
+                if o.state.fleeing() && d < 120.0 && self.els[i].act != Act::Pursuing
+                    && !matches!(kind, Kind::Artillery | Kind::Engine) && !self.pursuit_start_blocked(i, j as usize)
                 {
                     let disc = self.els[i].discipline;
                     let aggr = self.cmds[self.els[i].cmd].leader.as_ref().map(|l| l.spec.aggression).unwrap_or(0.5);
@@ -3671,6 +3661,27 @@ impl World {
         e.fatigue > 0.85 || e.blown > 0.95 || self.fresh_line_at(i, self.obb_of(i))
     }
 
+    /// A rout can be followed as part of an attack only if orders allow it.
+    /// Disobedience is rolled separately in `decide`.
+    pub(crate) fn may_follow_rout(&self, i: usize, quarry: usize) -> bool {
+        let e = &self.els[i];
+        let never = matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Never));
+        !self.told_not_to_pursue(i) && (e.pursue_ok || !never) && !self.pursuit_start_blocked(i, quarry)
+    }
+
+    /// The same limits apply whether a body sees a fugitive or breaks its
+    /// own opponent just short of contact. Army pursuit has its own recall rule.
+    fn pursuit_start_blocked(&self, i: usize, quarry: usize) -> bool {
+        let e = &self.els[i];
+        // Until back at its station a spent body cannot reset its origin
+        // and resume the same pursuit. Nor does one retiring on orders turn.
+        (e.pursue_spent && (self.tun.pursuit_anchor_k > 0.0 || self.tun.pursuit_gate_k > 0.0))
+            || (self.tun.retire_k > 0.0 && matches!(e.mode, Mode::Withdraw | Mode::Leave))
+            || (self.tun.refuge_safe_k > 0.0 && self.in_own_refuge(quarry))
+            || (self.tun.pursuit_gate_k > 0.0 && self.pursuit_halted(i))
+            || self.pursuit_step_blocked(i, quarry, false)
+    }
+
     /// Horse just outside the check distance can otherwise start a chase, cross
     /// it in one stride, turn back to orders and immediately start again.
     fn pursuit_step_blocked(&self, i: usize, quarry: usize, army: bool) -> bool {
@@ -4082,7 +4093,16 @@ impl World {
         // (pursuit_anchor_k) a fleeing body near it is not an enemy upon it: following it is a
         // pursuit, under the pursuit rules and their limit, unless it is in hand contact
         let chase_is_pursuit = self.tun.pursuit_anchor_k > 0.0;
-        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| d < engage_r && !self.els[j as usize].state.fleeing() && !shunned(j as usize) || (d < 80.0 && !(chase_is_pursuit && self.els[j as usize].state.fleeing() && d > 2.0)));
+        let pick = |c: Option<(u32, f32)>| c.filter(|&(j, d)| {
+            let j = j as usize;
+            if self.els[j].state.fleeing() {
+                // The close-enemy fallback must not start a new charge at a
+                // fugitive the body just had to let go.
+                d <= 2.0 || (d < 80.0 && !chase_is_pursuit && self.may_follow_rout(i, j))
+            } else {
+                d < 80.0 || (d < engage_r && !shunned(j))
+            }
+        });
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
         // (seize_k) on its objective with nobody in sight: the enemy still holding it, unseen
         // (a body that went on from its place at an unseen enemy keeps going at it while its
