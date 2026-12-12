@@ -21,6 +21,28 @@ fn sample_at<T: Copy>(times: &[f32], samples: &[Option<T>], at: f32, lerp: impl 
     Some(lerp(a, b, (at - times[lo]) / (t1 - times[lo])))
 }
 
+impl History {
+    // Select the same recorded minute for both parts, even when scoring an
+    // earlier checkpoint after a battle has ended.
+    fn loss_at(i: usize, count: Option<&str>, casualties: &[f32], killed: &[f32], captured: &[f32]) -> f32 {
+        let sample = |series: &[f32]| series.get(i).copied().unwrap_or(0.0);
+        match count {
+            Some("killed") => sample(killed),
+            Some("captured") => sample(captured),
+            Some("killed_captured") => sample(killed) + sample(captured),
+            _ => sample(casualties),
+        }
+    }
+
+    fn side_loss_at(&self, s: usize, i: usize, count: Option<&str>) -> f32 {
+        Self::loss_at(i, count, &self.side_losses[s], &self.side_killed[s], &self.side_captured[s])
+    }
+
+    fn cmd_loss_at(&self, c: usize, i: usize, count: Option<&str>) -> f32 {
+        Self::loss_at(i, count, &self.cmd_losses[c], &self.cmd_killed[c], &self.cmd_captured[c])
+    }
+}
+
 impl Disposition {
     fn interpolate(self, other: Self, f: f32) -> Self {
         let mix = |a: f32, b: f32| a + f * (b - a);
@@ -494,20 +516,10 @@ impl World {
                     let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
                     let (l, base) = if let Some(s) = side {
                         let si = self.side_idx(s).unwrap_or(0);
-                        let series = match count.as_deref() {
-                            Some("killed") => &self.hist.side_killed[si],
-                            Some("captured") => &self.hist.side_captured[si],
-                            _ => &self.hist.side_losses[si],
-                        };
-                        (series.get(i).copied().unwrap_or(0.0), self.sides[si].men0)
+                        (self.hist.side_loss_at(si, i, count.as_deref()), self.sides[si].men0)
                     } else if let Some(c) = command {
                         let ci = self.cmd_ix.get(c).copied().unwrap_or(0);
-                        let series = match count.as_deref() {
-                            Some("killed") => &self.hist.cmd_killed[ci],
-                            Some("captured") => &self.hist.cmd_captured[ci],
-                            _ => &self.hist.cmd_losses[ci],
-                        };
-                        (series.get(i).copied().unwrap_or(0.0), self.cmds[ci].men0)
+                        (self.hist.cmd_loss_at(ci, i, count.as_deref()), self.cmds[ci].men0)
                     } else {
                         (0.0, 1.0)
                     };
@@ -517,27 +529,9 @@ impl World {
                 CheckTest::LossRatio { a, b, min, max, at, count } => {
                     let i = at.as_ref().map(|x| self.minute_index(self.parse_t(x))).unwrap_or(end);
                     // a side id, or else a command id (micro tests comparing two bodies of one side)
-                    let loss = |k: &String| -> f32 {
-                        match self.side_idx(k) {
-                            Some(s) => match count.as_deref() {
-                                Some("killed") => &self.hist.side_killed[s],
-                                Some("captured") => &self.hist.side_captured[s],
-                                _ => &self.hist.side_losses[s],
-                            }
-                            .get(i)
-                            .copied()
-                            .unwrap_or(0.0),
-                            None => self
-                                .cmd_ix
-                                .get(k)
-                                .map(|&c| match count.as_deref() {
-                                    Some("killed") => &self.hist.cmd_killed[c],
-                                    Some("captured") => &self.hist.cmd_captured[c],
-                                    _ => &self.hist.cmd_losses[c],
-                                })
-                                .and_then(|h| h.get(i).copied())
-                                .unwrap_or(0.0),
-                        }
+                    let loss = |k: &str| match self.side_idx(k) {
+                        Some(s) => self.hist.side_loss_at(s, i, count.as_deref()),
+                        None => self.cmd_ix.get(k).map_or(0.0, |&c| self.hist.cmd_loss_at(c, i, count.as_deref())),
                     };
                     let (la, lb) = (loss(a), loss(b));
                     let v = la / lb.max(1.0);

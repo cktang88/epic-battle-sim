@@ -1348,6 +1348,7 @@
    "id": "mac_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed_captured",
    "side": "mac",
    "min": 0.55,
    "max": 0.97,

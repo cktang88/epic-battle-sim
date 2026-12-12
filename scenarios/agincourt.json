@@ -1373,6 +1373,7 @@
    "grade": "A",
    "kind": "losses",
    "side": "fr",
+   "count": "killed_captured",
    "min": 0.25,
    "max": 0.6,
    "desc": "French casualties (killed+captured): 4,000-6,500 dead (30-49% of 13,200; Wikipedia, Curry, Sumption) plus 700-2,200 prisoners; crosscheck/agincourt.md"

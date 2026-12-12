@@ -1341,6 +1341,7 @@
    "id": "ind_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed_captured",
    "side": "ind",
    "min": 0.5,
    "max": 0.98,

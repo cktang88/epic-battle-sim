@@ -295,7 +295,9 @@ See the [validation history](heldout/README.md) and [results](heldout/results.md
 ### Fidelity
 
 Use **BATTLE FIDELITY** (`fidelity` in JSON) for the [historical comparison](docs/research/audit/historical_fidelity_v3.md).
-The CLI and viewer use the same `historical-v3.1` calculation. A running battle has a provisional score.
+The CLI and viewer use the same `historical-v3.2` calculation. A running battle has a provisional score.
+Six [loss checks](docs/research/audit/movement_review.md#losses) now exclude wounded soldiers from
+totals for the dead and captured. Keep the archived v3.1 comparisons separate.
 The legacy `HISTORICAL FIDELITY SCORE` (`fidelity_score`) is a separate grade-weighted pass rate that
 includes setup. Results from different scoring versions need separate baselines.
 
@@ -370,9 +372,10 @@ arrive in time, a position held under attack) stay scored.
   or second line): `docs/research/audit/facing_report.md`. `eval`
   prints a `!!! PHYSICAL INVARIANTS VIOLATED` line for every battle with a hard violation.
 
-**Other checks.** Loss checks count killed + wounded + captured by default; `"count": "killed"` (or `"captured"`)
-on `losses` and `loss_ratio` scores the dead alone, and every check whose source figure is of the dead uses it.
-Times in windows count from the scenario's `start`; first contact is recorded on the tick it happens. A scenario whose checkpoints name an unknown command, side or
+**Other checks.** Both `losses` and `loss_ratio` count killed, wounded and captured by default.
+Set `count` to `"killed"` for deaths, `"captured"` for prisoners or `"killed_captured"` for the sum
+of deaths and prisoners. These options apply to sides and commands at the specified time or at battle end.
+Times in windows count from the scenario's `start`. First contact is recorded on the tick it happens. A scenario whose checkpoints name an unknown command, side or
 zone, a malformed clock, or a field the format does not know fails to load (it used to score silently against
 command 0, side 0 or t = 0).
 

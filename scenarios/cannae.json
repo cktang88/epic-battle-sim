@@ -2515,10 +2515,11 @@
    "id": "rom_losses",
    "grade": "A",
    "kind": "losses",
+   "count": "killed_captured",
    "side": "rom",
    "min": 0.55,
    "max": 0.95,
-   "desc": "Roman killed+captured 55-90% of the field army"
+   "desc": "Romans killed or captured, 55-95% of the field army (64,110 men). See docs/research/grading/cannae.md."
   },
   {
    "id": "car_losses",

@@ -940,11 +940,12 @@ pub enum CheckTest {
     Winner { side: String },
     /// Zone held by side at time (or at end) / throughout [from,to].
     ZoneHeld { zone: String, side: String, #[serde(default)] at: Option<String>, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
-    /// Losses (killed+wounded+captured+dispersed) of side or command within [min,max] fraction at time (default end).
-    Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool, /// what to count: "casualties" (killed+wounded+captured, default), "killed", "captured" (side only)
+    /// Side or command losses at a time (default end), as a fraction of starting strength unless
+    /// `absolute`. The default `count` is "casualties" (killed + wounded + captured). Other choices
+    /// are "killed", "captured" and "killed_captured" (killed + captured).
+    Losses { #[serde(default)] side: Option<String>, #[serde(default)] command: Option<String>, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] absolute: bool,
         #[serde(default)] count: Option<String> },
-    /// Ratio losses(a)/losses(b) in [min,max] at time. `count` as for `losses`: "casualties"
-    /// (default), "killed" (a ratio of the dead, as ancient figures usually are) or "captured".
+    /// Ratio losses(a)/losses(b) for sides or commands. Both use the same `count` as `losses`.
     LossRatio { a: String, b: String, #[serde(default)] min: Option<f32>, #[serde(default)] max: Option<f32>, #[serde(default)] at: Option<String>, #[serde(default)] count: Option<String> },
     /// Command routs (>= frac of men routing/broken) within [from, to] (or never).
     Routs { command: String, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default = "half")] frac: f32, #[serde(default)] never: bool },

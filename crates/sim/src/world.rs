@@ -1139,17 +1139,20 @@ impl World {
                     return Err(format!("checkpoint {}: reversed time window", cp.id));
                 }
             }
+            if let T::Losses { count: Some(c), .. } | T::LossRatio { count: Some(c), .. } = &cp.test {
+                if !matches!(c.as_str(), "killed" | "captured" | "killed_captured" | "casualties") {
+                    return Err(format!("checkpoint {}: unknown count '{c}'", cp.id));
+                }
+            }
             let (mut cmds, mut sides, mut zones, mut times): (Vec<&String>, Vec<&String>, Vec<&String>, Vec<&String>) = (vec![], vec![], vec![], vec![]);
             match &cp.test {
                 T::Winner { side } => sides.push(side),
                 T::ZoneHeld { zone, side, at, from, to, .. } => { zones.push(zone); sides.push(side); times.extend([at, from, to].into_iter().flatten()); }
-                T::Losses { side, command, at, count, .. } => {
+                T::Losses { side, command, at, .. } => {
                     sides.extend(side.iter()); cmds.extend(command.iter()); times.extend(at.iter());
                     if side.is_none() && command.is_none() { return Err(format!("checkpoint {}: losses needs side or command", cp.id)); }
-                    if let Some(c) = count { if !matches!(c.as_str(), "killed" | "captured" | "casualties") { return Err(format!("checkpoint {}: unknown count '{c}'", cp.id)); } }
                 }
-                T::LossRatio { a, b, at, count, .. } => {
-                    if let Some(c) = count { if !matches!(c.as_str(), "killed" | "captured" | "casualties") { return Err(format!("checkpoint {}: unknown count '{c}'", cp.id)); } }
+                T::LossRatio { a, b, at, .. } => {
                     for k in [a, b] { if !w.sides.iter().any(|s| &s.id == k) && !w.cmd_ix.contains_key(k) { return Err(format!("checkpoint {}: unknown side/command '{k}'", cp.id)); } }
                     times.extend(at.iter());
                 }

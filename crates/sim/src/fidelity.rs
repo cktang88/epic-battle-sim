@@ -12,13 +12,14 @@ use crate::world::{Act, World};
 use std::collections::HashMap;
 
 /// One run of consecutive ticks with the same contact types within a minute. `m` is the history index (the minute that
-/// ends at `hist.t[m]`), `mask` bits: 1 melee contact; 2 shot lo -> hi; 4 shot hi -> lo; 8 / 16 lo
-/// struck on its flank / rear; 32 / 64 hi struck on its flank / rear. `t0` is the first contact
-/// time in the minute, `w` the summed contact width (metres x ticks).
+/// ends at `hist.t[m]`). The low byte of `mask` records 1 melee contact, 2 shot lo -> hi, 4 shot
+/// hi -> lo, 8 / 16 lo struck on its flank / rear, 32 / 64 hi struck on its flank / rear.
+/// The high byte repeats the melee and face bits for pairs where neither body began the tick
+/// fleeing. `t0` is the first contact time in the run, `w` the summed contact width (metres x ticks).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct EngMin {
     pub m: u32,
-    pub mask: u8,
+    pub mask: u16,
     pub t0: f32,
     pub t1: f32,
     pub w: f32,
@@ -155,7 +156,7 @@ pub struct Jitter {
 pub const JIT_REV_DEG: f32 = 5.0;
 
 impl FidLog {
-    fn note(&mut self, key: (u16, u16), m: u32, mask: u8, t: f32, w: f32, dt: f32) {
+    fn note(&mut self, key: (u16, u16), m: u32, mask: u16, t: f32, w: f32, dt: f32) {
         let v = self.pairs.entry(key).or_default();
         if let Some(last) = v.last_mut() {
             if last.t0 == t {
@@ -210,8 +211,8 @@ impl World {
     pub fn fid_tick(&mut self) {
         let mi = self.hist.t.len() as u32;
         let t = self.t;
-        let mut notes: Vec<((u16, u16), u8, f32)> = Vec::new();
-        for (i, e) in self.els.iter().enumerate() {
+        let mut notes: Vec<((u16, u16), u16, f32)> = Vec::new();
+        for e in &self.els {
             // Perception cleared inactive bodies at the start of the tick.
             // A body removed during combat still made its observed contact.
             if e.contacts.is_empty() {
@@ -227,13 +228,17 @@ impl World {
                 let w: f32 = 0.5 * e.contact_w.iter().filter(|c| c.0 == j).map(|c| c.2).sum::<f32>();
                 let lo_is_i = ci <= cj;
                 let key = if lo_is_i { (ci, cj) } else { (cj, ci) };
-                let mut mask = 1u8;
+                let mut mask = 1u16;
                 if asp == 1 {
                     mask |= if lo_is_i { 8 } else { 32 };
                 } else if asp == 2 {
                     mask |= if lo_is_i { 16 } else { 64 };
                 }
-                let _ = i;
+                // Qualify this pair's own face before merging the command's contacts.
+                // A rout caused by this tick's encounter still counts on this tick.
+                if !e.ph.fleeing0 && !o.ph.fleeing0 {
+                    mask |= mask << 8;
+                }
                 notes.push((key, mask, w));
             }
         }
@@ -1005,10 +1010,11 @@ impl World {
                 continue;
             }
             // the faces of b: hi when a is lo
-            let (fl, rr) = if a_lo { (32u8, 64u8) } else { (8u8, 16u8) };
+            let (fl, rr) = if a_lo { (32u16, 64u16) } else { (8u16, 16u16) };
             for em in mins {
-                let melee = em.mask & 1 != 0;
-                let fire = em.mask & 6 != 0;
+                let mask = if mode == Some("non_fleeing_melee") { em.mask >> 8 } else { em.mask };
+                let melee = mask & 1 != 0;
+                let fire = mask & 6 != 0;
                 let mut ok = match mode.unwrap_or("melee") {
                     "missile" => fire,
                     "any" => melee || fire,
@@ -1021,7 +1027,7 @@ impl World {
                             "rear" => rr,
                             _ => fl | rr,
                         };
-                        ok = em.mask & bits != 0;
+                        ok = mask & bits != 0;
                     }
                 }
                 if ok {
@@ -1323,7 +1329,7 @@ impl World {
 }
 
 /// Results from different historical scoring rules require separate baselines.
-pub const SCORING_VERSION: &str = "historical-v3.1";
+pub const SCORING_VERSION: &str = "historical-v3.2";
 
 impl CheckResult {
     /// Credit in [0, 1]. At error 150 the result already rounds to zero in f32.

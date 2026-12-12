@@ -34,6 +34,50 @@ fn assert_credit(result: &CheckResult, expected: f32) {
 }
 
 #[test]
+fn killed_captured_excludes_wounded_and_uses_the_requested_sample() {
+    let mut w = fixture(json!([
+        {"id":"all","kind":"losses","side":"a","min":0.55,"max":0.95},
+        {"id":"both","kind":"losses","side":"a","count":"killed_captured","min":0.55,"max":0.95},
+        {"id":"dead","kind":"losses","side":"a","count":"killed","absolute":true},
+        {"id":"prisoners","kind":"losses","side":"a","count":"captured","absolute":true},
+        {"id":"command","kind":"losses","command":"right","count":"killed_captured","absolute":true,"at":"08:01"},
+        {"id":"ratio","kind":"loss_ratio","a":"a","b":"right","count":"killed_captured","at":"08:01"},
+        {"id":"total_ratio","kind":"loss_ratio","a":"a","b":"right","count":"casualties"}
+    ]));
+    w.sides[0].men0 = 100.0;
+    w.hist.t = vec![0.0, 60.0, 120.0];
+    // At the end 32 killed + 10 captured + 26 wounded. Only all casualties
+    // reach the lower bound of the illustrative 55–95% band.
+    w.hist.side_killed[0] = vec![0.0, 16.0, 32.0];
+    w.hist.side_captured[0] = vec![0.0, 4.0, 10.0];
+    w.hist.side_losses[0] = vec![0.0, 30.0, 68.0];
+    w.hist.cmd_killed[1] = vec![0.0, 2.0, 5.0];
+    w.hist.cmd_captured[1] = vec![0.0, 3.0, 4.0];
+    w.hist.cmd_losses[1] = vec![0.0, 10.0, 34.0];
+    let r = w.evaluate();
+    assert!(r[0].pass && !r[1].pass);
+    assert_eq!(r[0].value, 0.68);
+    assert_eq!(r[1].value, (r[2].value + r[3].value) / 100.0);
+    assert_eq!((r[2].value, r[3].value), (32.0, 10.0));
+    assert_eq!(r[4].value, 5.0);
+    assert_eq!(r[5].value, 4.0);
+    assert_eq!(r[6].value, 2.0);
+}
+
+#[test]
+fn invalid_loss_counts_are_rejected_for_totals_and_ratios() {
+    for check in [
+        json!({"id":"bad","kind":"losses","side":"a","count":"killed_capture"}),
+        json!({"id":"bad","kind":"loss_ratio","a":"left","b":"b","count":"killed_capture"}),
+    ] {
+        let mut scenario = scene();
+        scenario["checkpoints"] = json!([check]);
+        let err = World::from_json(&scenario.to_string()).err().unwrap();
+        assert!(err.contains("checkpoint bad: unknown count 'killed_capture'"), "{err}");
+    }
+}
+
+#[test]
 fn disposition_uses_the_gaussian_tail_beyond_two_sigma() {
     let mut w = fixture(json!([{
         "id": "centre", "kind": "disposition", "command": "left", "at": "08:00",
