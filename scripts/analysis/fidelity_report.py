@@ -22,7 +22,7 @@ import json, os, sys, collections
 ASPECT_ORDER = ['disposition', 'contact', 'physical', 'objective', 'event', 'losses', 'leaders', 'position']
 NEW_ASPECTS = {'contact', 'physical'}
 ASPECT_FIELDS = ('weight', 'weight_set', 'evidence', 'n')
-CHECK_FIELDS = ('aspect', 'grade', 'weight', 'weight_points', 'commands', 'desc')
+CHECK_FIELDS = ('aspect', 'grade', 'weight', 'weight_points', 'commands', 'desc', 'test')
 
 
 def read_any(path):
@@ -166,8 +166,16 @@ def merge_chunks(name, chunks):
     for (b, n), (other, _) in zip(parts, parts[1:]):
         if b['seed0'] + n > other['seed0']:
             raise ValueError(f"{name}: overlapping seed ranges at seed {other['seed0'] + 1}")
-    if first['seed0'] + runs == chunks[-1]['seed0'] + chunks[-1]['runs']:
+    ranges = []
+    for b, n in parts:
+        start, stop = b['seed0'], b['seed0'] + n
+        if ranges and ranges[-1][1] == start:
+            start = ranges.pop()[0]
+        ranges.append((start, stop))
+    if len(ranges) == 1:
         result['seed0'] = first['seed0']
+    else:
+        result['seed_ranges'] = ranges
     for key in ('fidelity', 'fidelity_score'):
         if key in first:
             result[key] = weighted((b[key], n) for b, n in parts)
@@ -268,7 +276,7 @@ def battle_section(b, top):
     L.append('')
     cs = b.get('constant_share')
     L.append('%d runs. Excluding contact and physical checks gives %.1f points.' % (b['runs'], old_score(b)))
-    if cs is not None:
+    if cs is not None and b['runs'] > 1:
         L.append('Checks with constant closeness across these runs carry %.0f%% of the score.' % cs)
     if b.get('winners'):
         L.append('Winner counts are ' + ', '.join('%s %d' % p for p in sorted(b['winners'].items())) + '.')
@@ -312,6 +320,34 @@ def battle_section(b, top):
     return '\n'.join(L)
 
 
+def position_section(battles):
+    """Report distances on observed positions, and missing cases in the denominator."""
+    rows = []
+    for name, battle in sorted(battles.items()):
+        positions = [(c['id'], c['position_error_m']) for c in battle['checkpoints']
+                     if c.get('position_error_m') and c['aspect'] != 'setup']
+        if not positions:
+            continue
+        observed = sum(d['observed'] for _, d in positions)
+        missing = sum(d['missing'] for _, d in positions)
+        if observed:
+            mean = weighted((d['mean'], d['observed']) for _, d in positions)
+            key, far = max(((key, d) for key, d in positions if d['observed']),
+                           key=lambda pair: (pair[1]['max'], pair[0]))
+            fields = f"{mean:.1f} | {far['max']:.1f} | `{key}` | {far['worst_seed']}"
+        else:
+            fields = '– | – | – | –'
+        rows.append(f'| {name} | {observed}/{observed + missing} | {missing} | {fields} |')
+    if not rows:
+        return []
+    return ['### Position errors', '',
+            'Each command or leader checkpoint contributes once per run. Setup is excluded. '
+            'Mean and maximum distance use observed locations only. '
+            'Missing locations receive zero position credit. Compare distances with the source uncertainty for that battle.',
+            '', '| battle | observed / expected | missing | mean (m) | max (m) | largest error | seed |',
+            '|---|---|---|---|---|---|---|', *rows, '']
+
+
 def suite_section(B, top):
     L = []
     L.append('## Suite')
@@ -323,7 +359,7 @@ def suite_section(B, top):
     fid = [b['fidelity'] for b in B.values()]
     old = [old_score(b) for b in B.values()]
     L.append('Mean battle fidelity **%.1f** over %d battles (without the contact and physical aspects: %.1f).' % (sum(fid) / len(fid), len(fid), sum(old) / len(old)))
-    cs = [b['constant_share'] for b in B.values() if 'constant_share' in b]
+    cs = [b['constant_share'] for b in B.values() if 'constant_share' in b and b['runs'] > 1]
     if cs:
         L.append('')
         L.append('Checks with constant closeness across the sampled seeds carry %.0f%% of the score on average (range %.0f–%.0f%%).' % (sum(cs) / len(cs), min(cs), max(cs)))
@@ -347,6 +383,7 @@ def suite_section(B, top):
         hv = sum(b.get('hard_violations', {}).values())
         L.append('| %s | %.1f | %.1f | ' % (name, b['fidelity'], old_score(b)) + ' | '.join('%.0f' % a[k] if k in a else '-' for k in ASPECT_ORDER if k in asp) + ' | %.0f |' % hv)
     L.append('')
+    L.extend(position_section(B))
     allc = [(c['points_lost'], n, c) for n, b in B.items() for c in b['checkpoints']]
     allc.sort(key=lambda x: -x[0])
     L.append('Worst checkpoints overall (points of their battle\'s fidelity):')
@@ -360,6 +397,13 @@ def suite_section(B, top):
 
 
 def compare_section(B, V, label):
+    def ranges(row):
+        if 'seed_ranges' in row:
+            return row['seed_ranges']
+        if row.get('seed0') is not None:
+            return [(row['seed0'], row['seed0'] + row['runs'])]
+        return None
+
     L = ['## Comparison: %s' % label, '']
     common = sorted(B.keys() & V.keys())
     if not common:
@@ -371,6 +415,8 @@ def compare_section(B, V, label):
         b, v = B[k], V[k]
         if b.get('scoring_version') != v.get('scoring_version'):
             raise ValueError(f'{k}: scoring_version differs between reports')
+        if not ranges(b) or ranges(b) != ranges(v):
+            raise ValueError(f'{k}: comparison needs matching seed ranges')
         pair = [(b, b['runs']), (v, v['runs'])]
         group_rows(pair, 'aspects', 'aspect', ASPECT_FIELDS)
         group_rows(pair, 'checkpoints', 'id', CHECK_FIELDS)

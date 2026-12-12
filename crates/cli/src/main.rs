@@ -618,6 +618,7 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
     }
     // per checkpoint, over runs
     struct Cp {
+        index: usize,
         id: String,
         desc: String,
         grade: String,
@@ -655,7 +656,7 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
         let obs = observations(w0.checkpoints.get(c).map(|cp| &cp.test), out.iter().map(|r| &r.res[c]), seed0);
         score += wt * passes / n;
         wsum += wt;
-        cps.push(Cp { id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect.clone(), wt, weight_points, cl, cl_sd, pass: passes / n, median: vals[vals.len() / 2], measured: rep.measured.clone(), obs, cmds: cp.cmds.clone(), lost: weight_points * (1.0 - cl) });
+        cps.push(Cp { index: c, id: cp.id.clone(), desc: cp.desc.clone(), grade: cp.grade.clone(), aspect: cp.aspect.clone(), wt, weight_points, cl, cl_sd, pass: passes / n, median: vals[vals.len() / 2], measured: rep.measured.clone(), obs, cmds: cp.cmds.clone(), lost: weight_points * (1.0 - cl) });
     }
     // aspects: grade-weighted mean closeness; the battle's fidelity weights the aspects by `grading`
     let mut asp: std::collections::BTreeMap<String, (f32, f32, u32)> = Default::default();
@@ -685,7 +686,10 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
             println!("    weights: {}", grading.note);
         }
         println!("  BATTLE FIDELITY (aspect-weighted closeness): {:.1}%", fidelity);
-        println!("  share of the score from checks that never vary with the seed: {:.0}%", constant_share);
+        if runs > 1 {
+            println!("  checks with constant closeness across these seeds carry {:.0}% of the score", constant_share);
+        }
+        println!("  The following legacy pass rate weights grades only and includes setup.");
         println!("  HISTORICAL FIDELITY SCORE: {:.1}%", 100.0 * score / wsum.max(1e-6));
     }
     // physical: hard invariants and per-command attribution
@@ -847,7 +851,7 @@ fn eval_one(path: &str, out: Vec<EvalRun>, runs: u64, seed0: u64, top: usize, te
         "sides": sides_j, "winners": wins,
         "aspects": asp.iter().map(|(k, (sv, sw, nk))| serde_json::json!({"aspect": k, "closeness": 100.0 * sv / sw.max(1e-6), "weight": gw(k), "weight_set": grading.weight(k), "evidence": sw, "n": nk,
             "points_lost": cps.iter().filter(|c| &c.aspect == k).map(|c| c.lost).sum::<f32>()})).collect::<Vec<_>>(),
-        "checkpoints": ranked.iter().map(|c| serde_json::json!({"id": c.id, "desc": c.desc, "grade": c.grade, "aspect": c.aspect, "closeness": c.cl, "closeness_sd": c.cl_sd, "weight": c.wt, "weight_points": c.weight_points, "pass": c.pass,
+        "checkpoints": ranked.iter().map(|c| serde_json::json!({"id": c.id, "test": w0.checkpoints.get(c.index).map(|cp| &cp.test), "desc": c.desc, "grade": c.grade, "aspect": c.aspect, "closeness": c.cl, "closeness_sd": c.cl_sd, "weight": c.wt, "weight_points": c.weight_points, "pass": c.pass,
             "median": c.median, "measured": c.measured, "z": c.obs.z, "z_n": c.obs.z_n, "position_error_m": c.obs.position_error_m,
             "commands": c.cmds, "points_lost": c.lost})).collect::<Vec<_>>(),
         "commands": rows.iter().map(|r| r.1.clone()).collect::<Vec<_>>(),

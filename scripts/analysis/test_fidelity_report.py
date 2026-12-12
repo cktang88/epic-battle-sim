@@ -82,7 +82,7 @@ class FidelityReport(unittest.TestCase):
         for field, value in [('scoring_version', 'older'), ('runs', 0), ('checkpoints', []), ('aspects', [])]:
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, field if field != 'runs' else 'run'):
                 report.merge([chunk(), dict(chunk(1), **{field: value})])
-        for field, value in [('weight_points', 50), ('grade', 'C'), ('commands', ['other'])]:
+        for field, value in [('weight_points', 50), ('grade', 'C'), ('commands', ['other']), ('test', {'pos': [10, 20]})]:
             other = chunk(1)
             other['checkpoints'][0][field] = value
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
@@ -108,6 +108,28 @@ class FidelityReport(unittest.TestCase):
         variant['battle']['scoring_version'] = 'different'
         with self.assertRaisesRegex(ValueError, 'scoring_version'):
             report.compare_section(base, variant, 'mixed versions')
+
+    def test_suite_separates_setup_and_missing_locations(self):
+        a, b = chunk(0, 3), chunk(2)
+        b['scenario'] = 'absent'
+        a['checkpoints'].append(dict(a['checkpoints'][0], id='deployment', aspect='setup'))
+        b['checkpoints'][0]['position_error_m'] = dict(
+            observed=0, missing=1, mean=None, max=None, worst_seed=None)
+        lines = report.position_section(report.merge([a, b]))
+        self.assertIn('| battle | 1/3 | 2 | 20.0 | 20.0 | `line` | 1 |', lines)
+        self.assertIn('| absent | 0/1 | 1 | – | – | – | – |', lines)
+        self.assertNotIn('constant closeness', report.suite_section(report.merge([b]), 1))
+
+    def test_comparison_rejects_different_seed_samples(self):
+        with self.assertRaisesRegex(ValueError, 'matching seed'):
+            report.compare_section(report.merge([chunk()]), report.merge([chunk(1)]), 'different seeds')
+
+    def test_comparison_recognises_matching_gaps_across_chunk_boundaries(self):
+        a = report.merge([chunk(), chunk(1), chunk(4)])
+        b = report.merge([chunk(0, 2), chunk(4)])
+        self.assertIn('battle', report.compare_section(a, b, 'same seeds'))
+        with self.assertRaisesRegex(ValueError, 'matching seed'):
+            report.compare_section(a, report.merge([chunk(0, 2), chunk(3)]), 'different gap')
 
     def test_cli_combines_documents_and_eval_lines(self):
         with tempfile.TemporaryDirectory() as directory:

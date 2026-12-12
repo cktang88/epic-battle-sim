@@ -59,3 +59,31 @@ fn snapshots_start_at_deployment_and_include_the_final_tick_once() {
     fs::remove_file(dir.join("scene.json")).unwrap();
     fs::remove_dir(dir).unwrap();
 }
+
+#[test]
+fn evaluation_keeps_each_reference_with_its_ranked_result() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("eval-history-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let mut scenario: Value = serde_json::from_str(SCENE).unwrap();
+    scenario["checkpoints"] = json!([
+        {"id":"first","kind":"position","command":"left","at":"08:00","pos":[300,600],"tol":1},
+        {"id":"second","kind":"position","command":"right","at":"08:00:06","pos":[10,10],"tol":25}
+    ]);
+    fs::write(dir.join("scene.json"), scenario.to_string()).unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_battlesim"))
+        .current_dir(&dir)
+        .args(["eval", "scene.json", "--runs", "1", "--json"])
+        .env_remove("BSIM_TUNE")
+        .output()
+        .unwrap();
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    let data: Value = serde_json::from_slice(&run.stdout).unwrap();
+    let checks = data["battles"][0]["checkpoints"].as_array().unwrap();
+    assert_eq!(checks[0]["id"], "second");
+    assert_eq!(checks[0]["test"]["at"], "08:00:06");
+    assert_eq!(checks[0]["test"]["pos"], json!([10.0, 10.0]));
+    assert_eq!(checks[0]["test"]["tol"], 25.0);
+    assert!(checks.iter().filter(|c| c["aspect"] == "physical").all(|c| c["test"].is_null()));
+    fs::remove_file(dir.join("scene.json")).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
