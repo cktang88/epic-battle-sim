@@ -1228,9 +1228,21 @@ impl World {
                     for k in [a, b] { if !w.sides.iter().any(|s| &s.id == k) && !w.cmd_ix.contains_key(k) { return Err(format!("checkpoint {}: unknown side/command '{k}'", cp.id)); } }
                     times.extend(at.iter());
                 }
-                T::Routs { command, from, to, .. } | T::Contact { command, from, to, .. } | T::LeaderKilled { command, from, to, .. } => { cmds.push(command); times.extend([from, to].into_iter().flatten()); }
+                T::Routs { command, from, to, .. } | T::Contact { command, from, to, .. } | T::LeaderKilled { command, from, to, .. } => {
+                    if matches!(cp.test, T::LeaderKilled { .. }) && w.cmd_ix.get(command).is_some_and(|&c| w.cmds[c].leader.is_none()) {
+                        return Err(format!("checkpoint {}: command '{command}' has no leader", cp.id));
+                    }
+                    cmds.push(command);
+                    times.extend([from, to].into_iter().flatten());
+                }
                 T::ArmyBreaks { side, from, to, .. } => { sides.push(side); times.extend([from, to].into_iter().flatten()); }
-                T::NoBreakInFormation { command, .. } | T::RearShed { command, .. } => cmds.push(command),
+                T::NoBreakInFormation { command, formation } => {
+                    if w.reg.formation(formation).is_none() {
+                        return Err(format!("checkpoint {}: unknown formation '{formation}'", cp.id));
+                    }
+                    cmds.push(command);
+                }
+                T::RearShed { command, .. } => cmds.push(command),
                 T::Position { command, at, tol, leader, relation, .. } => {
                     if let Some(r) = relation {
                         r.validate(command, *leader).map_err(|e| format!("checkpoint {}: {e}", cp.id))?;
@@ -1257,8 +1269,16 @@ impl World {
                 T::OnField { command, at, .. } => { cmds.push(command); times.extend(at.iter()); }
                 T::FriendlyOverlap { side, .. } => sides.extend(side.iter()),
                 T::Engagement { a, b, from, to, at, mode, on, sd, state } => {
-                    for id in a.ids().into_iter().chain(b.ids()) {
+                    let (left, right) = (a.ids(), b.ids());
+                    if left.is_empty() || right.is_empty() {
+                        return Err(format!("checkpoint {}: empty engagement group", cp.id));
+                    }
+                    for &id in left.iter().chain(&right) {
                         if !w.cmd_ix.contains_key(id) { return Err(format!("checkpoint {}: unknown command '{id}'", cp.id)); }
+                    }
+                    let side = |id: &str| w.cmds[w.cmd_ix[id]].side;
+                    if left.iter().any(|x| right.iter().any(|y| side(x) == side(y))) {
+                        return Err(format!("checkpoint {}: engagement groups must be on opposing sides", cp.id));
                     }
                     times.extend([from, to, at].into_iter().flatten());
                     if *state == crate::scenario::EngState::FirstContact && at.is_none() { return Err(format!("checkpoint {}: first_contact needs 'at'", cp.id)); }

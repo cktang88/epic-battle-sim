@@ -558,18 +558,14 @@ impl World {
                     }
                 }
                 CheckTest::Contact { command, from, to, never } => {
-                    let ci = self.cmd_ix.get(command).copied().unwrap_or(0);
-                    let first = self.hist.cmd_contact_t[ci];
-                    let v = first.unwrap_or(-1.0);
-                    if *never {
-                        // "never" with a window = not within that window (e.g. "does not rout before 09:30")
-                        let windowed = from.is_some() || to.is_some();
-                        let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
-                        (first.map(|t| windowed && (t < a || t > b)).unwrap_or(true), v)
+                    let (a, b) = (tparse(from, 0.0), tparse(to, self.duration));
+                    if *never && (from.is_some() || to.is_some()) {
+                        let violation = self.first_melee_in_window(command, a, b);
+                        (violation.is_none(), violation.unwrap_or(-1.0))
                     } else {
-                        let a = tparse(from, 0.0);
-                        let b = tparse(to, self.duration);
-                        (first.map(|t| t >= a && t <= b).unwrap_or(false), v)
+                        let first = self.hist.cmd_contact_t[self.cmd_ix[command]];
+                        let pass = if *never { first.is_none() } else { first.is_some_and(|t| t >= a && t <= b) };
+                        (pass, first.unwrap_or(-1.0))
                     }
                 }
                 CheckTest::ArmyBreaks { side, from, to, never } => {

@@ -25,6 +25,13 @@ pub struct EngMin {
     pub w: f32,
 }
 
+impl EngMin {
+    /// Round up to a real tick of this contact run. The caller checks its end.
+    fn tick_from(&self, from: f32, dt: f32) -> f32 {
+        self.t0 + ((from - self.t0).max(0.0) / dt).ceil() * dt
+    }
+}
+
 /// Physical-plausibility measures. The first five are hard invariants: nothing on a real field
 /// does them, so the tolerance is zero. The last two are soft and z-scored against what a real
 /// field allows (see `World::physical_checks`).
@@ -992,6 +999,22 @@ impl World {
         m
     }
 
+    /// A command can meet an enemy before a forbidden window, stay in melee
+    /// or meet another enemy later. Include every subordinate and either side
+    /// of a logged pair, and ignore missile-only ticks.
+    pub(crate) fn first_melee_in_window(&self, command: &str, from: f32, to: f32) -> Option<f32> {
+        let group = self.leaf_mask(&Cmds::One(command.into()));
+        self.fid.pairs.iter()
+            .filter(|&(&(lo, hi), _)| group[lo as usize] || group[hi as usize])
+            .flat_map(|(_, runs)| runs)
+            .filter(|run| run.mask & 1 != 0)
+            .filter_map(|run| {
+                let tick = run.tick_from(from, self.dt);
+                (tick <= run.t1.max(run.t0).min(to)).then_some(tick)
+            })
+            .min_by(f32::total_cmp)
+    }
+
     /// Per history minute, did the groups meet and when was the first matching tick?
     pub fn engagement_series(&self, a: &Cmds, b: &Cmds, mode: Option<&str>, on: Option<&str>) -> (Vec<bool>, Vec<f32>) {
         let mut first = vec![f32::MAX; self.hist.t.len().max(1)];
@@ -1063,11 +1086,7 @@ impl World {
         let mut distance = f32::INFINITY;
         self.visit_contacts(a, b, mode.as_deref(), on.as_deref(), |em| {
             let last = em.t1.max(em.t0);
-            let start = if em.t0 < fa {
-                em.t0 + ((fa - em.t0) / self.dt).ceil() * self.dt
-            } else {
-                em.t0
-            };
+            let start = em.tick_from(fa, self.dt);
             if start <= last.min(fb) {
                 first_any = Some(first_any.map_or(start, |t| t.min(start)));
                 distance = 0.0;
