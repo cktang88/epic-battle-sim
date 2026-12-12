@@ -46,7 +46,7 @@ The two sides retreat at 270° and 90°. Give commands in this order.
 * `foe` holds immediately with one 500-man `greek_hoplite` in six
   ranks of `hoplite_phalanx` at (505, 467), facing 270°, leader skill 0.4.
 
-| Unit 6 after 600 s | Reduction in distance to initial enemy centre | Volleys (`fire_seq`) | Longest Moving spell under 1 cm per tick |
+| Unit 6 after 600 s | Reduction in distance to initial enemy centre | Current volley sequence (`fire_seq`) | Longest Moving spell under 1 cm per tick |
 |---|---:|---:|---:|
 | Alone | 47.03 m | 40 | 0 s |
 | Pair with unit 7 at (317, 337) | 47.01 m | 40 | 0 s |
@@ -67,6 +67,29 @@ against that net progress instead of the proposed step yielded 21.12 m
 of travel for 4.62 m of approach. Neither change restored firing. All
 these cases had zero invariant violations. The extra travel gives little
 reason to widen the retry rule.
+
+## A shorter diagnostic
+
+The first saved minute sample under 1 cm in the fixture with 8–10 holding
+was at 180 s. At 120 s the march moved 0.161 m and the full tick moved
+0.012 m. At 180 s the proposed step was 0.31 m, the march moved 0.167 m
+and the full tick moved 0.004 m. Both ticks recorded `March | Lattice`
+and `sup_hold=false`. Start with 90 two-second ticks per case. The solo
+and wider pair controls first fired at 90 s.
+
+The earliest joint check in [`World::step`](../../../crates/sim/src/sim.rs)
+is just after `lattice_step` fits the formation to its cells. A small test
+can read the same fields after each `step()` returns. Compare
+`e.vel.len() * w.dt` with `e.pos.dist(e.ph.p0)` and retain
+[`e.ph.causes`](../../../crates/sim/src/phys.rs). The former records the
+march in this fixture. The latter includes the final adjustment.
+`phs.last_net` still describes the previous tick.
+
+For each tick, `e.idle_fire_s == 0.0` records whether `fire_phase` set
+`FireOut.fired`. Count these ticks separately from the Firing action.
+`fire_seq` advances on a completed volley and resets after more than 90 s
+without fire. To explain a missed shot, capture the target gap and cone
+overlap in `compute_fire` before either formation moves.
 
 ## Remaining historical question
 

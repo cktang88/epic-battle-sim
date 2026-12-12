@@ -188,12 +188,22 @@ the attacking cells at 468 s and neither did at 470 s as the angles fell from
 460 s preserved both strips at 470 s with angles of 0.871 radians and zero wrap
 blows. The simulator still applies the original decay.
 
-**Suggested controls.** Remember each wing's opponent while the angle unwinds
-during separation. Hold the remaining angle only if the same opponent stays in
-contact or returns during that pair's lull, with a gap under 2.5 m and a clear
-strip. A new opponent must inherit no angle. Blocking one strip should release
-only that wing. A distant standoff should allow decay. Check for zero wrap
-blows during the hold and retain the existing 50% minimum.
+**Proposed implementation.** `Element::lap_wheel` already stores each wing's
+hinge and angle. Record the opponent in `overhang_wrap` with one `[u32; 2]` per
+body (eight bytes of IDs, `u32::MAX` for none as in `impact_tgt`). Retain the ID
+until the angle unwinds to zero. Replace each `lap_hit` boolean with a one-byte
+state distinguishing unused, turned, paused in contact and paused apart.
+At both `lull_left` assignments in `melee_pair`, mark only wings belonging to
+that pair. With `engage_k`, use `standoff_pair`. Hold only on mutual contact
+with the recorded opponent, a gap under 2.5 m and a clear strip on that wing.
+A distant standoff allows decay.
+
+**Regression.** From 460 through 470 s, both 1.5 m flank strips must intersect
+attacking cells, both angles must stay at their 460 s values, `wrap_men` must
+stay zero and `wrap_by` empty. Fixing the first lull can change the starting
+angles. The 0.871 radian value comes from holding only the second lull. Check
+that blocking one strip releases only that wing and a new opponent inherits
+no angle. Retain the 50% minimum and require overlap below 1 m²·s.
 
 ## Open, next
 
