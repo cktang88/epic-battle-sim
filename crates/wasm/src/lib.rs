@@ -355,7 +355,7 @@ pub extern "C" fn events_json() -> *const u8 {
 /// Summary + checkpoint results JSON.
 #[no_mangle]
 pub extern "C" fn summary_json() -> *const u8 {
-    use battlesim::fidelity::{checkpoint_weight_points, weighted_fidelity, SCORING_VERSION};
+    use battlesim::fidelity::{checkpoint_weight_points, outcome_ceiling, weighted_fidelity, SCORING_VERSION};
     with(|st| {
         let checks = st.w.evaluate();
         let mut report = serde_json::json!({"summary": st.w.summary(), "checks": checks, "clock": st.w.clock_str(st.w.t)});
@@ -363,12 +363,19 @@ pub extern "C" fn summary_json() -> *const u8 {
         // historical times have elapsed.
         if st.w.ended {
             let points = checkpoint_weight_points(&st.w.grading, &checks);
-            let fidelity = weighted_fidelity(&points, checks.iter().map(battlesim::CheckResult::closeness));
+            let weighted = weighted_fidelity(&points, checks.iter().map(battlesim::CheckResult::closeness));
+            let ceiling = outcome_ceiling(&st.w.grading, &checks);
             report["scoring_version"] = SCORING_VERSION.into();
-            report["fidelity"] = fidelity.into();
+            report["weighted_fidelity"] = weighted.into();
+            report["outcome_ceiling"] = ceiling.into();
+            report["outcome_checks"] = serde_json::json!(st.w.grading.outcome_checks);
+            report["fidelity"] = weighted.min(ceiling).into();
+            // Keep the point breakdown additive, even when an outcome caps the score.
             for ((row, check), weight) in report["checks"].as_array_mut().unwrap().iter_mut().zip(&checks).zip(points) {
+                let credit = check.closeness();
+                row["closeness"] = credit.into();
                 row["weight_points"] = weight.into();
-                row["points_earned"] = (weight * check.closeness()).into();
+                row["points_earned"] = (weight * credit).into();
             }
         }
         put_text(st, report.to_string())

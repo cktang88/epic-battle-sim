@@ -825,14 +825,23 @@ function updateSidePanel() {
   if (r.checks && r.checks.length) {
     const npass = r.checks.filter((c) => c.pass).length;
     const open = $('checks').querySelector('details')?.open ? ' open' : '';
+    const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
     const scored = Number.isFinite(r.fidelity);
+    const capped = scored && r.outcome_ceiling < r.weighted_fidelity;
     const raw = `${npass} / ${r.checks.length} passing`;
-    const heading = scored ? `Battle fidelity <span class="pill">${r.fidelity.toFixed(1)}% weighted</span>`
+    let heading = scored ? `Battle fidelity <span class="pill">${r.fidelity.toFixed(1)}% ${capped ? 'capped' : 'weighted'}</span>`
       : `Historical checks <span class="pill">Raw ${raw}</span>`;
-    const note = scored ? `Weighted by aspect and grade. Raw count includes all checks, with ${raw}. A dash marks an unscored check.`
+    if (capped) {
+      // Compare credit, since the same outcome can be worth different numbers of points.
+      const outcomes = r.checks.filter(c => r.outcome_checks.includes(c.id));
+      const lowest = Math.min(...outcomes.map(c => c.closeness));
+      const limits = outcomes.filter(c => c.closeness === lowest)
+        .map(c => `<b title="${escape(c.measured)}">${escape(c.id)}</b>`).join(', ');
+      heading += `<span class="note" style="display:block;overflow-wrap:anywhere">${r.weighted_fidelity.toFixed(1)}% weighted. The ${r.outcome_ceiling.toFixed(1)}% outcome cap came from ${limits}.</span>`;
+    }
+    const note = scored ? `Points are weighted by aspect and grade${capped ? ' before the cap' : ''}. Raw count includes all checks, with ${raw}. A dash marks an unscored check.`
       : 'Passes are provisional until the battle ends.';
     const header = scored ? '<thead><tr><th colspan="3">Check</th><th>Earned / max</th></tr></thead>' : '';
-    const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
     const rows = r.checks.map(c => {
       const points = scored ? `<td class="points">${c.weight_points > 0 ? `${c.points_earned.toFixed(2)} / ${c.weight_points.toFixed(2)}` : '—'}</td>` : '';
       return `<tr><td class="g">${escape(c.grade)}</td><td style="color:${c.pass ? '#7cc47f' : '#e5776a'}">${c.pass ? '✔' : '✘'}</td><td title="${escape(c.desc)}">${escape(c.id)}</td>${points}</tr>`;

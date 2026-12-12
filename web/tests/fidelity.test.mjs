@@ -43,11 +43,16 @@ function near(actual, expected) {
 test('completed WASM summaries allocate 100 points by evidence and grade', { skip }, async () => {
   const { live, end } = await fixture();
   assert.equal(live.ended, false);
-  assert.equal(live.summary.fidelity, undefined);
-  assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c)));
+  for (const field of ['fidelity', 'weighted_fidelity', 'outcome_checks', 'outcome_ceiling', 'scoring_version']) {
+    assert.equal(live.summary[field], undefined);
+  }
+  assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c) && !('closeness' in c)));
   assert.equal(end.ended, true);
   const { checks, fidelity, scoring_version } = end.summary;
-  assert.equal(scoring_version, 'historical-v3.5');
+  assert.equal(scoring_version, 'historical-v3.6');
+  assert.deepEqual(end.summary.outcome_checks, []);
+  assert.equal(end.summary.outcome_ceiling, 100);
+  assert.equal(end.summary.weighted_fidelity, fidelity);
   // Six grade points give positions their full weight. A lone A gives
   // disposition half of two. Physical checks saturate at two, for 1:1:2.
   const expected = {
@@ -60,6 +65,7 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   for (const [id, [points, credit]] of Object.entries(expected)) {
     const check = checks.find(c => c.id === id);
     assert.ok(check, id);
+    near(check.closeness, credit);
     near(check.weight_points, points);
     near(check.points_earned, points * credit);
   }
@@ -69,6 +75,58 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   near(sum(checks, 'weight_points'), 100);
   near(sum(checks, 'points_earned'), fidelity);
   near(fidelity, 50 + 25 / 2 + 25 / 6 + 25 / 24 + 25 * Math.exp(-0.5));
+});
+
+test('outcome credit caps the final score without changing the point breakdown', { skip }, async () => {
+  const ids = ['deaths', 'prisoners', 'all_losses'];
+  const common = { kind: 'losses', side: 'gr', absolute: true };
+  const { live, end } = await fixture([
+    { ...common, id: 'prisoners', count: 'captured', grade: 'A', max: 450 },
+    { ...common, id: 'all_losses', count: 'casualties', grade: 'B', max: 450 },
+    { ...common, id: 'deaths', count: 'killed', grade: 'C', max: 0 },
+  ], { order: 'surrender', grading: { losses: 1, physical: 0, outcome_checks: ids } });
+  const render = await panelRenderer();
+  assert.match(render(live.summary), /provisional/);
+  assert.doesNotMatch(render(live.summary), /capped|outcome cap|weighted/);
+  // Of 900 men, all were captured and none were killed. The two
+  // half-credit outcomes tie despite different weights and points.
+  const r = end.summary;
+  assert.deepEqual(r.outcome_checks, ids);
+  near(r.weighted_fidelity, 100 * (3 * 0.5 + 2 * 0.5 + 1) / 6);
+  near(r.checks.reduce((total, c) => total + c.points_earned, 0), r.weighted_fidelity);
+  near(r.outcome_ceiling, 50);
+  near(r.fidelity, 50);
+  const heading = render(r).split('</summary>')[0];
+  assert.match(heading, /50\.0% capped/);
+  assert.match(heading, /58\.3% weighted/);
+  assert.match(heading, /outcome cap/);
+  assert.match(heading, /prisoners/);
+  assert.match(heading, /all_losses/);
+  assert.doesNotMatch(heading, /deaths/);
+});
+
+test('only the named outcome can cap a score, including at zero', { skip }, async () => {
+  const common = { kind: 'losses', side: 'gr', absolute: true, grade: 'A' };
+  const checks = [
+    { ...common, id: 'deaths', count: 'killed', min: 1 },
+    { ...common, id: 'prisoners', count: 'captured', max: 450 },
+  ];
+  const render = await panelRenderer();
+  for (const [id, ceiling] of [['deaths', 0], ['prisoners', 50]]) {
+    const grading = { losses: 1, physical: 0, outcome_checks: [id] };
+    const { end } = await fixture(checks, { order: 'surrender', grading });
+    near(end.summary.weighted_fidelity, 25);
+    near(end.summary.outcome_ceiling, ceiling);
+    near(end.summary.fidelity, Math.min(25, ceiling));
+    const html = render(end.summary);
+    if (ceiling === 0) {
+      assert.match(html, /0\.0% capped/);
+      assert.match(html.split('</summary>')[0], /deaths/);
+    } else {
+      assert.match(html, /25\.0% weighted/);
+      assert.doesNotMatch(html, /capped|outcome cap/);
+    }
+  }
 });
 
 test('WASM counts ordered surrender once and scores it independently of losses', { skip }, async () => {
@@ -142,6 +200,23 @@ function armyBar(html) {
   const bar = html.match(/<div class="sbar">(.+?)<\/div>/)[1];
   return Array.from(bar.matchAll(/flex:([^;]+);/g), m => Number(m[1]));
 }
+
+test('the viewer escapes the limiting check name and measurement in the heading', async () => {
+  const render = await panelRenderer();
+  const id = 'prisoners<&"';
+  const check = {
+    id, grade: 'A', desc: 'Prisoners', measured: '900 < 1,800 "minimum"',
+    weight_points: 10, points_earned: 5, closeness: 0.5, pass: false,
+  };
+  const report = {
+    summary: { sides: [] }, checks: [check], outcome_checks: [id],
+    weighted_fidelity: 95, fidelity: 50, outcome_ceiling: 50,
+  };
+  const heading = render(report).split('</summary>')[0];
+  assert.match(heading, /50\.0% capped/);
+  assert.match(heading, /95\.0% weighted/);
+  assert.match(heading, /title="900 &lt; 1,800 &quot;minimum&quot;">prisoners&lt;&amp;&quot;<\/b>/);
+});
 
 test('the army panel includes surrenders within captured losses and counts dispersed troops once', async () => {
   const render = await panelRenderer('sides');
