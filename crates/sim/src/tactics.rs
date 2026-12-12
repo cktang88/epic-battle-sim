@@ -4641,7 +4641,13 @@ impl World {
             // wheeling after him (a formed line wheels only at the halt, not in the press)
             let face = V2::from_bearing(e.facing);
             let ahead = rel.dot(face);
-            if ahead < 0.0 || (rel.dot(face.perp()).abs() <= e.width * 0.5 + 10.0 && self.tun.close_dress_k <= 0.0) {
+            let across_front = rel.dot(face.perp()).abs() <= e.width * 0.5 + 10.0;
+            // A flank threat behind the ordered line can stay beside us even after
+            // we turn about. Projecting its centre into our own ranks makes a
+            // blocked advance look complete and turns us straight back to the
+            // ordered front. Keep the same real objective across that reversal.
+            let beside = along < 0.0 && !across_front && ahead <= 0.5 * e.depth;
+            if ahead < 0.0 || beside || (across_front && self.tun.close_dress_k <= 0.0) {
                 return opos;
             }
             // (close_dress_k) an enemy already before our frontage is closed with by advancing
@@ -4820,4 +4826,30 @@ struct PerceiveSnap {
     /// fleeing and not feigning
     routing: bool,
     kind: Kind,
+}
+
+#[cfg(test)]
+mod advance_tests {
+    use super::*;
+
+    #[test]
+    fn turning_toward_a_flank_threat_does_not_move_the_goal_inside_our_ranks() {
+        // Cannae, 09:34:24. The Gauls are northeast of the Roman left.
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/hoplite_vs_sparabara.json")).unwrap();
+        let e = &mut w.els[0];
+        e.width = 29.2;
+        e.depth = 57.6;
+        e.axis = 170f32.to_radians();
+        let start = e.pos;
+        let threat = start + V2::new(69.0, -22.8);
+        for facing in [std::f32::consts::PI, 0.0] {
+            w.els[0].facing = facing;
+            let goal = w.advance_goal(0, threat);
+            assert!(!w.els[0].obb().contains(goal));
+            assert_eq!(goal, threat);
+        }
+        // Keep the line dressed on a foe who is actually across the front.
+        let in_front = start + V2::new(7.0, -22.8);
+        assert_eq!(w.advance_goal(0, in_front), V2::new(start.x, in_front.y));
+    }
 }
