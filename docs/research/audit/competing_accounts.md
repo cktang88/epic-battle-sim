@@ -8,6 +8,28 @@ read these directions from the Norman perspective. “Attacked the right” coul
 also refer to the opposing wing. This comparison tests the two readings recorded
 in the project. It cannot settle which perspective the poet meant.
 
+## What the contact check establishes
+
+In the [Hastings scenario](../../../scenarios/hastings.json), `k_breton_wing`
+counts melee by Breton infantry or knights against either English fyrd
+wing. Neither account identifies which earl's men faced them. The
+[brothers' own posts](hastings_source_check.md) are a separate question.
+Poitiers II.16–17 identifies the Breton foot and horse. Archery alone or
+contact solely with the royal centre cannot satisfy this check.
+
+The single grade B check covers 10:00–10:30 with 20 minutes of uncertainty.
+It takes at least ten credited minutes to pass, including the ordinary
+allowance for lulls of up to three minutes. Simultaneous contacts count
+once. These times are estimates. The check does not establish whether
+contact preceded the rout, which has its own `breton_rout` window.
+
+The deployment and orders still follow Poitiers. The separate
+`en_pursuit_dest` check uses at least 15% losses in Gyrth's western wing
+by 13:00 as a proxy for the destruction of English pursuers. The script
+directs the Norman counterattack there. Poitiers II.17–21 describes part
+of the English force pursuing. He does not identify Gyrth's contingent
+or give a loss percentage. Other causes of loss can also satisfy that check.
+
 ## Run the comparison
 
 Use a Hastings recording from the CLI. The first command below makes an example

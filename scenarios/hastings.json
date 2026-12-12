@@ -1936,16 +1936,22 @@
    "desc": "The cavalry come up last and fight with swords 'for some time' (WP [V]). Time: disposition 10:15, design."
   },
   {
-   "id": "k_breton_gyrth",
+   "id": "k_breton_wing",
    "grade": "B",
    "kind": "engagement",
-   "a": "breton",
-   "b": "gyrth",
+   "a": [
+    "bre_inf",
+    "bre_kn"
+   ],
+   "b": [
+    "gyrth",
+    "leofwine"
+   ],
    "state": "engaged",
    "from": "10:00",
    "to": "10:30",
    "sd": 20,
-   "desc": "The Bretons on the Norman left fight the English wing opposite before they turn back (WP [V]; the Carmen puts the Bretons on the right [V]; the scenario follows WP). Window: from the assault to the Breton flight (existing routs window 10:00-11:15)."
+   "desc": "Breton infantry or knights fight the English wing opposite during the opening assault (William of Poitiers II.16-17 [V], Carmen 413-420 [V]). Either fyrd wing may be opposite. The clock and duration are estimates."
   },
   {
    "id": "k_long_assault",
