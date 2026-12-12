@@ -3,7 +3,7 @@
 use battlesim::{
     combat::Cause,
     fidelity::{checkpoint_weight_points, weighted_fidelity},
-    scenario::{OrderKind, OrderSpec},
+    scenario::{CheckTest, OrderKind, OrderSpec},
     CheckResult, World,
 };
 use serde_json::{json, Value};
@@ -115,4 +115,56 @@ fn ratios_score_absolute_surrenders_on_both_sides_at_the_same_completed_tick() {
     let points = checkpoint_weight_points(&w.grading, &checks);
     let score = weighted_fidelity(&points, checks.iter().map(CheckResult::closeness));
     assert!((score - 90.0).abs() < 1e-4, "{score}");
+}
+
+#[test]
+fn thermopylae_scores_theban_surrender_separately_and_preserves_each_checkpoint_budget() {
+    let w = World::from_json(include_str!("../../../scenarios/thermopylae.json")).unwrap();
+    let id = "thebans_surrendered";
+    let cp = w.checkpoints.iter().find(|c| c.id == id).unwrap();
+    assert_eq!(cp.grade, "B");
+    assert_eq!(cp.aspect(), "surrender");
+    assert!(matches!(&cp.test, CheckTest::Losses {
+        command: Some(cmd), side: None, count: Some(count), absolute: false, at: None, min, max
+    } if cmd == "thebans" && count == "surrendered" && *min == Some(0.5) && *max == Some(1.0)));
+    assert!(!w.checkpoints.iter().any(|c| c.id == "thebans_captured"));
+
+    // Allocation needs only the checks and grades. Reconstruct the former
+    // single losses aspect, including the Thebans' 2 of 14 evidence points.
+    let mut checks = w.evaluate();
+    let i = checks.iter().position(|c| c.id == id).unwrap();
+    let current = checkpoint_weight_points(&w.grading, &checks);
+    let mut former = w.grading.clone();
+    former.losses = 1.0;
+    checks[i].aspect = "losses".into();
+    let previous = checkpoint_weight_points(&former, &checks);
+    assert!((current[i] - 100.0 / 16.5 * 2.0 / 14.0).abs() < 1e-6);
+    for (check, (new, old)) in checks.iter().zip(current.iter().zip(&previous)) {
+        assert!((new - old).abs() < 1e-6, "{}: {old} -> {new}", check.id);
+    }
+}
+
+#[test]
+fn cowpens_scores_a_surrender_in_the_71st_separately_from_all_british_prisoners() {
+    let w = World::from_json(include_str!("../../../scenarios/cowpens.json")).unwrap();
+    let check = |id: &str| w.checkpoints.iter().find(|c| c.id == id).unwrap();
+    let regiment = check("cp_71st_surrender");
+    assert_eq!(regiment.grade, "C");
+    assert_eq!(regiment.aspect(), "surrender");
+    assert!(matches!(&regiment.test, CheckTest::Losses {
+        command: Some(cmd), side: None, count: Some(count), absolute: true, at: None, min, max: None
+    } if cmd == "71st" && count == "surrendered" && *min == Some(1.0)));
+
+    let army = check("cp_br_captured");
+    assert_eq!(army.grade, "B");
+    assert_eq!(army.aspect(), "losses");
+    assert!(matches!(&army.test, CheckTest::Losses {
+        side: Some(side), command: None, count: Some(count), absolute: false, at: None, min, max
+    } if side == "br" && count == "captured" && *min == Some(0.45) && *max == Some(0.6)));
+    let checks = w.evaluate();
+    let points = checkpoint_weight_points(&w.grading, &checks);
+    for cp in [regiment, army] {
+        let i = checks.iter().position(|c| c.id == cp.id).unwrap();
+        assert!(points[i] > 0.0, "{} has no weight", cp.id);
+    }
 }
