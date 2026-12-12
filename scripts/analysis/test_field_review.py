@@ -67,6 +67,19 @@ class FieldReview(unittest.TestCase):
         rows[5]['els'][2]['st'] = 'Routing'
         self.assertEqual([c['kind'] for c in select(rows)['clips']], ['Overlap', 'Approach'])
 
+    def test_quiet_battle_remains_in_a_mixed_review_with_no_invented_clip(self):
+        rows = recording()
+        for row in rows[:-1]:
+            row['els'] = [unit(a='Idle')]
+        quiet = select(rows)
+        self.assertEqual((quiet['samples'], quiet['winner'], quiet['clips']), (9, 'a', []))
+        page = review.page([quiet, select(recording())], 'sample')
+        payload = json.loads(page.split('type="application/json">')[1].split('</script>')[0])
+        self.assertEqual([len(b['clips']) for b in payload['battles']], [0, 4])
+        self.assertIn('No four-minute window met the selection rules', page)
+        with self.assertRaisesRegex(ValueError, 'incomplete'):
+            select(rows[:-1])
+
     def test_reject_gaps_missing_geometry_duplicate_ids_and_inconsistent_end(self):
         for change in (lambda r: r.pop(3), lambda r: r[3]['els'][0].pop('cl'),
                        lambda r: r[3]['els'].append(unit()), lambda r: r.pop(),
@@ -78,7 +91,10 @@ class FieldReview(unittest.TestCase):
 
     def test_embedded_names_are_data(self):
         name = '</script><b>name</b>'
-        page = review.page([dict(name=name)], 'sample')
+        label = 'a & "b" </ScRiPt><b>label</b>'
+        page = review.page([dict(name=name)], label)
         self.assertNotIn(name, page)
+        self.assertNotIn(label, page)
         payload = page.split('type="application/json">')[1].split('</script>')[0]
         self.assertEqual(json.loads(payload)['battles'][0]['name'], name)
+        self.assertEqual(json.loads(payload)['label'], label)

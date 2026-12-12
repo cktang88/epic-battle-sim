@@ -132,8 +132,8 @@ def select(lines, scene, winner):
         raise ValueError('recording incomplete or duration differs from scenario')
     if (end['winner'] or '-') != winner or winner not in {*sides, '-'}:
         raise ValueError('log and recording disagree on winner')
-    if not best:
-        raise ValueError('no qualifying four-minute windows')
+    # A complete run can have no qualifying episodes. Keep the battle in
+    # the index so improvements or short runs cannot silently remove it.
     return dict(name=scene['name'], start=start, samples=expected//STEP, sides=sides,
                 winner=winner, features=scene['map']['features'],
                 clips=[episode(k, *best[k][1:]) for k in KINDS if k in best])
@@ -276,6 +276,8 @@ article{padding-top:8px}.switch button{padding:6px 8px}.controls button{padding:
 <section>
 <div class="bar"><div><h2 id="battle"></h2><div id="date" class="muted"></div></div>
 <div class="right"><div class="time" id="clock"></div><div id="count" class="muted"></div></div></div>
+<p id="empty" hidden>No four-minute window met the selection rules in this complete recording. The criteria below explain what was checked.</p>
+<div id="observations">
 <div class="tools"><div id="events" class="switch" role="group" aria-label="Episode"></div>
 <div class="switch" role="group" aria-label="Map scale"><button id="area">Fixed area</button><button id="detail">Unit detail</button></div></div>
 <div class="content"><div class="viewer">
@@ -295,7 +297,7 @@ article{padding-top:8px}.switch button{padding:6px 8px}.controls button{padding:
 <div class="stat"><div class="label">At this sample</div><div class="split"><b id="action"></b><span id="bearing"></span></div>
 <dl id="readings"></dl></div>
 <div class="label">Across nine samples</div><dl id="whole"></dl>
-<p id="description"></p></article></div>
+<p id="description"></p></article></div></div>
 <details><summary>How to interpret these recordings</summary>
 <p><b>Each scene is a sample of the simulation.</b> The nine views are 30 seconds apart. Playback skips directly between observations. The path between them is unknown. The dots mark earlier recorded centers. Fixed area keeps one map position and scale. Unit detail keeps the scale constant while following the recorded center.</p>
 <p><b>Read the geometry.</b> Every rectangle is a recorded cell. Its dark edge faces forward. A cell can represent a whole body or part of one. Loose formations include empty space between people. Red shows intersections within the selected unit. The percentage is the largest pair intersection divided by the area of its smaller cell. Depth is the maximum penetration from the separating axis test. The maxima can come from different pairs. Positions and sizes round to 0.1 m and angles to 0.1°. Tiny intersections can reflect rounding.</p>
@@ -416,6 +418,7 @@ function selectClip(item){
   display(clip.at);
 }
 function route(){
+  stop();
   const [battle,key]=location.hash.slice(1).split('/');
   data=battles.find(b=>b.id===battle)||battles[0];
   $('choose').value=data.id;
@@ -424,6 +427,12 @@ function route(){
   put('date',data.name.split(', ').slice(1).join(', ')+' · Simulated winner · '+(data.sides[data.winner]||'None'));
   put('source',[payload.label,data.id+'.snap',data.samples.toLocaleString('en-US')+' checked snapshots',data.id+'.log',data.id+'.json'].filter(Boolean).join('  ·  '));
   $('events').replaceChildren();
+  $('observations').hidden=!data.clips.length;
+  $('empty').hidden=!!data.clips.length;
+  if(!data.clips.length){
+    put('clock','');put('count','');
+    return;
+  }
   data.clips.forEach(item=>{
     const btn=document.createElement('button');btn.textContent=item.kind;
     btn.onclick=()=>{location.hash=data.id+'/'+slug(item)};
