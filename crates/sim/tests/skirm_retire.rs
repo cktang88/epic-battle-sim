@@ -30,6 +30,33 @@ fn scenario(enemy_screen: &str, enemy_form: &str) -> String {
     )
 }
 
+#[test]
+fn a_screen_finishes_its_local_withdrawal_with_a_march_turn_pending() {
+    use battlesim::geom::V2;
+    let mut w = World::from_json(&scenario("velites", "skirmish")).unwrap();
+    w.tun.skirm_retire_k = 1.;
+    w.step();
+    let i = w.els.iter().position(|e| e.name == "screen").unwrap();
+    let e = &mut w.els[i];
+    let turn = V2::new(1100., 1100.);
+    e.via.push_back(turn);
+    e.ordered_via = 1;
+    e.pos = V2::new(1000., 1500.);
+    e.goal = e.pos;
+    e.skirm_back = Some(e.pos);
+    e.skirm_gate = None;
+    e.act = Act::Evading;
+    e.evade_left = 2. * w.dt;
+    w.rebuild_grid();
+    for _ in 0..2 {
+        w.step();
+        let e = &w.els[i];
+        assert_ne!(e.act, Act::Evading);
+        assert_eq!(e.evade_left, 0.);
+        assert_eq!(e.via.front(), Some(&turn));
+    }
+}
+
 struct Out {
     /// seconds the screen spent in hand contact with the formed foe
     melee_s: f32,

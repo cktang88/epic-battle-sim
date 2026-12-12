@@ -130,10 +130,13 @@ fn completed_approach_does_not_skip_a_crossing_or_a_replacement_route() {
 fn reaching_a_local_evasion_goal_does_not_consume_an_ordered_turn() {
     let mut w = pursuit_end(1., attack());
     w.els[0].act = Act::Evading;
+    w.els[0].evade_left = 60.;
     w.rebuild_grid();
     w.movement_phase();
     assert_eq!(waypoints(&w), [APPROACH]);
     assert_eq!(w.els[0].ordered_via, 1);
+    assert_eq!(w.els[0].act, Act::Idle);
+    assert_eq!(w.els[0].evade_left, 0.);
 }
 
 #[test]

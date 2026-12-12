@@ -643,6 +643,13 @@ impl World {
                     if point.dist(dest) < 0.01 {
                         e.pass_waypoint();
                     }
+                    // At the refuge the evasion is finished even though the
+                    // ordered march is not. Leaving Evading set here causes
+                    // the screen to renew the same escape on every decision.
+                    if e.act == Act::Evading {
+                        e.evade_left = 0.0;
+                        e.act = Act::Idle;
+                    }
                     continue;
                 }
                 e.pursue_spent = false; // back on its station
