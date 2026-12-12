@@ -2229,7 +2229,11 @@ impl World {
                     // can see a target far beyond its ordered volley range. Do not
                     // pin it there in Firing when discipline forbids a shot (Cowpens).
                     let hold_fire = to_station && mode == Mode::Hold && kind == Kind::Infantry && !udef_skirm
-                        && self.cmds[e.cmd].order.as_ref().is_some_and(|o| o.spec.kind == crate::scenario::OrderKind::Hold)
+                        && self.cmds[e.cmd].order.as_ref().is_some_and(|o| {
+                            // set_order replaces the command's record before distribution.
+                            // Until then a local Hold still owns its assigned station.
+                            if o.distributed { o.spec.kind == crate::scenario::OrderKind::Hold } else { e.goal == e.slot }
+                        })
                         && e.target.is_some_and(|j| {
                             let r = e.obb().gap(&self.els[j as usize].obb()).max(1.0);
                             self.holds_fire(i, j as usize, r, false)

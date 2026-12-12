@@ -237,7 +237,7 @@ fire discipline check bars the shot. It applies to infantry of a
 non-skirmisher unit type under a Hold order with `hold_march_k` enabled.
 It preserves close defensive fire, including the exception for a nearby
 mounted threat. Run `cargo test -p battlesim --test hold_return` for the
-four cases in [the fixture](../../../crates/sim/tests/hold_return.rs).
+six cases in [the fixture](../../../crates/sim/tests/hold_return.rs).
 The returning company was stuck 530 m from its station before the fix.
 It now closes the distance over 40 s. The controls cover a company already
 at its station, a close opponent and a mounted opponent.
@@ -249,3 +249,24 @@ translates the existing arrangement, sending the rallied Virginia right
 company from around y 220 toward y 72 while the two pursuers receive goals
 at y 1242 and 1273. The fixture establishes the return behavior only.
 The effect on the later deployment and fidelity remains unmeasured.
+
+### While a replacement order is being processed
+
+The earlier seed 3 trace at `492e49d` with its default switches shows
+why the company's own order matters. Pickens received an Attack order
+at 3034 s. Its processing delay lasted until 3214 s. In the 38 samples
+before receipt (2662–3032 s) and the 18 during processing (3042–3212 s),
+Militia bn 3 still had the Hold goal assigned at 2656 s. It stood at
+(1389.1, 1399.4), about 424 m from that goal at (1284, 989). Its target
+was element 24 at a gap of 90 m, outside even its extended reply range.
+At 3222 s its local order was Attack and the company was moving.
+
+`set_order` immediately replaces the command's order record.
+`execute_orders` distributes the new instructions once they are ready.
+Checking the command's new order kind during that interval would stop
+a company still returning under its previous Hold. While distribution
+is pending, the return check therefore requires local Hold mode with
+the assigned slot as the current goal. The final two tests cover movement
+during processing, handover at the ready time and a local Rally control.
+These archived samples establish the handover timing on the old build.
+The corrected return can change the company's path well before 3034 s.
