@@ -91,3 +91,49 @@ fn a_blocked_step_does_not_turn_a_charge_back_to_the_ordered_axis() {
     w.step();
     assert_eq!((w.els[a].act, w.els[a].charge), (Act::Moving, None));
 }
+
+#[test]
+fn a_charge_between_two_friends_reaches_melee_when_they_clear() {
+    use battlesim::world::Act;
+
+    // Local geometry of Cynoscephalae #138 at 09:30. The maniple faces
+    // #18 behind its ordered front, with #137 and #139 blocking the way.
+    let mut w = battlesim::World::from_json(r#"{
+        "name":"blocked charge","libraries":["ancient"],"era":"ancient","start":"08:00","duration_h":0.1,"dt":2,
+        "map":{"width":2000,"height":2000,"cell":20},
+        "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
+        "oob":[
+          {"id":"attack","name":"Attack","side":"a","doctrine":{"relief":true},
+           "initial":{"kind":"attack","target":[1150,500],"style":"shock","immediate":true},
+           "units":[{"type":"roman_legionary","men":119,"formation":"manipular","ranks":10,"facing":-177.4,"at":[1000,1000]}]},
+          {"id":"friends","name":"Friends","side":"a","initial":{"kind":"hold","immediate":true},
+           "units":[{"type":"roman_legionary","men":102,"formation":"manipular","ranks":10,"facing":-122.3,"at":[1008.8,1023]},
+                    {"type":"roman_legionary","men":116,"formation":"manipular","ranks":10,"facing":152.2,"at":[985.5,1024.4]}]},
+          {"id":"foe","name":"Foe","side":"b","initial":{"kind":"hold","immediate":true},
+           "units":[{"type":"phalangite","men":444,"ranks":32,"facing":115.5,"at":[998.3,1048.7]}]}
+        ]}"#).unwrap();
+    let a = w.cmds[w.cmd_ix["attack"]].elements[0];
+    let f = w.cmds[w.cmd_ix["foe"]].elements[0];
+    let friends = w.cmds[w.cmd_ix["friends"]].elements.clone();
+    w.rebuild_grid();
+    w.perceive();
+    let mut stepped_back = false;
+    for _ in 0..8 {
+        w.step();
+        let (e, foe) = (&w.els[a], &w.els[f]);
+        assert_eq!((e.act, e.charge), (Act::Charging, Some(f as u32)), "t={}", w.t);
+        assert!(friends.iter().all(|&k| e.obb().gap(&w.els[k].obb()) > -0.5));
+        stepped_back |= e.vel.dot((foe.pos - e.pos).norm()) < -0.2 && foe.vel.len() == 0.0;
+    }
+    assert!(stepped_back, "the fixture must exercise the obstructed step");
+    for k in friends {
+        w.els[k].present = false;
+    }
+    for _ in 0..15 {
+        w.step();
+        if w.els[a].act == Act::Melee && w.els[a].contacts.iter().any(|c| c.0 == f as u32) {
+            return;
+        }
+    }
+    panic!("the maniple never closed after the way opened");
+}
