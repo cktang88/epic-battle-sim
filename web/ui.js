@@ -30,19 +30,29 @@ export function createUI(PIXI, ctx) {
 
   // ---------- selection glow
   const glow = new PIXI.Graphics();
-  glow.filters = [new PIXI.BlurFilter({ strength: 6, quality: 3 })];
+  const blur = new PIXI.BlurFilter({ strength: 6, quality: 3 });
+  glow.filters = [blur];
+  glow.visible = false; // An empty graphic still gets a padded blur pass.
   world.addChild(glow);
+  let outline = null;
   function drawGlow() {
-    glow.clear();
-    const i = getSelected(), meta = getMeta();
-    if (i < 0 || !meta) return;
-    const { R, stride } = render(); const o = i * stride;
-    if (!R || R[o + 11] < 0.5) return;
+    const i = getSelected();
+    if (i < 0 || !getMeta()) { glow.visible = false; return; }
+    const { R, n, stride } = render(); const o = i * stride;
+    if (!R || i >= n || R[o + 11] < 0.5 || R[o + 6] >= 6) { glow.visible = false; return; }
     const x = R[o], y = R[o + 1], f = R[o + 2], hw = Math.max(R[o + 3], 6 / cam.s) / 2 + 4 / cam.s, hd = Math.max(R[o + 4], 6 / cam.s) / 2 + 4 / cam.s;
+    const margin = (hw + hd) * cam.s + blur.padding + 4;
+    glow.visible = Math.abs(x - cam.x) * cam.s <= app.screen.width / 2 + margin &&
+      Math.abs(y - cam.y) * cam.s <= app.screen.height / 2 + margin;
+    if (!glow.visible) return;
+    glow.alpha = 0.55 + 0.35 * Math.sin(performance.now() / 260);
+    if (outline && outline.x === x && outline.y === y && outline.f === f &&
+        outline.hw === hw && outline.hd === hd && outline.scale === cam.s) return;
+    outline = { x, y, f, hw, hd, scale: cam.s };
+    glow.clear();
     const c = Math.cos(f), s = Math.sin(f), P = (u, v) => [x + c * u + s * v, y + s * u - c * v];
     const pts = [P(-hw, hd), P(hw, hd), P(hw, -hd), P(-hw, -hd)].flat();
-    const pulse = 0.55 + 0.35 * Math.sin(performance.now() / 260);
-    glow.poly(pts).stroke({ width: 7 / cam.s, color: 0xffd34d, alpha: pulse });
+    glow.poly(pts).stroke({ width: 7 / cam.s, color: 0xffd34d });
   }
 
   // ---------- hover tooltip
@@ -100,11 +110,11 @@ export function createUI(PIXI, ctx) {
   document.body.appendChild(mm);
   const side = document.getElementById('side');
   let mmTerrain = null, mmBase = null, mmW = 0, mmH = 0, mmScale = 1, mmAt = 0, mmFor = null;
-  function layoutMinimap() {
-    const meta = getMeta(); if (!meta) return;
+  let mmDpr = 0, mmView = null;
+  function layoutMinimap(meta, dpr) {
     const maxW = 220, maxH = 160, k = Math.min(maxW / meta.width, maxH / meta.height);
     mmW = Math.round(meta.width * k); mmH = Math.round(meta.height * k); mmScale = k;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    mm.hidden = false;
     mm.width = mmW * dpr; mm.height = mmH * dpr; mm.style.width = mmW + 'px'; mm.style.height = mmH + 'px';
     // keep the side panel clear of the minimap
     if (side) side.style.maxHeight = `calc(100% - ${mmH + 82}px)`;
@@ -114,17 +124,28 @@ export function createUI(PIXI, ctx) {
     const src = mmTerrain?.texture?.source?.resource;
     const g = mmBase.getContext('2d');
     if (src) { g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, mmBase.width, mmBase.height); }
-    mmFor = meta;
+    mmFor = meta; mmDpr = dpr; mmView = null;
   }
   function drawMinimap() {
-    const meta = getMeta(); if (!meta) return;
-    if (mmFor !== meta || mmTerrain !== terrainLayer.children[0]) layoutMinimap();
-    const now = performance.now(); if (now - mmAt < 200) return; mmAt = now;
+    const meta = getMeta();
+    if (!meta) { mm.hidden = true; mmFor = null; return; }
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (mmFor !== meta || mmTerrain !== terrainLayer.children[0] || ratio !== mmDpr) layoutMinimap(meta, ratio);
+    const now = performance.now(); if (mmView && now - mmAt < 200) return; mmAt = now;
+    const { R, n, stride } = render();
+    const vw = app.screen.width / cam.s, vh = app.screen.height / cam.s;
+    // Motion interpolates into the same array, so comparing references can
+    // leave stale markers. Keep a copy at the minimap's lower update rate.
+    const length = R?.length || 0;
+    if (mmView && mmView.x === cam.x && mmView.y === cam.y && mmView.vw === vw && mmView.vh === vh &&
+        mmView.units.length === length && (!R || R.every((v, i) => v === mmView.units[i]))) return;
+    if (mmView?.units.length !== length) mmView = { units: new Float32Array(length) };
+    if (R) mmView.units.set(R);
+    mmView.x = cam.x; mmView.y = cam.y; mmView.vw = vw; mmView.vh = vh;
     const dpr = mm.width / Math.max(1, mmW), g = mm.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (mmBase) g.drawImage(mmBase, 0, 0); else { g.fillStyle = '#c8cd9c'; g.fillRect(0, 0, mm.width, mm.height); }
     g.setTransform(dpr * mmScale, 0, 0, dpr * mmScale, 0, 0);
-    const { R, n, stride } = render();
     if (R) for (let i = 0; i < n; i++) {
       const o = i * stride;
       if (R[o + 11] < 0.5 || R[o + 6] >= 6) continue;
@@ -135,7 +156,6 @@ export function createUI(PIXI, ctx) {
     }
     g.globalAlpha = 1;
     // the view
-    const vw = app.screen.width / cam.s, vh = app.screen.height / cam.s;
     g.strokeStyle = '#fff7d6'; g.lineWidth = 1.6 / mmScale; g.strokeRect(cam.x - vw / 2, cam.y - vh / 2, vw, vh);
     g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 0.8 / mmScale; g.strokeRect(cam.x - vw / 2 - 1.6 / mmScale, cam.y - vh / 2 - 1.6 / mmScale, vw + 3.2 / mmScale, vh + 3.2 / mmScale);
   }
@@ -153,5 +173,6 @@ export function createUI(PIXI, ctx) {
     if (app.canvas.ownerDocument.hidden) return;
     drawGlow(); hover(); drawMinimap();
   }
-  return { stepFly, frame, flyTo, unitAt, relayout: () => { mmFor = null; } };
+  const isPulsing = () => glow.visible && !app.canvas.ownerDocument.hidden;
+  return { stepFly, frame, flyTo, unitAt, isPulsing, relayout: () => { mmFor = null; } };
 }

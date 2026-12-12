@@ -203,9 +203,9 @@ let lastSummary = 0, eventsDiv = $('events'), scenarios = [];
 let vel = []; // per element: [x, y, t, vx, vy]
 const cam = { x: 0, y: 0, s: 0.2 };
 let camStamp = 0, terrR0 = 1;
-let meter = null;
+let meter = null, ui = null;
 const frames = createRenderSchedule(PIXI, app, {
-  detailLayer, applyCam, isPulsing: () => selected >= 0, stats: () => meter,
+  detailLayer, applyCam, isPulsing: () => ui?.isPulsing(), stats: () => meter,
 });
 function applyCam() {
   frames.invalidate();
@@ -1144,7 +1144,7 @@ window.__bsim = {
   select: selectUnit,
 };
 // readability layer (ui.js): hover tooltip, selection glow, minimap, eased camera moves
-const ui = createUI(PIXI, {
+ui = createUI(PIXI, {
   app, world, cam, applyCam, terrainLayer, getMeta: () => meta, getCol: (i) => elCol[i], getSelected: () => selected,
   select: selectUnit,
   render: () => shown ? { R: shown.R, n: meta.els.length, stride } : {},
