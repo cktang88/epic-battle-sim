@@ -991,15 +991,42 @@ impl World {
         }
     }
 
-    /// (BSIM_DEBUG_NEAR) both measures of an `enemy_near` command: centroid to the nearest fighting
-    /// enemy body centre, and the nearest rectangle gap between its fighting bodies and the enemy's.
+    fn near_witnesses(&self, c: usize, reached_only: bool) -> impl Iterator<Item = usize> + '_ {
+        let require_slot = reached_only && self.tun.reached_k > 0.0;
+        self.cmds[c].all_elements.iter().copied().filter(move |&i| {
+            self.els[i].fighting() && (!require_slot || self.at_order_slot(c, &self.els[i]))
+        })
+    }
+
+    fn near_centre(&self, c: usize, reached_only: bool) -> Option<V2> {
+        if !reached_only || self.tun.reached_k <= 0.0 {
+            return self.cmd_centroid(c);
+        }
+        let mut sum = V2::ZERO;
+        let mut men = 0.0;
+        for i in self.near_witnesses(c, true) {
+            let e = &self.els[i];
+            sum += e.pos * e.men;
+            men += e.men;
+        }
+        (men > 0.0).then(|| sum * (1.0 / men))
+    }
+
+    /// (BSIM_DEBUG_NEAR) both measures of an unfiltered enemy_near condition.
     pub fn near_measures(&self, c: usize) -> (f32, f32) {
+        self.filtered_near_measures(c, false, None)
+    }
+
+    fn filtered_near_measures(&self, c: usize, reached_only: bool, kind: Option<&str>) -> (f32, f32) {
         let side = self.cmds[c].side;
-        let cen = self.cmd_centroid(c).map(|p| self.els.iter().filter(|e| e.side != side && e.fighting()).map(|e| e.pos.dist(p)).fold(f32::MAX, f32::min)).unwrap_or(f32::MAX);
-        let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
-        let mut g = f32::MAX;
+        let centre = self.near_centre(c, reached_only);
+        let mine: Vec<_> = self.near_witnesses(c, reached_only).map(|i| self.obb_of(i)).collect();
+        let (mut cen, mut g) = (f32::MAX, f32::MAX);
         for (j, e) in self.els.iter().enumerate() {
-            if e.side != side && e.fighting() {
+            if e.side != side && e.fighting() && arm_is(e.kind, kind) {
+                if let Some(p) = centre {
+                    cen = cen.min(e.pos.dist(p));
+                }
                 let o = self.obb_of(j);
                 for m in &mine {
                     g = g.min(m.gap(&o));
@@ -1011,9 +1038,9 @@ impl World {
 
     fn dbg_near(&self, c: &Condition, out: &mut String) {
         match c {
-            Condition::EnemyNear { command, dist, gap, .. } => {
+            Condition::EnemyNear { command, dist, gap, kind, reached_only } => {
                 if let Some(&ci) = self.cmd_ix.get(command) {
-                    let (a, b) = self.near_measures(ci);
+                    let (a, b) = self.filtered_near_measures(ci, *reached_only, kind.as_deref());
                     out.push_str(&format!("{}:dist{:.0}:gap{:?}:cen{:.0}:rect{:.0};", command, dist, gap, a, b));
                 }
             }
@@ -1150,11 +1177,11 @@ impl World {
             Condition::Reached { command, frac } if self.tun.reached_k > 0.0 => ci(command).map(|c| self.cmd_reached_frac(c) >= *frac).unwrap_or(false),
             Condition::Reached { command, frac } => ci(command).map(|c| self.cmd_withdrawing_frac(c) >= *frac).unwrap_or(false),
             // (near_gap) the nearest gap between any of the command's bodies and an enemy body
-            Condition::EnemyNear { command, dist, gap, kind } if self.tun.near_gap > 0.0 => ci(command)
+            Condition::EnemyNear { command, dist, gap, kind, reached_only } if self.tun.near_gap > 0.0 => ci(command)
                 .map(|c| {
                     let dist = &gap.unwrap_or(*dist);
                     let side = self.cmds[c].side;
-                    let mine: Vec<crate::geom::Obb> = self.cmds[c].all_elements.iter().filter(|&&e| self.els[e].fighting()).map(|&e| self.obb_of(e)).collect();
+                    let mine: Vec<_> = self.near_witnesses(c, *reached_only).map(|i| self.obb_of(i)).collect();
                     self.els.iter().enumerate().any(|(j, e)| {
                         e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && {
                             let (w, d) = (e.width, e.depth);
@@ -1163,8 +1190,8 @@ impl World {
                     })
                 })
                 .unwrap_or(false),
-            Condition::EnemyNear { command, dist, kind, .. } => ci(command)
-                .and_then(|c| self.cmd_centroid(c).map(|p| (c, p)))
+            Condition::EnemyNear { command, dist, kind, reached_only, .. } => ci(command)
+                .and_then(|c| self.near_centre(c, *reached_only).map(|p| (c, p)))
                 .map(|(c, p)| {
                     let side = self.cmds[c].side;
                     self.els.iter().any(|e| e.side != side && e.fighting() && arm_is(e.kind, kind.as_deref()) && e.pos.dist(p) < *dist)
@@ -1222,17 +1249,24 @@ impl World {
         }
     }
 
+    /// Keep the arrival threshold and any proximity check at that destination
+    /// tied to the same order, waypoints and movement tolerance.
+    fn at_order_slot(&self, c: usize, el: &Element) -> bool {
+        let Some(o) = self.cmds[c].order.as_ref() else { return false };
+        if !matches!(o.spec.kind, OrderKind::Move | OrderKind::Withdraw) || !o.distributed
+            || !el.fighting() || el.order_t < o.ready_t || !el.via.is_empty() {
+            return false;
+        }
+        let d = el.pos.dist(el.slot);
+        d < 3.0 || (el.vel.len() < 0.1 && d < 0.5 * (el.width * el.width + el.depth * el.depth).sqrt())
+    }
+
     /// (reached_k) Share of command c's men (as `cmd_withdrawing_frac`, of those present or gone)
     /// in formed bodies that received the command's current move or withdraw order and stand at
     /// the destination it gave them: past every waypoint and at the slot, within movement's own
     /// arrival distance (3 m), or halted by a friend at the slot within the body's half-diagonal
     /// (movement.rs, via_reach_k's held test). An attack or hold order has no destination: 0.
     pub fn cmd_reached_frac(&self, c: usize) -> f32 {
-        let Some(o) = self.cmds[c].order.as_ref() else { return 0.0 };
-        if !matches!(o.spec.kind, OrderKind::Move | OrderKind::Withdraw) || !o.distributed {
-            return 0.0;
-        }
-        let ready = o.ready_t;
         let (mut p0, mut r) = (0.0f32, 0.0f32);
         for &e in &self.cmds[c].all_elements {
             let el = &self.els[e];
@@ -1240,12 +1274,7 @@ impl World {
                 continue;
             }
             p0 += el.men0;
-            if !el.fighting() || el.order_t < ready || !el.via.is_empty() {
-                continue;
-            }
-            let d = el.pos.dist(el.slot);
-            let held = el.vel.len() < 0.1 && d < 0.5 * (el.width * el.width + el.depth * el.depth).sqrt();
-            if d < 3.0 || held {
+            if self.at_order_slot(c, el) {
                 r += el.men;
             }
         }

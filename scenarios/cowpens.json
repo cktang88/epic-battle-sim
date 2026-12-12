@@ -858,12 +858,13 @@
       "enemy_near": {
        "command": "howard",
        "dist": 70,
+       "reached_only": true,
        "gap": 27
       }
      }
     ]
    },
-   "sourced_note": "Howard recalls Morgan telling him to retreat about 100 yd ‘and there form’, then a volley at 30 yd. Both officers attribute the charge to Howard (Papers of General Nathanael Greene 7, pp. 153–54, 159–60 n. 10, quoted by Runyan and Harris, notes 19, 22–23). See docs/research/audit/cowpens_source_check.md. Read as half its men at the slot of the withdraw order (reached, Tuning::reached_k) with the enemy within 27 m (30 yd, the near_gap reading). With reached_k 0 the reached clause reads as withdrawing, the old trigger.",
+   "sourced_note": "Howard recalls Morgan telling him to retreat about 100 yd ‘and there form’, then a volley at 30 yd. Both officers attribute the charge to Howard (Papers of General Nathanael Greene 7, pp. 153–54, 159–60 n. 10, quoted by Runyan and Harris, notes 19, 22–23). See docs/research/audit/cowpens_source_check.md. Read as half its men at the slot of the withdraw order (reached, Tuning::reached_k) with the enemy within 27 m (30 yd) of a company that has reached its place in the reformed line. A straggler on the old ground cannot supply this distance. With reached_k 0 the reached clause reads as withdrawing, the old trigger.",
    "to": "howard",
    "from": "howard",
    "order": {

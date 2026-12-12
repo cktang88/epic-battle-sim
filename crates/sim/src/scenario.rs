@@ -707,6 +707,11 @@ pub enum Condition {
     EnemyNear {
         command: String,
         dist: f32,
+        /// Restrict the friendly side of the proximity test to bodies counted
+        /// by `reached` for the current move or withdrawal. A detached company
+        /// still retiring cannot report the enemy at the reformed line.
+        #[serde(default)]
+        reached_only: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         gap: Option<f32>,
         /// Only enemy bodies of this arm count: "foot", "horse", "chariot", "elephant" or
