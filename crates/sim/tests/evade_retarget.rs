@@ -1,4 +1,4 @@
-//! Tracking a moving objective must preserve a timed escape from nearby formed foot.
+//! Tracking a moving objective must preserve a timed escape from nearby formed troops.
 use battlesim::{
     geom::V2,
     scenario::{OrderKind, OrderSpec, Target},
@@ -89,4 +89,70 @@ fn shadow_keeps_tracking_its_moving_station() {
     assert_eq!(w.els[0].mode, Mode::Move);
     assert_ne!(w.els[0].goal, escape);
     assert_eq!(w.els[0].goal, w.els[0].slot);
+}
+
+#[test]
+fn mounted_attack_resumes_after_the_timed_escape() {
+    // One body from each of Cannae's opposing cavalry wings, using their
+    // actual formations and ranks. Only the Numidians have an attack order
+    // so that the allied horse can halt and let the escape expire.
+    let mut w = World::from_json(r#"{
+        "name":"Mounted retarget", "libraries":["ancient"], "era":"ancient", "dt":2,
+        "start":"08:00", "duration_h":1, "map":{"width":3000,"height":3000,"cell":20},
+        "sides":[{"id":"a","name":"A","retreat_bearing":180},{"id":"b","name":"B","retreat_bearing":0}],
+        "oob":[
+          {"id":"car_cav_r","name":"Numidians","side":"a",
+           "units":[{"type":"numidian_cav","name":"Numidian horse","men":500,"formation":"cav_loose",
+                     "at":[1500,1500],"facing":0,"ranks":18,"experience":0.9,"motivation":0.5,"rest":0.8}]},
+          {"id":"rom_cav_l","name":"Allies","side":"b",
+           "units":[{"type":"roman_cav","name":"Allied horse","men":530,"formation":"cav_line",
+                     "at":[1500,900],"facing":180,"ranks":18,"quality":0.47,"discipline":0.5,"experience":0.35,"rest":0.7}]}
+        ]
+    }"#).unwrap();
+    assert!(w.jav_horse_kind(0));
+    let cmd = w.els[0].cmd;
+    w.set_order(cmd, OrderSpec {
+        kind: OrderKind::Attack,
+        target: Some(Target::Named("rom_cav_l".into())),
+        pursue: Some(true),
+        ..Default::default()
+    }, true);
+    w.execute_orders();
+    let old_slot = w.els[0].slot;
+    let start = w.els[0].pos;
+    // The allies have closed to a 35 m gap on the last full perception
+    // tick before the attack order refreshes. No melee or forced timer.
+    let refresh = w.cmds[cmd].order.as_ref().unwrap().retarget_t;
+    let every = w.tun.perceive_every.max(1) as u64;
+    w.tick = ((refresh / w.dt) as u64 - 1) / every * every;
+    w.t = w.tick as f32 * w.dt;
+    w.els[1].pos.y = start.y - 0.5 * (w.els[0].depth + w.els[1].depth) - 35.0;
+    w.els[1].slot = w.els[1].pos;
+    w.els[1].goal = w.els[1].pos;
+    w.els[1].vel = V2::new(0.0, 5.0);
+    w.rebuild_grid();
+    w.perceive();
+    w.decide();
+    let escape = w.els[0].goal;
+    let duration = w.els[0].evade_left;
+    assert_eq!(w.els[0].act, Act::Evading);
+    assert!(escape.y > start.y && duration > refresh - w.t);
+
+    let ticks = (duration / w.dt).ceil() as usize;
+    for _ in 1..ticks {
+        w.step();
+        assert_eq!(w.els[0].act, Act::Evading);
+        assert_eq!(w.els[0].goal, escape);
+    }
+    let slot = w.els[0].slot;
+    assert!(slot.y > old_slot.y && slot.y < start.y);
+    assert!(slot.dist(w.els[1].pos) < 1.0);
+    assert!(w.els[0].pos.dist(escape) < start.dist(escape));
+    let before_return = w.els[0].pos.dist(slot);
+    w.step();
+    assert_eq!(w.els[0].evade_left, 0.0);
+    assert_eq!(w.els[0].act, Act::Moving);
+    assert!(w.els[0].goal.dist(slot) < 1.0);
+    w.step();
+    assert!(w.els[0].pos.dist(slot) < before_return);
 }
