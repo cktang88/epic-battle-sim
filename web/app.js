@@ -2,6 +2,7 @@
 import { detailRegion } from './detail-region.js';
 import { createRenderSchedule } from './render-schedule.js';
 import { createUnitCues } from './unit-cues.js';
+import { cellGeometry, fallbackGeometry, Z_MID, Z_CLOSE, BLOB_SIZE, BLOB_CORE } from './cell-geometry.js';
 import { PlaybackStats, describeStats } from './playback-stats.js';
 import { clearLabels } from './labels.js';
 import { createViewer, pixelRatio } from './renderer.js';
@@ -16,8 +17,6 @@ import { createRanks, rankStep, updateParticles } from './ranks.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT = { Idle: 0, Moving: 1, Firing: 2, Charging: 3, Melee: 4, Pursuing: 5, Evading: 6, Milling: 7, Fleeing: 8, Lull: 9, Rampage: 10 };
-// zoom thresholds, in screen pixels per metre
-const Z_MID = 0.42, Z_CLOSE = 1.3;
 
 const opts = { dots: true, ticks: true, fire: true, fallen: true, labels: true, arrows: true, shade: true, contours: true, budget: 80000, res: 2, seed: 1 };
 try { Object.assign(opts, JSON.parse(localStorage.getItem('bsim-opts') || '{}')); } catch (e) {}
@@ -383,11 +382,11 @@ const dotPool = [];
 const blobPool = [];
 // a cell's soft blob (docs/design/lattice.md 2.10): a white rounded block blurred at its edge, BLOB_CORE px of solid
 // core in a 64 px sprite
-const BLOB_CORE = 40;
 const blobTex = (() => {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const c = document.createElement('canvas'); c.width = c.height = BLOB_SIZE;
+  const inset = (BLOB_SIZE - BLOB_CORE) / 2;
   const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.fillStyle = '#fff';
-  g.beginPath(); g.roundRect(12, 12, 40, 40, 10); g.fill();
+  g.beginPath(); g.roundRect(inset, inset, BLOB_CORE, BLOB_CORE, 10); g.fill();
   return PIXI.Texture.from(c);
 })();
 const unitBoxes = []; // screen-space boxes of the drawn blocks: labels keep off them
@@ -428,6 +427,8 @@ function draw() {
   trackVelocities(snapshot.R, n, stride);
   const s = cam.s, px = 1 / s;
   const close = opts.dots && s >= Z_CLOSE, overview = s < Z_MID;
+  const sizeCell = cellGeometry(s), cell = {};
+  const sizeBox = fallbackGeometry(s), box = {};
   const bounds = viewBounds(s);
   unitG.clear(); fxG.clear(); symG.clear(); arrowG.clear(); selG.clear();
   const cues = createUnitCues(unitG, symG, px, close);
@@ -443,13 +444,12 @@ function draw() {
     const P = (u, v) => [x + rx * u + fx * v, y + ry * u + fy * v];
     const C = elCol[i];
     const fc = formClass[R[o + 15] | 0] ?? 0; // 0 line/block, 1 column, 2 square, 3 loose
-    const wpx = w * s, dpx = d * s;
-    // true frontage and depth, but never thinner than a few pixels so a two-rank line stays legible
-    const Dpx = Math.max(dpx, close ? 2 : wpx >= 14 ? 6.5 : 4.2), Wpx = Math.max(wpx, close ? 2 : 4);
+    const { widthPx: Wpx, depthPx: Dpx, boundsWidth, boundsDepth } = sizeBox(w, d, box);
     const hw = (Wpx / 2) * px, hd = (Dpx / 2) * px;
     const routing = st === 3 || st === 5;
     {
-      const ex = (Math.abs(cf) * Wpx + Math.abs(sf) * Dpx) / 2, ey = (Math.abs(sf) * Wpx + Math.abs(cf) * Dpx) / 2;
+      const ex = (Math.abs(cf) * boundsWidth + Math.abs(sf) * boundsDepth) / 2;
+      const ey = (Math.abs(sf) * boundsWidth + Math.abs(cf) * boundsDepth) / 2;
       const sx = world.position.x + x * s, sy = world.position.y + y * s;
       unitBoxes.push([sx - ex, sy - ey, sx + ex, sy + ey]);
     }
@@ -461,23 +461,22 @@ function draw() {
     else if (st === 1 || st === 2) fill = mix(C.fill, 0xf0b429, 0.25);
     const ba = close ? 0.08 : (fc === 3 ? 0.3 : routing ? 0.4 : 0.62) * (s < Z_MID ? 1.3 : 1);
     const btint = bgr(close ? mix(fill, 0x2a2620, 0.6) : mix(fill, 0x2a2620, 0.12));
-    const pad = close ? 1.5 : Math.max(1.2, 3 * px);
     if (cr) {
       for (let c = cr[0]; c < cr[1]; c++) {
         const q = c * LS, cx = L[q], cy = L[q + 1], cf = L[q + 2], cw = L[q + 3], cd = L[q + 4];
         // Cells can extend beyond the parent formation. Cull them individually,
         // including the blurred part of the texture at every rotation.
-        const depth = Math.max(cd, 2.5 * px), radius = (cw + depth + 2 * pad) * (32 / BLOB_CORE);
+        const { scaleX, scaleY, radius, front } = sizeCell(cw, cd, cell);
         if (cx < bounds.left - radius || cx > bounds.right + radius || cy < bounds.top - radius || cy > bounds.bottom + radius) continue;
         const b = blobPool[nb] || (blobPool[nb] = new PIXI.Particle({ texture: blobTex, anchorX: 0.5, anchorY: 0.5 }));
         nb++;
         b.x = cx; b.y = cy; b.rotation = cf;
-        b.scaleX = (cw + pad) / BLOB_CORE; b.scaleY = (depth + pad) / BLOB_CORE;
+        b.scaleX = scaleX; b.scaleY = scaleY;
         b.tint = btint; b.alpha = ba;
         if (!routing && fc !== 3 && (L[q + 6] & 255) === 0) {
           // front cue: the front row's front edge
-          const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2, hd2 = depth / 2;
-          const fx2 = cx + sf * hd2, fy2 = cy - cf2 * hd2;
+          const sf = Math.sin(cf), cf2 = Math.cos(cf), hw2 = cw / 2;
+          const fx2 = cx + sf * front, fy2 = cy - cf2 * front;
           cues.front(C.edge, fx2 - cf2 * hw2, fy2 - sf * hw2, fx2 + cf2 * hw2, fy2 + sf * hw2);
         }
         if (i === selected) {
