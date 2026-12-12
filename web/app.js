@@ -12,7 +12,7 @@ import { prepareAtlas } from './atlas.js';
 import { createFx } from './fx.js';
 import { Motion, PlaybackClock } from './playback.js';
 import { createUI } from './ui.js';
-import { createRanks, updateParticles } from './ranks.js';
+import { createRanks, rankStep, updateParticles } from './ranks.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT = { Idle: 0, Moving: 1, Firing: 2, Charging: 3, Melee: 4, Pursuing: 5, Evading: 6, Milling: 7, Fleeing: 8, Lull: 9, Rampage: 10 };
@@ -418,7 +418,8 @@ function draw() {
   if (!snapshot) return;
   const start = meter && performance.now();
   frames.drawn();
-  shown = motion.sample(clock.previous, snapshot, clock.pending / meta.dt, stride, cellStride);
+  const figureStep = !wantFigures() ? 0 : cam.s >= Z_CLOSE ? 1 : rankStep(cam.s);
+  shown = motion.sample(clock.previous, snapshot, clock.pending / meta.dt, stride, cellStride, figureStep);
   const { R, L } = shown;
   const n = meta.els.length, LS = cellStride, ln = L.length / LS;
   const cellRange = [];

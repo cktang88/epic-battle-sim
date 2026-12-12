@@ -11,6 +11,11 @@ export function updateParticles(pc, pool, count) {
   pc.update();
 }
 
+// Use the same packed slots for interpolated motion and rank ticks.
+export function rankStep(s) {
+  return Math.max(1, Math.round(Math.pow(2.0 / s, 2)));
+}
+
 export function createRanks(PIXI, layer) {
   const c = document.createElement('canvas'); c.width = 8; c.height = 4;
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(4, 2, 3.6, 1.6, 0, 0, Math.PI * 2); g.fill();
@@ -24,7 +29,7 @@ export function createRanks(PIXI, layer) {
     if (!on || !dn) { pc.visible = false; return; }
     pc.visible = true;
     // keep about one tick per 2.2 px of ground; ticks ~2 px wide
-    const keep = Math.max(1, Math.round(Math.pow(2.0 / s, 2)));
+    const keep = rankStep(s);
     const sc = 3.2 / s / 8;
     let j = 0;
     // Sample first so a pan never changes which men represent their ranks.

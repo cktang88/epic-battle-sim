@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Motion, PlaybackClock } from '../playback.js';
+import { rankStep } from '../ranks.js';
 
 for (const speed of [1, 10, 60, 100, 300, 1200]) {
   test(`${speed}× stays independent of display refresh`, () => {
@@ -67,6 +68,64 @@ test('motion uses shortest turns and blends only continuing units, cells and fig
   assert.equal(motion.sample(null, now, 0.5, 12, 8), now);
   assert.equal(motion.sample(prev, now, 1, 12, 8), now);
   assert.deepEqual([prev, now], saved);
+});
+
+function figures(t, counts) {
+  const owners = [], dots = [];
+  for (const [owner, count] of counts.entries()) {
+    for (let i = 0; i < count; i++) {
+      owners.push(owner);
+      dots.push(100 * owner + i + t, t, t * 0.1, owner % 2, t, 1);
+    }
+  }
+  return {
+    t, D: Float32Array.from(dots), E: Float32Array.from(owners),
+    R: Float32Array.of(t, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1),
+    L: Float32Array.of(t, 0, 0, 1, 1, 0, 0, 1),
+  };
+}
+
+test('rank interpolation keeps global slots after loss, disappearance and arrival', () => {
+  const prev = figures(0, [4, 33, 16, 17, 0, 31]);
+  const now = figures(2, [3, 33, 0, 17, 4, 31]);
+  const full = new Motion().sample(prev, now, 0.5, 12, 8);
+  const motion = new Motion();
+  for (const step of [rankStep(1), rankStep(0.6), rankStep(1.29), 1]) {
+    const view = motion.sample(prev, now, 0.5, 12, 8, step);
+    assert.equal(view.E, now.E);
+    for (let k = 0; k < now.E.length; k++) {
+      const o = 6 * k, owner = now.E[k];
+      const blend = k % step === 0 && owner !== 0 && owner !== 4;
+      assert.equal(view.D[o], now.D[o] - Number(blend));
+      const expected = k % step === 0 ? full : now;
+      assert.deepEqual(view.D.subarray(o, o + 6), expected.D.subarray(o, o + 6));
+    }
+  }
+  const hidden = motion.sample(prev, now, 0.5, 12, 8, 0);
+  assert.equal(hidden.D, null);
+  assert.equal(hidden.E, null);
+  assert.deepEqual(hidden.R, full.R);
+  assert.deepEqual(hidden.L, full.L);
+  assert.deepEqual(motion.sample(prev, now, 0.5, 12, 8).D, full.D);
+});
+
+test('changing figure counts reuse capacity with exact view lengths and release hidden data', () => {
+  const motion = new Motion();
+  const sample = n => motion.sample(figures(0, [n]), figures(2, [n]), 0.5, 12, 8).D;
+  const first = sample(32);
+  for (const count of [31, 0, 7, 32]) {
+    const dots = sample(count);
+    assert.equal(dots.buffer, first.buffer);
+    assert.equal(dots.length, 6 * count);
+    if (count) assert.equal(dots[dots.length - 6], count);
+  }
+  const larger = sample(40);
+  assert.notEqual(larger.buffer, first.buffer);
+  assert.equal(larger.length, 240);
+  assert.equal(sample(39).buffer, larger.buffer);
+  const empty = { ...figures(2, []), D: undefined, E: undefined };
+  assert.equal(motion.sample(figures(0, [1]), empty, 0.5, 12, 8).D, null);
+  assert.notEqual(sample(1).buffer, larger.buffer);
 });
 
 for (const speed of [60, 100]) {
