@@ -177,3 +177,25 @@ prevented the retry in the decision tests.
 The retry cannot change a leg while a gate is still active. The Cannae
 snapshots cannot distinguish that approach from the final leg. Keep the
 switch off pending a separate check of the remaining historical stalls.
+
+## Mounted screens at Cannae
+
+At 07:16 (2,762 s) in the baseline, Numidian horse 1 was Firing at Velites 8.
+Its reported centre was 250.9 m from the mean of its 12 cells. The two
+formation boxes were 21.8 m apart, but the closest pair of cells was 287.7 m
+apart. Neither the infantry fit nor its detour covers these riders.
+
+Use the same seed 2 snapshots through 07:40. For each active, non-fleeing
+`cav_loose` body marked Firing, match `tg` to the target's `i`. Compare
+`sgap` from `scripts/analysis/realism_audit.py` on the two formation boxes
+with the minimum over all pairs of `cl` boxes (x, y, facing in degrees,
+width, depth). Count a formation gap within the model's 35 m range and a
+cell gap over 70 m. This occurred in **8 of 29** targeted baseline samples,
+0 of 50 with the outward change and 8 of 37 in the infantry experiment.
+Five other baseline Firing samples lacked a matching target.
+
+In the infantry experiment at 07:01 (1,892 s), Numidian horse 5 had gaps
+of 15.9 m and 299.3 m against Velites 8. Its rounded ammunition fell from
+1.0 to 0.9 since the preceding sample. The 30 s snapshots cannot establish
+the range on the tick of a cast or whether it hit. Check a mounted screen
+against a held friendly line separately from the infantry retirement rule.

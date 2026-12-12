@@ -306,6 +306,19 @@ def screened(e, o, E):
     return False
 
 
+def _flight_dm(value):
+    """Recover exact CLI decimetres while retaining finer measurements from other sources."""
+    dm = round(value * 10)
+    return dm if value == _f32(dm / 10) else value * 10
+
+
+def _flight_box(e):
+    # Keep subtraction and the gap test in decimetres. Match obb's one-metre
+    # minimum depth before changing units. The bearing stays in degrees.
+    return dict(x=_flight_dm(e['x']), y=_flight_dm(e['y']), w=_flight_dm(e['w']),
+                d=_flight_dm(max(1.0, e['d'])), f=e['f'])
+
+
 def flight_samples(previous, current, formed_bodies, every):
     """Yield each moving fugitive once, with its cone and first box hits (body, metres)."""
     t0, t1 = previous.get('t'), current.get('t')
@@ -314,35 +327,42 @@ def flight_samples(previous, current, formed_bodies, every):
         return
     fleeing = ('Routing', 'Broken')
     old = {p['i']: p for p in previous['els'] if p['st'] in fleeing and p['m'] > 0}
+    boxes = None
+    dm_per_m = 10
     for e in current['els']:
         p = old.get(e['i'])
         if p is None or e['st'] not in fleeing or e['m'] <= 0:
             continue
-        x, y = e['x'], e['y']
-        dx, dy = x - p['x'], y - p['y']
+        box = _flight_box(e)
+        x, y = box['x'], box['y']
+        dx, dy = x - _flight_dm(p['x']), y - _flight_dm(p['y'])
         distance = math.hypot(dx, dy)
-        if distance < 0.25 * dt:
+        if distance < 0.25 * dt * dm_per_m:
             continue
         # Project from the current centre as in tactics.rs flight_clearance.
-        reach = 300.0
+        reach = 300.0 * dm_per_m
         bx, by = x + reach * dx / distance, y + reach * dy / distance
-        pad = min(e['w'] / 2, 30.0) + 10.0
+        pad = min(box['w'] / 2, 30.0 * dm_per_m) + 10.0 * dm_per_m
         nearest = reach
         cone = onto = None
-        for o in formed_bodies:
+        if boxes is None:
+            boxes = [(o, _flight_box(o)) for o in formed_bodies]
+        for o, target in boxes:
             if o['s'] == e['s']:
                 continue
-            ox, oy = o['x'] - x, o['y'] - y
+            ox, oy = target['x'] - x, target['y'] - y
             d = math.hypot(ox, oy)
             if d < nearest:
                 nearest = d
-                cone = (o, d) if ox * dx + oy * dy > 0.5 * d * distance else None
+                cone = (o, d / dm_per_m) if ox * dx + oy * dy > 0.5 * d * distance else None
             # A wide line can cross the heading even when its centre is beyond 300 m.
-            if o['a'] in ('Charging', 'Pursuing') or d > reach + (o['w'] + o['d']) / 2 + 2 * pad:
+            if o['a'] in ('Charging', 'Pursuing') or d > reach + (target['w'] + target['d']) / 2 + 2 * pad:
                 continue
-            entry = segment_entry(x, y, bx, by, o, pad)
-            if entry is not None and gap(e, o) > 50 and (onto is None or entry * reach < onto[1]):
-                onto = (o, entry * reach)
+            entry = segment_entry(x, y, bx, by, target, pad)
+            if entry is not None and gap(box, target) > 50 * dm_per_m:
+                metres = entry * reach / dm_per_m
+                if onto is None or metres < onto[1]:
+                    onto = (o, metres)
         yield e, cone, onto
 
 

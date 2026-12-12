@@ -1,6 +1,7 @@
 """Check the two flight measures on small JSONL snapshot pairs."""
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -33,6 +34,27 @@ def audit(*foes, track=((2, -15), (62, 0)), width=20, every=300):
 
 
 class FlightAudit(unittest.TestCase):
+    def test_cli_decimal_boundaries_are_independent_of_position(self):
+        def cli(x):
+            return struct.unpack('f', struct.pack('f', x))[0]
+
+        # Across the 1024 m boundary, f32 positions can subtract to slightly
+        # under 15 m of travel or slightly over the excluded 50 m box gap.
+        for x in (1009.7, 1009.8, 118.7):
+            with self.subTest(x=x):
+                track = [(2, cli(x)), (62, cli(x + 15))]
+                out, _ = audit(enemy(cli(x + 165)), track=track)
+                self.assertEqual(out['onto_pct'], 100)
+                self.assertEqual(out['flee_into_pct'], 100)
+                track = [(2, cli(x - 16)), (62, cli(x))]
+                self.assertEqual(audit(enemy(cli(x + 70)), track=track)[0]['onto_pct'], 0)
+
+    def test_preserve_subdecimetre_input(self):
+        out, _ = audit(enemy(150), track=[(2, 0), (62, 14.99999)])
+        self.assertNotIn('onto_pct', out)
+        self.assertEqual(audit(enemy(70.00001))[0]['onto_pct'], 100)
+        self.assertEqual(audit(enemy(70, w=19.99999))[0]['onto_pct'], 100)
+
     def test_actual_seconds_and_shared_denominator(self):
         # Exactly 0.25 m/s east, jitter, exactly 0.25 m/s west, duplicate, backwards.
         track = [(2, 0), (32, 7.5), (92, 22.4), (212, -7.6), (212, 10), (210, 40)]
