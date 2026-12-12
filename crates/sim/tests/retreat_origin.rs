@@ -99,6 +99,98 @@ fn fighting_centre_and_safe_refuge_still_take_precedence() {
 }
 
 #[test]
+fn a_wing_away_pursuing_receives_the_retreat_when_it_returns() {
+    for word in [true, false] {
+        let mut w = routed(WINGS, word);
+        let c = w.cmd_ix["sfar"];
+        let wing = w.cmds[c].elements.clone();
+        for &i in &wing {
+            let e = &mut w.els[i];
+            e.state = MState::Steady;
+            e.morale = 0.9;
+            e.routs = 0;
+            e.rout_t = 0.0;
+        }
+        let attack = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Pos([5600.0, 50.0])), ..Default::default() };
+        w.set_order(c, attack, true);
+        w.execute_orders();
+        let return_at = 3000.0;
+        for &i in &wing {
+            assert_eq!(w.els[i].mode, Mode::Attack);
+            w.els[i].present = false;
+            w.els[i].off_until = return_at;
+        }
+        w.army_phase();
+        assert!(w.sides[1].broken);
+        assert!(w.cmd_centroid(c).is_none());
+        if word {
+            let p = dispatch(&w, c);
+            assert!(p.dist(V2::new(5600.0, 3900.0)) < 0.1);
+            // Neither acceptance nor distribution should be telepathic.
+            assert_eq!(w.cmds[c].order.as_ref().unwrap().spec.kind, OrderKind::Attack);
+            w.t = w.cmds[c].inbox.iter().find(|m| m.order.kind == OrderKind::Withdraw).unwrap().eta;
+            w.process_inboxes();
+            w.t = w.cmds[c].order.as_ref().unwrap().ready_t;
+        }
+        w.execute_orders();
+        assert_eq!(w.cmds[c].order.as_ref().unwrap().spec.kind, OrderKind::Withdraw);
+        for &i in &wing {
+            assert!(!w.els[i].present);
+            assert_eq!(w.els[i].mode, Mode::Attack);
+        }
+        assert!(w.t < return_at);
+        w.t = return_at;
+        w.rebuild_grid();
+        w.movement_phase();
+        for i in wing {
+            let e = &w.els[i];
+            assert!(e.present);
+            assert_eq!(e.mode, Mode::Withdraw);
+            assert!((e.goal.x - e.pos.x).abs() < 2.0);
+            assert!((e.goal.y - 3900.0).abs() < 0.1, "stale station {:?}", e.goal);
+        }
+    }
+}
+
+#[test]
+fn a_detached_pursuer_gets_an_absolute_refuge_or_its_replacement() {
+    for replace in [false, true] {
+        let mut w = routed(WINGS, false);
+        let c = w.cmd_ix["sfar"];
+        let i = w.cmds[c].elements[0];
+        let camp = V2::new(4800.0, 2200.0);
+        w.tun.refuge_safe_k = 1.0;
+        w.cmds[c].refuge = Some((camp, 80.0, false));
+        let rider = &mut w.els[i];
+        rider.state = MState::Steady;
+        rider.routs = 0;
+        rider.rout_t = 0.0;
+        rider.present = false;
+        rider.off_until = 3000.0;
+        w.army_phase();
+        assert!(w.sides[1].broken);
+        w.execute_orders();
+        assert_eq!(w.els[i].slot, camp);
+        let replacement = V2::new(5000.0, 650.0);
+        if replace {
+            let order = OrderSpec {
+                kind: OrderKind::Move, target: Some(Target::Pos([replacement.x, replacement.y])),
+                ..Default::default()
+            };
+            w.set_order(c, order, true);
+            w.execute_orders();
+        }
+        w.t = 3000.0;
+        w.rebuild_grid();
+        w.movement_phase();
+        let e = &w.els[i];
+        assert!(e.present);
+        assert_eq!(e.goal, if replace { replacement } else { camp });
+        assert_eq!(e.mode, if replace { Mode::Move } else { Mode::Withdraw });
+    }
+}
+
+#[test]
 fn empty_wing_needs_an_entry_point_to_receive_a_directional_order() {
     for entry in [None, Some(V2::new(5300.0, 2200.0))] {
         let mut w = routed(WINGS, true);

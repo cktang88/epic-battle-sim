@@ -1353,16 +1353,34 @@ impl World {
     /// A retreat bearing is relative to the troops receiving the order. If all
     /// are routing, they can still rally and resume it. Using the map origin
     /// would send them diagonally across the field after that rally.
-    fn retreat_target(&self, c: usize, allow_refuge: bool) -> Option<V2> {
+    fn retreat_order(&self, c: usize, allow_refuge: bool, immediate: bool) -> Option<crate::scenario::OrderSpec> {
+        use crate::scenario::{OrderSpec, Target};
         let cmd = &self.cmds[c];
         let side = &self.sides[cmd.side as usize];
+        let mut order = OrderSpec { kind: OrderKind::Withdraw, immediate, ..Default::default() };
         // A safe camp remains an absolute destination (Caesar BC 3.94–95).
-        if allow_refuge && self.tun.refuge_safe_k > 0.0 {
-            if let Some((camp, _, false)) = cmd.refuge.or(side.refuge) {
-                return Some(camp);
-            }
+        if let Some((camp, _, false)) = cmd.refuge.or(side.refuge).filter(|_| allow_refuge && self.tun.refuge_safe_k > 0.0) {
+            order.target = Some(Target::Pos([camp.x, camp.y]));
+        } else {
+            let offset = side.retreat * 3000.0;
+            // Only a wholly absent wing needs an exit point as its origin.
+            // A pursuer awaiting re-entry must not shift a present line.
+            let origin = self.station_centroid(c).or_else(|| {
+                let (mut sum, mut men) = (V2::ZERO, 0.0);
+                for &i in &cmd.all_elements {
+                    let e = &self.els[i];
+                    if e.pursuing_off_field() && e.men > 0.0 {
+                        sum += e.pos * e.men;
+                        men += e.men;
+                    }
+                }
+                (men > 0.0).then(|| sum * (1.0 / men))
+            })?;
+            let p = origin + offset;
+            order.target = Some(Target::Pos([p.x, p.y]));
+            order.retreat_offset = Some([offset.x, offset.y]);
         }
-        self.station_centroid(c).map(|p| p + side.retreat * 3000.0)
+        Some(order)
     }
 
     /// (break_word_k) Side `s`'s army has just broken: its standing +0.8 demoralization is added; the
@@ -1405,8 +1423,7 @@ impl World {
             if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() {
                 eprintln!("break_word t={:.0} side={} cmd={} chief={:?} leader={:?} eta={:.0}", self.t, s, self.cmds[c].id, chief, self.leader_pos(c), eta);
             }
-            let Some(p) = self.retreat_target(c, true) else { continue };
-            let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), ..Default::default() };
+            let Some(spec) = self.retreat_order(c, true, false) else { continue };
             self.cmds[c].inbox.push(Message { order: spec, objective_origin: None, eta, lost: false, misread: false, note: "the army is beaten: general retreat (the chief's word)".into() });
         }
         for c in 0..self.cmds.len() {
@@ -1456,8 +1473,7 @@ impl World {
                 self.cmds[c].order = None;
             }
             if self.cmds[c].side as usize == s && self.cmds[c].depth == 0 && self.cmds[c].children.is_empty() {
-                let Some(p) = self.retreat_target(c, false) else { continue };
-                let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
+                let Some(spec) = self.retreat_order(c, false, true) else { continue };
                 self.set_order(c, spec, true);
             }
         }
@@ -1869,8 +1885,7 @@ impl World {
                 // general retreat
                 for c in 0..self.cmds.len() {
                     if self.cmds[c].side as usize == s && self.cmds[c].depth <= 1 {
-                        let Some(p) = self.retreat_target(c, true) else { continue };
-                        let spec = crate::scenario::OrderSpec { kind: OrderKind::Withdraw, target: Some(crate::scenario::Target::Pos([p.x, p.y])), immediate: true, ..Default::default() };
+                        let Some(spec) = self.retreat_order(c, true, true) else { continue };
                         self.set_order(c, spec, true);
                     }
                 }

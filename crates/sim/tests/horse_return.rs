@@ -361,3 +361,53 @@ fn recall_comes_on_the_rear() {
     assert!(y < 1990.0, "the last waypoint is behind the East line: y {y}");
     assert_eq!(on.struck, Some(2), "it falls on the rear of the locked line");
 }
+
+#[test]
+fn a_refresh_preserves_the_return_station_but_a_new_order_replaces_it() {
+    use battlesim::{geom::V2, scenario::DeployKind, world::Mode};
+
+    let mut w = world(1.0, 1.0);
+    w.execute_orders();
+    let c = w.cmd_ix["whorse"];
+    let wing = w.cmds[c].elements.clone();
+    let (here, away) = (wing[0], wing[1]);
+    let post = w.els[away].slot;
+    for (k, &i) in wing[1..].iter().enumerate() {
+        let e = &mut w.els[i];
+        e.pos = V2::new(3350.0, 500.0 + 450.0 * k as f32);
+        e.present = false;
+        e.off_until = 3000.0;
+    }
+    for &i in &w.cmds[w.cmd_ix["ehorse"]].elements {
+        w.els[i].state = MState::Gone;
+    }
+
+    // Tracking the original quarry with no live centre must not use the
+    // pursuer's exit as its new station. The next rider needs to enter there.
+    w.t = w.cmds[c].order.as_ref().unwrap().retarget_t;
+    w.execute_orders();
+    assert!(post.dist(w.els[away].pos) > 500.0);
+    assert_eq!(w.els[away].slot, post);
+
+    // Only the one present squadron should occupy the line layout. The
+    // others resume the new destination on return, after distribution.
+    let point = V2::new(1800.0, 3000.0);
+    let order = OrderSpec {
+        kind: OrderKind::Withdraw, deploy: Some(DeployKind::Line),
+        target: Some(Target::Pos([point.x, point.y])), ..Default::default()
+    };
+    w.set_order(c, order, false);
+    w.execute_orders();
+    assert_eq!(w.els[away].slot, post);
+    w.t = w.cmds[c].order.as_ref().unwrap().ready_t;
+    w.execute_orders();
+    assert!(w.els[here].goal.dist(point) < 0.1);
+    assert_eq!(w.els[away].mode, Mode::Attack);
+    assert_eq!(w.els[away].slot, point);
+    w.t = 3000.0;
+    w.rebuild_grid();
+    w.movement_phase();
+    assert!(w.els[away].present);
+    assert_eq!(w.els[away].mode, Mode::Withdraw);
+    assert_eq!(w.els[away].goal, point);
+}

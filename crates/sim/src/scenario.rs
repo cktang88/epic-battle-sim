@@ -630,6 +630,10 @@ pub struct OrderSpec {
     /// (aim_k) set on an order a command passes down to a sub-command: the parent already placed it
     #[serde(skip)]
     pub from_parent: bool,
+    /// A general retreat specifies a direction for detached pursuers.
+    /// Absolute refuges and scripted destinations leave this unset.
+    #[serde(skip)]
+    pub retreat_offset: Option<[f32; 2]>,
     /// Discretionary ("if practicable") — leader personality decides.
     #[serde(default)]
     pub discretionary: bool,

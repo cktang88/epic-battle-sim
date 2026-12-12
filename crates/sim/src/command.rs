@@ -522,8 +522,19 @@ impl World {
         }
         let mut kids: Vec<Child> = vec![];
         for &e in &self.cmds[c].elements {
-            if self.els[e].present && !self.els[e].state.out() {
+            if self.els[e].active() {
                 kids.push(Child::El(e));
+            } else if !retarget && self.els[e].pursuing_off_field() {
+                // Keep detached riders out of the formation layout. Reserve
+                // the current order's destination for re-entry, replacing
+                // any stale attack slot without interrupting the pursuit.
+                // A routine update to a moving target is not a new order.
+                // Losing that target must not strand riders at the exit.
+                let el = &mut self.els[e];
+                el.slot = match spec.retreat_offset {
+                    Some([dx, dy]) => el.pos + V2::new(dx, dy),
+                    None => tgt.unwrap_or(el.pos),
+                };
             }
         }
         for &ch in &self.cmds[c].children {
