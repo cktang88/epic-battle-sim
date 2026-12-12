@@ -114,7 +114,7 @@ preserving the ordered centre (1460, 690).
 
 The largest remaining score change is on seed 3. Howard's centre is at
 (1110, 1074) at 07:35 and (962, 1531) at 07:55. The two Howard position
-checks lose 4.17 points combined and `howard_holds` loses 2.86. The 17th
+checks cost an additional 4.17 points combined and `howard_holds` loses 2.86. The 17th
 Light Dragoons break before contact with McCall at 07:17 (1940 s). The
 prior run's melee at 07:19 disappears, losing another 2.67. Meanwhile
 `k_line_howard` improves from 0 to 8 of 18 minutes and `k_bayonet` from
@@ -209,3 +209,43 @@ or invariant failure. The later release combines the pursuit correction
 (`9b1d8b7`), the fugitive crossing check and an opt-in charge cooldown.
 This single-seed comparison verifies the checkpoint on the combined build.
 The focused tests isolate the change in command strength.
+
+## Why two of Howard's companies stayed away before the withdrawal
+
+The same seed 3 trace at `62f8523` shows a separate movement problem. The
+initial pursuits at 1456 and 1566 s are explicit breaks of discipline in
+`World::decide`. Each company then comes back under its standing Hold order.
+The order times change to 1756 and 1922 s respectively. The table uses
+every 30-second snapshot from the first observed return to Hold through
+the last sample before the order to withdraw.
+
+| Company | Samples (s) | Position (m) | Goal (m) | Short of goal | Gap to target | Ammo shown |
+|---|---|---|---|---:|---:|---:|
+| Maryland/Delaware 3 | 21 from 1772–2372 | (1321.8, 1376.7) | (1253, 850) | 531 m | 92–94 m | 0.9 |
+| Virginia left | 16 from 1922–2372 | (1363.2, 1403.9) | (1294, 789) | 619 m | 89–92 m | 1.0 |
+
+Neither position changes. Both report `Firing` at British element 24
+throughout. The ammunition field rounds to tenths. The stronger evidence
+is the distance. Both companies use `continental_line`, with orders to
+hold fire until 60 m. Even the effective range used to reply under losses
+is below these gaps. Perception can select a target farther away.
+`decide` treated that selection alone as cause to halt, movement stopped
+a firing body, and `compute_fire` withheld the shot.
+
+The fix lets a company continue its march to a Hold station when the same
+fire discipline check bars the shot. It applies to infantry of a
+non-skirmisher unit type under a Hold order with `hold_march_k` enabled.
+It preserves close defensive fire, including the exception for a nearby
+mounted threat. Run `cargo test -p battlesim --test hold_return` for the
+four cases in [the fixture](../../../crates/sim/tests/hold_return.rs).
+The returning company was stuck 530 m from its station before the fix.
+It now closes the distance over 40 s. The controls cover a company already
+at its station, a close opponent and a mounted opponent.
+
+[The conduct review](../conduct/cowpens.md) §4.6 describes an orderly
+withdrawal. A further replay should check the spread at 2380 s before
+changing how the withdrawal is distributed. In the old trace the order
+translates the existing arrangement, sending the rallied Virginia right
+company from around y 220 toward y 72 while the two pursuers receive goals
+at y 1242 and 1273. The fixture establishes the return behavior only.
+The effect on the later deployment and fidelity remains unmeasured.
