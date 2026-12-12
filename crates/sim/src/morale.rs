@@ -1938,7 +1938,13 @@ impl World {
             }
             let fleeing = e.state.fleeing();
             // hemmed in = attacked on genuinely different sides, not two neighbours along a line
-            let sides_mask = e.contacts.iter().fold(0u8, |m, c| m | (1 << c.1));
+            // Perception also records fugitives for pursuit. A body can
+            // break later in this very tick, before the surrender survey.
+            // Only an opponent still fighting can bar a face or take men.
+            let sides_mask = e.contacts.iter()
+                .filter(|&&(j, _)| self.els[j as usize].fighting())
+                .fold(0u8, |m, c| m | (1 << c.1));
+            let in_contact = sides_mask != 0;
             // a garrison is not "hemmed in" while its walls hold and it has ammunition
             // (the terrain lookup only for a body that would otherwise be hemmed in)
             let hemmed = e.state == MState::Wavering && sides_mask.count_ones() >= 2 && !(self.terrain.fortified_at(e.pos) > 0.5 && e.ammo.iter().any(|&a| a > 0.05));
@@ -1992,13 +1998,13 @@ impl World {
                 continue;
             }
             // horsemen can outrun anything but horsemen: they give up only when ridden down and cut off
-            if mounted_self && !(blocked && !e.contacts.is_empty()) {
+            if mounted_self && !(blocked && in_contact) {
                 continue;
             }
             // Men give up only when they cannot get away: the way back is barred, horsemen are on
             // foot fugitives, or pursuers are among men too spent to run on. A body that has just
             // broken out of a fight still runs (the first minute of a rout is flight, not surrender).
-            let caught = fleeing && !e.contacts.is_empty() && e.fatigue > 0.85; // too spent to run another step
+            let caught = fleeing && in_contact && e.fatigue > 0.85; // too spent to run another step
             let fresh_rout = fleeing && self.t - e.rout_t < 60.0;
             let no_escape = blocked || cav || caught || hemmed || cut;
             if !no_escape || (fresh_rout && !blocked) {
@@ -2016,7 +2022,7 @@ impl World {
                 if crate::dbg_env("BSIM_DEBUG_SURRENDER").is_some() {
                     eprintln!("surrender {} blocked={blocked} cav={cav} caught={caught} hemmed={hemmed} cut={cut} fat={:.2} enemy_men={enemy_men:.0} men={:.0}", e.name, e.fatigue, e.men);
                 }
-                give_up.push((i, cut && self.els[i].contacts.is_empty()));
+                give_up.push((i, cut && !in_contact));
             }
         }
         // Scenario-independent assumptions, not measured survival rates
