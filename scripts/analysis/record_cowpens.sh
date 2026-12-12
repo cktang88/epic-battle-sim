@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Run scripts/analysis/record_cowpens.sh with the release CLI already built.
+# Reproduce the historical comparison. The new attack retargeting rule changes
+# the run before either order is tested. Keep the experiment on its original CLI.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-cli=./target/release/battlesim
-[[ -x "$cli" ]] || { echo "Missing release CLI at $cli" >&2; exit 1; }
+cli=${BSIM:-}
+if [[ -z "$cli" ]]; then
+    cli=$(bash scripts/analysis/replay_cli.sh)
+fi
+[[ -x "$cli" ]] || { echo "Missing replay CLI at $cli" >&2; exit 1; }
 unset BSIM_TUNE
 export BSIM_SNAP_OUTLINE=1
 

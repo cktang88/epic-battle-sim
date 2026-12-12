@@ -12,31 +12,37 @@ contact check can still leave Howard's countercharge in doubt.
 
 ## Reproduce the comparison
 
-From the repository root, use Bash, the Rust toolchain, Python 3 with
+From the repository root, use Bash, Git with this project's history, the Rust toolchain, Python 3 with
 Pillow and NumPy, DejaVu Sans, Sans Mono and Serif fonts, and FFmpeg
 with the `libx264` encoder on your path.
 
 ```bash
-cargo build --release -p battlesim-cli
 bash scripts/analysis/record_cowpens.sh
 ```
 
 The [recording script](../../../scripts/analysis/record_cowpens.sh)
-prints the directory it keeps under `TMPDIR` or `/tmp`. It retains three
+uses the [reference build](../../../scripts/analysis/replay_cli.sh) at
+`3792731`, cached in `target/replay`. The recent change to evasion
+alters Rifle Company 2 at 07:15:54, before the comparison starts.
+The films and scores below describe the archived experiment. To use an
+existing build of that revision, set `BSIM` to its executable.
+The script prints the directory it keeps under `TMPDIR` or `/tmp`. It retains three
 recordings and two videos. Open `OUT.mp4` first, then `ROUTE.mp4`. Both
 render the simulated companies from the CLI snapshots on the scenario
 terrain. The [first renderer](../../../scripts/analysis/cowpens_replay.py) checks
 that the recordings agree before the decision and that the orders and
 rally match the captions. Each advancing frame shows two simulated
-seconds at 40× speed. Pauses hold a single frame. Triangles show facing
-and trails cover up to 70 seconds.
+seconds at 40× speed. Pauses hold a single frame. Trails cover up to
+70 seconds. The films use the recorded cells and live skirmisher dots.
+See the [geometry checks and remaining rank overlap](movement_review.md#cowpens).
 
 ## Follow one company
 
 At **07:22:58**, four companies have re-formed near y = 740. Their nearest
 enemy gap is about 189 m. [Virginia left](virginia_pursuit.md) is still
-returning from pursuit, just 2.6 m from British Legion infantry 2. The
-5× inset shows formation depth more accurately than the overview. Only
+returning from pursuit. Its fitted rectangle is just 2.6 m from that of
+British Legion infantry 2. The 5× inset shows the cells inside these
+rectangles at the same physical proportions as the overview. Only
 panel A counts that gap toward the 27 m threshold. At 07:23 A orders an
 attack while B waits.
 
@@ -161,12 +167,12 @@ have a single waypoint and a fixed destination across Austerlitz, Cowpens,
 Gaugamela and Waterloo. Only Cowpens has been replayed with this option.
 An approach can encode a required crossing or a flanking route.
 
-To compare the runs after building the release CLI, use a fresh directory
+To repeat the original comparison with the reference CLI, use a fresh directory
 for output and keep both reports on the same scoring version.
 
 ```bash
 work=$(mktemp -d)
-cli=./target/release/battlesim
+cli=$(bash scripts/analysis/replay_cli.sh)
 unset BSIM_TUNE
 export RAYON_NUM_THREADS=1 BSIM_EVAL_INV=1
 "$cli" eval scenarios/cowpens.json --runs 4 --json > "$work/default.json"
