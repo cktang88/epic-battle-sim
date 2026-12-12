@@ -1613,11 +1613,12 @@
     "kind": "attack",
     "target": "pom_r1",
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
-   "note": "Caesar's signal to the third line, held back till now, to relieve the fatigued (BC 3.89, 3.94)",
-   "sourced_when": {"all": [{"any": [{"engaged": {"command": "cae_l1"}}, {"engaged": {"command": "cae_c1"}}, {"engaged": {"command": "cae_r1"}}]}, {"routed": {"command": "pom_cav", "frac": 0.5}}]},
-   "sourced_note": "BC 3.94.1: 'eodem tempore' as the fourth line routed the horse, Caesar ordered the third line forward. Drops the fatigue > 0.6 alternative, never reached.",
+   "note": "Caesar signals the third line by flag to advance and relieve the tired infantry (BC 3.89, 3.94)",
+   "sourced_when": {"all": [{"any": [{"engaged": {"command": "cae_l1"}}, {"engaged": {"command": "cae_c1"}}, {"engaged": {"command": "cae_r1"}}]}, {"routed": {"command": "pom_cav", "frac": 0.5}}, {"any": [{"fought_with": {"command": "cae_fourth", "enemy": "pom_light"}}, {"fought_with": {"command": "cae_fourth", "enemy": "pom_left", "on": "flank_or_rear"}}]}]},
+   "sourced_note": "Caesar orders the third line forward as the six cohorts turn Pompey's left (BC 3.89, 3.93-94). Contact with the exposed light troops is a proxy for the start of that turn. If the lights escape, waiting for flank or rear contact can delay the signal. The three commands respond to one flag.",
    "when": {
     "all": [
      {
@@ -1645,6 +1646,23 @@
         "routed": {
          "command": "pom_cav",
          "frac": 0.5
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "fought_with": {
+         "command": "cae_fourth",
+         "enemy": "pom_light"
+        }
+       },
+       {
+        "fought_with": {
+         "command": "cae_fourth",
+         "enemy": "pom_left",
+         "on": "flank_or_rear"
         }
        }
       ]
@@ -1659,10 +1677,11 @@
     "kind": "attack",
     "target": "pom_c1",
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
-   "note": "Caesar's signal to the third line, held back till now, to relieve the fatigued (BC 3.89, 3.94)",
-   "sourced_when": {"all": [{"any": [{"engaged": {"command": "cae_l1"}}, {"engaged": {"command": "cae_c1"}}, {"engaged": {"command": "cae_r1"}}]}, {"routed": {"command": "pom_cav", "frac": 0.5}}]},
+   "note": "Caesar signals the third line by flag to advance and relieve the tired infantry (BC 3.89, 3.94)",
+   "sourced_when": {"all": [{"any": [{"engaged": {"command": "cae_l1"}}, {"engaged": {"command": "cae_c1"}}, {"engaged": {"command": "cae_r1"}}]}, {"routed": {"command": "pom_cav", "frac": 0.5}}, {"any": [{"fought_with": {"command": "cae_fourth", "enemy": "pom_light"}}, {"fought_with": {"command": "cae_fourth", "enemy": "pom_left", "on": "flank_or_rear"}}]}]},
    "sourced_note": "As entry 15 (BC 3.94.1).",
    "when": {
     "all": [
@@ -1691,6 +1710,23 @@
         "routed": {
          "command": "pom_cav",
          "frac": 0.5
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "fought_with": {
+         "command": "cae_fourth",
+         "enemy": "pom_light"
+        }
+       },
+       {
+        "fought_with": {
+         "command": "cae_fourth",
+         "enemy": "pom_left",
+         "on": "flank_or_rear"
         }
        }
       ]
@@ -1705,10 +1741,11 @@
     "kind": "attack",
     "target": "pom_l1",
     "deploy": "keep",
-    "pace": "quick"
+    "pace": "quick",
+    "immediate": true
    },
-   "note": "Caesar's signal to the third line, held back till now, to relieve the fatigued (BC 3.89, 3.94)",
-   "sourced_when": {"all": [{"any": [{"engaged": {"command": "cae_l1"}}, {"engaged": {"command": "cae_c1"}}, {"engaged": {"command": "cae_r1"}}]}, {"routed": {"command": "pom_cav", "frac": 0.5}}]},
+   "note": "Caesar signals the third line by flag to advance and relieve the tired infantry (BC 3.89, 3.94)",
+   "sourced_when": {"all": [{"any": [{"engaged": {"command": "cae_l1"}}, {"engaged": {"command": "cae_c1"}}, {"engaged": {"command": "cae_r1"}}]}, {"routed": {"command": "pom_cav", "frac": 0.5}}, {"any": [{"fought_with": {"command": "cae_fourth", "enemy": "pom_light"}}, {"fought_with": {"command": "cae_fourth", "enemy": "pom_left", "on": "flank_or_rear"}}]}]},
    "sourced_note": "As entry 15 (BC 3.94.1).",
    "when": {
     "all": [
@@ -1737,6 +1774,23 @@
         "routed": {
          "command": "pom_cav",
          "frac": 0.5
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "fought_with": {
+         "command": "cae_fourth",
+         "enemy": "pom_light"
+        }
+       },
+       {
+        "fought_with": {
+         "command": "cae_fourth",
+         "enemy": "pom_left",
+         "on": "flank_or_rear"
         }
        }
       ]
@@ -1767,10 +1821,11 @@
     "kind": "attack",
     "target": "pom_cav",
     "pace": "run",
-    "pursue": false
+    "pursue": false,
+    "immediate": true
    },
-   "note": "Caesar's pre-arranged signal: the six cohorts run out at the horse once Caesar's cavalry gives ground or the squadrons come round the flank (BC 3.93; Plut. Pomp. 71.4)",
-   "sourced_when": {"any": [{"routed": {"command": "cae_cav", "frac": 0.2}}, {"enemy_near": {"command": "cae_fourth", "dist": 250, "gap": 180}}]},
+   "note": "At Caesar's signal the six cohorts run out against the horse as his cavalry gives ground or Pompey's squadrons approach the flank (BC 3.93, Plut. Pomp. 71.4)",
+   "sourced_when": {"any": [{"routed": {"command": "cae_cav", "frac": 0.2}}, {"enemy_near": {"command": "cae_fourth", "kind": "horse", "dist": 250, "gap": 180}}]},
    "sourced_note": "Rule (compensation_inventory.md 5): the source says the body gave ground or fell into disorder, read as its first bodies in flight, a fifth of its men (routed_k); the old fraction was tuned to the count that took casualties for flight. BC 3.93: Caesar's horse gave ground.",
    "when": {
     "any": [
@@ -1783,13 +1838,14 @@
      {
       "enemy_near": {
        "command": "cae_fourth",
+       "kind": "horse",
        "dist": 250,
        "gap": 180
       }
      }
     ]
    },
-   "from": "cae_fourth"
+   "from": "cae_army"
   },
   {
    "to": "cae_fourth",

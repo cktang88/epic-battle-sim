@@ -750,6 +750,9 @@ pub struct World {
     pub els: Vec<Element>,
     pub zones: Vec<Zone>,
     pub script: Vec<ScriptState>,
+    /// Only pairs requested by fought_with. Bits record the faces of the second
+    /// command that the first command has contacted, including subordinate units.
+    pub(crate) script_contacts: HashMap<(usize, usize), u8>,
     pub checkpoints: Vec<Checkpoint>,
     pub grading: crate::scenario::Grading,
     pub t: f32,
@@ -954,6 +957,7 @@ impl World {
             els: vec![],
             zones: vec![],
             script: vec![],
+            script_contacts: HashMap::new(),
             checkpoints: sc.checkpoints.clone(),
             grading: sc.grading.clone(),
             t: 0.0,
@@ -1049,6 +1053,34 @@ impl World {
         for z in &sc.zones {
             w.zones.push(Zone { id: z.id.clone(), shape: z.shape.clone(), owner: -1, key: z.key });
         }
+        // Validate nested conditions once and register the pairs whose contacts matter.
+        fn arms_ok(c: &Condition, w: &World, pairs: &mut HashMap<(usize, usize), u8>) -> Result<(), String> {
+            use crate::scenario::Condition as C;
+            match c {
+                C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                C::EnemyLevel { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_level kind '{k}' is not foot, horse, chariot, elephant or artillery")),
+                C::FoughtWith { command, enemy, on } => {
+                    let index = |id: &str| w.cmd_ix.get(id).copied().ok_or_else(|| format!("script: fought_with unknown command '{id}'"));
+                    let (a, b) = (index(command)?, index(enemy)?);
+                    if w.cmds[a].side == w.cmds[b].side {
+                        return Err(format!("script: fought_with '{command}' and '{enemy}' must be enemies"));
+                    }
+                    if let Some(face) = on {
+                        if !matches!(face.as_str(), "front" | "flank" | "rear" | "flank_or_rear") {
+                            return Err(format!("script: fought_with unknown enemy face '{face}'"));
+                        }
+                    }
+                    pairs.entry((a, b)).or_default();
+                    Ok(())
+                }
+                C::All(v) | C::Any(v) => v.iter().try_for_each(|child| arms_ok(child, w, pairs)),
+                _ => Ok(()),
+            }
+        }
+        let mut pairs = HashMap::new();
+        for c in w.cmds.iter().filter_map(|cmd| cmd.arrive_when.as_ref()) {
+            arms_ok(c, &w, &mut pairs)?;
+        }
         for s in &sc.script {
             let at_s = match &s.at {
                 Some(a) => parse_clock(a)? - start_clock_s,
@@ -1063,21 +1095,12 @@ impl World {
                     return Err(format!("script: unknown sender '{from}' for '{}'", s.to));
                 }
             }
-            // an `enemy_near` arm filter must name an arm: a typo would never fire
-            fn arms_ok(c: &crate::scenario::Condition) -> Result<(), String> {
-                use crate::scenario::Condition as C;
-                match c {
-                    C::EnemyNear { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_near kind '{k}' is not foot, horse, chariot, elephant or artillery")),
-                    C::EnemyLevel { kind: Some(k), .. } if !matches!(k.as_str(), "foot" | "horse" | "chariot" | "elephant" | "artillery") => Err(format!("script: enemy_level kind '{k}' is not foot, horse, chariot, elephant or artillery")),
-                    C::All(v) | C::Any(v) => v.iter().try_for_each(arms_ok),
-                    _ => Ok(()),
-                }
-            }
             for c in s.when.iter().chain(s.sourced_when.iter()) {
-                arms_ok(c)?;
+                arms_ok(c, &w, &mut pairs)?;
             }
             w.script.push(ScriptState { entry: s.clone(), at_s, fired: false });
         }
+        w.script_contacts = pairs;
         // checkpoints must name real commands, sides, zones and clock times: an unknown id used to
         // fall back to command 0 / side 0 and a bad clock to t = 0, so a typo scored silently
         for key in Grading::ASPECTS {
@@ -1214,11 +1237,10 @@ impl World {
             Some(a) => Some(parse_clock(a)? - self.start_clock_s),
             None => None,
         };
-        // a command brought on by a condition is off the field at the start even with no clock time
-        let arrive_t = match (arrive_t, &c.arrive_when) {
-            (None, Some(_)) => Some(1.0),
-            (t, _) => t,
-        };
+        // The clock is a lower bound. An explicit opening time cannot
+        // bypass an arrival condition, including one inherited by children.
+        let arrive_t = arrive_t.or_else(|| c.arrive_when.as_ref().map(|_| 0.0));
+        let arrived = c.arrive_when.is_none() && arrive_t.is_none_or(|t| t <= 0.0);
         self.cmds.push(Command {
             beaten_peak: 0.0,
             fought: false,
@@ -1240,7 +1262,7 @@ impl World {
             arrive_t,
             arrive_when: c.arrive_when.clone(),
             entry: c.entry.map(|e| V2::new(e[0], e[1])),
-            arrived: arrive_t.map(|t| t <= 0.0).unwrap_or(true),
+            arrived,
             men0: 0.0,
             depth,
             last_initiative_t: 0.0,
@@ -1255,7 +1277,7 @@ impl World {
             self.cmds[p].children.push(idx);
         }
         for g in &c.units {
-            self.spawn_group(idx, side, g, arrive_t, inh)?;
+            self.spawn_group(idx, side, g, inh)?;
         }
         for ch in &c.children {
             self.build_cmd(ch, side, Some(idx), depth + 1, sides, inh)?;
@@ -1287,7 +1309,7 @@ impl World {
         out
     }
 
-    fn spawn_group(&mut self, cmd: usize, side: u8, g: &UnitGroupSpec, arrive_t: Option<f32>, inh: Inh) -> Result<(), String> {
+    fn spawn_group(&mut self, cmd: usize, side: u8, g: &UnitGroupSpec, inh: Inh) -> Result<(), String> {
         // (sourced_k) the research note's values in place of hand-set ones
         let gs;
         let g = if self.tun.sourced_k > 0.0 && g.sourced.is_some() {
@@ -1346,7 +1368,7 @@ impl World {
                 Some(nm) => nm.clone(),
                 None => format!("{} {}", udef.name, self.els.len()),
             };
-            let present = arrive_t.map(|t| t <= 0.0).unwrap_or(true);
+            let present = self.cmds[cmd].arrived;
             let mut e = Element {
                 id: self.els.len() as u32,
                 name,

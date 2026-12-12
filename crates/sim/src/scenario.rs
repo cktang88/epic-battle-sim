@@ -741,6 +741,15 @@ pub enum Condition {
     /// Aem. 18.1-2: the pursuit of the loose horse "brought on a battle", reinforcements were sent
     /// to either side and the engagement became general).
     Fought { command: String },
+    /// A body of this command has made melee contact with a body of the named enemy,
+    /// including subordinate commands on both sides. `on` selects the enemy's face.
+    /// Like `fought`, the event stays true when the two commands separate.
+    FoughtWith {
+        command: String,
+        enemy: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        on: Option<String>,
+    },
     /// Fatigue of command's front elements above value: the highest body-mean fatigue of its fighting
     /// bodies, or with Tuning::fat_front_k the highest front-band fatigue (`fatigue_front`, the
     /// ranks that fight; fatigue_report.md).

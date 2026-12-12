@@ -4,7 +4,7 @@
 //! flee (Darius) or die (Harold, Picton), with succession delays.
 
 use crate::data::Kind;
-use crate::geom::{wrap_angle, V2};
+use crate::geom::{wrap_angle, Aspect, V2};
 use crate::scenario::*;
 use crate::world::*;
 use crate::fmath::DetMath;
@@ -1022,6 +1022,28 @@ impl World {
         }
     }
 
+    /// A brief contact can fall between script polls. Observe the contacts made by
+    /// perceive each tick, from the enemy's side so the face belongs to the enemy.
+    pub(crate) fn observe_script_contacts(&mut self) {
+        if self.script_contacts.is_empty() {
+            return;
+        }
+        for (&(command, enemy), faces) in &mut self.script_contacts {
+            let attackers = &self.cmds[command].all_elements;
+            for &i in &self.cmds[enemy].all_elements {
+                let body = &self.els[i];
+                if !body.active() {
+                    continue;
+                }
+                for &(other, face) in &body.contacts {
+                    if attackers.contains(&(other as usize)) {
+                        *faces |= 1u8 << face;
+                    }
+                }
+            }
+        }
+    }
+
     /// Scripted orders whose time/conditions are met get issued.
     pub fn run_script(&mut self) {
         // (`fought`) latch: a command whose bodies are in hand contact has fought
@@ -1169,6 +1191,18 @@ impl World {
             Condition::LeaderLost { command } => ci(command).and_then(|c| self.cmds[c].leader.as_ref()).map(|l| !l.alive || (l.fled && !l.promoted)).unwrap_or(false),
             Condition::Engaged { command } => ci(command).map(|c| self.cmds[c].all_elements.iter().any(|&e| self.els[e].melee_any)).unwrap_or(false),
             Condition::Fought { command } => ci(command).map(|c| self.cmds[c].fought).unwrap_or(false),
+            Condition::FoughtWith { command, enemy, on } => {
+                let Some(pair) = ci(command).zip(ci(enemy)) else { return false };
+                let wanted = match on.as_deref() {
+                    None => u8::MAX,
+                    Some("front") => 1 << Aspect::Front as u8,
+                    Some("flank") => 1 << Aspect::Flank as u8,
+                    Some("rear") => 1 << Aspect::Rear as u8,
+                    Some("flank_or_rear") => (1 << Aspect::Flank as u8) | (1 << Aspect::Rear as u8),
+                    _ => return false,
+                };
+                self.script_contacts.get(&pair).is_some_and(|faces| *faces & wanted != 0)
+            }
             Condition::FatigueAbove { command, value } => ci(command)
                 .map(|c| {
                     // (fat_front_k) the fighting ranks' own fatigue, not the body mean
@@ -1669,7 +1703,7 @@ impl World {
         }
         for c in 0..self.cmds.len() {
             let Some(l) = self.lead(c) else { continue };
-            if !l.alive || l.fled {
+            if !self.cmds[c].arrived || !l.alive || l.fled {
                 continue;
             }
             let front = l.spec.leads_from_front;

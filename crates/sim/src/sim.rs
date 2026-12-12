@@ -88,6 +88,7 @@ impl World {
         crate::prof::time("recall_pursuit", || self.recall_pursuit());
         crate::prof::time("rebuild_grid", || self.rebuild_grid());
         crate::prof::time("perceive", || self.perceive());
+        self.observe_script_contacts();
         crate::prof::time("decide", || self.decide());
         crate::prof::time("fire_phase", || self.fire_phase());
         crate::prof::time("resolve_charges", || self.resolve_charges());
