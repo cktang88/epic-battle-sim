@@ -415,6 +415,18 @@ impl World {
             })
     }
 
+    /// Directional missile infantry outside the close threats handled by bows_barred.
+    fn foot_archer(&self, i: usize) -> bool {
+        let e = &self.els[i];
+        let weapons = &self.reg.unit_weapons[e.ut];
+        e.kind == Kind::Infantry && !self.reg.formations[e.form].all_round && !e.melee_any
+            && e.nearest_enemy.is_some_and(|(_, r)| r >= self.tun.close_fire_m)
+            && !weapons.is_empty() && weapons.iter().all(|&(wi, _)| {
+                let w = &self.reg.weapons[wi];
+                w.class == crate::data::DamageClass::Missile && w.range > 60.0
+            })
+    }
+
     /// A horse-archer body: mounted, in loose order, with a bow loosed on the move and arrows left.
     pub fn is_horse_archer(&self, ei: usize) -> bool {
         self.horse_archer_kind(ei, true)
@@ -1647,13 +1659,7 @@ impl World {
                     // A foot archer can see farther than the order to open fire, and farther
                     // sideways than any file can shoot. Prefer a shot, keeping the first visible
                     // target to face if none bears. Leave close threats to bows_barred.
-                    let e = &self.els[i];
-                    let archers = los_cands.len() > 1 && e.kind == Kind::Infantry && !all_round && !e.melee_any
-                        && e.nearest_enemy.is_some_and(|(_, r)| r >= self.tun.close_fire_m)
-                        && self.reg.unit_weapons[e.ut].iter().all(|&(wi, _)| {
-                            let w = &self.reg.weapons[wi];
-                            w.class == crate::data::DamageClass::Missile && w.range > 60.0
-                        });
+                    let archers = los_cands.len() > 1 && self.foot_archer(i);
                     let bears = |world: &Self, c: u32| {
                         if !archers {
                             return true;
@@ -4393,7 +4399,14 @@ impl World {
         // target (Hydarnes and the Phocians). Keep station when screened. An
         // outstanding waypoint still takes precedence over the station in movement.
         let e = &self.els[i];
-        let fire_or_wait = if e.target.is_some() { Act::Firing } else if !e.via.is_empty() { Act::Moving } else { Act::Idle };
+        // At Hastings a hidden body stops the advance, but the visible target
+        // can still be beyond the order to open fire. Keep it in view. A target
+        // within range may still need a turn to bring the files to bear.
+        let open_fire = e.target.is_some_and(|t| {
+            let t = t as usize;
+            t == j || !self.foot_archer(i) || !self.holds_fire(i, t, self.obbs[i].gap(&self.obbs[t]).max(1.0), false)
+        });
+        let fire_or_wait = if open_fire { Act::Firing } else if !e.via.is_empty() { Act::Moving } else { Act::Idle };
         // Wavering troops won't close; Shaken ones may stall into a firefight
         if st == MState::Wavering {
             let e = &mut self.els[i];

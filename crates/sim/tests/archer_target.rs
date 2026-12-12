@@ -1,5 +1,5 @@
 //! An archer can see a preferred target without being able to shoot at it.
-use battlesim::{geom::V2, World};
+use battlesim::{geom::V2, scenario::AttackStyle, world::{Act, Mode}, World};
 use serde_json::json;
 
 fn archers(unit: &str, preset: &str, first: V2, next: V2, hill: bool) -> World {
@@ -20,7 +20,7 @@ fn archers(unit: &str, preset: &str, first: V2, next: V2, hill: bool) -> World {
         ]
     });
     if hill {
-        spec["map"]["heights"] = json!([{"type":"hill","c":[250,295],"r":[18,10],"h":20}]);
+        spec["map"]["heights"] = json!([{"type":"hill","c":[250,295],"r":[8,10],"h":20}]);
     }
     let mut w = World::from_json(&spec.to_string()).unwrap();
     for (e, p) in w.els.iter_mut().zip([V2::new(250.0, 350.0), first, next]) {
@@ -88,4 +88,35 @@ fn two_clear_targets_retain_the_original_priority() {
     assert!(w.compute_fire(0).fired);
     w.els[0].target = Some(2);
     assert!(w.compute_fire(0).fired);
+}
+
+#[test]
+fn the_hidden_front_does_not_put_a_distant_visible_target_in_range() {
+    // The enemy directly ahead stops the advance behind a crest. Only the
+    // second is visible. Keep the line's front while it tracks that target.
+    for (visible, expected, fires) in [
+        (V2::new(340.0, 155.0), Act::Idle, false),   // beyond the 165 m order
+        (V2::new(340.0, 195.0), Act::Firing, true),  // within the order
+        (V2::new(380.0, 250.0), Act::Firing, false), // within range, no file bears yet
+    ] {
+        let mut w = archers("norman_archer", "shortbow_archers", V2::new(250.0, 240.0), visible, true);
+        let start = w.els[0].pos;
+        w.els[0].mode = Mode::Attack;
+        w.els[0].style = AttackStyle::Fire;
+        w.els[0].facing = 5_f32.to_radians();
+        w.rebuild_grid();
+        w.perceive();
+        assert_eq!(w.els[0].front_enemy.unwrap().0, 1);
+        assert!(w.los_between(0, 1) < 0.15);
+        assert!(w.los_between(0, 2) >= 0.15);
+        assert_eq!(w.els[0].obb().gap(&w.els[2].obb()) <= 165.0, expected == Act::Firing);
+        assert_eq!(w.els[0].target, Some(2));
+        w.decide();
+        assert_eq!(w.els[0].act, expected, "{visible:?}");
+        assert_eq!(w.els[0].target, Some(2));
+        assert_eq!(w.compute_fire(0).fired, fires);
+        w.movement_phase();
+        assert!(w.els[0].pos.dist(start) < 0.01);
+        assert!(w.els[0].facing.abs() < 0.01);
+    }
 }
