@@ -6,12 +6,28 @@ An observation of a parent constrains its centroid. It cannot establish the
 individual positions of all commands underneath it. A repeated observation
 requires two distinct times, even if several checks describe the same moment.
 Post-start setup and leader positions are counted separately from command coverage.
+Anchor counts include opening and leader checks. Setup is counted separately
+from other positive-weight checks. A relation's diagnostic map point never
+adds a second observation.
 """
 import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
 from statistics import median
+
+ANCHOR_TYPES = ('point', 'live', 'sector')
+
+
+def anchor_type(check):
+    relation = check.get('relation')
+    if relation is None:
+        return 'point' if check.get('pos') is not None else None
+    if relation['kind'] == 'sector':
+        return 'sector'
+    if relation['kind'] in ('near', 'offset', 'between'):
+        return 'live'
+    raise ValueError(f"{check['id']}: unknown relation {relation['kind']}")
 
 
 def seconds(clock):
@@ -41,6 +57,7 @@ def coverage(scenario):
     times = defaultdict(set)
     observations = []
     checks = Counter()
+    anchors = {group: dict.fromkeys(ANCHOR_TYPES, 0) for group in ('setup', 'scored')}
     post_start_excluded = dict(setup=0, leader=0)
     grades = Counter()
     sigmas, tolerances, implicit, outside = [], [], [], []
@@ -52,12 +69,19 @@ def coverage(scenario):
         kind = check['kind']
         if kind not in ('position', 'disposition'):
             continue
-        if check.get('aspect') == 'setup' or check.get('leader'):
-            category = 'setup' if check.get('aspect') == 'setup' else 'leader'
+        anchor = anchor_type(check)
+        aspect = check.get('aspect', kind)
+        if anchor and 0 <= elapsed['at'] <= duration:
+            if aspect == 'setup':
+                anchors['setup'][anchor] += 1
+            elif scenario.get('grading', {}).get(aspect, 1) > 0:
+                anchors['scored'][anchor] += 1
+        if aspect == 'setup' or check.get('leader'):
+            category = 'setup' if aspect == 'setup' else 'leader'
             checks[category] += 1
-            if check.get('pos') is not None and 0 < elapsed['at'] <= duration:
+            if anchor and 0 < elapsed['at'] <= duration:
                 post_start_excluded[category] += 1
-        elif check.get('pos') is None:
+        elif not anchor:
             checks['shape_only'] += 1
         elif 0 < elapsed['at'] <= duration:
             checks[kind] += 1
@@ -67,7 +91,9 @@ def coverage(scenario):
             # Keep point pass bands separate from disposition standard deviations.
             field = 'pos_sd' if kind == 'disposition' else 'tol'
             point = {k: check.get(k) for k in ('id', 'command', 'at', 'pos', field)}
-            observations.append(dict(point, grade=grade, kind=kind))
+            if check.get('relation') is not None:
+                point['relation'] = check['relation']
+            observations.append(dict(point, grade=grade, kind=kind, anchor=anchor))
             if field not in check:
                 implicit.append(check['id'])
             elif kind == 'disposition':
@@ -90,7 +116,7 @@ def coverage(scenario):
         repeated=sorted(name for name in direct if len(times[name]) > 1),
         parent_only=sorted(indirect), uncovered=sorted(uncovered),
         by_side=by_side, post_start_excluded=post_start_excluded,
-        checks=dict(checks), grades=dict(grades), observations=observations,
+        checks=dict(checks), grades=dict(grades), observations=observations, anchors=anchors,
         grading_overrides={k: v for k, v in scenario.get('grading', {}).items() if k != 'note'},
         explicit_pos_sd_m=sorted(sigmas), explicit_tol_m=sorted(tolerances),
         implicit_uncertainty=implicit, outside_run=outside,
@@ -120,17 +146,27 @@ def report(battles):
             print('  Default uncertainty  ' + ', '.join(row['implicit_uncertainty']))
     rows = battles.values()
     print(f"\nAcross {len(battles)} battles, {sum(len(r['direct']) for r in rows)} of "
-          f"{sum(r['unit_commands'] for r in rows)} commands containing units have direct positions."
+          f"{sum(r['unit_commands'] for r in rows)} commands containing units have direct position checks."
           f" Of these, {sum(len(r['repeated']) for r in rows)} have multiple times.")
+    print('Direct checks name the subject command. A live reference does not add another subject.')
     print('Parent-only counts commands covered only by a parent centroid. A/B/C counts observations by grade.')
     print('Gaps are measured between observations and at both ends of each run. SD covers explicit dispositions only.')
-    print('\nPost-start positions excluded from coverage and command counts by side')
-    print('battle           setup leader   side  direct / parent-only / none')
+    print('\nAnchors include deployment and leaders. Scored counts positive-weight checks outside setup.')
+    print('Setup and scored columns show map points / live relations / fixed sectors.')
+    print('Excluded counts show post-start setup / leader checks omitted from command coverage.')
+    print('battle               setup     scored  excluded   side  direct / parent-only / none')
     for battle, row in battles.items():
         excluded = row['post_start_excluded']
+        setup, scored = ('/'.join(str(row['anchors'][group][k]) for k in ANCHOR_TYPES)
+                         for group in ('setup', 'scored'))
+        omitted = f"{excluded['setup']}/{excluded['leader']}"
         sides = '   '.join(f"{side}  {counts['direct']}/{counts['parent_only']}/{counts['uncovered']}"
                            for side, counts in row['by_side'].items())
-        print(f"{battle:16} {excluded['setup']:5} {excluded['leader']:6}   {sides}")
+        print(f"{battle:16} {setup:>9} {scored:>10} {omitted:>9}   {sides}")
+    for group in ('setup', 'scored'):
+        points, live, sectors = (sum(r['anchors'][group][k] for r in rows) for k in ANCHOR_TYPES)
+        print(f"{group.capitalize()} anchors total {points + live + sectors}, "
+              f"with {points} map points, {live} live relations and {sectors} fixed sectors.")
     print(f"Excluded {sum(r['post_start_excluded']['setup'] for r in rows)} setup and "
           f"{sum(r['post_start_excluded']['leader'] for r in rows)} leader positions after the start.")
 

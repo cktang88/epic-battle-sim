@@ -73,6 +73,37 @@ class HistoricalCoverage(unittest.TestCase):
         self.assertAlmostEqual(row['longest_gap_min'], 1830.5 / 60)
         self.assertEqual(row['implicit_uncertainty'], ['first'])
 
+    def test_anchor_counts_separate_setup_and_leaders_from_command_coverage(self):
+        near = dict(kind='near', reference='reserve', within_m=100)
+        offset = dict(kind='offset', reference='right', x=[0, None])
+        between = dict(kind='between', a='right', b='reserve', axis='x')
+        sector = dict(kind='sector', x=[100, 250])
+        row = audit(point('opening', '08:00', aspect='setup'),
+                    point('screen', '08:00', aspect='setup', relation=offset),
+                    point('pass', '08:05', aspect='setup', relation=sector),
+                    point('shape', '08:05', aspect='setup', pos=None, facing=90),
+                    point('chief', '08:10', kind='position', leader=True, relation=near),
+                    point('line', '08:15', relation=between),
+                    point('ridge', '08:15', relation=sector, pos=None),
+                    point('bridge', '08:15', relation=None),
+                    point('late', '09:01', relation=offset))
+        self.assertEqual(row['anchors'], dict(setup=dict(point=1, live=1, sector=1),
+                                              scored=dict(point=1, live=2, sector=1)))
+        self.assertEqual(row['post_start_excluded'], dict(setup=1, leader=1))
+        self.assertEqual(row['direct'], ['left'])
+        self.assertEqual(row['uncovered'], ['reserve', 'right'])
+        self.assertEqual(row['repeated'], [])
+        self.assertEqual(row['moments'], 1)
+        self.assertEqual([p['anchor'] for p in row['observations']], ['live', 'sector', 'point'])
+        self.assertEqual(row['observations'][0]['relation'], between)
+        self.assertEqual(row['observations'][0]['pos'], [0, 0])
+
+    def test_zero_weight_anchors_do_not_count_as_scored(self):
+        row = coverage(dict(start='08:00', duration_h=1, oob=[dict(id='left', units=[{}])],
+                            grading=dict(disposition=0), checkpoints=[point('reported', '08:10')]))
+        self.assertEqual(row['direct'], ['left'])
+        self.assertEqual(sum(row['anchors']['scored'].values()), 0)
+
     def test_cli_lists_only_top_level_training_scenarios(self):
         script = Path(__file__).resolve().with_name('historical_coverage.py')
         rows = json.loads(subprocess.check_output([sys.executable, str(script), '--json']))
@@ -84,6 +115,13 @@ class HistoricalCoverage(unittest.TestCase):
                              sum(len(row[k]) for k in ('direct', 'parent_only', 'uncovered')))
             for key in ('direct', 'parent_only', 'uncovered'):
                 self.assertEqual(len(row[key]), sum(side[key] for side in row['by_side'].values()))
+        text = subprocess.check_output([sys.executable, str(script)], text=True)
+        self.assertIn('map points / live relations / fixed sectors', text)
+        for group in ('setup', 'scored'):
+            points, live, sectors = (sum(row['anchors'][group][k] for row in rows.values())
+                                     for k in ('point', 'live', 'sector'))
+            self.assertIn(f'{group.capitalize()} anchors total {points + live + sectors}, '
+                          f'with {points} map points, {live} live relations and {sectors} fixed sectors.', text)
 
 
 if __name__ == '__main__':
