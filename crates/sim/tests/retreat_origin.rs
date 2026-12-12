@@ -39,6 +39,22 @@ fn dispatch(w: &World, c: usize) -> V2 {
 }
 
 #[test]
+fn independent_commands_keep_the_camp_destination_with_or_without_a_courier() {
+    for word in [true, false] {
+        let mut w = routed(LEVY, word);
+        let c = w.cmd_ix["levy"];
+        let camp = V2::new(1200.0, 1800.0);
+        w.tun.refuge_safe_k = 1.0;
+        w.sides[1].refuge = Some((camp, 120.0, false));
+        w.army_phase();
+        assert!(w.sides[1].broken);
+        let spec = &w.cmds[c].order.as_ref().unwrap().spec;
+        assert!(destination(spec).dist(camp) < 0.1);
+        assert!(spec.retreat_offset.is_none());
+    }
+}
+
+#[test]
 fn routed_levy_resumes_due_south_after_rally() {
     for word in [true, false] {
         let mut w = routed(LEVY, word);

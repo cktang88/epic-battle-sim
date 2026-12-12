@@ -1359,13 +1359,13 @@ impl World {
     /// A retreat bearing is relative to the troops receiving the order. If all
     /// are routing, they can still rally and resume it. Using the map origin
     /// would send them diagonally across the field after that rally.
-    fn retreat_order(&self, c: usize, allow_refuge: bool, immediate: bool) -> Option<crate::scenario::OrderSpec> {
+    fn retreat_order(&self, c: usize, immediate: bool) -> Option<crate::scenario::OrderSpec> {
         use crate::scenario::{OrderSpec, Target};
         let cmd = &self.cmds[c];
         let side = &self.sides[cmd.side as usize];
         let mut order = OrderSpec { kind: OrderKind::Withdraw, immediate, ..Default::default() };
         // A safe camp remains an absolute destination (Caesar BC 3.94–95).
-        if let Some((camp, _, false)) = cmd.refuge.or(side.refuge).filter(|_| allow_refuge && self.tun.refuge_safe_k > 0.0) {
+        if let Some((camp, _, false)) = cmd.refuge.or(side.refuge).filter(|_| self.tun.refuge_safe_k > 0.0) {
             order.target = Some(Target::Pos([camp.x, camp.y]));
         } else {
             let offset = side.retreat * 3000.0;
@@ -1429,7 +1429,7 @@ impl World {
             if crate::dbg_env("BSIM_DEBUG_ARMY").is_some() {
                 eprintln!("break_word t={:.0} side={} cmd={} chief={:?} leader={:?} eta={:.0}", self.t, s, self.cmds[c].id, chief, self.leader_pos(c), eta);
             }
-            let Some(spec) = self.retreat_order(c, true, false) else { continue };
+            let Some(spec) = self.retreat_order(c, false) else { continue };
             self.cmds[c].inbox.push(Message { order: spec, objective_origin: None, eta, lost: false, misread: false, note: "the army is beaten: general retreat (the chief's word)".into() });
         }
         for c in 0..self.cmds.len() {
@@ -1479,7 +1479,7 @@ impl World {
                 self.cmds[c].order = None;
             }
             if self.cmds[c].side as usize == s && self.cmds[c].depth == 0 && self.cmds[c].children.is_empty() {
-                let Some(spec) = self.retreat_order(c, false, true) else { continue };
+                let Some(spec) = self.retreat_order(c, true) else { continue };
                 self.set_order(c, spec, true);
             }
         }
@@ -1891,7 +1891,7 @@ impl World {
                 // general retreat
                 for c in 0..self.cmds.len() {
                     if self.cmds[c].side as usize == s && self.cmds[c].depth <= 1 {
-                        let Some(spec) = self.retreat_order(c, true, true) else { continue };
+                        let Some(spec) = self.retreat_order(c, true) else { continue };
                         self.set_order(c, spec, true);
                     }
                 }
