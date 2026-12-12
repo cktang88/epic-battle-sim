@@ -416,6 +416,8 @@ The comparison leaves the official score and its weights unchanged.
 Use `--target 85` or `--target 90` to count battles that reach the threshold
 before rounding. The remaining gap estimates how much must still improve
 if every winner and army break check receives full credit.
+The [per-battle review](docs/research/audit/fidelity_targets.md) includes
+paired results and replay observations on the remaining errors.
 
 For a visual check, record the actual trajectory that supplies the score.
 The following example runs two scenarios sequentially and creates a small

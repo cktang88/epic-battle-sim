@@ -7,6 +7,22 @@ workstream when one finishes.
 
 ## Cross-battle movement and history
 
+Use the [per-battle results and remaining gaps](audit/fidelity_targets.md)
+to choose the next paired test. Keep winner, participation and visible
+movement separate. Treat the four public seeds as development data. Record
+extra seeds before adjusting a rule on the strength of a score.
+
+| Priority | Evidence to reproduce | Acceptance test |
+|---|---|---|
+| 1 | Hastings and Pydna. A no-pursuit attack can leave a beaten command at half routed, but reassignment can wait for every enemy body to disappear. The remainder can wait indefinitely or find a new opponent on its own. | Track order identity from receipt to release and the active target at each stop. Test a standing remnant, local threat, later rally and pending courier. Verify the defenders at the standard and whether Macedonian horse can stay out of the fight. |
+| 2 | Zama, seed 1. Squadron 123 switches from horse to fleeing slingers. At 07:24:02 a nearly 250 m wide slinger formation turns sharply and the box gap collapses. | Compare the closest occupied cells and their previous positions with the fitted box. Keep a real contact possible. Check whether the original quarry is still available before switching, then compare sustained rear combat with the infantry encounter. |
+| 3 | Hydaspes and Cannae. A timely victory can coexist with missing contact on the historically relevant flank. | Compare rider destinations, routes around intervening formations and the facing of standing opponents. Distinguish fugitives from a line in combat and contact from the wrong side. |
+| 4 | Agincourt and Cowpens. Four extra Cowpens runs have the 17th breaking before McCall makes physical contact. Earlier archer participation is also inconsistent. | Log an attributed repulse separately from hand contact. Track failed approaches and who actually saw the threat. Keep the official contact score for comparison. |
+| 5 | Marathon, Thermopylae and Austerlitz. The Persian centre often makes no progress inland. Crowding can increase even when formations occupy the right sector. | Measure displacement, formation depth and duration of internal overlap through each bottleneck. Compare surviving bodies at each destination. For the pass check who fights on each approach and whether a late division meets only fugitives. |
+| 6 | Cynoscephalae and Waterloo. A tribune can reach a flank only after the army break. Several regiments can converge on the same battery although their assigned routes cross earlier. | Require an encounter before collapse and verify engagement of a standing unit. For Waterloo distinguish a real square encounter from the broad parent-command event. Establish actual obstruction before moving waypoints. |
+
+### Earlier movement queue at 02618ee
+
 Start with the [movement follow-up](audit/movement_followup.md) and its
 [15-battle reference](audit/battle_sweep.md). Preserve
 the paired seed sets and separate timing from participation. A changed
