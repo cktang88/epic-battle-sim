@@ -17,6 +17,20 @@ fn retire_slot(point: [f32; 2], target: V2, slot: V2) -> V2 {
     V2::new(point[0], point[1]) + (slot - target)
 }
 
+/// Index of the next ordered waypoint when joining a route. The final
+/// approach to the destination is excluded. Its straight-line distance
+/// can look short across a bend that the whole column still has to take.
+fn route_entry(pos: V2, waypoints: &[V2]) -> usize {
+    let mut best = (pos.dist(waypoints[0]), 0);
+    for (k, leg) in waypoints.windows(2).enumerate() {
+        let distance = crate::geom::dist_point_segment(pos, leg[0], leg[1]);
+        if distance < best.0 - 1.0 {
+            best = (distance, k + 1);
+        }
+    }
+    best.1
+}
+
 impl World {
     pub fn era_courier(&self, side: u8) -> f32 {
         let s = self.sides[side as usize].courier;
@@ -684,14 +698,11 @@ impl World {
                         rem[k] = rem[k + 1] + fw[k].dist(fw[k + 1]);
                     }
                     let to_go = |p: V2| -> f32 {
-                        let mut best = p.dist(fw[0]) + rem[0];
-                        for k in 0..fw.len() - 1 {
-                            let ab = fw[k + 1] - fw[k];
-                            let t = ((p - fw[k]).dot(ab) / ab.len2().max(1e-9)).clamp(0.0, 1.0);
-                            let q = fw[k] + ab * t;
-                            best = best.min(p.dist(q) + q.dist(fw[k + 1]) + rem[k + 1]);
-                        }
-                        best
+                        // Rank by the waypoints this body will actually
+                        // receive. A shortcut to any later leg can put the
+                        // first arrival in the last slot, blocking the road.
+                        let k = route_entry(p, &fw[..spec.via.len()]);
+                        p.dist(fw[k]) + rem[k]
                     };
                     let mut by_route: Vec<(f32, usize)> = (0..kids.len()).map(|ki| (to_go(kid_pos(self, &kids[ki])), ki)).collect();
                     by_route.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -923,17 +934,8 @@ impl World {
         if self.tun.route_march_k > 0.0 && e.present && e.via.len() >= 2 {
             // (the route is the waypoints' line: the last leg, from the last waypoint to the body's
             // place, is its approach, not a leg to join)
-            let pts: Vec<V2> = e.via.iter().copied().collect();
-            let mut best = (e.pos.dist(pts[0]), 0usize);
-            for k in 0..pts.len() - 1 {
-                let d = crate::geom::dist_point_segment(e.pos, pts[k], pts[k + 1]);
-                if d < best.0 - 1.0 {
-                    best = (d, k + 1);
-                }
-            }
-            for _ in 0..best.1 {
-                e.via.pop_front();
-            }
+            let skip = route_entry(e.pos, e.via.make_contiguous());
+            e.via.drain(..skip);
         }
         e.ordered_via = e.via.len();
         e.pace = match spec.pace.as_deref() {
