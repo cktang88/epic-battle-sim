@@ -60,3 +60,17 @@ calls for preserving issuer and authority separately through delivery and execut
 
 The experiment changed four of the 36 cases. No historical replay, score comparison
 or invariant sweep tested it. The live engine has no level 3 behavior for this rule.
+
+## A later order naming the same command
+
+The default engine used to choose the nearest part of an enemy command as soon as a
+follow-up courier set out. A replacement attack inherited that choice whenever it
+named the same enemy. In the [two-group fixture](../../../crates/sim/tests/obj_next.rs)
+the groups stand at x = 800 and 1,600 m. The replacement aimed 400 m short of the
+command centre at x = 1,200 m, whether it arrived before or after the follow-up.
+
+Now only an accepted follow-up selects the nearer group. A replacement clears
+that choice and retains its own destination on the next target refresh. Both
+delivery orders pass. This corrects the effect of a courier without deciding
+who had authority to issue the Pydna order. The legacy timing remains available
+with `obj_next_k=0`.

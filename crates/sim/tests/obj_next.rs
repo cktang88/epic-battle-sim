@@ -155,6 +155,17 @@ fn a_follow_up_already_on_the_road_cannot_override_a_later_withdrawal() {
     }
 }
 
+fn check_follow_up_delivery(w: &mut battlesim::World, div: usize) {
+    use battlesim::scenario::Target;
+    let rider = w.cmds[div].inbox.iter().find(|m| m.objective_origin.is_some() && !m.lost)
+        .expect("division was not sent onward");
+    assert!(matches!(&rider.order.target, Some(Target::Named(n)) if n == "foe"));
+    assert!(!w.sent_on.contains_key(&div), "the new aim must wait for delivery");
+    w.t = rider.eta;
+    w.process_inboxes();
+    assert_eq!(w.sent_on.get(&div).map(String::as_str), Some("foe"));
+}
+
 #[test]
 fn a_future_plan_or_lost_courier_does_not_hold_the_division() {
     for lost in [false, true] {
@@ -167,7 +178,7 @@ fn a_future_plan_or_lost_courier_does_not_hold_the_division() {
             w.cmds[wing].inbox[0].lost = true;
         }
         command_phase(&mut w, if lost { issued } else { issued - 60.0 });
-        assert_eq!(w.sent_on.get(&div).map(String::as_str), Some("foe"));
+        check_follow_up_delivery(&mut w, div);
     }
 }
 
@@ -182,5 +193,61 @@ fn an_older_undistributed_order_does_not_hold_a_newer_attack() {
     let now = w.t;
     command_phase(&mut w, now);
     assert!(!w.cmds[group].order.as_ref().unwrap().distributed);
-    assert_eq!(w.sent_on.get(&div).map(String::as_str), Some("foe"));
+    check_follow_up_delivery(&mut w, div);
+}
+
+#[test]
+fn a_new_attack_on_the_same_enemy_keeps_its_own_aim() {
+    use battlesim::{geom::V2, scenario::{OrderKind, OrderSpec, Target}};
+
+    for rider_first in [false, true] {
+        let mut sc: serde_json::Value = serde_json::from_str(SCN).unwrap();
+        sc["map"]["width"] = 2000.into();
+        sc["oob"][1]["units"][0]["count"] = 2.into();
+        let mut w = battlesim::World::from_json(&sc.to_string()).unwrap();
+        w.tun.aim_k = 0.0; // isolate the near-part aim from the frontage adjustment
+        let (div, foe) = (w.cmd_ix["div"], w.cmd_ix["foe"]);
+        let (near, far) = (w.cmds[foe].elements[0], w.cmds[foe].elements[1]);
+        w.els[near].pos = V2::new(800.0, 620.0);
+        w.els[far].pos = V2::new(1600.0, 620.0);
+        assert!(w.els[near].pos.dist(w.els[far].pos) > w.els[near].engage_r);
+        let whole = w.cmd_centroid(foe).unwrap();
+        w.execute_orders();
+        command_phase(&mut w, 660.0);
+
+        let rider = &w.cmds[div].inbox[0];
+        assert!(!rider.lost && matches!(&rider.order.target, Some(Target::Named(t)) if t == "foe"));
+        let (eta, follow_up) = (rider.eta, rider.objective_origin.unwrap());
+        if rider_first {
+            w.t = eta;
+            w.process_inboxes();
+            w.t = w.cmds[div].order.as_ref().unwrap().ready_t;
+            w.execute_orders();
+            let order = w.cmds[div].order.as_ref().unwrap();
+            assert_eq!(order.origin, follow_up);
+            assert!(order.target_pos.dist(w.els[near].pos) < 0.1);
+        }
+
+        // A fresh order names the whole command, even when the old rider
+        // has been sent to the nearer body of that very same command.
+        let attack = OrderSpec {
+            kind: OrderKind::Attack, target: Some(Target::Named("foe".into())),
+            immediate: true, ..Default::default()
+        };
+        w.send_order(Some(w.cmd_ix["gen"]), div, attack, String::new());
+        w.execute_orders();
+        let explicit = w.cmds[div].order.as_ref().unwrap();
+        let (origin, first_aim) = (explicit.origin, explicit.target_pos);
+        assert!(origin > follow_up);
+        if !rider_first {
+            w.t = eta;
+            w.process_inboxes();
+        }
+        let order = w.cmds[div].order.as_ref().unwrap();
+        assert_eq!(order.origin, origin);
+        assert!(first_aim.dist(whole) < 0.1, "rider_first={rider_first}: {first_aim:?} vs {whole:?}");
+        w.t = w.t.max(order.retarget_t);
+        w.execute_orders();
+        assert!(w.cmds[div].order.as_ref().unwrap().target_pos.dist(whole) < 0.1);
+    }
 }

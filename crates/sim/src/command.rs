@@ -173,7 +173,15 @@ impl World {
                 self.cascade_origin = m.objective_origin;
                 self.set_order(c, m.order, false);
                 self.cascade_origin = None;
-                self.cmds[c].order.as_mut().unwrap().issued_arr = issued_arr;
+                let accepted = self.cmds[c].order.as_mut().unwrap();
+                accepted.issued_arr = issued_arr;
+                // Near-group aim belongs to the accepted follow-up. A lost or
+                // superseded rider cannot change an attack on the same enemy.
+                if m.objective_origin.is_some() && self.tun.obj_done_k >= 5.0 && accepted.spec.kind == OrderKind::Attack {
+                    if let Some(Target::Named(n)) = &accepted.spec.target {
+                        self.sent_on.insert(c, n.clone());
+                    }
+                }
             }
         }
     }
@@ -198,9 +206,14 @@ impl World {
             let prev = self.cmds[c].order.as_ref().map(|o| format!("{:?}/dist={}/ready={:.0}/tgt={:?}", o.spec.kind, o.distributed, o.ready_t, o.spec.target)).unwrap_or("-".into());
             eprintln!("ORD set t={:.0} cmd={} kind={:?} tgt={:?} imm={} from_parent={} ready={:.0} prev={}", self.t, self.cmds[c].id, spec.kind, spec.target, immediate, spec.from_parent, self.t + delay, prev);
         }
-        // (obj_done_k >= 5) an order other than the attack it was sent on with ends its sent-on mark
-        if self.tun.obj_done_k >= 5.0 && self.sent_on.get(&c).map(|n| spec.kind != OrderKind::Attack || !matches!(&spec.target, Some(Target::Named(x)) if x == n)).unwrap_or(false) {
-            self.sent_on.remove(&c);
+        // Clear the previous attack's aim even when the replacement names the
+        // same command. Legacy couriers lack provenance and match by target.
+        if self.tun.obj_done_k >= 5.0 {
+            let legacy_match = self.tun.obj_next_k < 1.0 && spec.kind == OrderKind::Attack
+                && matches!(&spec.target, Some(Target::Named(n)) if self.sent_on.get(&c) == Some(n));
+            if !legacy_match {
+                self.sent_on.remove(&c);
+            }
         }
         self.order_seq += 1;
         let origin = self.cascade_origin.unwrap_or(self.order_seq);
@@ -2134,7 +2147,7 @@ impl World {
                             let pursue = self.cmds[p].order.as_ref().and_then(|o| o.spec.pursue);
                             let spec = OrderSpec { kind: OrderKind::Attack, target: Some(Target::Named(self.cmds[ecmd].id.clone())), pursue, ..Default::default() };
                             let note = format!("objective taken: on against {}", self.cmds[ecmd].name);
-                            if self.tun.obj_done_k >= 5.0 {
+                            if self.tun.obj_done_k >= 5.0 && self.tun.obj_next_k < 1.0 {
                                 let eid = self.cmds[ecmd].id.clone();
                                 self.sent_on.insert(c, eid);
                             }
