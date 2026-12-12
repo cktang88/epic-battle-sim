@@ -945,7 +945,7 @@ impl World {
         let allowed = fid.map(|f| self.reg.unit_formations[ut].contains(&f)).unwrap_or(false);
         let retreat = self.sides[self.els[ei].side as usize].retreat;
         let e = &mut self.els[ei];
-        if e.state.out() {
+        if e.state.out() || (spec.kind == OrderKind::Surrender && !e.present) {
             return;
         }
         e.order_t = self.t;

@@ -1918,7 +1918,7 @@ impl World {
     /// survivors still in the ranks surrender. Prior losses stay as recorded.
     pub(crate) fn accept_surrender(&mut self, i: usize) {
         let e = &mut self.els[i];
-        if e.state.out() || e.men <= 0.0 {
+        if !e.active() || e.men <= 0.0 {
             return;
         }
         let men = e.men;

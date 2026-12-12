@@ -35,6 +35,20 @@ fn spent_line(era: Era) -> World {
 }
 
 #[test]
+fn surrender_cannot_take_an_absent_unit_prisoner() {
+    let mut w = World::from_json(LINE).unwrap();
+    w.els[0].present = false;
+    let before = w.els[0].clone();
+    w.t = 60.0;
+    let order = OrderSpec { kind: OrderKind::Surrender, ..Default::default() };
+    w.apply_to_element(0, &order, before.pos, before.facing);
+    let e = &w.els[0];
+    assert_eq!((e.state, e.men, e.order_t), (before.state, before.men, before.order_t));
+    assert_eq!((e.surrendered, e.captured, w.sides[0].surrender_captured), (0.0, 0.0, 0.0));
+    assert!(w.events.iter().all(|ev| ev.kind != "surrender"));
+}
+
+#[test]
 fn ordered_and_spontaneous_surrender_take_every_survivor_once_in_every_era() {
     for era in [Era::Ancient, Era::Medieval, Era::EarlyModern, Era::Napoleonic, Era::Acw] {
         for order_first in [true, false] {
