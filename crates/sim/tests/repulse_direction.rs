@@ -49,6 +49,30 @@ fn beaten_foot_opens_the_rally_gap_across_the_front() {
 }
 
 #[test]
+fn a_frontal_corner_contact_does_not_send_the_recoil_sideways() {
+    for (facing, side, front_gap) in [(0.0, -1.0, 0.5), (1.1, 1.0, 0.5), (1.1, -1.0, -0.01)] {
+        let mut w = assault(facing, 0.0, front_gap);
+        let mut a = w.els[0].obb();
+        let mut b = w.els[1].obb();
+        // The end files meet across a 1 m lateral gap, even just past flush.
+        b.c += a.right * (side * (a.hw + b.hw + 1.0));
+        w.els[1].pos = b.c;
+        w.rebuild_grid();
+        w.perceive();
+        assert_eq!(w.els[0].contacts, [(1, Aspect::Front as u8)]);
+        assert!(a.gap_axis(&b).1.dot(a.right).abs() > 0.99);
+        w.morale_phase();
+        let e = &w.els[0];
+        assert!(e.repulsed && e.mode == Mode::Withdraw);
+        let step = e.goal - e.pos;
+        assert!(step.dot(a.right).abs() < 0.01, "lateral drift {step:?}");
+        assert!(step.dot(a.fwd) < 0.0);
+        a.c = e.goal;
+        assert!((a.gap(&b) - w.tun.rally_clear_m).abs() < 0.01);
+    }
+}
+
+#[test]
 fn a_replacement_order_waits_for_the_recoil_to_end() {
     use battlesim::{geom::V2, scenario::{OrderKind, OrderSpec, Target}, world::MState};
     let mut w = assault(0.0, 0.9, 0.5);

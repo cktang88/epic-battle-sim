@@ -198,7 +198,17 @@ impl World {
                 // files holding us. Open the gap along the axis on which we measure
                 // it, so the recoil clears the front instead of crossing its length.
                 if e.contacts.contains(&(j, Aspect::Front as u8)) {
-                    let (gap, away) = self.obb_of(i).gap_axis(&self.obb_of(j as usize));
+                    let (a, b) = (self.obb_of(i), self.obb_of(j as usize));
+                    let (gap, away) = a.gap_axis(&b);
+                    // At a corner the widest gap can be between the end files.
+                    // If the near edge is ahead of our centre, open the gap
+                    // between fronts even when the last files are abreast.
+                    if away.dot(a.right).abs() > away.dot(a.fwd).abs() {
+                        let ahead = (b.c - a.c).dot(a.fwd) - a.hd - b.proj_extent(a.fwd);
+                        if ahead > -a.hd {
+                            return Some(e.pos - a.fwd * (tun.rally_clear_m - ahead).max(0.0));
+                        }
+                    }
                     return Some(e.pos + away * (tun.rally_clear_m - gap).max(0.0));
                 }
                 let o = self.els[j as usize].pos;
