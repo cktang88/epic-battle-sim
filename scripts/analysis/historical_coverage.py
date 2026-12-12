@@ -5,6 +5,7 @@ Run with --json for command IDs, observation times and uncertainty details.
 An observation of a parent constrains its centroid. It cannot establish the
 individual positions of all commands underneath it. A repeated observation
 requires two distinct times, even if several checks describe the same moment.
+Post-start setup and leader positions are counted separately from command coverage.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -25,18 +26,22 @@ def coverage(scenario):
     start = seconds(scenario.get('start', '06:00'))
     duration = scenario['duration_h'] * 3600
     ancestors = {}
+    side_commands = defaultdict(set)
 
-    def visit(commands, parents=()):
+    def visit(commands, parents=(), inherited_side='unknown'):
         for command in commands:
             name = command['id']
+            side = command.get('side', inherited_side)
             if command.get('units'):
                 ancestors[name] = set(parents)
-            visit(command.get('children', []), (*parents, name))
+                side_commands[side].add(name)
+            visit(command.get('children', []), (*parents, name), side)
 
     visit(scenario['oob'])
     times = defaultdict(set)
     observations = []
     checks = Counter()
+    post_start_excluded = dict(setup=0, leader=0)
     grades = Counter()
     sigmas, tolerances, implicit, outside = [], [], [], []
     for check in scenario.get('checkpoints', []):
@@ -47,10 +52,11 @@ def coverage(scenario):
         kind = check['kind']
         if kind not in ('position', 'disposition'):
             continue
-        if check.get('aspect') == 'setup':
-            checks['setup'] += 1
-        elif check.get('leader'):
-            checks['leader'] += 1
+        if check.get('aspect') == 'setup' or check.get('leader'):
+            category = 'setup' if check.get('aspect') == 'setup' else 'leader'
+            checks[category] += 1
+            if check.get('pos') is not None and 0 < elapsed['at'] <= duration:
+                post_start_excluded[category] += 1
         elif check.get('pos') is None:
             checks['shape_only'] += 1
         elif 0 < elapsed['at'] <= duration:
@@ -71,12 +77,19 @@ def coverage(scenario):
 
     direct = ancestors.keys() & times.keys()
     indirect = {name for name, parents in ancestors.items() if parents & times.keys()} - direct
+    uncovered = ancestors.keys() - direct - indirect
+    by_side = {
+        side: dict(unit_commands=len(ids), direct=len(ids & direct),
+                   parent_only=len(ids & indirect), uncovered=len(ids & uncovered))
+        for side, ids in side_commands.items()
+    }
     moments = sorted(set().union(*times.values()))
     boundaries = [0, *moments, duration]
     return dict(
         unit_commands=len(ancestors), direct=sorted(direct),
         repeated=sorted(name for name in direct if len(times[name]) > 1),
-        parent_only=sorted(indirect), uncovered=sorted(ancestors.keys() - direct - indirect),
+        parent_only=sorted(indirect), uncovered=sorted(uncovered),
+        by_side=by_side, post_start_excluded=post_start_excluded,
         checks=dict(checks), grades=dict(grades), observations=observations,
         grading_overrides={k: v for k, v in scenario.get('grading', {}).items() if k != 'note'},
         explicit_pos_sd_m=sorted(sigmas), explicit_tol_m=sorted(tolerances),
@@ -111,6 +124,15 @@ def report(battles):
           f" Of these, {sum(len(r['repeated']) for r in rows)} have multiple times.")
     print('Parent-only counts commands covered only by a parent centroid. A/B/C counts observations by grade.')
     print('Gaps are measured between observations and at both ends of each run. SD covers explicit dispositions only.')
+    print('\nPost-start positions excluded from coverage and command counts by side')
+    print('battle           setup leader   side  direct / parent-only / none')
+    for battle, row in battles.items():
+        excluded = row['post_start_excluded']
+        sides = '   '.join(f"{side}  {counts['direct']}/{counts['parent_only']}/{counts['uncovered']}"
+                           for side, counts in row['by_side'].items())
+        print(f"{battle:16} {excluded['setup']:5} {excluded['leader']:6}   {sides}")
+    print(f"Excluded {sum(r['post_start_excluded']['setup'] for r in rows)} setup and "
+          f"{sum(r['post_start_excluded']['leader'] for r in rows)} leader positions after the start.")
 
 
 def main():
