@@ -1,5 +1,6 @@
 """Hand-calculated historical-v2 and historical-v3 allocations and sensitivity checks."""
 import unittest
+from statistics import mean
 
 if __package__:
     from . import weight_audit
@@ -32,7 +33,87 @@ def example(offset=8, runs=2):
     return dict(meta, battles=[battle])
 
 
+def outcomes(offset=0, observations=((1, 1, .2, 1), (1, 1, 1, .4)), ids=('red', 'blue')):
+    """Four equal checks. By default a different loss check limits each seed."""
+    keys = ('won', 'broke', 'red', 'blue')
+    checks, aspects, scores = [], [], []
+    for i, key in enumerate(keys):
+        values = [row[i] for row in observations]
+        close = mean(values)
+        kind = ('winner', 'army_breaks', 'losses', 'losses')[i]
+        checks.append(dict(id=key, aspect='objective' if i < 2 else 'losses', test=dict(kind=kind),
+                           grade='A', weight=3, weight_points=25, closeness=close,
+                           points_lost=25 * (1 - close), **{'pass': mean(v == 1 for v in values)}))
+    for name in ('objective', 'losses'):
+        close = mean(c['closeness'] for c in checks if c['aspect'] == name)
+        aspects.append(dict(aspect=name, weight_set=1, weight=1, n=2, evidence=6,
+                            closeness=100 * close, points_lost=50 * (1 - close)))
+    for seed, row in enumerate(observations, offset + 1):
+        raw = 25 * sum(row)
+        credits = {k: row[keys.index(k)] for k in ids}
+        ceiling = min(credits.values(), default=1) * 100
+        scores.append(dict(seed=seed, weighted_fidelity=raw, outcome_ceiling=ceiling,
+                           outcome_closeness=credits, fidelity=min(raw, ceiling)))
+    meta = dict(seed0=offset, runs=len(scores), scoring_version='historical-v3.6')
+    battle = dict(meta, scenario='test', checkpoints=checks, aspects=aspects,
+                  outcome_checks=list(ids), run_scores=scores,
+                  weighted_fidelity=mean(s['weighted_fidelity'] for s in scores),
+                  fidelity=mean(s['fidelity'] for s in scores),
+                  fidelity_score=100 * mean(c['pass'] for c in checks))
+    return dict(meta, battles=[battle])
+
+
 class WeightAudit(unittest.TestCase):
+    def test_ceilings_apply_before_averaging_and_alternatives_are_uncapped(self):
+        doc = outcomes()
+        scores = weight_audit.audit(doc['battles'][0])
+        self.assertEqual(scores['fidelity'], 30)
+        self.assertAlmostEqual(scores['weighted_fidelity'], 82.5)
+        self.assertAlmostEqual(scores['defaults'], 82.5)
+        text = weight_audit.report(doc)
+        self.assertIn('alternative weights are uncapped', text)
+        self.assertIn('30.0000    82.5000', text)
+        for ids in ((), ('won',)):
+            row = outcomes(ids=ids)['battles'][0]
+            self.assertAlmostEqual(weight_audit.audit(row)['fidelity'], 82.5)
+
+    def test_reject_bad_outcome_lists_or_mismatched_seeds(self):
+        for field, value in [('outcome_checks', ['red', 'red']), ('outcome_checks', ['missing']),
+                             ('outcome_checks', None), ('outcome_checks', []),
+                             ('run_scores', []), ('run_scores', None),
+                             ('run_scores', outcomes()['battles'][0]['run_scores'][::-1])]:
+            doc = outcomes()
+            doc['battles'][0][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                weight_audit.report(doc)
+        for field in ('outcome_checks', 'weighted_fidelity', 'run_scores'):
+            doc = outcomes()
+            del doc['battles'][0][field]
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                weight_audit.report(doc)
+
+    def test_declared_and_observed_outcomes_must_reconcile(self):
+        for field, value in [('seed', True), ('seed', 2), ('outcome_ceiling', 21),
+                             ('weighted_fidelity', 70), ('weighted_fidelity', 90),
+                             ('fidelity', 21), ('outcome_closeness', {'red': .2}),
+                             ('outcome_closeness', {'red': .2, 'blue': 1.1}),
+                             ('outcome_closeness', {'red': .2, 'blue': True}),
+                             ('outcome_closeness', {'red': .2, 'blue': float('nan')})]:
+            doc = outcomes()
+            doc['battles'][0]['run_scores'][0][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                weight_audit.report(doc)
+        # Swapping the identities leaves every raw score and ceiling unchanged.
+        doc = outcomes()
+        doc['battles'][0]['run_scores'][0]['outcome_closeness'] = dict(red=1, blue=.2)
+        with self.assertRaisesRegex(ValueError, 'closeness'):
+            weight_audit.report(doc)
+        for field, value in [('fidelity', 60), ('weighted_fidelity', 30)]:
+            doc = outcomes()
+            doc['battles'][0][field] = value
+            with self.assertRaisesRegex(ValueError, field):
+                weight_audit.report(doc)
+
     def test_rescore_same_observations(self):
         scores = weight_audit.audit(example()['battles'][0])
         self.assertAlmostEqual(scores['fidelity'], 400/9)

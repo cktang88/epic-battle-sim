@@ -8,8 +8,10 @@ import unittest
 
 if __package__:
     from . import fidelity_report as report
+    from .test_weight_audit import outcomes
 else:
     import fidelity_report as report
+    from test_weight_audit import outcomes
 
 
 def chunk(seed0=0, runs=1):
@@ -48,6 +50,70 @@ def order_chunk(seed0, before, after):
 
 
 class FidelityReport(unittest.TestCase):
+    def test_pool_seed_scores_before_averaging_across_gaps(self):
+        first = outcomes(2)['battles'][0]
+        last = outcomes(8, [(1, 1, 1, 1)], ids=('blue', 'red'))['battles'][0]
+        last['checkpoints'].reverse()
+        combined = report.merge([last, first])
+        battle = combined['test']
+        self.assertEqual(battle['seed_ranges'], [(2, 4), (8, 9)])
+        self.assertEqual([r['seed'] for r in battle['run_scores']], [3, 4, 9])
+        self.assertEqual(battle['outcome_checks'], ['red', 'blue'])
+        self.assertAlmostEqual(battle['weighted_fidelity'], 265 / 3)
+        self.assertAlmostEqual(battle['fidelity'], 160 / 3)
+        self.assertAlmostEqual(report.audit(battle)['fidelity'], 160 / 3)
+        self.assertIn('| test | 53.3 | 88.3 | 35.0 |', report.suite_section(combined, 1))
+        detail = report.battle_section(battle, 2)
+        self.assertIn('reduced 2 of 3 runs', detail)
+        self.assertIn('| `red` | 0.733 | 0.200 | 3 | 1 |', detail)
+        self.assertIn('| `blue` | 0.800 | 0.400 | 4 | 1 |', detail)
+        self.assertIn('Configured uses per-seed ceilings', report.compare_section(combined, combined, 'same'))
+
+    def test_ceiling_inconsistencies_cannot_cancel_between_chunks(self):
+        a, b = [outcomes(offset, [(1, 1, .2, 1)])['battles'][0] for offset in (0, 1)]
+        a['fidelity'] += 1
+        b['fidelity'] -= 1
+        with self.assertRaisesRegex(ValueError, 'fidelity'):
+            report.merge([a, b])
+        with self.assertRaisesRegex(ValueError, 'fidelity'):
+            report.merge([a])
+        a['fidelity'] -= 1
+        b = outcomes(1, [(1, 1, .2, 1)], ids=('red',))['battles'][0]
+        with self.assertRaisesRegex(ValueError, 'outcome_checks'):
+            report.merge([a, b])
+        b.update(seed0=0)
+        b['run_scores'][0]['seed'] = 1
+        with self.assertRaisesRegex(ValueError, 'outcome_checks'):
+            report.compare_section(report.merge([a]), report.merge([b]), 'different limits')
+
+    def test_winner_gain_cannot_bypass_losses_or_transfer_between_seeds(self):
+        # Seed 1 is pinned at 20 by a loss check. Seed 2 can use at most 50
+        # additional winner and break points. The optimistic mean is 60.
+        rows = [(0, 0, .2, 1), (0, 0, 1, 1)]
+        suite = report.merge(outcomes(observations=rows)['battles'])
+        text = report.target_section(suite, 85)
+        self.assertIn('| test | 2 | 35.000 | no | 50.00 | 25.00 |', text)
+        self.assertIn('Limiting outcomes (runs)', text)
+        self.assertIn('`red` (1)', text)
+        # If the winner is itself an outcome, perfecting it releases only
+        # that limit. A tie on both loss checks remains binding.
+        suite = report.merge(outcomes(0, [(0, 1, .3, .3)], ids=('won', 'red', 'blue'))['battles'])
+        self.assertIn('| test | 1 | 0.000 | no | 85.00 | 55.00 |', report.target_section(suite, 85))
+        suite = report.merge(outcomes(0, [(1, 1, .3, .3)])['battles'])
+        self.assertIn('`blue` (1), `red` (1)', report.target_section(suite, 85))
+        suite = report.merge(outcomes(0, [(0, 1, .3, .3)], ids=())['battles'])
+        self.assertIn('No outcome checks are configured', report.battle_section(suite['test'], 3))
+        self.assertIn('| test | 1 | 40.000 | no | 45.00 | 20.00 |', report.target_section(suite, 85))
+
+    def test_uncapped_delta_and_ceiling_effect_explain_opposite_ranking(self):
+        base = report.merge(outcomes()['battles'])
+        candidate = report.merge(outcomes(0, [(1, 1, .5, .5)] * 2)['battles'])
+        text = report.compare_section(base, candidate, 'opposite')
+        self.assertIn('| uncapped total | ceiling effect | fidelity |', text)
+        self.assertIn('| -7.500 | +27.500 | +20.000 | -15.000 |', text)
+        self.assertIn('| Configured | Uncapped | Default weights |', text)
+        self.assertIn('Ranking reversal** for test under Uncapped', text)
+
     def test_target_counts_battles_without_rounding_or_averaging(self):
         high = chunk(1)
         low = chunk()

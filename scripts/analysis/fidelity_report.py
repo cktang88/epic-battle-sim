@@ -11,6 +11,8 @@ over the chunks reporting each component. Chunk medians cannot recover a pooled 
 BSIM_EVAL_INV=1 supplies separate every-tick invariant counts for each seed.
 Newer CLI builds include within-formation overlap on those rows.
 Missing or null counts leave those runs outside the reported coverage.
+Historical-v3.6 reports pool the per-seed scores after applying outcome
+ceilings. Aspect and checkpoint points describe the uncapped allocation.
 
 Usage:
   fidelity_report.py INPUT... [--vs BASE_INPUT...] [--allow-partial] [--title T] [--top K] [--target SCORE] [--real-only] > report.md
@@ -24,14 +26,15 @@ and the physical-invariant violations. Then the suite summary. With --vs, a per-
 per-aspect comparison against a second set (e.g. a tuning bundle against the defaults).
 """
 import json, os, sys, collections
+from statistics import mean
 
 if __package__:
     from .phase_order import order_section, validate_times
-    from .weight_audit import audit
+    from .weight_audit import OUTCOME_VERSION, audit
     from .witness_sensitivity import witness_sensitivity
 else:
     from phase_order import order_section, validate_times
-    from weight_audit import audit
+    from weight_audit import OUTCOME_VERSION, audit
     from witness_sensitivity import witness_sensitivity
 
 ASPECT_ORDER = ['disposition', 'contact', 'physical', 'objective', 'event', 'losses', 'surrender', 'leaders', 'position']
@@ -205,6 +208,19 @@ def has_side_means(battle):
     return bool(sides) and all(side.get(k) is not None for side in sides for k in SIDE_MEANS)
 
 
+def outcome_scoring(battle):
+    return battle.get('scoring_version') == OUTCOME_VERSION
+
+
+def check_outcomes(battle):
+    # Audit each chunk before pooling. Opposite errors can cancel in a mean.
+    if outcome_scoring(battle):
+        try:
+            audit(battle)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"{battle['scenario']} invalid score data ({exc})") from exc
+
+
 def merge_chunks(name, chunks):
     if any(not isinstance(b.get('seed0'), int) or b['seed0'] < 0 for b in chunks):
         raise ValueError(f'{name}: missing or invalid seed0, cannot check for overlapping seeds')
@@ -228,9 +244,18 @@ def merge_chunks(name, chunks):
         result['seed0'] = first['seed0']
     else:
         result['seed_ranges'] = ranges
-    for key in ('fidelity', 'fidelity_score'):
-        if key in first:
-            result[key] = weighted((b[key], n) for b, n in parts)
+    if 'fidelity_score' in first:
+        result['fidelity_score'] = weighted((b['fidelity_score'], n) for b, n in parts)
+    if outcome_scoring(first):
+        if any(set(b['outcome_checks']) != set(first['outcome_checks']) for b in chunks):
+            raise ValueError(f'{name}: different outcome_checks in eval chunks')
+        result['outcome_checks'] = first['outcome_checks']
+        result['run_scores'] = [row for b in chunks for row in b['run_scores']]
+        # The minimum of two means can exceed the mean of the per-seed minima.
+        for key in ('weighted_fidelity', 'fidelity'):
+            result[key] = mean(row[key] for row in result['run_scores'])
+    elif 'fidelity' in first:
+        result['fidelity'] = weighted((b['fidelity'], n) for b, n in parts)
     wins = collections.Counter()
     for b in chunks:
         wins.update(b.get('winners', {}))
@@ -277,6 +302,7 @@ def merge_chunks(name, chunks):
     result['hard_violations'] = {key: physical[key] for key in hard if physical[key] > 0}
     # Retain the individual observations across gaps and unchecked chunks.
     result['invariant_violations'] = [r for b in chunks for r in b.get('invariant_violations') or []] or None
+    check_outcomes(result)
     return result
 
 
@@ -288,6 +314,7 @@ def merge(battles):
             raise ValueError(f"{b['scenario']}: expected a positive run count")
         if 'seed0' in b and (type(b['seed0']) is not int or b['seed0'] < 0 or b['seed0'] + b['runs'] >= 2**64):
             raise ValueError(f"{b['scenario']}: invalid seed0 or run range")
+        check_outcomes(b)
         validate_invariants(b)
         for c in b.get('checkpoints', []):
             validate_times(c, b['runs'])
@@ -405,14 +432,47 @@ def invariant_summary(battles):
     return summary
 
 
+def limiting_checks(b):
+    counts = collections.Counter()
+    for row in b['run_scores']:
+        if row['outcome_ceiling'] < row['weighted_fidelity']:
+            values = row['outcome_closeness']
+            limit = min(values.values(), default=1)
+            counts.update(k for k, value in values.items() if value == limit)
+    return counts
+
+
+def outcome_summary(b):
+    rows = b['run_scores']
+    limited = sum(r['outcome_ceiling'] < r['weighted_fidelity'] for r in rows)
+    loss = mean(r['weighted_fidelity'] - r['fidelity'] for r in rows)
+    lines = [f"Mean uncapped score **{b['weighted_fidelity']:.2f}**. Outcome ceilings reduced "
+             f"{limited} of {len(rows)} runs, costing **{loss:.2f}** points per run on average."]
+    if not b['outcome_checks']:
+        return lines + ['No outcome checks are configured.']
+    lines += ['', '| Outcome checkpoint | Mean closeness | Lowest closeness | Seed at low | Runs limiting fidelity |',
+              '|---|---:|---:|---:|---:|']
+    counts = limiting_checks(b)
+    for key in b['outcome_checks']:
+        values = [r['outcome_closeness'][key] for r in rows]
+        low = min(values)
+        seed = rows[values.index(low)]['seed']
+        lines.append(f'| `{key}` | {mean(values):.3f} | {low:.3f} | {seed} | {counts[key]} |')
+    return lines + ['', 'Tied limits count for each checkpoint. The tables below show uncapped point allocations.']
+
+
 def battle_section(b, top):
     L = []
     L.append('### %s (%s): fidelity %.1f' % (b.get('name', b['scenario']), b['scenario'], b['fidelity']))
     L.append('')
     cs = b.get('constant_share')
-    L.append('%d runs. Excluding contact and physical checks gives %.1f points.' % (b['runs'], old_score(b)))
+    if outcome_scoring(b):
+        L.extend(outcome_summary(b))
+        L.extend(['', f'Excluding contact and physical checks gives {old_score(b):.1f} uncapped points.'])
+    else:
+        L.append('%d runs. Excluding contact and physical checks gives %.1f points.' % (b['runs'], old_score(b)))
     if cs is not None and b['runs'] > 1:
-        L.append('Checks with constant closeness across these runs carry %.0f%% of the score.' % cs)
+        L.append('Checks with constant closeness across these runs carry %.0f%% of the weighted allocation.' % cs)
     if b.get('winners'):
         L.append('Winner counts are ' + ', '.join('%s %d' % p for p in sorted(b['winners'].items())) + '.')
     if has_side_means(b):
@@ -522,11 +582,21 @@ def suite_section(B, top):
         L.append('')
     fid = [b['fidelity'] for b in B.values()]
     old = [old_score(b) for b in B.values()]
-    L.append('Mean battle fidelity **%.1f** over %d battles (without the contact and physical aspects: %.1f).' % (sum(fid) / len(fid), len(fid), sum(old) / len(old)))
+    capped = version == OUTCOME_VERSION
+    if capped:
+        raw = mean(b['weighted_fidelity'] for b in B.values())
+        noun = 'battle' if len(fid) == 1 else 'battles'
+        L += [f'Mean battle fidelity **{mean(fid):.1f}** over {len(fid)} {noun}. The uncapped mean was '
+              f'**{raw:.1f}**. Outcome ceilings cost **{raw - mean(fid):.1f}** points per battle on average.', '',
+              'Each run earns the lower of its weighted score and 100 times its lowest configured outcome '
+              'closeness. With no outcome checks the ceiling is 100. Each battle averages its runs. '
+              'Aspect losses and alternative weights below are uncapped.']
+    else:
+        L.append('Mean battle fidelity **%.1f** over %d battles (without the contact and physical aspects: %.1f).' % (sum(fid) / len(fid), len(fid), sum(old) / len(old)))
     cs = [b['constant_share'] for b in B.values() if 'constant_share' in b and b['runs'] > 1]
     if cs:
         L.append('')
-        L.append('Checks with constant closeness across the sampled seeds carry %.0f%% of the score on average (range %.0f–%.0f%%).' % (sum(cs) / len(cs), min(cs), max(cs)))
+        L.append('Checks with constant closeness across the sampled seeds carry %.0f%% of the weighted allocation on average (range %.0f–%.0f%%).' % (sum(cs) / len(cs), min(cs), max(cs)))
     L.append('')
     asp = collections.defaultdict(list)
     for b in B.values():
@@ -544,18 +614,24 @@ def suite_section(B, top):
     L.append('')
     L.append('Scored physical checks sample overlaps, crossings and interpenetrations once per minute and teleports every tick. A crossing can also count as an overlap.')
     L.append('')
-    L.append('| battle | fidelity | without contact or physical | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | sampled hard flags / run |')
-    L.append('|---|---|---|' + '---|' * len([k for k in ASPECT_ORDER if k in asp]) + '---|')
+    extra = 'uncapped | ceiling cost | ' if capped else ''
+    L.append('| battle | fidelity | ' + extra + 'without contact or physical | ' + ' | '.join(k for k in ASPECT_ORDER if k in asp) + ' | sampled hard flags / run |')
+    L.append('|' + '---|' * (4 + 2 * capped + len([k for k in ASPECT_ORDER if k in asp])))
     for name, b in sorted(B.items(), key=lambda kv: -kv[1]['fidelity']):
         a = {x['aspect']: x['closeness'] for x in b['aspects']}
         hv = sum(b.get('hard_violations', {}).values())
-        L.append('| %s | %.1f | %.1f | ' % (name, b['fidelity'], old_score(b)) + ' | '.join('%.0f' % a[k] if k in a else '-' for k in ASPECT_ORDER if k in asp) + ' | %.3g |' % hv)
+        scores = [b['fidelity']]
+        if capped:
+            scores.extend([b['weighted_fidelity'], b['weighted_fidelity'] - b['fidelity']])
+        scores.append(old_score(b))
+        L.append(f"| {name} | " + ''.join(f'{s:.1f} | ' for s in scores) +
+                 ' | '.join('%.0f' % a[k] if k in a else '-' for k in ASPECT_ORDER if k in asp) + ' | %.3g |' % hv)
     L.append('')
     L.extend(order_section(B))
     L.extend(position_section(B))
     allc = [(c['points_lost'], n, c) for n, b in B.items() for c in b['checkpoints']]
     allc.sort(key=lambda x: -x[0])
-    L.append('Worst checkpoints overall (points of their battle\'s fidelity):')
+    L.append('Largest checkpoint losses in weighted points before any outcome ceiling')
     L.append('')
     L.append('| pts | battle | aspect | checkpoint | measured |')
     L.append('|---|---|---|---|---|')
@@ -611,6 +687,29 @@ def comparison_notes(name, base, variant, checks):
     return [f'- **{name}** — {note}' for note in notes]
 
 
+def winner_break_bound(battle, checks):
+    """Upper bound after perfect winner and break checks, all other observations fixed."""
+    points = {c['id']: c['weight_points'] for c in checks}
+    outcomes = set(battle.get('outcome_checks', ()))
+    unknown = [c for c in checks if c['id'] not in outcomes]
+    gain = sum(c['weight_points'] * (1 - c['closeness']) for c in unknown)
+    if not outcome_scoring(battle):
+        return battle['fidelity'] + gain
+    # The CLI reports individual credits only for outcome checks. The
+    # remaining gain is bounded both by the total available across seeds
+    # and by what each seed could use before reaching its other limits.
+    budget = sum(c['weight_points'] for c in unknown)
+    known, upper = [], []
+    for row in battle['run_scores']:
+        values = row['outcome_closeness']
+        ceiling = 100 * min((v for k, v in values.items() if k not in points), default=1)
+        raw = row['weighted_fidelity'] + sum(points[k] * (1 - v) for k, v in values.items() if k in points)
+        known.append(min(raw, ceiling))
+        upper.append(min(raw + budget, ceiling))
+    # Reconstructing the original f32 ceiling can move the bound by a few ulps.
+    return max(battle['fidelity'], min(mean(known) + gain, mean(upper)))
+
+
 def target_section(battles, target):
     """Measure the deficit per battle without allowing gains elsewhere to offset it."""
     if not 0 < target <= 100:
@@ -620,10 +719,16 @@ def target_section(battles, target):
     lines = [f'## Per-battle target of {target:g}', '',
              f'**{passed} of {len(ordered)}** meet the target using unrounded scores across the reported seeds.', '',
              'The remaining gap assumes full credit for winner and army break checks, with every '
-             'other result held fixed. This is a lower bound on the improvement needed elsewhere. '
-             'A dash indicates missing types or weights, or no remaining loss.', '',
-             '| Battle | Runs | Score | Met | Gap | Remaining gap | Largest other loss (points) |',
-             '|---|---:|---:|---|---:|---:|---|']
+             'other result held fixed. This is a lower bound on the improvement needed elsewhere.']
+    capped = any(outcome_scoring(b) for b in battles.values())
+    if capped:
+        lines.append('Each seed keeps its other outcome ceilings. When only mean winner or break credit '
+                     'is available, the bound allows the most favorable distribution of gains. '
+                     'The largest other loss is measured in uncapped points. Limiting outcomes include all ties.')
+    lines += ['A dash indicates missing types or weights, or no remaining loss.', '',
+              '| Battle | Runs | Score | Met | Gap | Remaining gap | Largest other loss (points) |'
+              + (' Limiting outcomes (runs) |' if capped else ''),
+              '|---|---:|---:|---|---:|---:|---|' + ('---|' if capped else '')]
     for name, b in ordered:
         score = b['fidelity']
         gap = max(0, target - score)
@@ -632,20 +737,25 @@ def target_section(battles, target):
         if checks and all(c.get('weight_points') is not None and
                           (not c['weight_points'] or c['aspect'] == 'physical' or
                            (c.get('test') or {}).get('kind')) for c in checks):
-            outcome = 0
+            outcome = []
             other = []
             for c in checks:
                 lost = c['weight_points'] * (1 - c['closeness'])
                 if (c.get('test') or {}).get('kind') in ('winner', 'army_breaks'):
-                    outcome += lost
+                    outcome.append(c)
                 elif lost > 0:
                     other.append((lost, c['id']))
-            remaining = format_gap(max(0, gap - outcome))
+            remaining = format_gap(max(0, target - winner_break_bound(b, outcome)))
             if other:
                 loss, cid = max(other)
                 largest = f'`{cid}` ({loss:.2f})'
         met = 'yes' if score >= target else 'no'
-        lines.append(f"| {name} | {b['runs']} | {score:.3f} | {met} | {format_gap(gap)} | {remaining} | {largest} |")
+        row = f"| {name} | {b['runs']} | {score:.3f} | {met} | {format_gap(gap)} | {remaining} | {largest} |"
+        if capped:
+            limits = limiting_checks(b) if outcome_scoring(b) else {}
+            detail = ', '.join(f'`{k}` ({n})' for k, n in sorted(limits.items()))
+            row += f" {detail or '–'} |"
+        lines.append(row)
     return '\n'.join([*lines, ''])
 
 
@@ -662,17 +772,25 @@ def point_changes(base, variant, names):
         return cp['aspect'] if cp['aspect'] in ('losses', 'surrender') else 'other'
 
     # Older exports lack test kinds. Never report their unidentifiable outcomes as zero.
+    capped = outcome_scoring(base[names[0]])
     checks = [cp for n in names for cp in base[n]['checkpoints'] if cp['weight_points']]
     if (any(c['aspect'] != 'physical' and not (c.get('test') or {}).get('kind') for c in checks)
-            or not any(category(c) in ('winner', 'army_breaks') for c in checks)):
+            or not capped and not any(category(c) in ('winner', 'army_breaks') for c in checks)):
         return []
     groups = ['winner', 'army_breaks', 'losses']
     if any(category(c) == 'surrender' for c in checks):
         groups.append('surrender')
     groups.extend(('engagement', 'other'))
-    columns = ['battle', *(k.replace('_', ' ') for k in groups), 'total', 'without winner and breaks']
-    lines = ['### What changed the score', '',
-             'Changes by category add to the total before rounding. Engagement includes '
+    columns = ['battle', *(k.replace('_', ' ') for k in groups)]
+    lines = ['### What changed the score', '']
+    if capped:
+        columns += ['uncapped total', 'ceiling effect', 'fidelity', 'without winner and breaks (uncapped)']
+        lines.append('Categories add to the uncapped change. Adding the change due to outcome ceilings '
+                     'gives the fidelity change. A positive ceiling effect means fewer points were lost to ceilings.')
+    else:
+        columns += ['total', 'without winner and breaks']
+        lines.append('Changes by category add to the total before rounding.')
+    lines += ['Engagement includes '
              'every engagement test, even those graded as events. The last column removes '
              'winner and army break checks together and rescales the remaining points to 100 '
              'within each battle. These two checks can share evidence. A dash means no points remain.',
@@ -689,7 +807,11 @@ def point_changes(base, variant, names):
             if group not in ('winner', 'army_breaks'):
                 rest.append((100 * delta, c['weight_points']))
         parts = [changes[k] for k in groups]
-        rows.append((name, [*parts, sum(parts), weighted(rest)]))
+        totals = [sum(parts)]
+        if capped:
+            change = variant[name]['fidelity'] - base[name]['fidelity']
+            totals += [change - totals[0], change]
+        rows.append((name, [*parts, *totals, weighted(rest)]))
     if len(rows) > 1:
         means = [sum(col) / len(rows) if None not in col else None
                  for col in zip(*(row for _, row in rows))]
@@ -722,11 +844,16 @@ def sensitivity_section(base, variant, names):
                                       for cp in history if cp['grade'] in grades)
         return values
 
-    labels = {'fidelity': 'Configured', 'defaults': 'Default weights',
-              'undiscounted': 'Full weights', 'nonphysical': 'No physical',
-              'AB': 'A and B', 'A': 'A only'}
-    lines = ['### Sensitivity of the comparison', '',
-             'All entries are changes in points using the same observations. Full weights remove '
+    capped = outcome_scoring(base[names[0]])
+    labels = {'fidelity': 'Configured'}
+    lines = ['### Sensitivity of the comparison', '']
+    if capped:
+        labels['weighted_fidelity'] = 'Uncapped'
+        lines.append('Configured uses per-seed ceilings. All other columns are uncapped, '
+                     'including the configured weights in the Uncapped column.')
+    labels.update(defaults='Default weights', undiscounted='Full weights', nonphysical='No physical',
+                  AB='A and B', A='A only')
+    lines += ['All entries are changes in points using the same observations. Full weights remove '
              'the sparse-evidence discount. The two grade subsets keep their original relative '
              'point allocations and exclude setup and physical checks. A dash means no eligible points.',
              '', '| battle | ' + ' | '.join(labels.values()) + ' |',
@@ -747,7 +874,7 @@ def sensitivity_section(base, variant, names):
         display(name, row)
         rows.append(row)
         for at, ref, ids, adjusted in witness_sensitivity(v, b):
-            original = row['fidelity']
+            original = row.get('weighted_fidelity', row['fidelity'])
             trials.append(f"| {name} | {at} | `{ref}` | {len(ids)} | {original:+.4f} | {adjusted:+.4f} |")
             if reversed_sign(original, adjusted):
                 warnings.append(f"- **Shared reference reverses the ranking** for {name} at {at} "
@@ -765,10 +892,11 @@ def sensitivity_section(base, variant, names):
                             + ', '.join(changes) + ' reverses the mean change.')
     lines.append('')
     if trials:
+        columns = 'uncapped | grouped (uncapped)' if capped else 'configured | grouped'
         lines.extend(['Collapse one group at a time to one mean-weight observation, retaining its '
                       'grade-weighted mean change and the disposition budget. A shared command '
                       'can couple errors even when the sources differ.', '',
-                      '| battle | clock | reference | checks | configured | grouped |',
+                      f'| battle | clock | reference | checks | {columns} |',
                       '|---|---|---|---|---|---|', *trials, ''])
     if warnings:
         lines.extend([*warnings, ''])
@@ -797,6 +925,9 @@ def compare_section(B, V, label, allow_partial=False):
     if not common:
         raise ValueError('no shared battles for comparison')
     notes = []
+    if outcome_scoring(B[common[0]]):
+        L.extend(['Base and variant show fidelity after per-seed ceilings. Removing contact and '
+                  'physical checks gives an uncapped sensitivity comparison.', ''])
     L.append('| battle | base | variant | delta | base (without contact or physical) | variant (without contact or physical) | delta (excluding both) | delta contact | delta physical |')
     L.append('|---|---|---|---|---|---|---|---|---|')
     sd = so = 0.0
@@ -804,6 +935,8 @@ def compare_section(B, V, label, allow_partial=False):
         b, v = B[k], V[k]
         if b.get('scoring_version') != v.get('scoring_version'):
             raise ValueError(f'{k}: scoring_version differs between reports')
+        if outcome_scoring(b) and set(b['outcome_checks']) != set(v['outcome_checks']):
+            raise ValueError(f'{k}: outcome_checks differ between reports')
         if not ranges(b) or ranges(b) != ranges(v):
             raise ValueError(f'{k}: comparison needs matching seed ranges')
         pair = [(b, b['runs']), (v, v['runs'])]
