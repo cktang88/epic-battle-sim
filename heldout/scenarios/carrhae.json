@@ -1191,6 +1191,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["publius_destroyed", "rom_losses_day"],
   "objective": 2,
   "position": 1,
   "event": 2,

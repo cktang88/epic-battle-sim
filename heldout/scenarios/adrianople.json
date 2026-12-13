@@ -1033,6 +1033,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["rom_losses"],
   "objective": 3,
   "position": 1,
   "event": 2,

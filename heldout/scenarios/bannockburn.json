@@ -1062,6 +1062,7 @@
    "id": "eng_cav_losses",
    "grade": "B",
    "kind": "losses",
+   "count": "killed_captured",
    "desc": "English horse: ~700 men-at-arms killed (Walsingham) and ~500 held for ransom of ~2,000-2,500 => 0.35-0.75",
    "command": "eng_cav",
    "min": 0.35,
@@ -1110,6 +1111,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["eng_cav_losses"],
   "objective": 3,
   "position": 2,
   "event": 2,

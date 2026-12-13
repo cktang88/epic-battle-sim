@@ -1724,6 +1724,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["au_losses", "pr_losses"],
   "objective": 3,
   "position": 3,
   "event": 2,

@@ -6,6 +6,19 @@ components calibrated on the training battles (`scenarios/*.json`) generalise.
 **Keep this folder out of the tuning loop.** Do not read scenario details, bands or checkpoint names
 when changing the engine; the validator reports only mechanism-level findings.
 
+## Outcome ceilings
+
+An independent review froze `grading.outcome_checks` for all five scenarios before
+running or reviewing scores under the new rule. The selections use the existing
+historical ranges and the forces and period covered by each replay. One measure
+now excludes wounded men to match its source's count of deaths and prisoners.
+Where the sources give only an overall loss estimate, the comparison uses total
+casualties. The [same rule as the main suite](../docs/research/audit/outcome_checks.md)
+limits each run before averaging. Keep earlier scores separate and preserve these
+selections across engine comparisons.
+
+## Coverage
+
 | file | battle | why it is here |
 |---|---|---|
 | `scenarios/carrhae.json` | Carrhae, 53 BC | missile attrition by horse archers against a static square; feigned flight; cataphracts |

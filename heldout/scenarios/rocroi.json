@@ -2144,6 +2144,7 @@
   }
  ],
  "grading": {
+  "outcome_checks": ["sp_losses", "fr_losses"],
   "objective": 3,
   "position": 1,
   "event": 2,
