@@ -39,7 +39,15 @@ summarize_eval() {
     }'
 }
 
+apply_job_patch() {
+  # An empty path is an explicitly clean checkout. A named patch is required.
+  if [[ -z $1 ]]; then return 0; fi
+  if [[ ! -s $1 ]]; then echo "Missing or empty job patch: $1" >&2; return 1; fi
+  git apply "$1"
+}
+
 # Allow offline fixture checks without starting the pod worker.
+if [[ ${BASH_SOURCE[0]} != "$0" ]]; then return; fi
 if [[ $1 == --summarize ]]; then shift; summarize_eval "$@"; exit $?; fi
 
 Q=/workspace/q; W=/dev/shm/w; TGT=/root/tgt/shared; NCPU=$(nproc); JOBS=${JOBS:-1}
@@ -52,16 +60,17 @@ log() { echo "$(date +%T) $*" >> $Q/worker.log; }
 run_job() {   # $1 = job name (file in running/)
   local name=$1; . $Q/running/$name.job            # sets L H R (and optional PATCH, ENVF, SCEN, S0)
   log "start $L"
-  local key=$(echo "$H $( [ -n "$PATCH" ] && [ -s "$PATCH" ] && md5sum < "$PATCH")" | md5sum | cut -c1-16)
+  # Older workers could cache a clean build after a failed git apply.
+  local key=$(echo "checked $H $( [ -n "$PATCH" ] && [ -s "$PATCH" ] && md5sum < "$PATCH")" | md5sum | cut -c1-16)
   local BIN=/root/bincache/$key/battlesim tb=$(date +%s)
   # the worktree (sources only, in RAM) is still needed for scenarios/: a patch may change scenario data
   ( cd /root/ebs && flock /root/ebs.lock sh -c "git fetch -q origin; git worktree prune; rm -rf $W/$L; git worktree add -q -f --detach $W/$L $H" ) >> $Q/worker.log 2>&1
   cd $W/$L || { mv $Q/running/$name.job $Q/done/; return; }
-  [ -n "$PATCH" ] && [ -s "$PATCH" ] && git apply "$PATCH" >> $Q/worker.log 2>&1
   [ -n "$ENVF" ] && [ -s "$ENVF" ] && . "$ENVF"
   # one build at a time (shared target dir keeps dependencies compiled; /dev/shm is noexec on RunPod).
   # A/B base and variant differ only in BSIM_TUNE, so the second finds the binary cached.
-  if ! flock /root/build.lock sh -c "[ -x $BIN ] || { CARGO_TARGET_DIR=$TGT cargo build --release -q -p battlesim-cli && mkdir -p /root/bincache/$key && cp $TGT/release/battlesim $BIN.tmp && mv $BIN.tmp $BIN; }" >> $Q/worker.log 2>&1; then
+  if ! apply_job_patch "$PATCH" >> $Q/worker.log 2>&1 ||
+     ! flock /root/build.lock sh -c "[ -x $BIN ] || { CARGO_TARGET_DIR=$TGT cargo build --release -q -p battlesim-cli && mkdir -p /root/bincache/$key && cp $TGT/release/battlesim $BIN.tmp && mv $BIN.tmp $BIN; }" >> $Q/worker.log 2>&1; then
     echo "BUILD_FAILED see worker.log" > /workspace/res/$L.txt; log "BUILD_FAILED $L"
     cd /; rm -rf $W/$L; mv $Q/running/$name.job $Q/done/; return
   fi

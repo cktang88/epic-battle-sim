@@ -85,6 +85,60 @@ echo "  BATTLE FIDELITY (aspect-weighted closeness): 73.2%"
                         text + second.replace('BATTLE FIDELITY', 'WEIGHTED')):
             self.assertNotEqual(self.command(*args, stdin=invalid).returncode, 0)
 
+    def test_pod_patch_required_and_binary_terrain_preserved(self):
+        # Capture uploads in a local repository and skip retry delays.
+        pod = self.work / 'scripts/runpod'
+        pod.mkdir(parents=True)
+        for name in ('podsuite.sh', 'qworker.sh'):
+            shutil.copy(POD / name, pod / name)
+        self.script('scripts/runpod/pod.py', '''import os, shutil, sys
+if sys.argv[1] == '--put':
+    dest = sys.argv[3].split('.')[-1]
+    if dest == 'patch' and os.environ.get('FAIL_UPLOAD'):
+        sys.exit(1)
+    shutil.copyfile(sys.argv[2], dest)
+else:
+    print('queued')
+''')
+        self.script('sleep', '#!/bin/sh\nexit 0\n')
+        source, terrain = self.work / 'crates/source', self.work / 'scenarios/hill.u16'
+        for path in (source, terrain):
+            path.parent.mkdir()
+        source.write_text('original')
+        terrain.write_bytes(b'original\x00')
+
+        def git(*args):
+            subprocess.run(['git', *args], cwd=self.work, capture_output=True, check=True)
+
+        def submit(**env):
+            return self.command(pod / 'podsuite.sh', 'sample', PATH=f"{self.work}:{os.environ['PATH']}", **env)
+
+        def apply(patch):
+            return self.command('bash', '-c', 'source "$1"; apply_job_patch "$2"', 'test', pod / 'qworker.sh', patch)
+
+        git('init')
+        git('add', 'scripts', 'crates', 'scenarios')
+        git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.org', 'commit', '-m', 'base')
+        job = self.work / 'job'
+        self.assertEqual(submit().returncode, 0)
+        self.assertIn('PATCH=\n', job.read_text())
+        self.assertEqual(apply('').returncode, 0)
+        job.unlink()
+        source.write_text('changed')
+        terrain.write_bytes(b'new\x00elevation')
+        self.assertNotEqual(submit(FAIL_UPLOAD='1').returncode, 0)
+        self.assertFalse(job.exists())
+        self.assertEqual(submit().returncode, 0)
+        self.assertIn('PATCH=/workspace/q/sample.patch\n', job.read_text())
+        git('restore', 'crates', 'scenarios')
+        self.assertEqual(apply('patch').returncode, 0)
+        self.assertEqual(source.read_text(), 'changed')
+        self.assertEqual(terrain.read_bytes(), b'new\x00elevation')
+        self.assertNotEqual(apply('patch').returncode, 0)  # already applied
+        self.assertNotEqual(apply('missing.patch').returncode, 0)
+        (self.work / 'empty.patch').touch()
+        self.assertNotEqual(apply('empty.patch').returncode, 0)
+
     def mock_pod(self):
         # Only these local files are reachable from the copied shell scripts.
         for name in ('podget.sh', 'podwait.sh', 'podab.sh', 'paired_scores.py'):

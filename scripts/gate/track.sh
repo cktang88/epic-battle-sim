@@ -8,5 +8,5 @@ git -C $R fetch -q origin main; SHA=$(git -C $R rev-parse --short origin/main)
 git -C $W/src checkout -q --detach $SHA
 (cd $W/src && CARGO_TARGET_DIR=$W/tgt cargo build --release -q -p battlesim-cli)
 cd $W/src; SC=$(ls scenarios/*.json)
-$W/tgt/release/battlesim eval $SC --runs $N --seed0 0 --json > $W/$SHA.json 2>/dev/null
+BSIM_TUNE= $W/tgt/release/battlesim eval $SC --runs $N --seed0 0 --json > $W/$SHA.json 2>/dev/null
 python3 "$R/scripts/gate/track.py" "$W/$SHA.json" "$SHA" "$N" "$R/docs/research/audit/fidelity_log.md"
