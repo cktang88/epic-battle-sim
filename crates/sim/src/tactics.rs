@@ -4443,6 +4443,26 @@ impl World {
             }
         });
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
+        // Do not abandon an open charge to wait behind a friendly line
+        // merely because that line's opponent is now a little nearer.
+        if let (Some((near, d)), Some(old)) = (tgt, e.charge) {
+            if near != old && self.tun.charge_screen_k > 0.0 && kind == Kind::Infantry
+                && e.act == Act::Charging && e.mode == Mode::Attack && e.style == AttackStyle::Shock
+                && !e.seek_flanks && self.cmds[e.cmd].doctrine.relief != Some(true)
+                && d > 2.5 && d < 1.5 * self.tun.inf_charge_dist && e.contacts.is_empty()
+                && self.els[near as usize].charge != Some(i as u32)
+                && self.els[old as usize].fighting()
+            {
+                let ahead = self.els[old as usize].pos - e.pos;
+                let gap = self.obbs[i].gap(&self.obbs[old as usize]).max(0.0);
+                if gap < self.tun.inf_charge_dist && ahead.dot(V2::from_bearing(e.facing)) > 0.0
+                    && self.screening_friend(i, near as usize).is_some()
+                    && self.screening_friend(i, old as usize).is_none()
+                {
+                    tgt = pick(Some((old, gap))).or(tgt);
+                }
+            }
+        }
         // (seize_k) on its objective with nobody in sight: the enemy still holding it, unseen
         // (a body that went on from its place at an unseen enemy keeps going at it while its
         // objective is the same, within its engagement reach of it: else, once 15 m on, it lost the enemy it could not see, marched

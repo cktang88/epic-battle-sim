@@ -127,3 +127,37 @@ fn a_fight_ahead_a_named_foe_and_an_unengaged_enemy_still_matter() {
     assert!(free.els[2].contacts.is_empty());
     assert_eq!(free.els[0].eng_tgt, Some(2));
 }
+
+#[test]
+fn finish_an_open_charge_when_the_nearer_enemy_is_screened() {
+    use battlesim::world::{Act, MState};
+    use serde_json::json;
+    for case in ["clear", "blocked", "routing", "threat"] {
+        let mut spec: serde_json::Value = serde_json::from_str(&scenario()).unwrap();
+        let cmds = spec["oob"].as_array_mut().unwrap();
+        cmds[0]["initial"]["target"] = json!([1000, 1200]);
+        cmds[1]["units"][0]["at"] = json!([if case == "blocked" { 1004 } else { 1038 }, 1455]);
+        cmds[2]["units"][0]["at"] = json!([1040, 1430]);
+        let mut open = cmds[2].clone();
+        open["id"] = json!("open");
+        open["units"][0]["name"] = json!("open");
+        open["units"][0]["at"] = json!([980, 1415]);
+        cmds.push(open);
+        let mut w = battlesim::World::from_json(&spec.to_string()).unwrap();
+        w.execute_orders();
+        w.els[0].act = Act::Charging;
+        w.els[0].charge = Some(3);
+        w.els[0].eng_tgt = Some(3);
+        if case == "routing" {
+            w.els[3].state = MState::Routing;
+        }
+        if case == "threat" {
+            w.els[2].charge = Some(0);
+        }
+        w.rebuild_grid();
+        w.perceive();
+        assert_eq!(w.els[0].front_enemy.unwrap().0, 2);
+        w.decide();
+        assert_eq!(w.els[0].charge == Some(3), case == "clear", "{case}: {:?}", w.els[0].act);
+    }
+}
