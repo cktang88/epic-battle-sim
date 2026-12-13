@@ -17,7 +17,7 @@ if [ -n "$SCEN" ]; then
   SCEN=${S2# }
 fi
 # 4 seeds per job by default policy; more seeds only through podab.sh's staged extension
-if [ "$R" -gt 4 ] && [ -z "$POD_ALLOW_RUNS" ]; then echo "note: runs capped at 4 (use podab.sh to extend unclear results)" >&2; R=4; fi
+if [ "$R" -gt 4 ] && [ -z "$POD_ALLOW_RUNS" ]; then echo "Runs capped at 4. Use POD_AB_SEEDS with podab.sh for more seeds." >&2; R=4; fi
 H=$(git rev-parse HEAD)
 P="$here/pod.py"
 # uploads fail now and then under load: retry with backoff
@@ -32,8 +32,10 @@ if [ -n "$ENVX" ]; then printf 'export %s=%q\n' "${ENVX%%=*}" "${ENVX#*=}" > "$T
 python3 "$P" "mkdir -p /workspace/q/pending; rm -f /workspace/res/$L.txt /workspace/q/pending/*_$L.job" 30 >/dev/null
 [ -s "$TMPD/d.patch" ] && put "$TMPD/d.patch" /workspace/q/$L.patch || python3 "$P" "rm -f /workspace/q/$L.patch" 20 >/dev/null
 put "$TMPD/env.sh" /workspace/q/$L.env
-# upload beside it and rename: a running bash keeps reading its old copy (rewriting in place corrupts it)
-put "$here/qworker.sh" /workspace/q/qworker.sh.new && python3 "$P" "cmp -s /workspace/q/qworker.sh.new /workspace/qworker.sh || mv /workspace/q/qworker.sh.new /workspace/qworker.sh" 20 >/dev/null || true
+# Upload beside it and rename. A running shell keeps its old copy until
+# restart. Do not enqueue a job if the versioned worker failed to upload.
+put "$here/qworker.sh" /workspace/q/qworker.sh.new
+python3 "$P" "cmp -s /workspace/q/qworker.sh.new /workspace/qworker.sh || mv /workspace/q/qworker.sh.new /workspace/qworker.sh" 20 >/dev/null
 put "$TMPD/job" "/workspace/q/pending/$(date +%s%N)_$L.job"
 python3 "$P" "pgrep -f qworker.sh >/dev/null || (nohup bash /workspace/qworker.sh > /dev/null 2>&1 &); echo queued" 30 | grep -o queued | head -1
 echo "queued $L"

@@ -3,6 +3,45 @@
 # (written by podsuite.sh). Up to JOBS jobs run at once (default 1: one job already fills every core), each: worktree at its commit + patch, build (cached
 # per commit+patch), eval of every scenario, results to /workspace/res/<label>.txt. Start once:
 # nohup bash qworker.sh &  (podsuite.sh starts it if it is not running). Log: /workspace/q/worker.log
+
+# Keep the full reports and publish a compact result only for a complete
+# suite. eval prints the input scenarios in order, including the test cases.
+summarize_eval() {
+  local full=$1 runs=$2 seed0=$3
+  shift 3
+  awk -v d="$full" -v runs="$runs" -v seed0="$seed0" -v inputs="$*" '
+    BEGIN { n=split(inputs, paths, " ") }
+    /^=== SUITE/ { f=""; next }
+    /^=== eval / {
+      i++
+      name=paths[i]; sub(/^scenarios\//, "", name)
+      stem=name; sub(/^.*\//, "", stem); sub(/[.]json$/, "", stem)
+      if (i > n || $3 != runs || $NF != "[" stem "]" || seen[name]++) exit 1
+      key[i]=name; gsub(/\//, "_", name); f=d "/" name ".txt"
+    }
+    f {
+      print > f
+      if ($1 == "scoring" && $2 == "version:") {
+        if (versions[i]++ || $3 !~ /^historical-v[0-9]+([.][0-9]+)*$/ || (version && version != $3)) exit 1
+        version=$3
+      }
+      if ($1 == "BATTLE" && $2 == "FIDELITY") {
+        if (scores[i]++ || $NF !~ /^[0-9]+([.][0-9]+)?%$/) exit 1
+        sub(/%$/, "", $NF); if (0+$NF > 100) exit 1
+        value[i]=$NF
+      }
+    }
+    END {
+      if (!n || i != n) exit 1
+      for (j=1; j<=n; j++) if (versions[j] != 1 || scores[j] != 1) exit 1
+      print "# scoring_version", version, "seed0", seed0, "runs", runs, "scenarios", n
+      for (j=1; j<=n; j++) print key[j], value[j]
+    }'
+}
+
+# Allow offline fixture checks without starting the pod worker.
+if [[ $1 == --summarize ]]; then shift; summarize_eval "$@"; exit $?; fi
+
 Q=/workspace/q; W=/dev/shm/w; TGT=/root/tgt/shared; NCPU=$(nproc); JOBS=${JOBS:-1}
 mkdir -p $Q/pending $Q/running $Q/done /workspace/res $W /root/bincache
 export PATH=$HOME/.cargo/bin:$PATH
@@ -30,18 +69,15 @@ run_job() {   # $1 = job name (file in running/)
   rm -rf /workspace/res/$L.full; mkdir -p /workspace/res/$L.full; export FULLD=/workspace/res/$L.full BIN
   # one process for the whole suite: every (scenario, seed) run shares one rayon pool (battlesim eval with several
   # scenarios), so all cores stay busy until the last run; the output is split back into one file per scenario
-  local list=$(ls ${SCEN:-scenarios/*.json scenarios/tests/*.json})
+  local -a scenarios=( ${SCEN:-scenarios/*.json scenarios/tests/*.json} )
   export RAYON_NUM_THREADS=$NCPU
-  nice $BIN eval $list --runs $R --seed0 ${S0:-0} 2>/dev/null | awk -v d=$FULLD '/^=== SUITE/{f=""} /^=== eval /{f=$NF; gsub(/[][]/,"",f)} f{print > (d "/" f ".txt")}'
-  for x in $list; do k=$(basename $x .json); o=$FULLD/$(echo $x | sed 's|scenarios/||; s|/|_|g' | sed 's|\.json$||')
-    [ -f $FULLD/$k.txt ] && [ $FULLD/$k.txt != $o.json.txt ] && mv $FULLD/$k.txt $o.json.txt
-    # Use the final score for both legacy and outcome-limited reports.
-    awk -v scenario="$x" '$1 == "BATTLE" && $2 == "FIDELITY" && $NF ~ /^[0-9]+([.][0-9]+)?%$/ {
-      sub(/%$/, "", $NF)
-      print scenario, $NF
-      exit
-    }' "$o.json.txt" 2>/dev/null
-  done | sed 's|scenarios/||' | sort > /workspace/res/$L.tmp
+  if ! (set -o pipefail
+    nice "$BIN" eval "${scenarios[@]}" --runs "$R" --seed0 "${S0:-0}" 2>> "$Q/worker.log" |
+      summarize_eval "$FULLD" "$R" "${S0:-0}" "${scenarios[@]}" > "/workspace/res/$L.tmp"
+  ); then
+    echo "EVAL_FAILED see worker.log" > "/workspace/res/$L.tmp"
+    log "EVAL_FAILED $L"
+  fi
   mv /workspace/res/$L.tmp /workspace/res/$L.txt
   cd /; rm -rf $W/$L; ( cd /root/ebs && flock /root/ebs.lock git worktree prune )
   mv $Q/running/$name.job $Q/done/

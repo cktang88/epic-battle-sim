@@ -141,6 +141,8 @@ def gate(out, evaluate=None):
                 for name, row in rows.items():
                     if row['scoring_version'] != first[name]['scoring_version']:
                         raise ValueError('scoring_version differs between chunks')
+                    if set(row.get('outcome_checks', ())) != set(first[name].get('outcome_checks', ())):
+                        raise ValueError('outcome_checks differ between chunks')
                     pair = [(first[name], RUNS), (row, RUNS)]
                     fidelity_report.group_rows(pair, 'aspects', 'aspect', fidelity_report.ASPECT_FIELDS)
                     fidelity_report.group_rows(pair, 'checkpoints', 'id', fidelity_report.CHECK_FIELDS)
@@ -159,7 +161,8 @@ def gate(out, evaluate=None):
     detail = fidelity_report.compare_section(base, variant, 'Gate variant against defaults')
     before = mean(b['fidelity'] for b in base.values())
     after = mean(b['fidelity'] for b in variant.values())
-    summary = (f'{len(OFFSETS)} paired chunks ({len(OFFSETS) * RUNS} seeds), {len(base)} battles\n'
+    version = next(iter(base.values()))['scoring_version']
+    summary = (f'{len(OFFSETS)} paired chunks ({len(OFFSETS) * RUNS} seeds), {len(base)} battles ({version})\n'
                f'  SUM {(after - before) * len(base):+.3f}   mean {before:.3f} -> {after:.3f}')
     return f'{summary}\n\n{detail}'
 
