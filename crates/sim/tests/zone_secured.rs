@@ -114,3 +114,45 @@ fn invalid_zone_command_and_fraction_are_rejected_even_inside_a_nested_condition
         assert!(err.contains("zone_secured"), "{err}");
     }
 }
+
+#[test]
+fn historical_control_requires_troops_even_when_the_map_keeps_its_flag() {
+    let mut s = setup();
+    s["checkpoints"] = json!([
+        {"kind":"zone_held","id":"hill","zone":"hill","side":"a","at":"09:00"}
+    ]);
+    for occupants in ["absent", "contested", "present"] {
+        let mut w = World::from_json(&s.to_string()).unwrap();
+        let ally = unit(&w, "ally");
+        let enemy = unit(&w, "enemy");
+        if occupants == "absent" {
+            w.els[ally].pos.x = 1100.;
+        } else if occupants == "contested" {
+            w.els[enemy].pos.x = 850.;
+            w.els[enemy].men = 200.; // exactly 75% of occupants belong to A
+        }
+        w.step();
+        assert_eq!(w.zones[0].owner, 0);
+        let result = &w.evaluate()[0];
+        assert_eq!(result.pass, occupants == "present");
+        assert_eq!(result.closeness(), if occupants == "present" { 1.0 } else { 0.0 });
+    }
+}
+
+#[test]
+fn time_on_the_ground_is_credited_in_proportion_to_required_coverage() {
+    let mut s = setup();
+    s["checkpoints"] = json!([
+        {"kind":"zone_held","id":"hold","zone":"hill","side":"a","from":"09:00","to":"09:03"},
+        {"kind":"zone_held","id":"deny","zone":"hill","side":"a","never":true,"from":"09:00","to":"09:03"},
+        {"kind":"zone_held","id":"missing","zone":"hill","side":"a","from":"09:04","to":"09:05"}
+    ]);
+    let mut w = World::from_json(&s.to_string()).unwrap();
+    w.hist.t = vec![0., 60., 120., 180.];
+    w.hist.zone_owner[0] = vec![0, -1, 1, -1];
+    let results = w.evaluate();
+    assert!(results.iter().all(|c| !c.pass));
+    assert!((results[0].closeness() - 0.25 / 0.95).abs() < 1e-5);
+    assert!((results[1].closeness() - 0.75).abs() < 1e-5);
+    assert_eq!(results[2].closeness(), 0.);
+}

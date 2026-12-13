@@ -1362,6 +1362,11 @@ impl World {
                 return Err(format!("grading.outcome_checks: '{id}' needs a positive aspect weight"));
             }
         }
+        // Validate legacy winner declarations above, then keep them out of
+        // the evidence entirely. Even a zero-point check inside an aspect
+        // could change its budget, pass rate or the weight of other checks.
+        // The result remains available in RunSummary and the event log.
+        w.checkpoints.retain(|cp| !matches!(cp.test, CheckTest::Winner { .. }));
         w.hist.pending_counts.sort_by(|a, b| b.total_cmp(a));
         if w.tun.spawn_fit_k > 0.0 {
             w.fit_spawn_frontage();

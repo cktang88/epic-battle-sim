@@ -347,7 +347,9 @@ impl World {
             }
         }
         for z in 0..self.zones.len() {
-            let o = self.zones[z].owner;
+            // A map flag persists after the last troops leave. Historical
+            // control requires fighting troops at this observation.
+            let o = self.current_control(&self.zones[z]).map_or(-1, |side| side as i8);
             self.hist.zone_owner[z].push(o);
         }
         for s in 0..self.sides.len() {
@@ -514,10 +516,8 @@ impl World {
                 _ => None,
             };
             let (pass, value) = match &cp.test {
-                CheckTest::Winner { side } => {
-                    let si = self.side_idx(side);
-                    (si.is_some() && self.winner.map(|w| w as usize) == si, self.winner.map(|w| w as f32).unwrap_or(-1.0))
-                }
+                // Legacy scenario metadata, already filtered at world creation.
+                CheckTest::Winner { .. } => continue,
                 CheckTest::ZoneHeld { zone, side, at, from, to, never } => {
                     let zi = self.zones.iter().position(|z| &z.id == zone);
                     let si = self.side_idx(side).map(|s| s as i8);
@@ -855,7 +855,7 @@ impl World {
     ///   twice the maximum (or half the minimum) is 1;
     /// - events in a time window: minutes outside the window / 30, so half an hour early or late is
     ///   1. An expected event that never happens earns zero credit.
-    /// - categorical winner or missing location: no credit. Other yes/no misses: 1.
+    /// - missed point control or missing location: no credit. Other yes/no misses: 1.
     /// A run's closeness to history on a checkpoint is 2^-err.
     fn check_err(&self, test: &CheckTest, value: f32) -> f32 {
         let tparse = |s: &Option<String>, d: f32| s.as_ref().map(|x| self.parse_t(x)).unwrap_or(d);
@@ -902,6 +902,17 @@ impl World {
             CheckTest::Losses { min, max, .. } | CheckTest::LossRatio { min, max, .. } => band(value, min, max),
             CheckTest::Routs { from, to, never, .. } | CheckTest::Contact { from, to, never, .. } | CheckTest::ArmyBreaks { from, to, never, .. } | CheckTest::LeaderKilled { from, to, never, .. } => window(value, from, to, *never),
             CheckTest::Winner { .. } | CheckTest::SimultaneousContacts { .. } => NO_CREDIT,
+            // Never award half credit merely for having an ownership flag.
+            // For intervals, measure the share of the required observations.
+            CheckTest::ZoneHeld { at, from, to, never, .. } => {
+                if at.is_some() || value < 0.0 || (!*never && from.is_none() && to.is_none()) {
+                    NO_CREDIT
+                } else if *never {
+                    band(1.0 - value, &Some(1.0), &None)
+                } else {
+                    band(value, &Some(0.95), &None)
+                }
+            }
             CheckTest::Position { tol, relation, .. } => {
                 if value < 0.0 { NO_CREDIT }
                 else if relation.is_some() { 0.5 * (value / tol) * (value / tol) / std::f32::consts::LN_2 }
