@@ -411,3 +411,49 @@ fn a_refresh_preserves_the_return_station_but_a_new_order_replaces_it() {
     assert_eq!(w.els[away].mode, Mode::Withdraw);
     assert_eq!(w.els[away].goal, point);
 }
+
+#[test]
+fn pursuit_stays_with_reachable_fugitives_at_the_same_exit() {
+    let (mut w, _, p, r) = chase();
+    let side = w.els[r].side;
+    let other = w.cmds[w.cmd_ix["ehorse"]].elements[1];
+    let foot = &w.cmds[w.cmd_ix["efoot"]].elements;
+    let (early, late) = (foot[0], foot[1]);
+    // Riders travelling at 3 m/s follow the quarry off at t=100.
+    // The earlier foot has a 100 m head start and needs 50 s to catch.
+    w.off_pur.push((p as u32, r as u32, 3., 3., 100., 1000.));
+    for (j, lateral, left) in [(r, 0., 100.), (other, 200., 100.), (early, 10., 0.), (late, 0., 200.)] {
+        let e = &mut w.els[j];
+        e.pos.x = w.terrain.width;
+        e.pos.y = 1000. + lateral;
+        e.present = false;
+        e.state = MState::Gone;
+        e.men = 0.;
+        e.dispersed = 200.;
+        w.off_pool.push((j as u32, side, 200., 1., left));
+    }
+    // One long step spanning the intercept must allocate the same time
+    // before the second group is reached as separate short steps.
+    w.t = 151.;
+    w.offmap_pursuit(51.);
+    assert!((w.els[r].dispersed - 99.).abs() < 0.001);
+    assert!((w.els[early].dispersed - 199.).abs() < 0.001);
+    // Multiple riders must not overdraw the same stream or switch to
+    // unrelated fugitives when the original quarry runs out.
+    let second = w.cmds[w.cmd_ix["whorse"]].elements[1];
+    w.off_pur.push((second as u32, r as u32, 3., 3., 151., 1000.));
+    w.t = 500.;
+    w.offmap_pursuit(349.);
+    for j in [r, early] {
+        let e = &w.els[j];
+        assert_eq!(e.dispersed, 0.);
+        assert!((e.killed + e.wounded + e.captured - 200.).abs() < 0.001);
+    }
+    w.t = 1000.;
+    w.offmap_pursuit(500.);
+    for j in [other, late] {
+        let e = &w.els[j];
+        assert_eq!(e.dispersed, 200.);
+        assert_eq!(e.killed + e.wounded + e.captured, 0.);
+    }
+}

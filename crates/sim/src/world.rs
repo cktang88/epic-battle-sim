@@ -894,11 +894,11 @@ pub struct World {
     /// kill fraction override for the casualties being applied (<0 = cause default)
     pub kill_over: f32,
     /// (offmap_pool_k) fugitives who have run off the map, still in flight: (body, side, men, their
-    /// sustained pace over the ground they left by, m/s)
-    pub off_pool: Vec<(u32, u8, f32, f32)>,
-    /// (offmap_pool_k) bodies riding down the off-map stream of a side: (body, side hunted,
+    /// sustained pace over the ground they left by, m/s, exit time)
+    pub off_pool: Vec<(u32, u8, f32, f32, f32)>,
+    /// (offmap_pool_k) bodies following a local stream: (pursuer, quarry at exit,
     /// fugitives it cuts down per second when among them, its sustained pace, from, until)
-    pub off_pur: Vec<(u32, u8, f32, f32, f32, f32)>,
+    pub off_pur: Vec<(u32, u32, f32, f32, f32, f32)>,
     /// (recall_k) per side: one of its formed bodies is still fighting (in hand contact or in a lull
     /// of it), so the battle is not over for the enemy's pursuers
     pub fight_on: Vec<bool>,

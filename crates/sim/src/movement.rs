@@ -1360,7 +1360,7 @@ impl World {
     }
 
     /// (offmap_pool_k) The pursuit of the fugitives who have left the map, over `secs`: every body
-    /// riding down a side's stream cuts down its fugitives at its own pursuit rate, spread over the
+    /// riding down a local stream cuts down its fugitives at its own pursuit rate, spread over the
     /// stream's bodies by their numbers, each body's share at the catch of the pair (1 - v_fugitive /
     /// v_pursuer at the sustained paces over the ground they left by: horse chasing foot catches
     /// most, foot chasing foot at the same walk catches none). The losses are booked to each
@@ -1372,21 +1372,51 @@ impl World {
         }
         let (t0, t1) = (self.t - secs, self.t);
         let mut cut: Vec<f32> = vec![0.0; self.off_pool.len()];
-        for &(_, side, rate, v_p, from, until) in &self.off_pur {
-            let span = (t1.min(until) - t0.max(from)).max(0.0);
-            if span <= 0.0 {
+        let edge = |at: V2| V2::new(at.x.clamp(0.0, self.terrain.width), at.y.clamp(0.0, self.terrain.height));
+        let mut reached = Vec::with_capacity(self.off_pool.len());
+        for &(_, quarry, rate, v_p, from, until) in &self.off_pur {
+            if t1 <= from || t0 >= until {
                 continue;
             }
-            let men: f32 = self.off_pool.iter().filter(|f| f.1 == side).map(|f| f.2).sum();
-            if men < 1.0 {
-                continue;
-            }
-            for (k, f) in self.off_pool.iter().enumerate() {
-                if f.1 != side || f.2 <= 0.0 {
+            // Gone bodies retain their exit positions. Follow the stream at
+            // this exit even after the original quarry is exhausted. Troops
+            // on a different route cannot share losses or dilute this rate.
+            let origin = &self.els[quarry as usize];
+            reached.clear();
+            let end = t1.min(until);
+            for (k, &(r, side, men, v_f, left)) in self.off_pool.iter().enumerate() {
+                let closing = v_p - v_f;
+                if side != origin.side || men <= 0.0 || closing <= 0.0 {
                     continue;
                 }
-                let catch = (1.0 - f.3 / v_p.max(0.3)).clamp(0.0, 1.0);
-                cut[k] += rate * span * catch * f.2 / men;
+                let lateral = edge(origin.pos).dist(edge(self.els[r as usize].pos));
+                if lateral >= crate::tactics::LOCAL_PURSUIT_M {
+                    continue;
+                }
+                // A later body can join while the riders are still local.
+                // An earlier one has a head start the riders must close.
+                if (left - from) * v_p >= crate::tactics::LOCAL_PURSUIT_M {
+                    continue;
+                }
+                let intercept = from + (from - left).max(0.0) * v_f / closing;
+                let start = t0.max(intercept).max(left);
+                if start < end {
+                    reached.push((start, k, men, closing / v_p));
+                }
+            }
+            // A new arrival must not dilute losses before it is reached.
+            // This matters particularly for the longer steps after finish.
+            reached.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            let mut total = 0.0;
+            for (n, &(start, _, men, _)) in reached.iter().enumerate() {
+                total += men;
+                let next = reached.get(n + 1).map_or(end, |r| r.0);
+                if next > start {
+                    let share = rate * (next - start) / total;
+                    for &(_, k, size, catch) in &reached[..=n] {
+                        cut[k] += share * catch * size;
+                    }
+                }
             }
         }
         let capture = self.tun.capture_frac * match self.era {
@@ -1395,7 +1425,7 @@ impl World {
             _ => 1.0,
         };
         for (k, c) in cut.into_iter().enumerate() {
-            let (r, side, men, _) = self.off_pool[k];
+            let (r, side, men, _, _) = self.off_pool[k];
             let c = c.min(men);
             if c <= 0.0 {
                 continue;
@@ -1415,7 +1445,7 @@ impl World {
     fn flee_off_pursuit(&mut self, r: usize) {
         if self.tun.offmap_pool_k > 0.0 && self.els[r].men > 0.0 {
             let v_f = self.offmap_pace(r, self.els[r].pos);
-            self.off_pool.push((r as u32, self.els[r].side, self.els[r].men, v_f));
+            self.off_pool.push((r as u32, self.els[r].side, self.els[r].men, v_f, self.t));
         }
         let v_r = self.els[r].vel.len().max(0.5);
         // Army pursuit can select a fugitive anywhere in sight. Only a
@@ -1470,8 +1500,7 @@ impl World {
                 1.0
             };
             if self.tun.offmap_pool_k > 0.0 {
-                // (offmap_pool_k) it rides down the whole stream of r's side that is off the map, not
-                // r alone, from when it has come up with them until its pursuit ends
+                // (offmap_pool_k) the quarry identifies the local stream at the exit.
                 let rate = self.pursuit_cas(p, r, 1) / self.dt;
                 let v_p = self.offmap_pace(p, self.els[r].pos);
                 let t0 = self.t;
@@ -1479,7 +1508,7 @@ impl World {
                 if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
                     eprintln!("off-map pursuer t={:.0} {} -> side {} stream (via {}) rate={:.2}/s v={:.2} for {:.0}s", self.t, self.els[p].name, side, self.els[r].name, rate, v_p, t_off);
                 }
-                self.off_pur.push((p as u32, side, rate, v_p, t0, self.t + t_off));
+                self.off_pur.push((p as u32, r as u32, rate, v_p, t0, self.t + t_off));
             } else {
                 let cas = (self.pursuit_cas(p, r, 1) / self.dt * t_off * catch).min(self.els[r].men);
                 if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {

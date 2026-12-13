@@ -2098,9 +2098,9 @@ pub struct Tuning {
     /// Default 1 (C6, 2026-12-09): a bug fix, R was counted in its own relief's way; 15 x 2 identical on every
     /// battle (no relief decision turned on it at seeds 1-2).
     pub relief_pass_k: f32,
-    /// (offmap_pool_k) 1 = fugitives who run off the map join their side's off-map stream, and a body
-    /// that follows fugitives off the map (flee_off_pursuit) rides down that whole stream -- the
-    /// bodies of the side that went before and those that come after -- at its own pursuit rate
+    /// (offmap_pool_k) 1 = fugitives who run off the map can be caught by a local pursuit.
+    /// A body following them (flee_off_pursuit) pursues only reachable fugitives
+    /// near the same exit, accounting for their head start, at its own pursuit rate
     /// until its pursuit ends (its limit, or dark for the pursuit of a beaten army), each fugitive
     /// body's share caught at the sustained paces over the ground (movement.rs offmap_pursuit).
     /// The beaten army's dead fell in the flight (Krentz, GRBS 26, 1985, p. 18-20: losers 10-20%,
