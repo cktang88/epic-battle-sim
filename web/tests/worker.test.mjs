@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { NodeWorker } from './node-worker.mjs';
+import { assertFlankOrder, legionScenario } from './second-front-fixture.mjs';
 import { connect } from '../engine.js';
 import { PlaybackClock } from '../playback.js';
 
@@ -19,7 +20,7 @@ test('module worker delivers the same ticks and zoom snapshots as local WASM', {
   t.after(() => worker.close());
   assert.ok(!worker.wasm, 'test requires an actual worker');
   const local = await connect(module, true);
-  const src = await readFile(new URL('../../scenarios/tests/hoplite_vs_sparabara.json', import.meta.url), 'utf8');
+  const src = await readFile(legionScenario, 'utf8');
   const load = { src, dem: new Uint8Array(), seed: 1, budget: 80000 };
   const start = await worker.request({ load });
   assert.deepEqual(start, local.request({ load }));
@@ -41,7 +42,7 @@ test('module worker delivers the same ticks and zoom snapshots as local WASM', {
   const skipCommand = { skip: 600, summary: true, selected: 0, figures: true, fallenFrom: 0 };
   const jumped = await worker.request(skipCommand);
   assert.deepEqual(jumped, local.request(skipCommand));
-  assert.ok(jumped.events.length);
+  assertFlankOrder(jumped.events);
   assert.equal(jumped.t, time + 600);
   const paused = await worker.request({ figures: true, fallenFrom: jumped.fallen.length / 3 });
   assert.deepEqual(paused.events, []);

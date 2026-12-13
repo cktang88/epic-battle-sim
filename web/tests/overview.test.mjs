@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { assertFlankOrder, legionScenario } from './second-front-fixture.mjs';
 
 const wasm = process.env.WASM_PATH || new URL('../battlesim.wasm', import.meta.url);
 const skip = !process.env.WASM_PATH && !existsSync(wasm) && 'Build web/battlesim.wasm first';
 
 test('switching figure detail preserves the battle, events, losses and dot owners', { skip }, async () => {
   const module = await WebAssembly.compile(await readFile(wasm));
-  const scenario = await readFile(new URL('../../scenarios/tests/hoplite_vs_sparabara.json', import.meta.url));
+  const scenario = await readFile(legionScenario);
   async function start() {
     const { exports: w } = await WebAssembly.instantiate(module);
     const ptr = w.input_alloc(scenario.length);
@@ -28,15 +29,15 @@ test('switching figure detail preserves the battle, events, losses and dot owner
   const owners = w => copy(w, w.render_dot_els(), w.render_dots_len() / 6);
   const dots = w => copy(w, w.render_dots(), w.render_dots_len());
   const initialY = elements(mixed)[1];
-  let delivered = 0;
+  const delivered = [];
 
   // First zoom in while paused, then return to detail directly by advancing.
-  for (const [count, figures, reveal] of [[2, true, true], [100, false, false], [40, false, true],
+  for (const [count, figures, reveal] of [[2, true, true], [200, false, false], [40, false, true],
     [3, true, true], [45, false, false], [2, true, true]]) {
     assert.equal(mixed.sim_ticks(count, figures), detail.sim_ticks(count, true));
     const batch = events(mixed);
     assert.equal(batch, events(detail));
-    delivered += JSON.parse(batch).length;
+    delivered.push(...JSON.parse(batch));
     assert.deepEqual(elements(mixed), elements(detail));
     assert.deepEqual(lattice(mixed), lattice(detail));
     assert.equal(mixed.render_fallen_len(), detail.render_fallen_len());
@@ -52,5 +53,5 @@ test('switching figure detail preserves the battle, events, losses and dot owner
       assert.ok(Math.abs(visible[1] - y) < Math.abs(visible[1] - initialY), 'stale survivor after zoom');
     }
   }
-  assert.ok(delivered > 0, 'fixture emitted no events');
+  assertFlankOrder(delivered);
 });
