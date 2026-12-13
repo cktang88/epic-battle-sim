@@ -79,6 +79,7 @@ fn an_omitted_instruction_allows_a_follow_up_and_an_express_order_overrides_neve
             assert_eq!(w.els[0].act, Act::Pursuing);
             assert_eq!(w.els[0].charge, Some(1));
             assert_eq!(w.els[0].pursue_origin, start);
+            assert_eq!(w.els[0].pursue_ok, policy == "limited" || permission == Some(true));
         }
     }
     let mut w = charge(true, "limited", None);

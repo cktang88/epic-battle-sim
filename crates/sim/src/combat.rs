@@ -2084,8 +2084,16 @@ impl World {
             e.act = if !e.via.is_empty() || e.pos.dist(e.goal) > 3.0 { Act::Moving } else { Act::Idle };
             return;
         }
-        self.els[i].act = Act::Pursuing;
-        self.els[i].pursue_origin = self.els[i].pos;
+        // The same limited follow-up is authorized whether the opponent
+        // broke during contact or just before it. Otherwise this branch
+        // treats an ordered pursuit as disobedience, with the longer chase
+        // and an extra cohesion penalty on recall.
+        let e = &mut self.els[i];
+        if matches!(self.cmds[e.cmd].doctrine.pursuit, Some(crate::scenario::PursuitPolicy::Limited)) {
+            e.pursue_ok = true;
+        }
+        e.act = Act::Pursuing;
+        e.pursue_origin = e.pos;
     }
 
     /// Push segments of element ti near world point p (attacker of width w) back by `amount` metres.
