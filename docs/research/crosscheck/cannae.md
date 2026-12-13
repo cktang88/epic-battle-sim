@@ -1,5 +1,7 @@
 # Cannae (216 BC): scenario cross-check
 
+> **Superseded loss comparison.** This early review mixes field casualties with later camp surrenders. The [current grading reference](../grading/cannae.md#field-losses-and-the-camps) excludes the garrison and later surrenders. Its field prisoner band is 5.0–7.1% of 64,110. The proposed increases below are obsolete.
+
 Scope: `scenarios/cannae.json` against the Wikipedia article "Battle of Cannae" (fetched this session) and the primary-source figures that article quotes (Polybius, Livy). Only Wikipedia was fetched here. Primary-source values are as Wikipedia reports them, not read from Polybius or Livy directly, and should be checked against the texts before the grading block is changed.
 
 Denominators used below:

@@ -43,7 +43,7 @@ Note: losses and leaders are weighted together against the sim's own strength, n
 
 **Ready-to-paste:**
 ```json
-{"grading": {"objective": 3, "position": 2, "event": 1, "losses": 2, "leaders": 2, "note": "Both sources agree on Hannibal's enclosure and the destruction of the Roman army; positions are relative and clock times are design estimates, so event weight is lowest."}}
+{"grading": {"outcome_checks": ["rom_killed_livy", "rom_losses"], "objective": 3, "position": 2, "event": 1, "losses": 2, "leaders": 2, "note": "Both sources agree on Hannibal's enclosure and the destruction of the Roman army; positions are relative and clock times are design estimates, so event weight is lowest."}}
 ```
 
 ---
@@ -158,7 +158,7 @@ Ratio check (`ratio`, 5-15): Livy 48,200 / 8,000 = 6.0; Polybius 70,000 / 5,700 
 ## 5. Ready-to-paste grading
 
 ```json
-{"grading": {"objective": 3, "position": 2, "event": 1, "losses": 2, "leaders": 2, "note": "Both sources agree on Hannibal's enclosure and the destruction of the Roman army; positions are relative and clock times are design estimates, so event weight is lowest."}}
+{"grading": {"outcome_checks": ["rom_killed_livy", "rom_losses"], "objective": 3, "position": 2, "event": 1, "losses": 2, "leaders": 2, "note": "Both sources agree on Hannibal's enclosure and the destruction of the Roman army; positions are relative and clock times are design estimates, so event weight is lowest."}}
 ```
 
 ---

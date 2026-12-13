@@ -1,5 +1,7 @@
 # Battle Research: Cannae (216 BC) and Hastings (1066)
 
+> **Cannae update.** The [current grading reference](../grading/cannae.md#field-losses-and-the-camps) supersedes this early reconstruction's loss targets and escape routes. Polybius places the roughly 10,000 prisoners outside the field battle. A map exit gives no evidence of arrival at a camp or town.
+
 Purpose: calibration and validation input for the battle simulator. Figures are given as ranges where sources disagree. Confidence tags: [H] high, [M] medium, [L] low or contested. Where a number comes from a secondary summary rather than a primary text, that is noted.
 
 ---

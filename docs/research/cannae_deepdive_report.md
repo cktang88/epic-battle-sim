@@ -1,5 +1,7 @@
 # Cannae deep dive: root causes and fixes
 
+> **Archived replay.** Here “escaped” describes dispersal from the simulated field. The records cannot establish eventual safety or capture. Polybius 3.117 describes a separate camp detachment. The [current grading reference](grading/cannae.md#dispersal-and-escape) supersedes the interpretation of these exits below.
+
 Worktree base: af35356 (main, after the Hastings fix). Patch: /tmp/claude-0/cannae.diff. Engine only, no scenario changes. Two new switches, both default off: `jav_horse` and `collapse_trap_min`.
 Every number is from the pod at 4 seeds (seeds 1-4) unless it says "local".
 

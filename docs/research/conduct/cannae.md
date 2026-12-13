@@ -1,6 +1,6 @@
 # Conduct Research: Cannae (2 August 216 BC, traditional Roman calendar)
 
-Purpose: a per-contingent, per-phase conduct reference for reproducing Cannae in the battle simulator, with tolerance bands for validation. Companion to `docs/research/battles/cannae_hastings.md` (timeline overview). Where this file and that file disagree, this file records what the primary text supports and flags the change.
+This early reconstruction proposes phases and simulation parameters. The [current scenario](../../../scenarios/cannae.json) and [grading reference](../grading/cannae.md#field-losses-and-the-camps) supersede its design estimates. The corrections below use the full text of [Polybius 3.117](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html#117) and the readings of Livy 22.49–54 linked in the grading reference.
 
 Confidence tags: [H] stated in a primary text read this session; [M] secondary or inference from a primary text; [L] contested or design estimate. "Design" marks a number chosen for the sim, not found in a source.
 
@@ -27,20 +27,20 @@ Attempts that failed: the Gutenberg Livy text returned HTTP 503; a Perseus Livy 
 
 | Quantity | Polybius 3 | Livy 22 | Other / modern | Sim band |
 |---|---|---|---|---|
-| Roman and allied foot | ~80,000 [H, 3.113] | 8 legions plus allies [M, 22.36, not re-read] | 50,000-60,000 on the ground favoured by some [M] | Use Polybius total ~80,000 with an engaged fraction (see Section 3) |
-| Roman and allied horse | "rather more than 6,000" [H, 3.113] | not re-read | Split between Roman and allied horse not stated in the text read | ~6,000 total, half on each wing (design) |
+| Roman and allied foot | ~80,000 [H, 3.113] | 8 legions plus allies [M, 22.36, not re-read] | 50,000-60,000 on the ground favoured by some [M] | 52,000 heavy infantry and 6,000 velites |
+| Roman and allied horse | "rather more than 6,000" [H, 3.113] | not re-read | Split between Roman and allied horse not stated in the text read | 2,400 Roman and 3,710 allied |
 | Carthaginian foot | ~40,000 incl. Celts [H, 3.114] | not re-read | — | ~40,000 |
 | Carthaginian horse | 10,000 [H, 3.114] | not re-read | — | ~10,000 |
-| Roman dead | ~70,000 "the rest... about seventy thousand" [H, 3.117] | 45,500 infantry + 2,700 cavalry killed [H, 22.49] | Modern bands 50,000-70,000 [M] | Killed 45,000-70,000 (see 6.2) |
-| Roman captured | ~10,000 in the field [H, 3.117] | 3,000 infantry + 1,500 cavalry [H, 22.49]; a further ~4,500 are described in the summary text of 22.49-50 (not confirmed) | ~10,000 total "in the camp" tradition [M] | 5,000-12,000 |
-| Roman escapees | ~3,000 to nearby towns [H, 3.117 via fetch] | not re-read | — | — |
-| Carthaginian dead | 5,700 (4,000 Celts, 1,500 Iberians and Libyans, 200 horse) [H, 3.117] | ~8,000 [H, 22.52] | Sabin: 5,700 = 11% of Hannibal's force [M] | 5,500-8,000 |
+| Roman dead | ~70,000 [H, 3.117] | 42,700 (Spillan) or 48,200 (Roberts) [H, 22.49] | Polybius exceeds the modelled force | 60–85% of 64,110 |
+| Roman prisoners | ~10,000 from the separate camp detachment [H, 3.117] | 3,300 (Spillan) or 4,500 (Roberts) captured in battle [H, 22.49] | Exclude camp surrenders | 5.0–7.1% of 64,110 |
+| Roman escapees | ~3,000 infantry reach nearby towns [H, 3.117] | ~10,000 eventually assemble at Canusium [H, 22.54] | Different groups and stages of flight | No map exit target |
+| Carthaginian dead | 5,700 (4,000 Celts, 1,500 Iberians and Libyans, 200 horse) [H, 3.117] | ~8,000 [H, 22.52] | Sabin: 5,700 = 11% of Hannibal's force [M] | 8–17% in `car_losses`, 11–17% in `car_killed` |
 | Varro's escape | 70 horse reached Venusia with Terentius [H, 3.117] | ~50 horse [H, 22.49] | — | 50-70 |
 | Paullus | killed [H, 3.116-117] | killed; refused a horse; killed by missiles [H, 22.49] | — | killed |
 
 Conflicts to flag:
-- **Roman dead:** Polybius (70,000) and Livy (48,200 killed) differ by ~22,000. Livy's total does not include the captured. The sim checkpoint must be the band, not either number.
-- **Carthaginian dead:** Polybius 5,700 vs Livy 8,000. The existing overview doc says CP-C5 "< 10%". Livy's 8,000 against ~50,000 is 16%. The check should be 8-16%, or use the Polybius-only check at < 12%.
+- **Roman dead.** Both Livy readings count prisoners separately. The [outcome checks](../audit/outcome_checks.md) limit the score by deaths and by deaths plus field prisoners.
+- **Carthaginian dead.** Polybius and Livy imply 11.6% and 16.2% respectively of the 49,300 in the scenario.
 - **Varro's escape:** 70 (Polybius) vs 50 (Livy). The existing doc uses 70 without attribution.
 - **Roman cavalry split:** The existing doc gives 2,400 Roman plus 4,000 allied. That breakdown is not in the Polybius 3.113 text read this session. Mark as unverified.
 - **Who deepened the maniples:** The Polybius 3.113 text read via the fetch summary ascribes the deepening to Terentius Varro. Another reading attributes it to the consuls collectively. Keep as [M]; do not hard-code who did it.
@@ -119,7 +119,7 @@ Phase boundaries are the sim's checkpoints. Durations are design estimates unles
 - Romans advance from the camp and form the deepened centre and the cavalry at the river (Polybius 3.113).
 - The Carthaginians are already in line (Polybius 3.113-114).
 - Dust and sun favour the Carthaginians (Livy 22.43 [M]). Sim: a visibility and missile penalty for the Romans for the first 30-60 minutes.
-- No clock time is given. Design start: 06:00 (scenario default), contact around 07:00-07:30.
+- The scenario starts at 06:30. The ancient accounts give no clock time for contact.
 
 ### Phase 1. Skirmish (design: 15-30 minutes; not in any source)
 - Balearic slingers and light infantry engage the Roman velites in front (Polybius 3.113-114) [H for the order, L for duration].
@@ -145,40 +145,38 @@ Phase boundaries are the sim's checkpoints. Durations are design estimates unles
 
 ### Phase 5. Mass killing and break-up (design: 2-4 hours, total)
 - The surrounded army is destroyed in a sequence, not in one moment. The history.com synopsis says "over the next several hours" [M, secondary].
-- Some Roman units break out and flee north toward Canusium/Venusia (Polybius 3.116-117 as read; Livy 22.50-51 [M]). About 3,000 escape to nearby towns (Polybius 3.117, via fetch) [H].
+- Polybius 3.117 places about 3,000 infantry in nearby towns. A map exit establishes neither a destination nor eventual safety.
 - Terentius Varro escapes with 50-70 horse (Section 1) [H].
 - Paullus is killed in the centre (Polybius 3.116, Livy 22.49) [H].
 - Numidian horse pursue the fugitives (Polybius 3.117) [H].
-- Prisoners: ~10,000 taken in the field (Polybius 3.117) or ~4,500 (Livy 22.49-50, summary) [M].
+- Livy 22.49 counts prisoners taken in battle separately from the fugitives who reached the camps.
 
 ### Phase 6. Aftermath (design: afternoon and the following day)
-- Carthaginian pursuit and the taking of the Roman camp the following day [M, overview doc; not verified here].
+- Livy 22.50–54 describes escapes from the camps, surrenders and regrouping. These events fall outside the simulation. Polybius 3.117 explicitly excludes his camp detachment from the field battle.
 
 ---
 
 ## 4. Killing rate and casualties by phase
 
-No source gives an hourly rate. The derived rates below are for the sim's calibration, not for citation.
+No source gives an hourly rate. The phase estimates below describe the original reconstruction.
 
-| Phase | Roman killed (design share of ~70,000 total) | Carthaginian killed | Cause | Notes |
+| Phase | Roman killed (design estimate) | Carthaginian killed | Cause | Notes |
 |---|---|---|---|---|
 | 0-1 Deployment and skirmish | < 2% (velites) | < 1% (slingers, light troops) | Missile | Sabin: missile losses small in the first phase [M] |
-| 2 Cavalry clash | Roman cavalry: most of the ~6,000 horse | Carthaginian cavalry: ~ a few hundred | Melee, pursuit | Most Roman horse escaped or died (Varro's 50-70 are the survivors) |
+| 2 Cavalry clash | Heavy cavalry losses | Carthaginian cavalry: ~ a few hundred | Melee, pursuit | Polybius 3.117 also reports about 300 allied horse reaching other towns separately from Varro |
 | 3 Gallic give and Libyan turn | Modest (a few thousand) | Gauls: most of the 4,000 Celt dead (Polybius) | Melee against the salient | The Gauls take the greater share of the Carthaginian dead, which fits a formation that gave ground under pressure [M] |
 | 4 Compression | Large, the bulk of the dead | Small | Crowding, flank and rear attack | Sabin: victors rarely suffer more than ~5% fatalities even in drawn-out fights [M, Krentz via Sabin p. 5] |
-| 5 Break-up and hunt | Remainder of the ~70,000, plus the captured | Small | Pursuit, Numidian horse | Prisoners taken in this phase |
+| 5 Break-up and hunt | Unknown share of deaths | Small | Pursuit, Numidian horse | Livy gives no breakdown of field prisoners by phase |
 
 Carthaginian dead by unit (Polybius 3.117): 4,000 Celts, 1,500 Iberians and Libyans, 200 horse. Livy's 8,000 is not broken down [H].
 
 Sabin's comparison: the Carthaginian loss was about 11% of their force, "easily explicable" as the cost of annihilating a much larger Roman army (Sabin 2000, p. 5 note 25) [M].
 
-Killing-rate implication (derived, design): killed Romans 45,000-70,000 over roughly 3-5 hours of the encirclement and break-up gives 9,000-23,000 deaths per hour in the sim's final phase. This is the rate the sim must produce in the encirclement, not the initial clash.
-
 ---
 
 ## 5. Per-phase checkpoints for the simulation
 
-Grade A (must) items are the outcome. Grade B (should) items are phase timing. Tolerances are ranges.
+These research proposals include checks beyond those in the scenario. The scenario names its score limits explicitly in `grading.outcome_checks`.
 
 | ID | Phase | Checkpoint | Tolerance | Grade | Source |
 |---|---|---|---|---|---|
@@ -187,13 +185,13 @@ Grade A (must) items are the outcome. Grade B (should) items are phase timing. T
 | CN-3 | 3 | Gallic salient gives ground in order, no rout | Salient retreat without rout through the 1000-1100 window (design clock) | B | Polybius 3.115 |
 | CN-4 | 3 | Libyan wings turn inward against the legions' flanks | Starts within 15 min after the salient gives ground | B | Polybius 3.115 |
 | CN-5 | 4 | Roman centre compresses; effective frontage falls | Roman centre frontage drops by at least half by end of phase 4 | B | Polybius 3.116; Sabin p. 6 |
-| CN-6 | 5 | Roman killed (incl. Paullus) | 45,000-70,000 killed | A | Livy 22.49; Polybius 3.117 |
-| CN-7 | 5 | Roman killed plus captured as share of field army (~80,000 foot + ~6,000 horse) | 55-90% | A | Polybius 3.117; Livy 22.49 |
-| CN-8 | 5 | Carthaginian killed | 5,500-8,000, i.e. 8-16% of ~50,000 | A | Polybius 3.117; Livy 22.52; Sabin p. 5 |
+| CN-6 | 5 | Roman dead | 60–85% of the 64,110 in the field | B | Livy 22.49 |
+| CN-7 | 5 | Roman dead plus prisoners taken in battle | 55–95% of the same field army | A | Livy 22.49 |
+| CN-8 | 5 | Carthaginian dead | 8–17% of 49,300 in `car_losses` | A | Polybius 3.117 and Livy 22.52 |
 | CN-9 | 5 | Roman dead to Carthaginian dead ratio | 5-15 | A | Derived from CN-6 and CN-8 |
 | CN-10 | 5 | Paullus killed | leader-death event fires for the Roman consul in the centre | A | Polybius 3.116; Livy 22.49 |
-| CN-11 | 5 | Varro escapes with cavalry | Varro survives with 50-70 horse | B | Polybius 3.117; Livy 22.49 |
-| CN-12 | 5 | Numidian horse pursue fugitives | Pursuit after the break; survivors reach Venusia-side | B | Polybius 3.117 |
+| CN-11 | 5 | Varro survives | The scenario checks only for his death | C | Polybius 3.117 and Livy 22.49 describe his escape |
+| CN-12 | 5 | Numidian horse pursue fugitives | Observe pursuit on the field | B | Polybius 3.116–117 |
 | CN-13 | 4-5 | No Roman unit rallies as a body after the centre compresses | Rally events inside the encirclement are rare (fewer than 10% of the centre's men rejoin the fight) | C | Sabin 2000 pp. 4-6 (degree of collapse) |
 | CN-14 | overall | Carthaginian centre is the last to break | Centre remains a contiguous line until phase 4 | C | Design |
 
@@ -206,8 +204,7 @@ Unit type ids from `crates/sim/data/ancient.json` and `common.json`: `roman_legi
 Note: there is no separate `hastati` or `principes` unit type. Use `roman_legionary` with `formation: "manipular"`, `ranks` set to the depth (design 8-12 for the deepened centre, 6 for the wings), and `per_line` / `line_gap` for the three lines if the sim is to represent them.
 
 ### 6.1 Sides
-- `side` Romans: `retreat_bearing` roughly 0-360 north-east toward Canusium (design 40-60 degrees; verify against the map). `army_break`: 0.45 default, but CN-6 and CN-7 imply the Romans never reach a rout threshold that stops the killing. Use 0.8 to keep the break from ending the battle before the encirclement finishes.
-- `side` Carthaginians: `retreat_bearing` opposite, `army_break` 0.45.
+- The Roman `retreat_bearing` of 0° points to map north, behind the initial line. The Carthaginian bearing is 180°. Neither bearing identifies a historical refuge.
 - Doctrine: Romans `attack_style: "shock"`, `pursuit: "never"` for consuls, `pursuit: "free"` for Varro's horse. Carthaginians `attack_style: "shock"` for Hasdrubal's cavalry and `pursuit: "free"` for the Numidians.
 
 ### 6.2 Commands and leaders
@@ -255,18 +252,10 @@ Elements at `men` per element, count per group. Use the design counts in Section
 - Weather: `weather.wind_bearing` toward the Carthaginians' side (design: 180 degrees, i.e. from the south-east to the north-west; verify), `wind_speed` 5-8 m/s (design), applied as a visibility and missile penalty for the Romans in phase 0.
 
 ### 6.6 Checkpoints (Checkpoint / CheckTest)
-Translate Section 5 directly:
-- `Losses { side: "romans", min: 0.55, max: 0.90 }` (CN-7).
-- `Losses { side: "carthage", min: 0.08, max: 0.16 }` (CN-8).
-- `LossRatio { a: "romans", b: "carthage", min: 5.0, max: 15.0 }` (CN-9).
-- `LeaderKilled { command: "rom_army", ... }` for Paullus (CN-10); `LeaderKilled` for Atilius and Servilius (B).
-- `Contact { command: "car_left_cav", from: "0:30", to: "1:30" }` (CN-1 and CN-2).
-- `Routs { command: "rom_right_cav", from: "0:30", to: "1:00" }` (CN-1).
-- `ArmyBreaks { side: "romans", from: "3:30", to: "5:00" }` (phase 5).
-- `Winner { side: "carthage" }` (outcome).
+Use the [scenario checkpoints](../../../scenarios/cannae.json). The [encirclement check](../grading/cannae.md#encirclement-before-the-roman-break) requires pressure on four sides before the army breaks. It cannot establish that all exits were blocked.
 
 ### 6.7 Assumptions to flag
-- Sim `start` should be `"06:00"` with `duration_h` around 6-8 (design). Clock times are design estimates. No source gives times at Cannae.
+- The scenario runs from 06:30 to 13:30. Clock times are design estimates.
 - Phase boundaries above are sim-relative. Do not treat "09:00" or "10:00" as historical.
 - The 2-hour and 4-hour windows for the Carthaginian Libyan wheel and encirclement are design estimates.
 
@@ -288,7 +277,7 @@ Translate Section 5 directly:
 ## 8. Changes this file makes to `docs/research/battles/cannae_hastings.md`
 
 - Roman dead: state the Polybius 70,000 and Livy 48,200 separately, not as one band.
-- Carthaginian dead: CP-C5 "< 10%" should be "8-16%" (Livy 8,000 against ~50,000).
+- The 8–17% band for Carthaginian dead includes both ancient estimates.
 - Varro's escape: 70 (Polybius) vs 50 (Livy). Attribute.
 - CP-C1 (cavalry route in 30-60 min): keep as the first break, but add Sabin's "at least an hour" for the full cavalry sequence.
 - Roman cavalry split (2,400 Roman + 4,000 allied): not supported by the Polybius text read. Remove or mark unverified.
