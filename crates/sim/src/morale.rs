@@ -451,10 +451,12 @@ impl World {
             } else {
                 tun.m_fatigue
             };
+            let loss = tun.m_loss_k * (lr / tun.m_loss_ref) * amp;
+            let suppression = tun.m_supp_k * e.suppression.min(1.5);
             for b in 0..2 {
-                drain_b[b] = harm_x * (wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5)) + m_fat * fat_b[b] + horse_fear;
+                drain_b[b] = harm_x * (wb[b] * loss + suppression) + m_fat * fat_b[b] + horse_fear;
             }
-            let mut drain = tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_supp_k * e.suppression.min(1.5) + tun.m_fatigue * e.fatigue + horse_fear;
+            let mut drain = loss + suppression + tun.m_fatigue * e.fatigue + horse_fear;
             // threatened / attacked from flank or rear
             let mut flank = e.threat_flank;
             flank = flank.max(contact_flank);
@@ -493,8 +495,11 @@ impl World {
             let flank_x = if tun.flank_harm > 0.0 {
                 let k = match flank { 1 => 1.0, 2 => 2.0, _ => 0.0 } * (1.0 - 0.7 * fort) * weight;
                 drain -= flank_term;
+                // The extra cost of being turned is fear, even when measured by
+                // the blows. Keep the blows on the fighting ranks and share only
+                // the increment by fear weights. Both sets average to one.
                 for b in 0..2 {
-                    drain_b[b] += k * harm_x * (wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) + tun.m_supp_k * e.suppression.min(1.5));
+                    drain_b[b] += k * harm_x * wf[b] * (loss + suppression);
                 }
                 k
             } else {
@@ -631,9 +636,11 @@ impl World {
             }
             // instantaneous shock from frightening casualties (artillery, impact, trampling)
             // being driven back: the front rank gives ground, the press from behind falters
-            drain += tun.m_push * e.push_tick;
+            let push = tun.m_push * e.push_tick;
+            let blow_weight = [wb[0] + wf[0] * flank_x, wb[1] + wf[1] * flank_x];
+            drain += push;
             for b in 0..2 {
-                drain_b[b] += wb[b] * (tun.m_push * e.push_tick) * (1.0 + flank_x);
+                drain_b[b] += blow_weight[b] * push;
             }
             // (screen_k) surprised by an enemy that was not seen coming (morale_cohesion.md 3)
             if e.surprise_left > 0.0 {
@@ -643,18 +650,24 @@ impl World {
                 }
             }
             let _ = drain;
-            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens * harm_x * (1.0 + flank_x);
+            let shock = (e.fear_tick / e.men.max(1.0)) * tun.m_shock * sens * harm_x;
             {
-                let fl = if tun.flank_harm > 0.0 { flank_x * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp) } else { (match flank { 1 => tun.m_flank, 2 => tun.m_rear, _ => 0.0 }) * weight };
+                // Attribute the increment once, including amplified suppression,
+                // push and shock. The base shock remains in the shock column.
+                let fl = if tun.flank_harm > 0.0 {
+                    flank_x * ((harm_x * (loss + suppression) + push) * sens + shock / dtm)
+                } else {
+                    flank_term * sens
+                };
                 e.mdbg = [
-                    tun.m_loss_k * (lr / tun.m_loss_ref) * amp * sens,
-                    tun.m_supp_k * e.suppression.min(1.5) * sens,
-                    fl * sens,
+                    harm_x * loss * sens,
+                    harm_x * suppression * sens,
+                    fl,
                     m_unans * unans_share * sens,
                     tun.m_contagion * contagion.min(1.0) * (1.0 - 0.7 * fort) * (1.0 - 0.5 * aura.min(1.0)) * sens,
                     army_term * sens,
                     (m_fat * e.fatigue + horse_fear) * sens,
-                    shock / dtm + tun.m_push * e.push_tick * sens,
+                    shock / dtm + push * sens,
                     rec,
                 ];
                 // the drain-by-cause tables count the per-minute terms only in the ticks the body is
@@ -677,27 +690,28 @@ impl World {
             let mut m_b = [0.0f32; 2];
             for b in 0..2 {
                 let m = m_old[b];
+                let band_shock = blow_weight[b] * shock;
                 let m_new = if relax {
                     // (fat_target) the band's own fatigue lowers where it settles (see Tuning)
                     let tg = if fat_in_target { rtarget - tun.m_fatigue / tun.rec_k0.max(1e-6) * sens * fat_b[b] } else { rtarget };
-                    m + (rk * (tg - m) - drain_b[b] * sens) * dtm - wb[b] * shock
+                    m + (rk * (tg - m) - drain_b[b] * sens) * dtm - band_shock
                 } else if blow_only {
                     // (helpless_k) the press one can neither yield to nor answer is a blow, not a fear
                     // the leaders' recovery soaks up: the body is being crushed and struck
-                    let blow = wb[b] * (tun.m_loss_k * (lr / tun.m_loss_ref) * amp + tun.m_push * e.push_tick) + wf[b] * m_unans * (unans_share - unans_fire).max(0.0);
+                    let blow = wb[b] * (loss + push) + wf[b] * m_unans * (unans_share - unans_fire).max(0.0);
                     let other = (drain_b[b] - blow).max(0.0);
-                    let m_bo = m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - wb[b] * shock;
+                    let m_bo = m - (blow * sens + (other * sens - rec).max(0.0)) * dtm - band_shock;
                     if respite <= 0.0 {
                         m_bo
                     } else if tun.respite_k < 2.0 {
                         // (respite_k 1) in the respite the ordinary recovery offsets the blows too
-                        let m_ord = m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock;
+                        let m_ord = m + (rec - drain_b[b] * sens) * dtm - band_shock;
                         (1.0 - respite) * m_bo + respite * m_ord
                     } else {
                         m_bo + respite * rk_resp.0 * (rk_resp.1 - m).max(0.0) * dtm
                     }
                 } else {
-                    m + (rec - drain_b[b] * sens) * dtm - wb[b] * shock
+                    m + (rec - drain_b[b] * sens) * dtm - band_shock
                 };
                 // leaders/supports can lift men a little above their baseline, never far
                 // (mor_cap_fix) recovery may not lift a band above the cap, but drains always act
