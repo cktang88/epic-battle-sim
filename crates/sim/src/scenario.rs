@@ -698,7 +698,7 @@ pub struct ScriptEntry {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Condition {
-    /// Zone controlled by side.
+    /// Last side to control the zone. The map flag persists when the zone empties.
     ZoneHeld { zone: String, side: String },
     /// The named force has secured the position. Its side must control
     /// it now and the given share of its original men must be standing in it.
@@ -821,7 +821,7 @@ pub struct Checkpoint {
     pub id: String,
     #[serde(default)]
     pub desc: String,
-    /// Grade A (must) / B (should) / C (nice).
+    /// Grades A, B and C contribute 3, 2 and 1 evidence points respectively.
     #[serde(default = "grade_b")]
     pub grade: String,
     /// What the check measures for per-battle weighting. Inferred from the
@@ -867,7 +867,8 @@ impl Checkpoint {
     }
 }
 /// How much each aspect of a battle counts toward its fidelity, set per battle from what the sides
-/// were fighting for (Thermopylae: the pass, not Persian casualties). Defaults weight all equally.
+/// were fighting for (Thermopylae: the pass, not Persian casualties). Disposition and contact default
+/// to 3, physical checks to 2, setup to 0 and the other aspects to 1.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Grading {
@@ -973,9 +974,12 @@ fn grade_b() -> String {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CheckTest {
-    /// Side wins (enemy army broken or field held at end).
+    /// Legacy declaration. Validated on input, then excluded from all scores.
     Winner { side: String },
-    /// Zone held by side at time (or at end) / throughout [from,to].
+    /// A side controls the zone when it has over 75% of the fighting men
+    /// whose formation centres are inside it. Check at one time, at the end,
+    /// or in at least 95% of samples in the window. A prohibition allows none.
+    /// Interval credit is proportional to required coverage.
     ZoneHeld { zone: String, side: String, #[serde(default)] at: Option<String>, #[serde(default)] from: Option<String>, #[serde(default)] to: Option<String>, #[serde(default)] never: bool },
     /// Side or command losses at a time (default end), as a fraction of starting strength unless
     /// `absolute`. The default `count` is "casualties" (killed + wounded + captured). Other choices

@@ -7,7 +7,7 @@ usage: snap_summary.py FILE [--every MIN] [--cmd SUBSTR] [--els]
   --els      also print each element (pos, men, morale, cohesion, state, contacts)
 Each command row shows centroid (x,y), men left / at start, mean morale M and cohesion C,
 and element counts for contact, rout and surrender. Dashes mark averages with no men left.
-The summary also includes events in order and the final checkpoints.
+The summary also includes events in order and checks at the end of the recording.
 """
 import json, sys
 from collections import defaultdict
@@ -78,6 +78,8 @@ if end:
             print(f"    surrendered {surrendered:.1f} (included in captured)")
         if sd.get('surrender_killed'):
             print(f"    killed during surrender {sd['surrender_killed']:.1f} (included in killed)")
+    if end.get('ended') is False:
+        print("  Provisional checkpoints (battle in progress)")
     for cp in end['checkpoints']:
         result = cp.get('measured') if cp['value'] < 0 else None
         if not result:

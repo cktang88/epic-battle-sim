@@ -151,7 +151,7 @@ fn time_on_the_ground_is_credited_in_proportion_to_required_coverage() {
     w.hist.t = vec![0., 60., 120., 180.];
     w.hist.zone_owner[0] = vec![0, -1, 1, -1];
     let results = w.evaluate();
-    assert!(results.iter().all(|c| !c.pass));
+    assert!(results[..w.checkpoints.len()].iter().all(|c| !c.pass));
     assert!((results[0].closeness() - 0.25 / 0.95).abs() < 1e-5);
     assert!((results[1].closeness() - 0.75).abs() < 1e-5);
     assert_eq!(results[2].closeness(), 0.);

@@ -258,7 +258,7 @@ fn real_main() {
                     "aspect": r.aspect, "measured": r.measured,
                 })).collect();
                 use std::io::Write;
-                writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "winner": s.winner, "sides": sides, "commands": commands, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
+                writeln!(f, "{}", serde_json::json!({"type": "end", "t": w.t, "ended": w.ended, "winner": s.winner, "sides": sides, "commands": commands, "checkpoints": cps, "cas_cause": w.cas_cause})).unwrap();
             }
             let s = w.summary();
             println!("\n=== {} — simulated {:.1} h in {:.2} s ({} elements)", s.name, s.t / 3600.0, t0.elapsed().as_secs_f32(), w.els.len());
@@ -346,7 +346,7 @@ fn real_main() {
             }
             let res = w.evaluate();
             if !res.is_empty() {
-                println!("\n  checkpoints:");
+                println!("\n  {}", if w.ended { "checkpoints:" } else { "provisional checkpoints (battle in progress):" });
                 for r in &res {
                     println!("   [{}] {} {:<28} value={:<10.3} {}", r.grade, if r.pass { "PASS" } else { "FAIL" }, r.id, r.value, r.desc);
                 }
@@ -782,7 +782,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         *wins.entry(r.sum.winner.clone().unwrap_or("-".into())).or_insert(0) += 1;
     }
     if text {
-        println!("  winners: {:?}", wins);
+        println!("  winners: {:?} (unscored)", wins);
     }
     // per checkpoint, over runs
     struct Cp {
