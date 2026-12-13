@@ -102,8 +102,9 @@ See `docs/research/combat_conduct.md` and `docs/research/conduct/*.md`.
 ## Historical scoring
 
 Use the [current scoring rules](../README.md#fidelity) and [historical audit](research/audit/historical_fidelity_v3.md).
-The comparison metric is `fidelity` from `battlesim eval --json`. A correct winner alone cannot verify
-a battle's movement. Review observed distances, missing observations, first contacts and the order of events
+The comparison metric is `fidelity` from `battlesim eval --json`. Since `historical-v3.7`, the winning side
+is summary information only. Ground checks use current control by troops that are still fighting.
+The map can keep the last owner's flag after the troops leave. Review observed distances, missing observations, first contacts and the order of events
 for each side. An inferred line between historical observations is a visual aid and carries zero weight.
 
 The measurements elsewhere in this document predate `historical-v2`. In particular, the former

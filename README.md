@@ -301,14 +301,19 @@ See the [validation history](heldout/README.md) and [results](heldout/results.md
 ### Fidelity
 
 Use **BATTLE FIDELITY** (`fidelity` in JSON) for the [historical comparison](docs/research/audit/historical_fidelity_v3.md).
-The CLI and viewer use `historical-v3.6`. For each run, take the lower of the weighted score
+The CLI and viewer use `historical-v3.7`. **The declared winner earns no points.** The result
+summarises army breaks, control of key ground and relative losses. The judge tests measured
+events and losses directly. Legacy `winner` entries still undergo validation, then drop out
+before calculating evidence, aspect weights and the legacy pass rate.
+
+For each run, take the lower of the weighted score
 (`weighted_fidelity`) and the weakest [defining outcome](docs/research/audit/outcome_checks.md)
 (`outcome_ceiling`). Average these final scores over the seeds. The CLI exposes individual scores
 in `run_scores`. The viewer shows provisional checks during a battle and scores the completed run.
 
 For example, 9,000 deaths against a minimum of 40,000 permit at most 22.5 points.
-A surplus also limits the score by the ratio of the maximum to the observed count. The 15 historical
-scenarios select these checks explicitly in `grading.outcome_checks`. A scenario without selected
+A surplus also limits the score by the ratio of the maximum to the observed count. The 15 training battles
+and five separate validation scenarios select these checks explicitly in `grading.outcome_checks`. A scenario without selected
 checks keeps its weighted score. The breakdown by aspect describes the score before the limit.
 
 Version 3.4 scores [surrender](docs/research/audit/surrender.md) separately where the evidence supports
@@ -325,7 +330,7 @@ Each checkpoint earns between zero and its allocated points. Within an aspect, A
 points, B checks 2 and C checks 1. An aspect with E grade points gets its configured weight times
 `min(1, E / 6)`. This limits the influence of an aspect supported by only one observation. Normalise the
 effective aspect weights to 100 points and divide each aspect's points among its checkpoints in proportion
-to their grades. This gives each run its weighted score. A wrong winner, missing disposition or absent expected
+to their grades. This gives each run its weighted score. A missing disposition or absent expected
 rout, army break, command contact or leader death earns zero credit. The weight of a checkpoint stays fixed when its observation is missing.
 
 | Aspect | Default weight | What it grades |
@@ -334,7 +339,7 @@ rout, army break, command contact or leader death earns zero credit. The weight 
 | `contact` | 3 | Who fought whom, and when: engagement keyframes per pair of commands |
 | `physical` | 2 | Physical plausibility of the run itself: no bodies through each other, no teleports, bodies facing the enemy, melee only in contact |
 | `surrender` | 1 | Troops taken prisoner when their unit gives up, by command or side |
-| `objective`, `event`, `losses`, `leaders`, `position` | 1 | Winner and ground held; timed events (routs, contact, army break); loss bands; leaders killed; old point positions |
+| `objective`, `event`, `losses`, `leaders`, `position` | 1 | Control of ground, joint pressure, timed events such as routs and army breaks, loss bands, leader deaths and historical positions |
 
 The [grading notes](docs/research/grading/) explain each scenario's priorities and source uncertainties.
 Fourteen training battles set objective to 3 and Hydaspes sets it to 2. Thermopylae splits its
@@ -384,6 +389,12 @@ arrive in time, a position held under attack) stay scored.
   to the nearest tick. For the same filters, `not_engaged` passes exactly when no such tick exists.
   Its timing miss is the occupied minutes in the window. The 15 battles carry 6-10 keyframes each, derived in
   `docs/research/grading/<battle>.md` (section "Contact keyframes").
+- **Ground.** A `zone_held` checkpoint uses current control at each historical sample. A side
+  needs more than 75% of the fighting men whose formation centres are inside the zone. An empty
+  or contested zone gives neither side control. At one time, a miss earns zero. For an interval,
+  holding the zone in 95% of samples earns full credit, with proportional credit below that.
+  A prohibition earns the fraction of samples without the prohibited side in control, and passes
+  only if that side never controls the zone. Map flags can persist for script triggers.
 - **Simultaneous contacts.** `simultaneous_contacts` requires all referenced engagements on the
   same simulation tick. Cannae measures the overlap before the Roman army breaks. Alternating contacts
   within one minute and gaps between fights contribute no time to this check.
@@ -414,8 +425,8 @@ Times in windows count from the scenario's `start`. First contact is recorded on
 zone, a malformed clock, or a field the format does not know fails to load (it used to score silently against
 command 0, side 0 or t = 0).
 
-**Breakdown.** `eval` prints, per battle, every checkpoint, then the aspects (closeness, weight, points of
-fidelity each costs), the worst checkpoints ranked by points lost (what the median run did against what was
+**Breakdown.** `eval` prints, per battle, each graded checkpoint, then the aspects (closeness, weight, points lost
+before outcome limits), the worst checkpoints ranked by points lost (what the median run did against what was
 expected, and the z per component), and a per-command table (mean disposition z for position, facing, front and
 depth; mean contact z; physical violations by its bodies). Given several scenarios, it runs every (scenario, seed)
 pair in one rayon thread pool, so the cores stay busy until the last run of the suite, then prints each battle's
@@ -439,12 +450,12 @@ traces a score decline to changes in movement, outcomes and recorded casualties.
 The [movement follow-up](docs/research/audit/movement_followup.md) traces
 reversals, blocked detours and delayed orders to individual decisions.
 With `--vs`, the report shows how many points each battle gained or lost from
-winner, army break, casualty and engagement checks. It also recalculates the
-change without winner and break checks, which can share the same evidence.
+army break, casualty and engagement checks. It also recalculates the
+weighted change without army breaks to isolate changes in the other evidence.
 The comparison leaves the official score and its weights unchanged.
 Use `--target 85` or `--target 90` to count battles that reach the threshold
 before rounding. The remaining gap estimates how much must still improve
-if every winner and army break check receives full credit.
+if every army break check receives full credit.
 The [per-battle review](docs/research/audit/fidelity_targets.md) includes
 paired results and replay observations on the remaining errors.
 

@@ -1,5 +1,9 @@
 # Fidelity breakdown
 
+> Archived scoring example. The table below includes points for the declared winner.
+> [Current scores](../../../README.md#fidelity) exclude winner labels and limit each run
+> by its defining historical outcomes.
+
 ## Suite
 
 Mean battle fidelity **78.6** over 15 battles (without the contact and physical aspects: 78.9).
