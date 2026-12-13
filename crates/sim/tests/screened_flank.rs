@@ -60,6 +60,47 @@ fn flankers_round_either_corner_but_supports_keep_station() {
 }
 
 #[test]
+fn the_sidestep_keeps_the_facing_used_to_check_clearance() {
+    for side in [-1., 1.] {
+        let mut w = corner(true, side);
+        w.tun.perceive_every = 1;
+        let (start, facing) = (w.els[0].pos, w.els[0].facing);
+        w.step();
+        let wing = &w.els[0];
+        assert!(wing.flank_step && wing.act == Act::Moving);
+        assert!((wing.pos.x - start.x) * side > 0.);
+        assert!((wing.facing - facing).abs() < 1e-5, "turned to {} rad", wing.facing);
+    }
+}
+
+#[test]
+fn a_closed_outside_lane_does_not_send_the_wing_across_the_enemy_front() {
+    // Start at x=990, just clear of the cliff west of x=980. The east
+    // exit stays open throughout. Only the outside lane changes.
+    let mut w = corner(true, -0.5);
+    w.execute_orders();
+    let cell = w.terrain.idx(V2::new(970., 1070.));
+    let plain = w.terrain.kind[cell];
+    let cliff = w.reg.terrain_id("cliff").unwrap() as u8;
+    for ground in [plain, cliff, plain] {
+        w.terrain.kind[cell] = ground;
+        w.rebuild_grid();
+        w.perceive();
+        w.decide();
+        let wing = &w.els[0];
+        assert_eq!(wing.charge, None);
+        if ground == cliff {
+            assert!(!wing.flank_step);
+            // Closing up on the support axis remains legal.
+            let lateral = (wing.goal - wing.pos).dot(V2::from_bearing(wing.axis).perp());
+            assert!(lateral.abs() < 0.01, "took the opposite exit to {:?}", wing.goal);
+        } else {
+            assert!(wing.flank_step && wing.goal.x < wing.pos.x);
+        }
+    }
+}
+
+#[test]
 fn the_detour_requires_a_held_enemy_and_room_to_move() {
     for case in ["free", "ordered turn", "blocked", "open"] {
         let mut w = corner(true, -1.);
