@@ -75,3 +75,26 @@ fn flankers_reach_occupied_ranks_while_the_opposite_wing_is_still_lapping() {
     assert!(waiting < 60.0, "initially waited {waiting} s on the empty wing");
     assert!(simultaneous > 180.0, "only {simultaneous} s fighting on both fronts");
 }
+
+#[test]
+fn one_rider_lost_does_not_leave_a_single_cell_in_a_new_rear_rank() {
+    let mut w = battlesim::World::from_json(r#"{
+        "name":"Mounted ranks","libraries":["ancient"],"era":"ancient",
+        "start":"10:00","duration_h":0.1,"dt":2,"map":{"width":2000,"height":2000,"cell":20},
+        "sides":[{"id":"a","name":"A","retreat_bearing":0},{"id":"b","name":"B","retreat_bearing":180}],
+        "oob":[
+          {"id":"horse","name":"Horse","side":"a","units":[{"type":"greek_cav","men":400,
+             "formation":"cav_line","ranks":4,"facing":0,"at":[1000,1000]}]},
+          {"id":"line","name":"Line","side":"b","units":[{"type":"greek_hoplite","men":800,
+             "formation":"hoplite_phalanx","ranks":12,"facing":0,"at":[1000,1100]}]}
+        ]
+    }"#).unwrap();
+    w.rebuild_grid();
+    w.lattice_step();
+    assert_eq!((w.lat.nu[0], w.lat.nv[0]), (13, 1));
+    w.els[0].men -= 1.0;
+    w.els[0].width *= 399.0 / 400.0;
+    w.lattice_step();
+    assert_eq!((w.lat.nu[0], w.lat.nv[0]), (13, 1));
+    assert_eq!(w.lat.cd[0], w.els[0].depth);
+}
