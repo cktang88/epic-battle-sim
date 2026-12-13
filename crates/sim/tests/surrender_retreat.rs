@@ -83,3 +83,15 @@ fn flight_and_surrender_use_the_same_refuge() {
     w.sides[0].refuge = Some((V2::new(500.0, 560.0), 50.0, false));
     check(&mut w, MState::Routing);
 }
+
+#[test]
+fn safe_camp_can_be_reached_on_an_oblique_even_if_the_direct_way_is_blocked() {
+    let mut w = field();
+    w.tun.refuge_safe_k = 1.0;
+    w.sides[0].refuge = Some((V2::new(500., 560.), 50., false));
+    // The middle ray hits the line before camp. The right oblique reaches
+    // safety at 16 m and would not cross the line until 27 m.
+    w.els[1].pos.y = 514.;
+    w.els[1].facing = 26.565_f32.to_radians();
+    check(&mut w, MState::Routing);
+}

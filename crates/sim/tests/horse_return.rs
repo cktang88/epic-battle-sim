@@ -436,8 +436,10 @@ fn pursuit_stays_with_reachable_fugitives_at_the_same_exit() {
     // before the second group is reached as separate short steps.
     w.t = 151.;
     w.offmap_pursuit(51.);
-    assert!((w.els[r].dispersed - 99.).abs() < 0.001);
-    assert!((w.els[early].dispersed - 199.).abs() < 0.001);
+    // At t=150 there are 100 and 200 left, so they share the next two
+    // casualties in the ratio 1:2.
+    assert!((w.els[r].dispersed - (100. - 2. / 3.)).abs() < 0.001);
+    assert!((w.els[early].dispersed - (200. - 4. / 3.)).abs() < 0.001);
     // Multiple riders must not overdraw the same stream or switch to
     // unrelated fugitives when the original quarry runs out.
     let second = w.cmds[w.cmd_ix["whorse"]].elements[1];
@@ -456,4 +458,66 @@ fn pursuit_stays_with_reachable_fugitives_at_the_same_exit() {
         assert_eq!(e.dispersed, 200.);
         assert_eq!(e.killed + e.wounded + e.captured, 0.);
     }
+}
+
+#[test]
+fn offmap_riders_share_the_same_survivors_at_each_intercept_and_stop() {
+    let simulate = |steps: &[f32], reverse: bool| {
+        let (mut w, c, p, r) = chase();
+        let other = w.cmds[c].elements[1];
+        let early = w.cmds[w.cmd_ix["efoot"]].elements[0];
+        for (j, men, left) in [(r, 400., 100.), (early, 200., 0.)] {
+            let e = &mut w.els[j];
+            e.pos.x = w.terrain.width;
+            e.pos.y = 1000.;
+            e.present = false;
+            e.state = MState::Gone;
+            e.men = 0.;
+            e.dispersed = men;
+            w.off_pool.push((j as u32, e.side, men, 1., left));
+        }
+        // Both take two per second from r. Only the faster rider reaches
+        // the earlier group (t=150). The slower rider stops at t=160.
+        w.off_pur.push((p as u32, r as u32, 3., 3., 100., 170.));
+        w.off_pur.push((other as u32, r as u32, 4., 2., 100., 160.));
+        if reverse {
+            w.off_pur.reverse();
+        }
+        w.t = 100.;
+        for &dt in steps {
+            w.t += dt;
+            w.offmap_pursuit(dt);
+        }
+        (w.els[r].dispersed, w.els[early].dispersed)
+    };
+    // At t=150 both groups have 200. The next 40 losses divide 30:10,
+    // leaving 170 and 190 to share the last 20.
+    let (a, b) = simulate(&[70.], false);
+    assert!((a - 170. * 340. / 360.).abs() < 0.001);
+    assert!((b - 190. * 340. / 360.).abs() < 0.001);
+    assert_eq!((a, b), simulate(&[50., 10., 10.], false));
+    assert_eq!((a, b), simulate(&[70.], true));
+}
+
+#[test]
+fn offmap_pursuit_does_not_cross_a_corner() {
+    let (mut w, _, p, r) = chase();
+    let other = w.cmds[w.cmd_ix["efoot"]].elements[0];
+    let width = w.terrain.width;
+    // These exit points are only 14 m apart, one east and one north.
+    for (j, x, y) in [(r, width + 1., 10.), (other, width - 10., -1.)] {
+        let e = &mut w.els[j];
+        e.pos.x = x;
+        e.pos.y = y;
+        e.present = false;
+        e.state = MState::Gone;
+        e.men = 0.;
+        e.dispersed = 200.;
+        w.off_pool.push((j as u32, e.side, 200., 1., 100.));
+    }
+    w.off_pur.push((p as u32, r as u32, 3., 3., 100., 200.));
+    w.t = 150.;
+    w.offmap_pursuit(50.);
+    assert!((w.els[r].dispersed - 100.).abs() < 0.001);
+    assert_eq!(w.els[other].dispersed, 200.);
 }

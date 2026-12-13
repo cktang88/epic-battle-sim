@@ -1366,9 +1366,22 @@ impl World {
             return;
         }
         let (t0, t1) = (self.t - secs, self.t);
-        let mut cut: Vec<f32> = vec![0.0; self.off_pool.len()];
-        let edge = |at: V2| V2::new(at.x.clamp(0.0, self.terrain.width), at.y.clamp(0.0, self.terrain.height));
+        // Project the final step onto its exit edge. Near a corner two
+        // streams can be close together yet heading off perpendicular edges.
+        // For a step beyond both edges use the larger overshoot.
+        let (w, h) = (self.terrain.width, self.terrain.height);
+        let edge = |at: V2| {
+            let x = at.x.clamp(0.0, w);
+            let y = at.y.clamp(0.0, h);
+            if (x == 0.0 || x == w) && (at.x - x).abs() >= (at.y - y).abs() {
+                (if x == 0.0 { 0 } else { 1 }, y)
+            } else {
+                (if y == 0.0 { 2 } else { 3 }, x)
+            }
+        };
         let mut reached = Vec::with_capacity(self.off_pool.len());
+        let mut riders = Vec::new();
+        let mut boundaries = Vec::new();
         for &(_, quarry, rate, v_p, from, until) in &self.off_pur {
             if t1 <= from || t0 >= until {
                 continue;
@@ -1377,15 +1390,16 @@ impl World {
             // this exit even after the original quarry is exhausted. Troops
             // on a different route cannot share losses or dilute this rate.
             let origin = &self.els[quarry as usize];
-            reached.clear();
+            let (exit, along) = edge(origin.pos);
+            let first = reached.len();
             let end = t1.min(until);
             for (k, &(r, side, men, v_f, left)) in self.off_pool.iter().enumerate() {
                 let closing = v_p - v_f;
                 if side != origin.side || men <= 0.0 || closing <= 0.0 {
                     continue;
                 }
-                let lateral = edge(origin.pos).dist(edge(self.els[r as usize].pos));
-                if lateral >= crate::tactics::LOCAL_PURSUIT_M {
+                let (other, offset) = edge(self.els[r as usize].pos);
+                if other != exit || (along - offset).abs() >= crate::tactics::LOCAL_PURSUIT_M {
                     continue;
                 }
                 // A later body can join while the riders are still local.
@@ -1396,43 +1410,66 @@ impl World {
                 let intercept = from + (from - left).max(0.0) * v_f / closing;
                 let start = t0.max(intercept).max(left);
                 if start < end {
-                    reached.push((start, k, men, closing / v_p));
-                }
-            }
-            // A new arrival must not dilute losses before it is reached.
-            // This matters particularly for the longer steps after finish.
-            reached.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-            let mut total = 0.0;
-            for (n, &(start, _, men, _)) in reached.iter().enumerate() {
-                total += men;
-                let next = reached.get(n + 1).map_or(end, |r| r.0);
-                if next > start {
-                    let share = rate * (next - start) / total;
-                    for &(_, k, size, catch) in &reached[..=n] {
-                        cut[k] += share * catch * size;
+                    reached.push((start, k, closing / v_p));
+                    if start > t0 {
+                        boundaries.push(start);
                     }
                 }
             }
+            if first < reached.len() {
+                riders.push((end, rate, first, reached.len()));
+                if end < t1 {
+                    boundaries.push(end);
+                }
+            }
         }
+        // Split only where a rider reaches another group or stops. All riders
+        // share the strengths at the start of each interval. Apply their losses
+        // together before the next intercept, including during long finish steps.
+        boundaries.sort_unstable_by(f32::total_cmp);
+        boundaries.dedup();
+        let mut cut = vec![0.0f32; self.off_pool.len()];
         let capture = self.tun.capture_frac * match self.era {
             crate::scenario::Era::Ancient => 0.4,
             crate::scenario::Era::Medieval => 0.6,
             _ => 1.0,
         };
-        for (k, c) in cut.into_iter().enumerate() {
-            let (r, side, men, _, _) = self.off_pool[k];
-            let c = c.min(men);
-            if c <= 0.0 {
-                continue;
+        let mut now = t0;
+        for next in boundaries.into_iter().chain(std::iter::once(t1)) {
+            for &(end, rate, first, last) in &riders {
+                if end <= now {
+                    continue;
+                }
+                let stream = &reached[first..last];
+                let total: f32 = stream.iter().filter(|&&(start, _, _)| start <= now)
+                    .map(|&(_, k, _)| self.off_pool[k].2).sum();
+                if total <= 0.0 {
+                    continue;
+                }
+                let share = rate * (next - now) / total;
+                for &(start, k, catch) in stream {
+                    if start <= now {
+                        cut[k] += share * catch * self.off_pool[k].2;
+                    }
+                }
             }
-            self.off_pool[k].2 -= c;
-            self.cas_cause[side as usize][crate::combat::Cause::Pursuit as usize] += c;
-            let e = &mut self.els[r as usize];
-            let cap = c * capture;
-            e.captured += cap;
-            e.killed += (c - cap) * 0.45;
-            e.wounded += (c - cap) * 0.55;
-            e.dispersed = (e.dispersed - c).max(0.0);
+            for (k, amount) in cut.iter_mut().enumerate() {
+                let (r, side, men, _, _) = self.off_pool[k];
+                let c = (*amount).min(men);
+                *amount = 0.0;
+                if c <= 0.0 {
+                    continue;
+                }
+                self.off_pool[k].2 -= c;
+                self.cas_cause[side as usize][crate::combat::Cause::Pursuit as usize] += c;
+                let e = &mut self.els[r as usize];
+                let cap = c * capture;
+                e.captured += cap;
+                e.killed += (c - cap) * 0.45;
+                e.wounded += (c - cap) * 0.55;
+                e.dispersed = (e.dispersed - c).max(0.0);
+            }
+            now = next;
         }
         self.off_pool.retain(|f| f.2 >= 0.5);
     }
