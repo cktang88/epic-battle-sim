@@ -1533,7 +1533,7 @@
    "count": "killed",
    "min": 0.019,
    "max": 0.032,
-   "desc": "Roman dead about 700 = 0.026 of the sim's 27,024. Band 0.019-0.032 is 525-875 men (plus or minus 25% of 700). Polybius 27.6 and Livy 33.10 section 8 [F] both give about 700; the conduct doc's CN-10 band is 500-900 [C]. Denominator includes the Aetolian irregulars, which lower the fraction; without them the band would need to move up. [grading proposal: docs/research/grading/cynoscephalae.md]"
+   "desc": "Polybius 18.27.5-6 and Livy 33.10.8 [F] report about 700 Roman dead. That is 2.7% of the 26,024 men on the Roman side in this scenario, including the Aetolian irregulars. The 1.9-3.2% band covers 495-832 whole men. The conduct notes give a broader estimate of 500-900 (CN-10 [C]). See docs/research/grading/cynoscephalae.md for the original proposal."
   },
   {
    "id": "cyn_d0830_mac_right",

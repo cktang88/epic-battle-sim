@@ -10114,7 +10114,7 @@
    "side": "fr",
    "min": 0.36,
    "max": 0.56,
-   "desc": "French casualties (killed+wounded+captured, default count) 42-56% of the sim's 66,176. Sources: Wikipedia, 24,000-27,000 killed and wounded plus about 8,000 captured = 32,000-35,000 (0.48-0.53 of 66,176). Band widened to cover the historical denominator (72,000-74,500 gives 0.43-0.49) and the sim's own range. Deserters (about 15,000, Wikipedia) are excluded. The scenario's loss_french check (24,000-45,000 absolute) is consistent with this. [grading proposal: docs/research/grading/waterloo.md] [min lowered to Barbero's reading, 0.36; crosscheck/waterloo.md]"
+   "desc": "French casualties (killed, wounded and captured) are estimated at 36-56% of the 66,176 French troops in this scenario. Barbero (2006, p. 312) includes prisoners in his total of 24,000-26,000 (36-39%). Adding about 8,000 prisoners to Wikipedia's 24,000-27,000 killed and wounded gives 32,000-35,000 (48-53%). The simulation excludes deserters from the casualty count. See docs/research/grading/waterloo.md and docs/research/crosscheck/waterloo.md."
   },
   {
    "id": "fr_captured",
@@ -10134,7 +10134,7 @@
    "count": "killed",
    "min": 0.05,
    "max": 0.08,
-   "desc": "Wellington's army killed 5-8% of 54,904. Source: Wikipedia, 3,500 killed (3,500/54,904 = 0.064; against a 68,000 historical strength, 0.051). Killed only; wounded and missing are excluded. [grading proposal: docs/research/grading/waterloo.md]"
+   "desc": "The band for deaths in Wellington's army is 5-8% of the 54,666 troops in his command. Wikipedia's estimate of 3,500 killed represents 6.4% of this force or 5.1% of the historical strength of 68,000. The count excludes wounded and missing troops. See docs/research/grading/waterloo.md."
   },
   {
    "id": "wellington_casualties",
@@ -10143,7 +10143,7 @@
    "command": "wellington",
    "min": 0.22,
    "max": 0.34,
-   "desc": "Wellington's army casualties (killed+wounded+captured) 22-34% of 54,904. Source: Wikipedia, 17,000 total of which 3,300 missing; excluding missing gives 13,700 (0.250), and the total gives 0.310. Lower bound covers the missing-excluded figure. Upper bound covers the total against the sim's smaller strength. Consistent with the scenario's loss_wellington check (0.18-0.32), which is widened to 0.34 here. [grading proposal: docs/research/grading/waterloo.md]"
+   "desc": "The casualty band for Wellington's army is 22-34% of the 54,666 troops in his command. The simulation counts killed, wounded and captured troops. Wikipedia gives 17,000 casualties including 3,300 missing. The band covers both 13,700 (25.1%) excluding the missing and 17,000 (31.1%) including them. See docs/research/grading/waterloo.md."
   },
   {
    "id": "blucher_casualties",
