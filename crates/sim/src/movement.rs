@@ -2614,12 +2614,20 @@ impl World {
     }
 
     fn relax_segments(&mut self, i: usize) {
-        if self.els[i].melee_any {
+        let e = &self.els[i];
+        // A bent front can lose contact while the boxes still touch. Let
+        // those files dress forward again, preserving occupied sectors and
+        // wings that have curled around an opponent.
+        if e.melee_any && !(e.seg.iter().any(|&s| s > 0.0)
+            && e.contacts.iter().any(|&(j, _)| self.files_apart(i, j as usize))) {
             return;
         }
         let k = (-self.dt / 45.0).dexp();
-        for s in self.els[i].seg.iter_mut() {
-            *s *= k;
+        let e = &mut self.els[i];
+        for (s, occupied) in e.seg.iter_mut().zip(e.seg_engaged) {
+            if !e.melee_any || (*s > 0.0 && occupied == 0.0) {
+                *s *= k;
+            }
         }
     }
 
@@ -2735,6 +2743,44 @@ mod klisis_tests;
 #[cfg(test)]
 mod clearance_tests {
     use super::*;
+
+    #[test]
+    fn a_bent_corner_must_close_before_it_can_push_again() {
+        for side in [-1.0, 1.0] {
+            let mut w = World::from_json(include_str!("../../../scenarios/tests/push_column_line.json")).unwrap();
+            w.tun.bout_end_k = 0.0;
+            // An oblique column has yielded on the leading wing. The box
+            // still stops at the line, but no occupied files are in reach.
+            let col = &mut w.els[0];
+            col.facing = std::f32::consts::PI + side * 0.3;
+            for (k, bend) in col.seg.iter_mut().enumerate() {
+                if (k < NSEG / 2) == (side > 0.0) {
+                    *bend = 8.0;
+                }
+            }
+            let a = col.obb();
+            let b = w.els[1].obb();
+            w.els[1].pos = a.c - b.fwd * (a.proj_extent(b.fwd) + b.hd + 1.0);
+            w.rebuild_grid();
+            w.lattice_init();
+            w.lattice_step();
+            assert!(w.lattice_gap(0, 1, V2::ZERO) > 5.0);
+            for _ in 0..60 {
+                let apart = w.lattice_gap(0, 1, V2::ZERO) >= 2.5;
+                w.step();
+                assert!(w.els[0].obb().gap(&w.els[1].obb()) >= -0.001);
+                if !apart {
+                    break;
+                }
+                for e in &w.els {
+                    assert!(e.melee_any && e.contact_w.is_empty());
+                    assert_eq!(e.press_recv, 0.0);
+                    assert_eq!(e.ground_given, 0.0);
+                }
+            }
+            assert!(w.els.iter().all(|e| e.press_recv > 0.0), "the free wing should dress back into contact");
+        }
+    }
 
     fn opposing_lines(gap: f32) -> World {
         let mut w = World::from_json(include_str!("../../../scenarios/tests/hoplite_vs_sparabara.json")).unwrap();

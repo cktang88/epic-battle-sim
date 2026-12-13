@@ -2573,6 +2573,13 @@ impl World {
         }
     }
 
+    /// Perception stops the two formation boxes at hand range. A bend in
+    /// either line can put even the closest occupied files out of reach.
+    /// Keep the boxes solid while the ranks dress back into the gap.
+    pub(crate) fn files_apart(&self, i: usize, j: usize) -> bool {
+        self.lat_body(i) && self.lat_body(j) && self.lattice_gap(i, j, V2::ZERO) >= 2.5
+    }
+
     /// Freeze the pair widths before any displacement or losses. Projecting
     /// onto the perpendicular to the line of centres puts both projected
     /// centres at the same point, even when only the end files meet.
@@ -2588,7 +2595,7 @@ impl World {
         for (p, &(i, j, ai, aj)) in pairs.iter().enumerate() {
             let (a, b) = (&self.els[i], &self.els[j]);
             let absent = |e: &Element| !e.active() || (e.state.fleeing() && !e.feigning) || (!engage && e.lull_left > 0.0);
-            if absent(a) || absent(b) || (engage && self.standoff_pair(i, j)) {
+            if absent(a) || absent(b) || (engage && self.standoff_pair(i, j)) || self.files_apart(i, j) {
                 continue;
             }
             let (oa, ob) = (self.obb_of(i), self.obb_of(j));
