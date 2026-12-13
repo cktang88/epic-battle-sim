@@ -2577,7 +2577,7 @@ impl World {
     /// either line can put even the closest occupied files out of reach.
     /// Keep the boxes solid while the ranks dress back into the gap.
     pub(crate) fn files_apart(&self, i: usize, j: usize) -> bool {
-        self.lat_body(i) && self.lat_body(j) && self.lattice_gap(i, j, V2::ZERO) >= 2.5
+        self.lat_body(i) && self.lat_body(j) && !self.lattice_gap_below(i, j, -2.5)
     }
 
     /// Freeze the pair widths before any displacement or losses. Projecting
@@ -3978,7 +3978,7 @@ impl World {
             for k in 0..NSEG {
                 let s0 = -ex.width * 0.5 + k as f32 * segw;
                 let s1 = s0 + segw;
-                if s1 < u - half_y || s0 > u + half_y {
+                if (left > 0.0 && s1 < u - half_y) || (right > 0.0 && s0 > u + half_y) {
                     ex.seg[k] = ex.seg[k].min(curl);
                 }
             }

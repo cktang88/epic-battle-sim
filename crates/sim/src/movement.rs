@@ -2628,18 +2628,26 @@ impl World {
 
     fn relax_segments(&mut self, i: usize) {
         let e = &self.els[i];
-        // A bent front can lose contact while the boxes still touch. Let
-        // those files dress forward again, preserving occupied sectors and
-        // wings that have curled around an opponent.
-        if e.melee_any && !(e.seg.iter().any(|&s| s > 0.0)
-            && e.contacts.iter().any(|&(j, _)| self.files_apart(i, j as usize))) {
+        if !e.melee_any {
+            let k = (-self.dt / 45.0).dexp();
+            for s in &mut self.els[i].seg {
+                *s *= k;
+            }
             return;
         }
-        let k = (-self.dt / 45.0).dexp();
+        // Box contact stops the march. A free file can still walk back
+        // into line. Exponential decay here left the last few centimetres
+        // of an empty corner open for minutes. A blocked lap must also
+        // unwind when another opponent comes up behind the empty wing.
+        if !e.seg.iter().any(|&s| s != 0.0)
+            || !e.contacts.iter().any(|&(j, _)| self.files_apart(i, j as usize)) {
+            return;
+        }
+        let step = self.speed_at_pace(i, 0, e.kind == Kind::Cavalry, false) * self.dt;
         let e = &mut self.els[i];
         for (s, occupied) in e.seg.iter_mut().zip(e.seg_engaged) {
-            if !e.melee_any || (*s > 0.0 && occupied == 0.0) {
-                *s *= k;
+            if occupied == 0.0 {
+                *s -= s.clamp(-step, step);
             }
         }
     }
@@ -2793,6 +2801,23 @@ mod clearance_tests {
             }
             assert!(w.els.iter().all(|e| e.press_recv > 0.0), "the free wing should dress back into contact");
         }
+    }
+
+    #[test]
+    fn free_files_redress_by_at_most_one_walk_step_and_finish_small_gaps() {
+        let mut w = opposing_lines(8.0);
+        w.lattice_init();
+        w.lattice_step();
+        assert!(w.files_apart(0, 1));
+        let step = w.speed_at_pace(0, 0, false, false) * w.dt;
+        assert!(step > 0.1 && step < 8.0);
+        let e = &mut w.els[0];
+        e.melee_any = true;
+        e.contacts.push((1, 0));
+        e.seg[..5].copy_from_slice(&[0.1, -0.1, 8.0, -8.0, 1.0]);
+        e.seg_engaged[4] = 1.0;
+        w.relax_segments(0);
+        assert_eq!(w.els[0].seg[..5], [0.0, 0.0, 8.0 - step, -8.0 + step, 1.0]);
     }
 
     fn opposing_lines(gap: f32) -> World {

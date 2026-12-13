@@ -2414,6 +2414,9 @@ impl World {
     /// friends whose boxes are not surely apart, twice a tick: 8 s of a Waterloo run at lattice_k 3).
     /// Exact: a pair of rectangles overlapping by `ov` along every separating axis overlaps by at least
     /// `ov` along x and y too, so `lattice_gap_fx`'s skip by the x and y offsets never passes it over.
+    /// A negative settle asks about reach outside the cells. At a corner
+    /// a gap of r on each axis permits up to sqrt(2) * r of separation.
+    /// A circle bound can exclude a pair but cannot prove it is in reach.
     pub(crate) fn lattice_gap_below(&self, a: usize, b: usize, settle: f32) -> bool {
         let l = &self.lat;
         if !(l.fx.len() == l.fa.len() && l.fx_ok) || l.start.len() != self.els.len() || !l.live[a] || !l.live[b] {
@@ -2421,12 +2424,13 @@ impl World {
         }
         let ((ca, ra), (cb, rb)) = (self.cells_circle(a), self.cells_circle(b));
         let sep = ca.dist(cb) - ra - rb;
-        if sep > 0.0 {
-            return sep + settle < 0.0;
+        let margin = (-settle).max(0.0) * std::f32::consts::SQRT_2;
+        if sep > margin {
+            return false;
         }
         let ua = self.els[a].pos - V2::new(l.fpx[a], l.fpy[a]);
         let ub = self.els[b].pos - V2::new(l.fpx[b], l.fpy[b]);
-        let lim = 0.5 * (l.cw[a] + l.cd[a] + l.cw[b] + l.cd[b]);
+        let lim = 0.5 * (l.cw[a] + l.cd[a] + l.cw[b] + l.cd[b]) + margin;
         let mut bx = cells_box(l, b);
         bx = [bx[0] + ub.x, bx[1] + ub.y, bx[2] + ub.x, bx[3] + ub.y];
         for x in l.start[a] as usize..(l.start[a] + l.n[a] as u32) as usize {
@@ -2691,6 +2695,27 @@ mod cell_resolve_tests {
         }
         w.rebuild_grid();
         w
+    }
+
+    #[test]
+    fn hand_range_checks_actual_cells_even_when_circles_are_apart() {
+        let mut w = crowded();
+        for i in 0..2 {
+            let l = &mut w.lat;
+            let c = l.start[i] as usize;
+            l.n[i] = 1;
+            l.cw[i] = 1.0;
+            l.cd[i] = 1.0;
+            l.fx[c] = 0.0;
+            l.fy[c] = -1.0;
+            l.fa[c] = 0.0;
+            l.px[c] = l.fpx[i];
+            l.py[c] = l.fpy[i];
+        }
+        for (dx, dy, within) in [(4.0, 0.0, false), (3.5, 0.0, false), (3.4, 0.0, true), (3.4, 3.4, true)] {
+            w.els[1].pos = w.els[0].pos + V2::new(dx, dy);
+            assert_eq!(w.lattice_gap_below(0, 1, -2.5), within, "{dx}, {dy}");
+        }
     }
 
     fn bits((m, p): (V2, Vec<V2>)) -> Vec<[u32; 2]> {
