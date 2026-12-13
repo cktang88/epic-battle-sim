@@ -15,7 +15,7 @@ thousands of men with real weapons, armour, formations, fatigue and fear collide
 
 ## Screenshots
 
-Taken in the web viewer (seed 1, 1600x1000 at 2x) at the current engine defaults (main at eb95df5). The right-hand
+Archived web viewer images from eb95df5 (seed 1, 1600x1000 at 2x). The right-hand
 panel shows live losses per side, the legend, and the historical checkpoints for that battle (pass/fail is final
 only at battle end).
 
@@ -69,9 +69,10 @@ The two shots below are Austerlitz at 09:30 and Waterloo at 15:30.
 
 The Roman legions (red) drive into Hannibal's Gallic and Spanish crescent on Kromayer's site, on the real ground. The
 Aufidus is drawn where the ground lets it run, 700-800 m west of the Roman right (on the surveyed terrace it cannot
-reach the flank the sources give it). By 07:30 Hasdrubal's Spanish and Gallic horse has broken the Roman horse on the
-right (upper left) and the Libyans stand at both ends of the crescent; by 08:30 the legions are packed in a mass
-ringed by the Iberians, Gauls and Libyans, and Roman fugitives stream away north.
+reach the flank the sources give it). The images below show an earlier run. They cannot establish that the
+legions were trapped. [The current audit](docs/research/audit/outcome_checks.md) separates Roman deaths from
+prisoners. A separate test checks whether both flanks, the front and the rear came under pressure at once.
+Even a successful contact test can leave escape routes open.
 
 | 06:30, deployment | 07:30, the centre engaged | 08:30, the crescent yields |
 |---|---|---|
@@ -81,6 +82,10 @@ Close-up at 07:30: the three Roman lines, maniples deeper than wide as Polybius 
 into the Gallic and Spanish crescent, which bends as a chain of cells, with Libyans and Iberians at its western end
 (lower left) and Balearic slingers scattered behind it. At this zoom every body is drawn as its soldiers, placed by
 its cells.
+
+<details>
+<summary>Earlier Cannae experiments and tradeoffs under the previous scoring rules</summary>
+
 At seed 1 the Roman army breaks at 08:23, which is early: historically the encirclement took most of the day.
 Why the pocket does not form (Cannae deep pass, 2026-12-07): the hastati lose the frontal fight with the crescent.
 On the same contact width the Gauls bring 2.5 strikers a metre (`deep_mass`, 0.8 m a file) and the hastati 1.1 (the
@@ -110,7 +115,8 @@ their long, even fight with Scipio's principes and triarii (Polybius 15.14.5-6);
 as a reserve once their own stampeding elephants trod on a few of them (fixed by `reserve_foe_k`, on since 2026-12-09; no effect
 on the score). Striking with the front rank only costs Cynoscephalae because the Romans then strike with one rank
 everywhere, even into the phalanx's unguarded rear.
-Next: when a beaten army's untouched last line should still fight (Zama), then the room law again.
+
+</details>
 
 ![Cannae close-up](docs/img/cannae_closeup.png)
 
@@ -295,7 +301,16 @@ See the [validation history](heldout/README.md) and [results](heldout/results.md
 ### Fidelity
 
 Use **BATTLE FIDELITY** (`fidelity` in JSON) for the [historical comparison](docs/research/audit/historical_fidelity_v3.md).
-The CLI and viewer use the same `historical-v3.4` calculation. A running battle has a provisional score.
+The CLI and viewer use `historical-v3.6`. For each run, take the lower of the weighted score
+(`weighted_fidelity`) and the weakest [defining outcome](docs/research/audit/outcome_checks.md)
+(`outcome_ceiling`). Average these final scores over the seeds. The CLI exposes individual scores
+in `run_scores`. The viewer shows provisional checks during a battle and scores the completed run.
+
+For example, 9,000 deaths against a minimum of 40,000 permit at most 22.5 points.
+A surplus also limits the score by the ratio of the maximum to the observed count. The 15 historical
+scenarios select these checks explicitly in `grading.outcome_checks`. A scenario without selected
+checks keeps its weighted score. The breakdown by aspect describes the score before the limit.
+
 Version 3.4 scores [surrender](docs/research/audit/surrender.md) separately where the evidence supports
 a check. An accepted surrender adds every remaining soldier to the prisoners and adds zero deaths.
 The expectation of quarter still affects whether a unit offers to surrender.
@@ -310,7 +325,7 @@ Each checkpoint earns between zero and its allocated points. Within an aspect, A
 points, B checks 2 and C checks 1. An aspect with E grade points gets its configured weight times
 `min(1, E / 6)`. This limits the influence of an aspect supported by only one observation. Normalise the
 effective aspect weights to 100 points and divide each aspect's points among its checkpoints in proportion
-to their grades. Average credit across seeds using these same allocations. A wrong winner, missing disposition or absent expected
+to their grades. This gives each run its weighted score. A wrong winner, missing disposition or absent expected
 rout, army break, command contact or leader death earns zero credit. The weight of a checkpoint stays fixed when its observation is missing.
 
 | Aspect | Default weight | What it grades |
@@ -369,6 +384,9 @@ arrive in time, a position held under attack) stay scored.
   to the nearest tick. For the same filters, `not_engaged` passes exactly when no such tick exists.
   Its timing miss is the occupied minutes in the window. The 15 battles carry 6-10 keyframes each, derived in
   `docs/research/grading/<battle>.md` (section "Contact keyframes").
+- **Simultaneous contacts.** `simultaneous_contacts` requires all referenced engagements on the
+  same simulation tick. Cannae measures the overlap before the Roman army breaks. Alternating contacts
+  within one minute and gaps between fights contribute no time to this check.
 - **Physical.** Computed from the run (the in-engine version of `scripts/analysis/realism_audit.py`, sampled
   once a minute; teleports every tick). Hard invariants, with tolerance zero, each scored 1/(1 + violations):
   friendly bodies standing on each other's ground (counted as `battlesim inv` counts them, by one shared
@@ -655,9 +673,9 @@ Values carry their sources in the JSON or in `docs/research/params/`.
 
 Every engine change lands behind a field in `crates/sim/src/tuning.rs`, so the old behaviour stays one setting
 away. Most switches are named `<mechanism>_k`, where 0 is the old behaviour. A switch is adopted by flipping its
-default after a sequential A/B over the whole suite on the pod (`podab.sh`: 4 seeds, extended to 8, 16 and 24 only
-while the summed real-battle delta is inside 2.5 sigma of seed noise). A sourced, correct mechanism is adopted unless
-the A/B says worse, the realism audit gets worse, or the physical-invariant counts rise; realism wins over score.
+default after comparing paired runs over the whole suite. Check the mechanism against its sources,
+watch for movement regressions and reject increases in physical violations. Compare runs with the
+same score version, suite and seeds. The old significance thresholds predate the outcome limits.
 Any run can override switches, and unknown keys are rejected:
 
 ```bash
@@ -803,7 +821,7 @@ its README):
 | Script | Purpose |
 |---|---|
 | `podsuite.sh <label> [runs] [ENV] [glob] [seed0]` | Queue a whole-suite eval of local HEAD plus the uncommitted diff |
-| `podab.sh <label> '<tune json>'` | Sequential A/B: starts at 4 seeds and extends to 8, 16 and 24 only while the summed real-battle delta is inside 2.5σ of seed noise (±40/28/20/16) |
+| `podab.sh <label> '<tune json>'` | Paired final fidelity changes on four seeds. Set `POD_AB_SEEDS` to 8, 16 or 24 for more stages |
 | `podq.sh` | Show the queue |
 | `podget.sh A B` | Compare two results |
 | `podwait.sh` | Wait for a label to finish |

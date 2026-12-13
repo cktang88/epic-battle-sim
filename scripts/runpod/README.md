@@ -114,8 +114,7 @@ go through `podab.sh`'s staged extension, or a 5th-argument seed offset). Keep l
     scripts/runpod/podab.sh flankX '{"flank_free":27}'            # whole suite
     scripts/runpod/podab.sh pushY '{"push_depth_k":1}' 'scenarios/leuctra.json scenarios/pydna.json'
 
-Runs base and variant on seeds 1-4, then adds seeds 5-8, 9-16 and 17-24 only while the summed
-real-battle delta is inside 2.5 sigma of paired seed noise (thresholds 40/28/20/16 points at 4/8/16/24
-seeds; per-seed sd of the summed delta ~32, measured by pairing seeds against a 0.5 s change of one
-constant; 2.5 rather than 2 sigma because of the four looks). Clear wins and losses are
-decided at 4 seeds; only close calls pay for 24. `podsuite.sh` takes a 5th argument, the seed offset.
+Reports paired changes in final fidelity on seeds 1–4. Set `POD_AB_SEEDS` to 8, 16 or 24
+before starting a fresh pair to request more stages. The old significance thresholds were calibrated
+before outcome limits. Use fresh labels to rerun both sides with the same scoring version, suite
+and seed range. `podsuite.sh` takes a fifth argument for the seed offset.

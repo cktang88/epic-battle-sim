@@ -1219,7 +1219,7 @@ fn print_suite(battles: &[serde_json::Value], top: usize) {
         }
     }
     all.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    println!("  WORST CHECKPOINTS OVERALL (points of that battle's fidelity):");
+    println!("  WORST CHECKPOINTS OVERALL (weighted points lost before outcome limits):");
     for x in all.iter().take(top) {
         println!("   -{:>4.1}  {:<14} {:<11} {:<30} {}", x.0, x.1, x.2, x.3, x.4.chars().take(110).collect::<String>());
     }
