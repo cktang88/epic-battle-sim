@@ -70,10 +70,19 @@ The command-level facing miscount below was corrected in `796c780`.
 
 ## Historical fidelity queue
 
-Use [the v3.1 baseline](audit/historical_fidelity_v3.md) to choose a trace.
-Recheck the order, movement and parties to the encounter before interpreting
-a change in points. One historical replay at a time keeps the other cores
-available for small fixtures, independent evidence checks and analysis.
+Use the [v3.7 four-seed scores](audit/judging_review.md) and [sensitivity table](audit/scoring_risks.md).
+Keep the outcome limits for reporting and inspect movement, timing and participation before
+adopting a change. Compare the same seeds and score version. Freeze source decisions before tuning.
+
+| Priority | Investigation | Acceptance evidence |
+|---|---|---|
+| 1 | Shared observations in Leuctra and Pharsalus, and overlapping non-contact checks at Thermopylae and Pydna | Allocate one budget per observation. Verify that repeating a band cannot increase its influence and that inaction cannot satisfy a departure order. |
+| 2 | Conflicting Gaugamela casualties, French prisoner coverage at Waterloo and death coverage at Austerlitz and Agincourt | Match population and cutoff to the sources. Publish alternative-source sensitivity, then freeze the next scoring version before comparing engine changes. |
+| 3 | [Four ground checks](audit/ground_control.md) for earlier movements | Compare named, timed movement and contact against empty ground, late occupation and a different command passing through. |
+| 4 | Cannae retreat corridor, seed 4 squadron 138 at 08:48–09:10 | Reproduce pursuit through friendly ranks in a small fixture. Track both sides of the corridor, route progress, actual interception, turns and cohesion before comparing deaths and captures. |
+| 5 | Cowpens, Leuctra and Agincourt | Reproduce the missing 71st surrenders, trace the Spartan wing's exposure, and compare French supports ordered forward with reserves held back. Check independent seeds before changing defaults. |
+
+### Previous investigations
 
 | Priority | Investigation | Evidence and discriminator |
 |---|---|---|

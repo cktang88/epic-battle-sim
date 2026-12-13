@@ -866,8 +866,9 @@ heldout/           held-out validation battles and results
 
 ### Historical fidelity and movement
 
-The [source audit and replay table](docs/research/audit/historical_fidelity_v3.md) cover all
-15 training battles. See the [historical queue](docs/research/WORKSTREAMS.md#historical-fidelity-queue)
+The [v3.7 review and scores](docs/research/audit/judging_review.md) cover all 15 training
+battles and five separate validation battles. The [scoring audit](docs/research/audit/scoring_risks.md)
+shows repeated observations and outcomes that hide other changes. See the [historical queue](docs/research/WORKSTREAMS.md#historical-fidelity-queue)
 for the next discrepancies to investigate.
 
 ### Movement and playback

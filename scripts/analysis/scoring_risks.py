@@ -2,6 +2,7 @@
 """Audit scoring incentives in a complete v3.7 eval JSON without changing its grades."""
 import argparse
 from collections import defaultdict
+from itertools import combinations
 import json
 from pathlib import Path
 from statistics import mean
@@ -35,6 +36,16 @@ def incentives(rows):
     """Run counts whose final score cannot detect improvements or a five-point regression."""
     gaps = [r['weighted_fidelity'] - r['outcome_ceiling'] for r in rows]
     return sum(x > 0 for x in gaps), sum(x >= 5 for x in gaps)
+
+
+def ranking(rows):
+    """Count strict within-battle reversals. Ties in either score are not reversals."""
+    count = reversed_pairs = 0
+    for a, b in combinations(rows, 2):
+        count += 1
+        if (a['weighted_fidelity'] - b['weighted_fidelity']) * (a['fidelity'] - b['fidelity']) < 0:
+            reversed_pairs += 1
+    return reversed_pairs, count
 
 
 def report(doc):
@@ -85,6 +96,12 @@ def report(doc):
     for b in battles:
         capped, flat = incentives(b['run_scores'])
         lines.append(f"| {b['scenario']} | {capped} | {flat} | {len(b['run_scores'])} |")
+    pairs = [ranking(b['run_scores']) for b in battles]
+    lines += ['', '## Within-battle rankings', '',
+              f'Of {sum(n for _, n in pairs)} pairs of seeds in the same battle, '
+              f'{sum(k for k, _ in pairs)} reverse order between weighted and final scores. '
+              'A tie on either score does not count as a reversal. These are comparisons of different '
+              'battle trajectories, not estimates of a code change.']
     return '\n'.join(lines)
 
 
