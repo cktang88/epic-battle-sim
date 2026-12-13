@@ -942,7 +942,7 @@ impl World {
                     d += e.dispersed;
                 }
                 SideSummary { id: sd.id.clone(), name: sd.name.clone(), men0: sd.men0, killed: k, wounded: w, captured: c,
-                    surrendered: sd.surrender_captured, dispersed: d, losses: self.side_losses(s as u8), broken_t: sd.broken_t }
+                    surrendered: sd.surrender_captured, offmap_losses: sd.offmap_losses, dispersed: d, losses: self.side_losses(s as u8), broken_t: sd.broken_t }
             })
             .collect();
         RunSummary { name: self.name.clone(), t: self.t, winner: self.winner.map(|w| self.sides[w as usize].id.clone()), sides }
@@ -1035,6 +1035,7 @@ pub struct SideSummary {
     pub captured: f32,
     /// Prisoners who surrendered, already included in captured.
     pub surrendered: f32,
+    pub offmap_losses: OffmapLosses,
     pub dispersed: f32,
     pub losses: f32,
     pub broken_t: Option<f32>,

@@ -1464,9 +1464,14 @@ impl World {
                 self.cas_cause[side as usize][crate::combat::Cause::Pursuit as usize] += c;
                 let e = &mut self.els[r as usize];
                 let cap = c * capture;
+                let (dead, wounded) = ((c - cap) * 0.45, (c - cap) * 0.55);
                 e.captured += cap;
-                e.killed += (c - cap) * 0.45;
-                e.wounded += (c - cap) * 0.55;
+                e.killed += dead;
+                e.wounded += wounded;
+                let losses = &mut self.sides[side as usize].offmap_losses;
+                losses.captured += cap;
+                losses.killed += dead;
+                losses.wounded += wounded;
                 e.dispersed = (e.dispersed - c).max(0.0);
             }
             now = next;
@@ -1546,7 +1551,15 @@ impl World {
                 if std::env::var("BSIM_DEBUG_PURSUIT").is_ok() {
                     eprintln!("off-map pursuit t={:.0} {} -> {} rest={:.0} t_off={:.0} exp_cas={:.1}", self.t, self.els[p].name, self.els[r].name, rest, t_off, cas);
                 }
+                // The immediate settlement can also book packed losses as melee.
+                let e = &self.els[r];
+                let before = (e.killed, e.wounded, e.captured);
                 self.pursuit_kill(p, r, cas);
+                let e = &self.els[r];
+                let losses = &mut self.sides[e.side as usize].offmap_losses;
+                losses.killed += e.killed - before.0;
+                losses.wounded += e.wounded - before.1;
+                losses.captured += e.captured - before.2;
             }
             let walk = self.reg.unit_types[self.els[p].ut].walk.max(0.5);
             // (wing_pursuit_k) the ride out was at the canter; the blown horses get their wind

@@ -451,6 +451,13 @@ fn pursuit_stays_with_reachable_fugitives_at_the_same_exit() {
         assert_eq!(e.dispersed, 0.);
         assert!((e.killed + e.wounded + e.captured - 200.).abs() < 0.001);
     }
+    let sd = &w.summary().sides[side as usize];
+    let off = sd.offmap_losses;
+    assert!((off.killed + off.wounded + off.captured - 400.).abs() < 0.001);
+    assert!((off.killed - sd.killed).abs() < 0.001);
+    assert!((off.wounded - sd.wounded).abs() < 0.001);
+    assert!((off.captured - sd.captured).abs() < 0.001);
+    assert_eq!(sd.surrendered, 0.);
     w.t = 1000.;
     w.offmap_pursuit(500.);
     for j in [other, late] {

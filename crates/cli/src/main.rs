@@ -235,6 +235,7 @@ fn real_main() {
                 let sides: Vec<_> = s.sides.iter().zip(&w.sides).map(|(x, sd)| serde_json::json!({
                     "id": x.id, "men0": x.men0, "lost": x.losses, "killed": x.killed, "broke": x.broken_t,
                     "wounded": x.wounded, "captured": x.captured, "surrendered": x.surrendered, "dispersed": x.dispersed,
+                    "offmap_losses": x.offmap_losses,
                     "surrender_killed": sd.surrender_killed, "surrender_captured": sd.surrender_captured,
                 })).collect();
                 // The last sampled frame can precede a withdrawal, and
@@ -855,6 +856,7 @@ fn eval_one(input: &ScenarioInput, out: Vec<EvalRun>, seed0: u64, top: usize, te
         serde_json::json!({
             "seed": r.seed, "weighted_fidelity": raw, "outcome_ceiling": ceiling,
             "fidelity": score, "outcome_closeness": outcomes,
+            "sides": r.sum.sides,
         })
     }).collect();
     let raw = raw_total / runs as f64;

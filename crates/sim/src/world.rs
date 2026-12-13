@@ -674,6 +674,14 @@ pub struct Command {
     pub rear_route: bool,
 }
 
+/// Losses in pursuit beyond the field. Already included in normal totals.
+#[derive(Clone, Copy, Default, Debug, Serialize)]
+pub struct OffmapLosses {
+    pub killed: f32,
+    pub wounded: f32,
+    pub captured: f32,
+}
+
 #[derive(Clone, Debug)]
 pub struct Side {
     pub id: String,
@@ -709,6 +717,7 @@ pub struct Side {
     pub surrender_killed: f32,
     /// Prisoners taken by surrender, excluding captures during pursuit.
     pub surrender_captured: f32,
+    pub offmap_losses: OffmapLosses,
     pub men0: f32,
     pub break_pressure_s: f32,
     pub bad_frac: f32,
@@ -1004,6 +1013,7 @@ impl World {
                 elite_out_share: 0.0,
                 surrender_killed: 0.0,
                 surrender_captured: 0.0,
+                offmap_losses: OffmapLosses::default(),
                 men0: 0.0,
                 break_pressure_s: 0.0,
                 bad_frac: 0.0,
