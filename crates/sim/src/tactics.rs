@@ -4329,6 +4329,18 @@ impl World {
         Obb::new(e.pos, (other.c - e.pos).bearing(), width, depth).gap(other).max(0.0)
     }
 
+    /// A step just beyond perception's contact range can end an exchange for
+    /// one tick. Check the actual pair that fought before the step, excluding
+    /// a deliberate break in the bout or a flight.
+    fn continuing_melee(&self, i: usize, j: usize) -> bool {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        e.contact_w.iter().any(|&(foe, _, width)| foe == j as u32 && width > 0.0)
+            && o.fighting()
+            && e.lull_left <= 0.0 && o.lull_left <= 0.0
+            && (self.tun.engage_k <= 0.0 || !self.standoff_pair(i, j))
+            && self.obb_of(i).gap(&self.obb_of(j)) <= crate::combat::MELEE_BREAK_GAP_M
+    }
+
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         let previous = self.els[i].eng_tgt.take();
         let kind = self.els[i].kind;
@@ -4958,13 +4970,14 @@ impl World {
             e.goal_facing = e.axis;
             return;
         }
-        // (recharge_k) Foot follows up at its marching pace until a full lull
-        // after impact (1) or the last hand contact of this rush (2, melee_pair).
+        // (recharge_k) Foot follows at its marching pace during the cooldown.
+        // Even after the timer expires, a single step out of ongoing melee
+        // cannot give the same rush another charge check and impact.
         let rush_spent = self.tun.recharge_k > 0.0
             && kind == Kind::Infantry
             && self.els[i].impact_tgt == j as u32
-            && self.t - self.els[i].impact_t < self.tun.bout_lull_s
-            && self.els[i].act != Act::Charging;
+            && self.els[i].act != Act::Charging
+            && (self.t - self.els[i].impact_t < self.tun.bout_lull_s || self.continuing_melee(i, j));
         let e = &mut self.els[i];
         if rush_spent && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) && d < charge_d * 1.5 {
             e.charge = None;

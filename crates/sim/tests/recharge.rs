@@ -1,5 +1,5 @@
-//! One infantry rush remains spent until a lull after the last hand contact
-//! with that opponent (Sabin, JRS 90, 2000, pp. 14-16).
+//! A short step during a single infantry exchange must not start a fresh charge.
+//! Level 2 also measures the full lull from the last blows (Sabin, JRS 90, 2000, pp. 14-16).
 use battlesim::world::{Act, EngState, Engagement, MState};
 use battlesim::World;
 
@@ -43,8 +43,9 @@ fn impact(level: f32) -> World {
     w
 }
 
-fn follow_up(level: f32, pause: bool, switch_enemy: bool) -> (Act, Option<u32>) {
+fn sustained_fight(level: f32) -> World {
     let mut w = impact(level);
+    w.tun.bout_end_k = 0.0;
     let start = w.t;
     // Keep the same two fronts at hand contact for longer than a lull.
     while w.t - start <= w.tun.bout_lull_s {
@@ -54,16 +55,14 @@ fn follow_up(level: f32, pause: bool, switch_enemy: bool) -> (Act, Option<u32>) 
         assert_eq!(w.els[0].contacts[0].0, 1);
         w.melee_phase();
     }
-    if pause {
-        let away = w.tun.inf_charge_dist * 2.0;
-        place(&mut w, away);
-        assert!(w.els[0].contacts.is_empty());
-        w.t += w.tun.bout_lull_s;
-    }
+    assert!(w.els[0].contact_w.iter().any(|&(j, _, width)| j == 1 && width > 0.0));
+    w
+}
+
+fn follow_up(mut w: World, gap: f32, switch_enemy: bool) -> (Act, Option<u32>) {
     w.t += w.dt;
     w.tick += 1;
-    // A single step opens a gap just beyond hand contact (2.5 m).
-    place(&mut w, 3.0);
+    place(&mut w, gap);
     if switch_enemy {
         let p = w.els[1].pos;
         w.els[1].pos = w.els[2].pos;
@@ -77,12 +76,38 @@ fn follow_up(level: f32, pause: bool, switch_enemy: bool) -> (Act, Option<u32>) 
 }
 
 #[test]
-fn same_rush_requires_an_actual_lull() {
-    assert_eq!(follow_up(0.0, false, false), (Act::Charging, Some(1)));
-    assert_eq!(follow_up(1.0, false, false), (Act::Charging, Some(1)));
-    assert_eq!(follow_up(2.0, false, false), (Act::Moving, None));
-    assert_eq!(follow_up(2.0, true, false), (Act::Charging, Some(1)));
-    assert_eq!(follow_up(2.0, false, true), (Act::Charging, Some(2)));
+fn a_short_step_does_not_restart_the_charge_after_sustained_melee() {
+    assert_eq!(follow_up(sustained_fight(0.0), 3.0, false), (Act::Charging, Some(1)));
+    for gap in [2.6, 3.0, 5.0] {
+        assert_eq!(follow_up(sustained_fight(1.0), gap, false), (Act::Moving, None));
+    }
+    assert_eq!(follow_up(sustained_fight(1.0), 5.1, false), (Act::Charging, Some(1)));
+    assert_eq!(follow_up(sustained_fight(2.0), 5.1, false), (Act::Moving, None));
+}
+
+#[test]
+fn a_real_pause_or_a_different_opponent_allows_a_new_charge() {
+    for level in [1.0, 2.0] {
+        assert_eq!(follow_up(sustained_fight(level), 3.0, true), (Act::Charging, Some(2)));
+        let mut w = sustained_fight(level);
+        let away = w.tun.inf_charge_dist * 2.0;
+        w.t += w.tun.bout_lull_s;
+        w.tick += 1;
+        place(&mut w, away);
+        assert!(w.els[0].contacts.is_empty());
+        w.melee_phase();
+        assert!(w.els[0].contact_w.is_empty());
+        assert_eq!(follow_up(w, 3.0, false), (Act::Charging, Some(1)));
+    }
+}
+
+#[test]
+fn an_expired_impact_timer_stays_expired_during_a_deliberate_lull() {
+    for paused in [0, 1] {
+        let mut w = sustained_fight(1.0);
+        w.els[paused].lull_left = w.tun.bout_lull_s;
+        assert_eq!(follow_up(w, 3.0, false), (Act::Charging, Some(1)));
+    }
 }
 
 #[test]

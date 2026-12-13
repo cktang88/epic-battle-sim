@@ -16,6 +16,9 @@ const HUSBAND_CLOSING_MS: f32 = 0.3;
 /// half hour before dark a battery fires what it has.
 const HUSBAND_MIN_MIN: f32 = 30.0;
 
+/// A body breaking or stepping clear of hand contact can still be reached across this gap.
+pub(crate) const MELEE_BREAK_GAP_M: f32 = 5.0;
+
 /// (refuse_mem / refuse_max) A "hedge" horses learn to shun: a formation whose cav_resist is at
 /// least this -- pike blocks, squares, schiltrons, phalanxes, shield walls (common.json:
 /// square 0.95, sarissa 0.9, shield wall 0.85, hoplite 0.8, battalia 0.8), not a line or manipular
@@ -2649,6 +2652,8 @@ impl World {
         let n = self.els.len();
         let mut pairs: Vec<(usize, usize, Aspect, Aspect)> = vec![];
         for i in 0..n {
+            // Keep the previous exchanges through decide_attack, then record only this tick's.
+            self.els[i].contact_w.clear();
             if !self.els[i].active() {
                 continue;
             }
@@ -4273,7 +4278,7 @@ impl World {
                 continue;
             }
             let ob = self.obb_of(j);
-            if me.gap(&ob) > 5.0 {
+            if me.gap(&ob) > MELEE_BREAK_GAP_M {
                 continue;
             }
             // held at the points of an intact longer-weapon hedge, the loser stands beyond the

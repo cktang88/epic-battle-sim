@@ -185,7 +185,7 @@ pub struct Element {
     /// flurries' share under safety_k; 0 = none)
     pub blow_duty: f32,
     pub x_eng: [f32; 3],
-    /// Scratch (instrumentation): melee contact widths used this tick, (enemy idx, aspect, width m).
+    /// Last completed melee phase's exchanges (enemy idx, aspect, width m). Cleared at the next melee phase.
     pub contact_w: Vec<(u32, u8, f32)>,
     pub x_home: Option<V2>,
     /// Physiology: short-term reserve used (0..1), long-term endurance used (0..1),

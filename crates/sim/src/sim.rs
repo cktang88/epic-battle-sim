@@ -84,7 +84,6 @@ impl World {
             e.engaged_share = 0.0;
             e.blow_duty = 0.0;
             e.x_eng = [0.0; 3];
-            e.contact_w.clear();
             e.seg_engaged_prev = e.seg_engaged;
             e.seg_engaged = [0.0; NSEG];
             e.wrap_men = 0.0;
