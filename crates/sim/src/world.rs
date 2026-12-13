@@ -351,6 +351,8 @@ pub struct Element {
     pub interval: f32,
     /// (close_k) Closing its interval: sidestepping along its front without wheeling.
     pub closing: bool,
+    /// Sidestepping past a screen this tick, with the footprint used for clearance.
+    pub flank_step: bool,
     /// (pursuit_anchor_k) Pursued to its limit and not yet back on its station.
     pub pursue_spent: bool,
     /// (army_pursuit_k) pursuing a broken army: no distance limit, until dark or spent.
@@ -1714,6 +1716,7 @@ impl World {
                 off_until: 0.0,
                 interval: -1.0,
                 closing: false,
+                flank_step: false,
                 pursue_spent: false,
                 army_pursuit: false,
                 feigning: false,

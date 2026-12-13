@@ -495,6 +495,11 @@ impl World {
                             }
                         }
                     }
+                    // round_flank swept this sidestep with the original
+                    // facing. Wheeling here invalidates that clearance.
+                    if e.flank_step && e.act == Act::Moving {
+                        sq_want = Some(e.facing);
+                    }
                     let g = e.via.front().copied().unwrap_or(e.goal);
                     let reach = 0.5 * (e.width * e.width + e.depth * e.depth).sqrt();
                     let g = match e.route.front() {

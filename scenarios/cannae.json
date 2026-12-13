@@ -2370,6 +2370,7 @@
    "order": {
     "kind": "attack",
     "target": "rom_inf_r",
+    "seek_flanks": true,
     "facing": 90,
     "pace": "quick"
    },
@@ -2416,6 +2417,7 @@
    "order": {
     "kind": "attack",
     "target": "rom_inf_l",
+    "seek_flanks": true,
     "facing": 270,
     "pace": "quick"
    },

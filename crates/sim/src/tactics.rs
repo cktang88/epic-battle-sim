@@ -1748,6 +1748,7 @@ impl World {
             let dt = self.dt;
             {
                 let e = &mut self.els[i];
+                e.flank_step = false;
                 e.mill_left = (e.mill_left - dt).max(0.0);
                 e.lull_left = (e.lull_left - dt).max(0.0);
                 e.evade_left = (e.evade_left - dt).max(0.0);
@@ -3431,14 +3432,17 @@ impl World {
         {
             return None;
         }
+        let enemy = &self.obbs[j];
+        let (side, ahead) = enemy.local(e.pos);
         if let Some(k) = screen {
-            return self.round_flank(i, k, o.pos);
+            // If our outside lane closes, wait behind the screen. Taking
+            // the opposite exit would send us back across the same front.
+            return self.round_flank(i, k, o.pos)
+                .filter(|p| (*p - e.pos).dot(enemy.right) * side >= 0.0);
         }
         // The ray to the enemy's centre clears the corner before the men
         // are level with its flank. Charging now would hit the front again.
         // Stay a turning radius outside the end until the files can turn in.
-        let enemy = &self.obbs[j];
-        let (side, ahead) = enemy.local(e.pos);
         let offset = enemy.hw + self.obbs[i].radius() + 3.0;
         if e.charge.is_some() || ahead <= 3.0 || side.abs() < offset {
             return None;
@@ -4814,6 +4818,7 @@ impl World {
             if self.els[i].seek_flanks {
                 if let Some(p) = self.flank_past_screen(i, j, screen) {
                     let e = &mut self.els[i];
+                    e.flank_step = screen.is_some();
                     e.charge = None;
                     e.act = Act::Moving;
                     e.goal = p;
