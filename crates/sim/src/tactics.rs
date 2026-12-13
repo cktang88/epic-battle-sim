@@ -4284,6 +4284,26 @@ impl World {
             && gap > 60.0 + self.obbs[i].radius() && gap > self.max_range(j)
     }
 
+    /// A missile screen can retire several times without routing. Following
+    /// each retirement as a fresh advance would carry formed foot arbitrarily
+    /// far past the ground it was sent to take. Keep the reach of the
+    /// delivered station even while the screen pauses between withdrawals.
+    fn screen_beyond_objective(&self, i: usize, j: usize, gap: f32) -> bool {
+        let (e, o) = (&self.els[i], &self.els[j]);
+        if gap < 80.0 || e.kind != Kind::Infantry || e.mode != Mode::Attack || e.style == AttackStyle::Skirmish
+            || self.cmds[e.cmd].distributed_foe.is_some() || !e.via.is_empty()
+            || e.charge.is_some() || e.melee_any || !e.contacts.is_empty()
+            || o.charge == Some(i as u32) || o.target == Some(i as u32) || o.ordered_assault
+            || !self.formed_body(i) || !self.missile_screen(j)
+        {
+            return false;
+        }
+        // Intercept troops on the way to the station. Only decline an
+        // approach that takes us farther away from it.
+        (e.slot - e.pos).dot(o.pos - e.pos) <= 0.0
+            && Obb::new(e.slot, e.axis, e.width, e.depth).gap(&self.obbs[j]) >= e.engage_r
+    }
+
     /// Judge a halt from the footprint the battery will have once deployed
     /// and facing the other body. The deeper travel formation can put the
     /// same two centres inside the engagement radius on the march and outside
@@ -4383,7 +4403,8 @@ impl World {
             } else {
                 let reach = if halted_on == Some(j as u32) { engage_r + 3.0 } else { engage_r };
                 d < 80.0 || (self.deployment_gap(i, j, d) < reach && !shunned(j)
-                    && !self.riding_past(i, j, d, engage_r) && !self.screened_fight_behind(i, j))
+                    && !self.riding_past(i, j, d, engage_r) && !self.screened_fight_behind(i, j)
+                    && !self.screen_beyond_objective(i, j, d))
             }
         });
         let mut tgt = pick(self.els[i].front_enemy).or_else(|| pick(self.els[i].nearest_enemy));
@@ -4404,7 +4425,8 @@ impl World {
                 }
                 let d = self.obbs[i].gap(&self.obbs[j as usize]).max(0.0);
                 if self.deployment_gap(i, j as usize, d) < engage_r && tgt.map(|(_, b)| d < b).unwrap_or(true)
-                    && !self.screened_relief_fight(i, j as usize, d) {
+                    && !self.screened_relief_fight(i, j as usize, d)
+                    && !self.screen_beyond_objective(i, j as usize, d) {
                     tgt = Some((j, d));
                 }
             }
