@@ -190,7 +190,8 @@ impl World {
                     && m.order.kind == OrderKind::Attack && m.order.deploy.is_none()
                     && matches!(m.order.target, Some(Target::Named(_)))
                 {
-                    self.cmds[c].order.as_mut().filter(|o| o.distributed).and_then(|o| o.issued_arr.take())
+                    self.cmds[c].order.as_mut().filter(|o| o.distributed && o.spec.kind == OrderKind::Attack)
+                        .and_then(|o| o.issued_arr.take())
                 } else {
                     None
                 };
@@ -212,6 +213,28 @@ impl World {
 
     pub fn leader_name(&self, c: usize) -> String {
         self.lead(c).map(|l| l.spec.name.clone()).unwrap_or_else(|| self.cmds[c].name.clone())
+    }
+
+    /// A counterattack can begin while part of a withdrawing line is still
+    /// coming in. Keep the line it was forming, including the places of late
+    /// companies. Their distance from the line is not a deployment interval.
+    fn counterattack_line(&mut self, c: usize, spec: &OrderSpec) -> Option<Vec<(i64, V2)>> {
+        if spec.kind != OrderKind::Attack || spec.deploy.unwrap_or(DeployKind::Keep) != DeployKind::Keep
+            || spec.from_parent || spec.formation.is_some()
+        {
+            return None;
+        }
+        let cmd = &self.cmds[c];
+        let old = cmd.order.as_ref()?;
+        if !old.distributed || old.spec.kind != OrderKind::Withdraw || old.issued_arr.is_none() {
+            return None;
+        }
+        let mut line = cmd.elements.iter().map(|&i| &self.els[i]).filter(|e| e.active());
+        let arrived = self.at_order_slot(c, line.next()?);
+        if !line.any(|e| self.at_order_slot(c, e) != arrived) {
+            return None;
+        }
+        self.cmds[c].order.as_mut()?.issued_arr.take()
     }
 
     /// Accept an order: schedule it after the leader's processing time.
@@ -244,7 +267,8 @@ impl World {
         }
         self.order_seq += 1;
         let origin = self.cascade_origin.unwrap_or(self.order_seq);
-        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, keep_arr: None, issued_arr: None, origin });
+        let keep_arr = self.counterattack_line(c, &spec);
+        self.cmds[c].order = Some(ActiveOrder { spec, ready_t: self.t + delay, distributed: false, retarget_t: 0.0, target_pos: V2::ZERO, facing: 0.0, aim_off: None, keep_arr, issued_arr: None, origin });
     }
 
     pub fn resolve_target(&self, c: usize, t: &Option<Target>) -> Option<V2> {
@@ -638,16 +662,17 @@ impl World {
                         head = 0.0;
                     }
                 }
-                // (rally_k 2) Check at distribution, after the commander's processing delay.
-                // The rally point can be kilometres from the line. A replacement or previously
-                // absent body without a station makes the old layout unsafe to reuse.
+                // Check both a counterattack and a rally (rally_k 2) at distribution.
+                // A change to loose order or a reinforcement without a station during
+                // the commander's processing delay makes the old layout unsafe.
                 let order = self.cmds[c].order.as_mut().unwrap();
                 let saved = if retarget {
                     order.keep_arr.take()
                 } else {
-                    order.issued_arr.take().filter(|arr| {
+                    let counterattack = order.keep_arr.is_some();
+                    order.keep_arr.take().or_else(|| order.issued_arr.take()).filter(|arr| {
                         kids.len() > 1
-                            && kids.iter().any(|k| matches!(k, Child::El(i) if self.els[*i].state == MState::Rallying))
+                            && (counterattack || kids.iter().any(|k| matches!(k, Child::El(i) if self.els[*i].state == MState::Rallying)))
                             && kids.iter().all(|k| {
                                 let Child::El(i) = k else { return false };
                                 self.reg.formations[self.els[*i].base_form].formed_order()
@@ -808,8 +833,10 @@ impl World {
             }
         }
         // Remember the actual order, including its dress and depth, before the first retarget.
+        // A withdrawal ordered into line also has definite posts for a counterattack.
         // Do not learn a Keep layout from a previous rout or from bodies out fighting or pursuing.
-        if self.tun.rally_k >= 2.0 && !retarget && spec.kind == OrderKind::Attack
+        let withdrawal_line = spec.kind == OrderKind::Withdraw && deploy == DeployKind::Line;
+        if !retarget && (withdrawal_line || (self.tun.rally_k >= 2.0 && spec.kind == OrderKind::Attack))
             && self.cmds[c].children.is_empty() && kids.len() > 1
         {
             let issued = kids.iter().zip(&slots).map(|(k, slot)| {
